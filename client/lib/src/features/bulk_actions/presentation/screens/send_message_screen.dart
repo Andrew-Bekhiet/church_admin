@@ -83,13 +83,10 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
             templateController: _templateController,
           ),
 
-          final MessageRunPassEnded passEnded => Scaffold(
-            appBar: AppBar(title: Text(widget.action.label)),
-            body: MessageSummaryView(
-              state: passEnded,
-              onResume: _cubit.resume,
-              onMarkNotSent: _cubit.markNotSentIfSent,
-            ),
+          final MessageRunPassEnded passEnded => MessageSummaryView(
+            state: passEnded,
+            onResume: _cubit.resume,
+            onMarkNotSent: _cubit.markNotSentIfSent,
           ),
         },
       ),

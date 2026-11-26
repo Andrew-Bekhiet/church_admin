@@ -1,11 +1,29 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../material_ui_test_app.dart';
+import '../../../../utils.dart';
 
 void main() {
   const phone = PhoneContact(id: 'c1', phone: '01000000001');
+
+  setUp(
+    () => initGlobalProviderContainer([
+      imageUrlCacheServiceProvider.overrideWithValue(
+        MockImageUrlCacheService(),
+      ),
+      viewableObjectServiceProvider.overrideWith(
+        (_) => ViewableObjectService(
+          router: KaiselRouter<AppRoute>(initial: const HomeScreenRoute()),
+        ),
+      ),
+    ]),
+  );
+
+  tearDown(defaultTearDown);
 
   Recipient recipient(String name, RecipientStatus status) => Recipient.of(
     Person(id: name, name: name, contacts: const [phone]),
@@ -19,7 +37,7 @@ void main() {
     List<Recipient> recipients,
   ) async {
     tester.view
-      ..physicalSize = const Size(720, 1600)
+      ..physicalSize = const Size(720, 2400)
       ..devicePixelRatio = 2;
     addTearDown(tester.view.reset);
 
@@ -36,6 +54,10 @@ void main() {
       ),
     );
   }
+
+  String? countOf(WidgetTester tester, Key titleKey) => tester
+      .widget<Text>(find.byKey(MessageSummaryGroupKeys.countFor(titleKey)))
+      .data;
 
   testWidgets('the groups that need action come first, the sent ones last', (
     tester,
@@ -59,9 +81,7 @@ void main() {
     expect(titleTops, [...titleTops]..sort());
   });
 
-  testWidgets('each group title shows how many people it holds', (
-    tester,
-  ) async {
+  testWidgets('each group shows how many people it holds', (tester) async {
     await pumpSummary(tester, [
       recipient('مارك', RecipientStatus.notSent),
       recipient('مينا', RecipientStatus.openFailed),
@@ -70,14 +90,12 @@ void main() {
       recipient('بطرس', RecipientStatus.skipped),
     ]);
 
-    String? titleOf(Key key) => tester.widget<Text>(find.byKey(key)).data;
-
     expect(
       [
-        titleOf(MessageSummaryViewKeys.notSentOrOpenFailedTitle),
-        titleOf(MessageSummaryViewKeys.skippedTitle),
-      ].map((title) => RegExp(r'\d+').firstMatch(title ?? '')?[0]),
-      ['2', '3'],
+        countOf(tester, MessageSummaryViewKeys.notSentOrOpenFailedTitle),
+        countOf(tester, MessageSummaryViewKeys.skippedTitle),
+      ],
+      [2.inArabicDigits, 3.inArabicDigits],
     );
   });
 
@@ -104,6 +122,41 @@ void main() {
             .length,
       ),
       [1, 0],
+    );
+  });
+
+  testWidgets('after a finished pass the sent people stay folded until '
+      'unfolded', (tester) async {
+    final sent = recipient('مارك', RecipientStatus.sent);
+    await pumpSummary(tester, [
+      sent,
+      recipient('مينا', RecipientStatus.skipped),
+    ]);
+
+    final sentRow = find.byKey(MessageSummaryViewKeys.sentFor(sent.person));
+    final rowsWhileFolded = sentRow.evaluate().length;
+    await tester.tap(
+      find.byKey(
+        MessageSummaryGroupKeys.unfoldFor(MessageSummaryViewKeys.sentTitle),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect([rowsWhileFolded, sentRow.evaluate().length], [0, 1]);
+  });
+
+  testWidgets('after a stopped pass the sent people are listed', (
+    tester,
+  ) async {
+    final sent = recipient('مارك', RecipientStatus.sent);
+    await pumpSummary(tester, [
+      sent,
+      recipient('مينا', RecipientStatus.pending),
+    ]);
+
+    expect(
+      find.byKey(MessageSummaryViewKeys.sentFor(sent.person)),
+      findsOneWidget,
     );
   });
 }

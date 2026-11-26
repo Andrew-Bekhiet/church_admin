@@ -77,6 +77,10 @@ void main() {
     await tapKey(tester, MessageComposeViewKeys.startButton);
     await openChatAndAnswerSent(tester);
     await openChatAndAnswerSent(tester);
+    await tapKey(
+      tester,
+      MessageSummaryGroupKeys.unfoldFor(MessageSummaryViewKeys.sentTitle),
+    );
 
     await tapKey(tester, MessageSummaryViewKeys.markNotSentFor(mina));
 
@@ -87,6 +91,22 @@ void main() {
         find.byKey(MessageSummaryViewKeys.sentFor(mark)),
       ].map((finder) => finder.evaluate().length),
       [1, 0, 1],
+    );
+  });
+
+  testWidgets('finishing closes the screen', (tester) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+    ];
+    await harness.open(tester, persons: {mina});
+    await tapKey(tester, MessageComposeViewKeys.startButton);
+    await tapKey(tester, MessageQueueViewKeys.stopButton);
+
+    await tapKey(tester, MessageSummaryViewKeys.finishButton);
+
+    expect(
+      find.byKey(SendMessageScreenHarnessKeys.runAction).hitTestable(),
+      findsOneWidget,
     );
   });
 }

@@ -1,45 +1,127 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MessageSummaryGroup extends StatelessWidget {
+class MessageSummaryGroup extends StatefulWidget {
   final String title;
   final Key titleKey;
+  final Color dotColor;
   final List<Widget> rows;
   final Widget? action;
+  final bool isHighlighted;
+  final bool startsFolded;
 
   const MessageSummaryGroup({
     required this.title,
     required this.titleKey,
+    required this.dotColor,
     required this.rows,
+    this.isHighlighted = false,
+    this.startsFolded = false,
     this.action,
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
-    if (rows.isEmpty) return const SizedBox.shrink();
+  State<MessageSummaryGroup> createState() => _MessageSummaryGroupState();
+}
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(top: 16),
-          child: Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: Text(
-                  '$title (${rows.length})',
-                  key: titleKey,
-                  style: TextTheme.of(context).titleMedium,
+class _MessageSummaryGroupState extends State<MessageSummaryGroup> {
+  late bool _isFolded = widget.startsFolded;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.rows.isEmpty) return const SizedBox.shrink();
+
+    final textTheme = TextTheme.of(context);
+    final colorScheme = ColorScheme.of(context);
+    final header = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        spacing: 10,
+        children: [
+          SizedBox.square(
+            dimension: 10,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: widget.dotColor,
+                shape: const CircleBorder(),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              widget.title,
+              key: widget.titleKey,
+              style: textTheme.titleMedium,
+            ),
+          ),
+          Text(
+            widget.rows.length.inArabicDigits,
+            key: MessageSummaryGroupKeys.countFor(widget.titleKey),
+            style: textTheme.titleMedium,
+          ),
+          if (widget.startsFolded) ...[
+            if (_isFolded)
+              Text(
+                'عرض وتصحيح',
+                style: textTheme.labelLarge?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              ?action,
-            ],
-          ),
-        ),
-        ...rows,
-      ],
+            Icon(
+              _isFolded ? Symbols.expand_more : Symbols.expand_less,
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Card.filled(
+      color: colorScheme.surfaceContainerLowest,
+      margin: const EdgeInsetsDirectional.only(start: 12, end: 12, top: 12),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: widget.isHighlighted
+            ? BorderSide(color: colorScheme.primary, width: 2)
+            : BorderSide.none,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.startsFolded)
+            InkWell(
+              key: MessageSummaryGroupKeys.unfoldFor(widget.titleKey),
+              onTap: () => setState(() => _isFolded = !_isFolded),
+              child: header,
+            )
+          else
+            header,
+          if (!_isFolded) ...[
+            if (widget.action case final action?)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: 16,
+                  end: 16,
+                  bottom: 8,
+                ),
+                child: action,
+              ),
+            ...widget.rows,
+          ],
+        ],
+      ),
     );
   }
+}
+
+abstract final class MessageSummaryGroupKeys extends WidgetKeys {
+  static Key countFor(Key titleKey) =>
+      ValueKey((MessageSummaryGroupKeys, #countFor, titleKey));
+
+  static Key unfoldFor(Key titleKey) =>
+      ValueKey((MessageSummaryGroupKeys, #unfoldFor, titleKey));
 }

@@ -252,11 +252,13 @@ void main() {
         MessageSummaryViewKeys.sentTitle,
         MessageSummaryViewKeys.skippedTitle,
       ].map(
-        (key) => RegExp(
-          r'\d+',
-        ).firstMatch(tester.widget<Text>(find.byKey(key)).data ?? '')?[0],
+        (titleKey) => tester
+            .widget<Text>(
+              find.byKey(MessageSummaryGroupKeys.countFor(titleKey)),
+            )
+            .data,
       ),
-      ['$sentCount', '$skippedCount'],
+      [sentCount.inArabicDigits, skippedCount.inArabicDigits],
     );
   });
 
@@ -281,7 +283,7 @@ void main() {
   });
 
   testWidgets(
-    'tapping a person without a phone in the summary opens that person',
+    'adding a number in the summary opens that person for editing',
     (tester) async {
       harness.personsDAO.personsWithPhoneContacts = [
         mina.copyWith(contacts: [minaPhone]),
@@ -292,20 +294,13 @@ void main() {
       await openFirstChatThenSkipTheNext(tester);
 
       await tester.tap(
-        find.byKey(MessageSummaryViewKeys.withoutPhoneFor(peterWithoutPhone)),
+        find.byKey(MessageSummaryViewKeys.addPhoneFor(peterWithoutPhone)),
       );
       await tester.pumpAndSettle();
 
       expect(
         find
-            .byKey(
-              SendMessageScreenHarnessKeys.pageFor(
-                ViewPersonRoute(
-                  id: peterWithoutPhone.id,
-                  person: peterWithoutPhone,
-                ),
-              ),
-            )
+            .byKey(SendMessageScreenHarnessKeys.editPageFor(peterWithoutPhone))
             .hitTestable(),
         findsOneWidget,
       );
