@@ -67,26 +67,15 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
             state: sending,
           ),
 
-          MessageRunLoading() => Scaffold(
-            appBar: AppBar(title: Text(widget.action.label)),
-            body: const Center(child: CircularProgressIndicator()),
+          MessageRunLoading() => MessageRunLoadingView(
+            title: widget.action.label,
+            selectedCount: widget.persons.length,
           ),
 
-          MessageRunLoadFailure() => Scaffold(
-            appBar: AppBar(title: Text(widget.action.label)),
-            body: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  const Text('تعذر تحميل أرقام الهواتف'),
-                  FilledButton(
-                    onPressed: () => unawaited(_cubit.load()),
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ],
-              ),
-            ),
+          MessageRunLoadFailure() => MessageRunLoadFailureView(
+            title: widget.action.label,
+            selectedCount: widget.persons.length,
+            onRetry: () => unawaited(_cubit.load()),
           ),
 
           final MessageRunComposing composing => Scaffold(

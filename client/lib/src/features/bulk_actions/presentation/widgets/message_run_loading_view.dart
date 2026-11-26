@@ -1,0 +1,109 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MessageRunLoadingView extends StatelessWidget {
+  static const List<(double, double)> _cardBlocks = [
+    (18, 0.4),
+    (96, 1),
+    (14, 0.7),
+  ];
+  static const List<double> _rowBlockHeights = [52, 52];
+
+  final String title;
+  final int selectedCount;
+
+  const MessageRunLoadingView({
+    required this.title,
+    required this.selectedCount,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final colorScheme = ColorScheme.of(context);
+    final blockDecoration = ShapeDecoration(
+      color: colorScheme.secondaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    );
+
+    return Scaffold(
+      appBar: MessageRunAppBar(title: title, selectedCount: selectedCount),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        children: [
+          Row(
+            spacing: 12,
+            children: [
+              const SizedBox.square(
+                dimension: 28,
+                child: CircularProgressIndicator(),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'نجمع أرقام الهواتف…',
+                      style: textTheme.titleMedium,
+                    ),
+                    Text(
+                      'أرقام الأشخاص وأسرهم، لنعرف إلى من نرسل',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: colorScheme.surfaceContainerLowest,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 14,
+                    children: [
+                      for (final (height, widthFactor) in _cardBlocks)
+                        FractionallySizedBox(
+                          widthFactor: widthFactor,
+                          child: SizedBox(
+                            height: height,
+                            child: DecoratedBox(decoration: blockDecoration),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          ExcludeSemantics(
+            child: Column(
+              spacing: 10,
+              children: [
+                for (final height in _rowBlockHeights)
+                  SizedBox(
+                    height: height,
+                    width: double.infinity,
+                    child: DecoratedBox(decoration: blockDecoration),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
