@@ -313,4 +313,9 @@ extension ChurchAdminTheming on ThemeData {
   ButtonStyle get largeFilledButtonStyle => filledButtonTheme.style!.copyWith(
     textStyle: WidgetStateProperty.all(textTheme.titleLarge),
   );
+
+  ButtonStyle get primaryContainerFilledButtonStyle => FilledButton.styleFrom(
+    backgroundColor: colorScheme.primaryContainer,
+    foregroundColor: colorScheme.onPrimaryContainer,
+  );
 }
