@@ -88,13 +88,15 @@ class MessageRunCubitFixture {
     required List<Recipient> recipients,
     int currentIndex = 0,
     bool opensNextChatOnReturn = false,
-  }) => MessageRunSending(
-    recipients: [
-      for (final recipient in recipients) recipient.withMessageFrom(template),
-    ],
-    currentIndex: currentIndex,
-    opensNextChatOnReturn: opensNextChatOnReturn,
-  );
+  }) =>
+      (MessageRunComposing(
+                    recipients: recipients,
+                    opensNextChatOnReturn: opensNextChatOnReturn,
+                  )
+                  .withMessagesFrom(template)
+                  .firstRemainingOrPassEnded(isResumedPass: false)
+              as MessageRunSending)
+          .copyWith(currentIndex: currentIndex);
 
   Future<bool> launchingChatWith(Person person, PhoneContact contact) =>
       launcher.launchWhatsappChat(

@@ -11,6 +11,7 @@ import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/fake_persons_dao.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_database_service.dart';
+import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_launcher_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../utils.dart';
@@ -44,6 +45,14 @@ class SendMessageScreenHarness {
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
       analyticsServiceProvider.overrideWithValue(
         AnalyticsService([analytics], FakeLoggingService()),
+      ),
+      imageUrlCacheServiceProvider.overrideWithValue(
+        MockImageUrlCacheService(),
+      ),
+      viewableObjectServiceProvider.overrideWith(
+        (_) => ViewableObjectService(
+          router: KaiselRouter<AppRoute>(initial: const HomeScreenRoute()),
+        ),
       ),
     ]);
     addTearDown(defaultTearDown);

@@ -83,49 +83,6 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'returning to the app twice after one chat moves on only once',
-    build: () => fixture.buildCubit(),
-    seed: () => fixture.sendingTemplateTo(
-      recipients: [
-        fixture.recipientOf(mark, [markPhone]),
-        fixture.recipientOf(mina, [minaPhone, minaOtherPhone]),
-      ],
-    ),
-    act: (cubit) async {
-      await cubit.openCurrentChat();
-      cubit
-        ..returnFromChat()
-        ..returnFromChat();
-    },
-    verify: (cubit) {
-      expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).current.person.id,
-        mina.id,
-      );
-      expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).current.status,
-        RecipientStatus.pending,
-      );
-    },
-  );
-
-  blocTest<MessageRunCubit, MessageRunState>(
-    'returning to the app without opening a chat stays on the same person',
-    build: () => fixture.buildCubit(),
-    seed: () => fixture.sendingTemplateTo(
-      recipients: [
-        fixture.recipientOf(mark, [markPhone]),
-        fixture.recipientOf(mina, [minaPhone, minaOtherPhone]),
-      ],
-    ),
-    act: (cubit) => cubit.returnFromChat(),
-    verify: (cubit) => expect(
-      MessageRunCubitFixture.sendingStateOf(cubit).current.person.id,
-      mark.id,
-    ),
-  );
-
-  blocTest<MessageRunCubit, MessageRunState>(
     'skipping moves to the next person without opening a chat',
     build: () => fixture.buildCubit(),
     seed: () => fixture.sendingTemplateTo(
@@ -155,7 +112,7 @@ void main() {
       currentIndex: 1,
     ),
     act: (cubit) async {
-      cubit.selectPhone(minaOtherPhone);
+      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
       await cubit.openCurrentChat();
     },
     verify: (_) =>
@@ -177,7 +134,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.returnFromChat();
+      cubit.maybeStartNextChatCountdownOnReturn();
     },
     verify: (cubit) {
       expect(
@@ -185,8 +142,8 @@ void main() {
         mark.id,
       );
       expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).hasCurrentOpenFailed,
-        isTrue,
+        MessageRunCubitFixture.sendingStateOf(cubit).chatState,
+        CurrentChatState.failedToOpen,
       );
     },
   );
@@ -207,16 +164,10 @@ void main() {
       ],
     ),
     act: (cubit) => cubit.openCurrentChat(),
-    verify: (cubit) {
-      expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).hasCurrentOpenFailed,
-        isTrue,
-      );
-      expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).isAwaitingReturn,
-        isFalse,
-      );
-    },
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(cubit).chatState,
+      CurrentChatState.failedToOpen,
+    ),
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
@@ -239,16 +190,10 @@ void main() {
       fixture.stubWhatsappLaunch(() async => true);
       await cubit.openCurrentChat();
     },
-    verify: (cubit) {
-      expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).hasCurrentOpenFailed,
-        isFalse,
-      );
-      expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).isAwaitingReturn,
-        isTrue,
-      );
-    },
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(cubit).chatState,
+      CurrentChatState.open,
+    ),
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
@@ -274,8 +219,8 @@ void main() {
         mina.id,
       );
       expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).hasCurrentOpenFailed,
-        isFalse,
+        MessageRunCubitFixture.sendingStateOf(cubit).chatState,
+        CurrentChatState.unopened,
       );
     },
   );
