@@ -1,0 +1,66 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../material_ui_test_app.dart';
+
+void main() {
+  const phone = PhoneContact(id: 'c1', phone: '01000000001');
+  final mina = Person(id: 'p1', name: 'مينا عادل', contacts: const [phone]);
+
+  Future<void> pumpEditor(
+    WidgetTester tester, {
+    required Recipient recipient,
+    bool isLocked = false,
+  }) => tester.pumpWidget(
+    MaterialUiTestApp.withThemeAndLocale(
+      child: RecipientMessageEditor(
+        recipient: recipient,
+        isLocked: isLocked,
+        showsHint: true,
+        onChanged: (_) {},
+      ),
+    ),
+  );
+
+  testWidgets('tapping the message opens it for editing', (tester) async {
+    await pumpEditor(
+      tester,
+      recipient: Recipient.of(mina).copyWith(message: 'كل سنة وانت طيب'),
+    );
+
+    await tester.tap(find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(RecipientMessageEditorKeys.fieldFor(mina)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a locked message does not open for editing', (tester) async {
+    await pumpEditor(
+      tester,
+      recipient: Recipient.of(mina).copyWith(message: 'كل سنة وانت طيب'),
+      isLocked: true,
+    );
+
+    await tester.tap(find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(RecipientMessageEditorKeys.fieldFor(mina)), findsNothing);
+  });
+
+  testWidgets('an edited message says it was changed for that person only', (
+    tester,
+  ) async {
+    final recipient = Recipient.of(mina).withEditedMessage('مساء الخير');
+
+    await pumpEditor(tester, recipient: recipient);
+
+    expect(
+      tester.widget<Text>(find.byKey(RecipientMessageEditorKeys.hint)).data,
+      'عُدّلت لـ${recipient.firstName} فقط — المس للتعديل',
+    );
+  });
+}

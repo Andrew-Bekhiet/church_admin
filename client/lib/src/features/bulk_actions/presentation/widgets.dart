@@ -7,6 +7,7 @@ export 'widgets/message_summary_view.dart';
 export 'widgets/next_chat_countdown_strip.dart';
 export 'widgets/opens_next_chat_on_return_checkbox_tile.dart';
 export 'widgets/recipient_avatar.dart';
+export 'widgets/recipient_message_editor.dart';
 export 'widgets/recipient_phone_sheet.dart';
 export 'widgets/recipient_phone_tile.dart';
 export 'widgets/recipient_status_bar.dart';
