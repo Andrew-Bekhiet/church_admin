@@ -2,23 +2,35 @@ import 'package:material_ui/material_ui.dart';
 
 class MessageBubble extends StatelessWidget {
   final Widget child;
+  final bool isDimmed;
 
-  const MessageBubble({required this.child, super.key});
+  const MessageBubble({required this.child, this.isDimmed = false, super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colorScheme = ColorScheme.of(context);
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLowest,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
+      decoration: ShapeDecoration(
+        color: isDimmed
+            ? colorScheme.surfaceContainerHighest
+            : colorScheme.surfaceContainerLowest,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadiusDirectional.only(
+            topStart: Radius.circular(14),
+            topEnd: Radius.circular(14),
+            bottomStart: Radius.circular(4),
+            bottomEnd: Radius.circular(14),
+          ),
+        ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: DefaultTextStyle.merge(
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurface,
+          style: TextTheme.of(context).bodyLarge?.copyWith(
+            color: isDimmed
+                ? colorScheme.onSurfaceVariant
+                : colorScheme.onSurface,
           ),
           child: child,
         ),
