@@ -40,88 +40,95 @@ class MessageQueueView extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     final upNext = state.remainingAfterCurrent.toList();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          TextButton.icon(
-            key: MessageQueueViewKeys.stopButton,
-            style: TextButton.styleFrom(
-              foregroundColor: colorScheme.onSurface,
-              iconColor: colorScheme.onSurface,
-            ),
-            icon: const Icon(Symbols.stop),
-            label: const Text('إيقاف'),
-            onPressed: onStop,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsetsDirectional.only(
-                start: 16,
-                end: 16,
-                top: 4,
-                bottom: 12,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onStop();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(title),
+          actions: [
+            TextButton.icon(
+              key: MessageQueueViewKeys.stopButton,
+              style: TextButton.styleFrom(
+                foregroundColor: colorScheme.onSurface,
+                iconColor: colorScheme.onSurface,
               ),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: PassProgress(state: state),
-                ),
-                SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                  secondary: const Icon(Symbols.bolt),
-                  title: Text(
-                    'افتح التالية تلقائيًا عند رجوعي',
-                    style: textTheme.titleSmall,
-                  ),
-                  value: state.opensNextChatOnReturn,
-                  onChanged: onOpensNextChatOnReturnChanged,
-                ),
-                CurrentRecipientCard(
-                  recipient: state.current,
-                  chatState: state.chatState,
-                  onEditMessage: onEditMessage,
-                  onSelectPhone: onSelectPhone,
-                ),
-                if (upNext.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 4,
-                      end: 4,
-                      top: 10,
-                    ),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'التالي: ',
-                            style: textTheme.labelLarge,
-                          ),
-                          TextSpan(text: _upNextNames(upNext)),
-                        ],
-                      ),
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-              ],
+              icon: const Icon(Symbols.stop),
+              label: const Text('إيقاف'),
+              onPressed: onStop,
             ),
-          ),
-          MessageQueueBottomBar(
-            state: state,
-            channelIcon: channelIcon,
-            onOpenChat: onOpenChat,
-            onSkip: onSkip,
-            onConfirmSent: onConfirmSent,
-            onMarkNotSent: onMarkNotSent,
-            onCancelNextChatCountdown: onCancelNextChatCountdown,
-          ),
-        ],
+          ],
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsetsDirectional.only(
+                  start: 16,
+                  end: 16,
+                  top: 4,
+                  bottom: 12,
+                ),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: PassProgress(state: state),
+                  ),
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    secondary: const Icon(Symbols.bolt),
+                    title: Text(
+                      'افتح التالية تلقائيًا عند رجوعي',
+                      style: textTheme.titleSmall,
+                    ),
+                    value: state.opensNextChatOnReturn,
+                    onChanged: onOpensNextChatOnReturnChanged,
+                  ),
+                  CurrentRecipientCard(
+                    recipient: state.current,
+                    chatState: state.chatState,
+                    onEditMessage: onEditMessage,
+                    onSelectPhone: onSelectPhone,
+                  ),
+                  if (upNext.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 4,
+                        end: 4,
+                        top: 10,
+                      ),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'التالي: ',
+                              style: textTheme.labelLarge,
+                            ),
+                            TextSpan(text: _upNextNames(upNext)),
+                          ],
+                        ),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            MessageQueueBottomBar(
+              state: state,
+              channelIcon: channelIcon,
+              onOpenChat: onOpenChat,
+              onSkip: onSkip,
+              onConfirmSent: onConfirmSent,
+              onMarkNotSent: onMarkNotSent,
+              onCancelNextChatCountdown: onCancelNextChatCountdown,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -75,6 +75,32 @@ void main() {
     );
   });
 
+  testWidgets('the queue offers no back button, only stopping', (
+    tester,
+  ) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+    ];
+    await harness.open(tester, persons: {mina});
+    await start(tester);
+
+    expect(find.byType(BackButton), findsNothing);
+  });
+
+  testWidgets('going back from the queue stops the pass', (tester) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+      mark.copyWith(contacts: [markPhone]),
+    ];
+    await harness.open(tester, persons: {mina, mark});
+    await start(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(MessageSummaryViewKeys.remainingTitle), findsOneWidget);
+  });
+
   testWidgets('answering sent shows the next person', (tester) async {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
