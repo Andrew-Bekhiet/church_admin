@@ -1,3 +1,4 @@
+export 'widgets/current_recipient_card.dart';
 export 'widgets/list_selection_bar.dart';
 export 'widgets/message_bubble.dart';
 export 'widgets/message_compose_view.dart';
