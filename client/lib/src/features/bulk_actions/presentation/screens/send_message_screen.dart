@@ -78,12 +78,14 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
             onRetry: () => unawaited(_cubit.load()),
           ),
 
-          final MessageRunComposing composing => Scaffold(
-            appBar: AppBar(title: Text(widget.action.label)),
-            body: MessageComposeView(
-              state: composing,
-              templateController: _templateController,
-            ),
+          final MessageRunComposing composing => MessageComposeView(
+            title: widget.action.label,
+            state: composing,
+            templateController: _templateController,
+            startsFromLastSentText: _cubit.hasLastSentText,
+            onOpensNextChatOnReturnChanged: (isEnabled) =>
+                _cubit.setOpensNextChatOnReturn(isEnabled: isEnabled),
+            onStart: _cubit.saveTextAndStart,
           ),
 
           final MessageRunPassEnded passEnded => Scaffold(
