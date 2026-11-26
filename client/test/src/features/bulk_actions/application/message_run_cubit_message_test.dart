@@ -66,6 +66,25 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
+    'editing the message marks only that person’s message as edited',
+    build: () => fixture.buildCubit(),
+    seed: () => fixture.sendingTemplateTo(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]),
+        fixture.recipientOf(mina, [minaPhone]),
+      ],
+    ),
+    act: (cubit) =>
+        cubit.editCurrentMessageUnlessChatOpened('مساء الخير يا مارك'),
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(
+        cubit,
+      ).recipients.map((recipient) => recipient.isMessageEdited),
+      [true, false],
+    ),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
     'the message of an opened chat cannot be edited',
     build: () => fixture.buildCubit(),
     seed: () => MessageRunComposing(
