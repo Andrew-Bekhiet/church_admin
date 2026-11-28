@@ -264,9 +264,13 @@ class MessageRunCubit extends Cubit<MessageRunState> {
         return;
       }
 
-      confirmSentAndShowNextOrEndPassIfChatOpened();
-      unawaited(openCurrentChat());
+      _confirmSentAndOpenNextChat();
     }
+  }
+
+  void _confirmSentAndOpenNextChat() {
+    confirmSentAndShowNextOrEndPassIfChatOpened();
+    unawaited(openCurrentChat());
   }
 
   MessageRunSending? _sendingIfChatStillCurrent(
