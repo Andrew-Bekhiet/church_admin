@@ -180,6 +180,25 @@ void main() {
     verifyChatNeverOpenedWith(markPhone);
   });
 
+  testWidgets('typing in the message without touching it stops the '
+      'countdown', (tester) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+      mark.copyWith(contacts: [markPhone]),
+    ];
+    await harness.open(tester, persons: {mina, mark});
+    await start(tester, opensNextChat: true);
+    await openChatAndReturn(tester);
+
+    await tester.enterText(
+      find.byKey(MessageQueueViewKeys.messageFieldFor(mark)),
+      'مساء الخير يا مارك',
+    );
+    await tester.pump(MessageRunCubit.nextChatDelay);
+
+    verifyChatNeverOpenedWith(markPhone);
+  });
+
   testWidgets('opening the number picker stops the countdown', (tester) async {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),

@@ -92,7 +92,9 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
               onMarkNotSent: _cubit.markNotSentIfSent,
               onCancelNextChatCountdown: _cubit.cancelNextChatCountdown,
               onSelectPhone: _cubit.selectPhone,
-              onEditMessage: _cubit.editCurrentMessageUnlessChatOpened,
+              onEditMessage: (message) => _cubit
+                ..cancelNextChatCountdown()
+                ..editCurrentMessageUnlessChatOpened(message),
               onStop: _cubit.stop,
               onSkip: _cubit.skipCurrent,
               onOpenChat: () => unawaited(_cubit.openCurrentChat()),
