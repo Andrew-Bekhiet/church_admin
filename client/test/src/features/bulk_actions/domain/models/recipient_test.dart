@@ -115,6 +115,18 @@ void main() {
     );
   });
 
+  test('an unlabelled family number is labelled with the role alone', () {
+    final recipient = Recipient.of(
+      personWith(
+        familyContacts: [
+          const FamilyPhoneContact(contact: familyPhone, role: fatherType),
+        ],
+      ),
+    );
+
+    expect(recipient.labelWithRelativeRoleOf(familyPhone), fatherType.name);
+  });
+
   test('a number shared with the family keeps the person’s own label', () {
     const labelledPhone = PhoneContact(
       id: 'c5',
