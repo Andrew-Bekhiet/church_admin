@@ -20,15 +20,6 @@ void main() {
       expect(permissions.validated(), const PermissionsSet.empty());
     });
 
-    test('a user holding only the old maintenance permission name holds '
-        'app maintenance', () {
-      final permissions = PermissionsSet.parse({
-        UserPermission.maintenanceNotifications.name,
-      });
-
-      expect(permissions, {UserPermission.appMaintenance});
-    });
-
     test('held permissions are grouped by section in the order the app lists '
         'them, leaving out account approval', () {
       const permissions = PermissionsSet.fromSet({

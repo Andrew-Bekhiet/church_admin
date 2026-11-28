@@ -7,10 +7,7 @@ const studyYearRollWebhookSecret = defineSecret(
   "STUDY_YEAR_ROLL_WEBHOOK_SECRET",
 );
 
-const APP_MAINTENANCE_PERMISSION_NAMES = [
-  "appMaintenance",
-  "maintenanceNotifications",
-];
+const APP_MAINTENANCE_PERMISSION_NAME = "appMaintenance";
 
 const NON_USER_SENDER_UID = "LOCAL_NOTIFICATION_SENDER_UID";
 
@@ -71,7 +68,7 @@ export const notifyStudyYearRollFailure = https.onRequest(
 
       const { targetCount, deliveryErrors } =
         await sendPushToHoldersOfAnyPermissionAndPruneUnregistered({
-          permissions: APP_MAINTENANCE_PERMISSION_NAMES,
+          permissions: [APP_MAINTENANCE_PERMISSION_NAME],
           buildPayload: () => ({
             notification: {
               title: "تنبيه صيانة",

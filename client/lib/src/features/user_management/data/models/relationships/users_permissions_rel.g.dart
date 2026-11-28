@@ -87,6 +87,5 @@ const _$UserPermissionEnumMap = {
   UserPermission.changeDataChecks: 'changeDataChecks',
   UserPermission.manageFingerprintIds: 'manageFingerprintIds',
   UserPermission.appMaintenance: 'appMaintenance',
-  UserPermission.maintenanceNotifications: 'maintenanceNotifications',
   UserPermission.screenCaptureNotifications: 'screenCaptureNotifications',
 };
