@@ -17,27 +17,6 @@ void main() {
       newAdminOn: const [],
     );
 
-    test(
-      'taking app maintenance away revokes both of its permission names',
-      () {
-        final helper = helperFor(
-          oldPermissions: {
-            UserPermission.approved,
-            UserPermission.appMaintenance,
-          },
-          newPermissions: {UserPermission.approved},
-        );
-
-        expect(
-          helper.variables.permissionsToDelete,
-          unorderedEquals([
-            UserPermission.appMaintenance.name,
-            UserPermission.maintenanceNotifications.name,
-          ]),
-        );
-      },
-    );
-
     test('granting app maintenance writes only its current name', () {
       final helper = helperFor(
         oldPermissions: {UserPermission.approved},

@@ -55,19 +55,13 @@ enum UserPermission implements LabeledEnum {
     label: 'صيانة التطبيق',
     icon: Symbols.build,
   ),
-  maintenanceNotifications(
-    label: 'استلام إشعارات الصيانة (الاسم القديم لصيانة التطبيق)',
-    icon: Symbols.build,
-  ),
   screenCaptureNotifications(
     label: 'استلام إشعارات تصوير الشاشة',
     icon: Symbols.screenshot_monitor,
   );
 
   static const Map<UserPermission, UserPermission> _legacyPermissionsRenamedTo =
-      {
-        UserPermission.maintenanceNotifications: UserPermission.appMaintenance,
-      };
+      {};
 
   static UserPermission byName(String value) => values.byName(value);
 
