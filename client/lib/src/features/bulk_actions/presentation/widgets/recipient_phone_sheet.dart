@@ -47,7 +47,7 @@ class RecipientPhoneSheet extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(bottom: 24),
       child: RadioGroup<PhoneContact>(
         groupValue: recipient.selectedPhone,
-        onChanged: (phone) => Navigator.of(context).pop(phone),
+        onChanged: Navigator.of(context).pop,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
