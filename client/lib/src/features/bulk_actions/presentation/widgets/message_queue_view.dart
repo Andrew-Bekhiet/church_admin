@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 class MessageQueueView extends StatelessWidget {
   static const int _upNextNamesShown = 2;
+  static const int _largestCountTakingPlural = 10;
 
   final String title;
   final Widget channelIcon;
@@ -102,6 +103,7 @@ class MessageQueueView extends StatelessWidget {
                         top: 10,
                       ),
                       child: Text.rich(
+                        key: MessageQueueViewKeys.upNext,
                         TextSpan(
                           children: [
                             TextSpan(
@@ -141,12 +143,18 @@ class MessageQueueView extends StatelessWidget {
         .join('، ');
     final othersCount = upNext.length - _upNextNamesShown;
 
-    return othersCount > 0
-        ? '$shownNames و${othersCount.inArabicDigits} آخرين'
-        : shownNames;
+    return switch (othersCount) {
+      <= 0 => shownNames,
+      1 => '$shownNames وآخر',
+      2 => '$shownNames وآخران',
+      <= _largestCountTakingPlural =>
+        '$shownNames و${othersCount.inArabicDigits} آخرين',
+      _ => '$shownNames و${othersCount.inArabicDigits} آخر',
+    };
   }
 }
 
 abstract final class MessageQueueViewKeys extends WidgetKeys {
   static const Key stopButton = ValueKey((MessageQueueViewKeys, #stopButton));
+  static const Key upNext = ValueKey((MessageQueueViewKeys, #upNext));
 }
