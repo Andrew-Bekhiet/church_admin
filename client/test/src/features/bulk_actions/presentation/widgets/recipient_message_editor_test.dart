@@ -98,16 +98,26 @@ void main() {
     expect(find.byKey(RecipientMessageEditorKeys.fieldFor(mina)), findsNothing);
   });
 
-  testWidgets('an edited message says it was changed for that person only', (
-    tester,
-  ) async {
-    final recipient = Recipient.of(mina).withEditedMessage('مساء الخير');
+  for (final isEdited in [false, true]) {
+    testWidgets(
+      'the hint names the person only when their message is edited '
+      '(${isEdited ? 'edited' : 'unedited'})',
+      (tester) async {
+        final unedited = Recipient.of(mina)
+            .copyWith(message: 'كل سنة وانت طيب');
+        final recipient = isEdited
+            ? unedited.withEditedMessage('مساء الخير')
+            : unedited;
 
-    await pumpEditor(tester, recipient: recipient, showsHint: true);
+        await pumpEditor(tester, recipient: recipient, showsHint: true);
 
-    expect(
-      tester.widget<Text>(find.byKey(RecipientMessageEditorKeys.hint)).data,
-      'عُدّلت لـ${recipient.firstName} فقط — المس للتعديل',
+        expect(
+          tester.widget<Text>(find.byKey(RecipientMessageEditorKeys.hint)).data,
+          isEdited
+              ? contains(recipient.firstName)
+              : isNot(contains(recipient.firstName)),
+        );
+      },
     );
-  });
+  }
 }

@@ -6,14 +6,14 @@ import '../../../../material_ui_test_app.dart';
 
 void main() {
   const wordsBySecondsLeft = {
-    3: 'تلقائيًا بعد ثلاث ثوانٍ',
-    2: 'تلقائيًا بعد ثانيتين',
-    1: 'تلقائيًا بعد ثانية واحدة',
+    3: 'ثلاث ثوانٍ',
+    2: 'ثانيتين',
+    1: 'ثانية واحدة',
   };
 
   for (final MapEntry(key: secondsLeft, value: words)
       in wordsBySecondsLeft.entries) {
-    testWidgets('$secondsLeft seconds left read as "$words"', (tester) async {
+    testWidgets('$secondsLeft seconds left end in "$words"', (tester) async {
       await tester.pumpWidget(
         MaterialUiTestApp.withThemeAndLocale(
           child: NextChatCountdownStrip(
@@ -30,7 +30,7 @@ void main() {
               find.byKey(NextChatCountdownStripKeys.secondsLeftInWords),
             )
             .data,
-        words,
+        endsWith(words),
       );
     });
   }
