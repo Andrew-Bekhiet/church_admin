@@ -47,9 +47,11 @@ void main() {
   String? currentName(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(CurrentRecipientCardKeys.name)).data;
 
-  String? secondsLeftInWords(WidgetTester tester) => tester
-      .widget<Text>(find.byKey(NextChatCountdownStripKeys.secondsLeftInWords))
-      .data;
+  int secondsLeft(WidgetTester tester) => tester
+      .widget<NextChatCountdownStrip>(
+        find.byKey(MessageQueueBottomBarKeys.countdown),
+      )
+      .secondsLeft;
 
   void stubWhatsappLaunch(Future<bool> Function() launch) => when(
     () => harness.launcher.launchWhatsappChat(any(), text: any(named: 'text')),
@@ -161,7 +163,9 @@ void main() {
     });
   }
 
-  testWidgets('the countdown says in words how long is left', (tester) async {
+  testWidgets('the countdown counts the seconds down to the next chat', (
+    tester,
+  ) async {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
       mark.copyWith(contacts: [markPhone]),
@@ -170,21 +174,17 @@ void main() {
     await start(tester, opensNextChat: true);
 
     await openChatAndReturn(tester);
-    final atStart = secondsLeftInWords(tester);
+    final atStart = secondsLeft(tester);
     await tester.pump(
       MessageRunCubit.nextChatDelay - const Duration(seconds: 2),
     );
-    final twoSecondsLeft = secondsLeftInWords(tester);
+    final twoSecondsLeft = secondsLeft(tester);
     await tester.pump(const Duration(seconds: 1));
-    final oneSecondLeft = secondsLeftInWords(tester);
+    final oneSecondLeft = secondsLeft(tester);
 
     expect(
       [atStart, twoSecondsLeft, oneSecondLeft],
-      [
-        'تلقائيًا بعد ثلاث ثوانٍ',
-        'تلقائيًا بعد ثانيتين',
-        'تلقائيًا بعد ثانية واحدة',
-      ],
+      [MessageRunCubit.nextChatDelay.inSeconds, 2, 1],
     );
   });
 
