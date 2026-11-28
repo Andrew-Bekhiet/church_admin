@@ -78,7 +78,8 @@ class RecipientPhoneSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (recipient.labelOf(phone) case final label?)
+                        if (recipient.labelWithRelativeRoleOf(phone)
+                            case final label?)
                           Text(
                             label,
                             style: textTheme.bodySmall?.copyWith(

@@ -110,7 +110,7 @@ void main() {
     );
 
     expect(
-      recipient.labelOf(labelledFamilyPhone),
+      recipient.labelWithRelativeRoleOf(labelledFamilyPhone),
       '${fatherType.name} · ${labelledFamilyPhone.label}',
     );
   });
@@ -133,6 +133,9 @@ void main() {
       ),
     );
 
-    expect(recipient.labelOf(labelledPhone), labelledPhone.label);
+    expect(
+      recipient.labelWithRelativeRoleOf(labelledPhone),
+      labelledPhone.label,
+    );
   });
 }

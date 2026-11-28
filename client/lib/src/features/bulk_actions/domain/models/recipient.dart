@@ -75,13 +75,14 @@ class Recipient with Equatable {
   bool isOwnPhone(PhoneContact phone) =>
       person.contacts.any((own) => own.phone == phone.phone);
 
-  String? labelOf(PhoneContact phone) {
-    final family = person.familyContacts.firstWhereOrNull(
-      (familyContact) => familyContact.contact.phone == phone.phone,
+  String? labelWithRelativeRoleOf(PhoneContact phone) {
+    final familyContact = person.familyContacts.firstWhereOrNull(
+      (relative) => relative.contact.phone == phone.phone,
     );
-    if (family == null || isOwnPhone(phone)) return phone.label;
+    final isRelativesOnlyPhone = familyContact != null && !isOwnPhone(phone);
+    if (!isRelativesOnlyPhone) return phone.label;
 
-    return [family.role.name, ?phone.label].join(' · ');
+    return [familyContact.role.name, ?phone.label].join(' · ');
   }
 
   Recipient withMessageFrom(MessageTemplate template) =>
