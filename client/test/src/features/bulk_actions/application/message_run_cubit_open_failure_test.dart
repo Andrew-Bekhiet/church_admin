@@ -51,10 +51,11 @@ void main() {
       await cubit.openCurrentChat();
       cubit.skipCurrentUnlessChatOpened();
     },
-    verify: (cubit) => expect(
-      MessageRunCubitFixture.sendingStateOf(cubit).recipients.first.status,
-      RecipientStatus.openFailed,
-    ),
+    verify: (cubit) {
+      final state = MessageRunCubitFixture.sendingStateOf(cubit);
+      expect(state.current.person.id, mina.id);
+      expect(state.recipients.first.status, RecipientStatus.openFailed);
+    },
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
