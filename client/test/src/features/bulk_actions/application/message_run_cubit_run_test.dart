@@ -112,11 +112,29 @@ void main() {
       currentIndex: 1,
     ),
     act: (cubit) async {
-      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
+      cubit.selectPhoneIfCurrentRecipientsUnlessChatOpened(minaOtherPhone);
       await cubit.openCurrentChat();
     },
     verify: (_) =>
         fixture.verifyOnlyChatsOpenedInOrder([(mina, minaOtherPhone)]),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'a number picked for someone who is no longer current is ignored',
+    build: () => fixture.buildCubit(),
+    seed: () => fixture.sendingTemplateTo(
+      recipients: [
+        fixture.recipientOf(mina, [minaPhone, minaOtherPhone]),
+        fixture.recipientOf(mark, [markPhone]),
+      ],
+      currentIndex: 1,
+    ),
+    act: (cubit) =>
+        cubit.selectPhoneIfCurrentRecipientsUnlessChatOpened(minaOtherPhone),
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(cubit).current.selectedPhone,
+      markPhone,
+    ),
   );
 
   blocTest<MessageRunCubit, MessageRunState>(

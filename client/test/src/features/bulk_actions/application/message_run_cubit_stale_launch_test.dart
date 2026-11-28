@@ -102,7 +102,7 @@ void main() {
     act: (cubit) async {
       final gate = fixture.holdWhatsappLaunches();
       final opening = cubit.openCurrentChat();
-      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
+      cubit.selectPhoneIfCurrentRecipientsUnlessChatOpened(minaOtherPhone);
       gate.complete(true);
       await opening;
     },

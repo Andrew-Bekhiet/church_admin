@@ -107,10 +107,11 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void selectPhoneUnlessChatOpened(PhoneContact contact) {
+  void selectPhoneIfCurrentRecipientsUnlessChatOpened(PhoneContact contact) {
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
-            final sending) {
+            final sending
+        when sending.current.phones.contains(contact)) {
       emit(
         sending
             .withCurrent(sending.current.copyWith(selectedPhone: contact))
