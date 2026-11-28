@@ -110,16 +110,51 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'answering before the chat was opened changes nothing',
-    build: () => fixture.buildCubit(),
+    'answering sent after a failed open changes nothing',
+    build: () {
+      fixture.stubWhatsappLaunch(() async => false);
+
+      return fixture.buildCubit();
+    },
     seed: () => fixture.sendingTemplateTo(
       recipients: [
         fixture.recipientOf(mark, [markPhone]),
         fixture.recipientOf(mina, [minaPhone]),
       ],
     ),
-    act: (cubit) => cubit.markNotSentAndShowNextOrEndPassIfChatOpened(),
-    expect: () => <MessageRunState>[],
+    act: (cubit) async {
+      await cubit.openCurrentChat();
+      cubit.confirmSentAndShowNextOrEndPassIfChatOpened();
+    },
+    verify: (cubit) {
+      final current = MessageRunCubitFixture.sendingStateOf(cubit).current;
+      expect(current.person.id, mark.id);
+      expect(current.status, RecipientStatus.openFailed);
+    },
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'answering not sent after a failed open changes nothing',
+    build: () {
+      fixture.stubWhatsappLaunch(() async => false);
+
+      return fixture.buildCubit();
+    },
+    seed: () => fixture.sendingTemplateTo(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]),
+        fixture.recipientOf(mina, [minaPhone]),
+      ],
+    ),
+    act: (cubit) async {
+      await cubit.openCurrentChat();
+      cubit.markNotSentAndShowNextOrEndPassIfChatOpened();
+    },
+    verify: (cubit) {
+      final current = MessageRunCubitFixture.sendingStateOf(cubit).current;
+      expect(current.person.id, mark.id);
+      expect(current.status, RecipientStatus.openFailed);
+    },
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
