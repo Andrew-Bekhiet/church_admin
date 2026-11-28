@@ -173,10 +173,12 @@ class MessageSummaryView extends StatelessWidget {
               ),
             ),
             MessageRunBottomBar(
-              child: FilledButton.tonal(
+              child: FilledButton(
                 key: MessageSummaryViewKeys.finishButton,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
+                style: theme.primaryContainerFilledButtonStyle.copyWith(
+                  minimumSize: const WidgetStatePropertyAll(
+                    Size.fromHeight(48),
+                  ),
                 ),
                 onPressed: () => Navigator.of(context).pop(),
                 child: const Text('إنهاء'),
