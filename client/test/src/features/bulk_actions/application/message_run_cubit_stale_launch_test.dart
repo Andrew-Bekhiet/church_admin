@@ -36,6 +36,30 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
+    'an edit while WhatsApp is opening is not recorded as the sent message',
+    build: () => fixture.buildCubit(),
+    seed: () => fixture.sendingTemplateTo(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]),
+        fixture.recipientOf(mina, [minaPhone]),
+      ],
+    ),
+    act: (cubit) async {
+      final gate = fixture.holdWhatsappLaunches();
+      final opening = cubit.openCurrentChat();
+      cubit.editCurrentMessageUnlessChatOpened('مساء الخير يا مارك');
+      gate.complete(true);
+      await opening;
+    },
+    verify: (cubit) {
+      final state = MessageRunCubitFixture.sendingStateOf(cubit);
+      expect(state.current.status, RecipientStatus.sent);
+      expect(state.current.message, fixture.template.renderFor(mark));
+      fixture.verifyOnlyChatsOpenedInOrder([(mark, markPhone)]);
+    },
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
     'skipping while WhatsApp is opening keeps the next person current '
     'even on the same phone',
     build: () => fixture.buildCubit(),

@@ -135,20 +135,25 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       );
       if (_chatBeingOpened == chat) return;
 
+      final launchedMessage = sending.current.message;
       final bool isOpened;
 
       _chatBeingOpened = chat;
       try {
         isOpened = await _tryOpenChatLoggingErrors(
           selectedPhone,
-          sending.current.message,
+          launchedMessage,
         );
       } finally {
         if (_chatBeingOpened == chat) _chatBeingOpened = null;
       }
 
       if (_sendingIfChatStillCurrent(chat, selectedPhone) case final latest?) {
-        _recordChatOpening(latest, isOpened: isOpened);
+        _recordChatOpening(
+          latest,
+          isOpened: isOpened,
+          launchedMessage: launchedMessage,
+        );
       }
     }
   }
@@ -284,10 +289,13 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   void _recordChatOpening(
     MessageRunSending sending, {
     required bool isOpened,
+    required String launchedMessage,
   }) => emit(
     isOpened
         ? sending
-              .withCurrent(sending.current.asSent())
+              .withCurrent(
+                sending.current.copyWith(message: launchedMessage).asSent(),
+              )
               .copyWith(isAwaitingReturn: true)
         : sending.withCurrent(sending.current.asOpenFailed()),
   );
