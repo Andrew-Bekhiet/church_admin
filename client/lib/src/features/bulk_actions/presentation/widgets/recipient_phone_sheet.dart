@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RecipientPhoneSheet extends StatelessWidget {
@@ -26,12 +25,21 @@ class RecipientPhoneSheet extends StatelessWidget {
       (
         RecipientPhoneSheetKeys.ownHeading,
         'أرقامه',
-        recipient.phones.where(recipient.isOwnPhone).toList(),
+        [
+          for (final contact in recipient.ownContacts)
+            (phone: contact, label: contact.label),
+        ],
       ),
       (
         RecipientPhoneSheetKeys.familyHeading,
         'أسرته',
-        recipient.phones.whereNot(recipient.isOwnPhone).toList(),
+        [
+          for (final familyContact in recipient.familyContacts)
+            (
+              phone: familyContact.contact,
+              label: familyContact.maybeLabelledRole,
+            ),
+        ],
       ),
     ];
 
@@ -51,8 +59,8 @@ class RecipientPhoneSheet extends StatelessWidget {
                 style: textTheme.titleLarge,
               ),
             ),
-            for (final (headingKey, heading, phones) in groups)
-              if (phones.isNotEmpty) ...[
+            for (final (headingKey, heading, options) in groups)
+              if (options.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
                     start: 20,
@@ -67,7 +75,7 @@ class RecipientPhoneSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                for (final phone in phones)
+                for (final (:phone, :label) in options)
                   RadioListTile<PhoneContact>(
                     key: RecipientPhoneSheetKeys.optionFor(phone),
                     value: phone,
@@ -78,8 +86,7 @@ class RecipientPhoneSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (recipient.labelWithRelativeRoleOf(phone)
-                            case final label?)
+                        if (label != null)
                           Text(
                             label,
                             style: textTheme.bodySmall?.copyWith(

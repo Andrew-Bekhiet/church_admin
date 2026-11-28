@@ -27,7 +27,7 @@ class RecipientPhoneTile extends StatelessWidget {
     final canPick =
         recipient.phones.length > 1 && phase != CurrentRecipientPhase.chatOpen;
     final label = [
-      ?recipient.labelWithRelativeRoleOf(phone),
+      ?recipient.selectedPhoneLabel,
       if (hasOpenFailed) 'لم يُفتح',
     ].join(' · ');
     final accentColor = hasOpenFailed

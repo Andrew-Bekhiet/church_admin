@@ -89,7 +89,7 @@ void main() {
       ),
     );
 
-    expect(recipient.phones.where(recipient.isOwnPhone), [mainPhone]);
+    expect(recipient.ownContacts, [mainPhone]);
   });
 
   test('a family number is labelled with the relative’s role', () {
@@ -110,7 +110,7 @@ void main() {
     );
 
     expect(
-      recipient.labelWithRelativeRoleOf(labelledFamilyPhone),
+      recipient.selectedPhoneLabel,
       '${fatherType.name} · ${labelledFamilyPhone.label}',
     );
   });
@@ -124,7 +124,7 @@ void main() {
       ),
     );
 
-    expect(recipient.labelWithRelativeRoleOf(familyPhone), fatherType.name);
+    expect(recipient.selectedPhoneLabel, fatherType.name);
   });
 
   test('a number shared with the family keeps the person’s own label', () {
@@ -145,9 +145,6 @@ void main() {
       ),
     );
 
-    expect(
-      recipient.labelWithRelativeRoleOf(labelledPhone),
-      labelledPhone.label,
-    );
+    expect(recipient.selectedPhoneLabel, labelledPhone.label);
   });
 }
