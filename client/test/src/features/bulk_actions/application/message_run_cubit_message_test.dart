@@ -66,7 +66,7 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'editing the message marks only that person’s message as edited',
+    'editing the message marks only that person’s message as customized',
     build: () => fixture.buildCubit(),
     seed: () => fixture.sendingTemplateTo(
       recipients: [
@@ -79,7 +79,7 @@ void main() {
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(
         cubit,
-      ).recipients.map((recipient) => recipient.isMessageEdited),
+      ).recipients.map((recipient) => recipient.isMessageCustomized),
       [true, false],
     ),
   );

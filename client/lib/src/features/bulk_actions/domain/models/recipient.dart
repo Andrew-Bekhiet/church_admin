@@ -8,7 +8,7 @@ class Recipient with Equatable {
   final PhoneContact? selectedPhone;
   final RecipientStatus status;
   final String message;
-  final bool isMessageEdited;
+  final bool isMessageCustomized;
 
   bool get hasPhone => selectedPhone != null;
 
@@ -24,7 +24,7 @@ class Recipient with Equatable {
     selectedPhone,
     status,
     message,
-    isMessageEdited,
+    isMessageCustomized,
   ];
 
   const Recipient({
@@ -33,7 +33,7 @@ class Recipient with Equatable {
     required this.selectedPhone,
     this.status = RecipientStatus.pending,
     this.message = '',
-    this.isMessageEdited = false,
+    this.isMessageCustomized = false,
   });
 
   factory Recipient.of(Person person) {
@@ -62,14 +62,14 @@ class Recipient with Equatable {
     PhoneContact? selectedPhone,
     RecipientStatus? status,
     String? message,
-    bool? isMessageEdited,
+    bool? isMessageCustomized,
   }) => Recipient(
     person: person,
     phones: phones,
     selectedPhone: selectedPhone ?? this.selectedPhone,
     status: status ?? this.status,
     message: message ?? this.message,
-    isMessageEdited: isMessageEdited ?? this.isMessageEdited,
+    isMessageCustomized: isMessageCustomized ?? this.isMessageCustomized,
   );
 
   bool isOwnPhone(PhoneContact phone) =>
@@ -88,8 +88,8 @@ class Recipient with Equatable {
   Recipient withMessageFrom(MessageTemplate template) =>
       copyWith(message: template.renderFor(person));
 
-  Recipient withEditedMessage(String message) =>
-      copyWith(message: message, isMessageEdited: true);
+  Recipient withCustomizedMessage(String message) =>
+      copyWith(message: message, isMessageCustomized: true);
 
   Recipient asSent() => copyWith(status: RecipientStatus.sent);
 

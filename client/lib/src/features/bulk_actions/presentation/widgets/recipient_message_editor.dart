@@ -83,7 +83,7 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
               Icon(Symbols.edit, size: 16, color: hintStyle?.color),
               Expanded(
                 child: Text(
-                  recipient.isMessageEdited
+                  recipient.isMessageCustomized
                       ? 'عُدّلت لـ${recipient.firstName} فقط — المس للتعديل'
                       : 'المس الرسالة لتعديلها لهذا الشخص فقط',
                   key: RecipientMessageEditorKeys.hint,

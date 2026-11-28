@@ -118,7 +118,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   void editCurrentMessageUnlessChatOpened(String message) {
     if (state
         case MessageRunSending(isAwaitingReturn: false) && final sending) {
-      emit(sending.withCurrent(sending.current.withEditedMessage(message)));
+      emit(sending.withCurrent(sending.current.withCustomizedMessage(message)));
     }
   }
 

@@ -39,7 +39,7 @@ void main() {
     );
   });
 
-  testWidgets('tapping elsewhere shows the edited message for that person', (
+  testWidgets('tapping elsewhere shows that person’s customized message', (
     tester,
   ) async {
     const elsewhereKey = ValueKey(#elsewhere);
@@ -56,7 +56,7 @@ void main() {
                 isLocked: false,
                 showsHint: true,
                 onChanged: (message) => setState(
-                  () => recipient = recipient.withEditedMessage(message),
+                  () => recipient = recipient.withCustomizedMessage(message),
                 ),
               ),
               const Expanded(child: Material(key: elsewhereKey)),
@@ -101,22 +101,22 @@ void main() {
     expect(find.byKey(RecipientMessageEditorKeys.fieldFor(mina)), findsNothing);
   });
 
-  for (final isEdited in [false, true]) {
+  for (final isCustomized in [false, true]) {
     testWidgets(
-      'the hint names the person only when their message is edited '
-      '(${isEdited ? 'edited' : 'unedited'})',
+      'the hint names the person only when their message is customized '
+      '(${isCustomized ? 'customized' : 'not customized'})',
       (tester) async {
-        final unedited = Recipient.of(mina)
+        final uncustomized = Recipient.of(mina)
             .copyWith(message: 'كل سنة وانت طيب');
-        final recipient = isEdited
-            ? unedited.withEditedMessage('مساء الخير')
-            : unedited;
+        final recipient = isCustomized
+            ? uncustomized.withCustomizedMessage('مساء الخير')
+            : uncustomized;
 
         await pumpEditor(tester, recipient: recipient, showsHint: true);
 
         expect(
           tester.widget<Text>(find.byKey(RecipientMessageEditorKeys.hint)).data,
-          isEdited
+          isCustomized
               ? contains(recipient.firstName)
               : isNot(contains(recipient.firstName)),
         );
