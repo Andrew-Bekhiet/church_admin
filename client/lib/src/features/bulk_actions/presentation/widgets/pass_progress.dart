@@ -28,6 +28,7 @@ class PassProgress extends StatelessWidget {
             Flexible(
               child: Text(
                 'من ${state.passIndices.length.inArabicDigits} لديهم رقم',
+                key: PassProgressKeys.passSize,
                 style: textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -35,6 +36,7 @@ class PassProgress extends StatelessWidget {
             ),
             if (state.isResumedPass)
               DecoratedBox(
+                key: PassProgressKeys.resumedChip,
                 decoration: ShapeDecoration(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
@@ -62,4 +64,9 @@ class PassProgress extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class PassProgressKeys extends WidgetKeys {
+  static const Key passSize = ValueKey((PassProgressKeys, #passSize));
+  static const Key resumedChip = ValueKey((PassProgressKeys, #resumedChip));
 }

@@ -45,8 +45,26 @@ void main() {
         tester.widget<Text>(find.byKey(CurrentRecipientCardKeys.name)).data,
         mark.name,
       );
+      expect(find.byKey(PassProgressKeys.resumedChip), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(PassProgressKeys.passSize)).data,
+        contains(1.inArabicDigits),
+      );
     },
   );
+
+  testWidgets('the first pass is not marked as resumed', (tester) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+      mark.copyWith(contacts: [markPhone]),
+    ];
+    await harness.open(tester, persons: {mina, mark});
+
+    await tapKey(tester, MessageComposeViewKeys.startButton);
+
+    expect(find.byKey(PassProgressKeys.passSize), findsOneWidget);
+    expect(find.byKey(PassProgressKeys.resumedChip), findsNothing);
+  });
 
   testWidgets('marking a sent person not sent in the summary moves only them', (
     tester,
