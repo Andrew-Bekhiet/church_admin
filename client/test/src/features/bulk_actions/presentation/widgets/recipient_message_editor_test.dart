@@ -76,7 +76,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)),
+      find.descendant(
+        of: find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)),
+        matching: find.text('مساء الخير'),
+      ),
       findsOneWidget,
     );
     expect(
