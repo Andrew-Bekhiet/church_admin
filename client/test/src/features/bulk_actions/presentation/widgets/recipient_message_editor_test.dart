@@ -38,6 +38,52 @@ void main() {
     );
   });
 
+  testWidgets('tapping elsewhere shows the edited message for that person', (
+    tester,
+  ) async {
+    const elsewhereKey = ValueKey(#elsewhere);
+    Recipient recipient = Recipient.of(mina)
+        .copyWith(message: 'كل سنة وانت طيب');
+    await tester.pumpWidget(
+      MaterialUiTestApp.withThemeAndLocale(
+        child: StatefulBuilder(
+          builder: (context, setState) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RecipientMessageEditor(
+                recipient: recipient,
+                isLocked: false,
+                showsHint: true,
+                onChanged: (message) => setState(
+                  () => recipient = recipient.withEditedMessage(message),
+                ),
+              ),
+              const Expanded(child: Material(key: elsewhereKey)),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(RecipientMessageEditorKeys.fieldFor(mina)),
+      'مساء الخير',
+    );
+    await tester.tap(find.byKey(elsewhereKey));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(RecipientMessageEditorKeys.hint)).data,
+      contains(recipient.firstName),
+    );
+  });
+
   testWidgets('a locked message does not open for editing', (tester) async {
     await pumpEditor(
       tester,

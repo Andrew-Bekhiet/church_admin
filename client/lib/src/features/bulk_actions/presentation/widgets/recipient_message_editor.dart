@@ -21,7 +21,14 @@ class RecipientMessageEditor extends StatefulWidget {
 }
 
 class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
+  final FocusNode _fieldFocus = FocusNode();
   bool _isEditing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fieldFocus.addListener(_stopEditingWhenFocusLeaves);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +46,8 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
     if (_isEditing) {
       return TextFormField(
         key: RecipientMessageEditorKeys.fieldFor(person),
+        focusNode: _fieldFocus,
         initialValue: recipient.message,
-        autofocus: true,
         maxLines: null,
         decoration: InputDecoration(
           labelText: 'رسالة ${recipient.firstName} فقط',
@@ -48,6 +55,7 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
           fillColor: ColorScheme.of(context).surfaceContainerLowest,
         ),
         onChanged: widget.onChanged,
+        onTapOutside: (_) => _fieldFocus.unfocus(),
       );
     }
 
@@ -64,7 +72,7 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
           button: true,
           child: GestureDetector(
             key: RecipientMessageEditorKeys.bubbleFor(person),
-            onTap: () => setState(() => _isEditing = true),
+            onTap: _startEditing,
             child: MessageBubble(child: Text(recipient.message)),
           ),
         ),
@@ -86,6 +94,21 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
           ),
       ],
     );
+  }
+
+  void _startEditing() {
+    setState(() => _isEditing = true);
+    _fieldFocus.requestFocus();
+  }
+
+  void _stopEditingWhenFocusLeaves() {
+    if (!_fieldFocus.hasFocus) setState(() => _isEditing = false);
+  }
+
+  @override
+  void dispose() {
+    _fieldFocus.dispose();
+    super.dispose();
   }
 }
 
