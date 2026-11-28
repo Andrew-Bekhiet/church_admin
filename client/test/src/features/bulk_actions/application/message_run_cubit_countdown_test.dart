@@ -138,7 +138,7 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'returning from the last chat of the pass counts down to nothing',
+    'returning from the last chat of the pass starts no countdown',
     build: () => fixture.buildCubit(),
     seed: () => fixture.sendingTemplateTo(
       recipients: [
@@ -155,7 +155,7 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'returning without an open chat counts down to nothing',
+    'returning without an open chat starts no countdown',
     build: () => fixture.buildCubit(),
     seed: () => fixture.sendingTemplateTo(
       recipients: [
