@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../material_ui_test_app.dart';
 
 void main() {
-  for (final phase in [
-    CurrentRecipientPhase.ready,
-    CurrentRecipientPhase.openFailed,
+  for (final chatState in [
+    CurrentChatState.unopened,
+    CurrentChatState.failedToOpen,
   ]) {
     testWidgets(
-      'a number picked from the sheet becomes the shown number (${phase.name})',
+      'a number picked from the sheet becomes the shown number (${chatState.name})',
       (tester) async {
         const minaPhone = PhoneContact(id: 'c1', phone: '01000000001');
         const minaOtherPhone = PhoneContact(id: 'c2', phone: '01000000002');
@@ -25,7 +25,7 @@ void main() {
             child: StatefulBuilder(
               builder: (context, setState) => RecipientPhoneTile(
                 recipient: recipient,
-                phase: phase,
+                chatState: chatState,
                 onSelectPhone: (phone) => setState(
                   () => recipient = recipient.copyWith(selectedPhone: phone),
                 ),
@@ -63,7 +63,7 @@ void main() {
       MaterialUiTestApp.withThemeAndLocale(
         child: RecipientPhoneTile(
           recipient: Recipient.of(mina),
-          phase: CurrentRecipientPhase.chatOpen,
+          chatState: CurrentChatState.open,
           onSelectPhone: (_) {},
         ),
       ),

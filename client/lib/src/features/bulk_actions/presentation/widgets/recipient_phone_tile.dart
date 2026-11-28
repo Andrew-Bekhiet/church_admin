@@ -6,12 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 class RecipientPhoneTile extends StatelessWidget {
   final Recipient recipient;
-  final CurrentRecipientPhase phase;
+  final CurrentChatState chatState;
   final ValueChanged<PhoneContact> onSelectPhone;
 
   const RecipientPhoneTile({
     required this.recipient,
-    required this.phase,
+    required this.chatState,
     required this.onSelectPhone,
     super.key,
   });
@@ -23,9 +23,9 @@ class RecipientPhoneTile extends StatelessWidget {
     final phone = recipient.selectedPhone;
     if (phone == null) return const SizedBox.shrink();
 
-    final hasOpenFailed = phase == CurrentRecipientPhase.openFailed;
+    final hasOpenFailed = chatState == CurrentChatState.failedToOpen;
     final canPick =
-        recipient.phones.length > 1 && phase != CurrentRecipientPhase.chatOpen;
+        recipient.phones.length > 1 && chatState != CurrentChatState.open;
     final label = [
       ?recipient.selectedPhoneLabel,
       if (hasOpenFailed) 'لم يُفتح',

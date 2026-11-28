@@ -184,5 +184,3 @@ final class MessageRunPassEnded extends MessageRunLoaded {
     opensNextChatOnReturn: opensNextChatOnReturn,
   );
 }
-
-enum CurrentRecipientPhase { ready, chatOpen, openFailed }
