@@ -32,6 +32,7 @@ class MessageQueueBottomBar extends StatelessWidget {
       minimumSize: const WidgetStatePropertyAll(_buttonMinimumSize),
     );
     final nextRecipient = state.remainingAfterCurrent.firstOrNull;
+    final isRetry = state.chatState == CurrentChatState.failedToOpen;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -56,14 +57,8 @@ class MessageQueueBottomBar extends StatelessWidget {
                   child: FilledButton.icon(
                     key: MessageQueueBottomBarKeys.openChatButton,
                     style: primaryStyle,
-                    icon: state.chatState == CurrentChatState.failedToOpen
-                        ? const Icon(Symbols.refresh)
-                        : channelIcon,
-                    label: Text(
-                      state.chatState == CurrentChatState.failedToOpen
-                          ? 'أعد المحاولة'
-                          : 'افتح المحادثة',
-                    ),
+                    icon: isRetry ? const Icon(Symbols.refresh) : channelIcon,
+                    label: Text(isRetry ? 'أعد المحاولة' : 'افتح المحادثة'),
                     onPressed: onOpenChat,
                   ),
                 ),
