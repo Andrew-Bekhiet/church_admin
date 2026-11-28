@@ -97,7 +97,7 @@ class CurrentRecipientCard extends StatelessWidget {
             ),
             if (chatState == CurrentChatState.failedToOpen)
               DecoratedBox(
-                key: CurrentRecipientCardKeys.openFailed,
+                key: CurrentRecipientCardKeys.failedToOpen,
                 decoration: ShapeDecoration(
                   color: colorScheme.errorContainer,
                   shape: RoundedRectangleBorder(
@@ -150,8 +150,8 @@ abstract final class CurrentRecipientCardKeys extends WidgetKeys {
     CurrentRecipientCardKeys,
     #chatOpened,
   ));
-  static const Key openFailed = ValueKey((
+  static const Key failedToOpen = ValueKey((
     CurrentRecipientCardKeys,
-    #openFailed,
+    #failedToOpen,
   ));
 }

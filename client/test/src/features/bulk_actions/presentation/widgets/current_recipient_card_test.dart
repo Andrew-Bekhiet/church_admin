@@ -51,7 +51,7 @@ void main() {
   ) async {
     await pumpCard(tester, CurrentChatState.failedToOpen);
 
-    expect(find.byKey(CurrentRecipientCardKeys.openFailed), findsOneWidget);
+    expect(find.byKey(CurrentRecipientCardKeys.failedToOpen), findsOneWidget);
   });
 
   testWidgets('a person ready to message carries neither mark', (
@@ -62,7 +62,7 @@ void main() {
     expect(
       [
         find.byKey(CurrentRecipientCardKeys.chatOpened),
-        find.byKey(CurrentRecipientCardKeys.openFailed),
+        find.byKey(CurrentRecipientCardKeys.failedToOpen),
       ].map((finder) => finder.evaluate().length),
       [0, 0],
     );
