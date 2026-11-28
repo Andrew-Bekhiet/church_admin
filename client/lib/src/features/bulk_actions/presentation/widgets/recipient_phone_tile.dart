@@ -24,7 +24,7 @@ class RecipientPhoneTile extends StatelessWidget {
     if (phone == null) return const SizedBox.shrink();
 
     final hasOpenFailed = chatState == CurrentChatState.failedToOpen;
-    final canPick =
+    final canPickAnotherNumber =
         recipient.phones.length > 1 && chatState != CurrentChatState.open;
     final label = [
       ?recipient.selectedPhoneLabel,
@@ -59,7 +59,7 @@ class RecipientPhoneTile extends StatelessWidget {
             ],
           ),
         ),
-        if (canPick) ...[
+        if (canPickAnotherNumber) ...[
           Text(
             hasOpenFailed
                 ? 'جرّب رقمًا آخر'
@@ -74,7 +74,7 @@ class RecipientPhoneTile extends StatelessWidget {
       ],
     );
 
-    if (!canPick) {
+    if (!canPickAnotherNumber) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: details,
