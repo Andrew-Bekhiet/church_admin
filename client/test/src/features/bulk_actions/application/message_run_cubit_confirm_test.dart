@@ -152,7 +152,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.selectPhoneIfCurrentRecipientsUnlessChatOpened(minaOtherPhone);
+      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
     },
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(cubit).current.selectedPhone,
@@ -175,7 +175,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.selectPhoneIfCurrentRecipientsUnlessChatOpened(minaOtherPhone);
+      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
     },
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(cubit).chatState,
@@ -199,7 +199,7 @@ void main() {
     act: (cubit) async {
       await cubit.openCurrentChat();
       cubit
-        ..selectPhoneIfCurrentRecipientsUnlessChatOpened(minaOtherPhone)
+        ..selectPhoneUnlessChatOpened(minaOtherPhone)
         ..skipCurrentUnlessChatOpened();
     },
     verify: (cubit) => expect(

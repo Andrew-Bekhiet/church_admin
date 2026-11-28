@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,6 +50,10 @@ void main() {
   String? secondsLeftInWords(WidgetTester tester) => tester
       .widget<Text>(find.byKey(NextChatCountdownStripKeys.secondsLeftInWords))
       .data;
+
+  void stubWhatsappLaunch(Future<bool> Function() launch) => when(
+    () => harness.launcher.launchWhatsappChat(any(), text: any(named: 'text')),
+  ).thenAnswer((_) => launch());
 
   void verifyChatNeverOpenedWith(PhoneContact contact) => verifyNever(
     () => harness.launcher.launchWhatsappChat(
@@ -294,6 +300,48 @@ void main() {
         PhoneNumberService.I.formatInternational(minaOtherPhone.phone),
         text: any(named: 'text'),
       ),
+    );
+  });
+
+  testWidgets('a number picked on a sheet left open for the previous person '
+      "keeps the next person's number", (tester) async {
+    const familyPhone = PhoneContact(id: 'c9', phone: '01000000009');
+    const sharedFamilyPhone = FamilyPhoneContact(
+      contact: familyPhone,
+      role: PersonType(id: 'father', name: 'الاب'),
+    );
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone], familyContacts: [sharedFamilyPhone]),
+      mark.copyWith(contacts: [markPhone], familyContacts: [sharedFamilyPhone]),
+    ];
+    await harness.open(tester, persons: {mina, mark});
+    await start(tester, opensNextChat: true);
+    final minaLaunch = Completer<bool>();
+    stubWhatsappLaunch(() => minaLaunch.future);
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.openChatButton));
+    await tester.pump();
+    await tester.tap(find.byKey(RecipientPhoneTileKeys.pickerFor(mina)));
+    await tester.pumpAndSettle();
+    minaLaunch.complete(true);
+    await tester.pump();
+    stubWhatsappLaunch(() => Completer<bool>().future);
+    harness
+      ..leaveApp(tester)
+      ..returnToApp(tester);
+    await tester.pump();
+    await tester.pump(MessageRunCubit.nextChatDelay);
+    await tester.pump();
+
+    await tester.tap(
+      find.byKey(RecipientPhoneSheetKeys.optionFor(familyPhone)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Text>(find.byKey(RecipientPhoneTileKeys.phoneFor(mark)))
+          .data,
+      markPhone.phone,
     );
   });
 }

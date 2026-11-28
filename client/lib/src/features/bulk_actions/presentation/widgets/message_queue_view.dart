@@ -88,6 +88,7 @@ class MessageQueueView extends StatelessWidget {
                     onChanged: onOpensNextChatOnReturnChanged,
                   ),
                   CurrentRecipientCard(
+                    key: ValueKey(state.current.person.id),
                     recipient: state.current,
                     chatState: state.chatState,
                     onEditMessage: onEditMessage,
