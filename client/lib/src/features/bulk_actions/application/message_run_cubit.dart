@@ -175,7 +175,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void confirmSentAndShowNext() {
+  void confirmSentAndShowNextOrEndPassIfChatOpened() {
     cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: CurrentChatState.open) &&
@@ -184,7 +184,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void markNotSentAndShowNext() {
+  void markNotSentAndShowNextOrEndPassIfChatOpened() {
     cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: CurrentChatState.open) &&
@@ -206,7 +206,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void skipCurrent() {
+  void skipCurrentUnlessChatOpened() {
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -264,7 +264,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
         return;
       }
 
-      confirmSentAndShowNext();
+      confirmSentAndShowNextOrEndPassIfChatOpened();
       unawaited(openCurrentChat());
     }
   }

@@ -76,7 +76,7 @@ void main() {
     act: (cubit) async {
       final gate = fixture.holdWhatsappLaunches();
       final opening = cubit.openCurrentChat();
-      cubit.skipCurrent();
+      cubit.skipCurrentUnlessChatOpened();
       gate.complete(true);
       await opening;
     },
@@ -130,7 +130,7 @@ void main() {
     act: (cubit) async {
       final gate = fixture.holdWhatsappLaunches();
       final opening = cubit.openCurrentChat();
-      cubit.skipCurrent();
+      cubit.skipCurrentUnlessChatOpened();
       final openingNext = cubit.openCurrentChat();
       gate.complete(true);
       await opening;

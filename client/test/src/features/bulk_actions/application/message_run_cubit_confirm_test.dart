@@ -47,7 +47,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.confirmSentAndShowNext();
+      cubit.confirmSentAndShowNextOrEndPassIfChatOpened();
     },
     verify: (cubit) {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
@@ -68,7 +68,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.confirmSentAndShowNext();
+      cubit.confirmSentAndShowNextOrEndPassIfChatOpened();
     },
     verify: (_) => fixture.verifyOnlyChatsOpenedInOrder([(mark, markPhone)]),
   );
@@ -84,7 +84,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.markNotSentAndShowNext();
+      cubit.markNotSentAndShowNextOrEndPassIfChatOpened();
     },
     verify: (cubit) {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
@@ -104,7 +104,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.markNotSentAndShowNext();
+      cubit.markNotSentAndShowNextOrEndPassIfChatOpened();
     },
     verify: (cubit) => expect(cubit.state, isA<MessageRunPassEnded>()),
   );
@@ -118,7 +118,7 @@ void main() {
         fixture.recipientOf(mina, [minaPhone]),
       ],
     ),
-    act: (cubit) => cubit.markNotSentAndShowNext(),
+    act: (cubit) => cubit.markNotSentAndShowNextOrEndPassIfChatOpened(),
     expect: () => <MessageRunState>[],
   );
 
@@ -133,7 +133,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.skipCurrent();
+      cubit.skipCurrentUnlessChatOpened();
     },
     verify: (cubit) {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
@@ -200,7 +200,7 @@ void main() {
       await cubit.openCurrentChat();
       cubit
         ..selectPhoneIfCurrentRecipientsUnlessChatOpened(minaOtherPhone)
-        ..skipCurrent();
+        ..skipCurrentUnlessChatOpened();
     },
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(cubit).recipients.first.status,
