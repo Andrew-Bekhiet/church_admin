@@ -62,13 +62,14 @@ class MessageQueueBottomBar extends StatelessWidget {
                     onPressed: onOpenChat,
                   ),
                 ),
-                FilledButton.tonal(
+                OutlinedButton(
                   key: MessageQueueBottomBarKeys.skipButton,
-                  style: FilledButton.styleFrom(
+                  style: OutlinedButton.styleFrom(
                     minimumSize: _buttonMinimumSize,
+                    foregroundColor: colorScheme.onSurface,
                   ),
                   onPressed: onSkip,
-                  child: const Text('تخطٍّ'),
+                  child: const Text('تخطَّ'),
                 ),
               ],
             ),
