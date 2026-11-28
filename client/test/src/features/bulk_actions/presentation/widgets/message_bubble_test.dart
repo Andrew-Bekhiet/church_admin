@@ -39,8 +39,9 @@ void main() {
                   .first,
             )
             .decoration) {
+          BoxDecoration(:final color?) ||
           ShapeDecoration(:final color?) => color,
-          _ => Colors.transparent,
+          _ => fail('the bubble paints no background colour'),
         };
         final textColor =
             tester
