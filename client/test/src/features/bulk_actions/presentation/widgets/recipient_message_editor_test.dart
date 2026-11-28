@@ -12,12 +12,13 @@ void main() {
     WidgetTester tester, {
     required Recipient recipient,
     bool isLocked = false,
+    bool showsHint = false,
   }) => tester.pumpWidget(
     MaterialUiTestApp.withThemeAndLocale(
       child: RecipientMessageEditor(
         recipient: recipient,
         isLocked: isLocked,
-        showsHint: true,
+        showsHint: showsHint,
         onChanged: (_) {},
       ),
     ),
@@ -102,7 +103,7 @@ void main() {
   ) async {
     final recipient = Recipient.of(mina).withEditedMessage('مساء الخير');
 
-    await pumpEditor(tester, recipient: recipient);
+    await pumpEditor(tester, recipient: recipient, showsHint: true);
 
     expect(
       tester.widget<Text>(find.byKey(RecipientMessageEditorKeys.hint)).data,
