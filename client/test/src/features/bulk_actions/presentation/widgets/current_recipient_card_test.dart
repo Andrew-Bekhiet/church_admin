@@ -40,31 +40,26 @@ void main() {
         ),
       );
 
-  testWidgets('an opened chat is marked on the card', (tester) async {
-    await pumpCard(tester, CurrentChatState.open);
+  for (final chatState in CurrentChatState.values) {
+    testWidgets(
+      'the card carries the marks for the chat state ${chatState.name}',
+      (
+        tester,
+      ) async {
+        await pumpCard(tester, chatState);
 
-    expect(find.byKey(CurrentRecipientCardKeys.chatOpened), findsOneWidget);
-  });
-
-  testWidgets('a chat that failed to open is explained on the card', (
-    tester,
-  ) async {
-    await pumpCard(tester, CurrentChatState.failedToOpen);
-
-    expect(find.byKey(CurrentRecipientCardKeys.failedToOpen), findsOneWidget);
-  });
-
-  testWidgets('a person ready to message carries neither mark', (
-    tester,
-  ) async {
-    await pumpCard(tester, CurrentChatState.unopened);
-
-    expect(
-      [
-        find.byKey(CurrentRecipientCardKeys.chatOpened),
-        find.byKey(CurrentRecipientCardKeys.failedToOpen),
-      ].map((finder) => finder.evaluate().length),
-      [0, 0],
+        expect(
+          [
+            find.byKey(CurrentRecipientCardKeys.chatOpened),
+            find.byKey(CurrentRecipientCardKeys.failedToOpen),
+          ].map((finder) => finder.evaluate().length),
+          switch (chatState) {
+            CurrentChatState.open => [1, 0],
+            CurrentChatState.failedToOpen => [0, 1],
+            CurrentChatState.unopened => [0, 0],
+          },
+        );
+      },
     );
-  });
+  }
 }
