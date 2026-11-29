@@ -9,7 +9,8 @@ void main() {
 
   Recipient recipient(String name, RecipientStatus status) => Recipient.of(
     Person(id: name, name: name, contacts: const [phone]),
-  ).copyWith(status: status);
+    status: status,
+  );
 
   Recipient recipientWithoutPhone(String name) =>
       Recipient.of(Person(id: name, name: name));
