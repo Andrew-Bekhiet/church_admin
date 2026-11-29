@@ -7,6 +7,7 @@ class MessageQueueBottomBar extends StatelessWidget {
 
   final MessageRunSending state;
   final Widget channelIcon;
+  final Duration nextChatDelay;
   final VoidCallback onOpenChat;
   final VoidCallback onSkip;
   final VoidCallback onConfirmSent;
@@ -16,6 +17,7 @@ class MessageQueueBottomBar extends StatelessWidget {
   const MessageQueueBottomBar({
     required this.state,
     required this.channelIcon,
+    required this.nextChatDelay,
     required this.onOpenChat,
     required this.onSkip,
     required this.onConfirmSent,
@@ -93,6 +95,7 @@ class MessageQueueBottomBar extends StatelessWidget {
                     key: MessageQueueBottomBarKeys.countdown,
                     secondsLeft: seconds,
                     nextFirstName: next.firstName,
+                    nextChatDelay: nextChatDelay,
                     onCancel: onCancelNextChatCountdown,
                   ),
                 Row(

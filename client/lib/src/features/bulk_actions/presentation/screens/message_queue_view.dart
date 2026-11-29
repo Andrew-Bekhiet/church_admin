@@ -111,6 +111,7 @@ class MessageQueueView extends StatelessWidget {
           child: MessageQueueBottomBar(
             state: state,
             channelIcon: channelIcon,
+            nextChatDelay: MessageRunCubit.nextChatDelay,
             onOpenChat: () => unawaited(cubit.openCurrentChat()),
             onSkip: cubit.skipCurrent,
             onConfirmSent: cubit.confirmSentAndShowNext,
