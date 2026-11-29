@@ -33,6 +33,8 @@ void main() {
             child: CurrentRecipientCard(
               recipient: Recipient.of(mina),
               chatState: chatState,
+              openFailedTitle: 'تعذّر فتح واتساب',
+              openFailedReason: 'قد يكون واتساب غير مثبّت على الجهاز.',
               onEditMessage: (_) {},
               onSelectPhone: (_) {},
             ),

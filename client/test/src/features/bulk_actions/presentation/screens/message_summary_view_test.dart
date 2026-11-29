@@ -49,6 +49,7 @@ void main() {
         child: BlocProvider<MessageRunCubit>(
           create: (_) => _MockMessageRunCubit(),
           child: MessageSummaryView(
+            openFailedTitle: 'تعذّر فتح واتساب',
             state: MessageRunPassEnded(
               recipients: recipients,
               opensNextChatOnReturn: false,

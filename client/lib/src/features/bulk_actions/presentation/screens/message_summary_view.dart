@@ -6,9 +6,11 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryView extends StatelessWidget {
+  final String openFailedTitle;
   final MessageRunPassEnded state;
 
   const MessageSummaryView({
+    required this.openFailedTitle,
     required this.state,
     super.key,
   });
@@ -46,7 +48,7 @@ class MessageSummaryView extends StatelessWidget {
                       title: Text(recipient.person.name),
                       subtitle: recipient.status == RecipientStatus.openFailed
                           ? Text(
-                              'تعذّر فتح التطبيق',
+                              openFailedTitle,
                               key: MessageSummaryViewKeys.openFailedFor(
                                 recipient.person,
                               ),

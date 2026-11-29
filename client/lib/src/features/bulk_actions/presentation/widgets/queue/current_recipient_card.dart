@@ -5,12 +5,16 @@ import 'package:material_ui/material_ui.dart';
 class CurrentRecipientCard extends StatelessWidget {
   final Recipient recipient;
   final CurrentChatState chatState;
+  final String openFailedTitle;
+  final String openFailedReason;
   final ValueChanged<String> onEditMessage;
   final ValueChanged<PhoneContact> onSelectPhone;
 
   const CurrentRecipientCard({
     required this.recipient,
     required this.chatState,
+    required this.openFailedTitle,
+    required this.openFailedReason,
     required this.onEditMessage,
     required this.onSelectPhone,
     super.key,
@@ -117,14 +121,13 @@ class CurrentRecipientCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'تعذّر فتح واتساب',
+                              openFailedTitle,
                               style: textTheme.titleSmall?.copyWith(
                                 color: colorScheme.onErrorContainer,
                               ),
                             ),
                             Text(
-                              'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم '
-                              'غير مسجّل عليه. سنسجّله «تعذّر الفتح» حتى لو '
+                              '$openFailedReason سنسجّله «تعذّر الفتح» حتى لو '
                               'تخطيته.',
                               style: textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.onErrorContainer,

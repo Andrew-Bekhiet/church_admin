@@ -7,6 +7,7 @@ class MessageQueueBottomBar extends StatelessWidget {
 
   final MessageRunSending state;
   final Widget channelIcon;
+  final String openChatLabel;
   final Duration nextChatDelay;
   final VoidCallback onOpenChat;
   final VoidCallback onSkip;
@@ -17,6 +18,7 @@ class MessageQueueBottomBar extends StatelessWidget {
   const MessageQueueBottomBar({
     required this.state,
     required this.channelIcon,
+    required this.openChatLabel,
     required this.nextChatDelay,
     required this.onOpenChat,
     required this.onSkip,
@@ -38,26 +40,41 @@ class MessageQueueBottomBar extends StatelessWidget {
 
     return MessageRunBottomBar(
       child: switch (state.chatState) {
-        CurrentChatState.unopened || CurrentChatState.failedToOpen => Row(
+        CurrentChatState.unopened || CurrentChatState.failedToOpen => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           spacing: 10,
           children: [
-            Expanded(
-              child: FilledButton.icon(
-                key: MessageQueueBottomBarKeys.openChatButton,
-                style: primaryStyle,
-                icon: isRetry ? const Icon(Symbols.refresh) : channelIcon,
-                label: Text(isRetry ? 'أعد المحاولة' : 'افتح المحادثة'),
-                onPressed: onOpenChat,
+            if (state.secondsBeforeNextChat case final seconds?)
+              NextChatCountdownStrip(
+                key: MessageQueueBottomBarKeys.countdown,
+                secondsLeft: seconds,
+                nextFirstName: state.current.firstName,
+                nextChatDelay: nextChatDelay,
+                onCancel: onCancelNextChatCountdown,
               ),
-            ),
-            OutlinedButton(
-              key: MessageQueueBottomBarKeys.skipButton,
-              style: OutlinedButton.styleFrom(
-                minimumSize: _buttonMinimumSize,
-                foregroundColor: colorScheme.onSurface,
-              ),
-              onPressed: onSkip,
-              child: const Text('تخطَّ'),
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    key: MessageQueueBottomBarKeys.openChatButton,
+                    style: primaryStyle,
+                    icon: isRetry ? const Icon(Symbols.refresh) : channelIcon,
+                    label: Text(isRetry ? 'أعد المحاولة' : openChatLabel),
+                    onPressed: onOpenChat,
+                  ),
+                ),
+                OutlinedButton(
+                  key: MessageQueueBottomBarKeys.skipButton,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: _buttonMinimumSize,
+                    foregroundColor: colorScheme.onSurface,
+                  ),
+                  onPressed: onSkip,
+                  child: const Text('تخطَّ'),
+                ),
+              ],
             ),
           ],
         ),
