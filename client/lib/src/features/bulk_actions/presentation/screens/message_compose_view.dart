@@ -79,15 +79,6 @@ class MessageComposeView extends StatelessWidget {
           MessageTemplateField(
             label: 'الرسالة للجميع',
             controller: templateController,
-            trailing: cubit.hasLastSentText
-                ? Text(
-                    'نص آخر مرة',
-                    key: MessageComposeViewKeys.lastSentTextNote,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  )
-                : null,
           ),
           if (previewRecipient != null)
             Padding(
@@ -223,10 +214,6 @@ class MessageComposeView extends StatelessWidget {
 
 abstract final class MessageComposeViewKeys extends WidgetKeys {
   static const Key preview = ValueKey((MessageComposeViewKeys, #preview));
-  static const Key lastSentTextNote = ValueKey((
-    MessageComposeViewKeys,
-    #lastSentTextNote,
-  ));
   static const Key withoutPhoneNote = ValueKey((
     MessageComposeViewKeys,
     #withoutPhoneNote,

@@ -5,12 +5,10 @@ import 'package:material_ui/material_ui.dart';
 class MessageTemplateField extends StatelessWidget {
   final String label;
   final MessageTemplateEditingController controller;
-  final Widget? trailing;
 
   const MessageTemplateField({
     required this.label,
     required this.controller,
-    this.trailing,
     super.key,
   });
 
@@ -56,7 +54,6 @@ class MessageTemplateField extends StatelessWidget {
                 label: Text('أدرج ${field.label}'),
                 onPressed: () => controller.insertPlaceholder(field),
               ),
-            ?trailing,
           ],
         ),
       ],

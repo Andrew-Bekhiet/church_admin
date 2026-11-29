@@ -18,9 +18,6 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   ChatOpening? _chatBeingOpened;
   Timer? _nextChatCountdown;
 
-  bool get hasLastSentText =>
-      _userPreferencesService.lastWhatsappMessageText != null;
-
   MessageRunCubit({
     required this._persons,
     required this._personsDAO,

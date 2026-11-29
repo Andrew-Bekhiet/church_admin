@@ -12,30 +12,6 @@ void main() {
 
   setUp(() => harness = SendMessageScreenHarness()..install());
 
-  testWidgets('a message kept from last time says so', (tester) async {
-    await harness.userPreferences.setLastWhatsappMessageText('اهلا');
-    harness.personsDAO.personsWithPhoneContacts = [
-      mina.copyWith(contacts: [minaPhone]),
-    ];
-
-    await harness.open(tester, persons: {mina});
-
-    expect(find.byKey(MessageComposeViewKeys.lastSentTextNote), findsOneWidget);
-  });
-
-  testWidgets('a first message carries no note about last time', (
-    tester,
-  ) async {
-    harness.personsDAO.personsWithPhoneContacts = [
-      mina.copyWith(contacts: [minaPhone]),
-    ];
-
-    await harness.open(tester, persons: {mina});
-
-    expect(find.byKey(MessageComposeViewKeys.startButton), findsOneWidget);
-    expect(find.byKey(MessageComposeViewKeys.lastSentTextNote), findsNothing);
-  });
-
   final startLabelsByCount = <int, String>{
     1: 'ابدأ مع مخدوم واحد',
     2: 'ابدأ مع مخدومَين',
