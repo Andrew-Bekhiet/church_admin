@@ -2,7 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../material_ui_test_app.dart';
+import '../../../../../material_ui_test_app.dart';
 
 void main() {
   final passSizesInWords = <int, String>{
