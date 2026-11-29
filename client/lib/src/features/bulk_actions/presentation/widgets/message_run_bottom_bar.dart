@@ -7,22 +7,27 @@ class MessageRunBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: BorderDirectional(
-          top: BorderSide(color: ColorScheme.of(context).outlineVariant),
-        ),
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: 16,
-            end: 16,
-            top: 12,
-            bottom: 20,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            top: BorderSide(color: ColorScheme.of(context).outlineVariant),
           ),
-          child: child,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: 16,
+              end: 16,
+              top: 12,
+              bottom: 20,
+            ),
+            child: child,
+          ),
         ),
       ),
     );

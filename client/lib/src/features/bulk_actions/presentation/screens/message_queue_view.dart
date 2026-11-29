@@ -103,20 +103,15 @@ class MessageQueueView extends StatelessWidget {
               ),
           ],
         ),
-        bottomNavigationBar: Padding(
-          padding: EdgeInsetsDirectional.only(
-            bottom: MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: MessageQueueBottomBar(
-            state: state,
-            channelIcon: channelIcon,
-            nextChatDelay: MessageRunCubit.nextChatDelay,
-            onOpenChat: () => unawaited(cubit.openCurrentChat()),
-            onSkip: cubit.skipCurrent,
-            onConfirmSent: cubit.confirmSentAndShowNext,
-            onMarkNotSent: cubit.markNotSentAndShowNext,
-            onCancelNextChatCountdown: cubit.cancelNextChatCountdown,
-          ),
+        bottomNavigationBar: MessageQueueBottomBar(
+          state: state,
+          channelIcon: channelIcon,
+          nextChatDelay: MessageRunCubit.nextChatDelay,
+          onOpenChat: () => unawaited(cubit.openCurrentChat()),
+          onSkip: cubit.skipCurrent,
+          onConfirmSent: cubit.confirmSentAndShowNext,
+          onMarkNotSent: cubit.markNotSentAndShowNext,
+          onCancelNextChatCountdown: cubit.cancelNextChatCountdown,
         ),
       ),
     );

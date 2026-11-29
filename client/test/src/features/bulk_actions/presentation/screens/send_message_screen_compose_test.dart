@@ -113,6 +113,29 @@ void main() {
     );
   }
 
+  testWidgets('the run can still be started while the keyboard is up', (
+    tester,
+  ) async {
+    const keyboardHeight = 300.0;
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+    ];
+    await harness.open(tester, persons: {mina});
+
+    await tester.tap(find.byKey(MessageTemplateFieldKeys.textField));
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: keyboardHeight * tester.view.devicePixelRatio,
+    );
+    await tester.pumpAndSettle();
+
+    final screenHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(
+      tester.getRect(find.byKey(MessageComposeViewKeys.startButton)).bottom,
+      lessThanOrEqualTo(screenHeight - keyboardHeight),
+    );
+  });
+
   testWidgets('cancelling while composing closes the screen', (tester) async {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
