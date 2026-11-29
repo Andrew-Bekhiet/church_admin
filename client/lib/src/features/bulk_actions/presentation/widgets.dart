@@ -3,7 +3,6 @@ export 'widgets/list_selection_bar.dart';
 export 'widgets/message_bubble.dart';
 export 'widgets/message_compose_view.dart';
 export 'widgets/message_queue_bottom_bar.dart';
-export 'widgets/message_queue_view.dart';
 export 'widgets/message_summary_group.dart';
 export 'widgets/message_summary_view.dart';
 export 'widgets/next_chat_countdown_strip.dart';

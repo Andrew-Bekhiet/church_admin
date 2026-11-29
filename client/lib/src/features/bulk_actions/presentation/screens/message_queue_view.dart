@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,29 +12,11 @@ class MessageQueueView extends StatelessWidget {
   final String title;
   final Widget channelIcon;
   final MessageRunSending state;
-  final VoidCallback onStop;
-  final ValueChanged<bool> onOpensNextChatOnReturnChanged;
-  final ValueChanged<PhoneContact> onSelectPhone;
-  final ValueChanged<String> onEditMessage;
-  final VoidCallback onOpenChat;
-  final VoidCallback onSkip;
-  final VoidCallback onConfirmSent;
-  final VoidCallback onMarkNotSent;
-  final VoidCallback onCancelNextChatCountdown;
 
   const MessageQueueView({
     required this.title,
     required this.channelIcon,
     required this.state,
-    required this.onStop,
-    required this.onOpensNextChatOnReturnChanged,
-    required this.onSelectPhone,
-    required this.onEditMessage,
-    required this.onOpenChat,
-    required this.onSkip,
-    required this.onConfirmSent,
-    required this.onMarkNotSent,
-    required this.onCancelNextChatCountdown,
     super.key,
   });
 
@@ -40,11 +25,12 @@ class MessageQueueView extends StatelessWidget {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final upNext = state.remainingAfterCurrent.toList();
+    final cubit = context.read<MessageRunCubit>();
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) onStop();
+        if (!didPop) cubit.stop();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -59,7 +45,7 @@ class MessageQueueView extends StatelessWidget {
               ),
               icon: const Icon(Symbols.stop),
               label: const Text('إيقاف'),
-              onPressed: onStop,
+              onPressed: cubit.stop,
             ),
           ],
         ),
@@ -83,14 +69,15 @@ class MessageQueueView extends StatelessWidget {
                 style: textTheme.titleSmall,
               ),
               value: state.opensNextChatOnReturn,
-              onChanged: onOpensNextChatOnReturnChanged,
+              onChanged: (isEnabled) =>
+                  cubit.setOpensNextChatOnReturn(isEnabled: isEnabled),
             ),
             CurrentRecipientCard(
               key: ValueKey(state.current.person.id),
               recipient: state.current,
               chatState: state.chatState,
-              onEditMessage: onEditMessage,
-              onSelectPhone: onSelectPhone,
+              onEditMessage: cubit.editCurrentMessage,
+              onSelectPhone: cubit.selectPhone,
             ),
             if (upNext.isNotEmpty)
               Padding(
@@ -124,11 +111,11 @@ class MessageQueueView extends StatelessWidget {
           child: MessageQueueBottomBar(
             state: state,
             channelIcon: channelIcon,
-            onOpenChat: onOpenChat,
-            onSkip: onSkip,
-            onConfirmSent: onConfirmSent,
-            onMarkNotSent: onMarkNotSent,
-            onCancelNextChatCountdown: onCancelNextChatCountdown,
+            onOpenChat: () => unawaited(cubit.openCurrentChat()),
+            onSkip: cubit.skipCurrent,
+            onConfirmSent: cubit.confirmSentAndShowNext,
+            onMarkNotSent: cubit.markNotSentAndShowNext,
+            onCancelNextChatCountdown: cubit.cancelNextChatCountdown,
           ),
         ),
       ),

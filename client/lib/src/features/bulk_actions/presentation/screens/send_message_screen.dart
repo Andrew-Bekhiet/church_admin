@@ -65,16 +65,6 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
             title: widget.action.label,
             channelIcon: widget.action.icon,
             state: sending,
-            onStop: _cubit.stop,
-            onOpensNextChatOnReturnChanged: (isEnabled) =>
-                _cubit.setOpensNextChatOnReturn(isEnabled: isEnabled),
-            onSelectPhone: _cubit.selectPhone,
-            onEditMessage: _cubit.editCurrentMessage,
-            onOpenChat: () => unawaited(_cubit.openCurrentChat()),
-            onSkip: _cubit.skipCurrent,
-            onConfirmSent: _cubit.confirmSentAndShowNext,
-            onMarkNotSent: _cubit.markNotSentAndShowNext,
-            onCancelNextChatCountdown: _cubit.cancelNextChatCountdown,
           ),
 
           MessageRunLoading() => Scaffold(
