@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 class MessageQueueView extends StatelessWidget {
   static const int _upNextNamesShown = 2;
-  static const int _largestCountTakingPlural = 10;
 
   final String title;
   final Widget channelIcon;
@@ -130,14 +129,16 @@ class MessageQueueView extends StatelessWidget {
         .join('، ');
     final othersCount = upNext.length - _upNextNamesShown;
 
-    return switch (othersCount) {
-      <= 0 => shownNames,
-      1 => '$shownNames وآخر',
-      2 => '$shownNames وآخران',
-      <= _largestCountTakingPlural =>
-        '$shownNames و${othersCount.inArabicDigits} آخرين',
-      _ => '$shownNames و${othersCount.inArabicDigits} آخر',
-    };
+    if (othersCount <= 0) return shownNames;
+
+    final others = othersCount.phrasedWith(
+      one: 'آخر',
+      two: 'آخران',
+      plural: 'آخرين',
+      singularAccusative: 'آخر',
+    );
+
+    return '$shownNames و$others';
   }
 }
 
