@@ -14,14 +14,14 @@ Each area's rules load when you work under it. The repo carries only `AGENTS.md`
 - `client/patrol_test/AGENTS.md` — E2E journeys.
 - `server/hasura/AGENTS.md` — migrations and the auth model.
 - `server/firebase/functions/AGENTS.md` — TypeScript Cloud Functions.
-- `.github/workflows/AGENTS.md` — CI workflow conventions.
+- `.github/workflows/AGENTS.md` — CI workflow conventions, and shipping a Shorebird patch.
 - `.claude/skills/graphql-codegen/SKILL.md` — regenerating GraphQL code and refreshing `schema.graphql`.
-- `.claude/skills/gh-stack/SKILL.md` — creating, rebasing and merging stacked PRs (`/gh-stack`).
 - `.claude/skills/dart-testing/SKILL.md` — behaviour-first Dart tests (`/dart-testing`). `client/AGENTS.md` wins where they differ.
 - `docs/agents/release-notes.md` — the three store and announcement texts every release gets.
-- `docs/agents/shorebird-patch.md` — shipping a Shorebird patch to a released version.
 
-Two skills this repo relies on are not vendored, so they stay current with their author: [`tdd`](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd) for test-first work and [`implement`](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement) for building from a spec or ticket. Install them from [mattpocock/skills](https://github.com/mattpocock/skills) (in Claude Code, the `mattpocock-skills` plugin).
+Stacked PRs use GitHub's `gh stack` extension and its own skill, installed from the source so both stay current: `gh extension install github/gh-stack`, then `gh skill install github/gh-stack` (add `--agent claude-code --scope user` for Claude Code). Update them with `gh extension upgrade stack` and `gh skill update`.
+
+Two more skills this repo relies on are not vendored, so they stay current with their author: [`tdd`](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd) for test-first work and [`implement`](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement) for building from a spec or ticket. Install them from [mattpocock/skills](https://github.com/mattpocock/skills) (in Claude Code, the `mattpocock-skills` plugin).
 
 ## Issues and domain docs
 
@@ -33,7 +33,7 @@ Two skills this repo relies on are not vendored, so they stay current with their
 
 - **Conventional commits.** `feat(scope):`, `fix(scope):`, `refactor(scope):` etc.
 - **Do not write summary or README files** after implementing something unless explicitly asked.
-- **Branch from the right base.** A PR branch starts from an up-to-date `origin/master` (fetch first), or from the layer below it when it belongs to a stack. Create, rebase and merge stacks with `/gh-stack`.
+- **Branch from the right base.** A PR branch starts from an up-to-date `origin/master` (fetch first), or from the layer below it when it belongs to a stack. Create, rebase and merge stacks with `/gh-stack`. Before `gh stack rebase`, run `git fetch origin master:master`: it rebases onto the local `master`, and a stale one replays the layers onto old history.
 - **Size a PR for one review sitting:** 500–800 added lines under `lib/`, 1000 at most. When the work needs more, propose the stack layers before writing code, then stop after each layer until it is reviewed.
 - **Write the PR description from `.github/pull_request_template.md`.** `gh pr create --body` and `gh pr edit --body` do not apply the template, so copy its sections yourself. A PR that adds or changes how a feature behaves fills the Review guide; every other PR deletes it.
 - **Review your own diff before the first push.** Reviewers apply the `REVIEW.md` beside every changed file (root, `client/`, `server/hasura/`, `server/firebase/functions/`), and most review rounds here re-find what those files already list, above all the async and lifecycle checks in `client/REVIEW.md`. Read them, walk your diff against them, and fix what they catch before anyone else has to post it.

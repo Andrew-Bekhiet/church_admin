@@ -11,7 +11,7 @@ Each app release (a `vX.Y.0` tag) gets three Arabic texts, all written from the 
    - One section per feature, headed by an emoji and a `*bold title*`, holding a short paragraph or `• *label:* text` bullets.
    - Concrete examples in parentheses (مثل خدمة إعدادي أو منطقة ب). Arabic-Indic digits in prose (٦، ١٠٠). A performance number when one exists.
    - Then `🛠️ *إصلاحات*`. Server-side fixes that users notice appear only here.
-   - Close with the Google Play link, the App Store link and the note about the App Store delay, exactly as in the example below.
+   - The maintainer adds the store links and any rollout note when posting; leave them out of the draft.
 
 ## What goes in
 
@@ -97,10 +97,3 @@ These are the texts published for v2.20.0. They are the reference for tone and l
 • إضافة مخدوم من شاشة الفصل لم تعد تفشل قبل اكتمال تحميل الفصل
 • حفظ مخدوم أو أسرة بعنوان بلا منطقة أو شارع لم يعد يفشل برسالة غامضة
 • زيادة عدد محاولات الدعوة إلى ٦ محاولات كل ٥ ساعات
-
-
-*Google Play:* https://play.google.com/store/apps/details?id=com.AndroidQuartz.church_admin
-
- *App Store:* https://apps.apple.com/eg/app/st-marys-church-admin/id6751231423
-
-ملحوظة: التحديث نزل على google play لكن ممكن ياخد ٤٨ ساعة عقبال ما ينزل على app store لأجهزة الios
