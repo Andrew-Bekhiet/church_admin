@@ -38,7 +38,7 @@ class MessageComposeView extends StatelessWidget {
     );
     const findThemInTheSummary =
         'بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم';
-    final withoutPhoneNote = Intl.plural(
+    final findThemInTheSummaryNote = Intl.plural(
       withoutPhoneCount,
       one: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
       two: 'مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما',
@@ -47,6 +47,21 @@ class MessageComposeView extends StatelessWidget {
       other: '${withoutPhoneCount.inArabicDigits} مخدوم $findThemInTheSummary',
       locale: BulkActionsPhrases.locale,
     );
+    const addTheirNumbersFromTheirPagesFirst =
+        'لا يوجد رقم هاتف لأيٍّ منهم — أضف أرقامهم من صفحاتهم أولًا';
+    final addNumbersFromTheirPagesFirstNote = Intl.plural(
+      withoutPhoneCount,
+      one: 'هذا المخدوم بدون رقم هاتف — أضف رقمه من صفحته أولًا',
+      two: 'المخدومان بدون رقم هاتف — أضف رقميهما من صفحتيهما أولًا',
+      few: addTheirNumbersFromTheirPagesFirst,
+      many: addTheirNumbersFromTheirPagesFirst,
+      other: addTheirNumbersFromTheirPagesFirst,
+      locale: BulkActionsPhrases.locale,
+    );
+    final nobodySelectedHasAPhone = withPhoneCount == 0;
+    final withoutPhoneNote = nobodySelectedHasAPhone
+        ? addNumbersFromTheirPagesFirstNote
+        : findThemInTheSummaryNote;
 
     return Scaffold(
       appBar: MessageRunAppBar(

@@ -137,6 +137,32 @@ void main() {
     );
   }
 
+  for (final withoutPhoneCount in [1, 2, 3, 11, 100]) {
+    testWidgets(
+      'with nobody of $withoutPhoneCount selected having a phone, the note '
+      'does not send the servant to the unreachable summary',
+      (tester) async {
+        final withoutPhone = [
+          for (int index = 0; index < withoutPhoneCount; index++)
+            Person(
+              id: 'withoutPhone$index',
+              name: 'مخدوم ${index.inArabicDigits}',
+            ),
+        ];
+        harness.personsDAO.personsWithPhoneContacts = withoutPhone;
+
+        await harness.open(tester, persons: withoutPhone.toSet());
+
+        expect(
+          tester
+              .widget<Text>(find.byKey(MessageComposeViewKeys.withoutPhoneNote))
+              .data,
+          isNot(contains('الملخص')),
+        );
+      },
+    );
+  }
+
   testWidgets('the run can still be started while the keyboard is up', (
     tester,
   ) async {
