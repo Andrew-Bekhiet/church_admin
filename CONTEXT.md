@@ -124,9 +124,9 @@ _Avoid_: Draft, body
 One person in a run, with one of their phone numbers chosen at a time. The numbers offered are the person's own and their family's.
 
 **Sent**:
-A recipient whose chat was opened in the channel's app and who was not then marked as not sent. It reflects what the servant did, never a delivery receipt.
+A recipient whose chat was opened in the channel's app and who was not then marked as not sent, or whose SMS the iOS message sheet reported as sent. It reflects what the servant did, never a delivery receipt.
 _Avoid_: Opened, delivered, done
 
 **Unreached**:
-A recipient of a run who is not sent, for any reason: no phone number, skipped, the app could not be opened, or the servant marked them as not sent.
+A recipient of a run who is not sent, for any reason: no phone number, skipped, the app could not be opened, the servant marked them as not sent, or they cancelled the iOS message sheet.
 _Avoid_: Failed
