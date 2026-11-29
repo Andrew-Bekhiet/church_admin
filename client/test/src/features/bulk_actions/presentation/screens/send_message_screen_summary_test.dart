@@ -79,7 +79,7 @@ void main() {
     await openChatAndAnswerSent(tester);
     await tapKey(
       tester,
-      MessageSummaryGroupKeys.unfoldFor(MessageSummaryViewKeys.sentTitle),
+      MessageSummaryGroupKeys.foldToggleFor(MessageSummaryViewKeys.sentTitle),
     );
 
     await tapKey(tester, MessageSummaryViewKeys.markNotSentFor(mina));

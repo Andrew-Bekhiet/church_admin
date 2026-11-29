@@ -9,7 +9,7 @@ class MessageSummaryGroup extends StatefulWidget {
   final List<Widget> rows;
   final Widget? action;
   final bool isHighlighted;
-  final bool startsFolded;
+  final bool isFoldable;
 
   const MessageSummaryGroup({
     required this.title,
@@ -17,7 +17,7 @@ class MessageSummaryGroup extends StatefulWidget {
     required this.dotColor,
     required this.rows,
     this.isHighlighted = false,
-    this.startsFolded = false,
+    this.isFoldable = false,
     this.action,
     super.key,
   });
@@ -27,7 +27,7 @@ class MessageSummaryGroup extends StatefulWidget {
 }
 
 class _MessageSummaryGroupState extends State<MessageSummaryGroup> {
-  late bool _isFolded = widget.startsFolded;
+  late bool _isFolded = widget.isFoldable;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,7 @@ class _MessageSummaryGroupState extends State<MessageSummaryGroup> {
             key: MessageSummaryGroupKeys.countFor(widget.titleKey),
             style: textTheme.titleMedium,
           ),
-          if (widget.startsFolded) ...[
+          if (widget.isFoldable) ...[
             if (_isFolded)
               Text(
                 'عرض وتصحيح',
@@ -92,9 +92,9 @@ class _MessageSummaryGroupState extends State<MessageSummaryGroup> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.startsFolded)
+          if (widget.isFoldable)
             InkWell(
-              key: MessageSummaryGroupKeys.unfoldFor(widget.titleKey),
+              key: MessageSummaryGroupKeys.foldToggleFor(widget.titleKey),
               onTap: () => setState(() => _isFolded = !_isFolded),
               child: header,
             )
@@ -122,6 +122,6 @@ abstract final class MessageSummaryGroupKeys extends WidgetKeys {
   static Key countFor(Key titleKey) =>
       ValueKey((MessageSummaryGroupKeys, #countFor, titleKey));
 
-  static Key unfoldFor(Key titleKey) =>
-      ValueKey((MessageSummaryGroupKeys, #unfoldFor, titleKey));
+  static Key foldToggleFor(Key titleKey) =>
+      ValueKey((MessageSummaryGroupKeys, #foldToggleFor, titleKey));
 }

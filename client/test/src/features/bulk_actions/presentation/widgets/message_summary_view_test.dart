@@ -137,7 +137,7 @@ void main() {
     final rowsWhileFolded = sentRow.evaluate().length;
     await tester.tap(
       find.byKey(
-        MessageSummaryGroupKeys.unfoldFor(MessageSummaryViewKeys.sentTitle),
+        MessageSummaryGroupKeys.foldToggleFor(MessageSummaryViewKeys.sentTitle),
       ),
     );
     await tester.pumpAndSettle();

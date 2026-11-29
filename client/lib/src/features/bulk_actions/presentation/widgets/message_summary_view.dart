@@ -146,7 +146,7 @@ class MessageSummaryView extends StatelessWidget {
                     title: 'أُرسلت',
                     titleKey: MessageSummaryViewKeys.sentTitle,
                     dotColor: colorScheme.primary,
-                    startsFolded: !state.hasRemaining,
+                    isFoldable: !state.hasRemaining,
                     rows: [
                       for (final recipient in state.sent)
                         ListTile(
