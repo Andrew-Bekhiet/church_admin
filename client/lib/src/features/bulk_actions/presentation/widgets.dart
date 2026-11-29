@@ -6,7 +6,6 @@ export 'widgets/message_run_app_bar.dart';
 export 'widgets/message_run_bottom_bar.dart';
 export 'widgets/message_summary_group.dart';
 export 'widgets/message_summary_header.dart';
-export 'widgets/message_summary_view.dart';
 export 'widgets/next_chat_countdown_strip.dart';
 export 'widgets/pass_progress.dart';
 export 'widgets/recipient_message_editor.dart';

@@ -1,4 +1,6 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,14 +45,14 @@ void main() {
 
     await tester.pumpWidget(
       MaterialUiTestApp.withThemeAndLocale(
-        child: MessageSummaryView(
-          state: MessageRunPassEnded(
-            recipients: recipients,
-            opensNextChatOnReturn: false,
+        child: BlocProvider<MessageRunCubit>(
+          create: (_) => _MockMessageRunCubit(),
+          child: MessageSummaryView(
+            state: MessageRunPassEnded(
+              recipients: recipients,
+              opensNextChatOnReturn: false,
+            ),
           ),
-          onResume: () {},
-          onMarkNotSent: (_) {},
-          onAddPhone: (_) {},
         ),
       ),
     );
@@ -211,3 +213,6 @@ void main() {
     );
   });
 }
+
+class _MockMessageRunCubit extends MockCubit<MessageRunState>
+    implements MessageRunCubit {}

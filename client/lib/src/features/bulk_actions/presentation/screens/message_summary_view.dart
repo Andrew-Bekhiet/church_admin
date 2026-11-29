@@ -1,18 +1,15 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryView extends StatelessWidget {
   final MessageRunPassEnded state;
-  final VoidCallback onResume;
-  final ValueChanged<Person> onMarkNotSent;
-  final ValueChanged<Person> onAddPhone;
 
   const MessageSummaryView({
     required this.state,
-    required this.onResume,
-    required this.onMarkNotSent,
-    required this.onAddPhone,
     super.key,
   });
 
@@ -22,6 +19,7 @@ class MessageSummaryView extends StatelessWidget {
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final remaining = state.remaining.toList();
+    final cubit = context.read<MessageRunCubit>();
 
     return Scaffold(
       body: SafeArea(
@@ -94,7 +92,7 @@ class MessageSummaryView extends StatelessWidget {
                       label: Text(
                         'استأنف مع ${remaining.length.inArabicDigits}',
                       ),
-                      onPressed: onResume,
+                      onPressed: cubit.resume,
                     ),
                     rows: [
                       for (final recipient in remaining)
@@ -133,7 +131,12 @@ class MessageSummaryView extends StatelessWidget {
                             iconAlignment: IconAlignment.end,
                             icon: const Icon(Symbols.chevron_forward),
                             label: const Text('أضف رقمًا'),
-                            onPressed: () => onAddPhone(recipient.person),
+                            onPressed: () => unawaited(
+                              _openPersonThenRefetchTheirPhones(
+                                context,
+                                recipient.person,
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -159,7 +162,8 @@ class MessageSummaryView extends StatelessWidget {
                             style: TextButton.styleFrom(
                               foregroundColor: colorScheme.error,
                             ),
-                            onPressed: () => onMarkNotSent(recipient.person),
+                            onPressed: () =>
+                                cubit.markNotSentIfSent(recipient.person),
                             child: const Text('لم تُرسل'),
                           ),
                         ),
@@ -184,6 +188,20 @@ class MessageSummaryView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _openPersonThenRefetchTheirPhones(
+    BuildContext context,
+    Person person,
+  ) async {
+    final cubit = context.read<MessageRunCubit>();
+    await ViewPersonRoute(
+      id: person.id,
+      person: person,
+    ).pushForResult<void>(context);
+    if (!context.mounted) return;
+
+    await cubit.refetchPhonesOf(person);
   }
 }
 
