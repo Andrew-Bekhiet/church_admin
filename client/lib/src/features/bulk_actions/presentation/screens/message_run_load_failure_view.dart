@@ -23,7 +23,7 @@ class MessageRunLoadFailureView extends StatelessWidget {
     return Scaffold(
       appBar: MessageRunAppBar(title: title, selectedCount: selectedCount),
       body: Center(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
