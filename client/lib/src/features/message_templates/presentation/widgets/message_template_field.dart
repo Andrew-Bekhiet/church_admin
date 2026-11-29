@@ -3,37 +3,58 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageTemplateField extends StatelessWidget {
+  final String label;
   final MessageTemplateEditingController controller;
 
-  const MessageTemplateField({required this.controller, super.key});
+  const MessageTemplateField({
+    required this.label,
+    required this.controller,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
+    final textTheme = TextTheme.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      spacing: 8,
+      spacing: 6,
       children: [
+        ExcludeSemantics(child: Text(label, style: textTheme.titleSmall)),
+        Semantics(
+          label: label,
+          child: TextField(
+            key: MessageTemplateFieldKeys.textField,
+            controller: controller,
+            minLines: 4,
+            maxLines: null,
+            keyboardType: TextInputType.multiline,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: colorScheme.surfaceContainerLowest,
+            ),
+          ),
+        ),
         Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
           runSpacing: 4,
           children: [
             for (final field in controller.fields)
-              ActionChip(
+              OutlinedButton.icon(
                 key: MessageTemplateFieldKeys.insertButtonFor(field),
-                avatar: const Icon(Symbols.add),
-                label: Text(field.label),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: colorScheme.onSurface,
+                  side: BorderSide(color: colorScheme.primary, width: 1.5),
+                ),
+                icon: const Icon(Symbols.add),
+                label: Text('أدرج ${field.label}'),
                 onPressed: () => controller.insertPlaceholder(field),
               ),
           ],
-        ),
-        TextField(
-          key: MessageTemplateFieldKeys.textField,
-          controller: controller,
-          minLines: 3,
-          maxLines: null,
-          keyboardType: TextInputType.multiline,
-          decoration: const InputDecoration(labelText: 'نص الرسالة'),
         ),
       ],
     );

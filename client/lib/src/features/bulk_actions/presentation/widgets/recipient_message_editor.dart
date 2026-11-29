@@ -85,7 +85,7 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
                 child: Text(
                   recipient.isMessageCustomized
                       ? 'عُدّلت لـ${recipient.firstName} فقط — المس للتعديل'
-                      : 'المس الرسالة لتعديلها لهذا الشخص فقط',
+                      : 'المس الرسالة لتعديلها لهذا المخدوم فقط',
                   key: RecipientMessageEditorKeys.hint,
                   style: hintStyle,
                 ),

@@ -15,6 +15,7 @@ void main() {
     3: 'و${3.inArabicDigits} آخرين',
     10: 'و${10.inArabicDigits} آخرين',
     11: 'و${11.inArabicDigits} آخر',
+    100: 'و${100.inArabicDigits} آخر',
   };
 
   for (final MapEntry(key: othersCount, value: expectedOthers)

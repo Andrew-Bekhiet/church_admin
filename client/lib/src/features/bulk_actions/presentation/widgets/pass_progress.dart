@@ -27,7 +27,8 @@ class PassProgress extends StatelessWidget {
             ),
             Flexible(
               child: Text(
-                'من ${state.passIndices.length.inArabicDigits} لديهم رقم',
+                'من ${state.passIndices.length.inArabicDigits} '
+                '${BulkActionsPhrases.haveAPhoneAgreeingWith(state.passIndices.length)}',
                 key: PassProgressKeys.passSize,
                 style: textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,

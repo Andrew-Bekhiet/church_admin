@@ -36,98 +36,82 @@ class MessageQueueBottomBar extends StatelessWidget {
     final nextRecipient = state.remainingAfterCurrent.firstOrNull;
     final isRetry = state.chatState == CurrentChatState.failedToOpen;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: BorderDirectional(
-          top: BorderSide(color: colorScheme.outlineVariant),
+    return MessageRunBottomBar(
+      child: switch (state.chatState) {
+        CurrentChatState.unopened || CurrentChatState.failedToOpen => Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                key: MessageQueueBottomBarKeys.openChatButton,
+                style: primaryStyle,
+                icon: isRetry ? const Icon(Symbols.refresh) : channelIcon,
+                label: Text(isRetry ? 'أعد المحاولة' : 'افتح المحادثة'),
+                onPressed: onOpenChat,
+              ),
+            ),
+            OutlinedButton(
+              key: MessageQueueBottomBarKeys.skipButton,
+              style: OutlinedButton.styleFrom(
+                minimumSize: _buttonMinimumSize,
+                foregroundColor: colorScheme.onSurface,
+              ),
+              onPressed: onSkip,
+              child: const Text('تخطَّ'),
+            ),
+          ],
         ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: 16,
-            end: 16,
-            top: 12,
-            bottom: 20,
-          ),
-          child: switch (state.chatState) {
-            CurrentChatState.unopened || CurrentChatState.failedToOpen => Row(
+
+        CurrentChatState.open => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10,
+          children: [
+            Text(
+              'هل أرسلتَ الرسالة إلى ${state.current.firstName}؟',
+              key: MessageQueueBottomBarKeys.sentQuestion,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall,
+            ),
+            if ((state.secondsBeforeNextChat, nextRecipient) case (
+              final seconds?,
+              final next?,
+            ))
+              NextChatCountdownStrip(
+                key: MessageQueueBottomBarKeys.countdown,
+                secondsLeft: seconds,
+                nextFirstName: next.firstName,
+                nextChatDelay: nextChatDelay,
+                onCancel: onCancelNextChatCountdown,
+              ),
+            Row(
               spacing: 10,
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    key: MessageQueueBottomBarKeys.openChatButton,
+                    key: MessageQueueBottomBarKeys.confirmSentButton,
                     style: primaryStyle,
-                    icon: isRetry ? const Icon(Symbols.refresh) : channelIcon,
-                    label: Text(isRetry ? 'أعد المحاولة' : 'افتح المحادثة'),
-                    onPressed: onOpenChat,
+                    iconAlignment: IconAlignment.end,
+                    icon: const Icon(Symbols.chevron_forward),
+                    label: const Text('أُرسلت، التالي'),
+                    onPressed: onConfirmSent,
                   ),
                 ),
                 OutlinedButton(
-                  key: MessageQueueBottomBarKeys.skipButton,
+                  key: MessageQueueBottomBarKeys.markNotSentButton,
                   style: OutlinedButton.styleFrom(
                     minimumSize: _buttonMinimumSize,
-                    foregroundColor: colorScheme.onSurface,
+                    foregroundColor: colorScheme.error,
+                    side: BorderSide(color: colorScheme.error, width: 1.5),
                   ),
-                  onPressed: onSkip,
-                  child: const Text('تخطَّ'),
+                  onPressed: onMarkNotSent,
+                  child: const Text('لم تُرسل'),
                 ),
               ],
             ),
-
-            CurrentChatState.open => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              spacing: 10,
-              children: [
-                Text(
-                  'هل أرسلتَ الرسالة إلى ${state.current.firstName}؟',
-                  key: MessageQueueBottomBarKeys.sentQuestion,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleSmall,
-                ),
-                if ((state.secondsBeforeNextChat, nextRecipient) case (
-                  final seconds?,
-                  final next?,
-                ))
-                  NextChatCountdownStrip(
-                    key: MessageQueueBottomBarKeys.countdown,
-                    secondsLeft: seconds,
-                    nextFirstName: next.firstName,
-                    nextChatDelay: nextChatDelay,
-                    onCancel: onCancelNextChatCountdown,
-                  ),
-                Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        key: MessageQueueBottomBarKeys.confirmSentButton,
-                        style: primaryStyle,
-                        iconAlignment: IconAlignment.end,
-                        icon: const Icon(Symbols.chevron_forward),
-                        label: const Text('أُرسلت، التالي'),
-                        onPressed: onConfirmSent,
-                      ),
-                    ),
-                    OutlinedButton(
-                      key: MessageQueueBottomBarKeys.markNotSentButton,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: _buttonMinimumSize,
-                        foregroundColor: colorScheme.error,
-                        side: BorderSide(color: colorScheme.error, width: 1.5),
-                      ),
-                      onPressed: onMarkNotSent,
-                      child: const Text('لم تُرسل'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          },
+          ],
         ),
-      ),
+      },
     );
   }
 }

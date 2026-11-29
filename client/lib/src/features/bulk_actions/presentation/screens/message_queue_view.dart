@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageQueueView extends StatelessWidget {
   static const int _upNextNamesShown = 2;
-  static const int _largestCountTakingPlural = 10;
 
   final String title;
   final Widget channelIcon;
@@ -104,20 +104,15 @@ class MessageQueueView extends StatelessWidget {
               ),
           ],
         ),
-        bottomNavigationBar: Padding(
-          padding: EdgeInsetsDirectional.only(
-            bottom: MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: MessageQueueBottomBar(
-            state: state,
-            channelIcon: channelIcon,
-            nextChatDelay: MessageRunCubit.nextChatDelay,
-            onOpenChat: () => unawaited(cubit.openCurrentChat()),
-            onSkip: cubit.skipCurrent,
-            onConfirmSent: cubit.confirmSentAndShowNext,
-            onMarkNotSent: cubit.markNotSentAndShowNext,
-            onCancelNextChatCountdown: cubit.cancelNextChatCountdown,
-          ),
+        bottomNavigationBar: MessageQueueBottomBar(
+          state: state,
+          channelIcon: channelIcon,
+          nextChatDelay: MessageRunCubit.nextChatDelay,
+          onOpenChat: () => unawaited(cubit.openCurrentChat()),
+          onSkip: cubit.skipCurrent,
+          onConfirmSent: cubit.confirmSentAndShowNext,
+          onMarkNotSent: cubit.markNotSentAndShowNext,
+          onCancelNextChatCountdown: cubit.cancelNextChatCountdown,
         ),
       ),
     );
@@ -130,14 +125,18 @@ class MessageQueueView extends StatelessWidget {
         .join('، ');
     final othersCount = upNext.length - _upNextNamesShown;
 
-    return switch (othersCount) {
-      <= 0 => shownNames,
-      1 => '$shownNames وآخر',
-      2 => '$shownNames وآخران',
-      <= _largestCountTakingPlural =>
-        '$shownNames و${othersCount.inArabicDigits} آخرين',
-      _ => '$shownNames و${othersCount.inArabicDigits} آخر',
-    };
+    if (othersCount <= 0) return shownNames;
+
+    final others = Intl.plural(
+      othersCount,
+      one: 'آخر',
+      two: 'آخران',
+      few: '${othersCount.inArabicDigits} آخرين',
+      other: '${othersCount.inArabicDigits} آخر',
+      locale: BulkActionsPhrases.locale,
+    );
+
+    return '$shownNames و$others';
   }
 }
 

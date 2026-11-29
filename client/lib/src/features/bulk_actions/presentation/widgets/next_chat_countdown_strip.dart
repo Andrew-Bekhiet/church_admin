@@ -67,7 +67,7 @@ class NextChatCountdownStrip extends StatelessWidget {
                           style: textTheme.titleSmall,
                         ),
                         Text(
-                          'تلقائيًا بعد ${_secondsLeftInWords()}',
+                          'تلقائيًا بعد ${BulkActionsPhrases.secondsInWords(secondsLeft)}',
                           key: NextChatCountdownStripKeys.secondsLeftInWords,
                           style: textTheme.bodySmall,
                         ),
@@ -91,13 +91,6 @@ class NextChatCountdownStrip extends StatelessWidget {
       ),
     );
   }
-
-  String _secondsLeftInWords() => switch (secondsLeft) {
-    1 => 'ثانية واحدة',
-    2 => 'ثانيتين',
-    3 => 'ثلاث ثوانٍ',
-    _ => '${secondsLeft.inArabicDigits} ثوانٍ',
-  };
 }
 
 abstract final class NextChatCountdownStripKeys extends WidgetKeys {

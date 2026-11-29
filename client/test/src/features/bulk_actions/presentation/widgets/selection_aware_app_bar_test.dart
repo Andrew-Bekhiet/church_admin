@@ -262,7 +262,7 @@ void main() {
         find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
         findsNothing,
       );
-      expect(selectedCount(tester), '2 محدد');
+      expect(selectedCount(tester), BulkActionsPhrases.selectedInWords(2));
     },
   );
 
@@ -283,7 +283,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(SelectionAwareAppBarTestKeys.tabsHeader), findsNothing);
-      expect(selectedCount(tester), '1 محدد');
+      expect(selectedCount(tester), BulkActionsPhrases.selectedInWords(1));
       expect(
         find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
         findsOneWidget,
@@ -694,7 +694,7 @@ void main() {
 
     expect(firstSelection.state, const ListSelectionInactive());
     expect(secondSelection.state, isA<ListSelectionActive>());
-    expect(selectedCount(tester), '1 محدد');
+    expect(selectedCount(tester), BulkActionsPhrases.selectedInWords(1));
 
     await tester.pumpWidget(const SizedBox.shrink());
     for (final selection in [firstSelection, secondSelection]) {

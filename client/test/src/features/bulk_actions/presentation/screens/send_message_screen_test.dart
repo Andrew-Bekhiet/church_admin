@@ -146,9 +146,11 @@ void main() {
 
   Future<void> turnOnOpeningTheNextChat(WidgetTester tester) async {
     await tester.ensureVisible(
-      find.byKey(OpensNextChatOnReturnCheckboxTileKeys.tile),
+      find.byKey(MessageComposeViewKeys.opensNextChatOnReturnSwitch),
     );
-    await tester.tap(find.byKey(OpensNextChatOnReturnCheckboxTileKeys.tile));
+    await tester.tap(
+      find.byKey(MessageComposeViewKeys.opensNextChatOnReturnSwitch),
+    );
     await tester.pumpAndSettle();
   }
 
