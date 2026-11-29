@@ -19,7 +19,7 @@ void main() {
 
     await harness.open(tester, persons: {mina});
 
-    expect(find.byKey(MessageComposeViewKeys.lastSentText), findsOneWidget);
+    expect(find.byKey(MessageComposeViewKeys.lastSentTextNote), findsOneWidget);
   });
 
   testWidgets('a first message carries no note about last time', (
@@ -31,7 +31,7 @@ void main() {
 
     await harness.open(tester, persons: {mina});
 
-    expect(find.byKey(MessageComposeViewKeys.lastSentText), findsNothing);
+    expect(find.byKey(MessageComposeViewKeys.lastSentTextNote), findsNothing);
   });
 
   testWidgets('cancelling while composing closes the screen', (tester) async {

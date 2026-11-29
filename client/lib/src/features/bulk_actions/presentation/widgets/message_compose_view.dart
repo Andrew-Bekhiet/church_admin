@@ -53,7 +53,7 @@ class MessageComposeView extends StatelessWidget {
                     trailing: startsFromLastSentText
                         ? Text(
                             'نص آخر مرة',
-                            key: MessageComposeViewKeys.lastSentText,
+                            key: MessageComposeViewKeys.lastSentTextNote,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -197,9 +197,9 @@ class MessageComposeView extends StatelessWidget {
 
 abstract final class MessageComposeViewKeys extends WidgetKeys {
   static const Key preview = ValueKey((MessageComposeViewKeys, #preview));
-  static const Key lastSentText = ValueKey((
+  static const Key lastSentTextNote = ValueKey((
     MessageComposeViewKeys,
-    #lastSentText,
+    #lastSentTextNote,
   ));
   static const Key opensNextChatOnReturnSwitch = ValueKey((
     MessageComposeViewKeys,
