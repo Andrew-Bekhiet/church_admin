@@ -76,8 +76,8 @@ class SendMessageScreenHarness {
             child: const Text('run'),
           ),
         ),
-        EditPersonRoute(intent: UpdatePerson(:final person)) => Scaffold(
-          key: SendMessageScreenHarnessKeys.editPageFor(person),
+        ViewPersonRoute(:final id) => Scaffold(
+          key: SendMessageScreenHarnessKeys.personPageFor(id),
         ),
         _ => Scaffold(key: SendMessageScreenHarnessKeys.pageFor(route)),
       },
@@ -120,6 +120,6 @@ abstract final class SendMessageScreenHarnessKeys extends WidgetKeys {
   static Key pageFor(AppRoute route) =>
       ValueKey((SendMessageScreenHarnessKeys, #pageFor, route));
 
-  static Key editPageFor(Person person) =>
-      ValueKey((SendMessageScreenHarnessKeys, #editPageFor, person.id));
+  static Key personPageFor(String personId) =>
+      ValueKey((SendMessageScreenHarnessKeys, #personPageFor, personId));
 }

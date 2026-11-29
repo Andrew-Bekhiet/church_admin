@@ -283,7 +283,7 @@ void main() {
   });
 
   testWidgets(
-    'adding a number in the summary opens that person for editing',
+    "adding a number in the summary opens that person's page",
     (tester) async {
       harness.personsDAO.personsWithPhoneContacts = [
         mina.copyWith(contacts: [minaPhone]),
@@ -300,7 +300,9 @@ void main() {
 
       expect(
         find
-            .byKey(SendMessageScreenHarnessKeys.editPageFor(peterWithoutPhone))
+            .byKey(
+              SendMessageScreenHarnessKeys.personPageFor(peterWithoutPhone.id),
+            )
             .hitTestable(),
         findsOneWidget,
       );

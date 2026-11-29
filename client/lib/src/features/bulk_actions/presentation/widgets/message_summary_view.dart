@@ -134,8 +134,9 @@ class MessageSummaryView extends StatelessWidget {
                             icon: const Icon(Symbols.chevron_forward),
                             label: const Text('أضف رقمًا'),
                             onPressed: () => unawaited(
-                              EditPersonRoute(
-                                intent: UpdatePerson(person: recipient.person),
+                              ViewPersonRoute(
+                                id: recipient.person.id,
+                                person: recipient.person,
                               ).push(context),
                             ),
                           ),
