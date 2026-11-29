@@ -146,6 +146,56 @@ void main() {
     expect([rowsWhileFolded, sentRow.evaluate().length], [0, 1]);
   });
 
+  testWidgets('a folded sent group opens once someone is left to resume', (
+    tester,
+  ) async {
+    final sent = recipient('مارك', RecipientStatus.sent);
+    final mina = recipient('مينا', RecipientStatus.skipped);
+    await pumpSummary(tester, [sent, mina]);
+    final sentRow = find.byKey(MessageSummaryViewKeys.sentFor(sent.person));
+    final rowsWhileFolded = sentRow.evaluate().length;
+
+    await pumpSummary(tester, [
+      sent,
+      mina.copyWith(status: RecipientStatus.pending),
+    ]);
+
+    expect([rowsWhileFolded, sentRow.evaluate().length], [0, 1]);
+  });
+
+  testWidgets('an unfolded sent group stays open after scrolling away and '
+      'back', (tester) async {
+    final sent = recipient('مارك', RecipientStatus.sent);
+    await pumpSummary(tester, [
+      sent,
+      for (int index = 0; index < 40; index++)
+        recipient('مخدوم ${index.inArabicDigits}', RecipientStatus.skipped),
+    ]);
+    final foldToggle = find.byKey(
+      MessageSummaryGroupKeys.foldToggleFor(MessageSummaryViewKeys.sentTitle),
+    );
+    await tester.scrollUntilVisible(foldToggle, 500);
+    await tester.tap(foldToggle);
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView), const Offset(0, 10000));
+    await tester.pumpAndSettle();
+    final togglesBuiltAtTop = foldToggle.evaluate().length;
+    await tester.drag(find.byType(ListView), const Offset(0, -10000));
+    await tester.pumpAndSettle();
+
+    expect(
+      [
+        togglesBuiltAtTop,
+        find
+            .byKey(MessageSummaryViewKeys.sentFor(sent.person))
+            .evaluate()
+            .length,
+      ],
+      [0, 1],
+    );
+  });
+
   testWidgets('after a stopped pass the sent people are listed', (
     tester,
   ) async {
