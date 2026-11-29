@@ -49,7 +49,7 @@ class MessageRunLoadingView extends StatelessWidget {
                       style: textTheme.titleMedium,
                     ),
                     Text(
-                      'أرقام الأشخاص وأسرهم، لنعرف إلى من نرسل',
+                      'أرقام المخدومين وأسرهم، لنعرف إلى من نرسل',
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),

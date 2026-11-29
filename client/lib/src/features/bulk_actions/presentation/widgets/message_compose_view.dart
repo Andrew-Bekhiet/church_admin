@@ -75,7 +75,7 @@ class MessageComposeView extends StatelessWidget {
                       spacing: 6,
                       children: [
                         Text(
-                          'معاينة لأول شخص: ${previewRecipient.person.name}',
+                          'معاينة لأول مخدوم: ${previewRecipient.person.name}',
                           style: textTheme.titleSmall,
                         ),
                         MessageBubble(
