@@ -2,7 +2,7 @@
 
 Auth blocking functions, callables, storage proxy, export.
 
-- Errors: wrap in `try`/`catch`, `console.error`, return a null/false fallback — match the surrounding file rather than throwing through it.
+- Errors: a helper returns a null/false fallback only where the caller must not learn why it failed (an account claim, an invitation code, an approval or feature-flag check). It logs with `console.error`, and the callable turns the fallback into one generic `HttpsError`. Everywhere else, throw an `HttpsError` with its own code the client can localise. A fallback ends the request: no code carries on to an insert or a claim after one, because the fallback may be hiding a failed lookup.
 - Callables assert the caller first (`assertUserAuthenticatedAndApproved`, or `assertUserEmailVerified` where approval cannot exist yet).
 - Error messages should be user-friendly and localisable via error codes.
 - **Keep names in sync across the client/server boundary.** A client wrapper, the callable it invokes, and the file exporting it share one name (`applyInvitationCode` / `apply_invitation_code.ts`). Renaming a deployed callable is a deploy-order dependency — client and functions ship separately, so a mismatched pair fails with `NOT_FOUND`.
