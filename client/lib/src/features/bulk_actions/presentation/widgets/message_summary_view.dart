@@ -35,7 +35,7 @@ class MessageSummaryView extends StatelessWidget {
                   MessageSummaryGroup(
                     title: 'لم تُرسل أو تعذّر الفتح',
                     titleKey: MessageSummaryViewKeys.notSentOrOpenFailedTitle,
-                    dotColor: colorScheme.error,
+                    dotColor: RecipientStatus.notSent.colorIn(colorScheme),
                     rows: [
                       for (final recipient in state.notSentOrOpenFailed)
                         ListTile(
@@ -70,7 +70,7 @@ class MessageSummaryView extends StatelessWidget {
                   MessageSummaryGroup(
                     title: 'تخطّيتهم',
                     titleKey: MessageSummaryViewKeys.skippedTitle,
-                    dotColor: colorScheme.outline,
+                    dotColor: RecipientStatus.skipped.colorIn(colorScheme),
                     rows: [
                       for (final recipient in state.skipped)
                         ListTile(
@@ -85,7 +85,7 @@ class MessageSummaryView extends StatelessWidget {
                   MessageSummaryGroup(
                     title: 'لم يصلهم الدور',
                     titleKey: MessageSummaryViewKeys.remainingTitle,
-                    dotColor: colorScheme.outlineVariant,
+                    dotColor: RecipientStatus.pending.colorIn(colorScheme),
                     isHighlighted: true,
                     action: FilledButton.icon(
                       key: MessageSummaryViewKeys.resumeButton,
@@ -110,7 +110,7 @@ class MessageSummaryView extends StatelessWidget {
                   MessageSummaryGroup(
                     title: 'بدون رقم هاتف',
                     titleKey: MessageSummaryViewKeys.withoutPhoneTitle,
-                    dotColor: colorScheme.outlineVariant,
+                    dotColor: RecipientStatus.pending.colorIn(colorScheme),
                     rows: [
                       for (final recipient in state.withoutPhone)
                         ListTile(
@@ -145,7 +145,7 @@ class MessageSummaryView extends StatelessWidget {
                   MessageSummaryGroup(
                     title: 'أُرسلت',
                     titleKey: MessageSummaryViewKeys.sentTitle,
-                    dotColor: colorScheme.primary,
+                    dotColor: RecipientStatus.sent.colorIn(colorScheme),
                     isFoldable: !state.hasRemaining,
                     rows: [
                       for (final recipient in state.sent)
