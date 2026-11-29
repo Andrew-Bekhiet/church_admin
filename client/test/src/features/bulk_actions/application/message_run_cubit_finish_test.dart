@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,8 @@ void main() {
   const minaPhone = MessageRunCubitFixture.minaPhone;
   const minaOtherPhone = MessageRunCubitFixture.minaOtherPhone;
   const markPhone = MessageRunCubitFixture.markPhone;
+  const peterPhone = PhoneContact(id: 'c4', phone: '01000000004');
+  const peterOldPhone = PhoneContact(id: 'c5', phone: '01000000005');
 
   late MessageRunCubitFixture fixture;
 
@@ -181,5 +185,87 @@ void main() {
       (cubit.state as MessageRunPassEnded).recipients.first.status,
       RecipientStatus.skipped,
     ),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'a refetched phone gives that person a number and keeps their outcome '
+    'and message',
+    build: () => fixture.buildCubit(),
+    seed: () => MessageRunPassEnded(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]).asSent(),
+        fixture
+            .recipientOf(peter, [])
+            .withCustomizedMessage('مساء الخير')
+            .copyWith(status: RecipientStatus.skipped),
+      ],
+      opensNextChatOnReturn: false,
+    ),
+    act: (cubit) async {
+      fixture.personsDAO.personsWithPhoneContacts = [
+        peter.copyWith(contacts: [peterPhone]),
+      ];
+      await cubit.refetchPhonesOf(peter);
+    },
+    verify: (cubit) {
+      final refetched = (cubit.state as MessageRunPassEnded).recipients.last;
+      expect(
+        (
+          refetched.selectedPhone,
+          refetched.message,
+          refetched.isMessageCustomized,
+          refetched.status,
+        ),
+        (peterPhone, 'مساء الخير', true, RecipientStatus.skipped),
+      );
+    },
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'when two phone refetches overlap the newer one wins even if it '
+    'returns first',
+    build: () => fixture.buildCubit(),
+    seed: () => MessageRunPassEnded(
+      recipients: [fixture.recipientOf(peter, [])],
+      opensNextChatOnReturn: false,
+    ),
+    act: (cubit) async {
+      final olderGate = Completer<void>();
+      final newerGate = Completer<void>();
+      fixture.personsDAO.phoneContactsGate = olderGate;
+      final olderRefetch = cubit.refetchPhonesOf(peter);
+      fixture.personsDAO.phoneContactsGate = newerGate;
+      final newerRefetch = cubit.refetchPhonesOf(peter);
+
+      fixture.personsDAO.personsWithPhoneContacts = [
+        peter.copyWith(contacts: [peterPhone]),
+      ];
+      newerGate.complete();
+      await newerRefetch;
+
+      fixture.personsDAO.personsWithPhoneContacts = [
+        peter.copyWith(contacts: [peterOldPhone]),
+      ];
+      olderGate.complete();
+      await olderRefetch;
+    },
+    verify: (cubit) => expect(
+      (cubit.state as MessageRunPassEnded).recipients.single.selectedPhone,
+      peterPhone,
+    ),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'a failed phone refetch leaves the summary as it was',
+    build: () => fixture.buildCubit(),
+    seed: () => MessageRunPassEnded(
+      recipients: [fixture.recipientOf(peter, [])],
+      opensNextChatOnReturn: false,
+    ),
+    act: (cubit) async {
+      fixture.personsDAO.phoneContactsError = Exception('offline');
+      await cubit.refetchPhonesOf(peter);
+    },
+    expect: () => <MessageRunState>[],
   );
 }

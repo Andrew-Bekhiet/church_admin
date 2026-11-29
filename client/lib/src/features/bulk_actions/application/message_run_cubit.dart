@@ -13,6 +13,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   final AnalyticsService _analyticsService;
   final LoggingService _loggingService;
   final UserPreferencesService _userPreferencesService;
+  final Map<String, Object> _latestPhoneRefetchByPersonId = {};
 
   int _passCount = 0;
   ChatOpening? _chatBeingOpened;
@@ -44,16 +45,12 @@ class MessageRunCubit extends Cubit<MessageRunState> {
         MessageRunComposing(
           recipients: _persons.map(
             (person) {
+              final recipient = Recipient.of(person);
               final fetchedPerson = fetchedById[person.id];
 
-              return Recipient.of(
-                fetchedPerson == null
-                    ? person
-                    : person.copyWith(
-                        contacts: fetchedPerson.contacts,
-                        familyContacts: fetchedPerson.familyContacts,
-                      ),
-              );
+              return fetchedPerson == null
+                  ? recipient
+                  : recipient.withPhonesOf(fetchedPerson);
             },
           ).toList(),
           opensNextChatOnReturn: false,
@@ -220,6 +217,28 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   void markNotSentIfSent(Person person) {
     if (state case final MessageRunPassEnded passEnded) {
       emit(passEnded.withNotSentIfSent(person));
+    }
+  }
+
+  Future<void> refetchPhonesOf(Person person) async {
+    final refetch = Object();
+    _latestPhoneRefetchByPersonId[person.id] = refetch;
+
+    try {
+      final fetched = await _personsDAO.personsPhoneContacts(
+        personsIds: [person.id],
+      );
+      final isSuperseded = !identical(
+        _latestPhoneRefetchByPersonId[person.id],
+        refetch,
+      );
+      if (isClosed || isSuperseded) return;
+
+      if (state case final MessageRunPassEnded passEnded) {
+        emit(passEnded.withPhonesFrom(fetched));
+      }
+    } on Exception catch (error, stackTrace) {
+      _logException(error, stackTrace);
     }
   }
 

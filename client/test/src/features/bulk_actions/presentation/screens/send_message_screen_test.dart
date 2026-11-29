@@ -252,11 +252,13 @@ void main() {
         MessageSummaryViewKeys.sentTitle,
         MessageSummaryViewKeys.skippedTitle,
       ].map(
-        (key) => RegExp(
-          r'\d+',
-        ).firstMatch(tester.widget<Text>(find.byKey(key)).data ?? '')?[0],
+        (titleKey) => tester
+            .widget<Text>(
+              find.byKey(MessageSummaryGroupKeys.countFor(titleKey)),
+            )
+            .data,
       ),
-      ['$sentCount', '$skippedCount'],
+      [sentCount.inArabicDigits, skippedCount.inArabicDigits],
     );
   });
 
@@ -281,7 +283,7 @@ void main() {
   });
 
   testWidgets(
-    'tapping a person without a phone in the summary opens that person',
+    "adding a number in the summary opens that person's page",
     (tester) async {
       harness.personsDAO.personsWithPhoneContacts = [
         mina.copyWith(contacts: [minaPhone]),
@@ -292,23 +294,60 @@ void main() {
       await openFirstChatThenSkipTheNext(tester);
 
       await tester.tap(
-        find.byKey(MessageSummaryViewKeys.withoutPhoneFor(peterWithoutPhone)),
+        find.byKey(MessageSummaryViewKeys.addPhoneFor(peterWithoutPhone)),
       );
       await tester.pumpAndSettle();
 
       expect(
         find
             .byKey(
-              SendMessageScreenHarnessKeys.pageFor(
-                ViewPersonRoute(
-                  id: peterWithoutPhone.id,
-                  person: peterWithoutPhone,
-                ),
-              ),
+              SendMessageScreenHarnessKeys.personPageFor(peterWithoutPhone.id),
             )
             .hitTestable(),
         findsOneWidget,
       );
     },
   );
+
+  testWidgets('a number added from the summary puts that person back in the '
+      'run', (tester) async {
+    const peterPhone = PhoneContact(id: 'c3', phone: '01000000003');
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+      mark.copyWith(contacts: [markPhone]),
+      peterWithoutPhone,
+    ];
+    await pumpScreen(tester, persons: {mina, mark, peterWithoutPhone});
+    await openFirstChatThenSkipTheNext(tester);
+    final resumeButton = find.byKey(MessageSummaryViewKeys.resumeButton);
+    final resumesOfferedBeforeAdding = resumeButton.evaluate().length;
+    await tester.tap(
+      find.byKey(MessageSummaryViewKeys.addPhoneFor(peterWithoutPhone)),
+    );
+    await tester.pumpAndSettle();
+    harness.personsDAO.personsWithPhoneContacts = [
+      peterWithoutPhone.copyWith(contacts: [peterPhone]),
+    ];
+
+    Navigator.of(
+      tester.element(
+        find.byKey(
+          SendMessageScreenHarnessKeys.personPageFor(peterWithoutPhone.id),
+        ),
+      ),
+    ).pop();
+    await tester.pumpAndSettle();
+
+    expect(
+      [
+        resumesOfferedBeforeAdding,
+        find
+            .byKey(MessageSummaryViewKeys.withoutPhoneFor(peterWithoutPhone))
+            .evaluate()
+            .length,
+        resumeButton.evaluate().length,
+      ],
+      [0, 0, 1],
+    );
+  });
 }

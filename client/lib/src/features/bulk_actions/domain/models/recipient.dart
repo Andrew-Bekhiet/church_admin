@@ -52,7 +52,12 @@ class Recipient with Equatable {
     this.isMessageCustomized = false,
   });
 
-  factory Recipient.of(Person person) {
+  factory Recipient.of(
+    Person person, {
+    RecipientStatus status = RecipientStatus.pending,
+    String message = '',
+    bool isMessageCustomized = false,
+  }) {
     final ownContacts = EqualitySet<PhoneContact>.from(
       EqualityBy((contact) => contact.phone),
       person.contacts.sorted(
@@ -77,6 +82,9 @@ class Recipient with Equatable {
       familyContacts: familyContacts,
       selectedPhone:
           ownContacts.firstOrNull ?? familyContacts.firstOrNull?.contact,
+      status: status,
+      message: message,
+      isMessageCustomized: isMessageCustomized,
     );
   }
 
@@ -93,6 +101,16 @@ class Recipient with Equatable {
     status: status ?? this.status,
     message: message ?? this.message,
     isMessageCustomized: isMessageCustomized ?? this.isMessageCustomized,
+  );
+
+  Recipient withPhonesOf(Person fetched) => Recipient.of(
+    person.copyWith(
+      contacts: fetched.contacts,
+      familyContacts: fetched.familyContacts,
+    ),
+    status: status,
+    message: message,
+    isMessageCustomized: isMessageCustomized,
   );
 
   Recipient withMessageFrom(MessageTemplate template) =>

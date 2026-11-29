@@ -1,0 +1,248 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MessageSummaryView extends StatelessWidget {
+  final MessageRunPassEnded state;
+
+  const MessageSummaryView({
+    required this.state,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
+    final remaining = state.remaining.toList();
+    final cubit = context.read<MessageRunCubit>();
+
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MessageSummaryHeader(state: state),
+              MessageSummaryGroup(
+                title: 'لم تُرسل أو تعذّر الفتح',
+                titleKey: MessageSummaryViewKeys.notSentOrOpenFailedTitle,
+                dotColor: RecipientStatus.notSent.colorIn(colorScheme),
+                rows: [
+                  for (final recipient in state.notSentOrOpenFailed)
+                    ListTile(
+                      key: MessageSummaryViewKeys.notSentOrOpenFailedFor(
+                        recipient.person,
+                      ),
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
+                      ),
+                      title: Text(recipient.person.name),
+                      subtitle: recipient.status == RecipientStatus.openFailed
+                          ? Text(
+                              'تعذّر فتح التطبيق',
+                              key: MessageSummaryViewKeys.openFailedFor(
+                                recipient.person,
+                              ),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.error,
+                              ),
+                            )
+                          : Text(
+                              'صحّحتَها: لم تُرسل',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.error,
+                              ),
+                            ),
+                    ),
+                ],
+              ),
+              MessageSummaryGroup(
+                title: 'تخطّيتهم',
+                titleKey: MessageSummaryViewKeys.skippedTitle,
+                dotColor: RecipientStatus.skipped.colorIn(colorScheme),
+                rows: [
+                  for (final recipient in state.skipped)
+                    ListTile(
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
+                      ),
+                      title: Text(recipient.person.name),
+                    ),
+                ],
+              ),
+              MessageSummaryGroup(
+                title: 'لم يصلهم الدور',
+                titleKey: MessageSummaryViewKeys.remainingTitle,
+                dotColor: RecipientStatus.pending.colorIn(colorScheme),
+                isHighlighted: true,
+                action: FilledButton.icon(
+                  key: MessageSummaryViewKeys.resumeButton,
+                  style: theme.primaryContainerFilledButtonStyle,
+                  icon: const Icon(Symbols.play_arrow),
+                  label: Text(
+                    'استأنف مع ${remaining.length.inArabicDigits}',
+                  ),
+                  onPressed: cubit.resume,
+                ),
+                rows: [
+                  for (final recipient in remaining)
+                    ListTile(
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
+                      ),
+                      title: Text(recipient.person.name),
+                    ),
+                ],
+              ),
+              MessageSummaryGroup(
+                title: 'بدون رقم هاتف',
+                titleKey: MessageSummaryViewKeys.withoutPhoneTitle,
+                dotColor: RecipientStatus.pending.colorIn(colorScheme),
+                rows: [
+                  for (final recipient in state.withoutPhone)
+                    ListTile(
+                      key: MessageSummaryViewKeys.withoutPhoneFor(
+                        recipient.person,
+                      ),
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
+                      ),
+                      title: Text(recipient.person.name),
+                      trailing: TextButton.icon(
+                        key: MessageSummaryViewKeys.addPhoneFor(
+                          recipient.person,
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: colorScheme.onSurface,
+                          iconColor: colorScheme.onSurface,
+                        ),
+                        iconAlignment: IconAlignment.end,
+                        icon: const Icon(Symbols.chevron_forward),
+                        label: const Text('أضف رقمًا'),
+                        onPressed: () => unawaited(
+                          _openPersonThenRefetchTheirPhones(
+                            context,
+                            recipient.person,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              MessageSummaryGroup(
+                title: 'أُرسلت',
+                titleKey: MessageSummaryViewKeys.sentTitle,
+                dotColor: RecipientStatus.sent.colorIn(colorScheme),
+                isFoldable: !state.hasRemaining,
+                rows: [
+                  for (final recipient in state.sent)
+                    ListTile(
+                      key: MessageSummaryViewKeys.sentFor(recipient.person),
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
+                      ),
+                      title: Text(recipient.person.name),
+                      trailing: TextButton(
+                        key: MessageSummaryViewKeys.markNotSentFor(
+                          recipient.person,
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: colorScheme.error,
+                        ),
+                        onPressed: () =>
+                            cubit.markNotSentIfSent(recipient.person),
+                        child: const Text('لم تُرسل'),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: MessageRunBottomBar(
+        child: FilledButton(
+          key: MessageSummaryViewKeys.finishButton,
+          style: theme.primaryContainerFilledButtonStyle.copyWith(
+            minimumSize: const WidgetStatePropertyAll(
+              Size.fromHeight(48),
+            ),
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('إنهاء'),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPersonThenRefetchTheirPhones(
+    BuildContext context,
+    Person person,
+  ) async {
+    final cubit = context.read<MessageRunCubit>();
+    await ViewPersonRoute(
+      id: person.id,
+      person: person,
+    ).pushForResult<void>(context);
+    if (!context.mounted) return;
+
+    await cubit.refetchPhonesOf(person);
+  }
+}
+
+abstract final class MessageSummaryViewKeys extends WidgetKeys {
+  static const Key notSentOrOpenFailedTitle = ValueKey((
+    MessageSummaryViewKeys,
+    #notSentOrOpenFailedTitle,
+  ));
+  static const Key skippedTitle = ValueKey((
+    MessageSummaryViewKeys,
+    #skippedTitle,
+  ));
+  static const Key remainingTitle = ValueKey((
+    MessageSummaryViewKeys,
+    #remainingTitle,
+  ));
+  static const Key withoutPhoneTitle = ValueKey((
+    MessageSummaryViewKeys,
+    #withoutPhoneTitle,
+  ));
+  static const Key sentTitle = ValueKey((MessageSummaryViewKeys, #sentTitle));
+  static const Key resumeButton = ValueKey((
+    MessageSummaryViewKeys,
+    #resumeButton,
+  ));
+  static const Key finishButton = ValueKey((
+    MessageSummaryViewKeys,
+    #finishButton,
+  ));
+
+  static Key notSentOrOpenFailedFor(Person person) =>
+      ValueKey((MessageSummaryViewKeys, #notSentOrOpenFailedFor, person.id));
+
+  static Key openFailedFor(Person person) =>
+      ValueKey((MessageSummaryViewKeys, #openFailedFor, person.id));
+
+  static Key withoutPhoneFor(Person person) =>
+      ValueKey((MessageSummaryViewKeys, #withoutPhoneFor, person.id));
+
+  static Key addPhoneFor(Person person) =>
+      ValueKey((MessageSummaryViewKeys, #addPhoneFor, person.id));
+
+  static Key sentFor(Person person) =>
+      ValueKey((MessageSummaryViewKeys, #sentFor, person.id));
+
+  static Key markNotSentFor(Person person) =>
+      ValueKey((MessageSummaryViewKeys, #markNotSentFor, person.id));
+}

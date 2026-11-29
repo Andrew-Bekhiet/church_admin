@@ -30,14 +30,7 @@ class RecipientStatusBar extends StatelessWidget {
                     shape: const StadiumBorder(),
                     color: index == currentIndex
                         ? colorScheme.onSurface
-                        : switch (status) {
-                            RecipientStatus.sent => colorScheme.primary,
-                            RecipientStatus.notSent ||
-                            RecipientStatus.openFailed => colorScheme.error,
-                            RecipientStatus.skipped => colorScheme.outline,
-                            RecipientStatus.pending =>
-                              colorScheme.outlineVariant,
-                          },
+                        : status.colorIn(colorScheme),
                   ),
                 ),
               ),
