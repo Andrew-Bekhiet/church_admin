@@ -256,10 +256,8 @@ void main() {
 
   final interruptions = <String, void Function(MessageRunCubit cubit)>{
     'cancelling': (cubit) => cubit.cancelNextChatCountdown(),
-    'answering sent': (cubit) =>
-        cubit.confirmSentAndShowNextOrEndPassIfChatOpened(),
-    'answering not sent': (cubit) =>
-        cubit.markNotSentAndShowNextOrEndPassIfChatOpened(),
+    'answering sent': (cubit) => cubit.confirmSentAndShowNext(),
+    'answering not sent': (cubit) => cubit.markNotSentAndShowNext(),
     'stopping': (cubit) => cubit.stop(),
     'turning off opening the next chat': (cubit) =>
         cubit.setOpensNextChatOnReturn(isEnabled: false),
@@ -327,7 +325,7 @@ void main() {
       openMarkAndReturn(cubit, async);
       final gate = fixture.holdWhatsappLaunches();
       async.elapse(MessageRunCubit.nextChatDelay);
-      cubit.skipCurrentUnlessChatOpened();
+      cubit.skipCurrent();
       gate.complete(true);
       async.flushMicrotasks();
     }),

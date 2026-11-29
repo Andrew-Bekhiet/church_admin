@@ -32,8 +32,8 @@ void main() {
     act: (cubit) async {
       await cubit.openCurrentChat();
       cubit
-        ..confirmSentAndShowNextOrEndPassIfChatOpened()
-        ..skipCurrentUnlessChatOpened();
+        ..confirmSentAndShowNext()
+        ..skipCurrent();
     },
     verify: (cubit) {
       final passEnded = cubit.state as MessageRunPassEnded;
@@ -174,7 +174,7 @@ void main() {
       ],
     ),
     act: (cubit) => cubit
-      ..skipCurrentUnlessChatOpened()
+      ..skipCurrent()
       ..stop()
       ..markNotSentIfSent(mark),
     verify: (cubit) => expect(

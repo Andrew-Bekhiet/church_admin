@@ -91,7 +91,7 @@ void main() {
         fixture.recipientOf(mina, [minaPhone, minaOtherPhone]),
       ],
     ),
-    act: (cubit) => cubit.skipCurrentUnlessChatOpened(),
+    act: (cubit) => cubit.skipCurrent(),
     verify: (cubit) {
       expect(
         MessageRunCubitFixture.sendingStateOf(cubit).current.person.id,
@@ -112,7 +112,7 @@ void main() {
       currentIndex: 1,
     ),
     act: (cubit) async {
-      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
+      cubit.selectPhone(minaOtherPhone);
       await cubit.openCurrentChat();
     },
     verify: (_) =>
@@ -211,7 +211,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.skipCurrentUnlessChatOpened();
+      cubit.skipCurrent();
     },
     verify: (cubit) {
       expect(

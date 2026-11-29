@@ -49,7 +49,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.skipCurrentUnlessChatOpened();
+      cubit.skipCurrent();
     },
     verify: (cubit) {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);

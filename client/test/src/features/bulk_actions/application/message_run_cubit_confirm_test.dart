@@ -47,7 +47,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.confirmSentAndShowNextOrEndPassIfChatOpened();
+      cubit.confirmSentAndShowNext();
     },
     verify: (cubit) {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
@@ -68,7 +68,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.confirmSentAndShowNextOrEndPassIfChatOpened();
+      cubit.confirmSentAndShowNext();
     },
     verify: (_) => fixture.verifyOnlyChatsOpenedInOrder([(mark, markPhone)]),
   );
@@ -84,7 +84,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.markNotSentAndShowNextOrEndPassIfChatOpened();
+      cubit.markNotSentAndShowNext();
     },
     verify: (cubit) {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
@@ -104,7 +104,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.markNotSentAndShowNextOrEndPassIfChatOpened();
+      cubit.markNotSentAndShowNext();
     },
     verify: (cubit) => expect(cubit.state, isA<MessageRunPassEnded>()),
   );
@@ -124,7 +124,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.confirmSentAndShowNextOrEndPassIfChatOpened();
+      cubit.confirmSentAndShowNext();
     },
     verify: (cubit) {
       final current = MessageRunCubitFixture.sendingStateOf(cubit).current;
@@ -148,7 +148,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.markNotSentAndShowNextOrEndPassIfChatOpened();
+      cubit.markNotSentAndShowNext();
     },
     verify: (cubit) {
       final current = MessageRunCubitFixture.sendingStateOf(cubit).current;
@@ -168,7 +168,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.skipCurrentUnlessChatOpened();
+      cubit.skipCurrent();
     },
     verify: (cubit) {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
@@ -187,7 +187,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
+      cubit.selectPhone(minaOtherPhone);
     },
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(cubit).current.selectedPhone,
@@ -210,7 +210,7 @@ void main() {
     ),
     act: (cubit) async {
       await cubit.openCurrentChat();
-      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
+      cubit.selectPhone(minaOtherPhone);
     },
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(cubit).chatState,
@@ -234,8 +234,8 @@ void main() {
     act: (cubit) async {
       await cubit.openCurrentChat();
       cubit
-        ..selectPhoneUnlessChatOpened(minaOtherPhone)
-        ..skipCurrentUnlessChatOpened();
+        ..selectPhone(minaOtherPhone)
+        ..skipCurrent();
     },
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(cubit).recipients.first.status,

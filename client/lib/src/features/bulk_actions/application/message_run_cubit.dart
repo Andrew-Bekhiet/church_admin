@@ -107,7 +107,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void selectPhoneUnlessChatOpened(PhoneContact contact) {
+  void selectPhone(PhoneContact contact) {
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -119,7 +119,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void editCurrentMessageUnlessChatOpened(String message) {
+  void editCurrentMessage(String message) {
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -174,7 +174,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void confirmSentAndShowNextOrEndPassIfChatOpened() {
+  void confirmSentAndShowNext() {
     cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: CurrentChatState.open) &&
@@ -183,7 +183,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void markNotSentAndShowNextOrEndPassIfChatOpened() {
+  void markNotSentAndShowNext() {
     cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: CurrentChatState.open) &&
@@ -205,7 +205,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void skipCurrentUnlessChatOpened() {
+  void skipCurrent() {
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -268,7 +268,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void _confirmSentAndOpenNextChat() {
-    confirmSentAndShowNextOrEndPassIfChatOpened();
+    confirmSentAndShowNext();
     unawaited(openCurrentChat());
   }
 

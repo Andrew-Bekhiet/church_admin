@@ -47,7 +47,7 @@ void main() {
     act: (cubit) async {
       final gate = fixture.holdWhatsappLaunches();
       final opening = cubit.openCurrentChat();
-      cubit.editCurrentMessageUnlessChatOpened('مساء الخير يا مارك');
+      cubit.editCurrentMessage('مساء الخير يا مارك');
       gate.complete(true);
       await opening;
     },
@@ -76,7 +76,7 @@ void main() {
     act: (cubit) async {
       final gate = fixture.holdWhatsappLaunches();
       final opening = cubit.openCurrentChat();
-      cubit.skipCurrentUnlessChatOpened();
+      cubit.skipCurrent();
       gate.complete(true);
       await opening;
     },
@@ -102,7 +102,7 @@ void main() {
     act: (cubit) async {
       final gate = fixture.holdWhatsappLaunches();
       final opening = cubit.openCurrentChat();
-      cubit.selectPhoneUnlessChatOpened(minaOtherPhone);
+      cubit.selectPhone(minaOtherPhone);
       gate.complete(true);
       await opening;
     },
@@ -130,7 +130,7 @@ void main() {
     act: (cubit) async {
       final gate = fixture.holdWhatsappLaunches();
       final opening = cubit.openCurrentChat();
-      cubit.skipCurrentUnlessChatOpened();
+      cubit.skipCurrent();
       final openingNext = cubit.openCurrentChat();
       gate.complete(true);
       await opening;

@@ -28,7 +28,7 @@ void main() {
       ],
     ),
     act: (cubit) => cubit
-      ..skipCurrentUnlessChatOpened()
+      ..skipCurrent()
       ..stop(),
     verify: (cubit) {
       final passEnded = cubit.state as MessageRunPassEnded;
@@ -51,7 +51,7 @@ void main() {
       ],
     ),
     act: (cubit) => cubit
-      ..skipCurrentUnlessChatOpened()
+      ..skipCurrent()
       ..stop()
       ..resume(),
     verify: (cubit) => expect(
@@ -73,7 +73,7 @@ void main() {
     act: (cubit) async {
       await cubit.openCurrentChat();
       cubit
-        ..confirmSentAndShowNextOrEndPassIfChatOpened()
+        ..confirmSentAndShowNext()
         ..stop()
         ..resume();
     },
@@ -95,7 +95,7 @@ void main() {
     ),
     act: (cubit) async {
       cubit
-        ..editCurrentMessageUnlessChatOpened('مساء الخير يا مارك')
+        ..editCurrentMessage('مساء الخير يا مارك')
         ..stop()
         ..resume();
       await cubit.openCurrentChat();
@@ -186,7 +186,7 @@ void main() {
       ],
     ),
     act: (cubit) => cubit
-      ..skipCurrentUnlessChatOpened()
+      ..skipCurrent()
       ..stop()
       ..resume(),
     verify: (cubit) => expect(

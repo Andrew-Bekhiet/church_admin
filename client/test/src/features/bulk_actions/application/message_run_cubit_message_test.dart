@@ -56,7 +56,7 @@ void main() {
           fields: [nameField],
         ),
       )
-      ..editCurrentMessageUnlessChatOpened('مساء الخير يا مارك'),
+      ..editCurrentMessage('مساء الخير يا مارك'),
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(
         cubit,
@@ -74,8 +74,7 @@ void main() {
         fixture.recipientOf(mina, [minaPhone]),
       ],
     ),
-    act: (cubit) =>
-        cubit.editCurrentMessageUnlessChatOpened('مساء الخير يا مارك'),
+    act: (cubit) => cubit.editCurrentMessage('مساء الخير يا مارك'),
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(
         cubit,
@@ -102,7 +101,7 @@ void main() {
         ),
       );
       await cubit.openCurrentChat();
-      cubit.editCurrentMessageUnlessChatOpened('مساء الخير يا مارك');
+      cubit.editCurrentMessage('مساء الخير يا مارك');
     },
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(cubit).current.message,
