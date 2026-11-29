@@ -2,8 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../contrast_ratio.dart';
-import '../../../../material_ui_test_app.dart';
+import '../../../../../contrast_ratio.dart';
+import '../../../../../material_ui_test_app.dart';
 
 void main() {
   const bubbleKey = ValueKey(#bubble);

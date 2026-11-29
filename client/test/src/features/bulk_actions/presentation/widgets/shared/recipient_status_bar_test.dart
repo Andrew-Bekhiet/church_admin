@@ -1,7 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../material_ui_test_app.dart';
+import '../../../../../material_ui_test_app.dart';
 
 void main() {
   testWidgets('the first recipient of the pass sits at the start, on the '

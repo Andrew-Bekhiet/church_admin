@@ -6,10 +6,10 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../../../../fakes/fake_logging_service.dart';
-import '../../../../fakes/mock_viewable_object_service.dart';
-import '../../../../fakes/recording_analytics_provider.dart';
-import '../../../../utils.dart';
+import '../../../../../fakes/fake_logging_service.dart';
+import '../../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../../fakes/recording_analytics_provider.dart';
+import '../../../../../utils.dart';
 
 class ShowNamesBulkAction extends BulkAction<Person> {
   @override

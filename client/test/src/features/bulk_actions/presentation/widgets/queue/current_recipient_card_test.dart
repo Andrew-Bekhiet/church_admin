@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../fakes/mock_image_url_cache_service.dart';
-import '../../../../material_ui_test_app.dart';
-import '../../../../utils.dart';
+import '../../../../../fakes/mock_image_url_cache_service.dart';
+import '../../../../../material_ui_test_app.dart';
+import '../../../../../utils.dart';
 
 void main() {
   const phone = PhoneContact(id: 'c1', phone: '01000000001');
