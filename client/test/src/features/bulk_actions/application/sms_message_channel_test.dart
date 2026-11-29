@@ -55,7 +55,7 @@ void main() {
           PlatformValue.android,
         ).openChat(contact, message);
 
-        expect(result, ChatOpeningResult.opened);
+        expect(result, ChatOutcome.opened);
       },
     );
 
@@ -66,7 +66,7 @@ void main() {
         PlatformValue.android,
       ).openChat(contact, message);
 
-      expect(result, ChatOpeningResult.failedToOpen);
+      expect(result, ChatOutcome.failedToOpen);
     });
   });
 
@@ -86,7 +86,7 @@ void main() {
         PlatformValue.ios,
       ).openChat(contact, message);
 
-      expect(result, ChatOpeningResult.sent);
+      expect(result, ChatOutcome.sent);
     });
 
     test('counts a cancelled message as not sent', () async {
@@ -96,7 +96,7 @@ void main() {
         PlatformValue.ios,
       ).openChat(contact, message);
 
-      expect(result, ChatOpeningResult.notSent);
+      expect(result, ChatOutcome.notSent);
     });
 
     test('counts a message that failed to send as not sent', () async {
@@ -106,7 +106,7 @@ void main() {
         PlatformValue.ios,
       ).openChat(contact, message);
 
-      expect(result, ChatOpeningResult.notSent);
+      expect(result, ChatOutcome.notSent);
     });
   });
 }

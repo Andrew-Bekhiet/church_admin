@@ -29,6 +29,7 @@ void main() {
                 onSelectPhone: (phone) => setState(
                   () => recipient = recipient.copyWith(selectedPhone: phone),
                 ),
+                onCancelNextChatCountdown: () {},
               ),
             ),
           ),
@@ -65,6 +66,7 @@ void main() {
           recipient: Recipient.of(mina),
           chatState: CurrentChatState.open,
           onSelectPhone: (_) {},
+          onCancelNextChatCountdown: () {},
         ),
       ),
     );

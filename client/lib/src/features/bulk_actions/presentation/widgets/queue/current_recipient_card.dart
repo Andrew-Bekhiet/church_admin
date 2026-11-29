@@ -9,6 +9,7 @@ class CurrentRecipientCard extends StatelessWidget {
   final String openFailedReason;
   final ValueChanged<String> onEditMessage;
   final ValueChanged<PhoneContact> onSelectPhone;
+  final VoidCallback onCancelNextChatCountdown;
 
   const CurrentRecipientCard({
     required this.recipient,
@@ -17,6 +18,7 @@ class CurrentRecipientCard extends StatelessWidget {
     required this.openFailedReason,
     required this.onEditMessage,
     required this.onSelectPhone,
+    required this.onCancelNextChatCountdown,
     super.key,
   });
 
@@ -93,11 +95,13 @@ class CurrentRecipientCard extends StatelessWidget {
               isLocked: chatState == CurrentChatState.open,
               showsHint: chatState == CurrentChatState.unopened,
               onChanged: onEditMessage,
+              onCancelNextChatCountdown: onCancelNextChatCountdown,
             ),
             RecipientPhoneTile(
               recipient: recipient,
               chatState: chatState,
               onSelectPhone: onSelectPhone,
+              onCancelNextChatCountdown: onCancelNextChatCountdown,
             ),
             if (chatState == CurrentChatState.failedToOpen)
               DecoratedBox(

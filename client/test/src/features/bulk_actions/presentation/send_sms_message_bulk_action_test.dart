@@ -23,4 +23,14 @@ void main() {
   test('the SMS action is not offered on a desktop', () {
     expect(isOfferedOn(PlatformValue.macos), isFalse);
   });
+
+  test('the SMS action is not offered for a selection without persons', () {
+    const family = Family(id: 'f1', name: 'عائلة');
+
+    final isOffered = const SendSmsMessageBulkAction(
+      platform: CurrentPlatformService(PlatformValue.android),
+    ).isApplicableToAnyOf([family]);
+
+    expect(isOffered, isFalse);
+  });
 }

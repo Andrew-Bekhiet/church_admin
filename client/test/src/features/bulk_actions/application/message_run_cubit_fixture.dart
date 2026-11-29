@@ -27,6 +27,10 @@ class MessageRunCubitFixture {
     id: 'c3',
     phone: '01000000003',
   );
+  static const PhoneContact peterPhone = PhoneContact(
+    id: 'c4',
+    phone: '01000000004',
+  );
 
   static final Person mina = Person(id: 'p1', name: 'مينا');
   static final Person mark = Person(id: 'p2', name: 'مارك');

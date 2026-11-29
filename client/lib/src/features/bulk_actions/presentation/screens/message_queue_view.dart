@@ -86,6 +86,7 @@ class MessageQueueView extends StatelessWidget {
               openFailedReason: openFailedReason,
               onEditMessage: cubit.editCurrentMessage,
               onSelectPhone: cubit.selectPhone,
+              onCancelNextChatCountdown: cubit.cancelNextChatCountdown,
             ),
             if (upNext.isNotEmpty)
               Padding(

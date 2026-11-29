@@ -14,7 +14,7 @@ void main() {
   final peter = MessageRunCubitFixture.peter;
   const minaPhone = MessageRunCubitFixture.minaPhone;
   const markPhone = MessageRunCubitFixture.markPhone;
-  const peterPhone = MessageRunCubitFixture.minaOtherPhone;
+  const peterPhone = MessageRunCubitFixture.peterPhone;
   const oneSecond = Duration(seconds: 1);
 
   late MessageRunCubitFixture fixture;
@@ -50,6 +50,24 @@ void main() {
       expect(state.current.person.id, mina.id);
       expect(state.chatState, CurrentChatState.unopened);
     },
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'a message sent from the iOS sheet does not count down to the next one '
+    'unless opening the next on return is on',
+    setUp: () => fixture.stubSmsCompose(SmsComposeResult.sent),
+    build: () => fixture.buildCubit(channel: fixture.iosSmsChannel),
+    seed: () => fixture.sendingTemplateTo(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]),
+        fixture.recipientOf(mina, [minaPhone]),
+      ],
+    ),
+    act: (cubit) => cubit.openCurrentChat(),
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(cubit).secondsBeforeNextChat,
+      isNull,
+    ),
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
@@ -109,8 +127,8 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'the next message does not open before the countdown after an iOS send '
-    'ends',
+    'after a message sent from the iOS sheet the next one does not open '
+    'before the countdown ends',
     setUp: () => fixture.stubSmsCompose(SmsComposeResult.sent),
     build: () => fixture.buildCubit(channel: fixture.iosSmsChannel),
     seed: () => fixture.sendingTemplateTo(

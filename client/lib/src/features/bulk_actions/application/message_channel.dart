@@ -3,7 +3,7 @@ import 'package:church_admin/church_admin.dart';
 sealed class MessageChannel {
   const MessageChannel();
 
-  Future<ChatOpeningResult> openChat(PhoneContact contact, String message);
+  Future<ChatOutcome> openChat(PhoneContact contact, String message);
 }
 
 final class WhatsappMessageChannel extends MessageChannel {
@@ -16,7 +16,7 @@ final class WhatsappMessageChannel extends MessageChannel {
   });
 
   @override
-  Future<ChatOpeningResult> openChat(
+  Future<ChatOutcome> openChat(
     PhoneContact contact,
     String message,
   ) async {
@@ -25,7 +25,7 @@ final class WhatsappMessageChannel extends MessageChannel {
       text: message,
     );
 
-    return isOpened ? ChatOpeningResult.opened : ChatOpeningResult.failedToOpen;
+    return isOpened ? ChatOutcome.opened : ChatOutcome.failedToOpen;
   }
 }
 
@@ -43,7 +43,7 @@ final class SmsMessageChannel extends MessageChannel {
   });
 
   @override
-  Future<ChatOpeningResult> openChat(
+  Future<ChatOutcome> openChat(
     PhoneContact contact,
     String message,
   ) async {
@@ -51,14 +51,14 @@ final class SmsMessageChannel extends MessageChannel {
 
     if (_platform.isIOS) {
       return switch (await _smsComposerApi.composeSms(phone, message)) {
-        SmsComposeResult.sent => ChatOpeningResult.sent,
+        SmsComposeResult.sent => ChatOutcome.sent,
         SmsComposeResult.cancelled ||
-        SmsComposeResult.failed => ChatOpeningResult.notSent,
+        SmsComposeResult.failed => ChatOutcome.notSent,
       };
     }
 
     final isOpened = await _launcherService.launchSMSChat(phone, text: message);
 
-    return isOpened ? ChatOpeningResult.opened : ChatOpeningResult.failedToOpen;
+    return isOpened ? ChatOutcome.opened : ChatOutcome.failedToOpen;
   }
 }

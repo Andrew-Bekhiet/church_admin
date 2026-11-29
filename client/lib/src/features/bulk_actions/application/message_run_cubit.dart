@@ -105,7 +105,6 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void selectPhone(PhoneContact contact) {
-    cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -118,7 +117,6 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void editCurrentMessage(String message) {
-    cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -140,7 +138,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       if (_chatBeingOpened == chat) return;
 
       final launchedMessage = sending.current.message;
-      final ChatOpeningResult result;
+      final ChatOutcome result;
 
       _chatBeingOpened = chat;
       try {
@@ -153,7 +151,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       }
 
       if (_sendingIfChatStillCurrent(chat, selectedPhone) case final latest?) {
-        _recordChatOpening(
+        _applyChatOutcome(
           latest,
           result: result,
           launchedMessage: launchedMessage,
@@ -286,7 +284,9 @@ class MessageRunCubit extends Cubit<MessageRunState> {
         return;
       }
 
-      confirmSentAndShowNext();
+      final isCountingDownFromOpenChat =
+          sending.chatState == CurrentChatState.open;
+      if (isCountingDownFromOpenChat) confirmSentAndShowNext();
       unawaited(openCurrentChat());
     }
   }
@@ -313,7 +313,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     ),
   );
 
-  Future<ChatOpeningResult> _tryOpenChatLoggingErrors(
+  Future<ChatOutcome> _tryOpenChatLoggingErrors(
     PhoneContact contact,
     String message,
   ) async {
@@ -322,34 +322,36 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     } on Exception catch (error, stackTrace) {
       _logException(error, stackTrace);
 
-      return ChatOpeningResult.failedToOpen;
+      return ChatOutcome.failedToOpen;
     }
   }
 
-  void _recordChatOpening(
+  void _applyChatOutcome(
     MessageRunSending sending, {
-    required ChatOpeningResult result,
+    required ChatOutcome result,
     required String launchedMessage,
   }) {
     final launched = sending.current.copyWith(message: launchedMessage);
 
     switch (result) {
-      case ChatOpeningResult.opened:
+      case ChatOutcome.opened:
         emit(
           sending
               .withCurrent(launched.asSent())
               .copyWith(chatState: CurrentChatState.open),
         );
 
-      case ChatOpeningResult.sent:
-        _showNextCountingDownIfEnabled(sending.withCurrent(launched.asSent()));
+      case ChatOutcome.sent:
+        _nextOrPassEndedMaybeCountingDown(
+          sending.withCurrent(launched.asSent()),
+        );
 
-      case ChatOpeningResult.notSent:
+      case ChatOutcome.notSent:
         emit(
           sending.withCurrent(launched.asNotSent()).nextRemainingOrPassEnded(),
         );
 
-      case ChatOpeningResult.failedToOpen:
+      case ChatOutcome.failedToOpen:
         emit(
           sending
               .withCurrent(sending.current.asOpenFailed())
@@ -358,7 +360,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void _showNextCountingDownIfEnabled(MessageRunSending sending) {
+  void _nextOrPassEndedMaybeCountingDown(MessageRunSending sending) {
     final next = sending.nextRemainingOrPassEnded();
     emit(next);
     if (next

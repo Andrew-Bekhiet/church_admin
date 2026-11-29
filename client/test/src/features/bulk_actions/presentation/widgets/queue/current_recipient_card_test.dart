@@ -37,6 +37,7 @@ void main() {
               openFailedReason: 'قد يكون واتساب غير مثبّت على الجهاز.',
               onEditMessage: (_) {},
               onSelectPhone: (_) {},
+              onCancelNextChatCountdown: () {},
             ),
           ),
         ),

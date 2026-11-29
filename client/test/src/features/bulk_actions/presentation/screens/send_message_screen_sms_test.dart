@@ -8,6 +8,7 @@ import 'send_message_screen_harness.dart';
 void main() {
   const minaPhone = PhoneContact(id: 'c1', phone: '01000000001');
   const markPhone = PhoneContact(id: 'c2', phone: '01000000002');
+  const markOtherPhone = PhoneContact(id: 'c3', phone: '01000000003');
   final mina = Person(id: 'p1', name: 'مينا');
   final mark = Person(id: 'p2', name: 'مارك');
   const androidSms = SendSmsMessageBulkAction(
@@ -21,16 +22,7 @@ void main() {
 
   setUp(() => harness = SendMessageScreenHarness()..install());
 
-  Future<void> openRun(
-    WidgetTester tester, {
-    required SendMessageBulkAction action,
-    bool opensNextChat = false,
-  }) async {
-    harness.personsDAO.personsWithPhoneContacts = [
-      mina.copyWith(contacts: const [minaPhone]),
-      mark.copyWith(contacts: const [markPhone]),
-    ];
-    await harness.open(tester, persons: {mina, mark}, action: action);
+  Future<void> start(WidgetTester tester, {bool opensNextChat = false}) async {
     if (opensNextChat) {
       await tester.ensureVisible(
         find.byKey(MessageComposeViewKeys.opensNextChatOnReturnSwitch),
@@ -54,18 +46,26 @@ void main() {
     () => harness.launcher.launchSMSChat(any(), text: any(named: 'text')),
   ).thenAnswer((_) async => isLaunched);
 
+  void stubIosSheetResult(SmsComposeResult result) => when(
+    () => harness.smsComposer.composeSms(any(), any()),
+  ).thenAnswer((_) async => result);
+
   String? currentName(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(CurrentRecipientCardKeys.name)).data;
 
   testWidgets('an SMS run offers to open the message rather than a chat', (
     tester,
   ) async {
-    await openRun(tester, action: androidSms);
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: const [minaPhone]),
+    ];
+    await harness.open(tester, persons: {mina}, action: androidSms);
+    await start(tester);
 
     expect(
       find.descendant(
         of: find.byKey(MessageQueueBottomBarKeys.openChatButton),
-        matching: find.text('افتح الرسالة'),
+        matching: find.text(androidSms.openChatLabel),
       ),
       findsOneWidget,
     );
@@ -75,14 +75,18 @@ void main() {
     tester,
   ) async {
     stubSmsLaunch(isLaunched: false);
-    await openRun(tester, action: androidSms);
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: const [minaPhone]),
+    ];
+    await harness.open(tester, persons: {mina}, action: androidSms);
+    await start(tester);
 
     await openMessage(tester);
 
     expect(
       find.descendant(
         of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
-        matching: find.text('تعذّر فتح الرسائل'),
+        matching: find.text(androidSms.openFailedTitle),
       ),
       findsOneWidget,
     );
@@ -93,7 +97,11 @@ void main() {
     'not reach',
     (tester) async {
       stubSmsLaunch(isLaunched: false);
-      await openRun(tester, action: androidSms);
+      harness.personsDAO.personsWithPhoneContacts = [
+        mina.copyWith(contacts: const [minaPhone]),
+      ];
+      await harness.open(tester, persons: {mina}, action: androidSms);
+      await start(tester);
 
       await openMessage(tester);
       await tester.tap(find.byKey(MessageQueueViewKeys.stopButton));
@@ -102,22 +110,63 @@ void main() {
       final reason = tester.widget<Text>(
         find.byKey(MessageSummaryViewKeys.openFailedFor(mina)),
       );
-      expect(reason.data, 'تعذّر فتح الرسائل');
+      expect(reason.data, androidSms.openFailedTitle);
     },
   );
 
   testWidgets(
     'after a message sent on iOS the queue counts down to the next person',
     (tester) async {
-      when(
-        () => harness.smsComposer.composeSms(any(), any()),
-      ).thenAnswer((_) async => SmsComposeResult.sent);
-      await openRun(tester, action: iosSms, opensNextChat: true);
+      stubIosSheetResult(SmsComposeResult.sent);
+      harness.personsDAO.personsWithPhoneContacts = [
+        mina.copyWith(contacts: const [minaPhone]),
+        mark.copyWith(contacts: const [markPhone]),
+      ];
+      await harness.open(tester, persons: {mina, mark}, action: iosSms);
+      await start(tester, opensNextChat: true);
 
       await openMessage(tester);
 
       expect(currentName(tester), mark.name);
       expect(find.byKey(MessageQueueBottomBarKeys.countdown), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'starting to edit the next message during the countdown stops it',
+    (tester) async {
+      stubIosSheetResult(SmsComposeResult.sent);
+      harness.personsDAO.personsWithPhoneContacts = [
+        mina.copyWith(contacts: const [minaPhone]),
+        mark.copyWith(contacts: const [markPhone]),
+      ];
+      await harness.open(tester, persons: {mina, mark}, action: iosSms);
+      await start(tester, opensNextChat: true);
+      await openMessage(tester);
+
+      await tester.tap(find.byKey(RecipientMessageEditorKeys.bubbleFor(mark)));
+      await tester.pump();
+
+      expect(find.byKey(MessageQueueBottomBarKeys.countdown), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'starting to pick another number during the countdown stops it',
+    (tester) async {
+      stubIosSheetResult(SmsComposeResult.sent);
+      harness.personsDAO.personsWithPhoneContacts = [
+        mina.copyWith(contacts: const [minaPhone]),
+        mark.copyWith(contacts: const [markPhone, markOtherPhone]),
+      ];
+      await harness.open(tester, persons: {mina, mark}, action: iosSms);
+      await start(tester, opensNextChat: true);
+      await openMessage(tester);
+
+      await tester.tap(find.byKey(RecipientPhoneTileKeys.pickerFor(mark)));
+      await tester.pump();
+
+      expect(find.byKey(MessageQueueBottomBarKeys.countdown), findsNothing);
     },
   );
 }
