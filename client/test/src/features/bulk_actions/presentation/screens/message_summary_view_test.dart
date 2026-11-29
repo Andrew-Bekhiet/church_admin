@@ -181,21 +181,14 @@ void main() {
     await tester.tap(foldToggle);
     await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(ListView), const Offset(0, 10000));
+    await tester.drag(find.byType(Scrollable), const Offset(0, 10000));
     await tester.pumpAndSettle();
-    final togglesBuiltAtTop = foldToggle.evaluate().length;
-    await tester.drag(find.byType(ListView), const Offset(0, -10000));
+    await tester.drag(find.byType(Scrollable), const Offset(0, -10000));
     await tester.pumpAndSettle();
 
     expect(
-      [
-        togglesBuiltAtTop,
-        find
-            .byKey(MessageSummaryViewKeys.sentFor(sent.person))
-            .evaluate()
-            .length,
-      ],
-      [0, 1],
+      find.byKey(MessageSummaryViewKeys.sentFor(sent.person)),
+      findsOneWidget,
     );
   });
 

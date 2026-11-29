@@ -26,12 +26,8 @@ class MessageSummaryGroup extends StatefulWidget {
   State<MessageSummaryGroup> createState() => _MessageSummaryGroupState();
 }
 
-class _MessageSummaryGroupState extends State<MessageSummaryGroup>
-    with AutomaticKeepAliveClientMixin {
+class _MessageSummaryGroupState extends State<MessageSummaryGroup> {
   late bool _isFolded = widget.isFoldable;
-
-  @override
-  bool get wantKeepAlive => true;
 
   @override
   void didUpdateWidget(MessageSummaryGroup oldWidget) {
@@ -43,7 +39,6 @@ class _MessageSummaryGroupState extends State<MessageSummaryGroup>
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
     if (widget.rows.isEmpty) return const SizedBox.shrink();
 
     final textTheme = TextTheme.of(context);

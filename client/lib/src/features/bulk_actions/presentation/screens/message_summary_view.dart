@@ -23,149 +23,152 @@ class MessageSummaryView extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsetsDirectional.only(bottom: 12),
-          children: [
-            MessageSummaryHeader(state: state),
-            MessageSummaryGroup(
-              title: 'لم تُرسل أو تعذّر الفتح',
-              titleKey: MessageSummaryViewKeys.notSentOrOpenFailedTitle,
-              dotColor: RecipientStatus.notSent.colorIn(colorScheme),
-              rows: [
-                for (final recipient in state.notSentOrOpenFailed)
-                  ListTile(
-                    key: MessageSummaryViewKeys.notSentOrOpenFailedFor(
-                      recipient.person,
-                    ),
-                    leading: ImageObjectWidget(
-                      recipient.person,
-                      size: 40,
-                    ),
-                    title: Text(recipient.person.name),
-                    subtitle: recipient.status == RecipientStatus.openFailed
-                        ? Text(
-                            'تعذّر فتح التطبيق',
-                            key: MessageSummaryViewKeys.openFailedFor(
-                              recipient.person,
-                            ),
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.error,
-                            ),
-                          )
-                        : Text(
-                            'صحّحتَها: لم تُرسل',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.error,
-                            ),
-                          ),
-                  ),
-              ],
-            ),
-            MessageSummaryGroup(
-              title: 'تخطّيتهم',
-              titleKey: MessageSummaryViewKeys.skippedTitle,
-              dotColor: RecipientStatus.skipped.colorIn(colorScheme),
-              rows: [
-                for (final recipient in state.skipped)
-                  ListTile(
-                    leading: ImageObjectWidget(
-                      recipient.person,
-                      size: 40,
-                    ),
-                    title: Text(recipient.person.name),
-                  ),
-              ],
-            ),
-            MessageSummaryGroup(
-              title: 'لم يصلهم الدور',
-              titleKey: MessageSummaryViewKeys.remainingTitle,
-              dotColor: RecipientStatus.pending.colorIn(colorScheme),
-              isHighlighted: true,
-              action: FilledButton.icon(
-                key: MessageSummaryViewKeys.resumeButton,
-                style: theme.primaryContainerFilledButtonStyle,
-                icon: const Icon(Symbols.play_arrow),
-                label: Text(
-                  'استأنف مع ${remaining.length.inArabicDigits}',
-                ),
-                onPressed: cubit.resume,
-              ),
-              rows: [
-                for (final recipient in remaining)
-                  ListTile(
-                    leading: ImageObjectWidget(
-                      recipient.person,
-                      size: 40,
-                    ),
-                    title: Text(recipient.person.name),
-                  ),
-              ],
-            ),
-            MessageSummaryGroup(
-              title: 'بدون رقم هاتف',
-              titleKey: MessageSummaryViewKeys.withoutPhoneTitle,
-              dotColor: RecipientStatus.pending.colorIn(colorScheme),
-              rows: [
-                for (final recipient in state.withoutPhone)
-                  ListTile(
-                    key: MessageSummaryViewKeys.withoutPhoneFor(
-                      recipient.person,
-                    ),
-                    leading: ImageObjectWidget(
-                      recipient.person,
-                      size: 40,
-                    ),
-                    title: Text(recipient.person.name),
-                    trailing: TextButton.icon(
-                      key: MessageSummaryViewKeys.addPhoneFor(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MessageSummaryHeader(state: state),
+              MessageSummaryGroup(
+                title: 'لم تُرسل أو تعذّر الفتح',
+                titleKey: MessageSummaryViewKeys.notSentOrOpenFailedTitle,
+                dotColor: RecipientStatus.notSent.colorIn(colorScheme),
+                rows: [
+                  for (final recipient in state.notSentOrOpenFailed)
+                    ListTile(
+                      key: MessageSummaryViewKeys.notSentOrOpenFailedFor(
                         recipient.person,
                       ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: colorScheme.onSurface,
-                        iconColor: colorScheme.onSurface,
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
                       ),
-                      iconAlignment: IconAlignment.end,
-                      icon: const Icon(Symbols.chevron_forward),
-                      label: const Text('أضف رقمًا'),
-                      onPressed: () => unawaited(
-                        _openPersonThenRefetchTheirPhones(
-                          context,
+                      title: Text(recipient.person.name),
+                      subtitle: recipient.status == RecipientStatus.openFailed
+                          ? Text(
+                              'تعذّر فتح التطبيق',
+                              key: MessageSummaryViewKeys.openFailedFor(
+                                recipient.person,
+                              ),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.error,
+                              ),
+                            )
+                          : Text(
+                              'صحّحتَها: لم تُرسل',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.error,
+                              ),
+                            ),
+                    ),
+                ],
+              ),
+              MessageSummaryGroup(
+                title: 'تخطّيتهم',
+                titleKey: MessageSummaryViewKeys.skippedTitle,
+                dotColor: RecipientStatus.skipped.colorIn(colorScheme),
+                rows: [
+                  for (final recipient in state.skipped)
+                    ListTile(
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
+                      ),
+                      title: Text(recipient.person.name),
+                    ),
+                ],
+              ),
+              MessageSummaryGroup(
+                title: 'لم يصلهم الدور',
+                titleKey: MessageSummaryViewKeys.remainingTitle,
+                dotColor: RecipientStatus.pending.colorIn(colorScheme),
+                isHighlighted: true,
+                action: FilledButton.icon(
+                  key: MessageSummaryViewKeys.resumeButton,
+                  style: theme.primaryContainerFilledButtonStyle,
+                  icon: const Icon(Symbols.play_arrow),
+                  label: Text(
+                    'استأنف مع ${remaining.length.inArabicDigits}',
+                  ),
+                  onPressed: cubit.resume,
+                ),
+                rows: [
+                  for (final recipient in remaining)
+                    ListTile(
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
+                      ),
+                      title: Text(recipient.person.name),
+                    ),
+                ],
+              ),
+              MessageSummaryGroup(
+                title: 'بدون رقم هاتف',
+                titleKey: MessageSummaryViewKeys.withoutPhoneTitle,
+                dotColor: RecipientStatus.pending.colorIn(colorScheme),
+                rows: [
+                  for (final recipient in state.withoutPhone)
+                    ListTile(
+                      key: MessageSummaryViewKeys.withoutPhoneFor(
+                        recipient.person,
+                      ),
+                      leading: ImageObjectWidget(
+                        recipient.person,
+                        size: 40,
+                      ),
+                      title: Text(recipient.person.name),
+                      trailing: TextButton.icon(
+                        key: MessageSummaryViewKeys.addPhoneFor(
                           recipient.person,
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: colorScheme.onSurface,
+                          iconColor: colorScheme.onSurface,
+                        ),
+                        iconAlignment: IconAlignment.end,
+                        icon: const Icon(Symbols.chevron_forward),
+                        label: const Text('أضف رقمًا'),
+                        onPressed: () => unawaited(
+                          _openPersonThenRefetchTheirPhones(
+                            context,
+                            recipient.person,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            MessageSummaryGroup(
-              title: 'أُرسلت',
-              titleKey: MessageSummaryViewKeys.sentTitle,
-              dotColor: RecipientStatus.sent.colorIn(colorScheme),
-              isFoldable: !state.hasRemaining,
-              rows: [
-                for (final recipient in state.sent)
-                  ListTile(
-                    key: MessageSummaryViewKeys.sentFor(recipient.person),
-                    leading: ImageObjectWidget(
-                      recipient.person,
-                      size: 40,
-                    ),
-                    title: Text(recipient.person.name),
-                    trailing: TextButton(
-                      key: MessageSummaryViewKeys.markNotSentFor(
+                ],
+              ),
+              MessageSummaryGroup(
+                title: 'أُرسلت',
+                titleKey: MessageSummaryViewKeys.sentTitle,
+                dotColor: RecipientStatus.sent.colorIn(colorScheme),
+                isFoldable: !state.hasRemaining,
+                rows: [
+                  for (final recipient in state.sent)
+                    ListTile(
+                      key: MessageSummaryViewKeys.sentFor(recipient.person),
+                      leading: ImageObjectWidget(
                         recipient.person,
+                        size: 40,
                       ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: colorScheme.error,
+                      title: Text(recipient.person.name),
+                      trailing: TextButton(
+                        key: MessageSummaryViewKeys.markNotSentFor(
+                          recipient.person,
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: colorScheme.error,
+                        ),
+                        onPressed: () =>
+                            cubit.markNotSentIfSent(recipient.person),
+                        child: const Text('لم تُرسل'),
                       ),
-                      onPressed: () =>
-                          cubit.markNotSentIfSent(recipient.person),
-                      child: const Text('لم تُرسل'),
                     ),
-                  ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: MessageRunBottomBar(
