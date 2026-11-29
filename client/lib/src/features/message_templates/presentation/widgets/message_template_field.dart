@@ -3,10 +3,12 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageTemplateField extends StatelessWidget {
+  final String label;
   final MessageTemplateEditingController controller;
   final Widget? trailing;
 
   const MessageTemplateField({
+    required this.label,
     required this.controller,
     this.trailing,
     super.key,
@@ -15,21 +17,26 @@ class MessageTemplateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
+    final textTheme = TextTheme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
-        TextField(
-          key: MessageTemplateFieldKeys.textField,
-          controller: controller,
-          minLines: 4,
-          maxLines: null,
-          keyboardType: TextInputType.multiline,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: colorScheme.surfaceContainerLowest,
+        ExcludeSemantics(child: Text(label, style: textTheme.titleSmall)),
+        Semantics(
+          label: label,
+          child: TextField(
+            key: MessageTemplateFieldKeys.textField,
+            controller: controller,
+            minLines: 4,
+            maxLines: null,
+            keyboardType: TextInputType.multiline,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: colorScheme.surfaceContainerLowest,
+            ),
           ),
         ),
         Wrap(

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  const label = 'الرسالة للجميع';
   final nameField = PersonFields().name;
 
   Future<MessageTemplateEditingController> pumpField(
@@ -19,7 +20,9 @@ void main() {
       MaterialApp(
         home: Directionality(
           textDirection: TextDirection.rtl,
-          child: Material(child: MessageTemplateField(controller: controller)),
+          child: Material(
+            child: MessageTemplateField(label: label, controller: controller),
+          ),
         ),
       ),
     );
@@ -108,5 +111,19 @@ void main() {
     await tester.pump();
 
     expect(controller.template.text, 'يا ');
+  });
+
+  testWidgets('the text field is announced by the label above it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpField(tester, '');
+
+    expect(
+      tester.getSemantics(find.byKey(MessageTemplateFieldKeys.textField)),
+      isSemantics(label: label, isTextField: true),
+    );
+    expect(find.bySemanticsLabel(label), findsOneWidget);
+    semantics.dispose();
   });
 }

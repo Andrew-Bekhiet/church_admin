@@ -44,21 +44,18 @@ class MessageComposeView extends StatelessWidget {
           bottom: 16,
         ),
         children: [
-          Text('الرسالة للجميع', style: textTheme.titleSmall),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: 6),
-            child: MessageTemplateField(
-              controller: templateController,
-              trailing: cubit.hasLastSentText
-                  ? Text(
-                      'نص آخر مرة',
-                      key: MessageComposeViewKeys.lastSentTextNote,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    )
-                  : null,
-            ),
+          MessageTemplateField(
+            label: 'الرسالة للجميع',
+            controller: templateController,
+            trailing: cubit.hasLastSentText
+                ? Text(
+                    'نص آخر مرة',
+                    key: MessageComposeViewKeys.lastSentTextNote,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  )
+                : null,
           ),
           if (previewRecipient != null)
             Padding(
