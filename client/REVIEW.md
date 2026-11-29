@@ -57,6 +57,10 @@ Sembast stores, the KV store, and user preferences survive app upgrades. When a 
 - Take text styles from `TextTheme.of(context)` and colours from the theme. Flag inline `TextStyle` and hard-coded colours.
 - Use directional geometry (`EdgeInsetsDirectional`, `AlignmentDirectional`), because the UI is RTL. Check the Arabic spelling of any user-facing string the PR adds.
 
+## Wording
+
+UI strings call the people the app manages مخدوم (مخدومَين، مخدومين، مخدومًا), never شخص, أشخاص or الأشخاص. Quoted religious texts, such as the sayings and the Synaxarium, are exempt.
+
 ## Tests
 
 Review each test for what it proves:
