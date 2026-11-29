@@ -158,6 +158,31 @@ final class MessageRunSending extends MessageRunLoaded {
           );
   }
 
+  MessageRunLoaded withChatOutcome(
+    ChatOutcome outcome, {
+    required String launchedMessage,
+  }) {
+    final launched = current.copyWith(message: launchedMessage);
+
+    return switch (outcome) {
+      ChatOutcome.opened => withCurrent(
+        launched.asSent(),
+      ).copyWith(chatState: CurrentChatState.open),
+
+      ChatOutcome.sent => withCurrent(
+        launched.asSent(),
+      ).nextRemainingOrPassEnded(),
+
+      ChatOutcome.notSent => withCurrent(
+        launched.asNotSent(),
+      ).nextRemainingOrPassEnded(),
+
+      ChatOutcome.failedToOpen => withCurrent(
+        current.asOpenFailed(),
+      ).copyWith(chatState: CurrentChatState.failedToOpen),
+    };
+  }
+
   MessageRunPassEnded asPassEnded() => MessageRunPassEnded(
     recipients: recipients,
     opensNextChatOnReturn: opensNextChatOnReturn,
