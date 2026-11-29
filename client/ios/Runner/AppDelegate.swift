@@ -93,7 +93,7 @@ class ScreenCaptureAttemptsStreamHandler: NSObject, FlutterStreamHandler {
 
 @MainActor
 final class SmsComposer: NSObject, SmsComposerApi, MFMessageComposeViewControllerDelegate {
-  private var pendingResult: CheckedContinuation<SmsComposeResult, Error>?
+  private var pendingCompose: CheckedContinuation<SmsComposeResult, Error>?
 
   func composeSms(phone: String, message: String) async throws -> SmsComposeResult {
     guard MFMessageComposeViewController.canSendText() else {
@@ -104,7 +104,9 @@ final class SmsComposer: NSObject, SmsComposerApi, MFMessageComposeViewControlle
       )
     }
 
-    guard pendingResult == nil, let presenter = topViewController() else {
+    let isAlreadyComposing = pendingCompose != nil
+
+    guard !isAlreadyComposing, let presenter = topViewController() else {
       throw PigeonError(
         code: "cannot_present",
         message: "The message sheet cannot be shown now.",
@@ -116,9 +118,12 @@ final class SmsComposer: NSObject, SmsComposerApi, MFMessageComposeViewControlle
     controller.recipients = [phone]
     controller.body = message
     controller.messageComposeDelegate = self
+    // A swipe-down would close the sheet without calling the delegate and
+    // leave the Dart call waiting forever.
+    controller.isModalInPresentation = true
 
     return try await withCheckedThrowingContinuation { continuation in
-      pendingResult = continuation
+      pendingCompose = continuation
       presenter.present(controller, animated: true)
     }
   }
@@ -135,8 +140,8 @@ final class SmsComposer: NSObject, SmsComposerApi, MFMessageComposeViewControlle
       }
 
     controller.dismiss(animated: true)
-    pendingResult?.resume(returning: composeResult)
-    pendingResult = nil
+    pendingCompose?.resume(returning: composeResult)
+    pendingCompose = nil
   }
 
   private func topViewController() -> UIViewController? {
