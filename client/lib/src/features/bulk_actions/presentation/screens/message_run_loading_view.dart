@@ -1,11 +1,13 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+typedef _SkeletonBlockSize = ({double height, double widthFactor});
+
 class MessageRunLoadingView extends StatelessWidget {
-  static const List<(double, double)> _cardBlocks = [
-    (18, 0.4),
-    (96, 1),
-    (14, 0.7),
+  static const List<_SkeletonBlockSize> _skeletonCardBlockSizes = [
+    (height: 18, widthFactor: 0.4),
+    (height: 96, widthFactor: 1),
+    (height: 14, widthFactor: 0.7),
   ];
   static const List<double> _rowBlockHeights = [52, 52];
 
@@ -75,7 +77,8 @@ class MessageRunLoadingView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 14,
                     children: [
-                      for (final (height, widthFactor) in _cardBlocks)
+                      for (final (:height, :widthFactor)
+                          in _skeletonCardBlockSizes)
                         FractionallySizedBox(
                           widthFactor: widthFactor,
                           child: SizedBox(
