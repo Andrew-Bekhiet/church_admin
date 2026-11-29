@@ -50,6 +50,49 @@ void main() {
     );
   });
 
+  testWidgets("a field's insert button puts its placeholder at the cursor", (
+    tester,
+  ) async {
+    const textBeforeCursor = 'كل سنة وانت طيب يا ';
+    const textAfterCursor = '، ربنا يفرح قلبك';
+    final controller = await pumpField(
+      tester,
+      textBeforeCursor + textAfterCursor,
+    );
+    controller.selection = const TextSelection.collapsed(
+      offset: textBeforeCursor.length,
+    );
+
+    await tester.tap(
+      find.byKey(MessageTemplateFieldKeys.insertButtonFor(nameField)),
+    );
+    await tester.pump();
+
+    expect(
+      controller.template.text,
+      textBeforeCursor + MessageTemplate.tokenOf(nameField) + textAfterCursor,
+    );
+  });
+
+  testWidgets(
+    "a field's insert button appends its placeholder when the field has no cursor",
+    (tester) async {
+      const storedText = 'كل سنة وانت طيب يا ';
+      final controller = await pumpField(tester, storedText);
+      expect(controller.selection.isValid, isFalse);
+
+      await tester.tap(
+        find.byKey(MessageTemplateFieldKeys.insertButtonFor(nameField)),
+      );
+      await tester.pump();
+
+      expect(
+        controller.template.text,
+        storedText + MessageTemplate.tokenOf(nameField),
+      );
+    },
+  );
+
   testWidgets('one backspace after a chip removes the whole placeholder', (
     tester,
   ) async {
