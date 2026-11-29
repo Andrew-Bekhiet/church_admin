@@ -76,6 +76,14 @@ void main() {
     ),
     'a stopped pass with two unreached': (
       [RecipientStatus.pending, RecipientStatus.skipped],
+      ' لم تُرسل لهما بعد — راجعهما بالأسفل.',
+    ),
+    'a stopped pass with three unreached': (
+      [
+        RecipientStatus.pending,
+        RecipientStatus.skipped,
+        RecipientStatus.notSent,
+      ],
       ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
     ),
     'a finished pass with one unreached': (
@@ -84,6 +92,14 @@ void main() {
     ),
     'a finished pass with two unreached': (
       [RecipientStatus.notSent, RecipientStatus.skipped],
+      ' لم تُرسل لهما — تابعهما بالأسفل.',
+    ),
+    'a finished pass with three unreached': (
+      [
+        RecipientStatus.notSent,
+        RecipientStatus.skipped,
+        RecipientStatus.openFailed,
+      ],
       ' لم تُرسل لهم — تابعهم بالأسفل.',
     ),
   };
@@ -102,7 +118,11 @@ void main() {
 
   final phoneCountsByWithPhoneCount = <int, String>{
     1: '${1.inArabicDigits} لديه رقم',
-    2: '${2.inArabicDigits} لديهم رقم',
+    2: '${2.inArabicDigits} لديهما رقم',
+    3: '${3.inArabicDigits} لديهم رقم',
+    10: '${10.inArabicDigits} لديهم رقم',
+    11: '${11.inArabicDigits} لديهم رقم',
+    100: '${100.inArabicDigits} لديهم رقم',
   };
 
   for (final MapEntry(key: withPhoneCount, value: expectedStart)

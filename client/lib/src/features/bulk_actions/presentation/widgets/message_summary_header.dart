@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryHeader extends StatelessWidget {
@@ -21,7 +22,6 @@ class MessageSummaryHeader extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     final total = state.recipients.length;
     final unreachedCount = total - state.sent.length;
-    final isOneUnreached = unreachedCount == 1;
     final withPhoneCount = state.withPhone.length;
     final countSpan = TextSpan(
       text: '${unreachedCount.inArabicDigits} من ${total.inArabicDigits}',
@@ -54,9 +54,13 @@ class MessageSummaryHeader extends StatelessWidget {
                   const TextSpan(text: 'بقي '),
                   countSpan,
                   TextSpan(
-                    text: isOneUnreached
-                        ? ' لم تُرسل له بعد — راجعه بالأسفل.'
-                        : ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
+                    text: Intl.plural(
+                      unreachedCount,
+                      one: ' لم تُرسل له بعد — راجعه بالأسفل.',
+                      two: ' لم تُرسل لهما بعد — راجعهما بالأسفل.',
+                      other: ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
+                      locale: BulkActionsPhrases.locale,
+                    ),
                   ),
                 ],
 
@@ -72,9 +76,13 @@ class MessageSummaryHeader extends StatelessWidget {
                   const TextSpan(text: 'مررتَ على الجميع. بقي '),
                   countSpan,
                   TextSpan(
-                    text: isOneUnreached
-                        ? ' لم تُرسل له — تابعه بالأسفل.'
-                        : ' لم تُرسل لهم — تابعهم بالأسفل.',
+                    text: Intl.plural(
+                      unreachedCount,
+                      one: ' لم تُرسل له — تابعه بالأسفل.',
+                      two: ' لم تُرسل لهما — تابعهما بالأسفل.',
+                      other: ' لم تُرسل لهم — تابعهم بالأسفل.',
+                      locale: BulkActionsPhrases.locale,
+                    ),
                   ),
                 ],
               },
@@ -96,7 +104,7 @@ class MessageSummaryHeader extends StatelessWidget {
           Text(
             key: MessageSummaryHeaderKeys.phoneCounts,
             '${withPhoneCount.inArabicDigits} '
-            '${withPhoneCount == 1 ? 'لديه' : 'لديهم'} رقم · '
+            '${BulkActionsPhrases.haveAPhoneAgreeingWith(withPhoneCount)} · '
             '${state.withoutPhone.length.inArabicDigits} بدون رقم',
             style: textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
