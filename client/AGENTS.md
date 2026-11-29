@@ -22,7 +22,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
   }
   ```
 
-  A per-item key is a `<member>For(...)` method that appends the item's id or value to the record. A key that applies to the whole widget, on its root or passed to `super`, is named `self` (`selfFor(...)` per item); other members name the part they key. Never give a Keys member a string value, `Key('...')` included: that is a `ValueKey<String>`, and the login and forgot-password email fields once shared `'Email Field Key'`. ENG-332 migrates the string keys still on master and adds `extends WidgetKeys` to the companions that lack it. Inline identity keys that only steer reconciliation, such as `ValueKey(item.id)` on a list item, are not test keys and stay as they are; tests never rebuild them.
+  A per-item key is a `<member>For(...)` method that appends the item's id or value to the record. A key that applies to the whole widget, on its root or passed to `super`, is named `self` (`selfFor(...)` per item); other members name the part they key. Never give a Keys member a string value, `Key('...')` included: that is a `ValueKey<String>`, and the login and forgot-password email fields share `'Email Field Key'`. Most existing companions still hold string keys or lack `extends WidgetKeys`; ENG-332 tracks their migration, so do not copy them into new code. Inline identity keys that only steer reconciliation, such as `ValueKey(item.id)` on a list item, are not test keys and stay as they are; tests never rebuild them.
 - **UI is mobile-first and responsive**; keep components modular and reusable rather than page-specific.
 - **Never return widgets from methods** (`Widget _buildFoo()`). Extract a widget class, or if the subtree is small (under ~100 lines) inline it at the call site. Non-widget helpers returning `String`/data are fine.
 - **No top-level variables or functions.** Use `static` members on the class that owns them. Inside a class that has instances, a private helper is an instance method, not a `static` one, placed below the first member that calls it.
@@ -54,6 +54,11 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **Only classes under a feature's `presentation/screens/` read a bloc or cubit** (`context.read`/`watch`, `BlocBuilder`, …). A view that renders one state of a screen lives in `screens/` and reads the screen's cubit directly. Everything under `presentation/widgets/` takes values and callbacks, never streams, controllers or cubits: the screen computes what a widget shows (for example whether every shown item is selected) and passes it down with the callbacks. This holds for buttons with actions too.
 - **A dialog returns the domain value its caller acts on** (the enum the caller switches on), not a `bool` or a string the caller has to map back.
 - **Keep the upstream message** when mapping a Firebase error to a typed exception. The code drives the UI's wording; the original message is what explains the real cause.
+- **A data class carries the resolved value, not a mode flag plus its inputs.** `UserAdminSubgroup(title:)`, with the caller computing the title once, not `UserAdminSubgroup(splitByStudyYear:, studyYear:)` with a derived `title` getter.
+- **Name a callback for what it does** (`_loadNextPage`), not for the event that fires it (`_onUsersPageArrived`). Pass a tear-off (`onModeSelected: cubit.openFirstTabOf`) instead of a lambda that only forwards its argument.
+- **No assignment inside an argument or another expression**, such as `dao: groups = FakeGroupsDAO()`. Assign in its own statement first; in tests, a shared fake is a `late` variable assigned in `setUp`.
+- **A queryable field's `FieldMetadata.name` is stored data.** Users' saved sort and second-line preferences and notification queries hold it as JSON, so renaming a field's Dart name silently drops what they saved. Give the backend's name through `@QueryableField(graphqlName:)` and leave `name` alone, or migrate the stored JSON in the same change.
+- **rxdart `share()` and `shareValue()` never reconnect after their last listener leaves.** `refCount` cancels the source and closes the subject at zero listeners, so a later listener gets the replayed value and then done. `switchMap` cancels the old inner stream before it listens to the new one, so a shared stream inside a `switchMap` mapper hits zero on every switch. `publishValue()` with an explicit `connect()` stays alive but replays the latest error to each new listener. Before sharing a stream across `switchMap` inners, write one test that pushes a later value after a switch and one that pushes an error; a request-count test alone passes on a frozen stream. `SharedCountSubscription` is the working example.
 - **Import Material and Cupertino from `package:material_ui`**, never `package:flutter/material.dart`.
 
 ### Unenforced house style
@@ -94,7 +99,7 @@ Unit tests are a **design tool**, not a bug-finding tool. Integration and manual
 - Don't unit-test wiring, DI registration, or configuration — that belongs in integration tests.
 - Beyond unit tests: standard **widget tests** for Flutter UI, and **integration tests per API module**. E2E journeys: see `client/patrol_test/AGENTS.md`.
 
-These rules win over any skill (`/dart-testing`, `/mattpocock-skills:tdd`) that allows call-count assertions or prefers a real database.
+These rules win over any skill (`/dart-testing` in `.claude/skills/dart-testing/`, or [`tdd`](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)) that allows call-count assertions or prefers a real database.
 
 ## Analyze, format, test
 
@@ -107,8 +112,20 @@ fvm dart analyze --fatal-infos
 
 No path argument: a directory argument such as `lib` silently drops every solid_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op (identical diagnostics on Dart 3.12 and 3.13). Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `static-analysis.yml`.
 
+In a fresh checkout or worktree, run `fvm flutter pub get` before the first `dart format`. Without resolved packages the formatter cannot read `analysis_options.yaml`, prints an easily missed "Failed to resolve package URI" warning, drops the repo's formatter settings and rewrites about 330 files. Stage explicit paths, never `git add -A`.
+
 **Run `fvm dart format lib test patrol_test` from `client/` before committing**, covering every tracked Dart directory, not only the directory you touched. `dart format .` also walks the untracked `build/` directory and reports about 68 files as changed while git stays clean. The repo has mixed line endings per file; formatting a single subdirectory is how mixed endings have survived review. CI fails on unformatted code (`dart format --set-exit-if-changed .` in `static-analysis.yml`, which prints the diff).
 
 **Tests**: run the suite through the test bundle, which compiles it once and is much faster than `fvm flutter test` on a list of files; see [flutter/flutter#90225](https://github.com/flutter/flutter/issues/90225). Two calls from `client/`, because the sandbox breaks `fvm` inside `$(…)`: `scripts/generate_test_bundle.sh` rewrites `test/test_bundle.dart` and prints the few files it could not bundle; then run `fvm flutter test --dart-define CI=true test/test_bundle.dart <printed files>`. Filter to a feature with `--plain-name` or `--name` on the bundle rather than listing test files.
 
 GraphQL codegen has its own sequence and gotchas: use the `graphql-codegen` skill (`.claude/skills/graphql-codegen/SKILL.md`).
+
+## Screenshots for a UI pull request
+
+A PR that changes visible UI links screenshots of the new UI in its description. Generate them with a throwaway widget test and delete the test afterwards; it never joins the suite.
+
+- Load Cairo, El Messiri and Amiri from `client/assets/fonts/`, plus the MaterialIcons and `material_symbols_icons` fonts, with `FontLoader`. Without them Arabic text and icons render as boxes.
+- Use `ThemingService.getDefault`, RTL, and a 1170x2532 view at 3x. Set `WidgetsApp.debugAllowBannerOverride = false` to drop the debug banner.
+- Capture with `matchesGoldenFile` and `--update-goldens` into a temporary directory outside the repo.
+- Host the PNGs on an orphan branch named `<branch>-screenshots` and reference each by commit SHA as `blob/<sha>/<file>?raw=true`, so the link survives later pushes.
+- Keep the description's prose under about 100 lines. The template's Review guide (diagram and tables) does not count towards that.
