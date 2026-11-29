@@ -158,7 +158,7 @@ final class MessageRunSending extends MessageRunLoaded {
           );
   }
 
-  MessageRunLoaded withChatOutcome(
+  MessageRunLoaded afterChatOutcome(
     ChatOutcome outcome, {
     required String launchedMessage,
   }) {

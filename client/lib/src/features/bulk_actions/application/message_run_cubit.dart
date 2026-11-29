@@ -154,17 +154,12 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       }
 
       if (_sendingIfChatStillCurrent(chat, selectedPhone) case final latest?) {
-        final next = latest.withChatOutcome(
+        final afterOutcome = latest.afterChatOutcome(
           result,
           launchedMessage: launchedMessage,
         );
-        emit(next);
-        if ((result, next) case (
-          ChatOutcome.sent,
-          MessageRunSending(opensNextChatOnReturn: true) && final nextSending,
-        )) {
-          _startNextChatCountdown(nextSending);
-        }
+        emit(afterOutcome);
+        _maybeStartNextChatCountdownAfterSend(result, afterOutcome);
       }
     }
   }
@@ -275,6 +270,18 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     emit(
       sending.copyWith(secondsBeforeNextChat: () => nextChatDelay.inSeconds),
     );
+  }
+
+  void _maybeStartNextChatCountdownAfterSend(
+    ChatOutcome result,
+    MessageRunLoaded afterOutcome,
+  ) {
+    if ((result, afterOutcome) case (
+      ChatOutcome.sent,
+      MessageRunSending(opensNextChatOnReturn: true) && final nextSending,
+    )) {
+      _startNextChatCountdown(nextSending);
+    }
   }
 
   void _showSecondsBeforeNextChat(int secondsLeft) {
