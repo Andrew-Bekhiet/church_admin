@@ -214,10 +214,10 @@ void main() {
     verifyChatNeverOpenedWith(markPhone);
   });
 
-  testWidgets('an edited message is the one that opens in the chat', (
+  testWidgets('a customized message is the one that opens in the chat', (
     tester,
   ) async {
-    const editedMessage = 'مساء الخير يا مينا';
+    const customizedMessage = 'مساء الخير يا مينا';
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
       mark.copyWith(contacts: [markPhone]),
@@ -227,7 +227,7 @@ void main() {
 
     await tester.enterText(
       find.byKey(MessageQueueViewKeys.messageFieldFor(mina)),
-      editedMessage,
+      customizedMessage,
     );
     await tester.tap(find.byKey(MessageQueueViewKeys.openChatButton));
     await tester.pumpAndSettle();
@@ -235,7 +235,7 @@ void main() {
     verify(
       () => harness.launcher.launchWhatsappChat(
         PhoneNumberService.I.formatInternational(minaPhone.phone),
-        text: editedMessage,
+        text: customizedMessage,
       ),
     );
   });

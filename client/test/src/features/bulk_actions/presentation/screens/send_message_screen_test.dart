@@ -104,10 +104,10 @@ void main() {
     );
   });
 
-  testWidgets("the edited message is sent to the first person's phone", (
+  testWidgets("the customized message is sent to the first person's phone", (
     tester,
   ) async {
-    final editedText = 'اهلا $firstNameToken';
+    final customizedText = 'اهلا $firstNameToken';
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
       mark.copyWith(contacts: [markPhone]),
@@ -115,7 +115,7 @@ void main() {
     await pumpScreen(tester, persons: {mina, mark});
     await tester.enterText(
       find.byKey(MessageTemplateFieldKeys.textField),
-      editedText,
+      customizedText,
     );
     await tester.pumpAndSettle();
 
@@ -125,7 +125,7 @@ void main() {
       () => harness.launcher.launchWhatsappChat(
         PhoneNumberService.I.formatInternational(minaPhone.phone),
         text: MessageTemplate(
-          text: editedText,
+          text: customizedText,
           fields: SendMessageScreen.defaultTemplate.fields,
         ).renderFor(mina),
       ),

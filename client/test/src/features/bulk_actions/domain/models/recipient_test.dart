@@ -78,4 +78,73 @@ void main() {
 
     expect(recipient.selectedPhone, isNull);
   });
+
+  test('only the person’s own numbers count as theirs', () {
+    final recipient = Recipient.of(
+      personWith(
+        contacts: [mainPhone],
+        familyContacts: [
+          const FamilyPhoneContact(contact: familyPhone, role: fatherType),
+        ],
+      ),
+    );
+
+    expect(recipient.ownContacts, [mainPhone]);
+  });
+
+  test('a family number is labelled with the relative’s role', () {
+    const labelledFamilyPhone = PhoneContact(
+      id: 'c5',
+      phone: '01000000005',
+      label: 'شغل',
+    );
+    final recipient = Recipient.of(
+      personWith(
+        familyContacts: [
+          const FamilyPhoneContact(
+            contact: labelledFamilyPhone,
+            role: fatherType,
+          ),
+        ],
+      ),
+    );
+
+    expect(
+      recipient.selectedPhoneLabel,
+      '${fatherType.name} · ${labelledFamilyPhone.label}',
+    );
+  });
+
+  test('an unlabelled family number is labelled with the role alone', () {
+    final recipient = Recipient.of(
+      personWith(
+        familyContacts: [
+          const FamilyPhoneContact(contact: familyPhone, role: fatherType),
+        ],
+      ),
+    );
+
+    expect(recipient.selectedPhoneLabel, fatherType.name);
+  });
+
+  test('a number shared with the family keeps the person’s own label', () {
+    const labelledPhone = PhoneContact(
+      id: 'c5',
+      phone: '01000000005',
+      label: 'شغل',
+    );
+    final recipient = Recipient.of(
+      personWith(
+        contacts: [labelledPhone],
+        familyContacts: [
+          FamilyPhoneContact(
+            contact: PhoneContact(id: 'c9', phone: labelledPhone.phone),
+            role: fatherType,
+          ),
+        ],
+      ),
+    );
+
+    expect(recipient.selectedPhoneLabel, labelledPhone.label);
+  });
 }

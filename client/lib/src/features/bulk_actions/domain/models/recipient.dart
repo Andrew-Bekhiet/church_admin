@@ -4,45 +4,79 @@ import 'package:equatable/equatable.dart';
 
 class Recipient with Equatable {
   final Person person;
-  final List<PhoneContact> phones;
+  final List<PhoneContact> ownContacts;
+  final List<FamilyPhoneContact> familyContacts;
   final PhoneContact? selectedPhone;
   final RecipientStatus status;
   final String message;
+  final bool isMessageCustomized;
+
+  List<PhoneContact> get phones => [
+    ...ownContacts,
+    ...familyContacts.map((familyContact) => familyContact.contact),
+  ];
+
+  String? get selectedPhoneLabel {
+    final selectedFamilyContact = familyContacts.firstWhereOrNull(
+      (familyContact) => familyContact.contact.phone == selectedPhone?.phone,
+    );
+
+    return selectedFamilyContact?.maybeLabelledRole ?? selectedPhone?.label;
+  }
 
   bool get hasPhone => selectedPhone != null;
 
   bool get isRemaining => hasPhone && status == RecipientStatus.pending;
 
+  String get firstName =>
+      PersonMessageFields.firstName.getValue(person)?.toString() ?? person.name;
+
   @override
-  List<Object?> get props => [person, phones, selectedPhone, status, message];
+  List<Object?> get props => [
+    person,
+    ownContacts,
+    familyContacts,
+    selectedPhone,
+    status,
+    message,
+    isMessageCustomized,
+  ];
 
   const Recipient({
     required this.person,
-    required this.phones,
+    required this.ownContacts,
+    required this.familyContacts,
     required this.selectedPhone,
     this.status = RecipientStatus.pending,
     this.message = '',
+    this.isMessageCustomized = false,
   });
 
   factory Recipient.of(Person person) {
-    final phones = EqualitySet<PhoneContact>.from(
+    final ownContacts = EqualitySet<PhoneContact>.from(
       EqualityBy((contact) => contact.phone),
-      [
-        ...person.contacts.sorted(
-          (a, b) => switch ((a.isMainPhone, b.isMainPhone)) {
-            (true, false) => -1,
-            (false, true) => 1,
-            _ => 0,
-          },
-        ),
-        ...person.familyContacts.map((familyContact) => familyContact.contact),
-      ],
+      person.contacts.sorted(
+        (a, b) => switch ((a.isMainPhone, b.isMainPhone)) {
+          (true, false) => -1,
+          (false, true) => 1,
+          _ => 0,
+        },
+      ),
+    ).toList();
+    final ownNumbers = ownContacts.map((contact) => contact.phone).toSet();
+    final familyContacts = EqualitySet<FamilyPhoneContact>.from(
+      EqualityBy((familyContact) => familyContact.contact.phone),
+      person.familyContacts.whereNot(
+        (familyContact) => ownNumbers.contains(familyContact.contact.phone),
+      ),
     ).toList();
 
     return Recipient(
       person: person,
-      phones: phones,
-      selectedPhone: phones.firstOrNull,
+      ownContacts: ownContacts,
+      familyContacts: familyContacts,
+      selectedPhone:
+          ownContacts.firstOrNull ?? familyContacts.firstOrNull?.contact,
     );
   }
 
@@ -50,16 +84,22 @@ class Recipient with Equatable {
     PhoneContact? selectedPhone,
     RecipientStatus? status,
     String? message,
+    bool? isMessageCustomized,
   }) => Recipient(
     person: person,
-    phones: phones,
+    ownContacts: ownContacts,
+    familyContacts: familyContacts,
     selectedPhone: selectedPhone ?? this.selectedPhone,
     status: status ?? this.status,
     message: message ?? this.message,
+    isMessageCustomized: isMessageCustomized ?? this.isMessageCustomized,
   );
 
   Recipient withMessageFrom(MessageTemplate template) =>
       copyWith(message: template.renderFor(person));
+
+  Recipient withCustomizedMessage(String message) =>
+      copyWith(message: message, isMessageCustomized: true);
 
   Recipient asSent() => copyWith(status: RecipientStatus.sent);
 
