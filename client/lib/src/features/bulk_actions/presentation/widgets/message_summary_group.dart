@@ -53,15 +53,7 @@ class _MessageSummaryGroupState extends State<MessageSummaryGroup>
       child: Row(
         spacing: 10,
         children: [
-          SizedBox.square(
-            dimension: 10,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: widget.dotColor,
-                shape: const CircleBorder(),
-              ),
-            ),
-          ),
+          ColorDot(size: 10, color: widget.dotColor),
           Expanded(
             child: Text(
               widget.title,
