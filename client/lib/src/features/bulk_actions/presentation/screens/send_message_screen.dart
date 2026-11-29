@@ -26,11 +26,10 @@ class SendMessageScreen extends StatefulWidget {
 }
 
 class _SendMessageScreenState extends State<SendMessageScreen> {
-  late final MessageChannel _channel = widget.action.createChannel();
   late final MessageRunCubit _cubit = MessageRunCubit(
     persons: widget.persons,
     personsDAO: DatabaseService.I.persons,
-    channel: _channel,
+    channel: widget.action.createChannel(),
     analyticsService: AnalyticsService.I,
     loggingService: LoggingService.I,
     userPreferencesService: UserPreferencesService.I,
@@ -58,25 +57,6 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final (
-      :openChatLabel,
-      :openFailedTitle,
-      :openFailedReason,
-    ) = switch (_channel) {
-      WhatsappMessageChannel() => (
-        openChatLabel: 'افتح المحادثة',
-        openFailedTitle: 'تعذّر فتح واتساب',
-        openFailedReason:
-            'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.',
-      ),
-      SmsMessageChannel() => (
-        openChatLabel: 'افتح الرسالة',
-        openFailedTitle: 'تعذّر فتح الرسائل',
-        openFailedReason:
-            'لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.',
-      ),
-    };
-
     return BlocProvider.value(
       value: _cubit,
       child: BlocBuilder<MessageRunCubit, MessageRunState>(
@@ -84,9 +64,9 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
           final MessageRunSending sending => MessageQueueView(
             title: widget.action.label,
             channelIcon: widget.action.icon,
-            openChatLabel: openChatLabel,
-            openFailedTitle: openFailedTitle,
-            openFailedReason: openFailedReason,
+            openChatLabel: widget.action.openChatLabel,
+            openFailedTitle: widget.action.openFailedTitle,
+            openFailedReason: widget.action.openFailedReason,
             state: sending,
           ),
 
@@ -107,7 +87,7 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
           ),
 
           final MessageRunPassEnded passEnded => MessageSummaryView(
-            openFailedTitle: openFailedTitle,
+            openFailedTitle: widget.action.openFailedTitle,
             state: passEnded,
           ),
         },

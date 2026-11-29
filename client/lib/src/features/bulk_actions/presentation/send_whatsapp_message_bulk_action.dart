@@ -11,6 +11,16 @@ class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
   @override
   Widget get icon => const ImageIcon(AssetImage('assets/whatsapp.png'));
 
+  @override
+  String get openChatLabel => 'افتح المحادثة';
+
+  @override
+  String get openFailedTitle => 'تعذّر فتح واتساب';
+
+  @override
+  String get openFailedReason =>
+      'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.';
+
   const SendWhatsappMessageBulkAction();
 
   @override

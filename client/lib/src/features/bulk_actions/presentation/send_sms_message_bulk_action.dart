@@ -14,14 +14,26 @@ class SendSmsMessageBulkAction extends SendMessageBulkAction {
   @override
   Widget get icon => const Icon(Symbols.sms);
 
+  @override
+  String get openChatLabel => 'افتح الرسالة';
+
+  @override
+  String get openFailedTitle => 'تعذّر فتح الرسائل';
+
+  @override
+  String get openFailedReason =>
+      'لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.';
+
   const SendSmsMessageBulkAction({
     this._platform = const CurrentPlatformService(),
   });
 
   @override
-  bool isApplicableToAnyOf(Iterable<Object?> items) =>
-      (_platform.isAndroid || _platform.isIOS) &&
-      super.isApplicableToAnyOf(items);
+  bool isApplicableToAnyOf(Iterable<Object?> items) {
+    final canComposeSms = _platform.isAndroid || _platform.isIOS;
+
+    return canComposeSms && super.isApplicableToAnyOf(items);
+  }
 
   @override
   MessageChannel createChannel() => SmsMessageChannel(
