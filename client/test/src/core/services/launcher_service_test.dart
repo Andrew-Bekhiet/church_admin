@@ -1,18 +1,23 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
-import 'launcher_service_test.mocks.dart';
-
-@GenerateNiceMocks([
-  MockSpec<UrlLauncherPlatform>(as: #MockUrlLauncherPlatform_),
-])
 void main() {
-  setUp(_setUp);
-  tearDown(_tearDown);
+  late UrlLauncherPlatform originalPlatform;
+  late MockUrlLauncherPlatform platform;
+
+  setUpAll(() => registerFallbackValue(const LaunchOptions()));
+
+  setUp(() {
+    originalPlatform = UrlLauncherPlatform.instance;
+    platform = MockUrlLauncherPlatform();
+    when(() => platform.launchUrl(any(), any())).thenAnswer((_) async => true);
+    UrlLauncherPlatform.instance = platform;
+  });
+
+  tearDown(() => UrlLauncherPlatform.instance = originalPlatform);
 
   group(
     'Launcher Service =>',
@@ -22,16 +27,9 @@ void main() {
         () async {
           final url = Uri.parse('https://example.com/path?query=1#fragment');
 
-          final unit = LauncherService();
+          await LauncherService().launchUrl(url);
 
-          await unit.launchUrl(url);
-
-          verify(
-            (UrlLauncherPlatform.instance as MockUrlLauncherPlatform).launchUrl(
-              url.toString(),
-              any,
-            ),
-          );
+          verify(() => platform.launchUrl(url.toString(), any()));
         },
       );
 
@@ -40,14 +38,29 @@ void main() {
         () async {
           const phoneNumber = '+1234567890';
 
-          final unit = LauncherService();
-
-          await unit.launchSMSChat(phoneNumber);
+          await LauncherService().launchSMSChat(phoneNumber);
 
           verify(
-            (UrlLauncherPlatform.instance as MockUrlLauncherPlatform).launchUrl(
+            () => platform.launchUrl(
               Uri.parse('sms:$phoneNumber').toString(),
-              any,
+              any(),
+            ),
+          );
+        },
+      );
+
+      test(
+        'launchSMSChat keeps the spaces of the message as %20, never +',
+        () async {
+          const phoneNumber = '+201001234567';
+          const message = 'كل سنة وانت طيب';
+
+          await LauncherService().launchSMSChat(phoneNumber, text: message);
+
+          verify(
+            () => platform.launchUrl(
+              'sms:$phoneNumber?body=${Uri.encodeComponent(message)}',
+              any(),
             ),
           );
         },
@@ -58,14 +71,12 @@ void main() {
         () async {
           const phoneNumber = '+1234567890';
 
-          final unit = LauncherService();
-
-          await unit.launchCall(phoneNumber);
+          await LauncherService().launchCall(phoneNumber);
 
           verify(
-            (UrlLauncherPlatform.instance as MockUrlLauncherPlatform).launchUrl(
+            () => platform.launchUrl(
               Uri.parse('tel:$phoneNumber').toString(),
-              any,
+              any(),
             ),
           );
         },
@@ -76,14 +87,12 @@ void main() {
         () async {
           const phoneNumber = '1234567890';
 
-          final unit = LauncherService();
-
-          await unit.launchWhatsappChat(phoneNumber);
+          await LauncherService().launchWhatsappChat(phoneNumber);
 
           verify(
-            (UrlLauncherPlatform.instance as MockUrlLauncherPlatform).launchUrl(
+            () => platform.launchUrl(
               Uri.parse('whatsapp://send?phone=%2B$phoneNumber').toString(),
-              any,
+              any(),
             ),
           );
         },
@@ -95,14 +104,12 @@ void main() {
         () async {
           const phoneNumber = '+201001234567';
 
-          final unit = LauncherService();
-
-          await unit.launchWhatsappChat(phoneNumber);
+          await LauncherService().launchWhatsappChat(phoneNumber);
 
           verify(
-            (UrlLauncherPlatform.instance as MockUrlLauncherPlatform).launchUrl(
+            () => platform.launchUrl(
               'whatsapp://send?phone=%2B201001234567',
-              any,
+              any(),
             ),
           );
         },
@@ -111,17 +118,6 @@ void main() {
   );
 }
 
-late UrlLauncherPlatform oldUrlLauncherPlatform;
-
-void _setUp() {
-  oldUrlLauncherPlatform = UrlLauncherPlatform.instance;
-
-  UrlLauncherPlatform.instance = MockUrlLauncherPlatform();
-}
-
-void _tearDown() {
-  UrlLauncherPlatform.instance = oldUrlLauncherPlatform;
-}
-
-class MockUrlLauncherPlatform extends MockUrlLauncherPlatform_
-    with MockPlatformInterfaceMixin {}
+class MockUrlLauncherPlatform extends Mock
+    with MockPlatformInterfaceMixin
+    implements UrlLauncherPlatform {}
