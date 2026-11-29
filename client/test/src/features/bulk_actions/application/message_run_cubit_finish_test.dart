@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,7 @@ void main() {
   const minaOtherPhone = MessageRunCubitFixture.minaOtherPhone;
   const markPhone = MessageRunCubitFixture.markPhone;
   const peterPhone = PhoneContact(id: 'c4', phone: '01000000004');
+  const peterOldPhone = PhoneContact(id: 'c5', phone: '01000000005');
 
   late MessageRunCubitFixture fixture;
 
@@ -216,6 +219,40 @@ void main() {
         (peterPhone, 'مساء الخير', true, RecipientStatus.skipped),
       );
     },
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'when two phone refetches overlap the newer one wins even if it '
+    'returns first',
+    build: () => fixture.buildCubit(),
+    seed: () => MessageRunPassEnded(
+      recipients: [fixture.recipientOf(peter, [])],
+      opensNextChatOnReturn: false,
+    ),
+    act: (cubit) async {
+      final olderGate = Completer<void>();
+      final newerGate = Completer<void>();
+      fixture.personsDAO.phoneContactsGate = olderGate;
+      final olderRefetch = cubit.refetchPhonesOf(peter);
+      fixture.personsDAO.phoneContactsGate = newerGate;
+      final newerRefetch = cubit.refetchPhonesOf(peter);
+
+      fixture.personsDAO.personsWithPhoneContacts = [
+        peter.copyWith(contacts: [peterPhone]),
+      ];
+      newerGate.complete();
+      await newerRefetch;
+
+      fixture.personsDAO.personsWithPhoneContacts = [
+        peter.copyWith(contacts: [peterOldPhone]),
+      ];
+      olderGate.complete();
+      await olderRefetch;
+    },
+    verify: (cubit) => expect(
+      (cubit.state as MessageRunPassEnded).recipients.single.selectedPhone,
+      peterPhone,
+    ),
   );
 
   blocTest<MessageRunCubit, MessageRunState>(

@@ -13,6 +13,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   final AnalyticsService _analyticsService;
   final LoggingService _loggingService;
   final UserPreferencesService _userPreferencesService;
+  final Map<String, Object> _latestPhoneRefetchByPersonId = {};
 
   int _passCount = 0;
   ChatOpening? _chatBeingOpened;
@@ -220,11 +221,18 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   Future<void> refetchPhonesOf(Person person) async {
+    final refetch = Object();
+    _latestPhoneRefetchByPersonId[person.id] = refetch;
+
     try {
       final fetched = await _personsDAO.personsPhoneContacts(
         personsIds: [person.id],
       );
-      if (isClosed) return;
+      final isSuperseded = !identical(
+        _latestPhoneRefetchByPersonId[person.id],
+        refetch,
+      );
+      if (isClosed || isSuperseded) return;
 
       if (state case final MessageRunPassEnded passEnded) {
         emit(passEnded.withPhonesFrom(fetched));
