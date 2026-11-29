@@ -21,6 +21,8 @@ class MessageSummaryHeader extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     final total = state.recipients.length;
     final unreachedCount = total - state.sent.length;
+    final isOneUnreached = unreachedCount == 1;
+    final withPhoneCount = state.withPhone.length;
     final countSpan = TextSpan(
       text: '${unreachedCount.inArabicDigits} من ${total.inArabicDigits}',
       style: textTheme.titleMedium,
@@ -51,8 +53,10 @@ class MessageSummaryHeader extends StatelessWidget {
                 (true, _) => [
                   const TextSpan(text: 'بقي '),
                   countSpan,
-                  const TextSpan(
-                    text: ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
+                  TextSpan(
+                    text: isOneUnreached
+                        ? ' لم تُرسل له بعد — راجعه بالأسفل.'
+                        : ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
                   ),
                 ],
 
@@ -67,8 +71,10 @@ class MessageSummaryHeader extends StatelessWidget {
                 (false, _) => [
                   const TextSpan(text: 'مررتَ على الجميع. بقي '),
                   countSpan,
-                  const TextSpan(
-                    text: ' لم تُرسل لهم — تابعهم بالأسفل.',
+                  TextSpan(
+                    text: isOneUnreached
+                        ? ' لم تُرسل له — تابعه بالأسفل.'
+                        : ' لم تُرسل لهم — تابعهم بالأسفل.',
                   ),
                 ],
               },
@@ -88,7 +94,9 @@ class MessageSummaryHeader extends StatelessWidget {
             ),
           ),
           Text(
-            '${state.withPhone.length.inArabicDigits} لديهم رقم · '
+            key: MessageSummaryHeaderKeys.phoneCounts,
+            '${withPhoneCount.inArabicDigits} '
+            '${withPhoneCount == 1 ? 'لديه' : 'لديهم'} رقم · '
             '${state.withoutPhone.length.inArabicDigits} بدون رقم',
             style: textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
@@ -102,4 +110,8 @@ class MessageSummaryHeader extends StatelessWidget {
 
 abstract final class MessageSummaryHeaderKeys extends WidgetKeys {
   static const Key subtitle = ValueKey((MessageSummaryHeaderKeys, #subtitle));
+  static const Key phoneCounts = ValueKey((
+    MessageSummaryHeaderKeys,
+    #phoneCounts,
+  ));
 }

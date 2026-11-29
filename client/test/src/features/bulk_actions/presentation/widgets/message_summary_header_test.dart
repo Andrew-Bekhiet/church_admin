@@ -80,4 +80,60 @@ void main() {
 
     expect(subtitle, isNot(contains(0.inArabicDigits)));
   });
+
+  final unreachedClausesByRun = <String, (List<RecipientStatus>, String)>{
+    'a stopped pass with one unreached': (
+      [RecipientStatus.sent, RecipientStatus.pending],
+      ' لم تُرسل له بعد — راجعه بالأسفل.',
+    ),
+    'a stopped pass with two unreached': (
+      [RecipientStatus.pending, RecipientStatus.skipped],
+      ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
+    ),
+    'a finished pass with one unreached': (
+      [RecipientStatus.sent, RecipientStatus.skipped],
+      ' لم تُرسل له — تابعه بالأسفل.',
+    ),
+    'a finished pass with two unreached': (
+      [RecipientStatus.notSent, RecipientStatus.skipped],
+      ' لم تُرسل لهم — تابعهم بالأسفل.',
+    ),
+  };
+
+  for (final MapEntry(key: run, value: (statuses, expectedClause))
+      in unreachedClausesByRun.entries) {
+    testWidgets('$run speaks of them in the matching number', (tester) async {
+      final subtitle = await pumpSubtitle(tester, [
+        for (final (index, status) in statuses.indexed)
+          recipient('مخدوم ${index.inArabicDigits}', status),
+      ]);
+
+      expect(subtitle, endsWith(expectedClause));
+    });
+  }
+
+  final phoneCountsByWithPhoneCount = <int, String>{
+    1: '${1.inArabicDigits} لديه رقم',
+    2: '${2.inArabicDigits} لديهم رقم',
+  };
+
+  for (final MapEntry(key: withPhoneCount, value: expectedStart)
+      in phoneCountsByWithPhoneCount.entries) {
+    testWidgets(
+      'the phone counts agree in number with a count of $withPhoneCount',
+      (tester) async {
+        await pumpSubtitle(tester, [
+          for (int index = 0; index < withPhoneCount; index++)
+            recipient('مخدوم ${index.inArabicDigits}', RecipientStatus.sent),
+        ]);
+
+        expect(
+          tester
+              .widget<Text>(find.byKey(MessageSummaryHeaderKeys.phoneCounts))
+              .data,
+          startsWith(expectedStart),
+        );
+      },
+    );
+  }
 }
