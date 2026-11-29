@@ -185,12 +185,16 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'a refetched phone gives that person a number and keeps their message',
+    'a refetched phone gives that person a number and keeps their outcome '
+    'and message',
     build: () => fixture.buildCubit(),
     seed: () => MessageRunPassEnded(
       recipients: [
         fixture.recipientOf(mark, [markPhone]).asSent(),
-        fixture.recipientOf(peter, []).withCustomizedMessage('مساء الخير'),
+        fixture
+            .recipientOf(peter, [])
+            .withCustomizedMessage('مساء الخير')
+            .copyWith(status: RecipientStatus.skipped),
       ],
       opensNextChatOnReturn: false,
     ),
@@ -203,8 +207,13 @@ void main() {
     verify: (cubit) {
       final refetched = (cubit.state as MessageRunPassEnded).recipients.last;
       expect(
-        (refetched.selectedPhone, refetched.message, refetched.status),
-        (peterPhone, 'مساء الخير', RecipientStatus.pending),
+        (
+          refetched.selectedPhone,
+          refetched.message,
+          refetched.isMessageCustomized,
+          refetched.status,
+        ),
+        (peterPhone, 'مساء الخير', true, RecipientStatus.skipped),
       );
     },
   );
