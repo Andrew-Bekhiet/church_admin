@@ -57,7 +57,7 @@ class MessageSummaryView extends StatelessWidget {
                               ),
                             )
                           : Text(
-                              'صحّحتَها: لم تُرسل',
+                              'لم تُرسل',
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.error,
                               ),
