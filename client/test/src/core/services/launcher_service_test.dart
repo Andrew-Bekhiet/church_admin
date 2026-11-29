@@ -52,14 +52,14 @@ void main() {
       test(
         'launchSMSChat keeps the spaces of the message as %20, never +',
         () async {
-          const phoneNumber = '+201001234567';
-          const message = 'كل سنة وانت طيب';
-
-          await LauncherService().launchSMSChat(phoneNumber, text: message);
+          await LauncherService().launchSMSChat(
+            '+201001234567',
+            text: 'see you soon',
+          );
 
           verify(
             () => platform.launchUrl(
-              'sms:$phoneNumber?body=${Uri.encodeComponent(message)}',
+              'sms:+201001234567?body=see%20you%20soon',
               any(),
             ),
           );
