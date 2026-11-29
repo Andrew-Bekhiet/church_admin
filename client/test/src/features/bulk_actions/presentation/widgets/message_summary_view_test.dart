@@ -50,6 +50,7 @@ void main() {
           ),
           onResume: () {},
           onMarkNotSent: (_) {},
+          onAddPhone: (_) {},
         ),
       ),
     );

@@ -95,6 +95,18 @@ class Recipient with Equatable {
     isMessageCustomized: isMessageCustomized ?? this.isMessageCustomized,
   );
 
+  Recipient withPhonesOf(Person fetched) =>
+      Recipient.of(
+        person.copyWith(
+          contacts: fetched.contacts,
+          familyContacts: fetched.familyContacts,
+        ),
+      ).copyWith(
+        status: status,
+        message: message,
+        isMessageCustomized: isMessageCustomized,
+      );
+
   Recipient withMessageFrom(MessageTemplate template) =>
       copyWith(message: template.renderFor(person));
 

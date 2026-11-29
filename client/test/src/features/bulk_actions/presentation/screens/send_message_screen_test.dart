@@ -308,4 +308,46 @@ void main() {
       );
     },
   );
+
+  testWidgets('a number added from the summary puts that person back in the '
+      'run', (tester) async {
+    const peterPhone = PhoneContact(id: 'c3', phone: '01000000003');
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+      mark.copyWith(contacts: [markPhone]),
+      peterWithoutPhone,
+    ];
+    await pumpScreen(tester, persons: {mina, mark, peterWithoutPhone});
+    await openFirstChatThenSkipTheNext(tester);
+    final resumeButton = find.byKey(MessageSummaryViewKeys.resumeButton);
+    final resumesOfferedBeforeAdding = resumeButton.evaluate().length;
+    await tester.tap(
+      find.byKey(MessageSummaryViewKeys.addPhoneFor(peterWithoutPhone)),
+    );
+    await tester.pumpAndSettle();
+    harness.personsDAO.personsWithPhoneContacts = [
+      peterWithoutPhone.copyWith(contacts: [peterPhone]),
+    ];
+
+    Navigator.of(
+      tester.element(
+        find.byKey(
+          SendMessageScreenHarnessKeys.personPageFor(peterWithoutPhone.id),
+        ),
+      ),
+    ).pop();
+    await tester.pumpAndSettle();
+
+    expect(
+      [
+        resumesOfferedBeforeAdding,
+        find
+            .byKey(MessageSummaryViewKeys.withoutPhoneFor(peterWithoutPhone))
+            .evaluate()
+            .length,
+        resumeButton.evaluate().length,
+      ],
+      [0, 0, 1],
+    );
+  });
 }

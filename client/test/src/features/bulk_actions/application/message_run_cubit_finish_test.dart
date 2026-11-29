@@ -11,6 +11,7 @@ void main() {
   const minaPhone = MessageRunCubitFixture.minaPhone;
   const minaOtherPhone = MessageRunCubitFixture.minaOtherPhone;
   const markPhone = MessageRunCubitFixture.markPhone;
+  const peterPhone = PhoneContact(id: 'c4', phone: '01000000004');
 
   late MessageRunCubitFixture fixture;
 
@@ -181,5 +182,44 @@ void main() {
       (cubit.state as MessageRunPassEnded).recipients.first.status,
       RecipientStatus.skipped,
     ),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'a refetched phone gives that person a number and keeps their message',
+    build: () => fixture.buildCubit(),
+    seed: () => MessageRunPassEnded(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]).asSent(),
+        fixture.recipientOf(peter, []).withCustomizedMessage('مساء الخير'),
+      ],
+      opensNextChatOnReturn: false,
+    ),
+    act: (cubit) async {
+      fixture.personsDAO.personsWithPhoneContacts = [
+        peter.copyWith(contacts: [peterPhone]),
+      ];
+      await cubit.refetchPhonesOf(peter);
+    },
+    verify: (cubit) {
+      final refetched = (cubit.state as MessageRunPassEnded).recipients.last;
+      expect(
+        (refetched.selectedPhone, refetched.message, refetched.status),
+        (peterPhone, 'مساء الخير', RecipientStatus.pending),
+      );
+    },
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'a failed phone refetch leaves the summary as it was',
+    build: () => fixture.buildCubit(),
+    seed: () => MessageRunPassEnded(
+      recipients: [fixture.recipientOf(peter, [])],
+      opensNextChatOnReturn: false,
+    ),
+    act: (cubit) async {
+      fixture.personsDAO.phoneContactsError = Exception('offline');
+      await cubit.refetchPhonesOf(peter);
+    },
+    expect: () => <MessageRunState>[],
   );
 }

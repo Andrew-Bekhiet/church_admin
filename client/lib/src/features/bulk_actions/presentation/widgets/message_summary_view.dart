@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,11 +6,13 @@ class MessageSummaryView extends StatelessWidget {
   final MessageRunPassEnded state;
   final VoidCallback onResume;
   final ValueChanged<Person> onMarkNotSent;
+  final ValueChanged<Person> onAddPhone;
 
   const MessageSummaryView({
     required this.state,
     required this.onResume,
     required this.onMarkNotSent,
+    required this.onAddPhone,
     super.key,
   });
 
@@ -133,12 +133,7 @@ class MessageSummaryView extends StatelessWidget {
                             iconAlignment: IconAlignment.end,
                             icon: const Icon(Symbols.chevron_forward),
                             label: const Text('أضف رقمًا'),
-                            onPressed: () => unawaited(
-                              ViewPersonRoute(
-                                id: recipient.person.id,
-                                person: recipient.person,
-                              ).push(context),
-                            ),
+                            onPressed: () => onAddPhone(recipient.person),
                           ),
                         ),
                     ],

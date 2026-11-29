@@ -87,10 +87,22 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
             state: passEnded,
             onResume: _cubit.resume,
             onMarkNotSent: _cubit.markNotSentIfSent,
+            onAddPhone: (person) =>
+                unawaited(_openPersonThenRefetchTheirPhones(person)),
           ),
         },
       ),
     );
+  }
+
+  Future<void> _openPersonThenRefetchTheirPhones(Person person) async {
+    await ViewPersonRoute(
+      id: person.id,
+      person: person,
+    ).pushForResult<void>(context);
+    if (!mounted) return;
+
+    await _cubit.refetchPhonesOf(person);
   }
 
   @override

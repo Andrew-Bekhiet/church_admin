@@ -181,6 +181,21 @@ final class MessageRunPassEnded extends MessageRunLoaded {
     required super.opensNextChatOnReturn,
   });
 
+  MessageRunPassEnded withPhonesFrom(Iterable<Person> fetched) {
+    final fetchedById = {for (final person in fetched) person.id: person};
+
+    return MessageRunPassEnded(
+      recipients: [
+        for (final recipient in recipients)
+          if (fetchedById[recipient.person.id] case final fetchedPerson?)
+            recipient.withPhonesOf(fetchedPerson)
+          else
+            recipient,
+      ],
+      opensNextChatOnReturn: opensNextChatOnReturn,
+    );
+  }
+
   MessageRunPassEnded withNotSentIfSent(Person person) => MessageRunPassEnded(
     recipients: recipients
         .map(
