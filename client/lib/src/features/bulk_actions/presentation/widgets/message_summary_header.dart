@@ -54,6 +54,7 @@ class MessageSummaryHeader extends StatelessWidget {
                     text: ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
                   ),
                 ],
+
                 (false, 0) => [
                   const TextSpan(
                     text:
@@ -61,6 +62,7 @@ class MessageSummaryHeader extends StatelessWidget {
                         'أيًّا منها.',
                   ),
                 ],
+
                 (false, _) => [
                   const TextSpan(text: 'مررتَ على الجميع. بقي '),
                   countSpan,
