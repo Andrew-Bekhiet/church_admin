@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -126,11 +127,13 @@ class MessageQueueView extends StatelessWidget {
 
     if (othersCount <= 0) return shownNames;
 
-    final others = othersCount.phrasedWith(
+    final others = Intl.plural(
+      othersCount,
       one: 'آخر',
       two: 'آخران',
-      plural: 'آخرين',
-      singularAccusative: 'آخر',
+      few: '${othersCount.inArabicDigits} آخرين',
+      other: '${othersCount.inArabicDigits} آخر',
+      locale: BulkActionsPhrases.locale,
     );
 
     return '$shownNames و$others';

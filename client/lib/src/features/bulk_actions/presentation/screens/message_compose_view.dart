@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,11 +25,27 @@ class MessageComposeView extends StatelessWidget {
     final previewRecipient = state.withPhone.firstOrNull;
     final withPhoneCount = state.withPhone.length;
     final withoutPhoneCount = state.withoutPhone.length;
-    final withPhonePeople = withPhoneCount.phrasedWith(
+    final withPhonePeopleInPlural = '${withPhoneCount.inArabicDigits} مخدومين';
+    final withPhonePeople = Intl.plural(
+      withPhoneCount,
+      zero: withPhonePeopleInPlural,
       one: 'مخدوم واحد',
       two: 'مخدومَين',
-      plural: 'مخدومين',
-      singularAccusative: 'مخدومًا',
+      few: withPhonePeopleInPlural,
+      many: '${withPhoneCount.inArabicDigits} مخدومًا',
+      other: '${withPhoneCount.inArabicDigits} مخدوم',
+      locale: BulkActionsPhrases.locale,
+    );
+    const findThemInTheSummary =
+        'بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم';
+    final withoutPhoneNote = Intl.plural(
+      withoutPhoneCount,
+      one: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
+      two: 'مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما',
+      few: '${withoutPhoneCount.inArabicDigits} مخدومين $findThemInTheSummary',
+      many: '${withoutPhoneCount.inArabicDigits} مخدومًا $findThemInTheSummary',
+      other: '${withoutPhoneCount.inArabicDigits} مخدوم $findThemInTheSummary',
+      locale: BulkActionsPhrases.locale,
     );
 
     return Scaffold(
@@ -127,12 +144,7 @@ class MessageComposeView extends StatelessWidget {
                         Expanded(
                           child: Text(
                             key: MessageComposeViewKeys.withoutPhoneNote,
-                            withoutPhoneCount == 1
-                                ? 'مخدوم واحد بدون رقم هاتف — ستجده في '
-                                      'الملخص لتضيف رقمه'
-                                : '${withoutPhoneCount.inArabicDigits} '
-                                      'بدون رقم هاتف — ستجدهم في الملخص '
-                                      'لتضيف أرقامهم',
+                            withoutPhoneNote,
                             style: textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSecondaryContainer,
                             ),
@@ -156,8 +168,8 @@ class MessageComposeView extends StatelessWidget {
               style: textTheme.titleSmall,
             ),
             subtitle: Text(
-              'بعد ${MessageRunCubit.nextChatDelay.inSeconds.inArabicDigits} '
-              'ثوانٍ من رجوعك، ويمكنك إلغاؤها أو تغيير هذا أثناء الإرسال',
+              'بعد ${BulkActionsPhrases.secondsInWords(MessageRunCubit.nextChatDelay.inSeconds)} '
+              'من رجوعك، ويمكنك إلغاؤها أو تغيير هذا أثناء الإرسال',
             ),
             value: state.opensNextChatOnReturn,
             onChanged: (isEnabled) =>

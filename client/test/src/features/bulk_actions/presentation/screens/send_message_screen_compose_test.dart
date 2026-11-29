@@ -42,6 +42,7 @@ void main() {
     3: 'ابدأ مع ${3.inArabicDigits} مخدومين',
     10: 'ابدأ مع ${10.inArabicDigits} مخدومين',
     11: 'ابدأ مع ${11.inArabicDigits} مخدومًا',
+    100: 'ابدأ مع ${100.inArabicDigits} مخدوم',
   };
 
   for (final MapEntry(key: withPhoneCount, value: expectedLabel)
@@ -76,11 +77,34 @@ void main() {
     );
   }
 
+  testWidgets('the start button phrases nobody with a phone in the plural', (
+    tester,
+  ) async {
+    harness.personsDAO.personsWithPhoneContacts = [mina];
+
+    await harness.open(tester, persons: {mina});
+
+    expect(
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(MessageComposeViewKeys.startButton),
+              matching: find.byType(Text),
+            ),
+          )
+          .data,
+      'ابدأ مع ${0.inArabicDigits} مخدومين',
+    );
+  });
+
+  const findThemInTheSummary = 'بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم';
   final withoutPhoneNotesByCount = <int, String>{
     1: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
-    2:
-        '${2.inArabicDigits} بدون رقم هاتف — ستجدهم في الملخص لتضيف '
-        'أرقامهم',
+    2: 'مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما',
+    3: '${3.inArabicDigits} مخدومين $findThemInTheSummary',
+    10: '${10.inArabicDigits} مخدومين $findThemInTheSummary',
+    11: '${11.inArabicDigits} مخدومًا $findThemInTheSummary',
+    100: '${100.inArabicDigits} مخدوم $findThemInTheSummary',
   };
 
   for (final MapEntry(key: withoutPhoneCount, value: expectedNote)

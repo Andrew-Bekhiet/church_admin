@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -29,11 +30,14 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Text(title),
           Text(
-            selectedCount.phrasedWith(
+            Intl.plural(
+              selectedCount,
               one: 'محدد واحد',
               two: 'محددان',
-              plural: 'محددين',
-              singularAccusative: 'محددًا',
+              few: '${selectedCount.inArabicDigits} محددين',
+              many: '${selectedCount.inArabicDigits} محددًا',
+              other: '${selectedCount.inArabicDigits} محدد',
+              locale: BulkActionsPhrases.locale,
             ),
             key: MessageRunAppBarKeys.selectedCount,
             style: TextTheme.of(

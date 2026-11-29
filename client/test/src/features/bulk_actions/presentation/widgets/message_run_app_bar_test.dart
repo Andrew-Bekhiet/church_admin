@@ -11,6 +11,7 @@ void main() {
     3: '${3.inArabicDigits} محددين',
     10: '${10.inArabicDigits} محددين',
     11: '${11.inArabicDigits} محددًا',
+    100: '${100.inArabicDigits} محدد',
   };
 
   for (final MapEntry(key: selectedCount, value: expectedWords)

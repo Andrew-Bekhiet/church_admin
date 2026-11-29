@@ -5,10 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../material_ui_test_app.dart';
 
 void main() {
-  const wordsBySecondsLeft = {
-    3: 'ثلاث ثوانٍ',
-    2: 'ثانيتين',
+  final wordsBySecondsLeft = {
     1: 'ثانية واحدة',
+    2: 'ثانيتين',
+    3: '${3.inArabicDigits} ثوانٍ',
+    10: '${10.inArabicDigits} ثوانٍ',
+    11: '${11.inArabicDigits} ثانية',
+    100: '${100.inArabicDigits} ثانية',
   };
 
   for (final MapEntry(key: secondsLeft, value: words)
