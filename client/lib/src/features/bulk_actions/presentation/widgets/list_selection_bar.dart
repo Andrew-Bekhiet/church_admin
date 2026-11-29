@@ -44,7 +44,7 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
               onPressed: selection.endUnlessAlwaysActive,
             ),
             title: Text(
-              '${state.selected.length} محدد',
+              BulkActionsPhrases.selectedInWords(state.selected.length),
               key: ListSelectionBarKeys.selectedCount,
             ),
             actions: [
