@@ -28,6 +28,12 @@ class MessageComposeView extends StatelessWidget {
     final previewRecipient = state.withPhone.firstOrNull;
     final withPhoneCount = state.withPhone.length;
     final withoutPhoneCount = state.withoutPhone.length;
+    final withPhonePeople = withPhoneCount.phrasedWith(
+      one: 'مخدوم واحد',
+      two: 'مخدومَين',
+      plural: 'مخدومين',
+      singularAccusative: 'مخدومًا',
+    );
 
     return Scaffold(
       appBar: MessageRunAppBar(
@@ -130,8 +136,13 @@ class MessageComposeView extends StatelessWidget {
                               ),
                               Expanded(
                                 child: Text(
-                                  '${withoutPhoneCount.inArabicDigits} بدون '
-                                  'رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم',
+                                  key: MessageComposeViewKeys.withoutPhoneNote,
+                                  withoutPhoneCount == 1
+                                      ? 'مخدوم واحد بدون رقم هاتف — ستجده في '
+                                            'الملخص لتضيف رقمه'
+                                      : '${withoutPhoneCount.inArabicDigits} '
+                                            'بدون رقم هاتف — ستجدهم في الملخص '
+                                            'لتضيف أرقامهم',
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: colorScheme.onSecondaryContainer,
                                   ),
@@ -181,7 +192,7 @@ class MessageComposeView extends StatelessWidget {
                   ),
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Symbols.chevron_forward),
-                  label: Text('ابدأ مع ${withPhoneCount.inArabicDigits} أشخاص'),
+                  label: Text('ابدأ مع $withPhonePeople'),
                   onPressed: canStart
                       ? () => onStart(templateController.template)
                       : null,
@@ -200,6 +211,10 @@ abstract final class MessageComposeViewKeys extends WidgetKeys {
   static const Key lastSentTextNote = ValueKey((
     MessageComposeViewKeys,
     #lastSentTextNote,
+  ));
+  static const Key withoutPhoneNote = ValueKey((
+    MessageComposeViewKeys,
+    #withoutPhoneNote,
   ));
   static const Key opensNextChatOnReturnSwitch = ValueKey((
     MessageComposeViewKeys,

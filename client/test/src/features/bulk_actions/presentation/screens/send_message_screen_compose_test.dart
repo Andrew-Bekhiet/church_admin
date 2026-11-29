@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'send_message_screen_harness.dart';
 
@@ -34,6 +35,83 @@ void main() {
     expect(find.byKey(MessageComposeViewKeys.startButton), findsOneWidget);
     expect(find.byKey(MessageComposeViewKeys.lastSentTextNote), findsNothing);
   });
+
+  final startLabelsByCount = <int, String>{
+    1: 'ابدأ مع مخدوم واحد',
+    2: 'ابدأ مع مخدومَين',
+    3: 'ابدأ مع ${3.inArabicDigits} مخدومين',
+    10: 'ابدأ مع ${10.inArabicDigits} مخدومين',
+    11: 'ابدأ مع ${11.inArabicDigits} مخدومًا',
+  };
+
+  for (final MapEntry(key: withPhoneCount, value: expectedLabel)
+      in startLabelsByCount.entries) {
+    testWidgets(
+      'the start button phrases a count of $withPhoneCount in Arabic',
+      (tester) async {
+        final persons = [
+          for (int index = 0; index < withPhoneCount; index++)
+            Person(
+              id: 'p$index',
+              name: 'مخدوم ${index.inArabicDigits}',
+              contacts: [PhoneContact(id: 'c$index', phone: '0100000$index')],
+            ),
+        ];
+        harness.personsDAO.personsWithPhoneContacts = persons;
+
+        await harness.open(tester, persons: persons.toSet());
+
+        expect(
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(MessageComposeViewKeys.startButton),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+          expectedLabel,
+        );
+      },
+    );
+  }
+
+  final withoutPhoneNotesByCount = <int, String>{
+    1: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
+    2:
+        '${2.inArabicDigits} بدون رقم هاتف — ستجدهم في الملخص لتضيف '
+        'أرقامهم',
+  };
+
+  for (final MapEntry(key: withoutPhoneCount, value: expectedNote)
+      in withoutPhoneNotesByCount.entries) {
+    testWidgets(
+      'the note about people without a phone agrees with a count of '
+      '$withoutPhoneCount',
+      (tester) async {
+        final withoutPhone = [
+          for (int index = 0; index < withoutPhoneCount; index++)
+            Person(
+              id: 'withoutPhone$index',
+              name: 'مخدوم ${index.inArabicDigits}',
+            ),
+        ];
+        harness.personsDAO.personsWithPhoneContacts = [
+          mina.copyWith(contacts: [minaPhone]),
+          ...withoutPhone,
+        ];
+
+        await harness.open(tester, persons: {mina, ...withoutPhone});
+
+        expect(
+          tester
+              .widget<Text>(find.byKey(MessageComposeViewKeys.withoutPhoneNote))
+              .data,
+          expectedNote,
+        );
+      },
+    );
+  }
 
   testWidgets('cancelling while composing closes the screen', (tester) async {
     harness.personsDAO.personsWithPhoneContacts = [

@@ -29,7 +29,13 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Text(title),
           Text(
-            '${selectedCount.inArabicDigits} محددًا',
+            selectedCount.phrasedWith(
+              one: 'محدد واحد',
+              two: 'محددان',
+              plural: 'محددين',
+              singularAccusative: 'محددًا',
+            ),
+            key: MessageRunAppBarKeys.selectedCount,
             style: TextTheme.of(
               context,
             ).bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
@@ -49,6 +55,10 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 abstract final class MessageRunAppBarKeys extends WidgetKeys {
+  static const Key selectedCount = ValueKey((
+    MessageRunAppBarKeys,
+    #selectedCount,
+  ));
   static const Key cancelButton = ValueKey((
     MessageRunAppBarKeys,
     #cancelButton,

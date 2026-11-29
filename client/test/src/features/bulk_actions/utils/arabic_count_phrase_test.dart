@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final phrasesByCount = <int, String>{
-    1: 'شخص واحد',
-    2: 'شخصين',
-    3: '${3.inArabicDigits} أشخاص',
-    10: '${10.inArabicDigits} أشخاص',
-    11: '${11.inArabicDigits} شخصًا',
+    1: 'مخدوم واحد',
+    2: 'مخدومَين',
+    3: '${3.inArabicDigits} مخدومين',
+    10: '${10.inArabicDigits} مخدومين',
+    11: '${11.inArabicDigits} مخدومًا',
   };
 
   for (final MapEntry(key: count, value: expectedPhrase)
@@ -15,10 +15,10 @@ void main() {
     test('$count is phrased with the noun form Arabic gives it', () {
       expect(
         count.phrasedWith(
-          one: 'شخص واحد',
-          two: 'شخصين',
-          plural: 'أشخاص',
-          singularAccusative: 'شخصًا',
+          one: 'مخدوم واحد',
+          two: 'مخدومَين',
+          plural: 'مخدومين',
+          singularAccusative: 'مخدومًا',
         ),
         expectedPhrase,
       );
