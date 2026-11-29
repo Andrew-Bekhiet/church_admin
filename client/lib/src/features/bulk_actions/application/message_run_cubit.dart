@@ -108,16 +108,21 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void selectPhone(PhoneContact contact) {
-    if (state case final MessageRunSending sending) {
+    if (state
+        case MessageRunSending(chatState: != CurrentChatState.open) &&
+            final sending) {
       emit(
-        sending.withCurrent(sending.current.copyWith(selectedPhone: contact)),
+        sending
+            .withCurrent(sending.current.copyWith(selectedPhone: contact))
+            .copyWith(chatState: CurrentChatState.unopened),
       );
     }
   }
 
-  void editCurrentMessageUnlessChatOpened(String message) {
+  void editCurrentMessage(String message) {
     if (state
-        case MessageRunSending(isAwaitingReturn: false) && final sending) {
+        case MessageRunSending(chatState: != CurrentChatState.open) &&
+            final sending) {
       emit(sending.withCurrent(sending.current.withCustomizedMessage(message)));
     }
   }
@@ -128,7 +133,6 @@ class MessageRunCubit extends Cubit<MessageRunState> {
               current: Recipient(:final selectedPhone?),
             ) &&
             final sending) {
-      cancelNextChatCountdown();
       final chat = ChatOpening(
         pass: _passCount,
         index: sending.currentIndex,
@@ -158,18 +162,37 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void returnFromChat() {
-    if (state case MessageRunSending(isAwaitingReturn: true) && final sending) {
+  void maybeStartNextChatCountdownOnReturn() {
+    if (state
+        case MessageRunSending(
+              chatState: CurrentChatState.open,
+              opensNextChatOnReturn: true,
+            ) &&
+            final sending
+        when sending.remainingAfterCurrent.isNotEmpty) {
+      _startNextChatCountdown(sending);
+    }
+  }
+
+  void confirmSentAndShowNext() {
+    cancelNextChatCountdown();
+    if (state
+        case MessageRunSending(chatState: CurrentChatState.open) &&
+            final sending) {
+      emit(sending.nextRemainingOrPassEnded());
+    }
+  }
+
+  void markNotSentAndShowNext() {
+    cancelNextChatCountdown();
+    if (state
+        case MessageRunSending(chatState: CurrentChatState.open) &&
+            final sending) {
       emit(
         sending
-            .copyWith(sentToConfirm: () => sending.current.person)
+            .withCurrent(sending.current.asNotSentIfSent())
             .nextRemainingOrPassEnded(),
       );
-
-      if (state
-          case MessageRunSending(opensNextChatOnReturn: true) && final next) {
-        _startNextChatCountdown(next);
-      }
     }
   }
 
@@ -183,8 +206,9 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void skipCurrent() {
-    cancelNextChatCountdown();
-    if (state case final MessageRunSending sending) {
+    if (state
+        case MessageRunSending(chatState: != CurrentChatState.open) &&
+            final sending) {
       emit(
         sending
             .withCurrent(sending.current.asSkippedUnlessOpenFailed())
@@ -194,17 +218,8 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void markNotSentIfSent(Person person) {
-    switch (state) {
-      case final MessageRunSending sending:
-        emit(sending.withNotSentIfSent(person));
-
-      case final MessageRunPassEnded passEnded:
-        emit(passEnded.withNotSentIfSent(person));
-
-      case MessageRunLoading() ||
-          MessageRunLoadFailure() ||
-          MessageRunComposing():
-        break;
+    if (state case final MessageRunPassEnded passEnded) {
+      emit(passEnded.withNotSentIfSent(person));
     }
   }
 
@@ -223,10 +238,11 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
   void _startPass(MessageRunLoaded run) {
     _passCount++;
-    emit(run.firstRemainingOrPassEnded());
+    emit(run.firstRemainingOrPassEnded(isResumedPass: _passCount > 1));
   }
 
   void _startNextChatCountdown(MessageRunSending sending) {
+    _nextChatCountdown?.cancel();
     emit(
       sending.copyWith(secondsBeforeNextChat: () => nextChatDelay.inSeconds),
     );
@@ -247,8 +263,13 @@ class MessageRunCubit extends Cubit<MessageRunState> {
         return;
       }
 
-      unawaited(openCurrentChat());
+      _confirmSentAndOpenNextChat();
     }
+  }
+
+  void _confirmSentAndOpenNextChat() {
+    confirmSentAndShowNext();
+    unawaited(openCurrentChat());
   }
 
   MessageRunSending? _sendingIfChatStillCurrent(
@@ -296,8 +317,10 @@ class MessageRunCubit extends Cubit<MessageRunState> {
               .withCurrent(
                 sending.current.copyWith(message: launchedMessage).asSent(),
               )
-              .copyWith(isAwaitingReturn: true)
-        : sending.withCurrent(sending.current.asOpenFailed()),
+              .copyWith(chatState: CurrentChatState.open)
+        : sending
+              .withCurrent(sending.current.asOpenFailed())
+              .copyWith(chatState: CurrentChatState.failedToOpen),
   );
 
   @override

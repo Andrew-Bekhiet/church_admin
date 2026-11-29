@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +9,8 @@ import 'send_message_screen_harness.dart';
 
 void main() {
   const minaPhone = PhoneContact(id: 'c1', phone: '01000000001');
+  const minaOtherPhone = PhoneContact(id: 'c3', phone: '01000000003');
   const markPhone = PhoneContact(id: 'c2', phone: '01000000002');
-  const markOtherPhone = PhoneContact(id: 'c3', phone: '01000000003');
   final mina = Person(id: 'p1', name: 'مينا');
   final mark = Person(id: 'p2', name: 'مارك');
 
@@ -29,18 +31,31 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openChatAndReturn(WidgetTester tester) async {
-    await tester.tap(find.byKey(MessageQueueViewKeys.openChatButton));
+  Future<void> openChat(WidgetTester tester) async {
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.openChatButton));
     await tester.pumpAndSettle();
+  }
+
+  Future<void> openChatAndReturn(WidgetTester tester) async {
+    await openChat(tester);
     harness
       ..leaveApp(tester)
       ..returnToApp(tester);
     await tester.pump();
   }
 
-  String? countdownText(WidgetTester tester) => tester
-      .widget<Text>(find.byKey(MessageQueueViewKeys.sentConfirmationCountdown))
-      .data;
+  String? currentName(WidgetTester tester) =>
+      tester.widget<Text>(find.byKey(CurrentRecipientCardKeys.name)).data;
+
+  int secondsLeft(WidgetTester tester) => tester
+      .widget<NextChatCountdownStrip>(
+        find.byKey(MessageQueueBottomBarKeys.countdown),
+      )
+      .secondsLeft;
+
+  void stubWhatsappLaunch(Future<bool> Function() launch) => when(
+    () => harness.launcher.launchWhatsappChat(any(), text: any(named: 'text')),
+  ).thenAnswer((_) => launch());
 
   void verifyChatNeverOpenedWith(PhoneContact contact) => verifyNever(
     () => harness.launcher.launchWhatsappChat(
@@ -49,7 +64,7 @@ void main() {
     ),
   );
 
-  testWidgets('returning from a chat asks whether that person was sent', (
+  testWidgets('returning from a chat asks about the same person', (
     tester,
   ) async {
     harness.personsDAO.personsWithPhoneContacts = [
@@ -61,15 +76,40 @@ void main() {
 
     await openChatAndReturn(tester);
 
+    expect(currentName(tester), mina.name);
     expect(
-      tester
-          .widget<Text>(find.byKey(MessageQueueViewKeys.sentConfirmationName))
-          .data,
-      mina.name,
+      find.byKey(MessageQueueBottomBarKeys.sentQuestion),
+      findsOneWidget,
     );
   });
 
-  testWidgets('answering not sent ends the question', (tester) async {
+  testWidgets('the queue offers no back button, only stopping', (
+    tester,
+  ) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+    ];
+    await harness.open(tester, persons: {mina});
+    await start(tester);
+
+    expect(find.byType(BackButton), findsNothing);
+  });
+
+  testWidgets('going back from the queue stops the pass', (tester) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+      mark.copyWith(contacts: [markPhone]),
+    ];
+    await harness.open(tester, persons: {mina, mark});
+    await start(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(MessageSummaryViewKeys.remainingTitle), findsOneWidget);
+  });
+
+  testWidgets('answering sent shows the next person', (tester) async {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
       mark.copyWith(contacts: [markPhone]),
@@ -78,28 +118,52 @@ void main() {
     await start(tester);
     await openChatAndReturn(tester);
 
-    await tester.tap(find.byKey(MessageQueueViewKeys.markNotSent));
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.confirmSentButton));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(MessageQueueViewKeys.sentConfirmation), findsNothing);
+    expect(currentName(tester), mark.name);
   });
 
-  testWidgets('answering not sent stops the countdown', (tester) async {
+  testWidgets('answering not sent shows the next person', (tester) async {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
       mark.copyWith(contacts: [markPhone]),
     ];
     await harness.open(tester, persons: {mina, mark});
-    await start(tester, opensNextChat: true);
+    await start(tester);
     await openChatAndReturn(tester);
 
-    await tester.tap(find.byKey(MessageQueueViewKeys.markNotSent));
-    await tester.pump(MessageRunCubit.nextChatDelay);
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.markNotSentButton));
+    await tester.pumpAndSettle();
 
-    verifyChatNeverOpenedWith(markPhone);
+    expect(currentName(tester), mark.name);
   });
 
-  testWidgets('the question counts down the seconds to the next chat', (
+  final countdownStoppers = <String, Key>{
+    'answering sent': MessageQueueBottomBarKeys.confirmSentButton,
+    'answering not sent': MessageQueueBottomBarKeys.markNotSentButton,
+    'cancelling': NextChatCountdownStripKeys.cancelButton,
+  };
+
+  for (final MapEntry(key: stopper, value: buttonKey)
+      in countdownStoppers.entries) {
+    testWidgets('$stopper stops the countdown', (tester) async {
+      harness.personsDAO.personsWithPhoneContacts = [
+        mina.copyWith(contacts: [minaPhone]),
+        mark.copyWith(contacts: [markPhone]),
+      ];
+      await harness.open(tester, persons: {mina, mark});
+      await start(tester, opensNextChat: true);
+      await openChatAndReturn(tester);
+
+      await tester.tap(find.byKey(buttonKey));
+      await tester.pump(MessageRunCubit.nextChatDelay);
+
+      verifyChatNeverOpenedWith(markPhone);
+    });
+  }
+
+  testWidgets('the countdown counts the seconds down to the next chat', (
     tester,
   ) async {
     harness.personsDAO.personsWithPhoneContacts = [
@@ -110,21 +174,17 @@ void main() {
     await start(tester, opensNextChat: true);
 
     await openChatAndReturn(tester);
-    final atStart = countdownText(tester);
+    final atStart = secondsLeft(tester);
     await tester.pump(
       MessageRunCubit.nextChatDelay - const Duration(seconds: 2),
     );
-    final twoSecondsLeft = countdownText(tester);
+    final twoSecondsLeft = secondsLeft(tester);
     await tester.pump(const Duration(seconds: 1));
-    final oneSecondLeft = countdownText(tester);
+    final oneSecondLeft = secondsLeft(tester);
 
     expect(
       [atStart, twoSecondsLeft, oneSecondLeft],
-      [
-        'خلال ${MessageRunCubit.nextChatDelay.inSeconds} ثوانٍ',
-        'خلال ثانيتين',
-        'خلال ثانية',
-      ],
+      [MessageRunCubit.nextChatDelay.inSeconds, 2, 1],
     );
   });
 
@@ -144,76 +204,6 @@ void main() {
     verifyChatNeverOpenedWith(markPhone);
   });
 
-  testWidgets('tapping the message stops the countdown', (tester) async {
-    harness.personsDAO.personsWithPhoneContacts = [
-      mina.copyWith(contacts: [minaPhone]),
-      mark.copyWith(contacts: [markPhone]),
-    ];
-    await harness.open(tester, persons: {mina, mark});
-    await start(tester, opensNextChat: true);
-    await openChatAndReturn(tester);
-
-    await tester.tap(find.byKey(MessageQueueViewKeys.messageFieldFor(mark)));
-    await tester.pump(MessageRunCubit.nextChatDelay);
-
-    expect(
-      find.byKey(MessageQueueViewKeys.sentConfirmationCountdown),
-      findsNothing,
-    );
-    verifyChatNeverOpenedWith(markPhone);
-  });
-
-  testWidgets('long-pressing the message stops the countdown', (tester) async {
-    harness.personsDAO.personsWithPhoneContacts = [
-      mina.copyWith(contacts: [minaPhone]),
-      mark.copyWith(contacts: [markPhone]),
-    ];
-    await harness.open(tester, persons: {mina, mark});
-    await start(tester, opensNextChat: true);
-    await openChatAndReturn(tester);
-
-    await tester.longPress(
-      find.byKey(MessageQueueViewKeys.messageFieldFor(mark)),
-    );
-    await tester.pump(MessageRunCubit.nextChatDelay);
-
-    verifyChatNeverOpenedWith(markPhone);
-  });
-
-  testWidgets('typing in the message without touching it stops the '
-      'countdown', (tester) async {
-    harness.personsDAO.personsWithPhoneContacts = [
-      mina.copyWith(contacts: [minaPhone]),
-      mark.copyWith(contacts: [markPhone]),
-    ];
-    await harness.open(tester, persons: {mina, mark});
-    await start(tester, opensNextChat: true);
-    await openChatAndReturn(tester);
-
-    await tester.enterText(
-      find.byKey(MessageQueueViewKeys.messageFieldFor(mark)),
-      'مساء الخير يا مارك',
-    );
-    await tester.pump(MessageRunCubit.nextChatDelay);
-
-    verifyChatNeverOpenedWith(markPhone);
-  });
-
-  testWidgets('opening the number picker stops the countdown', (tester) async {
-    harness.personsDAO.personsWithPhoneContacts = [
-      mina.copyWith(contacts: [minaPhone]),
-      mark.copyWith(contacts: [markPhone, markOtherPhone]),
-    ];
-    await harness.open(tester, persons: {mina, mark});
-    await start(tester, opensNextChat: true);
-    await openChatAndReturn(tester);
-
-    await tester.tap(find.byKey(MessageQueueViewKeys.phonePickerFor(mark)));
-    await tester.pump(MessageRunCubit.nextChatDelay);
-
-    verifyChatNeverOpenedWith(markPhone);
-  });
-
   testWidgets('a customized message is the one that opens in the chat', (
     tester,
   ) async {
@@ -225,12 +215,13 @@ void main() {
     await harness.open(tester, persons: {mina, mark});
     await start(tester);
 
+    await tester.tap(find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)));
+    await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(MessageQueueViewKeys.messageFieldFor(mina)),
+      find.byKey(RecipientMessageEditorKeys.fieldFor(mina)),
       customizedMessage,
     );
-    await tester.tap(find.byKey(MessageQueueViewKeys.openChatButton));
-    await tester.pumpAndSettle();
+    await openChat(tester);
 
     verify(
       () => harness.launcher.launchWhatsappChat(
@@ -240,22 +231,117 @@ void main() {
     );
   });
 
-  testWidgets('the message of an opened chat is read-only', (tester) async {
+  testWidgets('the chat can still be opened while the keyboard is up', (
+    tester,
+  ) async {
+    const keyboardHeight = 300.0;
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+    ];
+    await harness.open(tester, persons: {mina});
+    await start(tester);
+
+    await tester.tap(find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)));
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: keyboardHeight * tester.view.devicePixelRatio,
+    );
+    await tester.pumpAndSettle();
+
+    final screenHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(
+      tester
+          .getRect(find.byKey(MessageQueueBottomBarKeys.openChatButton))
+          .bottom,
+      lessThanOrEqualTo(screenHeight - keyboardHeight),
+    );
+  });
+
+  testWidgets('the message of an opened chat cannot be edited', (
+    tester,
+  ) async {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
       mark.copyWith(contacts: [markPhone]),
     ];
     await harness.open(tester, persons: {mina, mark});
     await start(tester);
+    await openChat(tester);
 
-    await tester.tap(find.byKey(MessageQueueViewKeys.openChatButton));
+    await tester.tap(find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)));
     await tester.pumpAndSettle();
 
     expect(
-      tester.getSemantics(
-        find.byKey(MessageQueueViewKeys.messageFieldFor(mina)),
+      find.byKey(RecipientMessageEditorKeys.fieldFor(mina)),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the number picked from the sheet is the one the chat opens on', (
+    tester,
+  ) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone, minaOtherPhone]),
+      mark.copyWith(contacts: [markPhone]),
+    ];
+    await harness.open(tester, persons: {mina, mark});
+    await start(tester);
+
+    await tester.tap(find.byKey(RecipientPhoneTileKeys.pickerFor(mina)));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(RecipientPhoneSheetKeys.optionFor(minaOtherPhone)),
+    );
+    await tester.pumpAndSettle();
+    await openChat(tester);
+
+    verify(
+      () => harness.launcher.launchWhatsappChat(
+        PhoneNumberService.I.formatInternational(minaOtherPhone.phone),
+        text: any(named: 'text'),
       ),
-      isSemantics(isTextField: true, isReadOnly: true),
+    );
+  });
+
+  testWidgets('a number picked on a sheet left open for the previous person '
+      "keeps the next person's number", (tester) async {
+    const familyPhone = PhoneContact(id: 'c9', phone: '01000000009');
+    const sharedFamilyPhone = FamilyPhoneContact(
+      contact: familyPhone,
+      role: PersonType(id: 'father', name: 'الاب'),
+    );
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone], familyContacts: [sharedFamilyPhone]),
+      mark.copyWith(contacts: [markPhone], familyContacts: [sharedFamilyPhone]),
+    ];
+    await harness.open(tester, persons: {mina, mark});
+    await start(tester, opensNextChat: true);
+    final minaLaunch = Completer<bool>();
+    stubWhatsappLaunch(() => minaLaunch.future);
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.openChatButton));
+    await tester.pump();
+    await tester.tap(find.byKey(RecipientPhoneTileKeys.pickerFor(mina)));
+    await tester.pumpAndSettle();
+    minaLaunch.complete(true);
+    await tester.pump();
+    stubWhatsappLaunch(() => Completer<bool>().future);
+    harness
+      ..leaveApp(tester)
+      ..returnToApp(tester);
+    await tester.pump();
+    await tester.pump(MessageRunCubit.nextChatDelay);
+    await tester.pump();
+
+    await tester.tap(
+      find.byKey(RecipientPhoneSheetKeys.optionFor(familyPhone)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Text>(find.byKey(RecipientPhoneTileKeys.phoneFor(mark)))
+          .data,
+      markPhone.phone,
     );
   });
 }

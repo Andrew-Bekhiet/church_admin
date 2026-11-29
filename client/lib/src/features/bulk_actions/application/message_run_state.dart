@@ -50,19 +50,17 @@ sealed class MessageRunLoaded extends MessageRunState {
     required this.opensNextChatOnReturn,
   });
 
-  List<Recipient> recipientsWithNotSentIfSent(Person person) => recipients
-      .map(
-        (recipient) => recipient.person.id == person.id
-            ? recipient.asNotSentIfSent()
-            : recipient,
-      )
-      .toList();
-
-  MessageRunLoaded firstRemainingOrPassEnded() => MessageRunSending(
-    recipients: recipients,
-    currentIndex: 0,
-    opensNextChatOnReturn: opensNextChatOnReturn,
-  ).nextRemainingOrPassEnded();
+  MessageRunLoaded firstRemainingOrPassEnded({required bool isResumedPass}) =>
+      MessageRunSending(
+        recipients: recipients,
+        passIndices: [
+          for (final (index, recipient) in recipients.indexed)
+            if (recipient.isRemaining) index,
+        ],
+        currentIndex: 0,
+        isResumedPass: isResumedPass,
+        opensNextChatOnReturn: opensNextChatOnReturn,
+      ).nextRemainingOrPassEnded();
 }
 
 final class MessageRunComposing extends MessageRunLoaded {
@@ -82,35 +80,41 @@ final class MessageRunComposing extends MessageRunLoaded {
 }
 
 final class MessageRunSending extends MessageRunLoaded {
+  final List<int> passIndices;
+  final bool isResumedPass;
   final int currentIndex;
-  final bool isAwaitingReturn;
-  final Person? sentToConfirm;
+  final CurrentChatState chatState;
   final int? secondsBeforeNextChat;
 
   Recipient get current => recipients[currentIndex];
 
-  bool get hasCurrentOpenFailed => current.status == RecipientStatus.openFailed;
+  List<Recipient> get passRecipients => [
+    for (final index in passIndices) recipients[index],
+  ];
 
-  int get currentPositionAmongWithPhone => recipients
-      .take(currentIndex + 1)
-      .where((recipient) => recipient.hasPhone)
-      .length;
+  int get currentIndexInPass => passIndices.indexOf(currentIndex);
+
+  Iterable<Recipient> get remainingAfterCurrent => recipients
+      .skip(currentIndex + 1)
+      .where((recipient) => recipient.isRemaining);
 
   @override
   List<Object?> get props => [
     ...super.props,
+    passIndices,
+    isResumedPass,
     currentIndex,
-    isAwaitingReturn,
-    sentToConfirm,
+    chatState,
     secondsBeforeNextChat,
   ];
 
   const MessageRunSending({
+    required this.passIndices,
     required this.currentIndex,
     required super.recipients,
     required super.opensNextChatOnReturn,
-    this.isAwaitingReturn = false,
-    this.sentToConfirm,
+    this.isResumedPass = false,
+    this.chatState = CurrentChatState.unopened,
     this.secondsBeforeNextChat,
   });
 
@@ -118,15 +122,15 @@ final class MessageRunSending extends MessageRunLoaded {
     List<Recipient>? recipients,
     int? currentIndex,
     bool? opensNextChatOnReturn,
-    bool? isAwaitingReturn,
-    Person? Function()? sentToConfirm,
+    CurrentChatState? chatState,
     int? Function()? secondsBeforeNextChat,
   }) => MessageRunSending(
     recipients: recipients ?? this.recipients,
+    passIndices: passIndices,
+    isResumedPass: isResumedPass,
     currentIndex: currentIndex ?? this.currentIndex,
     opensNextChatOnReturn: opensNextChatOnReturn ?? this.opensNextChatOnReturn,
-    isAwaitingReturn: isAwaitingReturn ?? this.isAwaitingReturn,
-    sentToConfirm: sentToConfirm != null ? sentToConfirm() : this.sentToConfirm,
+    chatState: chatState ?? this.chatState,
     secondsBeforeNextChat: secondsBeforeNextChat != null
         ? secondsBeforeNextChat()
         : this.secondsBeforeNextChat,
@@ -140,11 +144,6 @@ final class MessageRunSending extends MessageRunLoaded {
         .toList(),
   );
 
-  MessageRunSending withNotSentIfSent(Person person) => copyWith(
-    recipients: recipientsWithNotSentIfSent(person),
-    sentToConfirm: () => null,
-  );
-
   MessageRunLoaded nextRemainingOrPassEnded() {
     final nextIndex = recipients.indexWhere(
       (recipient) => recipient.isRemaining,
@@ -153,7 +152,10 @@ final class MessageRunSending extends MessageRunLoaded {
 
     return hasNoneRemaining
         ? asPassEnded()
-        : copyWith(currentIndex: nextIndex, isAwaitingReturn: false);
+        : copyWith(
+            currentIndex: nextIndex,
+            chatState: CurrentChatState.unopened,
+          );
   }
 
   MessageRunPassEnded asPassEnded() => MessageRunPassEnded(
@@ -180,7 +182,13 @@ final class MessageRunPassEnded extends MessageRunLoaded {
   });
 
   MessageRunPassEnded withNotSentIfSent(Person person) => MessageRunPassEnded(
-    recipients: recipientsWithNotSentIfSent(person),
+    recipients: recipients
+        .map(
+          (recipient) => recipient.person.id == person.id
+              ? recipient.asNotSentIfSent()
+              : recipient,
+        )
+        .toList(),
     opensNextChatOnReturn: opensNextChatOnReturn,
   );
 }

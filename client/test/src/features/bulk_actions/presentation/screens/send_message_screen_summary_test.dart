@@ -20,12 +20,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openChatAndReturn(WidgetTester tester) async {
-    await tapKey(tester, MessageQueueViewKeys.openChatButton);
-    harness
-      ..leaveApp(tester)
-      ..returnToApp(tester);
-    await tester.pumpAndSettle();
+  Future<void> openChatAndAnswerSent(WidgetTester tester) async {
+    await tapKey(tester, MessageQueueBottomBarKeys.openChatButton);
+    await tapKey(tester, MessageQueueBottomBarKeys.confirmSentButton);
   }
 
   testWidgets(
@@ -39,17 +36,35 @@ void main() {
       ];
       await harness.open(tester, persons: {mina, mark});
       await tapKey(tester, MessageComposeViewKeys.startButton);
-      await tapKey(tester, MessageQueueViewKeys.skipButton);
+      await tapKey(tester, MessageQueueBottomBarKeys.skipButton);
       await tapKey(tester, MessageQueueViewKeys.stopButton);
 
       await tapKey(tester, MessageSummaryViewKeys.resumeButton);
 
       expect(
-        tester.widget<Text>(find.byKey(MessageQueueViewKeys.currentName)).data,
+        tester.widget<Text>(find.byKey(CurrentRecipientCardKeys.name)).data,
         mark.name,
+      );
+      expect(find.byKey(PassProgressKeys.resumedChip), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(PassProgressKeys.passSize)).data,
+        contains(1.inArabicDigits),
       );
     },
   );
+
+  testWidgets('the first pass is not marked as resumed', (tester) async {
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: [minaPhone]),
+      mark.copyWith(contacts: [markPhone]),
+    ];
+    await harness.open(tester, persons: {mina, mark});
+
+    await tapKey(tester, MessageComposeViewKeys.startButton);
+
+    expect(find.byKey(PassProgressKeys.passSize), findsOneWidget);
+    expect(find.byKey(PassProgressKeys.resumedChip), findsNothing);
+  });
 
   testWidgets('marking a sent person not sent in the summary moves only them', (
     tester,
@@ -60,8 +75,8 @@ void main() {
     ];
     await harness.open(tester, persons: {mina, mark});
     await tapKey(tester, MessageComposeViewKeys.startButton);
-    await openChatAndReturn(tester);
-    await openChatAndReturn(tester);
+    await openChatAndAnswerSent(tester);
+    await openChatAndAnswerSent(tester);
 
     await tapKey(tester, MessageSummaryViewKeys.markNotSentFor(mina));
 

@@ -19,6 +19,7 @@ void main() {
           child: NextChatCountdownStrip(
             secondsLeft: secondsLeft,
             nextFirstName: 'مارينا',
+            nextChatDelay: MessageRunCubit.nextChatDelay,
             onCancel: () {},
           ),
         ),

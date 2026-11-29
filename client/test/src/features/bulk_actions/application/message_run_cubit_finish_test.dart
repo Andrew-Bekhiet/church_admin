@@ -32,7 +32,7 @@ void main() {
     act: (cubit) async {
       await cubit.openCurrentChat();
       cubit
-        ..returnFromChat()
+        ..confirmSentAndShowNext()
         ..skipCurrent();
     },
     verify: (cubit) {
@@ -162,5 +162,24 @@ void main() {
     ),
     act: (cubit) => cubit.close(),
     verify: (_) => expect(trackedRunFinishes(), isEmpty),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'marking a person who was not sent changes nothing',
+    build: () => fixture.buildCubit(),
+    seed: () => fixture.sendingTemplateTo(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]),
+        fixture.recipientOf(mina, [minaPhone]),
+      ],
+    ),
+    act: (cubit) => cubit
+      ..skipCurrent()
+      ..stop()
+      ..markNotSentIfSent(mark),
+    verify: (cubit) => expect(
+      (cubit.state as MessageRunPassEnded).recipients.first.status,
+      RecipientStatus.skipped,
+    ),
   );
 }

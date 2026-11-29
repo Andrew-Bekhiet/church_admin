@@ -32,7 +32,7 @@ void main() {
     );
     await tester.tap(find.byKey(MessageComposeViewKeys.startButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(MessageQueueViewKeys.openChatButton));
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.openChatButton));
     await tester.pumpAndSettle();
   }
 
@@ -141,23 +141,26 @@ void main() {
     await pumpScreen(tester, persons: {mina, mark, peterWithoutPhone});
     await startAndOpenFirstChat(tester);
 
-    expect(
-      tester
-          .widget<TextButton>(find.byKey(MessageQueueViewKeys.skipButton))
-          .onPressed,
-      isNull,
-    );
+    expect(find.byKey(MessageQueueBottomBarKeys.skipButton), findsNothing);
   });
 
-  testWidgets('returning to the app after a chat shows the next person', (
+  Future<void> turnOnOpeningTheNextChat(WidgetTester tester) async {
+    await tester.ensureVisible(
+      find.byKey(OpensNextChatOnReturnCheckboxTileKeys.tile),
+    );
+    await tester.tap(find.byKey(OpensNextChatOnReturnCheckboxTileKeys.tile));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('returning to the app after a chat counts down to the next one', (
     tester,
   ) async {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
       mark.copyWith(contacts: [markPhone]),
-      peterWithoutPhone,
     ];
-    await pumpScreen(tester, persons: {mina, mark, peterWithoutPhone});
+    await pumpScreen(tester, persons: {mina, mark});
+    await turnOnOpeningTheNextChat(tester);
     await startAndOpenFirstChat(tester);
 
     tester.binding
@@ -167,12 +170,9 @@ void main() {
       ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
+    await tester.pump();
 
-    expect(
-      tester.widget<Text>(find.byKey(MessageQueueViewKeys.currentName)).data,
-      mark.name,
-    );
+    expect(find.byKey(MessageQueueBottomBarKeys.countdown), findsOneWidget);
   });
 
   testWidgets('a dialog over the app does not count as returning from a chat', (
@@ -181,20 +181,17 @@ void main() {
     harness.personsDAO.personsWithPhoneContacts = [
       mina.copyWith(contacts: [minaPhone]),
       mark.copyWith(contacts: [markPhone]),
-      peterWithoutPhone,
     ];
-    await pumpScreen(tester, persons: {mina, mark, peterWithoutPhone});
+    await pumpScreen(tester, persons: {mina, mark});
+    await turnOnOpeningTheNextChat(tester);
     await startAndOpenFirstChat(tester);
 
     tester.binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
+    await tester.pump();
 
-    expect(
-      tester.widget<Text>(find.byKey(MessageQueueViewKeys.currentName)).data,
-      mina.name,
-    );
+    expect(find.byKey(MessageQueueBottomBarKeys.countdown), findsNothing);
   });
 
   testWidgets('an empty message cannot be started', (tester) async {
@@ -220,9 +217,9 @@ void main() {
 
   Future<void> openFirstChatThenSkipTheNext(WidgetTester tester) async {
     await startAndOpenFirstChat(tester);
-    await tester.tap(find.byKey(MessageQueueViewKeys.nextButton));
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.confirmSentButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(MessageQueueViewKeys.skipButton));
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.skipButton));
     await tester.pumpAndSettle();
   }
 
@@ -239,13 +236,13 @@ void main() {
     await pumpScreen(tester, persons: {mina, mark, john});
 
     await startAndOpenFirstChat(tester);
-    await tester.tap(find.byKey(MessageQueueViewKeys.nextButton));
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.confirmSentButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(MessageQueueViewKeys.openChatButton));
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.openChatButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(MessageQueueViewKeys.nextButton));
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.confirmSentButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(MessageQueueViewKeys.skipButton));
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.skipButton));
     await tester.pumpAndSettle();
 
     expect(

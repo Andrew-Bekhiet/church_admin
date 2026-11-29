@@ -49,7 +49,7 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
     super.initState();
 
     _appLifecycleListener = AppLifecycleListener(
-      onShow: _cubit.returnFromChat,
+      onShow: _cubit.maybeStartNextChatCountdownOnReturn,
       onHide: _cubit.cancelNextChatCountdown,
     );
     unawaited(_cubit.load());
@@ -59,15 +59,22 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: _cubit,
-      child: Scaffold(
-        appBar: AppBar(title: Text(widget.action.label)),
-        body: BlocBuilder<MessageRunCubit, MessageRunState>(
-          builder: (context, state) => switch (state) {
-            MessageRunLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
+      child: BlocBuilder<MessageRunCubit, MessageRunState>(
+        builder: (context, state) => switch (state) {
+          final MessageRunSending sending => MessageQueueView(
+            title: widget.action.label,
+            channelIcon: widget.action.icon,
+            state: sending,
+          ),
 
-            MessageRunLoadFailure() => Center(
+          MessageRunLoading() => Scaffold(
+            appBar: AppBar(title: Text(widget.action.label)),
+            body: const Center(child: CircularProgressIndicator()),
+          ),
+
+          MessageRunLoadFailure() => Scaffold(
+            appBar: AppBar(title: Text(widget.action.label)),
+            body: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 8,
@@ -80,34 +87,25 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
                 ],
               ),
             ),
+          ),
 
-            final MessageRunComposing composing => MessageComposeView(
+          final MessageRunComposing composing => Scaffold(
+            appBar: AppBar(title: Text(widget.action.label)),
+            body: MessageComposeView(
               state: composing,
               templateController: _templateController,
             ),
+          ),
 
-            final MessageRunSending sending => MessageQueueView(
-              state: sending,
-              channelIcon: widget.action.icon,
-              onMarkNotSent: _cubit.markNotSentIfSent,
-              onCancelNextChatCountdown: _cubit.cancelNextChatCountdown,
-              onSelectPhone: _cubit.selectPhone,
-              onEditMessage: (message) => _cubit
-                ..cancelNextChatCountdown()
-                ..editCurrentMessageUnlessChatOpened(message),
-              onStop: _cubit.stop,
-              onSkip: _cubit.skipCurrent,
-              onOpenChat: () => unawaited(_cubit.openCurrentChat()),
-              onReturnFromChat: _cubit.returnFromChat,
-            ),
-
-            final MessageRunPassEnded passEnded => MessageSummaryView(
+          final MessageRunPassEnded passEnded => Scaffold(
+            appBar: AppBar(title: Text(widget.action.label)),
+            body: MessageSummaryView(
               state: passEnded,
               onResume: _cubit.resume,
               onMarkNotSent: _cubit.markNotSentIfSent,
             ),
-          },
-        ),
+          ),
+        },
       ),
     );
   }

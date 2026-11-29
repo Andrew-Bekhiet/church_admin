@@ -73,7 +73,7 @@ void main() {
     act: (cubit) async {
       await cubit.openCurrentChat();
       cubit
-        ..returnFromChat()
+        ..confirmSentAndShowNext()
         ..stop()
         ..resume();
     },
@@ -95,7 +95,7 @@ void main() {
     ),
     act: (cubit) async {
       cubit
-        ..editCurrentMessageUnlessChatOpened('مساء الخير يا مارك')
+        ..editCurrentMessage('مساء الخير يا مارك')
         ..stop()
         ..resume();
       await cubit.openCurrentChat();
@@ -134,7 +134,66 @@ void main() {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
       expect(state.current.person.id, mark.id);
       expect(state.current.status, RecipientStatus.pending);
-      expect(state.isAwaitingReturn, isFalse);
+      expect(state.chatState, CurrentChatState.unopened);
     },
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'the first pass is not a resumed one',
+    build: () => fixture.buildCubit(),
+    seed: () => MessageRunComposing(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]),
+        fixture.recipientOf(mina, [minaPhone]),
+      ],
+      opensNextChatOnReturn: false,
+    ),
+    act: (cubit) => cubit.saveTextAndStart(fixture.template),
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(cubit).isResumedPass,
+      isFalse,
+    ),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'resuming starts a resumed pass',
+    build: () => fixture.buildCubit(),
+    seed: () => MessageRunComposing(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]),
+        fixture.recipientOf(mina, [minaPhone]),
+      ],
+      opensNextChatOnReturn: false,
+    ),
+    act: (cubit) => cubit
+      ..saveTextAndStart(fixture.template)
+      ..stop()
+      ..resume(),
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(cubit).isResumedPass,
+      isTrue,
+    ),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'a resumed pass holds only the people who remained',
+    build: () => fixture.buildCubit(),
+    seed: () => fixture.sendingTemplateTo(
+      recipients: [
+        fixture.recipientOf(mark, [markPhone]),
+        fixture.recipientOf(mina, [minaPhone]),
+        fixture.recipientOf(peter, [minaOtherPhone]),
+      ],
+    ),
+    act: (cubit) => cubit
+      ..skipCurrent()
+      ..stop()
+      ..resume(),
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(
+        cubit,
+      ).passRecipients.map((recipient) => recipient.person.id),
+      [mina.id, peter.id],
+    ),
   );
 }

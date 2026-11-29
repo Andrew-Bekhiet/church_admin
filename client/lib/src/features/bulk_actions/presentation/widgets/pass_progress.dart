@@ -1,0 +1,72 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+class PassProgress extends StatelessWidget {
+  final MessageRunSending state;
+
+  const PassProgress({required this.state, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final colorScheme = ColorScheme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          spacing: 8,
+          children: [
+            Text(
+              (state.currentIndexInPass + 1).inArabicDigits,
+              style: textTheme.headlineMedium,
+            ),
+            Flexible(
+              child: Text(
+                'من ${state.passIndices.length.inArabicDigits} لديهم رقم',
+                key: PassProgressKeys.passSize,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            if (state.isResumedPass)
+              DecoratedBox(
+                key: PassProgressKeys.resumedChip,
+                decoration: ShapeDecoration(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  color: colorScheme.secondaryContainer,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    'استئناف',
+                    style: textTheme.labelLarge?.copyWith(
+                      color: colorScheme.onSecondaryContainer,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        RecipientStatusBar(
+          statuses: [
+            for (final recipient in state.passRecipients) recipient.status,
+          ],
+          currentIndex: state.currentIndexInPass,
+        ),
+      ],
+    );
+  }
+}
+
+abstract final class PassProgressKeys extends WidgetKeys {
+  static const Key passSize = ValueKey((PassProgressKeys, #passSize));
+  static const Key resumedChip = ValueKey((PassProgressKeys, #resumedChip));
+}

@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 class NextChatCountdownStrip extends StatelessWidget {
   final int secondsLeft;
   final String nextFirstName;
+  final Duration nextChatDelay;
   final VoidCallback onCancel;
 
   const NextChatCountdownStrip({
     required this.secondsLeft,
     required this.nextFirstName,
+    required this.nextChatDelay,
     required this.onCancel,
     super.key,
   });
@@ -32,7 +34,7 @@ class NextChatCountdownStrip extends StatelessWidget {
             Positioned.fill(
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: 1),
-                duration: MessageRunCubit.nextChatDelay,
+                duration: nextChatDelay,
                 builder: (context, sweep, child) => FractionallySizedBox(
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: sweep,

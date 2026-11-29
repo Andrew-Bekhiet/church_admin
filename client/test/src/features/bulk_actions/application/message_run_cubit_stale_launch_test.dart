@@ -47,7 +47,7 @@ void main() {
     act: (cubit) async {
       final gate = fixture.holdWhatsappLaunches();
       final opening = cubit.openCurrentChat();
-      cubit.editCurrentMessageUnlessChatOpened('مساء الخير يا مارك');
+      cubit.editCurrentMessage('مساء الخير يا مارك');
       gate.complete(true);
       await opening;
     },
@@ -84,7 +84,7 @@ void main() {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
       expect(state.current.person.id, peter.id);
       expect(state.current.status, RecipientStatus.pending);
-      expect(state.isAwaitingReturn, isFalse);
+      expect(state.chatState, CurrentChatState.unopened);
       expect(state.recipients.first.status, RecipientStatus.skipped);
     },
   );
@@ -112,8 +112,8 @@ void main() {
         RecipientStatus.pending,
       );
       expect(
-        MessageRunCubitFixture.sendingStateOf(cubit).isAwaitingReturn,
-        isFalse,
+        MessageRunCubitFixture.sendingStateOf(cubit).chatState,
+        CurrentChatState.unopened,
       );
     },
   );
@@ -188,7 +188,7 @@ void main() {
       final state = MessageRunCubitFixture.sendingStateOf(cubit);
       expect(state.current.person.id, mark.id);
       expect(state.current.status, RecipientStatus.pending);
-      expect(state.isAwaitingReturn, isFalse);
+      expect(state.chatState, CurrentChatState.unopened);
     },
   );
 
