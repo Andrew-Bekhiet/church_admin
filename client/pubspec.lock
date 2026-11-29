@@ -2045,6 +2045,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.15.0"
+  pigeon:
+    dependency: "direct dev"
+    description:
+      name: pigeon
+      sha256: "5c2ac8dd19571590eaf4c178bf4a093b5646dc376d2d2619943ce2aa0aa860d0"
+      url: "https://pub.dev"
+    source: hosted
+    version: "30.0.4"
   pigment:
     dependency: transitive
     description:

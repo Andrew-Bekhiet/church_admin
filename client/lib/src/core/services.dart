@@ -15,5 +15,6 @@ export 'services/post_hog_client.dart';
 export 'services/router.dart';
 export 'services/secrets/secrets_service.dart';
 export 'services/share_service.dart';
+export 'services/sms_composer_api.g.dart';
 export 'services/theming_service.dart';
 export 'services/user_persistence_service.dart';

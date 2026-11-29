@@ -422,6 +422,10 @@ final launcherServiceProvider = Provider<LauncherService>(
   (ref) => LauncherService(),
 );
 
+final smsComposerApiProvider = Provider<SmsComposerApi>(
+  (ref) => SmsComposerApi(),
+);
+
 final bulkActionsRegistryProvider = Provider<BulkActionsRegistry>(
   (ref) => BulkActionsRegistry.standard,
 );
