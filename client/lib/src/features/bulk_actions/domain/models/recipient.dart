@@ -121,6 +121,8 @@ class Recipient with Equatable {
 
   Recipient asSent() => copyWith(status: RecipientStatus.sent);
 
+  Recipient asNotSent() => copyWith(status: RecipientStatus.notSent);
+
   Recipient asNotSentIfSent() => switch (status) {
     RecipientStatus.sent => copyWith(status: RecipientStatus.notSent),
     RecipientStatus.pending ||

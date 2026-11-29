@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../fakes/mock_launcher_service.dart';
+import '../../../../fakes/mock_sms_composer_api.dart';
 
 void main() {
   group('bulk message analytics contract', () {
@@ -70,5 +71,20 @@ void main() {
         expect(event.properties, expectedProperties);
       });
     }
+
+    test('a run on the SMS channel reports its channel as sms', () {
+      final smsRunFinish = BulkMessageRunFinish(
+        channel: SmsMessageChannel(
+          launcherService: MockLauncherService(),
+          phoneNumberService: const PhoneNumberService(),
+          smsComposerApi: MockSmsComposerApi(),
+          platform: const CurrentPlatformService(PlatformValue.android),
+        ),
+        run: runFinish.run,
+        passCount: runFinish.passCount,
+      );
+
+      expect(smsRunFinish.properties['channel'], 'sms');
+    });
   });
 }

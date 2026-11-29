@@ -105,6 +105,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void selectPhone(PhoneContact contact) {
+    cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -117,6 +118,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void editCurrentMessage(String message) {
+    cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -125,6 +127,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   Future<void> openCurrentChat() async {
+    cancelNextChatCountdown();
     if (state
         case MessageRunSending(
               current: Recipient(:final selectedPhone?),
@@ -137,11 +140,11 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       if (_chatBeingOpened == chat) return;
 
       final launchedMessage = sending.current.message;
-      final bool isOpened;
+      final ChatOpeningResult result;
 
       _chatBeingOpened = chat;
       try {
-        isOpened = await _tryOpenChatLoggingErrors(
+        result = await _tryOpenChatLoggingErrors(
           selectedPhone,
           launchedMessage,
         );
@@ -152,7 +155,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       if (_sendingIfChatStillCurrent(chat, selectedPhone) case final latest?) {
         _recordChatOpening(
           latest,
-          isOpened: isOpened,
+          result: result,
           launchedMessage: launchedMessage,
         );
       }
@@ -203,6 +206,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void skipCurrent() {
+    cancelNextChatCountdown();
     if (state
         case MessageRunSending(chatState: != CurrentChatState.open) &&
             final sending) {
@@ -282,13 +286,9 @@ class MessageRunCubit extends Cubit<MessageRunState> {
         return;
       }
 
-      _confirmSentAndOpenNextChat();
+      confirmSentAndShowNext();
+      unawaited(openCurrentChat());
     }
-  }
-
-  void _confirmSentAndOpenNextChat() {
-    confirmSentAndShowNext();
-    unawaited(openCurrentChat());
   }
 
   MessageRunSending? _sendingIfChatStillCurrent(
@@ -313,34 +313,60 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     ),
   );
 
-  Future<bool> _tryOpenChatLoggingErrors(
+  Future<ChatOpeningResult> _tryOpenChatLoggingErrors(
     PhoneContact contact,
     String message,
   ) async {
     try {
-      return await _channel.tryOpenChat(contact, message);
+      return await _channel.openChat(contact, message);
     } on Exception catch (error, stackTrace) {
       _logException(error, stackTrace);
 
-      return false;
+      return ChatOpeningResult.failedToOpen;
     }
   }
 
   void _recordChatOpening(
     MessageRunSending sending, {
-    required bool isOpened,
+    required ChatOpeningResult result,
     required String launchedMessage,
-  }) => emit(
-    isOpened
-        ? sending
-              .withCurrent(
-                sending.current.copyWith(message: launchedMessage).asSent(),
-              )
-              .copyWith(chatState: CurrentChatState.open)
-        : sending
+  }) {
+    final launched = sending.current.copyWith(message: launchedMessage);
+
+    switch (result) {
+      case ChatOpeningResult.opened:
+        emit(
+          sending
+              .withCurrent(launched.asSent())
+              .copyWith(chatState: CurrentChatState.open),
+        );
+
+      case ChatOpeningResult.sent:
+        _showNextCountingDownIfEnabled(sending.withCurrent(launched.asSent()));
+
+      case ChatOpeningResult.notSent:
+        emit(
+          sending.withCurrent(launched.asNotSent()).nextRemainingOrPassEnded(),
+        );
+
+      case ChatOpeningResult.failedToOpen:
+        emit(
+          sending
               .withCurrent(sending.current.asOpenFailed())
               .copyWith(chatState: CurrentChatState.failedToOpen),
-  );
+        );
+    }
+  }
+
+  void _showNextCountingDownIfEnabled(MessageRunSending sending) {
+    final next = sending.nextRemainingOrPassEnded();
+    emit(next);
+    if (next
+        case MessageRunSending(opensNextChatOnReturn: true) &&
+            final nextSending) {
+      _startNextChatCountdown(nextSending);
+    }
+  }
 
   @override
   Future<void> close() {

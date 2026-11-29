@@ -19,6 +19,7 @@ final class BulkMessageRunFinish extends BulkMessageAnalyticsEvent {
   Json get properties => {
     'channel': switch (channel) {
       WhatsappMessageChannel() => 'whatsapp',
+      SmsMessageChannel() => 'sms',
     },
     'recipient_count': run.recipients.length,
     'sent_count': run.sent.length,
