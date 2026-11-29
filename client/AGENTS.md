@@ -51,7 +51,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **Handle errors thoroughly** with typed Dart exceptions, and carry user-facing messages as error codes so they can be localised later.
 - **Presentation talks only to blocs/cubits and `application/` advanced_forms form controllers, never to repositories or data sources.**
 - **Read the advanced_forms skill before writing or reviewing a form controller.** It ships inside the package, so read the installed version's copy at `package-root:advanced_forms/skills/advanced-forms-build-forms/SKILL.md` (dart MCP `read_package_uris`) rather than vendoring it here; the web copy is [advanced-forms.leancode.co/docs/agent-skill](https://advanced-forms.leancode.co/docs/agent-skill). It covers server-side checks with `AsyncValidation` instead of a hand-written `validate()` override, and keeping `setError` for errors pushed in from outside.
-- **A child widget takes values and callbacks, never streams or controllers to subscribe to.** The parent owns the `BlocBuilder` or `StreamBuilder`, computes what the child shows (for example whether every shown item is selected) and passes it down with the callbacks, so the child stays stateless. This holds for buttons with actions too.
+- **Only classes under a feature's `presentation/screens/` read a bloc or cubit** (`context.read`/`watch`, `BlocBuilder`, …). A view that renders one state of a screen lives in `screens/` and reads the screen's cubit directly. Everything under `presentation/widgets/` takes values and callbacks, never streams, controllers or cubits: the screen computes what a widget shows (for example whether every shown item is selected) and passes it down with the callbacks. This holds for buttons with actions too.
 - **A dialog returns the domain value its caller acts on** (the enum the caller switches on), not a `bool` or a string the caller has to map back.
 - **Keep the upstream message** when mapping a Firebase error to a typed exception. The code drives the UI's wording; the original message is what explains the real cause.
 - **Import Material and Cupertino from `package:material_ui`**, never `package:flutter/material.dart`.
@@ -67,7 +67,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 
 ## Where helpers go
 
-- `presentation/widgets/` holds widget classes and their Keys companions only. Extensions go in `utils/`; result and model classes go in `domain/models/`.
+- `presentation/screens/` holds screens and the views that render one of a screen's states. `presentation/widgets/` holds widget classes and their Keys companions only. Extensions go in `utils/`; result and model classes go in `domain/models/`.
 - One consumer → private member in that file. Multiple consumers → the feature's `utils/`. A model's own display behaviour → a method on the model.
 - **A helper that works on a Dart type is an extension on that type** (`json.nonNullPairs` on `Map`), not a static method on a holder class. When you add one, fold in the copies the files you touch already carry.
 - **File size is not a reason to extract.** A helper of 20 source lines or fewer with a single consumer stays a private instance method on that consumer, even when the file then passes 350 lines. The 420 ceiling still binds. Pulling a helper out to satisfy a line limit also pushes you to pass state in as parameters, which turns a live read into a snapshot taken at the wrong moment.
