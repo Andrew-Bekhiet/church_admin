@@ -31,6 +31,7 @@ void main() {
 
     await harness.open(tester, persons: {mina});
 
+    expect(find.byKey(MessageComposeViewKeys.startButton), findsOneWidget);
     expect(find.byKey(MessageComposeViewKeys.lastSentTextNote), findsNothing);
   });
 
