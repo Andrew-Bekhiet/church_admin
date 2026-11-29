@@ -1,16 +1,17 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageRunLoadFailureView extends StatelessWidget {
   final String title;
   final int selectedCount;
-  final VoidCallback onRetry;
 
   const MessageRunLoadFailureView({
     required this.title,
     required this.selectedCount,
-    required this.onRetry,
     super.key,
   });
 
@@ -55,7 +56,8 @@ class MessageRunLoadFailureView extends StatelessWidget {
                 style: theme.primaryContainerFilledButtonStyle,
                 icon: const Icon(Symbols.refresh),
                 label: const Text('إعادة المحاولة'),
-                onPressed: onRetry,
+                onPressed: () =>
+                    unawaited(context.read<MessageRunCubit>().load()),
               ),
             ],
           ),

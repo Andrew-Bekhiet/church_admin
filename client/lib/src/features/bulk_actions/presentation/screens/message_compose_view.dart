@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,23 +7,18 @@ class MessageComposeView extends StatelessWidget {
   final String title;
   final MessageRunComposing state;
   final MessageTemplateEditingController templateController;
-  final bool startsFromLastSentText;
-  final ValueChanged<bool> onOpensNextChatOnReturnChanged;
-  final ValueChanged<MessageTemplate> onStart;
 
   const MessageComposeView({
     required this.title,
     required this.state,
     required this.templateController,
-    required this.startsFromLastSentText,
-    required this.onOpensNextChatOnReturnChanged,
-    required this.onStart,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cubit = context.read<MessageRunCubit>();
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final previewRecipient = state.withPhone.firstOrNull;
@@ -56,7 +52,7 @@ class MessageComposeView extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(top: 6),
                   child: MessageTemplateField(
                     controller: templateController,
-                    trailing: startsFromLastSentText
+                    trailing: cubit.hasLastSentText
                         ? Text(
                             'نص آخر مرة',
                             key: MessageComposeViewKeys.lastSentTextNote,
@@ -170,7 +166,8 @@ class MessageComposeView extends StatelessWidget {
                     'ثوانٍ من رجوعك، ويمكنك إلغاؤها أو تغيير هذا أثناء الإرسال',
                   ),
                   value: state.opensNextChatOnReturn,
-                  onChanged: onOpensNextChatOnReturnChanged,
+                  onChanged: (isEnabled) =>
+                      cubit.setOpensNextChatOnReturn(isEnabled: isEnabled),
                 ),
               ],
             ),
@@ -194,7 +191,8 @@ class MessageComposeView extends StatelessWidget {
                   icon: const Icon(Symbols.chevron_forward),
                   label: Text('ابدأ مع $withPhonePeople'),
                   onPressed: canStart
-                      ? () => onStart(templateController.template)
+                      ? () =>
+                            cubit.saveTextAndStart(templateController.template)
                       : null,
                 );
               },
