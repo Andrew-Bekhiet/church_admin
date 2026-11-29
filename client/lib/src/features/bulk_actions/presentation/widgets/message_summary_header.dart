@@ -42,6 +42,7 @@ class MessageSummaryHeader extends StatelessWidget {
             style: textTheme.headlineMedium,
           ),
           Text.rich(
+            key: MessageSummaryHeaderKeys.subtitle,
             TextSpan(
               children: switch ((
                 state.hasRemaining,
@@ -97,4 +98,8 @@ class MessageSummaryHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class MessageSummaryHeaderKeys extends WidgetKeys {
+  static const Key subtitle = ValueKey((MessageSummaryHeaderKeys, #subtitle));
 }
