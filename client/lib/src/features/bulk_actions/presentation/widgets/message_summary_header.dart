@@ -57,7 +57,7 @@ class MessageSummaryHeader extends StatelessWidget {
                 (false, 0) => [
                   const TextSpan(
                     text:
-                        'فُتحت المحادثة مع الجميع ولم تصحّح '
+                        'فُتحت المحادثات مع الجميع ولم تصحّح '
                         'أيًّا منها.',
                   ),
                 ],
