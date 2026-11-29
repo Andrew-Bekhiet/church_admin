@@ -63,74 +63,73 @@ class MessageQueueView extends StatelessWidget {
             ),
           ],
         ),
-        body: Column(
+        body: ListView(
+          padding: const EdgeInsetsDirectional.only(
+            start: 16,
+            end: 16,
+            top: 4,
+            bottom: 12,
+          ),
           children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsetsDirectional.only(
-                  start: 16,
-                  end: 16,
-                  top: 4,
-                  bottom: 12,
-                ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: PassProgress(state: state),
-                  ),
-                  SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    secondary: const Icon(Symbols.bolt),
-                    title: Text(
-                      'افتح التالية تلقائيًا عند رجوعي',
-                      style: textTheme.titleSmall,
-                    ),
-                    value: state.opensNextChatOnReturn,
-                    onChanged: onOpensNextChatOnReturnChanged,
-                  ),
-                  CurrentRecipientCard(
-                    key: ValueKey(state.current.person.id),
-                    recipient: state.current,
-                    chatState: state.chatState,
-                    onEditMessage: onEditMessage,
-                    onSelectPhone: onSelectPhone,
-                  ),
-                  if (upNext.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: 4,
-                        end: 4,
-                        top: 10,
-                      ),
-                      child: Text.rich(
-                        key: MessageQueueViewKeys.upNext,
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'التالي: ',
-                              style: textTheme.labelLarge,
-                            ),
-                            TextSpan(text: _upNextNames(upNext)),
-                          ],
-                        ),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: PassProgress(state: state),
+            ),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              secondary: const Icon(Symbols.bolt),
+              title: Text(
+                'افتح التالية تلقائيًا عند رجوعي',
+                style: textTheme.titleSmall,
               ),
+              value: state.opensNextChatOnReturn,
+              onChanged: onOpensNextChatOnReturnChanged,
             ),
-            MessageQueueBottomBar(
-              state: state,
-              channelIcon: channelIcon,
-              onOpenChat: onOpenChat,
-              onSkip: onSkip,
-              onConfirmSent: onConfirmSent,
-              onMarkNotSent: onMarkNotSent,
-              onCancelNextChatCountdown: onCancelNextChatCountdown,
+            CurrentRecipientCard(
+              key: ValueKey(state.current.person.id),
+              recipient: state.current,
+              chatState: state.chatState,
+              onEditMessage: onEditMessage,
+              onSelectPhone: onSelectPhone,
             ),
+            if (upNext.isNotEmpty)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: 4,
+                  end: 4,
+                  top: 10,
+                ),
+                child: Text.rich(
+                  key: MessageQueueViewKeys.upNext,
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'التالي: ',
+                        style: textTheme.labelLarge,
+                      ),
+                      TextSpan(text: _upNextNames(upNext)),
+                    ],
+                  ),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
           ],
+        ),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsetsDirectional.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: MessageQueueBottomBar(
+            state: state,
+            channelIcon: channelIcon,
+            onOpenChat: onOpenChat,
+            onSkip: onSkip,
+            onConfirmSent: onConfirmSent,
+            onMarkNotSent: onMarkNotSent,
+            onCancelNextChatCountdown: onCancelNextChatCountdown,
+          ),
         ),
       ),
     );
