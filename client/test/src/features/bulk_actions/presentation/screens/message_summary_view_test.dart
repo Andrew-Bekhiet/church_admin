@@ -32,13 +32,24 @@ void main() {
     status: status,
   );
 
+  const whatsappLabels = MessageRunLabels(
+    main: WhatsappChannelLabels(),
+    fallback: null,
+  );
+  const whatsappWithSmsLabels = MessageRunLabels(
+    main: WhatsappChannelLabels(),
+    fallback: SmsChannelLabels(),
+  );
+
   Recipient recipientWithoutPhone(String name) =>
       Recipient.of(Person(id: name, name: name));
 
   Future<void> pumpSummary(
     WidgetTester tester,
-    List<Recipient> recipients,
-  ) async {
+    List<Recipient> recipients, {
+    required MessageRunLabels labels,
+    required bool canUseFallbackChannel,
+  }) async {
     tester.view
       ..physicalSize = const Size(720, 2400)
       ..devicePixelRatio = 2;
@@ -49,14 +60,11 @@ void main() {
         child: BlocProvider<MessageRunCubit>(
           create: (_) => _MockMessageRunCubit(),
           child: MessageSummaryView(
-            labels: const MessageRunLabels(
-              main: WhatsappChannelLabels(),
-              fallback: SmsChannelLabels(),
-            ),
+            labels: labels,
             state: MessageRunPassEnded(
               recipients: recipients,
               opensNextChatOnReturn: false,
-              canUseFallbackChannel: true,
+              canUseFallbackChannel: canUseFallbackChannel,
             ),
           ),
         ),
@@ -71,13 +79,18 @@ void main() {
   testWidgets('the groups that need action come first, the sent ones last', (
     tester,
   ) async {
-    await pumpSummary(tester, [
-      recipient('مارك', RecipientStatus.sent),
-      recipientWithoutPhone('بيتر'),
-      recipient('مينا', RecipientStatus.pending),
-      recipient('يوحنا', RecipientStatus.skipped),
-      recipient('بولس', RecipientStatus.notSent),
-    ]);
+    await pumpSummary(
+      tester,
+      [
+        recipient('مارك', RecipientStatus.sent),
+        recipientWithoutPhone('بيتر'),
+        recipient('مينا', RecipientStatus.pending),
+        recipient('يوحنا', RecipientStatus.skipped),
+        recipient('بولس', RecipientStatus.notSent),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
 
     final titleTops = [
       MessageSummaryViewKeys.notSentOrOpenFailedTitle,
@@ -91,13 +104,18 @@ void main() {
   });
 
   testWidgets('each group shows how many people it holds', (tester) async {
-    await pumpSummary(tester, [
-      recipient('مارك', RecipientStatus.notSent),
-      recipient('مينا', RecipientStatus.openFailed),
-      recipient('يوحنا', RecipientStatus.skipped),
-      recipient('بولس', RecipientStatus.skipped),
-      recipient('بطرس', RecipientStatus.skipped),
-    ]);
+    await pumpSummary(
+      tester,
+      [
+        recipient('مارك', RecipientStatus.notSent),
+        recipient('مينا', RecipientStatus.openFailed),
+        recipient('يوحنا', RecipientStatus.skipped),
+        recipient('بولس', RecipientStatus.skipped),
+        recipient('بطرس', RecipientStatus.skipped),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
 
     expect(
       [
@@ -109,9 +127,14 @@ void main() {
   });
 
   testWidgets('a group with nobody in it is not shown', (tester) async {
-    await pumpSummary(tester, [
-      recipient('مارك', RecipientStatus.sent),
-    ]);
+    await pumpSummary(
+      tester,
+      [
+        recipient('مارك', RecipientStatus.sent),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
 
     expect(find.byKey(MessageSummaryViewKeys.skippedTitle), findsNothing);
   });
@@ -124,7 +147,12 @@ void main() {
       RecipientStatus.sent,
     ).copyWith(usesFallbackChannel: true);
     final reachedByWhatsapp = recipient('مارك', RecipientStatus.sent);
-    await pumpSummary(tester, [reachedBySms, reachedByWhatsapp]);
+    await pumpSummary(
+      tester,
+      [reachedBySms, reachedByWhatsapp],
+      labels: whatsappWithSmsLabels,
+      canUseFallbackChannel: true,
+    );
     await tester.tap(
       find.byKey(
         MessageSummaryGroupKeys.foldToggleFor(MessageSummaryViewKeys.sentTitle),
@@ -145,12 +173,41 @@ void main() {
     );
   });
 
+  testWidgets('the SMS offer counts only those not sent or not opened', (
+    tester,
+  ) async {
+    await pumpSummary(
+      tester,
+      [
+        recipient('مينا', RecipientStatus.notSent),
+        recipient('مارك', RecipientStatus.openFailed),
+        recipient('بيتر', RecipientStatus.skipped),
+        recipient('بولا', RecipientStatus.sent),
+      ],
+      labels: whatsappWithSmsLabels,
+      canUseFallbackChannel: true,
+    );
+
+    expect(
+      find.descendant(
+        of: find.byKey(MessageSummaryViewKeys.retryOnFallbackButton),
+        matching: find.text(const SmsChannelLabels().retryLabel(2)),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('only a person whose app could not be opened says so', (
     tester,
   ) async {
     final openFailed = recipient('مارك', RecipientStatus.openFailed);
     final notSent = recipient('مينا', RecipientStatus.notSent);
-    await pumpSummary(tester, [openFailed, notSent]);
+    await pumpSummary(
+      tester,
+      [openFailed, notSent],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
 
     expect(
       [openFailed, notSent].map(
@@ -166,10 +223,15 @@ void main() {
   testWidgets('after a finished pass the sent people stay folded until '
       'unfolded', (tester) async {
     final sent = recipient('مارك', RecipientStatus.sent);
-    await pumpSummary(tester, [
-      sent,
-      recipient('مينا', RecipientStatus.skipped),
-    ]);
+    await pumpSummary(
+      tester,
+      [
+        sent,
+        recipient('مينا', RecipientStatus.skipped),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
 
     final sentRow = find.byKey(MessageSummaryViewKeys.sentFor(sent.person));
     final rowsWhileFolded = sentRow.evaluate().length;
@@ -188,14 +250,24 @@ void main() {
   ) async {
     final sent = recipient('مارك', RecipientStatus.sent);
     final mina = recipient('مينا', RecipientStatus.skipped);
-    await pumpSummary(tester, [sent, mina]);
+    await pumpSummary(
+      tester,
+      [sent, mina],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
     final sentRow = find.byKey(MessageSummaryViewKeys.sentFor(sent.person));
     final rowsWhileFolded = sentRow.evaluate().length;
 
-    await pumpSummary(tester, [
-      sent,
-      mina.copyWith(status: RecipientStatus.pending),
-    ]);
+    await pumpSummary(
+      tester,
+      [
+        sent,
+        mina.copyWith(status: RecipientStatus.pending),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
 
     expect([rowsWhileFolded, sentRow.evaluate().length], [0, 1]);
   });
@@ -203,11 +275,16 @@ void main() {
   testWidgets('an unfolded sent group stays open after scrolling away and '
       'back', (tester) async {
     final sent = recipient('مارك', RecipientStatus.sent);
-    await pumpSummary(tester, [
-      sent,
-      for (int index = 0; index < 40; index++)
-        recipient('مخدوم ${index.inArabicDigits}', RecipientStatus.skipped),
-    ]);
+    await pumpSummary(
+      tester,
+      [
+        sent,
+        for (int index = 0; index < 40; index++)
+          recipient('مخدوم ${index.inArabicDigits}', RecipientStatus.skipped),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
     final foldToggle = find.byKey(
       MessageSummaryGroupKeys.foldToggleFor(MessageSummaryViewKeys.sentTitle),
     );
@@ -230,10 +307,15 @@ void main() {
     tester,
   ) async {
     final sent = recipient('مارك', RecipientStatus.sent);
-    await pumpSummary(tester, [
-      sent,
-      recipient('مينا', RecipientStatus.pending),
-    ]);
+    await pumpSummary(
+      tester,
+      [
+        sent,
+        recipient('مينا', RecipientStatus.pending),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
 
     expect(
       find.byKey(MessageSummaryViewKeys.sentFor(sent.person)),

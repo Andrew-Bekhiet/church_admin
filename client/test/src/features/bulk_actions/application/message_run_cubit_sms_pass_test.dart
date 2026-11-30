@@ -38,15 +38,15 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'sending SMS to the unreached goes through those not sent and those '
-    'whose app could not open, on SMS',
+    'the SMS pass goes through those not sent and those whose app could not '
+    'open, on SMS',
     build: () => fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
     seed: () => passEndedWith([
       recipientWith(mark, markPhone, RecipientStatus.openFailed),
       recipientWith(peter, peterPhone, RecipientStatus.sent),
       recipientWith(mina, minaPhone, RecipientStatus.notSent),
     ], canUseFallbackChannel: true),
-    act: (cubit) => cubit.retryNotSentOrOpenFailedOnFallback(),
+    act: (cubit) => cubit.resumeWithNotSentOrOpenFailedOnFallback(),
     verify: (cubit) {
       final passRecipients = MessageRunCubitFixture.sendingStateOf(
         cubit,
@@ -63,13 +63,54 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
+    'people left from a stopped pass ride along in the SMS pass on their own '
+    'channel',
+    build: () => fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
+    seed: () => passEndedWith([
+      recipientWith(mark, markPhone, RecipientStatus.notSent),
+      recipientWith(peter, peterPhone, RecipientStatus.pending),
+    ], canUseFallbackChannel: true),
+    act: (cubit) => cubit.resumeWithNotSentOrOpenFailedOnFallback(),
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(cubit).passRecipients.map(
+        (recipient) => (recipient.person.id, recipient.usesFallbackChannel),
+      ),
+      [(mark.id, true), (peter.id, false)],
+    ),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
+    'the SMS pass after the first pass shows as a resumed pass',
+    setUp: () => fixture.stubWhatsappLaunch(() async => false),
+    build: () => fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
+    seed: () => MessageRunComposing(
+      recipients: [
+        fixture.recipientOf(mina, [minaPhone]),
+      ],
+      opensNextChatOnReturn: false,
+      canUseFallbackChannel: true,
+    ),
+    act: (cubit) async {
+      cubit.saveTextAndStart(fixture.template);
+      await cubit.openCurrentChat();
+      cubit
+        ..skipCurrent()
+        ..resumeWithNotSentOrOpenFailedOnFallback();
+    },
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(cubit).isResumedPass,
+      isTrue,
+    ),
+  );
+
+  blocTest<MessageRunCubit, MessageRunState>(
     'the SMS pass leaves out the skipped',
     build: () => fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
     seed: () => passEndedWith([
       recipientWith(peter, peterPhone, RecipientStatus.skipped),
       recipientWith(mina, minaPhone, RecipientStatus.notSent),
     ], canUseFallbackChannel: true),
-    act: (cubit) => cubit.retryNotSentOrOpenFailedOnFallback(),
+    act: (cubit) => cubit.resumeWithNotSentOrOpenFailedOnFallback(),
     verify: (cubit) => expect(
       MessageRunCubitFixture.sendingStateOf(
         cubit,
@@ -85,7 +126,7 @@ void main() {
       recipientWith(mina, minaPhone, RecipientStatus.notSent),
     ], canUseFallbackChannel: true),
     act: (cubit) async {
-      cubit.retryNotSentOrOpenFailedOnFallback();
+      cubit.resumeWithNotSentOrOpenFailedOnFallback();
       await cubit.openCurrentChat();
     },
     verify: (_) => verify(
@@ -107,7 +148,7 @@ void main() {
     ], canUseFallbackChannel: true),
     act: (cubit) {
       cubit
-        ..retryNotSentOrOpenFailedOnFallback()
+        ..resumeWithNotSentOrOpenFailedOnFallback()
         ..skipCurrent()
         ..stop()
         ..resume();
@@ -120,22 +161,23 @@ void main() {
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'sending SMS to the unreached is ignored when the run offers no fallback',
+    'the SMS pass is ignored when the run offers no fallback',
     build: () => fixture.buildCubit(),
     seed: () => passEndedWith([
       recipientWith(mina, minaPhone, RecipientStatus.notSent),
     ], canUseFallbackChannel: false),
-    act: (cubit) => cubit.retryNotSentOrOpenFailedOnFallback(),
+    act: (cubit) => cubit.resumeWithNotSentOrOpenFailedOnFallback(),
     expect: () => <MessageRunState>[],
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
-    'sending SMS to the unreached is ignored when nobody is unreached',
+    'the SMS pass is ignored when nobody is not sent or failed to open',
     build: () => fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
     seed: () => passEndedWith([
+      recipientWith(mark, markPhone, RecipientStatus.pending),
       recipientWith(mina, minaPhone, RecipientStatus.sent),
     ], canUseFallbackChannel: true),
-    act: (cubit) => cubit.retryNotSentOrOpenFailedOnFallback(),
+    act: (cubit) => cubit.resumeWithNotSentOrOpenFailedOnFallback(),
     expect: () => <MessageRunState>[],
   );
 
@@ -144,14 +186,18 @@ void main() {
     setUp: () => fixture.stubSmsLaunch(isLaunched: false),
     build: () => fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
     seed: () => passEndedWith([
+      recipientWith(mark, markPhone, RecipientStatus.pending),
       recipientWith(mina, minaPhone, RecipientStatus.notSent),
     ], canUseFallbackChannel: true),
     act: (cubit) async {
-      cubit.retryNotSentOrOpenFailedOnFallback();
+      cubit
+        ..resume()
+        ..skipCurrent()
+        ..resumeWithNotSentOrOpenFailedOnFallback();
       await cubit.openCurrentChat();
       cubit
         ..skipCurrent()
-        ..retryNotSentOrOpenFailedOnFallback();
+        ..resumeWithNotSentOrOpenFailedOnFallback();
     },
     verify: (_) => expect(
       fixture.analytics

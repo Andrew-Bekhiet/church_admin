@@ -205,7 +205,8 @@ void main() {
   });
 
   testWidgets(
-    'sending SMS from the summary starts a pass over the unreached on SMS',
+    'sending SMS from the summary starts a pass over the not sent and not '
+    'opened, on SMS',
     (tester) async {
       stubWhatsappLaunch(isLaunched: false);
       harness.personsDAO.personsWithPhoneContacts = [
