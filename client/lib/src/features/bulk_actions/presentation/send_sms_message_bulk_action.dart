@@ -14,11 +14,9 @@ class SendSmsMessageBulkAction extends SendMessageBulkAction {
   const SendSmsMessageBulkAction({super.platform});
 
   @override
-  bool isApplicableToAnyOf(Iterable<Object?> items) {
-    final canComposeSms = platform.isAndroid || platform.isIOS;
-
-    return canComposeSms && super.isApplicableToAnyOf(items);
-  }
+  bool isApplicableToAnyOf(Iterable<Object?> items) =>
+      SmsMessageChannel.isComposableOn(platform) &&
+      super.isApplicableToAnyOf(items);
 
   @override
   MessageChannel createChannel() => createSmsChannel();
