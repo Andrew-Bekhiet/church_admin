@@ -25,48 +25,13 @@ class MessageComposeView extends StatelessWidget {
     final previewRecipient = state.withPhone.firstOrNull;
     final withPhoneCount = state.withPhone.length;
     final withoutPhoneCount = state.withoutPhone.length;
-    final withPhonePeopleInPlural = '${withPhoneCount.inArabicDigits} مخدومين';
-    final withPhonePeople = Intl.plural(
-      withPhoneCount,
-      zero: withPhonePeopleInPlural,
-      one: 'مخدوم واحد',
-      two: 'مخدومَين',
-      few: withPhonePeopleInPlural,
-      many: '${withPhoneCount.inArabicDigits} مخدومًا',
-      other: '${withPhoneCount.inArabicDigits} مخدوم',
-      locale: BulkActionsPhrases.locale,
-    );
-    const findThemInTheSummary =
-        'بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم';
-    final findThemInTheSummaryNote = Intl.plural(
-      withoutPhoneCount,
-      one: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
-      two: 'مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما',
-      few: '${withoutPhoneCount.inArabicDigits} مخدومين $findThemInTheSummary',
-      many: '${withoutPhoneCount.inArabicDigits} مخدومًا $findThemInTheSummary',
-      other: '${withoutPhoneCount.inArabicDigits} مخدوم $findThemInTheSummary',
-      locale: BulkActionsPhrases.locale,
-    );
-    const addTheirNumbersFromTheirPagesFirst =
-        'لا يوجد رقم هاتف لأيٍّ منهم — أضف أرقامهم من صفحاتهم أولًا';
-    final addNumbersFromTheirPagesFirstNote = Intl.plural(
-      withoutPhoneCount,
-      one: 'هذا المخدوم بدون رقم هاتف — أضف رقمه من صفحته أولًا',
-      two: 'المخدومان بدون رقم هاتف — أضف رقميهما من صفحتيهما أولًا',
-      few: addTheirNumbersFromTheirPagesFirst,
-      many: addTheirNumbersFromTheirPagesFirst,
-      other: addTheirNumbersFromTheirPagesFirst,
-      locale: BulkActionsPhrases.locale,
-    );
-    final nobodySelectedHasAPhone = withPhoneCount == 0;
-    final withoutPhoneNote = nobodySelectedHasAPhone
-        ? addNumbersFromTheirPagesFirstNote
-        : findThemInTheSummaryNote;
+    final anyoneHasAPhone = withPhoneCount > 0;
 
     return Scaffold(
       appBar: MessageRunAppBar(
         title: title,
         selectedCount: state.recipients.length,
+        onCancel: () => Navigator.of(context).pop(),
       ),
       body: ListView(
         padding: const EdgeInsetsDirectional.only(
@@ -150,7 +115,11 @@ class MessageComposeView extends StatelessWidget {
                         Expanded(
                           child: Text(
                             key: MessageComposeViewKeys.withoutPhoneNote,
-                            withoutPhoneNote,
+                            anyoneHasAPhone
+                                ? _findThemInTheSummaryNote(withoutPhoneCount)
+                                : _addNumbersFromTheirPagesFirstNote(
+                                    withoutPhoneCount,
+                                  ),
                             style: textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSecondaryContainer,
                             ),
@@ -188,7 +157,7 @@ class MessageComposeView extends StatelessWidget {
           listenable: templateController,
           builder: (context, _) {
             final canStart =
-                withPhoneCount > 0 &&
+                anyoneHasAPhone &&
                 templateController.template.text.trim().isNotEmpty;
 
             return FilledButton.icon(
@@ -200,7 +169,7 @@ class MessageComposeView extends StatelessWidget {
               ),
               iconAlignment: IconAlignment.end,
               icon: const Icon(Symbols.chevron_forward),
-              label: Text('ابدأ مع $withPhonePeople'),
+              label: Text('ابدأ مع ${_peopleInWords(withPhoneCount)}'),
               onPressed: canStart
                   ? () => cubit.saveTextAndStart(templateController.template)
                   : null,
@@ -208,6 +177,50 @@ class MessageComposeView extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+
+  String _peopleInWords(int count) {
+    final inPlural = '${count.inArabicDigits} مخدومين';
+
+    return Intl.plural(
+      count,
+      zero: inPlural,
+      one: 'مخدوم واحد',
+      two: 'مخدومَين',
+      few: inPlural,
+      many: '${count.inArabicDigits} مخدومًا',
+      other: '${count.inArabicDigits} مخدوم',
+      locale: BulkActionsPhrases.locale,
+    );
+  }
+
+  String _findThemInTheSummaryNote(int count) {
+    const pluralTail = 'بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم';
+
+    return Intl.plural(
+      count,
+      one: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
+      two: 'مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما',
+      few: '${count.inArabicDigits} مخدومين $pluralTail',
+      many: '${count.inArabicDigits} مخدومًا $pluralTail',
+      other: '${count.inArabicDigits} مخدوم $pluralTail',
+      locale: BulkActionsPhrases.locale,
+    );
+  }
+
+  String _addNumbersFromTheirPagesFirstNote(int count) {
+    const forEveryone =
+        'لا يوجد رقم هاتف لأيٍّ منهم — أضف أرقامهم من صفحاتهم أولًا';
+
+    return Intl.plural(
+      count,
+      one: 'هذا المخدوم بدون رقم هاتف — أضف رقمه من صفحته أولًا',
+      two: 'المخدومان بدون رقم هاتف — أضف رقميهما من صفحتيهما أولًا',
+      few: forEveryone,
+      many: forEveryone,
+      other: forEveryone,
+      locale: BulkActionsPhrases.locale,
     );
   }
 }

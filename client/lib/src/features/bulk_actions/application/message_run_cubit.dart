@@ -50,22 +50,9 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       );
       if (isClosed) return;
 
-      final fetchedById = {
-        for (final person in fetched) person.id: person,
-      };
-
       emit(
         MessageRunComposing(
-          recipients: _persons.map(
-            (person) {
-              final recipient = Recipient.of(person);
-              final fetchedPerson = fetchedById[person.id];
-
-              return fetchedPerson == null
-                  ? recipient
-                  : recipient.withPhonesOf(fetchedPerson);
-            },
-          ).toList(),
+          recipients: _persons.map(Recipient.of).withPhonesFrom(fetched),
           opensNextChatOnReturn: false,
           canUseFallbackChannel: canUseFallbackChannel,
         ),
@@ -83,13 +70,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
     switch (state) {
       case final MessageRunComposing composing:
-        emit(
-          MessageRunComposing(
-            recipients: composing.recipients,
-            opensNextChatOnReturn: isEnabled,
-            canUseFallbackChannel: composing.canUseFallbackChannel,
-          ),
-        );
+        emit(composing.copyWith(opensNextChatOnReturn: isEnabled));
 
       case final MessageRunSending sending:
         emit(sending.copyWith(opensNextChatOnReturn: isEnabled));
@@ -188,7 +169,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     if (_chatBeingOpened != null) return;
     if (state
         case MessageRunSending(
-              canUseFallbackChannel: true,
+              canMoveCurrentToFallback: true,
               chatState: != CurrentChatState.open,
             ) &&
             final sending) {
@@ -209,7 +190,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
             ) &&
             final sending
         when sending.remainingAfterCurrent.isNotEmpty) {
-      _startNextChatCountdown(sending);
+      _nextChatCountdown.start();
     }
   }
 
@@ -311,22 +292,15 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     emit(run.firstRemainingOrPassEnded(isResumedPass: _passCount > 1));
   }
 
-  void _startNextChatCountdown(MessageRunSending sending) {
-    _nextChatCountdown.start();
-    emit(
-      sending.copyWith(secondsBeforeNextChat: () => nextChatDelay.inSeconds),
-    );
-  }
-
   void _maybeStartNextChatCountdownAfterSend(
     ChatOutcome result,
     MessageRunLoaded afterOutcome,
   ) {
     if ((result, afterOutcome) case (
       ChatOutcome.sent,
-      MessageRunSending(opensNextChatOnReturn: true) && final nextSending,
+      MessageRunSending(opensNextChatOnReturn: true),
     )) {
-      _startNextChatCountdown(nextSending);
+      _nextChatCountdown.start();
     }
   }
 

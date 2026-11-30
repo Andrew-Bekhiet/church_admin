@@ -57,7 +57,7 @@ void main() {
     await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
 
     expect(
-      find.byKey(CurrentRecipientCardKeys.sendInsteadButton),
+      find.byKey(OpenFailedNoticeKeys.sendInsteadButton),
       findsOneWidget,
     );
   });
@@ -80,7 +80,7 @@ void main() {
 
     expect(
       find.descendant(
-        of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
+        of: find.byKey(OpenFailedNoticeKeys.self),
         matching: find.text(const WhatsappChannelLabels().openFailedTitle),
       ),
       findsOneWidget,
@@ -103,9 +103,9 @@ void main() {
 
     await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
 
-    expect(find.byKey(CurrentRecipientCardKeys.failedToOpen), findsOneWidget);
+    expect(find.byKey(OpenFailedNoticeKeys.self), findsOneWidget);
     expect(
-      find.byKey(CurrentRecipientCardKeys.sendInsteadButton),
+      find.byKey(OpenFailedNoticeKeys.sendInsteadButton),
       findsNothing,
     );
   });
@@ -126,24 +126,24 @@ void main() {
       await start(tester);
       await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
 
-      await tapAndSettle(tester, CurrentRecipientCardKeys.sendInsteadButton);
+      await tapAndSettle(tester, OpenFailedNoticeKeys.sendInsteadButton);
 
       expect(
         find.descendant(
-          of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
+          of: find.byKey(OpenFailedNoticeKeys.self),
           matching: find.text(smsLabels.openFailedTitle),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
+          of: find.byKey(OpenFailedNoticeKeys.self),
           matching: find.textContaining(smsLabels.openFailedReason),
         ),
         findsOneWidget,
       );
       expect(
-        find.byKey(CurrentRecipientCardKeys.sendInsteadButton),
+        find.byKey(OpenFailedNoticeKeys.sendInsteadButton),
         findsNothing,
       );
     },
@@ -164,7 +164,7 @@ void main() {
       );
       await start(tester);
       await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
-      await tapAndSettle(tester, CurrentRecipientCardKeys.sendInsteadButton);
+      await tapAndSettle(tester, OpenFailedNoticeKeys.sendInsteadButton);
 
       await tapAndSettle(tester, MessageQueueViewKeys.stopButton);
 
@@ -190,7 +190,7 @@ void main() {
     );
     await start(tester);
     await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
-    await tapAndSettle(tester, CurrentRecipientCardKeys.sendInsteadButton);
+    await tapAndSettle(tester, OpenFailedNoticeKeys.sendInsteadButton);
 
     await tapAndSettle(tester, MessageQueueBottomBarKeys.confirmSentButton);
     await tapAndSettle(

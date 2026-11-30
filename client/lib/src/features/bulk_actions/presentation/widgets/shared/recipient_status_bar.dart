@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RecipientStatusBar extends StatelessWidget {
@@ -20,21 +21,22 @@ class RecipientStatusBar extends StatelessWidget {
         height: 12,
         child: Row(
           spacing: 3,
-          children: [
-            for (final (index, status) in statuses.indexed)
-              Expanded(
-                child: Container(
-                  key: RecipientStatusBarKeys.segmentFor(index),
-                  height: index == currentIndex ? 10 : 6,
-                  decoration: ShapeDecoration(
-                    shape: const StadiumBorder(),
-                    color: index == currentIndex
-                        ? colorScheme.onSurface
-                        : status.colorIn(colorScheme),
-                  ),
+          children: statuses.mapIndexed((index, status) {
+            final isCurrent = index == currentIndex;
+
+            return Expanded(
+              child: Container(
+                key: RecipientStatusBarKeys.segmentFor(index),
+                height: isCurrent ? 10 : 6,
+                decoration: ShapeDecoration(
+                  shape: const StadiumBorder(),
+                  color: isCurrent
+                      ? colorScheme.onSurface
+                      : status.colorIn(colorScheme),
                 ),
               ),
-          ],
+            );
+          }).toList(),
         ),
       ),
     );

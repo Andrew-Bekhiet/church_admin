@@ -27,6 +27,7 @@ void main() {
             opensNextChatOnReturn: false,
             canUseFallbackChannel: false,
           ),
+          barStatuses: const [],
         ),
       ),
     );

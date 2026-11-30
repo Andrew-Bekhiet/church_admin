@@ -103,6 +103,70 @@ void main() {
     expect(titleTops, [...titleTops]..sort());
   });
 
+  Color? segmentColorAt(WidgetTester tester, int index) =>
+      (tester
+                  .widget<Container>(
+                    find.byKey(RecipientStatusBarKeys.segmentFor(index)),
+                  )
+                  .decoration
+              as ShapeDecoration?)
+          ?.color;
+
+  testWidgets('the status bar lists people in the order of the groups', (
+    tester,
+  ) async {
+    await pumpSummary(
+      tester,
+      [
+        recipient('مارك', RecipientStatus.sent),
+        recipient('مينا', RecipientStatus.pending),
+        recipient('يوحنا', RecipientStatus.skipped),
+        recipient('بولس', RecipientStatus.notSent),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
+    final colorScheme = ColorScheme.of(
+      tester.element(find.byType(MessageSummaryView)),
+    );
+
+    expect(
+      [for (int index = 0; index < 4; index++) segmentColorAt(tester, index)],
+      [
+        RecipientStatus.notSent.colorIn(colorScheme),
+        RecipientStatus.skipped.colorIn(colorScheme),
+        RecipientStatus.pending.colorIn(colorScheme),
+        RecipientStatus.sent.colorIn(colorScheme),
+      ],
+    );
+  });
+
+  testWidgets('the status bar leaves out people without a phone', (
+    tester,
+  ) async {
+    await pumpSummary(
+      tester,
+      [
+        recipient('مارك', RecipientStatus.sent),
+        Recipient.of(
+          Person(id: 'بيتر', name: 'بيتر'),
+          status: RecipientStatus.sent,
+        ),
+        recipientWithoutPhone('مينا'),
+      ],
+      labels: whatsappLabels,
+      canUseFallbackChannel: false,
+    );
+
+    expect(
+      [
+        RecipientStatusBarKeys.segmentFor(0),
+        RecipientStatusBarKeys.segmentFor(1),
+      ].map((key) => find.byKey(key).evaluate().length),
+      [1, 0],
+    );
+  });
+
   testWidgets('each group shows how many people it holds', (tester) async {
     await pumpSummary(
       tester,

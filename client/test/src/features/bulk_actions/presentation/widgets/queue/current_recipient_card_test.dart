@@ -33,11 +33,7 @@ void main() {
             child: CurrentRecipientCard(
               recipient: Recipient.of(mina),
               chatState: chatState,
-              openFailedTitle: 'تعذّر فتح واتساب',
-              openFailedReason: 'قد يكون واتساب غير مثبّت على الجهاز.',
-              sendInsteadLabel: null,
-              sendInsteadIcon: null,
-              onSendInstead: () {},
+              openFailedNotice: null,
               onEditMessage: (_) {},
               onSelectPhone: (_) {},
               onCancelNextChatCountdown: () {},
@@ -48,22 +44,14 @@ void main() {
 
   for (final chatState in CurrentChatState.values) {
     testWidgets(
-      'the card carries the marks for the chat state ${chatState.name}',
-      (
-        tester,
-      ) async {
+      'the card marks the chat as opened only while it is open '
+      '(${chatState.name})',
+      (tester) async {
         await pumpCard(tester, chatState);
 
         expect(
-          [
-            find.byKey(CurrentRecipientCardKeys.chatOpened),
-            find.byKey(CurrentRecipientCardKeys.failedToOpen),
-          ].map((finder) => finder.evaluate().length),
-          switch (chatState) {
-            CurrentChatState.open => [1, 0],
-            CurrentChatState.failedToOpen => [0, 1],
-            CurrentChatState.unopened => [0, 0],
-          },
+          find.byKey(CurrentRecipientCardKeys.chatOpened).evaluate().length,
+          chatState == CurrentChatState.open ? 1 : 0,
         );
       },
     );

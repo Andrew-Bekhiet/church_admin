@@ -268,6 +268,33 @@ void main() {
     );
 
     blocTest<MessageRunCubit, MessageRunState>(
+      'is ignored for a person already moved to SMS',
+      setUp: () {
+        fixture
+          ..stubWhatsappLaunch(() async => false)
+          ..stubSmsLaunch(isLaunched: false);
+      },
+      build: () =>
+          fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
+      seed: () => fixture.sendingTemplateTo(
+        recipients: [
+          fixture.recipientOf(mark, [markPhone]),
+        ],
+        canUseFallbackChannel: true,
+      ),
+      act: (cubit) async {
+        await cubit.openCurrentChat();
+        await cubit.moveCurrentToFallbackAndOpenChat();
+        fixture.stubSmsLaunch(isLaunched: true);
+        await cubit.moveCurrentToFallbackAndOpenChat();
+      },
+      verify: (cubit) => expect(
+        MessageRunCubitFixture.sendingStateOf(cubit).chatState,
+        CurrentChatState.failedToOpen,
+      ),
+    );
+
+    blocTest<MessageRunCubit, MessageRunState>(
       'is ignored while a WhatsApp retry is still opening',
       build: () =>
           fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),

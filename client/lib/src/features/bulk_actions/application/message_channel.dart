@@ -35,6 +35,9 @@ final class WhatsappMessageChannel extends MessageChannel {
 }
 
 final class SmsMessageChannel extends MessageChannel {
+  static bool isComposableOn(CurrentPlatformService platform) =>
+      platform.isAndroid || platform.isIOS;
+
   final LauncherService _launcherService;
   final PhoneNumberService _phoneNumberService;
   final SmsComposerApi _smsComposerApi;
@@ -69,8 +72,9 @@ final class SmsMessageChannel extends MessageChannel {
 
   @override
   Future<bool> canSendFromThisDevice() async {
+    if (!isComposableOn(_platform)) return false;
     if (_platform.isIOS) return _smsComposerApi.canSendSms();
 
-    return _platform.isAndroid;
+    return true;
   }
 }

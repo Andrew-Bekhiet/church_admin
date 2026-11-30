@@ -23,13 +23,13 @@ final class BulkMessageRunFinish extends BulkMessageAnalyticsEvent {
       SmsMessageChannel() => 'sms',
     },
     'recipient_count': run.recipients.length,
-    'sent_count': run.sent.length,
+    'sent_count': _countOf(RecipientStatus.sent),
     'sms_fallback_sent_count': run.sent
         .where((recipient) => recipient.usesFallbackChannel)
         .length,
     'not_sent_count': _countOf(RecipientStatus.notSent),
     'open_failed_count': _countOf(RecipientStatus.openFailed),
-    'skipped_count': run.skipped.length,
+    'skipped_count': _countOf(RecipientStatus.skipped),
     'remaining_count': run.remaining.length,
     'without_phone_count': run.withoutPhone.length,
     'pass_count': passCount,

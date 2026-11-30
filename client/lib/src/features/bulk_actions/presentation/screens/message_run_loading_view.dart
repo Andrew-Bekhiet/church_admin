@@ -30,7 +30,11 @@ class MessageRunLoadingView extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: MessageRunAppBar(title: title, selectedCount: selectedCount),
+      appBar: MessageRunAppBar(
+        title: title,
+        selectedCount: selectedCount,
+        onCancel: () => Navigator.of(context).pop(),
+      ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         children: [

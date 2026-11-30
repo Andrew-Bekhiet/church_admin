@@ -28,8 +28,7 @@ class MessageQueueView extends StatelessWidget {
     final cubit = context.read<MessageRunCubit>();
     final current = state.current;
     final currentLabels = labels.of(current);
-    final sendInsteadLabels =
-        state.canUseFallbackChannel && !current.usesFallbackChannel
+    final sendInsteadLabels = state.canMoveCurrentToFallback
         ? labels.fallback
         : null;
 
@@ -82,12 +81,26 @@ class MessageQueueView extends StatelessWidget {
               key: ValueKey(current.person.id),
               recipient: current,
               chatState: state.chatState,
-              openFailedTitle: currentLabels.openFailedTitle,
-              openFailedReason: currentLabels.openFailedReason,
-              sendInsteadLabel: sendInsteadLabels?.sendInsteadLabel,
-              sendInsteadIcon: sendInsteadLabels?.icon,
-              onSendInstead: () =>
-                  unawaited(cubit.moveCurrentToFallbackAndOpenChat()),
+              openFailedNotice: state.chatState == CurrentChatState.failedToOpen
+                  ? OpenFailedNotice(
+                      title: currentLabels.openFailedTitle,
+                      reason: currentLabels.openFailedReason,
+                      sendInstead: switch (sendInsteadLabels) {
+                        MessageChannelLabels(
+                          sendInsteadLabel: final label?,
+                          :final icon,
+                        ) =>
+                          (
+                            label: label,
+                            icon: icon,
+                            onPressed: () => unawaited(
+                              cubit.moveCurrentToFallbackAndOpenChat(),
+                            ),
+                          ),
+                        _ => null,
+                      },
+                    )
+                  : null,
               onEditMessage: cubit.editCurrentMessage,
               onSelectPhone: cubit.selectPhone,
               onCancelNextChatCountdown: cubit.cancelNextChatCountdown,

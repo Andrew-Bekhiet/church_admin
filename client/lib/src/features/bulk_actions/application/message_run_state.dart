@@ -77,15 +77,20 @@ final class MessageRunComposing extends MessageRunLoaded {
     required super.canUseFallbackChannel,
   });
 
-  MessageRunComposing withMessagesFrom(MessageTemplate template) =>
-      MessageRunComposing(
-        recipients: [
-          for (final recipient in recipients)
-            recipient.withMessageFrom(template),
-        ],
-        opensNextChatOnReturn: opensNextChatOnReturn,
-        canUseFallbackChannel: canUseFallbackChannel,
-      );
+  MessageRunComposing copyWith({
+    List<Recipient>? recipients,
+    bool? opensNextChatOnReturn,
+  }) => MessageRunComposing(
+    recipients: recipients ?? this.recipients,
+    opensNextChatOnReturn: opensNextChatOnReturn ?? this.opensNextChatOnReturn,
+    canUseFallbackChannel: canUseFallbackChannel,
+  );
+
+  MessageRunComposing withMessagesFrom(MessageTemplate template) => copyWith(
+    recipients: [
+      for (final recipient in recipients) recipient.withMessageFrom(template),
+    ],
+  );
 }
 
 final class MessageRunSending extends MessageRunLoaded {
@@ -106,6 +111,9 @@ final class MessageRunSending extends MessageRunLoaded {
   Iterable<Recipient> get remainingAfterCurrent => recipients
       .skip(currentIndex + 1)
       .where((recipient) => recipient.isRemaining);
+
+  bool get canMoveCurrentToFallback =>
+      canUseFallbackChannel && !current.usesFallbackChannel;
 
   @override
   List<Object?> get props => [
@@ -217,39 +225,30 @@ final class MessageRunPassEnded extends MessageRunLoaded {
     required super.canUseFallbackChannel,
   });
 
-  MessageRunPassEnded withPhonesFrom(Iterable<Person> fetched) {
-    final fetchedById = {for (final person in fetched) person.id: person};
-
-    return MessageRunPassEnded(
-      recipients: [
-        for (final recipient in recipients)
-          if (fetchedById[recipient.person.id] case final fetchedPerson?)
-            recipient.withPhonesOf(fetchedPerson)
-          else
-            recipient,
-      ],
-      opensNextChatOnReturn: opensNextChatOnReturn,
-      canUseFallbackChannel: canUseFallbackChannel,
-    );
-  }
-
-  MessageRunPassEnded withNotSentOrOpenFailedOnFallback() =>
+  MessageRunPassEnded copyWith({List<Recipient>? recipients}) =>
       MessageRunPassEnded(
-        recipients: [
-          for (final recipient in recipients)
-            if (recipient.isNotSentOrOpenFailed)
-              recipient.copyWith(
-                status: RecipientStatus.pending,
-                usesFallbackChannel: true,
-              )
-            else
-              recipient,
-        ],
+        recipients: recipients ?? this.recipients,
         opensNextChatOnReturn: opensNextChatOnReturn,
         canUseFallbackChannel: canUseFallbackChannel,
       );
 
-  MessageRunPassEnded withNotSentIfSent(Person person) => MessageRunPassEnded(
+  MessageRunPassEnded withPhonesFrom(Iterable<Person> fetched) =>
+      copyWith(recipients: recipients.withPhonesFrom(fetched));
+
+  MessageRunPassEnded withNotSentOrOpenFailedOnFallback() => copyWith(
+    recipients: [
+      for (final recipient in recipients)
+        if (recipient.isNotSentOrOpenFailed)
+          recipient.copyWith(
+            status: RecipientStatus.pending,
+            usesFallbackChannel: true,
+          )
+        else
+          recipient,
+    ],
+  );
+
+  MessageRunPassEnded withNotSentIfSent(Person person) => copyWith(
     recipients: recipients
         .map(
           (recipient) => recipient.person.id == person.id
@@ -257,7 +256,5 @@ final class MessageRunPassEnded extends MessageRunLoaded {
               : recipient,
         )
         .toList(),
-    opensNextChatOnReturn: opensNextChatOnReturn,
-    canUseFallbackChannel: canUseFallbackChannel,
   );
 }

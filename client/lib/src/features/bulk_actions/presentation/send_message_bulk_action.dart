@@ -2,11 +2,23 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class SendMessageBulkAction extends BulkAction<Person> {
-  const SendMessageBulkAction();
+  final CurrentPlatformService platform;
+
+  const SendMessageBulkAction({
+    this.platform = const CurrentPlatformService(),
+  });
 
   MessageChannel createChannel();
 
   MessageChannel? createFallbackChannel() => null;
+
+  @protected
+  SmsMessageChannel createSmsChannel() => SmsMessageChannel(
+    launcherService: LauncherService.I,
+    phoneNumberService: PhoneNumberService.I,
+    smsComposerApi: globalProviderContainer.read(smsComposerApiProvider),
+    platform: platform,
+  );
 
   @override
   Future<void> run(BuildContext context, Set<Person> selected) =>
