@@ -208,14 +208,8 @@ final class MessageRunSending extends MessageRunLoaded {
 final class MessageRunPassEnded extends MessageRunLoaded {
   bool get hasRemaining => remaining.isNotEmpty;
 
-  Iterable<Recipient> get notSentOrOpenFailed => recipients.where(
-    (recipient) => switch (recipient.status) {
-      RecipientStatus.notSent || RecipientStatus.openFailed => true,
-      RecipientStatus.pending ||
-      RecipientStatus.sent ||
-      RecipientStatus.skipped => false,
-    },
-  );
+  Iterable<Recipient> get notSentOrOpenFailed =>
+      recipients.where((recipient) => recipient.isNotSentOrOpenFailed);
 
   const MessageRunPassEnded({
     required super.recipients,
@@ -238,6 +232,22 @@ final class MessageRunPassEnded extends MessageRunLoaded {
       canUseFallbackChannel: canUseFallbackChannel,
     );
   }
+
+  MessageRunPassEnded withNotSentOrOpenFailedOnFallback() =>
+      MessageRunPassEnded(
+        recipients: [
+          for (final recipient in recipients)
+            if (recipient.isNotSentOrOpenFailed)
+              recipient.copyWith(
+                status: RecipientStatus.pending,
+                usesFallbackChannel: true,
+              )
+            else
+              recipient,
+        ],
+        opensNextChatOnReturn: opensNextChatOnReturn,
+        canUseFallbackChannel: canUseFallbackChannel,
+      );
 
   MessageRunPassEnded withNotSentIfSent(Person person) => MessageRunPassEnded(
     recipients: recipients

@@ -41,6 +41,7 @@ void main() {
         canUseFallbackChannel: false,
       ),
       passCount: 2,
+      smsPassCount: 1,
     );
 
     final contracts = <(AnalyticsEvent, String, Json)>[
@@ -58,6 +59,7 @@ void main() {
           'remaining_count': 5,
           'without_phone_count': 6,
           'pass_count': 2,
+          'sms_pass_count': 1,
           'opens_next_chat_on_return': true,
         },
       ),
@@ -93,6 +95,7 @@ void main() {
           canUseFallbackChannel: true,
         ),
         passCount: 1,
+        smsPassCount: 0,
       );
 
       expect(runWithSmsFallback.properties['sms_fallback_sent_count'], 1);
@@ -108,6 +111,7 @@ void main() {
         ),
         run: runFinish.run,
         passCount: runFinish.passCount,
+        smsPassCount: runFinish.smsPassCount,
       );
 
       expect(smsRunFinish.properties['channel'], 'sms');

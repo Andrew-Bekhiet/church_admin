@@ -29,6 +29,13 @@ class Recipient with Equatable {
 
   bool get isRemaining => hasPhone && status == RecipientStatus.pending;
 
+  bool get isNotSentOrOpenFailed => switch (status) {
+    RecipientStatus.notSent || RecipientStatus.openFailed => true,
+    RecipientStatus.pending ||
+    RecipientStatus.sent ||
+    RecipientStatus.skipped => false,
+  };
+
   String get firstName =>
       PersonMessageFields.firstName.getValue(person)?.toString() ?? person.name;
 

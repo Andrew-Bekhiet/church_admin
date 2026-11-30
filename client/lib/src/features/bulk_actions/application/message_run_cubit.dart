@@ -21,6 +21,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   final Map<String, Object> _latestPhoneRefetchByPersonId = {};
 
   int _passCount = 0;
+  int _fallbackPassCount = 0;
   ChatOpening? _chatBeingOpened;
   late final NextChatCountdown _nextChatCountdown = NextChatCountdown(
     delay: nextChatDelay,
@@ -282,6 +283,15 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
+  void retryNotSentOrOpenFailedOnFallback() {
+    if (state
+        case MessageRunPassEnded(canUseFallbackChannel: true) && final passEnded
+        when passEnded.notSentOrOpenFailed.isNotEmpty) {
+      _fallbackPassCount++;
+      _startPass(passEnded.withNotSentOrOpenFailedOnFallback());
+    }
+  }
+
   void resume() {
     if (state case final MessageRunPassEnded passEnded) {
       _startPass(passEnded);
@@ -367,6 +377,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
           channel: _channel,
           run: run,
           passCount: _passCount,
+          smsPassCount: _fallbackPassCount,
         ),
       );
     }
