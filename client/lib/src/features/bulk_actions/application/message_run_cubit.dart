@@ -188,7 +188,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     if (_chatBeingOpened != null) return;
     if (state
         case MessageRunSending(
-              canUseFallbackChannel: true,
+              canMoveCurrentToFallback: true,
               chatState: != CurrentChatState.open,
             ) &&
             final sending) {

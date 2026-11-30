@@ -28,8 +28,7 @@ class MessageQueueView extends StatelessWidget {
     final cubit = context.read<MessageRunCubit>();
     final current = state.current;
     final currentLabels = labels.of(current);
-    final sendInsteadLabels =
-        state.canUseFallbackChannel && !current.usesFallbackChannel
+    final sendInsteadLabels = state.canMoveCurrentToFallback
         ? labels.fallback
         : null;
 

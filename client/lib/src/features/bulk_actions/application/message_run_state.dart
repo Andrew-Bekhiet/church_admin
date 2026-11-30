@@ -107,6 +107,9 @@ final class MessageRunSending extends MessageRunLoaded {
       .skip(currentIndex + 1)
       .where((recipient) => recipient.isRemaining);
 
+  bool get canMoveCurrentToFallback =>
+      canUseFallbackChannel && !current.usesFallbackChannel;
+
   @override
   List<Object?> get props => [
     ...super.props,
