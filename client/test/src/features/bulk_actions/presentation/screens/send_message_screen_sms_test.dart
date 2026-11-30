@@ -65,7 +65,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(MessageQueueBottomBarKeys.openChatButton),
-        matching: find.text(androidSms.openChatLabel),
+        matching: find.text(const SmsChannelLabels().openChatLabel),
       ),
       findsOneWidget,
     );
@@ -86,7 +86,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
-        matching: find.text(androidSms.openFailedTitle),
+        matching: find.text(const SmsChannelLabels().openFailedTitle),
       ),
       findsOneWidget,
     );
@@ -110,7 +110,7 @@ void main() {
       final reason = tester.widget<Text>(
         find.byKey(MessageSummaryViewKeys.openFailedFor(mina)),
       );
-      expect(reason.data, androidSms.openFailedTitle);
+      expect(reason.data, const SmsChannelLabels().openFailedTitle);
     },
   );
 

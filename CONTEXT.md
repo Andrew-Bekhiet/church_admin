@@ -107,14 +107,14 @@ One use of a message bulk action over a selection, from composing to the final s
 _Avoid_: Session, batch
 
 **Pass**:
-One walk over the recipients still pending in a run. Starting the run and resuming each start a pass.
+One walk over the recipients still pending in a run. Starting the run, resuming, and sending SMS from the summary to those not sent or not opened each start a pass. Every pass after the first shows as resumed.
 
 **Channel**:
 The app a message is handed to for sending: WhatsApp or SMS.
 _Avoid_: Method, provider
 
 **Fallback channel**:
-SMS, offered in a WhatsApp run to reach a recipient whose WhatsApp chat could not be opened, where the device can send texts. The recipient stays on it until another of their numbers is picked, which goes back to WhatsApp.
+SMS, offered in a WhatsApp run where the device can send texts: in the queue to a recipient whose WhatsApp chat could not be opened, and from the summary to every recipient not sent or not opened. The recipient stays on it until another of their numbers is picked, which goes back to WhatsApp.
 _Avoid_: Backup, second channel
 
 **Message template**:

@@ -6,11 +6,11 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryView extends StatelessWidget {
-  final SendMessageBulkAction action;
+  final MessageRunLabels labels;
   final MessageRunPassEnded state;
 
   const MessageSummaryView({
-    required this.action,
+    required this.labels,
     required this.state,
     super.key,
   });
@@ -21,6 +21,8 @@ class MessageSummaryView extends StatelessWidget {
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final remaining = state.remaining.toList();
+    final notSentOrOpenFailed = state.notSentOrOpenFailed.toList();
+    final retryLabels = state.canUseFallbackChannel ? labels.fallback : null;
     final cubit = context.read<MessageRunCubit>();
 
     return Scaffold(
@@ -35,8 +37,21 @@ class MessageSummaryView extends StatelessWidget {
                 title: 'لم تُرسل أو تعذّر الفتح',
                 titleKey: MessageSummaryViewKeys.notSentOrOpenFailedTitle,
                 dotColor: RecipientStatus.notSent.colorIn(colorScheme),
+                action: switch ((
+                  retryLabels,
+                  retryLabels?.retryLabel(notSentOrOpenFailed.length),
+                )) {
+                  (final retryLabels?, final label?) => FilledButton.icon(
+                    key: MessageSummaryViewKeys.retryOnFallbackButton,
+                    style: theme.primaryContainerFilledButtonStyle,
+                    icon: retryLabels.icon,
+                    label: Text(label),
+                    onPressed: cubit.resumeWithNotSentOrOpenFailedOnFallback,
+                  ),
+                  _ => null,
+                },
                 rows: [
-                  for (final recipient in state.notSentOrOpenFailed)
+                  for (final recipient in notSentOrOpenFailed)
                     ListTile(
                       key: MessageSummaryViewKeys.notSentOrOpenFailedFor(
                         recipient.person,
@@ -48,7 +63,7 @@ class MessageSummaryView extends StatelessWidget {
                       title: Text(recipient.person.name),
                       subtitle: recipient.status == RecipientStatus.openFailed
                           ? Text(
-                              action.actionFor(recipient).openFailedTitle,
+                              labels.of(recipient).openFailedTitle,
                               key: MessageSummaryViewKeys.openFailedFor(
                                 recipient.person,
                               ),
@@ -157,7 +172,7 @@ class MessageSummaryView extends StatelessWidget {
                       title: Text(recipient.person.name),
                       subtitle: switch ((
                         recipient.usesFallbackChannel,
-                        action.actionFor(recipient).reachedByLabel,
+                        labels.of(recipient).reachedByLabel,
                       )) {
                         (true, final reachedByLabel?) => Text(
                           reachedByLabel,
@@ -233,6 +248,10 @@ abstract final class MessageSummaryViewKeys extends WidgetKeys {
     #withoutPhoneTitle,
   ));
   static const Key sentTitle = ValueKey((MessageSummaryViewKeys, #sentTitle));
+  static const Key retryOnFallbackButton = ValueKey((
+    MessageSummaryViewKeys,
+    #retryOnFallbackButton,
+  ));
   static const Key resumeButton = ValueKey((
     MessageSummaryViewKeys,
     #resumeButton,

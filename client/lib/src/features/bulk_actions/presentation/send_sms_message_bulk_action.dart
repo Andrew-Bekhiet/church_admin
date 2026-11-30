@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SendSmsMessageBulkAction extends SendMessageBulkAction {
@@ -12,26 +11,7 @@ class SendSmsMessageBulkAction extends SendMessageBulkAction {
   String get label => 'رسالة نصية';
 
   @override
-  Widget get icon => const Icon(Symbols.sms);
-
-  @override
-  String get openChatLabel => 'افتح الرسالة';
-
-  @override
-  String get openFailedTitle => 'تعذّر فتح الرسائل';
-
-  @override
-  String get openFailedReason =>
-      'لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.';
-
-  @override
-  String get sendInsteadLabel => 'أرسلها رسالة نصية';
-
-  @override
-  String get reachedByLabel => 'برسالة نصية';
-
-  @override
-  SendMessageBulkAction? get fallback => null;
+  Widget get icon => const SmsChannelLabels().icon;
 
   const SendSmsMessageBulkAction({
     this._platform = const CurrentPlatformService(),

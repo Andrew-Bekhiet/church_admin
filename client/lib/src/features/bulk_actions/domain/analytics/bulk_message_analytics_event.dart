@@ -11,6 +11,7 @@ final class BulkMessageRunFinish extends BulkMessageAnalyticsEvent {
   final MessageChannel channel;
   final MessageRunLoaded run;
   final int passCount;
+  final int smsPassCount;
 
   @override
   String get objectAction => 'run_finish';
@@ -32,6 +33,7 @@ final class BulkMessageRunFinish extends BulkMessageAnalyticsEvent {
     'remaining_count': run.remaining.length,
     'without_phone_count': run.withoutPhone.length,
     'pass_count': passCount,
+    'sms_pass_count': smsPassCount,
     'opens_next_chat_on_return': run.opensNextChatOnReturn,
   };
 
@@ -39,6 +41,7 @@ final class BulkMessageRunFinish extends BulkMessageAnalyticsEvent {
     required this.channel,
     required this.run,
     required this.passCount,
+    required this.smsPassCount,
   });
 
   int _countOf(RecipientStatus status) =>

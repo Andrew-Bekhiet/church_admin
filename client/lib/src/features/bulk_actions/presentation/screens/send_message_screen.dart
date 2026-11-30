@@ -26,11 +26,21 @@ class SendMessageScreen extends StatefulWidget {
 }
 
 class _SendMessageScreenState extends State<SendMessageScreen> {
+  late final MessageChannel _channel = widget.action.createChannel();
+  late final MessageChannel? _fallbackChannel = widget.action
+      .createFallbackChannel();
+  late final MessageRunLabels _labels = MessageRunLabels(
+    main: MessageChannelLabels.of(_channel),
+    fallback: switch (_fallbackChannel) {
+      final fallbackChannel? => MessageChannelLabels.of(fallbackChannel),
+      null => null,
+    },
+  );
   late final MessageRunCubit _cubit = MessageRunCubit(
     persons: widget.persons,
     personsDAO: DatabaseService.I.persons,
-    channel: widget.action.createChannel(),
-    fallbackChannel: widget.action.fallback?.createChannel(),
+    channel: _channel,
+    fallbackChannel: _fallbackChannel,
     analyticsService: AnalyticsService.I,
     loggingService: LoggingService.I,
     userPreferencesService: UserPreferencesService.I,
@@ -63,7 +73,8 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
       child: BlocBuilder<MessageRunCubit, MessageRunState>(
         builder: (context, state) => switch (state) {
           final MessageRunSending sending => MessageQueueView(
-            action: widget.action,
+            title: widget.action.label,
+            labels: _labels,
             state: sending,
           ),
 
@@ -84,7 +95,7 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
           ),
 
           final MessageRunPassEnded passEnded => MessageSummaryView(
-            action: widget.action,
+            labels: _labels,
             state: passEnded,
           ),
         },
