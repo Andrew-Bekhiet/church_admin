@@ -41,24 +41,10 @@ class RecipientPhoneTile extends StatelessWidget {
       children: [
         Icon(Symbols.call, color: accentColor),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (label.isNotEmpty)
-                Text(
-                  label,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              Text(
-                phone.phone,
-                key: RecipientPhoneTileKeys.phoneFor(recipient.person),
-                textDirection: TextDirection.ltr,
-                style: textTheme.titleMedium,
-              ),
-            ],
+          child: LabelledPhone(
+            label: label.isNotEmpty ? label : null,
+            phone: phone.phone,
+            phoneKey: RecipientPhoneTileKeys.phoneFor(recipient.person),
           ),
         ),
         if (canPickAnotherNumber) ...[

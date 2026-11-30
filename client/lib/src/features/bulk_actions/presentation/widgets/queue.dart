@@ -1,4 +1,5 @@
 export 'queue/current_recipient_card.dart';
+export 'queue/labelled_phone.dart';
 export 'queue/message_queue_bottom_bar.dart';
 export 'queue/next_chat_countdown_strip.dart';
 export 'queue/open_failed_notice.dart';

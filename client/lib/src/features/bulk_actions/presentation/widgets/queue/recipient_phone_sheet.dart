@@ -23,17 +23,17 @@ class RecipientPhoneSheet extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     final groups = [
       (
-        RecipientPhoneSheetKeys.ownHeading,
-        'أرقامه',
-        [
+        headingKey: RecipientPhoneSheetKeys.ownHeading,
+        heading: 'أرقامه',
+        options: [
           for (final contact in recipient.ownContacts)
             (phone: contact, label: contact.label),
         ],
       ),
       (
-        RecipientPhoneSheetKeys.familyHeading,
-        'أسرته',
-        [
+        headingKey: RecipientPhoneSheetKeys.familyHeading,
+        heading: 'أسرته',
+        options: [
           for (final familyContact in recipient.familyContacts)
             (
               phone: familyContact.contact,
@@ -59,7 +59,7 @@ class RecipientPhoneSheet extends StatelessWidget {
                 style: textTheme.titleLarge,
               ),
             ),
-            for (final (headingKey, heading, options) in groups)
+            for (final (:headingKey, :heading, :options) in groups)
               if (options.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
@@ -82,25 +82,10 @@ class RecipientPhoneSheet extends StatelessWidget {
                     selected: phone == recipient.selectedPhone,
                     selectedTileColor: colorScheme.secondaryContainer,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                    title: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (label != null)
-                          Text(
-                            label,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        Text(
-                          phone.phone,
-                          textDirection: TextDirection.ltr,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
+                    title: LabelledPhone(
+                      label: label,
+                      phone: phone.phone,
+                      phoneColor: colorScheme.onSurface,
                     ),
                   ),
               ],
