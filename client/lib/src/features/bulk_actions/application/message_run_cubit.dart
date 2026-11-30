@@ -10,7 +10,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   final PersonsDAO _personsDAO;
   final MessageChannel _channel;
   final MessageChannel? _fallbackChannel;
-  late final MessageRunChannels _channels = MessageRunChannels(
+  late final MessageRunChannels _runChannels = MessageRunChannels(
     main: _channel,
     fallback: _fallbackChannel,
     logException: _logException,
@@ -21,7 +21,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   final Map<String, Object> _latestPhoneRefetchByPersonId = {};
 
   int _passCount = 0;
-  int _fallbackPassCount = 0;
+  int _smsPassCount = 0;
   ChatOpening? _chatBeingOpened;
   late final NextChatCountdown _nextChatCountdown = NextChatCountdown(
     delay: nextChatDelay,
@@ -41,7 +41,8 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
   Future<void> load() async {
     emit(const MessageRunLoading());
-    final canUseFallbackChannel = await _channels.canUseFallbackLoggingErrors();
+    final canUseFallbackChannel = await _runChannels
+        .canUseFallbackLoggingErrors();
 
     try {
       final fetched = await _personsDAO.personsPhoneContacts(
@@ -162,10 +163,10 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
       _chatBeingOpened = chat;
       try {
-        result = await _channels.tryOpenChatLoggingErrors(
+        result = await _runChannels.tryOpenChatLoggingErrors(
           selectedPhone,
           launchedMessage,
-          onFallback: launchedOnFallbackChannel,
+          usesFallbackChannel: launchedOnFallbackChannel,
         );
       } finally {
         if (_chatBeingOpened == chat) _chatBeingOpened = null;
@@ -283,11 +284,11 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void retryNotSentOrOpenFailedOnFallback() {
+  void resumeWithNotSentOrOpenFailedOnFallback() {
     if (state
         case MessageRunPassEnded(canUseFallbackChannel: true) && final passEnded
         when passEnded.notSentOrOpenFailed.isNotEmpty) {
-      _fallbackPassCount++;
+      _smsPassCount++;
       _startPass(passEnded.withNotSentOrOpenFailedOnFallback());
     }
   }
@@ -377,7 +378,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
           channel: _channel,
           run: run,
           passCount: _passCount,
-          smsPassCount: _fallbackPassCount,
+          smsPassCount: _smsPassCount,
         ),
       );
     }

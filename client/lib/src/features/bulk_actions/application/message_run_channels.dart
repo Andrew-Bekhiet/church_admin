@@ -24,9 +24,9 @@ class MessageRunChannels {
   Future<ChatOutcome> tryOpenChatLoggingErrors(
     PhoneContact contact,
     String message, {
-    required bool onFallback,
+    required bool usesFallbackChannel,
   }) async {
-    final channel = switch ((onFallback, fallback)) {
+    final channel = switch ((usesFallbackChannel, fallback)) {
       (true, final fallback?) => fallback,
       _ => main,
     };

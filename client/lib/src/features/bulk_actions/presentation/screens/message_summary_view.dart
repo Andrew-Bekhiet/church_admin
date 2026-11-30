@@ -39,13 +39,13 @@ class MessageSummaryView extends StatelessWidget {
                 dotColor: RecipientStatus.notSent.colorIn(colorScheme),
                 action: switch ((
                   retryLabels,
-                  retryLabels?.retryAllLabel(notSentOrOpenFailed.length),
+                  retryLabels?.retryLabel(notSentOrOpenFailed.length),
                 )) {
                   (final retryLabels?, final label?) => FilledButton.tonalIcon(
                     key: MessageSummaryViewKeys.retryOnFallbackButton,
                     icon: retryLabels.icon,
                     label: Text(label),
-                    onPressed: cubit.retryNotSentOrOpenFailedOnFallback,
+                    onPressed: cubit.resumeWithNotSentOrOpenFailedOnFallback,
                   ),
                   _ => null,
                 },
