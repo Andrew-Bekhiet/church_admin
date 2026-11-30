@@ -172,8 +172,12 @@ final class MessageRunSending extends MessageRunLoaded {
   MessageRunLoaded afterChatOutcome(
     ChatOutcome outcome, {
     required String launchedMessage,
+    required bool launchedOnFallbackChannel,
   }) {
-    final launched = current.copyWith(message: launchedMessage);
+    final onLaunchedChannel = current.copyWith(
+      usesFallbackChannel: launchedOnFallbackChannel,
+    );
+    final launched = onLaunchedChannel.copyWith(message: launchedMessage);
 
     return switch (outcome) {
       ChatOutcome.opened => withCurrent(
@@ -189,7 +193,7 @@ final class MessageRunSending extends MessageRunLoaded {
       ).nextRemainingOrPassEnded(),
 
       ChatOutcome.failedToOpen => withCurrent(
-        current.asOpenFailed(),
+        onLaunchedChannel.asOpenFailed(),
       ).copyWith(chatState: CurrentChatState.failedToOpen),
     };
   }

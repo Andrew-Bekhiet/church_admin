@@ -152,10 +152,8 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       if (_chatBeingOpened == chat) return;
 
       final launchedMessage = sending.current.message;
-      final channel = switch ((
-        sending.current.usesFallbackChannel,
-        _fallbackChannel,
-      )) {
+      final launchedOnFallbackChannel = sending.current.usesFallbackChannel;
+      final channel = switch ((launchedOnFallbackChannel, _fallbackChannel)) {
         (true, final fallbackChannel?) => fallbackChannel,
         _ => _channel,
       };
@@ -176,6 +174,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
         final afterOutcome = latest.afterChatOutcome(
           result,
           launchedMessage: launchedMessage,
+          launchedOnFallbackChannel: launchedOnFallbackChannel,
         );
         emit(afterOutcome);
         _maybeStartNextChatCountdownAfterSend(result, afterOutcome);

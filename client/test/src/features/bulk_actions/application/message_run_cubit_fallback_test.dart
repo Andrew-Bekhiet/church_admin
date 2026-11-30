@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter/services.dart';
@@ -209,6 +211,40 @@ void main() {
           ),
           text: fixture.template.renderFor(mina),
         ),
+      ),
+    );
+
+    blocTest<MessageRunCubit, MessageRunState>(
+      'an SMS that opens after the number was changed back is still counted '
+      'as SMS',
+      build: () =>
+          fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
+      seed: () => fixture.sendingTemplateTo(
+        recipients: [
+          fixture.recipientOf(mina, [minaPhone, minaOtherPhone]),
+        ],
+        canUseFallbackChannel: true,
+      ),
+      act: (cubit) async {
+        fixture.stubWhatsappLaunch(() async => false);
+        await cubit.openCurrentChat();
+        final smsLaunch = Completer<bool>();
+        when(
+          () => fixture.launcher.launchSMSChat(any(), text: any(named: 'text')),
+        ).thenAnswer((_) => smsLaunch.future);
+        final openingSms = cubit.moveCurrentToFallbackAndOpenChat();
+
+        cubit
+          ..selectPhone(minaOtherPhone)
+          ..selectPhone(minaPhone);
+        smsLaunch.complete(true);
+        await openingSms;
+      },
+      verify: (cubit) => expect(
+        MessageRunCubitFixture.sendingStateOf(
+          cubit,
+        ).current.usesFallbackChannel,
+        isTrue,
       ),
     );
 
