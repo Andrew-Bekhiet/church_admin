@@ -68,10 +68,10 @@ class MessageSummaryView extends StatelessWidget {
                       ),
                       person: recipient.person,
                       subtitle: Text(
-                        recipient.status == RecipientStatus.openFailed
+                        recipient.isOpenFailed
                             ? labels.of(recipient).openFailedTitle
                             : 'لم تُرسل',
-                        key: recipient.status == RecipientStatus.openFailed
+                        key: recipient.isOpenFailed
                             ? MessageSummaryViewKeys.openFailedFor(
                                 recipient.person,
                               )

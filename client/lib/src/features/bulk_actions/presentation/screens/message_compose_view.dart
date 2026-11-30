@@ -169,7 +169,7 @@ class MessageComposeView extends StatelessWidget {
               ),
               iconAlignment: IconAlignment.end,
               icon: const Icon(Symbols.chevron_forward),
-              label: Text('ابدأ مع ${_withPhonePeople(withPhoneCount)}'),
+              label: Text('ابدأ مع ${_peopleInWords(withPhoneCount)}'),
               onPressed: canStart
                   ? () => cubit.saveTextAndStart(templateController.template)
                   : null,
@@ -180,7 +180,7 @@ class MessageComposeView extends StatelessWidget {
     );
   }
 
-  String _withPhonePeople(int count) {
+  String _peopleInWords(int count) {
     final inPlural = '${count.inArabicDigits} مخدومين';
 
     return Intl.plural(
@@ -196,31 +196,30 @@ class MessageComposeView extends StatelessWidget {
   }
 
   String _findThemInTheSummaryNote(int count) {
-    const findThemInTheSummary =
-        'بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم';
+    const pluralTail = 'بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم';
 
     return Intl.plural(
       count,
       one: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
       two: 'مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما',
-      few: '${count.inArabicDigits} مخدومين $findThemInTheSummary',
-      many: '${count.inArabicDigits} مخدومًا $findThemInTheSummary',
-      other: '${count.inArabicDigits} مخدوم $findThemInTheSummary',
+      few: '${count.inArabicDigits} مخدومين $pluralTail',
+      many: '${count.inArabicDigits} مخدومًا $pluralTail',
+      other: '${count.inArabicDigits} مخدوم $pluralTail',
       locale: BulkActionsPhrases.locale,
     );
   }
 
   String _addNumbersFromTheirPagesFirstNote(int count) {
-    const addTheirNumbersFromTheirPagesFirst =
+    const forEveryone =
         'لا يوجد رقم هاتف لأيٍّ منهم — أضف أرقامهم من صفحاتهم أولًا';
 
     return Intl.plural(
       count,
       one: 'هذا المخدوم بدون رقم هاتف — أضف رقمه من صفحته أولًا',
       two: 'المخدومان بدون رقم هاتف — أضف رقميهما من صفحتيهما أولًا',
-      few: addTheirNumbersFromTheirPagesFirst,
-      many: addTheirNumbersFromTheirPagesFirst,
-      other: addTheirNumbersFromTheirPagesFirst,
+      few: forEveryone,
+      many: forEveryone,
+      other: forEveryone,
       locale: BulkActionsPhrases.locale,
     );
   }

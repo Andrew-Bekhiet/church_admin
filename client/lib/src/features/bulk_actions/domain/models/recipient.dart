@@ -29,6 +29,8 @@ class Recipient with Equatable {
 
   bool get isRemaining => hasPhone && status == RecipientStatus.pending;
 
+  bool get isOpenFailed => status == RecipientStatus.openFailed;
+
   bool get isNotSentOrOpenFailed => switch (status) {
     RecipientStatus.notSent || RecipientStatus.openFailed => true,
     RecipientStatus.pending ||

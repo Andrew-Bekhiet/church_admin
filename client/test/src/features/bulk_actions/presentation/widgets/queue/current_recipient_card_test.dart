@@ -44,8 +44,8 @@ void main() {
 
   for (final chatState in CurrentChatState.values) {
     testWidgets(
-      'the card marks the chat as opened for the chat state ${chatState.name} '
-      'only when it is open',
+      'the card marks the chat as opened only while it is open '
+      '(${chatState.name})',
       (tester) async {
         await pumpCard(tester, chatState);
 

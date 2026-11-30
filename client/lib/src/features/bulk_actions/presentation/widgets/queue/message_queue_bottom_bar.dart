@@ -36,7 +36,7 @@ class MessageQueueBottomBar extends StatelessWidget {
       minimumSize: const WidgetStatePropertyAll(_buttonMinimumSize),
     );
     final isRetry = state.chatState == CurrentChatState.failedToOpen;
-    final countdownFirstName = switch (state.chatState) {
+    final nextFirstName = switch (state.chatState) {
       CurrentChatState.unopened ||
       CurrentChatState.failedToOpen => state.current.firstName,
       CurrentChatState.open =>
@@ -56,7 +56,7 @@ class MessageQueueBottomBar extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall,
             ),
-          if ((state.secondsBeforeNextChat, countdownFirstName) case (
+          if ((state.secondsBeforeNextChat, nextFirstName) case (
             final seconds?,
             final firstName?,
           ))
