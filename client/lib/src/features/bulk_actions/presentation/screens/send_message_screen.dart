@@ -30,6 +30,7 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
     persons: widget.persons,
     personsDAO: DatabaseService.I.persons,
     channel: widget.action.createChannel(),
+    fallbackChannel: widget.action.fallback?.createChannel(),
     analyticsService: AnalyticsService.I,
     loggingService: LoggingService.I,
     userPreferencesService: UserPreferencesService.I,
@@ -62,11 +63,7 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
       child: BlocBuilder<MessageRunCubit, MessageRunState>(
         builder: (context, state) => switch (state) {
           final MessageRunSending sending => MessageQueueView(
-            title: widget.action.label,
-            channelIcon: widget.action.icon,
-            openChatLabel: widget.action.openChatLabel,
-            openFailedTitle: widget.action.openFailedTitle,
-            openFailedReason: widget.action.openFailedReason,
+            action: widget.action,
             state: sending,
           ),
 
@@ -87,7 +84,7 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
           ),
 
           final MessageRunPassEnded passEnded => MessageSummaryView(
-            openFailedTitle: widget.action.openFailedTitle,
+            action: widget.action,
             state: passEnded,
           ),
         },

@@ -125,6 +125,7 @@ class SmsComposerApiPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendabl
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol SmsComposerApi {
   func composeSms(phone: String, message: String) async throws -> SmsComposeResult
+  func canSendSms() async throws -> Bool
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -150,6 +151,21 @@ class SmsComposerApiSetup {
       }
     } else {
       composeSmsChannel.setMessageHandler(nil)
+    }
+    let canSendSmsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.church_admin.SmsComposerApi.canSendSms\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      canSendSmsChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.canSendSms()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      canSendSmsChannel.setMessageHandler(nil)
     }
   }
 }

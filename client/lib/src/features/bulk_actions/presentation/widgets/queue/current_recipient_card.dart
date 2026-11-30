@@ -7,6 +7,9 @@ class CurrentRecipientCard extends StatelessWidget {
   final CurrentChatState chatState;
   final String openFailedTitle;
   final String openFailedReason;
+  final String? sendInsteadLabel;
+  final Widget? sendInsteadIcon;
+  final VoidCallback onSendInstead;
   final ValueChanged<String> onEditMessage;
   final ValueChanged<PhoneContact> onSelectPhone;
   final VoidCallback onCancelNextChatCountdown;
@@ -16,6 +19,9 @@ class CurrentRecipientCard extends StatelessWidget {
     required this.chatState,
     required this.openFailedTitle,
     required this.openFailedReason,
+    required this.sendInsteadLabel,
+    required this.sendInsteadIcon,
+    required this.onSendInstead,
     required this.onEditMessage,
     required this.onSelectPhone,
     required this.onCancelNextChatCountdown,
@@ -137,6 +143,24 @@ class CurrentRecipientCard extends StatelessWidget {
                                 color: colorScheme.onErrorContainer,
                               ),
                             ),
+                            if (sendInsteadLabel case final sendInsteadLabel?)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  top: 10,
+                                ),
+                                child: FilledButton.icon(
+                                  key: CurrentRecipientCardKeys
+                                      .sendInsteadButton,
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: colorScheme.surface,
+                                    foregroundColor:
+                                        colorScheme.onErrorContainer,
+                                  ),
+                                  icon: sendInsteadIcon,
+                                  label: Text(sendInsteadLabel),
+                                  onPressed: onSendInstead,
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -160,5 +184,9 @@ abstract final class CurrentRecipientCardKeys extends WidgetKeys {
   static const Key failedToOpen = ValueKey((
     CurrentRecipientCardKeys,
     #failedToOpen,
+  ));
+  static const Key sendInsteadButton = ValueKey((
+    CurrentRecipientCardKeys,
+    #sendInsteadButton,
   ));
 }

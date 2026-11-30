@@ -75,6 +75,7 @@ void main() {
         fixture.recipientOf(peter, []),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) async {
       cubit
@@ -95,6 +96,7 @@ void main() {
         fixture.recipientOf(peter, [minaOtherPhone]),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) async {
       cubit.saveTextAndStart(fixture.template);
@@ -118,6 +120,7 @@ void main() {
         fixture.recipientOf(peter, []),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) async {
       cubit
@@ -140,6 +143,7 @@ void main() {
         fixture.recipientOf(peter, []),
       ],
       opensNextChatOnReturn: true,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) async {
       cubit
@@ -163,6 +167,7 @@ void main() {
         fixture.recipientOf(peter, []),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) => cubit.close(),
     verify: (_) => expect(trackedRunFinishes(), isEmpty),
@@ -200,6 +205,7 @@ void main() {
             .copyWith(status: RecipientStatus.skipped),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) async {
       fixture.personsDAO.personsWithPhoneContacts = [
@@ -228,6 +234,7 @@ void main() {
     seed: () => MessageRunPassEnded(
       recipients: [fixture.recipientOf(peter, [])],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) async {
       final olderGate = Completer<void>();
@@ -261,6 +268,7 @@ void main() {
     seed: () => MessageRunPassEnded(
       recipients: [fixture.recipientOf(peter, [])],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) async {
       fixture.personsDAO.phoneContactsError = Exception('offline');

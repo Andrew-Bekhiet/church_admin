@@ -24,6 +24,7 @@ void main() {
         fixture.recipientOf(mina, [minaPhone]),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) => cubit.saveTextAndStart(
       MessageTemplate(
@@ -48,6 +49,7 @@ void main() {
         fixture.recipientOf(mina, [minaPhone]),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) => cubit
       ..saveTextAndStart(
@@ -92,6 +94,7 @@ void main() {
         fixture.recipientOf(mina, [minaPhone]),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) async {
       cubit.saveTextAndStart(

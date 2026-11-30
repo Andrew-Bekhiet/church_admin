@@ -39,6 +39,7 @@ void main() {
               ],
               currentIndex: 0,
               opensNextChatOnReturn: false,
+              canUseFallbackChannel: false,
             ),
           ),
         ),

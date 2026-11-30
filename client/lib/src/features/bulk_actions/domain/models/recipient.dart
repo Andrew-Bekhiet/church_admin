@@ -10,6 +10,7 @@ class Recipient with Equatable {
   final RecipientStatus status;
   final String message;
   final bool isMessageCustomized;
+  final bool usesFallbackChannel;
 
   List<PhoneContact> get phones => [
     ...ownContacts,
@@ -40,6 +41,7 @@ class Recipient with Equatable {
     status,
     message,
     isMessageCustomized,
+    usesFallbackChannel,
   ];
 
   const Recipient({
@@ -50,6 +52,7 @@ class Recipient with Equatable {
     this.status = RecipientStatus.pending,
     this.message = '',
     this.isMessageCustomized = false,
+    this.usesFallbackChannel = false,
   });
 
   factory Recipient.of(
@@ -57,6 +60,7 @@ class Recipient with Equatable {
     RecipientStatus status = RecipientStatus.pending,
     String message = '',
     bool isMessageCustomized = false,
+    bool usesFallbackChannel = false,
   }) {
     final ownContacts = EqualitySet<PhoneContact>.from(
       EqualityBy((contact) => contact.phone),
@@ -85,6 +89,7 @@ class Recipient with Equatable {
       status: status,
       message: message,
       isMessageCustomized: isMessageCustomized,
+      usesFallbackChannel: usesFallbackChannel,
     );
   }
 
@@ -93,6 +98,7 @@ class Recipient with Equatable {
     RecipientStatus? status,
     String? message,
     bool? isMessageCustomized,
+    bool? usesFallbackChannel,
   }) => Recipient(
     person: person,
     ownContacts: ownContacts,
@@ -101,6 +107,7 @@ class Recipient with Equatable {
     status: status ?? this.status,
     message: message ?? this.message,
     isMessageCustomized: isMessageCustomized ?? this.isMessageCustomized,
+    usesFallbackChannel: usesFallbackChannel ?? this.usesFallbackChannel,
   );
 
   Recipient withPhonesOf(Person fetched) => Recipient.of(
@@ -111,6 +118,7 @@ class Recipient with Equatable {
     status: status,
     message: message,
     isMessageCustomized: isMessageCustomized,
+    usesFallbackChannel: usesFallbackChannel,
   );
 
   Recipient withMessageFrom(MessageTemplate template) =>

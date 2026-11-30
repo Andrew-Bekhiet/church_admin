@@ -38,6 +38,7 @@ void main() {
           ...recipientsWith(RecipientStatus.pending, count: 6, hasPhone: false),
         ],
         opensNextChatOnReturn: true,
+        canUseFallbackChannel: false,
       ),
       passCount: 2,
     );
@@ -50,6 +51,7 @@ void main() {
           'channel': 'whatsapp',
           'recipient_count': 21,
           'sent_count': 1,
+          'sms_fallback_sent_count': 0,
           'not_sent_count': 2,
           'open_failed_count': 3,
           'skipped_count': 4,
@@ -71,6 +73,30 @@ void main() {
         expect(event.properties, expectedProperties);
       });
     }
+
+    test('a run counts the people it reached by SMS instead', () {
+      final reachedBySms = Recipient.of(
+        Person(id: 'p1', name: 'مينا', contacts: const [phone]),
+        status: RecipientStatus.sent,
+        usesFallbackChannel: true,
+      );
+      final movedToSmsButNotOpened = Recipient.of(
+        Person(id: 'p2', name: 'مارك', contacts: const [phone]),
+        status: RecipientStatus.openFailed,
+        usesFallbackChannel: true,
+      );
+      final runWithSmsFallback = BulkMessageRunFinish(
+        channel: runFinish.channel,
+        run: MessageRunPassEnded(
+          recipients: [reachedBySms, movedToSmsButNotOpened],
+          opensNextChatOnReturn: false,
+          canUseFallbackChannel: true,
+        ),
+        passCount: 1,
+      );
+
+      expect(runWithSmsFallback.properties['sms_fallback_sent_count'], 1);
+    });
 
     test('a run on the SMS channel reports its channel as sms', () {
       final smsRunFinish = BulkMessageRunFinish(

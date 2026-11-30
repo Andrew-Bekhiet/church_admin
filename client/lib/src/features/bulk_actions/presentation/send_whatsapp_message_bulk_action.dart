@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
   @override
+  final SendMessageBulkAction? fallback;
+
+  @override
   String get key => 'whatsapp_message';
 
   @override
@@ -21,7 +24,9 @@ class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
   String get openFailedReason =>
       'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.';
 
-  const SendWhatsappMessageBulkAction();
+  const SendWhatsappMessageBulkAction({
+    this.fallback = const SendSmsMessageBulkAction(),
+  });
 
   @override
   MessageChannel createChannel() => WhatsappMessageChannel(

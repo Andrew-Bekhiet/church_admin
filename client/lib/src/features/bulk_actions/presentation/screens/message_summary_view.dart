@@ -6,11 +6,11 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryView extends StatelessWidget {
-  final String openFailedTitle;
+  final SendMessageBulkAction action;
   final MessageRunPassEnded state;
 
   const MessageSummaryView({
-    required this.openFailedTitle,
+    required this.action,
     required this.state,
     super.key,
   });
@@ -48,7 +48,7 @@ class MessageSummaryView extends StatelessWidget {
                       title: Text(recipient.person.name),
                       subtitle: recipient.status == RecipientStatus.openFailed
                           ? Text(
-                              openFailedTitle,
+                              action.actionFor(recipient).openFailedTitle,
                               key: MessageSummaryViewKeys.openFailedFor(
                                 recipient.person,
                               ),
@@ -155,6 +155,18 @@ class MessageSummaryView extends StatelessWidget {
                         size: 40,
                       ),
                       title: Text(recipient.person.name),
+                      subtitle: switch ((
+                        recipient.usesFallbackChannel,
+                        action.actionFor(recipient).reachedByLabel,
+                      )) {
+                        (true, final reachedByLabel?) => Text(
+                          reachedByLabel,
+                          key: MessageSummaryViewKeys.reachedByFallbackFor(
+                            recipient.person,
+                          ),
+                        ),
+                        _ => null,
+                      },
                       trailing: TextButton(
                         key: MessageSummaryViewKeys.markNotSentFor(
                           recipient.person,
@@ -244,6 +256,9 @@ abstract final class MessageSummaryViewKeys extends WidgetKeys {
 
   static Key sentFor(Person person) =>
       ValueKey((MessageSummaryViewKeys, #sentFor, person.id));
+
+  static Key reachedByFallbackFor(Person person) =>
+      ValueKey((MessageSummaryViewKeys, #reachedByFallbackFor, person.id));
 
   static Key markNotSentFor(Person person) =>
       ValueKey((MessageSummaryViewKeys, #markNotSentFor, person.id));

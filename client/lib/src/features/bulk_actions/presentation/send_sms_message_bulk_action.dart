@@ -24,6 +24,15 @@ class SendSmsMessageBulkAction extends SendMessageBulkAction {
   String get openFailedReason =>
       'لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.';
 
+  @override
+  String get sendInsteadLabel => 'أرسلها رسالة نصية';
+
+  @override
+  String get reachedByLabel => 'برسالة نصية';
+
+  @override
+  SendMessageBulkAction? get fallback => null;
+
   const SendSmsMessageBulkAction({
     this._platform = const CurrentPlatformService(),
   });

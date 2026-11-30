@@ -109,4 +109,47 @@ void main() {
       expect(result, ChatOutcome.notSent);
     });
   });
+
+  group('availability', () {
+    test('can send on Android whatever iOS would answer', () async {
+      when(() => composer.canSendSms()).thenAnswer((_) async => false);
+
+      final canSend = await channelOn(
+        PlatformValue.android,
+      ).canSendFromThisDevice();
+
+      expect(canSend, isTrue);
+    });
+
+    test('can send on iOS when the device can send texts', () async {
+      when(() => composer.canSendSms()).thenAnswer((_) async => true);
+
+      final isAvailable = await channelOn(PlatformValue.ios)
+          .canSendFromThisDevice();
+
+      expect(isAvailable, isTrue);
+    });
+
+    test('cannot send on iOS when the device cannot send texts', () async {
+      when(() => composer.canSendSms()).thenAnswer((_) async => false);
+
+      final isAvailable = await channelOn(PlatformValue.ios)
+          .canSendFromThisDevice();
+
+      expect(isAvailable, isFalse);
+    });
+
+    for (final platform in [
+      PlatformValue.web,
+      PlatformValue.windows,
+      PlatformValue.macos,
+      PlatformValue.linux,
+    ]) {
+      test('cannot send on ${platform.name}', () async {
+        final canSend = await channelOn(platform).canSendFromThisDevice();
+
+        expect(canSend, isFalse);
+      });
+    }
+  });
 }

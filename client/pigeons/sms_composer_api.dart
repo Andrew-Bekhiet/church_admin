@@ -10,6 +10,9 @@ import 'package:pigeon/pigeon.dart';
 abstract class SmsComposerApi {
   @async
   SmsComposeResult composeSms(String phone, String message);
+
+  @async
+  bool canSendSms();
 }
 
 enum SmsComposeResult { sent, cancelled, failed }

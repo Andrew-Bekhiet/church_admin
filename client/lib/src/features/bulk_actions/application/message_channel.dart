@@ -4,6 +4,8 @@ sealed class MessageChannel {
   const MessageChannel();
 
   Future<ChatOutcome> openChat(PhoneContact contact, String message);
+
+  Future<bool> canSendFromThisDevice();
 }
 
 final class WhatsappMessageChannel extends MessageChannel {
@@ -27,6 +29,9 @@ final class WhatsappMessageChannel extends MessageChannel {
 
     return isOpened ? ChatOutcome.opened : ChatOutcome.failedToOpen;
   }
+
+  @override
+  Future<bool> canSendFromThisDevice() async => true;
 }
 
 final class SmsMessageChannel extends MessageChannel {
@@ -60,5 +65,12 @@ final class SmsMessageChannel extends MessageChannel {
     final isOpened = await _launcherService.launchSMSChat(phone, text: message);
 
     return isOpened ? ChatOutcome.opened : ChatOutcome.failedToOpen;
+  }
+
+  @override
+  Future<bool> canSendFromThisDevice() async {
+    if (_platform.isIOS) return _smsComposerApi.canSendSms();
+
+    return _platform.isAndroid;
   }
 }
