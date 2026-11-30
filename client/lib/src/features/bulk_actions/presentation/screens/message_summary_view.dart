@@ -41,8 +41,9 @@ class MessageSummaryView extends StatelessWidget {
                   retryLabels,
                   retryLabels?.retryLabel(notSentOrOpenFailed.length),
                 )) {
-                  (final retryLabels?, final label?) => FilledButton.tonalIcon(
+                  (final retryLabels?, final label?) => FilledButton.icon(
                     key: MessageSummaryViewKeys.retryOnFallbackButton,
+                    style: theme.primaryContainerFilledButtonStyle,
                     icon: retryLabels.icon,
                     label: Text(label),
                     onPressed: cubit.resumeWithNotSentOrOpenFailedOnFallback,
