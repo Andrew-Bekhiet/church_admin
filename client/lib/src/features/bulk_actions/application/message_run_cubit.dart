@@ -35,7 +35,8 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
   Future<void> load() async {
     emit(const MessageRunLoading());
-    final canUseFallbackChannel = await _isFallbackChannelAvailable();
+    final canUseFallbackChannel =
+        await _isFallbackChannelAvailableLoggingErrors();
 
     try {
       final fetched = await _personsDAO.personsPhoneContacts(
@@ -182,7 +183,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  Future<void> openCurrentChatOnFallback() async {
+  Future<void> moveCurrentToFallbackAndOpenChat() async {
     if (state
         case MessageRunSending(
               canUseFallbackChannel: true,
@@ -355,9 +356,9 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     ),
   );
 
-  Future<bool> _isFallbackChannelAvailable() async {
+  Future<bool> _isFallbackChannelAvailableLoggingErrors() async {
     try {
-      return await _fallbackChannel?.isAvailable() ?? false;
+      return await _fallbackChannel?.canSendFromThisDevice() ?? false;
     } on Exception catch (error, stackTrace) {
       _logException(error, stackTrace);
 

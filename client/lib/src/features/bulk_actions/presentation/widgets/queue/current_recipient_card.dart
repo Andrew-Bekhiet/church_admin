@@ -8,6 +8,7 @@ class CurrentRecipientCard extends StatelessWidget {
   final String openFailedTitle;
   final String openFailedReason;
   final String? sendInsteadLabel;
+  final Widget? sendInsteadIcon;
   final VoidCallback onSendInstead;
   final ValueChanged<String> onEditMessage;
   final ValueChanged<PhoneContact> onSelectPhone;
@@ -19,6 +20,7 @@ class CurrentRecipientCard extends StatelessWidget {
     required this.openFailedTitle,
     required this.openFailedReason,
     required this.sendInsteadLabel,
+    required this.sendInsteadIcon,
     required this.onSendInstead,
     required this.onEditMessage,
     required this.onSelectPhone,
@@ -154,7 +156,7 @@ class CurrentRecipientCard extends StatelessWidget {
                                     foregroundColor:
                                         colorScheme.onErrorContainer,
                                   ),
-                                  icon: const Icon(Symbols.sms),
+                                  icon: sendInsteadIcon,
                                   label: Text(sendInsteadLabel),
                                   onPressed: onSendInstead,
                                 ),

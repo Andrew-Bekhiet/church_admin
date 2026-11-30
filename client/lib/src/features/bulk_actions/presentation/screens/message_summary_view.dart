@@ -7,12 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryView extends StatelessWidget {
   final SendMessageBulkAction action;
-  final SendMessageBulkAction? fallbackAction;
   final MessageRunPassEnded state;
 
   const MessageSummaryView({
     required this.action,
-    required this.fallbackAction,
     required this.state,
     super.key,
   });
@@ -50,7 +48,7 @@ class MessageSummaryView extends StatelessWidget {
                       title: Text(recipient.person.name),
                       subtitle: recipient.status == RecipientStatus.openFailed
                           ? Text(
-                              _actionReaching(recipient).openFailedTitle,
+                              action.actionFor(recipient).openFailedTitle,
                               key: MessageSummaryViewKeys.openFailedFor(
                                 recipient.person,
                               ),
@@ -159,10 +157,10 @@ class MessageSummaryView extends StatelessWidget {
                       title: Text(recipient.person.name),
                       subtitle: switch ((
                         recipient.usesFallbackChannel,
-                        fallbackAction,
+                        action.actionFor(recipient).reachedByLabel,
                       )) {
-                        (true, final fallbackAction?) => Text(
-                          fallbackAction.reachedByLabel,
+                        (true, final reachedByLabel?) => Text(
+                          reachedByLabel,
                           key: MessageSummaryViewKeys.reachedByFallbackFor(
                             recipient.person,
                           ),
@@ -201,12 +199,6 @@ class MessageSummaryView extends StatelessWidget {
       ),
     );
   }
-
-  SendMessageBulkAction _actionReaching(Recipient recipient) =>
-      switch ((recipient.usesFallbackChannel, fallbackAction)) {
-        (true, final fallbackAction?) => fallbackAction,
-        _ => action,
-      };
 
   Future<void> _openPersonThenRefetchTheirPhones(
     BuildContext context,

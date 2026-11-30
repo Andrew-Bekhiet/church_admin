@@ -5,7 +5,7 @@ sealed class MessageChannel {
 
   Future<ChatOutcome> openChat(PhoneContact contact, String message);
 
-  Future<bool> isAvailable();
+  Future<bool> canSendFromThisDevice();
 }
 
 final class WhatsappMessageChannel extends MessageChannel {
@@ -31,7 +31,7 @@ final class WhatsappMessageChannel extends MessageChannel {
   }
 
   @override
-  Future<bool> isAvailable() async => true;
+  Future<bool> canSendFromThisDevice() async => true;
 }
 
 final class SmsMessageChannel extends MessageChannel {
@@ -68,7 +68,7 @@ final class SmsMessageChannel extends MessageChannel {
   }
 
   @override
-  Future<bool> isAvailable() async {
+  Future<bool> canSendFromThisDevice() async {
     if (_platform.isIOS) return _smsComposerApi.canSendSms();
 
     return _platform.isAndroid;

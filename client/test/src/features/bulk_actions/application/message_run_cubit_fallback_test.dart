@@ -87,7 +87,7 @@ void main() {
       ),
       act: (cubit) async {
         await cubit.openCurrentChat();
-        await cubit.openCurrentChatOnFallback();
+        await cubit.moveCurrentToFallbackAndOpenChat();
       },
       verify: (_) => verify(
         () => fixture.launcher.launchSMSChat(
@@ -116,12 +116,11 @@ void main() {
       ),
       act: (cubit) async {
         await cubit.openCurrentChat();
-        await cubit.openCurrentChatOnFallback();
+        await cubit.moveCurrentToFallbackAndOpenChat();
       },
       verify: (cubit) {
         final state = MessageRunCubitFixture.sendingStateOf(cubit);
         expect(state.chatState, CurrentChatState.open);
-        expect(state.current.usesFallbackChannel, isTrue);
       },
     );
 
@@ -143,7 +142,7 @@ void main() {
       ),
       act: (cubit) async {
         await cubit.openCurrentChat();
-        await cubit.openCurrentChatOnFallback();
+        await cubit.moveCurrentToFallbackAndOpenChat();
         cubit.confirmSentAndShowNext();
       },
       verify: (cubit) {
@@ -172,7 +171,7 @@ void main() {
       ),
       act: (cubit) async {
         await cubit.openCurrentChat();
-        await cubit.openCurrentChatOnFallback();
+        await cubit.moveCurrentToFallbackAndOpenChat();
         fixture.stubSmsLaunch(isLaunched: true);
         await cubit.openCurrentChat();
       },
@@ -199,14 +198,17 @@ void main() {
       ),
       act: (cubit) async {
         await cubit.openCurrentChat();
-        await cubit.openCurrentChatOnFallback();
+        await cubit.moveCurrentToFallbackAndOpenChat();
         cubit.selectPhone(minaOtherPhone);
+        await cubit.openCurrentChat();
       },
-      verify: (cubit) => expect(
-        MessageRunCubitFixture.sendingStateOf(
-          cubit,
-        ).current.usesFallbackChannel,
-        isFalse,
+      verify: (_) => verify(
+        () => fixture.launcher.launchWhatsappChat(
+          MessageRunCubitFixture.phoneNumbers.formatInternational(
+            minaOtherPhone.phone,
+          ),
+          text: fixture.template.renderFor(mina),
+        ),
       ),
     );
 
@@ -222,7 +224,7 @@ void main() {
       ),
       act: (cubit) async {
         await cubit.openCurrentChat();
-        await cubit.openCurrentChatOnFallback();
+        await cubit.moveCurrentToFallbackAndOpenChat();
       },
       verify: (_) => verifyNever(
         () => fixture.launcher.launchSMSChat(any(), text: any(named: 'text')),

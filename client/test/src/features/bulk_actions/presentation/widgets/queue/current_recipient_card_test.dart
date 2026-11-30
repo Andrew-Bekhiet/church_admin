@@ -36,6 +36,7 @@ void main() {
               openFailedTitle: 'تعذّر فتح واتساب',
               openFailedReason: 'قد يكون واتساب غير مثبّت على الجهاز.',
               sendInsteadLabel: null,
+              sendInsteadIcon: null,
               onSendInstead: () {},
               onEditMessage: (_) {},
               onSelectPhone: (_) {},

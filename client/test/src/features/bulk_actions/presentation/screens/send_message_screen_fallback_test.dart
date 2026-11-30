@@ -82,6 +82,7 @@ void main() {
 
     await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
 
+    expect(find.byKey(CurrentRecipientCardKeys.failedToOpen), findsOneWidget);
     expect(
       find.byKey(CurrentRecipientCardKeys.sendInsteadButton),
       findsNothing,
@@ -114,9 +115,42 @@ void main() {
         findsOneWidget,
       );
       expect(
+        find.descendant(
+          of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
+          matching: find.textContaining(smsFallback.openFailedReason),
+        ),
+        findsOneWidget,
+      );
+      expect(
         find.byKey(CurrentRecipientCardKeys.sendInsteadButton),
         findsNothing,
       );
+    },
+  );
+
+  testWidgets(
+    'the summary says the messages app failed for whoever SMS could not reach',
+    (tester) async {
+      stubWhatsappLaunch(isLaunched: false);
+      stubSmsLaunch(isLaunched: false);
+      harness.personsDAO.personsWithPhoneContacts = [
+        mina.copyWith(contacts: const [minaPhone]),
+      ];
+      await harness.open(
+        tester,
+        persons: {mina},
+        action: whatsappWithSmsFallback,
+      );
+      await start(tester);
+      await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
+      await tapAndSettle(tester, CurrentRecipientCardKeys.sendInsteadButton);
+
+      await tapAndSettle(tester, MessageQueueViewKeys.stopButton);
+
+      final reason = tester.widget<Text>(
+        find.byKey(MessageSummaryViewKeys.openFailedFor(mina)),
+      );
+      expect(reason.data, smsFallback.openFailedTitle);
     },
   );
 

@@ -50,11 +50,10 @@ void main() {
           create: (_) => _MockMessageRunCubit(),
           child: MessageSummaryView(
             action: const SendWhatsappMessageBulkAction(),
-            fallbackAction: null,
             state: MessageRunPassEnded(
               recipients: recipients,
               opensNextChatOnReturn: false,
-              canUseFallbackChannel: false,
+              canUseFallbackChannel: true,
             ),
           ),
         ),
@@ -112,6 +111,35 @@ void main() {
     ]);
 
     expect(find.byKey(MessageSummaryViewKeys.skippedTitle), findsNothing);
+  });
+
+  testWidgets('only a sent person reached by SMS is marked so', (
+    tester,
+  ) async {
+    final reachedBySms = recipient(
+      'مينا',
+      RecipientStatus.sent,
+    ).copyWith(usesFallbackChannel: true);
+    final reachedByWhatsapp = recipient('مارك', RecipientStatus.sent);
+    await pumpSummary(tester, [reachedBySms, reachedByWhatsapp]);
+    await tester.tap(
+      find.byKey(
+        MessageSummaryGroupKeys.foldToggleFor(MessageSummaryViewKeys.sentTitle),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      [reachedBySms, reachedByWhatsapp].map(
+        (recipient) => find
+            .byKey(
+              MessageSummaryViewKeys.reachedByFallbackFor(recipient.person),
+            )
+            .evaluate()
+            .length,
+      ),
+      [1, 0],
+    );
   });
 
   testWidgets('only a person whose app could not be opened says so', (

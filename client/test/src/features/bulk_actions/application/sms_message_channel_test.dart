@@ -111,33 +111,45 @@ void main() {
   });
 
   group('availability', () {
-    test('is available on Android without asking the system sheet', () async {
-      final isAvailable = await channelOn(PlatformValue.android).isAvailable();
-
-      expect(isAvailable, isTrue);
-      verifyNever(() => composer.canSendSms());
-    });
-
-    test('is available on iOS when the device can send texts', () async {
-      when(() => composer.canSendSms()).thenAnswer((_) async => true);
-
-      final isAvailable = await channelOn(PlatformValue.ios).isAvailable();
-
-      expect(isAvailable, isTrue);
-    });
-
-    test('is unavailable on iOS when the device cannot send texts', () async {
+    test('can send on Android whatever iOS would answer', () async {
       when(() => composer.canSendSms()).thenAnswer((_) async => false);
 
-      final isAvailable = await channelOn(PlatformValue.ios).isAvailable();
+      final canSend = await channelOn(
+        PlatformValue.android,
+      ).canSendFromThisDevice();
+
+      expect(canSend, isTrue);
+    });
+
+    test('can send on iOS when the device can send texts', () async {
+      when(() => composer.canSendSms()).thenAnswer((_) async => true);
+
+      final isAvailable = await channelOn(PlatformValue.ios)
+          .canSendFromThisDevice();
+
+      expect(isAvailable, isTrue);
+    });
+
+    test('cannot send on iOS when the device cannot send texts', () async {
+      when(() => composer.canSendSms()).thenAnswer((_) async => false);
+
+      final isAvailable = await channelOn(PlatformValue.ios)
+          .canSendFromThisDevice();
 
       expect(isAvailable, isFalse);
     });
 
-    test('is unavailable on the web', () async {
-      final isAvailable = await channelOn(PlatformValue.web).isAvailable();
+    for (final platform in [
+      PlatformValue.web,
+      PlatformValue.windows,
+      PlatformValue.macos,
+      PlatformValue.linux,
+    ]) {
+      test('cannot send on ${platform.name}', () async {
+        final canSend = await channelOn(platform).canSendFromThisDevice();
 
-      expect(isAvailable, isFalse);
-    });
+        expect(canSend, isFalse);
+      });
+    }
   });
 }

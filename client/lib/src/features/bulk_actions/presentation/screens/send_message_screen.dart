@@ -64,7 +64,6 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
         builder: (context, state) => switch (state) {
           final MessageRunSending sending => MessageQueueView(
             action: widget.action,
-            fallbackAction: widget.action.fallback,
             state: sending,
           ),
 
@@ -86,7 +85,6 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
 
           final MessageRunPassEnded passEnded => MessageSummaryView(
             action: widget.action,
-            fallbackAction: widget.action.fallback,
             state: passEnded,
           ),
         },

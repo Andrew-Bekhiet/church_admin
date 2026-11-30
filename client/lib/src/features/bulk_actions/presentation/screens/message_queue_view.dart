@@ -10,12 +10,10 @@ class MessageQueueView extends StatelessWidget {
   static const int _upNextNamesShown = 2;
 
   final SendMessageBulkAction action;
-  final SendMessageBulkAction? fallbackAction;
   final MessageRunSending state;
 
   const MessageQueueView({
     required this.action,
-    required this.fallbackAction,
     required this.state,
     super.key,
   });
@@ -27,15 +25,11 @@ class MessageQueueView extends StatelessWidget {
     final upNext = state.remainingAfterCurrent.toList();
     final cubit = context.read<MessageRunCubit>();
     final current = state.current;
-    final currentAction = switch ((
-      current.usesFallbackChannel,
-      fallbackAction,
-    )) {
-      (true, final fallbackAction?) => fallbackAction,
-      _ => action,
-    };
-    final canSendInstead =
-        state.canUseFallbackChannel && !current.usesFallbackChannel;
+    final currentAction = action.actionFor(current);
+    final sendInsteadAction =
+        state.canUseFallbackChannel && !current.usesFallbackChannel
+        ? action.fallback
+        : null;
 
     return PopScope(
       canPop: false,
@@ -88,10 +82,10 @@ class MessageQueueView extends StatelessWidget {
               chatState: state.chatState,
               openFailedTitle: currentAction.openFailedTitle,
               openFailedReason: currentAction.openFailedReason,
-              sendInsteadLabel: canSendInstead
-                  ? fallbackAction?.sendInsteadLabel
-                  : null,
-              onSendInstead: () => unawaited(cubit.openCurrentChatOnFallback()),
+              sendInsteadLabel: sendInsteadAction?.sendInsteadLabel,
+              sendInsteadIcon: sendInsteadAction?.icon,
+              onSendInstead: () =>
+                  unawaited(cubit.moveCurrentToFallbackAndOpenChat()),
               onEditMessage: cubit.editCurrentMessage,
               onSelectPhone: cubit.selectPhone,
               onCancelNextChatCountdown: cubit.cancelNextChatCountdown,

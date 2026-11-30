@@ -24,12 +24,6 @@ class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
   String get openFailedReason =>
       'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.';
 
-  @override
-  String get sendInsteadLabel => 'أرسلها على واتساب';
-
-  @override
-  String get reachedByLabel => 'بواتساب';
-
   const SendWhatsappMessageBulkAction({
     this.fallback = const SendSmsMessageBulkAction(),
   });

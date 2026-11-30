@@ -80,10 +80,15 @@ void main() {
         status: RecipientStatus.sent,
         usesFallbackChannel: true,
       );
+      final movedToSmsButNotOpened = Recipient.of(
+        Person(id: 'p2', name: 'مارك', contacts: const [phone]),
+        status: RecipientStatus.openFailed,
+        usesFallbackChannel: true,
+      );
       final runWithSmsFallback = BulkMessageRunFinish(
         channel: runFinish.channel,
         run: MessageRunPassEnded(
-          recipients: [reachedBySms],
+          recipients: [reachedBySms, movedToSmsButNotOpened],
           opensNextChatOnReturn: false,
           canUseFallbackChannel: true,
         ),
