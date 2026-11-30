@@ -21,7 +21,11 @@ class MessageRunLoadFailureView extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: MessageRunAppBar(title: title, selectedCount: selectedCount),
+      appBar: MessageRunAppBar(
+        title: title,
+        selectedCount: selectedCount,
+        onCancel: () => Navigator.of(context).pop(),
+      ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),

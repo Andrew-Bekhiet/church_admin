@@ -31,6 +31,7 @@ class MessageComposeView extends StatelessWidget {
       appBar: MessageRunAppBar(
         title: title,
         selectedCount: state.recipients.length,
+        onCancel: () => Navigator.of(context).pop(),
       ),
       body: ListView(
         padding: const EdgeInsetsDirectional.only(

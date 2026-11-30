@@ -6,6 +6,7 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final String title;
   final int selectedCount;
+  final VoidCallback onCancel;
 
   @override
   Size get preferredSize => const Size.fromHeight(_height);
@@ -13,6 +14,7 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MessageRunAppBar({
     required this.title,
     required this.selectedCount,
+    required this.onCancel,
     super.key,
   });
 
@@ -41,7 +43,7 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
         TextButton(
           key: MessageRunAppBarKeys.cancelButton,
           style: TextButton.styleFrom(foregroundColor: colorScheme.onSurface),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: onCancel,
           child: const Text('إلغاء'),
         ),
       ],

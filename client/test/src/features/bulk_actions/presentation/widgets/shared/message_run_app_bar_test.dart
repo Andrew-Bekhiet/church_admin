@@ -27,6 +27,7 @@ void main() {
               appBar: MessageRunAppBar(
                 title: 'واتساب',
                 selectedCount: selectedCount,
+                onCancel: () {},
               ),
             ),
           ),
