@@ -24,6 +24,11 @@ class MessageSummaryView extends StatelessWidget {
     final notSentOrOpenFailed = state.notSentOrOpenFailed.toList();
     final skipped = state.skipped.toList();
     final sent = state.sent.toList();
+    final barStatuses =
+        [...notSentOrOpenFailed, ...skipped, ...remaining, ...sent]
+            .where((recipient) => recipient.hasPhone)
+            .map((recipient) => recipient.status)
+            .toList();
     final retryLabels = state.canUseFallbackChannel ? labels.fallback : null;
     final cubit = context.read<MessageRunCubit>();
 
@@ -36,15 +41,7 @@ class MessageSummaryView extends StatelessWidget {
             children: [
               MessageSummaryHeader(
                 state: state,
-                barStatuses: [
-                  for (final recipient in [
-                    ...notSentOrOpenFailed,
-                    ...skipped,
-                    ...remaining,
-                    ...sent,
-                  ])
-                    if (recipient.hasPhone) recipient.status,
-                ],
+                barStatuses: barStatuses,
               ),
               MessageSummaryGroup(
                 title: 'لم تُرسل أو تعذّر الفتح',
