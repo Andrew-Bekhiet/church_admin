@@ -83,13 +83,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
     switch (state) {
       case final MessageRunComposing composing:
-        emit(
-          MessageRunComposing(
-            recipients: composing.recipients,
-            opensNextChatOnReturn: isEnabled,
-            canUseFallbackChannel: composing.canUseFallbackChannel,
-          ),
-        );
+        emit(composing.copyWith(opensNextChatOnReturn: isEnabled));
 
       case final MessageRunSending sending:
         emit(sending.copyWith(opensNextChatOnReturn: isEnabled));
