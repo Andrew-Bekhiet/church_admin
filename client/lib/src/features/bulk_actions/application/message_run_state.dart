@@ -232,19 +232,8 @@ final class MessageRunPassEnded extends MessageRunLoaded {
         canUseFallbackChannel: canUseFallbackChannel,
       );
 
-  MessageRunPassEnded withPhonesFrom(Iterable<Person> fetched) {
-    final fetchedById = {for (final person in fetched) person.id: person};
-
-    return copyWith(
-      recipients: [
-        for (final recipient in recipients)
-          if (fetchedById[recipient.person.id] case final fetchedPerson?)
-            recipient.withPhonesOf(fetchedPerson)
-          else
-            recipient,
-      ],
-    );
-  }
+  MessageRunPassEnded withPhonesFrom(Iterable<Person> fetched) =>
+      copyWith(recipients: recipients.withPhonesFrom(fetched));
 
   MessageRunPassEnded withNotSentOrOpenFailedOnFallback() => copyWith(
     recipients: [

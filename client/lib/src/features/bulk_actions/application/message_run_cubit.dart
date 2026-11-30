@@ -50,22 +50,9 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       );
       if (isClosed) return;
 
-      final fetchedById = {
-        for (final person in fetched) person.id: person,
-      };
-
       emit(
         MessageRunComposing(
-          recipients: _persons.map(
-            (person) {
-              final recipient = Recipient.of(person);
-              final fetchedPerson = fetchedById[person.id];
-
-              return fetchedPerson == null
-                  ? recipient
-                  : recipient.withPhonesOf(fetchedPerson);
-            },
-          ).toList(),
+          recipients: _persons.map(Recipient.of).withPhonesFrom(fetched),
           opensNextChatOnReturn: false,
           canUseFallbackChannel: canUseFallbackChannel,
         ),
