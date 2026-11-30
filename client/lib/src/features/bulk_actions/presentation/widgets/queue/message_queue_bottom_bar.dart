@@ -35,27 +35,42 @@ class MessageQueueBottomBar extends StatelessWidget {
     final primaryStyle = theme.primaryContainerFilledButtonStyle.copyWith(
       minimumSize: const WidgetStatePropertyAll(_buttonMinimumSize),
     );
-    final nextRecipient = state.remainingAfterCurrent.firstOrNull;
     final isRetry = state.chatState == CurrentChatState.failedToOpen;
+    final countdownFirstName = switch (state.chatState) {
+      CurrentChatState.unopened ||
+      CurrentChatState.failedToOpen => state.current.firstName,
+      CurrentChatState.open =>
+        state.remainingAfterCurrent.firstOrNull?.firstName,
+    };
 
     return MessageRunBottomBar(
-      child: switch (state.chatState) {
-        CurrentChatState.unopened || CurrentChatState.failedToOpen => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            if (state.secondsBeforeNextChat case final seconds?)
-              NextChatCountdownStrip(
-                key: MessageQueueBottomBarKeys.countdown,
-                secondsLeft: seconds,
-                nextFirstName: state.current.firstName,
-                nextChatDelay: nextChatDelay,
-                onCancel: onCancelNextChatCountdown,
-              ),
-            Row(
-              spacing: 10,
-              children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 10,
+        children: [
+          if (state.chatState == CurrentChatState.open)
+            Text(
+              'هل أرسلتَ الرسالة إلى ${state.current.firstName}؟',
+              key: MessageQueueBottomBarKeys.sentQuestion,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall,
+            ),
+          if ((state.secondsBeforeNextChat, countdownFirstName) case (
+            final seconds?,
+            final firstName?,
+          ))
+            NextChatCountdownStrip(
+              key: MessageQueueBottomBarKeys.countdown,
+              secondsLeft: seconds,
+              nextFirstName: firstName,
+              nextChatDelay: nextChatDelay,
+              onCancel: onCancelNextChatCountdown,
+            ),
+          Row(
+            spacing: 10,
+            children: switch (state.chatState) {
+              CurrentChatState.unopened || CurrentChatState.failedToOpen => [
                 Expanded(
                   child: FilledButton.icon(
                     key: MessageQueueBottomBarKeys.openChatButton,
@@ -75,35 +90,8 @@ class MessageQueueBottomBar extends StatelessWidget {
                   child: const Text('تخطَّ'),
                 ),
               ],
-            ),
-          ],
-        ),
 
-        CurrentChatState.open => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            Text(
-              'هل أرسلتَ الرسالة إلى ${state.current.firstName}؟',
-              key: MessageQueueBottomBarKeys.sentQuestion,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleSmall,
-            ),
-            if ((state.secondsBeforeNextChat, nextRecipient) case (
-              final seconds?,
-              final next?,
-            ))
-              NextChatCountdownStrip(
-                key: MessageQueueBottomBarKeys.countdown,
-                secondsLeft: seconds,
-                nextFirstName: next.firstName,
-                nextChatDelay: nextChatDelay,
-                onCancel: onCancelNextChatCountdown,
-              ),
-            Row(
-              spacing: 10,
-              children: [
+              CurrentChatState.open => [
                 Expanded(
                   child: FilledButton.icon(
                     key: MessageQueueBottomBarKeys.confirmSentButton,
@@ -125,10 +113,10 @@ class MessageQueueBottomBar extends StatelessWidget {
                   child: const Text('لم تُرسل'),
                 ),
               ],
-            ),
-          ],
-        ),
-      },
+            },
+          ),
+        ],
+      ),
     );
   }
 }
