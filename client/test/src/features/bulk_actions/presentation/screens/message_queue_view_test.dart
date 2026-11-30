@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import 'send_message_screen_harness.dart';
 
@@ -53,4 +54,37 @@ void main() {
       },
     );
   }
+
+  testWidgets('the notice that a chat could not open shows only after it '
+      'failed to open', (tester) async {
+    when(
+      () =>
+          harness.launcher.launchWhatsappChat(any(), text: any(named: 'text')),
+    ).thenAnswer((_) async => false);
+    final mina = Person(
+      id: 'p1',
+      name: 'مينا',
+      contacts: const [PhoneContact(id: 'c1', phone: '01000000001')],
+    );
+    harness.personsDAO.personsWithPhoneContacts = [mina];
+    await harness.open(tester, persons: {mina});
+    await tester.ensureVisible(find.byKey(MessageComposeViewKeys.startButton));
+    await tester.tap(find.byKey(MessageComposeViewKeys.startButton));
+    await tester.pumpAndSettle();
+    final noticesBeforeOpening = find
+        .byKey(OpenFailedNoticeKeys.self)
+        .evaluate()
+        .length;
+
+    await tester.tap(find.byKey(MessageQueueBottomBarKeys.openChatButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      [
+        noticesBeforeOpening,
+        find.byKey(OpenFailedNoticeKeys.self).evaluate().length,
+      ],
+      [0, 1],
+    );
+  });
 }

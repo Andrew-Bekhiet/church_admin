@@ -85,7 +85,7 @@ void main() {
 
     expect(
       find.descendant(
-        of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
+        of: find.byKey(OpenFailedNoticeKeys.self),
         matching: find.text(const SmsChannelLabels().openFailedTitle),
       ),
       findsOneWidget,

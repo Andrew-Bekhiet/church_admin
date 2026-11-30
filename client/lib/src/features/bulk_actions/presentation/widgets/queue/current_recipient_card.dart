@@ -5,11 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class CurrentRecipientCard extends StatelessWidget {
   final Recipient recipient;
   final CurrentChatState chatState;
-  final String openFailedTitle;
-  final String openFailedReason;
-  final String? sendInsteadLabel;
-  final Widget? sendInsteadIcon;
-  final VoidCallback onSendInstead;
+  final Widget? openFailedNotice;
   final ValueChanged<String> onEditMessage;
   final ValueChanged<PhoneContact> onSelectPhone;
   final VoidCallback onCancelNextChatCountdown;
@@ -17,11 +13,7 @@ class CurrentRecipientCard extends StatelessWidget {
   const CurrentRecipientCard({
     required this.recipient,
     required this.chatState,
-    required this.openFailedTitle,
-    required this.openFailedReason,
-    required this.sendInsteadLabel,
-    required this.sendInsteadIcon,
-    required this.onSendInstead,
+    required this.openFailedNotice,
     required this.onEditMessage,
     required this.onSelectPhone,
     required this.onCancelNextChatCountdown,
@@ -109,65 +101,7 @@ class CurrentRecipientCard extends StatelessWidget {
               onSelectPhone: onSelectPhone,
               onCancelNextChatCountdown: onCancelNextChatCountdown,
             ),
-            if (chatState == CurrentChatState.failedToOpen)
-              DecoratedBox(
-                key: CurrentRecipientCardKeys.failedToOpen,
-                decoration: ShapeDecoration(
-                  color: colorScheme.errorContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 10,
-                    children: [
-                      Icon(Symbols.error, color: colorScheme.onErrorContainer),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              openFailedTitle,
-                              style: textTheme.titleSmall?.copyWith(
-                                color: colorScheme.onErrorContainer,
-                              ),
-                            ),
-                            Text(
-                              '$openFailedReason سنسجّله «تعذّر الفتح» حتى لو '
-                              'تخطيته.',
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onErrorContainer,
-                              ),
-                            ),
-                            if (sendInsteadLabel case final sendInsteadLabel?)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  top: 10,
-                                ),
-                                child: FilledButton.icon(
-                                  key: CurrentRecipientCardKeys
-                                      .sendInsteadButton,
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: colorScheme.surface,
-                                    foregroundColor:
-                                        colorScheme.onErrorContainer,
-                                  ),
-                                  icon: sendInsteadIcon,
-                                  label: Text(sendInsteadLabel),
-                                  onPressed: onSendInstead,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            ?openFailedNotice,
           ],
         ),
       ),
@@ -180,13 +114,5 @@ abstract final class CurrentRecipientCardKeys extends WidgetKeys {
   static const Key chatOpened = ValueKey((
     CurrentRecipientCardKeys,
     #chatOpened,
-  ));
-  static const Key failedToOpen = ValueKey((
-    CurrentRecipientCardKeys,
-    #failedToOpen,
-  ));
-  static const Key sendInsteadButton = ValueKey((
-    CurrentRecipientCardKeys,
-    #sendInsteadButton,
   ));
 }
