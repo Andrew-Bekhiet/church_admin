@@ -230,5 +230,33 @@ void main() {
         () => fixture.launcher.launchSMSChat(any(), text: any(named: 'text')),
       ),
     );
+
+    blocTest<MessageRunCubit, MessageRunState>(
+      'is ignored while a WhatsApp retry is still opening',
+      build: () =>
+          fixture.buildCubit(fallbackChannel: fixture.androidSmsChannel),
+      seed: () => fixture.sendingTemplateTo(
+        recipients: [
+          fixture.recipientOf(mark, [markPhone]),
+        ],
+        canUseFallbackChannel: true,
+      ),
+      act: (cubit) async {
+        fixture.stubWhatsappLaunch(() async => false);
+        await cubit.openCurrentChat();
+        final retry = fixture.holdWhatsappLaunches();
+        final retrying = cubit.openCurrentChat();
+
+        await cubit.moveCurrentToFallbackAndOpenChat();
+        retry.complete(true);
+        await retrying;
+      },
+      verify: (cubit) => expect(
+        MessageRunCubitFixture.sendingStateOf(
+          cubit,
+        ).current.usesFallbackChannel,
+        isFalse,
+      ),
+    );
   });
 }

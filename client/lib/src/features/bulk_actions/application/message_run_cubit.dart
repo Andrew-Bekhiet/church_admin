@@ -184,6 +184,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   Future<void> moveCurrentToFallbackAndOpenChat() async {
+    if (_chatBeingOpened != null) return;
     if (state
         case MessageRunSending(
               canUseFallbackChannel: true,
