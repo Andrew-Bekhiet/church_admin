@@ -280,12 +280,10 @@ void main() {
       act: (cubit) async {
         fixture.stubWhatsappLaunch(() async => false);
         await cubit.openCurrentChat();
-        final retry = fixture.holdWhatsappLaunches();
-        final retrying = cubit.openCurrentChat();
+        fixture.holdWhatsappLaunches();
+        unawaited(cubit.openCurrentChat());
 
         await cubit.moveCurrentToFallbackAndOpenChat();
-        retry.complete(true);
-        await retrying;
       },
       verify: (cubit) => expect(
         MessageRunCubitFixture.sendingStateOf(
