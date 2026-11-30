@@ -52,31 +52,24 @@ class MessageSummaryView extends StatelessWidget {
                 },
                 rows: [
                   for (final recipient in notSentOrOpenFailed)
-                    ListTile(
+                    MessageSummaryRow(
                       key: MessageSummaryViewKeys.notSentOrOpenFailedFor(
                         recipient.person,
                       ),
-                      leading: ImageObjectWidget(
-                        recipient.person,
-                        size: 40,
-                      ),
-                      title: Text(recipient.person.name),
-                      subtitle: recipient.status == RecipientStatus.openFailed
-                          ? Text(
-                              labels.of(recipient).openFailedTitle,
-                              key: MessageSummaryViewKeys.openFailedFor(
+                      person: recipient.person,
+                      subtitle: Text(
+                        recipient.status == RecipientStatus.openFailed
+                            ? labels.of(recipient).openFailedTitle
+                            : 'لم تُرسل',
+                        key: recipient.status == RecipientStatus.openFailed
+                            ? MessageSummaryViewKeys.openFailedFor(
                                 recipient.person,
-                              ),
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.error,
-                              ),
-                            )
-                          : Text(
-                              'لم تُرسل',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.error,
-                              ),
-                            ),
+                              )
+                            : null,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.error,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -86,13 +79,7 @@ class MessageSummaryView extends StatelessWidget {
                 dotColor: RecipientStatus.skipped.colorIn(colorScheme),
                 rows: [
                   for (final recipient in state.skipped)
-                    ListTile(
-                      leading: ImageObjectWidget(
-                        recipient.person,
-                        size: 40,
-                      ),
-                      title: Text(recipient.person.name),
-                    ),
+                    MessageSummaryRow(person: recipient.person),
                 ],
               ),
               MessageSummaryGroup(
@@ -111,13 +98,7 @@ class MessageSummaryView extends StatelessWidget {
                 ),
                 rows: [
                   for (final recipient in remaining)
-                    ListTile(
-                      leading: ImageObjectWidget(
-                        recipient.person,
-                        size: 40,
-                      ),
-                      title: Text(recipient.person.name),
-                    ),
+                    MessageSummaryRow(person: recipient.person),
                 ],
               ),
               MessageSummaryGroup(
@@ -126,15 +107,11 @@ class MessageSummaryView extends StatelessWidget {
                 dotColor: RecipientStatus.pending.colorIn(colorScheme),
                 rows: [
                   for (final recipient in state.withoutPhone)
-                    ListTile(
+                    MessageSummaryRow(
                       key: MessageSummaryViewKeys.withoutPhoneFor(
                         recipient.person,
                       ),
-                      leading: ImageObjectWidget(
-                        recipient.person,
-                        size: 40,
-                      ),
-                      title: Text(recipient.person.name),
+                      person: recipient.person,
                       trailing: TextButton.icon(
                         key: MessageSummaryViewKeys.addPhoneFor(
                           recipient.person,
@@ -163,13 +140,9 @@ class MessageSummaryView extends StatelessWidget {
                 isFoldable: !state.hasRemaining,
                 rows: [
                   for (final recipient in state.sent)
-                    ListTile(
+                    MessageSummaryRow(
                       key: MessageSummaryViewKeys.sentFor(recipient.person),
-                      leading: ImageObjectWidget(
-                        recipient.person,
-                        size: 40,
-                      ),
-                      title: Text(recipient.person.name),
+                      person: recipient.person,
                       subtitle: switch ((
                         recipient.usesFallbackChannel,
                         labels.of(recipient).reachedByLabel,
