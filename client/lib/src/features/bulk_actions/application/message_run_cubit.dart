@@ -10,6 +10,11 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   final PersonsDAO _personsDAO;
   final MessageChannel _channel;
   final MessageChannel? _fallbackChannel;
+  late final MessageRunChannels _channels = MessageRunChannels(
+    main: _channel,
+    fallback: _fallbackChannel,
+    logException: _logException,
+  );
   final AnalyticsService _analyticsService;
   final LoggingService _loggingService;
   final UserPreferencesService _userPreferencesService;
@@ -35,8 +40,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
   Future<void> load() async {
     emit(const MessageRunLoading());
-    final canUseFallbackChannel =
-        await _isFallbackChannelAvailableLoggingErrors();
+    final canUseFallbackChannel = await _channels.canUseFallbackLoggingErrors();
 
     try {
       final fetched = await _personsDAO.personsPhoneContacts(
@@ -153,18 +157,14 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
       final launchedMessage = sending.current.message;
       final launchedOnFallbackChannel = sending.current.usesFallbackChannel;
-      final channel = switch ((launchedOnFallbackChannel, _fallbackChannel)) {
-        (true, final fallbackChannel?) => fallbackChannel,
-        _ => _channel,
-      };
       final ChatOutcome result;
 
       _chatBeingOpened = chat;
       try {
-        result = await _tryOpenChatLoggingErrors(
-          channel,
+        result = await _channels.tryOpenChatLoggingErrors(
           selectedPhone,
           launchedMessage,
+          onFallback: launchedOnFallbackChannel,
         );
       } finally {
         if (_chatBeingOpened == chat) _chatBeingOpened = null;
@@ -355,30 +355,6 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       ),
     ),
   );
-
-  Future<bool> _isFallbackChannelAvailableLoggingErrors() async {
-    try {
-      return await _fallbackChannel?.canSendFromThisDevice() ?? false;
-    } on Exception catch (error, stackTrace) {
-      _logException(error, stackTrace);
-
-      return false;
-    }
-  }
-
-  Future<ChatOutcome> _tryOpenChatLoggingErrors(
-    MessageChannel channel,
-    PhoneContact contact,
-    String message,
-  ) async {
-    try {
-      return await channel.openChat(contact, message);
-    } on Exception catch (error, stackTrace) {
-      _logException(error, stackTrace);
-
-      return ChatOutcome.failedToOpen;
-    }
-  }
 
   @override
   Future<void> close() {
