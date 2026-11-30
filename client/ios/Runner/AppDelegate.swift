@@ -128,6 +128,10 @@ final class SmsComposer: NSObject, SmsComposerApi, MFMessageComposeViewControlle
     }
   }
 
+  func canSendSms() async throws -> Bool {
+    MFMessageComposeViewController.canSendText()
+  }
+
   func messageComposeViewController(
     _ controller: MFMessageComposeViewController,
     didFinishWith result: MessageComposeResult

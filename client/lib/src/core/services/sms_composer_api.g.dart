@@ -99,4 +99,22 @@ class SmsComposerApi {
     );
     return pigeonVar_replyValue! as SmsComposeResult;
   }
+
+  Future<bool> canSendSms() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.church_admin.SmsComposerApi.canSendSms$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
 }
