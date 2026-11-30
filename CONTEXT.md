@@ -113,6 +113,10 @@ One walk over the recipients still pending in a run. Starting the run and resumi
 The app a message is handed to for sending: WhatsApp or SMS.
 _Avoid_: Method, provider
 
+**Fallback channel**:
+SMS, offered in a WhatsApp run to reach a recipient whose WhatsApp chat could not be opened, where the device can send texts. The recipient stays on it until another of their numbers is picked, which goes back to WhatsApp.
+_Avoid_: Backup, second channel
+
 **Message template**:
 Text with placeholders for person fields, written once per run and remembered for the next run.
 

@@ -49,7 +49,8 @@ void main() {
         child: BlocProvider<MessageRunCubit>(
           create: (_) => _MockMessageRunCubit(),
           child: MessageSummaryView(
-            openFailedTitle: 'تعذّر فتح واتساب',
+            action: const SendWhatsappMessageBulkAction(),
+            fallbackAction: null,
             state: MessageRunPassEnded(
               recipients: recipients,
               opensNextChatOnReturn: false,

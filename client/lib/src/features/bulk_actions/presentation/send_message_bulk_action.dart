@@ -8,6 +8,12 @@ abstract class SendMessageBulkAction extends BulkAction<Person> {
 
   String get openFailedReason;
 
+  String get sendInsteadLabel;
+
+  String get reachedByLabel;
+
+  SendMessageBulkAction? get fallback;
+
   const SendMessageBulkAction();
 
   MessageChannel createChannel();
