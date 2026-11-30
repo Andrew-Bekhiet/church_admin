@@ -25,6 +25,7 @@ final class MessageRunLoadFailure extends MessageRunState {
 sealed class MessageRunLoaded extends MessageRunState {
   final List<Recipient> recipients;
   final bool opensNextChatOnReturn;
+  final bool canUseFallbackChannel;
 
   Iterable<Recipient> get withPhone =>
       recipients.where((recipient) => recipient.hasPhone);
@@ -43,11 +44,16 @@ sealed class MessageRunLoaded extends MessageRunState {
       recipients.where((recipient) => recipient.status == RecipientStatus.sent);
 
   @override
-  List<Object?> get props => [recipients, opensNextChatOnReturn];
+  List<Object?> get props => [
+    recipients,
+    opensNextChatOnReturn,
+    canUseFallbackChannel,
+  ];
 
   const MessageRunLoaded({
     required this.recipients,
     required this.opensNextChatOnReturn,
+    required this.canUseFallbackChannel,
   });
 
   MessageRunLoaded firstRemainingOrPassEnded({required bool isResumedPass}) =>
@@ -60,6 +66,7 @@ sealed class MessageRunLoaded extends MessageRunState {
         currentIndex: 0,
         isResumedPass: isResumedPass,
         opensNextChatOnReturn: opensNextChatOnReturn,
+        canUseFallbackChannel: canUseFallbackChannel,
       ).nextRemainingOrPassEnded();
 }
 
@@ -67,6 +74,7 @@ final class MessageRunComposing extends MessageRunLoaded {
   const MessageRunComposing({
     required super.recipients,
     required super.opensNextChatOnReturn,
+    required super.canUseFallbackChannel,
   });
 
   MessageRunComposing withMessagesFrom(MessageTemplate template) =>
@@ -76,6 +84,7 @@ final class MessageRunComposing extends MessageRunLoaded {
             recipient.withMessageFrom(template),
         ],
         opensNextChatOnReturn: opensNextChatOnReturn,
+        canUseFallbackChannel: canUseFallbackChannel,
       );
 }
 
@@ -113,6 +122,7 @@ final class MessageRunSending extends MessageRunLoaded {
     required this.currentIndex,
     required super.recipients,
     required super.opensNextChatOnReturn,
+    required super.canUseFallbackChannel,
     this.isResumedPass = false,
     this.chatState = CurrentChatState.unopened,
     this.secondsBeforeNextChat,
@@ -130,6 +140,7 @@ final class MessageRunSending extends MessageRunLoaded {
     isResumedPass: isResumedPass,
     currentIndex: currentIndex ?? this.currentIndex,
     opensNextChatOnReturn: opensNextChatOnReturn ?? this.opensNextChatOnReturn,
+    canUseFallbackChannel: canUseFallbackChannel,
     chatState: chatState ?? this.chatState,
     secondsBeforeNextChat: secondsBeforeNextChat != null
         ? secondsBeforeNextChat()
@@ -186,6 +197,7 @@ final class MessageRunSending extends MessageRunLoaded {
   MessageRunPassEnded asPassEnded() => MessageRunPassEnded(
     recipients: recipients,
     opensNextChatOnReturn: opensNextChatOnReturn,
+    canUseFallbackChannel: canUseFallbackChannel,
   );
 }
 
@@ -204,6 +216,7 @@ final class MessageRunPassEnded extends MessageRunLoaded {
   const MessageRunPassEnded({
     required super.recipients,
     required super.opensNextChatOnReturn,
+    required super.canUseFallbackChannel,
   });
 
   MessageRunPassEnded withPhonesFrom(Iterable<Person> fetched) {
@@ -218,6 +231,7 @@ final class MessageRunPassEnded extends MessageRunLoaded {
             recipient,
       ],
       opensNextChatOnReturn: opensNextChatOnReturn,
+      canUseFallbackChannel: canUseFallbackChannel,
     );
   }
 
@@ -230,5 +244,6 @@ final class MessageRunPassEnded extends MessageRunLoaded {
         )
         .toList(),
     opensNextChatOnReturn: opensNextChatOnReturn,
+    canUseFallbackChannel: canUseFallbackChannel,
   );
 }

@@ -147,6 +147,7 @@ void main() {
         fixture.recipientOf(mina, [minaPhone]),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) => cubit.saveTextAndStart(fixture.template),
     verify: (cubit) => expect(
@@ -164,6 +165,7 @@ void main() {
         fixture.recipientOf(mina, [minaPhone]),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ),
     act: (cubit) => cubit
       ..saveTextAndStart(fixture.template)

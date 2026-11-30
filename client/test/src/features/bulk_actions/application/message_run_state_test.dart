@@ -15,6 +15,7 @@ void main() {
         recipientOf('john', [phone]),
       ],
       opensNextChatOnReturn: false,
+      canUseFallbackChannel: false,
     ).firstRemainingOrPassEnded(isResumedPass: true) as MessageRunSending;
     final secondInPass =
         firstInPass

@@ -84,6 +84,17 @@ class MessageRunCubitFixture {
     platform: const CurrentPlatformService(PlatformValue.ios),
   );
 
+  SmsMessageChannel get androidSmsChannel => SmsMessageChannel(
+    launcherService: launcher,
+    phoneNumberService: phoneNumbers,
+    smsComposerApi: smsComposer,
+    platform: const CurrentPlatformService(PlatformValue.android),
+  );
+
+  void stubSmsLaunch({required bool isLaunched}) => when(
+    () => launcher.launchSMSChat(any(), text: any(named: 'text')),
+  ).thenAnswer((_) async => isLaunched);
+
   void stubSmsCompose(SmsComposeResult result) => when(
     () => smsComposer.composeSms(any(), any()),
   ).thenAnswer((_) async => result);
@@ -91,6 +102,7 @@ class MessageRunCubitFixture {
   MessageRunCubit buildCubit({
     Set<Person> persons = const {},
     MessageChannel? channel,
+    MessageChannel? fallbackChannel,
   }) => MessageRunCubit(
     persons: persons,
     personsDAO: personsDAO,
@@ -100,6 +112,7 @@ class MessageRunCubitFixture {
           launcherService: launcher,
           phoneNumberService: phoneNumbers,
         ),
+    fallbackChannel: fallbackChannel,
     analyticsService: AnalyticsService([analytics], FakeLoggingService()),
     loggingService: logging,
     userPreferencesService: userPreferences,
@@ -109,10 +122,12 @@ class MessageRunCubitFixture {
     required List<Recipient> recipients,
     int currentIndex = 0,
     bool opensNextChatOnReturn = false,
+    bool canUseFallbackChannel = false,
   }) =>
       (MessageRunComposing(
                     recipients: recipients,
                     opensNextChatOnReturn: opensNextChatOnReturn,
+                    canUseFallbackChannel: canUseFallbackChannel,
                   )
                   .withMessagesFrom(template)
                   .firstRemainingOrPassEnded(isResumedPass: false)

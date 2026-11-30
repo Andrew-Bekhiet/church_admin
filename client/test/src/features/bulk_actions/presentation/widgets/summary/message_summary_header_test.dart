@@ -25,6 +25,7 @@ void main() {
           state: MessageRunPassEnded(
             recipients: recipients,
             opensNextChatOnReturn: false,
+            canUseFallbackChannel: false,
           ),
         ),
       ),

@@ -9,6 +9,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   final Set<Person> _persons;
   final PersonsDAO _personsDAO;
   final MessageChannel _channel;
+  final MessageChannel? _fallbackChannel;
   final AnalyticsService _analyticsService;
   final LoggingService _loggingService;
   final UserPreferencesService _userPreferencesService;
@@ -29,10 +30,12 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     required this._analyticsService,
     required this._loggingService,
     required this._userPreferencesService,
+    this._fallbackChannel,
   }) : super(const MessageRunLoading());
 
   Future<void> load() async {
     emit(const MessageRunLoading());
+    final canUseFallbackChannel = await _isFallbackChannelAvailable();
 
     try {
       final fetched = await _personsDAO.personsPhoneContacts(
@@ -57,6 +60,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
             },
           ).toList(),
           opensNextChatOnReturn: false,
+          canUseFallbackChannel: canUseFallbackChannel,
         ),
       );
     } on Exception catch (error, stackTrace) {
@@ -76,6 +80,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
           MessageRunComposing(
             recipients: composing.recipients,
             opensNextChatOnReturn: isEnabled,
+            canUseFallbackChannel: composing.canUseFallbackChannel,
           ),
         );
 
@@ -113,7 +118,12 @@ class MessageRunCubit extends Cubit<MessageRunState> {
             final sending) {
       emit(
         sending
-            .withCurrent(sending.current.copyWith(selectedPhone: contact))
+            .withCurrent(
+              sending.current.copyWith(
+                selectedPhone: contact,
+                usesFallbackChannel: false,
+              ),
+            )
             .copyWith(chatState: CurrentChatState.unopened),
       );
     }
@@ -141,11 +151,19 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       if (_chatBeingOpened == chat) return;
 
       final launchedMessage = sending.current.message;
+      final channel = switch ((
+        sending.current.usesFallbackChannel,
+        _fallbackChannel,
+      )) {
+        (true, final fallbackChannel?) => fallbackChannel,
+        _ => _channel,
+      };
       final ChatOutcome result;
 
       _chatBeingOpened = chat;
       try {
         result = await _tryOpenChatLoggingErrors(
+          channel,
           selectedPhone,
           launchedMessage,
         );
@@ -161,6 +179,22 @@ class MessageRunCubit extends Cubit<MessageRunState> {
         emit(afterOutcome);
         _maybeStartNextChatCountdownAfterSend(result, afterOutcome);
       }
+    }
+  }
+
+  Future<void> openCurrentChatOnFallback() async {
+    if (state
+        case MessageRunSending(
+              canUseFallbackChannel: true,
+              chatState: != CurrentChatState.open,
+            ) &&
+            final sending) {
+      emit(
+        sending.withCurrent(
+          sending.current.copyWith(usesFallbackChannel: true),
+        ),
+      );
+      await openCurrentChat();
     }
   }
 
@@ -321,12 +355,23 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     ),
   );
 
+  Future<bool> _isFallbackChannelAvailable() async {
+    try {
+      return await _fallbackChannel?.isAvailable() ?? false;
+    } on Exception catch (error, stackTrace) {
+      _logException(error, stackTrace);
+
+      return false;
+    }
+  }
+
   Future<ChatOutcome> _tryOpenChatLoggingErrors(
+    MessageChannel channel,
     PhoneContact contact,
     String message,
   ) async {
     try {
-      return await _channel.openChat(contact, message);
+      return await channel.openChat(contact, message);
     } on Exception catch (error, stackTrace) {
       _logException(error, stackTrace);
 

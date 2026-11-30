@@ -109,4 +109,35 @@ void main() {
       expect(result, ChatOutcome.notSent);
     });
   });
+
+  group('availability', () {
+    test('is available on Android without asking the system sheet', () async {
+      final isAvailable = await channelOn(PlatformValue.android).isAvailable();
+
+      expect(isAvailable, isTrue);
+      verifyNever(() => composer.canSendSms());
+    });
+
+    test('is available on iOS when the device can send texts', () async {
+      when(() => composer.canSendSms()).thenAnswer((_) async => true);
+
+      final isAvailable = await channelOn(PlatformValue.ios).isAvailable();
+
+      expect(isAvailable, isTrue);
+    });
+
+    test('is unavailable on iOS when the device cannot send texts', () async {
+      when(() => composer.canSendSms()).thenAnswer((_) async => false);
+
+      final isAvailable = await channelOn(PlatformValue.ios).isAvailable();
+
+      expect(isAvailable, isFalse);
+    });
+
+    test('is unavailable on the web', () async {
+      final isAvailable = await channelOn(PlatformValue.web).isAvailable();
+
+      expect(isAvailable, isFalse);
+    });
+  });
 }

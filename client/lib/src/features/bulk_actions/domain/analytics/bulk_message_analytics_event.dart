@@ -23,6 +23,9 @@ final class BulkMessageRunFinish extends BulkMessageAnalyticsEvent {
     },
     'recipient_count': run.recipients.length,
     'sent_count': run.sent.length,
+    'sms_fallback_sent_count': run.sent
+        .where((recipient) => recipient.usesFallbackChannel)
+        .length,
     'not_sent_count': _countOf(RecipientStatus.notSent),
     'open_failed_count': _countOf(RecipientStatus.openFailed),
     'skipped_count': run.skipped.length,
