@@ -203,4 +203,58 @@ void main() {
     );
     expect(reachedBy.data, smsLabels.reachedByLabel);
   });
+
+  testWidgets(
+    'sending SMS from the summary starts a pass over the unreached on SMS',
+    (tester) async {
+      stubWhatsappLaunch(isLaunched: false);
+      harness.personsDAO.personsWithPhoneContacts = [
+        mina.copyWith(contacts: const [minaPhone]),
+      ];
+      await harness.open(
+        tester,
+        persons: {mina},
+        action: whatsappWithSmsFallback,
+      );
+      await start(tester);
+      await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
+      await tapAndSettle(tester, MessageQueueBottomBarKeys.skipButton);
+
+      await tapAndSettle(tester, MessageSummaryViewKeys.retryOnFallbackButton);
+
+      expect(
+        find.descendant(
+          of: find.byKey(MessageQueueBottomBarKeys.openChatButton),
+          matching: find.text(smsLabels.openChatLabel),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('the summary offers no SMS where the device cannot send one', (
+    tester,
+  ) async {
+    stubWhatsappLaunch(isLaunched: false);
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: const [minaPhone]),
+    ];
+    await harness.open(
+      tester,
+      persons: {mina},
+      action: whatsappWithoutUsableFallback,
+    );
+    await start(tester);
+    await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
+    await tapAndSettle(tester, MessageQueueBottomBarKeys.skipButton);
+
+    expect(
+      find.byKey(MessageSummaryViewKeys.notSentOrOpenFailedFor(mina)),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(MessageSummaryViewKeys.retryOnFallbackButton),
+      findsNothing,
+    );
+  });
 }

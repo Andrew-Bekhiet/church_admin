@@ -21,6 +21,8 @@ sealed class MessageChannelLabels {
     WhatsappMessageChannel() => const WhatsappChannelLabels(),
     SmsMessageChannel() => const SmsChannelLabels(),
   };
+
+  String? retryAllLabel(int count);
 }
 
 final class WhatsappChannelLabels extends MessageChannelLabels {
@@ -44,6 +46,9 @@ final class WhatsappChannelLabels extends MessageChannelLabels {
   String? get reachedByLabel => null;
 
   const WhatsappChannelLabels();
+
+  @override
+  String? retryAllLabel(int count) => null;
 }
 
 final class SmsChannelLabels extends MessageChannelLabels {
@@ -67,4 +72,8 @@ final class SmsChannelLabels extends MessageChannelLabels {
   String get reachedByLabel => 'برسالة نصية';
 
   const SmsChannelLabels();
+
+  @override
+  String retryAllLabel(int count) =>
+      'أرسل رسالة نصية لـ${count.inArabicDigits}';
 }

@@ -21,6 +21,8 @@ class MessageSummaryView extends StatelessWidget {
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final remaining = state.remaining.toList();
+    final notSentOrOpenFailed = state.notSentOrOpenFailed.toList();
+    final retryLabels = state.canUseFallbackChannel ? labels.fallback : null;
     final cubit = context.read<MessageRunCubit>();
 
     return Scaffold(
@@ -35,8 +37,20 @@ class MessageSummaryView extends StatelessWidget {
                 title: 'لم تُرسل أو تعذّر الفتح',
                 titleKey: MessageSummaryViewKeys.notSentOrOpenFailedTitle,
                 dotColor: RecipientStatus.notSent.colorIn(colorScheme),
+                action: switch ((
+                  retryLabels,
+                  retryLabels?.retryAllLabel(notSentOrOpenFailed.length),
+                )) {
+                  (final retryLabels?, final label?) => FilledButton.tonalIcon(
+                    key: MessageSummaryViewKeys.retryOnFallbackButton,
+                    icon: retryLabels.icon,
+                    label: Text(label),
+                    onPressed: cubit.retryNotSentOrOpenFailedOnFallback,
+                  ),
+                  _ => null,
+                },
                 rows: [
-                  for (final recipient in state.notSentOrOpenFailed)
+                  for (final recipient in notSentOrOpenFailed)
                     ListTile(
                       key: MessageSummaryViewKeys.notSentOrOpenFailedFor(
                         recipient.person,
@@ -233,6 +247,10 @@ abstract final class MessageSummaryViewKeys extends WidgetKeys {
     #withoutPhoneTitle,
   ));
   static const Key sentTitle = ValueKey((MessageSummaryViewKeys, #sentTitle));
+  static const Key retryOnFallbackButton = ValueKey((
+    MessageSummaryViewKeys,
+    #retryOnFallbackButton,
+  ));
   static const Key resumeButton = ValueKey((
     MessageSummaryViewKeys,
     #resumeButton,
