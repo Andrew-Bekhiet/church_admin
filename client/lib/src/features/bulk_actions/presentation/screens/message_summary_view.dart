@@ -22,6 +22,8 @@ class MessageSummaryView extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final remaining = state.remaining.toList();
     final notSentOrOpenFailed = state.notSentOrOpenFailed.toList();
+    final skipped = state.skipped.toList();
+    final sent = state.sent.toList();
     final retryLabels = state.canUseFallbackChannel ? labels.fallback : null;
     final cubit = context.read<MessageRunCubit>();
 
@@ -32,7 +34,18 @@ class MessageSummaryView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              MessageSummaryHeader(state: state),
+              MessageSummaryHeader(
+                state: state,
+                barStatuses: [
+                  for (final recipient in [
+                    ...notSentOrOpenFailed,
+                    ...skipped,
+                    ...remaining,
+                    ...sent,
+                  ])
+                    if (recipient.hasPhone) recipient.status,
+                ],
+              ),
               MessageSummaryGroup(
                 title: 'لم تُرسل أو تعذّر الفتح',
                 titleKey: MessageSummaryViewKeys.notSentOrOpenFailedTitle,
@@ -78,7 +91,7 @@ class MessageSummaryView extends StatelessWidget {
                 titleKey: MessageSummaryViewKeys.skippedTitle,
                 dotColor: RecipientStatus.skipped.colorIn(colorScheme),
                 rows: [
-                  for (final recipient in state.skipped)
+                  for (final recipient in skipped)
                     MessageSummaryRow(person: recipient.person),
                 ],
               ),
@@ -139,7 +152,7 @@ class MessageSummaryView extends StatelessWidget {
                 dotColor: RecipientStatus.sent.colorIn(colorScheme),
                 isFoldable: !state.hasRemaining,
                 rows: [
-                  for (final recipient in state.sent)
+                  for (final recipient in sent)
                     MessageSummaryRow(
                       key: MessageSummaryViewKeys.sentFor(recipient.person),
                       person: recipient.person,

@@ -1,20 +1,16 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryHeader extends StatelessWidget {
-  static const List<RecipientStatus> _groupOrder = [
-    RecipientStatus.notSent,
-    RecipientStatus.openFailed,
-    RecipientStatus.skipped,
-    RecipientStatus.pending,
-    RecipientStatus.sent,
-  ];
-
   final MessageRunPassEnded state;
+  final List<RecipientStatus> barStatuses;
 
-  const MessageSummaryHeader({required this.state, super.key});
+  const MessageSummaryHeader({
+    required this.state,
+    required this.barStatuses,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -91,15 +87,7 @@ class MessageSummaryHeader extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 6),
-            child: RecipientStatusBar(
-              statuses: state.withPhone
-                  .map((recipient) => recipient.status)
-                  .sorted(
-                    (a, b) => _groupOrder
-                        .indexOf(a)
-                        .compareTo(_groupOrder.indexOf(b)),
-                  ),
-            ),
+            child: RecipientStatusBar(statuses: barStatuses),
           ),
           Text(
             key: MessageSummaryHeaderKeys.phoneCounts,
