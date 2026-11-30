@@ -20,6 +20,7 @@ void main() {
         isLocked: isLocked,
         showsHint: showsHint,
         onChanged: (_) {},
+        onCancelNextChatCountdown: () {},
       ),
     ),
   );
@@ -58,6 +59,7 @@ void main() {
                 onChanged: (message) => setState(
                   () => recipient = recipient.withCustomizedMessage(message),
                 ),
+                onCancelNextChatCountdown: () {},
               ),
               const Expanded(child: Material(key: elsewhereKey)),
             ],

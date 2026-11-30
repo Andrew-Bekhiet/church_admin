@@ -8,11 +8,13 @@ class RecipientPhoneTile extends StatelessWidget {
   final Recipient recipient;
   final CurrentChatState chatState;
   final ValueChanged<PhoneContact> onSelectPhone;
+  final VoidCallback onCancelNextChatCountdown;
 
   const RecipientPhoneTile({
     required this.recipient,
     required this.chatState,
     required this.onSelectPhone,
+    required this.onCancelNextChatCountdown,
     super.key,
   });
 
@@ -106,6 +108,7 @@ class RecipientPhoneTile extends StatelessWidget {
   }
 
   Future<void> _pickPhone(BuildContext context) async {
+    onCancelNextChatCountdown();
     final picked = await RecipientPhoneSheet.show(
       context,
       recipient: recipient,

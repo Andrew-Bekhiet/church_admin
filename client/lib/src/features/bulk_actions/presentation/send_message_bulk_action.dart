@@ -2,6 +2,12 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class SendMessageBulkAction extends BulkAction<Person> {
+  String get openChatLabel;
+
+  String get openFailedTitle;
+
+  String get openFailedReason;
+
   const SendMessageBulkAction();
 
   MessageChannel createChannel();

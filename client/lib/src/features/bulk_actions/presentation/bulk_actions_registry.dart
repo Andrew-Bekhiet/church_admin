@@ -6,6 +6,7 @@ class BulkActionsRegistry {
 
   static const BulkActionsRegistry standard = BulkActionsRegistry([
     SendWhatsappMessageBulkAction(),
+    SendSmsMessageBulkAction(),
   ]);
 
   final List<BulkAction> _actions;

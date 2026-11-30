@@ -11,11 +11,17 @@ class MessageQueueView extends StatelessWidget {
 
   final String title;
   final Widget channelIcon;
+  final String openChatLabel;
+  final String openFailedTitle;
+  final String openFailedReason;
   final MessageRunSending state;
 
   const MessageQueueView({
     required this.title,
     required this.channelIcon,
+    required this.openChatLabel,
+    required this.openFailedTitle,
+    required this.openFailedReason,
     required this.state,
     super.key,
   });
@@ -76,8 +82,11 @@ class MessageQueueView extends StatelessWidget {
               key: ValueKey(state.current.person.id),
               recipient: state.current,
               chatState: state.chatState,
+              openFailedTitle: openFailedTitle,
+              openFailedReason: openFailedReason,
               onEditMessage: cubit.editCurrentMessage,
               onSelectPhone: cubit.selectPhone,
+              onCancelNextChatCountdown: cubit.cancelNextChatCountdown,
             ),
             if (upNext.isNotEmpty)
               Padding(
@@ -107,6 +116,7 @@ class MessageQueueView extends StatelessWidget {
         bottomNavigationBar: MessageQueueBottomBar(
           state: state,
           channelIcon: channelIcon,
+          openChatLabel: openChatLabel,
           nextChatDelay: MessageRunCubit.nextChatDelay,
           onOpenChat: () => unawaited(cubit.openCurrentChat()),
           onSkip: cubit.skipCurrent,

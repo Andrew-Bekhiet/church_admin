@@ -9,6 +9,7 @@ import '../../../fakes/fake_persons_dao.dart';
 import '../../../fakes/mock_auth_bloc.dart';
 import '../../../fakes/mock_database_service.dart';
 import '../../../fakes/mock_launcher_service.dart';
+import '../../../fakes/mock_sms_composer_api.dart';
 import '../../../fakes/recording_analytics_provider.dart';
 
 class MessageRunCubitFixture {
@@ -26,6 +27,10 @@ class MessageRunCubitFixture {
     id: 'c3',
     phone: '01000000003',
   );
+  static const PhoneContact peterPhone = PhoneContact(
+    id: 'c4',
+    phone: '01000000004',
+  );
 
   static final Person mina = Person(id: 'p1', name: 'مينا');
   static final Person mark = Person(id: 'p2', name: 'مارك');
@@ -37,6 +42,7 @@ class MessageRunCubitFixture {
   );
   final FakePersonsDAO personsDAO = FakePersonsDAO();
   final MockLauncherService launcher = MockLauncherService();
+  final MockSmsComposerApi smsComposer = MockSmsComposerApi();
   final RecordingAnalyticsProvider analytics = RecordingAnalyticsProvider();
   final FakeLoggingService logging = FakeLoggingService();
   final UserPreferencesService userPreferences;
@@ -71,18 +77,33 @@ class MessageRunCubitFixture {
     return gate;
   }
 
-  MessageRunCubit buildCubit({Set<Person> persons = const {}}) =>
-      MessageRunCubit(
-        persons: persons,
-        personsDAO: personsDAO,
-        channel: WhatsappMessageChannel(
+  SmsMessageChannel get iosSmsChannel => SmsMessageChannel(
+    launcherService: launcher,
+    phoneNumberService: phoneNumbers,
+    smsComposerApi: smsComposer,
+    platform: const CurrentPlatformService(PlatformValue.ios),
+  );
+
+  void stubSmsCompose(SmsComposeResult result) => when(
+    () => smsComposer.composeSms(any(), any()),
+  ).thenAnswer((_) async => result);
+
+  MessageRunCubit buildCubit({
+    Set<Person> persons = const {},
+    MessageChannel? channel,
+  }) => MessageRunCubit(
+    persons: persons,
+    personsDAO: personsDAO,
+    channel:
+        channel ??
+        WhatsappMessageChannel(
           launcherService: launcher,
           phoneNumberService: phoneNumbers,
         ),
-        analyticsService: AnalyticsService([analytics], FakeLoggingService()),
-        loggingService: logging,
-        userPreferencesService: userPreferences,
-      );
+    analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+    loggingService: logging,
+    userPreferencesService: userPreferences,
+  );
 
   MessageRunSending sendingTemplateTo({
     required List<Recipient> recipients,

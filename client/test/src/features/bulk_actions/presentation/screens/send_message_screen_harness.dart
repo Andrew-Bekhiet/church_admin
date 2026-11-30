@@ -13,6 +13,7 @@ import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_launcher_service.dart';
+import '../../../../fakes/mock_sms_composer_api.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../utils.dart';
 
@@ -21,6 +22,7 @@ class SendMessageScreenHarness {
   static const double _phonePixelRatio = 2;
 
   final MockLauncherService launcher = MockLauncherService();
+  final MockSmsComposerApi smsComposer = MockSmsComposerApi();
   final FakePersonsDAO personsDAO = FakePersonsDAO();
   final RecordingAnalyticsProvider analytics = RecordingAnalyticsProvider();
   late final UserPreferencesService userPreferences;
@@ -28,6 +30,9 @@ class SendMessageScreenHarness {
   void install() {
     when(
       () => launcher.launchWhatsappChat(any(), text: any(named: 'text')),
+    ).thenAnswer((_) async => true);
+    when(
+      () => launcher.launchSMSChat(any(), text: any(named: 'text')),
     ).thenAnswer((_) async => true);
     final database = MockDatabaseService();
     when(() => database.persons).thenReturn(personsDAO);
@@ -42,6 +47,7 @@ class SendMessageScreenHarness {
       databaseServiceProvider.overrideWithValue(database),
       userPreferencesServiceProvider.overrideWithValue(userPreferences),
       launcherServiceProvider.overrideWithValue(launcher),
+      smsComposerApiProvider.overrideWithValue(smsComposer),
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
       analyticsServiceProvider.overrideWithValue(
         AnalyticsService([analytics], FakeLoggingService()),
@@ -58,7 +64,11 @@ class SendMessageScreenHarness {
     addTearDown(defaultTearDown);
   }
 
-  Future<void> open(WidgetTester tester, {required Set<Person> persons}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    required Set<Person> persons,
+    SendMessageBulkAction action = const SendWhatsappMessageBulkAction(),
+  }) async {
     tester.view
       ..physicalSize = _phoneSize
       ..devicePixelRatio = _phonePixelRatio;
@@ -71,7 +81,7 @@ class SendMessageScreenHarness {
           body: FilledButton(
             key: SendMessageScreenHarnessKeys.runAction,
             onPressed: () => unawaited(
-              const SendWhatsappMessageBulkAction().run(context, persons),
+              action.run(context, persons),
             ),
             child: const Text('run'),
           ),

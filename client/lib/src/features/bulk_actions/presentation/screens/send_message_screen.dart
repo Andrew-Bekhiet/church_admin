@@ -64,6 +64,9 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
           final MessageRunSending sending => MessageQueueView(
             title: widget.action.label,
             channelIcon: widget.action.icon,
+            openChatLabel: widget.action.openChatLabel,
+            openFailedTitle: widget.action.openFailedTitle,
+            openFailedReason: widget.action.openFailedReason,
             state: sending,
           ),
 
@@ -84,6 +87,7 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
           ),
 
           final MessageRunPassEnded passEnded => MessageSummaryView(
+            openFailedTitle: widget.action.openFailedTitle,
             state: passEnded,
           ),
         },

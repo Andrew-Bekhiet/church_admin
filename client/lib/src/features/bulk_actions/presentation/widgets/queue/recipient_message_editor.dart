@@ -7,12 +7,14 @@ class RecipientMessageEditor extends StatefulWidget {
   final bool isLocked;
   final bool showsHint;
   final ValueChanged<String> onChanged;
+  final VoidCallback onCancelNextChatCountdown;
 
   const RecipientMessageEditor({
     required this.recipient,
     required this.isLocked,
     required this.showsHint,
     required this.onChanged,
+    required this.onCancelNextChatCountdown,
     super.key,
   });
 
@@ -97,6 +99,7 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
   }
 
   void _startEditing() {
+    widget.onCancelNextChatCountdown();
     setState(() => _isEditing = true);
     _fieldFocus.requestFocus();
   }
