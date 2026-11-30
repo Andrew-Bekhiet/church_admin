@@ -69,8 +69,10 @@ void main() {
 
       unit.start();
       async.elapse(delay - oneSecond);
-
       expect(finishCount, 0);
+
+      async.elapse(oneSecond);
+      expect(finishCount, 1);
     });
   });
 }
