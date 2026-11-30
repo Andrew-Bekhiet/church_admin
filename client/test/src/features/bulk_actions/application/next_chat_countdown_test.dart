@@ -20,13 +20,14 @@ void main() {
     finishCount = 0;
   });
 
-  test('counts the seconds left down one at a time', () {
+  test('reports the whole delay at the start, then counts the seconds left '
+      'down one at a time', () {
     fakeAsync((async) {
       countdown().start();
 
       async.elapse(delay - oneSecond);
 
-      expect(secondsLeftSeen, [2, 1]);
+      expect(secondsLeftSeen, [3, 2, 1]);
     });
   });
 

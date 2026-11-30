@@ -21,6 +21,7 @@ class NextChatCountdown {
   void start() {
     cancel();
     _secondsLeft = delay.inSeconds;
+    onTick(_secondsLeft);
     _timer = Timer.periodic(_tick, (_) => _countDownOrFinish());
   }
 

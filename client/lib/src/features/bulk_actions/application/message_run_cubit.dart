@@ -190,7 +190,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
             ) &&
             final sending
         when sending.remainingAfterCurrent.isNotEmpty) {
-      _startNextChatCountdown(sending);
+      _nextChatCountdown.start();
     }
   }
 
@@ -292,22 +292,15 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     emit(run.firstRemainingOrPassEnded(isResumedPass: _passCount > 1));
   }
 
-  void _startNextChatCountdown(MessageRunSending sending) {
-    _nextChatCountdown.start();
-    emit(
-      sending.copyWith(secondsBeforeNextChat: () => nextChatDelay.inSeconds),
-    );
-  }
-
   void _maybeStartNextChatCountdownAfterSend(
     ChatOutcome result,
     MessageRunLoaded afterOutcome,
   ) {
     if ((result, afterOutcome) case (
       ChatOutcome.sent,
-      MessageRunSending(opensNextChatOnReturn: true) && final nextSending,
+      MessageRunSending(opensNextChatOnReturn: true),
     )) {
-      _startNextChatCountdown(nextSending);
+      _nextChatCountdown.start();
     }
   }
 
