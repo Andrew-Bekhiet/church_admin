@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MessageRunCubit extends Cubit<MessageRunState> {
   static const Duration nextChatDelay = Duration(seconds: 3);
-  static const Duration _countdownTick = Duration(seconds: 1);
 
   final Set<Person> _persons;
   final PersonsDAO _personsDAO;
@@ -17,7 +16,11 @@ class MessageRunCubit extends Cubit<MessageRunState> {
 
   int _passCount = 0;
   ChatOpening? _chatBeingOpened;
-  Timer? _nextChatCountdown;
+  late final NextChatCountdown _nextChatCountdown = NextChatCountdown(
+    delay: nextChatDelay,
+    onTick: _showSecondsBeforeNextChat,
+    onFinish: _openNextChat,
+  );
 
   MessageRunCubit({
     required this._persons,
@@ -151,11 +154,12 @@ class MessageRunCubit extends Cubit<MessageRunState> {
       }
 
       if (_sendingIfChatStillCurrent(chat, selectedPhone) case final latest?) {
-        _applyChatOutcome(
-          latest,
-          result: result,
+        final afterOutcome = latest.afterChatOutcome(
+          result,
           launchedMessage: launchedMessage,
         );
+        emit(afterOutcome);
+        _maybeStartNextChatCountdownAfterSend(result, afterOutcome);
       }
     }
   }
@@ -195,8 +199,7 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void cancelNextChatCountdown() {
-    _nextChatCountdown?.cancel();
-    _nextChatCountdown = null;
+    _nextChatCountdown.cancel();
     if (state
         case MessageRunSending(secondsBeforeNextChat: _?) && final sending) {
       emit(sending.copyWith(secondsBeforeNextChat: () => null));
@@ -263,27 +266,32 @@ class MessageRunCubit extends Cubit<MessageRunState> {
   }
 
   void _startNextChatCountdown(MessageRunSending sending) {
-    _nextChatCountdown?.cancel();
+    _nextChatCountdown.start();
     emit(
       sending.copyWith(secondsBeforeNextChat: () => nextChatDelay.inSeconds),
     );
-    _nextChatCountdown = Timer.periodic(
-      _countdownTick,
-      (_) => _tickNextChatCountdown(),
-    );
   }
 
-  void _tickNextChatCountdown() {
-    if (state
-        case MessageRunSending(:final secondsBeforeNextChat?) &&
-            final sending) {
-      final secondsLeft = secondsBeforeNextChat - 1;
-      if (secondsLeft > 0) {
-        emit(sending.copyWith(secondsBeforeNextChat: () => secondsLeft));
+  void _maybeStartNextChatCountdownAfterSend(
+    ChatOutcome result,
+    MessageRunLoaded afterOutcome,
+  ) {
+    if ((result, afterOutcome) case (
+      ChatOutcome.sent,
+      MessageRunSending(opensNextChatOnReturn: true) && final nextSending,
+    )) {
+      _startNextChatCountdown(nextSending);
+    }
+  }
 
-        return;
-      }
+  void _showSecondsBeforeNextChat(int secondsLeft) {
+    if (state case final MessageRunSending sending) {
+      emit(sending.copyWith(secondsBeforeNextChat: () => secondsLeft));
+    }
+  }
 
+  void _openNextChat() {
+    if (state case final MessageRunSending sending) {
       final isCountingDownFromOpenChat =
           sending.chatState == CurrentChatState.open;
       if (isCountingDownFromOpenChat) confirmSentAndShowNext();
@@ -326,53 +334,9 @@ class MessageRunCubit extends Cubit<MessageRunState> {
     }
   }
 
-  void _applyChatOutcome(
-    MessageRunSending sending, {
-    required ChatOutcome result,
-    required String launchedMessage,
-  }) {
-    final launched = sending.current.copyWith(message: launchedMessage);
-
-    switch (result) {
-      case ChatOutcome.opened:
-        emit(
-          sending
-              .withCurrent(launched.asSent())
-              .copyWith(chatState: CurrentChatState.open),
-        );
-
-      case ChatOutcome.sent:
-        _nextOrPassEndedMaybeCountingDown(
-          sending.withCurrent(launched.asSent()),
-        );
-
-      case ChatOutcome.notSent:
-        emit(
-          sending.withCurrent(launched.asNotSent()).nextRemainingOrPassEnded(),
-        );
-
-      case ChatOutcome.failedToOpen:
-        emit(
-          sending
-              .withCurrent(sending.current.asOpenFailed())
-              .copyWith(chatState: CurrentChatState.failedToOpen),
-        );
-    }
-  }
-
-  void _nextOrPassEndedMaybeCountingDown(MessageRunSending sending) {
-    final next = sending.nextRemainingOrPassEnded();
-    emit(next);
-    if (next
-        case MessageRunSending(opensNextChatOnReturn: true) &&
-            final nextSending) {
-      _startNextChatCountdown(nextSending);
-    }
-  }
-
   @override
   Future<void> close() {
-    _nextChatCountdown?.cancel();
+    _nextChatCountdown.cancel();
     final hasStartedAPass = _passCount > 0;
     if (state case final MessageRunLoaded run
         when !isClosed && hasStartedAPass) {
