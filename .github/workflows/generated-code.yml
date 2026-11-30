@@ -13,6 +13,10 @@ on:
       - "client/scripts/fetch_graphql_schema.sh"
       - "client/scripts/graphql_schema.cjs"
       - "client/scripts/split_schema_graphql_dart.sh"
+      - "client/scripts/regenerate_pigeon.sh"
+      - "client/scripts/check_pigeon_code.sh"
+      - "client/pigeons/**"
+      - "client/ios/Runner/*.g.swift"
       - "packages/*/lib/**"
       - "packages/*/build.yaml"
       - "packages/*/pubspec.*"
@@ -35,6 +39,10 @@ on:
       - "client/scripts/fetch_graphql_schema.sh"
       - "client/scripts/graphql_schema.cjs"
       - "client/scripts/split_schema_graphql_dart.sh"
+      - "client/scripts/regenerate_pigeon.sh"
+      - "client/scripts/check_pigeon_code.sh"
+      - "client/pigeons/**"
+      - "client/ios/Runner/*.g.swift"
       - "packages/*/lib/**"
       - "packages/*/build.yaml"
       - "packages/*/pubspec.*"
@@ -70,6 +78,9 @@ jobs:
 
       - name: 📦 Install client dependencies
         run: flutter pub get --directory client
+
+      - name: 🔍 Check committed Pigeon outputs match a fresh generation
+        run: client/scripts/check_pigeon_code.sh
 
       - name: 🔍 Check committed build_runner outputs match a fresh build (changed files on PRs, everything on master)
         run: client/scripts/check_generated_code.sh ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}

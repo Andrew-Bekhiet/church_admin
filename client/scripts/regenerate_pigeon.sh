@@ -5,8 +5,16 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+run_dart() {
+  if command -v fvm >/dev/null 2>&1 && [ -f .fvmrc ]; then
+    fvm dart "$@"
+  else
+    dart "$@"
+  fi
+}
+
 for input in pigeons/*.dart; do
-  fvm dart run pigeon --input "$input"
+  run_dart run pigeon --input "$input"
 done
 
-fvm dart format lib pigeons
+run_dart format lib pigeons
