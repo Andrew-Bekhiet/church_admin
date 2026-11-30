@@ -9,11 +9,13 @@ import 'package:material_ui/material_ui.dart';
 class MessageQueueView extends StatelessWidget {
   static const int _upNextNamesShown = 2;
 
-  final SendMessageBulkAction action;
+  final String title;
+  final MessageRunLabels labels;
   final MessageRunSending state;
 
   const MessageQueueView({
-    required this.action,
+    required this.title,
+    required this.labels,
     required this.state,
     super.key,
   });
@@ -25,10 +27,10 @@ class MessageQueueView extends StatelessWidget {
     final upNext = state.remainingAfterCurrent.toList();
     final cubit = context.read<MessageRunCubit>();
     final current = state.current;
-    final currentAction = action.actionFor(current);
-    final sendInsteadAction =
+    final currentLabels = labels.of(current);
+    final sendInsteadLabels =
         state.canUseFallbackChannel && !current.usesFallbackChannel
-        ? action.fallback
+        ? labels.fallback
         : null;
 
     return PopScope(
@@ -39,7 +41,7 @@ class MessageQueueView extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: Text(action.label),
+          title: Text(title),
           actions: [
             TextButton.icon(
               key: MessageQueueViewKeys.stopButton,
@@ -80,10 +82,10 @@ class MessageQueueView extends StatelessWidget {
               key: ValueKey(current.person.id),
               recipient: current,
               chatState: state.chatState,
-              openFailedTitle: currentAction.openFailedTitle,
-              openFailedReason: currentAction.openFailedReason,
-              sendInsteadLabel: sendInsteadAction?.sendInsteadLabel,
-              sendInsteadIcon: sendInsteadAction?.icon,
+              openFailedTitle: currentLabels.openFailedTitle,
+              openFailedReason: currentLabels.openFailedReason,
+              sendInsteadLabel: sendInsteadLabels?.sendInsteadLabel,
+              sendInsteadIcon: sendInsteadLabels?.icon,
               onSendInstead: () =>
                   unawaited(cubit.moveCurrentToFallbackAndOpenChat()),
               onEditMessage: cubit.editCurrentMessage,
@@ -117,8 +119,8 @@ class MessageQueueView extends StatelessWidget {
         ),
         bottomNavigationBar: MessageQueueBottomBar(
           state: state,
-          channelIcon: currentAction.icon,
-          openChatLabel: currentAction.openChatLabel,
+          channelIcon: currentLabels.icon,
+          openChatLabel: currentLabels.openChatLabel,
           nextChatDelay: MessageRunCubit.nextChatDelay,
           onOpenChat: () => unawaited(cubit.openCurrentChat()),
           onSkip: cubit.skipCurrent,

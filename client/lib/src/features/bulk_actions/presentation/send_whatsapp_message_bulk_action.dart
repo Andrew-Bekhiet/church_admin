@@ -2,8 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
-  @override
-  final SendMessageBulkAction? fallback;
+  final CurrentPlatformService _platform;
 
   @override
   String get key => 'whatsapp_message';
@@ -12,25 +11,23 @@ class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
   String get label => 'رسالة واتساب';
 
   @override
-  Widget get icon => const ImageIcon(AssetImage('assets/whatsapp.png'));
-
-  @override
-  String get openChatLabel => 'افتح المحادثة';
-
-  @override
-  String get openFailedTitle => 'تعذّر فتح واتساب';
-
-  @override
-  String get openFailedReason =>
-      'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.';
+  Widget get icon => const WhatsappChannelLabels().icon;
 
   const SendWhatsappMessageBulkAction({
-    this.fallback = const SendSmsMessageBulkAction(),
+    this._platform = const CurrentPlatformService(),
   });
 
   @override
   MessageChannel createChannel() => WhatsappMessageChannel(
     launcherService: LauncherService.I,
     phoneNumberService: PhoneNumberService.I,
+  );
+
+  @override
+  MessageChannel createFallbackChannel() => SmsMessageChannel(
+    launcherService: LauncherService.I,
+    phoneNumberService: PhoneNumberService.I,
+    smsComposerApi: globalProviderContainer.read(smsComposerApiProvider),
+    platform: _platform,
   );
 }

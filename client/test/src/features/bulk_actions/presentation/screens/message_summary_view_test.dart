@@ -49,7 +49,10 @@ void main() {
         child: BlocProvider<MessageRunCubit>(
           create: (_) => _MockMessageRunCubit(),
           child: MessageSummaryView(
-            action: const SendWhatsappMessageBulkAction(),
+            labels: const MessageRunLabels(
+              main: WhatsappChannelLabels(),
+              fallback: SmsChannelLabels(),
+            ),
             state: MessageRunPassEnded(
               recipients: recipients,
               opensNextChatOnReturn: false,

@@ -1,5 +1,7 @@
 export 'presentation/bulk_action.dart';
 export 'presentation/bulk_actions_registry.dart';
+export 'presentation/message_channel_labels.dart';
+export 'presentation/message_run_labels.dart';
 export 'presentation/screens.dart';
 export 'presentation/send_message_bulk_action.dart';
 export 'presentation/send_sms_message_bulk_action.dart';

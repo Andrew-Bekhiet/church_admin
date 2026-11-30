@@ -6,11 +6,11 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryView extends StatelessWidget {
-  final SendMessageBulkAction action;
+  final MessageRunLabels labels;
   final MessageRunPassEnded state;
 
   const MessageSummaryView({
-    required this.action,
+    required this.labels,
     required this.state,
     super.key,
   });
@@ -48,7 +48,7 @@ class MessageSummaryView extends StatelessWidget {
                       title: Text(recipient.person.name),
                       subtitle: recipient.status == RecipientStatus.openFailed
                           ? Text(
-                              action.actionFor(recipient).openFailedTitle,
+                              labels.of(recipient).openFailedTitle,
                               key: MessageSummaryViewKeys.openFailedFor(
                                 recipient.person,
                               ),
@@ -157,7 +157,7 @@ class MessageSummaryView extends StatelessWidget {
                       title: Text(recipient.person.name),
                       subtitle: switch ((
                         recipient.usesFallbackChannel,
-                        action.actionFor(recipient).reachedByLabel,
+                        labels.of(recipient).reachedByLabel,
                       )) {
                         (true, final reachedByLabel?) => Text(
                           reachedByLabel,

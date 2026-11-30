@@ -8,16 +8,12 @@ import 'send_message_screen_harness.dart';
 void main() {
   const minaPhone = PhoneContact(id: 'c1', phone: '01000000001');
   final mina = Person(id: 'p1', name: 'مينا');
-  const smsFallback = SendSmsMessageBulkAction(
+  const smsLabels = SmsChannelLabels();
+  const whatsappWithSmsFallback = SendWhatsappMessageBulkAction(
     platform: CurrentPlatformService(PlatformValue.android),
   );
-  const whatsappWithSmsFallback = SendWhatsappMessageBulkAction(
-    fallback: smsFallback,
-  );
   const whatsappWithoutUsableFallback = SendWhatsappMessageBulkAction(
-    fallback: SendSmsMessageBulkAction(
-      platform: CurrentPlatformService(PlatformValue.web),
-    ),
+    platform: CurrentPlatformService(PlatformValue.web),
   );
 
   late SendMessageScreenHarness harness;
@@ -66,6 +62,31 @@ void main() {
     );
   });
 
+  testWidgets('a chat WhatsApp could not open says WhatsApp failed', (
+    tester,
+  ) async {
+    stubWhatsappLaunch(isLaunched: false);
+    harness.personsDAO.personsWithPhoneContacts = [
+      mina.copyWith(contacts: const [minaPhone]),
+    ];
+    await harness.open(
+      tester,
+      persons: {mina},
+      action: whatsappWithSmsFallback,
+    );
+    await start(tester);
+
+    await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
+
+    expect(
+      find.descendant(
+        of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
+        matching: find.text(const WhatsappChannelLabels().openFailedTitle),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('no SMS is offered where the device cannot send one', (
     tester,
   ) async {
@@ -110,14 +131,14 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
-          matching: find.text(smsFallback.openFailedTitle),
+          matching: find.text(smsLabels.openFailedTitle),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byKey(CurrentRecipientCardKeys.failedToOpen),
-          matching: find.textContaining(smsFallback.openFailedReason),
+          matching: find.textContaining(smsLabels.openFailedReason),
         ),
         findsOneWidget,
       );
@@ -150,7 +171,7 @@ void main() {
       final reason = tester.widget<Text>(
         find.byKey(MessageSummaryViewKeys.openFailedFor(mina)),
       );
-      expect(reason.data, smsFallback.openFailedTitle);
+      expect(reason.data, smsLabels.openFailedTitle);
     },
   );
 
@@ -180,6 +201,6 @@ void main() {
     final reachedBy = tester.widget<Text>(
       find.byKey(MessageSummaryViewKeys.reachedByFallbackFor(mina)),
     );
-    expect(reachedBy.data, smsFallback.reachedByLabel);
+    expect(reachedBy.data, smsLabels.reachedByLabel);
   });
 }

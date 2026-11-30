@@ -83,6 +83,7 @@ Review each test for what it proves:
 
 ## Not findings here
 
+- Channel wording (the open label, the failure text, the SMS-only labels and the queue's channel icon) lives in the presentation-side `MessageChannelLabels` switch over the sealed `MessageChannel`, by the owner's ruling on ENG-318. Do not move it onto the channel classes, which would give them a second reason to change, or onto the bulk actions, which are selection-bar commands. A bulk action never references another action. "Let the type answer for itself" does not apply here: the bulk actions are not members of the channel family, and wording is what the consumer decides.
 - `!` and magic numbers are unenforced house style (`client/AGENTS.md`). Raise them only in code the PR adds, as a single Trivial finding listing every location, and never in moved code.
 - Established conventions that are not findings: a `<Widget>Keys` companion class in the widget's file, a sealed family kept in one file, `*Fields` extensions beside their models with a reasoned lint ignore, and private mocks and fakes inside the test file that uses them, as long as `test/src/fakes/` has no shared copy of the same class.
 - Arrange and Act steps written out again in each test. In tests, visible setup is worth more than shared helpers, so leave the repetition.
