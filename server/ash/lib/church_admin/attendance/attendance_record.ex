@@ -39,7 +39,7 @@ defmodule ChurchAdmin.Attendance.AttendanceRecord do
                        id: ~S[fragment("gen_random_uuid()")]
 
     identity_index_names unique_attendance_per_day_meeting_person_and_role:
-                           "attendance_history_meeting_person_day_idx"
+                           "attendance_history_day_meeting_id_person_id_as_servant_key"
 
     references do
       reference :meeting, on_delete: :restrict, on_update: :update
@@ -106,7 +106,8 @@ defmodule ChurchAdmin.Attendance.AttendanceRecord do
   changes do
     change {ConstraintCodes,
             codes: %{
-              "attendance_history_meeting_person_day_idx" => Codes.attendance_already_recorded(),
+              "attendance_history_day_meeting_id_person_id_as_servant_key" =>
+                Codes.attendance_already_recorded(),
               "attendance_history_meeting_id_fkey" => Codes.attendance_meeting_not_found()
             }},
            on: [:create, :update]
