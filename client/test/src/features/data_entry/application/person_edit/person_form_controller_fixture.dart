@@ -27,6 +27,7 @@ class PersonFormControllerFixture {
   final FakePhotoUploader photos = FakePhotoUploader();
   final InMemoryFamiliesDAO families = InMemoryFamiliesDAO();
   final RecordingAnalyticsProvider analytics = RecordingAnalyticsProvider();
+  final FakeLoggingService logging = FakeLoggingService();
   late final AnalyticsService analyticsService = AnalyticsService([
     analytics,
   ], FakeLoggingService());
@@ -36,8 +37,11 @@ class PersonFormControllerFixture {
     name: 'خادم',
   );
 
-  PersonFormController controllerFor(PersonEditIntent intent) {
-    final areas = FakeAreasDAO();
+  PersonFormController controllerFor(
+    PersonEditIntent intent, {
+    FakeAreasDAO? areas,
+  }) {
+    final effectiveAreas = areas ?? FakeAreasDAO();
     final streets = FakeStreetsDAO();
     final districts = FakeDistrictsDAO();
     final controller = PersonFormController(
@@ -47,15 +51,16 @@ class PersonFormControllerFixture {
       photoUploader: photos,
       currentUser: currentUser,
       analyticsService: analyticsService,
+      loggingService: logging,
       addressServices: AddressFormServices(
         autofill: AddressAutofill(
-          areas: areas,
+          areas: effectiveAreas,
           streets: streets,
           districts: districts,
           geocoder: FakeGeocoder(),
         ),
         places: AddressPlaceCatalog(
-          areas: areas,
+          areas: effectiveAreas,
           streets: streets,
           districts: districts,
         ),

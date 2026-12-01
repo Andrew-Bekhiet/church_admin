@@ -57,6 +57,10 @@ Sembast stores, the KV store, and user preferences survive app upgrades. When a 
 - Take text styles from `TextTheme.of(context)` and colours from the theme. Flag inline `TextStyle` and hard-coded colours.
 - Use directional geometry (`EdgeInsetsDirectional`, `AlignmentDirectional`), because the UI is RTL. Check the Arabic spelling of any user-facing string the PR adds.
 
+## Wording
+
+UI strings call the people the app manages مخدوم (مخدومَين، مخدومين، مخدومًا), never شخص, أشخاص or الأشخاص. Quoted religious texts, such as the sayings and the Synaxarium, are exempt.
+
 ## Tests
 
 Review each test for what it proves:
@@ -67,16 +71,19 @@ Review each test for what it proves:
   - Two expected counts of 1 still pass when the counts are swapped.
   - A fetch that returns every person never exercises the missing-person path.
 - Keep the values an assertion depends on in the test body: which people are selected and in what order, and who has a phone. A helper may build the screen, but it should take those values as arguments the test passes. `setUp` and fixtures may hold setup the assertion does not depend on, such as a launcher stubbed to succeed.
+- Shared fakes, harnesses and fixtures under `test/src/` start empty: no canned rows, ids or lookups. The test that needs data seeds it, through a constructor or factory argument on the fake. Flag a default a test can pass on without setting it up; in #403 a store test validated only because the shared address fake mapped `'nile'` to `shubra`.
 - Async gaps run under `fakeAsync`, not real timers.
 - Flag implementation tests, as `client/AGENTS.md` defines them under Tests: counting calls, testing wiring, or pinning a JSON shape in a test that is not about JSON.
-- Build fixtures from model objects, not raw JSON maps. Assert against the injected fixture value and keep any unit conversion (`percent / 100`). For a computed result, write the expected value independently instead of reusing the code under test. A product value the test does not own, such as a default template or a placeholder token, comes from the code that owns it, not a copied literal.
-- Find widgets through the widget's own `<Widget>Keys` or `keyFor`, never by text or by rebuilding a `ValueKey` string.
+- Flag a test that only pins structure, such as which metadata fields a type offers or which type a list holds. It restates the implementation and breaks on any refactor. Ask for the observable output instead: the query produced, the state reached, or what the user sees.
+- Build fixtures from model objects, not raw JSON maps. Assert against the injected fixture value and keep any unit conversion (`percent / 100`). Key seeded data on the same objects, `nile.id` rather than `'nile'`. For a computed result, write the expected value independently instead of reusing the code under test. A product value the test does not own, such as a default template or a placeholder token, comes from the code that owns it, not a copied literal.
+- Find widgets through the widget's own `<Widget>Keys` members, never by text or by rebuilding a `ValueKey` value. A new Keys member whose value is a string rather than a `(<Widget>Keys, #member)` record is a finding (see `client/AGENTS.md`).
 - Test cubits and blocs with `blocTest`.
 - When the code branches on a permission variant, such as a manager scoped to some areas versus one who manages all users, check that a test covers each branch.
 - Ask for semantics assertions only when the change alters a label, role, or state. Not every widget test needs one.
 
 ## Not findings here
 
+- Channel wording (the open label, the failure text, the SMS-only labels and the queue's channel icon) lives in the presentation-side `MessageChannelLabels` switch over the sealed `MessageChannel`, by the owner's ruling on ENG-318. Do not move it onto the channel classes, which would give them a second reason to change, or onto the bulk actions, which are selection-bar commands. A bulk action never references another action. "Let the type answer for itself" does not apply here: the bulk actions are not members of the channel family, and wording is what the consumer decides.
 - `!` and magic numbers are unenforced house style (`client/AGENTS.md`). Raise them only in code the PR adds, as a single Trivial finding listing every location, and never in moved code.
 - Established conventions that are not findings: a `<Widget>Keys` companion class in the widget's file, a sealed family kept in one file, `*Fields` subclasses of the generated private base beside their models with a reasoned lint ignore, and private mocks and fakes inside the test file that uses them, as long as `test/src/fakes/` has no shared copy of the same class.
 - Arrange and Act steps written out again in each test. In tests, visible setup is worth more than shared helpers, so leave the repetition.

@@ -23,6 +23,15 @@ reviews:
     base_branches:
       - ".*"
 
+  # REVIEW.md caps findings in its own severity words. CodeRabbit labels inline comments Major or Minor only,
+  # so the caps are restated here in those labels.
+  path_instructions:
+    - path: "**"
+      instructions: >-
+        What REVIEW.md calls Trivial (naming, structure, style, with no concrete failure) is a Minor finding with no
+        trigger in your labels. Post at most three of those per review. From your third review of a pull request
+        onwards, post Critical and Major findings only, and open no new Minor thread.
+
   path_filters:
     - "!**/*.g.dart"
     - "!**/*.freezed.dart"

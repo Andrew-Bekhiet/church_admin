@@ -1,5 +1,6 @@
 import UIKit
 import Flutter
+import MessageUI
 import flutter_local_notifications
 import FirebaseAuth
 
@@ -26,6 +27,10 @@ import FirebaseAuth
 
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenCaptureAttemptsStreamHandler") {
       ScreenCaptureAttemptsStreamHandler.register(with: registrar)
+    }
+
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SmsComposer") {
+      SmsComposerApiSetup.setUp(binaryMessenger: registrar.messenger(), api: SmsComposer())
     }
   }
 
@@ -83,5 +88,77 @@ class ScreenCaptureAttemptsStreamHandler: NSObject, FlutterStreamHandler {
     observers = []
 
     return nil
+  }
+}
+
+@MainActor
+final class SmsComposer: NSObject, SmsComposerApi, MFMessageComposeViewControllerDelegate {
+  private var pendingCompose: CheckedContinuation<SmsComposeResult, Error>?
+
+  func composeSms(phone: String, message: String) async throws -> SmsComposeResult {
+    guard MFMessageComposeViewController.canSendText() else {
+      throw PigeonError(
+        code: "device_not_capable",
+        message: "This device cannot send text messages.",
+        details: nil
+      )
+    }
+
+    let isAlreadyComposing = pendingCompose != nil
+
+    guard !isAlreadyComposing, let presenter = topViewController() else {
+      throw PigeonError(
+        code: "cannot_present",
+        message: "The message sheet cannot be shown now.",
+        details: nil
+      )
+    }
+
+    let controller = MFMessageComposeViewController()
+    controller.recipients = [phone]
+    controller.body = message
+    controller.messageComposeDelegate = self
+    // A swipe-down would close the sheet without calling the delegate and
+    // leave the Dart call waiting forever.
+    controller.isModalInPresentation = true
+
+    return try await withCheckedThrowingContinuation { continuation in
+      pendingCompose = continuation
+      presenter.present(controller, animated: true)
+    }
+  }
+
+  func canSendSms() async throws -> Bool {
+    MFMessageComposeViewController.canSendText()
+  }
+
+  func messageComposeViewController(
+    _ controller: MFMessageComposeViewController,
+    didFinishWith result: MessageComposeResult
+  ) {
+    let composeResult: SmsComposeResult =
+      switch result {
+      case .sent: .sent
+      case .cancelled: .cancelled
+      default: .failed
+      }
+
+    controller.dismiss(animated: true)
+    pendingCompose?.resume(returning: composeResult)
+    pendingCompose = nil
+  }
+
+  private func topViewController() -> UIViewController? {
+    let keyWindow = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap(\.windows)
+      .first(where: \.isKeyWindow)
+    var top = keyWindow?.rootViewController
+
+    while let presented = top?.presentedViewController {
+      top = presented
+    }
+
+    return top
   }
 }

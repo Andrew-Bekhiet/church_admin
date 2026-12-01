@@ -1,7 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SendWhatsappMessageBulkAction extends BulkAction<Person> {
+class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
   @override
   String get key => 'whatsapp_message';
 
@@ -9,15 +9,16 @@ class SendWhatsappMessageBulkAction extends BulkAction<Person> {
   String get label => 'رسالة واتساب';
 
   @override
-  Widget get icon => const ImageIcon(AssetImage('assets/whatsapp.png'));
+  Widget get icon => const WhatsappChannelLabels().icon;
 
-  const SendWhatsappMessageBulkAction();
+  const SendWhatsappMessageBulkAction({super.platform});
 
   @override
-  Future<void> run(BuildContext context, Set<Person> selected) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (context) => BulkWhatsappMessageScreen(persons: selected),
-        ),
-      );
+  MessageChannel createChannel() => WhatsappMessageChannel(
+    launcherService: LauncherService.I,
+    phoneNumberService: PhoneNumberService.I,
+  );
+
+  @override
+  MessageChannel createFallbackChannel() => createSmsChannel();
 }

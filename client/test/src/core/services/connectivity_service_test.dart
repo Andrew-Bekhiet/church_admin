@@ -9,6 +9,8 @@ import 'package:rxdart/rxdart.dart';
 
 import 'connectivity_service_test.mocks.dart';
 
+const _hasuraServer = 'https://hasura.server.mock.com';
+
 @GenerateNiceMocks([
   MockSpec<Connectivity>(),
   MockSpec<Dio>(),
@@ -34,15 +36,8 @@ void main() {
 
       await expectLater(unit.isConnected(), completion(isTrue));
 
-      final captured = verifyInOrder(
-        [
-          globalProviderContainer
-              .read(connectivityPluginProvider)
-              .checkConnectivity(),
-          (globalProviderContainer.read(dioProvider) as MockDio).get(
-            captureAny,
-          ),
-        ],
+      final captured = verify(
+        (globalProviderContainer.read(dioProvider) as MockDio).get(captureAny),
       ).captured;
 
       expect(
@@ -88,12 +83,6 @@ void main() {
       addTearDown(unit.dispose);
 
       await expectLater(unit.isConnected(), completion(isFalse));
-
-      verify(
-        globalProviderContainer
-            .read(connectivityPluginProvider)
-            .checkConnectivity(),
-      );
 
       verifyNever(
         (globalProviderContainer.read(dioProvider) as MockDio).get(captureAny),

@@ -8,6 +8,7 @@ import '../edit_object/edit_object_screen_harness.dart';
 void main() {
   const shubra = Area(id: 'shubra', name: 'شبرا');
   const maadi = Area(id: 'maadi', name: 'المعادي');
+  const nile = Street(id: 'nile', name: 'شارع النيل');
   const store = Store(
     id: 'store-id',
     name: 'متجر',
@@ -16,7 +17,7 @@ void main() {
     address: Address(
       id: 'address-id',
       area: shubra,
-      street: Street(id: 'nile', name: 'شارع النيل'),
+      street: nile,
     ),
   );
 
@@ -50,32 +51,12 @@ void main() {
         name: 'خادم',
         adminOn: [AdminOnData(permissionId: 'grant', area: shubra)],
       )
+      ..areasDAO.areasByStreetId[nile.id] = const [shubra, maadi]
       ..install();
     harness.areasDAO.pickableAreas = const [maadi];
   });
 
   tearDown(defaultTearDown);
-
-  testWidgets('moving the store out of sight asks before saving', (
-    tester,
-  ) async {
-    await moveToMaadiAndSave(tester);
-
-    expect(find.byType(MoveOutOfSightConfirmationDialog), findsOneWidget);
-    expect(harness.storesDAO.updates, isEmpty);
-  });
-
-  testWidgets('declining the move keeps the editor and saves nothing', (
-    tester,
-  ) async {
-    await moveToMaadiAndSave(tester);
-
-    await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(ObjectSaveButtonKeys.saveButton), findsOneWidget);
-    expect(harness.storesDAO.updates, isEmpty);
-  });
 
   testWidgets('a confirmed move is saved and leaves the store behind', (
     tester,

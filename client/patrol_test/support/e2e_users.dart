@@ -182,6 +182,47 @@ abstract final class E2eUsers {
     );
   }
 
+  static Future<void> revokePermissions(
+    String uid,
+    Set<UserPermission> permissions,
+  ) async {
+    final data = await E2eAsh.query(
+      r'''
+      query PermissionsToRevokeFrom($uid: ID!) {
+        user(id: $uid) { permissions { permission } }
+      }
+      ''',
+      variables: {'uid': uid},
+    );
+    final held = {
+      for (final row in (data['user'] as Map)['permissions'] as List)
+        (row as Map)['permission'] as String,
+    };
+    final revokedNames = {
+      for (final permission in permissions) permission.name,
+    };
+
+    if (!held.containsAll(revokedNames)) {
+      throw StateError('$uid did not hold all of $permissions');
+    }
+
+    await E2eAsh.mutation(
+      r'''
+      mutation RevokePermissions($uid: ID!, $input: UpdateUserPermissionsInput) {
+        updateUserPermissions(id: $uid, input: $input) {
+          result { uid }
+          errors { code message fields }
+        }
+      }
+      ''',
+      field: 'updateUserPermissions',
+      variables: {
+        'uid': uid,
+        'input': {'permissions': held.difference(revokedNames).toList()},
+      },
+    );
+  }
+
   static Future<String> _signUpFirebaseAccount(
     String email,
     String password,

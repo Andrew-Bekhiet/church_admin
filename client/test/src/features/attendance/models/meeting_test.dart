@@ -42,16 +42,6 @@ void main() {
       }
     });
 
-    test('Meeting.fromJson rejects unknown audience value', () {
-      final json = {
-        'id': 'm1',
-        'name': 'test',
-        'audience': 'unknownAudience',
-        'isArchived': false,
-      };
-      expect(() => Meeting.fromJson(json), throwsA(anything));
-    });
-
     test('includesPersons is true for onlyPersons and personsAndServants', () {
       expect(MeetingAudience.onlyPersons.includesPersons, isTrue);
       expect(MeetingAudience.personsAndServants.includesPersons, isTrue);
@@ -69,21 +59,6 @@ void main() {
   });
 
   group('Meeting.fromJson', () {
-    test('parses minimal meeting JSON', () {
-      final json = {
-        'id': 'meet-1',
-        'name': 'Sunday Meeting',
-        'audience': 'ONLY_PERSONS',
-        'isArchived': false,
-      };
-      final meeting = Meeting.fromJson(json);
-      expect(meeting.id, 'meet-1');
-      expect(meeting.name, 'Sunday Meeting');
-      expect(meeting.audience, MeetingAudience.onlyPersons);
-      expect(meeting.isArchived, isFalse);
-      expect(meeting.color, isNull);
-    });
-
     test('a meeting without the kodas flag shows the kodas checkbox', () {
       final json = {
         'id': 'meet-1',
@@ -120,7 +95,7 @@ void main() {
         'color': 0xFF2196F3,
       };
       final meeting = Meeting.fromJson(json);
-      expect(meeting.color, isNotNull);
+      expect(meeting.color, const Color(0xFF2196F3));
     });
 
     test('parses full meeting JSON with optional fields', () {

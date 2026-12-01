@@ -4,7 +4,7 @@ How to review a change here. Automated reviewers load it through `knowledge_base
 
 ## What failure looks like here
 
-church_admin is a mobile-only Arabic RTL app with about 30 real users. Backend migrations run against production data. Rank these failures above everything else:
+church_admin is a mobile-only Arabic RTL app with about 45 weekly active users. Backend migrations run against production data. Rank these failures above everything else:
 
 - A user can see or change data their permissions do not cover, or loses access they should keep.
 - An account identity is taken over, split in two, or lost: through sign-up, sign-in, an invite claim, account deletion, or someone registering the same email again.

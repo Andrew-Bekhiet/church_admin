@@ -1,0 +1,79 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MessageRunLoadFailureView extends StatelessWidget {
+  final String title;
+  final int selectedCount;
+
+  const MessageRunLoadFailureView({
+    required this.title,
+    required this.selectedCount,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Scaffold(
+      appBar: MessageRunAppBar(
+        title: title,
+        selectedCount: selectedCount,
+        onCancel: () => Navigator.of(context).pop(),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 16,
+            children: [
+              CircleAvatar(
+                radius: 36,
+                backgroundColor: colorScheme.errorContainer,
+                child: Icon(
+                  Symbols.phone_disabled,
+                  size: 34,
+                  color: colorScheme.onErrorContainer,
+                ),
+              ),
+              Text(
+                'تعذّر تحميل أرقام الهواتف',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall,
+              ),
+              Text(
+                'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى. لم تُفتح أي '
+                'محادثة بعد.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              FilledButton.icon(
+                key: MessageRunLoadFailureViewKeys.retryButton,
+                style: theme.primaryContainerFilledButtonStyle,
+                icon: const Icon(Symbols.refresh),
+                label: const Text('إعادة المحاولة'),
+                onPressed: () =>
+                    unawaited(context.read<MessageRunCubit>().load()),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+abstract final class MessageRunLoadFailureViewKeys extends WidgetKeys {
+  static const Key retryButton = ValueKey((
+    MessageRunLoadFailureViewKeys,
+    #retryButton,
+  ));
+}

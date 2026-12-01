@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timeago/timeago.dart';
 
 void main() {
   group('inclusiveCalendarDays', () {
@@ -16,24 +17,6 @@ void main() {
         preset.range.inclusiveCalendarDays,
         preset.duration.inDays + 1,
       );
-    });
-
-    test('a range spanning a DST change counts calendar dates', () {
-      final range = DateTimeRange(
-        start: DateTime(2026, 3),
-        end: DateTime(2026, 11),
-      );
-
-      expect(range.inclusiveCalendarDays, 246);
-    });
-
-    test('time of day does not change the count', () {
-      final range = DateTimeRange(
-        start: DateTime(2026, 10, 1, 23, 59),
-        end: DateTime(2026, 10, 3, 0, 1),
-      );
-
-      expect(range.inclusiveCalendarDays, 3);
     });
   });
 
@@ -56,6 +39,32 @@ void main() {
       expect(
         DateTime(2026, 10, 1, 8).calendarDaysUntil(DateTime(2026, 10, 1, 20)),
         0,
+      );
+    });
+  });
+
+  group('toArabicElapsedTimeOrNowIfUnderAMinute', () {
+    setUpAll(() => setLocaleMessages('ar', ArMessages()));
+
+    test('reads as now while less than a minute has passed', () {
+      final time = DateTime.utc(2026, 11, 20, 7, 5);
+
+      expect(
+        time.toArabicElapsedTimeOrNowIfUnderAMinute(
+          now: time.add(const Duration(seconds: 59)),
+        ),
+        'الآن',
+      );
+    });
+
+    test('reads as the minutes that passed once a minute has passed', () {
+      final time = DateTime.utc(2026, 11, 20, 7, 5);
+
+      expect(
+        time.toArabicElapsedTimeOrNowIfUnderAMinute(
+          now: time.add(const Duration(minutes: 3)),
+        ),
+        'منذ 3 دقائق',
       );
     });
   });

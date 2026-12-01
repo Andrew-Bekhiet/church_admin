@@ -64,6 +64,10 @@ class User extends ViewableWithIDAndImage
   @QueryableField(label: 'currentUserCanManageThisUser', codeOnly: true)
   final bool currentUserCanManageThisUser;
 
+  @JsonKey(unknownEnumValue: UserType.unknownNonHuman)
+  @QueryableField(label: 'نوع الحساب', codeOnly: true)
+  final UserType userType;
+
   @override
   ObjectImageInfo get imageInfo => ObjectPhotoInfo(
     Enum_PhotoSubject.USERS,
@@ -94,6 +98,7 @@ class User extends ViewableWithIDAndImage
     this.permissions = const PermissionsSet.empty(),
     this.fcmTokens = const [],
     this.currentUserCanManageThisUser = false,
+    this.userType = UserType.human,
     this.email,
     this.photoUpdatedAt,
     this.blurhash,
@@ -114,6 +119,9 @@ class User extends ViewableWithIDAndImage
   Map<String, dynamic> toJson() => _$UserToJson(this);
 
   bool canEditObject(ViewableWithID object) {
+    if (object case User(:final userType) when userType.isAutomated) {
+      return false;
+    }
     if (permissions.writeAllData) return true;
 
     return switch (object) {
@@ -132,6 +140,12 @@ class User extends ViewableWithIDAndImage
   }
 
   bool canDeleteObject(ViewableWithID object) => permissions.deleteData;
+
+  bool canManageFingerprintIdsOf(Person person) =>
+      permissions.manageFingerprintIds && canEditObject(person);
+
+  bool canChangeDataCheck(HasDataCheck object) =>
+      permissions.changeDataChecks && object.userCanEdit;
 }
 
 // Extends the generated private base, which only this library can see

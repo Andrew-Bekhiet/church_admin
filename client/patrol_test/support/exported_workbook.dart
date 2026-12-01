@@ -17,7 +17,7 @@ class ExportedWorkbook {
 
     final latest = saved.sortedBy((file) => file.lastModified).last;
     final xmlText = ZipDecoder()
-        .decodeBytes(await File(latest.path).readAsBytes())
+        .decodeBytes(await File(latest.path).readAsBytes(), verify: true)
         .files
         .where((file) => file.isFile && file.name.endsWith('.xml'))
         .map((file) => utf8.decode(file.content))

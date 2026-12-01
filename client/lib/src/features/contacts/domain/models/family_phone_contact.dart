@@ -8,6 +8,8 @@ class FamilyPhoneContact with Equatable {
 
   String get roleLabel => 'رقم الهاتف (${role.name})';
 
+  String get maybeLabelledRole => [role.name, ?contact.label].join(' · ');
+
   @override
   List<Object?> get props => [contact, role.id, personId];
 

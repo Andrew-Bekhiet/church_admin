@@ -10,6 +10,8 @@ export 'gql_definintions/files/photo_link.dart';
 export 'gql_definintions/files/photo_upload_link.dart';
 export 'gql_definintions/files/photos_dao.dart';
 export 'gql_definintions/files/releases_dao.dart';
+export 'gql_definintions/fingerprint_ids_dao.dart';
+export 'gql_definintions/fingerprint_sync_status_dao.dart';
 export 'gql_definintions/groups_dao.dart';
 export 'gql_definintions/history_dao.dart';
 export 'gql_definintions/home.dart';
