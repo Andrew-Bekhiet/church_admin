@@ -4,11 +4,11 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+class _MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
 
 void main() {
   group('ServantChildCubit', () {
-    late MockCoreSupervisionApi supervisionApi;
+    late _MockCoreSupervisionApi supervisionApi;
 
     final fixedToday = DateTime.utc(2026, 12, 7);
 
@@ -42,7 +42,7 @@ void main() {
     );
 
     setUp(() {
-      supervisionApi = MockCoreSupervisionApi();
+      supervisionApi = _MockCoreSupervisionApi();
     });
 
     blocTest<ServantChildCubit, ServantChildState>(

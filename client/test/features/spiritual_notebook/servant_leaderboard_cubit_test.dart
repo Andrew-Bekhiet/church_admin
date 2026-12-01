@@ -5,11 +5,11 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+class _MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
 
 void main() {
   group('ServantLeaderboardCubit', () {
-    late MockCoreSupervisionApi supervisionApi;
+    late _MockCoreSupervisionApi supervisionApi;
 
     const entry = LeaderboardEntry(
       rank: 1,
@@ -45,7 +45,7 @@ void main() {
     );
 
     setUp(() {
-      supervisionApi = MockCoreSupervisionApi();
+      supervisionApi = _MockCoreSupervisionApi();
     });
 
     blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(

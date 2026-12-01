@@ -3,11 +3,11 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
+class _MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
 void main() {
   group('ServantOwnRuleCubit', () {
-    late MockCoreNotebookApi notebookApi;
+    late _MockCoreNotebookApi notebookApi;
 
     const prayerItem = RuleItem(
       key: 'morning_prayer',
@@ -30,7 +30,7 @@ void main() {
     );
 
     setUp(() {
-      notebookApi = MockCoreNotebookApi();
+      notebookApi = _MockCoreNotebookApi();
     });
 
     blocTest<ServantOwnRuleCubit, ServantRuleState>(

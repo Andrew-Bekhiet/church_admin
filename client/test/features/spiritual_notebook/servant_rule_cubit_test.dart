@@ -3,11 +3,11 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+class _MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
 
 void main() {
   group('ServantRuleCubit', () {
-    late MockCoreSupervisionApi supervisionApi;
+    late _MockCoreSupervisionApi supervisionApi;
 
     const prayerItem = RuleItem(
       key: 'morning_prayer',
@@ -46,7 +46,7 @@ void main() {
     );
 
     setUp(() {
-      supervisionApi = MockCoreSupervisionApi();
+      supervisionApi = _MockCoreSupervisionApi();
     });
 
     blocTest<ServantRuleCubit, ServantRuleState>(
