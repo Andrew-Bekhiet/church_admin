@@ -45,7 +45,6 @@ defmodule ChurchAdmin.Places.Address do
 
     migration_types geolocation: :"geography(Point,4326)",
                     storey_number: :smallint,
-                    house_number: :smallint,
                     apartment_number: :smallint,
                     house_code: {:varchar, 5}
 
@@ -153,7 +152,6 @@ defmodule ChurchAdmin.Places.Address do
     attribute :substreet_name, Text, public?: true
     attribute :geolocation, Geography, public?: true
     attribute :storey_number, :integer, public?: true
-    attribute :house_number, :integer, public?: true
     attribute :apartment_number, :integer, public?: true
     attribute :special_landmark, Text, public?: true
     attribute :family_id, :uuid, public?: true

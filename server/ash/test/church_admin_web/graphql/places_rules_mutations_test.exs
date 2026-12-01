@@ -14,7 +14,7 @@ defmodule ChurchAdminWeb.Graphql.PlacesRulesMutationsTest do
   @create_street "mutation($input: CreateStreetInput!) { createStreet(input: $input) { result { id } } }"
   @update_street "mutation($id: ID!, $input: UpdateStreetInput!) { updateStreet(id: $id, input: $input) { result { id } } }"
   @update_area "mutation($id: ID!, $input: UpdateAreaInput!) { updateArea(id: $id, input: $input) { result { id } } }"
-  @create_store "mutation($input: CreateStoreInput!) { createStore(input: $input) { result { id address { id houseCode houseNumber } } } }"
+  @create_store "mutation($input: CreateStoreInput!) { createStore(input: $input) { result { id address { id houseCode } } } }"
   @update_store "mutation($id: ID!, $input: UpdateStoreInput!) { updateStore(id: $id, input: $input) { result { id } } }"
 
   describe "a street's areas follow its line" do
@@ -113,7 +113,7 @@ defmodule ChurchAdminWeb.Graphql.PlacesRulesMutationsTest do
       assert count(Store) == before
     end
 
-    test "keeps its legacy house number out of the way of the house code", %{
+    test "keeps the house code it is given", %{
       conn: conn,
       world: world
     } do
@@ -127,10 +127,10 @@ defmodule ChurchAdminWeb.Graphql.PlacesRulesMutationsTest do
           user(world, :read_write)
         )
 
-      assert %{"houseCode" => "12", "houseNumber" => nil} =
+      assert %{"houseCode" => "12"} =
                response["data"]["createStore"]["result"]["address"]
 
-      assert [%{house_code: "12", house_number: nil}] =
+      assert [%{house_code: "12"}] =
                Address
                |> Ash.read!(authorize?: false, page: false)
                |> Enum.filter(&(&1.house_code == "12"))

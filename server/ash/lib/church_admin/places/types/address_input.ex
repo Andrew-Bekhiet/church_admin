@@ -3,8 +3,7 @@ defmodule ChurchAdmin.Places.Types.AddressInput do
   The address a command sets on the store or family it writes: the desired
   state of the owner's one address, without the ids the command owns
   (`family_id`, `store_id`). A command that gets `nil` leaves the address
-  alone; keys left out of the map are not touched. `house_number` is not an
-  input: the legacy column is no longer kept in step with `house_code`.
+  alone; keys left out of the map are not touched.
   """
 
   use Ash.Type.NewType,

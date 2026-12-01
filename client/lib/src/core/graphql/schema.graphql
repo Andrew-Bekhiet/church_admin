@@ -6319,7 +6319,6 @@ enum AddressSortField {
   SUBSTREET_NAME
   GEOLOCATION
   STOREY_NUMBER
-  HOUSE_NUMBER
   APARTMENT_NUMBER
   SPECIAL_LANDMARK
   FAMILY_ID
@@ -6443,19 +6442,6 @@ input AddressFilterSpecialLandmark {
 }
 
 input AddressFilterApartmentNumber {
-  isNil: Boolean
-  eq: Int
-  notEq: Int
-  in: [Int]
-  lessThan: Int
-  greaterThan: Int
-  lessThanOrEqual: Int
-  greaterThanOrEqual: Int
-  isDistinctFrom: Int
-  isNotDistinctFrom: Int
-}
-
-input AddressFilterHouseNumber {
   isNil: Boolean
   eq: Int
   notEq: Int
@@ -6594,7 +6580,6 @@ input AddressFilterInput {
   substreetName: AddressFilterSubstreetName
   geolocation: AddressFilterGeolocation
   storeyNumber: AddressFilterStoreyNumber
-  houseNumber: AddressFilterHouseNumber
   apartmentNumber: AddressFilterApartmentNumber
   specialLandmark: AddressFilterSpecialLandmark
   familyId: AddressFilterFamilyId
@@ -6631,8 +6616,6 @@ type Address {
   geolocation: Json
 
   storeyNumber: Int
-
-  houseNumber: Int
 
   apartmentNumber: Int
 
