@@ -12,6 +12,7 @@ class ServantNotebookContent extends StatelessWidget {
   final void Function(String itemKey, int value) onMarkItem;
   final VoidCallback onRecordCommunion;
   final VoidCallback onRecordConfession;
+  final ValueChanged<ProgressSnapshot>? onOpenProgress;
 
   const ServantNotebookContent({
     required this.profile,
@@ -23,6 +24,7 @@ class ServantNotebookContent extends StatelessWidget {
     required this.onMarkItem,
     required this.onRecordCommunion,
     required this.onRecordConfession,
+    this.onOpenProgress,
     super.key,
   });
 
@@ -128,6 +130,10 @@ class ServantNotebookContent extends StatelessWidget {
                     value: 'م${progress.level} ج${progress.part}',
                     label:
                         '${progress.completeDays}/${progress.daysNeeded} يوم',
+                    semanticHint: 'اضغط لعرض تفاصيل شجرتك ومستواك',
+                    onTap: onOpenProgress != null
+                        ? () => onOpenProgress?.call(progress)
+                        : null,
                   ),
                 ),
                 Expanded(
@@ -136,6 +142,10 @@ class ServantNotebookContent extends StatelessWidget {
                       progress.tree.shape,
                     ),
                     label: progress.tree.thirst.state.arabicLabel,
+                    semanticHint: 'اضغط لعرض تفاصيل شجرتك ومستواك',
+                    onTap: onOpenProgress != null
+                        ? () => onOpenProgress?.call(progress)
+                        : null,
                   ),
                 ),
               ],

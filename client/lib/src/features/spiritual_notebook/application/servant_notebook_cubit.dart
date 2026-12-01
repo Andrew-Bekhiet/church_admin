@@ -9,6 +9,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
   final Uuid _uuid;
   int _loadSeq = 0;
   int _markSeq = 0;
+  bool _isRecordingSacrament = false;
 
   ServantNotebookCubit({
     required this._notebookApi,
@@ -128,6 +129,8 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
     required String kind,
     required String date,
   }) async {
+    if (_isRecordingSacrament) return null;
+    _isRecordingSacrament = true;
     try {
       await _notebookApi.recordSacrament(
         profileId: profileId,
@@ -139,6 +142,8 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
       return null;
     } on CoreApiException catch (exception) {
       return exception.userMessage;
+    } finally {
+      _isRecordingSacrament = false;
     }
   }
 

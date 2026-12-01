@@ -13,6 +13,7 @@ class CoreNotificationRouter {
       'coreLevelUp' ||
       'coreMedal' ||
       'coreRuleChanged' => HomeTab.servantNotebook,
+      'coreNotification' => HomeTab.servantAccount,
       _ => HomeTab.servantAccount,
     };
 

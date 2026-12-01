@@ -22,6 +22,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
   String? _loadedProfileId;
   int? _lastStreakMilestone;
   String? _lastErrorMessage;
+  bool _isSheetOpen = false;
 
   @override
   void initState() {
@@ -142,6 +143,8 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                       label: 'تم تسجيل الاعتراف',
                     ),
                   ),
+                  onOpenProgress: (progress) =>
+                      unawaited(_openProgress(context, progress)),
                 ),
               );
             },
@@ -161,6 +164,19 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
     }
     _loadedProfileId = profile.id;
     unawaited(_cubit.loadDay(profile.id));
+  }
+
+  Future<void> _openProgress(
+    BuildContext context,
+    ProgressSnapshot progress,
+  ) async {
+    if (_isSheetOpen) return;
+    _isSheetOpen = true;
+    try {
+      await ServantProgressSheet.show(context, progress: progress);
+    } finally {
+      _isSheetOpen = false;
+    }
   }
 
   Future<void> _recordSacrament(

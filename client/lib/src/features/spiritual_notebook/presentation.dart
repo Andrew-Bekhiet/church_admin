@@ -28,6 +28,7 @@ export 'presentation/widgets/servant_link_request_card.dart';
 export 'presentation/widgets/servant_member_tile.dart';
 export 'presentation/widgets/servant_notebook_content.dart';
 export 'presentation/widgets/servant_notebook_day_card.dart';
+export 'presentation/widgets/servant_progress_sheet.dart';
 export 'presentation/widgets/servant_requests_content.dart';
 export 'presentation/widgets/servant_rule_editor.dart';
 export 'presentation/widgets/servant_stat_card.dart';
