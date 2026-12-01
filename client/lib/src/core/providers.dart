@@ -299,20 +299,13 @@ final localNotificationsPluginProvider =
       (ref) => FlutterLocalNotificationsPlugin(),
     );
 
-final thisDevicePushRegistrationProvider = Provider<ThisDevicePushRegistration>(
-  (ref) => ThisDevicePushRegistration(
-    firebaseMessaging: ref.watch(firebaseMessagingProvider),
-    functionsService: ref.watch(functionsServiceProvider),
-  ),
-);
-
 final notificationsServiceProvider = Provider<NotificationsService>((ref) {
   final notificationsService = NotificationsService(
     localNotificationsPlugin: ref.watch(localNotificationsPluginProvider),
     firebaseMessaging: ref.watch(firebaseMessagingProvider),
-    authRepository: ref.watch(authRepositoryProvider),
+    authBloc: ref.watch(authBlocProvider),
     analyticsService: ref.watch(analyticsServiceProvider),
-    thisDevicePushRegistration: ref.watch(thisDevicePushRegistrationProvider),
+    databaseService: ref.watch(databaseServiceProvider),
     storage: ref.watch(notificationsStorageProvider),
     onForegroundMessageStream: FirebaseMessaging.onMessage,
     onMessageOpenedAppStream: FirebaseMessaging.onMessageOpenedApp,
