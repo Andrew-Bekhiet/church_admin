@@ -4,6 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 class CohortInviteSheet extends StatelessWidget {
@@ -51,11 +52,39 @@ class CohortInviteSheet extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
+          Center(
+            child: Card.outlined(
+              color: const Color(0xFFFFFFFF),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(16),
+                child: Semantics(
+                  label: 'رمز QR لدعوة $cohortName',
+                  image: true,
+                  excludeSemantics: true,
+                  child: QrImageView(
+                    key: CohortInviteSheetKeys.qrCode,
+                    data: invite.token,
+                    size: 200,
+                    backgroundColor: const Color(0xFFFFFFFF),
+                    eyeStyle: const QrEyeStyle(
+                      eyeShape: QrEyeShape.square,
+                      color: Color(0xFF111827),
+                    ),
+                    dataModuleStyle: const QrDataModuleStyle(
+                      dataModuleShape: QrDataModuleShape.square,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
           Card.outlined(
             child: Padding(
               padding: const EdgeInsetsDirectional.all(14),
               child: SelectableText(
                 invite.token,
+                key: CohortInviteSheetKeys.tokenDisplay,
                 style: textTheme.bodySmall,
                 maxLines: 3,
               ),
@@ -66,6 +95,7 @@ class CohortInviteSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: FilledButton.icon(
+                  key: CohortInviteSheetKeys.shareButton,
                   onPressed: () {
                     unawaited(
                       SharePlus.instance
@@ -84,6 +114,7 @@ class CohortInviteSheet extends StatelessWidget {
               ),
               Expanded(
                 child: OutlinedButton.icon(
+                  key: CohortInviteSheetKeys.copyButton,
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: invite.token));
                     if (!context.mounted) return;
@@ -101,4 +132,15 @@ class CohortInviteSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class CohortInviteSheetKeys extends WidgetKeys {
+  static const Key qrCode = ValueKey((CohortInviteSheetKeys, #qrCode));
+  static const Key tokenDisplay = ValueKey(
+    (CohortInviteSheetKeys, #tokenDisplay),
+  );
+  static const Key shareButton = ValueKey(
+    (CohortInviteSheetKeys, #shareButton),
+  );
+  static const Key copyButton = ValueKey((CohortInviteSheetKeys, #copyButton));
 }
