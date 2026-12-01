@@ -1,6 +1,7 @@
 export 'presentation/navigation/core_notification_router.dart';
 export 'presentation/screens/core_session_gate.dart';
 export 'presentation/screens/servant_account_screen.dart';
+export 'presentation/screens/servant_admin_features_screen.dart';
 export 'presentation/screens/servant_child_medals_screen.dart';
 export 'presentation/screens/servant_child_screen.dart';
 export 'presentation/screens/servant_class_screen.dart';
@@ -18,6 +19,7 @@ export 'presentation/widgets/core_status_view.dart';
 export 'presentation/widgets/encouragement_sheet.dart';
 export 'presentation/widgets/reject_edit_request_dialog.dart';
 export 'presentation/widgets/servant_account_content.dart';
+export 'presentation/widgets/servant_admin_features_content.dart';
 export 'presentation/widgets/servant_child_contact_card.dart';
 export 'presentation/widgets/servant_child_content.dart';
 export 'presentation/widgets/servant_claim_code_card.dart';

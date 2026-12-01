@@ -77,6 +77,11 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
                   onToggleItemReminder: (reminder, enabled) => unawaited(
                     _cubit.toggleItemReminder(profile.id, reminder, enabled),
                   ),
+                  onOpenAdminFeatures: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ServantAdminFeaturesScreen(),
+                    ),
+                  ),
                 ),
               );
             },
@@ -126,5 +131,8 @@ abstract final class ServantAccountScreenKeys extends WidgetKeys {
   );
   static const Key itemRemindersSection = ValueKey(
     (ServantAccountScreenKeys, #itemRemindersSection),
+  );
+  static const Key adminFeaturesButton = ValueKey(
+    (ServantAccountScreenKeys, #adminFeaturesButton),
   );
 }
