@@ -44,11 +44,11 @@ class HomeModeCards extends StatelessWidget {
   }
 }
 
-abstract final class HomeModeCardsKeys {
+abstract final class HomeModeCardsKeys extends WidgetKeys {
   static const Key churchDataButtonKey = Key('church_data_button');
   static const Key sundaySchoolButtonKey = Key('sunday_school_button');
-  static const Key spiritualNotebookButtonKey = Key(
-    'spiritual_notebook_button',
+  static const Key spiritualNotebookButtonKey = ValueKey(
+    (HomeModeCardsKeys, #spiritualNotebookButton),
   );
 
   static Key modeKeyFor(HomeMode mode) => switch (mode) {
