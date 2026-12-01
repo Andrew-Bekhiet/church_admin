@@ -11,7 +11,21 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
     {"public", "ash_schema_migrations"} =>
       "Ecto's migration bookkeeping table (migration_source)",
     {"public", "oban_jobs"} => "owned by Oban",
-    {"public", "oban_peers"} => "owned by Oban"
+    {"public", "oban_peers"} => "owned by Oban",
+    {"public", "persons_fingerprint_ids"} => "master's fingerprint sync, not ported yet",
+    {"operations", "fingerprint_sync_status"} => "master's fingerprint sync, not ported yet",
+    {"history", "meeting_auto_presence_candidates"} =>
+      "master's fingerprint sync, not ported yet",
+    {"auth", "user_types"} => "master's automated accounts, not ported yet"
+  }
+
+  @columns_not_ported_yet %{
+    {"history", "meetings"} => ~w(
+      auto_attendance_weekday auto_attendance_start_time auto_attendance_end_time
+      auto_communion_start_time auto_communion_end_time auto_attendance_records_servants
+    ),
+    {"auth", "users_data"} => ~w(user_type),
+    {"public", "users_fcm_tokens"} => ~w(kind owner_session_started_at)
   }
 
   test "every column of a mapped relation is an attribute" do
@@ -21,13 +35,34 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
       attribute_columns =
         resource |> Ash.Resource.Info.attributes() |> MapSet.new(&to_string(&1.source))
 
+      not_ported_yet = Map.get(@columns_not_ported_yet, {schema, table}, [])
+
       uncovered =
         for column <- columns_of(schema, table),
             not MapSet.member?(attribute_columns, column),
+            column not in not_ported_yet,
             do: column
 
       assert uncovered == [], "#{inspect(resource)} has no attribute for #{inspect(uncovered)}"
     end
+  end
+
+  test "every column not ported yet still exists and has no attribute" do
+    attribute_columns_by_relation =
+      Map.new(ResourceCatalog.resources(), fn resource ->
+        {ResourceCatalog.relation(resource),
+         resource |> Ash.Resource.Info.attributes() |> MapSet.new(&to_string(&1.source))}
+      end)
+
+    stale =
+      for {{schema, table} = relation, columns} <- @columns_not_ported_yet,
+          existing = schema |> columns_of(table) |> MapSet.new(),
+          mapped = Map.fetch!(attribute_columns_by_relation, relation),
+          column <- columns,
+          column not in existing or column in mapped,
+          do: {relation, column}
+
+    assert stale == []
   end
 
   test "every attribute maps to a column of the relation" do
