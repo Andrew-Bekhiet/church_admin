@@ -9,11 +9,9 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
   final OfflineMarkQueue _offlineMarkQueue;
 
   CoreSessionCubit({
-    required CoreSessionManager sessionManager,
-    required OfflineMarkQueue offlineMarkQueue,
-  }) : _sessionManager = sessionManager,
-       _offlineMarkQueue = offlineMarkQueue,
-       super(const CoreSessionInitial());
+    required this._sessionManager,
+    required this._offlineMarkQueue,
+  }) : super(const CoreSessionInitial());
 
   Future<void> ensureSession() async {
     if (state is CoreSessionReady || state is CoreSessionLoading) return;
@@ -45,7 +43,7 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
       emit(const CoreSessionSignedOut());
     } on CoreApiException catch (exception) {
       if (isClosed) return;
-      emit(CoreSessionUnavailable(message: exception.message));
+      emit(CoreSessionUnavailable(message: exception.userMessage));
     }
   }
 
@@ -54,5 +52,10 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
     await _offlineMarkQueue.clear();
     if (isClosed) return;
     emit(const CoreSessionSignedOut());
+  }
+
+  Future<void> reset() async {
+    if (isClosed) return;
+    emit(const CoreSessionInitial());
   }
 }

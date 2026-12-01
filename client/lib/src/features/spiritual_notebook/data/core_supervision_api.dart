@@ -3,7 +3,7 @@ import 'package:church_admin/church_admin.dart';
 class CoreSupervisionApi {
   final CoreHttpClient _http;
 
-  const CoreSupervisionApi({required CoreHttpClient http}) : _http = http;
+  const CoreSupervisionApi({required this._http});
 
   Future<List<CoreCohort>> getCohorts() async {
     final response = await _http.request<Map<String, dynamic>>(
@@ -41,47 +41,16 @@ class CoreSupervisionApi {
     String personRef, {
     required String from,
     required String to,
-  }) async {
-    final response = await _http.request<Map<String, dynamic>>(
-      'GET',
-      '/v1/people/$personRef/days',
-      queryParameters: {'from': from, 'to': to},
-    );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
+  }) => _http.getDayRangeAt('/v1/people/$personRef', from: from, to: to);
 
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(DayRangeItem.fromJson)
-        .toList();
-  }
+  Future<DayView> getPersonDay(String personRef, String day) =>
+      _http.getDayAt('/v1/people/$personRef', day);
 
-  Future<DayView> getPersonDay(String personRef, String day) async {
-    final response = await _http.request<Map<String, dynamic>>(
-      'GET',
-      '/v1/people/$personRef/days/$day',
-    );
+  Future<MedalCollection> getPersonMedals(String personRef) =>
+      _http.getMedalsAt('/v1/people/$personRef');
 
-    return DayView.fromJson(response.data ?? const {});
-  }
-
-  Future<MedalCollection> getPersonMedals(String personRef) async {
-    final response = await _http.request<Map<String, dynamic>>(
-      'GET',
-      '/v1/people/$personRef/medals',
-    );
-
-    return MedalCollection.fromJson(response.data ?? const {});
-  }
-
-  Future<RuleView> getPersonRule(String personRef) async {
-    final response = await _http.request<Map<String, dynamic>>(
-      'GET',
-      '/v1/people/$personRef/rule',
-    );
-
-    return RuleView.fromJson(response.data ?? const {});
-  }
+  Future<RuleView> getPersonRule(String personRef) =>
+      _http.getRuleAt('/v1/people/$personRef');
 
   Future<RuleView> setPersonRule({
     required String personRef,

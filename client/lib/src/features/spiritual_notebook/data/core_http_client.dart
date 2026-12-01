@@ -8,22 +8,19 @@ class CoreHttpClient {
   final String _appVersion;
 
   const CoreHttpClient({
-    required Dio dio,
-    required CoreApiConfig config,
-    required CoreSessionManager sessionManager,
-    required String appVersion,
-  }) : _dio = dio,
-       _config = config,
-       _sessionManager = sessionManager,
-       _appVersion = appVersion;
+    required this._dio,
+    required this._config,
+    required this._sessionManager,
+    required this._appVersion,
+  });
 
   Future<Response<T>> request<T>(
     String method,
     String path, {
+    bool allowNotModified = false,
     Map<String, dynamic>? queryParameters,
     Object? data,
     Map<String, String>? extraHeaders,
-    bool allowNotModified = false,
   }) async {
     final uri = _buildUri(path, queryParameters);
     final accessToken = await _sessionManager.validAccessToken();
@@ -61,6 +58,52 @@ class CoreHttpClient {
         throw CoreErrorMapper.fromDioException(retryException);
       }
     }
+  }
+
+  Future<DayView> getDayAt(String basePath, String day) async {
+    final response = await request<Map<String, dynamic>>(
+      'GET',
+      '$basePath/days/$day',
+    );
+
+    return DayView.fromJson(response.data ?? const {});
+  }
+
+  Future<List<DayRangeItem>> getDayRangeAt(
+    String basePath, {
+    required String from,
+    required String to,
+  }) async {
+    final response = await request<Map<String, dynamic>>(
+      'GET',
+      '$basePath/days',
+      queryParameters: {'from': from, 'to': to},
+    );
+    final rawItems = response.data?['items'];
+    if (rawItems is! List) return const [];
+
+    return rawItems
+        .whereType<Map<String, dynamic>>()
+        .map(DayRangeItem.fromJson)
+        .toList();
+  }
+
+  Future<MedalCollection> getMedalsAt(String basePath) async {
+    final response = await request<Map<String, dynamic>>(
+      'GET',
+      '$basePath/medals',
+    );
+
+    return MedalCollection.fromJson(response.data ?? const {});
+  }
+
+  Future<RuleView> getRuleAt(String basePath) async {
+    final response = await request<Map<String, dynamic>>(
+      'GET',
+      '$basePath/rule',
+    );
+
+    return RuleView.fromJson(response.data ?? const {});
   }
 
   Uri _buildUri(String path, Map<String, dynamic>? queryParameters) {

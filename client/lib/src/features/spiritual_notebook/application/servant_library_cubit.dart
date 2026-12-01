@@ -7,11 +7,9 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState> {
   final Uuid _uuid;
 
   ServantLibraryCubit({
-    required CoreSupervisionApi supervisionApi,
-    Uuid uuid = const Uuid(),
-  }) : _supervisionApi = supervisionApi,
-       _uuid = uuid,
-       super(const ServantLibraryState());
+    required this._supervisionApi,
+    this._uuid = const Uuid(),
+  }) : super(const ServantLibraryState());
 
   Future<void> load() async {
     emit(
@@ -33,7 +31,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -75,10 +73,10 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState> {
 
       return 'إضافة الكتب متاحة للأب الكاهن فقط';
     } on CoreApiException catch (exception) {
-      if (isClosed) return exception.message;
+      if (isClosed) return exception.userMessage;
       emit(state.copyWith(isSubmitting: false));
 
-      return exception.message;
+      return exception.userMessage;
     }
   }
 
@@ -101,10 +99,10 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState> {
 
       return 'حذف الكتب متاح للأب الكاهن فقط';
     } on CoreApiException catch (exception) {
-      if (isClosed) return exception.message;
+      if (isClosed) return exception.userMessage;
       emit(state.copyWith(isSubmitting: false));
 
-      return exception.message;
+      return exception.userMessage;
     }
   }
 }

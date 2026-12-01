@@ -9,8 +9,7 @@ class CoreSessionStorage {
 
   final FlutterSecureStorage _storage;
 
-  const CoreSessionStorage({required FlutterSecureStorage storage})
-    : _storage = storage;
+  const CoreSessionStorage({required this._storage});
 
   Future<CoreSessionTokens?> read() async {
     final values = await Future.wait([
@@ -20,7 +19,7 @@ class CoreSessionStorage {
       _storage.read(key: _accountIdKey),
     ]);
 
-    final accessToken = values[0];
+    final accessToken = values.first;
     final refreshToken = values[1];
     final expiresAtRaw = values[2];
     final accountId = values[3];

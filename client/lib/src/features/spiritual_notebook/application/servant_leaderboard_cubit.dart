@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ServantLeaderboardCubit extends Cubit<ServantLeaderboardState> {
   final CoreSupervisionApi _supervisionApi;
+  int _requestSeq = 0;
 
-  ServantLeaderboardCubit({required CoreSupervisionApi supervisionApi})
-    : _supervisionApi = supervisionApi,
-      super(const ServantLeaderboardState());
+  ServantLeaderboardCubit({required this._supervisionApi})
+    : super(const ServantLeaderboardState());
 
   Future<void> load({String? period, int? studyYear}) async {
+    final requestId = ++_requestSeq;
     final targetPeriod = period ?? state.period;
     final targetYear = studyYear ?? state.selectedStudyYear;
 
@@ -27,7 +28,7 @@ class ServantLeaderboardCubit extends Cubit<ServantLeaderboardState> {
         period: targetPeriod,
         studyYear: targetYear,
       );
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
 
       emit(
         state.copyWith(
@@ -37,14 +38,14 @@ class ServantLeaderboardCubit extends Cubit<ServantLeaderboardState> {
         ),
       );
     } on CoreFeatureDisabledException {
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
       emit(state.copyWith(isLoading: false, featureDisabled: true));
     } on CoreApiException catch (exception) {
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }

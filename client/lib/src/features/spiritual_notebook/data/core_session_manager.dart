@@ -14,21 +14,17 @@ class CoreSessionManager {
 
   CoreSessionTokens? _cachedTokens;
   Future<CoreSessionTokens>? _inFlightRefresh;
+  int _sessionEpoch = 0;
 
   CoreSessionTokens? get currentTokens => _cachedTokens;
 
   CoreSessionManager({
-    required Dio dio,
-    required CoreApiConfig config,
-    required CoreSessionStorage storage,
-    required Future<String?> Function({required bool forceRefresh})
-    fetchIdToken,
-    Uuid uuid = const Uuid(),
-  }) : _dio = dio,
-       _config = config,
-       _storage = storage,
-       _fetchIdToken = fetchIdToken,
-       _uuid = uuid;
+    required this._dio,
+    required this._config,
+    required this._storage,
+    required this._fetchIdToken,
+    this._uuid = const Uuid(),
+  });
 
   Future<CoreSessionTokens?> restore() async {
     final stored = await _storage.read();
@@ -38,6 +34,13 @@ class CoreSessionManager {
   }
 
   Future<CoreSessionTokens> exchange({bool forceRefresh = false}) async {
+    if (!_config.isConfigured) {
+      throw const CoreNetworkException(
+        message: 'CORE_API_BASE_URL is not configured',
+      );
+    }
+
+    final epoch = _sessionEpoch;
     final idToken = await _fetchIdToken(forceRefresh: forceRefresh);
     if (idToken == null || idToken.isEmpty) {
       throw const CoreUnauthenticatedException(
@@ -60,6 +63,11 @@ class CoreSessionManager {
         response.data ?? const {},
         now: clock.now().toUtc(),
       );
+      if (epoch != _sessionEpoch) {
+        throw const CoreUnauthenticatedException(
+          message: 'Session signed out during exchange',
+        );
+      }
       _cachedTokens = tokens;
       await _storage.write(tokens);
 
@@ -72,7 +80,7 @@ class CoreSessionManager {
   Future<String> validAccessToken() async {
     final existing = _cachedTokens ?? await restore();
     if (existing == null) {
-      final fresh = await _runSingleFlight(() => exchange());
+      final fresh = await _runSingleFlight(exchange);
 
       return fresh.accessToken;
     }
@@ -104,8 +112,10 @@ class CoreSessionManager {
   }
 
   Future<void> signOut() async {
+    _sessionEpoch++;
     final tokens = _cachedTokens ?? await _storage.read();
-    if (tokens != null) {
+    _cachedTokens = null;
+    if (tokens != null && _config.isConfigured) {
       final uri = _config.baseUri.resolve('/v1/auth/sign-out');
       try {
         await _dio.postUri<void>(
@@ -121,7 +131,6 @@ class CoreSessionManager {
       }
     }
 
-    _cachedTokens = null;
     await _storage.clear();
   }
 
@@ -146,6 +155,7 @@ class CoreSessionManager {
       return exchange(forceRefresh: true);
     }
 
+    final epoch = _sessionEpoch;
     final uri = _config.baseUri.resolve('/v1/auth/refresh');
     try {
       final response = await _dio.postUri<Map<String, dynamic>>(
@@ -158,6 +168,11 @@ class CoreSessionManager {
         response.data ?? const {},
         now: clock.now().toUtc(),
       );
+      if (epoch != _sessionEpoch) {
+        throw const CoreUnauthenticatedException(
+          message: 'Session signed out during refresh',
+        );
+      }
       _cachedTokens = next;
       await _storage.write(next);
 

@@ -584,7 +584,7 @@ final coreSessionManagerProvider = Provider<CoreSessionManager>(
       dio: ref.watch(dioProvider),
       config: ref.watch(coreApiConfigProvider),
       storage: ref.watch(coreSessionStorageProvider),
-      fetchIdToken: ({required bool forceRefresh}) async {
+      fetchIdToken: ({required forceRefresh}) async {
         final user = firebaseAuth.currentUser;
         if (user == null) return null;
 
@@ -611,7 +611,12 @@ final coreHttpClientProvider = Provider<CoreHttpClient>(
 );
 
 final coreNotebookApiProvider = Provider<CoreNotebookApi>(
-  (ref) => CoreNotebookApi(http: ref.watch(coreHttpClientProvider)),
+  (ref) {
+    final api = CoreNotebookApi(http: ref.watch(coreHttpClientProvider));
+    ref.read(userDataWiperProvider).register(api.clearCache);
+
+    return api;
+  },
 );
 
 final coreSupervisionApiProvider = Provider<CoreSupervisionApi>(
@@ -633,6 +638,7 @@ final coreSessionCubitProvider = Provider<CoreSessionCubit>(
       sessionManager: ref.watch(coreSessionManagerProvider),
       offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
     );
+    ref.read(userDataWiperProvider).register(cubit.reset);
     ref.onDispose(cubit.close);
 
     return cubit;
@@ -640,9 +646,14 @@ final coreSessionCubitProvider = Provider<CoreSessionCubit>(
 );
 
 final personDirectoryResolverProvider = Provider<PersonDirectoryResolver>(
-  (ref) => PersonDirectoryResolver(
-    databaseService: ref.watch(databaseServiceProvider),
-  ),
+  (ref) {
+    final resolver = PersonDirectoryResolver(
+      databaseService: ref.watch(databaseServiceProvider),
+    );
+    ref.read(userDataWiperProvider).register(resolver.clear);
+
+    return resolver;
+  },
 );
 
 final spiritualNotebookBootstrapCubitProvider =
@@ -652,6 +663,7 @@ final spiritualNotebookBootstrapCubitProvider =
           notebookApi: ref.watch(coreNotebookApiProvider),
           supervisionApi: ref.watch(coreSupervisionApiProvider),
         );
+        ref.read(userDataWiperProvider).register(cubit.reset);
         ref.onDispose(cubit.close);
 
         return cubit;

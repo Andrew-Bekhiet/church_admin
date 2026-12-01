@@ -5,7 +5,12 @@ class CoreNotebookApi {
   final Map<String, String> _programEtags = {};
   final Map<String, ProgramCatalog> _cachedPrograms = {};
 
-  CoreNotebookApi({required CoreHttpClient http}) : _http = http;
+  CoreNotebookApi({required this._http});
+
+  Future<void> clearCache() async {
+    _programEtags.clear();
+    _cachedPrograms.clear();
+  }
 
   Future<List<CoreProfile>> getProfiles() async {
     final response = await _http.request<Map<String, dynamic>>(
@@ -45,33 +50,14 @@ class CoreNotebookApi {
     return catalog;
   }
 
-  Future<DayView> getDay(String profileId, String day) async {
-    final response = await _http.request<Map<String, dynamic>>(
-      'GET',
-      '/v1/profiles/$profileId/days/$day',
-    );
-
-    return DayView.fromJson(response.data ?? const {});
-  }
+  Future<DayView> getDay(String profileId, String day) =>
+      _http.getDayAt('/v1/profiles/$profileId', day);
 
   Future<List<DayRangeItem>> getDayRange(
     String profileId, {
     required String from,
     required String to,
-  }) async {
-    final response = await _http.request<Map<String, dynamic>>(
-      'GET',
-      '/v1/profiles/$profileId/days',
-      queryParameters: {'from': from, 'to': to},
-    );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
-
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(DayRangeItem.fromJson)
-        .toList();
-  }
+  }) => _http.getDayRangeAt('/v1/profiles/$profileId', from: from, to: to);
 
   Future<DayView> markItem({
     required String profileId,
@@ -102,23 +88,11 @@ class CoreNotebookApi {
     return ProgressSnapshot.fromJson(response.data ?? const {});
   }
 
-  Future<MedalCollection> getMedals(String profileId) async {
-    final response = await _http.request<Map<String, dynamic>>(
-      'GET',
-      '/v1/profiles/$profileId/medals',
-    );
+  Future<MedalCollection> getMedals(String profileId) =>
+      _http.getMedalsAt('/v1/profiles/$profileId');
 
-    return MedalCollection.fromJson(response.data ?? const {});
-  }
-
-  Future<RuleView> getRule(String profileId) async {
-    final response = await _http.request<Map<String, dynamic>>(
-      'GET',
-      '/v1/profiles/$profileId/rule',
-    );
-
-    return RuleView.fromJson(response.data ?? const {});
-  }
+  Future<RuleView> getRule(String profileId) =>
+      _http.getRuleAt('/v1/profiles/$profileId');
 
   Future<SacramentResult> recordSacrament({
     required String profileId,

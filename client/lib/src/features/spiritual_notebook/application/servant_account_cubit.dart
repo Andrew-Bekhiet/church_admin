@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -7,11 +9,9 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
   final Uuid _uuid;
 
   ServantAccountCubit({
-    required CoreNotebookApi notebookApi,
-    Uuid uuid = const Uuid(),
-  }) : _notebookApi = notebookApi,
-       _uuid = uuid,
-       super(const ServantAccountState());
+    required this._notebookApi,
+    this._uuid = const Uuid(),
+  }) : super(const ServantAccountState());
 
   Future<void> load(String profileId) async {
     emit(state.copyWith(isLoading: true, errorMessage: () => null));
@@ -26,7 +26,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
       emit(
         state.copyWith(
           isLoading: false,
-          followers: results[0] as List<FollowerView>,
+          followers: results.first as List<FollowerView>,
           inbox: () => results[1] as InboxPage,
           prefs: results[2] as List<NotificationPref>,
         ),
@@ -36,7 +36,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -52,7 +52,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
       emit(state.copyWith(claimCode: () => code));
     } on CoreApiException catch (exception) {
       if (isClosed) return;
-      emit(state.copyWith(errorMessage: () => exception.message));
+      emit(state.copyWith(errorMessage: () => exception.userMessage));
     }
   }
 
@@ -75,7 +75,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
                 if (existing.id == item.id) updated else existing,
             ],
             nextCursor: current.nextCursor,
-            unreadCount: (current.unreadCount - 1).clamp(0, 9999),
+            unreadCount: math.max(0, current.unreadCount - 1),
           ),
         ),
       );
@@ -105,7 +105,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
       emit(state.copyWith(prefs: updated));
     } on CoreApiException catch (exception) {
       if (isClosed) return;
-      emit(state.copyWith(errorMessage: () => exception.message));
+      emit(state.copyWith(errorMessage: () => exception.userMessage));
     }
   }
 }

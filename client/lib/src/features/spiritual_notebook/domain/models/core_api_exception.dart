@@ -6,6 +6,22 @@ sealed class CoreApiException implements Exception {
   final String? requestId;
   final int? statusCode;
 
+  String get userMessage => switch (this) {
+    CoreNetworkException() => 'مفيش اتصال بالإنترنت، جرّب تاني بعد شوية.',
+    CoreUnauthenticatedException() ||
+    CoreTokenExpiredException() => 'الجلسة انتهت، جرّب تسجّل دخول تاني.',
+    CoreUserNotProvisionedException() => 'حسابك لسه بيتجهز في النوتة الروحية.',
+    CoreForbiddenException() => 'ليست لديك صلاحية لتنفيذ العملية دي.',
+    CoreFeatureDisabledException() => 'الميزة دي مش مفعّلة حالياً.',
+    CoreNotFoundException() => 'العنصر المطلوب مش موجود.',
+    CorePersonNotSyncedException() => 'بيانات المخدوم لسه بتتزامن، جرّب بعدين.',
+    CoreConflictException() => 'العملية اتنفذت قبل كده أو فيها تعارض.',
+    CoreValidationException() =>
+      'البيانات المدخلة غير صحيحة، راجعها وجرّب تاني.',
+    CoreRateLimitedException() => 'وصلت للحد المسموح، جرّب تاني بعد شوية.',
+    CoreServerException() => 'حصلت مشكلة في الخادم، جرّب تاني بعد شوية.',
+  };
+
   const CoreApiException({
     required this.code,
     required this.message,
@@ -94,8 +110,8 @@ final class CoreValidationException extends CoreApiException {
   final List<CoreFieldError> fields;
 
   const CoreValidationException({
-    required super.message,
     required this.fields,
+    required super.message,
     super.code = 'validation_failed',
     super.requestId,
     super.statusCode = 422,
@@ -106,8 +122,8 @@ final class CoreRateLimitedException extends CoreApiException {
   final int retryAfterSeconds;
 
   const CoreRateLimitedException({
-    required super.message,
     required this.retryAfterSeconds,
+    required super.message,
     super.code = 'rate_limited',
     super.requestId,
     super.statusCode = 429,

@@ -8,11 +8,9 @@ class ServantChildCubit extends Cubit<ServantChildState> {
   final Uuid _uuid;
 
   ServantChildCubit({
-    required CoreSupervisionApi supervisionApi,
-    Uuid uuid = const Uuid(),
-  }) : _supervisionApi = supervisionApi,
-       _uuid = uuid,
-       super(const ServantChildState());
+    required this._supervisionApi,
+    this._uuid = const Uuid(),
+  }) : super(const ServantChildState());
 
   Future<void> loadPerson(String personRef) async {
     emit(
@@ -50,7 +48,7 @@ class ServantChildCubit extends Cubit<ServantChildState> {
         state.copyWith(
           isLoading: false,
           summary: () => summary,
-          last7Days: results[0] as List<DayRangeItem>,
+          last7Days: results.first as List<DayRangeItem>,
           medals: () => results[1] as MedalCollection,
         ),
       );
@@ -65,7 +63,7 @@ class ServantChildCubit extends Cubit<ServantChildState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -109,10 +107,10 @@ class ServantChildCubit extends Cubit<ServantChildState> {
 
       return 'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)';
     } on CoreApiException catch (exception) {
-      if (isClosed) return exception.message;
+      if (isClosed) return exception.userMessage;
       emit(state.copyWith(isSendingEncouragement: false));
 
-      return exception.message;
+      return exception.userMessage;
     }
   }
 }

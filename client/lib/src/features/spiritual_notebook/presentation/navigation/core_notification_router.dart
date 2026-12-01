@@ -22,10 +22,12 @@ class CoreNotificationRouter {
       homeCubit
           .changeMode(HomeMode.spiritualNotebook, HomeModeSwitchEntry.drawer)
           .then((_) {
+            if (homeCubit.isClosed) return;
             if (targetIndex != -1) {
               homeCubit.selectTab(targetIndex);
             }
-          }),
+          })
+          .catchError((Object _) => null),
     );
 
     return true;

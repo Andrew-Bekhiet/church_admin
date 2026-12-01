@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
 class ServantLibraryState extends Equatable {
@@ -9,9 +10,9 @@ class ServantLibraryState extends Equatable {
   final List<LibraryBook> books;
   final String? errorMessage;
 
-  int get totalOpened => books.fold(0, (sum, b) => sum + b.openedCount);
+  int get totalOpened => books.map((b) => b.openedCount).sum;
 
-  int get totalFinished => books.fold(0, (sum, b) => sum + b.finishedCount);
+  int get totalFinished => books.map((b) => b.finishedCount).sum;
 
   @override
   List<Object?> get props => [

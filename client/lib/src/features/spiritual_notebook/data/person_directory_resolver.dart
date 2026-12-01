@@ -4,8 +4,11 @@ class PersonDirectoryResolver {
   final DatabaseService _databaseService;
   final Map<String, ResolvedPersonInfo> _cache = {};
 
-  PersonDirectoryResolver({required DatabaseService databaseService})
-    : _databaseService = databaseService;
+  PersonDirectoryResolver({required this._databaseService});
+
+  Future<void> clear() async {
+    _cache.clear();
+  }
 
   ResolvedPersonInfo? cached(String personRef) => _cache[personRef];
 

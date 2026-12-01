@@ -4,24 +4,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class ServantClassCubit extends Cubit<ServantClassState> {
   final CoreSupervisionApi _supervisionApi;
   final PersonDirectoryResolver _personResolver;
+  int _requestSeq = 0;
 
   ServantClassCubit({
-    required CoreSupervisionApi supervisionApi,
-    required PersonDirectoryResolver personResolver,
-  }) : _supervisionApi = supervisionApi,
-       _personResolver = personResolver,
-       super(const ServantClassState());
+    required this._supervisionApi,
+    required this._personResolver,
+  }) : super(const ServantClassState());
 
   Future<void> loadCohort(String cohortId) async {
+    final requestId = ++_requestSeq;
     emit(state.copyWith(isLoading: true, errorMessage: () => null));
     try {
       final summary = await _supervisionApi.getCohortSummary(cohortId);
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
 
       final resolved = await _personResolver.resolveAll(
         summary.items.map((item) => item.personRef),
       );
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
 
       emit(
         state.copyWith(
@@ -31,11 +31,11 @@ class ServantClassCubit extends Cubit<ServantClassState> {
         ),
       );
     } on CoreApiException catch (exception) {
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }

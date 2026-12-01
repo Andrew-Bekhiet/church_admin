@@ -7,15 +7,13 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
   final CoreNotebookApi _notebookApi;
   final OfflineMarkQueue _offlineQueue;
   final Uuid _uuid;
+  int _markSeq = 0;
 
   ServantNotebookCubit({
-    required CoreNotebookApi notebookApi,
-    required OfflineMarkQueue offlineQueue,
-    Uuid uuid = const Uuid(),
-  }) : _notebookApi = notebookApi,
-       _offlineQueue = offlineQueue,
-       _uuid = uuid,
-       super(
+    required this._notebookApi,
+    required this._offlineQueue,
+    this._uuid = const Uuid(),
+  }) : super(
          ServantNotebookState(
            selectedDay: NotebookItemCatalog.formatIsoDay(clock.now()),
          ),
@@ -53,7 +51,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
       emit(
         state.copyWith(
           isLoading: false,
-          dayView: () => results[0] as DayView,
+          dayView: () => results.first as DayView,
           weekDays: results[1] as List<DayRangeItem>,
           medals: () => results[2] as MedalCollection,
           queuedMarksCount: queued.length,
@@ -64,7 +62,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -78,6 +76,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
     final currentDay = state.dayView;
     if (currentDay == null || !currentDay.editable) return;
 
+    final markId = ++_markSeq;
     final opId = _uuid.v4();
     emit(
       state.copyWith(
@@ -93,7 +92,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
         item: itemKey,
         value: value,
       );
-      if (isClosed) return;
+      if (isClosed || markId != _markSeq) return;
       emit(state.copyWith(dayView: () => updated));
     } on CoreNetworkException {
       await _offlineQueue.enqueue(
@@ -110,11 +109,11 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
       if (isClosed) return;
       emit(state.copyWith(queuedMarksCount: queued.length));
     } on CoreApiException catch (exception) {
-      if (isClosed) return;
+      if (isClosed || markId != _markSeq) return;
       emit(
         state.copyWith(
           dayView: () => currentDay,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -135,7 +134,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
 
       return null;
     } on CoreApiException catch (exception) {
-      return exception.message;
+      return exception.userMessage;
     }
   }
 

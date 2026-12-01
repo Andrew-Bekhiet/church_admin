@@ -11,11 +11,9 @@ class SpiritualNotebookBootstrapCubit
   final CoreSupervisionApi _supervisionApi;
 
   SpiritualNotebookBootstrapCubit({
-    required CoreNotebookApi notebookApi,
-    required CoreSupervisionApi supervisionApi,
-  }) : _notebookApi = notebookApi,
-       _supervisionApi = supervisionApi,
-       super(const SpiritualNotebookBootstrapState());
+    required this._notebookApi,
+    required this._supervisionApi,
+  }) : super(const SpiritualNotebookBootstrapState());
 
   Future<void> load({bool force = false}) async {
     if (state.isLoading) return;
@@ -29,7 +27,7 @@ class SpiritualNotebookBootstrapCubit
       ]);
       if (isClosed) return;
 
-      final profiles = results[0] as List<CoreProfile>;
+      final profiles = results.first as List<CoreProfile>;
       final cohorts = results[1] as List<CoreCohort>;
       final profile = profiles.firstOrNull;
       final selectedCohort = _pickCohort(cohorts, state.selectedCohort?.id);
@@ -59,10 +57,15 @@ class SpiritualNotebookBootstrapCubit
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
+  }
+
+  Future<void> reset() async {
+    if (isClosed) return;
+    emit(const SpiritualNotebookBootstrapState());
   }
 
   void selectCohort(CoreCohort cohort) {

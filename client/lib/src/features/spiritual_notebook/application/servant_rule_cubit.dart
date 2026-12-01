@@ -7,11 +7,9 @@ class ServantRuleCubit extends Cubit<ServantRuleState> {
   final Uuid _uuid;
 
   ServantRuleCubit({
-    required CoreSupervisionApi supervisionApi,
-    Uuid uuid = const Uuid(),
-  }) : _supervisionApi = supervisionApi,
-       _uuid = uuid,
-       super(const ServantRuleState());
+    required this._supervisionApi,
+    this._uuid = const Uuid(),
+  }) : super(const ServantRuleState());
 
   Future<void> loadRule(String personRef) async {
     emit(state.copyWith(isLoading: true, errorMessage: () => null));
@@ -24,7 +22,7 @@ class ServantRuleCubit extends Cubit<ServantRuleState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -53,10 +51,10 @@ class ServantRuleCubit extends Cubit<ServantRuleState> {
 
       return 'ليست لديك صلاحية تعديل القانون';
     } on CoreApiException catch (exception) {
-      if (isClosed) return exception.message;
+      if (isClosed) return exception.userMessage;
       emit(state.copyWith(isSaving: false));
 
-      return exception.message;
+      return exception.userMessage;
     }
   }
 
@@ -83,10 +81,10 @@ class ServantRuleCubit extends Cubit<ServantRuleState> {
 
       return 'ليست لديك صلاحية تعديل المستوى';
     } on CoreApiException catch (exception) {
-      if (isClosed) return exception.message;
+      if (isClosed) return exception.userMessage;
       emit(state.copyWith(isSaving: false));
 
-      return exception.message;
+      return exception.userMessage;
     }
   }
 }

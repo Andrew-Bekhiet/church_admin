@@ -7,11 +7,9 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   final Uuid _uuid;
 
   ServantRequestsCubit({
-    required CoreSupervisionApi supervisionApi,
-    Uuid uuid = const Uuid(),
-  }) : _supervisionApi = supervisionApi,
-       _uuid = uuid,
-       super(const ServantRequestsState());
+    required this._supervisionApi,
+    this._uuid = const Uuid(),
+  }) : super(const ServantRequestsState());
 
   Future<void> loadCohort(String cohortId) async {
     emit(state.copyWith(isLoading: true, errorMessage: () => null));
@@ -25,7 +23,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       emit(
         state.copyWith(
           isLoading: false,
-          linkRequests: results[0] as List<LinkRequest>,
+          linkRequests: results.first as List<LinkRequest>,
           editRequests: results[1] as List<EditRequest>,
         ),
       );
@@ -34,7 +32,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -67,7 +65,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       emit(
         state.copyWith(
           isSubmitting: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -96,7 +94,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       emit(
         state.copyWith(
           isSubmitting: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -124,7 +122,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       emit(
         state.copyWith(
           isSubmitting: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -153,7 +151,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       emit(
         state.copyWith(
           isSubmitting: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -183,7 +181,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       emit(
         state.copyWith(
           isSubmitting: false,
-          errorMessage: () => exception.message,
+          errorMessage: () => exception.userMessage,
         ),
       );
     }
@@ -197,7 +195,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       );
     } on CoreApiException catch (exception) {
       if (!isClosed) {
-        emit(state.copyWith(errorMessage: () => exception.message));
+        emit(state.copyWith(errorMessage: () => exception.userMessage));
       }
 
       return null;
