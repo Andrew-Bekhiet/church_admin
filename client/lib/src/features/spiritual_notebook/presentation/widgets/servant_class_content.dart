@@ -13,6 +13,7 @@ class ServantClassContent extends StatelessWidget {
   final ValueChanged<ResolvedPersonInfo> onMemberTap;
   final VoidCallback? onOpenRequests;
   final VoidCallback? onOpenLeaderboard;
+  final VoidCallback? onOpenNotifications;
 
   const ServantClassContent({
     required this.cohort,
@@ -25,6 +26,7 @@ class ServantClassContent extends StatelessWidget {
     required this.onMemberTap,
     this.onOpenRequests,
     this.onOpenLeaderboard,
+    this.onOpenNotifications,
     super.key,
   });
 
@@ -78,6 +80,13 @@ class ServantClassContent extends StatelessWidget {
                   onPressed: onPickCohort,
                   icon: const Icon(Symbols.swap_horiz, size: 18),
                   label: const Text('تغيير'),
+                ),
+              if (onOpenNotifications != null)
+                IconButton.filledTonal(
+                  key: ServantClassScreenKeys.notificationsButton,
+                  tooltip: 'الإشعارات',
+                  onPressed: onOpenNotifications,
+                  icon: const Icon(Symbols.notifications),
                 ),
             ],
           ),

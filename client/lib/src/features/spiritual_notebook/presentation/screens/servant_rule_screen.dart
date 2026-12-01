@@ -103,9 +103,15 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
                           Card.filled(
                             color: colorScheme.primaryContainer,
                             child: ListTile(
-                              leading: const Icon(Symbols.event),
+                              leading: Icon(
+                                Symbols.event,
+                                color: colorScheme.onPrimaryContainer,
+                              ),
                               title: Text(
                                 'قانون جديد يبدأ من ${upcoming.effectiveDate ?? ''}',
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: colorScheme.onPrimaryContainer,
+                                ),
                               ),
                             ),
                           ),

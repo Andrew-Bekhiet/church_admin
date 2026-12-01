@@ -8,10 +8,12 @@ import 'package:material_ui/material_ui.dart';
 class ServantClassScreen extends StatefulWidget {
   final VoidCallback? onOpenRequests;
   final VoidCallback? onOpenLeaderboard;
+  final VoidCallback? onOpenNotifications;
 
   const ServantClassScreen({
     this.onOpenRequests,
     this.onOpenLeaderboard,
+    this.onOpenNotifications,
     super.key,
   });
 
@@ -28,11 +30,14 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
   );
 
   String? _loadedCohortId;
+  bool _isSheetOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _maybeLoadCohort(SpiritualNotebookBootstrapCubit.I.state.selectedCohort);
+    _maybeLoadCohort(
+      context.read<SpiritualNotebookBootstrapCubit>().state.selectedCohort,
+    );
   }
 
   @override
@@ -84,6 +89,7 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
                       _openChild(context, cohort: cohort, person: person),
                   onOpenRequests: widget.onOpenRequests,
                   onOpenLeaderboard: widget.onOpenLeaderboard,
+                  onOpenNotifications: widget.onOpenNotifications,
                 ),
               );
             },
@@ -102,34 +108,40 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
     List<CoreCohort> cohorts,
     CoreCohort selected,
   ) async {
-    final picked = await showModalBottomSheet<CoreCohort>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => ListView(
-        shrinkWrap: true,
-        children: [
-          for (final cohort in cohorts)
-            ListTile(
-              leading: Icon(
-                cohort.isServantsCohort
-                    ? Symbols.shield_person
-                    : Symbols.groups,
+    if (_isSheetOpen) return;
+    _isSheetOpen = true;
+    try {
+      final picked = await showModalBottomSheet<CoreCohort>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) => ListView(
+          shrinkWrap: true,
+          children: [
+            for (final cohort in cohorts)
+              ListTile(
+                leading: Icon(
+                  cohort.isServantsCohort
+                      ? Symbols.shield_person
+                      : Symbols.groups,
+                ),
+                title: Text(cohort.name),
+                subtitle: Text(
+                  cohort.isServantsCohort ? 'متابعة الخدام' : 'فصل / خدمة',
+                ),
+                trailing: cohort.id == selected.id
+                    ? const Icon(Symbols.check)
+                    : null,
+                onTap: () => Navigator.of(context).pop(cohort),
               ),
-              title: Text(cohort.name),
-              subtitle: Text(
-                cohort.isServantsCohort ? 'متابعة الخدام' : 'فصل / خدمة',
-              ),
-              trailing: cohort.id == selected.id
-                  ? const Icon(Symbols.check)
-                  : null,
-              onTap: () => Navigator.of(context).pop(cohort),
-            ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
 
-    if (picked != null && context.mounted) {
-      context.read<SpiritualNotebookBootstrapCubit>().selectCohort(picked);
+      if (picked != null && context.mounted) {
+        context.read<SpiritualNotebookBootstrapCubit>().selectCohort(picked);
+      }
+    } finally {
+      _isSheetOpen = false;
     }
   }
 
@@ -156,6 +168,9 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
 abstract final class ServantClassScreenKeys extends WidgetKeys {
   static const Key cohortSwitcher = ValueKey(
     (ServantClassScreenKeys, #cohortSwitcher),
+  );
+  static const Key notificationsButton = ValueKey(
+    (ServantClassScreenKeys, #notificationsButton),
   );
   static const Key statMarkedToday = ValueKey(
     (ServantClassScreenKeys, #statMarkedToday),

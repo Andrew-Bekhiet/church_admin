@@ -23,6 +23,7 @@ class _ServantChildScreenState extends State<ServantChildScreen> {
   late final ServantChildCubit _cubit = ServantChildCubit(
     supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
   );
+  bool _isSheetOpen = false;
 
   @override
   void initState() {
@@ -135,10 +136,17 @@ class _ServantChildScreenState extends State<ServantChildScreen> {
   }
 
   Future<void> _sendEncouragement(BuildContext context) async {
-    final text = await EncouragementSheet.show(
-      context,
-      firstName: widget.person.firstName,
-    );
+    if (_isSheetOpen) return;
+    _isSheetOpen = true;
+    final String? text;
+    try {
+      text = await EncouragementSheet.show(
+        context,
+        firstName: widget.person.firstName,
+      );
+    } finally {
+      _isSheetOpen = false;
+    }
     if (text == null || !context.mounted) return;
 
     final error = await _cubit.sendEncouragement(
@@ -166,34 +174,40 @@ class _ServantChildScreenState extends State<ServantChildScreen> {
   }
 
   Future<void> _openDayDetails(BuildContext context, String day) async {
-    final dayView = await _cubit.loadDay(widget.person.personRef, day);
-    if (dayView == null || !context.mounted) return;
+    if (_isSheetOpen) return;
+    _isSheetOpen = true;
+    try {
+      final dayView = await _cubit.loadDay(widget.person.personRef, day);
+      if (dayView == null || !context.mounted) return;
 
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsetsDirectional.only(
-          start: 16,
-          end: 16,
-          bottom: 24,
-        ),
-        children: [
-          Text(
-            'علامات يوم ${dayView.day}',
-            style: TextTheme.of(context).titleLarge,
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) => ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsetsDirectional.only(
+            start: 16,
+            end: 16,
+            bottom: 24,
           ),
-          const SizedBox(height: 12),
-          for (final item in dayView.items)
-            ListTile(
-              leading: Icon(NotebookItemCatalog.iconFor(item.key)),
-              title: Text(NotebookItemCatalog.labelFor(item.key)),
-              trailing: Text('${item.value} / ${item.target}'),
+          children: [
+            Text(
+              'علامات يوم ${dayView.day}',
+              style: TextTheme.of(context).titleLarge,
             ),
-        ],
-      ),
-    );
+            const SizedBox(height: 12),
+            for (final item in dayView.items)
+              ListTile(
+                leading: Icon(NotebookItemCatalog.iconFor(item.key)),
+                title: Text(NotebookItemCatalog.labelFor(item.key)),
+                trailing: Text('${item.value} / ${item.target}'),
+              ),
+          ],
+        ),
+      );
+    } finally {
+      _isSheetOpen = false;
+    }
   }
 
   @override

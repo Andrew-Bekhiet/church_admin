@@ -13,6 +13,7 @@ class SpiritualNotebookTabHost extends StatelessWidget {
       HomeTab.servantClass => ServantClassScreen(
         onOpenRequests: () => _openTab(context, HomeTab.servantRequests),
         onOpenLeaderboard: () => _openLeaderboard(context),
+        onOpenNotifications: () => _openTab(context, HomeTab.servantAccount),
       ),
       HomeTab.servantRequests => const ServantRequestsScreen(),
       HomeTab.servantLibrary => const ServantLibraryScreen(),

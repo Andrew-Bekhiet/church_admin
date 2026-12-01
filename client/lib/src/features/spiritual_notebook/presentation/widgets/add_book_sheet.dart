@@ -17,6 +17,7 @@ class AddBookSheet extends StatefulWidget {
 }
 
 class _AddBookSheetState extends State<AddBookSheet> {
+  final _formKey = GlobalKey<FormState>();
   final _driveController = TextEditingController();
   final _titleController = TextEditingController();
   final _authorController = TextEditingController();
@@ -37,106 +38,142 @@ class _AddBookSheetState extends State<AddBookSheet> {
         end: 20,
         bottom: 24 + bottomInset,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text('ضيف كتاب للمكتبة', style: textTheme.titleLarge),
-          TextField(
-            controller: _driveController,
-            textDirection: TextDirection.ltr,
-            decoration: const InputDecoration(
-              labelText: 'لينك الكتاب من جوجل درايف',
-              hintText: 'https://drive.google.com/file/d/...',
-              border: OutlineInputBorder(),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text('ضيف كتاب للمكتبة', style: textTheme.titleLarge),
+            TextFormField(
+              controller: _driveController,
+              textDirection: TextDirection.ltr,
+              validator: _validateDriveUrl,
+              decoration: const InputDecoration(
+                labelText: 'لينك الكتاب من جوجل درايف',
+                hintText: 'https://drive.google.com/file/d/...',
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
-          TextField(
-            controller: _titleController,
-            decoration: const InputDecoration(
-              labelText: 'اسم الكتاب',
-              border: OutlineInputBorder(),
+            TextFormField(
+              controller: _titleController,
+              validator: _validateTitle,
+              decoration: const InputDecoration(
+                labelText: 'اسم الكتاب',
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
-          TextField(
-            controller: _authorController,
-            decoration: const InputDecoration(
-              labelText: 'الكاتب (اختياري)',
-              border: OutlineInputBorder(),
+            TextFormField(
+              controller: _authorController,
+              decoration: const InputDecoration(
+                labelText: 'الكاتب (اختياري)',
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _categoryController,
-                  decoration: const InputDecoration(
-                    labelText: 'التصنيف (اختياري)',
-                    border: OutlineInputBorder(),
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _categoryController,
+                    decoration: const InputDecoration(
+                      labelText: 'التصنيف (اختياري)',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: TextField(
-                  controller: _pagesController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'عدد الصفحات',
-                    border: OutlineInputBorder(),
+                Expanded(
+                  child: TextFormField(
+                    controller: _pagesController,
+                    keyboardType: TextInputType.number,
+                    validator: _validatePages,
+                    decoration: const InputDecoration(
+                      labelText: 'عدد الصفحات',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          TextField(
-            controller: _noteController,
-            maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'كلمة للمخدومين (اختياري)',
-              border: OutlineInputBorder(),
+              ],
             ),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsetsDirectional.zero,
-            title: const Text('ابعتلهم إشعار'),
-            subtitle: const Text('«في كتاب جديد في المكتبة»'),
-            value: _notify,
-            onChanged: (value) => setState(() => _notify = value),
-          ),
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                flex: 2,
-                child: FilledButton(
-                  onPressed: _submit,
-                  child: const Text('ضيف الكتاب'),
-                ),
+            TextFormField(
+              controller: _noteController,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'كلمة للمخدومين (اختياري)',
+                border: OutlineInputBorder(),
               ),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('رجوع'),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsetsDirectional.zero,
+              title: const Text('ابعتلهم إشعار'),
+              subtitle: const Text('«في كتاب جديد في المكتبة»'),
+              value: _notify,
+              onChanged: (value) => setState(() => _notify = value),
+            ),
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: FilledButton(
+                    onPressed: _submit,
+                    child: const Text('ضيف الكتاب'),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('رجوع'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
+  String? _validateTitle(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'اكتب عنوان الكتاب';
+    }
+
+    return null;
+  }
+
+  String? _validateDriveUrl(String? value) {
+    final trimmed = value?.trim() ?? '';
+    final uri = Uri.tryParse(trimmed);
+    if (trimmed.isEmpty ||
+        uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty) {
+      return 'اكتب رابط https صحيح للكتاب';
+    }
+
+    return null;
+  }
+
+  String? _validatePages(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null || parsed <= 0) {
+      return 'اكتب رقم صفحات صحيح';
+    }
+
+    return null;
+  }
+
   void _submit() {
-    final title = _titleController.text.trim();
-    final driveUrl = _driveController.text.trim();
-    if (title.isEmpty || driveUrl.isEmpty) return;
+    if (_formKey.currentState?.validate() != true) return;
 
     Navigator.of(context).pop(
       AddBookSheetResult(
-        title: title,
-        driveUrl: driveUrl,
+        title: _titleController.text.trim(),
+        driveUrl: _driveController.text.trim(),
         author: _authorController.text.trim(),
         category: _categoryController.text.trim(),
         pages: int.tryParse(_pagesController.text.trim()),
