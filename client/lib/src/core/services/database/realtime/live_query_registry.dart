@@ -99,6 +99,12 @@ class LiveQueryRegistry {
     if (_states[target]?.live case final live?) _liveQueries?.resync(live.ref);
   }
 
+  void requestResyncOfEveryLiveQuery() {
+    for (final target in _states.keys) {
+      requestResync(target);
+    }
+  }
+
   /// Makes [target] refetch once it is heard and online, for a load that
   /// could not reach the server.
   void markStale(LiveQueryTarget target) => _states[target]?.stale = true;

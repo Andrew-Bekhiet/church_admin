@@ -19,7 +19,9 @@ class AccessChangeCacheWiper {
         ref.watch(baseCacheManagerProvider).emptyCache,
         ref.watch(ExportOperationsStorage.provider).deleteSavedFiles,
       ],
-      refetchOpenSubscriptions: ref.watch(addAuthLinkProvider).reconnectSocket,
+      refetchOpenSubscriptions: ref
+          .watch(liveQueryRegistryProvider)
+          .requestResyncOfEveryLiveQuery,
     );
 
     ref.onDispose(wiper.dispose);

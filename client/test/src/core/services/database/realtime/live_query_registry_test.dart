@@ -63,6 +63,31 @@ void main() {
     });
   });
 
+  test('resyncing every live query asks the server to resend each one', () {
+    fakeAsync((async) {
+      final harness = LiveQueryHarness([mina]);
+      final subscriptions = [
+        harness.watchList().listen(null),
+        harness.watchEntity(mina.id).listen(null),
+      ];
+      async.elapse(settleTime);
+
+      harness.registry.requestResyncOfEveryLiveQuery();
+      async.elapse(settleTime);
+
+      expect(
+        harness.liveQueriesServer.resyncedRefs,
+        unorderedEquals(harness.liveQueriesServer.registeredRefs),
+      );
+      expect(harness.liveQueriesServer.resyncedRefs, hasLength(2));
+
+      for (final subscription in subscriptions) {
+        unawaited(subscription.cancel());
+      }
+      harness.dispose();
+    });
+  });
+
   group('a registration', () {
     test('the channel fails to take is sent again after a delay', () {
       fakeAsync((async) {
