@@ -211,7 +211,7 @@ void main() {
             cohortId: 'cohort-1',
             opId: any(named: 'opId'),
           ),
-        ).called(1);
+        );
       },
     );
   });

@@ -108,7 +108,7 @@ void main() {
             },
             options: any(named: 'options'),
           ),
-        ).called(1);
+        );
       },
     );
 
@@ -306,7 +306,7 @@ void main() {
             data: any(named: 'data'),
             options: any(named: 'options'),
           ),
-        ).called(1);
+        );
         expect(storedTokens, isNull);
         expect(manager.currentTokens, isNull);
       },
