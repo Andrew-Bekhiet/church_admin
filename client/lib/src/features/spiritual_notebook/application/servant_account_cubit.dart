@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 class ServantAccountCubit extends Cubit<ServantAccountState> {
   final CoreNotebookApi _notebookApi;
   final Uuid _uuid;
+  final Set<String> _markingReadIds = {};
 
   ServantAccountCubit({
     required this._notebookApi,
@@ -20,6 +21,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
         _notebookApi.getFollowers(profileId),
         _notebookApi.getInbox(profileId),
         _notebookApi.getNotificationPrefs(profileId),
+        _notebookApi.getItemReminders(profileId),
       ]);
       if (isClosed) return;
 
@@ -29,6 +31,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
           followers: results.first as List<FollowerView>,
           inbox: () => results[1] as InboxPage,
           prefs: results[2] as List<NotificationPref>,
+          itemReminders: results[3] as List<ItemReminder>,
         ),
       );
     } on CoreApiException catch (exception) {
@@ -57,7 +60,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
   }
 
   Future<void> markInboxRead(String profileId, InboxItem item) async {
-    if (item.isRead) return;
+    if (item.isRead || !_markingReadIds.add(item.id)) return;
     try {
       final updated = await _notebookApi.markInboxItemRead(
         profileId: profileId,
@@ -81,6 +84,8 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
       );
     } on CoreApiException {
       return;
+    } finally {
+      _markingReadIds.remove(item.id);
     }
   }
 
@@ -103,6 +108,64 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
       );
       if (isClosed) return;
       emit(state.copyWith(prefs: updated));
+    } on CoreApiException catch (exception) {
+      if (isClosed) return;
+      emit(state.copyWith(errorMessage: () => exception.userMessage));
+    }
+  }
+
+  Future<void> loadMoreInbox(String profileId) async {
+    if (state.isLoadingMoreInbox || !state.hasMoreInbox) return;
+    final current = state.inbox;
+    final cursor = current?.nextCursor;
+    if (current == null || cursor == null || cursor.isEmpty) return;
+
+    emit(state.copyWith(isLoadingMoreInbox: true, errorMessage: () => null));
+    try {
+      final nextPage = await _notebookApi.getInbox(profileId, cursor: cursor);
+      if (isClosed) return;
+      final latest = state.inbox ?? current;
+      emit(
+        state.copyWith(
+          isLoadingMoreInbox: false,
+          inbox: () => InboxPage(
+            items: [...latest.items, ...nextPage.items],
+            nextCursor: nextPage.nextCursor,
+            unreadCount: nextPage.unreadCount,
+          ),
+        ),
+      );
+    } on CoreApiException catch (exception) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isLoadingMoreInbox: false,
+          errorMessage: () => exception.userMessage,
+        ),
+      );
+    }
+  }
+
+  Future<void> toggleItemReminder(
+    String profileId,
+    ItemReminder reminder,
+    bool enabled,
+  ) async {
+    try {
+      final updated = await _notebookApi.updateItemReminders(
+        profileId: profileId,
+        opId: _uuid.v4(),
+        items: [
+          ItemReminder(
+            key: reminder.key,
+            enabled: enabled,
+            time: reminder.time,
+            defaultTime: reminder.defaultTime,
+          ),
+        ],
+      );
+      if (isClosed) return;
+      emit(state.copyWith(itemReminders: updated));
     } on CoreApiException catch (exception) {
       if (isClosed) return;
       emit(state.copyWith(errorMessage: () => exception.userMessage));

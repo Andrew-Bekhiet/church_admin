@@ -38,11 +38,30 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
             },
             builder: (context, bootstrap) {
               final profile = bootstrap.profile;
-              if (profile == null) {
+              if (bootstrap.isLoading && profile == null) {
                 return const Center(child: CircularProgressIndicator());
               }
 
-              return BlocBuilder<ServantAccountCubit, ServantAccountState>(
+              if (profile == null) {
+                return CoreStatusView.retryableError(
+                  title: 'تعذر تحميل حسابك',
+                  message: bootstrap.errorMessage,
+                  onRetry: _retryBootstrap,
+                );
+              }
+
+              return BlocConsumer<ServantAccountCubit, ServantAccountState>(
+                listenWhen: (previous, current) =>
+                    current.errorMessage != null &&
+                    current.errorMessage != previous.errorMessage,
+                listener: (context, state) {
+                  final error = state.errorMessage;
+                  if (error != null) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(error)));
+                  }
+                },
                 builder: (context, state) => ServantAccountContent(
                   profile: profile,
                   state: state,
@@ -51,13 +70,22 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
                       unawaited(_cubit.generateClaimCode(profile.id)),
                   onInboxItemTap: (item) =>
                       unawaited(_cubit.markInboxRead(profile.id, item)),
+                  onLoadMoreInbox: () =>
+                      unawaited(_cubit.loadMoreInbox(profile.id)),
                   onTogglePref: (pref, enabled) =>
                       unawaited(_cubit.togglePref(profile.id, pref, enabled)),
+                  onToggleItemReminder: (reminder, enabled) => unawaited(
+                    _cubit.toggleItemReminder(profile.id, reminder, enabled),
+                  ),
                 ),
               );
             },
           ),
     );
+  }
+
+  void _retryBootstrap() {
+    unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
   }
 
   void _maybeLoadProfile(CoreProfile? profile) {
@@ -90,7 +118,13 @@ abstract final class ServantAccountScreenKeys extends WidgetKeys {
   static const Key inboxSection = ValueKey(
     (ServantAccountScreenKeys, #inboxSection),
   );
+  static const Key loadMoreInboxButton = ValueKey(
+    (ServantAccountScreenKeys, #loadMoreInboxButton),
+  );
   static const Key prefsSection = ValueKey(
     (ServantAccountScreenKeys, #prefsSection),
+  );
+  static const Key itemRemindersSection = ValueKey(
+    (ServantAccountScreenKeys, #itemRemindersSection),
   );
 }
