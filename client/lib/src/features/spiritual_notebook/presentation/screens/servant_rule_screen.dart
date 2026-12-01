@@ -1,0 +1,245 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+class ServantRuleScreen extends StatefulWidget {
+  final ResolvedPersonInfo person;
+
+  const ServantRuleScreen({required this.person, super.key});
+
+  @override
+  State<ServantRuleScreen> createState() => _ServantRuleScreenState();
+}
+
+class _ServantRuleScreenState extends State<ServantRuleScreen> {
+  late final ServantRuleCubit _cubit = ServantRuleCubit(
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_cubit.loadRule(widget.person.personRef));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final colorScheme = ColorScheme.of(context);
+
+    return BlocProvider.value(
+      value: _cubit,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('قانون ${widget.person.firstName}'),
+          actions: [
+            IconButton(
+              tooltip: 'تعديل المستوى',
+              icon: const Icon(Symbols.stairs),
+              onPressed: () => _openLevelDialog(context),
+            ),
+          ],
+        ),
+        body: BlocBuilder<ServantRuleCubit, ServantRuleState>(
+          builder: (context, state) {
+            if (state.isLoading && state.rule == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            final rule = state.rule;
+            if (rule == null) {
+              return CoreStatusView(
+                icon: Symbols.error_outline,
+                title: 'تعذر تحميل القانون',
+                subtitle: state.errorMessage ?? 'جرّب تاني.',
+                actionLabel: 'إعادة المحاولة',
+                onAction: () =>
+                    unawaited(_cubit.loadRule(widget.person.personRef)),
+              );
+            }
+
+            return ListView(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
+              children: [
+                Card.outlined(
+                  child: ListTile(
+                    leading: const Icon(Symbols.assignment),
+                    title: Text(
+                      rule.source == 'personal'
+                          ? 'قانون شخصي'
+                          : 'قانون المرحلة الافتراضي',
+                    ),
+                    subtitle: Text(
+                      [
+                        if (rule.setByName != null) 'حدده: ${rule.setByName}',
+                        if (rule.effectiveDate != null)
+                          'من يوم: ${rule.effectiveDate}',
+                      ].join(' · '),
+                    ),
+                  ),
+                ),
+                if (rule.upcoming case final upcoming?) ...[
+                  const SizedBox(height: 8),
+                  Card.filled(
+                    color: colorScheme.primaryContainer,
+                    child: ListTile(
+                      leading: const Icon(Symbols.event),
+                      title: Text(
+                        'قانون جديد يبدأ من ${upcoming.effectiveDate ?? ''}',
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                for (final weekday in rule.weekdays) ...[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      top: 8,
+                      bottom: 4,
+                    ),
+                    child: Text(
+                      NotebookItemCatalog.weekdayLabel(weekday.weekday),
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Card.outlined(
+                    child: Column(
+                      children: [
+                        for (int i = 0; i < weekday.items.length; i++) ...[
+                          if (i > 0) const Divider(height: 1),
+                          ListTile(
+                            leading: Icon(
+                              NotebookItemCatalog.iconFor(weekday.items[i].key),
+                            ),
+                            title: Text(
+                              NotebookItemCatalog.labelFor(
+                                weekday.items[i].key,
+                              ),
+                            ),
+                            trailing: Text(
+                              weekday.items[i].type == 'check'
+                                  ? 'علامة'
+                                  : 'الهدف: ${weekday.items[i].target}',
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+                if (state.canEdit && rule.offeredItems.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: state.isSaving
+                        ? null
+                        : () => _applyDefaultTomorrow(context, rule),
+                    icon: const Icon(Symbols.save),
+                    label: Text(
+                      state.isSaving
+                          ? 'جاري الحفظ...'
+                          : 'حفظ القانون الحالي كقانون شخصي',
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _applyDefaultTomorrow(
+    BuildContext context,
+    RuleView rule,
+  ) async {
+    final today = NotebookItemCatalog.formatIsoDay(clock.now());
+    final error = await _cubit.saveRule(
+      personRef: widget.person.personRef,
+      effectiveDate: today,
+      weekdays: rule.weekdays,
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(error ?? 'تم حفظ القانون الروحي بنجاح'),
+      ),
+    );
+  }
+
+  Future<void> _openLevelDialog(BuildContext context) async {
+    int level = 1;
+    int part = 1;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('تعديل المستوى'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              DropdownButtonFormField<int>(
+                initialValue: level,
+                decoration: const InputDecoration(labelText: 'المستوى (١ - ٨)'),
+                items: [
+                  for (int i = 1; i <= 8; i++)
+                    DropdownMenuItem(value: i, child: Text('المستوى $i')),
+                ],
+                onChanged: (v) {
+                  if (v != null) setDialogState(() => level = v);
+                },
+              ),
+              DropdownButtonFormField<int>(
+                initialValue: part,
+                decoration: const InputDecoration(labelText: 'الجزء (١ - ٣)'),
+                items: [
+                  for (int i = 1; i <= 3; i++)
+                    DropdownMenuItem(value: i, child: Text('الجزء $i')),
+                ],
+                onChanged: (v) {
+                  if (v != null) setDialogState(() => part = v);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    final error = await _cubit.updateLevel(
+      personRef: widget.person.personRef,
+      level: level,
+      part: part,
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error ?? 'تم تحديث المستوى ويبدأ من الغد')),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+
+    super.dispose();
+  }
+}
