@@ -614,7 +614,6 @@ enum Enum_AddressSortField {
   SUBSTREET_NAME,
   GEOLOCATION,
   STOREY_NUMBER,
-  HOUSE_NUMBER,
   APARTMENT_NUMBER,
   SPECIAL_LANDMARK,
   FAMILY_ID,
@@ -648,8 +647,6 @@ String toJson_Enum_AddressSortField(Enum_AddressSortField e) {
       return r'GEOLOCATION';
     case Enum_AddressSortField.STOREY_NUMBER:
       return r'STOREY_NUMBER';
-    case Enum_AddressSortField.HOUSE_NUMBER:
-      return r'HOUSE_NUMBER';
     case Enum_AddressSortField.APARTMENT_NUMBER:
       return r'APARTMENT_NUMBER';
     case Enum_AddressSortField.SPECIAL_LANDMARK:
@@ -687,8 +684,6 @@ Enum_AddressSortField fromJson_Enum_AddressSortField(String value) {
       return Enum_AddressSortField.GEOLOCATION;
     case r'STOREY_NUMBER':
       return Enum_AddressSortField.STOREY_NUMBER;
-    case r'HOUSE_NUMBER':
-      return Enum_AddressSortField.HOUSE_NUMBER;
     case r'APARTMENT_NUMBER':
       return Enum_AddressSortField.APARTMENT_NUMBER;
     case r'SPECIAL_LANDMARK':

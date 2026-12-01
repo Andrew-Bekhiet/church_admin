@@ -1,346 +1,6 @@
 // Part 62 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_LatestFatherVisitFilterInput<TRes> {
-  factory CopyWith_Input_LatestFatherVisitFilterInput(
-    Input_LatestFatherVisitFilterInput instance,
-    TRes Function(Input_LatestFatherVisitFilterInput) then,
-  ) = _CopyWithImpl_Input_LatestFatherVisitFilterInput;
-
-  factory CopyWith_Input_LatestFatherVisitFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestFatherVisitFilterInput;
-
-  TRes call({
-    List<Input_LatestFatherVisitFilterInput>? and,
-    List<Input_LatestFatherVisitFilterInput>? or,
-    List<Input_LatestFatherVisitFilterInput>? not,
-    Input_LatestFatherVisitFilterTable? table,
-    Input_LatestFatherVisitFilterRecordId? recordId,
-    Input_LatestFatherVisitFilterTime? time,
-    Input_LatestFatherVisitFilterRecordedBy? recordedBy,
-    Input_LatestFatherVisitFilterVisitId? visitId,
-    Input_UserFilterInput? user,
-  });
-  TRes and(
-    Iterable<Input_LatestFatherVisitFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestFatherVisitFilterInput<
-          Input_LatestFatherVisitFilterInput
-        >
-      >?,
-    )
-    _fn,
-  );
-  TRes or(
-    Iterable<Input_LatestFatherVisitFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestFatherVisitFilterInput<
-          Input_LatestFatherVisitFilterInput
-        >
-      >?,
-    )
-    _fn,
-  );
-  TRes not(
-    Iterable<Input_LatestFatherVisitFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestFatherVisitFilterInput<
-          Input_LatestFatherVisitFilterInput
-        >
-      >?,
-    )
-    _fn,
-  );
-  CopyWith_Input_LatestFatherVisitFilterTable<TRes> get table;
-  CopyWith_Input_LatestFatherVisitFilterRecordId<TRes> get recordId;
-  CopyWith_Input_LatestFatherVisitFilterTime<TRes> get time;
-  CopyWith_Input_LatestFatherVisitFilterRecordedBy<TRes> get recordedBy;
-  CopyWith_Input_LatestFatherVisitFilterVisitId<TRes> get visitId;
-  CopyWith_Input_UserFilterInput<TRes> get user;
-}
-
-class _CopyWithImpl_Input_LatestFatherVisitFilterInput<TRes>
-    implements CopyWith_Input_LatestFatherVisitFilterInput<TRes> {
-  _CopyWithImpl_Input_LatestFatherVisitFilterInput(this._instance, this._then);
-
-  final Input_LatestFatherVisitFilterInput _instance;
-
-  final TRes Function(Input_LatestFatherVisitFilterInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? and = _undefined,
-    Object? or = _undefined,
-    Object? not = _undefined,
-    Object? table = _undefined,
-    Object? recordId = _undefined,
-    Object? time = _undefined,
-    Object? recordedBy = _undefined,
-    Object? visitId = _undefined,
-    Object? user = _undefined,
-  }) => _then(
-    Input_LatestFatherVisitFilterInput._({
-      ..._instance._$data,
-      if (and != _undefined)
-        'and': (and as List<Input_LatestFatherVisitFilterInput>?),
-      if (or != _undefined)
-        'or': (or as List<Input_LatestFatherVisitFilterInput>?),
-      if (not != _undefined)
-        'not': (not as List<Input_LatestFatherVisitFilterInput>?),
-      if (table != _undefined)
-        'table': (table as Input_LatestFatherVisitFilterTable?),
-      if (recordId != _undefined)
-        'recordId': (recordId as Input_LatestFatherVisitFilterRecordId?),
-      if (time != _undefined)
-        'time': (time as Input_LatestFatherVisitFilterTime?),
-      if (recordedBy != _undefined)
-        'recordedBy': (recordedBy as Input_LatestFatherVisitFilterRecordedBy?),
-      if (visitId != _undefined)
-        'visitId': (visitId as Input_LatestFatherVisitFilterVisitId?),
-      if (user != _undefined) 'user': (user as Input_UserFilterInput?),
-    }),
-  );
-
-  TRes and(
-    Iterable<Input_LatestFatherVisitFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestFatherVisitFilterInput<
-          Input_LatestFatherVisitFilterInput
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    and: _fn(
-      _instance.and?.map(
-        (e) => CopyWith_Input_LatestFatherVisitFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes or(
-    Iterable<Input_LatestFatherVisitFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestFatherVisitFilterInput<
-          Input_LatestFatherVisitFilterInput
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    or: _fn(
-      _instance.or?.map(
-        (e) => CopyWith_Input_LatestFatherVisitFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes not(
-    Iterable<Input_LatestFatherVisitFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestFatherVisitFilterInput<
-          Input_LatestFatherVisitFilterInput
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    not: _fn(
-      _instance.not?.map(
-        (e) => CopyWith_Input_LatestFatherVisitFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_LatestFatherVisitFilterTable<TRes> get table {
-    final local$table = _instance.table;
-    return local$table == null
-        ? CopyWith_Input_LatestFatherVisitFilterTable.stub(_then(_instance))
-        : CopyWith_Input_LatestFatherVisitFilterTable(
-            local$table,
-            (e) => call(table: e),
-          );
-  }
-
-  CopyWith_Input_LatestFatherVisitFilterRecordId<TRes> get recordId {
-    final local$recordId = _instance.recordId;
-    return local$recordId == null
-        ? CopyWith_Input_LatestFatherVisitFilterRecordId.stub(_then(_instance))
-        : CopyWith_Input_LatestFatherVisitFilterRecordId(
-            local$recordId,
-            (e) => call(recordId: e),
-          );
-  }
-
-  CopyWith_Input_LatestFatherVisitFilterTime<TRes> get time {
-    final local$time = _instance.time;
-    return local$time == null
-        ? CopyWith_Input_LatestFatherVisitFilterTime.stub(_then(_instance))
-        : CopyWith_Input_LatestFatherVisitFilterTime(
-            local$time,
-            (e) => call(time: e),
-          );
-  }
-
-  CopyWith_Input_LatestFatherVisitFilterRecordedBy<TRes> get recordedBy {
-    final local$recordedBy = _instance.recordedBy;
-    return local$recordedBy == null
-        ? CopyWith_Input_LatestFatherVisitFilterRecordedBy.stub(
-            _then(_instance),
-          )
-        : CopyWith_Input_LatestFatherVisitFilterRecordedBy(
-            local$recordedBy,
-            (e) => call(recordedBy: e),
-          );
-  }
-
-  CopyWith_Input_LatestFatherVisitFilterVisitId<TRes> get visitId {
-    final local$visitId = _instance.visitId;
-    return local$visitId == null
-        ? CopyWith_Input_LatestFatherVisitFilterVisitId.stub(_then(_instance))
-        : CopyWith_Input_LatestFatherVisitFilterVisitId(
-            local$visitId,
-            (e) => call(visitId: e),
-          );
-  }
-
-  CopyWith_Input_UserFilterInput<TRes> get user {
-    final local$user = _instance.user;
-    return local$user == null
-        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
-        : CopyWith_Input_UserFilterInput(local$user, (e) => call(user: e));
-  }
-}
-
-class _CopyWithStubImpl_Input_LatestFatherVisitFilterInput<TRes>
-    implements CopyWith_Input_LatestFatherVisitFilterInput<TRes> {
-  _CopyWithStubImpl_Input_LatestFatherVisitFilterInput(this._res);
-
-  TRes _res;
-
-  call({
-    List<Input_LatestFatherVisitFilterInput>? and,
-    List<Input_LatestFatherVisitFilterInput>? or,
-    List<Input_LatestFatherVisitFilterInput>? not,
-    Input_LatestFatherVisitFilterTable? table,
-    Input_LatestFatherVisitFilterRecordId? recordId,
-    Input_LatestFatherVisitFilterTime? time,
-    Input_LatestFatherVisitFilterRecordedBy? recordedBy,
-    Input_LatestFatherVisitFilterVisitId? visitId,
-    Input_UserFilterInput? user,
-  }) => _res;
-
-  and(_fn) => _res;
-
-  or(_fn) => _res;
-
-  not(_fn) => _res;
-
-  CopyWith_Input_LatestFatherVisitFilterTable<TRes> get table =>
-      CopyWith_Input_LatestFatherVisitFilterTable.stub(_res);
-
-  CopyWith_Input_LatestFatherVisitFilterRecordId<TRes> get recordId =>
-      CopyWith_Input_LatestFatherVisitFilterRecordId.stub(_res);
-
-  CopyWith_Input_LatestFatherVisitFilterTime<TRes> get time =>
-      CopyWith_Input_LatestFatherVisitFilterTime.stub(_res);
-
-  CopyWith_Input_LatestFatherVisitFilterRecordedBy<TRes> get recordedBy =>
-      CopyWith_Input_LatestFatherVisitFilterRecordedBy.stub(_res);
-
-  CopyWith_Input_LatestFatherVisitFilterVisitId<TRes> get visitId =>
-      CopyWith_Input_LatestFatherVisitFilterVisitId.stub(_res);
-
-  CopyWith_Input_UserFilterInput<TRes> get user =>
-      CopyWith_Input_UserFilterInput.stub(_res);
-}
-
-class Input_LatestFatherVisitSortInput {
-  factory Input_LatestFatherVisitSortInput({
-    Enum_SortOrder? order,
-    required Enum_LatestFatherVisitSortField field,
-  }) => Input_LatestFatherVisitSortInput._({
-    if (order != null) r'order': order,
-    r'field': field,
-  });
-
-  Input_LatestFatherVisitSortInput._(this._$data);
-
-  factory Input_LatestFatherVisitSortInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('order')) {
-      final l$order = data['order'];
-      result$data['order'] = l$order == null
-          ? null
-          : fromJson_Enum_SortOrder((l$order as String));
-    }
-    final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_LatestFatherVisitSortField(
-      (l$field as String),
-    );
-    return Input_LatestFatherVisitSortInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
-
-  Enum_LatestFatherVisitSortField get field =>
-      (_$data['field'] as Enum_LatestFatherVisitSortField);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('order')) {
-      final l$order = order;
-      result$data['order'] = l$order == null
-          ? null
-          : toJson_Enum_SortOrder(l$order);
-    }
-    final l$field = field;
-    result$data['field'] = toJson_Enum_LatestFatherVisitSortField(l$field);
-    return result$data;
-  }
-
-  CopyWith_Input_LatestFatherVisitSortInput<Input_LatestFatherVisitSortInput>
-  get copyWith => CopyWith_Input_LatestFatherVisitSortInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_LatestFatherVisitSortInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$order = order;
-    final lOther$order = other.order;
-    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
-      return false;
-    }
-    if (l$order != lOther$order) {
-      return false;
-    }
-    final l$field = field;
-    final lOther$field = other.field;
-    if (l$field != lOther$field) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$order = order;
-    final l$field = field;
-    return Object.hashAll([
-      _$data.containsKey('order') ? l$order : const {},
-      l$field,
-    ]);
-  }
-}
-
 abstract class CopyWith_Input_LatestFatherVisitSortInput<TRes> {
   factory CopyWith_Input_LatestFatherVisitSortInput(
     Input_LatestFatherVisitSortInput instance,
@@ -2630,6 +2290,338 @@ class Input_LatestEditSortInput {
     return Object.hashAll([
       _$data.containsKey('order') ? l$order : const {},
       l$field,
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_LatestEditSortInput<TRes> {
+  factory CopyWith_Input_LatestEditSortInput(
+    Input_LatestEditSortInput instance,
+    TRes Function(Input_LatestEditSortInput) then,
+  ) = _CopyWithImpl_Input_LatestEditSortInput;
+
+  factory CopyWith_Input_LatestEditSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestEditSortInput;
+
+  TRes call({Enum_SortOrder? order, Enum_LatestEditSortField? field});
+}
+
+class _CopyWithImpl_Input_LatestEditSortInput<TRes>
+    implements CopyWith_Input_LatestEditSortInput<TRes> {
+  _CopyWithImpl_Input_LatestEditSortInput(this._instance, this._then);
+
+  final Input_LatestEditSortInput _instance;
+
+  final TRes Function(Input_LatestEditSortInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
+    Input_LatestEditSortInput._({
+      ..._instance._$data,
+      if (order != _undefined) 'order': (order as Enum_SortOrder?),
+      if (field != _undefined && field != null)
+        'field': (field as Enum_LatestEditSortField),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_LatestEditSortInput<TRes>
+    implements CopyWith_Input_LatestEditSortInput<TRes> {
+  _CopyWithStubImpl_Input_LatestEditSortInput(this._res);
+
+  TRes _res;
+
+  call({Enum_SortOrder? order, Enum_LatestEditSortField? field}) => _res;
+}
+
+class Input_LatestConfessionFilterRecordedBy {
+  factory Input_LatestConfessionFilterRecordedBy({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_LatestConfessionFilterRecordedBy._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_LatestConfessionFilterRecordedBy._(this._$data);
+
+  factory Input_LatestConfessionFilterRecordedBy.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String?))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    return Input_LatestConfessionFilterRecordedBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String?>? get $in => (_$data['in'] as List<String?>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_LatestConfessionFilterRecordedBy<
+    Input_LatestConfessionFilterRecordedBy
+  >
+  get copyWith =>
+      CopyWith_Input_LatestConfessionFilterRecordedBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_LatestConfessionFilterRecordedBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
     ]);
   }
 }

@@ -1,310 +1,6 @@
 // Part 61 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_LatestKodasFilterInput<TRes> {
-  factory CopyWith_Input_LatestKodasFilterInput(
-    Input_LatestKodasFilterInput instance,
-    TRes Function(Input_LatestKodasFilterInput) then,
-  ) = _CopyWithImpl_Input_LatestKodasFilterInput;
-
-  factory CopyWith_Input_LatestKodasFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestKodasFilterInput;
-
-  TRes call({
-    List<Input_LatestKodasFilterInput>? and,
-    List<Input_LatestKodasFilterInput>? or,
-    List<Input_LatestKodasFilterInput>? not,
-    Input_LatestKodasFilterPersonId? personId,
-    Input_LatestKodasFilterTime? time,
-    Input_LatestKodasFilterRecordedBy? recordedBy,
-    Input_PersonFilterInput? person,
-    Input_UserFilterInput? user,
-  });
-  TRes and(
-    Iterable<Input_LatestKodasFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  TRes or(
-    Iterable<Input_LatestKodasFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  TRes not(
-    Iterable<Input_LatestKodasFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  CopyWith_Input_LatestKodasFilterPersonId<TRes> get personId;
-  CopyWith_Input_LatestKodasFilterTime<TRes> get time;
-  CopyWith_Input_LatestKodasFilterRecordedBy<TRes> get recordedBy;
-  CopyWith_Input_PersonFilterInput<TRes> get person;
-  CopyWith_Input_UserFilterInput<TRes> get user;
-}
-
-class _CopyWithImpl_Input_LatestKodasFilterInput<TRes>
-    implements CopyWith_Input_LatestKodasFilterInput<TRes> {
-  _CopyWithImpl_Input_LatestKodasFilterInput(this._instance, this._then);
-
-  final Input_LatestKodasFilterInput _instance;
-
-  final TRes Function(Input_LatestKodasFilterInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? and = _undefined,
-    Object? or = _undefined,
-    Object? not = _undefined,
-    Object? personId = _undefined,
-    Object? time = _undefined,
-    Object? recordedBy = _undefined,
-    Object? person = _undefined,
-    Object? user = _undefined,
-  }) => _then(
-    Input_LatestKodasFilterInput._({
-      ..._instance._$data,
-      if (and != _undefined)
-        'and': (and as List<Input_LatestKodasFilterInput>?),
-      if (or != _undefined) 'or': (or as List<Input_LatestKodasFilterInput>?),
-      if (not != _undefined)
-        'not': (not as List<Input_LatestKodasFilterInput>?),
-      if (personId != _undefined)
-        'personId': (personId as Input_LatestKodasFilterPersonId?),
-      if (time != _undefined) 'time': (time as Input_LatestKodasFilterTime?),
-      if (recordedBy != _undefined)
-        'recordedBy': (recordedBy as Input_LatestKodasFilterRecordedBy?),
-      if (person != _undefined) 'person': (person as Input_PersonFilterInput?),
-      if (user != _undefined) 'user': (user as Input_UserFilterInput?),
-    }),
-  );
-
-  TRes and(
-    Iterable<Input_LatestKodasFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    and: _fn(
-      _instance.and?.map(
-        (e) => CopyWith_Input_LatestKodasFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes or(
-    Iterable<Input_LatestKodasFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    or: _fn(
-      _instance.or?.map(
-        (e) => CopyWith_Input_LatestKodasFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes not(
-    Iterable<Input_LatestKodasFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    not: _fn(
-      _instance.not?.map(
-        (e) => CopyWith_Input_LatestKodasFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_LatestKodasFilterPersonId<TRes> get personId {
-    final local$personId = _instance.personId;
-    return local$personId == null
-        ? CopyWith_Input_LatestKodasFilterPersonId.stub(_then(_instance))
-        : CopyWith_Input_LatestKodasFilterPersonId(
-            local$personId,
-            (e) => call(personId: e),
-          );
-  }
-
-  CopyWith_Input_LatestKodasFilterTime<TRes> get time {
-    final local$time = _instance.time;
-    return local$time == null
-        ? CopyWith_Input_LatestKodasFilterTime.stub(_then(_instance))
-        : CopyWith_Input_LatestKodasFilterTime(
-            local$time,
-            (e) => call(time: e),
-          );
-  }
-
-  CopyWith_Input_LatestKodasFilterRecordedBy<TRes> get recordedBy {
-    final local$recordedBy = _instance.recordedBy;
-    return local$recordedBy == null
-        ? CopyWith_Input_LatestKodasFilterRecordedBy.stub(_then(_instance))
-        : CopyWith_Input_LatestKodasFilterRecordedBy(
-            local$recordedBy,
-            (e) => call(recordedBy: e),
-          );
-  }
-
-  CopyWith_Input_PersonFilterInput<TRes> get person {
-    final local$person = _instance.person;
-    return local$person == null
-        ? CopyWith_Input_PersonFilterInput.stub(_then(_instance))
-        : CopyWith_Input_PersonFilterInput(
-            local$person,
-            (e) => call(person: e),
-          );
-  }
-
-  CopyWith_Input_UserFilterInput<TRes> get user {
-    final local$user = _instance.user;
-    return local$user == null
-        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
-        : CopyWith_Input_UserFilterInput(local$user, (e) => call(user: e));
-  }
-}
-
-class _CopyWithStubImpl_Input_LatestKodasFilterInput<TRes>
-    implements CopyWith_Input_LatestKodasFilterInput<TRes> {
-  _CopyWithStubImpl_Input_LatestKodasFilterInput(this._res);
-
-  TRes _res;
-
-  call({
-    List<Input_LatestKodasFilterInput>? and,
-    List<Input_LatestKodasFilterInput>? or,
-    List<Input_LatestKodasFilterInput>? not,
-    Input_LatestKodasFilterPersonId? personId,
-    Input_LatestKodasFilterTime? time,
-    Input_LatestKodasFilterRecordedBy? recordedBy,
-    Input_PersonFilterInput? person,
-    Input_UserFilterInput? user,
-  }) => _res;
-
-  and(_fn) => _res;
-
-  or(_fn) => _res;
-
-  not(_fn) => _res;
-
-  CopyWith_Input_LatestKodasFilterPersonId<TRes> get personId =>
-      CopyWith_Input_LatestKodasFilterPersonId.stub(_res);
-
-  CopyWith_Input_LatestKodasFilterTime<TRes> get time =>
-      CopyWith_Input_LatestKodasFilterTime.stub(_res);
-
-  CopyWith_Input_LatestKodasFilterRecordedBy<TRes> get recordedBy =>
-      CopyWith_Input_LatestKodasFilterRecordedBy.stub(_res);
-
-  CopyWith_Input_PersonFilterInput<TRes> get person =>
-      CopyWith_Input_PersonFilterInput.stub(_res);
-
-  CopyWith_Input_UserFilterInput<TRes> get user =>
-      CopyWith_Input_UserFilterInput.stub(_res);
-}
-
-class Input_LatestKodasSortInput {
-  factory Input_LatestKodasSortInput({
-    Enum_SortOrder? order,
-    required Enum_LatestKodasSortField field,
-  }) => Input_LatestKodasSortInput._({
-    if (order != null) r'order': order,
-    r'field': field,
-  });
-
-  Input_LatestKodasSortInput._(this._$data);
-
-  factory Input_LatestKodasSortInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('order')) {
-      final l$order = data['order'];
-      result$data['order'] = l$order == null
-          ? null
-          : fromJson_Enum_SortOrder((l$order as String));
-    }
-    final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_LatestKodasSortField(
-      (l$field as String),
-    );
-    return Input_LatestKodasSortInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
-
-  Enum_LatestKodasSortField get field =>
-      (_$data['field'] as Enum_LatestKodasSortField);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('order')) {
-      final l$order = order;
-      result$data['order'] = l$order == null
-          ? null
-          : toJson_Enum_SortOrder(l$order);
-    }
-    final l$field = field;
-    result$data['field'] = toJson_Enum_LatestKodasSortField(l$field);
-    return result$data;
-  }
-
-  CopyWith_Input_LatestKodasSortInput<Input_LatestKodasSortInput>
-  get copyWith => CopyWith_Input_LatestKodasSortInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_LatestKodasSortInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$order = order;
-    final lOther$order = other.order;
-    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
-      return false;
-    }
-    if (l$order != lOther$order) {
-      return false;
-    }
-    final l$field = field;
-    final lOther$field = other.field;
-    if (l$field != lOther$field) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$order = order;
-    final l$field = field;
-    return Object.hashAll([
-      _$data.containsKey('order') ? l$order : const {},
-      l$field,
-    ]);
-  }
-}
-
 abstract class CopyWith_Input_LatestKodasSortInput<TRes> {
   factory CopyWith_Input_LatestKodasSortInput(
     Input_LatestKodasSortInput instance,
@@ -2726,6 +2422,346 @@ class Input_LatestFatherVisitFilterInput {
       _$data.containsKey('recordedBy') ? l$recordedBy : const {},
       _$data.containsKey('visitId') ? l$visitId : const {},
       _$data.containsKey('user') ? l$user : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_LatestFatherVisitFilterInput<TRes> {
+  factory CopyWith_Input_LatestFatherVisitFilterInput(
+    Input_LatestFatherVisitFilterInput instance,
+    TRes Function(Input_LatestFatherVisitFilterInput) then,
+  ) = _CopyWithImpl_Input_LatestFatherVisitFilterInput;
+
+  factory CopyWith_Input_LatestFatherVisitFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestFatherVisitFilterInput;
+
+  TRes call({
+    List<Input_LatestFatherVisitFilterInput>? and,
+    List<Input_LatestFatherVisitFilterInput>? or,
+    List<Input_LatestFatherVisitFilterInput>? not,
+    Input_LatestFatherVisitFilterTable? table,
+    Input_LatestFatherVisitFilterRecordId? recordId,
+    Input_LatestFatherVisitFilterTime? time,
+    Input_LatestFatherVisitFilterRecordedBy? recordedBy,
+    Input_LatestFatherVisitFilterVisitId? visitId,
+    Input_UserFilterInput? user,
+  });
+  TRes and(
+    Iterable<Input_LatestFatherVisitFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestFatherVisitFilterInput<
+          Input_LatestFatherVisitFilterInput
+        >
+      >?,
+    )
+    _fn,
+  );
+  TRes or(
+    Iterable<Input_LatestFatherVisitFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestFatherVisitFilterInput<
+          Input_LatestFatherVisitFilterInput
+        >
+      >?,
+    )
+    _fn,
+  );
+  TRes not(
+    Iterable<Input_LatestFatherVisitFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestFatherVisitFilterInput<
+          Input_LatestFatherVisitFilterInput
+        >
+      >?,
+    )
+    _fn,
+  );
+  CopyWith_Input_LatestFatherVisitFilterTable<TRes> get table;
+  CopyWith_Input_LatestFatherVisitFilterRecordId<TRes> get recordId;
+  CopyWith_Input_LatestFatherVisitFilterTime<TRes> get time;
+  CopyWith_Input_LatestFatherVisitFilterRecordedBy<TRes> get recordedBy;
+  CopyWith_Input_LatestFatherVisitFilterVisitId<TRes> get visitId;
+  CopyWith_Input_UserFilterInput<TRes> get user;
+}
+
+class _CopyWithImpl_Input_LatestFatherVisitFilterInput<TRes>
+    implements CopyWith_Input_LatestFatherVisitFilterInput<TRes> {
+  _CopyWithImpl_Input_LatestFatherVisitFilterInput(this._instance, this._then);
+
+  final Input_LatestFatherVisitFilterInput _instance;
+
+  final TRes Function(Input_LatestFatherVisitFilterInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? and = _undefined,
+    Object? or = _undefined,
+    Object? not = _undefined,
+    Object? table = _undefined,
+    Object? recordId = _undefined,
+    Object? time = _undefined,
+    Object? recordedBy = _undefined,
+    Object? visitId = _undefined,
+    Object? user = _undefined,
+  }) => _then(
+    Input_LatestFatherVisitFilterInput._({
+      ..._instance._$data,
+      if (and != _undefined)
+        'and': (and as List<Input_LatestFatherVisitFilterInput>?),
+      if (or != _undefined)
+        'or': (or as List<Input_LatestFatherVisitFilterInput>?),
+      if (not != _undefined)
+        'not': (not as List<Input_LatestFatherVisitFilterInput>?),
+      if (table != _undefined)
+        'table': (table as Input_LatestFatherVisitFilterTable?),
+      if (recordId != _undefined)
+        'recordId': (recordId as Input_LatestFatherVisitFilterRecordId?),
+      if (time != _undefined)
+        'time': (time as Input_LatestFatherVisitFilterTime?),
+      if (recordedBy != _undefined)
+        'recordedBy': (recordedBy as Input_LatestFatherVisitFilterRecordedBy?),
+      if (visitId != _undefined)
+        'visitId': (visitId as Input_LatestFatherVisitFilterVisitId?),
+      if (user != _undefined) 'user': (user as Input_UserFilterInput?),
+    }),
+  );
+
+  TRes and(
+    Iterable<Input_LatestFatherVisitFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestFatherVisitFilterInput<
+          Input_LatestFatherVisitFilterInput
+        >
+      >?,
+    )
+    _fn,
+  ) => call(
+    and: _fn(
+      _instance.and?.map(
+        (e) => CopyWith_Input_LatestFatherVisitFilterInput(e, (i) => i),
+      ),
+    )?.toList(),
+  );
+
+  TRes or(
+    Iterable<Input_LatestFatherVisitFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestFatherVisitFilterInput<
+          Input_LatestFatherVisitFilterInput
+        >
+      >?,
+    )
+    _fn,
+  ) => call(
+    or: _fn(
+      _instance.or?.map(
+        (e) => CopyWith_Input_LatestFatherVisitFilterInput(e, (i) => i),
+      ),
+    )?.toList(),
+  );
+
+  TRes not(
+    Iterable<Input_LatestFatherVisitFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestFatherVisitFilterInput<
+          Input_LatestFatherVisitFilterInput
+        >
+      >?,
+    )
+    _fn,
+  ) => call(
+    not: _fn(
+      _instance.not?.map(
+        (e) => CopyWith_Input_LatestFatherVisitFilterInput(e, (i) => i),
+      ),
+    )?.toList(),
+  );
+
+  CopyWith_Input_LatestFatherVisitFilterTable<TRes> get table {
+    final local$table = _instance.table;
+    return local$table == null
+        ? CopyWith_Input_LatestFatherVisitFilterTable.stub(_then(_instance))
+        : CopyWith_Input_LatestFatherVisitFilterTable(
+            local$table,
+            (e) => call(table: e),
+          );
+  }
+
+  CopyWith_Input_LatestFatherVisitFilterRecordId<TRes> get recordId {
+    final local$recordId = _instance.recordId;
+    return local$recordId == null
+        ? CopyWith_Input_LatestFatherVisitFilterRecordId.stub(_then(_instance))
+        : CopyWith_Input_LatestFatherVisitFilterRecordId(
+            local$recordId,
+            (e) => call(recordId: e),
+          );
+  }
+
+  CopyWith_Input_LatestFatherVisitFilterTime<TRes> get time {
+    final local$time = _instance.time;
+    return local$time == null
+        ? CopyWith_Input_LatestFatherVisitFilterTime.stub(_then(_instance))
+        : CopyWith_Input_LatestFatherVisitFilterTime(
+            local$time,
+            (e) => call(time: e),
+          );
+  }
+
+  CopyWith_Input_LatestFatherVisitFilterRecordedBy<TRes> get recordedBy {
+    final local$recordedBy = _instance.recordedBy;
+    return local$recordedBy == null
+        ? CopyWith_Input_LatestFatherVisitFilterRecordedBy.stub(
+            _then(_instance),
+          )
+        : CopyWith_Input_LatestFatherVisitFilterRecordedBy(
+            local$recordedBy,
+            (e) => call(recordedBy: e),
+          );
+  }
+
+  CopyWith_Input_LatestFatherVisitFilterVisitId<TRes> get visitId {
+    final local$visitId = _instance.visitId;
+    return local$visitId == null
+        ? CopyWith_Input_LatestFatherVisitFilterVisitId.stub(_then(_instance))
+        : CopyWith_Input_LatestFatherVisitFilterVisitId(
+            local$visitId,
+            (e) => call(visitId: e),
+          );
+  }
+
+  CopyWith_Input_UserFilterInput<TRes> get user {
+    final local$user = _instance.user;
+    return local$user == null
+        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
+        : CopyWith_Input_UserFilterInput(local$user, (e) => call(user: e));
+  }
+}
+
+class _CopyWithStubImpl_Input_LatestFatherVisitFilterInput<TRes>
+    implements CopyWith_Input_LatestFatherVisitFilterInput<TRes> {
+  _CopyWithStubImpl_Input_LatestFatherVisitFilterInput(this._res);
+
+  TRes _res;
+
+  call({
+    List<Input_LatestFatherVisitFilterInput>? and,
+    List<Input_LatestFatherVisitFilterInput>? or,
+    List<Input_LatestFatherVisitFilterInput>? not,
+    Input_LatestFatherVisitFilterTable? table,
+    Input_LatestFatherVisitFilterRecordId? recordId,
+    Input_LatestFatherVisitFilterTime? time,
+    Input_LatestFatherVisitFilterRecordedBy? recordedBy,
+    Input_LatestFatherVisitFilterVisitId? visitId,
+    Input_UserFilterInput? user,
+  }) => _res;
+
+  and(_fn) => _res;
+
+  or(_fn) => _res;
+
+  not(_fn) => _res;
+
+  CopyWith_Input_LatestFatherVisitFilterTable<TRes> get table =>
+      CopyWith_Input_LatestFatherVisitFilterTable.stub(_res);
+
+  CopyWith_Input_LatestFatherVisitFilterRecordId<TRes> get recordId =>
+      CopyWith_Input_LatestFatherVisitFilterRecordId.stub(_res);
+
+  CopyWith_Input_LatestFatherVisitFilterTime<TRes> get time =>
+      CopyWith_Input_LatestFatherVisitFilterTime.stub(_res);
+
+  CopyWith_Input_LatestFatherVisitFilterRecordedBy<TRes> get recordedBy =>
+      CopyWith_Input_LatestFatherVisitFilterRecordedBy.stub(_res);
+
+  CopyWith_Input_LatestFatherVisitFilterVisitId<TRes> get visitId =>
+      CopyWith_Input_LatestFatherVisitFilterVisitId.stub(_res);
+
+  CopyWith_Input_UserFilterInput<TRes> get user =>
+      CopyWith_Input_UserFilterInput.stub(_res);
+}
+
+class Input_LatestFatherVisitSortInput {
+  factory Input_LatestFatherVisitSortInput({
+    Enum_SortOrder? order,
+    required Enum_LatestFatherVisitSortField field,
+  }) => Input_LatestFatherVisitSortInput._({
+    if (order != null) r'order': order,
+    r'field': field,
+  });
+
+  Input_LatestFatherVisitSortInput._(this._$data);
+
+  factory Input_LatestFatherVisitSortInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('order')) {
+      final l$order = data['order'];
+      result$data['order'] = l$order == null
+          ? null
+          : fromJson_Enum_SortOrder((l$order as String));
+    }
+    final l$field = data['field'];
+    result$data['field'] = fromJson_Enum_LatestFatherVisitSortField(
+      (l$field as String),
+    );
+    return Input_LatestFatherVisitSortInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
+
+  Enum_LatestFatherVisitSortField get field =>
+      (_$data['field'] as Enum_LatestFatherVisitSortField);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('order')) {
+      final l$order = order;
+      result$data['order'] = l$order == null
+          ? null
+          : toJson_Enum_SortOrder(l$order);
+    }
+    final l$field = field;
+    result$data['field'] = toJson_Enum_LatestFatherVisitSortField(l$field);
+    return result$data;
+  }
+
+  CopyWith_Input_LatestFatherVisitSortInput<Input_LatestFatherVisitSortInput>
+  get copyWith => CopyWith_Input_LatestFatherVisitSortInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_LatestFatherVisitSortInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$order = order;
+    final lOther$order = other.order;
+    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
+      return false;
+    }
+    if (l$order != lOther$order) {
+      return false;
+    }
+    final l$field = field;
+    final lOther$field = other.field;
+    if (l$field != lOther$field) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$order = order;
+    final l$field = field;
+    return Object.hashAll([
+      _$data.containsKey('order') ? l$order : const {},
+      l$field,
     ]);
   }
 }

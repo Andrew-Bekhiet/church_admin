@@ -1,519 +1,6 @@
 // Part 58 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_AttendanceRecordFilterInput<TRes> {
-  factory CopyWith_Input_AttendanceRecordFilterInput(
-    Input_AttendanceRecordFilterInput instance,
-    TRes Function(Input_AttendanceRecordFilterInput) then,
-  ) = _CopyWithImpl_Input_AttendanceRecordFilterInput;
-
-  factory CopyWith_Input_AttendanceRecordFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_AttendanceRecordFilterInput;
-
-  TRes call({
-    List<Input_AttendanceRecordFilterInput>? and,
-    List<Input_AttendanceRecordFilterInput>? or,
-    List<Input_AttendanceRecordFilterInput>? not,
-    Input_AttendanceRecordFilterId? id,
-    Input_AttendanceRecordFilterMeetingId? meetingId,
-    Input_AttendanceRecordFilterPersonId? personId,
-    Input_AttendanceRecordFilterDatetime? datetime,
-    Input_AttendanceRecordFilterAsServant? asServant,
-    Input_AttendanceRecordFilterRecordedBy? recordedBy,
-    Input_AttendanceRecordFilterDay? day,
-    Input_MeetingFilterInput? meeting,
-    Input_PersonFilterInput? person,
-    Input_UserFilterInput? recordedByUser,
-    Input_UserFilterInput? user,
-    Input_AttendanceRecordFilterMeetingName? meetingName,
-    Input_AttendanceRecordFilterPersonName? personName,
-    Input_AttendanceRecordFilterRecordedByUserName? recordedByUserName,
-    Input_AttendanceRecordFilterTime? time,
-  });
-  TRes and(
-    Iterable<Input_AttendanceRecordFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AttendanceRecordFilterInput<
-          Input_AttendanceRecordFilterInput
-        >
-      >?,
-    )
-    _fn,
-  );
-  TRes or(
-    Iterable<Input_AttendanceRecordFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AttendanceRecordFilterInput<
-          Input_AttendanceRecordFilterInput
-        >
-      >?,
-    )
-    _fn,
-  );
-  TRes not(
-    Iterable<Input_AttendanceRecordFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AttendanceRecordFilterInput<
-          Input_AttendanceRecordFilterInput
-        >
-      >?,
-    )
-    _fn,
-  );
-  CopyWith_Input_AttendanceRecordFilterId<TRes> get id;
-  CopyWith_Input_AttendanceRecordFilterMeetingId<TRes> get meetingId;
-  CopyWith_Input_AttendanceRecordFilterPersonId<TRes> get personId;
-  CopyWith_Input_AttendanceRecordFilterDatetime<TRes> get datetime;
-  CopyWith_Input_AttendanceRecordFilterAsServant<TRes> get asServant;
-  CopyWith_Input_AttendanceRecordFilterRecordedBy<TRes> get recordedBy;
-  CopyWith_Input_AttendanceRecordFilterDay<TRes> get day;
-  CopyWith_Input_MeetingFilterInput<TRes> get meeting;
-  CopyWith_Input_PersonFilterInput<TRes> get person;
-  CopyWith_Input_UserFilterInput<TRes> get recordedByUser;
-  CopyWith_Input_UserFilterInput<TRes> get user;
-  CopyWith_Input_AttendanceRecordFilterMeetingName<TRes> get meetingName;
-  CopyWith_Input_AttendanceRecordFilterPersonName<TRes> get personName;
-  CopyWith_Input_AttendanceRecordFilterRecordedByUserName<TRes>
-  get recordedByUserName;
-  CopyWith_Input_AttendanceRecordFilterTime<TRes> get time;
-}
-
-class _CopyWithImpl_Input_AttendanceRecordFilterInput<TRes>
-    implements CopyWith_Input_AttendanceRecordFilterInput<TRes> {
-  _CopyWithImpl_Input_AttendanceRecordFilterInput(this._instance, this._then);
-
-  final Input_AttendanceRecordFilterInput _instance;
-
-  final TRes Function(Input_AttendanceRecordFilterInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? and = _undefined,
-    Object? or = _undefined,
-    Object? not = _undefined,
-    Object? id = _undefined,
-    Object? meetingId = _undefined,
-    Object? personId = _undefined,
-    Object? datetime = _undefined,
-    Object? asServant = _undefined,
-    Object? recordedBy = _undefined,
-    Object? day = _undefined,
-    Object? meeting = _undefined,
-    Object? person = _undefined,
-    Object? recordedByUser = _undefined,
-    Object? user = _undefined,
-    Object? meetingName = _undefined,
-    Object? personName = _undefined,
-    Object? recordedByUserName = _undefined,
-    Object? time = _undefined,
-  }) => _then(
-    Input_AttendanceRecordFilterInput._({
-      ..._instance._$data,
-      if (and != _undefined)
-        'and': (and as List<Input_AttendanceRecordFilterInput>?),
-      if (or != _undefined)
-        'or': (or as List<Input_AttendanceRecordFilterInput>?),
-      if (not != _undefined)
-        'not': (not as List<Input_AttendanceRecordFilterInput>?),
-      if (id != _undefined) 'id': (id as Input_AttendanceRecordFilterId?),
-      if (meetingId != _undefined)
-        'meetingId': (meetingId as Input_AttendanceRecordFilterMeetingId?),
-      if (personId != _undefined)
-        'personId': (personId as Input_AttendanceRecordFilterPersonId?),
-      if (datetime != _undefined)
-        'datetime': (datetime as Input_AttendanceRecordFilterDatetime?),
-      if (asServant != _undefined)
-        'asServant': (asServant as Input_AttendanceRecordFilterAsServant?),
-      if (recordedBy != _undefined)
-        'recordedBy': (recordedBy as Input_AttendanceRecordFilterRecordedBy?),
-      if (day != _undefined) 'day': (day as Input_AttendanceRecordFilterDay?),
-      if (meeting != _undefined)
-        'meeting': (meeting as Input_MeetingFilterInput?),
-      if (person != _undefined) 'person': (person as Input_PersonFilterInput?),
-      if (recordedByUser != _undefined)
-        'recordedByUser': (recordedByUser as Input_UserFilterInput?),
-      if (user != _undefined) 'user': (user as Input_UserFilterInput?),
-      if (meetingName != _undefined)
-        'meetingName':
-            (meetingName as Input_AttendanceRecordFilterMeetingName?),
-      if (personName != _undefined)
-        'personName': (personName as Input_AttendanceRecordFilterPersonName?),
-      if (recordedByUserName != _undefined)
-        'recordedByUserName':
-            (recordedByUserName
-                as Input_AttendanceRecordFilterRecordedByUserName?),
-      if (time != _undefined)
-        'time': (time as Input_AttendanceRecordFilterTime?),
-    }),
-  );
-
-  TRes and(
-    Iterable<Input_AttendanceRecordFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AttendanceRecordFilterInput<
-          Input_AttendanceRecordFilterInput
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    and: _fn(
-      _instance.and?.map(
-        (e) => CopyWith_Input_AttendanceRecordFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes or(
-    Iterable<Input_AttendanceRecordFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AttendanceRecordFilterInput<
-          Input_AttendanceRecordFilterInput
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    or: _fn(
-      _instance.or?.map(
-        (e) => CopyWith_Input_AttendanceRecordFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes not(
-    Iterable<Input_AttendanceRecordFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AttendanceRecordFilterInput<
-          Input_AttendanceRecordFilterInput
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    not: _fn(
-      _instance.not?.map(
-        (e) => CopyWith_Input_AttendanceRecordFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_AttendanceRecordFilterId<TRes> get id {
-    final local$id = _instance.id;
-    return local$id == null
-        ? CopyWith_Input_AttendanceRecordFilterId.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterId(local$id, (e) => call(id: e));
-  }
-
-  CopyWith_Input_AttendanceRecordFilterMeetingId<TRes> get meetingId {
-    final local$meetingId = _instance.meetingId;
-    return local$meetingId == null
-        ? CopyWith_Input_AttendanceRecordFilterMeetingId.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterMeetingId(
-            local$meetingId,
-            (e) => call(meetingId: e),
-          );
-  }
-
-  CopyWith_Input_AttendanceRecordFilterPersonId<TRes> get personId {
-    final local$personId = _instance.personId;
-    return local$personId == null
-        ? CopyWith_Input_AttendanceRecordFilterPersonId.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterPersonId(
-            local$personId,
-            (e) => call(personId: e),
-          );
-  }
-
-  CopyWith_Input_AttendanceRecordFilterDatetime<TRes> get datetime {
-    final local$datetime = _instance.datetime;
-    return local$datetime == null
-        ? CopyWith_Input_AttendanceRecordFilterDatetime.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterDatetime(
-            local$datetime,
-            (e) => call(datetime: e),
-          );
-  }
-
-  CopyWith_Input_AttendanceRecordFilterAsServant<TRes> get asServant {
-    final local$asServant = _instance.asServant;
-    return local$asServant == null
-        ? CopyWith_Input_AttendanceRecordFilterAsServant.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterAsServant(
-            local$asServant,
-            (e) => call(asServant: e),
-          );
-  }
-
-  CopyWith_Input_AttendanceRecordFilterRecordedBy<TRes> get recordedBy {
-    final local$recordedBy = _instance.recordedBy;
-    return local$recordedBy == null
-        ? CopyWith_Input_AttendanceRecordFilterRecordedBy.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterRecordedBy(
-            local$recordedBy,
-            (e) => call(recordedBy: e),
-          );
-  }
-
-  CopyWith_Input_AttendanceRecordFilterDay<TRes> get day {
-    final local$day = _instance.day;
-    return local$day == null
-        ? CopyWith_Input_AttendanceRecordFilterDay.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterDay(
-            local$day,
-            (e) => call(day: e),
-          );
-  }
-
-  CopyWith_Input_MeetingFilterInput<TRes> get meeting {
-    final local$meeting = _instance.meeting;
-    return local$meeting == null
-        ? CopyWith_Input_MeetingFilterInput.stub(_then(_instance))
-        : CopyWith_Input_MeetingFilterInput(
-            local$meeting,
-            (e) => call(meeting: e),
-          );
-  }
-
-  CopyWith_Input_PersonFilterInput<TRes> get person {
-    final local$person = _instance.person;
-    return local$person == null
-        ? CopyWith_Input_PersonFilterInput.stub(_then(_instance))
-        : CopyWith_Input_PersonFilterInput(
-            local$person,
-            (e) => call(person: e),
-          );
-  }
-
-  CopyWith_Input_UserFilterInput<TRes> get recordedByUser {
-    final local$recordedByUser = _instance.recordedByUser;
-    return local$recordedByUser == null
-        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
-        : CopyWith_Input_UserFilterInput(
-            local$recordedByUser,
-            (e) => call(recordedByUser: e),
-          );
-  }
-
-  CopyWith_Input_UserFilterInput<TRes> get user {
-    final local$user = _instance.user;
-    return local$user == null
-        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
-        : CopyWith_Input_UserFilterInput(local$user, (e) => call(user: e));
-  }
-
-  CopyWith_Input_AttendanceRecordFilterMeetingName<TRes> get meetingName {
-    final local$meetingName = _instance.meetingName;
-    return local$meetingName == null
-        ? CopyWith_Input_AttendanceRecordFilterMeetingName.stub(
-            _then(_instance),
-          )
-        : CopyWith_Input_AttendanceRecordFilterMeetingName(
-            local$meetingName,
-            (e) => call(meetingName: e),
-          );
-  }
-
-  CopyWith_Input_AttendanceRecordFilterPersonName<TRes> get personName {
-    final local$personName = _instance.personName;
-    return local$personName == null
-        ? CopyWith_Input_AttendanceRecordFilterPersonName.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterPersonName(
-            local$personName,
-            (e) => call(personName: e),
-          );
-  }
-
-  CopyWith_Input_AttendanceRecordFilterRecordedByUserName<TRes>
-  get recordedByUserName {
-    final local$recordedByUserName = _instance.recordedByUserName;
-    return local$recordedByUserName == null
-        ? CopyWith_Input_AttendanceRecordFilterRecordedByUserName.stub(
-            _then(_instance),
-          )
-        : CopyWith_Input_AttendanceRecordFilterRecordedByUserName(
-            local$recordedByUserName,
-            (e) => call(recordedByUserName: e),
-          );
-  }
-
-  CopyWith_Input_AttendanceRecordFilterTime<TRes> get time {
-    final local$time = _instance.time;
-    return local$time == null
-        ? CopyWith_Input_AttendanceRecordFilterTime.stub(_then(_instance))
-        : CopyWith_Input_AttendanceRecordFilterTime(
-            local$time,
-            (e) => call(time: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_AttendanceRecordFilterInput<TRes>
-    implements CopyWith_Input_AttendanceRecordFilterInput<TRes> {
-  _CopyWithStubImpl_Input_AttendanceRecordFilterInput(this._res);
-
-  TRes _res;
-
-  call({
-    List<Input_AttendanceRecordFilterInput>? and,
-    List<Input_AttendanceRecordFilterInput>? or,
-    List<Input_AttendanceRecordFilterInput>? not,
-    Input_AttendanceRecordFilterId? id,
-    Input_AttendanceRecordFilterMeetingId? meetingId,
-    Input_AttendanceRecordFilterPersonId? personId,
-    Input_AttendanceRecordFilterDatetime? datetime,
-    Input_AttendanceRecordFilterAsServant? asServant,
-    Input_AttendanceRecordFilterRecordedBy? recordedBy,
-    Input_AttendanceRecordFilterDay? day,
-    Input_MeetingFilterInput? meeting,
-    Input_PersonFilterInput? person,
-    Input_UserFilterInput? recordedByUser,
-    Input_UserFilterInput? user,
-    Input_AttendanceRecordFilterMeetingName? meetingName,
-    Input_AttendanceRecordFilterPersonName? personName,
-    Input_AttendanceRecordFilterRecordedByUserName? recordedByUserName,
-    Input_AttendanceRecordFilterTime? time,
-  }) => _res;
-
-  and(_fn) => _res;
-
-  or(_fn) => _res;
-
-  not(_fn) => _res;
-
-  CopyWith_Input_AttendanceRecordFilterId<TRes> get id =>
-      CopyWith_Input_AttendanceRecordFilterId.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterMeetingId<TRes> get meetingId =>
-      CopyWith_Input_AttendanceRecordFilterMeetingId.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterPersonId<TRes> get personId =>
-      CopyWith_Input_AttendanceRecordFilterPersonId.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterDatetime<TRes> get datetime =>
-      CopyWith_Input_AttendanceRecordFilterDatetime.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterAsServant<TRes> get asServant =>
-      CopyWith_Input_AttendanceRecordFilterAsServant.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterRecordedBy<TRes> get recordedBy =>
-      CopyWith_Input_AttendanceRecordFilterRecordedBy.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterDay<TRes> get day =>
-      CopyWith_Input_AttendanceRecordFilterDay.stub(_res);
-
-  CopyWith_Input_MeetingFilterInput<TRes> get meeting =>
-      CopyWith_Input_MeetingFilterInput.stub(_res);
-
-  CopyWith_Input_PersonFilterInput<TRes> get person =>
-      CopyWith_Input_PersonFilterInput.stub(_res);
-
-  CopyWith_Input_UserFilterInput<TRes> get recordedByUser =>
-      CopyWith_Input_UserFilterInput.stub(_res);
-
-  CopyWith_Input_UserFilterInput<TRes> get user =>
-      CopyWith_Input_UserFilterInput.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterMeetingName<TRes> get meetingName =>
-      CopyWith_Input_AttendanceRecordFilterMeetingName.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterPersonName<TRes> get personName =>
-      CopyWith_Input_AttendanceRecordFilterPersonName.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterRecordedByUserName<TRes>
-  get recordedByUserName =>
-      CopyWith_Input_AttendanceRecordFilterRecordedByUserName.stub(_res);
-
-  CopyWith_Input_AttendanceRecordFilterTime<TRes> get time =>
-      CopyWith_Input_AttendanceRecordFilterTime.stub(_res);
-}
-
-class Input_AttendanceRecordSortInput {
-  factory Input_AttendanceRecordSortInput({
-    Enum_SortOrder? order,
-    required Enum_AttendanceRecordSortField field,
-  }) => Input_AttendanceRecordSortInput._({
-    if (order != null) r'order': order,
-    r'field': field,
-  });
-
-  Input_AttendanceRecordSortInput._(this._$data);
-
-  factory Input_AttendanceRecordSortInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('order')) {
-      final l$order = data['order'];
-      result$data['order'] = l$order == null
-          ? null
-          : fromJson_Enum_SortOrder((l$order as String));
-    }
-    final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_AttendanceRecordSortField(
-      (l$field as String),
-    );
-    return Input_AttendanceRecordSortInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
-
-  Enum_AttendanceRecordSortField get field =>
-      (_$data['field'] as Enum_AttendanceRecordSortField);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('order')) {
-      final l$order = order;
-      result$data['order'] = l$order == null
-          ? null
-          : toJson_Enum_SortOrder(l$order);
-    }
-    final l$field = field;
-    result$data['field'] = toJson_Enum_AttendanceRecordSortField(l$field);
-    return result$data;
-  }
-
-  CopyWith_Input_AttendanceRecordSortInput<Input_AttendanceRecordSortInput>
-  get copyWith => CopyWith_Input_AttendanceRecordSortInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_AttendanceRecordSortInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$order = order;
-    final lOther$order = other.order;
-    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
-      return false;
-    }
-    if (l$order != lOther$order) {
-      return false;
-    }
-    final l$field = field;
-    final lOther$field = other.field;
-    if (l$field != lOther$field) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$order = order;
-    final l$field = field;
-    return Object.hashAll([
-      _$data.containsKey('order') ? l$order : const {},
-      l$field,
-    ]);
-  }
-}
-
 abstract class CopyWith_Input_AttendanceRecordSortInput<TRes> {
   factory CopyWith_Input_AttendanceRecordSortInput(
     Input_AttendanceRecordSortInput instance,
@@ -2632,6 +2119,399 @@ class Input_VisitFilterTable {
       _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
       _$data.containsKey('like') ? l$like : const {},
       _$data.containsKey('ilike') ? l$ilike : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_VisitFilterTable<TRes> {
+  factory CopyWith_Input_VisitFilterTable(
+    Input_VisitFilterTable instance,
+    TRes Function(Input_VisitFilterTable) then,
+  ) = _CopyWithImpl_Input_VisitFilterTable;
+
+  factory CopyWith_Input_VisitFilterTable.stub(TRes res) =
+      _CopyWithStubImpl_Input_VisitFilterTable;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  });
+}
+
+class _CopyWithImpl_Input_VisitFilterTable<TRes>
+    implements CopyWith_Input_VisitFilterTable<TRes> {
+  _CopyWithImpl_Input_VisitFilterTable(this._instance, this._then);
+
+  final Input_VisitFilterTable _instance;
+
+  final TRes Function(Input_VisitFilterTable) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
+  }) => _then(
+    Input_VisitFilterTable._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_VisitFilterTable<TRes>
+    implements CopyWith_Input_VisitFilterTable<TRes> {
+  _CopyWithStubImpl_Input_VisitFilterTable(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_VisitFilterVisitId {
+  factory Input_VisitFilterVisitId({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_VisitFilterVisitId._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_VisitFilterVisitId._(this._$data);
+
+  factory Input_VisitFilterVisitId.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    return Input_VisitFilterVisitId._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_VisitFilterVisitId<Input_VisitFilterVisitId> get copyWith =>
+      CopyWith_Input_VisitFilterVisitId(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_VisitFilterVisitId ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
     ]);
   }
 }
