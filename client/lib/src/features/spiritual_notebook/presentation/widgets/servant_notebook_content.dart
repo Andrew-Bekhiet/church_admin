@@ -6,6 +6,7 @@ class ServantNotebookContent extends StatelessWidget {
   final CoreProfile profile;
   final ServantNotebookState state;
   final Future<void> Function() onRefresh;
+  final VoidCallback onOpenOwnRule;
   final ValueChanged<MedalCollection> onOpenMedals;
   final ValueChanged<String> onDaySelected;
   final void Function(String itemKey, int value) onMarkItem;
@@ -16,6 +17,7 @@ class ServantNotebookContent extends StatelessWidget {
     required this.profile,
     required this.state,
     required this.onRefresh,
+    required this.onOpenOwnRule,
     required this.onOpenMedals,
     required this.onDaySelected,
     required this.onMarkItem,
@@ -47,6 +49,7 @@ class ServantNotebookContent extends StatelessWidget {
         ),
         children: [
           Row(
+            spacing: 8,
             children: [
               Expanded(
                 child: Column(
@@ -67,6 +70,12 @@ class ServantNotebookContent extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              IconButton.filledTonal(
+                key: ServantNotebookScreenKeys.ownRuleButton,
+                tooltip: 'قانوني الروحي',
+                icon: const Icon(Symbols.assignment),
+                onPressed: onOpenOwnRule,
               ),
               if (medals != null)
                 IconButton.filledTonal(

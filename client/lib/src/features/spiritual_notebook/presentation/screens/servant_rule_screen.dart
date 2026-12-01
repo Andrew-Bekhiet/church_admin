@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,64 +111,63 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
                           ),
                         ],
                         const SizedBox(height: 16),
-                        for (final weekday in rule.weekdays) ...[
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              top: 8,
-                              bottom: 4,
-                            ),
-                            child: Text(
-                              NotebookItemCatalog.weekdayLabel(weekday.weekday),
-                              style: textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
+                        if (state.canEdit)
+                          ServantRuleEditor(
+                            rule: rule,
+                            isSaving: state.isSaving,
+                            onSave: (effectiveDate, weekdays) => unawaited(
+                              _saveRule(
+                                context,
+                                effectiveDate: effectiveDate,
+                                weekdays: weekdays,
                               ),
                             ),
-                          ),
-                          Card.outlined(
-                            child: Column(
-                              children: [
-                                for (
-                                  int i = 0;
-                                  i < weekday.items.length;
-                                  i++
-                                ) ...[
-                                  if (i > 0) const Divider(height: 1),
-                                  ListTile(
-                                    leading: Icon(
-                                      NotebookItemCatalog.iconFor(
-                                        weekday.items[i].key,
+                          )
+                        else
+                          for (final weekday in rule.weekdays) ...[
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                top: 8,
+                                bottom: 4,
+                              ),
+                              child: Text(
+                                NotebookItemCatalog.weekdayLabel(
+                                  weekday.weekday,
+                                ),
+                                style: textTheme.titleSmall,
+                              ),
+                            ),
+                            Card.outlined(
+                              child: Column(
+                                children: [
+                                  for (
+                                    int i = 0;
+                                    i < weekday.items.length;
+                                    i++
+                                  ) ...[
+                                    if (i > 0) const Divider(height: 1),
+                                    ListTile(
+                                      leading: Icon(
+                                        NotebookItemCatalog.iconFor(
+                                          weekday.items[i].key,
+                                        ),
+                                      ),
+                                      title: Text(
+                                        NotebookItemCatalog.labelFor(
+                                          weekday.items[i].key,
+                                        ),
+                                      ),
+                                      trailing: Text(
+                                        weekday.items[i].type == 'check'
+                                            ? 'علامة'
+                                            : 'الهدف: ${weekday.items[i].target}',
                                       ),
                                     ),
-                                    title: Text(
-                                      NotebookItemCatalog.labelFor(
-                                        weekday.items[i].key,
-                                      ),
-                                    ),
-                                    trailing: Text(
-                                      weekday.items[i].type == 'check'
-                                          ? 'علامة'
-                                          : 'الهدف: ${weekday.items[i].target}',
-                                    ),
-                                  ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
-                        if (state.canEdit && rule.offeredItems.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          FilledButton.icon(
-                            onPressed: state.isSaving
-                                ? null
-                                : () => _saveCurrentRuleForToday(context, rule),
-                            icon: const Icon(Symbols.save),
-                            label: Text(
-                              state.isSaving
-                                  ? 'جاري الحفظ...'
-                                  : 'حفظ القانون الحالي كقانون شخصي',
-                            ),
-                          ),
-                        ],
+                          ],
                       ],
                     ),
             );
@@ -179,15 +177,15 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
     );
   }
 
-  Future<void> _saveCurrentRuleForToday(
-    BuildContext context,
-    RuleView rule,
-  ) async {
-    final today = NotebookItemCatalog.formatIsoDay(clock.now());
+  Future<void> _saveRule(
+    BuildContext context, {
+    required String effectiveDate,
+    required List<RuleWeekday> weekdays,
+  }) async {
     final error = await _cubit.saveRule(
       personRef: widget.person.personRef,
-      effectiveDate: today,
-      weekdays: rule.weekdays,
+      effectiveDate: effectiveDate,
+      weekdays: weekdays,
     );
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

@@ -67,7 +67,8 @@ class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
                   onRejectLink: (req) =>
                       unawaited(_confirmRejectLink(context, req)),
                   onApproveEdit: (req) => unawaited(_cubit.approveEdit(req)),
-                  onRejectEdit: (req) => unawaited(_cubit.rejectEdit(req)),
+                  onRejectEdit: (req) =>
+                      unawaited(_confirmRejectEdit(context, req)),
                 ),
               );
             },
@@ -141,6 +142,22 @@ class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
     await _cubit.rejectLink(request);
   }
 
+  Future<void> _confirmRejectEdit(
+    BuildContext context,
+    EditRequest request,
+  ) async {
+    final reason = await RejectEditRequestDialog.show(
+      context,
+      displayName: request.displayName,
+    );
+    if (!mounted || reason == null) return;
+    final trimmed = reason.trim();
+    await _cubit.rejectEdit(
+      request,
+      reason: trimmed.isEmpty ? null : trimmed,
+    );
+  }
+
   Future<void> _openInvite(BuildContext context, CoreCohort cohort) async {
     if (_isOpeningInvite) return;
     _isOpeningInvite = true;
@@ -178,6 +195,9 @@ abstract final class ServantRequestsScreenKeys extends WidgetKeys {
   );
   static const Key emptyState = ValueKey(
     (ServantRequestsScreenKeys, #emptyState),
+  );
+  static const Key rejectEditReasonField = ValueKey(
+    (ServantRequestsScreenKeys, #rejectEditReasonField),
   );
 
   static Key linkRequestFor(String id) =>
