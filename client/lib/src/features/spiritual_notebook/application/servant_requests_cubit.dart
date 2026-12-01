@@ -1,0 +1,206 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
+
+class ServantRequestsCubit extends Cubit<ServantRequestsState> {
+  final CoreSupervisionApi _supervisionApi;
+  final Uuid _uuid;
+
+  ServantRequestsCubit({
+    required CoreSupervisionApi supervisionApi,
+    Uuid uuid = const Uuid(),
+  }) : _supervisionApi = supervisionApi,
+       _uuid = uuid,
+       super(const ServantRequestsState());
+
+  Future<void> loadCohort(String cohortId) async {
+    emit(state.copyWith(isLoading: true, errorMessage: () => null));
+    try {
+      final results = await Future.wait([
+        _supervisionApi.getLinkRequests(cohortId),
+        _supervisionApi.getEditRequests(cohortId),
+      ]);
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          linkRequests: results[0] as List<LinkRequest>,
+          editRequests: results[1] as List<EditRequest>,
+        ),
+      );
+    } on CoreApiException catch (exception) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: () => exception.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> approveLink(
+    LinkRequest request, {
+    String? personRef,
+  }) async {
+    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
+    try {
+      await _supervisionApi.approveLinkRequest(
+        requestId: request.id,
+        opId: _uuid.v4(),
+        personRef: personRef,
+      );
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          linkRequests: state.linkRequests
+              .where((r) => r.id != request.id)
+              .toList(),
+          toastMessage: () => 'تم قبول طلب ${request.typedName}',
+        ),
+      );
+    } on CoreApiException catch (exception) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          errorMessage: () => exception.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> rejectLink(LinkRequest request) async {
+    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
+    try {
+      await _supervisionApi.rejectLinkRequest(
+        requestId: request.id,
+        opId: _uuid.v4(),
+      );
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          linkRequests: state.linkRequests
+              .where((r) => r.id != request.id)
+              .toList(),
+          toastMessage: () => 'تم رفض طلب ${request.typedName}',
+        ),
+      );
+    } on CoreApiException catch (exception) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          errorMessage: () => exception.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> approveAllLinks(String cohortId) async {
+    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
+    try {
+      final count = await _supervisionApi.approveAllLinkRequests(
+        cohortId: cohortId,
+        opId: _uuid.v4(),
+      );
+      if (isClosed) return;
+
+      await loadCohort(cohortId);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          toastMessage: () => 'تم تأكيد $count طلب تلقائياً',
+        ),
+      );
+    } on CoreApiException catch (exception) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          errorMessage: () => exception.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> approveEdit(EditRequest request) async {
+    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
+    try {
+      await _supervisionApi.approveEditRequest(
+        requestId: request.id,
+        opId: _uuid.v4(),
+      );
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          editRequests: state.editRequests
+              .where((r) => r.id != request.id)
+              .toList(),
+          toastMessage: () => 'تمت الموافقة على تعديل ${request.displayName}',
+        ),
+      );
+    } on CoreApiException catch (exception) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          errorMessage: () => exception.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> rejectEdit(EditRequest request, {String? reason}) async {
+    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
+    try {
+      await _supervisionApi.rejectEditRequest(
+        requestId: request.id,
+        opId: _uuid.v4(),
+        reason: reason,
+      );
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          editRequests: state.editRequests
+              .where((r) => r.id != request.id)
+              .toList(),
+          toastMessage: () => 'تم رفض تعديل ${request.displayName}',
+        ),
+      );
+    } on CoreApiException catch (exception) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          errorMessage: () => exception.message,
+        ),
+      );
+    }
+  }
+
+  Future<CohortInvite?> createInvite(String cohortId) async {
+    try {
+      return await _supervisionApi.createCohortInvite(
+        cohortId: cohortId,
+        opId: _uuid.v4(),
+      );
+    } on CoreApiException catch (exception) {
+      if (!isClosed) {
+        emit(state.copyWith(errorMessage: () => exception.message));
+      }
+
+      return null;
+    }
+  }
+}
