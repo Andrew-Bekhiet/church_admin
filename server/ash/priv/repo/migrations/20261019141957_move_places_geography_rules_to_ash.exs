@@ -6,13 +6,15 @@ defmodule ChurchAdmin.Repo.Migrations.MovePlacesGeographyRulesToAsh do
     {"streets", "sync_street_areas"},
     {"streets", "check_street_has_area"},
     {"addresses", "check_address_street_same_area"},
-    {"stores", "check_store_admin_family_or_address"},
-    {"addresses", "sync_house_code_with_legacy_house_number"}
+    {"stores", "check_store_admin_family_or_address"}
   ]
 
   def up do
     for {table, name} <- @triggers, do: execute("drop trigger #{name} on public.#{table}")
     for {_table, name} <- @triggers, do: execute("drop function public.#{name}()")
+
+    execute "drop trigger if exists sync_house_code_with_legacy_house_number on public.addresses"
+    execute "drop function if exists public.sync_house_code_with_legacy_house_number()"
   end
 
   def down do
