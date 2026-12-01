@@ -7,7 +7,7 @@ set -eu
 
 app_dir="$(cd "$(dirname "$0")/.." && pwd)"
 repo_root="$(git -C "$app_dir" rev-parse --show-toplevel)"
-baseline_ref="${BASELINE_REF:-1f2c1624efe79634e4bd3231dfd6b40077ae4f28}"
+baseline_ref="${BASELINE_REF:-a46870a661e1dc52a430c8b4acd5f924c9730b6c}"
 work_dir="$(mktemp -d)"
 project=church-admin-ash-baseline-compare
 
