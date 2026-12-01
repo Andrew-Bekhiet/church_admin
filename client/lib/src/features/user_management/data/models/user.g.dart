@@ -120,15 +120,6 @@ class _UserFields {
     operators: {...BooleanOperator.values},
   );
 
-  final FieldMetadata<UserType> userType = FieldMetadata<UserType>(
-    getValue: (obj) => obj is User ? obj.userType : null,
-    parentType: User,
-    name: 'userType',
-    label: 'نوع الحساب',
-    isCodeOnly: true,
-    operators: {...MultiSelectOperator.values},
-  );
-
   late final List<FieldMetadata<Object>> allFields = [
     uid,
     name,
@@ -139,7 +130,6 @@ class _UserFields {
     lastEdit,
     person,
     currentUserCanManageThisUser,
-    userType,
   ];
 
   late final Map<String, FieldMetadata<Object>> allFieldsByName = {
@@ -152,7 +142,6 @@ class _UserFields {
     'lastEdit': lastEdit,
     'person': person,
     'currentUserCanManageThisUser': currentUserCanManageThisUser,
-    'userType': userType,
   };
 }
 

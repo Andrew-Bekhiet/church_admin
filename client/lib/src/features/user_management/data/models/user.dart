@@ -65,7 +65,6 @@ class User extends ViewableWithIDAndImage
   final bool currentUserCanManageThisUser;
 
   @JsonKey(unknownEnumValue: UserType.unknownNonHuman)
-  @QueryableField(label: 'نوع الحساب', codeOnly: true)
   final UserType userType;
 
   @override

@@ -22,18 +22,11 @@ class ManageUsersCubit extends Cubit<ManageUsersState> {
       streamAllConfig: dao.baseStreamAllConfig,
       searchQuery: _search.stream,
       where: Stream.value([
-        Filter(const DotField(), LogicalOperator.or, [
-          Filter(
-            UserFields().currentUserCanManageThisUser,
-            PrimitiveOperator.eq,
-            true,
-          ),
-          Filter(
-            UserFields().userType,
-            MultiSelectOperator.noneOf,
-            [UserType.human.storedName],
-          ),
-        ]),
+        Filter(
+          UserFields().currentUserCanManageThisUser,
+          PrimitiveOperator.eq,
+          true,
+        ),
       ]),
       overrideTotalLimit: _pageSize,
     );

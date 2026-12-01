@@ -61,46 +61,6 @@ void main() {
     ];
 
     blocTest<ManageUsersCubit, ManageUsersState>(
-      'asks the server for the users the viewer can manage and for every '
-      'automated account',
-      setUp: () => stubUsers([]),
-      build: () => ManageUsersCubit(usersDao: dao),
-      wait: Duration.zero,
-      verify: (_) async {
-        final where =
-            verify(
-                  () => dao.streamAllWithConfig(
-                    streamAllConfig: any(named: 'streamAllConfig'),
-                    searchQuery: any(named: 'searchQuery'),
-                    where: captureAny(named: 'where'),
-                    overrideTotalLimit: any(named: 'overrideTotalLimit'),
-                  ),
-                ).captured.single
-                as Stream<List<Filter>>;
-
-        expect(
-          (await where.first).map((filter) => filter.queryToJson()),
-          [
-            Input_AuthUsersDataBoolExp(
-              $_or: [
-                Input_AuthUsersDataBoolExp(
-                  currentUserCanManageThisUser: Input_BooleanComparisonExp(
-                    $_eq: true,
-                  ),
-                ),
-                Input_AuthUsersDataBoolExp(
-                  userType: Input_StringComparisonExp(
-                    $_nin: [UserType.human.storedName],
-                  ),
-                ),
-              ],
-            ),
-          ].map((where) => where.toJson()),
-        );
-      },
-    );
-
-    blocTest<ManageUsersCubit, ManageUsersState>(
       'an automated account stays in the flat list',
       setUp: () => stubUsers([fingerprintBot, serviceAdmin]),
       build: () => ManageUsersCubit(usersDao: dao),
