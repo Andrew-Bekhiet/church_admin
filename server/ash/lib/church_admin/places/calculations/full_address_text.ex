@@ -4,7 +4,8 @@ defmodule ChurchAdmin.Places.Calculations.FullAddressText do
   landmark, storey and apartment. Parts that are missing, or empty once the
   words "street" and "district" are stripped from the names, are left out.
 
-  An expression, so it sorts and filters in SQL.
+  An expression, so it sorts and filters in SQL. The house code drops its
+  numeric collation so the line sorts as the SQL function's text did.
 
       calculate :full_address_text, :string, ChurchAdmin.Places.Calculations.FullAddressText,
         public?: true
@@ -20,7 +21,7 @@ defmodule ChurchAdmin.Places.Calculations.FullAddressText do
       fragment(
         """
         trim(concat_ws(' ',
-          ?,
+          ? collate "default",
           'ش ' || nullif(trim(regexp_replace(?, 'شارع|الشارع', '', 'g')), ''),
           'متفرع من ' || nullif(trim(regexp_replace(?, 'شارع|الشارع', '', 'g')), ''),
           'حي ' || nullif(trim(regexp_replace(?, 'حي|الحي|حى|الحى', '', 'g')), ''),
