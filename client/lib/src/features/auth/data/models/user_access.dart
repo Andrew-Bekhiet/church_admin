@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions/user_permissions_update_helper.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'user_access.freezed.dart';
@@ -32,12 +31,7 @@ class UserAccess with _$UserAccess {
     permissions: {for (final permission in user.permissions) permission.name},
     adminOn: {
       for (final scope in user.adminOn ?? const <AdminOnData>[])
-        jsonEncode(
-          UserPermissionsUpdateHelper.adminOnInsertInputFrom(
-            null,
-            scope,
-          ).toJson(),
-        ),
+        jsonEncode(scope.toCommandInput().toJson()),
     },
   );
 
