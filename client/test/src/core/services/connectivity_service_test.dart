@@ -9,8 +9,6 @@ import 'package:rxdart/rxdart.dart';
 
 import 'connectivity_service_test.mocks.dart';
 
-const _hasuraServer = 'https://hasura.server.mock.com';
-
 @GenerateNiceMocks([
   MockSpec<Connectivity>(),
   MockSpec<Dio>(),
@@ -41,11 +39,13 @@ void main() {
       ).captured;
 
       expect(
-        captured[1].first,
-        globalProviderContainer
-            .read(apiEndpointsProvider)
-            .healthCheck
-            .toString(),
+        captured,
+        everyElement(
+          globalProviderContainer
+              .read(apiEndpointsProvider)
+              .healthCheck
+              .toString(),
+        ),
       );
     },
   );
