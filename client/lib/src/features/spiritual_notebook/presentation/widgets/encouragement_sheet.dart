@@ -34,8 +34,13 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
     final colorScheme = ColorScheme.of(context);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(20, 4, 20, 20 + bottomInset),
+    return SingleChildScrollView(
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        top: 4,
+        end: 20,
+        bottom: 20 + bottomInset,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -51,8 +56,7 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
           for (final idea in EncouragementSheet.presetIdeas)
             OutlinedButton(
               onPressed: () {
-                _controller.text = idea;
-                setState(() {});
+                setState(() => _controller.text = idea);
               },
               style: OutlinedButton.styleFrom(
                 alignment: AlignmentDirectional.centerStart,

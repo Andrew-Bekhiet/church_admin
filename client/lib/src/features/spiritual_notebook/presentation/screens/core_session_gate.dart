@@ -23,10 +23,19 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
   void initState() {
     super.initState();
     unawaited(_sessionCubit.ensureSession());
+    if (_sessionCubit.state is CoreSessionReady &&
+        !_bootstrapCubit.state.hasLoaded) {
+      unawaited(_bootstrapCubit.load());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final switchDuration = disableAnimations
+        ? Duration.zero
+        : Durations.medium2;
+
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _sessionCubit),
@@ -38,14 +47,13 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
             unawaited(_bootstrapCubit.load());
           }
         },
-        builder: (context, sessionState) {
-          if (sessionState is CoreSessionReady &&
-              !_bootstrapCubit.state.hasLoaded) {
-            unawaited(_bootstrapCubit.load());
-          }
-
-          return switch (sessionState) {
+        builder: (context, sessionState) => AnimatedSwitcher(
+          duration: switchDuration,
+          switchInCurve: Easing.standard,
+          switchOutCurve: Easing.standard,
+          child: switch (sessionState) {
             CoreSessionInitial() || CoreSessionLoading() => const Center(
+              key: CoreSessionGateKeys.loading,
               child: CircularProgressIndicator(),
             ),
             CoreSessionNotProvisioned() => CoreStatusView(
@@ -75,18 +83,23 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
               onAction: () =>
                   unawaited(_sessionCubit.signedIn(forceRefresh: true)),
             ),
-            CoreSessionReady() => widget.child,
-          };
-        },
+            CoreSessionReady() => KeyedSubtree(
+              key: CoreSessionGateKeys.ready,
+              child: widget.child,
+            ),
+          },
+        ),
       ),
     );
   }
 }
 
 abstract final class CoreSessionGateKeys extends WidgetKeys {
+  static const Key loading = ValueKey((CoreSessionGateKeys, #loading));
   static const Key notProvisioned = ValueKey(
     (CoreSessionGateKeys, #notProvisioned),
   );
   static const Key unavailable = ValueKey((CoreSessionGateKeys, #unavailable));
   static const Key signedOut = ValueKey((CoreSessionGateKeys, #signedOut));
+  static const Key ready = ValueKey((CoreSessionGateKeys, #ready));
 }

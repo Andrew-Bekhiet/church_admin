@@ -30,6 +30,9 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
+    final switchDuration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : Durations.medium2;
 
     return BlocProvider.value(
       value: _cubit,
@@ -46,108 +49,129 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
         ),
         body: BlocBuilder<ServantRuleCubit, ServantRuleState>(
           builder: (context, state) {
-            if (state.isLoading && state.rule == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
             final rule = state.rule;
-            if (rule == null) {
-              return CoreStatusView(
-                icon: Symbols.error_outline,
-                title: 'تعذر تحميل القانون',
-                subtitle: state.errorMessage ?? 'جرّب تاني.',
-                actionLabel: 'إعادة المحاولة',
-                onAction: () =>
-                    unawaited(_cubit.loadRule(widget.person.personRef)),
-              );
-            }
 
-            return ListView(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
-              children: [
-                Card.outlined(
-                  child: ListTile(
-                    leading: const Icon(Symbols.assignment),
-                    title: Text(
-                      rule.source == 'personal'
-                          ? 'قانون شخصي'
-                          : 'قانون المرحلة الافتراضي',
-                    ),
-                    subtitle: Text(
-                      [
-                        if (rule.setByName != null) 'حدده: ${rule.setByName}',
-                        if (rule.effectiveDate != null)
-                          'من يوم: ${rule.effectiveDate}',
-                      ].join(' · '),
-                    ),
-                  ),
-                ),
-                if (rule.upcoming case final upcoming?) ...[
-                  const SizedBox(height: 8),
-                  Card.filled(
-                    color: colorScheme.primaryContainer,
-                    child: ListTile(
-                      leading: const Icon(Symbols.event),
-                      title: Text(
-                        'قانون جديد يبدأ من ${upcoming.effectiveDate ?? ''}',
+            return AnimatedSwitcher(
+              duration: switchDuration,
+              switchInCurve: Easing.standard,
+              switchOutCurve: Easing.standard,
+              child: state.isLoading && rule == null
+                  ? const Center(
+                      key: ValueKey('loading'),
+                      child: CircularProgressIndicator(),
+                    )
+                  : rule == null
+                  ? CoreStatusView(
+                      key: const ValueKey('error'),
+                      icon: Symbols.error_outline,
+                      title: 'تعذر تحميل القانون',
+                      subtitle: state.errorMessage ?? 'جرّب تاني.',
+                      actionLabel: 'إعادة المحاولة',
+                      onAction: () =>
+                          unawaited(_cubit.loadRule(widget.person.personRef)),
+                    )
+                  : ListView(
+                      key: ValueKey(
+                        'rule_${rule.source}_${rule.effectiveDate}',
                       ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                for (final weekday in rule.weekdays) ...[
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      top: 8,
-                      bottom: 4,
-                    ),
-                    child: Text(
-                      NotebookItemCatalog.weekdayLabel(weekday.weekday),
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 16,
+                        top: 12,
+                        end: 16,
+                        bottom: 24,
                       ),
-                    ),
-                  ),
-                  Card.outlined(
-                    child: Column(
                       children: [
-                        for (int i = 0; i < weekday.items.length; i++) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ListTile(
-                            leading: Icon(
-                              NotebookItemCatalog.iconFor(weekday.items[i].key),
-                            ),
+                        Card.outlined(
+                          child: ListTile(
+                            leading: const Icon(Symbols.assignment),
                             title: Text(
-                              NotebookItemCatalog.labelFor(
-                                weekday.items[i].key,
+                              rule.source == 'personal'
+                                  ? 'قانون شخصي'
+                                  : 'قانون المرحلة الافتراضي',
+                            ),
+                            subtitle: Text(
+                              [
+                                if (rule.setByName != null)
+                                  'حدده: ${rule.setByName}',
+                                if (rule.effectiveDate != null)
+                                  'من يوم: ${rule.effectiveDate}',
+                              ].join(' · '),
+                            ),
+                          ),
+                        ),
+                        if (rule.upcoming case final upcoming?) ...[
+                          const SizedBox(height: 8),
+                          Card.filled(
+                            color: colorScheme.primaryContainer,
+                            child: ListTile(
+                              leading: const Icon(Symbols.event),
+                              title: Text(
+                                'قانون جديد يبدأ من ${upcoming.effectiveDate ?? ''}',
                               ),
                             ),
-                            trailing: Text(
-                              weekday.items[i].type == 'check'
-                                  ? 'علامة'
-                                  : 'الهدف: ${weekday.items[i].target}',
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        for (final weekday in rule.weekdays) ...[
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              top: 8,
+                              bottom: 4,
+                            ),
+                            child: Text(
+                              NotebookItemCatalog.weekdayLabel(weekday.weekday),
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          Card.outlined(
+                            child: Column(
+                              children: [
+                                for (
+                                  int i = 0;
+                                  i < weekday.items.length;
+                                  i++
+                                ) ...[
+                                  if (i > 0) const Divider(height: 1),
+                                  ListTile(
+                                    leading: Icon(
+                                      NotebookItemCatalog.iconFor(
+                                        weekday.items[i].key,
+                                      ),
+                                    ),
+                                    title: Text(
+                                      NotebookItemCatalog.labelFor(
+                                        weekday.items[i].key,
+                                      ),
+                                    ),
+                                    trailing: Text(
+                                      weekday.items[i].type == 'check'
+                                          ? 'علامة'
+                                          : 'الهدف: ${weekday.items[i].target}',
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (state.canEdit && rule.offeredItems.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: state.isSaving
+                                ? null
+                                : () => _saveCurrentRuleForToday(context, rule),
+                            icon: const Icon(Symbols.save),
+                            label: Text(
+                              state.isSaving
+                                  ? 'جاري الحفظ...'
+                                  : 'حفظ القانون الحالي كقانون شخصي',
                             ),
                           ),
                         ],
                       ],
                     ),
-                  ),
-                ],
-                if (state.canEdit && rule.offeredItems.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: state.isSaving
-                        ? null
-                        : () => _applyDefaultTomorrow(context, rule),
-                    icon: const Icon(Symbols.save),
-                    label: Text(
-                      state.isSaving
-                          ? 'جاري الحفظ...'
-                          : 'حفظ القانون الحالي كقانون شخصي',
-                    ),
-                  ),
-                ],
-              ],
             );
           },
         ),
@@ -155,7 +179,7 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
     );
   }
 
-  Future<void> _applyDefaultTomorrow(
+  Future<void> _saveCurrentRuleForToday(
     BuildContext context,
     RuleView rule,
   ) async {
@@ -167,9 +191,7 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
     );
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(error ?? 'تم حفظ القانون الروحي بنجاح'),
-      ),
+      SnackBar(content: Text(error ?? 'تم حفظ القانون الروحي بنجاح')),
     );
   }
 

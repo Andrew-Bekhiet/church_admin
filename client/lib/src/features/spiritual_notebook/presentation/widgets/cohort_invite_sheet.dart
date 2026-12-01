@@ -32,8 +32,13 @@ class CohortInviteSheet extends StatelessWidget {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
 
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 28),
+    return SingleChildScrollView(
+      padding: const EdgeInsetsDirectional.only(
+        start: 20,
+        top: 4,
+        end: 20,
+        bottom: 28,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -18,74 +18,96 @@ class ServantMemberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
-    final dotColor = ServantThemeColors.statusDotColor(member);
+    final notebookColors = ServantNotebookColors.of(context);
+    final dotColor = notebookColors.statusDotColor(member);
+    final subtitle = _statusSubtitle();
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        child: Row(
-          spacing: 12,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
+    return Semantics(
+      container: true,
+      button: true,
+      label: '${person.displayName}، $subtitle',
+      hint: 'اضغط لفتح صفحة المخدوم',
+      child: InkWell(
+        key: ServantMemberTileKeys.selfFor(member.personRef),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
+            child: Row(
+              spacing: 12,
               children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: colorScheme.primaryContainer,
-                  foregroundColor: colorScheme.onPrimaryContainer,
-                  child: Text(
-                    person.initial,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                ExcludeSemantics(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: colorScheme.primaryContainer,
+                        foregroundColor: colorScheme.onPrimaryContainer,
+                        child: Text(
+                          person.initial,
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      PositionedDirectional(
+                        bottom: -1,
+                        end: -1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: dotColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: colorScheme.surface,
+                              width: 2,
+                            ),
+                          ),
+                          child: const SizedBox(width: 12, height: 12),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                PositionedDirectional(
-                  bottom: -1,
-                  end: -1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colorScheme.surface, width: 2),
-                    ),
-                    child: const SizedBox(width: 12, height: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        person.displayName,
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        subtitle,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: member.needsEncouragement
+                              ? notebookColors.warning
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                ExcludeSemantics(
+                  child: Icon(
+                    Symbols.chevron_left,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  Text(
-                    person.displayName,
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    _statusSubtitle(),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: member.needsEncouragement
-                          ? ServantThemeColors.warning
-                          : colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            Icon(Symbols.chevron_left, color: colorScheme.onSurfaceVariant),
-          ],
+          ),
         ),
       ),
     );
@@ -102,4 +124,9 @@ class ServantMemberTile extends StatelessWidget {
 
     return '${member.completeDays7d} من ٧ أيام · المستوى ${member.level} · سلسلة ${member.streak}';
   }
+}
+
+abstract final class ServantMemberTileKeys extends WidgetKeys {
+  static Key selfFor(String personRef) =>
+      ValueKey((ServantMemberTileKeys, #selfFor, personRef));
 }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,11 +35,9 @@ class SpiritualNotebookTabHost extends StatelessWidget {
         .read<SpiritualNotebookBootstrapCubit>()
         .state
         .selectedCohort;
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ServantLeaderboardScreen(cohort: cohort),
-        ),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ServantLeaderboardScreen(cohort: cohort),
       ),
     );
   }

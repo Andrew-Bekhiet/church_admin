@@ -31,7 +31,12 @@ class _AddBookSheetState extends State<AddBookSheet> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return SingleChildScrollView(
-      padding: EdgeInsetsDirectional.fromSTEB(20, 4, 20, 24 + bottomInset),
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        top: 4,
+        end: 20,
+        bottom: 24 + bottomInset,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -28,6 +28,9 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
+    final switchDuration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : Durations.medium2;
 
     return BlocProvider.value(
       value: _cubit,
@@ -35,6 +38,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
         builder: (context, state) {
           if (state.featureDisabled) {
             return const CoreStatusView(
+              key: ServantLibraryScreenKeys.emptyState,
               icon: Symbols.menu_book,
               title: 'المكتبة غير مفعّلة',
               subtitle: 'ميزة المكتبة مقفولة حالياً للخدمة.',
@@ -44,7 +48,12 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
           return RefreshIndicator(
             onRefresh: _cubit.load,
             child: ListView(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
+              padding: const EdgeInsetsDirectional.only(
+                start: 16,
+                top: 12,
+                end: 16,
+                bottom: 24,
+              ),
               children: [
                 Text(
                   'المكتبة',
@@ -85,6 +94,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
                 if (state.canManageBooks) ...[
                   const SizedBox(height: 12),
                   FilledButton.icon(
+                    key: ServantLibraryScreenKeys.addBookButton,
                     onPressed: state.isSubmitting
                         ? null
                         : () => _openAddBook(context),
@@ -93,53 +103,74 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                if (state.isLoading && state.books.isEmpty)
-                  const Padding(
-                    padding: EdgeInsetsDirectional.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (state.books.isEmpty)
-                  const CoreStatusView(
-                    icon: Symbols.menu_book,
-                    title: 'مفيش كتب في المكتبة لسه',
-                    subtitle: 'الكتب اللي بيضيفها الأب الكاهن هتظهر هنا.',
-                  )
-                else
-                  Card.outlined(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        for (int i = 0; i < state.books.length; i++) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: colorScheme.primaryContainer,
-                              foregroundColor: colorScheme.onPrimaryContainer,
-                              child: const Icon(Symbols.menu_book),
-                            ),
-                            title: Text(state.books[i].title),
-                            subtitle: Text(
-                              [
-                                if (state.books[i].category != null)
-                                  state.books[i].category!,
-                                if (state.books[i].pages != null)
-                                  '${state.books[i].pages} صفحة',
-                                'فتحوه ${state.books[i].openedCount} · خلّصوه ${state.books[i].finishedCount}',
-                              ].join(' · '),
-                            ),
-                            onTap: () => _openBook(state.books[i]),
-                            trailing: state.canManageBooks
-                                ? IconButton(
-                                    icon: const Icon(Symbols.delete_outline),
-                                    onPressed: () =>
-                                        _confirmDelete(context, state.books[i]),
-                                  )
-                                : const Icon(Symbols.open_in_new),
+                AnimatedSwitcher(
+                  duration: switchDuration,
+                  switchInCurve: Easing.standard,
+                  switchOutCurve: Easing.standard,
+                  child: state.isLoading && state.books.isEmpty
+                      ? const Padding(
+                          key: ValueKey('loading'),
+                          padding: EdgeInsetsDirectional.all(32),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      : state.books.isEmpty
+                      ? const CoreStatusView(
+                          key: ServantLibraryScreenKeys.emptyState,
+                          icon: Symbols.menu_book,
+                          title: 'مفيش كتب في المكتبة لسه',
+                          subtitle: 'الكتب اللي بيضيفها الأب الكاهن هتظهر هنا.',
+                        )
+                      : Card.outlined(
+                          key: ValueKey('books_${state.books.length}'),
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            children: [
+                              for (int i = 0; i < state.books.length; i++) ...[
+                                if (i > 0) const Divider(height: 1),
+                                ListTile(
+                                  key: ServantLibraryScreenKeys.bookTileFor(
+                                    state.books[i].id,
+                                  ),
+                                  leading: CircleAvatar(
+                                    backgroundColor:
+                                        colorScheme.primaryContainer,
+                                    foregroundColor:
+                                        colorScheme.onPrimaryContainer,
+                                    child: const Icon(Symbols.menu_book),
+                                  ),
+                                  title: Text(state.books[i].title),
+                                  subtitle: Text(
+                                    [
+                                      if (state.books[i].category case final c?)
+                                        c,
+                                      if (state.books[i].pages case final p?)
+                                        '$p صفحة',
+                                      'فتحوه ${state.books[i].openedCount} · خلّصوه ${state.books[i].finishedCount}',
+                                    ].join(' · '),
+                                  ),
+                                  onTap: () => _openBook(state.books[i]),
+                                  trailing: state.canManageBooks
+                                      ? IconButton(
+                                          key:
+                                              ServantLibraryScreenKeys.deleteBookFor(
+                                                state.books[i].id,
+                                              ),
+                                          tooltip: 'مسح الكتاب',
+                                          icon: const Icon(
+                                            Symbols.delete_outline,
+                                          ),
+                                          onPressed: () => _confirmDelete(
+                                            context,
+                                            state.books[i],
+                                          ),
+                                        )
+                                      : const Icon(Symbols.open_in_new),
+                                ),
+                              ],
+                            ],
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
+                        ),
+                ),
               ],
             ),
           );
@@ -196,7 +227,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
 
   void _openBook(LibraryBook book) {
     final uri = Uri.tryParse(book.driveUrl);
-    if (uri != null) {
+    if (uri != null && uri.isScheme('https')) {
       unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
     }
   }
@@ -207,4 +238,18 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
 
     super.dispose();
   }
+}
+
+abstract final class ServantLibraryScreenKeys extends WidgetKeys {
+  static const Key addBookButton = ValueKey(
+    (ServantLibraryScreenKeys, #addBookButton),
+  );
+  static const Key emptyState = ValueKey(
+    (ServantLibraryScreenKeys, #emptyState),
+  );
+
+  static Key bookTileFor(String bookId) =>
+      ValueKey((ServantLibraryScreenKeys, #bookTileFor, bookId));
+  static Key deleteBookFor(String bookId) =>
+      ValueKey((ServantLibraryScreenKeys, #deleteBookFor, bookId));
 }
