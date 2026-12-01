@@ -43,8 +43,8 @@ class DatabaseService {
   late final dataChecks = DataChecksDAO(db: this);
   late final fcmTokens = FcmTokensDAO(db: this);
   late final accounts = AccountsDAO(db: this);
-  late final fingerprintIds = FingerprintIdsDAO(db: this);
-  late final fingerprintSyncStatus = FingerprintSyncStatusDAO(db: this);
+  final fingerprintIds = const FingerprintIdsDAO();
+  final fingerprintSyncStatus = const FingerprintSyncStatusDAO();
   late final screenCaptureAttempts = ScreenCaptureAttemptsDAO(db: this);
 
   late final metadata = MetadataDAO(db: this);

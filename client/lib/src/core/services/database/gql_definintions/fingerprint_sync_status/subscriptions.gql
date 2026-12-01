@@ -1,5 +1,0 @@
-subscription watchFingerprintLastSyncedAt {
-  operationsFingerprintSyncStatus {
-    lastSyncedAt
-  }
-}
