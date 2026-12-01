@@ -45,7 +45,7 @@ void main() {
       build: () {
         when(() => sessionManager.restore()).thenAnswer((_) async => null);
         when(
-          () => sessionManager.exchange(forceRefresh: false),
+          () => sessionManager.exchange(),
         ).thenThrow(
           const CoreUserNotProvisionedException(message: 'Not synced'),
         );
