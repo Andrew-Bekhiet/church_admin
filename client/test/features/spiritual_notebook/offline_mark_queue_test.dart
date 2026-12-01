@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -119,6 +121,47 @@ void main() {
 
         final remaining = await queue.readAll();
         expect(remaining.map((m) => m.opId).toList(), ['op-2']);
+      },
+    );
+
+    test(
+      'preserves a mark enqueued while flush is awaiting an earlier send',
+      () async {
+        final markA = QueuedMark(
+          opId: 'op-a',
+          profileId: 'p-1',
+          day: '2026-12-01',
+          item: 'prayer_prime',
+          value: 1,
+          createdAt: DateTime.utc(2026, 12, 1, 8),
+        );
+        final markB = QueuedMark(
+          opId: 'op-b',
+          profileId: 'p-1',
+          day: '2026-12-01',
+          item: 'bible',
+          value: 2,
+          createdAt: DateTime.utc(2026, 12, 1, 9),
+        );
+        await queue.enqueue(markA);
+
+        final sendStarted = Completer<void>();
+        final finishSend = Completer<DayView>();
+        final flushFuture = queue.flush((mark) {
+          sendStarted.complete();
+
+          return finishSend.future;
+        });
+
+        await sendStarted.future;
+        await queue.enqueue(markB);
+        finishSend.complete(
+          DayView.fromJson({'day': markA.day, 'editable': true}),
+        );
+        await flushFuture;
+
+        final remaining = await queue.readAll();
+        expect(remaining.map((m) => m.opId).toList(), [markB.opId]);
       },
     );
   });
