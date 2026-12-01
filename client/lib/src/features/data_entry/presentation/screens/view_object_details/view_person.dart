@@ -58,6 +58,12 @@ class _ViewPersonState extends State<ViewPerson> {
         icon: const Icon(Symbols.edit),
       ),
       extraAppBarActionsBuilder: (context, person) => [
+        IconButton(
+          key: ViewPersonKeys.spiritualNotebookButton,
+          tooltip: 'النوتة الروحية',
+          onPressed: () => _openSpiritualNotebook(context, person),
+          icon: const Icon(Symbols.auto_stories),
+        ),
         if (AuthBloc.I.currentUserData?.canManageFingerprintIdsOf(person) ??
             false)
           PersonOverflowMenu(person: person),
@@ -66,6 +72,34 @@ class _ViewPersonState extends State<ViewPerson> {
         child: Text(
           'لم يتم العثور على المخدوم',
           style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ),
+    );
+  }
+
+  void _openSpiritualNotebook(BuildContext context, Person person) {
+    final cohort =
+        SpiritualNotebookBootstrapCubit.I.state.selectedCohort ??
+        const CoreCohort(
+          id: '',
+          ref: '',
+          name: 'النوتة الروحية',
+          kind: CoreCohortKind.servants,
+          deleted: false,
+        );
+    final resolvedPerson = ResolvedPersonInfo(
+      personRef: person.id,
+      displayName: person.name,
+      isCoreOnly: false,
+      phone:
+          person.contacts.firstOrNull?.phone ??
+          person.familyContacts.firstOrNull?.contact.phone,
+      birthDate: person.birthdate?.toIso8601String().split('T').first,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CoreSessionGate(
+          child: ServantChildScreen(cohort: cohort, person: resolvedPerson),
         ),
       ),
     );
@@ -85,4 +119,7 @@ class _ViewPersonState extends State<ViewPerson> {
 
 abstract final class ViewPersonKeys {
   static const Key editButton = ValueKey('View Person Edit Button Key');
+  static const Key spiritualNotebookButton = ValueKey(
+    (ViewPersonKeys, #spiritualNotebookButton),
+  );
 }
