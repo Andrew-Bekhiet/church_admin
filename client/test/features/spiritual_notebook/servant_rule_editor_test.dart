@@ -3,6 +3,8 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/pump_spiritual_notebook.dart';
+
 void main() {
   const prayerPrime = RuleItem(
     key: 'prayer_prime',
@@ -43,16 +45,13 @@ void main() {
     testWidgets(
       'renders effective date chips, 7 weekday chips, offered items, and save button',
       (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: ServantRuleEditor(
-                  rule: rule,
-                  isSaving: false,
-                  onSave: (_, _) {},
-                ),
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          SingleChildScrollView(
+            child: ServantRuleEditor(
+              rule: rule,
+              isSaving: false,
+              onSave: (_, _) {},
             ),
           ),
         );
@@ -65,8 +64,22 @@ void main() {
           find.byKey(ServantRuleEditorKeys.effectiveTomorrowChip),
           findsOneWidget,
         );
-        expect(find.text('اليوم'), findsOneWidget);
-        expect(find.text('غداً'), findsOneWidget);
+        expect(
+          tester
+              .widget<ChoiceChip>(
+                find.byKey(ServantRuleEditorKeys.effectiveTodayChip),
+              )
+              .selected,
+          isTrue,
+        );
+        expect(
+          tester
+              .widget<ChoiceChip>(
+                find.byKey(ServantRuleEditorKeys.effectiveTomorrowChip),
+              )
+              .selected,
+          isFalse,
+        );
 
         for (int day = 0; day < 7; day++) {
           expect(
@@ -89,16 +102,13 @@ void main() {
     testWidgets(
       'switching weekday chip displays that weekday items and target values',
       (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: ServantRuleEditor(
-                  rule: rule,
-                  isSaving: false,
-                  onSave: (_, _) {},
-                ),
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          SingleChildScrollView(
+            child: ServantRuleEditor(
+              rule: rule,
+              isSaving: false,
+              onSave: (_, _) {},
             ),
           ),
         );
@@ -159,19 +169,16 @@ void main() {
         String? savedEffectiveDate;
         List<RuleWeekday>? savedWeekdays;
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: ServantRuleEditor(
-                  rule: rule,
-                  isSaving: false,
-                  onSave: (effectiveDate, weekdays) {
-                    savedEffectiveDate = effectiveDate;
-                    savedWeekdays = weekdays;
-                  },
-                ),
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          SingleChildScrollView(
+            child: ServantRuleEditor(
+              rule: rule,
+              isSaving: false,
+              onSave: (effectiveDate, weekdays) {
+                savedEffectiveDate = effectiveDate;
+                savedWeekdays = weekdays;
+              },
             ),
           ),
         );
@@ -233,16 +240,13 @@ void main() {
     testWidgets(
       'target stepper buttons meet 48dp minimum touch target and expose Arabic tooltips',
       (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: ServantRuleEditor(
-                  rule: rule,
-                  isSaving: false,
-                  onSave: (_, _) {},
-                ),
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          SingleChildScrollView(
+            child: ServantRuleEditor(
+              rule: rule,
+              isSaving: false,
+              onSave: (_, _) {},
             ),
           ),
         );
@@ -274,16 +278,13 @@ void main() {
     );
 
     testWidgets('disables save button while saving', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: ServantRuleEditor(
-                rule: rule,
-                isSaving: true,
-                onSave: (_, _) {},
-              ),
-            ),
+      await pumpSpiritualNotebookApp(
+        tester,
+        SingleChildScrollView(
+          child: ServantRuleEditor(
+            rule: rule,
+            isSaving: true,
+            onSave: (_, _) {},
           ),
         ),
       );

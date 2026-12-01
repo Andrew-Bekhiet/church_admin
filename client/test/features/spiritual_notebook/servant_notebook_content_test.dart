@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/pump_spiritual_notebook.dart';
+
 void main() {
   const profile = CoreProfile(
     id: 'profile-1',
@@ -17,63 +19,65 @@ void main() {
     DayRangeItem(day: selectedDay, complete: false, marked: false),
   ];
   const medals = MedalCollection(earned: [], locked: []);
-  final dayView = DayView.fromJson(const {
-    'day': selectedDay,
-    'editable': true,
-    'complete': false,
-    'items': [
-      {
-        'key': 'prayer_prime',
-        'type': 'check',
-        'target': 1,
-        'value': 0,
-        'core': true,
-      },
-      {
-        'key': 'bible_chapters',
-        'type': 'count',
-        'target': 3,
-        'value': 1,
-        'core': true,
-      },
+  const dayView = DayView(
+    day: selectedDay,
+    editable: true,
+    complete: false,
+    items: [
+      DayItem(
+        key: 'prayer_prime',
+        type: 'check',
+        target: 1,
+        value: 0,
+        core: true,
+      ),
+      DayItem(
+        key: 'bible_chapters',
+        type: 'count',
+        target: 3,
+        value: 1,
+        core: true,
+      ),
     ],
-    'progress': {
-      'streak': 5,
-      'level': 2,
-      'part': 1,
-      'complete_days': 4,
-      'days_needed': 7,
-      'tree': {
-        'shape': 'sapling',
-        'thirst': {'state': 'watered', 'days_without_mark': 0},
-      },
-    },
-  });
+    progress: ProgressSnapshot(
+      streak: 5,
+      longestStreak: 0,
+      level: 2,
+      part: 1,
+      completeDays: 4,
+      daysNeeded: 7,
+      tree: TreeSnapshot(
+        stage: 0,
+        shape: 'sapling',
+        daysOnTree: 0,
+        thirst: TreeThirst(level: 0, state: TreeThirstState.watered),
+        thirsty: false,
+        dead: false,
+      ),
+    ),
+  );
 
   group('ServantNotebookContent', () {
     testWidgets(
       'renders stats, week strip, check and count items, and header and sacrament action buttons',
       (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ServantNotebookContent(
-                profile: profile,
-                state: ServantNotebookState(
-                  selectedDay: selectedDay,
-                  dayView: dayView,
-                  weekDays: weekDays,
-                  medals: medals,
-                ),
-                onRefresh: () async {},
-                onOpenOwnRule: () {},
-                onOpenMedals: (_) {},
-                onDaySelected: (_) {},
-                onMarkItem: (_, _) {},
-                onRecordCommunion: () {},
-                onRecordConfession: () {},
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          ServantNotebookContent(
+            profile: profile,
+            state: const ServantNotebookState(
+              selectedDay: selectedDay,
+              dayView: dayView,
+              weekDays: weekDays,
+              medals: medals,
             ),
+            onRefresh: () async {},
+            onOpenOwnRule: () {},
+            onOpenMedals: (_) {},
+            onDaySelected: (_) {},
+            onMarkItem: (_, _) {},
+            onRecordCommunion: () {},
+            onRecordConfession: () {},
           ),
         );
 
@@ -98,16 +102,17 @@ void main() {
           isA<CheckboxListTile>(),
         );
 
-        final countTileFinder = find.byKey(
-          ServantNotebookScreenKeys.itemTileFor('bible_chapters'),
-        );
-        expect(countTileFinder, findsOneWidget);
         expect(
-          find.descendant(
-            of: countTileFinder,
-            matching: find.byType(IconButton),
-          ),
-          findsNWidgets(2),
+          find.byKey(ServantNotebookScreenKeys.itemTileFor('bible_chapters')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ServantNotebookDayCardKeys.decrementFor('bible_chapters')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ServantNotebookDayCardKeys.incrementFor('bible_chapters')),
+          findsOneWidget,
         );
 
         await tester.scrollUntilVisible(
@@ -131,26 +136,23 @@ void main() {
       (tester) async {
         final handle = tester.ensureSemantics();
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ServantNotebookContent(
-                profile: profile,
-                state: ServantNotebookState(
-                  selectedDay: selectedDay,
-                  dayView: dayView,
-                  weekDays: weekDays,
-                  queuedMarksCount: 2,
-                ),
-                onRefresh: () async {},
-                onOpenOwnRule: () {},
-                onOpenMedals: (_) {},
-                onDaySelected: (_) {},
-                onMarkItem: (_, _) {},
-                onRecordCommunion: () {},
-                onRecordConfession: () {},
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          ServantNotebookContent(
+            profile: profile,
+            state: const ServantNotebookState(
+              selectedDay: selectedDay,
+              dayView: dayView,
+              weekDays: weekDays,
+              queuedMarksCount: 2,
             ),
+            onRefresh: () async {},
+            onOpenOwnRule: () {},
+            onOpenMedals: (_) {},
+            onDaySelected: (_) {},
+            onMarkItem: (_, _) {},
+            onRecordCommunion: () {},
+            onRecordConfession: () {},
           ),
         );
 
@@ -182,27 +184,23 @@ void main() {
         bool recordedCommunion = false;
         bool recordedConfession = false;
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ServantNotebookContent(
-                profile: profile,
-                state: ServantNotebookState(
-                  selectedDay: selectedDay,
-                  dayView: dayView,
-                  weekDays: weekDays,
-                  medals: medals,
-                ),
-                onRefresh: () async {},
-                onOpenOwnRule: () => openedOwnRule = true,
-                onOpenMedals: (_) {},
-                onDaySelected: (_) {},
-                onMarkItem: (itemKey, value) =>
-                    markedCalls.add((itemKey, value)),
-                onRecordCommunion: () => recordedCommunion = true,
-                onRecordConfession: () => recordedConfession = true,
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          ServantNotebookContent(
+            profile: profile,
+            state: const ServantNotebookState(
+              selectedDay: selectedDay,
+              dayView: dayView,
+              weekDays: weekDays,
+              medals: medals,
             ),
+            onRefresh: () async {},
+            onOpenOwnRule: () => openedOwnRule = true,
+            onOpenMedals: (_) {},
+            onDaySelected: (_) {},
+            onMarkItem: (itemKey, value) => markedCalls.add((itemKey, value)),
+            onRecordCommunion: () => recordedCommunion = true,
+            onRecordConfession: () => recordedConfession = true,
           ),
         );
 
@@ -211,16 +209,9 @@ void main() {
         );
         await tester.pump();
 
-        final countTileFinder = find.byKey(
-          ServantNotebookScreenKeys.itemTileFor('bible_chapters'),
+        await tester.tap(
+          find.byKey(ServantNotebookDayCardKeys.incrementFor('bible_chapters')),
         );
-        final incrementButtonFinder = find
-            .descendant(
-              of: countTileFinder,
-              matching: find.byType(IconButton),
-            )
-            .last;
-        await tester.tap(incrementButtonFinder);
         await tester.pump();
 
         await tester.tap(find.byKey(ServantNotebookScreenKeys.ownRuleButton));

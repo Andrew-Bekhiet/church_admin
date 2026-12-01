@@ -2,9 +2,10 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/pump_spiritual_notebook.dart';
+
 void main() {
   const displayName = 'كيرلس بولس';
-  const openDialogKey = ValueKey('open_reject_edit_dialog');
 
   group('RejectEditRequestDialog', () {
     testWidgets(
@@ -12,40 +13,44 @@ void main() {
       (tester) async {
         String? dialogResult = 'sentinel';
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  key: openDialogKey,
-                  onPressed: () async {
-                    dialogResult = await RejectEditRequestDialog.show(
-                      context,
-                      displayName: displayName,
-                    );
-                  },
-                  child: const Text('open'),
-                ),
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          Builder(
+            builder: (context) => FilledButton(
+              onPressed: () async {
+                dialogResult = await RejectEditRequestDialog.show(
+                  context,
+                  displayName: displayName,
+                );
+              },
+              child: const Text('open'),
             ),
           ),
         );
 
-        await tester.tap(find.byKey(openDialogKey));
+        await tester.tap(find.byType(FilledButton));
         await tester.pumpAndSettle();
 
-        expect(find.text('ترفض تعديل $displayName؟'), findsOneWidget);
+        final titleFinder = find.byKey(RejectEditRequestDialogKeys.title);
+        expect(titleFinder, findsOneWidget);
+        expect(
+          tester.widget<Text>(titleFinder).data,
+          'ترفض تعديل $displayName؟',
+        );
         expect(
           find.byKey(ServantRequestsScreenKeys.rejectEditReasonField),
           findsOneWidget,
         );
-
-        await tester.tap(
-          find.descendant(
-            of: find.byType(AlertDialog),
-            matching: find.byType(TextButton),
-          ),
+        expect(
+          find.byKey(RejectEditRequestDialogKeys.cancelButton),
+          findsOneWidget,
         );
+        expect(
+          find.byKey(RejectEditRequestDialogKeys.confirmButton),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(RejectEditRequestDialogKeys.cancelButton));
         await tester.pumpAndSettle();
 
         expect(dialogResult, isNull);
@@ -58,26 +63,22 @@ void main() {
       (tester) async {
         String? dialogResult;
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  key: openDialogKey,
-                  onPressed: () async {
-                    dialogResult = await RejectEditRequestDialog.show(
-                      context,
-                      displayName: displayName,
-                    );
-                  },
-                  child: const Text('open'),
-                ),
-              ),
+        await pumpSpiritualNotebookApp(
+          tester,
+          Builder(
+            builder: (context) => FilledButton(
+              onPressed: () async {
+                dialogResult = await RejectEditRequestDialog.show(
+                  context,
+                  displayName: displayName,
+                );
+              },
+              child: const Text('open'),
             ),
           ),
         );
 
-        await tester.tap(find.byKey(openDialogKey));
+        await tester.tap(find.byType(FilledButton));
         await tester.pumpAndSettle();
 
         await tester.enterText(
@@ -86,12 +87,7 @@ void main() {
         );
         await tester.pump();
 
-        await tester.tap(
-          find.descendant(
-            of: find.byType(AlertDialog),
-            matching: find.byType(FilledButton),
-          ),
-        );
+        await tester.tap(find.byKey(RejectEditRequestDialogKeys.confirmButton));
         await tester.pumpAndSettle();
 
         expect(dialogResult, 'الرقم غير صحيح');
