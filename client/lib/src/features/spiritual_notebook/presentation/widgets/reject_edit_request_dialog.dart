@@ -25,7 +25,10 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('ترفض تعديل ${widget.displayName}؟'),
+      title: Text(
+        'ترفض تعديل ${widget.displayName}؟',
+        key: RejectEditRequestDialogKeys.title,
+      ),
       content: TextField(
         key: ServantRequestsScreenKeys.rejectEditReasonField,
         controller: _controller,
@@ -38,10 +41,12 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
       ),
       actions: [
         TextButton(
+          key: RejectEditRequestDialogKeys.cancelButton,
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('رجوع'),
         ),
         FilledButton(
+          key: RejectEditRequestDialogKeys.confirmButton,
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
           child: const Text('ارفض التعديل'),
         ),
@@ -55,4 +60,14 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
 
     super.dispose();
   }
+}
+
+abstract final class RejectEditRequestDialogKeys extends WidgetKeys {
+  static const Key title = ValueKey((RejectEditRequestDialogKeys, #title));
+  static const Key cancelButton = ValueKey(
+    (RejectEditRequestDialogKeys, #cancelButton),
+  );
+  static const Key confirmButton = ValueKey(
+    (RejectEditRequestDialogKeys, #confirmButton),
+  );
 }

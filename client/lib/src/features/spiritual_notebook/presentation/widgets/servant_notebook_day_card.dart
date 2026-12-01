@@ -52,6 +52,9 @@ class ServantNotebookDayCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
+                      key: ServantNotebookDayCardKeys.decrementFor(
+                        dayView.items[i].key,
+                      ),
                       tooltip: 'إنقاص',
                       icon: const Icon(Symbols.remove),
                       onPressed: dayView.editable && dayView.items[i].value > 0
@@ -63,6 +66,9 @@ class ServantNotebookDayCard extends StatelessWidget {
                     ),
                     Text('${dayView.items[i].value}'),
                     IconButton(
+                      key: ServantNotebookDayCardKeys.incrementFor(
+                        dayView.items[i].key,
+                      ),
                       tooltip: 'زيادة',
                       icon: const Icon(Symbols.add),
                       onPressed:
@@ -82,4 +88,12 @@ class ServantNotebookDayCard extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantNotebookDayCardKeys extends WidgetKeys {
+  static Key decrementFor(String itemKey) =>
+      ValueKey((ServantNotebookDayCardKeys, #decrementFor, itemKey));
+
+  static Key incrementFor(String itemKey) =>
+      ValueKey((ServantNotebookDayCardKeys, #incrementFor, itemKey));
 }

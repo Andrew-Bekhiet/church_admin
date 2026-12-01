@@ -47,6 +47,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
           children: [
             Text('ضيف كتاب للمكتبة', style: textTheme.titleLarge),
             TextFormField(
+              key: AddBookSheetKeys.driveUrlField,
               controller: _driveController,
               textDirection: TextDirection.ltr,
               validator: _validateDriveUrl,
@@ -57,6 +58,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
               ),
             ),
             TextFormField(
+              key: AddBookSheetKeys.titleField,
               controller: _titleController,
               validator: _validateTitle,
               decoration: const InputDecoration(
@@ -85,6 +87,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
                 ),
                 Expanded(
                   child: TextFormField(
+                    key: AddBookSheetKeys.pagesField,
                     controller: _pagesController,
                     keyboardType: TextInputType.number,
                     validator: _validatePages,
@@ -117,6 +120,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
                 Expanded(
                   flex: 2,
                   child: FilledButton(
+                    key: AddBookSheetKeys.submitButton,
                     onPressed: _submit,
                     child: const Text('ضيف الكتاب'),
                   ),
@@ -194,4 +198,11 @@ class _AddBookSheetState extends State<AddBookSheet> {
 
     super.dispose();
   }
+}
+
+abstract final class AddBookSheetKeys extends WidgetKeys {
+  static const Key titleField = ValueKey((AddBookSheetKeys, #titleField));
+  static const Key driveUrlField = ValueKey((AddBookSheetKeys, #driveUrlField));
+  static const Key pagesField = ValueKey((AddBookSheetKeys, #pagesField));
+  static const Key submitButton = ValueKey((AddBookSheetKeys, #submitButton));
 }

@@ -20,6 +20,8 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
   );
 
   String? _loadedProfileId;
+  int? _lastStreakMilestone;
+  String? _lastErrorMessage;
 
   @override
   void initState() {
@@ -61,7 +63,36 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                 );
               }
 
-              return BlocBuilder<ServantNotebookCubit, ServantNotebookState>(
+              return BlocConsumer<ServantNotebookCubit, ServantNotebookState>(
+                listenWhen: (previous, current) =>
+                    previous.dayView?.streakMilestone !=
+                        current.dayView?.streakMilestone ||
+                    previous.errorMessage != current.errorMessage,
+                listener: (context, state) {
+                  final milestone = state.dayView?.streakMilestone;
+                  if (milestone != _lastStreakMilestone) {
+                    _lastStreakMilestone = milestone;
+                    if (milestone != null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'مبروك! وصلت لسلسلة $milestone يوم متواصل',
+                          ),
+                        ),
+                      );
+                    }
+                  }
+
+                  final error = state.errorMessage;
+                  if (error != _lastErrorMessage) {
+                    _lastErrorMessage = error;
+                    if (error != null && state.dayView != null) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(error)));
+                    }
+                  }
+                },
                 builder: (context, state) => ServantNotebookContent(
                   profile: profile,
                   state: state,

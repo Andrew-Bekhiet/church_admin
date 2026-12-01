@@ -7,9 +7,17 @@ class DayView extends Equatable {
   final List<DayItem> items;
   final bool complete;
   final ProgressSnapshot progress;
+  final int? streakMilestone;
 
   @override
-  List<Object?> get props => [day, editable, items, complete, progress];
+  List<Object?> get props => [
+    day,
+    editable,
+    items,
+    complete,
+    progress,
+    streakMilestone,
+  ];
 
   const DayView({
     required this.day,
@@ -17,6 +25,7 @@ class DayView extends Equatable {
     required this.items,
     required this.complete,
     required this.progress,
+    this.streakMilestone,
   });
 
   factory DayView.fromJson(Map<String, dynamic> json) {
@@ -36,6 +45,7 @@ class DayView extends Equatable {
       progress: rawProgress is Map<String, dynamic>
           ? ProgressSnapshot.fromJson(rawProgress)
           : ProgressSnapshot.fromJson(const {}),
+      streakMilestone: (json['streak_milestone'] as num?)?.toInt(),
     );
   }
 
@@ -51,5 +61,6 @@ class DayView extends Equatable {
     ],
     complete: complete,
     progress: progress,
+    streakMilestone: streakMilestone,
   );
 }

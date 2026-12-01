@@ -19,6 +19,8 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
     supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
   );
 
+  bool _isDialogOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -200,61 +202,71 @@ class _ServantRuleScreenState extends State<ServantRuleScreen> {
   }
 
   Future<void> _openLevelDialog(BuildContext context) async {
-    int level = 1;
-    int part = 1;
+    if (_isDialogOpen) return;
+    _isDialogOpen = true;
+    final ({int level, int part})? selected;
+    try {
+      int level = 1;
+      int part = 1;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('تعديل المستوى'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 12,
-            children: [
-              DropdownButtonFormField<int>(
-                initialValue: level,
-                decoration: const InputDecoration(labelText: 'المستوى (١ - ٨)'),
-                items: [
-                  for (int i = 1; i <= 8; i++)
-                    DropdownMenuItem(value: i, child: Text('المستوى $i')),
-                ],
-                onChanged: (v) {
-                  if (v != null) setDialogState(() => level = v);
-                },
+      selected = await showDialog<({int level, int part})>(
+        context: context,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('تعديل المستوى'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 12,
+              children: [
+                DropdownButtonFormField<int>(
+                  initialValue: level,
+                  decoration: const InputDecoration(
+                    labelText: 'المستوى (١ - ٨)',
+                  ),
+                  items: [
+                    for (int i = 1; i <= 8; i++)
+                      DropdownMenuItem(value: i, child: Text('المستوى $i')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setDialogState(() => level = v);
+                  },
+                ),
+                DropdownButtonFormField<int>(
+                  initialValue: part,
+                  decoration: const InputDecoration(labelText: 'الجزء (١ - ٣)'),
+                  items: [
+                    for (int i = 1; i <= 3; i++)
+                      DropdownMenuItem(value: i, child: Text('الجزء $i')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setDialogState(() => part = v);
+                  },
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('إلغاء'),
               ),
-              DropdownButtonFormField<int>(
-                initialValue: part,
-                decoration: const InputDecoration(labelText: 'الجزء (١ - ٣)'),
-                items: [
-                  for (int i = 1; i <= 3; i++)
-                    DropdownMenuItem(value: i, child: Text('الجزء $i')),
-                ],
-                onChanged: (v) {
-                  if (v != null) setDialogState(() => part = v);
-                },
+              FilledButton(
+                onPressed: () =>
+                    Navigator.of(context).pop((level: level, part: part)),
+                child: const Text('حفظ'),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('حفظ'),
-            ),
-          ],
         ),
-      ),
-    );
+      );
+    } finally {
+      _isDialogOpen = false;
+    }
 
-    if (confirmed != true || !context.mounted) return;
+    if (selected == null || !context.mounted) return;
     final error = await _cubit.updateLevel(
       personRef: widget.person.personRef,
-      level: level,
-      part: part,
+      level: selected.level,
+      part: selected.part,
     );
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
