@@ -105,12 +105,12 @@
       "customAttributes": "{\"x-hasura-user-id\":\"e197557c-79ca-57e9-8255-39d40c68c55d\",\"x-hasura-default-role\":\"user\",\"x-hasura-allowed-roles\":[\"user\"]}"
     },
     {
-      "localId": "ho0obndhsy3jmtloxueo9e4i445y",
-      "email": "maintenance-notifications@seed.church-admin.test",
+      "localId": "eii9ohxlde82r08n67kkvuhn349j",
+      "email": "app-maintenance@seed.church-admin.test",
       "emailVerified": true,
       "displayName": "كريستينا مارك ويصا",
       "rawPassword": "SeedPass-123",
-      "customAttributes": "{\"x-hasura-user-id\":\"4613ed12-3459-5a09-af2b-b7b200417bac\",\"x-hasura-default-role\":\"user\",\"x-hasura-allowed-roles\":[\"user\"]}"
+      "customAttributes": "{\"x-hasura-user-id\":\"58973938-706c-5267-a3f7-107476fb1337\",\"x-hasura-default-role\":\"user\",\"x-hasura-allowed-roles\":[\"user\"]}"
     },
     {
       "localId": "qsqm6h3h8j2pxouwkf10rszjb5kk",

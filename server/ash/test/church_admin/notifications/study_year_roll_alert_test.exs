@@ -14,7 +14,7 @@ defmodule ChurchAdmin.Notifications.StudyYearRollAlertTest do
 
   setup :forget_previous_system_roll
 
-  @maintenance "maintenanceNotifications"
+  @maintenance "appMaintenance"
   @title "تنبيه صيانة"
   @failed_body "فشلت عملية ترحيل السنة الدراسية، يرجى المراجعة"
   @missed_body "لم يتم تنفيذ عملية ترحيل السنة الدراسية في موعدها، يرجى المراجعة"

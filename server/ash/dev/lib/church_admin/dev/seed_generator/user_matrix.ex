@@ -97,7 +97,7 @@ defmodule ChurchAdmin.Dev.SeedGenerator.UserMatrix do
       kind("recover_deleted", ~w(approved recoverDeleted), :standalone, []),
       kind("delete_data", ~w(approved deleteData), :standalone, []),
       kind("export_all", ~w(approved readAllData exportAllData), :standalone, []),
-      kind("maintenance_notifications", ~w(approved maintenanceNotifications), :standalone, []),
+      kind("app_maintenance", ~w(approved appMaintenance), :standalone, []),
       kind("write_without_read", ~w(approved writeAllData), :standalone, [])
     ]
   end

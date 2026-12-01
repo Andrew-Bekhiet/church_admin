@@ -135,7 +135,7 @@ than twenty-one times.
 The `create_failed_run` and `create_missed_run` actions enqueue an Oban job,
 `StudyYearRollAlert`, in the same transaction as the row, so the alert exists
 exactly when the run does. The job sends an FCM maintenance notification to the
-device tokens of users holding the `maintenanceNotifications` permission, with
+device tokens of users holding the `appMaintenance` permission, with
 the text the Cloud Function sent on `master`. Tokens FCM reports unregistered
 are deleted. A delivery failure fails the job and Oban retries it (5 attempts);
 the run's `notified_at` is set only after every token was tried without a

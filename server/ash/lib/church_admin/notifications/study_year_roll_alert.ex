@@ -1,6 +1,6 @@
 defmodule ChurchAdmin.Notifications.StudyYearRollAlert do
   @moduledoc """
-  Tells the holders of `maintenanceNotifications` over FCM that a study-year
+  Tells the holders of `appMaintenance` over FCM that a study-year
   roll run was recorded `failed` or `missed` (args: `run_id`), with the text
   and data the Firebase function `notifyStudyYearRollFailure` sent. Tokens FCM
   reports unregistered are deleted. A delivery failure fails the job, so Oban
@@ -17,7 +17,7 @@ defmodule ChurchAdmin.Notifications.StudyYearRollAlert do
   alias ChurchAdmin.Notifications.PermissionHolderAlert
   alias ChurchAdmin.Operations.StudyYearRollRun
 
-  @maintenance_permission "maintenanceNotifications"
+  @maintenance_permission "appMaintenance"
   @non_user_sender_uid "LOCAL_NOTIFICATION_SENDER_UID"
   @title "تنبيه صيانة"
   @failed_body "فشلت عملية ترحيل السنة الدراسية، يرجى المراجعة"
@@ -37,7 +37,7 @@ defmodule ChurchAdmin.Notifications.StudyYearRollAlert do
     tokens = PermissionHolderAlert.tokens_of_holders(@maintenance_permission)
 
     if tokens == [] do
-      Logger.error("No maintenanceNotifications recipients for study year roll run #{run.id}")
+      Logger.error("No appMaintenance recipients for study year roll run #{run.id}")
     end
 
     case PermissionHolderAlert.deliver_each(tokens, &alert_message(run, &1)) do
