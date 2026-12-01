@@ -28,16 +28,18 @@ class HomeDrawer extends StatelessWidget {
           previous.account != current.account,
       builder: (context, state) {
         final destinations = <_DrawerEntry>[
-          (
-            destination: NavigationDrawerDestination(
-              icon: Icon(state.mode.other.icon),
-              label: Text('تبديل إلى ${state.mode.other.label}'),
-            ),
-            analyticsDestination: null,
-            onTap: () => unawaited(
-              homeCubit.switchMode(HomeModeSwitchEntry.drawer),
-            ),
-          ),
+          for (final mode in HomeMode.values)
+            if (mode != state.mode)
+              (
+                destination: NavigationDrawerDestination(
+                  icon: Icon(mode.icon),
+                  label: Text('تبديل إلى ${mode.label}'),
+                ),
+                analyticsDestination: null,
+                onTap: () => unawaited(
+                  homeCubit.changeMode(mode, HomeModeSwitchEntry.drawer),
+                ),
+              ),
           if (state.canManageUsers)
             (
               destination: const NavigationDrawerDestination(

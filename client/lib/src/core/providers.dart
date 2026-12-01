@@ -568,3 +568,92 @@ final homeCubitProvider = Provider<HomeCubit>(
 final fileSystemProvider = Provider<FileSystem>(
   (ref) => const LocalFileSystem(),
 );
+
+final coreApiConfigProvider = Provider<CoreApiConfig>(
+  (ref) => CoreApiConfig.fromEnvironment(),
+);
+
+final coreSessionStorageProvider = Provider<CoreSessionStorage>(
+  (ref) => CoreSessionStorage(storage: ref.watch(secureStorageProvider)),
+);
+
+final coreSessionManagerProvider = Provider<CoreSessionManager>(
+  (ref) {
+    final firebaseAuth = ref.watch(firebaseAuthProvider);
+    final manager = CoreSessionManager(
+      dio: ref.watch(dioProvider),
+      config: ref.watch(coreApiConfigProvider),
+      storage: ref.watch(coreSessionStorageProvider),
+      fetchIdToken: ({required bool forceRefresh}) async {
+        final user = firebaseAuth.currentUser;
+        if (user == null) return null;
+
+        return user.getIdToken(forceRefresh);
+      },
+    );
+    ref.read(userDataWiperProvider).register(manager.signOut);
+
+    return manager;
+  },
+);
+
+final coreHttpClientProvider = Provider<CoreHttpClient>(
+  (ref) {
+    final version = ref.watch(packageInfoPluginProvider).value?.version ?? '';
+
+    return CoreHttpClient(
+      dio: ref.watch(dioProvider),
+      config: ref.watch(coreApiConfigProvider),
+      sessionManager: ref.watch(coreSessionManagerProvider),
+      appVersion: version.split('+').first,
+    );
+  },
+);
+
+final coreNotebookApiProvider = Provider<CoreNotebookApi>(
+  (ref) => CoreNotebookApi(http: ref.watch(coreHttpClientProvider)),
+);
+
+final coreSupervisionApiProvider = Provider<CoreSupervisionApi>(
+  (ref) => CoreSupervisionApi(http: ref.watch(coreHttpClientProvider)),
+);
+
+final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
+  (ref) {
+    final queue = OfflineMarkQueue();
+    ref.read(userDataWiperProvider).register(queue.clear);
+
+    return queue;
+  },
+);
+
+final coreSessionCubitProvider = Provider<CoreSessionCubit>(
+  (ref) {
+    final cubit = CoreSessionCubit(
+      sessionManager: ref.watch(coreSessionManagerProvider),
+      offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
+    );
+    ref.onDispose(cubit.close);
+
+    return cubit;
+  },
+);
+
+final personDirectoryResolverProvider = Provider<PersonDirectoryResolver>(
+  (ref) => PersonDirectoryResolver(
+    databaseService: ref.watch(databaseServiceProvider),
+  ),
+);
+
+final spiritualNotebookBootstrapCubitProvider =
+    Provider<SpiritualNotebookBootstrapCubit>(
+      (ref) {
+        final cubit = SpiritualNotebookBootstrapCubit(
+          notebookApi: ref.watch(coreNotebookApiProvider),
+          supervisionApi: ref.watch(coreSupervisionApiProvider),
+        );
+        ref.onDispose(cubit.close);
+
+        return cubit;
+      },
+    );

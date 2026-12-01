@@ -23,6 +23,18 @@ enum HomeMode {
       HomeTab.stores,
       HomeTab.churchDataPersons,
     ],
+  ),
+  spiritualNotebook(
+    label: 'النوتة الروحية',
+    icon: Symbols.auto_stories,
+    tabs: [
+      HomeTab.summary,
+      HomeTab.servantClass,
+      HomeTab.servantRequests,
+      HomeTab.servantLibrary,
+      HomeTab.servantNotebook,
+      HomeTab.servantAccount,
+    ],
   );
 
   final String label;
@@ -32,6 +44,7 @@ enum HomeMode {
   HomeMode get other => switch (this) {
     sundaySchool => churchData,
     churchData => sundaySchool,
+    spiritualNotebook => sundaySchool,
   };
 
   const HomeMode({

@@ -13,18 +13,32 @@ class HomeModeCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      spacing: 4,
       children: [
-        for (final mode in HomeMode.values)
-          Expanded(
-            child: HomeModeCard(
-              key: HomeModeCardsKeys.modeKeyFor(mode),
-              mode: mode,
-              isSelected: mode == selectedMode,
-              onTap: () => onModeSelected(mode),
-            ),
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final mode in const [
+              HomeMode.sundaySchool,
+              HomeMode.churchData,
+            ])
+              Expanded(
+                child: HomeModeCard(
+                  key: HomeModeCardsKeys.modeKeyFor(mode),
+                  mode: mode,
+                  isSelected: mode == selectedMode,
+                  onTap: () => onModeSelected(mode),
+                ),
+              ),
+          ],
+        ),
+        HomeModeCard(
+          key: HomeModeCardsKeys.modeKeyFor(HomeMode.spiritualNotebook),
+          mode: HomeMode.spiritualNotebook,
+          isSelected: selectedMode == HomeMode.spiritualNotebook,
+          onTap: () => onModeSelected(HomeMode.spiritualNotebook),
+        ),
       ],
     );
   }
@@ -33,9 +47,13 @@ class HomeModeCards extends StatelessWidget {
 abstract final class HomeModeCardsKeys {
   static const Key churchDataButtonKey = Key('church_data_button');
   static const Key sundaySchoolButtonKey = Key('sunday_school_button');
+  static const Key spiritualNotebookButtonKey = Key(
+    'spiritual_notebook_button',
+  );
 
   static Key modeKeyFor(HomeMode mode) => switch (mode) {
     HomeMode.churchData => churchDataButtonKey,
     HomeMode.sundaySchool => sundaySchoolButtonKey,
+    HomeMode.spiritualNotebook => spiritualNotebookButtonKey,
   };
 }
