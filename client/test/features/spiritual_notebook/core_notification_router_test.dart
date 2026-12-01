@@ -5,6 +5,16 @@ import 'package:mocktail/mocktail.dart';
 class _MockHomeCubit extends Mock implements HomeCubit {}
 
 void main() {
+  const coreNotificationCases = [
+    (code: 'coreFollowUp', expectedTab: HomeTab.servantClass),
+    (code: 'coreLinkRequest', expectedTab: HomeTab.servantRequests),
+    (code: 'coreEditRequest', expectedTab: HomeTab.servantRequests),
+    (code: 'coreLevelUp', expectedTab: HomeTab.servantNotebook),
+    (code: 'coreMedal', expectedTab: HomeTab.servantNotebook),
+    (code: 'coreRuleChanged', expectedTab: HomeTab.servantNotebook),
+    (code: 'coreNotification', expectedTab: HomeTab.servantAccount),
+  ];
+
   group('CoreNotificationRouter', () {
     late _MockHomeCubit mockHomeCubit;
 
@@ -59,91 +69,36 @@ void main() {
       },
     );
 
-    test(
-      'switches to spiritual notebook mode and selects servantClass tab for coreFollowUp',
-      () async {
-        final notification = Notification(
-          id: 'notif-follow-up',
-          title: 'Title',
-          body: 'Body',
-          sentTime: DateTime.utc(2026, 12, 1, 10),
-          senderUID: 'sender-1',
-          additionalData: const {'code': 'coreFollowUp'},
-        );
-        final expectedTabIndex = HomeMode.spiritualNotebook.tabs.indexOf(
-          HomeTab.servantClass,
-        );
+    for (final (:code, :expectedTab) in coreNotificationCases) {
+      test(
+        'switches to spiritual notebook mode and selects ${expectedTab.name} '
+        'tab for $code',
+        () async {
+          final notification = Notification(
+            id: 'notif-$code',
+            title: 'Title',
+            body: 'Body',
+            sentTime: DateTime.utc(2026, 12, 1, 10),
+            senderUID: 'sender-1',
+            additionalData: {'code': code},
+          );
+          final expectedTabIndex = HomeMode.spiritualNotebook.tabs.indexOf(
+            expectedTab,
+          );
 
-        final handled = CoreNotificationRouter.maybeHandle(notification);
-        await pumpEventQueue();
+          final handled = CoreNotificationRouter.maybeHandle(notification);
+          await pumpEventQueue();
 
-        expect(handled, isTrue);
-        verify(
-          () => mockHomeCubit.changeMode(
-            HomeMode.spiritualNotebook,
-            HomeModeSwitchEntry.drawer,
-          ),
-        );
-        verify(() => mockHomeCubit.selectTab(expectedTabIndex));
-      },
-    );
-
-    test(
-      'switches to spiritual notebook mode and selects servantRequests tab for coreLinkRequest',
-      () async {
-        final notification = Notification(
-          id: 'notif-link-request',
-          title: 'Title',
-          body: 'Body',
-          sentTime: DateTime.utc(2026, 12, 1, 10),
-          senderUID: 'sender-1',
-          additionalData: const {'code': 'coreLinkRequest'},
-        );
-        final expectedTabIndex = HomeMode.spiritualNotebook.tabs.indexOf(
-          HomeTab.servantRequests,
-        );
-
-        final handled = CoreNotificationRouter.maybeHandle(notification);
-        await pumpEventQueue();
-
-        expect(handled, isTrue);
-        verify(
-          () => mockHomeCubit.changeMode(
-            HomeMode.spiritualNotebook,
-            HomeModeSwitchEntry.drawer,
-          ),
-        );
-        verify(() => mockHomeCubit.selectTab(expectedTabIndex));
-      },
-    );
-
-    test(
-      'switches to spiritual notebook mode and selects servantNotebook tab for coreLevelUp',
-      () async {
-        final notification = Notification(
-          id: 'notif-level-up',
-          title: 'Title',
-          body: 'Body',
-          sentTime: DateTime.utc(2026, 12, 1, 10),
-          senderUID: 'sender-1',
-          additionalData: const {'code': 'coreLevelUp'},
-        );
-        final expectedTabIndex = HomeMode.spiritualNotebook.tabs.indexOf(
-          HomeTab.servantNotebook,
-        );
-
-        final handled = CoreNotificationRouter.maybeHandle(notification);
-        await pumpEventQueue();
-
-        expect(handled, isTrue);
-        verify(
-          () => mockHomeCubit.changeMode(
-            HomeMode.spiritualNotebook,
-            HomeModeSwitchEntry.drawer,
-          ),
-        );
-        verify(() => mockHomeCubit.selectTab(expectedTabIndex));
-      },
-    );
+          expect(handled, isTrue);
+          verify(
+            () => mockHomeCubit.changeMode(
+              HomeMode.spiritualNotebook,
+              HomeModeSwitchEntry.drawer,
+            ),
+          );
+          verify(() => mockHomeCubit.selectTab(expectedTabIndex));
+        },
+      );
+    }
   });
 }
