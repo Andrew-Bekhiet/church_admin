@@ -6,6 +6,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   final CoreSupervisionApi _supervisionApi;
   final Uuid _uuid;
   int _requestSeq = 0;
+  bool _isCreatingInvite = false;
 
   ServantRequestsCubit({
     required this._supervisionApi,
@@ -75,6 +76,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   }
 
   Future<void> rejectLink(LinkRequest request) async {
+    if (state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
     try {
       await _supervisionApi.rejectLinkRequest(
@@ -104,6 +106,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   }
 
   Future<void> approveAllLinks(String cohortId) async {
+    if (state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
     try {
       final count = await _supervisionApi.approveAllLinkRequests(
@@ -132,6 +135,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   }
 
   Future<void> approveEdit(EditRequest request) async {
+    if (state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
     try {
       await _supervisionApi.approveEditRequest(
@@ -161,6 +165,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   }
 
   Future<void> rejectEdit(EditRequest request, {String? reason}) async {
+    if (state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
     try {
       await _supervisionApi.rejectEditRequest(
@@ -191,6 +196,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   }
 
   Future<CohortInvite?> createInvite(String cohortId) async {
+    if (_isCreatingInvite) return null;
+    _isCreatingInvite = true;
     try {
       return await _supervisionApi.createCohortInvite(
         cohortId: cohortId,
@@ -202,6 +209,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
       }
 
       return null;
+    } finally {
+      _isCreatingInvite = false;
     }
   }
 }

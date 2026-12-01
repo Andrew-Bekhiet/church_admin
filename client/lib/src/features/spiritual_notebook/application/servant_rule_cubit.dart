@@ -33,6 +33,7 @@ class ServantRuleCubit extends Cubit<ServantRuleState> {
     required String effectiveDate,
     required List<RuleWeekday> weekdays,
   }) async {
+    if (state.isSaving) return null;
     emit(state.copyWith(isSaving: true, errorMessage: () => null));
     try {
       final updated = await _supervisionApi.setPersonRule(
@@ -63,6 +64,7 @@ class ServantRuleCubit extends Cubit<ServantRuleState> {
     required int level,
     required int part,
   }) async {
+    if (state.isSaving) return null;
     emit(state.copyWith(isSaving: true));
     try {
       await _supervisionApi.setPersonLevel(

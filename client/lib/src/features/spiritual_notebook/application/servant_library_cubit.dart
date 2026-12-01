@@ -46,6 +46,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState> {
     int? pages,
     String? note,
   }) async {
+    if (state.isSubmitting) return null;
     emit(state.copyWith(isSubmitting: true));
     try {
       final book = await _supervisionApi.addLibraryBook(
@@ -81,6 +82,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState> {
   }
 
   Future<String?> deleteBook(String bookId) async {
+    if (state.isSubmitting) return null;
     emit(state.copyWith(isSubmitting: true));
     try {
       await _supervisionApi.deleteLibraryBook(bookId);

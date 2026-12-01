@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 class ServantChildCubit extends Cubit<ServantChildState> {
   final CoreSupervisionApi _supervisionApi;
   final Uuid _uuid;
+  int _requestSeq = 0;
 
   ServantChildCubit({
     required this._supervisionApi,
@@ -13,6 +14,7 @@ class ServantChildCubit extends Cubit<ServantChildState> {
   }) : super(const ServantChildState());
 
   Future<void> loadPerson(String personRef) async {
+    final requestId = ++_requestSeq;
     emit(
       state.copyWith(
         isLoading: true,
@@ -24,7 +26,7 @@ class ServantChildCubit extends Cubit<ServantChildState> {
 
     try {
       final summary = await _supervisionApi.getPersonSummary(personRef);
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
 
       if (!summary.linked) {
         emit(state.copyWith(isLoading: false, summary: () => summary));
@@ -42,7 +44,7 @@ class ServantChildCubit extends Cubit<ServantChildState> {
         ),
         _supervisionApi.getPersonMedals(personRef),
       ]);
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
 
       emit(
         state.copyWith(
@@ -53,13 +55,13 @@ class ServantChildCubit extends Cubit<ServantChildState> {
         ),
       );
     } on CorePersonNotSyncedException {
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
       emit(state.copyWith(isLoading: false, personNotSynced: true));
     } on CoreFeatureDisabledException {
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
       emit(state.copyWith(isLoading: false, featureDisabled: true));
     } on CoreApiException catch (exception) {
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
       emit(
         state.copyWith(
           isLoading: false,
@@ -82,6 +84,7 @@ class ServantChildCubit extends Cubit<ServantChildState> {
     required String personRef,
     String? text,
   }) async {
+    if (state.isSendingEncouragement) return null;
     emit(state.copyWith(isSendingEncouragement: true));
     try {
       final result = await _supervisionApi.encourage(
