@@ -7,6 +7,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
   final CoreNotebookApi _notebookApi;
   final OfflineMarkQueue _offlineQueue;
   final Uuid _uuid;
+  int _loadSeq = 0;
   int _markSeq = 0;
 
   ServantNotebookCubit({
@@ -20,6 +21,8 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
        );
 
   Future<void> loadDay(String profileId, {String? day}) async {
+    final loadId = ++_loadSeq;
+    _markSeq++;
     final targetDay = day ?? state.selectedDay;
     emit(
       state.copyWith(
@@ -30,6 +33,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
     );
 
     await _flushQueue();
+    if (isClosed || loadId != _loadSeq) return;
 
     try {
       final today = clock.now();
@@ -43,10 +47,10 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
         ),
         _notebookApi.getMedals(profileId),
       ]);
-      if (isClosed) return;
+      if (isClosed || loadId != _loadSeq) return;
 
       final queued = await _offlineQueue.readAll();
-      if (isClosed) return;
+      if (isClosed || loadId != _loadSeq) return;
 
       emit(
         state.copyWith(
@@ -58,7 +62,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
         ),
       );
     } on CoreApiException catch (exception) {
-      if (isClosed) return;
+      if (isClosed || loadId != _loadSeq) return;
       emit(
         state.copyWith(
           isLoading: false,

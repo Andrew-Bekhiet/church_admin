@@ -114,6 +114,15 @@ class ServantRequestsContent extends StatelessWidget {
                     padding: EdgeInsetsDirectional.all(32),
                     child: Center(child: CircularProgressIndicator()),
                   )
+                : state.errorMessage != null && state.totalCount == 0
+                ? CoreStatusView(
+                    key: const ValueKey('error'),
+                    icon: Symbols.error_outline,
+                    title: 'تعذر تحميل الطلبات',
+                    subtitle: state.errorMessage ?? 'جرّب تاني.',
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: onRefresh,
+                  )
                 : state.totalCount == 0
                 ? const CoreStatusView(
                     key: ServantRequestsScreenKeys.emptyState,

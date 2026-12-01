@@ -113,6 +113,15 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
                           padding: EdgeInsetsDirectional.all(32),
                           child: Center(child: CircularProgressIndicator()),
                         )
+                      : state.errorMessage != null && state.books.isEmpty
+                      ? CoreStatusView(
+                          key: const ValueKey('error'),
+                          icon: Symbols.error_outline,
+                          title: 'تعذر تحميل المكتبة',
+                          subtitle: state.errorMessage ?? 'جرّب تاني.',
+                          actionLabel: 'إعادة المحاولة',
+                          onAction: _cubit.load,
+                        )
                       : state.books.isEmpty
                       ? const CoreStatusView(
                           key: ServantLibraryScreenKeys.emptyState,
@@ -159,10 +168,12 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
                                           icon: const Icon(
                                             Symbols.delete_outline,
                                           ),
-                                          onPressed: () => _confirmDelete(
-                                            context,
-                                            state.books[i],
-                                          ),
+                                          onPressed: state.isSubmitting
+                                              ? null
+                                              : () => _confirmDelete(
+                                                  context,
+                                                  state.books[i],
+                                                ),
                                         )
                                       : const Icon(Symbols.open_in_new),
                                 ),
@@ -228,7 +239,12 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   void _openBook(LibraryBook book) {
     final uri = Uri.tryParse(book.driveUrl);
     if (uri != null && uri.isScheme('https')) {
-      unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
+      unawaited(
+        launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        ).catchError((Object _) => false),
+      );
     }
   }
 

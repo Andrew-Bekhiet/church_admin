@@ -56,7 +56,9 @@ class ServantEditRequestCard extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.all(8),
                         child: Text(
                           'عايز يبقى: ${entry.value ?? 'مسح'}',
-                          style: textTheme.bodySmall,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onPrimaryContainer,
+                          ),
                         ),
                       ),
                     ),

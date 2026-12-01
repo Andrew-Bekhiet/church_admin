@@ -41,8 +41,16 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
             },
             builder: (context, bootstrap) {
               final profile = bootstrap.profile;
-              if (profile == null) {
+              if (bootstrap.isLoading && profile == null) {
                 return const Center(child: CircularProgressIndicator());
+              }
+
+              if (profile == null) {
+                return CoreStatusView.retryableError(
+                  title: 'تعذر تحميل النوتة',
+                  message: bootstrap.errorMessage,
+                  onRetry: _retryBootstrap,
+                );
               }
 
               if (!profile.hasFeature('notebook')) {
@@ -58,6 +66,16 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                   profile: profile,
                   state: state,
                   onRefresh: () => _cubit.loadDay(profile.id),
+                  onOpenOwnRule: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ServantOwnRuleScreen(
+                          profileId: profile.id,
+                          displayName: profile.displayName,
+                        ),
+                      ),
+                    );
+                  },
                   onOpenMedals: (medals) {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -100,6 +118,10 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
     );
   }
 
+  void _retryBootstrap() {
+    unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
+  }
+
   void _maybeLoadProfile(CoreProfile? profile) {
     if (profile == null ||
         !profile.hasFeature('notebook') ||
@@ -137,6 +159,9 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
 }
 
 abstract final class ServantNotebookScreenKeys extends WidgetKeys {
+  static const Key ownRuleButton = ValueKey(
+    (ServantNotebookScreenKeys, #ownRuleButton),
+  );
   static const Key medalsButton = ValueKey(
     (ServantNotebookScreenKeys, #medalsButton),
   );

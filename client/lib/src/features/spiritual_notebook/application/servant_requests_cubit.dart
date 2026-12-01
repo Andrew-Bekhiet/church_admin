@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   final CoreSupervisionApi _supervisionApi;
   final Uuid _uuid;
+  int _requestSeq = 0;
 
   ServantRequestsCubit({
     required this._supervisionApi,
@@ -12,13 +13,14 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
   }) : super(const ServantRequestsState());
 
   Future<void> loadCohort(String cohortId) async {
+    final requestId = ++_requestSeq;
     emit(state.copyWith(isLoading: true, errorMessage: () => null));
     try {
       final results = await Future.wait([
         _supervisionApi.getLinkRequests(cohortId),
         _supervisionApi.getEditRequests(cohortId),
       ]);
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
 
       emit(
         state.copyWith(
@@ -28,7 +30,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
         ),
       );
     } on CoreApiException catch (exception) {
-      if (isClosed) return;
+      if (isClosed || requestId != _requestSeq) return;
       emit(
         state.copyWith(
           isLoading: false,
@@ -42,6 +44,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState> {
     LinkRequest request, {
     String? personRef,
   }) async {
+    if (state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
     try {
       await _supervisionApi.approveLinkRequest(

@@ -19,56 +19,64 @@ class ServantNotebookDayCard extends StatelessWidget {
         children: [
           for (int i = 0; i < dayView.items.length; i++) ...[
             if (i > 0) const Divider(height: 1),
-            ListTile(
-              key: ServantNotebookScreenKeys.itemTileFor(dayView.items[i].key),
-              leading: Icon(NotebookItemCatalog.iconFor(dayView.items[i].key)),
-              title: Text(NotebookItemCatalog.labelFor(dayView.items[i].key)),
-              subtitle: dayView.items[i].isCheck
-                  ? null
-                  : Text(
-                      '${dayView.items[i].value} من ${dayView.items[i].target}',
-                    ),
-              trailing: dayView.items[i].isCheck
-                  ? Checkbox(
-                      value: dayView.items[i].isCompleted,
-                      onChanged: dayView.editable
-                          ? (checked) => onMarkItem(
+            if (dayView.items[i].isCheck)
+              CheckboxListTile(
+                key: ServantNotebookScreenKeys.itemTileFor(
+                  dayView.items[i].key,
+                ),
+                secondary: Icon(
+                  NotebookItemCatalog.iconFor(dayView.items[i].key),
+                ),
+                title: Text(NotebookItemCatalog.labelFor(dayView.items[i].key)),
+                value: dayView.items[i].isCompleted,
+                onChanged: dayView.editable
+                    ? (checked) => onMarkItem(
+                        dayView.items[i].key,
+                        checked == true ? 1 : 0,
+                      )
+                    : null,
+              )
+            else
+              ListTile(
+                key: ServantNotebookScreenKeys.itemTileFor(
+                  dayView.items[i].key,
+                ),
+                leading: Icon(
+                  NotebookItemCatalog.iconFor(dayView.items[i].key),
+                ),
+                title: Text(NotebookItemCatalog.labelFor(dayView.items[i].key)),
+                subtitle: Text(
+                  '${dayView.items[i].value} من ${dayView.items[i].target}',
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'إنقاص',
+                      icon: const Icon(Symbols.remove),
+                      onPressed: dayView.editable && dayView.items[i].value > 0
+                          ? () => onMarkItem(
                               dayView.items[i].key,
-                              checked == true ? 1 : 0,
+                              dayView.items[i].value - 1,
                             )
                           : null,
-                    )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: 'إنقاص',
-                          icon: const Icon(Symbols.remove),
-                          onPressed:
-                              dayView.editable && dayView.items[i].value > 0
-                              ? () => onMarkItem(
-                                  dayView.items[i].key,
-                                  dayView.items[i].value - 1,
-                                )
-                              : null,
-                        ),
-                        Text('${dayView.items[i].value}'),
-                        IconButton(
-                          tooltip: 'زيادة',
-                          icon: const Icon(Symbols.add),
-                          onPressed:
-                              dayView.editable &&
-                                  dayView.items[i].value <
-                                      dayView.items[i].target
-                              ? () => onMarkItem(
-                                  dayView.items[i].key,
-                                  dayView.items[i].value + 1,
-                                )
-                              : null,
-                        ),
-                      ],
                     ),
-            ),
+                    Text('${dayView.items[i].value}'),
+                    IconButton(
+                      tooltip: 'زيادة',
+                      icon: const Icon(Symbols.add),
+                      onPressed:
+                          dayView.editable &&
+                              dayView.items[i].value < dayView.items[i].target
+                          ? () => onMarkItem(
+                              dayView.items[i].key,
+                              dayView.items[i].value + 1,
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
           ],
         ],
       ),

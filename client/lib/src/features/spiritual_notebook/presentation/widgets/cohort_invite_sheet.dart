@@ -68,12 +68,14 @@ class CohortInviteSheet extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: () {
                     unawaited(
-                      SharePlus.instance.share(
-                        ShareParams(
-                          text:
-                              'انضم لفصل $cohortName في تطبيق النوتة:\n${invite.token}',
-                        ),
-                      ),
+                      SharePlus.instance
+                          .share(
+                            ShareParams(
+                              text:
+                                  'انضم لفصل $cohortName في تطبيق النوتة:\n${invite.token}',
+                            ),
+                          )
+                          .catchError((Object _) => ShareResult.unavailable),
                     );
                   },
                   icon: const Icon(Symbols.share),

@@ -27,7 +27,9 @@ class CoreSessionManager {
   });
 
   Future<CoreSessionTokens?> restore() async {
+    final epoch = _sessionEpoch;
     final stored = await _storage.read();
+    if (epoch != _sessionEpoch) return null;
     _cachedTokens = stored;
 
     return stored;
@@ -178,6 +180,11 @@ class CoreSessionManager {
 
       return next;
     } on DioException catch (exception) {
+      if (epoch != _sessionEpoch) {
+        throw const CoreUnauthenticatedException(
+          message: 'Session signed out during refresh',
+        );
+      }
       final mapped = CoreErrorMapper.fromDioException(exception);
       if (mapped is CoreNetworkException || mapped is CoreServerException) {
         throw mapped;

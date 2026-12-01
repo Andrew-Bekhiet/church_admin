@@ -45,23 +45,29 @@ class OfflineMarkQueue {
     DayView? latestDay;
     try {
       final pending = await readAll();
-      final remaining = <QueuedMark>[];
+      final processedOpIds = <String>{};
 
-      for (int i = 0; i < pending.length; i++) {
-        final mark = pending[i];
+      for (final mark in pending) {
         try {
           latestDay = await sendMark(mark);
+          processedOpIds.add(mark.opId);
         } on CoreConflictException {
-          continue;
+          processedOpIds.add(mark.opId);
         } on CoreValidationException {
-          continue;
+          processedOpIds.add(mark.opId);
         } on CoreApiException {
-          remaining.addAll(pending.sublist(i));
           break;
         }
       }
 
-      await _save(remaining);
+      if (processedOpIds.isNotEmpty) {
+        final latestStored = await readAll();
+        final remaining = [
+          for (final mark in latestStored)
+            if (!processedOpIds.contains(mark.opId)) mark,
+        ];
+        await _save(remaining);
+      }
     } finally {
       _isFlushing = false;
     }

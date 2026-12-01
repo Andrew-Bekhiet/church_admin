@@ -47,8 +47,11 @@ class ServantChildContactCard extends StatelessWidget {
               trailing: IconButton.filledTonal(
                 tooltip: 'اتصال',
                 icon: const Icon(Symbols.call),
-                onPressed: () =>
-                    unawaited(launchUrl(Uri(scheme: 'tel', path: number))),
+                onPressed: () => unawaited(
+                  launchUrl(
+                    Uri(scheme: 'tel', path: number),
+                  ).catchError((Object _) => false),
+                ),
               ),
             ),
           ],

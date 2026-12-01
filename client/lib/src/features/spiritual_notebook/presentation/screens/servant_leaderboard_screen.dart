@@ -120,6 +120,15 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                             padding: EdgeInsetsDirectional.all(32),
                             child: Center(child: CircularProgressIndicator()),
                           )
+                        : state.errorMessage != null && data == null
+                        ? CoreStatusView(
+                            key: const ValueKey('error'),
+                            icon: Symbols.error_outline,
+                            title: 'تعذر تحميل الترتيب',
+                            subtitle: state.errorMessage ?? 'جرّب تاني.',
+                            actionLabel: 'إعادة المحاولة',
+                            onAction: () => unawaited(_cubit.load()),
+                          )
                         : data == null || data.items.isEmpty
                         ? const CoreStatusView(
                             key: ValueKey('empty'),

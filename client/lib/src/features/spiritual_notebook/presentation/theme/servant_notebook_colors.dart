@@ -80,8 +80,13 @@ class ServantNotebookColors extends ThemeExtension<ServantNotebookColors> {
     final extension = Theme.of(context).extension<ServantNotebookColors>();
     if (extension != null) return extension;
 
-    return ColorScheme.of(context).brightness == Brightness.dark ? dark : light;
+    return ServantNotebookColors.forBrightness(
+      ColorScheme.of(context).brightness,
+    );
   }
+
+  factory ServantNotebookColors.forBrightness(Brightness brightness) =>
+      brightness == Brightness.dark ? dark : light;
 
   Color statusDotColor(CohortMemberSummary member) {
     if (!member.linked) return neutral;
