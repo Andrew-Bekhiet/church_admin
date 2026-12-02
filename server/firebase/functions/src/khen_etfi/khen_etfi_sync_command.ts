@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import { errorMessageOf } from "../error_message_of";
 import { reconcileRunDifferencesOf } from "./application/reconcile_khen_etfi_kind";
 import { KhenEtfiOutcomeTally } from "./application/refresh_khen_etfi_records";
 import {
@@ -22,7 +23,7 @@ const REQUIRED_ENVIRONMENT = [
 const USAGE = "usage: scripts/khen_etfi_sync.sh first-sync|reconcile [--dry-run]";
 
 const EXIT_OK = 0;
-const EXIT_DIFFERENCES_LEFT = 1;
+const EXIT_NOT_IN_SYNC = 1;
 const EXIT_USAGE = 2;
 
 export async function runKhenEtfiSyncCommand(args: string[]): Promise<number> {
@@ -44,13 +45,17 @@ export async function runKhenEtfiSyncCommand(args: string[]): Promise<number> {
 
   const core = KhenEtfiCoreClient.fromSecrets({ pacer: new KhenEtfiCallPacer() });
 
-  await core.counts();
+  await assertKhenEtfiCoreAnswers(core);
 
   if (command === "first-sync") {
     return isDryRun ? printFirstSyncPlan(core) : firstSyncAndPrintReport(core);
   }
 
   return isDryRun ? checkEveryKindAndPrintDifferences(core) : reconcileAndPrintReport(core);
+}
+
+async function assertKhenEtfiCoreAnswers(core: KhenEtfiCoreClient): Promise<void> {
+  await core.counts();
 }
 
 async function printFirstSyncPlan(core: KhenEtfiCoreClient): Promise<number> {
@@ -69,7 +74,7 @@ async function firstSyncAndPrintReport(core: KhenEtfiCoreClient): Promise<number
   printOutcomes(outcomes);
   printCounts(counts);
 
-  return countsMatch(counts) && !anyFailed(outcomes) ? EXIT_OK : EXIT_DIFFERENCES_LEFT;
+  return countsMatch(counts) && !anyFailedOrRefused(outcomes) ? EXIT_OK : EXIT_NOT_IN_SYNC;
 }
 
 async function checkEveryKindAndPrintDifferences(core: KhenEtfiCoreClient): Promise<number> {
@@ -85,7 +90,7 @@ async function checkEveryKindAndPrintDifferences(core: KhenEtfiCoreClient): Prom
 
   printCounts(await countsSideBySide(core));
 
-  return differencesFound ? EXIT_DIFFERENCES_LEFT : EXIT_OK;
+  return differencesFound ? EXIT_NOT_IN_SYNC : EXIT_OK;
 }
 
 async function reconcileAndPrintReport(core: KhenEtfiCoreClient): Promise<number> {
@@ -106,7 +111,7 @@ async function reconcileAndPrintReport(core: KhenEtfiCoreClient): Promise<number
 
   printCounts(await countsSideBySide(core));
 
-  return differencesLeft ? EXIT_DIFFERENCES_LEFT : EXIT_OK;
+  return differencesLeft ? EXIT_NOT_IN_SYNC : EXIT_OK;
 }
 
 function printOutcomes(outcomes: KhenEtfiOutcomeTally): void {
@@ -129,7 +134,7 @@ function countsMatch(counts: KhenEtfiCountsSideBySide): boolean {
   return Object.values(counts).every(({ ours, core }) => ours === core);
 }
 
-function anyFailed(outcomes: KhenEtfiOutcomeTally): boolean {
+function anyFailedOrRefused(outcomes: KhenEtfiOutcomeTally): boolean {
   return Object.values(outcomes).some((counts) => counts.failed + counts.refused > 0);
 }
 
@@ -139,8 +144,8 @@ if (require.main === module) {
       process.exitCode = exitCode;
     },
     (e) => {
-      console.error(e instanceof Error ? e.message : String(e));
-      process.exitCode = EXIT_DIFFERENCES_LEFT;
+      console.error(errorMessageOf(e));
+      process.exitCode = EXIT_NOT_IN_SYNC;
     },
   );
 }

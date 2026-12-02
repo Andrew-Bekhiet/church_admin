@@ -1,3 +1,4 @@
+import { errorMessageOf } from "../../error_message_of";
 import { allKhenEtfiSyncStateRefsOf } from "../data/khen_etfi_sync_state_pages";
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import {
@@ -93,7 +94,7 @@ export async function outcomeOrLoggedFailure<Outcome>(
     console.error("Failed to send a record to Khen Etfi", {
       kind,
       ref,
-      message: e instanceof Error ? e.message : String(e),
+      message: errorMessageOf(e),
     });
 
     return "failed";
