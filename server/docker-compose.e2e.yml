@@ -9,6 +9,7 @@ services:
     environment:
       STUDY_YEAR_ROLL_NOTIFY_URL: http://firebase-emulators:5001/demo-church-admin/europe-west6/notifyStudyYearRollFailure
       SCREEN_CAPTURE_NOTIFY_URL: http://firebase-emulators:5001/demo-church-admin/europe-west6/notifyScreenCaptureAttempt
+      KHEN_ETFI_SYNC_URL: http://firebase-emulators:5001/demo-church-admin/europe-west6/syncToKhenEtfi
 
   firebase-emulators:
     environment:
