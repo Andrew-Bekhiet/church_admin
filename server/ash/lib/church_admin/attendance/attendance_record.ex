@@ -70,6 +70,8 @@ defmodule ChurchAdmin.Attendance.AttendanceRecord do
       accept [:datetime]
       require_atomic? false
 
+      change {StampActor, attribute: :recorded_by}
+
       validate MeetingTakesAttendance
     end
 

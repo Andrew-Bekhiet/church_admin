@@ -322,6 +322,21 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
       assert column("history.attendance_history", "id", record.id) == nil
     end
 
+    test "moving the time records the mover as the recorder", ctx do
+      first_recorder =
+        actor_with(["approved"], [{:service, ctx.service.id, record_persons?: true}])
+
+      mover = actor_with(["approved"], [{:service, ctx.service.id, record_persons?: true}])
+      {:ok, record} = mark(ctx, first_recorder, ctx.person)
+
+      {:ok, _moved} =
+        Attendance.update_attendance_time(record, %{datetime: DateTime.add(@monday, 3600)},
+          actor: mover
+        )
+
+      assert column("history.attendance_history", "recorded_by", record.id) == mover.uid
+    end
+
     test "a second record on the same day is attendance/already-recorded", ctx do
       recorder = actor_with(["approved"], [{:service, ctx.service.id, record_persons?: true}])
       {:ok, _record} = mark(ctx, recorder, ctx.person)
