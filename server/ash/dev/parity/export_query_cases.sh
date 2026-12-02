@@ -11,7 +11,8 @@
 set -eu
 
 . "$(dirname "$0")/common.sh"
-trap 'rm -rf "$work_dir"' EXIT INT TERM
+trap 'rm -rf "$work_dir"' EXIT
+trap 'exit 130' INT TERM
 
 if [ "$#" -ne 1 ]; then
   echo "usage: $0 OUT_DIR" >&2

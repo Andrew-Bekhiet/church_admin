@@ -20,7 +20,8 @@ fi
 mkdir -p "$1"
 out_dir="$(cd "$1" && pwd)"
 scratch="$work_dir/ash"
-trap 'rm -rf "$work_dir"' EXIT INT TERM
+trap 'rm -rf "$work_dir"' EXIT
+trap 'exit 130' INT TERM
 
 cases="
 read_drops_person_study_year_scope|read|--root persons|^unexpected,read,persons,extra_in_ash,
