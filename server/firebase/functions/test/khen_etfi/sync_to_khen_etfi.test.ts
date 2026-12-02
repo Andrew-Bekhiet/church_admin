@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:net";
 import { inspect } from "node:util";
 import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
 import {
@@ -14,18 +13,9 @@ import {
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
+import { closedLocalhostUrl } from "../support/fake_khen_etfi_core";
 
 const EVENT_CREATED_AT = "2026-11-21T09:00:00.123456";
-
-async function closedLocalhostUrl(): Promise<string> {
-  const server = createServer();
-
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as { port: number };
-  await new Promise((resolve) => server.close(resolve));
-
-  return `http://127.0.0.1:${port}/v1/graphql`;
-}
 
 describe("syncToKhenEtfi", () => {
   let environment: KhenEtfiTestEnvironment;
@@ -104,7 +94,7 @@ describe("syncToKhenEtfi", () => {
   it("answers 503 without logging the Hasura admin secret when Hasura cannot be reached", async () => {
     const logged = mock.method(console, "error", () => undefined);
     const hasuraServer = process.env.HASURA_SERVER;
-    process.env.HASURA_SERVER = await closedLocalhostUrl();
+    process.env.HASURA_SERVER = `${await closedLocalhostUrl()}/v1/graphql`;
 
     try {
       assert.equal(await postToSyncToKhenEtfi(personInsertEvent), 503);

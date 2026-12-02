@@ -1,23 +1,16 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:net";
 import { after, afterEach, before, describe, it, mock } from "node:test";
 import { KhenEtfiCoreClient } from "../../../src/khen_etfi/core/khen_etfi_core_client";
-import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../../support/fake_khen_etfi_core";
+import {
+  FakeKhenEtfiCore,
+  closedLocalhostUrl,
+  startFakeKhenEtfiCore,
+} from "../../support/fake_khen_etfi_core";
 
 const INTEGRATION_KEY = "the-integration-key";
 const PERSON_REF = "6f1c2a4e-0b7d-4c1e-9a55-3d2f7e8b9c01";
 const PHONE = "+201012345678";
 const person = { name: "مينا", phones: { self: [PHONE] }, updated_at: "2026-11-21T09:00:00.000Z" };
-
-async function closedLocalhostUrl(): Promise<string> {
-  const server = createServer();
-
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as { port: number };
-  await new Promise((resolve) => server.close(resolve));
-
-  return `http://127.0.0.1:${port}`;
-}
 
 describe("KhenEtfiCoreClient", () => {
   let core: FakeKhenEtfiCore;
