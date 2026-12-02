@@ -21,13 +21,17 @@ _Avoid_: Bot (except for a specific automated account), non-human user
 **Fingerprint bot**:
 The automated account that records the attendance and communion that fingerprint auto attendance produces.
 
-**Khen Etfi account**:
+**Khen Etfi bot**:
 The automated account that records what people enter in Khen Etfi themselves, such as a confession or communion they noted in their own notebook. It shows as «تحديثات من خين اتفي».
-_Avoid_: Khen Etfi bot, Core user
+_Avoid_: Core user
 
 **Khen Etfi**:
 The church's spiritual follow-up app for the people it serves («خين اتفي»). Church Admin tells it who the people, classes and servants are; it tells Church Admin about confessions, communions and edits that people ask for.
-_Avoid_: makhdoum app (outside code that talks to it), the Core
+_Avoid_: makhdoum app (outside code that talks to it), the Core (except in code and logs that talk to the Khen Etfi Core)
+
+**Khen Etfi Core**:
+Khen Etfi's server. Church Admin sends it people, classes and servants; it sends Church Admin confessions, communions, approved edits and notifications.
+_Also_: the Core (in code and logs that talk to it)
 
 ### Access
 
