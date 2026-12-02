@@ -301,10 +301,15 @@ defmodule ChurchAdmin.Parity.WriteParity do
       """)
 
     rows
-    |> Enum.filter(fn [uid | _] -> requested_uids == [] or uid in requested_uids end)
-    |> Enum.uniq_by(fn [_uid, _class, pattern] -> pattern end)
+    |> one_actor_per_pattern_unless_named(requested_uids)
     |> Enum.map(fn [uid, class, _pattern] -> {uid, "#{class}:#{uid}"} end)
   end
+
+  defp one_actor_per_pattern_unless_named(rows, []),
+    do: Enum.uniq_by(rows, fn [_uid, _class, pattern] -> pattern end)
+
+  defp one_actor_per_pattern_unless_named(rows, requested_uids),
+    do: Enum.filter(rows, fn [uid | _] -> uid in requested_uids end)
 
   defp targets_for(ctx, uid) do
     flagged =
