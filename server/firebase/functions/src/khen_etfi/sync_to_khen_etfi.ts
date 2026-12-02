@@ -1,4 +1,5 @@
 import { https } from "firebase-functions/v2";
+import { errorMessageOf } from "../error_message_of";
 import { isSameSecret } from "../is_same_secret";
 import { hasuraAdminSecret } from "../secrets";
 import { khenEtfiSyncHandlersBySourceTable } from "./application/khen_etfi_sync_handlers";
@@ -70,7 +71,7 @@ export const syncToKhenEtfi = https.onRequest(
       console.error(
         "Failed to sync a change to Khen Etfi, Hasura will retry",
         event.triggerName,
-        messageWithoutRequestDetailsOf(e),
+        errorMessageOf(e),
       );
       res.status(503).send();
 
@@ -80,7 +81,3 @@ export const syncToKhenEtfi = https.onRequest(
     res.status(200).send();
   },
 );
-
-function messageWithoutRequestDetailsOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
