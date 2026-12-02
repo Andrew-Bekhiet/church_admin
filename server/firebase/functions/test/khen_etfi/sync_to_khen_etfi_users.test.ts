@@ -125,17 +125,63 @@ describe("syncToKhenEtfi for users", () => {
     ]);
   });
 
+  it("sends a user back to pending when his approved row becomes another permission", async () => {
+    const { uid, authId, personId } = await seedLinkedUser(true);
+
+    await runSql(
+      `update auth.users_permissions set permission = 'readAllData'
+       where uid = '${uid}' and permission = 'approved';`,
+    );
+    await post({
+      qualifiedTable: "auth.users_permissions",
+      op: "UPDATE",
+      oldRow: { uid, permission: "approved" },
+      newRow: { uid, permission: "readAllData" },
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+      { person_ref: personId, state: "pending", updated_at: CHANGED_UPDATED_AT },
+    ]);
+  });
+
+  it("disables a user whose person is hard-deleted", async () => {
+    const { uid, authId, personId } = await seedLinkedUser(true);
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: await usersDataRowOf(uid),
+      createdAt: INSERTED_AT,
+    });
+    const personRow = await tableRowOf("public.persons", personId);
+
+    await runSql(`delete from public.persons where id = '${personId}';`);
+    await post({
+      qualifiedTable: "public.persons",
+      op: "DELETE",
+      oldRow: personRow,
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId))[1], {
+      person_ref: personId,
+      state: "disabled",
+      updated_at: CHANGED_UPDATED_AT,
+    });
+  });
+
   it("sends nothing for a permission other than approved", async () => {
     const { uid } = await seedLinkedUser(true);
 
     await grantPermission(uid, "readAllData");
-    await post({
+    const status = await post({
       qualifiedTable: "auth.users_permissions",
       op: "INSERT",
       newRow: { uid, permission: "readAllData" },
       createdAt: CHANGED_AT,
     });
 
+    assert.equal(status, 200);
     assert.deepEqual(userPaths(), []);
   });
 
@@ -145,7 +191,7 @@ describe("syncToKhenEtfi for users", () => {
     await runSql(`update public.persons set uid = null where uid = '${bot.uid}';`);
     await linkPersonToUser(personId, bot.uid);
 
-    await post({
+    const status = await post({
       qualifiedTable: "auth.users_data",
       op: "UPDATE",
       oldRow: await usersDataRowOf(bot.uid),
@@ -153,6 +199,7 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
+    assert.equal(status, 200);
     assert.deepEqual(userPaths(), []);
   });
 
@@ -160,13 +207,14 @@ describe("syncToKhenEtfi for users", () => {
     const { uid } = await seedUserAccount({ approved: true, authId: null });
     await linkPersonToUser(await seedPersonInFamily(), uid);
 
-    await post({
+    const status = await post({
       qualifiedTable: "auth.users_data",
       op: "INSERT",
       newRow: await usersDataRowOf(uid),
       createdAt: INSERTED_AT,
     });
 
+    assert.equal(status, 200);
     assert.deepEqual(userPaths(), []);
   });
 

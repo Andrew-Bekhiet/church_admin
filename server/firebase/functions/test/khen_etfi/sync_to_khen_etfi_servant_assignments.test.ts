@@ -114,9 +114,40 @@ describe("syncToKhenEtfi for servant assignments", () => {
     const { uid } = await seedServant();
     const permissionId = await seedServantAssignment(uid, { areaId: await seedArea() });
 
-    await postInsertOf(permissionId);
+    const status = await postInsertOf(permissionId);
 
+    assert.equal(status, 200);
     assert.deepEqual(environment.core.received, []);
+  });
+
+  it("resends an assignment whose permissions and scope change, with a newer updated_at", async () => {
+    const { uid, personId } = await seedServant();
+    const serviceId = await seedServiceForYears(4, 6);
+    const permissionId = await seedServantAssignment(uid, { serviceId });
+    await postInsertOf(permissionId);
+    const rowBefore = await adminOnRowOf(permissionId);
+
+    await reassignServantAssignment(
+      permissionId,
+      { serviceId, serviceGender: false, serviceStudyYear: 6 },
+      { allowEdit: true },
+    );
+    await post({
+      qualifiedTable: "auth.users_admin_on",
+      op: "UPDATE",
+      oldRow: rowBefore,
+      newRow: await adminOnRowOf(permissionId),
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(environment.core.bodiesPutTo(assignmentPath(permissionId))[1], {
+      kind: "servant",
+      person_ref: personId,
+      cohort_ref: `svc:${serviceId}`,
+      scope: { gender: "female", study_year: 6 },
+      permissions: ["view", "set_rule"],
+      updated_at: CHANGED_UPDATED_AT,
+    });
   });
 
   it("deletes an assignment that moves from a service to an area", async () => {
