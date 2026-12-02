@@ -186,7 +186,7 @@ defmodule ChurchAdminWeb.Graphql.FingerprintIdsTest do
 
       response = run(build_conn(), ctx.users.manages_the_service, @remove, %{"id" => link.id})
 
-      assert response["errors"] != nil
+      assert error_code(response) == "forbidden"
 
       assert employee_codes_read(build_conn(), ctx.users.manages_everyone, ctx.outsider) == [
                "2042"
