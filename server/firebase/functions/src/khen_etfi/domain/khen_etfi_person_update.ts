@@ -1,0 +1,154 @@
+import { z } from "zod";
+import { KhenEtfiContact, contactsMainFirstThenOldest } from "./khen_etfi_person";
+
+const PUBLIC_E164_PHONE_DOMAIN_PATTERN = /^\+[1-9][0-9]{6,14}$/;
+
+export const personUpdateRequested = z.object({
+  person_ref: z.string(),
+  approved_by: z.string().nullish(),
+  changes: z.object({
+    name: z.string().min(1).nullish(),
+    birth_date: z.iso.date().nullish(),
+    gender: z.enum(["male", "female"]).nullish(),
+    study_year: z.number().int().nullish(),
+    phone: z.string().nullish(),
+    father_phone: z.string().nullish(),
+    mother_phone: z.string().nullish(),
+  }),
+});
+
+export type KhenEtfiPersonChanges = z.infer<typeof personUpdateRequested>["changes"];
+
+export type Parent = "father" | "mother";
+
+export interface OwnedContact extends KhenEtfiContact {
+  personId: string | null;
+  familyId: string | null;
+  personTypeId: string | null;
+}
+
+export interface PersonToUpdate {
+  id: string;
+  familyId: string | null;
+  mainOwnContact: KhenEtfiContact | null;
+  parentContacts: Record<Parent, OwnedContact[]>;
+  parentPersonTypeIds: Record<Parent, string | null>;
+}
+
+export interface PersonChangesToWrite {
+  personSet: Record<string, unknown>;
+  deletedContactIds: string[];
+  insertedContacts: Record<string, unknown>[];
+  droppedChanges: string[];
+}
+
+export function personChangesToWriteOf(
+  changes: KhenEtfiPersonChanges,
+  person: PersonToUpdate,
+  requestedStudyYearExists: boolean,
+): PersonChangesToWrite {
+  const written: PersonChangesToWrite = {
+    personSet: {},
+    deletedContactIds: [],
+    insertedContacts: [],
+    droppedChanges: [],
+  };
+
+  setPersonFields(changes, requestedStudyYearExists, written);
+  replaceMainOwnPhone(changes.phone, person, written);
+  replaceParentPhone("father", changes.father_phone, person, written);
+  replaceParentPhone("mother", changes.mother_phone, person, written);
+
+  return written;
+}
+
+function setPersonFields(
+  changes: KhenEtfiPersonChanges,
+  requestedStudyYearExists: boolean,
+  written: PersonChangesToWrite,
+): void {
+  const { name, birth_date: birthDate, gender, study_year: studyYear } = changes;
+
+  if (name) written.personSet.name = name;
+  if (birthDate) written.personSet.birthdate = birthDate;
+  if (gender) written.personSet.gender = gender === "male";
+
+  for (const [field, value] of Object.entries({ name, birth_date: birthDate, gender })) {
+    if (value === null) written.droppedChanges.push(`${field}=null`);
+  }
+
+  if (studyYear === null) {
+    written.droppedChanges.push("study_year=null");
+  } else if (studyYear !== undefined && requestedStudyYearExists) {
+    written.personSet.studyYearId = studyYear;
+  } else if (studyYear !== undefined) {
+    written.droppedChanges.push(`study_year=${studyYear}`);
+  }
+}
+
+function replaceMainOwnPhone(
+  phone: string | null | undefined,
+  person: PersonToUpdate,
+  written: PersonChangesToWrite,
+): void {
+  if (phone === undefined) return;
+
+  if (phone === null || !isE164Phone(phone)) {
+    written.droppedChanges.push("phone");
+
+    return;
+  }
+
+  const replaced = person.mainOwnContact;
+
+  if (replaced?.phone === phone) return;
+
+  if (replaced) written.deletedContactIds.push(replaced.id);
+  written.insertedContacts.push({ personId: person.id, phone, isMainPhone: true });
+}
+
+function replaceParentPhone(
+  parent: Parent,
+  phone: string | null | undefined,
+  person: PersonToUpdate,
+  written: PersonChangesToWrite,
+): void {
+  if (phone === undefined) return;
+
+  const parentContacts = contactsMainFirstThenOldest(person.parentContacts[parent]);
+  const parentPersonTypeId = person.parentPersonTypeIds[parent];
+  const canHoldParentPhone = person.familyId !== null && parentPersonTypeId !== null;
+
+  if (!canHoldParentPhone || (phone !== null && !isE164Phone(phone))) {
+    written.droppedChanges.push(`${parent}_phone`);
+
+    return;
+  }
+
+  if (phone === null) {
+    written.deletedContactIds.push(...parentContacts.map((contact) => contact.id));
+
+    return;
+  }
+
+  const [replaced] = parentContacts;
+
+  if (replaced?.phone === phone) return;
+
+  if (replaced) written.deletedContactIds.push(replaced.id);
+  written.insertedContacts.push({
+    ...(replaced ? ownerOf(replaced) : { familyId: person.familyId, personTypeId: parentPersonTypeId }),
+    phone,
+    isMainPhone: true,
+  });
+}
+
+function ownerOf(contact: OwnedContact): Record<string, string | null> {
+  return contact.personId !== null
+    ? { personId: contact.personId }
+    : { familyId: contact.familyId, personTypeId: contact.personTypeId };
+}
+
+function isE164Phone(phone: string): boolean {
+  return PUBLIC_E164_PHONE_DOMAIN_PATTERN.test(phone);
+}
