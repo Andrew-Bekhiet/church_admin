@@ -73,7 +73,7 @@ jobs:
           archive: false
 
       - name: 📊 Report test results
-        uses: dorny/test-reporter@79b4b4400dc2354b89e9dd811ef9caa9bdd4f665 # v3.2.0
+        uses: dorny/test-reporter@a49bbc60f4a8d81cf3800a2307b345f7b841c22a # v3.2.0
         if: always()
         with:
           name: "Unit and Widget Tests"
