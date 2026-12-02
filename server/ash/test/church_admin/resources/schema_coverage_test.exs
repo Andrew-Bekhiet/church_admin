@@ -12,19 +12,11 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
       "Ecto's migration bookkeeping table (migration_source)",
     {"public", "oban_jobs"} => "owned by Oban",
     {"public", "oban_peers"} => "owned by Oban",
-    {"public", "persons_fingerprint_ids"} => "master's fingerprint sync, not ported yet",
-    {"operations", "fingerprint_sync_status"} => "master's fingerprint sync, not ported yet",
-    {"history", "meeting_auto_presence_candidates"} =>
-      "master's fingerprint sync, not ported yet",
     {"auth", "user_types"} =>
       "the user kinds `User.user_type` names; master grants no role access to the table"
   }
 
   @columns_not_ported_yet %{
-    {"history", "meetings"} => ~w(
-      auto_attendance_weekday auto_attendance_start_time auto_attendance_end_time
-      auto_communion_start_time auto_communion_end_time auto_attendance_records_servants
-    ),
     {"public", "users_fcm_tokens"} => ~w(kind owner_session_started_at)
   }
 

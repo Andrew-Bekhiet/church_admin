@@ -37,7 +37,10 @@ defmodule ChurchAdmin.Attendance.Meeting do
     table "meetings"
     repo ChurchAdmin.Repo
     migration_defaults id: ~S[fragment("gen_random_uuid()")]
-    migration_types service_study_year: :integer, color: :bigint
+
+    migration_types service_study_year: :integer,
+                    color: :bigint,
+                    auto_attendance_weekday: :smallint
 
     references do
       reference :group, on_delete: :delete, on_update: :restrict, name: "meetings_group_fkey"
@@ -129,6 +132,16 @@ defmodule ChurchAdmin.Attendance.Meeting do
     attribute :is_archived, :boolean, allow_nil?: false, default: false, public?: true
     attribute :color, :integer, public?: true
     attribute :show_kodas_checkbox, :boolean, allow_nil?: false, default: true, public?: true
+    attribute :auto_attendance_weekday, :integer, public?: true
+    attribute :auto_attendance_start_time, :time, public?: true
+    attribute :auto_attendance_end_time, :time, public?: true
+    attribute :auto_communion_start_time, :time, public?: true
+    attribute :auto_communion_end_time, :time, public?: true
+
+    attribute :auto_attendance_records_servants, :boolean,
+      allow_nil?: false,
+      default: false,
+      public?: true
   end
 
   relationships do
