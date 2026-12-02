@@ -60,6 +60,7 @@ class KhenEtfiCoreModel {
     RECORD_COLLECTIONS.map((collection) => [collection, new Map()]),
   );
   private readonly runs = new Map<string, { kind: string; done: boolean; sent: Set<string> }>();
+  private readonly sacramentDates = new Map<string, Set<string>>();
 
   answer(method: string, path: string, body: unknown): CoreAnswer {
     const integrationPath = path.startsWith(INTEGRATION_PREFIX)
@@ -75,9 +76,15 @@ class KhenEtfiCoreModel {
     const [collection, ref, sacraments] = integrationPath.split("/");
 
     if (method === "PUT" && sacraments === "sacraments") {
-      const dates = (body as { sacraments: unknown[] }).sacraments;
+      const dates = (body as { sacraments: { kind: string; date: string }[] }).sacraments;
+      const heldDates = this.sacramentDates.get(ref) ?? new Set<string>();
+      const newDates = dates.map(({ kind, date }) => `${kind}:${date}`)
+        .filter((date) => !heldDates.has(date));
 
-      return { status: 200, body: { person_ref: ref, added: dates.length, waiting: false } };
+      newDates.forEach((date) => heldDates.add(date));
+      this.sacramentDates.set(ref, heldDates);
+
+      return { status: 200, body: { person_ref: ref, added: newDates.length, waiting: false } };
     }
 
     const records = this.held.get(collection);

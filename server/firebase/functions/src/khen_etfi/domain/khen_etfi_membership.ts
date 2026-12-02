@@ -38,6 +38,27 @@ export function cohortRefOf({ kind, id }: KhenEtfiCohortId): string {
   }
 }
 
+const COHORT_KIND_OF_REF_PREFIX: Record<string, KhenEtfiCohortKind> = {
+  svc: "service",
+  grp: "group",
+  cls: "class",
+};
+
+export function cohortOfRef(cohortRef: string): KhenEtfiCohortId | null {
+  const [, prefix, id] = /^(svc|grp|cls):(.+)$/.exec(cohortRef) ?? [];
+
+  return prefix === undefined ? null : { kind: COHORT_KIND_OF_REF_PREFIX[prefix], id };
+}
+
+export function membershipOfRef(
+  ref: string,
+): { cohort: KhenEtfiCohortId; personId: string } | null {
+  const [, cohortRef, personId] = /^m:((?:svc|grp|cls):[^:]+):(.+)$/.exec(ref) ?? [];
+  const cohort = cohortRef === undefined ? null : cohortOfRef(cohortRef);
+
+  return cohort && { cohort, personId };
+}
+
 export function currentMembershipPayload(
   { personId, cohort, isMember }: {
     personId: string;

@@ -1,4 +1,6 @@
-export type KhenEtfiSyncKind = "person" | "cohort" | "user" | "assignment";
+export const KHEN_ETFI_SYNC_KINDS = ["cohort", "person", "user", "assignment"] as const;
+
+export type KhenEtfiSyncKind = (typeof KHEN_ETFI_SYNC_KINDS)[number];
 
 export interface KhenEtfiRecord<Payload> {
   ref: string;

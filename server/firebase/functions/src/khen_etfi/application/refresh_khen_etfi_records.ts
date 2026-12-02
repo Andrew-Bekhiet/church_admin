@@ -1,0 +1,118 @@
+import { allKhenEtfiSyncStateRefsOf } from "../data/khen_etfi_sync_state_pages";
+import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
+import {
+  KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER,
+  KhenEtfiRefreshStep,
+} from "./khen_etfi_refresh_steps";
+import { KhenEtfiSendOutcome, KhenEtfiSendRequest } from "./send_current_record_to_khen_etfi";
+
+export const DEFAULT_KHEN_ETFI_CONCURRENCY = 4;
+
+export type KhenEtfiRecordOutcome = KhenEtfiSendOutcome | "failed";
+
+export type KhenEtfiOutcomeCounts = Record<KhenEtfiRecordOutcome, number>;
+
+export type KhenEtfiOutcomeTally = Record<KhenEtfiSyncKind | "sacraments", KhenEtfiOutcomeCounts>;
+
+const RECORD_OUTCOMES: readonly KhenEtfiRecordOutcome[] = [
+  "applied",
+  "unchanged",
+  "waiting",
+  "refused",
+  "not_sent",
+  "failed",
+];
+
+export function emptyKhenEtfiOutcomeTally(): KhenEtfiOutcomeTally {
+  const noOutcomes = () =>
+    Object.fromEntries(RECORD_OUTCOMES.map((outcome) => [outcome, 0])) as KhenEtfiOutcomeCounts;
+
+  return Object.fromEntries(
+    [...KHEN_ETFI_SYNC_KINDS, "sacraments"].map((kind) => [kind, noOutcomes()]),
+  ) as KhenEtfiOutcomeTally;
+}
+
+export interface PlannedKhenEtfiRecord {
+  ref: string;
+  isCurrent: boolean;
+}
+
+export interface PlannedKhenEtfiRefreshStep {
+  step: KhenEtfiRefreshStep;
+  records: PlannedKhenEtfiRecord[];
+}
+
+export async function planKhenEtfiRefreshOf(
+  kind: KhenEtfiSyncKind,
+): Promise<PlannedKhenEtfiRefreshStep[]> {
+  const sentRefs = await allKhenEtfiSyncStateRefsOf(kind);
+  const planned: PlannedKhenEtfiRefreshStep[] = [];
+
+  for (const step of KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER.filter((s) => s.kind === kind)) {
+    const currentRefs = await step.currentRefs();
+    const current = new Set(currentRefs);
+    const goneRefs = sentRefs.filter((ref) => step.holdsSentRef(ref) && !current.has(ref));
+
+    planned.push({
+      step,
+      records: [
+        ...currentRefs.map((ref) => ({ ref, isCurrent: true })),
+        ...goneRefs.map((ref) => ({ ref, isCurrent: false })),
+      ],
+    });
+  }
+
+  return planned;
+}
+
+export async function refreshKhenEtfiRecordsOf(
+  kind: KhenEtfiSyncKind,
+  { request, tally, concurrency = DEFAULT_KHEN_ETFI_CONCURRENCY }: {
+    request: KhenEtfiSendRequest;
+    tally: KhenEtfiOutcomeTally;
+    concurrency?: number;
+  },
+): Promise<void> {
+  for (const { step, records } of await planKhenEtfiRefreshOf(kind)) {
+    await forEachConcurrently(records, concurrency, async ({ ref, isCurrent }) => {
+      const outcome = await outcomeOrFailure(kind, ref, () => step.sendRef(ref, isCurrent, request));
+
+      tally[kind][outcome]++;
+    });
+  }
+}
+
+export async function outcomeOrFailure<Outcome>(
+  kind: KhenEtfiSyncKind | "sacraments",
+  ref: string,
+  send: () => Promise<Outcome>,
+): Promise<Outcome | "failed"> {
+  try {
+    return await send();
+  } catch (e) {
+    console.error("Failed to send a record to Khen Etfi", {
+      kind,
+      ref,
+      message: e instanceof Error ? e.message : String(e),
+    });
+
+    return "failed";
+  }
+}
+
+export async function forEachConcurrently<Item>(
+  items: readonly Item[],
+  concurrency: number,
+  work: (item: Item) => Promise<void>,
+): Promise<void> {
+  let nextIndex = 0;
+  const worker = async () => {
+    while (nextIndex < items.length) {
+      const item = items[nextIndex++];
+
+      await work(item);
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
+}
