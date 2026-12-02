@@ -16,7 +16,8 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
     {"operations", "fingerprint_sync_status"} => "master's fingerprint sync, not ported yet",
     {"history", "meeting_auto_presence_candidates"} =>
       "master's fingerprint sync, not ported yet",
-    {"auth", "user_types"} => "master's automated accounts, not ported yet"
+    {"auth", "user_types"} =>
+      "the user kinds `User.user_type` names; master grants no role access to the table"
   }
 
   @columns_not_ported_yet %{
@@ -24,7 +25,6 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
       auto_attendance_weekday auto_attendance_start_time auto_attendance_end_time
       auto_communion_start_time auto_communion_end_time auto_attendance_records_servants
     ),
-    {"auth", "users_data"} => ~w(user_type),
     {"public", "users_fcm_tokens"} => ~w(kind owner_session_started_at)
   }
 
