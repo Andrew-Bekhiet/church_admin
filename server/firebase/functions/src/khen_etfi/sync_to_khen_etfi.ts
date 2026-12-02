@@ -1,7 +1,7 @@
 import { https } from "firebase-functions/v2";
 import { errorMessageOf } from "../error_message_of";
-import { isSameSecret } from "../is_same_secret";
 import { hasuraAdminSecret } from "../secrets";
+import { answered401UnlessKhenEtfiSyncSecretMatches } from "./answered_401_unless_khen_etfi_sync_secret_matches";
 import { khenEtfiSyncHandlersBySourceTable } from "./application/khen_etfi_sync_handlers";
 import { KhenEtfiCoreClient } from "./core/khen_etfi_core_client";
 import { hasuraTableEvent } from "./domain/hasura_table_event";
@@ -24,23 +24,7 @@ export const syncToKhenEtfi = https.onRequest(
     timeoutSeconds: HASURA_EVENT_RETRY_TIMEOUT_SECONDS,
   },
   async (req, res) => {
-    const configuredSecret = khenEtfiSyncWebhookSecret.value();
-
-    if (!configuredSecret) {
-      console.error(
-        "KHEN_ETFI_SYNC_WEBHOOK_SECRET is not configured, rejecting request",
-      );
-      res.status(401).send();
-
-      return;
-    }
-
-    if (!isSameSecret(req.header("X-Khen-Etfi-Sync-Secret"), configuredSecret)) {
-      console.error("Invalid or missing Khen Etfi sync webhook secret");
-      res.status(401).send();
-
-      return;
-    }
+    if (answered401UnlessKhenEtfiSyncSecretMatches(req, res)) return;
 
     const parsedEvent = hasuraTableEvent.safeParse(req.body);
 
