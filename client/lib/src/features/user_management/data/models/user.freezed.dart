@@ -52,10 +52,6 @@ mixin _$User {
             (identical(other.preferences, _this.preferences) ||
                 other.preferences == _this.preferences) &&
             const DeepCollectionEquality().equals(
-              other.fcmTokens,
-              _this.fcmTokens,
-            ) &&
-            const DeepCollectionEquality().equals(
               other.servicesHistory,
               _this.servicesHistory,
             ) &&
@@ -96,7 +92,6 @@ mixin _$User {
       _this.lastEdit,
       _this.person,
       _this.preferences,
-      const DeepCollectionEquality().hash(_this.fcmTokens),
       const DeepCollectionEquality().hash(_this.servicesHistory),
       const DeepCollectionEquality().hash(_this.classesHistory),
       const DeepCollectionEquality().hash(_this.groupsHistory),
@@ -109,7 +104,7 @@ mixin _$User {
   @override
   String toString() {
     final _this = this as User;
-    return 'User(uid: ${_this.uid}, name: ${_this.name}, email: ${_this.email}, photoUpdatedAt: ${_this.photoUpdatedAt}, blurhash: ${_this.blurhash}, adminOn: ${_this.adminOn}, permissions: ${_this.permissions}, authId: ${_this.authId}, lastEdit: ${_this.lastEdit}, person: ${_this.person}, preferences: ${_this.preferences}, fcmTokens: ${_this.fcmTokens}, servicesHistory: ${_this.servicesHistory}, classesHistory: ${_this.classesHistory}, groupsHistory: ${_this.groupsHistory}, invitation: ${_this.invitation}, currentUserCanManageThisUser: ${_this.currentUserCanManageThisUser}, userType: ${_this.userType})';
+    return 'User(uid: ${_this.uid}, name: ${_this.name}, email: ${_this.email}, photoUpdatedAt: ${_this.photoUpdatedAt}, blurhash: ${_this.blurhash}, adminOn: ${_this.adminOn}, permissions: ${_this.permissions}, authId: ${_this.authId}, lastEdit: ${_this.lastEdit}, person: ${_this.person}, preferences: ${_this.preferences}, servicesHistory: ${_this.servicesHistory}, classesHistory: ${_this.classesHistory}, groupsHistory: ${_this.groupsHistory}, invitation: ${_this.invitation}, currentUserCanManageThisUser: ${_this.currentUserCanManageThisUser}, userType: ${_this.userType})';
   }
 }
 
@@ -122,7 +117,6 @@ abstract mixin class $UserCopyWith<$Res> {
     String uid,
     String name,
     PermissionsSet permissions,
-    List<FcmToken> fcmTokens,
     bool currentUserCanManageThisUser,
     UserType userType,
     String? email,
@@ -160,7 +154,6 @@ class _$UserCopyWithImpl<$Res> implements $UserCopyWith<$Res> {
     Object? uid = null,
     Object? name = null,
     Object? permissions = null,
-    Object? fcmTokens = null,
     Object? currentUserCanManageThisUser = null,
     Object? userType = null,
     Object? email = freezed,
@@ -190,10 +183,6 @@ class _$UserCopyWithImpl<$Res> implements $UserCopyWith<$Res> {
             ? _self.permissions
             : permissions // ignore: cast_nullable_to_non_nullable
                   as PermissionsSet,
-        fcmTokens: null == fcmTokens
-            ? _self.fcmTokens
-            : fcmTokens // ignore: cast_nullable_to_non_nullable
-                  as List<FcmToken>,
         currentUserCanManageThisUser: null == currentUserCanManageThisUser
             ? _self.currentUserCanManageThisUser
             : currentUserCanManageThisUser // ignore: cast_nullable_to_non_nullable

@@ -16,9 +16,7 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
       "the user kinds `User.user_type` names; master grants no role access to the table"
   }
 
-  @columns_not_ported_yet %{
-    {"public", "users_fcm_tokens"} => ~w(kind owner_session_started_at)
-  }
+  @columns_not_ported_yet %{}
 
   test "every column of a mapped relation is an attribute" do
     for resource <- ResourceCatalog.resources() do

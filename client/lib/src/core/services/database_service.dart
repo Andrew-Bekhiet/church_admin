@@ -41,7 +41,7 @@ class DatabaseService {
   late final invitations = InvitationsDAO(db: this);
   late final userPreferences = UserPreferencesDAO(db: this);
   late final dataChecks = DataChecksDAO(db: this);
-  late final fcmTokens = FcmTokensDAO(db: this);
+  late final firebaseInstallations = FirebaseInstallationsDAO(db: this);
   late final accounts = AccountsDAO(db: this);
   late final fingerprintIds = FingerprintIdsDAO(db: this);
   late final fingerprintSyncStatus = FingerprintSyncStatusDAO(db: this);

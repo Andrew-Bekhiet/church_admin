@@ -1,0 +1,3 @@
+mutation registerFirebaseInstallation($input: RegisterFirebaseInstallationInput!) {
+  registerFirebaseInstallation(input: $input)
+}

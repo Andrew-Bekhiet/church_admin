@@ -6,7 +6,7 @@ defmodule ChurchAdmin.Google.MessagingTest do
   alias ChurchAdmin.Google.Messaging.Message
 
   @message %Message{
-    token: "device-token",
+    target: {:registration_token, "device-token"},
     title: "تنبيه صيانة",
     body: "فشلت عملية ترحيل السنة الدراسية، يرجى المراجعة",
     data: %{"code" => "studyYearRollFailed", "seasonYear" => "2026"}
@@ -54,16 +54,52 @@ defmodule ChurchAdmin.Google.MessagingTest do
                {:ok, "projects/church-admin-test/messages/0:1"}
     end
 
-    test "reports an UNREGISTERED token so the caller can prune it" do
-      stub(&fcm_error(&1, 404, "NOT_FOUND", "UNREGISTERED"))
+    test "posts a message to an installation id as fid" do
+      stub(fn conn ->
+        assert %{"fid" => "installation-id"} = message = conn.body_params["message"]
+        refute Map.has_key?(message, "token")
 
-      assert Messaging.Http.send_message(@message) == {:error, :unregistered}
+        Req.Test.json(conn, %{"name" => "projects/church-admin-test/messages/0:2"})
+      end)
+
+      assert {:ok, _name} =
+               Messaging.Http.send_message(%{
+                 @message
+                 | target: {:installation_id, "installation-id"}
+               })
     end
 
-    test "reports a bare 404 as an unregistered token" do
+    test "reports an UNREGISTERED registration token so the caller can prune it" do
+      stub(&fcm_error(&1, 404, "NOT_FOUND", "UNREGISTERED"))
+
+      assert Messaging.Http.send_message(@message) == {:error, :registration_token_not_registered}
+    end
+
+    test "reports an UNREGISTERED installation id so the caller can prune it" do
+      stub(&fcm_error(&1, 404, "NOT_FOUND", "UNREGISTERED"))
+
+      assert Messaging.Http.send_message(%{
+               @message
+               | target: {:installation_id, "installation-id"}
+             }) ==
+               {:error, :installation_id_not_registered}
+    end
+
+    test "reports a NOT_FOUND status without FCM details as not registered" do
+      stub(fn conn ->
+        conn
+        |> Plug.Conn.put_status(404)
+        |> Req.Test.json(%{"error" => %{"code" => 404, "status" => "NOT_FOUND"}})
+      end)
+
+      assert Messaging.Http.send_message(@message) == {:error, :registration_token_not_registered}
+    end
+
+    test "keeps a bare 404 without a Google error body as a failure, not as not registered" do
       stub(&Plug.Conn.send_resp(&1, 404, ""))
 
-      assert Messaging.Http.send_message(@message) == {:error, :unregistered}
+      assert {:error, %Error{api: :messaging, status: 404}} =
+               Messaging.Http.send_message(@message)
     end
 
     test "maps other failures to a typed error without raising" do
@@ -95,11 +131,23 @@ defmodule ChurchAdmin.Google.MessagingTest do
       assert_received {:fcm_message, @message}
     end
 
-    test "reports a token built as unregistered as unregistered" do
-      message = %{@message | token: Messaging.Local.unregistered_token("stale")}
+    test "reports a registration token built as unregistered as not registered" do
+      message = %{
+        @message
+        | target: {:registration_token, Messaging.Local.unregistered_token("stale")}
+      }
 
-      assert Messaging.send_message(message) == {:error, :unregistered}
+      assert Messaging.send_message(message) == {:error, :registration_token_not_registered}
       assert_received {:fcm_message, ^message}
+    end
+
+    test "reports an installation id built as unregistered as not registered" do
+      message = %{
+        @message
+        | target: {:installation_id, Messaging.Local.unregistered_token("stale")}
+      }
+
+      assert Messaging.send_message(message) == {:error, :installation_id_not_registered}
     end
   end
 end

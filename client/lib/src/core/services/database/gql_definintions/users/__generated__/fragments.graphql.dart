@@ -1,6 +1,5 @@
 import '../../areas/__generated__/fragments.graphql.dart';
 import '../../data_checks/__generated__/fragments.graphql.dart';
-import '../../fcm_tokens/__generated__/fragments.graphql.dart';
 import '../../gql/__generated__/fragments.graphql.dart';
 import '../../invitations/__generated__/fragments.graphql.dart';
 import '../../metadata/study_years/__generated__/fragments.graphql.dart';
@@ -686,7 +685,6 @@ class Fragment_UserDetails
     this.latestEdit,
     required this.scopeGrants,
     this.preferences,
-    required this.deviceTokens,
   });
 
   factory Fragment_UserDetails.fromJson(Map<String, dynamic> json) {
@@ -706,7 +704,6 @@ class Fragment_UserDetails
     final l$latestEdit = json['latestEdit'];
     final l$scopeGrants = json['scopeGrants'];
     final l$preferences = json['preferences'];
-    final l$deviceTokens = json['deviceTokens'];
     return Fragment_UserDetails(
       id: (l$id as String),
       uid: (l$uid as String),
@@ -752,11 +749,6 @@ class Fragment_UserDetails
           : Fragment_UserPreferences.fromJson(
               (l$preferences as Map<String, dynamic>),
             ),
-      deviceTokens: (l$deviceTokens as List<dynamic>)
-          .map(
-            (e) => Fragment_DeviceToken.fromJson((e as Map<String, dynamic>)),
-          )
-          .toList(),
     );
   }
 
@@ -791,8 +783,6 @@ class Fragment_UserDetails
   final List<Fragment_UserDetails_scopeGrants> scopeGrants;
 
   final Fragment_UserPreferences? preferences;
-
-  final List<Fragment_DeviceToken> deviceTokens;
 
   Map<String, dynamic> toJson() {
     final _resultData = <String, dynamic>{};
@@ -831,10 +821,6 @@ class Fragment_UserDetails
     _resultData['scopeGrants'] = l$scopeGrants.map((e) => e.toJson()).toList();
     final l$preferences = preferences;
     _resultData['preferences'] = l$preferences?.toJson();
-    final l$deviceTokens = deviceTokens;
-    _resultData['deviceTokens'] = l$deviceTokens
-        .map((e) => e.toJson())
-        .toList();
     return _resultData;
   }
 
@@ -856,7 +842,6 @@ class Fragment_UserDetails
     final l$latestEdit = latestEdit;
     final l$scopeGrants = scopeGrants;
     final l$preferences = preferences;
-    final l$deviceTokens = deviceTokens;
     return Object.hashAll([
       l$id,
       l$uid,
@@ -874,7 +859,6 @@ class Fragment_UserDetails
       l$latestEdit,
       Object.hashAll(l$scopeGrants.map((v) => v)),
       l$preferences,
-      Object.hashAll(l$deviceTokens.map((v) => v)),
     ]);
   }
 
@@ -981,18 +965,6 @@ class Fragment_UserDetails
     if (l$preferences != lOther$preferences) {
       return false;
     }
-    final l$deviceTokens = deviceTokens;
-    final lOther$deviceTokens = other.deviceTokens;
-    if (l$deviceTokens.length != lOther$deviceTokens.length) {
-      return false;
-    }
-    for (int i = 0; i < l$deviceTokens.length; i++) {
-      final l$deviceTokens$entry = l$deviceTokens[i];
-      final lOther$deviceTokens$entry = lOther$deviceTokens[i];
-      if (l$deviceTokens$entry != lOther$deviceTokens$entry) {
-        return false;
-      }
-    }
     return true;
   }
 }
@@ -1028,7 +1000,6 @@ abstract class CopyWith_Fragment_UserDetails<TRes> {
     Fragment_LatestEdit? latestEdit,
     List<Fragment_UserDetails_scopeGrants>? scopeGrants,
     Fragment_UserPreferences? preferences,
-    List<Fragment_DeviceToken>? deviceTokens,
   });
   CopyWith_Fragment_Invitation<TRes> get invitation;
   TRes permissions(
@@ -1054,12 +1025,6 @@ abstract class CopyWith_Fragment_UserDetails<TRes> {
     _fn,
   );
   CopyWith_Fragment_UserPreferences<TRes> get preferences;
-  TRes deviceTokens(
-    Iterable<Fragment_DeviceToken> Function(
-      Iterable<CopyWith_Fragment_DeviceToken<Fragment_DeviceToken>>,
-    )
-    _fn,
-  );
 }
 
 class _CopyWithImpl_Fragment_UserDetails<TRes>
@@ -1089,7 +1054,6 @@ class _CopyWithImpl_Fragment_UserDetails<TRes>
     Object? latestEdit = _undefined,
     Object? scopeGrants = _undefined,
     Object? preferences = _undefined,
-    Object? deviceTokens = _undefined,
   }) => _then(
     Fragment_UserDetails(
       id: id == _undefined || id == null ? _instance.id : (id as String),
@@ -1134,9 +1098,6 @@ class _CopyWithImpl_Fragment_UserDetails<TRes>
       preferences: preferences == _undefined
           ? _instance.preferences
           : (preferences as Fragment_UserPreferences?),
-      deviceTokens: deviceTokens == _undefined || deviceTokens == null
-          ? _instance.deviceTokens
-          : (deviceTokens as List<Fragment_DeviceToken>),
     ),
   );
 
@@ -1210,19 +1171,6 @@ class _CopyWithImpl_Fragment_UserDetails<TRes>
             (e) => call(preferences: e),
           );
   }
-
-  TRes deviceTokens(
-    Iterable<Fragment_DeviceToken> Function(
-      Iterable<CopyWith_Fragment_DeviceToken<Fragment_DeviceToken>>,
-    )
-    _fn,
-  ) => call(
-    deviceTokens: _fn(
-      _instance.deviceTokens.map(
-        (e) => CopyWith_Fragment_DeviceToken(e, (i) => i),
-      ),
-    ).toList(),
-  );
 }
 
 class _CopyWithStubImpl_Fragment_UserDetails<TRes>
@@ -1248,7 +1196,6 @@ class _CopyWithStubImpl_Fragment_UserDetails<TRes>
     Fragment_LatestEdit? latestEdit,
     List<Fragment_UserDetails_scopeGrants>? scopeGrants,
     Fragment_UserPreferences? preferences,
-    List<Fragment_DeviceToken>? deviceTokens,
   }) => _res;
 
   CopyWith_Fragment_Invitation<TRes> get invitation =>
@@ -1266,8 +1213,6 @@ class _CopyWithStubImpl_Fragment_UserDetails<TRes>
 
   CopyWith_Fragment_UserPreferences<TRes> get preferences =>
       CopyWith_Fragment_UserPreferences.stub(_res);
-
-  deviceTokens(_fn) => _res;
 }
 
 const fragmentDefinitionUserDetails = FragmentDefinitionNode(
@@ -1329,27 +1274,6 @@ const fragmentDefinitionUserDetails = FragmentDefinitionNode(
         ),
       ),
       FieldNode(
-        name: NameNode(value: 'deviceTokens'),
-        alias: null,
-        arguments: [],
-        directives: [],
-        selectionSet: SelectionSetNode(
-          selections: [
-            FragmentSpreadNode(
-              name: NameNode(value: 'DeviceToken'),
-              directives: [],
-            ),
-            FieldNode(
-              name: NameNode(value: '__typename'),
-              alias: null,
-              arguments: [],
-              directives: [],
-              selectionSet: null,
-            ),
-          ],
-        ),
-      ),
-      FieldNode(
         name: NameNode(value: '__typename'),
         alias: null,
         arguments: [],
@@ -1376,7 +1300,6 @@ const documentNodeFragmentUserDetails = DocumentNode(
     fragmentDefinitionStudyYear,
     fragmentDefinitionUserScopeGroup,
     fragmentDefinitionUserPreferences,
-    fragmentDefinitionDeviceToken,
   ],
 );
 

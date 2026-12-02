@@ -5,6 +5,7 @@ defmodule ChurchAdminWeb.Graphql.AccountsMutationsTest do
     only: [user_with!: 0, user_with!: 1, stub_identity_toolkit: 0, permission_names: 1]
 
   alias ChurchAdmin.{Factory, FirebaseTokens}
+  alias ChurchAdmin.Accounts.DeviceToken
 
   defp run(conn, document, variables, claims) do
     token = claims |> FirebaseTokens.valid_claims() |> FirebaseTokens.unsigned()
@@ -114,5 +115,26 @@ defmodule ChurchAdminWeb.Graphql.AccountsMutationsTest do
       |> json_response(200)
 
     assert first_code(response) == "forbidden"
+  end
+
+  test "registerFirebaseInstallation records the installation id from the session the ID token started",
+       %{conn: conn} do
+    user = user_with!(["approved"])
+    auth_time = System.os_time(:second) - 600
+
+    response =
+      run(
+        conn,
+        "mutation { registerFirebaseInstallation(input: {installationId: \"fid-1\"}) }",
+        %{},
+        user |> as_user() |> Map.put("auth_time", auth_time)
+      )
+
+    assert response["data"]["registerFirebaseInstallation"] == true
+
+    assert [%DeviceToken{kind: :installation_id, owner_session_started_at: session_started_at}] =
+             Ash.read!(DeviceToken, authorize?: false, page: false)
+
+    assert DateTime.to_unix(session_started_at) == auth_time
   end
 end

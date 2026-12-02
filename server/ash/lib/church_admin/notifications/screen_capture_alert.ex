@@ -2,10 +2,10 @@ defmodule ChurchAdmin.Notifications.ScreenCaptureAlert do
   @moduledoc """
   Tells the holders of `screenCaptureNotifications` over FCM that a user took
   a screenshot or recorded the screen (args: `attempt_id`), with the text and
-  data the Firebase function `notifyScreenCaptureAttempt` sent. Tokens FCM
-  reports unregistered are deleted. A per-token delivery failure is logged and
-  the job still succeeds: a retry would send the alert again to everyone who
-  already got it. Only a failure reading the attempt or its tokens fails the
+  data the Firebase function `notifyScreenCaptureAttempt` sent. Push targets
+  FCM reports not registered are deleted. A per-target delivery failure is
+  logged and the job still succeeds: a retry would send the alert again to
+  everyone who already got it. Only a failure reading the attempt or its targets fails the
   job.
   """
 
@@ -33,14 +33,14 @@ defmodule ChurchAdmin.Notifications.ScreenCaptureAlert do
   end
 
   defp alert(%ScreenCaptureAttempt{} = attempt) do
-    case PermissionHolderAlert.tokens_of_holders(@permission) do
+    case PermissionHolderAlert.targets_of_holders(@permission) do
       [] ->
         :ok
 
-      tokens ->
+      targets ->
         user_name = user_name(attempt.uid)
 
-        tokens
+        targets
         |> PermissionHolderAlert.deliver_each(&alert_message(attempt, user_name, &1))
         |> log_delivery_failures(attempt)
     end
@@ -53,9 +53,9 @@ defmodule ChurchAdmin.Notifications.ScreenCaptureAlert do
     end
   end
 
-  defp alert_message(%ScreenCaptureAttempt{} = attempt, user_name, token) do
+  defp alert_message(%ScreenCaptureAttempt{} = attempt, user_name, target) do
     %Message{
-      token: token,
+      target: target,
       title: @title,
       body: body(attempt.capture_kind, user_name),
       data: %{

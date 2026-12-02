@@ -79,7 +79,6 @@ abstract final class UserFixtures {
       },
       updatedAt: editedAt,
     ),
-    fcmTokens: [FcmToken(uid: 'user-1', token: 'token-1', createdAt: editedAt)],
   );
 
   static const User marina = User(

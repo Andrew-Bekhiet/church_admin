@@ -38,6 +38,7 @@ defmodule ChurchAdmin.Errors.Codes do
     export/forbidden
     person-type/order-taken
     fingerprint/employee-code-taken fingerprint/employee-code-invalid
+    push/invalid-installation-id push/installation-registration-failed
   )
 
   @lifecycle_codes for resource <- @resources_with_lifecycle_codes,

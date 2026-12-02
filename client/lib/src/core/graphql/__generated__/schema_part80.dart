@@ -1,43 +1,47 @@
 // Part 80 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_RegisterFcmTokenInput<TRes> {
-  factory CopyWith_Input_RegisterFcmTokenInput(
-    Input_RegisterFcmTokenInput instance,
-    TRes Function(Input_RegisterFcmTokenInput) then,
-  ) = _CopyWithImpl_Input_RegisterFcmTokenInput;
+abstract class CopyWith_Input_RegisterFirebaseInstallationInput<TRes> {
+  factory CopyWith_Input_RegisterFirebaseInstallationInput(
+    Input_RegisterFirebaseInstallationInput instance,
+    TRes Function(Input_RegisterFirebaseInstallationInput) then,
+  ) = _CopyWithImpl_Input_RegisterFirebaseInstallationInput;
 
-  factory CopyWith_Input_RegisterFcmTokenInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_RegisterFcmTokenInput;
+  factory CopyWith_Input_RegisterFirebaseInstallationInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_RegisterFirebaseInstallationInput;
 
-  TRes call({String? token});
+  TRes call({String? installationId});
 }
 
-class _CopyWithImpl_Input_RegisterFcmTokenInput<TRes>
-    implements CopyWith_Input_RegisterFcmTokenInput<TRes> {
-  _CopyWithImpl_Input_RegisterFcmTokenInput(this._instance, this._then);
+class _CopyWithImpl_Input_RegisterFirebaseInstallationInput<TRes>
+    implements CopyWith_Input_RegisterFirebaseInstallationInput<TRes> {
+  _CopyWithImpl_Input_RegisterFirebaseInstallationInput(
+    this._instance,
+    this._then,
+  );
 
-  final Input_RegisterFcmTokenInput _instance;
+  final Input_RegisterFirebaseInstallationInput _instance;
 
-  final TRes Function(Input_RegisterFcmTokenInput) _then;
+  final TRes Function(Input_RegisterFirebaseInstallationInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? token = _undefined}) => _then(
-    Input_RegisterFcmTokenInput._({
+  TRes call({Object? installationId = _undefined}) => _then(
+    Input_RegisterFirebaseInstallationInput._({
       ..._instance._$data,
-      if (token != _undefined && token != null) 'token': (token as String),
+      if (installationId != _undefined && installationId != null)
+        'installationId': (installationId as String),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_RegisterFcmTokenInput<TRes>
-    implements CopyWith_Input_RegisterFcmTokenInput<TRes> {
-  _CopyWithStubImpl_Input_RegisterFcmTokenInput(this._res);
+class _CopyWithStubImpl_Input_RegisterFirebaseInstallationInput<TRes>
+    implements CopyWith_Input_RegisterFirebaseInstallationInput<TRes> {
+  _CopyWithStubImpl_Input_RegisterFirebaseInstallationInput(this._res);
 
   TRes _res;
 
-  call({String? token}) => _res;
+  call({String? installationId}) => _res;
 }
 
 class Input_DeviceTokenFilterCreatedAt {

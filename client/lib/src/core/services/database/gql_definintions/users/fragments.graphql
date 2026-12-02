@@ -23,9 +23,6 @@ fragment UserDetails on User {
   preferences {
     ...UserPreferences
   }
-  deviceTokens {
-    ...DeviceToken
-  }
 }
 
 fragment UserAdminScopes on User {

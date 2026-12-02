@@ -166,11 +166,6 @@ User _$UserFromJson(Map json) => User(
   permissions: json['permissions'] == null
       ? const PermissionsSet.empty()
       : permissionsSetFromJson(json['permissions']),
-  fcmTokens:
-      (json['deviceTokens'] as List<dynamic>?)
-          ?.map((e) => FcmToken.fromJson(Map<String, Object?>.from(e as Map)))
-          .toList() ??
-      [],
   currentUserCanManageThisUser:
       json['currentUserCanManageThisUser'] as bool? ?? false,
   userType:
@@ -232,7 +227,6 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'latestEdit': instance.lastEdit?.toJson(),
   'person': instance.person?.toJson(),
   'preferences': instance.preferences?.toJson(),
-  'deviceTokens': instance.fcmTokens.map((e) => e.toJson()).toList(),
   'servicesHistory': instance.servicesHistory?.map((e) => e.toJson()).toList(),
   'classesHistory': instance.classesHistory?.map((e) => e.toJson()).toList(),
   'groupsHistory': instance.groupsHistory?.map((e) => e.toJson()).toList(),

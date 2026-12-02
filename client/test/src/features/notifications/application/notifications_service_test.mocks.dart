@@ -146,8 +146,9 @@ class _FakeDataChecksDAO_18 extends _i1.SmartFake implements _i4.DataChecksDAO {
     : super(parent, parentInvocation);
 }
 
-class _FakeFcmTokensDAO_19 extends _i1.SmartFake implements _i4.FcmTokensDAO {
-  _FakeFcmTokensDAO_19(Object parent, Invocation parentInvocation)
+class _FakeFirebaseInstallationsDAO_19 extends _i1.SmartFake
+    implements _i4.FirebaseInstallationsDAO {
+  _FakeFirebaseInstallationsDAO_19(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -204,66 +205,61 @@ class _FakeReleasesDAO_29 extends _i1.SmartFake implements _i4.ReleasesDAO {
     : super(parent, parentInvocation);
 }
 
-class _FakeFcmToken_30 extends _i1.SmartFake implements _i4.FcmToken {
-  _FakeFcmToken_30(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeNotificationSetting_31 extends _i1.SmartFake
+class _FakeNotificationSetting_30 extends _i1.SmartFake
     implements _i4.NotificationSetting {
-  _FakeNotificationSetting_31(Object parent, Invocation parentInvocation)
+  _FakeNotificationSetting_30(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFile_32 extends _i1.SmartFake implements _i5.File {
-  _FakeFile_32(Object parent, Invocation parentInvocation)
+class _FakeFile_31 extends _i1.SmartFake implements _i5.File {
+  _FakeFile_31(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFileInfo_33 extends _i1.SmartFake implements _i6.FileInfo {
-  _FakeFileInfo_33(Object parent, Invocation parentInvocation)
+class _FakeFileInfo_32 extends _i1.SmartFake implements _i6.FileInfo {
+  _FakeFileInfo_32(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFileSystem_34 extends _i1.SmartFake implements _i5.FileSystem {
-  _FakeFileSystem_34(Object parent, Invocation parentInvocation)
+class _FakeFileSystem_33 extends _i1.SmartFake implements _i5.FileSystem {
+  _FakeFileSystem_33(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDirectory_35 extends _i1.SmartFake implements _i5.Directory {
-  _FakeDirectory_35(Object parent, Invocation parentInvocation)
+class _FakeDirectory_34 extends _i1.SmartFake implements _i5.Directory {
+  _FakeDirectory_34(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUri_36 extends _i1.SmartFake implements Uri {
-  _FakeUri_36(Object parent, Invocation parentInvocation)
+class _FakeUri_35 extends _i1.SmartFake implements Uri {
+  _FakeUri_35(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFileSystemEntity_37 extends _i1.SmartFake
+class _FakeFileSystemEntity_36 extends _i1.SmartFake
     implements _i5.FileSystemEntity {
-  _FakeFileSystemEntity_37(Object parent, Invocation parentInvocation)
+  _FakeFileSystemEntity_36(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFileStat_38 extends _i1.SmartFake implements _i7.FileStat {
-  _FakeFileStat_38(Object parent, Invocation parentInvocation)
+class _FakeFileStat_37 extends _i1.SmartFake implements _i7.FileStat {
+  _FakeFileStat_37(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDateTime_39 extends _i1.SmartFake implements DateTime {
-  _FakeDateTime_39(Object parent, Invocation parentInvocation)
+class _FakeDateTime_38 extends _i1.SmartFake implements DateTime {
+  _FakeDateTime_38(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeRandomAccessFile_40 extends _i1.SmartFake
+class _FakeRandomAccessFile_39 extends _i1.SmartFake
     implements _i7.RandomAccessFile {
-  _FakeRandomAccessFile_40(Object parent, Invocation parentInvocation)
+  _FakeRandomAccessFile_39(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeIOSink_41 extends _i1.SmartFake implements _i7.IOSink {
-  _FakeIOSink_41(Object parent, Invocation parentInvocation)
+class _FakeIOSink_40 extends _i1.SmartFake implements _i7.IOSink {
+  _FakeIOSink_40(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -1163,14 +1159,17 @@ class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
   ) as _i4.DataChecksDAO);
 
   @override
-  _i4.FcmTokensDAO get fcmTokens => (super.noSuchMethod(
-    Invocation.getter(#fcmTokens),
-    returnValue: _FakeFcmTokensDAO_19(this, Invocation.getter(#fcmTokens)),
-    returnValueForMissingStub: _FakeFcmTokensDAO_19(
+  _i4.FirebaseInstallationsDAO get firebaseInstallations => (super.noSuchMethod(
+    Invocation.getter(#firebaseInstallations),
+    returnValue: _FakeFirebaseInstallationsDAO_19(
       this,
-      Invocation.getter(#fcmTokens),
+      Invocation.getter(#firebaseInstallations),
     ),
-  ) as _i4.FcmTokensDAO);
+    returnValueForMissingStub: _FakeFirebaseInstallationsDAO_19(
+      this,
+      Invocation.getter(#firebaseInstallations),
+    ),
+  ) as _i4.FirebaseInstallationsDAO);
 
   @override
   _i4.AccountsDAO get accounts => (super.noSuchMethod(
@@ -1290,42 +1289,6 @@ class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
       ) as Map<Type, _i4.DAOBase<_i4.ViewableWithID>>);
 }
 
-/// A class which mocks [FcmTokensDAO].
-///
-/// See the documentation for Mockito's code generation for more information.
-class MockFcmTokensDAO extends _i1.Mock implements _i4.FcmTokensDAO {
-  @override
-  _i4.DBGraphQLClient get graphQLClient => (super.noSuchMethod(
-    Invocation.getter(#graphQLClient),
-    returnValue: _FakeDBGraphQLClient_2(
-      this,
-      Invocation.getter(#graphQLClient),
-    ),
-    returnValueForMissingStub: _FakeDBGraphQLClient_2(
-      this,
-      Invocation.getter(#graphQLClient),
-    ),
-  ) as _i4.DBGraphQLClient);
-
-  @override
-  _i9.Future<_i4.FcmToken> registerToken({required String? token}) =>
-      (super.noSuchMethod(
-        Invocation.method(#registerToken, [], {#token: token}),
-        returnValue: _i9.Future<_i4.FcmToken>.value(
-          _FakeFcmToken_30(
-            this,
-            Invocation.method(#registerToken, [], {#token: token}),
-          ),
-        ),
-        returnValueForMissingStub: _i9.Future<_i4.FcmToken>.value(
-          _FakeFcmToken_30(
-            this,
-            Invocation.method(#registerToken, [], {#token: token}),
-          ),
-        ),
-      ) as _i9.Future<_i4.FcmToken>);
-}
-
 /// A class which mocks [InitializationService].
 ///
 /// See the documentation for Mockito's code generation for more information.
@@ -1383,11 +1346,11 @@ class MockNotificationsSettingsStorage extends _i1.Mock
   @override
   _i4.NotificationSetting get birthDayTimeSetting => (super.noSuchMethod(
     Invocation.getter(#birthDayTimeSetting),
-    returnValue: _FakeNotificationSetting_31(
+    returnValue: _FakeNotificationSetting_30(
       this,
       Invocation.getter(#birthDayTimeSetting),
     ),
-    returnValueForMissingStub: _FakeNotificationSetting_31(
+    returnValueForMissingStub: _FakeNotificationSetting_30(
       this,
       Invocation.getter(#birthDayTimeSetting),
     ),
@@ -1396,11 +1359,11 @@ class MockNotificationsSettingsStorage extends _i1.Mock
   @override
   _i4.NotificationSetting get kodasTimeSetting => (super.noSuchMethod(
     Invocation.getter(#kodasTimeSetting),
-    returnValue: _FakeNotificationSetting_31(
+    returnValue: _FakeNotificationSetting_30(
       this,
       Invocation.getter(#kodasTimeSetting),
     ),
-    returnValueForMissingStub: _FakeNotificationSetting_31(
+    returnValueForMissingStub: _FakeNotificationSetting_30(
       this,
       Invocation.getter(#kodasTimeSetting),
     ),
@@ -1409,11 +1372,11 @@ class MockNotificationsSettingsStorage extends _i1.Mock
   @override
   _i4.NotificationSetting get attendanceTimeSetting => (super.noSuchMethod(
     Invocation.getter(#attendanceTimeSetting),
-    returnValue: _FakeNotificationSetting_31(
+    returnValue: _FakeNotificationSetting_30(
       this,
       Invocation.getter(#attendanceTimeSetting),
     ),
-    returnValueForMissingStub: _FakeNotificationSetting_31(
+    returnValueForMissingStub: _FakeNotificationSetting_30(
       this,
       Invocation.getter(#attendanceTimeSetting),
     ),
@@ -1422,11 +1385,11 @@ class MockNotificationsSettingsStorage extends _i1.Mock
   @override
   _i4.NotificationSetting get confessionTimeSetting => (super.noSuchMethod(
     Invocation.getter(#confessionTimeSetting),
-    returnValue: _FakeNotificationSetting_31(
+    returnValue: _FakeNotificationSetting_30(
       this,
       Invocation.getter(#confessionTimeSetting),
     ),
-    returnValueForMissingStub: _FakeNotificationSetting_31(
+    returnValueForMissingStub: _FakeNotificationSetting_30(
       this,
       Invocation.getter(#confessionTimeSetting),
     ),
@@ -1570,16 +1533,6 @@ class MockNotificationsService extends _i1.Mock
   ) as _i9.Future<void>);
 
   @override
-  _i9.Future<bool> registerFCMTokenAndListenForChanges({String? cachedToken}) =>
-      (super.noSuchMethod(
-        Invocation.method(#registerFCMTokenAndListenForChanges, [], {
-          #cachedToken: cachedToken,
-        }),
-        returnValue: _i9.Future<bool>.value(false),
-        returnValueForMissingStub: _i9.Future<bool>.value(false),
-      ) as _i9.Future<bool>);
-
-  @override
   _i9.Future<bool> requestNotificationsPermission() => (super.noSuchMethod(
     Invocation.method(#requestNotificationsPermission, []),
     returnValue: _i9.Future<bool>.value(false),
@@ -1663,7 +1616,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i15.BaseCacheManager {
   }) => (super.noSuchMethod(
     Invocation.method(#getSingleFile, [url], {#key: key, #headers: headers}),
     returnValue: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(
           #getSingleFile,
@@ -1673,7 +1626,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i15.BaseCacheManager {
       ),
     ),
     returnValueForMissingStub: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(
           #getSingleFile,
@@ -1724,7 +1677,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i15.BaseCacheManager {
       {#key: key, #authHeaders: authHeaders, #force: force},
     ),
     returnValue: _i9.Future<_i6.FileInfo>.value(
-      _FakeFileInfo_33(
+      _FakeFileInfo_32(
         this,
         Invocation.method(
           #downloadFile,
@@ -1734,7 +1687,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i15.BaseCacheManager {
       ),
     ),
     returnValueForMissingStub: _i9.Future<_i6.FileInfo>.value(
-      _FakeFileInfo_33(
+      _FakeFileInfo_32(
         this,
         Invocation.method(
           #downloadFile,
@@ -1782,7 +1735,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i15.BaseCacheManager {
       {#key: key, #eTag: eTag, #maxAge: maxAge, #fileExtension: fileExtension},
     ),
     returnValue: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(
           #putFile,
@@ -1797,7 +1750,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i15.BaseCacheManager {
       ),
     ),
     returnValueForMissingStub: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(
           #putFile,
@@ -1828,7 +1781,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i15.BaseCacheManager {
       {#key: key, #eTag: eTag, #maxAge: maxAge, #fileExtension: fileExtension},
     ),
     returnValue: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(
           #putFileStream,
@@ -1843,7 +1796,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i15.BaseCacheManager {
       ),
     ),
     returnValueForMissingStub: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(
           #putFileStream,
@@ -1888,15 +1841,15 @@ class MockFile extends _i1.Mock implements _i5.File {
   @override
   _i5.File get absolute => (super.noSuchMethod(
     Invocation.getter(#absolute),
-    returnValue: _FakeFile_32(this, Invocation.getter(#absolute)),
-    returnValueForMissingStub: _FakeFile_32(this, Invocation.getter(#absolute)),
+    returnValue: _FakeFile_31(this, Invocation.getter(#absolute)),
+    returnValueForMissingStub: _FakeFile_31(this, Invocation.getter(#absolute)),
   ) as _i5.File);
 
   @override
   _i5.FileSystem get fileSystem => (super.noSuchMethod(
     Invocation.getter(#fileSystem),
-    returnValue: _FakeFileSystem_34(this, Invocation.getter(#fileSystem)),
-    returnValueForMissingStub: _FakeFileSystem_34(
+    returnValue: _FakeFileSystem_33(this, Invocation.getter(#fileSystem)),
+    returnValueForMissingStub: _FakeFileSystem_33(
       this,
       Invocation.getter(#fileSystem),
     ),
@@ -1925,8 +1878,8 @@ class MockFile extends _i1.Mock implements _i5.File {
   @override
   _i5.Directory get parent => (super.noSuchMethod(
     Invocation.getter(#parent),
-    returnValue: _FakeDirectory_35(this, Invocation.getter(#parent)),
-    returnValueForMissingStub: _FakeDirectory_35(
+    returnValue: _FakeDirectory_34(this, Invocation.getter(#parent)),
+    returnValueForMissingStub: _FakeDirectory_34(
       this,
       Invocation.getter(#parent),
     ),
@@ -1945,8 +1898,8 @@ class MockFile extends _i1.Mock implements _i5.File {
   @override
   Uri get uri => (super.noSuchMethod(
     Invocation.getter(#uri),
-    returnValue: _FakeUri_36(this, Invocation.getter(#uri)),
-    returnValueForMissingStub: _FakeUri_36(this, Invocation.getter(#uri)),
+    returnValue: _FakeUri_35(this, Invocation.getter(#uri)),
+    returnValueForMissingStub: _FakeUri_35(this, Invocation.getter(#uri)),
   ) as Uri);
 
   @override
@@ -1966,7 +1919,7 @@ class MockFile extends _i1.Mock implements _i5.File {
       #exclusive: exclusive,
     }),
     returnValue: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(#create, [], {
           #recursive: recursive,
@@ -1975,7 +1928,7 @@ class MockFile extends _i1.Mock implements _i5.File {
       ),
     ),
     returnValueForMissingStub: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(#create, [], {
           #recursive: recursive,
@@ -1989,18 +1942,18 @@ class MockFile extends _i1.Mock implements _i5.File {
   _i9.Future<_i5.File> rename(String? newPath) => (super.noSuchMethod(
     Invocation.method(#rename, [newPath]),
     returnValue: _i9.Future<_i5.File>.value(
-      _FakeFile_32(this, Invocation.method(#rename, [newPath])),
+      _FakeFile_31(this, Invocation.method(#rename, [newPath])),
     ),
     returnValueForMissingStub: _i9.Future<_i5.File>.value(
-      _FakeFile_32(this, Invocation.method(#rename, [newPath])),
+      _FakeFile_31(this, Invocation.method(#rename, [newPath])),
     ),
   ) as _i9.Future<_i5.File>);
 
   @override
   _i5.File renameSync(String? newPath) => (super.noSuchMethod(
     Invocation.method(#renameSync, [newPath]),
-    returnValue: _FakeFile_32(this, Invocation.method(#renameSync, [newPath])),
-    returnValueForMissingStub: _FakeFile_32(
+    returnValue: _FakeFile_31(this, Invocation.method(#renameSync, [newPath])),
+    returnValueForMissingStub: _FakeFile_31(
       this,
       Invocation.method(#renameSync, [newPath]),
     ),
@@ -2010,18 +1963,18 @@ class MockFile extends _i1.Mock implements _i5.File {
   _i9.Future<_i5.File> copy(String? newPath) => (super.noSuchMethod(
     Invocation.method(#copy, [newPath]),
     returnValue: _i9.Future<_i5.File>.value(
-      _FakeFile_32(this, Invocation.method(#copy, [newPath])),
+      _FakeFile_31(this, Invocation.method(#copy, [newPath])),
     ),
     returnValueForMissingStub: _i9.Future<_i5.File>.value(
-      _FakeFile_32(this, Invocation.method(#copy, [newPath])),
+      _FakeFile_31(this, Invocation.method(#copy, [newPath])),
     ),
   ) as _i9.Future<_i5.File>);
 
   @override
   _i5.File copySync(String? newPath) => (super.noSuchMethod(
     Invocation.method(#copySync, [newPath]),
-    returnValue: _FakeFile_32(this, Invocation.method(#copySync, [newPath])),
-    returnValueForMissingStub: _FakeFile_32(
+    returnValue: _FakeFile_31(this, Invocation.method(#copySync, [newPath])),
+    returnValueForMissingStub: _FakeFile_31(
       this,
       Invocation.method(#copySync, [newPath]),
     ),
@@ -2035,13 +1988,13 @@ class MockFile extends _i1.Mock implements _i5.File {
   }) => (super.noSuchMethod(
     Invocation.method(#writeAsBytes, [bytes], {#mode: mode, #flush: flush}),
     returnValue: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(#writeAsBytes, [bytes], {#mode: mode, #flush: flush}),
       ),
     ),
     returnValueForMissingStub: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(#writeAsBytes, [bytes], {#mode: mode, #flush: flush}),
       ),
@@ -2061,7 +2014,7 @@ class MockFile extends _i1.Mock implements _i5.File {
       {#mode: mode, #encoding: encoding, #flush: flush},
     ),
     returnValue: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(
           #writeAsString,
@@ -2071,7 +2024,7 @@ class MockFile extends _i1.Mock implements _i5.File {
       ),
     ),
     returnValueForMissingStub: _i9.Future<_i5.File>.value(
-      _FakeFile_32(
+      _FakeFile_31(
         this,
         Invocation.method(
           #writeAsString,
@@ -2087,13 +2040,13 @@ class MockFile extends _i1.Mock implements _i5.File {
       (super.noSuchMethod(
         Invocation.method(#delete, [], {#recursive: recursive}),
         returnValue: _i9.Future<_i5.FileSystemEntity>.value(
-          _FakeFileSystemEntity_37(
+          _FakeFileSystemEntity_36(
             this,
             Invocation.method(#delete, [], {#recursive: recursive}),
           ),
         ),
         returnValueForMissingStub: _i9.Future<_i5.FileSystemEntity>.value(
-          _FakeFileSystemEntity_37(
+          _FakeFileSystemEntity_36(
             this,
             Invocation.method(#delete, [], {#recursive: recursive}),
           ),
@@ -2148,18 +2101,18 @@ class MockFile extends _i1.Mock implements _i5.File {
   _i9.Future<_i7.FileStat> stat() => (super.noSuchMethod(
     Invocation.method(#stat, []),
     returnValue: _i9.Future<_i7.FileStat>.value(
-      _FakeFileStat_38(this, Invocation.method(#stat, [])),
+      _FakeFileStat_37(this, Invocation.method(#stat, [])),
     ),
     returnValueForMissingStub: _i9.Future<_i7.FileStat>.value(
-      _FakeFileStat_38(this, Invocation.method(#stat, [])),
+      _FakeFileStat_37(this, Invocation.method(#stat, [])),
     ),
   ) as _i9.Future<_i7.FileStat>);
 
   @override
   _i7.FileStat statSync() => (super.noSuchMethod(
     Invocation.method(#statSync, []),
-    returnValue: _FakeFileStat_38(this, Invocation.method(#statSync, [])),
-    returnValueForMissingStub: _FakeFileStat_38(
+    returnValue: _FakeFileStat_37(this, Invocation.method(#statSync, [])),
+    returnValueForMissingStub: _FakeFileStat_37(
       this,
       Invocation.method(#statSync, []),
     ),
@@ -2209,21 +2162,21 @@ class MockFile extends _i1.Mock implements _i5.File {
   _i9.Future<DateTime> lastAccessed() => (super.noSuchMethod(
     Invocation.method(#lastAccessed, []),
     returnValue: _i9.Future<DateTime>.value(
-      _FakeDateTime_39(this, Invocation.method(#lastAccessed, [])),
+      _FakeDateTime_38(this, Invocation.method(#lastAccessed, [])),
     ),
     returnValueForMissingStub: _i9.Future<DateTime>.value(
-      _FakeDateTime_39(this, Invocation.method(#lastAccessed, [])),
+      _FakeDateTime_38(this, Invocation.method(#lastAccessed, [])),
     ),
   ) as _i9.Future<DateTime>);
 
   @override
   DateTime lastAccessedSync() => (super.noSuchMethod(
     Invocation.method(#lastAccessedSync, []),
-    returnValue: _FakeDateTime_39(
+    returnValue: _FakeDateTime_38(
       this,
       Invocation.method(#lastAccessedSync, []),
     ),
-    returnValueForMissingStub: _FakeDateTime_39(
+    returnValueForMissingStub: _FakeDateTime_38(
       this,
       Invocation.method(#lastAccessedSync, []),
     ),
@@ -2246,21 +2199,21 @@ class MockFile extends _i1.Mock implements _i5.File {
   _i9.Future<DateTime> lastModified() => (super.noSuchMethod(
     Invocation.method(#lastModified, []),
     returnValue: _i9.Future<DateTime>.value(
-      _FakeDateTime_39(this, Invocation.method(#lastModified, [])),
+      _FakeDateTime_38(this, Invocation.method(#lastModified, [])),
     ),
     returnValueForMissingStub: _i9.Future<DateTime>.value(
-      _FakeDateTime_39(this, Invocation.method(#lastModified, [])),
+      _FakeDateTime_38(this, Invocation.method(#lastModified, [])),
     ),
   ) as _i9.Future<DateTime>);
 
   @override
   DateTime lastModifiedSync() => (super.noSuchMethod(
     Invocation.method(#lastModifiedSync, []),
-    returnValue: _FakeDateTime_39(
+    returnValue: _FakeDateTime_38(
       this,
       Invocation.method(#lastModifiedSync, []),
     ),
-    returnValueForMissingStub: _FakeDateTime_39(
+    returnValueForMissingStub: _FakeDateTime_38(
       this,
       Invocation.method(#lastModifiedSync, []),
     ),
@@ -2285,13 +2238,13 @@ class MockFile extends _i1.Mock implements _i5.File {
   }) => (super.noSuchMethod(
     Invocation.method(#open, [], {#mode: mode}),
     returnValue: _i9.Future<_i7.RandomAccessFile>.value(
-      _FakeRandomAccessFile_40(
+      _FakeRandomAccessFile_39(
         this,
         Invocation.method(#open, [], {#mode: mode}),
       ),
     ),
     returnValueForMissingStub: _i9.Future<_i7.RandomAccessFile>.value(
-      _FakeRandomAccessFile_40(
+      _FakeRandomAccessFile_39(
         this,
         Invocation.method(#open, [], {#mode: mode}),
       ),
@@ -2302,11 +2255,11 @@ class MockFile extends _i1.Mock implements _i5.File {
   _i7.RandomAccessFile openSync({_i7.FileMode? mode = _i7.FileMode.read}) =>
       (super.noSuchMethod(
         Invocation.method(#openSync, [], {#mode: mode}),
-        returnValue: _FakeRandomAccessFile_40(
+        returnValue: _FakeRandomAccessFile_39(
           this,
           Invocation.method(#openSync, [], {#mode: mode}),
         ),
-        returnValueForMissingStub: _FakeRandomAccessFile_40(
+        returnValueForMissingStub: _FakeRandomAccessFile_39(
           this,
           Invocation.method(#openSync, [], {#mode: mode}),
         ),
@@ -2325,11 +2278,11 @@ class MockFile extends _i1.Mock implements _i5.File {
     _i18.Encoding? encoding = const _i18.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#openWrite, [], {#mode: mode, #encoding: encoding}),
-    returnValue: _FakeIOSink_41(
+    returnValue: _FakeIOSink_40(
       this,
       Invocation.method(#openWrite, [], {#mode: mode, #encoding: encoding}),
     ),
-    returnValueForMissingStub: _FakeIOSink_41(
+    returnValueForMissingStub: _FakeIOSink_40(
       this,
       Invocation.method(#openWrite, [], {#mode: mode, #encoding: encoding}),
     ),

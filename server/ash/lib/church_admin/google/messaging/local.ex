@@ -3,18 +3,19 @@ defmodule ChurchAdmin.Google.Messaging.Local do
   Stands in for FCM in dev and test, which has no emulator. Every message is
   logged. With `local_delivery: :test_process` it is also sent as
   `{:fcm_message, message}` to the test process that (directly or through
-  `$callers`) made the call, and a token built by `unregistered_token/1` answers
-  `{:error, :unregistered}` so token pruning can be tested.
+  `$callers`) made the call, and a target whose token was built by
+  `unregistered_token/1` answers that it is not registered, so pruning can be
+  tested.
   """
 
   @behaviour ChurchAdmin.Google.Messaging
 
   require Logger
 
-  alias ChurchAdmin.Google.Config
+  alias ChurchAdmin.Google.{Config, Messaging}
   alias ChurchAdmin.Google.Messaging.Message
 
-  @unregistered_prefix "unregistered-fcm-token:"
+  @unregistered_prefix "unregistered-push-target:"
 
   @spec unregistered_token(String.t()) :: String.t()
   def unregistered_token(suffix), do: @unregistered_prefix <> suffix
@@ -32,8 +33,10 @@ defmodule ChurchAdmin.Google.Messaging.Local do
   defp deliver_to_test_process(message) do
     send(test_process(), {:fcm_message, message})
 
-    if String.starts_with?(message.token, @unregistered_prefix),
-      do: {:error, :unregistered},
+    {_kind, token} = message.target
+
+    if String.starts_with?(token, @unregistered_prefix),
+      do: {:error, Messaging.not_registered(message)},
       else: {:ok, local_message_name()}
   end
 
