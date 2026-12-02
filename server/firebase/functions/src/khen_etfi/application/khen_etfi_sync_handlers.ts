@@ -17,7 +17,8 @@ import {
   syncUserOfApprovalEvent,
   syncUsersOfUsersDataEvent,
 } from "./sync_user_to_khen_etfi";
-import { syncUsersRelinkedByPersonsEvent } from "./sync_users_relinked_by_persons_event";
+import { syncServantAssignmentOfUsersAdminOnEvent } from "./sync_servant_assignment_to_khen_etfi";
+import { syncUsersAndServantAssignmentsRelinkedByPersonsEvent } from "./sync_users_and_servant_assignments_relinked_by_persons_event";
 
 export type KhenEtfiSyncHandler = (
   event: HasuraTableEvent,
@@ -32,7 +33,7 @@ export const khenEtfiSyncHandlersBySourceTable: ReadonlyMap<
     "public.persons",
     [
       syncPersonsAffectedByPersonsEvent,
-      syncUsersRelinkedByPersonsEvent,
+      syncUsersAndServantAssignmentsRelinkedByPersonsEvent,
       syncClassMembershipsOfPersonsEvent,
     ],
   ],
@@ -47,4 +48,5 @@ export const khenEtfiSyncHandlersBySourceTable: ReadonlyMap<
   ["public.persons_groups", [syncMembershipsOfPersonsGroupsEvent]],
   ["auth.users_data", [syncUsersOfUsersDataEvent]],
   ["auth.users_permissions", [syncUserOfApprovalEvent]],
+  ["auth.users_admin_on", [syncServantAssignmentOfUsersAdminOnEvent]],
 ]);
