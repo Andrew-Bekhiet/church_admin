@@ -70,7 +70,7 @@ if (Test-Path $SecretsPath) {
 $newConfig = [ordered]@{
     biotimeBaseUrl = (Read-Setting 'BioTime address' $config.biotimeBaseUrl).TrimEnd('/')
     biotimeUsername = Read-Setting 'BioTime API username' $config.biotimeUsername
-    functionUrl = Read-Setting 'recordFingerprintPunches URL' $config.functionUrl
+    functionUrl = Read-Setting 'Ash endpoint URL (https://<ash host>/api/fingerprint/punches)' $config.functionUrl
 }
 $newSecrets = [ordered]@{
     biotimePassword = Read-SecretSetting 'BioTime API password' $secrets.biotimePassword
