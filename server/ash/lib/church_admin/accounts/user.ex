@@ -41,6 +41,7 @@ defmodule ChurchAdmin.Accounts.User do
   alias ChurchAdmin.Authz.Checks.{
     Approved,
     ApprovedWithPermission,
+    HumanUser,
     InScope,
     SignedInToFirebase,
     System
@@ -49,6 +50,11 @@ defmodule ChurchAdmin.Accounts.User do
   alias ChurchAdmin.Errors.{Codes, ConstraintCodes}
   alias ChurchAdmin.People.Person
   alias ChurchAdmin.Types.Text
+
+  @human_user_type "human"
+
+  @doc "The `user_type` of an account a person uses; every other type is an automated account."
+  def human_user_type, do: @human_user_type
 
   graphql do
     type :user
@@ -217,11 +223,13 @@ defmodule ChurchAdmin.Accounts.User do
     end
 
     policy action(:update_user) do
+      forbid_unless HumanUser
       authorize_if expr(uid == ^actor(:uid))
       authorize_if {InScope, access: :edit}
     end
 
     policy action([:update_user_permissions, :approve_user, :unapprove_user]) do
+      forbid_unless HumanUser
       authorize_if {InScope, access: :edit}
     end
 
@@ -260,7 +268,7 @@ defmodule ChurchAdmin.Accounts.User do
     attribute :photo_updated_at, AshPostgres.TimestamptzUsec, public?: true
     attribute :blurhash, Text, public?: true
     attribute :auth_id, Text, public?: true
-    attribute :user_type, Text, allow_nil?: false, default: "human", public?: true
+    attribute :user_type, Text, allow_nil?: false, default: @human_user_type, public?: true
   end
 
   relationships do

@@ -6,7 +6,7 @@ defmodule ChurchAdmin.Accounts.ScopeGrant do
     extensions: [AshGraphql.Resource]
 
   alias ChurchAdmin.Accounts.User
-  alias ChurchAdmin.Authz.Checks.{RelatedInScope, System}
+  alias ChurchAdmin.Authz.Checks.{HumanUser, RelatedInScope, System}
   alias ChurchAdmin.Catalog.StudyYear
   alias ChurchAdmin.Organization.{Class, ClassCoverage, Group, Service}
   alias ChurchAdmin.Places.Area
@@ -82,6 +82,7 @@ defmodule ChurchAdmin.Accounts.ScopeGrant do
     end
 
     policy action_type([:create, :destroy]) do
+      forbid_unless {HumanUser, path: :user}
       authorize_if {RelatedInScope, path: :user, entity: :user, access: :edit}
     end
   end

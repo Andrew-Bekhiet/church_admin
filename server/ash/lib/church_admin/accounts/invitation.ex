@@ -8,7 +8,7 @@ defmodule ChurchAdmin.Accounts.Invitation do
   alias ChurchAdmin.Accounts.Changes.GenerateInvitationCode
   alias ChurchAdmin.Accounts.User
   alias ChurchAdmin.Accounts.Validations.ExpiresWithinThirtyDays
-  alias ChurchAdmin.Authz.Checks.{RelatedInScope, System}
+  alias ChurchAdmin.Authz.Checks.{HumanUser, RelatedInScope, System}
   alias ChurchAdmin.Changes.StampActor
   alias ChurchAdmin.Types.Text
 
@@ -63,6 +63,11 @@ defmodule ChurchAdmin.Accounts.Invitation do
 
   policies do
     bypass System do
+      authorize_if always()
+    end
+
+    policy action(:create_invitation) do
+      forbid_unless {HumanUser, path: :user}
       authorize_if always()
     end
 
