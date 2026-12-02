@@ -166,9 +166,13 @@ defmodule ChurchAdminWeb.Graphql.RelationshipFiltersTest do
       store = Factory.store!(%{admin_family_id: outside_family.id})
       Factory.address!(%{store_id: store.id, area_id: area.id})
 
+      without_address = Factory.person!(family_id: Factory.family!().id)
+
       {:ok,
        scoped: scoped,
+       street_gone: street_gone.id,
        on_street_gone: on_street_gone.id,
+       without_address: without_address.id,
        area_reader: area_reader,
        store: store.id}
     end
@@ -178,6 +182,15 @@ defmodule ChurchAdminWeb.Graphql.RelationshipFiltersTest do
 
       refute ctx.on_street_gone in person_ids(ctx.conn, ctx.admin, has_street)
       assert ctx.on_street_gone in person_ids(ctx.conn, ctx.admin, %{"not" => [has_street]})
+    end
+
+    test "under not, a comparison keeps a person whose related row is missing or unreadable",
+         ctx do
+      on_street_gone = %{"address" => %{"street" => %{"id" => %{"eq" => ctx.street_gone}}}}
+      persons = person_ids(ctx.conn, ctx.admin, %{"not" => [on_street_gone]})
+
+      assert ctx.on_street_gone in persons
+      assert ctx.without_address in persons
     end
 
     test "keeps a person in scope without calls among those whose last call has no recorder",
