@@ -1,0 +1,126 @@
+import { DateTime } from "luxon";
+import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { CoreEvent } from "../domain/core_event";
+
+const INBOX_PRIMARY_KEY_CONSTRAINT = "khen_etfi_core_events_pkey";
+
+interface HasuraError {
+  message?: string;
+  extensions?: { code?: string };
+}
+
+export async function isCoreEventRecorded(id: string): Promise<boolean> {
+  const data = dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        query khenEtfiCoreEventRecorded($id: String!) {
+          integrationKhenEtfiCoreEventsByPk(id: $id) {
+            id
+          }
+        }
+      `,
+      variables: { id },
+      operationName: "khenEtfiCoreEventRecorded",
+    }),
+  );
+
+  return data["integrationKhenEtfiCoreEventsByPk"] != null;
+}
+
+export interface ChangesRecordedWithTheEvent {
+  operationName: string;
+  variableDefinitions?: string;
+  fields?: string;
+  variables?: Record<string, unknown>;
+  asUser?: string;
+}
+
+export async function recordCoreEventWithChangesUnlessRecorded(
+  event: CoreEvent,
+  appliedAt: DateTime | null,
+  {
+    operationName,
+    variableDefinitions = "",
+    fields = "",
+    variables = {},
+    asUser,
+  }: ChangesRecordedWithTheEvent,
+): Promise<"recorded" | "already_recorded"> {
+  const response = await makeGraphqlRequest({
+    query: `
+      mutation ${operationName}(
+        $coreEvent: IntegrationKhenEtfiCoreEventsInsertInput!
+        ${variableDefinitions}
+      ) {
+        recordedCoreEvent: insertIntegrationKhenEtfiCoreEventsOne(object: $coreEvent) {
+          id
+        }
+        ${fields}
+      }
+    `,
+    variables: {
+      ...variables,
+      coreEvent: {
+        id: event.id,
+        type: event.type,
+        occurredAt: event.occurred_at,
+        data: event.data,
+        appliedAt: appliedAt?.toUTC().toISO() ?? null,
+      },
+    },
+    operationName,
+    asUser,
+  });
+  const errors: HasuraError[] | undefined = response.data?.["errors"];
+
+  if (errors?.some(isInboxPrimaryKeyViolation)) return "already_recorded";
+
+  dataOrThrow(response);
+
+  return "recorded";
+}
+
+export async function markCoreEventAppliedUnlessApplied(
+  id: string,
+  appliedAt: DateTime,
+): Promise<void> {
+  dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        mutation markKhenEtfiCoreEventApplied($id: String!, $appliedAt: timestamptz!) {
+          updateIntegrationKhenEtfiCoreEvents(
+            where: { id: { _eq: $id }, appliedAt: { _isNull: true } }
+            _set: { appliedAt: $appliedAt }
+          ) {
+            affectedRows
+          }
+        }
+      `,
+      variables: { id, appliedAt: appliedAt.toUTC().toISO() },
+      operationName: "markKhenEtfiCoreEventApplied",
+    }),
+  );
+}
+
+export async function isCoreEventApplied(id: string): Promise<boolean> {
+  const data = dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        query khenEtfiCoreEventApplied($id: String!) {
+          integrationKhenEtfiCoreEventsByPk(id: $id) {
+            appliedAt
+          }
+        }
+      `,
+      variables: { id },
+      operationName: "khenEtfiCoreEventApplied",
+    }),
+  );
+
+  return data["integrationKhenEtfiCoreEventsByPk"]?.appliedAt != null;
+}
+
+function isInboxPrimaryKeyViolation(error: HasuraError): boolean {
+  return error.extensions?.code === "constraint-violation" &&
+    (error.message ?? "").includes(`"${INBOX_PRIMARY_KEY_CONSTRAINT}"`);
+}

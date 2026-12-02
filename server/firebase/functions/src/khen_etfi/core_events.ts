@@ -55,7 +55,7 @@ export const coreEvents = https.onRequest(
     const event = parsedEvent.data;
 
     try {
-      const outcome = await applyCoreEventOnce(event);
+      const outcome = await applyCoreEventOnce(event, now);
 
       if (outcome === "malformed") {
         console.error("Malformed Khen Etfi message data", event.id, event.type);
