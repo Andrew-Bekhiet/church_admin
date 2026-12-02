@@ -30,6 +30,22 @@ branch_translation='return {
     "sort": const AshSortTranslator().toSortInput(orderBy),
   };'
 
+# Master's matrix has no sample value for GenderOperator, so it never built the
+# gender cases the branch's matrix builds; both get the branch's sample.
+add_gender_sample_value() {
+  python3 -c '
+import sys
+path = sys.argv[1]
+matrix = open(path).read()
+if "GenderOperator() =>" not in matrix:
+    anchor = "      BooleanOperator() => true,\n"
+    if anchor not in matrix:
+        sys.exit("no BooleanOperator sample in " + path)
+    matrix = matrix.replace(anchor, anchor + "      GenderOperator() => Gender.male,\n")
+    open(path, "w").write(matrix)
+' "$1"
+}
+
 export_cases() {
   ref="$1"
   name="$2"
@@ -37,6 +53,7 @@ export_cases() {
   copy="$work_dir/$name"
   mkdir -p "$copy"
   git -C "$repo_root" archive "$ref" client packages .fvmrc | tar -x -C "$copy"
+  add_gender_sample_value "$copy/client/patrol_test/support/advanced_query_matrix.dart"
   TRANSLATION="$translation" python3 -c '
 import os, sys
 template = open(sys.argv[1]).read()
