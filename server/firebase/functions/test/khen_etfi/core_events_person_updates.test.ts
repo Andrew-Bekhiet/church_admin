@@ -119,6 +119,14 @@ describe("coreEvents for person.update_requested", () => {
     }
   });
 
+  it("records a phone-only edit as the approving servant", async () => {
+    const personId = await seedPersonInFamily();
+
+    await postSignedCoreEvent(updateEventOf(personId, { phone: NEW_PHONE }));
+
+    assert.deepEqual(await editorsOfPerson(personId), [approvingServant.uid]);
+  });
+
   it("makes phone the person's main phone in place of the one it replaces", async () => {
     const personId = await seedPersonInFamily();
     await seedOwnContact(personId, OLD_PHONE, true);
@@ -193,6 +201,18 @@ describe("coreEvents for person.update_requested", () => {
     assert.deepEqual(await unclaimedFamilyContactsOf(familyId, "أب"), [
       { phone: NEW_PHONE, isMainPhone: false },
     ]);
+  });
+
+  it("clears the mother's own numbers for a null mother_phone when the mother is a person in the family", async () => {
+    const familyId = await seedFamily();
+    const childId = await seedPerson({ familyId, personTypeName: "ابن" });
+    const motherId = await seedPerson({ familyId, personTypeName: "أم" });
+    await seedOwnContact(motherId, OLD_PHONE, true);
+    await seedOwnContact(motherId, OTHER_PHONE);
+
+    await postSignedCoreEvent(updateEventOf(childId, { mother_phone: null }));
+
+    assert.deepEqual(await ownContactsOf(motherId), []);
   });
 
   it("drops a parent's number for a person without a family, and a phone that is not E.164, and applies the rest", async () => {

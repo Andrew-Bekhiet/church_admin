@@ -59,10 +59,22 @@ function mutationPartsOf(personId: string, toWrite: PersonChangesToWrite) {
   const fields: string[] = [];
   const variables: Record<string, unknown> = {};
 
-  if (Object.keys(toWrite.personSet).length > 0) {
+  const changesPersonFields = Object.keys(toWrite.personSet).length > 0;
+  const changesContactsOnly = !changesPersonFields &&
+    toWrite.deletedContactIds.length + toWrite.insertedContacts.length > 0;
+
+  if (changesPersonFields) {
     variableDefinitions.push("$personId: uuid!", "$personSet: PersonsSetInput!");
     fields.push("updatePersonsByPk(pkColumns: { id: $personId }, _set: $personSet) { id }");
     Object.assign(variables, { personId, personSet: toWrite.personSet });
+  }
+
+  if (changesContactsOnly) {
+    variableDefinitions.push("$personId: uuid!");
+    fields.push(
+      "insertHistoryEditHistoryOne(object: { table: \"persons\", recordId: $personId }) { auditId }",
+    );
+    variables.personId = personId;
   }
 
   if (toWrite.deletedContactIds.length > 0) {
