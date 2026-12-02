@@ -283,10 +283,10 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
   it("resends the sacrament dates of the last 30 days in Cairo, but not those Khen Etfi recorded", async () => {
     const nightStillYesterdayInUtc = instant("2026-12-02T01:30:00.000+02:00");
     const personId = await seedPersonInFamily();
-    const recorded29DaysBefore = { kind: "confession", date: "2026-11-03" } as const;
+    const recorded30DaysBefore = { kind: "confession", date: "2026-11-02" } as const;
     const recorded31DaysBefore = { kind: "communion", date: "2026-11-01" } as const;
     const recordedByKhenEtfi = { kind: "confession", date: "2026-11-30" } as const;
-    await recordSacramentDate(personId, recorded29DaysBefore, church.servant.uid);
+    await recordSacramentDate(personId, recorded30DaysBefore, church.servant.uid);
     await recordSacramentDate(personId, recorded31DaysBefore, church.servant.uid);
     await recordSacramentDate(personId, recordedByKhenEtfi, (await khenEtfiBot()).uid);
 
@@ -296,9 +296,9 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     });
 
     assert.deepEqual(core.bodiesPutTo(`${personPath(personId)}/sacraments`), [
-      { sacraments: [recorded29DaysBefore] },
+      { sacraments: [recorded30DaysBefore] },
     ]);
-    assert.ok(sacramentDates.applied >= 1);
+    assert.equal(sacramentDates.applied, 1);
   });
 
   it("forgets Khen Etfi messages received over 30 days before the night, and still knows later ones", async (t) => {
