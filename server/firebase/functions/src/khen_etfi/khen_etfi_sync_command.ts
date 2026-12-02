@@ -94,11 +94,15 @@ async function checkEveryKindAndPrintDifferences(core: KhenEtfiCoreClient): Prom
 }
 
 async function reconcileAndPrintReport(core: KhenEtfiCoreClient): Promise<number> {
-  const report = await runNightlyKhenEtfiReconciliation({ eventTime: DateTime.now(), core });
+  const { deletedCoreEventCount, kinds } = await runNightlyKhenEtfiReconciliation({
+    eventTime: DateTime.now(),
+    core,
+  });
   let differencesLeft = false;
 
+  console.log(`Deleted ${deletedCoreEventCount} Khen Etfi messages received over 30 days ago.`);
   for (const kind of KHEN_ETFI_SYNC_KINDS) {
-    const { refreshed, firstCheck, resent, secondCheck } = report[kind];
+    const { refreshed, firstCheck, resent, secondCheck } = kinds[kind];
     const left = secondCheck.missing.length + secondCheck.stale.length + secondCheck.extra.length;
 
     differencesLeft ||= left > 0;

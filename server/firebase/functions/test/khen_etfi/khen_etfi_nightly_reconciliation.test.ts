@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
 import { runKhenEtfiFirstSync } from "../../src/khen_etfi/application/run_khen_etfi_first_sync";
 import {
@@ -8,6 +9,13 @@ import { runNightlyKhenEtfiReconciliation } from "../../src/khen_etfi/applicatio
 import { syncPersonToKhenEtfi } from "../../src/khen_etfi/application/sync_person_to_khen_etfi";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { FakeKhenEtfiCore, personPath, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
+import {
+  configureCoreEventsSecret,
+  coreEventOf,
+  postSignedCoreEvent,
+  sacramentDaysOf,
+  storedCoreEventOf,
+} from "../support/khen_etfi_core_events";
 import { SeededChurch, seedSmallChurch } from "../support/khen_etfi_church_seed";
 import {
   addPersonToService,
@@ -23,6 +31,7 @@ import {
   hardDeleteRow,
   runSql,
   seedGroup,
+  sqlText,
 } from "../support/local_hasura";
 
 const FIRST_SYNC_AT = instant("2026-12-01T01:00:00.000Z");
@@ -67,7 +76,7 @@ describe("runNightlyKhenEtfiReconciliation on a quiet night after a first sync",
     const report = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(core.putPaths(), []);
-    for (const { firstCheck, secondCheck } of Object.values(report)) {
+    for (const { firstCheck, secondCheck } of Object.values(report.kinds)) {
       assert.deepEqual(firstCheck, NO_DIFFERENCES);
       assert.deepEqual(secondCheck, NO_DIFFERENCES);
     }
@@ -124,7 +133,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     const [lostPut] = core.bodiesPutTo(personPath(personId));
     core.received.length = 0;
 
-    const { person } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    const { kinds: { person } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(person.firstCheck.missing, [personId]);
     assert.deepEqual(core.bodiesPutTo(personPath(personId)), [lostPut]);
@@ -141,7 +150,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     core.answerPathWith(personPath(personId), null);
     core.received.length = 0;
 
-    const { person } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    const { kinds: { person } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(person.firstCheck.stale, [personId]);
     assert.deepEqual(
@@ -162,7 +171,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     core.received.length = 0;
     const warnings = mock.method(console, "warn", () => undefined);
 
-    const { person } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    const { kinds: { person } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(person.firstCheck.extra, [strayRef]);
     assert.deepEqual(person.secondCheck.extra, [strayRef]);
@@ -173,7 +182,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
   it("sends a record changed without its trigger, timed by the night's run", async () => {
     await runSql(`update public.groups set name = 'renamed group' where id = '${church.groupId}';`);
 
-    const { cohort } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    const { kinds: { cohort } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(core.bodiesPutTo(`/v1/integration/cohorts/grp:${church.groupId}`), [{
       name: "renamed group",
@@ -259,6 +268,32 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
       "person first", "person second",
       "assignment first", "assignment second",
     ]);
+  });
+
+  it("forgets Khen Etfi messages received over 30 days before the night, and still knows later ones", async (t) => {
+    t.after(configureCoreEventsSecret());
+    const personId = await seedPersonInFamily();
+    const laterEvent = coreEventOf("sacrament.recorded", { person_ref: personId, kind: "confession", date: "2026-11-20" });
+    assert.equal(await postSignedCoreEvent(laterEvent), 200);
+    const receivedDaysBeforeNight = (days: number) => sqlText(NIGHT_AT.minus({ days }).toISO());
+    const [oldAppliedEventId, oldUnappliedEventId] = [`evt_${randomUUID()}`, `evt_${randomUUID()}`];
+    await runSql(
+      `update integration.khen_etfi_core_events set received_at = ${receivedDaysBeforeNight(29)}
+       where id = ${sqlText(laterEvent.id)};
+       insert into integration.khen_etfi_core_events (id, type, occurred_at, data, received_at, applied_at) values
+       (${sqlText(oldAppliedEventId)}, 'sacrament.recorded', '2026-10-31T10:00:00Z', '{}',
+        ${receivedDaysBeforeNight(31)}, '2026-10-31T10:00:01Z'),
+       (${sqlText(oldUnappliedEventId)}, 'person.update_requested', '2026-10-31T10:00:00Z', '{}',
+        ${receivedDaysBeforeNight(31)}, null);`,
+    );
+
+    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+
+    assert.equal(await storedCoreEventOf(oldAppliedEventId), undefined);
+    assert.equal(await storedCoreEventOf(oldUnappliedEventId), undefined);
+    await runSql(`delete from history.confession_history where person_id = '${personId}';`);
+    assert.equal(await postSignedCoreEvent(laterEvent), 200);
+    assert.deepEqual(await sacramentDaysOf("history.confession_history", personId), []);
   });
 
   it("starts a kind over once when the Core refuses a run, and gives up the second time", async () => {
