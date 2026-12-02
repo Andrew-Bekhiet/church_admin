@@ -1,0 +1,196 @@
+// Copied into a client test directory by dev/parity/export_query_cases.sh,
+// with //TRANSLATE// replaced by the backend's translation (master: Hasura
+// `where`/`orderBy`; branch: Ash `filter`/`sort`). Never part of the suite.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../patrol_test/support/advanced_query_case.dart';
+import '../patrol_test/support/advanced_query_matrix.dart';
+
+// The matrix asks DatabaseService which types have a DAO (searchable, and
+// selectable as references); no backend is reached.
+class _SearchableTypesOnly extends Fake implements DatabaseService {
+  @override
+  late final Map<Type, DAOBase> daosByType = {
+    for (final type in [
+      Area,
+      Street,
+      Family,
+      Store,
+      Service,
+      Class,
+      Group,
+      User,
+      Person,
+      Meeting,
+      Church,
+      College,
+      District,
+      Father,
+      Hobby,
+      Job,
+      PersonState,
+      PersonType,
+      Qualification,
+      School,
+      ShammasLevel,
+      StudyYear,
+      Tag,
+    ])
+      type: _Dao(),
+  };
+}
+
+class _DataChecksEnabled extends Fake implements FeatureFlagsRepository {
+  @override
+  bool get enableDataChecks => true;
+}
+
+class _Dao extends Fake
+    implements DAOBase<ViewableWithID>, StreamableDAO<ViewableWithID> {}
+
+void main() {
+  test('exports every advanced query case with its translation', () {
+    initGlobalProviderContainer([
+      databaseServiceProvider.overrideWithValue(_SearchableTypesOnly()),
+      featureFlagsRepoProvider.overrideWithValue(_DataChecksEnabled()),
+    ]);
+    final matrix = AdvancedQueryMatrix();
+    final cases = [
+      ...matrix.filterCases,
+      ...matrix.orderByCases,
+      ..._combinations(matrix.filterCases.toList(), _sharedDescriptions()),
+    ];
+    final out = File(Platform.environment['PARITY_CASES_OUT']!);
+    final lines = <String>[];
+
+    for (final queryCase in cases) {
+      final query = queryCase.query.withEnabledFields();
+      final where = [
+        Filter(const DotField(), query.logicalOperator, query.filters),
+      ];
+      try {
+        lines.add(
+          jsonEncode({
+            'description': queryCase.description,
+            'type': query.queryableType.name,
+            'filtered': query.filters.isNotEmpty,
+            'translation': _translate(where, query.orderBy),
+          }),
+        );
+      } on Object catch (error) {
+        lines.add(
+          jsonEncode({
+            'description': queryCase.description,
+            'type': query.queryableType.name,
+            'untranslatable': '$error',
+          }),
+        );
+      }
+    }
+    for (final unbuildable in matrix.unbuildableCases) {
+      lines.add(jsonEncode({'description': unbuildable, 'unbuildable': true}));
+    }
+    out.writeAsStringSync('${lines.join('\n')}\n');
+  });
+}
+
+Object _translate(List<Filter> where, List<OrderBy> orderBy) {
+  //TRANSLATE//
+}
+
+// The single-filter cases both clients offer (PARITY_SHARED_CASES, written
+// after a first export of each), so both combine the same filters.
+Set<String>? _sharedDescriptions() {
+  final path = Platform.environment['PARITY_SHARED_CASES'];
+  return path == null ? null : File(path).readAsLinesSync().toSet();
+}
+
+// Filters whose meaning does not hang on a sample value (null and empty
+// checks, booleans, gender), combined per type with and, or and not in a
+// fixed order, so both clients build the same combinations.
+Iterable<AdvancedQueryCase> _combinations(
+  List<AdvancedQueryCase> filterCases,
+  Set<String>? shared,
+) sync* {
+  if (shared == null) return;
+
+  bool valueFree(AdvancedQueryCase queryCase) {
+    final filter = queryCase.query.filters.single;
+    return !filter.operator.acceptsValue ||
+        filter.operator is BooleanOperator ||
+        filter.operator is GenderOperator;
+  }
+
+  final byType = <String, List<AdvancedQueryCase>>{};
+  for (final queryCase in filterCases.where(
+    (queryCase) => valueFree(queryCase) && shared.contains(queryCase.description),
+  )) {
+    byType.putIfAbsent(queryCase.query.queryableType.name, () => []).add(
+      queryCase,
+    );
+  }
+
+  for (final MapEntry(key: typeName, value: typeCases) in byType.entries) {
+    typeCases.sort((a, b) => a.description.compareTo(b.description));
+    final picked = [
+      for (var i = 0; i < typeCases.length; i += (typeCases.length ~/ 6) + 1)
+        typeCases[i],
+    ];
+    for (var i = 0; i + 1 < picked.length; i++) {
+      final a = picked[i];
+      final b = picked[i + 1];
+      final type = a.query.queryableType;
+      final fa = a.query.filters.single;
+      final fb = b.query.filters.single;
+      final label = '$typeName (${a.description}) ? (${b.description})';
+
+      yield AdvancedQueryCase(
+        'combination and: $label',
+        AdvancedQuery(
+          queryableType: type,
+          filters: [fa, fb],
+          logicalOperator: LogicalOperator.and,
+        ),
+        a.field,
+      );
+      yield AdvancedQueryCase(
+        'combination or: $label',
+        AdvancedQuery(
+          queryableType: type,
+          filters: [fa, fb],
+          logicalOperator: LogicalOperator.or,
+        ),
+        a.field,
+      );
+      yield AdvancedQueryCase(
+        'combination not-and: $label',
+        AdvancedQuery(
+          queryableType: type,
+          filters: [
+            Filter(const DotField(), LogicalOperator.not, [
+              Filter(const DotField(), LogicalOperator.and, [fa, fb]),
+            ]),
+          ],
+        ),
+        a.field,
+      );
+      yield AdvancedQueryCase(
+        'combination or-of-not: $label',
+        AdvancedQuery(
+          queryableType: type,
+          filters: [
+            Filter(const DotField(), LogicalOperator.or, [
+              Filter(const DotField(), LogicalOperator.not, [fa]),
+              fb,
+            ]),
+          ],
+        ),
+        a.field,
+      );
+    }
+  }
+}

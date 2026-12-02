@@ -2,18 +2,19 @@
 # Runs parity rules against twins that dev/parity/twins.sh brought up, writing
 # each rule's CSV report into OUT_DIR (the directory given to `twins.sh up`).
 # Extra arguments go to the rule's script (e.g. `--uid UID --root persons`
-# for read). Exits with the worst rule's code: 0 every difference explained,
+# for read). The query rule reads the cases dev/parity/export_query_cases.sh
+# wrote into OUT_DIR. Exits with the worst rule's code: 0 every difference explained,
 # 1 unexplained or stale, 2 harness failure.
 #
 #   dev/parity/check.sh RULE OUT_DIR [args]
-#   RULE: preservation | read | write | all
+#   RULE: preservation | read | query | write | all
 set -u
 
 . "$(dirname "$0")/common.sh"
 trap 'rm -rf "$work_dir"' EXIT INT TERM
 
 if [ "$#" -lt 2 ]; then
-  echo "usage: $0 preservation|read|write|all OUT_DIR [args]" >&2
+  echo "usage: $0 preservation|read|query|write|all OUT_DIR [args]" >&2
   exit 64
 fi
 rule="$1"
@@ -38,6 +39,11 @@ run_rule() {
       on_twin_b dev/parity/read_parity.exs --hasura-url "$hasura_url" \
         --admin-secret "$PARITY_HASURA_SECRET" --out "$out_dir/read.csv" "$@"
       ;;
+    query)
+      shift
+      on_twin_b dev/parity/query_parity.exs --hasura-url "$hasura_url" \
+        --admin-secret "$PARITY_HASURA_SECRET" --cases-dir "$out_dir" --out "$out_dir/query.csv" "$@"
+      ;;
     write)
       shift
       on_twin_b dev/parity/write_parity.exs --hasura-url "$hasura_url" \
@@ -59,7 +65,7 @@ remember() {
 
 case "$rule" in
   all)
-    for each in preservation read write; do
+    for each in preservation read query write; do
       echo "== rule: $each" >&2
       run_rule "$each"
       remember $?
