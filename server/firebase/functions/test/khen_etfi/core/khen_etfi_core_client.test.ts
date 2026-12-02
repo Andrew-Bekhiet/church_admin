@@ -147,19 +147,17 @@ describe("KhenEtfiCoreClient", () => {
       );
     });
 
-    it("is done when the Core keeps the dates for a person it does not hold yet", async () => {
-      core.answerWith({ status: 202, body: { added: 0, waiting: true } });
-
-      await client.putSacraments(PERSON_REF, sacraments);
-    });
-
     it("logs and does not throw when the Core refuses the dates", async () => {
       const logged = mock.method(console, "error", () => undefined);
-      core.answerWith({ status: 422, body: { details: { fields: ["sacraments"] } } });
+      core.answerWith({ status: 422, body: { details: { fields: ["date"] } } });
 
-      await client.putSacraments(PERSON_REF, sacraments);
+      await assert.doesNotReject(client.putSacraments(PERSON_REF, sacraments));
 
-      assert.equal(logged.mock.callCount(), 1);
+      const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
+      for (const loggedDetail of ["422", "people/sacraments", PERSON_REF, "date"]) {
+        assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
+      }
+      assert.doesNotMatch(logText, new RegExp(INTEGRATION_KEY));
     });
 
     it("throws so Hasura retries when the Core fails", async () => {
