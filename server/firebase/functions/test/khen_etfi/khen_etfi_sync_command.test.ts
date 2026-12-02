@@ -49,8 +49,9 @@ describe("runKhenEtfiSyncCommand", () => {
     assert.doesNotMatch(errorText, /KHEN_ETFI_CORE_URL|127\.0\.0\.1/);
   });
 
-  it("stops before sending anything when the Core refuses the integration key", async () => {
+  it("stops before sending anything when the Core refuses the integration key", async (t) => {
     const core = await startFakeKhenEtfiCore();
+    t.after(() => core.close());
     core.answerWith({ status: 401, body: { error: "unauthenticated" } });
     process.env.KHEN_ETFI_CORE_URL = core.baseUrl;
     process.env.KHEN_ETFI_INTEGRATION_KEY = "a-wrong-key";
@@ -60,7 +61,6 @@ describe("runKhenEtfiSyncCommand", () => {
     assert.deepEqual(core.received.map(({ method, path }) => `${method} ${path}`), [
       "GET /v1/integration/counts",
     ]);
-    await core.close();
   });
 
   it("refuses a command it does not know", async () => {
