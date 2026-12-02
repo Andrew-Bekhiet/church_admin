@@ -460,6 +460,41 @@ defmodule ChurchAdmin.Attendance.FingerprintSync.RecordPunchesTest do
 
       assert communion_days_of(mina.person) == [~D[2026-11-13]]
     end
+
+    test "records new attendance in a batch that also resends an already recorded communion" do
+      %{meeting: meeting, service: service} = seed_scheduled_meeting!(@full_friday)
+      mina = seed_member_with_employee_code!(service)
+      communion_punch = punch(mina.employee_code, "2026-11-13 07:10:00")
+
+      {:ok, _report} = sync_punches([communion_punch], @friday_noon_utc)
+
+      assert {:ok, %{matched_a_window: 2}} =
+               sync_punches(
+                 [communion_punch, punch(mina.employee_code, "2026-11-13 09:30:00")],
+                 @friday_noon_utc
+               )
+
+      assert communion_days_of(mina.person) == [~D[2026-11-13]]
+      assert meetings_and_times(mina.person) == [{meeting.id, ~U[2026-11-13 07:30:00Z]}]
+      assert edit_recorders_of(mina.person) == [fingerprint_bot_uid()]
+    end
+
+    test "changes nothing when a recorded batch is sent again" do
+      %{service: service} = seed_scheduled_meeting!(@full_friday)
+      mina = seed_member_with_employee_code!(service)
+      batch = [
+        punch(mina.employee_code, "2026-11-13 07:10:00"),
+        punch(mina.employee_code, "2026-11-13 09:30:00")
+      ]
+
+      {:ok, report} = sync_punches(batch, @friday_noon_utc)
+      recorded = attendance_of(mina.person)
+
+      assert sync_punches(batch, @friday_noon_utc) == {:ok, report}
+      assert attendance_of(mina.person) == recorded
+      assert communion_days_of(mina.person) == [~D[2026-11-13]]
+      assert edit_recorders_of(mina.person) == [fingerprint_bot_uid()]
+    end
   end
 
   describe "time limits" do
