@@ -9,33 +9,46 @@ defmodule ChurchAdmin.DataQuality.DataCheckOverrideTest do
 
   @families [:f_own, :f_svc, :f_grp, :f_area, :f_misc]
 
-  # The families whose check an actor may override or clear: global edit, a
-  # family the grants reach, or a live person of the family who is the actor's
-  # own or one the actor may edit; every branch needs approval.
+  # The families whose check an actor holding changeDataChecks may override or
+  # clear: global edit, or a family its grants let it write (an area, or the
+  # related families of a service or group); both need approval.
   @editable_families [
     {:anonymous, []},
     {:unapproved, []},
     {:unapproved_with_grants, []},
-    {:approved_plain, [:f_own]},
+    {:approved_plain, []},
     {:read_all, []},
     {:read_write, @families},
     {:manage_users, @families},
     {:export_all, []},
     {:service_open, []},
-    {:service_open_edit, [:f_svc]},
+    {:service_open_edit, []},
     {:service_year, []},
     {:service_gender, []},
-    {:service_year_edit, [:f_svc]},
-    {:service_admin_users, [:f_svc]},
+    {:service_write_related, [:f_svc]},
+    {:service_year_edit, []},
+    {:service_admin_users, []},
     {:group_read, []},
-    {:group_edit, [:f_grp]},
+    {:group_edit, []},
     {:area_read, []},
     {:area_edit, [:f_area]},
     {:service_record_servants, []},
     {:servant, []}
   ]
 
+  setup %{world: world} do
+    for {_kind, user} <- world.users, do: Factory.permissions!(user, ["changeDataChecks"])
+    :ok
+  end
+
   defp family(world, name), do: Map.fetch!(world.records, name)
+
+  defp revoke_change_data_checks!(world, kind) do
+    ChurchAdmin.Repo.query!(
+      "delete from auth.users_permissions where uid = $1 and permission = 'changeDataChecks'",
+      [Ecto.UUID.dump!(world.users[kind].uid)]
+    )
+  end
 
   defp override(world, name, is_complete, kind),
     do: override_for(world, family(world, name).id, is_complete, actor(world, kind))
@@ -76,6 +89,16 @@ defmodule ChurchAdmin.DataQuality.DataCheckOverrideTest do
       end
     end
 
+    test "a global writer without changeDataChecks overrides nothing", %{world: world} do
+      revoke_change_data_checks!(world, :read_write)
+
+      for name <- @families do
+        assert {:error, error} = override(world, name, true, :read_write)
+        assert codes(error) == ["forbidden"]
+        assert {:error, _not_found} = stored(world, name)
+      end
+    end
+
     test "the refusal is forbidden and writes nothing", %{world: world} do
       assert {:error, error} = override(world, :f_svc, true, :service_open)
       assert codes(error) == ["forbidden"]
@@ -94,10 +117,10 @@ defmodule ChurchAdmin.DataQuality.DataCheckOverrideTest do
 
     test "a second override replaces the answer and the stamp, keeping one row", %{world: world} do
       assert {:ok, _} = override(world, :f_svc, true, :read_write)
-      assert {:ok, _} = override(world, :f_svc, false, :service_open_edit)
+      assert {:ok, _} = override(world, :f_svc, false, :service_write_related)
 
       assert {:ok, %{is_complete: false, updated_by: updated_by}} = stored(world, :f_svc)
-      assert updated_by == world.users.service_open_edit.uid
+      assert updated_by == world.users.service_write_related.uid
 
       assert Override
              |> Ash.read!(authorize?: false, page: false)
@@ -158,6 +181,16 @@ defmodule ChurchAdmin.DataQuality.DataCheckOverrideTest do
         for name <- @families -- @editable, do: assert({:ok, _} = stored(world, name))
         for name <- @editable, do: assert({:error, _} = stored(world, name))
       end
+    end
+  end
+
+  test "a global writer without changeDataChecks clears nothing", %{world: world} do
+    for name <- @families, do: seed_override!(world, name)
+    revoke_change_data_checks!(world, :read_write)
+
+    for name <- @families do
+      assert {:error, _forbidden} = clear(world, name, :read_write)
+      assert {:ok, _} = stored(world, name)
     end
   end
 

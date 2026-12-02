@@ -6,9 +6,8 @@ defmodule ChurchAdmin.DataQuality.Override do
     extensions: [AshGraphql.Resource]
 
   alias ChurchAdmin.Accounts.User
-  alias ChurchAdmin.Authz.Checks.{RelatedInScope, System}
+  alias ChurchAdmin.Authz.Checks.{ApprovedWithPermission, RelatedInScope, System}
   alias ChurchAdmin.Changes.StampActor
-  alias ChurchAdmin.DataQuality.Checks.EditablePersonInFamily
   alias ChurchAdmin.People.Family
   alias ChurchAdmin.Validations.ReferencesVisible
 
@@ -75,8 +74,11 @@ defmodule ChurchAdmin.DataQuality.Override do
     end
 
     policy action_type([:create, :destroy]) do
+      authorize_if {ApprovedWithPermission, name: "changeDataChecks"}
+    end
+
+    policy action_type([:create, :destroy]) do
       authorize_if {RelatedInScope, path: :family, entity: :family, access: :edit}
-      authorize_if EditablePersonInFamily
     end
   end
 

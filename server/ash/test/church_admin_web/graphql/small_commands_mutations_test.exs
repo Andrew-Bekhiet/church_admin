@@ -186,6 +186,11 @@ defmodule ChurchAdminWeb.Graphql.SmallCommandsMutationsTest do
   end
 
   describe "overrideDataCheck and clearDataCheckOverride" do
+    setup %{world: world} do
+      Factory.permissions!(world.users.read_write, ["changeDataChecks"])
+      :ok
+    end
+
     @override """
     mutation($input: OverrideDataCheckInput!) {
       overrideDataCheck(input: $input) { result { familyId isComplete updatedBy } }
@@ -198,7 +203,10 @@ defmodule ChurchAdminWeb.Graphql.SmallCommandsMutationsTest do
     }
     """
 
-    test "an editor overrides, flips and clears a family's check", %{conn: conn, world: world} do
+    test "an editor holding changeDataChecks overrides, flips and clears a family's check", %{
+      conn: conn,
+      world: world
+    } do
       editor = world.users.read_write
       family_id = world.records.f_svc.id
 
