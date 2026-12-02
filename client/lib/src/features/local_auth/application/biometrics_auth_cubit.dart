@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,6 +9,7 @@ class BiometricsAuthCubit extends Cubit<BiometricsAuthState> {
   final AuthStorage _authStorage;
   final EncryptionService _encryptionService;
   final AnalyticsService _analyticsService;
+  final LoggingService _loggingService;
   final AppRoute? next;
 
   BiometricsAuthCubit({
@@ -15,9 +18,11 @@ class BiometricsAuthCubit extends Cubit<BiometricsAuthState> {
     AuthStorage? authStorage,
     EncryptionService? encryptionService,
     AnalyticsService? analyticsService,
+    LoggingService? loggingService,
     this.next,
   }) : _localAuthService = localAuthService ?? LocalAuthService.I,
        _analyticsService = analyticsService ?? AnalyticsService.I,
+       _loggingService = loggingService ?? LoggingService.I,
        _authRepository =
            authRepository ??
            globalProviderContainer.read(authRepositoryProvider),
@@ -63,7 +68,8 @@ class BiometricsAuthCubit extends Cubit<BiometricsAuthState> {
     bool authenticated;
     try {
       authenticated = await _localAuthService.authenticate();
-    } on Exception {
+    } on Exception catch (error, stackTrace) {
+      _reportUnlockError('authenticateBiometrically', error, stackTrace);
       if (isClosed) return;
 
       _trackBiometricsUnlock(UnlockOutcome.failed, isAutoPrompted);
@@ -133,7 +139,8 @@ class BiometricsAuthCubit extends Cubit<BiometricsAuthState> {
           imageAsset: state.imageAsset,
         ),
       );
-    } on Exception {
+    } on Exception catch (error, stackTrace) {
+      _reportUnlockError('submitPassword', error, stackTrace);
       if (isClosed) return;
 
       _trackPasswordUnlock(UnlockOutcome.failed);
@@ -149,6 +156,21 @@ class BiometricsAuthCubit extends Cubit<BiometricsAuthState> {
 
     _emitReady();
   }
+
+  void _reportUnlockError(
+    String unlockMethod,
+    Exception error,
+    StackTrace stackTrace,
+  ) => unawaited(
+    _loggingService.exception(
+      LogRecord(
+        moduleName: '$BiometricsAuthCubit',
+        eventName: unlockMethod,
+        error: error,
+        stackTrace: stackTrace,
+      ),
+    ),
+  );
 
   void _trackBiometricsUnlock(UnlockOutcome outcome, bool isAutoPrompted) =>
       _analyticsService.track(
