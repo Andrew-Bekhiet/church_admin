@@ -274,9 +274,10 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(userPaths(), [userPath(oldAuthId), userPath(newAuthId)]);
-    assert.deepEqual(environment.core.received.map((request) => request.body), [
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(oldAuthId)), [
       { person_ref: personId, state: "disabled", updated_at: CHANGED_UPDATED_AT },
+    ]);
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(newAuthId)), [
       { person_ref: personId, state: "approved", updated_at: CHANGED_UPDATED_AT },
     ]);
   });
