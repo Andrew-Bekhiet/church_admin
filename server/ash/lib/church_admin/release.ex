@@ -139,7 +139,7 @@ defmodule ChurchAdmin.Release do
 
   defp refuse_unadopted_hasura_database!(repo) do
     hasura_migrated? = match?({:ok, _state}, hasura_migration_state(repo))
-    recorded = MapSet.new(Ecto.Migrator.migrated_versions(repo))
+    recorded = repo |> Ecto.Migrator.migrated_versions() |> MapSet.new()
     adopted? = Enum.any?(baseline_versions(), &MapSet.member?(recorded, &1))
 
     if hasura_migrated? and not adopted? do
