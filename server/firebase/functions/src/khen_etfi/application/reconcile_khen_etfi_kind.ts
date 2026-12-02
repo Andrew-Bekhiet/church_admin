@@ -4,7 +4,7 @@ import {
   KhenEtfiCoreClient,
   KhenEtfiReconcileRunConflict,
 } from "../core/khen_etfi_core_client";
-import { storedKhenEtfiRecordOf } from "../data/khen_etfi_sync_state";
+import { storedKhenEtfiSyncStateOf } from "../data/khen_etfi_sync_state";
 import {
   KHEN_ETFI_SYNC_STATE_PAGE_SIZE,
   khenEtfiSyncStatePageAfter,
@@ -16,7 +16,7 @@ import {
   KhenEtfiOutcomeCounts,
   emptyKhenEtfiOutcomeTally,
   forEachConcurrently,
-  outcomeOrFailure,
+  outcomeOrLoggedFailure,
 } from "./refresh_khen_etfi_records";
 import { KhenEtfiSendOutcome } from "./record_and_send_current_record_to_khen_etfi";
 
@@ -29,10 +29,10 @@ export interface KhenEtfiKindDifferences {
 export interface KhenEtfiKindReconciliation {
   firstCheck: KhenEtfiKindDifferences;
   resent: KhenEtfiOutcomeCounts;
-  afterResend: KhenEtfiKindDifferences;
+  secondCheck: KhenEtfiKindDifferences;
 }
 
-export async function checkKhenEtfiKind(
+export async function reconcileRunDifferencesOf(
   kind: KhenEtfiSyncKind,
   { core, afterResend }: { core: KhenEtfiCoreClient; afterResend: boolean },
 ): Promise<KhenEtfiKindDifferences> {
@@ -86,7 +86,7 @@ async function reconcileKindOnce(
   core: KhenEtfiCoreClient,
   concurrency: number,
 ): Promise<KhenEtfiKindReconciliation> {
-  const firstCheck = await checkKhenEtfiKind(kind, { core, afterResend: false });
+  const firstCheck = await reconcileRunDifferencesOf(kind, { core, afterResend: false });
 
   if (firstCheck.extra.length > 0) {
     console.warn("The Khen Etfi Core holds records Church Admin never sent", {
@@ -99,21 +99,21 @@ async function reconcileKindOnce(
   const refsToResend = [...new Set([...firstCheck.missing, ...firstCheck.stale])];
 
   await forEachConcurrently(refsToResend, concurrency, async (ref) => {
-    resent[await outcomeOrFailure(kind, ref, () => resendStoredRecord(kind, ref, core))]++;
+    resent[await outcomeOrLoggedFailure(kind, ref, () => resendStoredRecord(kind, ref, core))]++;
   });
 
-  const afterResend = await checkKhenEtfiKind(kind, { core, afterResend: true });
-  const differencesLeft = afterResend.missing.length + afterResend.stale.length +
-    afterResend.extra.length;
+  const secondCheck = await reconcileRunDifferencesOf(kind, { core, afterResend: true });
+  const differencesLeft = secondCheck.missing.length + secondCheck.stale.length +
+    secondCheck.extra.length;
 
   if (differencesLeft > 0) {
     console.warn("Differences with the Khen Etfi Core remain after resending", {
       kind,
-      ...afterResend,
+      ...secondCheck,
     });
   }
 
-  return { firstCheck, resent, afterResend };
+  return { firstCheck, resent, secondCheck };
 }
 
 async function resendStoredRecord(
@@ -121,7 +121,7 @@ async function resendStoredRecord(
   ref: string,
   core: KhenEtfiCoreClient,
 ): Promise<KhenEtfiSendOutcome> {
-  const stored = await storedKhenEtfiRecordOf(kind, ref);
+  const stored = await storedKhenEtfiSyncStateOf(kind, ref);
 
   if (stored === null) return "not_sent";
 

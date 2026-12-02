@@ -4,7 +4,7 @@ import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_reco
 
 export const KHEN_ETFI_SYNC_STATE_PAGE_SIZE = 1000;
 
-export interface KhenEtfiSyncStateRef {
+export interface KhenEtfiSyncStateEntry {
   ref: string;
   updatedAt: DateTime;
 }
@@ -12,7 +12,7 @@ export interface KhenEtfiSyncStateRef {
 export async function khenEtfiSyncStatePageAfter(
   kind: KhenEtfiSyncKind,
   afterRef: string | null,
-): Promise<KhenEtfiSyncStateRef[]> {
+): Promise<KhenEtfiSyncStateEntry[]> {
   const data = dataOrThrow(
     await makeGraphqlRequest({
       query: `

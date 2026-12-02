@@ -55,9 +55,9 @@ describe("runNightlyKhenEtfiReconciliation", () => {
     const report = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(core.putPaths(), []);
-    for (const { firstCheck, afterResend } of Object.values(report)) {
+    for (const { firstCheck, secondCheck } of Object.values(report)) {
       assert.deepEqual(firstCheck, { missing: [], stale: [], extra: [] });
-      assert.deepEqual(afterResend, { missing: [], stale: [], extra: [] });
+      assert.deepEqual(secondCheck, { missing: [], stale: [], extra: [] });
     }
   });
 
@@ -100,7 +100,7 @@ describe("runNightlyKhenEtfiReconciliation", () => {
     assert.deepEqual(person.firstCheck.missing, [personId]);
     assert.deepEqual(core.bodiesPutTo(personPath(personId)), [lostPut]);
     assert.equal((lostPut as { updated_at: string }).updated_at, "2026-12-01T10:00:00.000Z");
-    assert.deepEqual(person.afterResend, { missing: [], stale: [], extra: [] });
+    assert.deepEqual(person.secondCheck, { missing: [], stale: [], extra: [] });
   });
 
   it("resends a record the Core holds an older version of", async () => {
@@ -123,7 +123,7 @@ describe("runNightlyKhenEtfiReconciliation", () => {
       }),
       [{ name: "renamed", updatedAt: "2026-12-01T12:00:00.000Z" }],
     );
-    assert.deepEqual(person.afterResend, { missing: [], stale: [], extra: [] });
+    assert.deepEqual(person.secondCheck, { missing: [], stale: [], extra: [] });
   });
 
   it("logs the refs the Core holds that Church Admin never sent", async () => {
@@ -135,7 +135,7 @@ describe("runNightlyKhenEtfiReconciliation", () => {
     const { person } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(person.firstCheck.extra, [strayRef]);
-    assert.deepEqual(person.afterResend.extra, [strayRef]);
+    assert.deepEqual(person.secondCheck.extra, [strayRef]);
     assert.match(JSON.stringify(warnings.mock.calls.map((call) => call.arguments)), new RegExp(strayRef));
     assert.ok(!core.putPaths().includes(personPath(strayRef)));
   });
@@ -177,7 +177,7 @@ describe("runNightlyKhenEtfiReconciliation", () => {
 
     const reconciliation = await reconcileKhenEtfiKind("cohort", { core: client });
 
-    assert.deepEqual(reconciliation.afterResend, { missing: [], stale: [], extra: [] });
+    assert.deepEqual(reconciliation.secondCheck, { missing: [], stale: [], extra: [] });
     assert.equal(core.reconcilePages()[0].answer.status, 409);
     assert.notEqual(core.reconcilePages()[1].body.run_id, core.reconcilePages()[0].body.run_id);
 

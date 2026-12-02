@@ -5,7 +5,7 @@ import { KhenEtfiSacramentDate } from "../domain/khen_etfi_sacrament";
 import {
   KhenEtfiOutcomeTally,
   forEachConcurrently,
-  outcomeOrFailure,
+  outcomeOrLoggedFailure,
 } from "./refresh_khen_etfi_records";
 import { sendSacramentDatesToKhenEtfi } from "./send_sacrament_dates_to_khen_etfi";
 
@@ -25,7 +25,7 @@ export async function sendEverySacramentDateToKhenEtfi({
   const datesByPerson = [...(await sacramentDatesToSendToKhenEtfi()).entries()];
 
   await forEachConcurrently(datesByPerson, concurrency, async ([personId, sacraments]) => {
-    const outcomes = await outcomeOrFailure(
+    const outcomes = await outcomeOrLoggedFailure(
       "sacraments",
       personId,
       () => sendSacramentDatesToKhenEtfi({ personId, sacraments, core }),

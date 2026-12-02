@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { checkKhenEtfiKind } from "./application/reconcile_khen_etfi_kind";
+import { reconcileRunDifferencesOf } from "./application/reconcile_khen_etfi_kind";
 import { KhenEtfiOutcomeTally } from "./application/refresh_khen_etfi_records";
 import {
   KhenEtfiCountsSideBySide,
@@ -77,7 +77,7 @@ async function checkEveryKindAndPrintDifferences(core: KhenEtfiCoreClient): Prom
   let differencesFound = false;
 
   for (const kind of KHEN_ETFI_SYNC_KINDS) {
-    const { missing, stale, extra } = await checkKhenEtfiKind(kind, { core, afterResend: false });
+    const { missing, stale, extra } = await reconcileRunDifferencesOf(kind, { core, afterResend: false });
 
     differencesFound ||= missing.length + stale.length + extra.length > 0;
     console.log(`  ${kind.padEnd(10)} missing ${missing.length}, stale ${stale.length}, extra ${extra.length}`);
@@ -93,8 +93,8 @@ async function reconcileAndPrintReport(core: KhenEtfiCoreClient): Promise<number
   let differencesLeft = false;
 
   for (const kind of KHEN_ETFI_SYNC_KINDS) {
-    const { refreshed, firstCheck, resent, afterResend } = report[kind];
-    const left = afterResend.missing.length + afterResend.stale.length + afterResend.extra.length;
+    const { refreshed, firstCheck, resent, secondCheck } = report[kind];
+    const left = secondCheck.missing.length + secondCheck.stale.length + secondCheck.extra.length;
 
     differencesLeft ||= left > 0;
     console.log(
