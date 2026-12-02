@@ -1,0 +1,82 @@
+name: church-admin-ash-parity
+
+x-postgres: &postgres
+  build:
+    context: ../../../postgres
+  environment:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: church-admin-ash-parity
+    POSTGRES_DB: church_admin
+    PGDATA: /var/lib/postgresql/data/pgdata
+  command:
+    ["-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "cron.database_name=church_admin"]
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d church_admin"]
+    interval: 2s
+    timeout: 5s
+    retries: 30
+
+x-hasura: &hasura
+  build:
+    context: ${HASURA_DIR:?set HASURA_DIR to a master checkout's server/hasura}
+  environment: &hasura-environment
+    HASURA_GRAPHQL_ADMIN_SECRET: church-admin-ash-parity
+    HASURA_GRAPHQL_DEFAULT_NAMING_CONVENTION: graphql-default
+    HASURA_GRAPHQL_DEV_MODE: "true"
+    HASURA_GRAPHQL_ENABLE_CONSOLE: "false"
+    HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
+    HASURA_GRAPHQL_ENABLED_APIS: graphql,metadata
+    HASURA_GRAPHQL_EXPERIMENTAL_FEATURES: naming_convention
+    STUDY_YEAR_ROLL_NOTIFY_URL: http://localhost:5001/notifyStudyYearRollFailure
+    STUDY_YEAR_ROLL_WEBHOOK_SECRET: church-admin-ash-parity
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+    interval: 5s
+    timeout: 5s
+    retries: 120
+    start_period: 10s
+
+services:
+  # Builds the development snapshot: master's migrations and seeds plus the
+  # seed generator's fixture. Only dev/parity/snapshot.sh starts these.
+  snapshot_postgres:
+    <<: *postgres
+    ports:
+      - "${PARITY_SNAPSHOT_DB_PORT:-55524}:5432"
+    profiles: [snapshot]
+
+  snapshot_hasura:
+    <<: *hasura
+    depends_on:
+      snapshot_postgres:
+        condition: service_healthy
+    environment:
+      <<: *hasura-environment
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:church-admin-ash-parity@snapshot_postgres:5432/church_admin
+    profiles: [snapshot]
+
+  # Twin A: the snapshot as Hasura serves it on master.
+  twin_a_postgres:
+    <<: *postgres
+    ports:
+      - "${PARITY_TWIN_A_DB_PORT:-55522}:5432"
+    profiles: [twins]
+
+  twin_a_hasura:
+    <<: *hasura
+    depends_on:
+      twin_a_postgres:
+        condition: service_healthy
+    ports:
+      - "${PARITY_TWIN_A_HASURA_PORT:-55590}:8080"
+    environment:
+      <<: *hasura-environment
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:church-admin-ash-parity@twin_a_postgres:5432/church_admin
+    profiles: [twins]
+
+  # Twin B: the same snapshot, adopted and migrated by Ash.
+  twin_b_postgres:
+    <<: *postgres
+    ports:
+      - "${PARITY_TWIN_B_DB_PORT:-55523}:5432"
+    profiles: [twins]
