@@ -17,7 +17,7 @@
 
 defmodule ChurchAdmin.Parity.QueryParity do
   alias ChurchAdmin.Authz.ActorLoader
-  alias ChurchAdmin.Dev.Parity.{Difference, Gate}
+  alias ChurchAdmin.Dev.Parity.{Difference, Gate, HasuraFilterShape, QueryCase}
 
   @roots %{
     "Person" => {"persons", "persons"},
@@ -116,7 +116,10 @@ defmodule ChurchAdmin.Parity.QueryParity do
       uid: uid,
       actor: actor,
       hasura_types: hasura_types,
-      ash_types: ash_types
+      ash_types: ash_types,
+      filter_schema: hasura_filter_schema(hasura, uid),
+      master: master,
+      branch_case: &Map.get(branch, branch_description.(&1))
     }
 
     shared =
@@ -183,7 +186,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
     differences =
       one_sided ++
         untranslatable ++
-        Enum.flat_map(results, &elem(&1, 1)) ++ vacuous_share_difference(vacuous, length(shared))
+        Enum.map(Enum.flat_map(results, &elem(&1, 1)), &with_shape_facts(&1, sides)) ++
+        vacuous_share_difference(vacuous, length(shared))
 
     IO.puts(
       "#{length(shared)} cases run on both twins as #{uid}: #{proven} spanning at least " <>
@@ -196,8 +200,86 @@ defmodule ChurchAdmin.Parity.QueryParity do
     entries = __DIR__ |> Path.join("expected_differences.exs") |> Gate.load_entries!()
 
     differences
-    |> Gate.verdict(entries, rules: ["query"], full_run?: requested == [])
+    |> Gate.verdict(entries,
+      rules: ["query"],
+      full_run?: requested == [],
+      components: &QueryCase.components(&1.subject)
+    )
     |> Gate.report!(Keyword.fetch!(opts, :out))
+  end
+
+  # The key of a compared plain case's difference is its type followed by the
+  # facts about master's filter that decide known difference classes, so
+  # expected entries can match the cause instead of listing case names. A
+  # combination gets none: it is explained by its components (Gate) or not.
+  defp with_shape_facts(%Difference{kind: kind} = difference, sides)
+       when kind in ["rows_differ", "order_differs"] do
+    if QueryCase.components(difference.subject) == [],
+      do: plain_case_with_shape_facts(difference, sides),
+      else: difference
+  end
+
+  defp with_shape_facts(difference, _sides), do: difference
+
+  defp plain_case_with_shape_facts(difference, sides) do
+    master_case = Map.fetch!(sides.master, difference.subject)
+
+    facts =
+      HasuraFilterShape.facts(
+        master_case["translation"]["where"],
+        sides.hasura_types |> Map.fetch!(hasura_root(master_case)) |> elem(0),
+        sides.filter_schema
+      ) ++ is_empty_facts(master_case, sides)
+
+    %{difference | key: Enum.join([difference.key | facts], "; ")}
+  end
+
+  defp hasura_root(master_case), do: @roots |> Map.fetch!(master_case["type"]) |> elem(0)
+
+  # Class A: master's multi-select "is empty" sends its "is not empty" filter.
+  # The branch's "is empty" is then only explained when it and the branch's
+  # "is not empty" partition the list.
+  defp is_empty_facts(master_case, sides) do
+    with {:ok, twin} <- QueryCase.not_empty_twin(master_case["description"]),
+         %{"translation" => same} <- Map.get(sides.master, twin),
+         true <- same == master_case["translation"],
+         branch_empty when branch_empty != nil <- sides.branch_case.(master_case["description"]),
+         branch_non_empty when branch_non_empty != nil <- sides.branch_case.(twin) do
+      ash_root = @roots |> Map.fetch!(master_case["type"]) |> elem(1)
+      every_row = %{"translation" => %{"filter" => nil, "sort" => []}}
+
+      [empty, non_empty, all] =
+        Enum.map([branch_empty, branch_non_empty, every_row], fn branch_case ->
+          {:ok, pages} =
+            ash_pages(
+              sides.actor,
+              sides.ash_types,
+              ash_root,
+              branch_case,
+              max_page_size(master_case["type"])
+            )
+
+          List.flatten(pages)
+        end)
+
+      if QueryCase.partition?(empty, non_empty, all),
+        do: ["master sends isNotEmpty for isEmpty, branch partitions"],
+        else: ["master sends isNotEmpty for isEmpty, branch does not partition"]
+    else
+      _not_class_a -> []
+    end
+  end
+
+  defp hasura_filter_schema(hasura, uid) do
+    %{"data" => %{"__schema" => %{"types" => types}}} =
+      post(
+        hasura,
+        uid,
+        "{ __schema { types { name fields { name type { ...t } } inputFields { name type { ...t } } } } }
+        fragment t on __Type { kind name ofType { kind name ofType { kind name ofType { kind name } } } }"
+      )
+
+    HasuraFilterShape.schema_from_introspection(types)
   end
 
   defp write_timings(sides, shared, out) do
