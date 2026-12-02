@@ -1,71 +1,904 @@
 // Part 54 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_MeetingDayFilterInput<TRes> {
-  factory CopyWith_Input_MeetingDayFilterInput(
-    Input_MeetingDayFilterInput instance,
-    TRes Function(Input_MeetingDayFilterInput) then,
-  ) = _CopyWithImpl_Input_MeetingDayFilterInput;
+abstract class CopyWith_Input_AreaFilterId<TRes> {
+  factory CopyWith_Input_AreaFilterId(
+    Input_AreaFilterId instance,
+    TRes Function(Input_AreaFilterId) then,
+  ) = _CopyWithImpl_Input_AreaFilterId;
 
-  factory CopyWith_Input_MeetingDayFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_MeetingDayFilterInput;
+  factory CopyWith_Input_AreaFilterId.stub(TRes res) =
+      _CopyWithStubImpl_Input_AreaFilterId;
 
   TRes call({
-    List<Input_MeetingDayFilterInput>? and,
-    List<Input_MeetingDayFilterInput>? or,
-    List<Input_MeetingDayFilterInput>? not,
-    Input_MeetingDayFilterMeetingId? meetingId,
-    Input_MeetingDayFilterDay? day,
-    Input_MeetingDayFilterStudyYearId? studyYearId,
-    Input_MeetingDayFilterGender? gender,
-    Input_MeetingDayFilterPersonsCount? personsCount,
-    Input_MeetingDayFilterServantsCount? servantsCount,
-    Input_MeetingDayFilterTotalCount? totalCount,
-    Input_MeetingFilterInput? meeting,
-    Input_StudyYearFilterInput? studyYear,
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_AreaFilterId<TRes>
+    implements CopyWith_Input_AreaFilterId<TRes> {
+  _CopyWithImpl_Input_AreaFilterId(this._instance, this._then);
+
+  final Input_AreaFilterId _instance;
+
+  final TRes Function(Input_AreaFilterId) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_AreaFilterId._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_AreaFilterId<TRes>
+    implements CopyWith_Input_AreaFilterId<TRes> {
+  _CopyWithStubImpl_Input_AreaFilterId(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_AreaFilterInput {
+  factory Input_AreaFilterInput({
+    List<Input_AreaFilterInput>? and,
+    List<Input_AreaFilterInput>? or,
+    List<Input_AreaFilterInput>? not,
+    Input_AreaFilterId? id,
+    Input_AreaFilterName? name,
+    Input_AreaFilterBounds? bounds,
+    Input_AreaFilterColor? color,
+    Input_AreaFilterPhotoUpdatedAt? photoUpdatedAt,
+    Input_AreaFilterBlurhash? blurhash,
+    Input_AddressFilterInput? addresses,
+    Input_AreaStreetFilterInput? areaStreets,
+    Input_StreetFilterInput? streets,
+    Input_UserFilterInput? admins,
+    Input_LatestEditFilterInput? latestEdit,
+    Input_EditFilterInput? edits,
+    Input_LatestVisitFilterInput? latestVisit,
+    Input_VisitFilterInput? visits,
+    Input_AreaFilterLastEdit? lastEdit,
+    Input_AreaFilterLastEditUserName? lastEditUserName,
+    Input_AreaFilterLastVisit? lastVisit,
+    Input_AreaFilterLastVisitUserName? lastVisitUserName,
+    Input_AreaFilterUserCanEdit? userCanEdit,
+    Input_AreaFilterWithinPolygon? withinPolygon,
+    Input_AreaFilterContainsPoint? containsPoint,
+  }) => Input_AreaFilterInput._({
+    if (and != null) r'and': and,
+    if (or != null) r'or': or,
+    if (not != null) r'not': not,
+    if (id != null) r'id': id,
+    if (name != null) r'name': name,
+    if (bounds != null) r'bounds': bounds,
+    if (color != null) r'color': color,
+    if (photoUpdatedAt != null) r'photoUpdatedAt': photoUpdatedAt,
+    if (blurhash != null) r'blurhash': blurhash,
+    if (addresses != null) r'addresses': addresses,
+    if (areaStreets != null) r'areaStreets': areaStreets,
+    if (streets != null) r'streets': streets,
+    if (admins != null) r'admins': admins,
+    if (latestEdit != null) r'latestEdit': latestEdit,
+    if (edits != null) r'edits': edits,
+    if (latestVisit != null) r'latestVisit': latestVisit,
+    if (visits != null) r'visits': visits,
+    if (lastEdit != null) r'lastEdit': lastEdit,
+    if (lastEditUserName != null) r'lastEditUserName': lastEditUserName,
+    if (lastVisit != null) r'lastVisit': lastVisit,
+    if (lastVisitUserName != null) r'lastVisitUserName': lastVisitUserName,
+    if (userCanEdit != null) r'userCanEdit': userCanEdit,
+    if (withinPolygon != null) r'withinPolygon': withinPolygon,
+    if (containsPoint != null) r'containsPoint': containsPoint,
+  });
+
+  Input_AreaFilterInput._(this._$data);
+
+  factory Input_AreaFilterInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('and')) {
+      final l$and = data['and'];
+      result$data['and'] = (l$and as List<dynamic>?)
+          ?.map(
+            (e) => Input_AreaFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('or')) {
+      final l$or = data['or'];
+      result$data['or'] = (l$or as List<dynamic>?)
+          ?.map(
+            (e) => Input_AreaFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('not')) {
+      final l$not = data['not'];
+      result$data['not'] = (l$not as List<dynamic>?)
+          ?.map(
+            (e) => Input_AreaFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('id')) {
+      final l$id = data['id'];
+      result$data['id'] = l$id == null
+          ? null
+          : Input_AreaFilterId.fromJson((l$id as Map<String, dynamic>));
+    }
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = l$name == null
+          ? null
+          : Input_AreaFilterName.fromJson((l$name as Map<String, dynamic>));
+    }
+    if (data.containsKey('bounds')) {
+      final l$bounds = data['bounds'];
+      result$data['bounds'] = l$bounds == null
+          ? null
+          : Input_AreaFilterBounds.fromJson((l$bounds as Map<String, dynamic>));
+    }
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : Input_AreaFilterColor.fromJson((l$color as Map<String, dynamic>));
+    }
+    if (data.containsKey('photoUpdatedAt')) {
+      final l$photoUpdatedAt = data['photoUpdatedAt'];
+      result$data['photoUpdatedAt'] = l$photoUpdatedAt == null
+          ? null
+          : Input_AreaFilterPhotoUpdatedAt.fromJson(
+              (l$photoUpdatedAt as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('blurhash')) {
+      final l$blurhash = data['blurhash'];
+      result$data['blurhash'] = l$blurhash == null
+          ? null
+          : Input_AreaFilterBlurhash.fromJson(
+              (l$blurhash as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('addresses')) {
+      final l$addresses = data['addresses'];
+      result$data['addresses'] = l$addresses == null
+          ? null
+          : Input_AddressFilterInput.fromJson(
+              (l$addresses as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('areaStreets')) {
+      final l$areaStreets = data['areaStreets'];
+      result$data['areaStreets'] = l$areaStreets == null
+          ? null
+          : Input_AreaStreetFilterInput.fromJson(
+              (l$areaStreets as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('streets')) {
+      final l$streets = data['streets'];
+      result$data['streets'] = l$streets == null
+          ? null
+          : Input_StreetFilterInput.fromJson(
+              (l$streets as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('admins')) {
+      final l$admins = data['admins'];
+      result$data['admins'] = l$admins == null
+          ? null
+          : Input_UserFilterInput.fromJson((l$admins as Map<String, dynamic>));
+    }
+    if (data.containsKey('latestEdit')) {
+      final l$latestEdit = data['latestEdit'];
+      result$data['latestEdit'] = l$latestEdit == null
+          ? null
+          : Input_LatestEditFilterInput.fromJson(
+              (l$latestEdit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('edits')) {
+      final l$edits = data['edits'];
+      result$data['edits'] = l$edits == null
+          ? null
+          : Input_EditFilterInput.fromJson((l$edits as Map<String, dynamic>));
+    }
+    if (data.containsKey('latestVisit')) {
+      final l$latestVisit = data['latestVisit'];
+      result$data['latestVisit'] = l$latestVisit == null
+          ? null
+          : Input_LatestVisitFilterInput.fromJson(
+              (l$latestVisit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('visits')) {
+      final l$visits = data['visits'];
+      result$data['visits'] = l$visits == null
+          ? null
+          : Input_VisitFilterInput.fromJson((l$visits as Map<String, dynamic>));
+    }
+    if (data.containsKey('lastEdit')) {
+      final l$lastEdit = data['lastEdit'];
+      result$data['lastEdit'] = l$lastEdit == null
+          ? null
+          : Input_AreaFilterLastEdit.fromJson(
+              (l$lastEdit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('lastEditUserName')) {
+      final l$lastEditUserName = data['lastEditUserName'];
+      result$data['lastEditUserName'] = l$lastEditUserName == null
+          ? null
+          : Input_AreaFilterLastEditUserName.fromJson(
+              (l$lastEditUserName as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('lastVisit')) {
+      final l$lastVisit = data['lastVisit'];
+      result$data['lastVisit'] = l$lastVisit == null
+          ? null
+          : Input_AreaFilterLastVisit.fromJson(
+              (l$lastVisit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('lastVisitUserName')) {
+      final l$lastVisitUserName = data['lastVisitUserName'];
+      result$data['lastVisitUserName'] = l$lastVisitUserName == null
+          ? null
+          : Input_AreaFilterLastVisitUserName.fromJson(
+              (l$lastVisitUserName as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('userCanEdit')) {
+      final l$userCanEdit = data['userCanEdit'];
+      result$data['userCanEdit'] = l$userCanEdit == null
+          ? null
+          : Input_AreaFilterUserCanEdit.fromJson(
+              (l$userCanEdit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('withinPolygon')) {
+      final l$withinPolygon = data['withinPolygon'];
+      result$data['withinPolygon'] = l$withinPolygon == null
+          ? null
+          : Input_AreaFilterWithinPolygon.fromJson(
+              (l$withinPolygon as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('containsPoint')) {
+      final l$containsPoint = data['containsPoint'];
+      result$data['containsPoint'] = l$containsPoint == null
+          ? null
+          : Input_AreaFilterContainsPoint.fromJson(
+              (l$containsPoint as Map<String, dynamic>),
+            );
+    }
+    return Input_AreaFilterInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  List<Input_AreaFilterInput>? get and =>
+      (_$data['and'] as List<Input_AreaFilterInput>?);
+
+  List<Input_AreaFilterInput>? get or =>
+      (_$data['or'] as List<Input_AreaFilterInput>?);
+
+  List<Input_AreaFilterInput>? get not =>
+      (_$data['not'] as List<Input_AreaFilterInput>?);
+
+  Input_AreaFilterId? get id => (_$data['id'] as Input_AreaFilterId?);
+
+  Input_AreaFilterName? get name => (_$data['name'] as Input_AreaFilterName?);
+
+  Input_AreaFilterBounds? get bounds =>
+      (_$data['bounds'] as Input_AreaFilterBounds?);
+
+  Input_AreaFilterColor? get color =>
+      (_$data['color'] as Input_AreaFilterColor?);
+
+  Input_AreaFilterPhotoUpdatedAt? get photoUpdatedAt =>
+      (_$data['photoUpdatedAt'] as Input_AreaFilterPhotoUpdatedAt?);
+
+  Input_AreaFilterBlurhash? get blurhash =>
+      (_$data['blurhash'] as Input_AreaFilterBlurhash?);
+
+  Input_AddressFilterInput? get addresses =>
+      (_$data['addresses'] as Input_AddressFilterInput?);
+
+  Input_AreaStreetFilterInput? get areaStreets =>
+      (_$data['areaStreets'] as Input_AreaStreetFilterInput?);
+
+  Input_StreetFilterInput? get streets =>
+      (_$data['streets'] as Input_StreetFilterInput?);
+
+  Input_UserFilterInput? get admins =>
+      (_$data['admins'] as Input_UserFilterInput?);
+
+  Input_LatestEditFilterInput? get latestEdit =>
+      (_$data['latestEdit'] as Input_LatestEditFilterInput?);
+
+  Input_EditFilterInput? get edits =>
+      (_$data['edits'] as Input_EditFilterInput?);
+
+  Input_LatestVisitFilterInput? get latestVisit =>
+      (_$data['latestVisit'] as Input_LatestVisitFilterInput?);
+
+  Input_VisitFilterInput? get visits =>
+      (_$data['visits'] as Input_VisitFilterInput?);
+
+  Input_AreaFilterLastEdit? get lastEdit =>
+      (_$data['lastEdit'] as Input_AreaFilterLastEdit?);
+
+  Input_AreaFilterLastEditUserName? get lastEditUserName =>
+      (_$data['lastEditUserName'] as Input_AreaFilterLastEditUserName?);
+
+  Input_AreaFilterLastVisit? get lastVisit =>
+      (_$data['lastVisit'] as Input_AreaFilterLastVisit?);
+
+  Input_AreaFilterLastVisitUserName? get lastVisitUserName =>
+      (_$data['lastVisitUserName'] as Input_AreaFilterLastVisitUserName?);
+
+  Input_AreaFilterUserCanEdit? get userCanEdit =>
+      (_$data['userCanEdit'] as Input_AreaFilterUserCanEdit?);
+
+  Input_AreaFilterWithinPolygon? get withinPolygon =>
+      (_$data['withinPolygon'] as Input_AreaFilterWithinPolygon?);
+
+  Input_AreaFilterContainsPoint? get containsPoint =>
+      (_$data['containsPoint'] as Input_AreaFilterContainsPoint?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('and')) {
+      final l$and = and;
+      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('or')) {
+      final l$or = or;
+      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('not')) {
+      final l$not = not;
+      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('id')) {
+      final l$id = id;
+      result$data['id'] = l$id?.toJson();
+    }
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name?.toJson();
+    }
+    if (_$data.containsKey('bounds')) {
+      final l$bounds = bounds;
+      result$data['bounds'] = l$bounds?.toJson();
+    }
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color?.toJson();
+    }
+    if (_$data.containsKey('photoUpdatedAt')) {
+      final l$photoUpdatedAt = photoUpdatedAt;
+      result$data['photoUpdatedAt'] = l$photoUpdatedAt?.toJson();
+    }
+    if (_$data.containsKey('blurhash')) {
+      final l$blurhash = blurhash;
+      result$data['blurhash'] = l$blurhash?.toJson();
+    }
+    if (_$data.containsKey('addresses')) {
+      final l$addresses = addresses;
+      result$data['addresses'] = l$addresses?.toJson();
+    }
+    if (_$data.containsKey('areaStreets')) {
+      final l$areaStreets = areaStreets;
+      result$data['areaStreets'] = l$areaStreets?.toJson();
+    }
+    if (_$data.containsKey('streets')) {
+      final l$streets = streets;
+      result$data['streets'] = l$streets?.toJson();
+    }
+    if (_$data.containsKey('admins')) {
+      final l$admins = admins;
+      result$data['admins'] = l$admins?.toJson();
+    }
+    if (_$data.containsKey('latestEdit')) {
+      final l$latestEdit = latestEdit;
+      result$data['latestEdit'] = l$latestEdit?.toJson();
+    }
+    if (_$data.containsKey('edits')) {
+      final l$edits = edits;
+      result$data['edits'] = l$edits?.toJson();
+    }
+    if (_$data.containsKey('latestVisit')) {
+      final l$latestVisit = latestVisit;
+      result$data['latestVisit'] = l$latestVisit?.toJson();
+    }
+    if (_$data.containsKey('visits')) {
+      final l$visits = visits;
+      result$data['visits'] = l$visits?.toJson();
+    }
+    if (_$data.containsKey('lastEdit')) {
+      final l$lastEdit = lastEdit;
+      result$data['lastEdit'] = l$lastEdit?.toJson();
+    }
+    if (_$data.containsKey('lastEditUserName')) {
+      final l$lastEditUserName = lastEditUserName;
+      result$data['lastEditUserName'] = l$lastEditUserName?.toJson();
+    }
+    if (_$data.containsKey('lastVisit')) {
+      final l$lastVisit = lastVisit;
+      result$data['lastVisit'] = l$lastVisit?.toJson();
+    }
+    if (_$data.containsKey('lastVisitUserName')) {
+      final l$lastVisitUserName = lastVisitUserName;
+      result$data['lastVisitUserName'] = l$lastVisitUserName?.toJson();
+    }
+    if (_$data.containsKey('userCanEdit')) {
+      final l$userCanEdit = userCanEdit;
+      result$data['userCanEdit'] = l$userCanEdit?.toJson();
+    }
+    if (_$data.containsKey('withinPolygon')) {
+      final l$withinPolygon = withinPolygon;
+      result$data['withinPolygon'] = l$withinPolygon?.toJson();
+    }
+    if (_$data.containsKey('containsPoint')) {
+      final l$containsPoint = containsPoint;
+      result$data['containsPoint'] = l$containsPoint?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_AreaFilterInput<Input_AreaFilterInput> get copyWith =>
+      CopyWith_Input_AreaFilterInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_AreaFilterInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$and = and;
+    final lOther$and = other.and;
+    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
+      return false;
+    }
+    if (l$and != null && lOther$and != null) {
+      if (l$and.length != lOther$and.length) {
+        return false;
+      }
+      for (int i = 0; i < l$and.length; i++) {
+        final l$and$entry = l$and[i];
+        final lOther$and$entry = lOther$and[i];
+        if (l$and$entry != lOther$and$entry) {
+          return false;
+        }
+      }
+    } else if (l$and != lOther$and) {
+      return false;
+    }
+    final l$or = or;
+    final lOther$or = other.or;
+    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
+      return false;
+    }
+    if (l$or != null && lOther$or != null) {
+      if (l$or.length != lOther$or.length) {
+        return false;
+      }
+      for (int i = 0; i < l$or.length; i++) {
+        final l$or$entry = l$or[i];
+        final lOther$or$entry = lOther$or[i];
+        if (l$or$entry != lOther$or$entry) {
+          return false;
+        }
+      }
+    } else if (l$or != lOther$or) {
+      return false;
+    }
+    final l$not = not;
+    final lOther$not = other.not;
+    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
+      return false;
+    }
+    if (l$not != null && lOther$not != null) {
+      if (l$not.length != lOther$not.length) {
+        return false;
+      }
+      for (int i = 0; i < l$not.length; i++) {
+        final l$not$entry = l$not[i];
+        final lOther$not$entry = lOther$not[i];
+        if (l$not$entry != lOther$not$entry) {
+          return false;
+        }
+      }
+    } else if (l$not != lOther$not) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
+      return false;
+    }
+    if (l$id != lOther$id) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$bounds = bounds;
+    final lOther$bounds = other.bounds;
+    if (_$data.containsKey('bounds') != other._$data.containsKey('bounds')) {
+      return false;
+    }
+    if (l$bounds != lOther$bounds) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$photoUpdatedAt = photoUpdatedAt;
+    final lOther$photoUpdatedAt = other.photoUpdatedAt;
+    if (_$data.containsKey('photoUpdatedAt') !=
+        other._$data.containsKey('photoUpdatedAt')) {
+      return false;
+    }
+    if (l$photoUpdatedAt != lOther$photoUpdatedAt) {
+      return false;
+    }
+    final l$blurhash = blurhash;
+    final lOther$blurhash = other.blurhash;
+    if (_$data.containsKey('blurhash') !=
+        other._$data.containsKey('blurhash')) {
+      return false;
+    }
+    if (l$blurhash != lOther$blurhash) {
+      return false;
+    }
+    final l$addresses = addresses;
+    final lOther$addresses = other.addresses;
+    if (_$data.containsKey('addresses') !=
+        other._$data.containsKey('addresses')) {
+      return false;
+    }
+    if (l$addresses != lOther$addresses) {
+      return false;
+    }
+    final l$areaStreets = areaStreets;
+    final lOther$areaStreets = other.areaStreets;
+    if (_$data.containsKey('areaStreets') !=
+        other._$data.containsKey('areaStreets')) {
+      return false;
+    }
+    if (l$areaStreets != lOther$areaStreets) {
+      return false;
+    }
+    final l$streets = streets;
+    final lOther$streets = other.streets;
+    if (_$data.containsKey('streets') != other._$data.containsKey('streets')) {
+      return false;
+    }
+    if (l$streets != lOther$streets) {
+      return false;
+    }
+    final l$admins = admins;
+    final lOther$admins = other.admins;
+    if (_$data.containsKey('admins') != other._$data.containsKey('admins')) {
+      return false;
+    }
+    if (l$admins != lOther$admins) {
+      return false;
+    }
+    final l$latestEdit = latestEdit;
+    final lOther$latestEdit = other.latestEdit;
+    if (_$data.containsKey('latestEdit') !=
+        other._$data.containsKey('latestEdit')) {
+      return false;
+    }
+    if (l$latestEdit != lOther$latestEdit) {
+      return false;
+    }
+    final l$edits = edits;
+    final lOther$edits = other.edits;
+    if (_$data.containsKey('edits') != other._$data.containsKey('edits')) {
+      return false;
+    }
+    if (l$edits != lOther$edits) {
+      return false;
+    }
+    final l$latestVisit = latestVisit;
+    final lOther$latestVisit = other.latestVisit;
+    if (_$data.containsKey('latestVisit') !=
+        other._$data.containsKey('latestVisit')) {
+      return false;
+    }
+    if (l$latestVisit != lOther$latestVisit) {
+      return false;
+    }
+    final l$visits = visits;
+    final lOther$visits = other.visits;
+    if (_$data.containsKey('visits') != other._$data.containsKey('visits')) {
+      return false;
+    }
+    if (l$visits != lOther$visits) {
+      return false;
+    }
+    final l$lastEdit = lastEdit;
+    final lOther$lastEdit = other.lastEdit;
+    if (_$data.containsKey('lastEdit') !=
+        other._$data.containsKey('lastEdit')) {
+      return false;
+    }
+    if (l$lastEdit != lOther$lastEdit) {
+      return false;
+    }
+    final l$lastEditUserName = lastEditUserName;
+    final lOther$lastEditUserName = other.lastEditUserName;
+    if (_$data.containsKey('lastEditUserName') !=
+        other._$data.containsKey('lastEditUserName')) {
+      return false;
+    }
+    if (l$lastEditUserName != lOther$lastEditUserName) {
+      return false;
+    }
+    final l$lastVisit = lastVisit;
+    final lOther$lastVisit = other.lastVisit;
+    if (_$data.containsKey('lastVisit') !=
+        other._$data.containsKey('lastVisit')) {
+      return false;
+    }
+    if (l$lastVisit != lOther$lastVisit) {
+      return false;
+    }
+    final l$lastVisitUserName = lastVisitUserName;
+    final lOther$lastVisitUserName = other.lastVisitUserName;
+    if (_$data.containsKey('lastVisitUserName') !=
+        other._$data.containsKey('lastVisitUserName')) {
+      return false;
+    }
+    if (l$lastVisitUserName != lOther$lastVisitUserName) {
+      return false;
+    }
+    final l$userCanEdit = userCanEdit;
+    final lOther$userCanEdit = other.userCanEdit;
+    if (_$data.containsKey('userCanEdit') !=
+        other._$data.containsKey('userCanEdit')) {
+      return false;
+    }
+    if (l$userCanEdit != lOther$userCanEdit) {
+      return false;
+    }
+    final l$withinPolygon = withinPolygon;
+    final lOther$withinPolygon = other.withinPolygon;
+    if (_$data.containsKey('withinPolygon') !=
+        other._$data.containsKey('withinPolygon')) {
+      return false;
+    }
+    if (l$withinPolygon != lOther$withinPolygon) {
+      return false;
+    }
+    final l$containsPoint = containsPoint;
+    final lOther$containsPoint = other.containsPoint;
+    if (_$data.containsKey('containsPoint') !=
+        other._$data.containsKey('containsPoint')) {
+      return false;
+    }
+    if (l$containsPoint != lOther$containsPoint) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$and = and;
+    final l$or = or;
+    final l$not = not;
+    final l$id = id;
+    final l$name = name;
+    final l$bounds = bounds;
+    final l$color = color;
+    final l$photoUpdatedAt = photoUpdatedAt;
+    final l$blurhash = blurhash;
+    final l$addresses = addresses;
+    final l$areaStreets = areaStreets;
+    final l$streets = streets;
+    final l$admins = admins;
+    final l$latestEdit = latestEdit;
+    final l$edits = edits;
+    final l$latestVisit = latestVisit;
+    final l$visits = visits;
+    final l$lastEdit = lastEdit;
+    final l$lastEditUserName = lastEditUserName;
+    final l$lastVisit = lastVisit;
+    final l$lastVisitUserName = lastVisitUserName;
+    final l$userCanEdit = userCanEdit;
+    final l$withinPolygon = withinPolygon;
+    final l$containsPoint = containsPoint;
+    return Object.hashAll([
+      _$data.containsKey('and')
+          ? l$and == null
+                ? null
+                : Object.hashAll(l$and.map((v) => v))
+          : const {},
+      _$data.containsKey('or')
+          ? l$or == null
+                ? null
+                : Object.hashAll(l$or.map((v) => v))
+          : const {},
+      _$data.containsKey('not')
+          ? l$not == null
+                ? null
+                : Object.hashAll(l$not.map((v) => v))
+          : const {},
+      _$data.containsKey('id') ? l$id : const {},
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('bounds') ? l$bounds : const {},
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('photoUpdatedAt') ? l$photoUpdatedAt : const {},
+      _$data.containsKey('blurhash') ? l$blurhash : const {},
+      _$data.containsKey('addresses') ? l$addresses : const {},
+      _$data.containsKey('areaStreets') ? l$areaStreets : const {},
+      _$data.containsKey('streets') ? l$streets : const {},
+      _$data.containsKey('admins') ? l$admins : const {},
+      _$data.containsKey('latestEdit') ? l$latestEdit : const {},
+      _$data.containsKey('edits') ? l$edits : const {},
+      _$data.containsKey('latestVisit') ? l$latestVisit : const {},
+      _$data.containsKey('visits') ? l$visits : const {},
+      _$data.containsKey('lastEdit') ? l$lastEdit : const {},
+      _$data.containsKey('lastEditUserName') ? l$lastEditUserName : const {},
+      _$data.containsKey('lastVisit') ? l$lastVisit : const {},
+      _$data.containsKey('lastVisitUserName') ? l$lastVisitUserName : const {},
+      _$data.containsKey('userCanEdit') ? l$userCanEdit : const {},
+      _$data.containsKey('withinPolygon') ? l$withinPolygon : const {},
+      _$data.containsKey('containsPoint') ? l$containsPoint : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_AreaFilterInput<TRes> {
+  factory CopyWith_Input_AreaFilterInput(
+    Input_AreaFilterInput instance,
+    TRes Function(Input_AreaFilterInput) then,
+  ) = _CopyWithImpl_Input_AreaFilterInput;
+
+  factory CopyWith_Input_AreaFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_AreaFilterInput;
+
+  TRes call({
+    List<Input_AreaFilterInput>? and,
+    List<Input_AreaFilterInput>? or,
+    List<Input_AreaFilterInput>? not,
+    Input_AreaFilterId? id,
+    Input_AreaFilterName? name,
+    Input_AreaFilterBounds? bounds,
+    Input_AreaFilterColor? color,
+    Input_AreaFilterPhotoUpdatedAt? photoUpdatedAt,
+    Input_AreaFilterBlurhash? blurhash,
+    Input_AddressFilterInput? addresses,
+    Input_AreaStreetFilterInput? areaStreets,
+    Input_StreetFilterInput? streets,
+    Input_UserFilterInput? admins,
+    Input_LatestEditFilterInput? latestEdit,
+    Input_EditFilterInput? edits,
+    Input_LatestVisitFilterInput? latestVisit,
+    Input_VisitFilterInput? visits,
+    Input_AreaFilterLastEdit? lastEdit,
+    Input_AreaFilterLastEditUserName? lastEditUserName,
+    Input_AreaFilterLastVisit? lastVisit,
+    Input_AreaFilterLastVisitUserName? lastVisitUserName,
+    Input_AreaFilterUserCanEdit? userCanEdit,
+    Input_AreaFilterWithinPolygon? withinPolygon,
+    Input_AreaFilterContainsPoint? containsPoint,
   });
   TRes and(
-    Iterable<Input_MeetingDayFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_MeetingDayFilterInput<Input_MeetingDayFilterInput>
-      >?,
+    Iterable<Input_AreaFilterInput>? Function(
+      Iterable<CopyWith_Input_AreaFilterInput<Input_AreaFilterInput>>?,
     )
     _fn,
   );
   TRes or(
-    Iterable<Input_MeetingDayFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_MeetingDayFilterInput<Input_MeetingDayFilterInput>
-      >?,
+    Iterable<Input_AreaFilterInput>? Function(
+      Iterable<CopyWith_Input_AreaFilterInput<Input_AreaFilterInput>>?,
     )
     _fn,
   );
   TRes not(
-    Iterable<Input_MeetingDayFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_MeetingDayFilterInput<Input_MeetingDayFilterInput>
-      >?,
+    Iterable<Input_AreaFilterInput>? Function(
+      Iterable<CopyWith_Input_AreaFilterInput<Input_AreaFilterInput>>?,
     )
     _fn,
   );
-  CopyWith_Input_MeetingDayFilterMeetingId<TRes> get meetingId;
-  CopyWith_Input_MeetingDayFilterDay<TRes> get day;
-  CopyWith_Input_MeetingDayFilterStudyYearId<TRes> get studyYearId;
-  CopyWith_Input_MeetingDayFilterGender<TRes> get gender;
-  CopyWith_Input_MeetingDayFilterPersonsCount<TRes> get personsCount;
-  CopyWith_Input_MeetingDayFilterServantsCount<TRes> get servantsCount;
-  CopyWith_Input_MeetingDayFilterTotalCount<TRes> get totalCount;
-  CopyWith_Input_MeetingFilterInput<TRes> get meeting;
-  CopyWith_Input_StudyYearFilterInput<TRes> get studyYear;
+  CopyWith_Input_AreaFilterId<TRes> get id;
+  CopyWith_Input_AreaFilterName<TRes> get name;
+  CopyWith_Input_AreaFilterBounds<TRes> get bounds;
+  CopyWith_Input_AreaFilterColor<TRes> get color;
+  CopyWith_Input_AreaFilterPhotoUpdatedAt<TRes> get photoUpdatedAt;
+  CopyWith_Input_AreaFilterBlurhash<TRes> get blurhash;
+  CopyWith_Input_AddressFilterInput<TRes> get addresses;
+  CopyWith_Input_AreaStreetFilterInput<TRes> get areaStreets;
+  CopyWith_Input_StreetFilterInput<TRes> get streets;
+  CopyWith_Input_UserFilterInput<TRes> get admins;
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit;
+  CopyWith_Input_EditFilterInput<TRes> get edits;
+  CopyWith_Input_LatestVisitFilterInput<TRes> get latestVisit;
+  CopyWith_Input_VisitFilterInput<TRes> get visits;
+  CopyWith_Input_AreaFilterLastEdit<TRes> get lastEdit;
+  CopyWith_Input_AreaFilterLastEditUserName<TRes> get lastEditUserName;
+  CopyWith_Input_AreaFilterLastVisit<TRes> get lastVisit;
+  CopyWith_Input_AreaFilterLastVisitUserName<TRes> get lastVisitUserName;
+  CopyWith_Input_AreaFilterUserCanEdit<TRes> get userCanEdit;
+  CopyWith_Input_AreaFilterWithinPolygon<TRes> get withinPolygon;
+  CopyWith_Input_AreaFilterContainsPoint<TRes> get containsPoint;
 }
 
-class _CopyWithImpl_Input_MeetingDayFilterInput<TRes>
-    implements CopyWith_Input_MeetingDayFilterInput<TRes> {
-  _CopyWithImpl_Input_MeetingDayFilterInput(this._instance, this._then);
+class _CopyWithImpl_Input_AreaFilterInput<TRes>
+    implements CopyWith_Input_AreaFilterInput<TRes> {
+  _CopyWithImpl_Input_AreaFilterInput(this._instance, this._then);
 
-  final Input_MeetingDayFilterInput _instance;
+  final Input_AreaFilterInput _instance;
 
-  final TRes Function(Input_MeetingDayFilterInput) _then;
+  final TRes Function(Input_AreaFilterInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -73,194 +906,327 @@ class _CopyWithImpl_Input_MeetingDayFilterInput<TRes>
     Object? and = _undefined,
     Object? or = _undefined,
     Object? not = _undefined,
-    Object? meetingId = _undefined,
-    Object? day = _undefined,
-    Object? studyYearId = _undefined,
-    Object? gender = _undefined,
-    Object? personsCount = _undefined,
-    Object? servantsCount = _undefined,
-    Object? totalCount = _undefined,
-    Object? meeting = _undefined,
-    Object? studyYear = _undefined,
+    Object? id = _undefined,
+    Object? name = _undefined,
+    Object? bounds = _undefined,
+    Object? color = _undefined,
+    Object? photoUpdatedAt = _undefined,
+    Object? blurhash = _undefined,
+    Object? addresses = _undefined,
+    Object? areaStreets = _undefined,
+    Object? streets = _undefined,
+    Object? admins = _undefined,
+    Object? latestEdit = _undefined,
+    Object? edits = _undefined,
+    Object? latestVisit = _undefined,
+    Object? visits = _undefined,
+    Object? lastEdit = _undefined,
+    Object? lastEditUserName = _undefined,
+    Object? lastVisit = _undefined,
+    Object? lastVisitUserName = _undefined,
+    Object? userCanEdit = _undefined,
+    Object? withinPolygon = _undefined,
+    Object? containsPoint = _undefined,
   }) => _then(
-    Input_MeetingDayFilterInput._({
+    Input_AreaFilterInput._({
       ..._instance._$data,
-      if (and != _undefined) 'and': (and as List<Input_MeetingDayFilterInput>?),
-      if (or != _undefined) 'or': (or as List<Input_MeetingDayFilterInput>?),
-      if (not != _undefined) 'not': (not as List<Input_MeetingDayFilterInput>?),
-      if (meetingId != _undefined)
-        'meetingId': (meetingId as Input_MeetingDayFilterMeetingId?),
-      if (day != _undefined) 'day': (day as Input_MeetingDayFilterDay?),
-      if (studyYearId != _undefined)
-        'studyYearId': (studyYearId as Input_MeetingDayFilterStudyYearId?),
-      if (gender != _undefined)
-        'gender': (gender as Input_MeetingDayFilterGender?),
-      if (personsCount != _undefined)
-        'personsCount': (personsCount as Input_MeetingDayFilterPersonsCount?),
-      if (servantsCount != _undefined)
-        'servantsCount':
-            (servantsCount as Input_MeetingDayFilterServantsCount?),
-      if (totalCount != _undefined)
-        'totalCount': (totalCount as Input_MeetingDayFilterTotalCount?),
-      if (meeting != _undefined)
-        'meeting': (meeting as Input_MeetingFilterInput?),
-      if (studyYear != _undefined)
-        'studyYear': (studyYear as Input_StudyYearFilterInput?),
+      if (and != _undefined) 'and': (and as List<Input_AreaFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_AreaFilterInput>?),
+      if (not != _undefined) 'not': (not as List<Input_AreaFilterInput>?),
+      if (id != _undefined) 'id': (id as Input_AreaFilterId?),
+      if (name != _undefined) 'name': (name as Input_AreaFilterName?),
+      if (bounds != _undefined) 'bounds': (bounds as Input_AreaFilterBounds?),
+      if (color != _undefined) 'color': (color as Input_AreaFilterColor?),
+      if (photoUpdatedAt != _undefined)
+        'photoUpdatedAt': (photoUpdatedAt as Input_AreaFilterPhotoUpdatedAt?),
+      if (blurhash != _undefined)
+        'blurhash': (blurhash as Input_AreaFilterBlurhash?),
+      if (addresses != _undefined)
+        'addresses': (addresses as Input_AddressFilterInput?),
+      if (areaStreets != _undefined)
+        'areaStreets': (areaStreets as Input_AreaStreetFilterInput?),
+      if (streets != _undefined)
+        'streets': (streets as Input_StreetFilterInput?),
+      if (admins != _undefined) 'admins': (admins as Input_UserFilterInput?),
+      if (latestEdit != _undefined)
+        'latestEdit': (latestEdit as Input_LatestEditFilterInput?),
+      if (edits != _undefined) 'edits': (edits as Input_EditFilterInput?),
+      if (latestVisit != _undefined)
+        'latestVisit': (latestVisit as Input_LatestVisitFilterInput?),
+      if (visits != _undefined) 'visits': (visits as Input_VisitFilterInput?),
+      if (lastEdit != _undefined)
+        'lastEdit': (lastEdit as Input_AreaFilterLastEdit?),
+      if (lastEditUserName != _undefined)
+        'lastEditUserName':
+            (lastEditUserName as Input_AreaFilterLastEditUserName?),
+      if (lastVisit != _undefined)
+        'lastVisit': (lastVisit as Input_AreaFilterLastVisit?),
+      if (lastVisitUserName != _undefined)
+        'lastVisitUserName':
+            (lastVisitUserName as Input_AreaFilterLastVisitUserName?),
+      if (userCanEdit != _undefined)
+        'userCanEdit': (userCanEdit as Input_AreaFilterUserCanEdit?),
+      if (withinPolygon != _undefined)
+        'withinPolygon': (withinPolygon as Input_AreaFilterWithinPolygon?),
+      if (containsPoint != _undefined)
+        'containsPoint': (containsPoint as Input_AreaFilterContainsPoint?),
     }),
   );
 
   TRes and(
-    Iterable<Input_MeetingDayFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_MeetingDayFilterInput<Input_MeetingDayFilterInput>
-      >?,
+    Iterable<Input_AreaFilterInput>? Function(
+      Iterable<CopyWith_Input_AreaFilterInput<Input_AreaFilterInput>>?,
     )
     _fn,
   ) => call(
     and: _fn(
-      _instance.and?.map(
-        (e) => CopyWith_Input_MeetingDayFilterInput(e, (i) => i),
-      ),
+      _instance.and?.map((e) => CopyWith_Input_AreaFilterInput(e, (i) => i)),
     )?.toList(),
   );
 
   TRes or(
-    Iterable<Input_MeetingDayFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_MeetingDayFilterInput<Input_MeetingDayFilterInput>
-      >?,
+    Iterable<Input_AreaFilterInput>? Function(
+      Iterable<CopyWith_Input_AreaFilterInput<Input_AreaFilterInput>>?,
     )
     _fn,
   ) => call(
     or: _fn(
-      _instance.or?.map(
-        (e) => CopyWith_Input_MeetingDayFilterInput(e, (i) => i),
-      ),
+      _instance.or?.map((e) => CopyWith_Input_AreaFilterInput(e, (i) => i)),
     )?.toList(),
   );
 
   TRes not(
-    Iterable<Input_MeetingDayFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_MeetingDayFilterInput<Input_MeetingDayFilterInput>
-      >?,
+    Iterable<Input_AreaFilterInput>? Function(
+      Iterable<CopyWith_Input_AreaFilterInput<Input_AreaFilterInput>>?,
     )
     _fn,
   ) => call(
     not: _fn(
-      _instance.not?.map(
-        (e) => CopyWith_Input_MeetingDayFilterInput(e, (i) => i),
-      ),
+      _instance.not?.map((e) => CopyWith_Input_AreaFilterInput(e, (i) => i)),
     )?.toList(),
   );
 
-  CopyWith_Input_MeetingDayFilterMeetingId<TRes> get meetingId {
-    final local$meetingId = _instance.meetingId;
-    return local$meetingId == null
-        ? CopyWith_Input_MeetingDayFilterMeetingId.stub(_then(_instance))
-        : CopyWith_Input_MeetingDayFilterMeetingId(
-            local$meetingId,
-            (e) => call(meetingId: e),
+  CopyWith_Input_AreaFilterId<TRes> get id {
+    final local$id = _instance.id;
+    return local$id == null
+        ? CopyWith_Input_AreaFilterId.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterId(local$id, (e) => call(id: e));
+  }
+
+  CopyWith_Input_AreaFilterName<TRes> get name {
+    final local$name = _instance.name;
+    return local$name == null
+        ? CopyWith_Input_AreaFilterName.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterName(local$name, (e) => call(name: e));
+  }
+
+  CopyWith_Input_AreaFilterBounds<TRes> get bounds {
+    final local$bounds = _instance.bounds;
+    return local$bounds == null
+        ? CopyWith_Input_AreaFilterBounds.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterBounds(local$bounds, (e) => call(bounds: e));
+  }
+
+  CopyWith_Input_AreaFilterColor<TRes> get color {
+    final local$color = _instance.color;
+    return local$color == null
+        ? CopyWith_Input_AreaFilterColor.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterColor(local$color, (e) => call(color: e));
+  }
+
+  CopyWith_Input_AreaFilterPhotoUpdatedAt<TRes> get photoUpdatedAt {
+    final local$photoUpdatedAt = _instance.photoUpdatedAt;
+    return local$photoUpdatedAt == null
+        ? CopyWith_Input_AreaFilterPhotoUpdatedAt.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterPhotoUpdatedAt(
+            local$photoUpdatedAt,
+            (e) => call(photoUpdatedAt: e),
           );
   }
 
-  CopyWith_Input_MeetingDayFilterDay<TRes> get day {
-    final local$day = _instance.day;
-    return local$day == null
-        ? CopyWith_Input_MeetingDayFilterDay.stub(_then(_instance))
-        : CopyWith_Input_MeetingDayFilterDay(local$day, (e) => call(day: e));
-  }
-
-  CopyWith_Input_MeetingDayFilterStudyYearId<TRes> get studyYearId {
-    final local$studyYearId = _instance.studyYearId;
-    return local$studyYearId == null
-        ? CopyWith_Input_MeetingDayFilterStudyYearId.stub(_then(_instance))
-        : CopyWith_Input_MeetingDayFilterStudyYearId(
-            local$studyYearId,
-            (e) => call(studyYearId: e),
+  CopyWith_Input_AreaFilterBlurhash<TRes> get blurhash {
+    final local$blurhash = _instance.blurhash;
+    return local$blurhash == null
+        ? CopyWith_Input_AreaFilterBlurhash.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterBlurhash(
+            local$blurhash,
+            (e) => call(blurhash: e),
           );
   }
 
-  CopyWith_Input_MeetingDayFilterGender<TRes> get gender {
-    final local$gender = _instance.gender;
-    return local$gender == null
-        ? CopyWith_Input_MeetingDayFilterGender.stub(_then(_instance))
-        : CopyWith_Input_MeetingDayFilterGender(
-            local$gender,
-            (e) => call(gender: e),
+  CopyWith_Input_AddressFilterInput<TRes> get addresses {
+    final local$addresses = _instance.addresses;
+    return local$addresses == null
+        ? CopyWith_Input_AddressFilterInput.stub(_then(_instance))
+        : CopyWith_Input_AddressFilterInput(
+            local$addresses,
+            (e) => call(addresses: e),
           );
   }
 
-  CopyWith_Input_MeetingDayFilterPersonsCount<TRes> get personsCount {
-    final local$personsCount = _instance.personsCount;
-    return local$personsCount == null
-        ? CopyWith_Input_MeetingDayFilterPersonsCount.stub(_then(_instance))
-        : CopyWith_Input_MeetingDayFilterPersonsCount(
-            local$personsCount,
-            (e) => call(personsCount: e),
+  CopyWith_Input_AreaStreetFilterInput<TRes> get areaStreets {
+    final local$areaStreets = _instance.areaStreets;
+    return local$areaStreets == null
+        ? CopyWith_Input_AreaStreetFilterInput.stub(_then(_instance))
+        : CopyWith_Input_AreaStreetFilterInput(
+            local$areaStreets,
+            (e) => call(areaStreets: e),
           );
   }
 
-  CopyWith_Input_MeetingDayFilterServantsCount<TRes> get servantsCount {
-    final local$servantsCount = _instance.servantsCount;
-    return local$servantsCount == null
-        ? CopyWith_Input_MeetingDayFilterServantsCount.stub(_then(_instance))
-        : CopyWith_Input_MeetingDayFilterServantsCount(
-            local$servantsCount,
-            (e) => call(servantsCount: e),
+  CopyWith_Input_StreetFilterInput<TRes> get streets {
+    final local$streets = _instance.streets;
+    return local$streets == null
+        ? CopyWith_Input_StreetFilterInput.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterInput(
+            local$streets,
+            (e) => call(streets: e),
           );
   }
 
-  CopyWith_Input_MeetingDayFilterTotalCount<TRes> get totalCount {
-    final local$totalCount = _instance.totalCount;
-    return local$totalCount == null
-        ? CopyWith_Input_MeetingDayFilterTotalCount.stub(_then(_instance))
-        : CopyWith_Input_MeetingDayFilterTotalCount(
-            local$totalCount,
-            (e) => call(totalCount: e),
+  CopyWith_Input_UserFilterInput<TRes> get admins {
+    final local$admins = _instance.admins;
+    return local$admins == null
+        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
+        : CopyWith_Input_UserFilterInput(local$admins, (e) => call(admins: e));
+  }
+
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit {
+    final local$latestEdit = _instance.latestEdit;
+    return local$latestEdit == null
+        ? CopyWith_Input_LatestEditFilterInput.stub(_then(_instance))
+        : CopyWith_Input_LatestEditFilterInput(
+            local$latestEdit,
+            (e) => call(latestEdit: e),
           );
   }
 
-  CopyWith_Input_MeetingFilterInput<TRes> get meeting {
-    final local$meeting = _instance.meeting;
-    return local$meeting == null
-        ? CopyWith_Input_MeetingFilterInput.stub(_then(_instance))
-        : CopyWith_Input_MeetingFilterInput(
-            local$meeting,
-            (e) => call(meeting: e),
+  CopyWith_Input_EditFilterInput<TRes> get edits {
+    final local$edits = _instance.edits;
+    return local$edits == null
+        ? CopyWith_Input_EditFilterInput.stub(_then(_instance))
+        : CopyWith_Input_EditFilterInput(local$edits, (e) => call(edits: e));
+  }
+
+  CopyWith_Input_LatestVisitFilterInput<TRes> get latestVisit {
+    final local$latestVisit = _instance.latestVisit;
+    return local$latestVisit == null
+        ? CopyWith_Input_LatestVisitFilterInput.stub(_then(_instance))
+        : CopyWith_Input_LatestVisitFilterInput(
+            local$latestVisit,
+            (e) => call(latestVisit: e),
           );
   }
 
-  CopyWith_Input_StudyYearFilterInput<TRes> get studyYear {
-    final local$studyYear = _instance.studyYear;
-    return local$studyYear == null
-        ? CopyWith_Input_StudyYearFilterInput.stub(_then(_instance))
-        : CopyWith_Input_StudyYearFilterInput(
-            local$studyYear,
-            (e) => call(studyYear: e),
+  CopyWith_Input_VisitFilterInput<TRes> get visits {
+    final local$visits = _instance.visits;
+    return local$visits == null
+        ? CopyWith_Input_VisitFilterInput.stub(_then(_instance))
+        : CopyWith_Input_VisitFilterInput(local$visits, (e) => call(visits: e));
+  }
+
+  CopyWith_Input_AreaFilterLastEdit<TRes> get lastEdit {
+    final local$lastEdit = _instance.lastEdit;
+    return local$lastEdit == null
+        ? CopyWith_Input_AreaFilterLastEdit.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterLastEdit(
+            local$lastEdit,
+            (e) => call(lastEdit: e),
+          );
+  }
+
+  CopyWith_Input_AreaFilterLastEditUserName<TRes> get lastEditUserName {
+    final local$lastEditUserName = _instance.lastEditUserName;
+    return local$lastEditUserName == null
+        ? CopyWith_Input_AreaFilterLastEditUserName.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterLastEditUserName(
+            local$lastEditUserName,
+            (e) => call(lastEditUserName: e),
+          );
+  }
+
+  CopyWith_Input_AreaFilterLastVisit<TRes> get lastVisit {
+    final local$lastVisit = _instance.lastVisit;
+    return local$lastVisit == null
+        ? CopyWith_Input_AreaFilterLastVisit.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterLastVisit(
+            local$lastVisit,
+            (e) => call(lastVisit: e),
+          );
+  }
+
+  CopyWith_Input_AreaFilterLastVisitUserName<TRes> get lastVisitUserName {
+    final local$lastVisitUserName = _instance.lastVisitUserName;
+    return local$lastVisitUserName == null
+        ? CopyWith_Input_AreaFilterLastVisitUserName.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterLastVisitUserName(
+            local$lastVisitUserName,
+            (e) => call(lastVisitUserName: e),
+          );
+  }
+
+  CopyWith_Input_AreaFilterUserCanEdit<TRes> get userCanEdit {
+    final local$userCanEdit = _instance.userCanEdit;
+    return local$userCanEdit == null
+        ? CopyWith_Input_AreaFilterUserCanEdit.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterUserCanEdit(
+            local$userCanEdit,
+            (e) => call(userCanEdit: e),
+          );
+  }
+
+  CopyWith_Input_AreaFilterWithinPolygon<TRes> get withinPolygon {
+    final local$withinPolygon = _instance.withinPolygon;
+    return local$withinPolygon == null
+        ? CopyWith_Input_AreaFilterWithinPolygon.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterWithinPolygon(
+            local$withinPolygon,
+            (e) => call(withinPolygon: e),
+          );
+  }
+
+  CopyWith_Input_AreaFilterContainsPoint<TRes> get containsPoint {
+    final local$containsPoint = _instance.containsPoint;
+    return local$containsPoint == null
+        ? CopyWith_Input_AreaFilterContainsPoint.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterContainsPoint(
+            local$containsPoint,
+            (e) => call(containsPoint: e),
           );
   }
 }
 
-class _CopyWithStubImpl_Input_MeetingDayFilterInput<TRes>
-    implements CopyWith_Input_MeetingDayFilterInput<TRes> {
-  _CopyWithStubImpl_Input_MeetingDayFilterInput(this._res);
+class _CopyWithStubImpl_Input_AreaFilterInput<TRes>
+    implements CopyWith_Input_AreaFilterInput<TRes> {
+  _CopyWithStubImpl_Input_AreaFilterInput(this._res);
 
   TRes _res;
 
   call({
-    List<Input_MeetingDayFilterInput>? and,
-    List<Input_MeetingDayFilterInput>? or,
-    List<Input_MeetingDayFilterInput>? not,
-    Input_MeetingDayFilterMeetingId? meetingId,
-    Input_MeetingDayFilterDay? day,
-    Input_MeetingDayFilterStudyYearId? studyYearId,
-    Input_MeetingDayFilterGender? gender,
-    Input_MeetingDayFilterPersonsCount? personsCount,
-    Input_MeetingDayFilterServantsCount? servantsCount,
-    Input_MeetingDayFilterTotalCount? totalCount,
-    Input_MeetingFilterInput? meeting,
-    Input_StudyYearFilterInput? studyYear,
+    List<Input_AreaFilterInput>? and,
+    List<Input_AreaFilterInput>? or,
+    List<Input_AreaFilterInput>? not,
+    Input_AreaFilterId? id,
+    Input_AreaFilterName? name,
+    Input_AreaFilterBounds? bounds,
+    Input_AreaFilterColor? color,
+    Input_AreaFilterPhotoUpdatedAt? photoUpdatedAt,
+    Input_AreaFilterBlurhash? blurhash,
+    Input_AddressFilterInput? addresses,
+    Input_AreaStreetFilterInput? areaStreets,
+    Input_StreetFilterInput? streets,
+    Input_UserFilterInput? admins,
+    Input_LatestEditFilterInput? latestEdit,
+    Input_EditFilterInput? edits,
+    Input_LatestVisitFilterInput? latestVisit,
+    Input_VisitFilterInput? visits,
+    Input_AreaFilterLastEdit? lastEdit,
+    Input_AreaFilterLastEditUserName? lastEditUserName,
+    Input_AreaFilterLastVisit? lastVisit,
+    Input_AreaFilterLastVisitUserName? lastVisitUserName,
+    Input_AreaFilterUserCanEdit? userCanEdit,
+    Input_AreaFilterWithinPolygon? withinPolygon,
+    Input_AreaFilterContainsPoint? containsPoint,
   }) => _res;
 
   and(_fn) => _res;
@@ -269,46 +1235,86 @@ class _CopyWithStubImpl_Input_MeetingDayFilterInput<TRes>
 
   not(_fn) => _res;
 
-  CopyWith_Input_MeetingDayFilterMeetingId<TRes> get meetingId =>
-      CopyWith_Input_MeetingDayFilterMeetingId.stub(_res);
+  CopyWith_Input_AreaFilterId<TRes> get id =>
+      CopyWith_Input_AreaFilterId.stub(_res);
 
-  CopyWith_Input_MeetingDayFilterDay<TRes> get day =>
-      CopyWith_Input_MeetingDayFilterDay.stub(_res);
+  CopyWith_Input_AreaFilterName<TRes> get name =>
+      CopyWith_Input_AreaFilterName.stub(_res);
 
-  CopyWith_Input_MeetingDayFilterStudyYearId<TRes> get studyYearId =>
-      CopyWith_Input_MeetingDayFilterStudyYearId.stub(_res);
+  CopyWith_Input_AreaFilterBounds<TRes> get bounds =>
+      CopyWith_Input_AreaFilterBounds.stub(_res);
 
-  CopyWith_Input_MeetingDayFilterGender<TRes> get gender =>
-      CopyWith_Input_MeetingDayFilterGender.stub(_res);
+  CopyWith_Input_AreaFilterColor<TRes> get color =>
+      CopyWith_Input_AreaFilterColor.stub(_res);
 
-  CopyWith_Input_MeetingDayFilterPersonsCount<TRes> get personsCount =>
-      CopyWith_Input_MeetingDayFilterPersonsCount.stub(_res);
+  CopyWith_Input_AreaFilterPhotoUpdatedAt<TRes> get photoUpdatedAt =>
+      CopyWith_Input_AreaFilterPhotoUpdatedAt.stub(_res);
 
-  CopyWith_Input_MeetingDayFilterServantsCount<TRes> get servantsCount =>
-      CopyWith_Input_MeetingDayFilterServantsCount.stub(_res);
+  CopyWith_Input_AreaFilterBlurhash<TRes> get blurhash =>
+      CopyWith_Input_AreaFilterBlurhash.stub(_res);
 
-  CopyWith_Input_MeetingDayFilterTotalCount<TRes> get totalCount =>
-      CopyWith_Input_MeetingDayFilterTotalCount.stub(_res);
+  CopyWith_Input_AddressFilterInput<TRes> get addresses =>
+      CopyWith_Input_AddressFilterInput.stub(_res);
 
-  CopyWith_Input_MeetingFilterInput<TRes> get meeting =>
-      CopyWith_Input_MeetingFilterInput.stub(_res);
+  CopyWith_Input_AreaStreetFilterInput<TRes> get areaStreets =>
+      CopyWith_Input_AreaStreetFilterInput.stub(_res);
 
-  CopyWith_Input_StudyYearFilterInput<TRes> get studyYear =>
-      CopyWith_Input_StudyYearFilterInput.stub(_res);
+  CopyWith_Input_StreetFilterInput<TRes> get streets =>
+      CopyWith_Input_StreetFilterInput.stub(_res);
+
+  CopyWith_Input_UserFilterInput<TRes> get admins =>
+      CopyWith_Input_UserFilterInput.stub(_res);
+
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit =>
+      CopyWith_Input_LatestEditFilterInput.stub(_res);
+
+  CopyWith_Input_EditFilterInput<TRes> get edits =>
+      CopyWith_Input_EditFilterInput.stub(_res);
+
+  CopyWith_Input_LatestVisitFilterInput<TRes> get latestVisit =>
+      CopyWith_Input_LatestVisitFilterInput.stub(_res);
+
+  CopyWith_Input_VisitFilterInput<TRes> get visits =>
+      CopyWith_Input_VisitFilterInput.stub(_res);
+
+  CopyWith_Input_AreaFilterLastEdit<TRes> get lastEdit =>
+      CopyWith_Input_AreaFilterLastEdit.stub(_res);
+
+  CopyWith_Input_AreaFilterLastEditUserName<TRes> get lastEditUserName =>
+      CopyWith_Input_AreaFilterLastEditUserName.stub(_res);
+
+  CopyWith_Input_AreaFilterLastVisit<TRes> get lastVisit =>
+      CopyWith_Input_AreaFilterLastVisit.stub(_res);
+
+  CopyWith_Input_AreaFilterLastVisitUserName<TRes> get lastVisitUserName =>
+      CopyWith_Input_AreaFilterLastVisitUserName.stub(_res);
+
+  CopyWith_Input_AreaFilterUserCanEdit<TRes> get userCanEdit =>
+      CopyWith_Input_AreaFilterUserCanEdit.stub(_res);
+
+  CopyWith_Input_AreaFilterWithinPolygon<TRes> get withinPolygon =>
+      CopyWith_Input_AreaFilterWithinPolygon.stub(_res);
+
+  CopyWith_Input_AreaFilterContainsPoint<TRes> get containsPoint =>
+      CopyWith_Input_AreaFilterContainsPoint.stub(_res);
 }
 
-class Input_MeetingDaySortInput {
-  factory Input_MeetingDaySortInput({
+class Input_AreaSortInput {
+  factory Input_AreaSortInput({
     Enum_SortOrder? order,
-    required Enum_MeetingDaySortField field,
-  }) => Input_MeetingDaySortInput._({
+    required Enum_AreaSortField field,
+    Input_AreaWithinPolygonFieldInput? withinPolygonInput,
+    Input_AreaContainsPointFieldInput? containsPointInput,
+  }) => Input_AreaSortInput._({
     if (order != null) r'order': order,
     r'field': field,
+    if (withinPolygonInput != null) r'withinPolygonInput': withinPolygonInput,
+    if (containsPointInput != null) r'containsPointInput': containsPointInput,
   });
 
-  Input_MeetingDaySortInput._(this._$data);
+  Input_AreaSortInput._(this._$data);
 
-  factory Input_MeetingDaySortInput.fromJson(Map<String, dynamic> data) {
+  factory Input_AreaSortInput.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('order')) {
       final l$order = data['order'];
@@ -317,18 +1323,37 @@ class Input_MeetingDaySortInput {
           : fromJson_Enum_SortOrder((l$order as String));
     }
     final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_MeetingDaySortField(
-      (l$field as String),
-    );
-    return Input_MeetingDaySortInput._(result$data);
+    result$data['field'] = fromJson_Enum_AreaSortField((l$field as String));
+    if (data.containsKey('withinPolygonInput')) {
+      final l$withinPolygonInput = data['withinPolygonInput'];
+      result$data['withinPolygonInput'] = l$withinPolygonInput == null
+          ? null
+          : Input_AreaWithinPolygonFieldInput.fromJson(
+              (l$withinPolygonInput as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('containsPointInput')) {
+      final l$containsPointInput = data['containsPointInput'];
+      result$data['containsPointInput'] = l$containsPointInput == null
+          ? null
+          : Input_AreaContainsPointFieldInput.fromJson(
+              (l$containsPointInput as Map<String, dynamic>),
+            );
+    }
+    return Input_AreaSortInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
 
-  Enum_MeetingDaySortField get field =>
-      (_$data['field'] as Enum_MeetingDaySortField);
+  Enum_AreaSortField get field => (_$data['field'] as Enum_AreaSortField);
+
+  Input_AreaWithinPolygonFieldInput? get withinPolygonInput =>
+      (_$data['withinPolygonInput'] as Input_AreaWithinPolygonFieldInput?);
+
+  Input_AreaContainsPointFieldInput? get containsPointInput =>
+      (_$data['containsPointInput'] as Input_AreaContainsPointFieldInput?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -339,20 +1364,27 @@ class Input_MeetingDaySortInput {
           : toJson_Enum_SortOrder(l$order);
     }
     final l$field = field;
-    result$data['field'] = toJson_Enum_MeetingDaySortField(l$field);
+    result$data['field'] = toJson_Enum_AreaSortField(l$field);
+    if (_$data.containsKey('withinPolygonInput')) {
+      final l$withinPolygonInput = withinPolygonInput;
+      result$data['withinPolygonInput'] = l$withinPolygonInput?.toJson();
+    }
+    if (_$data.containsKey('containsPointInput')) {
+      final l$containsPointInput = containsPointInput;
+      result$data['containsPointInput'] = l$containsPointInput?.toJson();
+    }
     return result$data;
   }
 
-  CopyWith_Input_MeetingDaySortInput<Input_MeetingDaySortInput> get copyWith =>
-      CopyWith_Input_MeetingDaySortInput(this, (i) => i);
+  CopyWith_Input_AreaSortInput<Input_AreaSortInput> get copyWith =>
+      CopyWith_Input_AreaSortInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_MeetingDaySortInput ||
-        runtimeType != other.runtimeType) {
+    if (other is! Input_AreaSortInput || runtimeType != other.runtimeType) {
       return false;
     }
     final l$order = order;
@@ -368,6 +1400,24 @@ class Input_MeetingDaySortInput {
     if (l$field != lOther$field) {
       return false;
     }
+    final l$withinPolygonInput = withinPolygonInput;
+    final lOther$withinPolygonInput = other.withinPolygonInput;
+    if (_$data.containsKey('withinPolygonInput') !=
+        other._$data.containsKey('withinPolygonInput')) {
+      return false;
+    }
+    if (l$withinPolygonInput != lOther$withinPolygonInput) {
+      return false;
+    }
+    final l$containsPointInput = containsPointInput;
+    final lOther$containsPointInput = other.containsPointInput;
+    if (_$data.containsKey('containsPointInput') !=
+        other._$data.containsKey('containsPointInput')) {
+      return false;
+    }
+    if (l$containsPointInput != lOther$containsPointInput) {
+      return false;
+    }
     return true;
   }
 
@@ -375,850 +1425,154 @@ class Input_MeetingDaySortInput {
   int get hashCode {
     final l$order = order;
     final l$field = field;
+    final l$withinPolygonInput = withinPolygonInput;
+    final l$containsPointInput = containsPointInput;
     return Object.hashAll([
       _$data.containsKey('order') ? l$order : const {},
       l$field,
+      _$data.containsKey('withinPolygonInput')
+          ? l$withinPolygonInput
+          : const {},
+      _$data.containsKey('containsPointInput')
+          ? l$containsPointInput
+          : const {},
     ]);
   }
 }
 
-abstract class CopyWith_Input_MeetingDaySortInput<TRes> {
-  factory CopyWith_Input_MeetingDaySortInput(
-    Input_MeetingDaySortInput instance,
-    TRes Function(Input_MeetingDaySortInput) then,
-  ) = _CopyWithImpl_Input_MeetingDaySortInput;
+abstract class CopyWith_Input_AreaSortInput<TRes> {
+  factory CopyWith_Input_AreaSortInput(
+    Input_AreaSortInput instance,
+    TRes Function(Input_AreaSortInput) then,
+  ) = _CopyWithImpl_Input_AreaSortInput;
 
-  factory CopyWith_Input_MeetingDaySortInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_MeetingDaySortInput;
+  factory CopyWith_Input_AreaSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_AreaSortInput;
 
-  TRes call({Enum_SortOrder? order, Enum_MeetingDaySortField? field});
+  TRes call({
+    Enum_SortOrder? order,
+    Enum_AreaSortField? field,
+    Input_AreaWithinPolygonFieldInput? withinPolygonInput,
+    Input_AreaContainsPointFieldInput? containsPointInput,
+  });
+  CopyWith_Input_AreaWithinPolygonFieldInput<TRes> get withinPolygonInput;
+  CopyWith_Input_AreaContainsPointFieldInput<TRes> get containsPointInput;
 }
 
-class _CopyWithImpl_Input_MeetingDaySortInput<TRes>
-    implements CopyWith_Input_MeetingDaySortInput<TRes> {
-  _CopyWithImpl_Input_MeetingDaySortInput(this._instance, this._then);
+class _CopyWithImpl_Input_AreaSortInput<TRes>
+    implements CopyWith_Input_AreaSortInput<TRes> {
+  _CopyWithImpl_Input_AreaSortInput(this._instance, this._then);
 
-  final Input_MeetingDaySortInput _instance;
+  final Input_AreaSortInput _instance;
 
-  final TRes Function(Input_MeetingDaySortInput) _then;
+  final TRes Function(Input_AreaSortInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
-    Input_MeetingDaySortInput._({
+  TRes call({
+    Object? order = _undefined,
+    Object? field = _undefined,
+    Object? withinPolygonInput = _undefined,
+    Object? containsPointInput = _undefined,
+  }) => _then(
+    Input_AreaSortInput._({
       ..._instance._$data,
       if (order != _undefined) 'order': (order as Enum_SortOrder?),
       if (field != _undefined && field != null)
-        'field': (field as Enum_MeetingDaySortField),
+        'field': (field as Enum_AreaSortField),
+      if (withinPolygonInput != _undefined)
+        'withinPolygonInput':
+            (withinPolygonInput as Input_AreaWithinPolygonFieldInput?),
+      if (containsPointInput != _undefined)
+        'containsPointInput':
+            (containsPointInput as Input_AreaContainsPointFieldInput?),
     }),
   );
-}
 
-class _CopyWithStubImpl_Input_MeetingDaySortInput<TRes>
-    implements CopyWith_Input_MeetingDaySortInput<TRes> {
-  _CopyWithStubImpl_Input_MeetingDaySortInput(this._res);
-
-  TRes _res;
-
-  call({Enum_SortOrder? order, Enum_MeetingDaySortField? field}) => _res;
-}
-
-class Input_UpdateMeetingInput {
-  factory Input_UpdateMeetingInput({
-    String? name,
-    Enum_MeetingAudience? audience,
-    bool? isArchived,
-    int? color,
-    bool? showKodasCheckbox,
-  }) => Input_UpdateMeetingInput._({
-    if (name != null) r'name': name,
-    if (audience != null) r'audience': audience,
-    if (isArchived != null) r'isArchived': isArchived,
-    if (color != null) r'color': color,
-    if (showKodasCheckbox != null) r'showKodasCheckbox': showKodasCheckbox,
-  });
-
-  Input_UpdateMeetingInput._(this._$data);
-
-  factory Input_UpdateMeetingInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('name')) {
-      final l$name = data['name'];
-      result$data['name'] = (l$name as String?);
-    }
-    if (data.containsKey('audience')) {
-      final l$audience = data['audience'];
-      result$data['audience'] = l$audience == null
-          ? null
-          : fromJson_Enum_MeetingAudience((l$audience as String));
-    }
-    if (data.containsKey('isArchived')) {
-      final l$isArchived = data['isArchived'];
-      result$data['isArchived'] = (l$isArchived as bool?);
-    }
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = (l$color as int?);
-    }
-    if (data.containsKey('showKodasCheckbox')) {
-      final l$showKodasCheckbox = data['showKodasCheckbox'];
-      result$data['showKodasCheckbox'] = (l$showKodasCheckbox as bool?);
-    }
-    return Input_UpdateMeetingInput._(result$data);
+  CopyWith_Input_AreaWithinPolygonFieldInput<TRes> get withinPolygonInput {
+    final local$withinPolygonInput = _instance.withinPolygonInput;
+    return local$withinPolygonInput == null
+        ? CopyWith_Input_AreaWithinPolygonFieldInput.stub(_then(_instance))
+        : CopyWith_Input_AreaWithinPolygonFieldInput(
+            local$withinPolygonInput,
+            (e) => call(withinPolygonInput: e),
+          );
   }
 
-  Map<String, dynamic> _$data;
-
-  String? get name => (_$data['name'] as String?);
-
-  Enum_MeetingAudience? get audience =>
-      (_$data['audience'] as Enum_MeetingAudience?);
-
-  bool? get isArchived => (_$data['isArchived'] as bool?);
-
-  int? get color => (_$data['color'] as int?);
-
-  bool? get showKodasCheckbox => (_$data['showKodasCheckbox'] as bool?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('name')) {
-      final l$name = name;
-      result$data['name'] = l$name;
-    }
-    if (_$data.containsKey('audience')) {
-      final l$audience = audience;
-      result$data['audience'] = l$audience == null
-          ? null
-          : toJson_Enum_MeetingAudience(l$audience);
-    }
-    if (_$data.containsKey('isArchived')) {
-      final l$isArchived = isArchived;
-      result$data['isArchived'] = l$isArchived;
-    }
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color;
-    }
-    if (_$data.containsKey('showKodasCheckbox')) {
-      final l$showKodasCheckbox = showKodasCheckbox;
-      result$data['showKodasCheckbox'] = l$showKodasCheckbox;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_UpdateMeetingInput<Input_UpdateMeetingInput> get copyWith =>
-      CopyWith_Input_UpdateMeetingInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_UpdateMeetingInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
-      return false;
-    }
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$audience = audience;
-    final lOther$audience = other.audience;
-    if (_$data.containsKey('audience') !=
-        other._$data.containsKey('audience')) {
-      return false;
-    }
-    if (l$audience != lOther$audience) {
-      return false;
-    }
-    final l$isArchived = isArchived;
-    final lOther$isArchived = other.isArchived;
-    if (_$data.containsKey('isArchived') !=
-        other._$data.containsKey('isArchived')) {
-      return false;
-    }
-    if (l$isArchived != lOther$isArchived) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$showKodasCheckbox = showKodasCheckbox;
-    final lOther$showKodasCheckbox = other.showKodasCheckbox;
-    if (_$data.containsKey('showKodasCheckbox') !=
-        other._$data.containsKey('showKodasCheckbox')) {
-      return false;
-    }
-    if (l$showKodasCheckbox != lOther$showKodasCheckbox) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$name = name;
-    final l$audience = audience;
-    final l$isArchived = isArchived;
-    final l$color = color;
-    final l$showKodasCheckbox = showKodasCheckbox;
-    return Object.hashAll([
-      _$data.containsKey('name') ? l$name : const {},
-      _$data.containsKey('audience') ? l$audience : const {},
-      _$data.containsKey('isArchived') ? l$isArchived : const {},
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('showKodasCheckbox') ? l$showKodasCheckbox : const {},
-    ]);
+  CopyWith_Input_AreaContainsPointFieldInput<TRes> get containsPointInput {
+    final local$containsPointInput = _instance.containsPointInput;
+    return local$containsPointInput == null
+        ? CopyWith_Input_AreaContainsPointFieldInput.stub(_then(_instance))
+        : CopyWith_Input_AreaContainsPointFieldInput(
+            local$containsPointInput,
+            (e) => call(containsPointInput: e),
+          );
   }
 }
 
-abstract class CopyWith_Input_UpdateMeetingInput<TRes> {
-  factory CopyWith_Input_UpdateMeetingInput(
-    Input_UpdateMeetingInput instance,
-    TRes Function(Input_UpdateMeetingInput) then,
-  ) = _CopyWithImpl_Input_UpdateMeetingInput;
-
-  factory CopyWith_Input_UpdateMeetingInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_UpdateMeetingInput;
-
-  TRes call({
-    String? name,
-    Enum_MeetingAudience? audience,
-    bool? isArchived,
-    int? color,
-    bool? showKodasCheckbox,
-  });
-}
-
-class _CopyWithImpl_Input_UpdateMeetingInput<TRes>
-    implements CopyWith_Input_UpdateMeetingInput<TRes> {
-  _CopyWithImpl_Input_UpdateMeetingInput(this._instance, this._then);
-
-  final Input_UpdateMeetingInput _instance;
-
-  final TRes Function(Input_UpdateMeetingInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? name = _undefined,
-    Object? audience = _undefined,
-    Object? isArchived = _undefined,
-    Object? color = _undefined,
-    Object? showKodasCheckbox = _undefined,
-  }) => _then(
-    Input_UpdateMeetingInput._({
-      ..._instance._$data,
-      if (name != _undefined) 'name': (name as String?),
-      if (audience != _undefined)
-        'audience': (audience as Enum_MeetingAudience?),
-      if (isArchived != _undefined) 'isArchived': (isArchived as bool?),
-      if (color != _undefined) 'color': (color as int?),
-      if (showKodasCheckbox != _undefined)
-        'showKodasCheckbox': (showKodasCheckbox as bool?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_UpdateMeetingInput<TRes>
-    implements CopyWith_Input_UpdateMeetingInput<TRes> {
-  _CopyWithStubImpl_Input_UpdateMeetingInput(this._res);
+class _CopyWithStubImpl_Input_AreaSortInput<TRes>
+    implements CopyWith_Input_AreaSortInput<TRes> {
+  _CopyWithStubImpl_Input_AreaSortInput(this._res);
 
   TRes _res;
 
   call({
-    String? name,
-    Enum_MeetingAudience? audience,
-    bool? isArchived,
-    int? color,
-    bool? showKodasCheckbox,
+    Enum_SortOrder? order,
+    Enum_AreaSortField? field,
+    Input_AreaWithinPolygonFieldInput? withinPolygonInput,
+    Input_AreaContainsPointFieldInput? containsPointInput,
   }) => _res;
+
+  CopyWith_Input_AreaWithinPolygonFieldInput<TRes> get withinPolygonInput =>
+      CopyWith_Input_AreaWithinPolygonFieldInput.stub(_res);
+
+  CopyWith_Input_AreaContainsPointFieldInput<TRes> get containsPointInput =>
+      CopyWith_Input_AreaContainsPointFieldInput.stub(_res);
 }
 
-class Input_CreateMeetingInput {
-  factory Input_CreateMeetingInput({
-    required String name,
-    String? serviceId,
-    int? serviceStudyYear,
-    bool? serviceGender,
-    String? groupId,
-    Enum_MeetingAudience? audience,
-    bool? isArchived,
-    int? color,
-    bool? showKodasCheckbox,
-  }) => Input_CreateMeetingInput._({
-    r'name': name,
-    if (serviceId != null) r'serviceId': serviceId,
-    if (serviceStudyYear != null) r'serviceStudyYear': serviceStudyYear,
-    if (serviceGender != null) r'serviceGender': serviceGender,
-    if (groupId != null) r'groupId': groupId,
-    if (audience != null) r'audience': audience,
-    if (isArchived != null) r'isArchived': isArchived,
-    if (color != null) r'color': color,
-    if (showKodasCheckbox != null) r'showKodasCheckbox': showKodasCheckbox,
-  });
+class Input_AddressWithinPolygonFieldInput {
+  factory Input_AddressWithinPolygonFieldInput({required Json polygon}) =>
+      Input_AddressWithinPolygonFieldInput._({r'polygon': polygon});
 
-  Input_CreateMeetingInput._(this._$data);
+  Input_AddressWithinPolygonFieldInput._(this._$data);
 
-  factory Input_CreateMeetingInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    final l$name = data['name'];
-    result$data['name'] = (l$name as String);
-    if (data.containsKey('serviceId')) {
-      final l$serviceId = data['serviceId'];
-      result$data['serviceId'] = (l$serviceId as String?);
-    }
-    if (data.containsKey('serviceStudyYear')) {
-      final l$serviceStudyYear = data['serviceStudyYear'];
-      result$data['serviceStudyYear'] = (l$serviceStudyYear as int?);
-    }
-    if (data.containsKey('serviceGender')) {
-      final l$serviceGender = data['serviceGender'];
-      result$data['serviceGender'] = (l$serviceGender as bool?);
-    }
-    if (data.containsKey('groupId')) {
-      final l$groupId = data['groupId'];
-      result$data['groupId'] = (l$groupId as String?);
-    }
-    if (data.containsKey('audience')) {
-      final l$audience = data['audience'];
-      result$data['audience'] = l$audience == null
-          ? null
-          : fromJson_Enum_MeetingAudience((l$audience as String));
-    }
-    if (data.containsKey('isArchived')) {
-      final l$isArchived = data['isArchived'];
-      result$data['isArchived'] = (l$isArchived as bool?);
-    }
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = (l$color as int?);
-    }
-    if (data.containsKey('showKodasCheckbox')) {
-      final l$showKodasCheckbox = data['showKodasCheckbox'];
-      result$data['showKodasCheckbox'] = (l$showKodasCheckbox as bool?);
-    }
-    return Input_CreateMeetingInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  String get name => (_$data['name'] as String);
-
-  String? get serviceId => (_$data['serviceId'] as String?);
-
-  int? get serviceStudyYear => (_$data['serviceStudyYear'] as int?);
-
-  bool? get serviceGender => (_$data['serviceGender'] as bool?);
-
-  String? get groupId => (_$data['groupId'] as String?);
-
-  Enum_MeetingAudience? get audience =>
-      (_$data['audience'] as Enum_MeetingAudience?);
-
-  bool? get isArchived => (_$data['isArchived'] as bool?);
-
-  int? get color => (_$data['color'] as int?);
-
-  bool? get showKodasCheckbox => (_$data['showKodasCheckbox'] as bool?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$name = name;
-    result$data['name'] = l$name;
-    if (_$data.containsKey('serviceId')) {
-      final l$serviceId = serviceId;
-      result$data['serviceId'] = l$serviceId;
-    }
-    if (_$data.containsKey('serviceStudyYear')) {
-      final l$serviceStudyYear = serviceStudyYear;
-      result$data['serviceStudyYear'] = l$serviceStudyYear;
-    }
-    if (_$data.containsKey('serviceGender')) {
-      final l$serviceGender = serviceGender;
-      result$data['serviceGender'] = l$serviceGender;
-    }
-    if (_$data.containsKey('groupId')) {
-      final l$groupId = groupId;
-      result$data['groupId'] = l$groupId;
-    }
-    if (_$data.containsKey('audience')) {
-      final l$audience = audience;
-      result$data['audience'] = l$audience == null
-          ? null
-          : toJson_Enum_MeetingAudience(l$audience);
-    }
-    if (_$data.containsKey('isArchived')) {
-      final l$isArchived = isArchived;
-      result$data['isArchived'] = l$isArchived;
-    }
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color;
-    }
-    if (_$data.containsKey('showKodasCheckbox')) {
-      final l$showKodasCheckbox = showKodasCheckbox;
-      result$data['showKodasCheckbox'] = l$showKodasCheckbox;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_CreateMeetingInput<Input_CreateMeetingInput> get copyWith =>
-      CopyWith_Input_CreateMeetingInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_CreateMeetingInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$serviceId = serviceId;
-    final lOther$serviceId = other.serviceId;
-    if (_$data.containsKey('serviceId') !=
-        other._$data.containsKey('serviceId')) {
-      return false;
-    }
-    if (l$serviceId != lOther$serviceId) {
-      return false;
-    }
-    final l$serviceStudyYear = serviceStudyYear;
-    final lOther$serviceStudyYear = other.serviceStudyYear;
-    if (_$data.containsKey('serviceStudyYear') !=
-        other._$data.containsKey('serviceStudyYear')) {
-      return false;
-    }
-    if (l$serviceStudyYear != lOther$serviceStudyYear) {
-      return false;
-    }
-    final l$serviceGender = serviceGender;
-    final lOther$serviceGender = other.serviceGender;
-    if (_$data.containsKey('serviceGender') !=
-        other._$data.containsKey('serviceGender')) {
-      return false;
-    }
-    if (l$serviceGender != lOther$serviceGender) {
-      return false;
-    }
-    final l$groupId = groupId;
-    final lOther$groupId = other.groupId;
-    if (_$data.containsKey('groupId') != other._$data.containsKey('groupId')) {
-      return false;
-    }
-    if (l$groupId != lOther$groupId) {
-      return false;
-    }
-    final l$audience = audience;
-    final lOther$audience = other.audience;
-    if (_$data.containsKey('audience') !=
-        other._$data.containsKey('audience')) {
-      return false;
-    }
-    if (l$audience != lOther$audience) {
-      return false;
-    }
-    final l$isArchived = isArchived;
-    final lOther$isArchived = other.isArchived;
-    if (_$data.containsKey('isArchived') !=
-        other._$data.containsKey('isArchived')) {
-      return false;
-    }
-    if (l$isArchived != lOther$isArchived) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$showKodasCheckbox = showKodasCheckbox;
-    final lOther$showKodasCheckbox = other.showKodasCheckbox;
-    if (_$data.containsKey('showKodasCheckbox') !=
-        other._$data.containsKey('showKodasCheckbox')) {
-      return false;
-    }
-    if (l$showKodasCheckbox != lOther$showKodasCheckbox) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$name = name;
-    final l$serviceId = serviceId;
-    final l$serviceStudyYear = serviceStudyYear;
-    final l$serviceGender = serviceGender;
-    final l$groupId = groupId;
-    final l$audience = audience;
-    final l$isArchived = isArchived;
-    final l$color = color;
-    final l$showKodasCheckbox = showKodasCheckbox;
-    return Object.hashAll([
-      l$name,
-      _$data.containsKey('serviceId') ? l$serviceId : const {},
-      _$data.containsKey('serviceStudyYear') ? l$serviceStudyYear : const {},
-      _$data.containsKey('serviceGender') ? l$serviceGender : const {},
-      _$data.containsKey('groupId') ? l$groupId : const {},
-      _$data.containsKey('audience') ? l$audience : const {},
-      _$data.containsKey('isArchived') ? l$isArchived : const {},
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('showKodasCheckbox') ? l$showKodasCheckbox : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_CreateMeetingInput<TRes> {
-  factory CopyWith_Input_CreateMeetingInput(
-    Input_CreateMeetingInput instance,
-    TRes Function(Input_CreateMeetingInput) then,
-  ) = _CopyWithImpl_Input_CreateMeetingInput;
-
-  factory CopyWith_Input_CreateMeetingInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_CreateMeetingInput;
-
-  TRes call({
-    String? name,
-    String? serviceId,
-    int? serviceStudyYear,
-    bool? serviceGender,
-    String? groupId,
-    Enum_MeetingAudience? audience,
-    bool? isArchived,
-    int? color,
-    bool? showKodasCheckbox,
-  });
-}
-
-class _CopyWithImpl_Input_CreateMeetingInput<TRes>
-    implements CopyWith_Input_CreateMeetingInput<TRes> {
-  _CopyWithImpl_Input_CreateMeetingInput(this._instance, this._then);
-
-  final Input_CreateMeetingInput _instance;
-
-  final TRes Function(Input_CreateMeetingInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? name = _undefined,
-    Object? serviceId = _undefined,
-    Object? serviceStudyYear = _undefined,
-    Object? serviceGender = _undefined,
-    Object? groupId = _undefined,
-    Object? audience = _undefined,
-    Object? isArchived = _undefined,
-    Object? color = _undefined,
-    Object? showKodasCheckbox = _undefined,
-  }) => _then(
-    Input_CreateMeetingInput._({
-      ..._instance._$data,
-      if (name != _undefined && name != null) 'name': (name as String),
-      if (serviceId != _undefined) 'serviceId': (serviceId as String?),
-      if (serviceStudyYear != _undefined)
-        'serviceStudyYear': (serviceStudyYear as int?),
-      if (serviceGender != _undefined)
-        'serviceGender': (serviceGender as bool?),
-      if (groupId != _undefined) 'groupId': (groupId as String?),
-      if (audience != _undefined)
-        'audience': (audience as Enum_MeetingAudience?),
-      if (isArchived != _undefined) 'isArchived': (isArchived as bool?),
-      if (color != _undefined) 'color': (color as int?),
-      if (showKodasCheckbox != _undefined)
-        'showKodasCheckbox': (showKodasCheckbox as bool?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_CreateMeetingInput<TRes>
-    implements CopyWith_Input_CreateMeetingInput<TRes> {
-  _CopyWithStubImpl_Input_CreateMeetingInput(this._res);
-
-  TRes _res;
-
-  call({
-    String? name,
-    String? serviceId,
-    int? serviceStudyYear,
-    bool? serviceGender,
-    String? groupId,
-    Enum_MeetingAudience? audience,
-    bool? isArchived,
-    int? color,
-    bool? showKodasCheckbox,
-  }) => _res;
-}
-
-class Input_MeetingFilterStudyYearOrder {
-  factory Input_MeetingFilterStudyYearOrder({
-    bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int?>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
-  }) => Input_MeetingFilterStudyYearOrder._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_MeetingFilterStudyYearOrder._(this._$data);
-
-  factory Input_MeetingFilterStudyYearOrder.fromJson(
+  factory Input_AddressWithinPolygonFieldInput.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as int?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as int?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as int?))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as int?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as int?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as int?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as int?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as int?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as int?);
-    }
-    return Input_MeetingFilterStudyYearOrder._(result$data);
+    final l$polygon = data['polygon'];
+    result$data['polygon'] = (l$polygon as Json);
+    return Input_AddressWithinPolygonFieldInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  int? get eq => (_$data['eq'] as int?);
-
-  int? get notEq => (_$data['notEq'] as int?);
-
-  List<int?>? get $in => (_$data['in'] as List<int?>?);
-
-  int? get lessThan => (_$data['lessThan'] as int?);
-
-  int? get greaterThan => (_$data['greaterThan'] as int?);
-
-  int? get lessThanOrEqual => (_$data['lessThanOrEqual'] as int?);
-
-  int? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as int?);
-
-  int? get isDistinctFrom => (_$data['isDistinctFrom'] as int?);
-
-  int? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as int?);
+  Json get polygon => (_$data['polygon'] as Json);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
+    final l$polygon = polygon;
+    result$data['polygon'] = l$polygon;
     return result$data;
   }
 
-  CopyWith_Input_MeetingFilterStudyYearOrder<Input_MeetingFilterStudyYearOrder>
-  get copyWith => CopyWith_Input_MeetingFilterStudyYearOrder(this, (i) => i);
+  CopyWith_Input_AddressWithinPolygonFieldInput<
+    Input_AddressWithinPolygonFieldInput
+  >
+  get copyWith => CopyWith_Input_AddressWithinPolygonFieldInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_MeetingFilterStudyYearOrder ||
+    if (other is! Input_AddressWithinPolygonFieldInput ||
         runtimeType != other.runtimeType) {
       return false;
     }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+    final l$polygon = polygon;
+    final lOther$polygon = other.polygon;
+    if (l$polygon != lOther$polygon) {
       return false;
     }
     return true;
@@ -1226,1136 +1580,57 @@ class Input_MeetingFilterStudyYearOrder {
 
   @override
   int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
+    final l$polygon = polygon;
+    return Object.hashAll([l$polygon]);
   }
 }
 
-abstract class CopyWith_Input_MeetingFilterStudyYearOrder<TRes> {
-  factory CopyWith_Input_MeetingFilterStudyYearOrder(
-    Input_MeetingFilterStudyYearOrder instance,
-    TRes Function(Input_MeetingFilterStudyYearOrder) then,
-  ) = _CopyWithImpl_Input_MeetingFilterStudyYearOrder;
+abstract class CopyWith_Input_AddressWithinPolygonFieldInput<TRes> {
+  factory CopyWith_Input_AddressWithinPolygonFieldInput(
+    Input_AddressWithinPolygonFieldInput instance,
+    TRes Function(Input_AddressWithinPolygonFieldInput) then,
+  ) = _CopyWithImpl_Input_AddressWithinPolygonFieldInput;
 
-  factory CopyWith_Input_MeetingFilterStudyYearOrder.stub(TRes res) =
-      _CopyWithStubImpl_Input_MeetingFilterStudyYearOrder;
+  factory CopyWith_Input_AddressWithinPolygonFieldInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_AddressWithinPolygonFieldInput;
 
-  TRes call({
-    bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int?>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
-  });
+  TRes call({Json? polygon});
 }
 
-class _CopyWithImpl_Input_MeetingFilterStudyYearOrder<TRes>
-    implements CopyWith_Input_MeetingFilterStudyYearOrder<TRes> {
-  _CopyWithImpl_Input_MeetingFilterStudyYearOrder(this._instance, this._then);
+class _CopyWithImpl_Input_AddressWithinPolygonFieldInput<TRes>
+    implements CopyWith_Input_AddressWithinPolygonFieldInput<TRes> {
+  _CopyWithImpl_Input_AddressWithinPolygonFieldInput(
+    this._instance,
+    this._then,
+  );
 
-  final Input_MeetingFilterStudyYearOrder _instance;
+  final Input_AddressWithinPolygonFieldInput _instance;
 
-  final TRes Function(Input_MeetingFilterStudyYearOrder) _then;
+  final TRes Function(Input_AddressWithinPolygonFieldInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_MeetingFilterStudyYearOrder._({
+  TRes call({Object? polygon = _undefined}) => _then(
+    Input_AddressWithinPolygonFieldInput._({
       ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as int?),
-      if (notEq != _undefined) 'notEq': (notEq as int?),
-      if ($in != _undefined) 'in': ($in as List<int?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as int?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as int?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as int?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as int?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as int?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as int?),
+      if (polygon != _undefined && polygon != null)
+        'polygon': (polygon as Json),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_MeetingFilterStudyYearOrder<TRes>
-    implements CopyWith_Input_MeetingFilterStudyYearOrder<TRes> {
-  _CopyWithStubImpl_Input_MeetingFilterStudyYearOrder(this._res);
+class _CopyWithStubImpl_Input_AddressWithinPolygonFieldInput<TRes>
+    implements CopyWith_Input_AddressWithinPolygonFieldInput<TRes> {
+  _CopyWithStubImpl_Input_AddressWithinPolygonFieldInput(this._res);
 
   TRes _res;
 
-  call({
-    bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int?>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
-  }) => _res;
+  call({Json? polygon}) => _res;
 }
 
-class Input_MeetingFilterGroupName {
-  factory Input_MeetingFilterGroupName({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  }) => Input_MeetingFilterGroupName._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (contains != null) r'contains': contains,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
-    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
-    if (like != null) r'like': like,
-    if (ilike != null) r'ilike': ilike,
-  });
-
-  Input_MeetingFilterGroupName._(this._$data);
-
-  factory Input_MeetingFilterGroupName.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String?))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('contains')) {
-      final l$contains = data['contains'];
-      result$data['contains'] = (l$contains as String?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
-    }
-    if (data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = data['stringEndsWith'];
-      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
-    }
-    if (data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = data['stringStartsWith'];
-      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
-    }
-    if (data.containsKey('like')) {
-      final l$like = data['like'];
-      result$data['like'] = (l$like as String?);
-    }
-    if (data.containsKey('ilike')) {
-      final l$ilike = data['ilike'];
-      result$data['ilike'] = (l$ilike as String?);
-    }
-    return Input_MeetingFilterGroupName._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  String? get eq => (_$data['eq'] as String?);
-
-  String? get notEq => (_$data['notEq'] as String?);
-
-  List<String?>? get $in => (_$data['in'] as List<String?>?);
-
-  String? get lessThan => (_$data['lessThan'] as String?);
-
-  String? get greaterThan => (_$data['greaterThan'] as String?);
-
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
-
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
-
-  String? get contains => (_$data['contains'] as String?);
-
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
-
-  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
-
-  String? get like => (_$data['like'] as String?);
-
-  String? get ilike => (_$data['ilike'] as String?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('contains')) {
-      final l$contains = contains;
-      result$data['contains'] = l$contains;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    if (_$data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = stringEndsWith;
-      result$data['stringEndsWith'] = l$stringEndsWith;
-    }
-    if (_$data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = stringStartsWith;
-      result$data['stringStartsWith'] = l$stringStartsWith;
-    }
-    if (_$data.containsKey('like')) {
-      final l$like = like;
-      result$data['like'] = l$like;
-    }
-    if (_$data.containsKey('ilike')) {
-      final l$ilike = ilike;
-      result$data['ilike'] = l$ilike;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_MeetingFilterGroupName<Input_MeetingFilterGroupName>
-  get copyWith => CopyWith_Input_MeetingFilterGroupName(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_MeetingFilterGroupName ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$contains = contains;
-    final lOther$contains = other.contains;
-    if (_$data.containsKey('contains') !=
-        other._$data.containsKey('contains')) {
-      return false;
-    }
-    if (l$contains != lOther$contains) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    final l$stringEndsWith = stringEndsWith;
-    final lOther$stringEndsWith = other.stringEndsWith;
-    if (_$data.containsKey('stringEndsWith') !=
-        other._$data.containsKey('stringEndsWith')) {
-      return false;
-    }
-    if (l$stringEndsWith != lOther$stringEndsWith) {
-      return false;
-    }
-    final l$stringStartsWith = stringStartsWith;
-    final lOther$stringStartsWith = other.stringStartsWith;
-    if (_$data.containsKey('stringStartsWith') !=
-        other._$data.containsKey('stringStartsWith')) {
-      return false;
-    }
-    if (l$stringStartsWith != lOther$stringStartsWith) {
-      return false;
-    }
-    final l$like = like;
-    final lOther$like = other.like;
-    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
-      return false;
-    }
-    if (l$like != lOther$like) {
-      return false;
-    }
-    final l$ilike = ilike;
-    final lOther$ilike = other.ilike;
-    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
-      return false;
-    }
-    if (l$ilike != lOther$ilike) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$contains = contains;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final l$stringEndsWith = stringEndsWith;
-    final l$stringStartsWith = stringStartsWith;
-    final l$like = like;
-    final l$ilike = ilike;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('contains') ? l$contains : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
-      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
-      _$data.containsKey('like') ? l$like : const {},
-      _$data.containsKey('ilike') ? l$ilike : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_MeetingFilterGroupName<TRes> {
-  factory CopyWith_Input_MeetingFilterGroupName(
-    Input_MeetingFilterGroupName instance,
-    TRes Function(Input_MeetingFilterGroupName) then,
-  ) = _CopyWithImpl_Input_MeetingFilterGroupName;
-
-  factory CopyWith_Input_MeetingFilterGroupName.stub(TRes res) =
-      _CopyWithStubImpl_Input_MeetingFilterGroupName;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  });
-}
-
-class _CopyWithImpl_Input_MeetingFilterGroupName<TRes>
-    implements CopyWith_Input_MeetingFilterGroupName<TRes> {
-  _CopyWithImpl_Input_MeetingFilterGroupName(this._instance, this._then);
-
-  final Input_MeetingFilterGroupName _instance;
-
-  final TRes Function(Input_MeetingFilterGroupName) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? contains = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-    Object? stringEndsWith = _undefined,
-    Object? stringStartsWith = _undefined,
-    Object? like = _undefined,
-    Object? ilike = _undefined,
-  }) => _then(
-    Input_MeetingFilterGroupName._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (contains != _undefined) 'contains': (contains as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-      if (stringEndsWith != _undefined)
-        'stringEndsWith': (stringEndsWith as String?),
-      if (stringStartsWith != _undefined)
-        'stringStartsWith': (stringStartsWith as String?),
-      if (like != _undefined) 'like': (like as String?),
-      if (ilike != _undefined) 'ilike': (ilike as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_MeetingFilterGroupName<TRes>
-    implements CopyWith_Input_MeetingFilterGroupName<TRes> {
-  _CopyWithStubImpl_Input_MeetingFilterGroupName(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  }) => _res;
-}
-
-class Input_MeetingFilterServiceName {
-  factory Input_MeetingFilterServiceName({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  }) => Input_MeetingFilterServiceName._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (contains != null) r'contains': contains,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
-    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
-    if (like != null) r'like': like,
-    if (ilike != null) r'ilike': ilike,
-  });
-
-  Input_MeetingFilterServiceName._(this._$data);
-
-  factory Input_MeetingFilterServiceName.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String?))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('contains')) {
-      final l$contains = data['contains'];
-      result$data['contains'] = (l$contains as String?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
-    }
-    if (data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = data['stringEndsWith'];
-      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
-    }
-    if (data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = data['stringStartsWith'];
-      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
-    }
-    if (data.containsKey('like')) {
-      final l$like = data['like'];
-      result$data['like'] = (l$like as String?);
-    }
-    if (data.containsKey('ilike')) {
-      final l$ilike = data['ilike'];
-      result$data['ilike'] = (l$ilike as String?);
-    }
-    return Input_MeetingFilterServiceName._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  String? get eq => (_$data['eq'] as String?);
-
-  String? get notEq => (_$data['notEq'] as String?);
-
-  List<String?>? get $in => (_$data['in'] as List<String?>?);
-
-  String? get lessThan => (_$data['lessThan'] as String?);
-
-  String? get greaterThan => (_$data['greaterThan'] as String?);
-
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
-
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
-
-  String? get contains => (_$data['contains'] as String?);
-
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
-
-  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
-
-  String? get like => (_$data['like'] as String?);
-
-  String? get ilike => (_$data['ilike'] as String?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('contains')) {
-      final l$contains = contains;
-      result$data['contains'] = l$contains;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    if (_$data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = stringEndsWith;
-      result$data['stringEndsWith'] = l$stringEndsWith;
-    }
-    if (_$data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = stringStartsWith;
-      result$data['stringStartsWith'] = l$stringStartsWith;
-    }
-    if (_$data.containsKey('like')) {
-      final l$like = like;
-      result$data['like'] = l$like;
-    }
-    if (_$data.containsKey('ilike')) {
-      final l$ilike = ilike;
-      result$data['ilike'] = l$ilike;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_MeetingFilterServiceName<Input_MeetingFilterServiceName>
-  get copyWith => CopyWith_Input_MeetingFilterServiceName(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_MeetingFilterServiceName ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$contains = contains;
-    final lOther$contains = other.contains;
-    if (_$data.containsKey('contains') !=
-        other._$data.containsKey('contains')) {
-      return false;
-    }
-    if (l$contains != lOther$contains) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    final l$stringEndsWith = stringEndsWith;
-    final lOther$stringEndsWith = other.stringEndsWith;
-    if (_$data.containsKey('stringEndsWith') !=
-        other._$data.containsKey('stringEndsWith')) {
-      return false;
-    }
-    if (l$stringEndsWith != lOther$stringEndsWith) {
-      return false;
-    }
-    final l$stringStartsWith = stringStartsWith;
-    final lOther$stringStartsWith = other.stringStartsWith;
-    if (_$data.containsKey('stringStartsWith') !=
-        other._$data.containsKey('stringStartsWith')) {
-      return false;
-    }
-    if (l$stringStartsWith != lOther$stringStartsWith) {
-      return false;
-    }
-    final l$like = like;
-    final lOther$like = other.like;
-    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
-      return false;
-    }
-    if (l$like != lOther$like) {
-      return false;
-    }
-    final l$ilike = ilike;
-    final lOther$ilike = other.ilike;
-    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
-      return false;
-    }
-    if (l$ilike != lOther$ilike) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$contains = contains;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final l$stringEndsWith = stringEndsWith;
-    final l$stringStartsWith = stringStartsWith;
-    final l$like = like;
-    final l$ilike = ilike;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('contains') ? l$contains : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
-      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
-      _$data.containsKey('like') ? l$like : const {},
-      _$data.containsKey('ilike') ? l$ilike : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_MeetingFilterServiceName<TRes> {
-  factory CopyWith_Input_MeetingFilterServiceName(
-    Input_MeetingFilterServiceName instance,
-    TRes Function(Input_MeetingFilterServiceName) then,
-  ) = _CopyWithImpl_Input_MeetingFilterServiceName;
-
-  factory CopyWith_Input_MeetingFilterServiceName.stub(TRes res) =
-      _CopyWithStubImpl_Input_MeetingFilterServiceName;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  });
-}
-
-class _CopyWithImpl_Input_MeetingFilterServiceName<TRes>
-    implements CopyWith_Input_MeetingFilterServiceName<TRes> {
-  _CopyWithImpl_Input_MeetingFilterServiceName(this._instance, this._then);
-
-  final Input_MeetingFilterServiceName _instance;
-
-  final TRes Function(Input_MeetingFilterServiceName) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? contains = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-    Object? stringEndsWith = _undefined,
-    Object? stringStartsWith = _undefined,
-    Object? like = _undefined,
-    Object? ilike = _undefined,
-  }) => _then(
-    Input_MeetingFilterServiceName._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (contains != _undefined) 'contains': (contains as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-      if (stringEndsWith != _undefined)
-        'stringEndsWith': (stringEndsWith as String?),
-      if (stringStartsWith != _undefined)
-        'stringStartsWith': (stringStartsWith as String?),
-      if (like != _undefined) 'like': (like as String?),
-      if (ilike != _undefined) 'ilike': (ilike as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_MeetingFilterServiceName<TRes>
-    implements CopyWith_Input_MeetingFilterServiceName<TRes> {
-  _CopyWithStubImpl_Input_MeetingFilterServiceName(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  }) => _res;
-}
-
-class Input_MeetingFilterAutoAttendanceRecordsServants {
-  factory Input_MeetingFilterAutoAttendanceRecordsServants({
+class Input_AddressFilterWithinPolygon {
+  factory Input_AddressFilterWithinPolygon({
+    Input_AddressWithinPolygonFieldInput? input,
     bool? isNil,
     bool? eq,
     bool? notEq,
@@ -2366,7 +1641,8 @@ class Input_MeetingFilterAutoAttendanceRecordsServants {
     bool? greaterThanOrEqual,
     bool? isDistinctFrom,
     bool? isNotDistinctFrom,
-  }) => Input_MeetingFilterAutoAttendanceRecordsServants._({
+  }) => Input_AddressFilterWithinPolygon._({
+    if (input != null) r'input': input,
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -2379,12 +1655,18 @@ class Input_MeetingFilterAutoAttendanceRecordsServants {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_MeetingFilterAutoAttendanceRecordsServants._(this._$data);
+  Input_AddressFilterWithinPolygon._(this._$data);
 
-  factory Input_MeetingFilterAutoAttendanceRecordsServants.fromJson(
-    Map<String, dynamic> data,
-  ) {
+  factory Input_AddressFilterWithinPolygon.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
+    if (data.containsKey('input')) {
+      final l$input = data['input'];
+      result$data['input'] = l$input == null
+          ? null
+          : Input_AddressWithinPolygonFieldInput.fromJson(
+              (l$input as Map<String, dynamic>),
+            );
+    }
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
       result$data['isNil'] = (l$isNil as bool?);
@@ -2427,10 +1709,13 @@ class Input_MeetingFilterAutoAttendanceRecordsServants {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
     }
-    return Input_MeetingFilterAutoAttendanceRecordsServants._(result$data);
+    return Input_AddressFilterWithinPolygon._(result$data);
   }
 
   Map<String, dynamic> _$data;
+
+  Input_AddressWithinPolygonFieldInput? get input =>
+      (_$data['input'] as Input_AddressWithinPolygonFieldInput?);
 
   bool? get isNil => (_$data['isNil'] as bool?);
 
@@ -2454,6 +1739,10 @@ class Input_MeetingFilterAutoAttendanceRecordsServants {
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
+    if (_$data.containsKey('input')) {
+      final l$input = input;
+      result$data['input'] = l$input?.toJson();
+    }
     if (_$data.containsKey('isNil')) {
       final l$isNil = isNil;
       result$data['isNil'] = l$isNil;
@@ -2497,19 +1786,24 @@ class Input_MeetingFilterAutoAttendanceRecordsServants {
     return result$data;
   }
 
-  CopyWith_Input_MeetingFilterAutoAttendanceRecordsServants<
-    Input_MeetingFilterAutoAttendanceRecordsServants
-  >
-  get copyWith =>
-      CopyWith_Input_MeetingFilterAutoAttendanceRecordsServants(this, (i) => i);
+  CopyWith_Input_AddressFilterWithinPolygon<Input_AddressFilterWithinPolygon>
+  get copyWith => CopyWith_Input_AddressFilterWithinPolygon(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_MeetingFilterAutoAttendanceRecordsServants ||
+    if (other is! Input_AddressFilterWithinPolygon ||
         runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$input = input;
+    final lOther$input = other.input;
+    if (_$data.containsKey('input') != other._$data.containsKey('input')) {
+      return false;
+    }
+    if (l$input != lOther$input) {
       return false;
     }
     final l$isNil = isNil;
@@ -2614,6 +1908,7 @@ class Input_MeetingFilterAutoAttendanceRecordsServants {
 
   @override
   int get hashCode {
+    final l$input = input;
     final l$isNil = isNil;
     final l$eq = eq;
     final l$notEq = notEq;
@@ -2625,6 +1920,7 @@ class Input_MeetingFilterAutoAttendanceRecordsServants {
     final l$isDistinctFrom = isDistinctFrom;
     final l$isNotDistinctFrom = isNotDistinctFrom;
     return Object.hashAll([
+      _$data.containsKey('input') ? l$input : const {},
       _$data.containsKey('isNil') ? l$isNil : const {},
       _$data.containsKey('eq') ? l$eq : const {},
       _$data.containsKey('notEq') ? l$notEq : const {},
@@ -2641,6 +1937,1019 @@ class Input_MeetingFilterAutoAttendanceRecordsServants {
           : const {},
       _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
       _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_AddressFilterWithinPolygon<TRes> {
+  factory CopyWith_Input_AddressFilterWithinPolygon(
+    Input_AddressFilterWithinPolygon instance,
+    TRes Function(Input_AddressFilterWithinPolygon) then,
+  ) = _CopyWithImpl_Input_AddressFilterWithinPolygon;
+
+  factory CopyWith_Input_AddressFilterWithinPolygon.stub(TRes res) =
+      _CopyWithStubImpl_Input_AddressFilterWithinPolygon;
+
+  TRes call({
+    Input_AddressWithinPolygonFieldInput? input,
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  });
+  CopyWith_Input_AddressWithinPolygonFieldInput<TRes> get input;
+}
+
+class _CopyWithImpl_Input_AddressFilterWithinPolygon<TRes>
+    implements CopyWith_Input_AddressFilterWithinPolygon<TRes> {
+  _CopyWithImpl_Input_AddressFilterWithinPolygon(this._instance, this._then);
+
+  final Input_AddressFilterWithinPolygon _instance;
+
+  final TRes Function(Input_AddressFilterWithinPolygon) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? input = _undefined,
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_AddressFilterWithinPolygon._({
+      ..._instance._$data,
+      if (input != _undefined)
+        'input': (input as Input_AddressWithinPolygonFieldInput?),
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as bool?),
+      if (notEq != _undefined) 'notEq': (notEq as bool?),
+      if ($in != _undefined) 'in': ($in as List<bool>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as bool?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as bool?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
+    }),
+  );
+
+  CopyWith_Input_AddressWithinPolygonFieldInput<TRes> get input {
+    final local$input = _instance.input;
+    return local$input == null
+        ? CopyWith_Input_AddressWithinPolygonFieldInput.stub(_then(_instance))
+        : CopyWith_Input_AddressWithinPolygonFieldInput(
+            local$input,
+            (e) => call(input: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_AddressFilterWithinPolygon<TRes>
+    implements CopyWith_Input_AddressFilterWithinPolygon<TRes> {
+  _CopyWithStubImpl_Input_AddressFilterWithinPolygon(this._res);
+
+  TRes _res;
+
+  call({
+    Input_AddressWithinPolygonFieldInput? input,
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => _res;
+
+  CopyWith_Input_AddressWithinPolygonFieldInput<TRes> get input =>
+      CopyWith_Input_AddressWithinPolygonFieldInput.stub(_res);
+}
+
+class Input_AddressFilterFullAddressText {
+  factory Input_AddressFilterFullAddressText({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => Input_AddressFilterFullAddressText._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (contains != null) r'contains': contains,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
+    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
+    if (like != null) r'like': like,
+    if (ilike != null) r'ilike': ilike,
+  });
+
+  Input_AddressFilterFullAddressText._(this._$data);
+
+  factory Input_AddressFilterFullAddressText.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('contains')) {
+      final l$contains = data['contains'];
+      result$data['contains'] = (l$contains as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    if (data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = data['stringEndsWith'];
+      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
+    }
+    if (data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = data['stringStartsWith'];
+      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
+    }
+    if (data.containsKey('like')) {
+      final l$like = data['like'];
+      result$data['like'] = (l$like as String?);
+    }
+    if (data.containsKey('ilike')) {
+      final l$ilike = data['ilike'];
+      result$data['ilike'] = (l$ilike as String?);
+    }
+    return Input_AddressFilterFullAddressText._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get contains => (_$data['contains'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
+
+  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
+
+  String? get like => (_$data['like'] as String?);
+
+  String? get ilike => (_$data['ilike'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('contains')) {
+      final l$contains = contains;
+      result$data['contains'] = l$contains;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    if (_$data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = stringEndsWith;
+      result$data['stringEndsWith'] = l$stringEndsWith;
+    }
+    if (_$data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = stringStartsWith;
+      result$data['stringStartsWith'] = l$stringStartsWith;
+    }
+    if (_$data.containsKey('like')) {
+      final l$like = like;
+      result$data['like'] = l$like;
+    }
+    if (_$data.containsKey('ilike')) {
+      final l$ilike = ilike;
+      result$data['ilike'] = l$ilike;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_AddressFilterFullAddressText<
+    Input_AddressFilterFullAddressText
+  >
+  get copyWith => CopyWith_Input_AddressFilterFullAddressText(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_AddressFilterFullAddressText ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$contains = contains;
+    final lOther$contains = other.contains;
+    if (_$data.containsKey('contains') !=
+        other._$data.containsKey('contains')) {
+      return false;
+    }
+    if (l$contains != lOther$contains) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    final l$stringEndsWith = stringEndsWith;
+    final lOther$stringEndsWith = other.stringEndsWith;
+    if (_$data.containsKey('stringEndsWith') !=
+        other._$data.containsKey('stringEndsWith')) {
+      return false;
+    }
+    if (l$stringEndsWith != lOther$stringEndsWith) {
+      return false;
+    }
+    final l$stringStartsWith = stringStartsWith;
+    final lOther$stringStartsWith = other.stringStartsWith;
+    if (_$data.containsKey('stringStartsWith') !=
+        other._$data.containsKey('stringStartsWith')) {
+      return false;
+    }
+    if (l$stringStartsWith != lOther$stringStartsWith) {
+      return false;
+    }
+    final l$like = like;
+    final lOther$like = other.like;
+    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
+      return false;
+    }
+    if (l$like != lOther$like) {
+      return false;
+    }
+    final l$ilike = ilike;
+    final lOther$ilike = other.ilike;
+    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
+      return false;
+    }
+    if (l$ilike != lOther$ilike) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$contains = contains;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final l$stringEndsWith = stringEndsWith;
+    final l$stringStartsWith = stringStartsWith;
+    final l$like = like;
+    final l$ilike = ilike;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('contains') ? l$contains : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
+      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
+      _$data.containsKey('like') ? l$like : const {},
+      _$data.containsKey('ilike') ? l$ilike : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_AddressFilterFullAddressText<TRes> {
+  factory CopyWith_Input_AddressFilterFullAddressText(
+    Input_AddressFilterFullAddressText instance,
+    TRes Function(Input_AddressFilterFullAddressText) then,
+  ) = _CopyWithImpl_Input_AddressFilterFullAddressText;
+
+  factory CopyWith_Input_AddressFilterFullAddressText.stub(TRes res) =
+      _CopyWithStubImpl_Input_AddressFilterFullAddressText;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  });
+}
+
+class _CopyWithImpl_Input_AddressFilterFullAddressText<TRes>
+    implements CopyWith_Input_AddressFilterFullAddressText<TRes> {
+  _CopyWithImpl_Input_AddressFilterFullAddressText(this._instance, this._then);
+
+  final Input_AddressFilterFullAddressText _instance;
+
+  final TRes Function(Input_AddressFilterFullAddressText) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
+  }) => _then(
+    Input_AddressFilterFullAddressText._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_AddressFilterFullAddressText<TRes>
+    implements CopyWith_Input_AddressFilterFullAddressText<TRes> {
+  _CopyWithStubImpl_Input_AddressFilterFullAddressText(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_AddressFilterHouseCode {
+  factory Input_AddressFilterHouseCode({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => Input_AddressFilterHouseCode._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (contains != null) r'contains': contains,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
+    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
+    if (like != null) r'like': like,
+    if (ilike != null) r'ilike': ilike,
+  });
+
+  Input_AddressFilterHouseCode._(this._$data);
+
+  factory Input_AddressFilterHouseCode.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String?))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('contains')) {
+      final l$contains = data['contains'];
+      result$data['contains'] = (l$contains as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    if (data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = data['stringEndsWith'];
+      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
+    }
+    if (data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = data['stringStartsWith'];
+      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
+    }
+    if (data.containsKey('like')) {
+      final l$like = data['like'];
+      result$data['like'] = (l$like as String?);
+    }
+    if (data.containsKey('ilike')) {
+      final l$ilike = data['ilike'];
+      result$data['ilike'] = (l$ilike as String?);
+    }
+    return Input_AddressFilterHouseCode._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String?>? get $in => (_$data['in'] as List<String?>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get contains => (_$data['contains'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
+
+  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
+
+  String? get like => (_$data['like'] as String?);
+
+  String? get ilike => (_$data['ilike'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('contains')) {
+      final l$contains = contains;
+      result$data['contains'] = l$contains;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    if (_$data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = stringEndsWith;
+      result$data['stringEndsWith'] = l$stringEndsWith;
+    }
+    if (_$data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = stringStartsWith;
+      result$data['stringStartsWith'] = l$stringStartsWith;
+    }
+    if (_$data.containsKey('like')) {
+      final l$like = like;
+      result$data['like'] = l$like;
+    }
+    if (_$data.containsKey('ilike')) {
+      final l$ilike = ilike;
+      result$data['ilike'] = l$ilike;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_AddressFilterHouseCode<Input_AddressFilterHouseCode>
+  get copyWith => CopyWith_Input_AddressFilterHouseCode(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_AddressFilterHouseCode ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$contains = contains;
+    final lOther$contains = other.contains;
+    if (_$data.containsKey('contains') !=
+        other._$data.containsKey('contains')) {
+      return false;
+    }
+    if (l$contains != lOther$contains) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    final l$stringEndsWith = stringEndsWith;
+    final lOther$stringEndsWith = other.stringEndsWith;
+    if (_$data.containsKey('stringEndsWith') !=
+        other._$data.containsKey('stringEndsWith')) {
+      return false;
+    }
+    if (l$stringEndsWith != lOther$stringEndsWith) {
+      return false;
+    }
+    final l$stringStartsWith = stringStartsWith;
+    final lOther$stringStartsWith = other.stringStartsWith;
+    if (_$data.containsKey('stringStartsWith') !=
+        other._$data.containsKey('stringStartsWith')) {
+      return false;
+    }
+    if (l$stringStartsWith != lOther$stringStartsWith) {
+      return false;
+    }
+    final l$like = like;
+    final lOther$like = other.like;
+    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
+      return false;
+    }
+    if (l$like != lOther$like) {
+      return false;
+    }
+    final l$ilike = ilike;
+    final lOther$ilike = other.ilike;
+    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
+      return false;
+    }
+    if (l$ilike != lOther$ilike) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$contains = contains;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final l$stringEndsWith = stringEndsWith;
+    final l$stringStartsWith = stringStartsWith;
+    final l$like = like;
+    final l$ilike = ilike;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('contains') ? l$contains : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
+      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
+      _$data.containsKey('like') ? l$like : const {},
+      _$data.containsKey('ilike') ? l$ilike : const {},
     ]);
   }
 }

@@ -1,44 +1,39 @@
 // Part 25 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_FamilyFilterDeceasedSpouseName<TRes> {
-  factory CopyWith_Input_FamilyFilterDeceasedSpouseName(
-    Input_FamilyFilterDeceasedSpouseName instance,
-    TRes Function(Input_FamilyFilterDeceasedSpouseName) then,
-  ) = _CopyWithImpl_Input_FamilyFilterDeceasedSpouseName;
+abstract class CopyWith_Input_FamilyFilterDataCheckAddressCheck<TRes> {
+  factory CopyWith_Input_FamilyFilterDataCheckAddressCheck(
+    Input_FamilyFilterDataCheckAddressCheck instance,
+    TRes Function(Input_FamilyFilterDataCheckAddressCheck) then,
+  ) = _CopyWithImpl_Input_FamilyFilterDataCheckAddressCheck;
 
-  factory CopyWith_Input_FamilyFilterDeceasedSpouseName.stub(TRes res) =
-      _CopyWithStubImpl_Input_FamilyFilterDeceasedSpouseName;
+  factory CopyWith_Input_FamilyFilterDataCheckAddressCheck.stub(TRes res) =
+      _CopyWithStubImpl_Input_FamilyFilterDataCheckAddressCheck;
 
   TRes call({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
   });
 }
 
-class _CopyWithImpl_Input_FamilyFilterDeceasedSpouseName<TRes>
-    implements CopyWith_Input_FamilyFilterDeceasedSpouseName<TRes> {
-  _CopyWithImpl_Input_FamilyFilterDeceasedSpouseName(
+class _CopyWithImpl_Input_FamilyFilterDataCheckAddressCheck<TRes>
+    implements CopyWith_Input_FamilyFilterDataCheckAddressCheck<TRes> {
+  _CopyWithImpl_Input_FamilyFilterDataCheckAddressCheck(
     this._instance,
     this._then,
   );
 
-  final Input_FamilyFilterDeceasedSpouseName _instance;
+  final Input_FamilyFilterDataCheckAddressCheck _instance;
 
-  final TRes Function(Input_FamilyFilterDeceasedSpouseName) _then;
+  final TRes Function(Input_FamilyFilterDataCheckAddressCheck) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -51,84 +46,62 @@ class _CopyWithImpl_Input_FamilyFilterDeceasedSpouseName<TRes>
     Object? greaterThan = _undefined,
     Object? lessThanOrEqual = _undefined,
     Object? greaterThanOrEqual = _undefined,
-    Object? contains = _undefined,
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
-    Object? stringEndsWith = _undefined,
-    Object? stringStartsWith = _undefined,
-    Object? like = _undefined,
-    Object? ilike = _undefined,
   }) => _then(
-    Input_FamilyFilterDeceasedSpouseName._({
+    Input_FamilyFilterDataCheckAddressCheck._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (eq != _undefined) 'eq': (eq as bool?),
+      if (notEq != _undefined) 'notEq': (notEq as bool?),
+      if ($in != _undefined) 'in': ($in as List<bool?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
       if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
+        'lessThanOrEqual': (lessThanOrEqual as bool?),
       if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (contains != _undefined) 'contains': (contains as String?),
+        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
       if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
+        'isDistinctFrom': (isDistinctFrom as bool?),
       if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-      if (stringEndsWith != _undefined)
-        'stringEndsWith': (stringEndsWith as String?),
-      if (stringStartsWith != _undefined)
-        'stringStartsWith': (stringStartsWith as String?),
-      if (like != _undefined) 'like': (like as String?),
-      if (ilike != _undefined) 'ilike': (ilike as String?),
+        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_FamilyFilterDeceasedSpouseName<TRes>
-    implements CopyWith_Input_FamilyFilterDeceasedSpouseName<TRes> {
-  _CopyWithStubImpl_Input_FamilyFilterDeceasedSpouseName(this._res);
+class _CopyWithStubImpl_Input_FamilyFilterDataCheckAddressCheck<TRes>
+    implements CopyWith_Input_FamilyFilterDataCheckAddressCheck<TRes> {
+  _CopyWithStubImpl_Input_FamilyFilterDataCheckAddressCheck(this._res);
 
   TRes _res;
 
   call({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
   }) => _res;
 }
 
-class Input_FamilyFilterStatus {
-  factory Input_FamilyFilterStatus({
+class Input_FamilyFilterDataCheckFamilyCheck {
+  factory Input_FamilyFilterDataCheckFamilyCheck({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  }) => Input_FamilyFilterStatus._({
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => Input_FamilyFilterDataCheckFamilyCheck._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -137,18 +110,15 @@ class Input_FamilyFilterStatus {
     if (greaterThan != null) r'greaterThan': greaterThan,
     if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
     if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (contains != null) r'contains': contains,
     if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
-    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
-    if (like != null) r'like': like,
-    if (ilike != null) r'ilike': ilike,
   });
 
-  Input_FamilyFilterStatus._(this._$data);
+  Input_FamilyFilterDataCheckFamilyCheck._(this._$data);
 
-  factory Input_FamilyFilterStatus.fromJson(Map<String, dynamic> data) {
+  factory Input_FamilyFilterDataCheckFamilyCheck.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -156,96 +126,66 @@ class Input_FamilyFilterStatus {
     }
     if (data.containsKey('eq')) {
       final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
+      result$data['eq'] = (l$eq as bool?);
     }
     if (data.containsKey('notEq')) {
       final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
+      result$data['notEq'] = (l$notEq as bool?);
     }
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String))
+          ?.map((e) => (e as bool?))
           .toList();
     }
     if (data.containsKey('lessThan')) {
       final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
+      result$data['lessThan'] = (l$lessThan as bool?);
     }
     if (data.containsKey('greaterThan')) {
       final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
+      result$data['greaterThan'] = (l$greaterThan as bool?);
     }
     if (data.containsKey('lessThanOrEqual')) {
       final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
     }
     if (data.containsKey('greaterThanOrEqual')) {
       final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('contains')) {
-      final l$contains = data['contains'];
-      result$data['contains'] = (l$contains as String?);
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
     }
     if (data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
     }
     if (data.containsKey('isNotDistinctFrom')) {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
     }
-    if (data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = data['stringEndsWith'];
-      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
-    }
-    if (data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = data['stringStartsWith'];
-      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
-    }
-    if (data.containsKey('like')) {
-      final l$like = data['like'];
-      result$data['like'] = (l$like as String?);
-    }
-    if (data.containsKey('ilike')) {
-      final l$ilike = data['ilike'];
-      result$data['ilike'] = (l$ilike as String?);
-    }
-    return Input_FamilyFilterStatus._(result$data);
+    return Input_FamilyFilterDataCheckFamilyCheck._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   bool? get isNil => (_$data['isNil'] as bool?);
 
-  String? get eq => (_$data['eq'] as String?);
+  bool? get eq => (_$data['eq'] as bool?);
 
-  String? get notEq => (_$data['notEq'] as String?);
+  bool? get notEq => (_$data['notEq'] as bool?);
 
-  List<String>? get $in => (_$data['in'] as List<String>?);
+  List<bool?>? get $in => (_$data['in'] as List<bool?>?);
 
-  String? get lessThan => (_$data['lessThan'] as String?);
+  bool? get lessThan => (_$data['lessThan'] as bool?);
 
-  String? get greaterThan => (_$data['greaterThan'] as String?);
+  bool? get greaterThan => (_$data['greaterThan'] as bool?);
 
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
 
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
 
-  String? get contains => (_$data['contains'] as String?);
+  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
 
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
-
-  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
-
-  String? get like => (_$data['like'] as String?);
-
-  String? get ilike => (_$data['ilike'] as String?);
+  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -281,10 +221,6 @@ class Input_FamilyFilterStatus {
       final l$greaterThanOrEqual = greaterThanOrEqual;
       result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
     }
-    if (_$data.containsKey('contains')) {
-      final l$contains = contains;
-      result$data['contains'] = l$contains;
-    }
     if (_$data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = isDistinctFrom;
       result$data['isDistinctFrom'] = l$isDistinctFrom;
@@ -293,34 +229,21 @@ class Input_FamilyFilterStatus {
       final l$isNotDistinctFrom = isNotDistinctFrom;
       result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
     }
-    if (_$data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = stringEndsWith;
-      result$data['stringEndsWith'] = l$stringEndsWith;
-    }
-    if (_$data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = stringStartsWith;
-      result$data['stringStartsWith'] = l$stringStartsWith;
-    }
-    if (_$data.containsKey('like')) {
-      final l$like = like;
-      result$data['like'] = l$like;
-    }
-    if (_$data.containsKey('ilike')) {
-      final l$ilike = ilike;
-      result$data['ilike'] = l$ilike;
-    }
     return result$data;
   }
 
-  CopyWith_Input_FamilyFilterStatus<Input_FamilyFilterStatus> get copyWith =>
-      CopyWith_Input_FamilyFilterStatus(this, (i) => i);
+  CopyWith_Input_FamilyFilterDataCheckFamilyCheck<
+    Input_FamilyFilterDataCheckFamilyCheck
+  >
+  get copyWith =>
+      CopyWith_Input_FamilyFilterDataCheckFamilyCheck(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_FamilyFilterStatus ||
+    if (other is! Input_FamilyFilterDataCheckFamilyCheck ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -403,15 +326,6 @@ class Input_FamilyFilterStatus {
     if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
       return false;
     }
-    final l$contains = contains;
-    final lOther$contains = other.contains;
-    if (_$data.containsKey('contains') !=
-        other._$data.containsKey('contains')) {
-      return false;
-    }
-    if (l$contains != lOther$contains) {
-      return false;
-    }
     final l$isDistinctFrom = isDistinctFrom;
     final lOther$isDistinctFrom = other.isDistinctFrom;
     if (_$data.containsKey('isDistinctFrom') !=
@@ -430,40 +344,6 @@ class Input_FamilyFilterStatus {
     if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
       return false;
     }
-    final l$stringEndsWith = stringEndsWith;
-    final lOther$stringEndsWith = other.stringEndsWith;
-    if (_$data.containsKey('stringEndsWith') !=
-        other._$data.containsKey('stringEndsWith')) {
-      return false;
-    }
-    if (l$stringEndsWith != lOther$stringEndsWith) {
-      return false;
-    }
-    final l$stringStartsWith = stringStartsWith;
-    final lOther$stringStartsWith = other.stringStartsWith;
-    if (_$data.containsKey('stringStartsWith') !=
-        other._$data.containsKey('stringStartsWith')) {
-      return false;
-    }
-    if (l$stringStartsWith != lOther$stringStartsWith) {
-      return false;
-    }
-    final l$like = like;
-    final lOther$like = other.like;
-    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
-      return false;
-    }
-    if (l$like != lOther$like) {
-      return false;
-    }
-    final l$ilike = ilike;
-    final lOther$ilike = other.ilike;
-    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
-      return false;
-    }
-    if (l$ilike != lOther$ilike) {
-      return false;
-    }
     return true;
   }
 
@@ -477,13 +357,8 @@ class Input_FamilyFilterStatus {
     final l$greaterThan = greaterThan;
     final l$lessThanOrEqual = lessThanOrEqual;
     final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$contains = contains;
     final l$isDistinctFrom = isDistinctFrom;
     final l$isNotDistinctFrom = isNotDistinctFrom;
-    final l$stringEndsWith = stringEndsWith;
-    final l$stringStartsWith = stringStartsWith;
-    final l$like = like;
-    final l$ilike = ilike;
     return Object.hashAll([
       _$data.containsKey('isNil') ? l$isNil : const {},
       _$data.containsKey('eq') ? l$eq : const {},
@@ -499,52 +374,45 @@ class Input_FamilyFilterStatus {
       _$data.containsKey('greaterThanOrEqual')
           ? l$greaterThanOrEqual
           : const {},
-      _$data.containsKey('contains') ? l$contains : const {},
       _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
       _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
-      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
-      _$data.containsKey('like') ? l$like : const {},
-      _$data.containsKey('ilike') ? l$ilike : const {},
     ]);
   }
 }
 
-abstract class CopyWith_Input_FamilyFilterStatus<TRes> {
-  factory CopyWith_Input_FamilyFilterStatus(
-    Input_FamilyFilterStatus instance,
-    TRes Function(Input_FamilyFilterStatus) then,
-  ) = _CopyWithImpl_Input_FamilyFilterStatus;
+abstract class CopyWith_Input_FamilyFilterDataCheckFamilyCheck<TRes> {
+  factory CopyWith_Input_FamilyFilterDataCheckFamilyCheck(
+    Input_FamilyFilterDataCheckFamilyCheck instance,
+    TRes Function(Input_FamilyFilterDataCheckFamilyCheck) then,
+  ) = _CopyWithImpl_Input_FamilyFilterDataCheckFamilyCheck;
 
-  factory CopyWith_Input_FamilyFilterStatus.stub(TRes res) =
-      _CopyWithStubImpl_Input_FamilyFilterStatus;
+  factory CopyWith_Input_FamilyFilterDataCheckFamilyCheck.stub(TRes res) =
+      _CopyWithStubImpl_Input_FamilyFilterDataCheckFamilyCheck;
 
   TRes call({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
   });
 }
 
-class _CopyWithImpl_Input_FamilyFilterStatus<TRes>
-    implements CopyWith_Input_FamilyFilterStatus<TRes> {
-  _CopyWithImpl_Input_FamilyFilterStatus(this._instance, this._then);
+class _CopyWithImpl_Input_FamilyFilterDataCheckFamilyCheck<TRes>
+    implements CopyWith_Input_FamilyFilterDataCheckFamilyCheck<TRes> {
+  _CopyWithImpl_Input_FamilyFilterDataCheckFamilyCheck(
+    this._instance,
+    this._then,
+  );
 
-  final Input_FamilyFilterStatus _instance;
+  final Input_FamilyFilterDataCheckFamilyCheck _instance;
 
-  final TRes Function(Input_FamilyFilterStatus) _then;
+  final TRes Function(Input_FamilyFilterDataCheckFamilyCheck) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -557,84 +425,62 @@ class _CopyWithImpl_Input_FamilyFilterStatus<TRes>
     Object? greaterThan = _undefined,
     Object? lessThanOrEqual = _undefined,
     Object? greaterThanOrEqual = _undefined,
-    Object? contains = _undefined,
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
-    Object? stringEndsWith = _undefined,
-    Object? stringStartsWith = _undefined,
-    Object? like = _undefined,
-    Object? ilike = _undefined,
   }) => _then(
-    Input_FamilyFilterStatus._({
+    Input_FamilyFilterDataCheckFamilyCheck._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (eq != _undefined) 'eq': (eq as bool?),
+      if (notEq != _undefined) 'notEq': (notEq as bool?),
+      if ($in != _undefined) 'in': ($in as List<bool?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
       if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
+        'lessThanOrEqual': (lessThanOrEqual as bool?),
       if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (contains != _undefined) 'contains': (contains as String?),
+        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
       if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
+        'isDistinctFrom': (isDistinctFrom as bool?),
       if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-      if (stringEndsWith != _undefined)
-        'stringEndsWith': (stringEndsWith as String?),
-      if (stringStartsWith != _undefined)
-        'stringStartsWith': (stringStartsWith as String?),
-      if (like != _undefined) 'like': (like as String?),
-      if (ilike != _undefined) 'ilike': (ilike as String?),
+        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_FamilyFilterStatus<TRes>
-    implements CopyWith_Input_FamilyFilterStatus<TRes> {
-  _CopyWithStubImpl_Input_FamilyFilterStatus(this._res);
+class _CopyWithStubImpl_Input_FamilyFilterDataCheckFamilyCheck<TRes>
+    implements CopyWith_Input_FamilyFilterDataCheckFamilyCheck<TRes> {
+  _CopyWithStubImpl_Input_FamilyFilterDataCheckFamilyCheck(this._res);
 
   TRes _res;
 
   call({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
   }) => _res;
 }
 
-class Input_FamilyFilterBlurhash {
-  factory Input_FamilyFilterBlurhash({
+class Input_FamilyFilterDataCheckIsComplete {
+  factory Input_FamilyFilterDataCheckIsComplete({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  }) => Input_FamilyFilterBlurhash._({
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => Input_FamilyFilterDataCheckIsComplete._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -643,18 +489,15 @@ class Input_FamilyFilterBlurhash {
     if (greaterThan != null) r'greaterThan': greaterThan,
     if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
     if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (contains != null) r'contains': contains,
     if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
-    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
-    if (like != null) r'like': like,
-    if (ilike != null) r'ilike': ilike,
   });
 
-  Input_FamilyFilterBlurhash._(this._$data);
+  Input_FamilyFilterDataCheckIsComplete._(this._$data);
 
-  factory Input_FamilyFilterBlurhash.fromJson(Map<String, dynamic> data) {
+  factory Input_FamilyFilterDataCheckIsComplete.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -662,96 +505,66 @@ class Input_FamilyFilterBlurhash {
     }
     if (data.containsKey('eq')) {
       final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
+      result$data['eq'] = (l$eq as bool?);
     }
     if (data.containsKey('notEq')) {
       final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
+      result$data['notEq'] = (l$notEq as bool?);
     }
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String?))
+          ?.map((e) => (e as bool?))
           .toList();
     }
     if (data.containsKey('lessThan')) {
       final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
+      result$data['lessThan'] = (l$lessThan as bool?);
     }
     if (data.containsKey('greaterThan')) {
       final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
+      result$data['greaterThan'] = (l$greaterThan as bool?);
     }
     if (data.containsKey('lessThanOrEqual')) {
       final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
     }
     if (data.containsKey('greaterThanOrEqual')) {
       final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('contains')) {
-      final l$contains = data['contains'];
-      result$data['contains'] = (l$contains as String?);
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
     }
     if (data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
     }
     if (data.containsKey('isNotDistinctFrom')) {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
     }
-    if (data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = data['stringEndsWith'];
-      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
-    }
-    if (data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = data['stringStartsWith'];
-      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
-    }
-    if (data.containsKey('like')) {
-      final l$like = data['like'];
-      result$data['like'] = (l$like as String?);
-    }
-    if (data.containsKey('ilike')) {
-      final l$ilike = data['ilike'];
-      result$data['ilike'] = (l$ilike as String?);
-    }
-    return Input_FamilyFilterBlurhash._(result$data);
+    return Input_FamilyFilterDataCheckIsComplete._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   bool? get isNil => (_$data['isNil'] as bool?);
 
-  String? get eq => (_$data['eq'] as String?);
+  bool? get eq => (_$data['eq'] as bool?);
 
-  String? get notEq => (_$data['notEq'] as String?);
+  bool? get notEq => (_$data['notEq'] as bool?);
 
-  List<String?>? get $in => (_$data['in'] as List<String?>?);
+  List<bool?>? get $in => (_$data['in'] as List<bool?>?);
 
-  String? get lessThan => (_$data['lessThan'] as String?);
+  bool? get lessThan => (_$data['lessThan'] as bool?);
 
-  String? get greaterThan => (_$data['greaterThan'] as String?);
+  bool? get greaterThan => (_$data['greaterThan'] as bool?);
 
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
 
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
 
-  String? get contains => (_$data['contains'] as String?);
+  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
 
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
-
-  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
-
-  String? get like => (_$data['like'] as String?);
-
-  String? get ilike => (_$data['ilike'] as String?);
+  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -787,10 +600,6 @@ class Input_FamilyFilterBlurhash {
       final l$greaterThanOrEqual = greaterThanOrEqual;
       result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
     }
-    if (_$data.containsKey('contains')) {
-      final l$contains = contains;
-      result$data['contains'] = l$contains;
-    }
     if (_$data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = isDistinctFrom;
       result$data['isDistinctFrom'] = l$isDistinctFrom;
@@ -799,507 +608,21 @@ class Input_FamilyFilterBlurhash {
       final l$isNotDistinctFrom = isNotDistinctFrom;
       result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
     }
-    if (_$data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = stringEndsWith;
-      result$data['stringEndsWith'] = l$stringEndsWith;
-    }
-    if (_$data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = stringStartsWith;
-      result$data['stringStartsWith'] = l$stringStartsWith;
-    }
-    if (_$data.containsKey('like')) {
-      final l$like = like;
-      result$data['like'] = l$like;
-    }
-    if (_$data.containsKey('ilike')) {
-      final l$ilike = ilike;
-      result$data['ilike'] = l$ilike;
-    }
     return result$data;
   }
 
-  CopyWith_Input_FamilyFilterBlurhash<Input_FamilyFilterBlurhash>
-  get copyWith => CopyWith_Input_FamilyFilterBlurhash(this, (i) => i);
+  CopyWith_Input_FamilyFilterDataCheckIsComplete<
+    Input_FamilyFilterDataCheckIsComplete
+  >
+  get copyWith =>
+      CopyWith_Input_FamilyFilterDataCheckIsComplete(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_FamilyFilterBlurhash ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$contains = contains;
-    final lOther$contains = other.contains;
-    if (_$data.containsKey('contains') !=
-        other._$data.containsKey('contains')) {
-      return false;
-    }
-    if (l$contains != lOther$contains) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    final l$stringEndsWith = stringEndsWith;
-    final lOther$stringEndsWith = other.stringEndsWith;
-    if (_$data.containsKey('stringEndsWith') !=
-        other._$data.containsKey('stringEndsWith')) {
-      return false;
-    }
-    if (l$stringEndsWith != lOther$stringEndsWith) {
-      return false;
-    }
-    final l$stringStartsWith = stringStartsWith;
-    final lOther$stringStartsWith = other.stringStartsWith;
-    if (_$data.containsKey('stringStartsWith') !=
-        other._$data.containsKey('stringStartsWith')) {
-      return false;
-    }
-    if (l$stringStartsWith != lOther$stringStartsWith) {
-      return false;
-    }
-    final l$like = like;
-    final lOther$like = other.like;
-    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
-      return false;
-    }
-    if (l$like != lOther$like) {
-      return false;
-    }
-    final l$ilike = ilike;
-    final lOther$ilike = other.ilike;
-    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
-      return false;
-    }
-    if (l$ilike != lOther$ilike) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$contains = contains;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final l$stringEndsWith = stringEndsWith;
-    final l$stringStartsWith = stringStartsWith;
-    final l$like = like;
-    final l$ilike = ilike;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('contains') ? l$contains : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
-      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
-      _$data.containsKey('like') ? l$like : const {},
-      _$data.containsKey('ilike') ? l$ilike : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_FamilyFilterBlurhash<TRes> {
-  factory CopyWith_Input_FamilyFilterBlurhash(
-    Input_FamilyFilterBlurhash instance,
-    TRes Function(Input_FamilyFilterBlurhash) then,
-  ) = _CopyWithImpl_Input_FamilyFilterBlurhash;
-
-  factory CopyWith_Input_FamilyFilterBlurhash.stub(TRes res) =
-      _CopyWithStubImpl_Input_FamilyFilterBlurhash;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  });
-}
-
-class _CopyWithImpl_Input_FamilyFilterBlurhash<TRes>
-    implements CopyWith_Input_FamilyFilterBlurhash<TRes> {
-  _CopyWithImpl_Input_FamilyFilterBlurhash(this._instance, this._then);
-
-  final Input_FamilyFilterBlurhash _instance;
-
-  final TRes Function(Input_FamilyFilterBlurhash) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? contains = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-    Object? stringEndsWith = _undefined,
-    Object? stringStartsWith = _undefined,
-    Object? like = _undefined,
-    Object? ilike = _undefined,
-  }) => _then(
-    Input_FamilyFilterBlurhash._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (contains != _undefined) 'contains': (contains as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-      if (stringEndsWith != _undefined)
-        'stringEndsWith': (stringEndsWith as String?),
-      if (stringStartsWith != _undefined)
-        'stringStartsWith': (stringStartsWith as String?),
-      if (like != _undefined) 'like': (like as String?),
-      if (ilike != _undefined) 'ilike': (ilike as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_FamilyFilterBlurhash<TRes>
-    implements CopyWith_Input_FamilyFilterBlurhash<TRes> {
-  _CopyWithStubImpl_Input_FamilyFilterBlurhash(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  }) => _res;
-}
-
-class Input_FamilyFilterPhotoUpdatedAt {
-  factory Input_FamilyFilterPhotoUpdatedAt({
-    bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime?>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
-  }) => Input_FamilyFilterPhotoUpdatedAt._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_FamilyFilterPhotoUpdatedAt._(this._$data);
-
-  factory Input_FamilyFilterPhotoUpdatedAt.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = l$eq == null ? null : tstzFromString(l$eq);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = l$notEq == null ? null : tstzFromString(l$notEq);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => e == null ? null : tstzFromString(e))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = l$lessThan == null
-          ? null
-          : tstzFromString(l$lessThan);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = l$greaterThan == null
-          ? null
-          : tstzFromString(l$greaterThan);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
-          ? null
-          : tstzFromString(l$lessThanOrEqual);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
-          ? null
-          : tstzFromString(l$greaterThanOrEqual);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = l$isDistinctFrom == null
-          ? null
-          : tstzFromString(l$isDistinctFrom);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
-          ? null
-          : tstzFromString(l$isNotDistinctFrom);
-    }
-    return Input_FamilyFilterPhotoUpdatedAt._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  DateTime? get eq => (_$data['eq'] as DateTime?);
-
-  DateTime? get notEq => (_$data['notEq'] as DateTime?);
-
-  List<DateTime?>? get $in => (_$data['in'] as List<DateTime?>?);
-
-  DateTime? get lessThan => (_$data['lessThan'] as DateTime?);
-
-  DateTime? get greaterThan => (_$data['greaterThan'] as DateTime?);
-
-  DateTime? get lessThanOrEqual => (_$data['lessThanOrEqual'] as DateTime?);
-
-  DateTime? get greaterThanOrEqual =>
-      (_$data['greaterThanOrEqual'] as DateTime?);
-
-  DateTime? get isDistinctFrom => (_$data['isDistinctFrom'] as DateTime?);
-
-  DateTime? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as DateTime?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq == null ? null : tstzToString(l$eq);
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq == null ? null : tstzToString(l$notEq);
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in
-          ?.map((e) => e == null ? null : tstzToString(e))
-          .toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan == null
-          ? null
-          : tstzToString(l$lessThan);
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan == null
-          ? null
-          : tstzToString(l$greaterThan);
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
-          ? null
-          : tstzToString(l$lessThanOrEqual);
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
-          ? null
-          : tstzToString(l$greaterThanOrEqual);
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom == null
-          ? null
-          : tstzToString(l$isDistinctFrom);
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
-          ? null
-          : tstzToString(l$isNotDistinctFrom);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_FamilyFilterPhotoUpdatedAt<Input_FamilyFilterPhotoUpdatedAt>
-  get copyWith => CopyWith_Input_FamilyFilterPhotoUpdatedAt(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_FamilyFilterPhotoUpdatedAt ||
+    if (other is! Input_FamilyFilterDataCheckIsComplete ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1436,36 +759,39 @@ class Input_FamilyFilterPhotoUpdatedAt {
   }
 }
 
-abstract class CopyWith_Input_FamilyFilterPhotoUpdatedAt<TRes> {
-  factory CopyWith_Input_FamilyFilterPhotoUpdatedAt(
-    Input_FamilyFilterPhotoUpdatedAt instance,
-    TRes Function(Input_FamilyFilterPhotoUpdatedAt) then,
-  ) = _CopyWithImpl_Input_FamilyFilterPhotoUpdatedAt;
+abstract class CopyWith_Input_FamilyFilterDataCheckIsComplete<TRes> {
+  factory CopyWith_Input_FamilyFilterDataCheckIsComplete(
+    Input_FamilyFilterDataCheckIsComplete instance,
+    TRes Function(Input_FamilyFilterDataCheckIsComplete) then,
+  ) = _CopyWithImpl_Input_FamilyFilterDataCheckIsComplete;
 
-  factory CopyWith_Input_FamilyFilterPhotoUpdatedAt.stub(TRes res) =
-      _CopyWithStubImpl_Input_FamilyFilterPhotoUpdatedAt;
+  factory CopyWith_Input_FamilyFilterDataCheckIsComplete.stub(TRes res) =
+      _CopyWithStubImpl_Input_FamilyFilterDataCheckIsComplete;
 
   TRes call({
     bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime?>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
   });
 }
 
-class _CopyWithImpl_Input_FamilyFilterPhotoUpdatedAt<TRes>
-    implements CopyWith_Input_FamilyFilterPhotoUpdatedAt<TRes> {
-  _CopyWithImpl_Input_FamilyFilterPhotoUpdatedAt(this._instance, this._then);
+class _CopyWithImpl_Input_FamilyFilterDataCheckIsComplete<TRes>
+    implements CopyWith_Input_FamilyFilterDataCheckIsComplete<TRes> {
+  _CopyWithImpl_Input_FamilyFilterDataCheckIsComplete(
+    this._instance,
+    this._then,
+  );
 
-  final Input_FamilyFilterPhotoUpdatedAt _instance;
+  final Input_FamilyFilterDataCheckIsComplete _instance;
 
-  final TRes Function(Input_FamilyFilterPhotoUpdatedAt) _then;
+  final TRes Function(Input_FamilyFilterDataCheckIsComplete) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1481,48 +807,48 @@ class _CopyWithImpl_Input_FamilyFilterPhotoUpdatedAt<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_FamilyFilterPhotoUpdatedAt._({
+    Input_FamilyFilterDataCheckIsComplete._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as DateTime?),
-      if (notEq != _undefined) 'notEq': (notEq as DateTime?),
-      if ($in != _undefined) 'in': ($in as List<DateTime?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as DateTime?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as DateTime?),
+      if (eq != _undefined) 'eq': (eq as bool?),
+      if (notEq != _undefined) 'notEq': (notEq as bool?),
+      if ($in != _undefined) 'in': ($in as List<bool?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
       if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as DateTime?),
+        'lessThanOrEqual': (lessThanOrEqual as bool?),
       if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as DateTime?),
+        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
       if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as DateTime?),
+        'isDistinctFrom': (isDistinctFrom as bool?),
       if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as DateTime?),
+        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_FamilyFilterPhotoUpdatedAt<TRes>
-    implements CopyWith_Input_FamilyFilterPhotoUpdatedAt<TRes> {
-  _CopyWithStubImpl_Input_FamilyFilterPhotoUpdatedAt(this._res);
+class _CopyWithStubImpl_Input_FamilyFilterDataCheckIsComplete<TRes>
+    implements CopyWith_Input_FamilyFilterDataCheckIsComplete<TRes> {
+  _CopyWithStubImpl_Input_FamilyFilterDataCheckIsComplete(this._res);
 
   TRes _res;
 
   call({
     bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime?>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
   }) => _res;
 }
 
-class Input_FamilyFilterColor {
-  factory Input_FamilyFilterColor({
+class Input_FamilyFilterDataCheckCompletenessPercent {
+  factory Input_FamilyFilterDataCheckCompletenessPercent({
     bool? isNil,
     int? eq,
     int? notEq,
@@ -1533,7 +859,7 @@ class Input_FamilyFilterColor {
     int? greaterThanOrEqual,
     int? isDistinctFrom,
     int? isNotDistinctFrom,
-  }) => Input_FamilyFilterColor._({
+  }) => Input_FamilyFilterDataCheckCompletenessPercent._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1546,9 +872,11 @@ class Input_FamilyFilterColor {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_FamilyFilterColor._(this._$data);
+  Input_FamilyFilterDataCheckCompletenessPercent._(this._$data);
 
-  factory Input_FamilyFilterColor.fromJson(Map<String, dynamic> data) {
+  factory Input_FamilyFilterDataCheckCompletenessPercent.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1592,7 +920,7 @@ class Input_FamilyFilterColor {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as int?);
     }
-    return Input_FamilyFilterColor._(result$data);
+    return Input_FamilyFilterDataCheckCompletenessPercent._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -1662,15 +990,19 @@ class Input_FamilyFilterColor {
     return result$data;
   }
 
-  CopyWith_Input_FamilyFilterColor<Input_FamilyFilterColor> get copyWith =>
-      CopyWith_Input_FamilyFilterColor(this, (i) => i);
+  CopyWith_Input_FamilyFilterDataCheckCompletenessPercent<
+    Input_FamilyFilterDataCheckCompletenessPercent
+  >
+  get copyWith =>
+      CopyWith_Input_FamilyFilterDataCheckCompletenessPercent(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_FamilyFilterColor || runtimeType != other.runtimeType) {
+    if (other is! Input_FamilyFilterDataCheckCompletenessPercent ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$isNil = isNil;
@@ -1806,14 +1138,15 @@ class Input_FamilyFilterColor {
   }
 }
 
-abstract class CopyWith_Input_FamilyFilterColor<TRes> {
-  factory CopyWith_Input_FamilyFilterColor(
-    Input_FamilyFilterColor instance,
-    TRes Function(Input_FamilyFilterColor) then,
-  ) = _CopyWithImpl_Input_FamilyFilterColor;
+abstract class CopyWith_Input_FamilyFilterDataCheckCompletenessPercent<TRes> {
+  factory CopyWith_Input_FamilyFilterDataCheckCompletenessPercent(
+    Input_FamilyFilterDataCheckCompletenessPercent instance,
+    TRes Function(Input_FamilyFilterDataCheckCompletenessPercent) then,
+  ) = _CopyWithImpl_Input_FamilyFilterDataCheckCompletenessPercent;
 
-  factory CopyWith_Input_FamilyFilterColor.stub(TRes res) =
-      _CopyWithStubImpl_Input_FamilyFilterColor;
+  factory CopyWith_Input_FamilyFilterDataCheckCompletenessPercent.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Input_FamilyFilterDataCheckCompletenessPercent;
 
   TRes call({
     bool? isNil,
@@ -1829,13 +1162,16 @@ abstract class CopyWith_Input_FamilyFilterColor<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_FamilyFilterColor<TRes>
-    implements CopyWith_Input_FamilyFilterColor<TRes> {
-  _CopyWithImpl_Input_FamilyFilterColor(this._instance, this._then);
+class _CopyWithImpl_Input_FamilyFilterDataCheckCompletenessPercent<TRes>
+    implements CopyWith_Input_FamilyFilterDataCheckCompletenessPercent<TRes> {
+  _CopyWithImpl_Input_FamilyFilterDataCheckCompletenessPercent(
+    this._instance,
+    this._then,
+  );
 
-  final Input_FamilyFilterColor _instance;
+  final Input_FamilyFilterDataCheckCompletenessPercent _instance;
 
-  final TRes Function(Input_FamilyFilterColor) _then;
+  final TRes Function(Input_FamilyFilterDataCheckCompletenessPercent) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1851,7 +1187,7 @@ class _CopyWithImpl_Input_FamilyFilterColor<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_FamilyFilterColor._({
+    Input_FamilyFilterDataCheckCompletenessPercent._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as int?),
@@ -1871,9 +1207,9 @@ class _CopyWithImpl_Input_FamilyFilterColor<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_FamilyFilterColor<TRes>
-    implements CopyWith_Input_FamilyFilterColor<TRes> {
-  _CopyWithStubImpl_Input_FamilyFilterColor(this._res);
+class _CopyWithStubImpl_Input_FamilyFilterDataCheckCompletenessPercent<TRes>
+    implements CopyWith_Input_FamilyFilterDataCheckCompletenessPercent<TRes> {
+  _CopyWithStubImpl_Input_FamilyFilterDataCheckCompletenessPercent(this._res);
 
   TRes _res;
 
@@ -1891,8 +1227,8 @@ class _CopyWithStubImpl_Input_FamilyFilterColor<TRes>
   }) => _res;
 }
 
-class Input_FamilyFilterNotes {
-  factory Input_FamilyFilterNotes({
+class Input_FamilyFilterAddressStoreName {
+  factory Input_FamilyFilterAddressStoreName({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -1908,7 +1244,7 @@ class Input_FamilyFilterNotes {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_FamilyFilterNotes._({
+  }) => Input_FamilyFilterAddressStoreName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1926,9 +1262,11 @@ class Input_FamilyFilterNotes {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_FamilyFilterNotes._(this._$data);
+  Input_FamilyFilterAddressStoreName._(this._$data);
 
-  factory Input_FamilyFilterNotes.fromJson(Map<String, dynamic> data) {
+  factory Input_FamilyFilterAddressStoreName.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1992,7 +1330,7 @@ class Input_FamilyFilterNotes {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_FamilyFilterNotes._(result$data);
+    return Input_FamilyFilterAddressStoreName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -2092,15 +1430,18 @@ class Input_FamilyFilterNotes {
     return result$data;
   }
 
-  CopyWith_Input_FamilyFilterNotes<Input_FamilyFilterNotes> get copyWith =>
-      CopyWith_Input_FamilyFilterNotes(this, (i) => i);
+  CopyWith_Input_FamilyFilterAddressStoreName<
+    Input_FamilyFilterAddressStoreName
+  >
+  get copyWith => CopyWith_Input_FamilyFilterAddressStoreName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_FamilyFilterNotes || runtimeType != other.runtimeType) {
+    if (other is! Input_FamilyFilterAddressStoreName ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$isNil = isNil;
@@ -2289,14 +1630,14 @@ class Input_FamilyFilterNotes {
   }
 }
 
-abstract class CopyWith_Input_FamilyFilterNotes<TRes> {
-  factory CopyWith_Input_FamilyFilterNotes(
-    Input_FamilyFilterNotes instance,
-    TRes Function(Input_FamilyFilterNotes) then,
-  ) = _CopyWithImpl_Input_FamilyFilterNotes;
+abstract class CopyWith_Input_FamilyFilterAddressStoreName<TRes> {
+  factory CopyWith_Input_FamilyFilterAddressStoreName(
+    Input_FamilyFilterAddressStoreName instance,
+    TRes Function(Input_FamilyFilterAddressStoreName) then,
+  ) = _CopyWithImpl_Input_FamilyFilterAddressStoreName;
 
-  factory CopyWith_Input_FamilyFilterNotes.stub(TRes res) =
-      _CopyWithStubImpl_Input_FamilyFilterNotes;
+  factory CopyWith_Input_FamilyFilterAddressStoreName.stub(TRes res) =
+      _CopyWithStubImpl_Input_FamilyFilterAddressStoreName;
 
   TRes call({
     bool? isNil,
@@ -2317,13 +1658,13 @@ abstract class CopyWith_Input_FamilyFilterNotes<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_FamilyFilterNotes<TRes>
-    implements CopyWith_Input_FamilyFilterNotes<TRes> {
-  _CopyWithImpl_Input_FamilyFilterNotes(this._instance, this._then);
+class _CopyWithImpl_Input_FamilyFilterAddressStoreName<TRes>
+    implements CopyWith_Input_FamilyFilterAddressStoreName<TRes> {
+  _CopyWithImpl_Input_FamilyFilterAddressStoreName(this._instance, this._then);
 
-  final Input_FamilyFilterNotes _instance;
+  final Input_FamilyFilterAddressStoreName _instance;
 
-  final TRes Function(Input_FamilyFilterNotes) _then;
+  final TRes Function(Input_FamilyFilterAddressStoreName) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -2344,7 +1685,7 @@ class _CopyWithImpl_Input_FamilyFilterNotes<TRes>
     Object? like = _undefined,
     Object? ilike = _undefined,
   }) => _then(
-    Input_FamilyFilterNotes._({
+    Input_FamilyFilterAddressStoreName._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -2371,9 +1712,9 @@ class _CopyWithImpl_Input_FamilyFilterNotes<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_FamilyFilterNotes<TRes>
-    implements CopyWith_Input_FamilyFilterNotes<TRes> {
-  _CopyWithStubImpl_Input_FamilyFilterNotes(this._res);
+class _CopyWithStubImpl_Input_FamilyFilterAddressStoreName<TRes>
+    implements CopyWith_Input_FamilyFilterAddressStoreName<TRes> {
+  _CopyWithStubImpl_Input_FamilyFilterAddressStoreName(this._res);
 
   TRes _res;
 
@@ -2396,12 +1737,12 @@ class _CopyWithStubImpl_Input_FamilyFilterNotes<TRes>
   }) => _res;
 }
 
-class Input_FamilyFilterName {
-  factory Input_FamilyFilterName({
+class Input_FamilyFilterAddressFamilyName {
+  factory Input_FamilyFilterAddressFamilyName({
     bool? isNil,
     String? eq,
     String? notEq,
-    List<String>? $in,
+    List<String?>? $in,
     String? lessThan,
     String? greaterThan,
     String? lessThanOrEqual,
@@ -2413,7 +1754,7 @@ class Input_FamilyFilterName {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_FamilyFilterName._({
+  }) => Input_FamilyFilterAddressFamilyName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -2431,9 +1772,11 @@ class Input_FamilyFilterName {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_FamilyFilterName._(this._$data);
+  Input_FamilyFilterAddressFamilyName._(this._$data);
 
-  factory Input_FamilyFilterName.fromJson(Map<String, dynamic> data) {
+  factory Input_FamilyFilterAddressFamilyName.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -2450,7 +1793,7 @@ class Input_FamilyFilterName {
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String))
+          ?.map((e) => (e as String?))
           .toList();
     }
     if (data.containsKey('lessThan')) {
@@ -2497,7 +1840,7 @@ class Input_FamilyFilterName {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_FamilyFilterName._(result$data);
+    return Input_FamilyFilterAddressFamilyName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -2508,7 +1851,7 @@ class Input_FamilyFilterName {
 
   String? get notEq => (_$data['notEq'] as String?);
 
-  List<String>? get $in => (_$data['in'] as List<String>?);
+  List<String?>? get $in => (_$data['in'] as List<String?>?);
 
   String? get lessThan => (_$data['lessThan'] as String?);
 
@@ -2597,15 +1940,18 @@ class Input_FamilyFilterName {
     return result$data;
   }
 
-  CopyWith_Input_FamilyFilterName<Input_FamilyFilterName> get copyWith =>
-      CopyWith_Input_FamilyFilterName(this, (i) => i);
+  CopyWith_Input_FamilyFilterAddressFamilyName<
+    Input_FamilyFilterAddressFamilyName
+  >
+  get copyWith => CopyWith_Input_FamilyFilterAddressFamilyName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_FamilyFilterName || runtimeType != other.runtimeType) {
+    if (other is! Input_FamilyFilterAddressFamilyName ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$isNil = isNil;
@@ -2790,6 +2136,403 @@ class Input_FamilyFilterName {
       _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
       _$data.containsKey('like') ? l$like : const {},
       _$data.containsKey('ilike') ? l$ilike : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_FamilyFilterAddressFamilyName<TRes> {
+  factory CopyWith_Input_FamilyFilterAddressFamilyName(
+    Input_FamilyFilterAddressFamilyName instance,
+    TRes Function(Input_FamilyFilterAddressFamilyName) then,
+  ) = _CopyWithImpl_Input_FamilyFilterAddressFamilyName;
+
+  factory CopyWith_Input_FamilyFilterAddressFamilyName.stub(TRes res) =
+      _CopyWithStubImpl_Input_FamilyFilterAddressFamilyName;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  });
+}
+
+class _CopyWithImpl_Input_FamilyFilterAddressFamilyName<TRes>
+    implements CopyWith_Input_FamilyFilterAddressFamilyName<TRes> {
+  _CopyWithImpl_Input_FamilyFilterAddressFamilyName(this._instance, this._then);
+
+  final Input_FamilyFilterAddressFamilyName _instance;
+
+  final TRes Function(Input_FamilyFilterAddressFamilyName) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
+  }) => _then(
+    Input_FamilyFilterAddressFamilyName._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_FamilyFilterAddressFamilyName<TRes>
+    implements CopyWith_Input_FamilyFilterAddressFamilyName<TRes> {
+  _CopyWithStubImpl_Input_FamilyFilterAddressFamilyName(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_FamilyFilterAddressGeolocation {
+  factory Input_FamilyFilterAddressGeolocation({
+    bool? isNil,
+    Json? eq,
+    Json? notEq,
+    List<Json?>? $in,
+    Json? lessThan,
+    Json? greaterThan,
+    Json? lessThanOrEqual,
+    Json? greaterThanOrEqual,
+    Json? isDistinctFrom,
+    Json? isNotDistinctFrom,
+  }) => Input_FamilyFilterAddressGeolocation._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_FamilyFilterAddressGeolocation._(this._$data);
+
+  factory Input_FamilyFilterAddressGeolocation.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as Json?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as Json?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as Json?))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as Json?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as Json?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as Json?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as Json?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as Json?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as Json?);
+    }
+    return Input_FamilyFilterAddressGeolocation._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  Json? get eq => (_$data['eq'] as Json?);
+
+  Json? get notEq => (_$data['notEq'] as Json?);
+
+  List<Json?>? get $in => (_$data['in'] as List<Json?>?);
+
+  Json? get lessThan => (_$data['lessThan'] as Json?);
+
+  Json? get greaterThan => (_$data['greaterThan'] as Json?);
+
+  Json? get lessThanOrEqual => (_$data['lessThanOrEqual'] as Json?);
+
+  Json? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as Json?);
+
+  Json? get isDistinctFrom => (_$data['isDistinctFrom'] as Json?);
+
+  Json? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as Json?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_FamilyFilterAddressGeolocation<
+    Input_FamilyFilterAddressGeolocation
+  >
+  get copyWith => CopyWith_Input_FamilyFilterAddressGeolocation(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_FamilyFilterAddressGeolocation ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
     ]);
   }
 }

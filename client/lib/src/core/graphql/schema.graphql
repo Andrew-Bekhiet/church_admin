@@ -1029,6 +1029,18 @@ enum PersonSortField {
   ADDRESS_STREET_NAME
   ADDRESS_DISTRICT_NAME
   ADDRESS_FULL_ADDRESS_TEXT
+  ADDRESS_HOUSE_CODE
+  ADDRESS_SUBSTREET_NAME
+  ADDRESS_SPECIAL_LANDMARK
+  ADDRESS_STOREY_NUMBER
+  ADDRESS_APARTMENT_NUMBER
+  ADDRESS_GEOLOCATION
+  ADDRESS_FAMILY_NAME
+  ADDRESS_STORE_NAME
+  DATA_CHECK_COMPLETENESS_PERCENT
+  DATA_CHECK_IS_COMPLETE
+  DATA_CHECK_FAMILY_CHECK
+  DATA_CHECK_ADDRESS_CHECK
 }
 
 "A keyset page of :person"
@@ -1064,6 +1076,187 @@ input PersonFilterBirthday {
   eq: String
   notEq: String
   in: [String!]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input PersonFilterDataCheckAddressCheck {
+  isNil: Boolean
+  eq: Boolean
+  notEq: Boolean
+  in: [Boolean]
+  lessThan: Boolean
+  greaterThan: Boolean
+  lessThanOrEqual: Boolean
+  greaterThanOrEqual: Boolean
+  isDistinctFrom: Boolean
+  isNotDistinctFrom: Boolean
+}
+
+input PersonFilterDataCheckFamilyCheck {
+  isNil: Boolean
+  eq: Boolean
+  notEq: Boolean
+  in: [Boolean]
+  lessThan: Boolean
+  greaterThan: Boolean
+  lessThanOrEqual: Boolean
+  greaterThanOrEqual: Boolean
+  isDistinctFrom: Boolean
+  isNotDistinctFrom: Boolean
+}
+
+input PersonFilterDataCheckIsComplete {
+  isNil: Boolean
+  eq: Boolean
+  notEq: Boolean
+  in: [Boolean]
+  lessThan: Boolean
+  greaterThan: Boolean
+  lessThanOrEqual: Boolean
+  greaterThanOrEqual: Boolean
+  isDistinctFrom: Boolean
+  isNotDistinctFrom: Boolean
+}
+
+input PersonFilterDataCheckCompletenessPercent {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
+}
+
+input PersonFilterAddressStoreName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input PersonFilterAddressFamilyName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input PersonFilterAddressGeolocation {
+  isNil: Boolean
+  eq: Json
+  notEq: Json
+  in: [Json]
+  lessThan: Json
+  greaterThan: Json
+  lessThanOrEqual: Json
+  greaterThanOrEqual: Json
+  isDistinctFrom: Json
+  isNotDistinctFrom: Json
+}
+
+input PersonFilterAddressApartmentNumber {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
+}
+
+input PersonFilterAddressStoreyNumber {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
+}
+
+input PersonFilterAddressSpecialLandmark {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input PersonFilterAddressSubstreetName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input PersonFilterAddressHouseCode {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
   lessThan: String
   greaterThan: String
   lessThanOrEqual: String
@@ -2083,6 +2276,18 @@ input PersonFilterInput {
   addressStreetName: PersonFilterAddressStreetName
   addressDistrictName: PersonFilterAddressDistrictName
   addressFullAddressText: PersonFilterAddressFullAddressText
+  addressHouseCode: PersonFilterAddressHouseCode
+  addressSubstreetName: PersonFilterAddressSubstreetName
+  addressSpecialLandmark: PersonFilterAddressSpecialLandmark
+  addressStoreyNumber: PersonFilterAddressStoreyNumber
+  addressApartmentNumber: PersonFilterAddressApartmentNumber
+  addressGeolocation: PersonFilterAddressGeolocation
+  addressFamilyName: PersonFilterAddressFamilyName
+  addressStoreName: PersonFilterAddressStoreName
+  dataCheckCompletenessPercent: PersonFilterDataCheckCompletenessPercent
+  dataCheckIsComplete: PersonFilterDataCheckIsComplete
+  dataCheckFamilyCheck: PersonFilterDataCheckFamilyCheck
+  dataCheckAddressCheck: PersonFilterDataCheckAddressCheck
   birthday: PersonFilterBirthday
   userCanEdit: PersonFilterUserCanEdit
 }
@@ -2450,6 +2655,30 @@ type Person {
   addressDistrictName: String
 
   addressFullAddressText: String
+
+  addressHouseCode: String
+
+  addressSubstreetName: String
+
+  addressSpecialLandmark: String
+
+  addressStoreyNumber: Int
+
+  addressApartmentNumber: Int
+
+  addressGeolocation: Json
+
+  addressFamilyName: String
+
+  addressStoreName: String
+
+  dataCheckCompletenessPercent: Int
+
+  dataCheckIsComplete: Boolean
+
+  dataCheckFamilyCheck: Boolean
+
+  dataCheckAddressCheck: Boolean
 
   birthday: String
 
@@ -2870,6 +3099,18 @@ enum FamilySortField {
   ADDRESS_STREET_NAME
   ADDRESS_DISTRICT_NAME
   ADDRESS_FULL_ADDRESS_TEXT
+  ADDRESS_HOUSE_CODE
+  ADDRESS_SUBSTREET_NAME
+  ADDRESS_SPECIAL_LANDMARK
+  ADDRESS_STOREY_NUMBER
+  ADDRESS_APARTMENT_NUMBER
+  ADDRESS_GEOLOCATION
+  ADDRESS_FAMILY_NAME
+  ADDRESS_STORE_NAME
+  DATA_CHECK_COMPLETENESS_PERCENT
+  DATA_CHECK_IS_COMPLETE
+  DATA_CHECK_FAMILY_CHECK
+  DATA_CHECK_ADDRESS_CHECK
 }
 
 "A keyset page of :family"
@@ -2898,6 +3139,187 @@ input FamilyFilterUserCanEdit {
   greaterThanOrEqual: Boolean
   isDistinctFrom: Boolean
   isNotDistinctFrom: Boolean
+}
+
+input FamilyFilterDataCheckAddressCheck {
+  isNil: Boolean
+  eq: Boolean
+  notEq: Boolean
+  in: [Boolean]
+  lessThan: Boolean
+  greaterThan: Boolean
+  lessThanOrEqual: Boolean
+  greaterThanOrEqual: Boolean
+  isDistinctFrom: Boolean
+  isNotDistinctFrom: Boolean
+}
+
+input FamilyFilterDataCheckFamilyCheck {
+  isNil: Boolean
+  eq: Boolean
+  notEq: Boolean
+  in: [Boolean]
+  lessThan: Boolean
+  greaterThan: Boolean
+  lessThanOrEqual: Boolean
+  greaterThanOrEqual: Boolean
+  isDistinctFrom: Boolean
+  isNotDistinctFrom: Boolean
+}
+
+input FamilyFilterDataCheckIsComplete {
+  isNil: Boolean
+  eq: Boolean
+  notEq: Boolean
+  in: [Boolean]
+  lessThan: Boolean
+  greaterThan: Boolean
+  lessThanOrEqual: Boolean
+  greaterThanOrEqual: Boolean
+  isDistinctFrom: Boolean
+  isNotDistinctFrom: Boolean
+}
+
+input FamilyFilterDataCheckCompletenessPercent {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
+}
+
+input FamilyFilterAddressStoreName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input FamilyFilterAddressFamilyName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input FamilyFilterAddressGeolocation {
+  isNil: Boolean
+  eq: Json
+  notEq: Json
+  in: [Json]
+  lessThan: Json
+  greaterThan: Json
+  lessThanOrEqual: Json
+  greaterThanOrEqual: Json
+  isDistinctFrom: Json
+  isNotDistinctFrom: Json
+}
+
+input FamilyFilterAddressApartmentNumber {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
+}
+
+input FamilyFilterAddressStoreyNumber {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
+}
+
+input FamilyFilterAddressSpecialLandmark {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input FamilyFilterAddressSubstreetName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input FamilyFilterAddressHouseCode {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
 }
 
 input FamilyFilterAddressFullAddressText {
@@ -3276,6 +3698,18 @@ input FamilyFilterInput {
   addressStreetName: FamilyFilterAddressStreetName
   addressDistrictName: FamilyFilterAddressDistrictName
   addressFullAddressText: FamilyFilterAddressFullAddressText
+  addressHouseCode: FamilyFilterAddressHouseCode
+  addressSubstreetName: FamilyFilterAddressSubstreetName
+  addressSpecialLandmark: FamilyFilterAddressSpecialLandmark
+  addressStoreyNumber: FamilyFilterAddressStoreyNumber
+  addressApartmentNumber: FamilyFilterAddressApartmentNumber
+  addressGeolocation: FamilyFilterAddressGeolocation
+  addressFamilyName: FamilyFilterAddressFamilyName
+  addressStoreName: FamilyFilterAddressStoreName
+  dataCheckCompletenessPercent: FamilyFilterDataCheckCompletenessPercent
+  dataCheckIsComplete: FamilyFilterDataCheckIsComplete
+  dataCheckFamilyCheck: FamilyFilterDataCheckFamilyCheck
+  dataCheckAddressCheck: FamilyFilterDataCheckAddressCheck
   userCanEdit: FamilyFilterUserCanEdit
 }
 
@@ -3436,6 +3870,30 @@ type Family {
   addressDistrictName: String
 
   addressFullAddressText: String
+
+  addressHouseCode: String
+
+  addressSubstreetName: String
+
+  addressSpecialLandmark: String
+
+  addressStoreyNumber: Int
+
+  addressApartmentNumber: Int
+
+  addressGeolocation: Json
+
+  addressFamilyName: String
+
+  addressStoreName: String
+
+  dataCheckCompletenessPercent: Int
+
+  dataCheckIsComplete: Boolean
+
+  dataCheckFamilyCheck: Boolean
+
+  dataCheckAddressCheck: Boolean
 
   userCanEdit: Boolean!
 
@@ -5497,6 +5955,14 @@ enum StoreSortField {
   ADDRESS_STREET_NAME
   ADDRESS_DISTRICT_NAME
   ADDRESS_FULL_ADDRESS_TEXT
+  ADDRESS_HOUSE_CODE
+  ADDRESS_SUBSTREET_NAME
+  ADDRESS_SPECIAL_LANDMARK
+  ADDRESS_STOREY_NUMBER
+  ADDRESS_APARTMENT_NUMBER
+  ADDRESS_GEOLOCATION
+  ADDRESS_FAMILY_NAME
+  ADDRESS_STORE_NAME
   ADMIN_FAMILY_NAME
   LAST_EDIT
   LAST_EDIT_USER_NAME
@@ -5580,6 +6046,135 @@ input StoreFilterLastEdit {
 }
 
 input StoreFilterAdminFamilyName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input StoreFilterAddressStoreName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input StoreFilterAddressFamilyName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input StoreFilterAddressGeolocation {
+  isNil: Boolean
+  eq: Json
+  notEq: Json
+  in: [Json]
+  lessThan: Json
+  greaterThan: Json
+  lessThanOrEqual: Json
+  greaterThanOrEqual: Json
+  isDistinctFrom: Json
+  isNotDistinctFrom: Json
+}
+
+input StoreFilterAddressApartmentNumber {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
+}
+
+input StoreFilterAddressStoreyNumber {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
+}
+
+input StoreFilterAddressSpecialLandmark {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input StoreFilterAddressSubstreetName {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input StoreFilterAddressHouseCode {
   isNil: Boolean
   eq: String
   notEq: String
@@ -5777,6 +6372,14 @@ input StoreFilterInput {
   addressStreetName: StoreFilterAddressStreetName
   addressDistrictName: StoreFilterAddressDistrictName
   addressFullAddressText: StoreFilterAddressFullAddressText
+  addressHouseCode: StoreFilterAddressHouseCode
+  addressSubstreetName: StoreFilterAddressSubstreetName
+  addressSpecialLandmark: StoreFilterAddressSpecialLandmark
+  addressStoreyNumber: StoreFilterAddressStoreyNumber
+  addressApartmentNumber: StoreFilterAddressApartmentNumber
+  addressGeolocation: StoreFilterAddressGeolocation
+  addressFamilyName: StoreFilterAddressFamilyName
+  addressStoreName: StoreFilterAddressStoreName
   adminFamilyName: StoreFilterAdminFamilyName
   lastEdit: StoreFilterLastEdit
   lastEditUserName: StoreFilterLastEditUserName
@@ -5846,6 +6449,22 @@ type Store {
   addressDistrictName: String
 
   addressFullAddressText: String
+
+  addressHouseCode: String
+
+  addressSubstreetName: String
+
+  addressSpecialLandmark: String
+
+  addressStoreyNumber: Int
+
+  addressApartmentNumber: Int
+
+  addressGeolocation: Json
+
+  addressFamilyName: String
+
+  addressStoreName: String
 
   adminFamilyName: String
 
@@ -7202,6 +7821,12 @@ input UpdateMeetingInput {
   isArchived: Boolean
   color: Int
   showKodasCheckbox: Boolean
+  autoAttendanceWeekday: Int
+  autoAttendanceStartTime: Time
+  autoAttendanceEndTime: Time
+  autoCommunionStartTime: Time
+  autoCommunionEndTime: Time
+  autoAttendanceRecordsServants: Boolean
 }
 
 "The result of the :create_meeting mutation"
@@ -7223,6 +7848,12 @@ input CreateMeetingInput {
   isArchived: Boolean
   color: Int
   showKodasCheckbox: Boolean
+  autoAttendanceWeekday: Int
+  autoAttendanceStartTime: Time
+  autoAttendanceEndTime: Time
+  autoCommunionStartTime: Time
+  autoCommunionEndTime: Time
+  autoAttendanceRecordsServants: Boolean
 }
 
 enum MeetingSortField {

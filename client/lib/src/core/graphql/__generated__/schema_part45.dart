@@ -1,2444 +1,97 @@
 // Part 45 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_AreaStreetFilterAreaId<TRes> {
-  factory CopyWith_Input_AreaStreetFilterAreaId(
-    Input_AreaStreetFilterAreaId instance,
-    TRes Function(Input_AreaStreetFilterAreaId) then,
-  ) = _CopyWithImpl_Input_AreaStreetFilterAreaId;
+abstract class CopyWith_Input_StreetFilterLine<TRes> {
+  factory CopyWith_Input_StreetFilterLine(
+    Input_StreetFilterLine instance,
+    TRes Function(Input_StreetFilterLine) then,
+  ) = _CopyWithImpl_Input_StreetFilterLine;
 
-  factory CopyWith_Input_AreaStreetFilterAreaId.stub(TRes res) =
-      _CopyWithStubImpl_Input_AreaStreetFilterAreaId;
+  factory CopyWith_Input_StreetFilterLine.stub(TRes res) =
+      _CopyWithStubImpl_Input_StreetFilterLine;
 
   TRes call({
+    bool? isNil,
+    Json? eq,
+    Json? notEq,
+    List<Json?>? $in,
+    Json? lessThan,
+    Json? greaterThan,
+    Json? lessThanOrEqual,
+    Json? greaterThanOrEqual,
+    Json? isDistinctFrom,
+    Json? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_StreetFilterLine<TRes>
+    implements CopyWith_Input_StreetFilterLine<TRes> {
+  _CopyWithImpl_Input_StreetFilterLine(this._instance, this._then);
+
+  final Input_StreetFilterLine _instance;
+
+  final TRes Function(Input_StreetFilterLine) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_StreetFilterLine._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as Json?),
+      if (notEq != _undefined) 'notEq': (notEq as Json?),
+      if ($in != _undefined) 'in': ($in as List<Json?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as Json?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as Json?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as Json?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as Json?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as Json?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as Json?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_StreetFilterLine<TRes>
+    implements CopyWith_Input_StreetFilterLine<TRes> {
+  _CopyWithStubImpl_Input_StreetFilterLine(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    Json? eq,
+    Json? notEq,
+    List<Json?>? $in,
+    Json? lessThan,
+    Json? greaterThan,
+    Json? lessThanOrEqual,
+    Json? greaterThanOrEqual,
+    Json? isDistinctFrom,
+    Json? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_StreetFilterName {
+  factory Input_StreetFilterName({
     bool? isNil,
     String? eq,
     String? notEq,
     List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_AreaStreetFilterAreaId<TRes>
-    implements CopyWith_Input_AreaStreetFilterAreaId<TRes> {
-  _CopyWithImpl_Input_AreaStreetFilterAreaId(this._instance, this._then);
-
-  final Input_AreaStreetFilterAreaId _instance;
-
-  final TRes Function(Input_AreaStreetFilterAreaId) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_AreaStreetFilterAreaId._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_AreaStreetFilterAreaId<TRes>
-    implements CopyWith_Input_AreaStreetFilterAreaId<TRes> {
-  _CopyWithStubImpl_Input_AreaStreetFilterAreaId(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_AreaStreetFilterInput {
-  factory Input_AreaStreetFilterInput({
-    List<Input_AreaStreetFilterInput>? and,
-    List<Input_AreaStreetFilterInput>? or,
-    List<Input_AreaStreetFilterInput>? not,
-    Input_AreaStreetFilterAreaId? areaId,
-    Input_AreaStreetFilterStreetId? streetId,
-    Input_AreaFilterInput? area,
-    Input_StreetFilterInput? street,
-  }) => Input_AreaStreetFilterInput._({
-    if (and != null) r'and': and,
-    if (or != null) r'or': or,
-    if (not != null) r'not': not,
-    if (areaId != null) r'areaId': areaId,
-    if (streetId != null) r'streetId': streetId,
-    if (area != null) r'area': area,
-    if (street != null) r'street': street,
-  });
-
-  Input_AreaStreetFilterInput._(this._$data);
-
-  factory Input_AreaStreetFilterInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('and')) {
-      final l$and = data['and'];
-      result$data['and'] = (l$and as List<dynamic>?)
-          ?.map(
-            (e) => Input_AreaStreetFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('or')) {
-      final l$or = data['or'];
-      result$data['or'] = (l$or as List<dynamic>?)
-          ?.map(
-            (e) => Input_AreaStreetFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('not')) {
-      final l$not = data['not'];
-      result$data['not'] = (l$not as List<dynamic>?)
-          ?.map(
-            (e) => Input_AreaStreetFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('areaId')) {
-      final l$areaId = data['areaId'];
-      result$data['areaId'] = l$areaId == null
-          ? null
-          : Input_AreaStreetFilterAreaId.fromJson(
-              (l$areaId as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('streetId')) {
-      final l$streetId = data['streetId'];
-      result$data['streetId'] = l$streetId == null
-          ? null
-          : Input_AreaStreetFilterStreetId.fromJson(
-              (l$streetId as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('area')) {
-      final l$area = data['area'];
-      result$data['area'] = l$area == null
-          ? null
-          : Input_AreaFilterInput.fromJson((l$area as Map<String, dynamic>));
-    }
-    if (data.containsKey('street')) {
-      final l$street = data['street'];
-      result$data['street'] = l$street == null
-          ? null
-          : Input_StreetFilterInput.fromJson(
-              (l$street as Map<String, dynamic>),
-            );
-    }
-    return Input_AreaStreetFilterInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  List<Input_AreaStreetFilterInput>? get and =>
-      (_$data['and'] as List<Input_AreaStreetFilterInput>?);
-
-  List<Input_AreaStreetFilterInput>? get or =>
-      (_$data['or'] as List<Input_AreaStreetFilterInput>?);
-
-  List<Input_AreaStreetFilterInput>? get not =>
-      (_$data['not'] as List<Input_AreaStreetFilterInput>?);
-
-  Input_AreaStreetFilterAreaId? get areaId =>
-      (_$data['areaId'] as Input_AreaStreetFilterAreaId?);
-
-  Input_AreaStreetFilterStreetId? get streetId =>
-      (_$data['streetId'] as Input_AreaStreetFilterStreetId?);
-
-  Input_AreaFilterInput? get area => (_$data['area'] as Input_AreaFilterInput?);
-
-  Input_StreetFilterInput? get street =>
-      (_$data['street'] as Input_StreetFilterInput?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('and')) {
-      final l$and = and;
-      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('or')) {
-      final l$or = or;
-      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('not')) {
-      final l$not = not;
-      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('areaId')) {
-      final l$areaId = areaId;
-      result$data['areaId'] = l$areaId?.toJson();
-    }
-    if (_$data.containsKey('streetId')) {
-      final l$streetId = streetId;
-      result$data['streetId'] = l$streetId?.toJson();
-    }
-    if (_$data.containsKey('area')) {
-      final l$area = area;
-      result$data['area'] = l$area?.toJson();
-    }
-    if (_$data.containsKey('street')) {
-      final l$street = street;
-      result$data['street'] = l$street?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_AreaStreetFilterInput<Input_AreaStreetFilterInput>
-  get copyWith => CopyWith_Input_AreaStreetFilterInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_AreaStreetFilterInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$and = and;
-    final lOther$and = other.and;
-    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
-      return false;
-    }
-    if (l$and != null && lOther$and != null) {
-      if (l$and.length != lOther$and.length) {
-        return false;
-      }
-      for (int i = 0; i < l$and.length; i++) {
-        final l$and$entry = l$and[i];
-        final lOther$and$entry = lOther$and[i];
-        if (l$and$entry != lOther$and$entry) {
-          return false;
-        }
-      }
-    } else if (l$and != lOther$and) {
-      return false;
-    }
-    final l$or = or;
-    final lOther$or = other.or;
-    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
-      return false;
-    }
-    if (l$or != null && lOther$or != null) {
-      if (l$or.length != lOther$or.length) {
-        return false;
-      }
-      for (int i = 0; i < l$or.length; i++) {
-        final l$or$entry = l$or[i];
-        final lOther$or$entry = lOther$or[i];
-        if (l$or$entry != lOther$or$entry) {
-          return false;
-        }
-      }
-    } else if (l$or != lOther$or) {
-      return false;
-    }
-    final l$not = not;
-    final lOther$not = other.not;
-    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
-      return false;
-    }
-    if (l$not != null && lOther$not != null) {
-      if (l$not.length != lOther$not.length) {
-        return false;
-      }
-      for (int i = 0; i < l$not.length; i++) {
-        final l$not$entry = l$not[i];
-        final lOther$not$entry = lOther$not[i];
-        if (l$not$entry != lOther$not$entry) {
-          return false;
-        }
-      }
-    } else if (l$not != lOther$not) {
-      return false;
-    }
-    final l$areaId = areaId;
-    final lOther$areaId = other.areaId;
-    if (_$data.containsKey('areaId') != other._$data.containsKey('areaId')) {
-      return false;
-    }
-    if (l$areaId != lOther$areaId) {
-      return false;
-    }
-    final l$streetId = streetId;
-    final lOther$streetId = other.streetId;
-    if (_$data.containsKey('streetId') !=
-        other._$data.containsKey('streetId')) {
-      return false;
-    }
-    if (l$streetId != lOther$streetId) {
-      return false;
-    }
-    final l$area = area;
-    final lOther$area = other.area;
-    if (_$data.containsKey('area') != other._$data.containsKey('area')) {
-      return false;
-    }
-    if (l$area != lOther$area) {
-      return false;
-    }
-    final l$street = street;
-    final lOther$street = other.street;
-    if (_$data.containsKey('street') != other._$data.containsKey('street')) {
-      return false;
-    }
-    if (l$street != lOther$street) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$and = and;
-    final l$or = or;
-    final l$not = not;
-    final l$areaId = areaId;
-    final l$streetId = streetId;
-    final l$area = area;
-    final l$street = street;
-    return Object.hashAll([
-      _$data.containsKey('and')
-          ? l$and == null
-                ? null
-                : Object.hashAll(l$and.map((v) => v))
-          : const {},
-      _$data.containsKey('or')
-          ? l$or == null
-                ? null
-                : Object.hashAll(l$or.map((v) => v))
-          : const {},
-      _$data.containsKey('not')
-          ? l$not == null
-                ? null
-                : Object.hashAll(l$not.map((v) => v))
-          : const {},
-      _$data.containsKey('areaId') ? l$areaId : const {},
-      _$data.containsKey('streetId') ? l$streetId : const {},
-      _$data.containsKey('area') ? l$area : const {},
-      _$data.containsKey('street') ? l$street : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_AreaStreetFilterInput<TRes> {
-  factory CopyWith_Input_AreaStreetFilterInput(
-    Input_AreaStreetFilterInput instance,
-    TRes Function(Input_AreaStreetFilterInput) then,
-  ) = _CopyWithImpl_Input_AreaStreetFilterInput;
-
-  factory CopyWith_Input_AreaStreetFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_AreaStreetFilterInput;
-
-  TRes call({
-    List<Input_AreaStreetFilterInput>? and,
-    List<Input_AreaStreetFilterInput>? or,
-    List<Input_AreaStreetFilterInput>? not,
-    Input_AreaStreetFilterAreaId? areaId,
-    Input_AreaStreetFilterStreetId? streetId,
-    Input_AreaFilterInput? area,
-    Input_StreetFilterInput? street,
-  });
-  TRes and(
-    Iterable<Input_AreaStreetFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AreaStreetFilterInput<Input_AreaStreetFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  TRes or(
-    Iterable<Input_AreaStreetFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AreaStreetFilterInput<Input_AreaStreetFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  TRes not(
-    Iterable<Input_AreaStreetFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AreaStreetFilterInput<Input_AreaStreetFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  CopyWith_Input_AreaStreetFilterAreaId<TRes> get areaId;
-  CopyWith_Input_AreaStreetFilterStreetId<TRes> get streetId;
-  CopyWith_Input_AreaFilterInput<TRes> get area;
-  CopyWith_Input_StreetFilterInput<TRes> get street;
-}
-
-class _CopyWithImpl_Input_AreaStreetFilterInput<TRes>
-    implements CopyWith_Input_AreaStreetFilterInput<TRes> {
-  _CopyWithImpl_Input_AreaStreetFilterInput(this._instance, this._then);
-
-  final Input_AreaStreetFilterInput _instance;
-
-  final TRes Function(Input_AreaStreetFilterInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? and = _undefined,
-    Object? or = _undefined,
-    Object? not = _undefined,
-    Object? areaId = _undefined,
-    Object? streetId = _undefined,
-    Object? area = _undefined,
-    Object? street = _undefined,
-  }) => _then(
-    Input_AreaStreetFilterInput._({
-      ..._instance._$data,
-      if (and != _undefined) 'and': (and as List<Input_AreaStreetFilterInput>?),
-      if (or != _undefined) 'or': (or as List<Input_AreaStreetFilterInput>?),
-      if (not != _undefined) 'not': (not as List<Input_AreaStreetFilterInput>?),
-      if (areaId != _undefined)
-        'areaId': (areaId as Input_AreaStreetFilterAreaId?),
-      if (streetId != _undefined)
-        'streetId': (streetId as Input_AreaStreetFilterStreetId?),
-      if (area != _undefined) 'area': (area as Input_AreaFilterInput?),
-      if (street != _undefined) 'street': (street as Input_StreetFilterInput?),
-    }),
-  );
-
-  TRes and(
-    Iterable<Input_AreaStreetFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AreaStreetFilterInput<Input_AreaStreetFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    and: _fn(
-      _instance.and?.map(
-        (e) => CopyWith_Input_AreaStreetFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes or(
-    Iterable<Input_AreaStreetFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AreaStreetFilterInput<Input_AreaStreetFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    or: _fn(
-      _instance.or?.map(
-        (e) => CopyWith_Input_AreaStreetFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes not(
-    Iterable<Input_AreaStreetFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_AreaStreetFilterInput<Input_AreaStreetFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    not: _fn(
-      _instance.not?.map(
-        (e) => CopyWith_Input_AreaStreetFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_AreaStreetFilterAreaId<TRes> get areaId {
-    final local$areaId = _instance.areaId;
-    return local$areaId == null
-        ? CopyWith_Input_AreaStreetFilterAreaId.stub(_then(_instance))
-        : CopyWith_Input_AreaStreetFilterAreaId(
-            local$areaId,
-            (e) => call(areaId: e),
-          );
-  }
-
-  CopyWith_Input_AreaStreetFilterStreetId<TRes> get streetId {
-    final local$streetId = _instance.streetId;
-    return local$streetId == null
-        ? CopyWith_Input_AreaStreetFilterStreetId.stub(_then(_instance))
-        : CopyWith_Input_AreaStreetFilterStreetId(
-            local$streetId,
-            (e) => call(streetId: e),
-          );
-  }
-
-  CopyWith_Input_AreaFilterInput<TRes> get area {
-    final local$area = _instance.area;
-    return local$area == null
-        ? CopyWith_Input_AreaFilterInput.stub(_then(_instance))
-        : CopyWith_Input_AreaFilterInput(local$area, (e) => call(area: e));
-  }
-
-  CopyWith_Input_StreetFilterInput<TRes> get street {
-    final local$street = _instance.street;
-    return local$street == null
-        ? CopyWith_Input_StreetFilterInput.stub(_then(_instance))
-        : CopyWith_Input_StreetFilterInput(
-            local$street,
-            (e) => call(street: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_AreaStreetFilterInput<TRes>
-    implements CopyWith_Input_AreaStreetFilterInput<TRes> {
-  _CopyWithStubImpl_Input_AreaStreetFilterInput(this._res);
-
-  TRes _res;
-
-  call({
-    List<Input_AreaStreetFilterInput>? and,
-    List<Input_AreaStreetFilterInput>? or,
-    List<Input_AreaStreetFilterInput>? not,
-    Input_AreaStreetFilterAreaId? areaId,
-    Input_AreaStreetFilterStreetId? streetId,
-    Input_AreaFilterInput? area,
-    Input_StreetFilterInput? street,
-  }) => _res;
-
-  and(_fn) => _res;
-
-  or(_fn) => _res;
-
-  not(_fn) => _res;
-
-  CopyWith_Input_AreaStreetFilterAreaId<TRes> get areaId =>
-      CopyWith_Input_AreaStreetFilterAreaId.stub(_res);
-
-  CopyWith_Input_AreaStreetFilterStreetId<TRes> get streetId =>
-      CopyWith_Input_AreaStreetFilterStreetId.stub(_res);
-
-  CopyWith_Input_AreaFilterInput<TRes> get area =>
-      CopyWith_Input_AreaFilterInput.stub(_res);
-
-  CopyWith_Input_StreetFilterInput<TRes> get street =>
-      CopyWith_Input_StreetFilterInput.stub(_res);
-}
-
-class Input_AreaStreetSortInput {
-  factory Input_AreaStreetSortInput({
-    Enum_SortOrder? order,
-    required Enum_AreaStreetSortField field,
-  }) => Input_AreaStreetSortInput._({
-    if (order != null) r'order': order,
-    r'field': field,
-  });
-
-  Input_AreaStreetSortInput._(this._$data);
-
-  factory Input_AreaStreetSortInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('order')) {
-      final l$order = data['order'];
-      result$data['order'] = l$order == null
-          ? null
-          : fromJson_Enum_SortOrder((l$order as String));
-    }
-    final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_AreaStreetSortField(
-      (l$field as String),
-    );
-    return Input_AreaStreetSortInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
-
-  Enum_AreaStreetSortField get field =>
-      (_$data['field'] as Enum_AreaStreetSortField);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('order')) {
-      final l$order = order;
-      result$data['order'] = l$order == null
-          ? null
-          : toJson_Enum_SortOrder(l$order);
-    }
-    final l$field = field;
-    result$data['field'] = toJson_Enum_AreaStreetSortField(l$field);
-    return result$data;
-  }
-
-  CopyWith_Input_AreaStreetSortInput<Input_AreaStreetSortInput> get copyWith =>
-      CopyWith_Input_AreaStreetSortInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_AreaStreetSortInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$order = order;
-    final lOther$order = other.order;
-    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
-      return false;
-    }
-    if (l$order != lOther$order) {
-      return false;
-    }
-    final l$field = field;
-    final lOther$field = other.field;
-    if (l$field != lOther$field) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$order = order;
-    final l$field = field;
-    return Object.hashAll([
-      _$data.containsKey('order') ? l$order : const {},
-      l$field,
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_AreaStreetSortInput<TRes> {
-  factory CopyWith_Input_AreaStreetSortInput(
-    Input_AreaStreetSortInput instance,
-    TRes Function(Input_AreaStreetSortInput) then,
-  ) = _CopyWithImpl_Input_AreaStreetSortInput;
-
-  factory CopyWith_Input_AreaStreetSortInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_AreaStreetSortInput;
-
-  TRes call({Enum_SortOrder? order, Enum_AreaStreetSortField? field});
-}
-
-class _CopyWithImpl_Input_AreaStreetSortInput<TRes>
-    implements CopyWith_Input_AreaStreetSortInput<TRes> {
-  _CopyWithImpl_Input_AreaStreetSortInput(this._instance, this._then);
-
-  final Input_AreaStreetSortInput _instance;
-
-  final TRes Function(Input_AreaStreetSortInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
-    Input_AreaStreetSortInput._({
-      ..._instance._$data,
-      if (order != _undefined) 'order': (order as Enum_SortOrder?),
-      if (field != _undefined && field != null)
-        'field': (field as Enum_AreaStreetSortField),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_AreaStreetSortInput<TRes>
-    implements CopyWith_Input_AreaStreetSortInput<TRes> {
-  _CopyWithStubImpl_Input_AreaStreetSortInput(this._res);
-
-  TRes _res;
-
-  call({Enum_SortOrder? order, Enum_AreaStreetSortField? field}) => _res;
-}
-
-class Input_UpdateAreaInput {
-  factory Input_UpdateAreaInput({
-    String? name,
-    Json? bounds,
-    int? color,
-    DateTime? lastVisit,
-  }) => Input_UpdateAreaInput._({
-    if (name != null) r'name': name,
-    if (bounds != null) r'bounds': bounds,
-    if (color != null) r'color': color,
-    if (lastVisit != null) r'lastVisit': lastVisit,
-  });
-
-  Input_UpdateAreaInput._(this._$data);
-
-  factory Input_UpdateAreaInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('name')) {
-      final l$name = data['name'];
-      result$data['name'] = (l$name as String?);
-    }
-    if (data.containsKey('bounds')) {
-      final l$bounds = data['bounds'];
-      result$data['bounds'] = (l$bounds as Json?);
-    }
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = (l$color as int?);
-    }
-    if (data.containsKey('lastVisit')) {
-      final l$lastVisit = data['lastVisit'];
-      result$data['lastVisit'] = l$lastVisit == null
-          ? null
-          : tstzFromString(l$lastVisit);
-    }
-    return Input_UpdateAreaInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  String? get name => (_$data['name'] as String?);
-
-  Json? get bounds => (_$data['bounds'] as Json?);
-
-  int? get color => (_$data['color'] as int?);
-
-  DateTime? get lastVisit => (_$data['lastVisit'] as DateTime?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('name')) {
-      final l$name = name;
-      result$data['name'] = l$name;
-    }
-    if (_$data.containsKey('bounds')) {
-      final l$bounds = bounds;
-      result$data['bounds'] = l$bounds;
-    }
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color;
-    }
-    if (_$data.containsKey('lastVisit')) {
-      final l$lastVisit = lastVisit;
-      result$data['lastVisit'] = l$lastVisit == null
-          ? null
-          : tstzToString(l$lastVisit);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_UpdateAreaInput<Input_UpdateAreaInput> get copyWith =>
-      CopyWith_Input_UpdateAreaInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_UpdateAreaInput || runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
-      return false;
-    }
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$bounds = bounds;
-    final lOther$bounds = other.bounds;
-    if (_$data.containsKey('bounds') != other._$data.containsKey('bounds')) {
-      return false;
-    }
-    if (l$bounds != lOther$bounds) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$lastVisit = lastVisit;
-    final lOther$lastVisit = other.lastVisit;
-    if (_$data.containsKey('lastVisit') !=
-        other._$data.containsKey('lastVisit')) {
-      return false;
-    }
-    if (l$lastVisit != lOther$lastVisit) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$name = name;
-    final l$bounds = bounds;
-    final l$color = color;
-    final l$lastVisit = lastVisit;
-    return Object.hashAll([
-      _$data.containsKey('name') ? l$name : const {},
-      _$data.containsKey('bounds') ? l$bounds : const {},
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('lastVisit') ? l$lastVisit : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_UpdateAreaInput<TRes> {
-  factory CopyWith_Input_UpdateAreaInput(
-    Input_UpdateAreaInput instance,
-    TRes Function(Input_UpdateAreaInput) then,
-  ) = _CopyWithImpl_Input_UpdateAreaInput;
-
-  factory CopyWith_Input_UpdateAreaInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_UpdateAreaInput;
-
-  TRes call({String? name, Json? bounds, int? color, DateTime? lastVisit});
-}
-
-class _CopyWithImpl_Input_UpdateAreaInput<TRes>
-    implements CopyWith_Input_UpdateAreaInput<TRes> {
-  _CopyWithImpl_Input_UpdateAreaInput(this._instance, this._then);
-
-  final Input_UpdateAreaInput _instance;
-
-  final TRes Function(Input_UpdateAreaInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? name = _undefined,
-    Object? bounds = _undefined,
-    Object? color = _undefined,
-    Object? lastVisit = _undefined,
-  }) => _then(
-    Input_UpdateAreaInput._({
-      ..._instance._$data,
-      if (name != _undefined) 'name': (name as String?),
-      if (bounds != _undefined) 'bounds': (bounds as Json?),
-      if (color != _undefined) 'color': (color as int?),
-      if (lastVisit != _undefined) 'lastVisit': (lastVisit as DateTime?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_UpdateAreaInput<TRes>
-    implements CopyWith_Input_UpdateAreaInput<TRes> {
-  _CopyWithStubImpl_Input_UpdateAreaInput(this._res);
-
-  TRes _res;
-
-  call({String? name, Json? bounds, int? color, DateTime? lastVisit}) => _res;
-}
-
-class Input_CreateAreaInput {
-  factory Input_CreateAreaInput({
-    required String name,
-    Json? bounds,
-    int? color,
-    DateTime? lastVisit,
-  }) => Input_CreateAreaInput._({
-    r'name': name,
-    if (bounds != null) r'bounds': bounds,
-    if (color != null) r'color': color,
-    if (lastVisit != null) r'lastVisit': lastVisit,
-  });
-
-  Input_CreateAreaInput._(this._$data);
-
-  factory Input_CreateAreaInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    final l$name = data['name'];
-    result$data['name'] = (l$name as String);
-    if (data.containsKey('bounds')) {
-      final l$bounds = data['bounds'];
-      result$data['bounds'] = (l$bounds as Json?);
-    }
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = (l$color as int?);
-    }
-    if (data.containsKey('lastVisit')) {
-      final l$lastVisit = data['lastVisit'];
-      result$data['lastVisit'] = l$lastVisit == null
-          ? null
-          : tstzFromString(l$lastVisit);
-    }
-    return Input_CreateAreaInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  String get name => (_$data['name'] as String);
-
-  Json? get bounds => (_$data['bounds'] as Json?);
-
-  int? get color => (_$data['color'] as int?);
-
-  DateTime? get lastVisit => (_$data['lastVisit'] as DateTime?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$name = name;
-    result$data['name'] = l$name;
-    if (_$data.containsKey('bounds')) {
-      final l$bounds = bounds;
-      result$data['bounds'] = l$bounds;
-    }
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color;
-    }
-    if (_$data.containsKey('lastVisit')) {
-      final l$lastVisit = lastVisit;
-      result$data['lastVisit'] = l$lastVisit == null
-          ? null
-          : tstzToString(l$lastVisit);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_CreateAreaInput<Input_CreateAreaInput> get copyWith =>
-      CopyWith_Input_CreateAreaInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_CreateAreaInput || runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$bounds = bounds;
-    final lOther$bounds = other.bounds;
-    if (_$data.containsKey('bounds') != other._$data.containsKey('bounds')) {
-      return false;
-    }
-    if (l$bounds != lOther$bounds) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$lastVisit = lastVisit;
-    final lOther$lastVisit = other.lastVisit;
-    if (_$data.containsKey('lastVisit') !=
-        other._$data.containsKey('lastVisit')) {
-      return false;
-    }
-    if (l$lastVisit != lOther$lastVisit) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$name = name;
-    final l$bounds = bounds;
-    final l$color = color;
-    final l$lastVisit = lastVisit;
-    return Object.hashAll([
-      l$name,
-      _$data.containsKey('bounds') ? l$bounds : const {},
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('lastVisit') ? l$lastVisit : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_CreateAreaInput<TRes> {
-  factory CopyWith_Input_CreateAreaInput(
-    Input_CreateAreaInput instance,
-    TRes Function(Input_CreateAreaInput) then,
-  ) = _CopyWithImpl_Input_CreateAreaInput;
-
-  factory CopyWith_Input_CreateAreaInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_CreateAreaInput;
-
-  TRes call({String? name, Json? bounds, int? color, DateTime? lastVisit});
-}
-
-class _CopyWithImpl_Input_CreateAreaInput<TRes>
-    implements CopyWith_Input_CreateAreaInput<TRes> {
-  _CopyWithImpl_Input_CreateAreaInput(this._instance, this._then);
-
-  final Input_CreateAreaInput _instance;
-
-  final TRes Function(Input_CreateAreaInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? name = _undefined,
-    Object? bounds = _undefined,
-    Object? color = _undefined,
-    Object? lastVisit = _undefined,
-  }) => _then(
-    Input_CreateAreaInput._({
-      ..._instance._$data,
-      if (name != _undefined && name != null) 'name': (name as String),
-      if (bounds != _undefined) 'bounds': (bounds as Json?),
-      if (color != _undefined) 'color': (color as int?),
-      if (lastVisit != _undefined) 'lastVisit': (lastVisit as DateTime?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_CreateAreaInput<TRes>
-    implements CopyWith_Input_CreateAreaInput<TRes> {
-  _CopyWithStubImpl_Input_CreateAreaInput(this._res);
-
-  TRes _res;
-
-  call({String? name, Json? bounds, int? color, DateTime? lastVisit}) => _res;
-}
-
-class Input_AreaContainsPointFieldInput {
-  factory Input_AreaContainsPointFieldInput({required Json point}) =>
-      Input_AreaContainsPointFieldInput._({r'point': point});
-
-  Input_AreaContainsPointFieldInput._(this._$data);
-
-  factory Input_AreaContainsPointFieldInput.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    final l$point = data['point'];
-    result$data['point'] = (l$point as Json);
-    return Input_AreaContainsPointFieldInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Json get point => (_$data['point'] as Json);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$point = point;
-    result$data['point'] = l$point;
-    return result$data;
-  }
-
-  CopyWith_Input_AreaContainsPointFieldInput<Input_AreaContainsPointFieldInput>
-  get copyWith => CopyWith_Input_AreaContainsPointFieldInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_AreaContainsPointFieldInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$point = point;
-    final lOther$point = other.point;
-    if (l$point != lOther$point) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$point = point;
-    return Object.hashAll([l$point]);
-  }
-}
-
-abstract class CopyWith_Input_AreaContainsPointFieldInput<TRes> {
-  factory CopyWith_Input_AreaContainsPointFieldInput(
-    Input_AreaContainsPointFieldInput instance,
-    TRes Function(Input_AreaContainsPointFieldInput) then,
-  ) = _CopyWithImpl_Input_AreaContainsPointFieldInput;
-
-  factory CopyWith_Input_AreaContainsPointFieldInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_AreaContainsPointFieldInput;
-
-  TRes call({Json? point});
-}
-
-class _CopyWithImpl_Input_AreaContainsPointFieldInput<TRes>
-    implements CopyWith_Input_AreaContainsPointFieldInput<TRes> {
-  _CopyWithImpl_Input_AreaContainsPointFieldInput(this._instance, this._then);
-
-  final Input_AreaContainsPointFieldInput _instance;
-
-  final TRes Function(Input_AreaContainsPointFieldInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({Object? point = _undefined}) => _then(
-    Input_AreaContainsPointFieldInput._({
-      ..._instance._$data,
-      if (point != _undefined && point != null) 'point': (point as Json),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_AreaContainsPointFieldInput<TRes>
-    implements CopyWith_Input_AreaContainsPointFieldInput<TRes> {
-  _CopyWithStubImpl_Input_AreaContainsPointFieldInput(this._res);
-
-  TRes _res;
-
-  call({Json? point}) => _res;
-}
-
-class Input_AreaFilterContainsPoint {
-  factory Input_AreaFilterContainsPoint({
-    Input_AreaContainsPointFieldInput? input,
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  }) => Input_AreaFilterContainsPoint._({
-    if (input != null) r'input': input,
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_AreaFilterContainsPoint._(this._$data);
-
-  factory Input_AreaFilterContainsPoint.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('input')) {
-      final l$input = data['input'];
-      result$data['input'] = l$input == null
-          ? null
-          : Input_AreaContainsPointFieldInput.fromJson(
-              (l$input as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as bool?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as bool?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as bool))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as bool?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as bool?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
-    }
-    return Input_AreaFilterContainsPoint._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Input_AreaContainsPointFieldInput? get input =>
-      (_$data['input'] as Input_AreaContainsPointFieldInput?);
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  bool? get eq => (_$data['eq'] as bool?);
-
-  bool? get notEq => (_$data['notEq'] as bool?);
-
-  List<bool>? get $in => (_$data['in'] as List<bool>?);
-
-  bool? get lessThan => (_$data['lessThan'] as bool?);
-
-  bool? get greaterThan => (_$data['greaterThan'] as bool?);
-
-  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
-
-  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
-
-  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
-
-  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('input')) {
-      final l$input = input;
-      result$data['input'] = l$input?.toJson();
-    }
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_AreaFilterContainsPoint<Input_AreaFilterContainsPoint>
-  get copyWith => CopyWith_Input_AreaFilterContainsPoint(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_AreaFilterContainsPoint ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$input = input;
-    final lOther$input = other.input;
-    if (_$data.containsKey('input') != other._$data.containsKey('input')) {
-      return false;
-    }
-    if (l$input != lOther$input) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$input = input;
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('input') ? l$input : const {},
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_AreaFilterContainsPoint<TRes> {
-  factory CopyWith_Input_AreaFilterContainsPoint(
-    Input_AreaFilterContainsPoint instance,
-    TRes Function(Input_AreaFilterContainsPoint) then,
-  ) = _CopyWithImpl_Input_AreaFilterContainsPoint;
-
-  factory CopyWith_Input_AreaFilterContainsPoint.stub(TRes res) =
-      _CopyWithStubImpl_Input_AreaFilterContainsPoint;
-
-  TRes call({
-    Input_AreaContainsPointFieldInput? input,
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  });
-  CopyWith_Input_AreaContainsPointFieldInput<TRes> get input;
-}
-
-class _CopyWithImpl_Input_AreaFilterContainsPoint<TRes>
-    implements CopyWith_Input_AreaFilterContainsPoint<TRes> {
-  _CopyWithImpl_Input_AreaFilterContainsPoint(this._instance, this._then);
-
-  final Input_AreaFilterContainsPoint _instance;
-
-  final TRes Function(Input_AreaFilterContainsPoint) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? input = _undefined,
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_AreaFilterContainsPoint._({
-      ..._instance._$data,
-      if (input != _undefined)
-        'input': (input as Input_AreaContainsPointFieldInput?),
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as bool?),
-      if (notEq != _undefined) 'notEq': (notEq as bool?),
-      if ($in != _undefined) 'in': ($in as List<bool>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as bool?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as bool?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
-    }),
-  );
-
-  CopyWith_Input_AreaContainsPointFieldInput<TRes> get input {
-    final local$input = _instance.input;
-    return local$input == null
-        ? CopyWith_Input_AreaContainsPointFieldInput.stub(_then(_instance))
-        : CopyWith_Input_AreaContainsPointFieldInput(
-            local$input,
-            (e) => call(input: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_AreaFilterContainsPoint<TRes>
-    implements CopyWith_Input_AreaFilterContainsPoint<TRes> {
-  _CopyWithStubImpl_Input_AreaFilterContainsPoint(this._res);
-
-  TRes _res;
-
-  call({
-    Input_AreaContainsPointFieldInput? input,
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  }) => _res;
-
-  CopyWith_Input_AreaContainsPointFieldInput<TRes> get input =>
-      CopyWith_Input_AreaContainsPointFieldInput.stub(_res);
-}
-
-class Input_AreaWithinPolygonFieldInput {
-  factory Input_AreaWithinPolygonFieldInput({required Json polygon}) =>
-      Input_AreaWithinPolygonFieldInput._({r'polygon': polygon});
-
-  Input_AreaWithinPolygonFieldInput._(this._$data);
-
-  factory Input_AreaWithinPolygonFieldInput.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    final l$polygon = data['polygon'];
-    result$data['polygon'] = (l$polygon as Json);
-    return Input_AreaWithinPolygonFieldInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Json get polygon => (_$data['polygon'] as Json);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$polygon = polygon;
-    result$data['polygon'] = l$polygon;
-    return result$data;
-  }
-
-  CopyWith_Input_AreaWithinPolygonFieldInput<Input_AreaWithinPolygonFieldInput>
-  get copyWith => CopyWith_Input_AreaWithinPolygonFieldInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_AreaWithinPolygonFieldInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$polygon = polygon;
-    final lOther$polygon = other.polygon;
-    if (l$polygon != lOther$polygon) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$polygon = polygon;
-    return Object.hashAll([l$polygon]);
-  }
-}
-
-abstract class CopyWith_Input_AreaWithinPolygonFieldInput<TRes> {
-  factory CopyWith_Input_AreaWithinPolygonFieldInput(
-    Input_AreaWithinPolygonFieldInput instance,
-    TRes Function(Input_AreaWithinPolygonFieldInput) then,
-  ) = _CopyWithImpl_Input_AreaWithinPolygonFieldInput;
-
-  factory CopyWith_Input_AreaWithinPolygonFieldInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_AreaWithinPolygonFieldInput;
-
-  TRes call({Json? polygon});
-}
-
-class _CopyWithImpl_Input_AreaWithinPolygonFieldInput<TRes>
-    implements CopyWith_Input_AreaWithinPolygonFieldInput<TRes> {
-  _CopyWithImpl_Input_AreaWithinPolygonFieldInput(this._instance, this._then);
-
-  final Input_AreaWithinPolygonFieldInput _instance;
-
-  final TRes Function(Input_AreaWithinPolygonFieldInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({Object? polygon = _undefined}) => _then(
-    Input_AreaWithinPolygonFieldInput._({
-      ..._instance._$data,
-      if (polygon != _undefined && polygon != null)
-        'polygon': (polygon as Json),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_AreaWithinPolygonFieldInput<TRes>
-    implements CopyWith_Input_AreaWithinPolygonFieldInput<TRes> {
-  _CopyWithStubImpl_Input_AreaWithinPolygonFieldInput(this._res);
-
-  TRes _res;
-
-  call({Json? polygon}) => _res;
-}
-
-class Input_AreaFilterWithinPolygon {
-  factory Input_AreaFilterWithinPolygon({
-    Input_AreaWithinPolygonFieldInput? input,
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  }) => Input_AreaFilterWithinPolygon._({
-    if (input != null) r'input': input,
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_AreaFilterWithinPolygon._(this._$data);
-
-  factory Input_AreaFilterWithinPolygon.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('input')) {
-      final l$input = data['input'];
-      result$data['input'] = l$input == null
-          ? null
-          : Input_AreaWithinPolygonFieldInput.fromJson(
-              (l$input as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as bool?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as bool?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as bool))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as bool?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as bool?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
-    }
-    return Input_AreaFilterWithinPolygon._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Input_AreaWithinPolygonFieldInput? get input =>
-      (_$data['input'] as Input_AreaWithinPolygonFieldInput?);
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  bool? get eq => (_$data['eq'] as bool?);
-
-  bool? get notEq => (_$data['notEq'] as bool?);
-
-  List<bool>? get $in => (_$data['in'] as List<bool>?);
-
-  bool? get lessThan => (_$data['lessThan'] as bool?);
-
-  bool? get greaterThan => (_$data['greaterThan'] as bool?);
-
-  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
-
-  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
-
-  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
-
-  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('input')) {
-      final l$input = input;
-      result$data['input'] = l$input?.toJson();
-    }
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_AreaFilterWithinPolygon<Input_AreaFilterWithinPolygon>
-  get copyWith => CopyWith_Input_AreaFilterWithinPolygon(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_AreaFilterWithinPolygon ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$input = input;
-    final lOther$input = other.input;
-    if (_$data.containsKey('input') != other._$data.containsKey('input')) {
-      return false;
-    }
-    if (l$input != lOther$input) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$input = input;
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('input') ? l$input : const {},
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_AreaFilterWithinPolygon<TRes> {
-  factory CopyWith_Input_AreaFilterWithinPolygon(
-    Input_AreaFilterWithinPolygon instance,
-    TRes Function(Input_AreaFilterWithinPolygon) then,
-  ) = _CopyWithImpl_Input_AreaFilterWithinPolygon;
-
-  factory CopyWith_Input_AreaFilterWithinPolygon.stub(TRes res) =
-      _CopyWithStubImpl_Input_AreaFilterWithinPolygon;
-
-  TRes call({
-    Input_AreaWithinPolygonFieldInput? input,
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  });
-  CopyWith_Input_AreaWithinPolygonFieldInput<TRes> get input;
-}
-
-class _CopyWithImpl_Input_AreaFilterWithinPolygon<TRes>
-    implements CopyWith_Input_AreaFilterWithinPolygon<TRes> {
-  _CopyWithImpl_Input_AreaFilterWithinPolygon(this._instance, this._then);
-
-  final Input_AreaFilterWithinPolygon _instance;
-
-  final TRes Function(Input_AreaFilterWithinPolygon) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? input = _undefined,
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_AreaFilterWithinPolygon._({
-      ..._instance._$data,
-      if (input != _undefined)
-        'input': (input as Input_AreaWithinPolygonFieldInput?),
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as bool?),
-      if (notEq != _undefined) 'notEq': (notEq as bool?),
-      if ($in != _undefined) 'in': ($in as List<bool>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as bool?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as bool?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
-    }),
-  );
-
-  CopyWith_Input_AreaWithinPolygonFieldInput<TRes> get input {
-    final local$input = _instance.input;
-    return local$input == null
-        ? CopyWith_Input_AreaWithinPolygonFieldInput.stub(_then(_instance))
-        : CopyWith_Input_AreaWithinPolygonFieldInput(
-            local$input,
-            (e) => call(input: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_AreaFilterWithinPolygon<TRes>
-    implements CopyWith_Input_AreaFilterWithinPolygon<TRes> {
-  _CopyWithStubImpl_Input_AreaFilterWithinPolygon(this._res);
-
-  TRes _res;
-
-  call({
-    Input_AreaWithinPolygonFieldInput? input,
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  }) => _res;
-
-  CopyWith_Input_AreaWithinPolygonFieldInput<TRes> get input =>
-      CopyWith_Input_AreaWithinPolygonFieldInput.stub(_res);
-}
-
-class Input_AreaFilterUserCanEdit {
-  factory Input_AreaFilterUserCanEdit({
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  }) => Input_AreaFilterUserCanEdit._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_AreaFilterUserCanEdit._(this._$data);
-
-  factory Input_AreaFilterUserCanEdit.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as bool?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as bool?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as bool))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as bool?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as bool?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
-    }
-    return Input_AreaFilterUserCanEdit._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  bool? get eq => (_$data['eq'] as bool?);
-
-  bool? get notEq => (_$data['notEq'] as bool?);
-
-  List<bool>? get $in => (_$data['in'] as List<bool>?);
-
-  bool? get lessThan => (_$data['lessThan'] as bool?);
-
-  bool? get greaterThan => (_$data['greaterThan'] as bool?);
-
-  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
-
-  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
-
-  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
-
-  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_AreaFilterUserCanEdit<Input_AreaFilterUserCanEdit>
-  get copyWith => CopyWith_Input_AreaFilterUserCanEdit(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_AreaFilterUserCanEdit ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_AreaFilterUserCanEdit<TRes> {
-  factory CopyWith_Input_AreaFilterUserCanEdit(
-    Input_AreaFilterUserCanEdit instance,
-    TRes Function(Input_AreaFilterUserCanEdit) then,
-  ) = _CopyWithImpl_Input_AreaFilterUserCanEdit;
-
-  factory CopyWith_Input_AreaFilterUserCanEdit.stub(TRes res) =
-      _CopyWithStubImpl_Input_AreaFilterUserCanEdit;
-
-  TRes call({
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_AreaFilterUserCanEdit<TRes>
-    implements CopyWith_Input_AreaFilterUserCanEdit<TRes> {
-  _CopyWithImpl_Input_AreaFilterUserCanEdit(this._instance, this._then);
-
-  final Input_AreaFilterUserCanEdit _instance;
-
-  final TRes Function(Input_AreaFilterUserCanEdit) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_AreaFilterUserCanEdit._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as bool?),
-      if (notEq != _undefined) 'notEq': (notEq as bool?),
-      if ($in != _undefined) 'in': ($in as List<bool>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as bool?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as bool?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_AreaFilterUserCanEdit<TRes>
-    implements CopyWith_Input_AreaFilterUserCanEdit<TRes> {
-  _CopyWithStubImpl_Input_AreaFilterUserCanEdit(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_AreaFilterLastVisitUserName {
-  factory Input_AreaFilterLastVisitUserName({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
     String? lessThan,
     String? greaterThan,
     String? lessThanOrEqual,
@@ -2450,7 +103,7 @@ class Input_AreaFilterLastVisitUserName {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_AreaFilterLastVisitUserName._({
+  }) => Input_StreetFilterName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -2468,11 +121,9 @@ class Input_AreaFilterLastVisitUserName {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_AreaFilterLastVisitUserName._(this._$data);
+  Input_StreetFilterName._(this._$data);
 
-  factory Input_AreaFilterLastVisitUserName.fromJson(
-    Map<String, dynamic> data,
-  ) {
+  factory Input_StreetFilterName.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -2489,7 +140,7 @@ class Input_AreaFilterLastVisitUserName {
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String?))
+          ?.map((e) => (e as String))
           .toList();
     }
     if (data.containsKey('lessThan')) {
@@ -2536,7 +187,7 @@ class Input_AreaFilterLastVisitUserName {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_AreaFilterLastVisitUserName._(result$data);
+    return Input_StreetFilterName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -2547,7 +198,7 @@ class Input_AreaFilterLastVisitUserName {
 
   String? get notEq => (_$data['notEq'] as String?);
 
-  List<String?>? get $in => (_$data['in'] as List<String?>?);
+  List<String>? get $in => (_$data['in'] as List<String>?);
 
   String? get lessThan => (_$data['lessThan'] as String?);
 
@@ -2636,16 +287,15 @@ class Input_AreaFilterLastVisitUserName {
     return result$data;
   }
 
-  CopyWith_Input_AreaFilterLastVisitUserName<Input_AreaFilterLastVisitUserName>
-  get copyWith => CopyWith_Input_AreaFilterLastVisitUserName(this, (i) => i);
+  CopyWith_Input_StreetFilterName<Input_StreetFilterName> get copyWith =>
+      CopyWith_Input_StreetFilterName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_AreaFilterLastVisitUserName ||
-        runtimeType != other.runtimeType) {
+    if (other is! Input_StreetFilterName || runtimeType != other.runtimeType) {
       return false;
     }
     final l$isNil = isNil;
@@ -2832,4 +482,2033 @@ class Input_AreaFilterLastVisitUserName {
       _$data.containsKey('ilike') ? l$ilike : const {},
     ]);
   }
+}
+
+abstract class CopyWith_Input_StreetFilterName<TRes> {
+  factory CopyWith_Input_StreetFilterName(
+    Input_StreetFilterName instance,
+    TRes Function(Input_StreetFilterName) then,
+  ) = _CopyWithImpl_Input_StreetFilterName;
+
+  factory CopyWith_Input_StreetFilterName.stub(TRes res) =
+      _CopyWithStubImpl_Input_StreetFilterName;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  });
+}
+
+class _CopyWithImpl_Input_StreetFilterName<TRes>
+    implements CopyWith_Input_StreetFilterName<TRes> {
+  _CopyWithImpl_Input_StreetFilterName(this._instance, this._then);
+
+  final Input_StreetFilterName _instance;
+
+  final TRes Function(Input_StreetFilterName) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
+  }) => _then(
+    Input_StreetFilterName._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_StreetFilterName<TRes>
+    implements CopyWith_Input_StreetFilterName<TRes> {
+  _CopyWithStubImpl_Input_StreetFilterName(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_StreetFilterId {
+  factory Input_StreetFilterId({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_StreetFilterId._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_StreetFilterId._(this._$data);
+
+  factory Input_StreetFilterId.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    return Input_StreetFilterId._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_StreetFilterId<Input_StreetFilterId> get copyWith =>
+      CopyWith_Input_StreetFilterId(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_StreetFilterId || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_StreetFilterId<TRes> {
+  factory CopyWith_Input_StreetFilterId(
+    Input_StreetFilterId instance,
+    TRes Function(Input_StreetFilterId) then,
+  ) = _CopyWithImpl_Input_StreetFilterId;
+
+  factory CopyWith_Input_StreetFilterId.stub(TRes res) =
+      _CopyWithStubImpl_Input_StreetFilterId;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_StreetFilterId<TRes>
+    implements CopyWith_Input_StreetFilterId<TRes> {
+  _CopyWithImpl_Input_StreetFilterId(this._instance, this._then);
+
+  final Input_StreetFilterId _instance;
+
+  final TRes Function(Input_StreetFilterId) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_StreetFilterId._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_StreetFilterId<TRes>
+    implements CopyWith_Input_StreetFilterId<TRes> {
+  _CopyWithStubImpl_Input_StreetFilterId(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_StreetFilterInput {
+  factory Input_StreetFilterInput({
+    List<Input_StreetFilterInput>? and,
+    List<Input_StreetFilterInput>? or,
+    List<Input_StreetFilterInput>? not,
+    Input_StreetFilterId? id,
+    Input_StreetFilterName? name,
+    Input_StreetFilterLine? line,
+    Input_StreetFilterColor? color,
+    Input_StreetFilterPhotoUpdatedAt? photoUpdatedAt,
+    Input_StreetFilterBlurhash? blurhash,
+    Input_AddressFilterInput? addresses,
+    Input_AreaStreetFilterInput? areaStreets,
+    Input_AreaFilterInput? areas,
+    Input_LatestEditFilterInput? latestEdit,
+    Input_EditFilterInput? edits,
+    Input_LatestVisitFilterInput? latestVisit,
+    Input_VisitFilterInput? visits,
+    Input_StreetFilterLastEdit? lastEdit,
+    Input_StreetFilterLastEditUserName? lastEditUserName,
+    Input_StreetFilterLastVisit? lastVisit,
+    Input_StreetFilterLastVisitUserName? lastVisitUserName,
+    Input_StreetFilterUserCanEdit? userCanEdit,
+    Input_StreetFilterWithinPolygon? withinPolygon,
+    Input_StreetFilterWithinDistance? withinDistance,
+  }) => Input_StreetFilterInput._({
+    if (and != null) r'and': and,
+    if (or != null) r'or': or,
+    if (not != null) r'not': not,
+    if (id != null) r'id': id,
+    if (name != null) r'name': name,
+    if (line != null) r'line': line,
+    if (color != null) r'color': color,
+    if (photoUpdatedAt != null) r'photoUpdatedAt': photoUpdatedAt,
+    if (blurhash != null) r'blurhash': blurhash,
+    if (addresses != null) r'addresses': addresses,
+    if (areaStreets != null) r'areaStreets': areaStreets,
+    if (areas != null) r'areas': areas,
+    if (latestEdit != null) r'latestEdit': latestEdit,
+    if (edits != null) r'edits': edits,
+    if (latestVisit != null) r'latestVisit': latestVisit,
+    if (visits != null) r'visits': visits,
+    if (lastEdit != null) r'lastEdit': lastEdit,
+    if (lastEditUserName != null) r'lastEditUserName': lastEditUserName,
+    if (lastVisit != null) r'lastVisit': lastVisit,
+    if (lastVisitUserName != null) r'lastVisitUserName': lastVisitUserName,
+    if (userCanEdit != null) r'userCanEdit': userCanEdit,
+    if (withinPolygon != null) r'withinPolygon': withinPolygon,
+    if (withinDistance != null) r'withinDistance': withinDistance,
+  });
+
+  Input_StreetFilterInput._(this._$data);
+
+  factory Input_StreetFilterInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('and')) {
+      final l$and = data['and'];
+      result$data['and'] = (l$and as List<dynamic>?)
+          ?.map(
+            (e) =>
+                Input_StreetFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('or')) {
+      final l$or = data['or'];
+      result$data['or'] = (l$or as List<dynamic>?)
+          ?.map(
+            (e) =>
+                Input_StreetFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('not')) {
+      final l$not = data['not'];
+      result$data['not'] = (l$not as List<dynamic>?)
+          ?.map(
+            (e) =>
+                Input_StreetFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('id')) {
+      final l$id = data['id'];
+      result$data['id'] = l$id == null
+          ? null
+          : Input_StreetFilterId.fromJson((l$id as Map<String, dynamic>));
+    }
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = l$name == null
+          ? null
+          : Input_StreetFilterName.fromJson((l$name as Map<String, dynamic>));
+    }
+    if (data.containsKey('line')) {
+      final l$line = data['line'];
+      result$data['line'] = l$line == null
+          ? null
+          : Input_StreetFilterLine.fromJson((l$line as Map<String, dynamic>));
+    }
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : Input_StreetFilterColor.fromJson((l$color as Map<String, dynamic>));
+    }
+    if (data.containsKey('photoUpdatedAt')) {
+      final l$photoUpdatedAt = data['photoUpdatedAt'];
+      result$data['photoUpdatedAt'] = l$photoUpdatedAt == null
+          ? null
+          : Input_StreetFilterPhotoUpdatedAt.fromJson(
+              (l$photoUpdatedAt as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('blurhash')) {
+      final l$blurhash = data['blurhash'];
+      result$data['blurhash'] = l$blurhash == null
+          ? null
+          : Input_StreetFilterBlurhash.fromJson(
+              (l$blurhash as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('addresses')) {
+      final l$addresses = data['addresses'];
+      result$data['addresses'] = l$addresses == null
+          ? null
+          : Input_AddressFilterInput.fromJson(
+              (l$addresses as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('areaStreets')) {
+      final l$areaStreets = data['areaStreets'];
+      result$data['areaStreets'] = l$areaStreets == null
+          ? null
+          : Input_AreaStreetFilterInput.fromJson(
+              (l$areaStreets as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('areas')) {
+      final l$areas = data['areas'];
+      result$data['areas'] = l$areas == null
+          ? null
+          : Input_AreaFilterInput.fromJson((l$areas as Map<String, dynamic>));
+    }
+    if (data.containsKey('latestEdit')) {
+      final l$latestEdit = data['latestEdit'];
+      result$data['latestEdit'] = l$latestEdit == null
+          ? null
+          : Input_LatestEditFilterInput.fromJson(
+              (l$latestEdit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('edits')) {
+      final l$edits = data['edits'];
+      result$data['edits'] = l$edits == null
+          ? null
+          : Input_EditFilterInput.fromJson((l$edits as Map<String, dynamic>));
+    }
+    if (data.containsKey('latestVisit')) {
+      final l$latestVisit = data['latestVisit'];
+      result$data['latestVisit'] = l$latestVisit == null
+          ? null
+          : Input_LatestVisitFilterInput.fromJson(
+              (l$latestVisit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('visits')) {
+      final l$visits = data['visits'];
+      result$data['visits'] = l$visits == null
+          ? null
+          : Input_VisitFilterInput.fromJson((l$visits as Map<String, dynamic>));
+    }
+    if (data.containsKey('lastEdit')) {
+      final l$lastEdit = data['lastEdit'];
+      result$data['lastEdit'] = l$lastEdit == null
+          ? null
+          : Input_StreetFilterLastEdit.fromJson(
+              (l$lastEdit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('lastEditUserName')) {
+      final l$lastEditUserName = data['lastEditUserName'];
+      result$data['lastEditUserName'] = l$lastEditUserName == null
+          ? null
+          : Input_StreetFilterLastEditUserName.fromJson(
+              (l$lastEditUserName as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('lastVisit')) {
+      final l$lastVisit = data['lastVisit'];
+      result$data['lastVisit'] = l$lastVisit == null
+          ? null
+          : Input_StreetFilterLastVisit.fromJson(
+              (l$lastVisit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('lastVisitUserName')) {
+      final l$lastVisitUserName = data['lastVisitUserName'];
+      result$data['lastVisitUserName'] = l$lastVisitUserName == null
+          ? null
+          : Input_StreetFilterLastVisitUserName.fromJson(
+              (l$lastVisitUserName as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('userCanEdit')) {
+      final l$userCanEdit = data['userCanEdit'];
+      result$data['userCanEdit'] = l$userCanEdit == null
+          ? null
+          : Input_StreetFilterUserCanEdit.fromJson(
+              (l$userCanEdit as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('withinPolygon')) {
+      final l$withinPolygon = data['withinPolygon'];
+      result$data['withinPolygon'] = l$withinPolygon == null
+          ? null
+          : Input_StreetFilterWithinPolygon.fromJson(
+              (l$withinPolygon as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('withinDistance')) {
+      final l$withinDistance = data['withinDistance'];
+      result$data['withinDistance'] = l$withinDistance == null
+          ? null
+          : Input_StreetFilterWithinDistance.fromJson(
+              (l$withinDistance as Map<String, dynamic>),
+            );
+    }
+    return Input_StreetFilterInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  List<Input_StreetFilterInput>? get and =>
+      (_$data['and'] as List<Input_StreetFilterInput>?);
+
+  List<Input_StreetFilterInput>? get or =>
+      (_$data['or'] as List<Input_StreetFilterInput>?);
+
+  List<Input_StreetFilterInput>? get not =>
+      (_$data['not'] as List<Input_StreetFilterInput>?);
+
+  Input_StreetFilterId? get id => (_$data['id'] as Input_StreetFilterId?);
+
+  Input_StreetFilterName? get name =>
+      (_$data['name'] as Input_StreetFilterName?);
+
+  Input_StreetFilterLine? get line =>
+      (_$data['line'] as Input_StreetFilterLine?);
+
+  Input_StreetFilterColor? get color =>
+      (_$data['color'] as Input_StreetFilterColor?);
+
+  Input_StreetFilterPhotoUpdatedAt? get photoUpdatedAt =>
+      (_$data['photoUpdatedAt'] as Input_StreetFilterPhotoUpdatedAt?);
+
+  Input_StreetFilterBlurhash? get blurhash =>
+      (_$data['blurhash'] as Input_StreetFilterBlurhash?);
+
+  Input_AddressFilterInput? get addresses =>
+      (_$data['addresses'] as Input_AddressFilterInput?);
+
+  Input_AreaStreetFilterInput? get areaStreets =>
+      (_$data['areaStreets'] as Input_AreaStreetFilterInput?);
+
+  Input_AreaFilterInput? get areas =>
+      (_$data['areas'] as Input_AreaFilterInput?);
+
+  Input_LatestEditFilterInput? get latestEdit =>
+      (_$data['latestEdit'] as Input_LatestEditFilterInput?);
+
+  Input_EditFilterInput? get edits =>
+      (_$data['edits'] as Input_EditFilterInput?);
+
+  Input_LatestVisitFilterInput? get latestVisit =>
+      (_$data['latestVisit'] as Input_LatestVisitFilterInput?);
+
+  Input_VisitFilterInput? get visits =>
+      (_$data['visits'] as Input_VisitFilterInput?);
+
+  Input_StreetFilterLastEdit? get lastEdit =>
+      (_$data['lastEdit'] as Input_StreetFilterLastEdit?);
+
+  Input_StreetFilterLastEditUserName? get lastEditUserName =>
+      (_$data['lastEditUserName'] as Input_StreetFilterLastEditUserName?);
+
+  Input_StreetFilterLastVisit? get lastVisit =>
+      (_$data['lastVisit'] as Input_StreetFilterLastVisit?);
+
+  Input_StreetFilterLastVisitUserName? get lastVisitUserName =>
+      (_$data['lastVisitUserName'] as Input_StreetFilterLastVisitUserName?);
+
+  Input_StreetFilterUserCanEdit? get userCanEdit =>
+      (_$data['userCanEdit'] as Input_StreetFilterUserCanEdit?);
+
+  Input_StreetFilterWithinPolygon? get withinPolygon =>
+      (_$data['withinPolygon'] as Input_StreetFilterWithinPolygon?);
+
+  Input_StreetFilterWithinDistance? get withinDistance =>
+      (_$data['withinDistance'] as Input_StreetFilterWithinDistance?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('and')) {
+      final l$and = and;
+      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('or')) {
+      final l$or = or;
+      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('not')) {
+      final l$not = not;
+      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('id')) {
+      final l$id = id;
+      result$data['id'] = l$id?.toJson();
+    }
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name?.toJson();
+    }
+    if (_$data.containsKey('line')) {
+      final l$line = line;
+      result$data['line'] = l$line?.toJson();
+    }
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color?.toJson();
+    }
+    if (_$data.containsKey('photoUpdatedAt')) {
+      final l$photoUpdatedAt = photoUpdatedAt;
+      result$data['photoUpdatedAt'] = l$photoUpdatedAt?.toJson();
+    }
+    if (_$data.containsKey('blurhash')) {
+      final l$blurhash = blurhash;
+      result$data['blurhash'] = l$blurhash?.toJson();
+    }
+    if (_$data.containsKey('addresses')) {
+      final l$addresses = addresses;
+      result$data['addresses'] = l$addresses?.toJson();
+    }
+    if (_$data.containsKey('areaStreets')) {
+      final l$areaStreets = areaStreets;
+      result$data['areaStreets'] = l$areaStreets?.toJson();
+    }
+    if (_$data.containsKey('areas')) {
+      final l$areas = areas;
+      result$data['areas'] = l$areas?.toJson();
+    }
+    if (_$data.containsKey('latestEdit')) {
+      final l$latestEdit = latestEdit;
+      result$data['latestEdit'] = l$latestEdit?.toJson();
+    }
+    if (_$data.containsKey('edits')) {
+      final l$edits = edits;
+      result$data['edits'] = l$edits?.toJson();
+    }
+    if (_$data.containsKey('latestVisit')) {
+      final l$latestVisit = latestVisit;
+      result$data['latestVisit'] = l$latestVisit?.toJson();
+    }
+    if (_$data.containsKey('visits')) {
+      final l$visits = visits;
+      result$data['visits'] = l$visits?.toJson();
+    }
+    if (_$data.containsKey('lastEdit')) {
+      final l$lastEdit = lastEdit;
+      result$data['lastEdit'] = l$lastEdit?.toJson();
+    }
+    if (_$data.containsKey('lastEditUserName')) {
+      final l$lastEditUserName = lastEditUserName;
+      result$data['lastEditUserName'] = l$lastEditUserName?.toJson();
+    }
+    if (_$data.containsKey('lastVisit')) {
+      final l$lastVisit = lastVisit;
+      result$data['lastVisit'] = l$lastVisit?.toJson();
+    }
+    if (_$data.containsKey('lastVisitUserName')) {
+      final l$lastVisitUserName = lastVisitUserName;
+      result$data['lastVisitUserName'] = l$lastVisitUserName?.toJson();
+    }
+    if (_$data.containsKey('userCanEdit')) {
+      final l$userCanEdit = userCanEdit;
+      result$data['userCanEdit'] = l$userCanEdit?.toJson();
+    }
+    if (_$data.containsKey('withinPolygon')) {
+      final l$withinPolygon = withinPolygon;
+      result$data['withinPolygon'] = l$withinPolygon?.toJson();
+    }
+    if (_$data.containsKey('withinDistance')) {
+      final l$withinDistance = withinDistance;
+      result$data['withinDistance'] = l$withinDistance?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_StreetFilterInput<Input_StreetFilterInput> get copyWith =>
+      CopyWith_Input_StreetFilterInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_StreetFilterInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$and = and;
+    final lOther$and = other.and;
+    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
+      return false;
+    }
+    if (l$and != null && lOther$and != null) {
+      if (l$and.length != lOther$and.length) {
+        return false;
+      }
+      for (int i = 0; i < l$and.length; i++) {
+        final l$and$entry = l$and[i];
+        final lOther$and$entry = lOther$and[i];
+        if (l$and$entry != lOther$and$entry) {
+          return false;
+        }
+      }
+    } else if (l$and != lOther$and) {
+      return false;
+    }
+    final l$or = or;
+    final lOther$or = other.or;
+    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
+      return false;
+    }
+    if (l$or != null && lOther$or != null) {
+      if (l$or.length != lOther$or.length) {
+        return false;
+      }
+      for (int i = 0; i < l$or.length; i++) {
+        final l$or$entry = l$or[i];
+        final lOther$or$entry = lOther$or[i];
+        if (l$or$entry != lOther$or$entry) {
+          return false;
+        }
+      }
+    } else if (l$or != lOther$or) {
+      return false;
+    }
+    final l$not = not;
+    final lOther$not = other.not;
+    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
+      return false;
+    }
+    if (l$not != null && lOther$not != null) {
+      if (l$not.length != lOther$not.length) {
+        return false;
+      }
+      for (int i = 0; i < l$not.length; i++) {
+        final l$not$entry = l$not[i];
+        final lOther$not$entry = lOther$not[i];
+        if (l$not$entry != lOther$not$entry) {
+          return false;
+        }
+      }
+    } else if (l$not != lOther$not) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
+      return false;
+    }
+    if (l$id != lOther$id) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$line = line;
+    final lOther$line = other.line;
+    if (_$data.containsKey('line') != other._$data.containsKey('line')) {
+      return false;
+    }
+    if (l$line != lOther$line) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$photoUpdatedAt = photoUpdatedAt;
+    final lOther$photoUpdatedAt = other.photoUpdatedAt;
+    if (_$data.containsKey('photoUpdatedAt') !=
+        other._$data.containsKey('photoUpdatedAt')) {
+      return false;
+    }
+    if (l$photoUpdatedAt != lOther$photoUpdatedAt) {
+      return false;
+    }
+    final l$blurhash = blurhash;
+    final lOther$blurhash = other.blurhash;
+    if (_$data.containsKey('blurhash') !=
+        other._$data.containsKey('blurhash')) {
+      return false;
+    }
+    if (l$blurhash != lOther$blurhash) {
+      return false;
+    }
+    final l$addresses = addresses;
+    final lOther$addresses = other.addresses;
+    if (_$data.containsKey('addresses') !=
+        other._$data.containsKey('addresses')) {
+      return false;
+    }
+    if (l$addresses != lOther$addresses) {
+      return false;
+    }
+    final l$areaStreets = areaStreets;
+    final lOther$areaStreets = other.areaStreets;
+    if (_$data.containsKey('areaStreets') !=
+        other._$data.containsKey('areaStreets')) {
+      return false;
+    }
+    if (l$areaStreets != lOther$areaStreets) {
+      return false;
+    }
+    final l$areas = areas;
+    final lOther$areas = other.areas;
+    if (_$data.containsKey('areas') != other._$data.containsKey('areas')) {
+      return false;
+    }
+    if (l$areas != lOther$areas) {
+      return false;
+    }
+    final l$latestEdit = latestEdit;
+    final lOther$latestEdit = other.latestEdit;
+    if (_$data.containsKey('latestEdit') !=
+        other._$data.containsKey('latestEdit')) {
+      return false;
+    }
+    if (l$latestEdit != lOther$latestEdit) {
+      return false;
+    }
+    final l$edits = edits;
+    final lOther$edits = other.edits;
+    if (_$data.containsKey('edits') != other._$data.containsKey('edits')) {
+      return false;
+    }
+    if (l$edits != lOther$edits) {
+      return false;
+    }
+    final l$latestVisit = latestVisit;
+    final lOther$latestVisit = other.latestVisit;
+    if (_$data.containsKey('latestVisit') !=
+        other._$data.containsKey('latestVisit')) {
+      return false;
+    }
+    if (l$latestVisit != lOther$latestVisit) {
+      return false;
+    }
+    final l$visits = visits;
+    final lOther$visits = other.visits;
+    if (_$data.containsKey('visits') != other._$data.containsKey('visits')) {
+      return false;
+    }
+    if (l$visits != lOther$visits) {
+      return false;
+    }
+    final l$lastEdit = lastEdit;
+    final lOther$lastEdit = other.lastEdit;
+    if (_$data.containsKey('lastEdit') !=
+        other._$data.containsKey('lastEdit')) {
+      return false;
+    }
+    if (l$lastEdit != lOther$lastEdit) {
+      return false;
+    }
+    final l$lastEditUserName = lastEditUserName;
+    final lOther$lastEditUserName = other.lastEditUserName;
+    if (_$data.containsKey('lastEditUserName') !=
+        other._$data.containsKey('lastEditUserName')) {
+      return false;
+    }
+    if (l$lastEditUserName != lOther$lastEditUserName) {
+      return false;
+    }
+    final l$lastVisit = lastVisit;
+    final lOther$lastVisit = other.lastVisit;
+    if (_$data.containsKey('lastVisit') !=
+        other._$data.containsKey('lastVisit')) {
+      return false;
+    }
+    if (l$lastVisit != lOther$lastVisit) {
+      return false;
+    }
+    final l$lastVisitUserName = lastVisitUserName;
+    final lOther$lastVisitUserName = other.lastVisitUserName;
+    if (_$data.containsKey('lastVisitUserName') !=
+        other._$data.containsKey('lastVisitUserName')) {
+      return false;
+    }
+    if (l$lastVisitUserName != lOther$lastVisitUserName) {
+      return false;
+    }
+    final l$userCanEdit = userCanEdit;
+    final lOther$userCanEdit = other.userCanEdit;
+    if (_$data.containsKey('userCanEdit') !=
+        other._$data.containsKey('userCanEdit')) {
+      return false;
+    }
+    if (l$userCanEdit != lOther$userCanEdit) {
+      return false;
+    }
+    final l$withinPolygon = withinPolygon;
+    final lOther$withinPolygon = other.withinPolygon;
+    if (_$data.containsKey('withinPolygon') !=
+        other._$data.containsKey('withinPolygon')) {
+      return false;
+    }
+    if (l$withinPolygon != lOther$withinPolygon) {
+      return false;
+    }
+    final l$withinDistance = withinDistance;
+    final lOther$withinDistance = other.withinDistance;
+    if (_$data.containsKey('withinDistance') !=
+        other._$data.containsKey('withinDistance')) {
+      return false;
+    }
+    if (l$withinDistance != lOther$withinDistance) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$and = and;
+    final l$or = or;
+    final l$not = not;
+    final l$id = id;
+    final l$name = name;
+    final l$line = line;
+    final l$color = color;
+    final l$photoUpdatedAt = photoUpdatedAt;
+    final l$blurhash = blurhash;
+    final l$addresses = addresses;
+    final l$areaStreets = areaStreets;
+    final l$areas = areas;
+    final l$latestEdit = latestEdit;
+    final l$edits = edits;
+    final l$latestVisit = latestVisit;
+    final l$visits = visits;
+    final l$lastEdit = lastEdit;
+    final l$lastEditUserName = lastEditUserName;
+    final l$lastVisit = lastVisit;
+    final l$lastVisitUserName = lastVisitUserName;
+    final l$userCanEdit = userCanEdit;
+    final l$withinPolygon = withinPolygon;
+    final l$withinDistance = withinDistance;
+    return Object.hashAll([
+      _$data.containsKey('and')
+          ? l$and == null
+                ? null
+                : Object.hashAll(l$and.map((v) => v))
+          : const {},
+      _$data.containsKey('or')
+          ? l$or == null
+                ? null
+                : Object.hashAll(l$or.map((v) => v))
+          : const {},
+      _$data.containsKey('not')
+          ? l$not == null
+                ? null
+                : Object.hashAll(l$not.map((v) => v))
+          : const {},
+      _$data.containsKey('id') ? l$id : const {},
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('line') ? l$line : const {},
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('photoUpdatedAt') ? l$photoUpdatedAt : const {},
+      _$data.containsKey('blurhash') ? l$blurhash : const {},
+      _$data.containsKey('addresses') ? l$addresses : const {},
+      _$data.containsKey('areaStreets') ? l$areaStreets : const {},
+      _$data.containsKey('areas') ? l$areas : const {},
+      _$data.containsKey('latestEdit') ? l$latestEdit : const {},
+      _$data.containsKey('edits') ? l$edits : const {},
+      _$data.containsKey('latestVisit') ? l$latestVisit : const {},
+      _$data.containsKey('visits') ? l$visits : const {},
+      _$data.containsKey('lastEdit') ? l$lastEdit : const {},
+      _$data.containsKey('lastEditUserName') ? l$lastEditUserName : const {},
+      _$data.containsKey('lastVisit') ? l$lastVisit : const {},
+      _$data.containsKey('lastVisitUserName') ? l$lastVisitUserName : const {},
+      _$data.containsKey('userCanEdit') ? l$userCanEdit : const {},
+      _$data.containsKey('withinPolygon') ? l$withinPolygon : const {},
+      _$data.containsKey('withinDistance') ? l$withinDistance : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_StreetFilterInput<TRes> {
+  factory CopyWith_Input_StreetFilterInput(
+    Input_StreetFilterInput instance,
+    TRes Function(Input_StreetFilterInput) then,
+  ) = _CopyWithImpl_Input_StreetFilterInput;
+
+  factory CopyWith_Input_StreetFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_StreetFilterInput;
+
+  TRes call({
+    List<Input_StreetFilterInput>? and,
+    List<Input_StreetFilterInput>? or,
+    List<Input_StreetFilterInput>? not,
+    Input_StreetFilterId? id,
+    Input_StreetFilterName? name,
+    Input_StreetFilterLine? line,
+    Input_StreetFilterColor? color,
+    Input_StreetFilterPhotoUpdatedAt? photoUpdatedAt,
+    Input_StreetFilterBlurhash? blurhash,
+    Input_AddressFilterInput? addresses,
+    Input_AreaStreetFilterInput? areaStreets,
+    Input_AreaFilterInput? areas,
+    Input_LatestEditFilterInput? latestEdit,
+    Input_EditFilterInput? edits,
+    Input_LatestVisitFilterInput? latestVisit,
+    Input_VisitFilterInput? visits,
+    Input_StreetFilterLastEdit? lastEdit,
+    Input_StreetFilterLastEditUserName? lastEditUserName,
+    Input_StreetFilterLastVisit? lastVisit,
+    Input_StreetFilterLastVisitUserName? lastVisitUserName,
+    Input_StreetFilterUserCanEdit? userCanEdit,
+    Input_StreetFilterWithinPolygon? withinPolygon,
+    Input_StreetFilterWithinDistance? withinDistance,
+  });
+  TRes and(
+    Iterable<Input_StreetFilterInput>? Function(
+      Iterable<CopyWith_Input_StreetFilterInput<Input_StreetFilterInput>>?,
+    )
+    _fn,
+  );
+  TRes or(
+    Iterable<Input_StreetFilterInput>? Function(
+      Iterable<CopyWith_Input_StreetFilterInput<Input_StreetFilterInput>>?,
+    )
+    _fn,
+  );
+  TRes not(
+    Iterable<Input_StreetFilterInput>? Function(
+      Iterable<CopyWith_Input_StreetFilterInput<Input_StreetFilterInput>>?,
+    )
+    _fn,
+  );
+  CopyWith_Input_StreetFilterId<TRes> get id;
+  CopyWith_Input_StreetFilterName<TRes> get name;
+  CopyWith_Input_StreetFilterLine<TRes> get line;
+  CopyWith_Input_StreetFilterColor<TRes> get color;
+  CopyWith_Input_StreetFilterPhotoUpdatedAt<TRes> get photoUpdatedAt;
+  CopyWith_Input_StreetFilterBlurhash<TRes> get blurhash;
+  CopyWith_Input_AddressFilterInput<TRes> get addresses;
+  CopyWith_Input_AreaStreetFilterInput<TRes> get areaStreets;
+  CopyWith_Input_AreaFilterInput<TRes> get areas;
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit;
+  CopyWith_Input_EditFilterInput<TRes> get edits;
+  CopyWith_Input_LatestVisitFilterInput<TRes> get latestVisit;
+  CopyWith_Input_VisitFilterInput<TRes> get visits;
+  CopyWith_Input_StreetFilterLastEdit<TRes> get lastEdit;
+  CopyWith_Input_StreetFilterLastEditUserName<TRes> get lastEditUserName;
+  CopyWith_Input_StreetFilterLastVisit<TRes> get lastVisit;
+  CopyWith_Input_StreetFilterLastVisitUserName<TRes> get lastVisitUserName;
+  CopyWith_Input_StreetFilterUserCanEdit<TRes> get userCanEdit;
+  CopyWith_Input_StreetFilterWithinPolygon<TRes> get withinPolygon;
+  CopyWith_Input_StreetFilterWithinDistance<TRes> get withinDistance;
+}
+
+class _CopyWithImpl_Input_StreetFilterInput<TRes>
+    implements CopyWith_Input_StreetFilterInput<TRes> {
+  _CopyWithImpl_Input_StreetFilterInput(this._instance, this._then);
+
+  final Input_StreetFilterInput _instance;
+
+  final TRes Function(Input_StreetFilterInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? and = _undefined,
+    Object? or = _undefined,
+    Object? not = _undefined,
+    Object? id = _undefined,
+    Object? name = _undefined,
+    Object? line = _undefined,
+    Object? color = _undefined,
+    Object? photoUpdatedAt = _undefined,
+    Object? blurhash = _undefined,
+    Object? addresses = _undefined,
+    Object? areaStreets = _undefined,
+    Object? areas = _undefined,
+    Object? latestEdit = _undefined,
+    Object? edits = _undefined,
+    Object? latestVisit = _undefined,
+    Object? visits = _undefined,
+    Object? lastEdit = _undefined,
+    Object? lastEditUserName = _undefined,
+    Object? lastVisit = _undefined,
+    Object? lastVisitUserName = _undefined,
+    Object? userCanEdit = _undefined,
+    Object? withinPolygon = _undefined,
+    Object? withinDistance = _undefined,
+  }) => _then(
+    Input_StreetFilterInput._({
+      ..._instance._$data,
+      if (and != _undefined) 'and': (and as List<Input_StreetFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_StreetFilterInput>?),
+      if (not != _undefined) 'not': (not as List<Input_StreetFilterInput>?),
+      if (id != _undefined) 'id': (id as Input_StreetFilterId?),
+      if (name != _undefined) 'name': (name as Input_StreetFilterName?),
+      if (line != _undefined) 'line': (line as Input_StreetFilterLine?),
+      if (color != _undefined) 'color': (color as Input_StreetFilterColor?),
+      if (photoUpdatedAt != _undefined)
+        'photoUpdatedAt': (photoUpdatedAt as Input_StreetFilterPhotoUpdatedAt?),
+      if (blurhash != _undefined)
+        'blurhash': (blurhash as Input_StreetFilterBlurhash?),
+      if (addresses != _undefined)
+        'addresses': (addresses as Input_AddressFilterInput?),
+      if (areaStreets != _undefined)
+        'areaStreets': (areaStreets as Input_AreaStreetFilterInput?),
+      if (areas != _undefined) 'areas': (areas as Input_AreaFilterInput?),
+      if (latestEdit != _undefined)
+        'latestEdit': (latestEdit as Input_LatestEditFilterInput?),
+      if (edits != _undefined) 'edits': (edits as Input_EditFilterInput?),
+      if (latestVisit != _undefined)
+        'latestVisit': (latestVisit as Input_LatestVisitFilterInput?),
+      if (visits != _undefined) 'visits': (visits as Input_VisitFilterInput?),
+      if (lastEdit != _undefined)
+        'lastEdit': (lastEdit as Input_StreetFilterLastEdit?),
+      if (lastEditUserName != _undefined)
+        'lastEditUserName':
+            (lastEditUserName as Input_StreetFilterLastEditUserName?),
+      if (lastVisit != _undefined)
+        'lastVisit': (lastVisit as Input_StreetFilterLastVisit?),
+      if (lastVisitUserName != _undefined)
+        'lastVisitUserName':
+            (lastVisitUserName as Input_StreetFilterLastVisitUserName?),
+      if (userCanEdit != _undefined)
+        'userCanEdit': (userCanEdit as Input_StreetFilterUserCanEdit?),
+      if (withinPolygon != _undefined)
+        'withinPolygon': (withinPolygon as Input_StreetFilterWithinPolygon?),
+      if (withinDistance != _undefined)
+        'withinDistance': (withinDistance as Input_StreetFilterWithinDistance?),
+    }),
+  );
+
+  TRes and(
+    Iterable<Input_StreetFilterInput>? Function(
+      Iterable<CopyWith_Input_StreetFilterInput<Input_StreetFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    and: _fn(
+      _instance.and?.map((e) => CopyWith_Input_StreetFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  TRes or(
+    Iterable<Input_StreetFilterInput>? Function(
+      Iterable<CopyWith_Input_StreetFilterInput<Input_StreetFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    or: _fn(
+      _instance.or?.map((e) => CopyWith_Input_StreetFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  TRes not(
+    Iterable<Input_StreetFilterInput>? Function(
+      Iterable<CopyWith_Input_StreetFilterInput<Input_StreetFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    not: _fn(
+      _instance.not?.map((e) => CopyWith_Input_StreetFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  CopyWith_Input_StreetFilterId<TRes> get id {
+    final local$id = _instance.id;
+    return local$id == null
+        ? CopyWith_Input_StreetFilterId.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterId(local$id, (e) => call(id: e));
+  }
+
+  CopyWith_Input_StreetFilterName<TRes> get name {
+    final local$name = _instance.name;
+    return local$name == null
+        ? CopyWith_Input_StreetFilterName.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterName(local$name, (e) => call(name: e));
+  }
+
+  CopyWith_Input_StreetFilterLine<TRes> get line {
+    final local$line = _instance.line;
+    return local$line == null
+        ? CopyWith_Input_StreetFilterLine.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterLine(local$line, (e) => call(line: e));
+  }
+
+  CopyWith_Input_StreetFilterColor<TRes> get color {
+    final local$color = _instance.color;
+    return local$color == null
+        ? CopyWith_Input_StreetFilterColor.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterColor(local$color, (e) => call(color: e));
+  }
+
+  CopyWith_Input_StreetFilterPhotoUpdatedAt<TRes> get photoUpdatedAt {
+    final local$photoUpdatedAt = _instance.photoUpdatedAt;
+    return local$photoUpdatedAt == null
+        ? CopyWith_Input_StreetFilterPhotoUpdatedAt.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterPhotoUpdatedAt(
+            local$photoUpdatedAt,
+            (e) => call(photoUpdatedAt: e),
+          );
+  }
+
+  CopyWith_Input_StreetFilterBlurhash<TRes> get blurhash {
+    final local$blurhash = _instance.blurhash;
+    return local$blurhash == null
+        ? CopyWith_Input_StreetFilterBlurhash.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterBlurhash(
+            local$blurhash,
+            (e) => call(blurhash: e),
+          );
+  }
+
+  CopyWith_Input_AddressFilterInput<TRes> get addresses {
+    final local$addresses = _instance.addresses;
+    return local$addresses == null
+        ? CopyWith_Input_AddressFilterInput.stub(_then(_instance))
+        : CopyWith_Input_AddressFilterInput(
+            local$addresses,
+            (e) => call(addresses: e),
+          );
+  }
+
+  CopyWith_Input_AreaStreetFilterInput<TRes> get areaStreets {
+    final local$areaStreets = _instance.areaStreets;
+    return local$areaStreets == null
+        ? CopyWith_Input_AreaStreetFilterInput.stub(_then(_instance))
+        : CopyWith_Input_AreaStreetFilterInput(
+            local$areaStreets,
+            (e) => call(areaStreets: e),
+          );
+  }
+
+  CopyWith_Input_AreaFilterInput<TRes> get areas {
+    final local$areas = _instance.areas;
+    return local$areas == null
+        ? CopyWith_Input_AreaFilterInput.stub(_then(_instance))
+        : CopyWith_Input_AreaFilterInput(local$areas, (e) => call(areas: e));
+  }
+
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit {
+    final local$latestEdit = _instance.latestEdit;
+    return local$latestEdit == null
+        ? CopyWith_Input_LatestEditFilterInput.stub(_then(_instance))
+        : CopyWith_Input_LatestEditFilterInput(
+            local$latestEdit,
+            (e) => call(latestEdit: e),
+          );
+  }
+
+  CopyWith_Input_EditFilterInput<TRes> get edits {
+    final local$edits = _instance.edits;
+    return local$edits == null
+        ? CopyWith_Input_EditFilterInput.stub(_then(_instance))
+        : CopyWith_Input_EditFilterInput(local$edits, (e) => call(edits: e));
+  }
+
+  CopyWith_Input_LatestVisitFilterInput<TRes> get latestVisit {
+    final local$latestVisit = _instance.latestVisit;
+    return local$latestVisit == null
+        ? CopyWith_Input_LatestVisitFilterInput.stub(_then(_instance))
+        : CopyWith_Input_LatestVisitFilterInput(
+            local$latestVisit,
+            (e) => call(latestVisit: e),
+          );
+  }
+
+  CopyWith_Input_VisitFilterInput<TRes> get visits {
+    final local$visits = _instance.visits;
+    return local$visits == null
+        ? CopyWith_Input_VisitFilterInput.stub(_then(_instance))
+        : CopyWith_Input_VisitFilterInput(local$visits, (e) => call(visits: e));
+  }
+
+  CopyWith_Input_StreetFilterLastEdit<TRes> get lastEdit {
+    final local$lastEdit = _instance.lastEdit;
+    return local$lastEdit == null
+        ? CopyWith_Input_StreetFilterLastEdit.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterLastEdit(
+            local$lastEdit,
+            (e) => call(lastEdit: e),
+          );
+  }
+
+  CopyWith_Input_StreetFilterLastEditUserName<TRes> get lastEditUserName {
+    final local$lastEditUserName = _instance.lastEditUserName;
+    return local$lastEditUserName == null
+        ? CopyWith_Input_StreetFilterLastEditUserName.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterLastEditUserName(
+            local$lastEditUserName,
+            (e) => call(lastEditUserName: e),
+          );
+  }
+
+  CopyWith_Input_StreetFilterLastVisit<TRes> get lastVisit {
+    final local$lastVisit = _instance.lastVisit;
+    return local$lastVisit == null
+        ? CopyWith_Input_StreetFilterLastVisit.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterLastVisit(
+            local$lastVisit,
+            (e) => call(lastVisit: e),
+          );
+  }
+
+  CopyWith_Input_StreetFilterLastVisitUserName<TRes> get lastVisitUserName {
+    final local$lastVisitUserName = _instance.lastVisitUserName;
+    return local$lastVisitUserName == null
+        ? CopyWith_Input_StreetFilterLastVisitUserName.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterLastVisitUserName(
+            local$lastVisitUserName,
+            (e) => call(lastVisitUserName: e),
+          );
+  }
+
+  CopyWith_Input_StreetFilterUserCanEdit<TRes> get userCanEdit {
+    final local$userCanEdit = _instance.userCanEdit;
+    return local$userCanEdit == null
+        ? CopyWith_Input_StreetFilterUserCanEdit.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterUserCanEdit(
+            local$userCanEdit,
+            (e) => call(userCanEdit: e),
+          );
+  }
+
+  CopyWith_Input_StreetFilterWithinPolygon<TRes> get withinPolygon {
+    final local$withinPolygon = _instance.withinPolygon;
+    return local$withinPolygon == null
+        ? CopyWith_Input_StreetFilterWithinPolygon.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterWithinPolygon(
+            local$withinPolygon,
+            (e) => call(withinPolygon: e),
+          );
+  }
+
+  CopyWith_Input_StreetFilterWithinDistance<TRes> get withinDistance {
+    final local$withinDistance = _instance.withinDistance;
+    return local$withinDistance == null
+        ? CopyWith_Input_StreetFilterWithinDistance.stub(_then(_instance))
+        : CopyWith_Input_StreetFilterWithinDistance(
+            local$withinDistance,
+            (e) => call(withinDistance: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_StreetFilterInput<TRes>
+    implements CopyWith_Input_StreetFilterInput<TRes> {
+  _CopyWithStubImpl_Input_StreetFilterInput(this._res);
+
+  TRes _res;
+
+  call({
+    List<Input_StreetFilterInput>? and,
+    List<Input_StreetFilterInput>? or,
+    List<Input_StreetFilterInput>? not,
+    Input_StreetFilterId? id,
+    Input_StreetFilterName? name,
+    Input_StreetFilterLine? line,
+    Input_StreetFilterColor? color,
+    Input_StreetFilterPhotoUpdatedAt? photoUpdatedAt,
+    Input_StreetFilterBlurhash? blurhash,
+    Input_AddressFilterInput? addresses,
+    Input_AreaStreetFilterInput? areaStreets,
+    Input_AreaFilterInput? areas,
+    Input_LatestEditFilterInput? latestEdit,
+    Input_EditFilterInput? edits,
+    Input_LatestVisitFilterInput? latestVisit,
+    Input_VisitFilterInput? visits,
+    Input_StreetFilterLastEdit? lastEdit,
+    Input_StreetFilterLastEditUserName? lastEditUserName,
+    Input_StreetFilterLastVisit? lastVisit,
+    Input_StreetFilterLastVisitUserName? lastVisitUserName,
+    Input_StreetFilterUserCanEdit? userCanEdit,
+    Input_StreetFilterWithinPolygon? withinPolygon,
+    Input_StreetFilterWithinDistance? withinDistance,
+  }) => _res;
+
+  and(_fn) => _res;
+
+  or(_fn) => _res;
+
+  not(_fn) => _res;
+
+  CopyWith_Input_StreetFilterId<TRes> get id =>
+      CopyWith_Input_StreetFilterId.stub(_res);
+
+  CopyWith_Input_StreetFilterName<TRes> get name =>
+      CopyWith_Input_StreetFilterName.stub(_res);
+
+  CopyWith_Input_StreetFilterLine<TRes> get line =>
+      CopyWith_Input_StreetFilterLine.stub(_res);
+
+  CopyWith_Input_StreetFilterColor<TRes> get color =>
+      CopyWith_Input_StreetFilterColor.stub(_res);
+
+  CopyWith_Input_StreetFilterPhotoUpdatedAt<TRes> get photoUpdatedAt =>
+      CopyWith_Input_StreetFilterPhotoUpdatedAt.stub(_res);
+
+  CopyWith_Input_StreetFilterBlurhash<TRes> get blurhash =>
+      CopyWith_Input_StreetFilterBlurhash.stub(_res);
+
+  CopyWith_Input_AddressFilterInput<TRes> get addresses =>
+      CopyWith_Input_AddressFilterInput.stub(_res);
+
+  CopyWith_Input_AreaStreetFilterInput<TRes> get areaStreets =>
+      CopyWith_Input_AreaStreetFilterInput.stub(_res);
+
+  CopyWith_Input_AreaFilterInput<TRes> get areas =>
+      CopyWith_Input_AreaFilterInput.stub(_res);
+
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit =>
+      CopyWith_Input_LatestEditFilterInput.stub(_res);
+
+  CopyWith_Input_EditFilterInput<TRes> get edits =>
+      CopyWith_Input_EditFilterInput.stub(_res);
+
+  CopyWith_Input_LatestVisitFilterInput<TRes> get latestVisit =>
+      CopyWith_Input_LatestVisitFilterInput.stub(_res);
+
+  CopyWith_Input_VisitFilterInput<TRes> get visits =>
+      CopyWith_Input_VisitFilterInput.stub(_res);
+
+  CopyWith_Input_StreetFilterLastEdit<TRes> get lastEdit =>
+      CopyWith_Input_StreetFilterLastEdit.stub(_res);
+
+  CopyWith_Input_StreetFilterLastEditUserName<TRes> get lastEditUserName =>
+      CopyWith_Input_StreetFilterLastEditUserName.stub(_res);
+
+  CopyWith_Input_StreetFilterLastVisit<TRes> get lastVisit =>
+      CopyWith_Input_StreetFilterLastVisit.stub(_res);
+
+  CopyWith_Input_StreetFilterLastVisitUserName<TRes> get lastVisitUserName =>
+      CopyWith_Input_StreetFilterLastVisitUserName.stub(_res);
+
+  CopyWith_Input_StreetFilterUserCanEdit<TRes> get userCanEdit =>
+      CopyWith_Input_StreetFilterUserCanEdit.stub(_res);
+
+  CopyWith_Input_StreetFilterWithinPolygon<TRes> get withinPolygon =>
+      CopyWith_Input_StreetFilterWithinPolygon.stub(_res);
+
+  CopyWith_Input_StreetFilterWithinDistance<TRes> get withinDistance =>
+      CopyWith_Input_StreetFilterWithinDistance.stub(_res);
+}
+
+class Input_StreetSortInput {
+  factory Input_StreetSortInput({
+    Enum_SortOrder? order,
+    required Enum_StreetSortField field,
+    Input_StreetWithinPolygonFieldInput? withinPolygonInput,
+    Input_StreetWithinDistanceFieldInput? withinDistanceInput,
+  }) => Input_StreetSortInput._({
+    if (order != null) r'order': order,
+    r'field': field,
+    if (withinPolygonInput != null) r'withinPolygonInput': withinPolygonInput,
+    if (withinDistanceInput != null)
+      r'withinDistanceInput': withinDistanceInput,
+  });
+
+  Input_StreetSortInput._(this._$data);
+
+  factory Input_StreetSortInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('order')) {
+      final l$order = data['order'];
+      result$data['order'] = l$order == null
+          ? null
+          : fromJson_Enum_SortOrder((l$order as String));
+    }
+    final l$field = data['field'];
+    result$data['field'] = fromJson_Enum_StreetSortField((l$field as String));
+    if (data.containsKey('withinPolygonInput')) {
+      final l$withinPolygonInput = data['withinPolygonInput'];
+      result$data['withinPolygonInput'] = l$withinPolygonInput == null
+          ? null
+          : Input_StreetWithinPolygonFieldInput.fromJson(
+              (l$withinPolygonInput as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('withinDistanceInput')) {
+      final l$withinDistanceInput = data['withinDistanceInput'];
+      result$data['withinDistanceInput'] = l$withinDistanceInput == null
+          ? null
+          : Input_StreetWithinDistanceFieldInput.fromJson(
+              (l$withinDistanceInput as Map<String, dynamic>),
+            );
+    }
+    return Input_StreetSortInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
+
+  Enum_StreetSortField get field => (_$data['field'] as Enum_StreetSortField);
+
+  Input_StreetWithinPolygonFieldInput? get withinPolygonInput =>
+      (_$data['withinPolygonInput'] as Input_StreetWithinPolygonFieldInput?);
+
+  Input_StreetWithinDistanceFieldInput? get withinDistanceInput =>
+      (_$data['withinDistanceInput'] as Input_StreetWithinDistanceFieldInput?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('order')) {
+      final l$order = order;
+      result$data['order'] = l$order == null
+          ? null
+          : toJson_Enum_SortOrder(l$order);
+    }
+    final l$field = field;
+    result$data['field'] = toJson_Enum_StreetSortField(l$field);
+    if (_$data.containsKey('withinPolygonInput')) {
+      final l$withinPolygonInput = withinPolygonInput;
+      result$data['withinPolygonInput'] = l$withinPolygonInput?.toJson();
+    }
+    if (_$data.containsKey('withinDistanceInput')) {
+      final l$withinDistanceInput = withinDistanceInput;
+      result$data['withinDistanceInput'] = l$withinDistanceInput?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_StreetSortInput<Input_StreetSortInput> get copyWith =>
+      CopyWith_Input_StreetSortInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_StreetSortInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$order = order;
+    final lOther$order = other.order;
+    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
+      return false;
+    }
+    if (l$order != lOther$order) {
+      return false;
+    }
+    final l$field = field;
+    final lOther$field = other.field;
+    if (l$field != lOther$field) {
+      return false;
+    }
+    final l$withinPolygonInput = withinPolygonInput;
+    final lOther$withinPolygonInput = other.withinPolygonInput;
+    if (_$data.containsKey('withinPolygonInput') !=
+        other._$data.containsKey('withinPolygonInput')) {
+      return false;
+    }
+    if (l$withinPolygonInput != lOther$withinPolygonInput) {
+      return false;
+    }
+    final l$withinDistanceInput = withinDistanceInput;
+    final lOther$withinDistanceInput = other.withinDistanceInput;
+    if (_$data.containsKey('withinDistanceInput') !=
+        other._$data.containsKey('withinDistanceInput')) {
+      return false;
+    }
+    if (l$withinDistanceInput != lOther$withinDistanceInput) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$order = order;
+    final l$field = field;
+    final l$withinPolygonInput = withinPolygonInput;
+    final l$withinDistanceInput = withinDistanceInput;
+    return Object.hashAll([
+      _$data.containsKey('order') ? l$order : const {},
+      l$field,
+      _$data.containsKey('withinPolygonInput')
+          ? l$withinPolygonInput
+          : const {},
+      _$data.containsKey('withinDistanceInput')
+          ? l$withinDistanceInput
+          : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_StreetSortInput<TRes> {
+  factory CopyWith_Input_StreetSortInput(
+    Input_StreetSortInput instance,
+    TRes Function(Input_StreetSortInput) then,
+  ) = _CopyWithImpl_Input_StreetSortInput;
+
+  factory CopyWith_Input_StreetSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_StreetSortInput;
+
+  TRes call({
+    Enum_SortOrder? order,
+    Enum_StreetSortField? field,
+    Input_StreetWithinPolygonFieldInput? withinPolygonInput,
+    Input_StreetWithinDistanceFieldInput? withinDistanceInput,
+  });
+  CopyWith_Input_StreetWithinPolygonFieldInput<TRes> get withinPolygonInput;
+  CopyWith_Input_StreetWithinDistanceFieldInput<TRes> get withinDistanceInput;
+}
+
+class _CopyWithImpl_Input_StreetSortInput<TRes>
+    implements CopyWith_Input_StreetSortInput<TRes> {
+  _CopyWithImpl_Input_StreetSortInput(this._instance, this._then);
+
+  final Input_StreetSortInput _instance;
+
+  final TRes Function(Input_StreetSortInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? order = _undefined,
+    Object? field = _undefined,
+    Object? withinPolygonInput = _undefined,
+    Object? withinDistanceInput = _undefined,
+  }) => _then(
+    Input_StreetSortInput._({
+      ..._instance._$data,
+      if (order != _undefined) 'order': (order as Enum_SortOrder?),
+      if (field != _undefined && field != null)
+        'field': (field as Enum_StreetSortField),
+      if (withinPolygonInput != _undefined)
+        'withinPolygonInput':
+            (withinPolygonInput as Input_StreetWithinPolygonFieldInput?),
+      if (withinDistanceInput != _undefined)
+        'withinDistanceInput':
+            (withinDistanceInput as Input_StreetWithinDistanceFieldInput?),
+    }),
+  );
+
+  CopyWith_Input_StreetWithinPolygonFieldInput<TRes> get withinPolygonInput {
+    final local$withinPolygonInput = _instance.withinPolygonInput;
+    return local$withinPolygonInput == null
+        ? CopyWith_Input_StreetWithinPolygonFieldInput.stub(_then(_instance))
+        : CopyWith_Input_StreetWithinPolygonFieldInput(
+            local$withinPolygonInput,
+            (e) => call(withinPolygonInput: e),
+          );
+  }
+
+  CopyWith_Input_StreetWithinDistanceFieldInput<TRes> get withinDistanceInput {
+    final local$withinDistanceInput = _instance.withinDistanceInput;
+    return local$withinDistanceInput == null
+        ? CopyWith_Input_StreetWithinDistanceFieldInput.stub(_then(_instance))
+        : CopyWith_Input_StreetWithinDistanceFieldInput(
+            local$withinDistanceInput,
+            (e) => call(withinDistanceInput: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_StreetSortInput<TRes>
+    implements CopyWith_Input_StreetSortInput<TRes> {
+  _CopyWithStubImpl_Input_StreetSortInput(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_SortOrder? order,
+    Enum_StreetSortField? field,
+    Input_StreetWithinPolygonFieldInput? withinPolygonInput,
+    Input_StreetWithinDistanceFieldInput? withinDistanceInput,
+  }) => _res;
+
+  CopyWith_Input_StreetWithinPolygonFieldInput<TRes> get withinPolygonInput =>
+      CopyWith_Input_StreetWithinPolygonFieldInput.stub(_res);
+
+  CopyWith_Input_StreetWithinDistanceFieldInput<TRes> get withinDistanceInput =>
+      CopyWith_Input_StreetWithinDistanceFieldInput.stub(_res);
+}
+
+class Input_UpdateStoreInput {
+  factory Input_UpdateStoreInput({
+    String? name,
+    String? adminFamilyId,
+    int? color,
+    Input_AddressInput? address,
+  }) => Input_UpdateStoreInput._({
+    if (name != null) r'name': name,
+    if (adminFamilyId != null) r'adminFamilyId': adminFamilyId,
+    if (color != null) r'color': color,
+    if (address != null) r'address': address,
+  });
+
+  Input_UpdateStoreInput._(this._$data);
+
+  factory Input_UpdateStoreInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = (l$name as String?);
+    }
+    if (data.containsKey('adminFamilyId')) {
+      final l$adminFamilyId = data['adminFamilyId'];
+      result$data['adminFamilyId'] = (l$adminFamilyId as String?);
+    }
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = (l$color as int?);
+    }
+    if (data.containsKey('address')) {
+      final l$address = data['address'];
+      result$data['address'] = l$address == null
+          ? null
+          : Input_AddressInput.fromJson((l$address as Map<String, dynamic>));
+    }
+    return Input_UpdateStoreInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  String? get name => (_$data['name'] as String?);
+
+  String? get adminFamilyId => (_$data['adminFamilyId'] as String?);
+
+  int? get color => (_$data['color'] as int?);
+
+  Input_AddressInput? get address => (_$data['address'] as Input_AddressInput?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name;
+    }
+    if (_$data.containsKey('adminFamilyId')) {
+      final l$adminFamilyId = adminFamilyId;
+      result$data['adminFamilyId'] = l$adminFamilyId;
+    }
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color;
+    }
+    if (_$data.containsKey('address')) {
+      final l$address = address;
+      result$data['address'] = l$address?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_UpdateStoreInput<Input_UpdateStoreInput> get copyWith =>
+      CopyWith_Input_UpdateStoreInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_UpdateStoreInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$adminFamilyId = adminFamilyId;
+    final lOther$adminFamilyId = other.adminFamilyId;
+    if (_$data.containsKey('adminFamilyId') !=
+        other._$data.containsKey('adminFamilyId')) {
+      return false;
+    }
+    if (l$adminFamilyId != lOther$adminFamilyId) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$address = address;
+    final lOther$address = other.address;
+    if (_$data.containsKey('address') != other._$data.containsKey('address')) {
+      return false;
+    }
+    if (l$address != lOther$address) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$name = name;
+    final l$adminFamilyId = adminFamilyId;
+    final l$color = color;
+    final l$address = address;
+    return Object.hashAll([
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('adminFamilyId') ? l$adminFamilyId : const {},
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('address') ? l$address : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_UpdateStoreInput<TRes> {
+  factory CopyWith_Input_UpdateStoreInput(
+    Input_UpdateStoreInput instance,
+    TRes Function(Input_UpdateStoreInput) then,
+  ) = _CopyWithImpl_Input_UpdateStoreInput;
+
+  factory CopyWith_Input_UpdateStoreInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_UpdateStoreInput;
+
+  TRes call({
+    String? name,
+    String? adminFamilyId,
+    int? color,
+    Input_AddressInput? address,
+  });
+  CopyWith_Input_AddressInput<TRes> get address;
 }

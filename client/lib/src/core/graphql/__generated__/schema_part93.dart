@@ -1,1068 +1,2712 @@
 // Part 93 of the schema
 part of "schema.graphql.dart";
 
-String toJson_Enum_UserPermissionSortField(Enum_UserPermissionSortField e) {
-  switch (e) {
-    case Enum_UserPermissionSortField.UID:
-      return r'UID';
-    case Enum_UserPermissionSortField.PERMISSION:
-      return r'PERMISSION';
-    case Enum_UserPermissionSortField.$unknown:
-      return r'$unknown';
+class _CopyWithImpl_Input_HobbyFilterColor<TRes>
+    implements CopyWith_Input_HobbyFilterColor<TRes> {
+  _CopyWithImpl_Input_HobbyFilterColor(this._instance, this._then);
+
+  final Input_HobbyFilterColor _instance;
+
+  final TRes Function(Input_HobbyFilterColor) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_HobbyFilterColor._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as int?),
+      if (notEq != _undefined) 'notEq': (notEq as int?),
+      if ($in != _undefined) 'in': ($in as List<int?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as int?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as int?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as int?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as int?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as int?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as int?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_HobbyFilterColor<TRes>
+    implements CopyWith_Input_HobbyFilterColor<TRes> {
+  _CopyWithStubImpl_Input_HobbyFilterColor(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    int? eq,
+    int? notEq,
+    List<int?>? $in,
+    int? lessThan,
+    int? greaterThan,
+    int? lessThanOrEqual,
+    int? greaterThanOrEqual,
+    int? isDistinctFrom,
+    int? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_HobbyFilterName {
+  factory Input_HobbyFilterName({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => Input_HobbyFilterName._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (contains != null) r'contains': contains,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
+    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
+    if (like != null) r'like': like,
+    if (ilike != null) r'ilike': ilike,
+  });
+
+  Input_HobbyFilterName._(this._$data);
+
+  factory Input_HobbyFilterName.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('contains')) {
+      final l$contains = data['contains'];
+      result$data['contains'] = (l$contains as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    if (data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = data['stringEndsWith'];
+      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
+    }
+    if (data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = data['stringStartsWith'];
+      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
+    }
+    if (data.containsKey('like')) {
+      final l$like = data['like'];
+      result$data['like'] = (l$like as String?);
+    }
+    if (data.containsKey('ilike')) {
+      final l$ilike = data['ilike'];
+      result$data['ilike'] = (l$ilike as String?);
+    }
+    return Input_HobbyFilterName._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get contains => (_$data['contains'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
+
+  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
+
+  String? get like => (_$data['like'] as String?);
+
+  String? get ilike => (_$data['ilike'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('contains')) {
+      final l$contains = contains;
+      result$data['contains'] = l$contains;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    if (_$data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = stringEndsWith;
+      result$data['stringEndsWith'] = l$stringEndsWith;
+    }
+    if (_$data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = stringStartsWith;
+      result$data['stringStartsWith'] = l$stringStartsWith;
+    }
+    if (_$data.containsKey('like')) {
+      final l$like = like;
+      result$data['like'] = l$like;
+    }
+    if (_$data.containsKey('ilike')) {
+      final l$ilike = ilike;
+      result$data['ilike'] = l$ilike;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_HobbyFilterName<Input_HobbyFilterName> get copyWith =>
+      CopyWith_Input_HobbyFilterName(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HobbyFilterName || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$contains = contains;
+    final lOther$contains = other.contains;
+    if (_$data.containsKey('contains') !=
+        other._$data.containsKey('contains')) {
+      return false;
+    }
+    if (l$contains != lOther$contains) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    final l$stringEndsWith = stringEndsWith;
+    final lOther$stringEndsWith = other.stringEndsWith;
+    if (_$data.containsKey('stringEndsWith') !=
+        other._$data.containsKey('stringEndsWith')) {
+      return false;
+    }
+    if (l$stringEndsWith != lOther$stringEndsWith) {
+      return false;
+    }
+    final l$stringStartsWith = stringStartsWith;
+    final lOther$stringStartsWith = other.stringStartsWith;
+    if (_$data.containsKey('stringStartsWith') !=
+        other._$data.containsKey('stringStartsWith')) {
+      return false;
+    }
+    if (l$stringStartsWith != lOther$stringStartsWith) {
+      return false;
+    }
+    final l$like = like;
+    final lOther$like = other.like;
+    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
+      return false;
+    }
+    if (l$like != lOther$like) {
+      return false;
+    }
+    final l$ilike = ilike;
+    final lOther$ilike = other.ilike;
+    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
+      return false;
+    }
+    if (l$ilike != lOther$ilike) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$contains = contains;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final l$stringEndsWith = stringEndsWith;
+    final l$stringStartsWith = stringStartsWith;
+    final l$like = like;
+    final l$ilike = ilike;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('contains') ? l$contains : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
+      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
+      _$data.containsKey('like') ? l$like : const {},
+      _$data.containsKey('ilike') ? l$ilike : const {},
+    ]);
   }
 }
 
-Enum_UserPermissionSortField fromJson_Enum_UserPermissionSortField(
-  String value,
-) {
-  switch (value) {
-    case r'UID':
-      return Enum_UserPermissionSortField.UID;
-    case r'PERMISSION':
-      return Enum_UserPermissionSortField.PERMISSION;
-    default:
-      return Enum_UserPermissionSortField.$unknown;
+abstract class CopyWith_Input_HobbyFilterName<TRes> {
+  factory CopyWith_Input_HobbyFilterName(
+    Input_HobbyFilterName instance,
+    TRes Function(Input_HobbyFilterName) then,
+  ) = _CopyWithImpl_Input_HobbyFilterName;
+
+  factory CopyWith_Input_HobbyFilterName.stub(TRes res) =
+      _CopyWithStubImpl_Input_HobbyFilterName;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  });
+}
+
+class _CopyWithImpl_Input_HobbyFilterName<TRes>
+    implements CopyWith_Input_HobbyFilterName<TRes> {
+  _CopyWithImpl_Input_HobbyFilterName(this._instance, this._then);
+
+  final Input_HobbyFilterName _instance;
+
+  final TRes Function(Input_HobbyFilterName) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
+  }) => _then(
+    Input_HobbyFilterName._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_HobbyFilterName<TRes>
+    implements CopyWith_Input_HobbyFilterName<TRes> {
+  _CopyWithStubImpl_Input_HobbyFilterName(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_HobbyFilterId {
+  factory Input_HobbyFilterId({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_HobbyFilterId._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_HobbyFilterId._(this._$data);
+
+  factory Input_HobbyFilterId.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    return Input_HobbyFilterId._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_HobbyFilterId<Input_HobbyFilterId> get copyWith =>
+      CopyWith_Input_HobbyFilterId(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HobbyFilterId || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
   }
 }
 
-enum Enum_UserSortField {
-  UID,
-  NAME,
-  EMAIL,
-  PHOTO_UPDATED_AT,
-  BLURHASH,
-  AUTH_ID,
-  USER_TYPE,
-  CURRENT_USER_CAN_MANAGE_THIS_USER,
-  LAST_EDIT,
-  LAST_EDIT_USER_NAME,
-  PERSON_NAME,
-  $unknown;
+abstract class CopyWith_Input_HobbyFilterId<TRes> {
+  factory CopyWith_Input_HobbyFilterId(
+    Input_HobbyFilterId instance,
+    TRes Function(Input_HobbyFilterId) then,
+  ) = _CopyWithImpl_Input_HobbyFilterId;
 
-  factory Enum_UserSortField.fromJson(String value) =>
-      fromJson_Enum_UserSortField(value);
+  factory CopyWith_Input_HobbyFilterId.stub(TRes res) =
+      _CopyWithStubImpl_Input_HobbyFilterId;
 
-  String toJson() => toJson_Enum_UserSortField(this);
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  });
 }
 
-String toJson_Enum_UserSortField(Enum_UserSortField e) {
-  switch (e) {
-    case Enum_UserSortField.UID:
-      return r'UID';
-    case Enum_UserSortField.NAME:
-      return r'NAME';
-    case Enum_UserSortField.EMAIL:
-      return r'EMAIL';
-    case Enum_UserSortField.PHOTO_UPDATED_AT:
-      return r'PHOTO_UPDATED_AT';
-    case Enum_UserSortField.BLURHASH:
-      return r'BLURHASH';
-    case Enum_UserSortField.AUTH_ID:
-      return r'AUTH_ID';
-    case Enum_UserSortField.USER_TYPE:
-      return r'USER_TYPE';
-    case Enum_UserSortField.CURRENT_USER_CAN_MANAGE_THIS_USER:
-      return r'CURRENT_USER_CAN_MANAGE_THIS_USER';
-    case Enum_UserSortField.LAST_EDIT:
-      return r'LAST_EDIT';
-    case Enum_UserSortField.LAST_EDIT_USER_NAME:
-      return r'LAST_EDIT_USER_NAME';
-    case Enum_UserSortField.PERSON_NAME:
-      return r'PERSON_NAME';
-    case Enum_UserSortField.$unknown:
-      return r'$unknown';
+class _CopyWithImpl_Input_HobbyFilterId<TRes>
+    implements CopyWith_Input_HobbyFilterId<TRes> {
+  _CopyWithImpl_Input_HobbyFilterId(this._instance, this._then);
+
+  final Input_HobbyFilterId _instance;
+
+  final TRes Function(Input_HobbyFilterId) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_HobbyFilterId._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_HobbyFilterId<TRes>
+    implements CopyWith_Input_HobbyFilterId<TRes> {
+  _CopyWithStubImpl_Input_HobbyFilterId(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_HobbyFilterInput {
+  factory Input_HobbyFilterInput({
+    List<Input_HobbyFilterInput>? and,
+    List<Input_HobbyFilterInput>? or,
+    List<Input_HobbyFilterInput>? not,
+    Input_HobbyFilterId? id,
+    Input_HobbyFilterName? name,
+    Input_HobbyFilterColor? color,
+  }) => Input_HobbyFilterInput._({
+    if (and != null) r'and': and,
+    if (or != null) r'or': or,
+    if (not != null) r'not': not,
+    if (id != null) r'id': id,
+    if (name != null) r'name': name,
+    if (color != null) r'color': color,
+  });
+
+  Input_HobbyFilterInput._(this._$data);
+
+  factory Input_HobbyFilterInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('and')) {
+      final l$and = data['and'];
+      result$data['and'] = (l$and as List<dynamic>?)
+          ?.map(
+            (e) => Input_HobbyFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('or')) {
+      final l$or = data['or'];
+      result$data['or'] = (l$or as List<dynamic>?)
+          ?.map(
+            (e) => Input_HobbyFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('not')) {
+      final l$not = data['not'];
+      result$data['not'] = (l$not as List<dynamic>?)
+          ?.map(
+            (e) => Input_HobbyFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('id')) {
+      final l$id = data['id'];
+      result$data['id'] = l$id == null
+          ? null
+          : Input_HobbyFilterId.fromJson((l$id as Map<String, dynamic>));
+    }
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = l$name == null
+          ? null
+          : Input_HobbyFilterName.fromJson((l$name as Map<String, dynamic>));
+    }
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : Input_HobbyFilterColor.fromJson((l$color as Map<String, dynamic>));
+    }
+    return Input_HobbyFilterInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  List<Input_HobbyFilterInput>? get and =>
+      (_$data['and'] as List<Input_HobbyFilterInput>?);
+
+  List<Input_HobbyFilterInput>? get or =>
+      (_$data['or'] as List<Input_HobbyFilterInput>?);
+
+  List<Input_HobbyFilterInput>? get not =>
+      (_$data['not'] as List<Input_HobbyFilterInput>?);
+
+  Input_HobbyFilterId? get id => (_$data['id'] as Input_HobbyFilterId?);
+
+  Input_HobbyFilterName? get name => (_$data['name'] as Input_HobbyFilterName?);
+
+  Input_HobbyFilterColor? get color =>
+      (_$data['color'] as Input_HobbyFilterColor?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('and')) {
+      final l$and = and;
+      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('or')) {
+      final l$or = or;
+      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('not')) {
+      final l$not = not;
+      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('id')) {
+      final l$id = id;
+      result$data['id'] = l$id?.toJson();
+    }
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name?.toJson();
+    }
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_HobbyFilterInput<Input_HobbyFilterInput> get copyWith =>
+      CopyWith_Input_HobbyFilterInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HobbyFilterInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$and = and;
+    final lOther$and = other.and;
+    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
+      return false;
+    }
+    if (l$and != null && lOther$and != null) {
+      if (l$and.length != lOther$and.length) {
+        return false;
+      }
+      for (int i = 0; i < l$and.length; i++) {
+        final l$and$entry = l$and[i];
+        final lOther$and$entry = lOther$and[i];
+        if (l$and$entry != lOther$and$entry) {
+          return false;
+        }
+      }
+    } else if (l$and != lOther$and) {
+      return false;
+    }
+    final l$or = or;
+    final lOther$or = other.or;
+    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
+      return false;
+    }
+    if (l$or != null && lOther$or != null) {
+      if (l$or.length != lOther$or.length) {
+        return false;
+      }
+      for (int i = 0; i < l$or.length; i++) {
+        final l$or$entry = l$or[i];
+        final lOther$or$entry = lOther$or[i];
+        if (l$or$entry != lOther$or$entry) {
+          return false;
+        }
+      }
+    } else if (l$or != lOther$or) {
+      return false;
+    }
+    final l$not = not;
+    final lOther$not = other.not;
+    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
+      return false;
+    }
+    if (l$not != null && lOther$not != null) {
+      if (l$not.length != lOther$not.length) {
+        return false;
+      }
+      for (int i = 0; i < l$not.length; i++) {
+        final l$not$entry = l$not[i];
+        final lOther$not$entry = lOther$not[i];
+        if (l$not$entry != lOther$not$entry) {
+          return false;
+        }
+      }
+    } else if (l$not != lOther$not) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
+      return false;
+    }
+    if (l$id != lOther$id) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$and = and;
+    final l$or = or;
+    final l$not = not;
+    final l$id = id;
+    final l$name = name;
+    final l$color = color;
+    return Object.hashAll([
+      _$data.containsKey('and')
+          ? l$and == null
+                ? null
+                : Object.hashAll(l$and.map((v) => v))
+          : const {},
+      _$data.containsKey('or')
+          ? l$or == null
+                ? null
+                : Object.hashAll(l$or.map((v) => v))
+          : const {},
+      _$data.containsKey('not')
+          ? l$not == null
+                ? null
+                : Object.hashAll(l$not.map((v) => v))
+          : const {},
+      _$data.containsKey('id') ? l$id : const {},
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('color') ? l$color : const {},
+    ]);
   }
 }
 
-Enum_UserSortField fromJson_Enum_UserSortField(String value) {
-  switch (value) {
-    case r'UID':
-      return Enum_UserSortField.UID;
-    case r'NAME':
-      return Enum_UserSortField.NAME;
-    case r'EMAIL':
-      return Enum_UserSortField.EMAIL;
-    case r'PHOTO_UPDATED_AT':
-      return Enum_UserSortField.PHOTO_UPDATED_AT;
-    case r'BLURHASH':
-      return Enum_UserSortField.BLURHASH;
-    case r'AUTH_ID':
-      return Enum_UserSortField.AUTH_ID;
-    case r'USER_TYPE':
-      return Enum_UserSortField.USER_TYPE;
-    case r'CURRENT_USER_CAN_MANAGE_THIS_USER':
-      return Enum_UserSortField.CURRENT_USER_CAN_MANAGE_THIS_USER;
-    case r'LAST_EDIT':
-      return Enum_UserSortField.LAST_EDIT;
-    case r'LAST_EDIT_USER_NAME':
-      return Enum_UserSortField.LAST_EDIT_USER_NAME;
-    case r'PERSON_NAME':
-      return Enum_UserSortField.PERSON_NAME;
-    default:
-      return Enum_UserSortField.$unknown;
+abstract class CopyWith_Input_HobbyFilterInput<TRes> {
+  factory CopyWith_Input_HobbyFilterInput(
+    Input_HobbyFilterInput instance,
+    TRes Function(Input_HobbyFilterInput) then,
+  ) = _CopyWithImpl_Input_HobbyFilterInput;
+
+  factory CopyWith_Input_HobbyFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_HobbyFilterInput;
+
+  TRes call({
+    List<Input_HobbyFilterInput>? and,
+    List<Input_HobbyFilterInput>? or,
+    List<Input_HobbyFilterInput>? not,
+    Input_HobbyFilterId? id,
+    Input_HobbyFilterName? name,
+    Input_HobbyFilterColor? color,
+  });
+  TRes and(
+    Iterable<Input_HobbyFilterInput>? Function(
+      Iterable<CopyWith_Input_HobbyFilterInput<Input_HobbyFilterInput>>?,
+    )
+    _fn,
+  );
+  TRes or(
+    Iterable<Input_HobbyFilterInput>? Function(
+      Iterable<CopyWith_Input_HobbyFilterInput<Input_HobbyFilterInput>>?,
+    )
+    _fn,
+  );
+  TRes not(
+    Iterable<Input_HobbyFilterInput>? Function(
+      Iterable<CopyWith_Input_HobbyFilterInput<Input_HobbyFilterInput>>?,
+    )
+    _fn,
+  );
+  CopyWith_Input_HobbyFilterId<TRes> get id;
+  CopyWith_Input_HobbyFilterName<TRes> get name;
+  CopyWith_Input_HobbyFilterColor<TRes> get color;
+}
+
+class _CopyWithImpl_Input_HobbyFilterInput<TRes>
+    implements CopyWith_Input_HobbyFilterInput<TRes> {
+  _CopyWithImpl_Input_HobbyFilterInput(this._instance, this._then);
+
+  final Input_HobbyFilterInput _instance;
+
+  final TRes Function(Input_HobbyFilterInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? and = _undefined,
+    Object? or = _undefined,
+    Object? not = _undefined,
+    Object? id = _undefined,
+    Object? name = _undefined,
+    Object? color = _undefined,
+  }) => _then(
+    Input_HobbyFilterInput._({
+      ..._instance._$data,
+      if (and != _undefined) 'and': (and as List<Input_HobbyFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_HobbyFilterInput>?),
+      if (not != _undefined) 'not': (not as List<Input_HobbyFilterInput>?),
+      if (id != _undefined) 'id': (id as Input_HobbyFilterId?),
+      if (name != _undefined) 'name': (name as Input_HobbyFilterName?),
+      if (color != _undefined) 'color': (color as Input_HobbyFilterColor?),
+    }),
+  );
+
+  TRes and(
+    Iterable<Input_HobbyFilterInput>? Function(
+      Iterable<CopyWith_Input_HobbyFilterInput<Input_HobbyFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    and: _fn(
+      _instance.and?.map((e) => CopyWith_Input_HobbyFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  TRes or(
+    Iterable<Input_HobbyFilterInput>? Function(
+      Iterable<CopyWith_Input_HobbyFilterInput<Input_HobbyFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    or: _fn(
+      _instance.or?.map((e) => CopyWith_Input_HobbyFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  TRes not(
+    Iterable<Input_HobbyFilterInput>? Function(
+      Iterable<CopyWith_Input_HobbyFilterInput<Input_HobbyFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    not: _fn(
+      _instance.not?.map((e) => CopyWith_Input_HobbyFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  CopyWith_Input_HobbyFilterId<TRes> get id {
+    final local$id = _instance.id;
+    return local$id == null
+        ? CopyWith_Input_HobbyFilterId.stub(_then(_instance))
+        : CopyWith_Input_HobbyFilterId(local$id, (e) => call(id: e));
+  }
+
+  CopyWith_Input_HobbyFilterName<TRes> get name {
+    final local$name = _instance.name;
+    return local$name == null
+        ? CopyWith_Input_HobbyFilterName.stub(_then(_instance))
+        : CopyWith_Input_HobbyFilterName(local$name, (e) => call(name: e));
+  }
+
+  CopyWith_Input_HobbyFilterColor<TRes> get color {
+    final local$color = _instance.color;
+    return local$color == null
+        ? CopyWith_Input_HobbyFilterColor.stub(_then(_instance))
+        : CopyWith_Input_HobbyFilterColor(local$color, (e) => call(color: e));
   }
 }
 
-enum Enum_ScopeGrantSortField {
-  PERMISSION_ID,
-  UID,
-  ADMIN_ON_SERVICE,
-  SERVICE_GENDER,
-  SERVICE_STUDY_YEAR,
-  SERVICE_ALLOW_EDIT,
-  SERVICE_ADMIN_ON_USERS,
-  ADMIN_ON_GROUP,
-  GROUP_ALLOW_EDIT,
-  GROUP_ADMIN_ON_USERS,
-  ADMIN_ON_AREA,
-  AREA_ALLOW_EDIT,
-  AREA_ADMIN_ON_USERS,
-  SERVICE_WRITE_RELATED_FAMILIES,
-  GROUP_WRITE_RELATED_FAMILIES,
-  AREA_ALLOW_EXPORT,
-  SERVICE_ALLOW_EXPORT,
-  GROUP_ALLOW_EXPORT,
-  SERVICE_ALLOW_RECORD_ATTENDANCE,
-  SERVICE_ALLOW_RECORD_SERVANTS_ATTENDANCE,
-  GROUP_ALLOW_RECORD_ATTENDANCE,
-  GROUP_ALLOW_RECORD_SERVANTS_ATTENDANCE,
-  $unknown;
+class _CopyWithStubImpl_Input_HobbyFilterInput<TRes>
+    implements CopyWith_Input_HobbyFilterInput<TRes> {
+  _CopyWithStubImpl_Input_HobbyFilterInput(this._res);
 
-  factory Enum_ScopeGrantSortField.fromJson(String value) =>
-      fromJson_Enum_ScopeGrantSortField(value);
+  TRes _res;
 
-  String toJson() => toJson_Enum_ScopeGrantSortField(this);
+  call({
+    List<Input_HobbyFilterInput>? and,
+    List<Input_HobbyFilterInput>? or,
+    List<Input_HobbyFilterInput>? not,
+    Input_HobbyFilterId? id,
+    Input_HobbyFilterName? name,
+    Input_HobbyFilterColor? color,
+  }) => _res;
+
+  and(_fn) => _res;
+
+  or(_fn) => _res;
+
+  not(_fn) => _res;
+
+  CopyWith_Input_HobbyFilterId<TRes> get id =>
+      CopyWith_Input_HobbyFilterId.stub(_res);
+
+  CopyWith_Input_HobbyFilterName<TRes> get name =>
+      CopyWith_Input_HobbyFilterName.stub(_res);
+
+  CopyWith_Input_HobbyFilterColor<TRes> get color =>
+      CopyWith_Input_HobbyFilterColor.stub(_res);
 }
 
-String toJson_Enum_ScopeGrantSortField(Enum_ScopeGrantSortField e) {
-  switch (e) {
-    case Enum_ScopeGrantSortField.PERMISSION_ID:
-      return r'PERMISSION_ID';
-    case Enum_ScopeGrantSortField.UID:
-      return r'UID';
-    case Enum_ScopeGrantSortField.ADMIN_ON_SERVICE:
-      return r'ADMIN_ON_SERVICE';
-    case Enum_ScopeGrantSortField.SERVICE_GENDER:
-      return r'SERVICE_GENDER';
-    case Enum_ScopeGrantSortField.SERVICE_STUDY_YEAR:
-      return r'SERVICE_STUDY_YEAR';
-    case Enum_ScopeGrantSortField.SERVICE_ALLOW_EDIT:
-      return r'SERVICE_ALLOW_EDIT';
-    case Enum_ScopeGrantSortField.SERVICE_ADMIN_ON_USERS:
-      return r'SERVICE_ADMIN_ON_USERS';
-    case Enum_ScopeGrantSortField.ADMIN_ON_GROUP:
-      return r'ADMIN_ON_GROUP';
-    case Enum_ScopeGrantSortField.GROUP_ALLOW_EDIT:
-      return r'GROUP_ALLOW_EDIT';
-    case Enum_ScopeGrantSortField.GROUP_ADMIN_ON_USERS:
-      return r'GROUP_ADMIN_ON_USERS';
-    case Enum_ScopeGrantSortField.ADMIN_ON_AREA:
-      return r'ADMIN_ON_AREA';
-    case Enum_ScopeGrantSortField.AREA_ALLOW_EDIT:
-      return r'AREA_ALLOW_EDIT';
-    case Enum_ScopeGrantSortField.AREA_ADMIN_ON_USERS:
-      return r'AREA_ADMIN_ON_USERS';
-    case Enum_ScopeGrantSortField.SERVICE_WRITE_RELATED_FAMILIES:
-      return r'SERVICE_WRITE_RELATED_FAMILIES';
-    case Enum_ScopeGrantSortField.GROUP_WRITE_RELATED_FAMILIES:
-      return r'GROUP_WRITE_RELATED_FAMILIES';
-    case Enum_ScopeGrantSortField.AREA_ALLOW_EXPORT:
-      return r'AREA_ALLOW_EXPORT';
-    case Enum_ScopeGrantSortField.SERVICE_ALLOW_EXPORT:
-      return r'SERVICE_ALLOW_EXPORT';
-    case Enum_ScopeGrantSortField.GROUP_ALLOW_EXPORT:
-      return r'GROUP_ALLOW_EXPORT';
-    case Enum_ScopeGrantSortField.SERVICE_ALLOW_RECORD_ATTENDANCE:
-      return r'SERVICE_ALLOW_RECORD_ATTENDANCE';
-    case Enum_ScopeGrantSortField.SERVICE_ALLOW_RECORD_SERVANTS_ATTENDANCE:
-      return r'SERVICE_ALLOW_RECORD_SERVANTS_ATTENDANCE';
-    case Enum_ScopeGrantSortField.GROUP_ALLOW_RECORD_ATTENDANCE:
-      return r'GROUP_ALLOW_RECORD_ATTENDANCE';
-    case Enum_ScopeGrantSortField.GROUP_ALLOW_RECORD_SERVANTS_ATTENDANCE:
-      return r'GROUP_ALLOW_RECORD_SERVANTS_ATTENDANCE';
-    case Enum_ScopeGrantSortField.$unknown:
-      return r'$unknown';
+class Input_HobbySortInput {
+  factory Input_HobbySortInput({
+    Enum_SortOrder? order,
+    required Enum_HobbySortField field,
+  }) => Input_HobbySortInput._({
+    if (order != null) r'order': order,
+    r'field': field,
+  });
+
+  Input_HobbySortInput._(this._$data);
+
+  factory Input_HobbySortInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('order')) {
+      final l$order = data['order'];
+      result$data['order'] = l$order == null
+          ? null
+          : fromJson_Enum_SortOrder((l$order as String));
+    }
+    final l$field = data['field'];
+    result$data['field'] = fromJson_Enum_HobbySortField((l$field as String));
+    return Input_HobbySortInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
+
+  Enum_HobbySortField get field => (_$data['field'] as Enum_HobbySortField);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('order')) {
+      final l$order = order;
+      result$data['order'] = l$order == null
+          ? null
+          : toJson_Enum_SortOrder(l$order);
+    }
+    final l$field = field;
+    result$data['field'] = toJson_Enum_HobbySortField(l$field);
+    return result$data;
+  }
+
+  CopyWith_Input_HobbySortInput<Input_HobbySortInput> get copyWith =>
+      CopyWith_Input_HobbySortInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HobbySortInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$order = order;
+    final lOther$order = other.order;
+    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
+      return false;
+    }
+    if (l$order != lOther$order) {
+      return false;
+    }
+    final l$field = field;
+    final lOther$field = other.field;
+    if (l$field != lOther$field) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$order = order;
+    final l$field = field;
+    return Object.hashAll([
+      _$data.containsKey('order') ? l$order : const {},
+      l$field,
+    ]);
   }
 }
 
-Enum_ScopeGrantSortField fromJson_Enum_ScopeGrantSortField(String value) {
-  switch (value) {
-    case r'PERMISSION_ID':
-      return Enum_ScopeGrantSortField.PERMISSION_ID;
-    case r'UID':
-      return Enum_ScopeGrantSortField.UID;
-    case r'ADMIN_ON_SERVICE':
-      return Enum_ScopeGrantSortField.ADMIN_ON_SERVICE;
-    case r'SERVICE_GENDER':
-      return Enum_ScopeGrantSortField.SERVICE_GENDER;
-    case r'SERVICE_STUDY_YEAR':
-      return Enum_ScopeGrantSortField.SERVICE_STUDY_YEAR;
-    case r'SERVICE_ALLOW_EDIT':
-      return Enum_ScopeGrantSortField.SERVICE_ALLOW_EDIT;
-    case r'SERVICE_ADMIN_ON_USERS':
-      return Enum_ScopeGrantSortField.SERVICE_ADMIN_ON_USERS;
-    case r'ADMIN_ON_GROUP':
-      return Enum_ScopeGrantSortField.ADMIN_ON_GROUP;
-    case r'GROUP_ALLOW_EDIT':
-      return Enum_ScopeGrantSortField.GROUP_ALLOW_EDIT;
-    case r'GROUP_ADMIN_ON_USERS':
-      return Enum_ScopeGrantSortField.GROUP_ADMIN_ON_USERS;
-    case r'ADMIN_ON_AREA':
-      return Enum_ScopeGrantSortField.ADMIN_ON_AREA;
-    case r'AREA_ALLOW_EDIT':
-      return Enum_ScopeGrantSortField.AREA_ALLOW_EDIT;
-    case r'AREA_ADMIN_ON_USERS':
-      return Enum_ScopeGrantSortField.AREA_ADMIN_ON_USERS;
-    case r'SERVICE_WRITE_RELATED_FAMILIES':
-      return Enum_ScopeGrantSortField.SERVICE_WRITE_RELATED_FAMILIES;
-    case r'GROUP_WRITE_RELATED_FAMILIES':
-      return Enum_ScopeGrantSortField.GROUP_WRITE_RELATED_FAMILIES;
-    case r'AREA_ALLOW_EXPORT':
-      return Enum_ScopeGrantSortField.AREA_ALLOW_EXPORT;
-    case r'SERVICE_ALLOW_EXPORT':
-      return Enum_ScopeGrantSortField.SERVICE_ALLOW_EXPORT;
-    case r'GROUP_ALLOW_EXPORT':
-      return Enum_ScopeGrantSortField.GROUP_ALLOW_EXPORT;
-    case r'SERVICE_ALLOW_RECORD_ATTENDANCE':
-      return Enum_ScopeGrantSortField.SERVICE_ALLOW_RECORD_ATTENDANCE;
-    case r'SERVICE_ALLOW_RECORD_SERVANTS_ATTENDANCE':
-      return Enum_ScopeGrantSortField.SERVICE_ALLOW_RECORD_SERVANTS_ATTENDANCE;
-    case r'GROUP_ALLOW_RECORD_ATTENDANCE':
-      return Enum_ScopeGrantSortField.GROUP_ALLOW_RECORD_ATTENDANCE;
-    case r'GROUP_ALLOW_RECORD_SERVANTS_ATTENDANCE':
-      return Enum_ScopeGrantSortField.GROUP_ALLOW_RECORD_SERVANTS_ATTENDANCE;
-    default:
-      return Enum_ScopeGrantSortField.$unknown;
+abstract class CopyWith_Input_HobbySortInput<TRes> {
+  factory CopyWith_Input_HobbySortInput(
+    Input_HobbySortInput instance,
+    TRes Function(Input_HobbySortInput) then,
+  ) = _CopyWithImpl_Input_HobbySortInput;
+
+  factory CopyWith_Input_HobbySortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_HobbySortInput;
+
+  TRes call({Enum_SortOrder? order, Enum_HobbySortField? field});
+}
+
+class _CopyWithImpl_Input_HobbySortInput<TRes>
+    implements CopyWith_Input_HobbySortInput<TRes> {
+  _CopyWithImpl_Input_HobbySortInput(this._instance, this._then);
+
+  final Input_HobbySortInput _instance;
+
+  final TRes Function(Input_HobbySortInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
+    Input_HobbySortInput._({
+      ..._instance._$data,
+      if (order != _undefined) 'order': (order as Enum_SortOrder?),
+      if (field != _undefined && field != null)
+        'field': (field as Enum_HobbySortField),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_HobbySortInput<TRes>
+    implements CopyWith_Input_HobbySortInput<TRes> {
+  _CopyWithStubImpl_Input_HobbySortInput(this._res);
+
+  TRes _res;
+
+  call({Enum_SortOrder? order, Enum_HobbySortField? field}) => _res;
+}
+
+class Input_CreateFatherInput {
+  factory Input_CreateFatherInput({required String name, String? churchId}) =>
+      Input_CreateFatherInput._({
+        r'name': name,
+        if (churchId != null) r'churchId': churchId,
+      });
+
+  Input_CreateFatherInput._(this._$data);
+
+  factory Input_CreateFatherInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    final l$name = data['name'];
+    result$data['name'] = (l$name as String);
+    if (data.containsKey('churchId')) {
+      final l$churchId = data['churchId'];
+      result$data['churchId'] = (l$churchId as String?);
+    }
+    return Input_CreateFatherInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  String get name => (_$data['name'] as String);
+
+  String? get churchId => (_$data['churchId'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    final l$name = name;
+    result$data['name'] = l$name;
+    if (_$data.containsKey('churchId')) {
+      final l$churchId = churchId;
+      result$data['churchId'] = l$churchId;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_CreateFatherInput<Input_CreateFatherInput> get copyWith =>
+      CopyWith_Input_CreateFatherInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_CreateFatherInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$churchId = churchId;
+    final lOther$churchId = other.churchId;
+    if (_$data.containsKey('churchId') !=
+        other._$data.containsKey('churchId')) {
+      return false;
+    }
+    if (l$churchId != lOther$churchId) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$name = name;
+    final l$churchId = churchId;
+    return Object.hashAll([
+      l$name,
+      _$data.containsKey('churchId') ? l$churchId : const {},
+    ]);
   }
 }
 
-enum Enum_DeviceTokenSortField {
-  UID,
-  TOKEN,
-  CREATED_AT,
-  $unknown;
+abstract class CopyWith_Input_CreateFatherInput<TRes> {
+  factory CopyWith_Input_CreateFatherInput(
+    Input_CreateFatherInput instance,
+    TRes Function(Input_CreateFatherInput) then,
+  ) = _CopyWithImpl_Input_CreateFatherInput;
 
-  factory Enum_DeviceTokenSortField.fromJson(String value) =>
-      fromJson_Enum_DeviceTokenSortField(value);
+  factory CopyWith_Input_CreateFatherInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_CreateFatherInput;
 
-  String toJson() => toJson_Enum_DeviceTokenSortField(this);
+  TRes call({String? name, String? churchId});
 }
 
-String toJson_Enum_DeviceTokenSortField(Enum_DeviceTokenSortField e) {
-  switch (e) {
-    case Enum_DeviceTokenSortField.UID:
-      return r'UID';
-    case Enum_DeviceTokenSortField.TOKEN:
-      return r'TOKEN';
-    case Enum_DeviceTokenSortField.CREATED_AT:
-      return r'CREATED_AT';
-    case Enum_DeviceTokenSortField.$unknown:
-      return r'$unknown';
+class _CopyWithImpl_Input_CreateFatherInput<TRes>
+    implements CopyWith_Input_CreateFatherInput<TRes> {
+  _CopyWithImpl_Input_CreateFatherInput(this._instance, this._then);
+
+  final Input_CreateFatherInput _instance;
+
+  final TRes Function(Input_CreateFatherInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? name = _undefined, Object? churchId = _undefined}) =>
+      _then(
+        Input_CreateFatherInput._({
+          ..._instance._$data,
+          if (name != _undefined && name != null) 'name': (name as String),
+          if (churchId != _undefined) 'churchId': (churchId as String?),
+        }),
+      );
+}
+
+class _CopyWithStubImpl_Input_CreateFatherInput<TRes>
+    implements CopyWith_Input_CreateFatherInput<TRes> {
+  _CopyWithStubImpl_Input_CreateFatherInput(this._res);
+
+  TRes _res;
+
+  call({String? name, String? churchId}) => _res;
+}
+
+class Input_FatherFilterIsHidden {
+  factory Input_FatherFilterIsHidden({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => Input_FatherFilterIsHidden._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_FatherFilterIsHidden._(this._$data);
+
+  factory Input_FatherFilterIsHidden.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as bool?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as bool?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as bool))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as bool?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as bool?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
+    }
+    return Input_FatherFilterIsHidden._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  bool? get eq => (_$data['eq'] as bool?);
+
+  bool? get notEq => (_$data['notEq'] as bool?);
+
+  List<bool>? get $in => (_$data['in'] as List<bool>?);
+
+  bool? get lessThan => (_$data['lessThan'] as bool?);
+
+  bool? get greaterThan => (_$data['greaterThan'] as bool?);
+
+  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
+
+  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
+
+  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
+
+  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_FatherFilterIsHidden<Input_FatherFilterIsHidden>
+  get copyWith => CopyWith_Input_FatherFilterIsHidden(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_FatherFilterIsHidden ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
   }
 }
 
-Enum_DeviceTokenSortField fromJson_Enum_DeviceTokenSortField(String value) {
-  switch (value) {
-    case r'UID':
-      return Enum_DeviceTokenSortField.UID;
-    case r'TOKEN':
-      return Enum_DeviceTokenSortField.TOKEN;
-    case r'CREATED_AT':
-      return Enum_DeviceTokenSortField.CREATED_AT;
-    default:
-      return Enum_DeviceTokenSortField.$unknown;
+abstract class CopyWith_Input_FatherFilterIsHidden<TRes> {
+  factory CopyWith_Input_FatherFilterIsHidden(
+    Input_FatherFilterIsHidden instance,
+    TRes Function(Input_FatherFilterIsHidden) then,
+  ) = _CopyWithImpl_Input_FatherFilterIsHidden;
+
+  factory CopyWith_Input_FatherFilterIsHidden.stub(TRes res) =
+      _CopyWithStubImpl_Input_FatherFilterIsHidden;
+
+  TRes call({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_FatherFilterIsHidden<TRes>
+    implements CopyWith_Input_FatherFilterIsHidden<TRes> {
+  _CopyWithImpl_Input_FatherFilterIsHidden(this._instance, this._then);
+
+  final Input_FatherFilterIsHidden _instance;
+
+  final TRes Function(Input_FatherFilterIsHidden) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_FatherFilterIsHidden._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as bool?),
+      if (notEq != _undefined) 'notEq': (notEq as bool?),
+      if ($in != _undefined) 'in': ($in as List<bool>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as bool?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as bool?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_FatherFilterIsHidden<TRes>
+    implements CopyWith_Input_FatherFilterIsHidden<TRes> {
+  _CopyWithStubImpl_Input_FatherFilterIsHidden(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_FatherFilterChurchId {
+  factory Input_FatherFilterChurchId({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_FatherFilterChurchId._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_FatherFilterChurchId._(this._$data);
+
+  factory Input_FatherFilterChurchId.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String?))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    return Input_FatherFilterChurchId._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String?>? get $in => (_$data['in'] as List<String?>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_FatherFilterChurchId<Input_FatherFilterChurchId>
+  get copyWith => CopyWith_Input_FatherFilterChurchId(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_FatherFilterChurchId ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
   }
 }
 
-enum Enum_UniversitySortField {
-  ID,
-  NAME,
-  $unknown;
+abstract class CopyWith_Input_FatherFilterChurchId<TRes> {
+  factory CopyWith_Input_FatherFilterChurchId(
+    Input_FatherFilterChurchId instance,
+    TRes Function(Input_FatherFilterChurchId) then,
+  ) = _CopyWithImpl_Input_FatherFilterChurchId;
 
-  factory Enum_UniversitySortField.fromJson(String value) =>
-      fromJson_Enum_UniversitySortField(value);
+  factory CopyWith_Input_FatherFilterChurchId.stub(TRes res) =
+      _CopyWithStubImpl_Input_FatherFilterChurchId;
 
-  String toJson() => toJson_Enum_UniversitySortField(this);
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  });
 }
 
-String toJson_Enum_UniversitySortField(Enum_UniversitySortField e) {
-  switch (e) {
-    case Enum_UniversitySortField.ID:
-      return r'ID';
-    case Enum_UniversitySortField.NAME:
-      return r'NAME';
-    case Enum_UniversitySortField.$unknown:
-      return r'$unknown';
+class _CopyWithImpl_Input_FatherFilterChurchId<TRes>
+    implements CopyWith_Input_FatherFilterChurchId<TRes> {
+  _CopyWithImpl_Input_FatherFilterChurchId(this._instance, this._then);
+
+  final Input_FatherFilterChurchId _instance;
+
+  final TRes Function(Input_FatherFilterChurchId) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_FatherFilterChurchId._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_FatherFilterChurchId<TRes>
+    implements CopyWith_Input_FatherFilterChurchId<TRes> {
+  _CopyWithStubImpl_Input_FatherFilterChurchId(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_FatherFilterName {
+  factory Input_FatherFilterName({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => Input_FatherFilterName._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (contains != null) r'contains': contains,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
+    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
+    if (like != null) r'like': like,
+    if (ilike != null) r'ilike': ilike,
+  });
+
+  Input_FatherFilterName._(this._$data);
+
+  factory Input_FatherFilterName.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('contains')) {
+      final l$contains = data['contains'];
+      result$data['contains'] = (l$contains as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    if (data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = data['stringEndsWith'];
+      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
+    }
+    if (data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = data['stringStartsWith'];
+      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
+    }
+    if (data.containsKey('like')) {
+      final l$like = data['like'];
+      result$data['like'] = (l$like as String?);
+    }
+    if (data.containsKey('ilike')) {
+      final l$ilike = data['ilike'];
+      result$data['ilike'] = (l$ilike as String?);
+    }
+    return Input_FatherFilterName._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get contains => (_$data['contains'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
+
+  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
+
+  String? get like => (_$data['like'] as String?);
+
+  String? get ilike => (_$data['ilike'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('contains')) {
+      final l$contains = contains;
+      result$data['contains'] = l$contains;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    if (_$data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = stringEndsWith;
+      result$data['stringEndsWith'] = l$stringEndsWith;
+    }
+    if (_$data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = stringStartsWith;
+      result$data['stringStartsWith'] = l$stringStartsWith;
+    }
+    if (_$data.containsKey('like')) {
+      final l$like = like;
+      result$data['like'] = l$like;
+    }
+    if (_$data.containsKey('ilike')) {
+      final l$ilike = ilike;
+      result$data['ilike'] = l$ilike;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_FatherFilterName<Input_FatherFilterName> get copyWith =>
+      CopyWith_Input_FatherFilterName(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_FatherFilterName || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$contains = contains;
+    final lOther$contains = other.contains;
+    if (_$data.containsKey('contains') !=
+        other._$data.containsKey('contains')) {
+      return false;
+    }
+    if (l$contains != lOther$contains) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    final l$stringEndsWith = stringEndsWith;
+    final lOther$stringEndsWith = other.stringEndsWith;
+    if (_$data.containsKey('stringEndsWith') !=
+        other._$data.containsKey('stringEndsWith')) {
+      return false;
+    }
+    if (l$stringEndsWith != lOther$stringEndsWith) {
+      return false;
+    }
+    final l$stringStartsWith = stringStartsWith;
+    final lOther$stringStartsWith = other.stringStartsWith;
+    if (_$data.containsKey('stringStartsWith') !=
+        other._$data.containsKey('stringStartsWith')) {
+      return false;
+    }
+    if (l$stringStartsWith != lOther$stringStartsWith) {
+      return false;
+    }
+    final l$like = like;
+    final lOther$like = other.like;
+    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
+      return false;
+    }
+    if (l$like != lOther$like) {
+      return false;
+    }
+    final l$ilike = ilike;
+    final lOther$ilike = other.ilike;
+    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
+      return false;
+    }
+    if (l$ilike != lOther$ilike) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$contains = contains;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final l$stringEndsWith = stringEndsWith;
+    final l$stringStartsWith = stringStartsWith;
+    final l$like = like;
+    final l$ilike = ilike;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('contains') ? l$contains : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
+      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
+      _$data.containsKey('like') ? l$like : const {},
+      _$data.containsKey('ilike') ? l$ilike : const {},
+    ]);
   }
 }
-
-Enum_UniversitySortField fromJson_Enum_UniversitySortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_UniversitySortField.ID;
-    case r'NAME':
-      return Enum_UniversitySortField.NAME;
-    default:
-      return Enum_UniversitySortField.$unknown;
-  }
-}
-
-enum Enum_TagSortField {
-  ID,
-  NAME,
-  COLOR,
-  $unknown;
-
-  factory Enum_TagSortField.fromJson(String value) =>
-      fromJson_Enum_TagSortField(value);
-
-  String toJson() => toJson_Enum_TagSortField(this);
-}
-
-String toJson_Enum_TagSortField(Enum_TagSortField e) {
-  switch (e) {
-    case Enum_TagSortField.ID:
-      return r'ID';
-    case Enum_TagSortField.NAME:
-      return r'NAME';
-    case Enum_TagSortField.COLOR:
-      return r'COLOR';
-    case Enum_TagSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_TagSortField fromJson_Enum_TagSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_TagSortField.ID;
-    case r'NAME':
-      return Enum_TagSortField.NAME;
-    case r'COLOR':
-      return Enum_TagSortField.COLOR;
-    default:
-      return Enum_TagSortField.$unknown;
-  }
-}
-
-enum Enum_StudyYearSortField {
-  NAME,
-  ORDER,
-  $unknown;
-
-  factory Enum_StudyYearSortField.fromJson(String value) =>
-      fromJson_Enum_StudyYearSortField(value);
-
-  String toJson() => toJson_Enum_StudyYearSortField(this);
-}
-
-String toJson_Enum_StudyYearSortField(Enum_StudyYearSortField e) {
-  switch (e) {
-    case Enum_StudyYearSortField.NAME:
-      return r'NAME';
-    case Enum_StudyYearSortField.ORDER:
-      return r'ORDER';
-    case Enum_StudyYearSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_StudyYearSortField fromJson_Enum_StudyYearSortField(String value) {
-  switch (value) {
-    case r'NAME':
-      return Enum_StudyYearSortField.NAME;
-    case r'ORDER':
-      return Enum_StudyYearSortField.ORDER;
-    default:
-      return Enum_StudyYearSortField.$unknown;
-  }
-}
-
-enum Enum_ShammasLevelSortField {
-  ID,
-  NAME,
-  ORDER,
-  $unknown;
-
-  factory Enum_ShammasLevelSortField.fromJson(String value) =>
-      fromJson_Enum_ShammasLevelSortField(value);
-
-  String toJson() => toJson_Enum_ShammasLevelSortField(this);
-}
-
-String toJson_Enum_ShammasLevelSortField(Enum_ShammasLevelSortField e) {
-  switch (e) {
-    case Enum_ShammasLevelSortField.ID:
-      return r'ID';
-    case Enum_ShammasLevelSortField.NAME:
-      return r'NAME';
-    case Enum_ShammasLevelSortField.ORDER:
-      return r'ORDER';
-    case Enum_ShammasLevelSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_ShammasLevelSortField fromJson_Enum_ShammasLevelSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_ShammasLevelSortField.ID;
-    case r'NAME':
-      return Enum_ShammasLevelSortField.NAME;
-    case r'ORDER':
-      return Enum_ShammasLevelSortField.ORDER;
-    default:
-      return Enum_ShammasLevelSortField.$unknown;
-  }
-}
-
-enum Enum_SchoolSortField {
-  ID,
-  NAME,
-  $unknown;
-
-  factory Enum_SchoolSortField.fromJson(String value) =>
-      fromJson_Enum_SchoolSortField(value);
-
-  String toJson() => toJson_Enum_SchoolSortField(this);
-}
-
-String toJson_Enum_SchoolSortField(Enum_SchoolSortField e) {
-  switch (e) {
-    case Enum_SchoolSortField.ID:
-      return r'ID';
-    case Enum_SchoolSortField.NAME:
-      return r'NAME';
-    case Enum_SchoolSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_SchoolSortField fromJson_Enum_SchoolSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_SchoolSortField.ID;
-    case r'NAME':
-      return Enum_SchoolSortField.NAME;
-    default:
-      return Enum_SchoolSortField.$unknown;
-  }
-}
-
-enum Enum_QualificationSortField {
-  ID,
-  NAME,
-  $unknown;
-
-  factory Enum_QualificationSortField.fromJson(String value) =>
-      fromJson_Enum_QualificationSortField(value);
-
-  String toJson() => toJson_Enum_QualificationSortField(this);
-}
-
-String toJson_Enum_QualificationSortField(Enum_QualificationSortField e) {
-  switch (e) {
-    case Enum_QualificationSortField.ID:
-      return r'ID';
-    case Enum_QualificationSortField.NAME:
-      return r'NAME';
-    case Enum_QualificationSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_QualificationSortField fromJson_Enum_QualificationSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_QualificationSortField.ID;
-    case r'NAME':
-      return Enum_QualificationSortField.NAME;
-    default:
-      return Enum_QualificationSortField.$unknown;
-  }
-}
-
-enum Enum_PersonTypeSortField {
-  ID,
-  NAME,
-  ORDER,
-  IS_FAMILY_ADMIN,
-  IS_HIDDEN,
-  $unknown;
-
-  factory Enum_PersonTypeSortField.fromJson(String value) =>
-      fromJson_Enum_PersonTypeSortField(value);
-
-  String toJson() => toJson_Enum_PersonTypeSortField(this);
-}
-
-String toJson_Enum_PersonTypeSortField(Enum_PersonTypeSortField e) {
-  switch (e) {
-    case Enum_PersonTypeSortField.ID:
-      return r'ID';
-    case Enum_PersonTypeSortField.NAME:
-      return r'NAME';
-    case Enum_PersonTypeSortField.ORDER:
-      return r'ORDER';
-    case Enum_PersonTypeSortField.IS_FAMILY_ADMIN:
-      return r'IS_FAMILY_ADMIN';
-    case Enum_PersonTypeSortField.IS_HIDDEN:
-      return r'IS_HIDDEN';
-    case Enum_PersonTypeSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_PersonTypeSortField fromJson_Enum_PersonTypeSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_PersonTypeSortField.ID;
-    case r'NAME':
-      return Enum_PersonTypeSortField.NAME;
-    case r'ORDER':
-      return Enum_PersonTypeSortField.ORDER;
-    case r'IS_FAMILY_ADMIN':
-      return Enum_PersonTypeSortField.IS_FAMILY_ADMIN;
-    case r'IS_HIDDEN':
-      return Enum_PersonTypeSortField.IS_HIDDEN;
-    default:
-      return Enum_PersonTypeSortField.$unknown;
-  }
-}
-
-enum Enum_PersonStateSortField {
-  ID,
-  NAME,
-  COLOR,
-  $unknown;
-
-  factory Enum_PersonStateSortField.fromJson(String value) =>
-      fromJson_Enum_PersonStateSortField(value);
-
-  String toJson() => toJson_Enum_PersonStateSortField(this);
-}
-
-String toJson_Enum_PersonStateSortField(Enum_PersonStateSortField e) {
-  switch (e) {
-    case Enum_PersonStateSortField.ID:
-      return r'ID';
-    case Enum_PersonStateSortField.NAME:
-      return r'NAME';
-    case Enum_PersonStateSortField.COLOR:
-      return r'COLOR';
-    case Enum_PersonStateSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_PersonStateSortField fromJson_Enum_PersonStateSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_PersonStateSortField.ID;
-    case r'NAME':
-      return Enum_PersonStateSortField.NAME;
-    case r'COLOR':
-      return Enum_PersonStateSortField.COLOR;
-    default:
-      return Enum_PersonStateSortField.$unknown;
-  }
-}
-
-enum Enum_JobSortField {
-  ID,
-  NAME,
-  $unknown;
-
-  factory Enum_JobSortField.fromJson(String value) =>
-      fromJson_Enum_JobSortField(value);
-
-  String toJson() => toJson_Enum_JobSortField(this);
-}
-
-String toJson_Enum_JobSortField(Enum_JobSortField e) {
-  switch (e) {
-    case Enum_JobSortField.ID:
-      return r'ID';
-    case Enum_JobSortField.NAME:
-      return r'NAME';
-    case Enum_JobSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_JobSortField fromJson_Enum_JobSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_JobSortField.ID;
-    case r'NAME':
-      return Enum_JobSortField.NAME;
-    default:
-      return Enum_JobSortField.$unknown;
-  }
-}
-
-enum Enum_HobbySortField {
-  ID,
-  NAME,
-  COLOR,
-  $unknown;
-
-  factory Enum_HobbySortField.fromJson(String value) =>
-      fromJson_Enum_HobbySortField(value);
-
-  String toJson() => toJson_Enum_HobbySortField(this);
-}
-
-String toJson_Enum_HobbySortField(Enum_HobbySortField e) {
-  switch (e) {
-    case Enum_HobbySortField.ID:
-      return r'ID';
-    case Enum_HobbySortField.NAME:
-      return r'NAME';
-    case Enum_HobbySortField.COLOR:
-      return r'COLOR';
-    case Enum_HobbySortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_HobbySortField fromJson_Enum_HobbySortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_HobbySortField.ID;
-    case r'NAME':
-      return Enum_HobbySortField.NAME;
-    case r'COLOR':
-      return Enum_HobbySortField.COLOR;
-    default:
-      return Enum_HobbySortField.$unknown;
-  }
-}
-
-enum Enum_FatherSortField {
-  ID,
-  NAME,
-  CHURCH_ID,
-  IS_HIDDEN,
-  $unknown;
-
-  factory Enum_FatherSortField.fromJson(String value) =>
-      fromJson_Enum_FatherSortField(value);
-
-  String toJson() => toJson_Enum_FatherSortField(this);
-}
-
-String toJson_Enum_FatherSortField(Enum_FatherSortField e) {
-  switch (e) {
-    case Enum_FatherSortField.ID:
-      return r'ID';
-    case Enum_FatherSortField.NAME:
-      return r'NAME';
-    case Enum_FatherSortField.CHURCH_ID:
-      return r'CHURCH_ID';
-    case Enum_FatherSortField.IS_HIDDEN:
-      return r'IS_HIDDEN';
-    case Enum_FatherSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_FatherSortField fromJson_Enum_FatherSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_FatherSortField.ID;
-    case r'NAME':
-      return Enum_FatherSortField.NAME;
-    case r'CHURCH_ID':
-      return Enum_FatherSortField.CHURCH_ID;
-    case r'IS_HIDDEN':
-      return Enum_FatherSortField.IS_HIDDEN;
-    default:
-      return Enum_FatherSortField.$unknown;
-  }
-}
-
-enum Enum_CollegeSortField {
-  ID,
-  NAME,
-  UNIVERSITY_ID,
-  $unknown;
-
-  factory Enum_CollegeSortField.fromJson(String value) =>
-      fromJson_Enum_CollegeSortField(value);
-
-  String toJson() => toJson_Enum_CollegeSortField(this);
-}
-
-String toJson_Enum_CollegeSortField(Enum_CollegeSortField e) {
-  switch (e) {
-    case Enum_CollegeSortField.ID:
-      return r'ID';
-    case Enum_CollegeSortField.NAME:
-      return r'NAME';
-    case Enum_CollegeSortField.UNIVERSITY_ID:
-      return r'UNIVERSITY_ID';
-    case Enum_CollegeSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_CollegeSortField fromJson_Enum_CollegeSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_CollegeSortField.ID;
-    case r'NAME':
-      return Enum_CollegeSortField.NAME;
-    case r'UNIVERSITY_ID':
-      return Enum_CollegeSortField.UNIVERSITY_ID;
-    default:
-      return Enum_CollegeSortField.$unknown;
-  }
-}
-
-enum Enum_ChurchSortField {
-  ID,
-  NAME,
-  IS_HIDDEN,
-  $unknown;
-
-  factory Enum_ChurchSortField.fromJson(String value) =>
-      fromJson_Enum_ChurchSortField(value);
-
-  String toJson() => toJson_Enum_ChurchSortField(this);
-}
-
-String toJson_Enum_ChurchSortField(Enum_ChurchSortField e) {
-  switch (e) {
-    case Enum_ChurchSortField.ID:
-      return r'ID';
-    case Enum_ChurchSortField.NAME:
-      return r'NAME';
-    case Enum_ChurchSortField.IS_HIDDEN:
-      return r'IS_HIDDEN';
-    case Enum_ChurchSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_ChurchSortField fromJson_Enum_ChurchSortField(String value) {
-  switch (value) {
-    case r'ID':
-      return Enum_ChurchSortField.ID;
-    case r'NAME':
-      return Enum_ChurchSortField.NAME;
-    case r'IS_HIDDEN':
-      return Enum_ChurchSortField.IS_HIDDEN;
-    default:
-      return Enum_ChurchSortField.$unknown;
-  }
-}
-
-enum Enum_DataCheckOverrideSortField {
-  FAMILY_ID,
-  IS_COMPLETE,
-  UPDATED_BY,
-  $unknown;
-
-  factory Enum_DataCheckOverrideSortField.fromJson(String value) =>
-      fromJson_Enum_DataCheckOverrideSortField(value);
-
-  String toJson() => toJson_Enum_DataCheckOverrideSortField(this);
-}
-
-String toJson_Enum_DataCheckOverrideSortField(
-  Enum_DataCheckOverrideSortField e,
-) {
-  switch (e) {
-    case Enum_DataCheckOverrideSortField.FAMILY_ID:
-      return r'FAMILY_ID';
-    case Enum_DataCheckOverrideSortField.IS_COMPLETE:
-      return r'IS_COMPLETE';
-    case Enum_DataCheckOverrideSortField.UPDATED_BY:
-      return r'UPDATED_BY';
-    case Enum_DataCheckOverrideSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_DataCheckOverrideSortField fromJson_Enum_DataCheckOverrideSortField(
-  String value,
-) {
-  switch (value) {
-    case r'FAMILY_ID':
-      return Enum_DataCheckOverrideSortField.FAMILY_ID;
-    case r'IS_COMPLETE':
-      return Enum_DataCheckOverrideSortField.IS_COMPLETE;
-    case r'UPDATED_BY':
-      return Enum_DataCheckOverrideSortField.UPDATED_BY;
-    default:
-      return Enum_DataCheckOverrideSortField.$unknown;
-  }
-}
-
-enum Enum_DataCheckSortField {
-  FAMILY_ID,
-  USER_OVERRIDE,
-  FAMILY_CHECK,
-  ADDRESS_CHECK,
-  COMPLETENESS_PERCENT,
-  IS_COMPLETE,
-  $unknown;
-
-  factory Enum_DataCheckSortField.fromJson(String value) =>
-      fromJson_Enum_DataCheckSortField(value);
-
-  String toJson() => toJson_Enum_DataCheckSortField(this);
-}
-
-String toJson_Enum_DataCheckSortField(Enum_DataCheckSortField e) {
-  switch (e) {
-    case Enum_DataCheckSortField.FAMILY_ID:
-      return r'FAMILY_ID';
-    case Enum_DataCheckSortField.USER_OVERRIDE:
-      return r'USER_OVERRIDE';
-    case Enum_DataCheckSortField.FAMILY_CHECK:
-      return r'FAMILY_CHECK';
-    case Enum_DataCheckSortField.ADDRESS_CHECK:
-      return r'ADDRESS_CHECK';
-    case Enum_DataCheckSortField.COMPLETENESS_PERCENT:
-      return r'COMPLETENESS_PERCENT';
-    case Enum_DataCheckSortField.IS_COMPLETE:
-      return r'IS_COMPLETE';
-    case Enum_DataCheckSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_DataCheckSortField fromJson_Enum_DataCheckSortField(String value) {
-  switch (value) {
-    case r'FAMILY_ID':
-      return Enum_DataCheckSortField.FAMILY_ID;
-    case r'USER_OVERRIDE':
-      return Enum_DataCheckSortField.USER_OVERRIDE;
-    case r'FAMILY_CHECK':
-      return Enum_DataCheckSortField.FAMILY_CHECK;
-    case r'ADDRESS_CHECK':
-      return Enum_DataCheckSortField.ADDRESS_CHECK;
-    case r'COMPLETENESS_PERCENT':
-      return Enum_DataCheckSortField.COMPLETENESS_PERCENT;
-    case r'IS_COMPLETE':
-      return Enum_DataCheckSortField.IS_COMPLETE;
-    default:
-      return Enum_DataCheckSortField.$unknown;
-  }
-}
-
-enum Enum_FingerprintSyncStatusSortField {
-  LAST_SYNCED_AT,
-  $unknown;
-
-  factory Enum_FingerprintSyncStatusSortField.fromJson(String value) =>
-      fromJson_Enum_FingerprintSyncStatusSortField(value);
-
-  String toJson() => toJson_Enum_FingerprintSyncStatusSortField(this);
-}
-
-String toJson_Enum_FingerprintSyncStatusSortField(
-  Enum_FingerprintSyncStatusSortField e,
-) {
-  switch (e) {
-    case Enum_FingerprintSyncStatusSortField.LAST_SYNCED_AT:
-      return r'LAST_SYNCED_AT';
-    case Enum_FingerprintSyncStatusSortField.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_FingerprintSyncStatusSortField
-fromJson_Enum_FingerprintSyncStatusSortField(String value) {
-  switch (value) {
-    case r'LAST_SYNCED_AT':
-      return Enum_FingerprintSyncStatusSortField.LAST_SYNCED_AT;
-    default:
-      return Enum_FingerprintSyncStatusSortField.$unknown;
-  }
-}
-
-enum Enum___TypeKind {
-  SCALAR,
-  OBJECT,
-  INTERFACE,
-  UNION,
-  ENUM,
-  INPUT_OBJECT,
-  LIST,
-  NON_NULL,
-  $unknown;
-
-  factory Enum___TypeKind.fromJson(String value) =>
-      fromJson_Enum___TypeKind(value);
-
-  String toJson() => toJson_Enum___TypeKind(this);
-}
-
-String toJson_Enum___TypeKind(Enum___TypeKind e) {
-  switch (e) {
-    case Enum___TypeKind.SCALAR:
-      return r'SCALAR';
-    case Enum___TypeKind.OBJECT:
-      return r'OBJECT';
-    case Enum___TypeKind.INTERFACE:
-      return r'INTERFACE';
-    case Enum___TypeKind.UNION:
-      return r'UNION';
-    case Enum___TypeKind.ENUM:
-      return r'ENUM';
-    case Enum___TypeKind.INPUT_OBJECT:
-      return r'INPUT_OBJECT';
-    case Enum___TypeKind.LIST:
-      return r'LIST';
-    case Enum___TypeKind.NON_NULL:
-      return r'NON_NULL';
-    case Enum___TypeKind.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum___TypeKind fromJson_Enum___TypeKind(String value) {
-  switch (value) {
-    case r'SCALAR':
-      return Enum___TypeKind.SCALAR;
-    case r'OBJECT':
-      return Enum___TypeKind.OBJECT;
-    case r'INTERFACE':
-      return Enum___TypeKind.INTERFACE;
-    case r'UNION':
-      return Enum___TypeKind.UNION;
-    case r'ENUM':
-      return Enum___TypeKind.ENUM;
-    case r'INPUT_OBJECT':
-      return Enum___TypeKind.INPUT_OBJECT;
-    case r'LIST':
-      return Enum___TypeKind.LIST;
-    case r'NON_NULL':
-      return Enum___TypeKind.NON_NULL;
-    default:
-      return Enum___TypeKind.$unknown;
-  }
-}
-
-enum Enum___DirectiveLocation {
-  QUERY,
-  MUTATION,
-  SUBSCRIPTION,
-  FIELD,
-  FRAGMENT_DEFINITION,
-  FRAGMENT_SPREAD,
-  INLINE_FRAGMENT,
-  VARIABLE_DEFINITION,
-  SCHEMA,
-  SCALAR,
-  OBJECT,
-  FIELD_DEFINITION,
-  ARGUMENT_DEFINITION,
-  INTERFACE,
-  UNION,
-  ENUM,
-  ENUM_VALUE,
-  INPUT_OBJECT,
-  INPUT_FIELD_DEFINITION,
-  $unknown;
-
-  factory Enum___DirectiveLocation.fromJson(String value) =>
-      fromJson_Enum___DirectiveLocation(value);
-
-  String toJson() => toJson_Enum___DirectiveLocation(this);
-}
-
-String toJson_Enum___DirectiveLocation(Enum___DirectiveLocation e) {
-  switch (e) {
-    case Enum___DirectiveLocation.QUERY:
-      return r'QUERY';
-    case Enum___DirectiveLocation.MUTATION:
-      return r'MUTATION';
-    case Enum___DirectiveLocation.SUBSCRIPTION:
-      return r'SUBSCRIPTION';
-    case Enum___DirectiveLocation.FIELD:
-      return r'FIELD';
-    case Enum___DirectiveLocation.FRAGMENT_DEFINITION:
-      return r'FRAGMENT_DEFINITION';
-    case Enum___DirectiveLocation.FRAGMENT_SPREAD:
-      return r'FRAGMENT_SPREAD';
-    case Enum___DirectiveLocation.INLINE_FRAGMENT:
-      return r'INLINE_FRAGMENT';
-    case Enum___DirectiveLocation.VARIABLE_DEFINITION:
-      return r'VARIABLE_DEFINITION';
-    case Enum___DirectiveLocation.SCHEMA:
-      return r'SCHEMA';
-    case Enum___DirectiveLocation.SCALAR:
-      return r'SCALAR';
-    case Enum___DirectiveLocation.OBJECT:
-      return r'OBJECT';
-    case Enum___DirectiveLocation.FIELD_DEFINITION:
-      return r'FIELD_DEFINITION';
-    case Enum___DirectiveLocation.ARGUMENT_DEFINITION:
-      return r'ARGUMENT_DEFINITION';
-    case Enum___DirectiveLocation.INTERFACE:
-      return r'INTERFACE';
-    case Enum___DirectiveLocation.UNION:
-      return r'UNION';
-    case Enum___DirectiveLocation.ENUM:
-      return r'ENUM';
-    case Enum___DirectiveLocation.ENUM_VALUE:
-      return r'ENUM_VALUE';
-    case Enum___DirectiveLocation.INPUT_OBJECT:
-      return r'INPUT_OBJECT';
-    case Enum___DirectiveLocation.INPUT_FIELD_DEFINITION:
-      return r'INPUT_FIELD_DEFINITION';
-    case Enum___DirectiveLocation.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum___DirectiveLocation fromJson_Enum___DirectiveLocation(String value) {
-  switch (value) {
-    case r'QUERY':
-      return Enum___DirectiveLocation.QUERY;
-    case r'MUTATION':
-      return Enum___DirectiveLocation.MUTATION;
-    case r'SUBSCRIPTION':
-      return Enum___DirectiveLocation.SUBSCRIPTION;
-    case r'FIELD':
-      return Enum___DirectiveLocation.FIELD;
-    case r'FRAGMENT_DEFINITION':
-      return Enum___DirectiveLocation.FRAGMENT_DEFINITION;
-    case r'FRAGMENT_SPREAD':
-      return Enum___DirectiveLocation.FRAGMENT_SPREAD;
-    case r'INLINE_FRAGMENT':
-      return Enum___DirectiveLocation.INLINE_FRAGMENT;
-    case r'VARIABLE_DEFINITION':
-      return Enum___DirectiveLocation.VARIABLE_DEFINITION;
-    case r'SCHEMA':
-      return Enum___DirectiveLocation.SCHEMA;
-    case r'SCALAR':
-      return Enum___DirectiveLocation.SCALAR;
-    case r'OBJECT':
-      return Enum___DirectiveLocation.OBJECT;
-    case r'FIELD_DEFINITION':
-      return Enum___DirectiveLocation.FIELD_DEFINITION;
-    case r'ARGUMENT_DEFINITION':
-      return Enum___DirectiveLocation.ARGUMENT_DEFINITION;
-    case r'INTERFACE':
-      return Enum___DirectiveLocation.INTERFACE;
-    case r'UNION':
-      return Enum___DirectiveLocation.UNION;
-    case r'ENUM':
-      return Enum___DirectiveLocation.ENUM;
-    case r'ENUM_VALUE':
-      return Enum___DirectiveLocation.ENUM_VALUE;
-    case r'INPUT_OBJECT':
-      return Enum___DirectiveLocation.INPUT_OBJECT;
-    case r'INPUT_FIELD_DEFINITION':
-      return Enum___DirectiveLocation.INPUT_FIELD_DEFINITION;
-    default:
-      return Enum___DirectiveLocation.$unknown;
-  }
-}
-
-const possibleTypesMap = <String, Set<String>>{};
