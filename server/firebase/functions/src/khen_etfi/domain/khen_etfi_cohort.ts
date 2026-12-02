@@ -8,7 +8,7 @@ import {
   groupCohortRef,
   serviceCohortRef,
 } from "./khen_etfi_ref";
-import { khenEtfiStudyYearOfRange } from "./khen_etfi_study_year";
+import { khenEtfiStudyYearOfSingleYearRange } from "./khen_etfi_study_year";
 
 export interface KhenEtfiCohortPayload {
   name: string;
@@ -50,7 +50,7 @@ export function serviceCohortOf(
       name: nameCutToCoreMaxLength(service.name),
       kind: "service",
       parent_ref: null,
-      study_year: khenEtfiStudyYearOfRange(
+      study_year: khenEtfiStudyYearOfSingleYearRange(
         service.studyYearFrom,
         service.studyYearTo,
       ),
@@ -83,7 +83,7 @@ export function classCohortOf(
       name: nameCutToCoreMaxLength(schoolClass.name),
       kind: "class",
       parent_ref: serviceCohortRef(schoolClass.serviceId),
-      study_year: khenEtfiStudyYearOfRange(
+      study_year: khenEtfiStudyYearOfSingleYearRange(
         schoolClass.studyYearFrom,
         schoolClass.studyYearTo,
       ),
