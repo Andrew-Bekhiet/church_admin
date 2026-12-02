@@ -22,7 +22,7 @@ export async function applyCoreEventOnce(
 
   if (!apply) return "ignored";
 
-  if (await isCoreEventRecorded(event.id)) return "already_applied";
+  if (await isCoreEventRecorded(event.id)) return "already_recorded";
 
   return apply(event, now);
 }

@@ -9,7 +9,8 @@ import { khenEtfiCoreEventsSecret } from "./secrets";
 
 const STATUS_BY_OUTCOME: Record<CoreEventOutcome, number> = {
   applied: 200,
-  already_applied: 200,
+  recorded: 200,
+  already_recorded: 200,
   ignored: 200,
   malformed: 400,
 };

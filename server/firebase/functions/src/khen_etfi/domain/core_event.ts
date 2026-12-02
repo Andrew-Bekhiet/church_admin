@@ -9,4 +9,4 @@ export const coreEvent = z.object({
   data: z.record(z.string(), z.unknown()),
 });
 
-export type CoreEventOutcome = "applied" | "already_applied" | "ignored" | "malformed";
+export type CoreEventOutcome = "applied" | "recorded" | "already_recorded" | "ignored" | "malformed";
