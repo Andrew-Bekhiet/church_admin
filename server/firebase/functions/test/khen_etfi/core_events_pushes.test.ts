@@ -175,10 +175,12 @@ describe("coreEvents for push.send", () => {
     const recipient = await seedRecipientWithTargets();
     const event = pushEventOf({ uids: [recipient.authId] });
     await receiveThenDeliver(event, fakeSend().send);
+    const repeatDelivery = fakeSend();
 
-    const status = await postSignedCoreEvent(event);
+    const status = await receiveThenDeliver(event, repeatDelivery.send);
 
     assert.equal(status, 200);
+    assert.deepEqual(repeatDelivery.sent, []);
     assert.equal((await storedCoreEventOf(event.id))?.applied, true);
   });
 
