@@ -93,7 +93,7 @@
   %{
     rule: "read",
     user: "unapproved/human:*",
-    kind: ["extra_in_ash", "count_differs"],
+    kind: ["extra_in_ash_own_person", "count_differs"],
     subject: [
       "persons",
       "contacts",

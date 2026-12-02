@@ -17,6 +17,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
   alias ChurchAdmin.Authz.{Actor, ActorLoader}
   alias ChurchAdmin.Dev.Parity.{Difference, Gate, Values}
   alias ChurchAdmin.Equivalence.Roots
+  alias ChurchAdmin.People.Person
 
   def run(argv) do
     {opts, _rest} =
@@ -84,7 +85,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
   defp compare(hasura, schema, uid, root, field_map) do
     user = user_label(uid)
     hasura_rows = hasura_rows(hasura, uid, root, field_map)
-    ash_rows = ash_rows(uid, root, field_map)
+    {ash_rows, own_person_keys} = ash_rows(uid, root, field_map)
 
     missing =
       for key <- Map.keys(hasura_rows) -- Map.keys(ash_rows),
@@ -92,7 +93,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
 
     extra =
       for key <- Map.keys(ash_rows) -- Map.keys(hasura_rows),
-          do: difference(root, user, "extra_in_ash", key)
+          do: difference(root, user, extra_kind(key, own_person_keys), key)
 
     both =
       for {key, hasura_row} <- hasura_rows,
@@ -124,6 +125,15 @@ defmodule ChurchAdmin.Parity.ReadParity do
       both |> Enum.map(fn {_key, {_, fields}, _ash} -> map_size(fields) end) |> Enum.sum()
 
     {{map_size(hasura_rows), field_values}, missing ++ extra ++ flags ++ values ++ counts}
+  end
+
+  # Decision 110 lets an unapproved user read their own person and the rows
+  # hung off it, so an entry can explain those without explaining another
+  # person's rows.
+  defp extra_kind(key, own_person_keys) do
+    if MapSet.member?(own_person_keys, key),
+      do: "extra_in_ash_own_person",
+      else: "extra_in_ash"
   end
 
   defp difference(root, user, kind, key, detail \\ ""),
@@ -465,6 +475,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
       end
     end)
     |> Map.new()
+    |> then(&{&1, MapSet.new()})
   end
 
   defp ash_rows(uid, root, field_map) do
@@ -474,14 +485,44 @@ defmodule ChurchAdmin.Parity.ReadParity do
     loadable =
       loadable_fields(root.resource, flag_attributes ++ Enum.map(field_map.values, &elem(&1, 1)))
 
-    root.resource
-    |> Ash.Query.load(loadable)
-    |> Ash.read!(actor: actor_for(uid), page: false)
-    |> Enum.filter(&of_via_table?(&1, root))
-    |> Map.new(fn row ->
-      {Enum.map_join(attributes, "|", &key_part(Map.fetch!(row, &1))),
-       ash_row_value(row, root, field_map)}
-    end)
+    records =
+      root.resource
+      |> Ash.Query.load(loadable)
+      |> Ash.read!(actor: actor_for(uid), page: false)
+      |> Enum.filter(&of_via_table?(&1, root))
+
+    key_of = fn row -> Enum.map_join(attributes, "|", &key_part(Map.fetch!(row, &1))) end
+    own_person_ids = own_person_ids(uid)
+
+    {Map.new(records, &{key_of.(&1), ash_row_value(&1, root, field_map)}),
+     for(
+       row <- records,
+       of_own_person?(row, root, own_person_ids),
+       into: MapSet.new(),
+       do: key_of.(row)
+     )}
+  end
+
+  defp own_person_ids(uid) when is_binary(uid) do
+    %{rows: rows} =
+      ChurchAdmin.Repo.query!("select id::text from persons where uid = $1", [
+        Ecto.UUID.dump!(uid)
+      ])
+
+    rows |> List.flatten() |> MapSet.new()
+  end
+
+  defp own_person_ids(_admin_or_anonymous), do: MapSet.new()
+
+  defp of_own_person?(row, root, own_person_ids) do
+    person_id =
+      cond do
+        root.resource == Person -> row.id
+        Map.get(row, :table) == "persons" -> Map.get(row, :record_id)
+        true -> Map.get(row, :person_id)
+      end
+
+    person_id != nil and MapSet.member?(own_person_ids, to_string(person_id))
   end
 
   defp loadable_fields(resource, names) do
