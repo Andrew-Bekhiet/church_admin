@@ -265,7 +265,9 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
             {%{auto_attendance_end_time: ~T[09:59:00], auto_attendance_start_time: ~T[11:00:00]},
              "meeting/auto-attendance-window-reversed"},
             {%{auto_communion_end_time: ~T[08:00:00]}, "meeting/auto-communion-window-reversed"},
-            {%{auto_communion_end_time: ~T[10:30:00]}, "meeting/auto-windows-overlap"}
+            {%{auto_communion_end_time: ~T[10:30:00]}, "meeting/auto-windows-overlap"},
+            {%{auto_attendance_weekday: 0}, "meeting/auto-attendance-weekday-out-of-range"},
+            {%{auto_attendance_weekday: 8}, "meeting/auto-attendance-weekday-out-of-range"}
           ] do
         schedule = Map.merge(@schedule, change)
 

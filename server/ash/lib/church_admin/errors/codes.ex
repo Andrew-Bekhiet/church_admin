@@ -29,6 +29,7 @@ defmodule ChurchAdmin.Errors.Codes do
     meeting/auto-attendance-incomplete meeting/auto-communion-incomplete
     meeting/auto-communion-without-attendance meeting/auto-attendance-window-reversed
     meeting/auto-communion-window-reversed meeting/auto-windows-overlap
+    meeting/auto-attendance-weekday-out-of-range
     street/area-required address/street-outside-area store/admin-family-or-address-required
     attendance/already-recorded attendance/meeting-not-found attendance/meeting-archived
     attendance/audience-mismatch attendance/not-a-servant-of-meeting attendance/not-in-meeting

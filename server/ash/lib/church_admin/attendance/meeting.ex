@@ -126,7 +126,9 @@ defmodule ChurchAdmin.Attendance.Meeting do
               "meetings_auto_communion_window_starts_before_it_ends_check" =>
                 Codes.meeting_auto_communion_window_reversed(),
               "meetings_auto_communion_and_attendance_windows_disjoint_check" =>
-                Codes.meeting_auto_windows_overlap()
+                Codes.meeting_auto_windows_overlap(),
+              "iso_weekday_between_monday_1_and_sunday_7_check" =>
+                Codes.meeting_auto_attendance_weekday_out_of_range()
             }},
            on: [:create, :update]
   end
