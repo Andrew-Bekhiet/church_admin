@@ -61,7 +61,9 @@ defmodule ChurchAdmin.Repo.DropHasuraEventTriggersTest do
 
     assert "notify_hasura_notify_study_year_roll_failure_INSERT" not in triggers_on_roll_runs()
     assert hasura_notify_functions() == ["kept_helper"]
-    assert %{rows: [[_]]} = Repo.query!("select to_regclass('hdb_catalog.event_log')")
+
+    assert %{rows: [[true]]} =
+             Repo.query!("select to_regclass('hdb_catalog.event_log') is not null")
   end
 
   test "does nothing on a database Hasura never touched", context do
