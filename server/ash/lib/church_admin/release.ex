@@ -33,6 +33,53 @@ defmodule ChurchAdmin.Release do
   end
 
   @doc """
+  Hands a database Hasura migrated (production before the flip) over to Ash,
+  then brings it up to date as `migrate/0` does.
+
+  Refuses, changing nothing, unless Hasura's migration state
+  (`hdb_catalog.hdb_version.cli_state`) lists exactly the baseline folders,
+  none of them dirty; otherwise records those versions in
+  `ash_schema_migrations`, so the baseline is never replayed onto the data.
+  Running it again on an adopted database only migrates.
+  """
+  @spec adopt_hasura_database() :: :ok | {:error, String.t()}
+  def adopt_hasura_database do
+    :ok = load_app()
+
+    {:ok, result, _apps} = Ecto.Migrator.with_repo(ChurchAdmin.Repo, &adopt_then_migrate/1)
+    result
+  end
+
+  @doc """
+  The versions to record as applied for a Hasura database whose migration
+  state maps each applied version to whether Hasura left it dirty: all of
+  them, when they are exactly `baseline_versions` and none is dirty.
+  """
+  @spec adoptable_versions(%{pos_integer() => boolean()}, [pos_integer()]) ::
+          {:ok, [pos_integer()]} | {:error, String.t()}
+  def adoptable_versions(hasura_state, baseline_versions) do
+    applied = hasura_state |> Map.keys() |> MapSet.new()
+    baseline = MapSet.new(baseline_versions)
+    dirty = for {version, true} <- hasura_state, do: version
+
+    cond do
+      dirty != [] ->
+        {:error, "Hasura left migrations dirty: #{join_sorted(dirty)}"}
+
+      not MapSet.subset?(baseline, applied) ->
+        {:error,
+         "baseline migrations missing from the database: #{join_sorted(MapSet.difference(baseline, applied))}"}
+
+      not MapSet.subset?(applied, baseline) ->
+        {:error,
+         "applied Hasura migrations not in the baseline: #{join_sorted(MapSet.difference(applied, baseline))}"}
+
+      true ->
+        {:ok, Enum.sort(baseline_versions)}
+    end
+  end
+
+  @doc """
   Whether the reference seed still has to be loaded, given the applied migration
   versions: no migration after the last baseline version is among them. The seed
   is `ON CONFLICT DO NOTHING`, so repeating it after an interrupted start is harmless.
@@ -62,6 +109,47 @@ defmodule ChurchAdmin.Release do
       {:error, {:already_loaded, :church_admin}} -> :ok
     end
   end
+
+  defp adopt_then_migrate(repo) do
+    baseline_versions = Enum.map(BaselineMigration.folders(), &BaselineMigration.version/1)
+
+    with {:ok, hasura_state} <- hasura_migration_state(repo),
+         {:ok, versions} <- adoptable_versions(hasura_state, baseline_versions) do
+      record_as_migrated(repo, versions)
+      migrate_loading_reference_seed_once(repo)
+      :ok
+    end
+  end
+
+  defp hasura_migration_state(repo) do
+    %{rows: [[present?]]} =
+      repo.query!("select to_regclass('hdb_catalog.hdb_version') is not null")
+
+    if present? do
+      %{rows: rows} =
+        repo.query!("""
+        select key::bigint, value::boolean
+        from hdb_catalog.hdb_version, jsonb_each(cli_state -> 'migrations' -> 'default')
+        """)
+
+      {:ok, Map.new(rows, fn [version, dirty?] -> {version, dirty?} end)}
+    else
+      {:error, "no Hasura migration state: hdb_catalog.hdb_version does not exist"}
+    end
+  end
+
+  defp record_as_migrated(repo, versions) do
+    _already_applied = Ecto.Migrator.migrated_versions(repo)
+    source = Keyword.get(repo.config(), :migration_source, "schema_migrations")
+
+    repo.query!(
+      ~s{insert into "#{source}" (version, inserted_at) select unnest($1::bigint[]), now() } <>
+        "on conflict (version) do nothing",
+      [versions]
+    )
+  end
+
+  defp join_sorted(versions), do: versions |> Enum.sort() |> Enum.join(", ")
 
   defp migrate_loading_reference_seed_once(repo) do
     if reference_seed_due?(Ecto.Migrator.migrated_versions(repo)) do

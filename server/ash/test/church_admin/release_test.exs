@@ -88,6 +88,53 @@ defmodule ChurchAdmin.ReleaseTest do
     assert {:ok, _} = Release.bootstrap_admin("admin@example.com", force?: true)
   end
 
+  describe "adoptable_versions/2" do
+    setup do
+      %{baseline: Enum.map(BaselineMigration.folders(), &BaselineMigration.version/1)}
+    end
+
+    test "a Hasura database that applied exactly the baseline folders is adopted", context do
+      state = Map.new(context.baseline, &{&1, false})
+
+      assert Release.adoptable_versions(state, context.baseline) == {:ok, context.baseline}
+    end
+
+    test "refuses a database Hasura left dirty", context do
+      [first | _] = context.baseline
+      state = context.baseline |> Map.new(&{&1, false}) |> Map.put(first, true)
+
+      assert {:error, message} = Release.adoptable_versions(state, context.baseline)
+      assert message =~ "dirty"
+      assert message =~ to_string(first)
+    end
+
+    test "refuses a database that has not applied every baseline folder", context do
+      last = List.last(context.baseline)
+      state = context.baseline |> List.delete(last) |> Map.new(&{&1, false})
+
+      assert {:error, message} = Release.adoptable_versions(state, context.baseline)
+      assert message =~ "missing"
+      assert message =~ to_string(last)
+    end
+
+    test "refuses a database with a Hasura migration the baseline does not have", context do
+      unknown = List.last(context.baseline) + 1
+      state = context.baseline |> Map.new(&{&1, false}) |> Map.put(unknown, false)
+
+      assert {:error, message} = Release.adoptable_versions(state, context.baseline)
+      assert message =~ "not in the baseline"
+      assert message =~ to_string(unknown)
+    end
+  end
+
+  test "adoption refuses a database Hasura never migrated and changes nothing" do
+    before = Ecto.Migrator.migrated_versions(ChurchAdmin.Repo)
+
+    assert {:error, message} = Release.adopt_hasura_database()
+    assert message =~ "hdb_catalog"
+    assert Ecto.Migrator.migrated_versions(ChurchAdmin.Repo) == before
+  end
+
   describe "reference_seed_due?/1" do
     setup do
       baseline_versions = Enum.map(BaselineMigration.folders(), &BaselineMigration.version/1)
