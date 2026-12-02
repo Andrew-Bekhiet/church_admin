@@ -19,6 +19,8 @@ defmodule ChurchAdmin.Authz.Activity.ActivityPolicyTest do
   alias ChurchAdmin.ActivityWorld
   alias ChurchAdmin.Authz.Actor
   alias ChurchAdmin.AuthzWorld
+  alias ChurchAdmin.Factory
+  alias ChurchAdmin.People.Person
 
   setup %{world: world}, do: {:ok, world: ActivityWorld.extend!(world)}
 
@@ -99,6 +101,18 @@ defmodule ChurchAdmin.Authz.Activity.ActivityPolicyTest do
     assert {:persons, :deleted} in readable(world, :service_open)
     assert {:persons, :deleted} in pointed_at(world, Confession, :service_open)
     assert {:persons, :deleted} in pointed_at(world, Visit, :service_open)
+  end
+
+  test "a person without calls is among the persons whose last call has no recorder",
+       %{world: world} do
+    without_calls = Factory.person!()
+
+    found =
+      Person
+      |> Ash.Query.filter_input(%{not: %{latest_call: %{user: %{uid: %{is_nil: false}}}}})
+      |> Ash.read!(actor: actor(world, :read_all), page: false)
+
+    assert without_calls.id in Enum.map(found, & &1.id)
   end
 
   test "an unapproved user's own user row is the only activity record it reads", %{world: world} do
