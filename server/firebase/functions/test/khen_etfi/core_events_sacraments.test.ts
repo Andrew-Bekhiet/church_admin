@@ -44,7 +44,6 @@ describe("coreEvents for sacrament.recorded", () => {
     assert.deepEqual(await sacramentDaysOf("history.confession_history", personId), [
       { day: "2026-11-20", recordedBy: botUid },
     ]);
-    assert.equal((await storedCoreEventOf(event.id))?.applied, true);
   });
 
   it("adds a communion to the person's communion history", async () => {

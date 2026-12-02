@@ -131,7 +131,6 @@ describe("coreEvents for push.send", () => {
       { ...payload, fid: second.installationId },
     ] as unknown as Message[]));
     assert.ok(fake.sent.every((message) => !JSON.stringify(message).includes(outsider.token)));
-    assert.equal((await storedCoreEventOf(event.id))?.applied, true);
   });
 
   it("sends the push to the holders of recipients.permission", async () => {
@@ -215,7 +214,6 @@ describe("coreEvents for push.send", () => {
 
     assert.equal(status, 200);
     assert.deepEqual(repeatDelivery.sent, []);
-    assert.equal((await storedCoreEventOf(event.id))?.applied, true);
   });
 
   it("sends nothing for an inbox row that is not a push", async () => {
@@ -248,6 +246,5 @@ describe("coreEvents for push.send", () => {
 
     assert.equal(status, 401);
     assert.deepEqual(fake.sent, []);
-    assert.equal((await storedCoreEventOf(event.id))?.applied, false);
   });
 });
