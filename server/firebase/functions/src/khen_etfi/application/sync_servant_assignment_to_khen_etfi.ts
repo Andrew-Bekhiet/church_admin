@@ -5,7 +5,7 @@ import { loadServantAssignment } from "../data/load_khen_etfi_servant_assignment
 import { HasuraTableEvent, oldAndNewRowsOf } from "../domain/hasura_table_event";
 import { servantAssignmentRef } from "../domain/khen_etfi_ref";
 import { currentServantAssignmentPayload } from "../domain/khen_etfi_servant_assignment";
-import { sendCurrentRecordToKhenEtfi } from "./send_current_record_to_khen_etfi";
+import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
 
 const usersAdminOnSourceRow = z.object({ permission_id: z.string() });
 
@@ -18,9 +18,8 @@ export async function syncServantAssignmentToKhenEtfi({
   eventTime: DateTime;
   core: KhenEtfiCoreClient;
 }): Promise<void> {
-  await sendCurrentRecordToKhenEtfi({
+  await recordAndSendCurrentRecordToKhenEtfi({
     kind: "assignment",
-    collection: "assignments",
     ref: servantAssignmentRef(permissionId),
     eventTime,
     core,

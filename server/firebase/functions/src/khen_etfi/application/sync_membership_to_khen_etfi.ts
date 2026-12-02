@@ -13,7 +13,7 @@ import {
   idsWhoseClassMembershipToResend,
 } from "../domain/khen_etfi_membership";
 import { classCohortRef, membershipRef, personRef } from "../domain/khen_etfi_ref";
-import { sendCurrentRecordToKhenEtfi } from "./send_current_record_to_khen_etfi";
+import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
 
 interface SyncRequest {
   eventTime: DateTime;
@@ -26,9 +26,8 @@ export async function syncMembershipToKhenEtfi({
   eventTime,
   core,
 }: SyncRequest & { personId: string; cohort: KhenEtfiCohortId }): Promise<void> {
-  await sendCurrentRecordToKhenEtfi({
+  await recordAndSendCurrentRecordToKhenEtfi({
     kind: "assignment",
-    collection: "assignments",
     ref: membershipRef(cohortRefOf(cohort), personId),
     eventTime,
     core,

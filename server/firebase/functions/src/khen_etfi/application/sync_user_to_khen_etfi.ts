@@ -9,7 +9,7 @@ import {
   usersDataSourceRow,
   usersPermissionSourceRow,
 } from "../domain/khen_etfi_user_source_rows";
-import { sendCurrentRecordToKhenEtfi } from "./send_current_record_to_khen_etfi";
+import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
 
 export async function syncUserToKhenEtfi({
   authId,
@@ -28,9 +28,8 @@ export async function syncUserToKhenEtfi({
     return;
   }
 
-  await sendCurrentRecordToKhenEtfi({
+  await recordAndSendCurrentRecordToKhenEtfi({
     kind: "user",
-    collection: "users",
     ref: userRef(authId),
     eventTime,
     core,
