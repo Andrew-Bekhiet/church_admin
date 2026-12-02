@@ -221,7 +221,7 @@ say "Every command here runs against local Docker containers only."
 step "Unset anything that could point Ash at a remote database."
 for variable in DATABASE_URL DB_HOST PGHOST; do
   if [[ -n "${!variable:-}" && "${!variable}" != "localhost" && "${!variable}" != "127.0.0.1" ]]; then
-    warn "$variable is set to ${!variable}. Unset it and start the wizard again."
+    warn "$variable is set to a non-local value. Unset it and start the wizard again."
     exit 1
   fi
 done
