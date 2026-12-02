@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 1
 
       - name: Plan Railway config and pin the change set
-        uses: railwayapp/config@9e17d413dbe219f19d62538d9c06b5dbb5e9abf8 # v1.2.0
+        uses: railwayapp/config@71a26b7e0f7abd0a2c5700007f2dfe2722c1fb4e # v1.3.0
         with:
           command: plan
           cli-version: ${{ env.RAILWAY_CLI_VERSION }}
@@ -60,7 +60,7 @@ jobs:
           fetch-depth: 1
 
       - name: Apply the merged pull request's pinned plan
-        uses: railwayapp/config@9e17d413dbe219f19d62538d9c06b5dbb5e9abf8 # v1.2.0
+        uses: railwayapp/config@71a26b7e0f7abd0a2c5700007f2dfe2722c1fb4e # v1.3.0
         with:
           command: apply
           cli-version: ${{ env.RAILWAY_CLI_VERSION }}
