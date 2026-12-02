@@ -105,17 +105,6 @@ describe("syncToKhenEtfi for public.persons", () => {
     }]);
   });
 
-  it("resends the same updated_at when Hasura retries the event", async () => {
-    const { childId } = await seedFamilyWithFatherMotherPhoneAndChild();
-    const childRow = await tableRowOf("public.persons", childId);
-
-    await postPersonsEvent("INSERT", { newRow: childRow }, INSERTED_AT);
-    await postPersonsEvent("INSERT", { newRow: childRow }, INSERTED_AT);
-
-    const [firstBody, retriedBody] = environment.core.bodiesPutTo(personPath(childId));
-    assert.deepEqual(retriedBody, firstBody);
-  });
-
   it("sends a soft-deleted person as deleted at the time of the deletion", async () => {
     const { childId } = await seedFamilyWithFatherMotherPhoneAndChild();
     const childRow = await tableRowOf("public.persons", childId);

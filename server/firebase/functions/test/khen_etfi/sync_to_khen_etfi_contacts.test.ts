@@ -113,17 +113,6 @@ describe("syncToKhenEtfi for public.contacts", () => {
     ]);
   });
 
-  it("resends the same updated_at when Hasura retries the event", async () => {
-    const contactId = await seedOwnContact(childId, NEW_PHONE);
-    const contactRow = await tableRowOf("public.contacts", contactId);
-
-    await postContactsEvent("INSERT", contactRow);
-    await postContactsEvent("INSERT", contactRow);
-
-    const [firstBody, retriedBody] = environment.core.bodiesPutTo(personPath(childId));
-    assert.deepEqual(retriedBody, firstBody);
-  });
-
   it("sends nothing for a phone deleted with its hard-deleted owner", async () => {
     const contactId = await seedOwnContact(childId, NEW_PHONE);
     const contactRow = await tableRowOf("public.contacts", contactId);

@@ -84,6 +84,18 @@ describe("syncToKhenEtfi", () => {
     assert.deepEqual(environment.core.received, []);
   });
 
+  it("resends the same updated_at when Hasura retries the event", async () => {
+    await postToSyncToKhenEtfi(personInsertEvent);
+    await postToSyncToKhenEtfi(personInsertEvent);
+
+    const [firstBody, retriedBody] = environment.core.received.map((request) => request.body);
+    assert.deepEqual(retriedBody, firstBody);
+    assert.equal(
+      (retriedBody as { updated_at: string }).updated_at,
+      "2026-11-21T09:00:00.123Z",
+    );
+  });
+
   it("answers 503 so Hasura retries when the Core fails", async () => {
     mock.method(console, "error", () => undefined);
     environment.core.answerWith({ status: 500 });

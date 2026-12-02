@@ -94,24 +94,6 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
     ]);
   });
 
-  it("resends the same updated_at when Hasura retries the event", async () => {
-    const serviceId = await seedServiceForYears(4, 4);
-    const insertEvent = hasuraEventOf({
-      qualifiedTable: "public.services",
-      op: "INSERT",
-      newRow: await tableRowOf("public.services", serviceId),
-      createdAt: INSERTED_AT,
-    });
-
-    await postToSyncToKhenEtfi(insertEvent);
-    await postToSyncToKhenEtfi(insertEvent);
-
-    const [firstBody, retriedBody] = environment.core.bodiesPutTo(
-      cohortPath(`svc:${serviceId}`),
-    );
-    assert.deepEqual(retriedBody, firstBody);
-  });
-
   it("sends a service covering several years without a year, then its hard deletion", async () => {
     const serviceId = await seedServiceForYears(4, 6);
 
