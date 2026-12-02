@@ -7,9 +7,6 @@ class ScreenCaptureAttemptsRecorder {
   static ScreenCaptureAttemptsRecorder get I =>
       globalProviderContainer.read(screenCaptureAttemptsRecorderProvider);
 
-  static const String platformChannelName =
-      'church_admin/screen_capture_attempts';
-
   final Stream<ScreenCaptureKind> _attemptEventsStream;
   final AuthBloc _authBloc;
   final ScreenCaptureAttemptsDAO _screenCaptureAttempts;
