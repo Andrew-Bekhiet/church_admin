@@ -11,7 +11,7 @@
 #
 #   mix run --no-start dev/parity/write_parity.exs --hasura-url URL \
 #     --admin-secret S --out OUT.csv --twin-a-port P --twin-b-port P \
-#     --master-ref REF [--command NAME]... [--uid UID]...
+#     --master-ref REF --repo-root DIR [--command NAME]... [--uid UID]...
 #
 # Only a run without --command and --uid fails on stale expected differences.
 # Exits 0, 1 or 2 (see ChurchAdmin.Dev.Parity.Gate).
@@ -79,6 +79,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
           twin_a_port: :integer,
           twin_b_port: :integer,
           master_ref: :string,
+          repo_root: :string,
           command: :keep,
           uid: :keep
         ]
@@ -96,7 +97,8 @@ defmodule ChurchAdmin.Parity.WriteParity do
         a: twin_connection_options(Keyword.fetch!(opts, :twin_a_port)),
         b: twin_connection_options(Keyword.fetch!(opts, :twin_b_port))
       },
-      documents: master_documents(Keyword.fetch!(opts, :master_ref))
+      documents:
+        master_documents(Keyword.fetch!(opts, :repo_root), Keyword.fetch!(opts, :master_ref))
     }
 
     commands =
@@ -514,8 +516,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
   end
 
   # Master's client documents with the fragments each operation uses.
-  defp master_documents(master_ref) do
-    repo_root = Path.expand("../../../..", __DIR__)
+  defp master_documents(repo_root, master_ref) do
     prefix = "client/lib/src/core/services/database/gql_definintions/"
 
     {listing, 0} =

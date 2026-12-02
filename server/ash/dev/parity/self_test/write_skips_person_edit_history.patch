@@ -1,0 +1,13 @@
+diff --git lib/church_admin/people/person.ex lib/church_admin/people/person.ex
+index dd3829100..3e3295335 100644
+--- lib/church_admin/people/person.ex
++++ lib/church_admin/people/person.ex
+@@ -241,7 +241,7 @@ defmodule ChurchAdmin.People.Person do
+ 
+   changes do
+     change {RecordEdit, table: "persons"},
+-      on: [:create, :update, :destroy],
++      on: [:create, :destroy],
+       where: [negate(action_is(:record_person_spiritual_days))]
+ 
+     change set_attribute(:is_servant, true),

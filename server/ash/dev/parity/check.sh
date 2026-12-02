@@ -55,7 +55,7 @@ run_rule() {
       on_twin_b dev/parity/write_parity.exs --hasura-url "$hasura_url" \
         --admin-secret "$PARITY_HASURA_SECRET" --out "$out_dir/write.csv" \
         --twin-a-port "$PARITY_TWIN_A_DB_PORT" --twin-b-port "$PARITY_TWIN_B_DB_PORT" \
-        --master-ref "$MASTER_REF" "$@"
+        --master-ref "$MASTER_REF" --repo-root "$repo_root" "$@"
       ;;
     *)
       echo "unknown rule $1" >&2

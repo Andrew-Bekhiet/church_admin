@@ -23,6 +23,7 @@ trap 'rm -rf "$work_dir"' EXIT INT TERM
 # case name | rule | rule arguments | report pattern (grep -E on CSV lines)
 cases="
 read_drops_person_study_year_scope|read|--root persons|^unexpected,read,persons,extra_in_ash,
+write_skips_person_edit_history|write|--command updatePerson|^unexpected,write,updatePerson,row_only_in_hasura,in_scope\|history.edit_history
 "
 
 prepare_scratch_copy() {
@@ -50,7 +51,7 @@ run_case() {
   fi
 
   # shellcheck disable=SC2086
-  "$scratch/dev/parity/check.sh" "$rule" "$report" $args >"$report/run.log" 2>&1
+  PARITY_REPO_ROOT="$repo_root" "$scratch/dev/parity/check.sh" "$rule" "$report" $args >"$report/run.log" 2>&1
   code=$?
 
   if [ "$code" -eq 1 ] && grep -Eq "$pattern" "$report/$rule.csv"; then
