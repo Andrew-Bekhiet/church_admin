@@ -475,13 +475,13 @@ defmodule ChurchAdmin.Parity.WriteParity do
     since = DateTime.add(DateTime.utc_now(), -1, :second)
     probe_ctx = %{target: probe.target, uid: probe.uid}
 
-    hasura_outcome = run_hasura(ctx, probe, probe_ctx)
+    hasura_answer = run_hasura(ctx, probe, probe_ctx)
     ash_outcome = run_ash(probe, probe_ctx)
     window = {since, DateTime.add(DateTime.utc_now(), 1, :second)}
 
     hasura_delta = delta(ctx.twins.a, keys, columns, window)
     ash_delta = delta(ctx.twins.b, keys, columns, window)
-    hasura_outcome = accepted_if_written(hasura_outcome, hasura_delta)
+    hasura_outcome = accepted_if_written(hasura_answer, hasura_delta)
 
     row_differences =
       for difference <- WriteDelta.compare(hasura_delta, ash_delta) do
