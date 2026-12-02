@@ -91,6 +91,17 @@ defmodule ChurchAdmin.Accounts.RegisterFirebaseInstallationTest do
     assert push_targets_of(stale_caller) == [{:registration_token, stale_caller_token}]
   end
 
+  test "takes the installation id over from an owner whose session started at the same second" do
+    previous_owner = user_with!(["approved"])
+    new_owner = user_with!(["approved"])
+    installation_id = new_push_token()
+    {:ok, true} = register(previous_owner, installation_id, @later_session)
+
+    assert {:ok, true} = register(new_owner, installation_id, @later_session)
+
+    assert owners_of_installation_id(installation_id) == [new_owner.uid]
+  end
+
   test "keeps the owner's later session time when the owner's own earlier session registers again" do
     owner = user_with!(["approved"])
     user_of_middle_session = user_with!(["approved"])
@@ -215,6 +226,27 @@ defmodule ChurchAdmin.Accounts.RegisterFirebaseInstallationTest do
         assert {:error, error} =
                  Accounts.register_firebase_installation(new_push_token(), actor: actor)
 
+        assert codes(error) == ["push/installation-registration-failed"]
+      end)
+
+    assert log =~ "Could not register Firebase installation"
+  end
+
+  test "a claim that raises is reported as a failed registration" do
+    user = user_with!(["approved"])
+    actor = signed_in_at(user, @later_session)
+    installation_id = new_push_token()
+    Ecto.Adapters.SQL.Sandbox.mode(ChurchAdmin.Repo, :manual)
+    test_process = self()
+
+    spawn(fn ->
+      outcome = Accounts.register_firebase_installation(installation_id, actor: actor)
+      send(test_process, {:registered, outcome})
+    end)
+
+    log =
+      capture_log(fn ->
+        assert_receive {:registered, {:error, error}}, 5_000
         assert codes(error) == ["push/installation-registration-failed"]
       end)
 
