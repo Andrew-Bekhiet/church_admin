@@ -15,6 +15,9 @@ export function assertValidKhenEtfiRef(ref: string): string {
 export const SERVICE_COHORT_REF_PREFIX = "svc:";
 export const GROUP_COHORT_REF_PREFIX = "grp:";
 export const CLASS_COHORT_REF_PREFIX = "cls:";
+export const MEMBERSHIP_REF_PREFIX = "m:";
+export const CLASS_MEMBERSHIP_REF_PREFIX = `${MEMBERSHIP_REF_PREFIX}${CLASS_COHORT_REF_PREFIX}`;
+export const SERVANT_ASSIGNMENT_REF_PREFIX = "s:";
 
 export function personRef(personId: string): string {
   return assertValidKhenEtfiRef(personId);
@@ -37,9 +40,9 @@ export function userRef(authId: string): string {
 }
 
 export function membershipRef(cohortRef: string, personId: string): string {
-  return assertValidKhenEtfiRef(`m:${cohortRef}:${personId}`);
+  return assertValidKhenEtfiRef(`${MEMBERSHIP_REF_PREFIX}${cohortRef}:${personId}`);
 }
 
 export function servantAssignmentRef(permissionId: string): string {
-  return assertValidKhenEtfiRef(`s:${permissionId}`);
+  return assertValidKhenEtfiRef(`${SERVANT_ASSIGNMENT_REF_PREFIX}${permissionId}`);
 }
