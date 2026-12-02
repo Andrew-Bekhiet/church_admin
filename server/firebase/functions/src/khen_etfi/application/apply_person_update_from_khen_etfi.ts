@@ -42,13 +42,13 @@ export async function applyPersonUpdateFromKhenEtfi(
   const recorded = await recordCoreEventWithChangesUnlessRecorded(event, now, {
     operationName: "applyKhenEtfiPersonUpdate",
     ...mutationPartsOf(person.id, toWrite),
-    asUser: await editorUidOf(approvedBy),
+    asUser: await approverUidOrKhenEtfiBotUid(approvedBy),
   });
 
   return recorded === "recorded" ? "applied" : "already_applied";
 }
 
-async function editorUidOf(approvedBy: string | null | undefined): Promise<string> {
+async function approverUidOrKhenEtfiBotUid(approvedBy: string | null | undefined): Promise<string> {
   const approvingServantUid = approvedBy ? await humanUserUidOfAuthId(approvedBy) : null;
 
   return approvingServantUid ?? await khenEtfiBotUid();
