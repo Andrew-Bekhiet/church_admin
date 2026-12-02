@@ -122,26 +122,107 @@ defmodule ChurchAdmin.Parity.WriteParity do
       "#{length(probes)} probes: #{length(actors)} actor patterns x #{length(commands)} commands"
     )
 
-    rows_compared = :counters.new(1, [])
-    :persistent_term.put({__MODULE__, :rows_compared}, rows_compared)
-
-    differences =
+    results =
       probes
       |> Enum.with_index(1)
-      |> Enum.flat_map(fn {probe, index} ->
+      |> Enum.map(fn {probe, index} ->
         if rem(index, 25) == 0, do: IO.puts("probe #{index}/#{length(probes)}")
         run_probe(ctx, probe, keys, columns)
       end)
 
     restore_snapshots(ctx)
-    IO.puts("#{:counters.get(rows_compared, 1)} changed rows written by Hasura compared")
+
+    out = Keyword.fetch!(opts, :out)
+    write_outcomes(results, String.replace_suffix(out, ".csv", "") <> "-outcomes.csv")
+    harness_errors = Enum.filter(results, &harness_error?/1)
+    effective = Enum.count(results, &effective?/1)
+
+    IO.puts(
+      "#{Enum.sum(Enum.map(results, & &1.hasura_rows))} changed rows written by Hasura compared; " <>
+        "#{effective} probes accepted by both twins with an effect"
+    )
+
+    differences =
+      Enum.flat_map(results, & &1.differences) ++
+        if requested_uids == [], do: vacuous_commands(commands, results), else: []
 
     entries = __DIR__ |> Path.join("expected_differences.exs") |> Gate.load_entries!()
     full_run? = requested_commands == [] and requested_uids == []
 
-    differences
-    |> Gate.verdict(entries, rules: ["write"], full_run?: full_run?)
-    |> Gate.report!(Keyword.fetch!(opts, :out))
+    code =
+      differences
+      |> Gate.verdict(entries, rules: ["write"], full_run?: full_run?)
+      |> Gate.report!(out)
+
+    if harness_errors == [] do
+      code
+    else
+      for result <- harness_errors do
+        IO.puts(
+          "harness error: #{result.command} #{result.label} #{result.scope}: " <>
+            "hasura=#{inspect(result.hasura)} ash=#{inspect(result.ash)}"
+        )
+      end
+
+      Gate.harness_failure_exit_code()
+    end
+  end
+
+  defp harness_error?(result),
+    do: elem(result.hasura, 0) == :harness_error or elem(result.ash, 0) == :harness_error
+
+  defp effective?(result),
+    do:
+      elem(result.hasura, 0) == :accepted and elem(result.ash, 0) == :accepted and
+        result.hasura_rows > 0
+
+  # A command no actor got accepted with an effect on both twins proves
+  # nothing about its writes.
+  defp vacuous_commands(commands, results) do
+    for command <- commands,
+        not Enum.any?(results, &(&1.command == command.name and effective?(&1))) do
+      %Difference{
+        rule: "write",
+        subject: command.name,
+        kind: "vacuous_command",
+        detail: "no probe was accepted by both twins and changed a row"
+      }
+    end
+  end
+
+  defp write_outcomes(results, path) do
+    header =
+      ~w(command actor scope target hasura hasura_detail ash ash_detail hasura_rows ash_rows)
+
+    rows =
+      for result <- results do
+        {hasura, hasura_detail} = result.hasura
+        {ash, ash_detail} = result.ash
+
+        [
+          result.command,
+          result.label,
+          result.scope,
+          inspect(result.target),
+          hasura,
+          hasura_detail,
+          ash,
+          ash_detail,
+          result.hasura_rows,
+          result.ash_rows
+        ]
+      end
+
+    lines = for row <- [header | rows], do: Enum.map_join(row, ",", &csv_field/1)
+    File.write!(path, Enum.join(lines, "\n") <> "\n")
+  end
+
+  defp csv_field(value) do
+    value = to_string(value)
+
+    if String.contains?(value, [",", "\"", "\n"]),
+      do: ~s("#{String.replace(value, "\"", "\"\"")}"),
+      else: value
   end
 
   defp twin_connection_options(port) do
@@ -232,20 +313,28 @@ defmodule ChurchAdmin.Parity.WriteParity do
           sql_pairs("select family_id::text, family_id::text from public.data_check_overrides"),
           editable_families
         ),
-      attendee: attendee_targets(visible_meetings, flagged.person)
+      attendee: attendee_targets(visible_meetings)
     })
   end
 
-  defp attendee_targets(visible_meetings, persons) do
-    any_meeting = "history.meetings" |> all_ids() |> List.first()
-    meeting = List.first(visible_meetings) || any_meeting
-    in_person = List.first(persons.editable)
-    out_person = Enum.find(persons.all, &(&1 not in persons.editable))
+  # A person on the meeting's roster, through a meeting the actor sees (in
+  # scope) or one it does not (out of scope).
+  defp attendee_targets(visible_meetings) do
+    visible = MapSet.new(visible_meetings)
 
-    %{
-      in_scope: in_person && meeting && %{meeting_id: meeting, person_id: in_person},
-      out_of_scope: out_person && meeting && %{meeting_id: meeting, person_id: out_person}
-    }
+    roster =
+      sql_pairs(
+        "select meeting_id::text, person_id::text from history.meeting_roster where not as_servant"
+      )
+
+    pick = fn in_visible? ->
+      Enum.find_value(roster, fn {meeting, person} ->
+        if MapSet.member?(visible, meeting) == in_visible?,
+          do: %{meeting_id: meeting, person_id: person}
+      end)
+    end
+
+    %{in_scope: pick.(true), out_of_scope: pick.(false)}
   end
 
   defp split_by(pairs, in_scope_set) do
@@ -401,28 +490,57 @@ defmodule ChurchAdmin.Parity.WriteParity do
         )
       end
 
-    rows_compared = :persistent_term.get({__MODULE__, :rows_compared})
-    :counters.add(rows_compared, 1, length(hasura_delta))
-    outcome_differences(probe, hasura_outcome, ash_outcome, hasura_delta) ++ row_differences
+    %{
+      command: probe.command.name,
+      label: probe.label,
+      scope: probe.scope,
+      target: probe.target,
+      hasura: hasura_outcome,
+      ash: ash_outcome,
+      hasura_rows: length(hasura_delta),
+      ash_rows: length(ash_delta),
+      differences:
+        outcome_differences(probe, hasura_outcome, ash_outcome, hasura_delta ++ ash_delta) ++
+          row_differences
+    }
   end
 
-  defp outcome_differences(_probe, {same, _}, {same, _}, _hasura_delta), do: []
+  defp outcome_differences(_probe, {:harness_error, _}, _ash, _delta), do: []
+  defp outcome_differences(_probe, _hasura, {:harness_error, _}, _delta), do: []
 
-  defp outcome_differences(probe, {hasura, hasura_detail}, {ash, ash_detail}, hasura_delta) do
-    kind =
-      if hasura == :accepted and ash == :rejected and hasura_delta == [],
-        do: "hasura_ignores_ash_rejects",
-        else: "outcome_differs"
+  defp outcome_differences(probe, {hasura, hasura_detail}, {ash, ash_detail}, delta) do
+    case {hasura, decision(ash)} do
+      {same, same} ->
+        []
 
-    [
+      {:accepted, :rejected} when ash == :forbidden and delta == [] ->
+        [
+          outcome_difference(
+            probe,
+            "hasura_ignores_ash_rejects",
+            hasura,
+            hasura_detail,
+            ash,
+            ash_detail
+          )
+        ]
+
+      _different ->
+        [outcome_difference(probe, "outcome_differs", hasura, hasura_detail, ash, ash_detail)]
+    end
+  end
+
+  defp decision(:forbidden), do: :rejected
+  defp decision(outcome), do: outcome
+
+  defp outcome_difference(probe, kind, hasura, hasura_detail, ash, ash_detail),
+    do:
       to_difference(
         probe,
         kind,
         probe.scope,
         "hasura=#{hasura} #{hasura_detail} ash=#{ash} #{ash_detail}"
       )
-    ]
-  end
 
   defp to_difference(probe, kind, key, detail),
     do: %Difference{
@@ -441,29 +559,49 @@ defmodule ChurchAdmin.Parity.WriteParity do
     variables = variables_for.(probe_ctx)
 
     case post(ctx.hasura, probe.uid, document, variables, operation) do
-      %{"errors" => errors} -> {:rejected, errors |> Enum.map_join("; ", & &1["message"])}
-      %{"data" => _data} -> {:accepted, ""}
+      %{"errors" => errors} ->
+        {hasura_error_kind(errors), Enum.map_join(errors, "; ", &hasura_error_text/1)}
+
+      %{"data" => _data} ->
+        {:accepted, ""}
     end
+  end
+
+  # Errors that mean the probe itself is wrong (a document or variables
+  # master's client would not send), not that Hasura refused the write.
+  @hasura_harness_codes ~w(validation-failed parse-failed bad-request)
+
+  defp hasura_error_text(error) do
+    internal = get_in(error, ["extensions", "internal", "error", "message"])
+    Enum.join(Enum.reject([error["message"], internal], &is_nil/1), ": ")
+  end
+
+  defp hasura_error_kind(errors) do
+    if Enum.any?(errors, &(get_in(&1, ["extensions", "code"]) in @hasura_harness_codes)),
+      do: :harness_error,
+      else: :rejected
   end
 
   defp run_ash(probe, probe_ctx) do
     actor = ActorLoader.load(probe.uid)
-
     %{ash: run_action} = probe.command
 
     case probe_ctx |> Map.put(:actor, actor) |> run_action.() do
-      {:error, error} ->
-        {:rejected, error |> Ash.Error.to_error_class() |> Exception.message() |> first_line()}
-
-      :ok ->
-        {:accepted, ""}
-
-      {:ok, _result} ->
-        {:accepted, ""}
+      {:error, error} -> ash_error_outcome(Ash.Error.to_error_class(error))
+      :ok -> {:accepted, ""}
+      {:ok, _result} -> {:accepted, ""}
     end
   rescue
-    error -> {:rejected, "raised " <> first_line(Exception.message(error))}
+    error -> {:harness_error, "raised " <> first_line(Exception.message(error))}
   end
+
+  defp ash_error_outcome(%Ash.Error.Forbidden{} = error),
+    do: {:forbidden, first_line(Exception.message(error))}
+
+  defp ash_error_outcome(%Ash.Error.Invalid{} = error),
+    do: {:rejected, first_line(Exception.message(error))}
+
+  defp ash_error_outcome(error), do: {:harness_error, first_line(Exception.message(error))}
 
   defp first_line(message),
     do: message |> String.split("\n", trim: true) |> Enum.take(3) |> Enum.join(" ")

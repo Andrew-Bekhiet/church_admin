@@ -213,5 +213,21 @@
     reason:
       "Catch-up port pending (lane accounts): master requires changeDataChecks on data check overrides and dropped the own-family branch.",
     issue: "ENG-266"
+  },
+  %{
+    rule: "write",
+    kind: "row_only_in_hasura",
+    key: "*|auth.users_permissions_by_entity_id_cache|*",
+    reason:
+      "Hasura's triggers keep the permission cache table in sync on every write; Ash dropped the table for per-request scopes (decision 28).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "write",
+    subject: "deleteClass",
+    kind: ["outcome_differs", "row_only_in_hasura"],
+    reason:
+      "Hasura let bare deleteData or writeAllData delete any class; the fixed rule needs approval, deleteData and edit on the class's service (decision 107).",
+    issue: "ENG-266"
   }
 ]

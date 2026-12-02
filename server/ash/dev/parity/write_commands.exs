@@ -28,6 +28,19 @@ defmodule ChurchAdmin.Parity.WriteCommands do
   defp person_commands do
     [
       %{
+        name: "insertPerson",
+        target: :service,
+        document: {"persons", "insertPerson"},
+        variables:
+          &%{
+            "newPerson" => %{
+              "name" => @name,
+              "services" => %{"data" => [%{"serviceId" => &1.target}]}
+            }
+          },
+        ash: &create(Person, &1, :create_person, %{name: @name, services: [&1.target]})
+      },
+      %{
         name: "updatePerson",
         target: :person,
         document: {"persons", "updatePerson"},
