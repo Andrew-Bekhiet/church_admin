@@ -1,4 +1,5 @@
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { khenEtfiAccountUid } from "../data/khen_etfi_account";
 import { HasuraTableEvent } from "../domain/hasura_table_event";
 import { personRef } from "../domain/khen_etfi_ref";
 import {
@@ -29,6 +30,9 @@ function sendNewDateOfEventAs(kind: KhenEtfiSacramentKind) {
     if (!isNewlyRecorded) return;
 
     const recorded = sacramentHistorySourceRow.parse(event.newRow);
+    const cameFromKhenEtfi = recorded.recorded_by === await khenEtfiAccountUid();
+
+    if (cameFromKhenEtfi) return;
 
     await sendSacramentDatesToKhenEtfi({
       personId: recorded.person_id,
