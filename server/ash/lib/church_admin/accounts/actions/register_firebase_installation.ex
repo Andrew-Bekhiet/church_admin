@@ -82,7 +82,7 @@ defmodule ChurchAdmin.Accounts.Actions.RegisterFirebaseInstallation do
         {:ok, true}
 
       {:error, error} ->
-        if held_by_a_later_session?(error), do: {:ok, false}, else: {:error, error}
+        if installation_id_held_by_another_owner?(error), do: {:ok, false}, else: {:error, error}
     end
   end
 
@@ -124,11 +124,13 @@ defmodule ChurchAdmin.Accounts.Actions.RegisterFirebaseInstallation do
     |> Ash.create()
   end
 
-  defp held_by_a_later_session?(%{errors: errors}) when is_list(errors),
-    do: Enum.any?(errors, &held_by_a_later_session?/1)
+  defp installation_id_held_by_another_owner?(%{errors: errors}) when is_list(errors),
+    do: Enum.any?(errors, &installation_id_held_by_another_owner?/1)
 
-  defp held_by_a_later_session?(%Ash.Error.Changes.InvalidAttribute{private_vars: private_vars}),
-    do: private_vars[:constraint] == @one_owner_per_installation_id_index
+  defp installation_id_held_by_another_owner?(%Ash.Error.Changes.InvalidAttribute{
+         private_vars: private_vars
+       }),
+       do: private_vars[:constraint] == @one_owner_per_installation_id_index
 
-  defp held_by_a_later_session?(_error), do: false
+  defp installation_id_held_by_another_owner?(_error), do: false
 end
