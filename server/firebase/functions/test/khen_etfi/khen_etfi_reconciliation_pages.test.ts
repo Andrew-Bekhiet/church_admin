@@ -105,7 +105,10 @@ describe("checkKhenEtfiKind pages", () => {
     client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
   });
 
-  after(() => core.close());
+  after(async () => {
+    await clearKhenEtfiSyncState();
+    await core.close();
+  });
 
   beforeEach(async () => {
     core.received.length = 0;
