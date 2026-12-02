@@ -1,4 +1,3 @@
-import { KhenEtfiCoreCollection } from "../core/khen_etfi_core_client";
 import {
   KhenEtfiMembershipSource,
   authIdsOfEveryHumanUserWithAPerson,
@@ -24,8 +23,8 @@ import {
 import {
   KhenEtfiSendOutcome,
   KhenEtfiSendRequest,
-  sendCurrentRecordToKhenEtfi,
-} from "./send_current_record_to_khen_etfi";
+  recordAndSendCurrentRecordToKhenEtfi,
+} from "./record_and_send_current_record_to_khen_etfi";
 import {
   CohortSyncRequest,
   syncClassToKhenEtfi,
@@ -51,14 +50,12 @@ export interface KhenEtfiRefreshStep {
 
 function sendGoneRecordAsDeleted(
   kind: KhenEtfiSyncKind,
-  collection: KhenEtfiCoreCollection,
   ref: string,
   request: KhenEtfiSendRequest,
 ): Promise<KhenEtfiSendOutcome> {
-  return sendCurrentRecordToKhenEtfi({
+  return recordAndSendCurrentRecordToKhenEtfi({
     ...request,
     kind,
-    collection,
     ref,
     currentPayload: async (sentBefore) =>
       sentBefore !== null && typeof sentBefore === "object"
@@ -86,7 +83,7 @@ function cohortStep(
 
       return isCurrent
         ? syncCohort({ ...request, id: cohort.id })
-        : sendGoneRecordAsDeleted("cohort", "cohorts", ref, request);
+        : sendGoneRecordAsDeleted("cohort", ref, request);
     },
   };
 }
@@ -125,7 +122,7 @@ export const KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER: readonly KhenEtfiRefre
     sendRef: (ref, isCurrent, request) =>
       isCurrent
         ? syncPersonToKhenEtfi({ ...request, personId: ref })
-        : sendGoneRecordAsDeleted("person", "people", ref, request),
+        : sendGoneRecordAsDeleted("person", ref, request),
   },
   {
     name: "users",
