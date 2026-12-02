@@ -16,10 +16,11 @@ import {
   sacramentDaysOf,
   storedCoreEventOf,
 } from "../support/khen_etfi_core_events";
-import { SeededChurch, seedSmallChurch } from "../support/khen_etfi_church_seed";
+import { SeededChurch, recordSacramentDate, seedSmallChurch } from "../support/khen_etfi_church_seed";
 import {
   addPersonToService,
   clearKhenEtfiSyncState,
+  khenEtfiBot,
   linkPersonToUser,
   seedPersonInFamily,
   seedServantAssignment,
@@ -40,6 +41,10 @@ const CHANGED_AT = instant("2026-12-01T12:00:00.000Z");
 const NIGHT_AT = instant("2026-12-02T01:00:00.000Z");
 const NEXT_NIGHT_AT = instant("2026-12-03T01:00:00.000Z");
 const NO_DIFFERENCES = { missing: [], stale: [], extra: [] };
+
+function isSacramentsPath(path: string): boolean {
+  return path.endsWith("/sacraments");
+}
 
 async function startCoreWithAFirstSyncedChurch(): Promise<{
   core: FakeKhenEtfiCore;
@@ -72,10 +77,14 @@ describe("runNightlyKhenEtfiReconciliation on a quiet night after a first sync",
     core.received.length = 0;
   });
 
-  it("finds no difference and sends no PUT", async () => {
+  it("finds no difference, sends no record, and adds no sacrament date to the Core", async () => {
     const report = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
-    assert.deepEqual(core.putPaths(), []);
+    const sacramentPuts = core.received.filter(({ method, path }) => method === "PUT" && isSacramentsPath(path));
+    assert.deepEqual(core.putPaths().filter((path) => !isSacramentsPath(path)), []);
+    assert.ok(sacramentPuts.some(({ path }) => path === `${personPath(church.memberId)}/sacraments`));
+    assert.ok(sacramentPuts.every(({ answer }) => (answer.body as { added: number }).added === 0));
+    assert.equal(report.sacramentDates.applied, 0);
     for (const { firstCheck, secondCheck } of Object.values(report.kinds)) {
       assert.deepEqual(firstCheck, NO_DIFFERENCES);
       assert.deepEqual(secondCheck, NO_DIFFERENCES);
@@ -268,6 +277,28 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
       "person first", "person second",
       "assignment first", "assignment second",
     ]);
+    assert.ok(core.putPaths().includes(`${personPath(church.memberId)}/sacraments`));
+  });
+
+  it("resends the sacrament dates of the last 30 days in Cairo, but not those Khen Etfi recorded", async () => {
+    const nightStillYesterdayInUtc = instant("2026-12-02T01:30:00.000+02:00");
+    const personId = await seedPersonInFamily();
+    const recorded29DaysBefore = { kind: "confession", date: "2026-11-03" } as const;
+    const recorded31DaysBefore = { kind: "communion", date: "2026-11-01" } as const;
+    const recordedByKhenEtfi = { kind: "confession", date: "2026-11-30" } as const;
+    await recordSacramentDate(personId, recorded29DaysBefore, church.servant.uid);
+    await recordSacramentDate(personId, recorded31DaysBefore, church.servant.uid);
+    await recordSacramentDate(personId, recordedByKhenEtfi, (await khenEtfiBot()).uid);
+
+    const { sacramentDates } = await runNightlyKhenEtfiReconciliation({
+      eventTime: nightStillYesterdayInUtc,
+      core: client,
+    });
+
+    assert.deepEqual(core.bodiesPutTo(`${personPath(personId)}/sacraments`), [
+      { sacraments: [recorded29DaysBefore] },
+    ]);
+    assert.ok(sacramentDates.applied >= 1);
   });
 
   it("forgets Khen Etfi messages received over 30 days before the night, and still knows later ones", async (t) => {

@@ -94,7 +94,7 @@ async function checkEveryKindAndPrintDifferences(core: KhenEtfiCoreClient): Prom
 }
 
 async function reconcileAndPrintReport(core: KhenEtfiCoreClient): Promise<number> {
-  const { deletedCoreEventCount, kinds } = await runNightlyKhenEtfiReconciliation({
+  const { deletedCoreEventCount, kinds, sacramentDates } = await runNightlyKhenEtfiReconciliation({
     eventTime: DateTime.now(),
     core,
   });
@@ -113,6 +113,10 @@ async function reconcileAndPrintReport(core: KhenEtfiCoreClient): Promise<number
     );
   }
 
+  console.log(
+    `  ${"sacraments".padEnd(10)} of the last 30 days: applied ${sacramentDates.applied},` +
+    ` not applied ${sacramentDates.not_applied}, failed ${sacramentDates.failed}`,
+  );
   printCounts(await countsSideBySide(core));
 
   return differencesLeft ? EXIT_NOT_IN_SYNC : EXIT_OK;

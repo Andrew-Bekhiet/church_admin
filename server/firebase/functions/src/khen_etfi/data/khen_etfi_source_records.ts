@@ -137,11 +137,12 @@ const SACRAMENT_HISTORY_SOURCES = [
 
 export async function sacramentDatesOfEveryPersonExceptRecordedBy(
   excludedRecorderUid: string,
+  { onOrAfterDay }: { onOrAfterDay: string | null },
 ): Promise<Map<string, KhenEtfiSacramentDate[]>> {
   const datesByPerson = new Map<string, KhenEtfiSacramentDate[]>();
 
   for (const { kind, rootField } of SACRAMENT_HISTORY_SOURCES) {
-    for await (const row of sacramentHistoryRows(rootField, excludedRecorderUid)) {
+    for await (const row of sacramentHistoryRows(rootField, excludedRecorderUid, onOrAfterDay)) {
       const dates = datesByPerson.get(row.personId) ?? [];
 
       dates.push({ kind, date: row.dayId });
@@ -164,20 +165,26 @@ function byKindInSourceOrderThenDate(a: KhenEtfiSacramentDate, b: KhenEtfiSacram
 async function* sacramentHistoryRows(
   rootField: string,
   excludedRecorderUid: string,
+  onOrAfterDay: string | null,
 ): AsyncGenerator<{ id: string; personId: string; dayId: string }> {
+  const isFromADay = onOrAfterDay !== null;
   let afterId = UUID_BEFORE_EVERY_OTHER;
 
   for (;;) {
     const rows = await rowsOf<{ id: string; personId: string; dayId: string }>({
       operationName: "khenEtfiSacramentHistoryPage",
-      variableDeclarations: "$afterId: uuid!, $excludedRecorderUid: uuid!",
+      variableDeclarations: `$afterId: uuid!, $excludedRecorderUid: uuid!${isFromADay ? ", $onOrAfterDay: date!" : ""}`,
       rootFieldWithArguments: `${rootField}(
-        where: { id: { _gt: $afterId }, recordedBy: { _neq: $excludedRecorderUid } }
+        where: {
+          id: { _gt: $afterId }
+          recordedBy: { _neq: $excludedRecorderUid }
+          ${isFromADay ? "dayId: { _gte: $onOrAfterDay }" : ""}
+        }
         orderBy: { id: ASC }
         limit: ${SACRAMENT_HISTORY_PAGE_SIZE}
       )`,
       selectedFields: "id personId dayId",
-      variables: { afterId, excludedRecorderUid },
+      variables: { afterId, excludedRecorderUid, ...(isFromADay ? { onOrAfterDay } : {}) },
     });
 
     yield* rows;
