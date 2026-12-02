@@ -61,6 +61,43 @@ void main() {
     ];
 
     blocTest<ManageUsersCubit, ManageUsersState>(
+      'asks the server for the users the viewer can manage and for every '
+      'automated account',
+      setUp: () => stubUsers([]),
+      build: () => ManageUsersCubit(usersDao: dao),
+      wait: Duration.zero,
+      verify: (_) async {
+        final where =
+            verify(
+                  () => dao.streamAllWithConfig(
+                    streamAllConfig: any(named: 'streamAllConfig'),
+                    searchQuery: any(named: 'searchQuery'),
+                    where: captureAny(named: 'where'),
+                    overrideTotalLimit: any(named: 'overrideTotalLimit'),
+                  ),
+                ).captured.single
+                as Stream<List<Filter>>;
+
+        expect(const AshFilterTranslator().toFilterInput(await where.first), {
+          'or': [
+            {
+              'currentUserCanManageThisUser': {'eq': true},
+            },
+            {
+              'not': [
+                {
+                  'userType': {
+                    'in': [UserType.human.storedName],
+                  },
+                },
+              ],
+            },
+          ],
+        });
+      },
+    );
+
+    blocTest<ManageUsersCubit, ManageUsersState>(
       'an automated account stays in the flat list',
       setUp: () => stubUsers([fingerprintBot, serviceAdmin]),
       build: () => ManageUsersCubit(usersDao: dao),

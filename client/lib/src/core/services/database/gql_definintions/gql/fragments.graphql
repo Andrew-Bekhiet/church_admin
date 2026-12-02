@@ -3,6 +3,7 @@ fragment User on User {
   uid
   name
   email
+  userType
   photoUpdatedAt
   blurhash
 }
