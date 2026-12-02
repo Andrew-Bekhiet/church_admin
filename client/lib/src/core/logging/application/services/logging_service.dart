@@ -119,7 +119,7 @@ class LoggingService {
     final message = _formatRecordMessage(record);
 
     if (message.isNotEmpty) {
-      await _forEachEnabledProvider(
+      await _forEachEnabledProviderPrintingFailures(
         (provider) => provider.recordStep(level, message, record.data),
       );
     }
@@ -131,12 +131,12 @@ class LoggingService {
         'eventName': record.eventName,
       };
 
-      await _forEachEnabledProvider(
+      await _forEachEnabledProviderPrintingFailures(
         (provider) => provider.captureException(record, contexts),
       );
     }
 
-    await _forEachEnabledProvider(
+    await _forEachEnabledProviderPrintingFailures(
       (provider) => provider.log(level, message, record.data),
     );
   }
@@ -144,6 +144,16 @@ class LoggingService {
   Future<void> _forEachEnabledProvider(
     Future<void> Function(LoggingProvider provider) action,
   ) => Future.wait(_enabledProviders.map(action));
+
+  Future<void> _forEachEnabledProviderPrintingFailures(
+    Future<void> Function(LoggingProvider provider) action,
+  ) => _forEachEnabledProvider((provider) async {
+    try {
+      await action(provider);
+    } catch (error) {
+      debugPrint('${provider.runtimeType} failed to log: $error');
+    }
+  });
 
   String _formatRecordMessage(LogRecord record) {
     final msgBuilder = StringBuffer();

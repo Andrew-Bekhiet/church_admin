@@ -45,9 +45,12 @@ void main() {
   late _MockAuthRepository authRepository;
   late _MockAuthStorage authStorage;
   late RecordingAnalyticsProvider analytics;
+  late FakeLoggingService logging;
+  final unavailable = PlatformException(code: 'unavailable');
 
   setUp(() {
     analytics = RecordingAnalyticsProvider();
+    logging = FakeLoggingService();
     localAuthService = _LocalAuthService();
     authRepository = _MockAuthRepository();
     authStorage = _MockAuthStorage();
@@ -62,7 +65,8 @@ void main() {
     authRepository: authRepository,
     authStorage: authStorage,
     encryptionService: _PasswordEncryptionService(),
-    analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+    analyticsService: AnalyticsService([analytics], logging),
+    loggingService: logging,
     next: next,
   );
 
@@ -214,6 +218,51 @@ void main() {
 
     expect(cubit.state, isA<BiometricsAuthReady>());
   });
+
+  blocTest<BiometricsAuthCubit, BiometricsAuthState>(
+    'a failed biometric prompt reports its error with the stack',
+    setUp: () =>
+        when(() => localAuthService.authenticate()).thenThrow(unavailable),
+    build: buildCubit,
+    act: (cubit) => cubit.authenticateBiometrically(),
+    verify: (_) => expect(
+      logging.reportedExceptions.single,
+      isA<LogRecord>()
+          .having((r) => r.error, 'error', unavailable)
+          .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+    ),
+  );
+
+  blocTest<BiometricsAuthCubit, BiometricsAuthState>(
+    'a wrong password is not reported',
+    build: buildCubit,
+    act: (cubit) => cubit.submitPassword('wrong'),
+    verify: (_) => expect(logging.reportedExceptions, isEmpty),
+  );
+
+  blocTest<BiometricsAuthCubit, BiometricsAuthState>(
+    'a biometric prompt that does not recognise the user is not reported',
+    setUp: () =>
+        when(() => localAuthService.authenticate())
+            .thenAnswer((_) async => false),
+    build: buildCubit,
+    act: (cubit) => cubit.authenticateBiometrically(),
+    verify: (_) => expect(logging.reportedExceptions, isEmpty),
+  );
+
+  blocTest<BiometricsAuthCubit, BiometricsAuthState>(
+    'a failed password check reports its error with the stack',
+    setUp: () =>
+        when(() => authStorage.getPasswordHash()).thenThrow(unavailable),
+    build: buildCubit,
+    act: (cubit) => cubit.submitPassword('correct'),
+    verify: (_) => expect(
+      logging.reportedExceptions.single,
+      isA<LogRecord>()
+          .having((r) => r.error, 'error', unavailable)
+          .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+    ),
+  );
 
   test('a missing signed-in email shows a retryable error', () async {
     when(() => authRepository.currentUserEmail).thenReturn(null);

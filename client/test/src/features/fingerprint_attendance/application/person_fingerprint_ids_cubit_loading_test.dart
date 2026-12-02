@@ -5,6 +5,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../fakes/fake_logging_service.dart';
+
 class _MockFingerprintIdsDAO extends Mock implements FingerprintIdsDAO {}
 
 void main() {
@@ -26,14 +28,19 @@ void main() {
 
     late _MockFingerprintIdsDAO dao;
     late StreamController<List<PersonFingerprintId>> serverCodes;
+    late FakeLoggingService logging;
+    final offline = StateError('offline');
+    final offlineStack = StackTrace.current;
 
     PersonFingerprintIdsCubit cubitOfPerson() => PersonFingerprintIdsCubit(
       personId: personId,
       fingerprintIdsDao: dao,
+      loggingService: logging,
     );
 
     setUp(() {
       dao = _MockFingerprintIdsDAO();
+      logging = FakeLoggingService();
       serverCodes = StreamController();
       addTearDown(serverCodes.close);
       when(
@@ -82,6 +89,30 @@ void main() {
       verify: (cubit) => expect(
         cubit.state,
         PersonFingerprintIdsLoaded(fingerprintIds: [gateFingerprintId]),
+      ),
+    );
+
+    blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
+      'a failed load sends its error and stack to logging',
+      build: cubitOfPerson,
+      act: (_) => serverCodes.addError(offline, offlineStack),
+      verify: (_) => expect(
+        logging.reportedExceptions.single,
+        isA<LogRecord>()
+            .having((r) => r.error, 'error', offline)
+            .having((r) => r.stackTrace, 'stackTrace', same(offlineStack)),
+      ),
+    );
+
+    blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
+      'a load that fails while codes are shown still goes to logging',
+      build: cubitOfPerson,
+      act: (_) => serverCodes
+        ..add([gateFingerprintId])
+        ..addError(offline, offlineStack),
+      verify: (_) => expect(
+        logging.reportedExceptions.single,
+        isA<LogRecord>().having((r) => r.error, 'error', offline),
       ),
     );
 

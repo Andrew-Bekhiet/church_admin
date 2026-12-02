@@ -40,8 +40,14 @@ interface class SyncKVStore<T> {
     return store;
   }
 
-  static Future<SyncKVStore<T>> load<T>(KVStore<T> storage) async {
-    final store = SyncKVStore<T>.private(storage);
+  static Future<SyncKVStore<T>> load<T>(
+    KVStore<T> storage, {
+    LoggingService? loggingService,
+  }) async {
+    final store = SyncKVStore<T>.private(
+      storage,
+      loggingService ?? LoggingService.I,
+    );
 
     await store._load();
 
@@ -51,6 +57,7 @@ interface class SyncKVStore<T> {
   }
 
   final KVStore<T> _storage;
+  final LoggingService _loggingService;
   final Map<String, T?> _memoryCache = {};
 
   Map<String, T?> _pendingWrites = {};
@@ -60,9 +67,10 @@ interface class SyncKVStore<T> {
   Future<void>? _currentFlushOperationFuture;
 
   bool _isLoaded;
+  bool _isFailingToPersist = false;
 
   @visibleForTesting
-  SyncKVStore.private(this._storage) : _isLoaded = false;
+  SyncKVStore.private(this._storage, this._loggingService) : _isLoaded = false;
 
   T? get(String key) {
     _checkLoaded();
@@ -192,9 +200,31 @@ interface class SyncKVStore<T> {
 
     try {
       await _storage.putAll(batch);
-    } on Exception {
+      _isFailingToPersist = false;
+    } on Exception catch (error, stackTrace) {
       _pendingWrites = {...batch, ..._pendingWrites};
+      _reportFirstOfConsecutiveFailures(error, stackTrace);
     }
+  }
+
+  void _reportFirstOfConsecutiveFailures(
+    Exception error,
+    StackTrace stackTrace,
+  ) {
+    if (_isFailingToPersist) return;
+    _isFailingToPersist = true;
+
+    unawaited(
+      _loggingService.exception(
+        LogRecord(
+          moduleName: '$SyncKVStore',
+          eventName: 'putAll',
+          error: error,
+          stackTrace: stackTrace,
+          data: {'store': _storage.name},
+        ),
+      ),
+    );
   }
 
   void _checkLoaded() {

@@ -21,6 +21,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final FunctionsService _functionsService;
   final FeatureFlagsRepository _featureFlagsRepository;
   final AnalyticsService _analyticsService;
+  final LoggingService _loggingService;
 
   Timer? _refreshTokenTimer;
 
@@ -73,6 +74,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this._functionsService,
     required this._featureFlagsRepository,
     required this._analyticsService,
+    required this._loggingService,
     bool loadCachedUser = true,
   }) : super(const AuthInitial()) {
     on<ListenToSubscriptions>(
@@ -162,11 +164,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
         return AuthAuthenticated(authUser: authUser, userData: userData);
       },
-      onError: (error, stackTrace) => AuthExceptionState(
-        exception: error,
-        stackTrace: stackTrace,
-        previousState: state,
-      ),
+      onError: (error, stackTrace) =>
+          _reportAndBuildFailureState(event, error, stackTrace, state),
     );
   }
 
@@ -253,7 +252,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       await _authStorage.saveUserPasswordHash(event.email, event.password);
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      emit(_reportAndBuildFailureState(event, e, stackTrace, state));
     }
   }
 
@@ -280,7 +279,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _authStorage.saveUserPasswordHash(event.email, event.password);
       await _authRepository.sendEmailVerification();
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      emit(_reportAndBuildFailureState(event, e, stackTrace, state));
     }
   }
 
@@ -301,7 +300,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       _analyticsService.track(
         PasswordResetSend(AuthAnalyticsEvent.failedOutcomeOf(e)),
       );
-      _emitFailure(emit, e, stackTrace);
+      emit(_reportAndBuildFailureState(event, e, stackTrace, state));
     }
   }
 
@@ -317,7 +316,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(const AuthUnauthenticated());
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      emit(_reportAndBuildFailureState(event, e, stackTrace, state));
     }
   }
 
@@ -334,7 +333,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       _analyticsService.track(EmailVerificationCheck(isVerified: isVerified));
       if (!isVerified) emit(previousState);
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      emit(_reportAndBuildFailureState(event, e, stackTrace, state));
     }
   }
 
@@ -367,13 +366,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       _analyticsService.track(
         InvitationCodeApply(AuthAnalyticsEvent.failedOutcomeOf(e)),
       );
-      emit(
-        AuthExceptionState(
-          exception: e,
-          stackTrace: stackTrace,
-          previousState: state.unwrapped,
-        ),
-      );
+      emit(_reportAndBuildFailureState(event, e, stackTrace, state.unwrapped));
     }
   }
 
@@ -390,21 +383,33 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(previousState);
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      emit(_reportAndBuildFailureState(event, e, stackTrace, state));
     }
   }
 
-  void _emitFailure(
-    Emitter<AuthState> emit,
+  AuthExceptionState _reportAndBuildFailureState(
+    AuthEvent event,
     Object error,
     StackTrace stackTrace,
-  ) => emit(
-    AuthExceptionState(
+    AuthState previousState,
+  ) {
+    unawaited(
+      _loggingService.exception(
+        LogRecord(
+          moduleName: '$AuthBloc',
+          eventName: '${event.runtimeType}',
+          error: error,
+          stackTrace: stackTrace,
+        ),
+      ),
+    );
+
+    return AuthExceptionState(
       exception: error,
       stackTrace: stackTrace,
-      previousState: state,
-    ),
-  );
+      previousState: previousState,
+    );
+  }
 
   @override
   Future<void> close() async {

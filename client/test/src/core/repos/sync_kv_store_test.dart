@@ -4,6 +4,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fakes/fake_logging_service.dart';
+
 class RecordingKvStore<T> implements KVStore<T> {
   RecordingKvStore(this.name);
 
@@ -54,6 +56,20 @@ class RecordingKvStore<T> implements KVStore<T> {
 
   @override
   Future<Map<String, T>> toMap() async => Map<String, T>.of(data);
+}
+
+class FailingKvStore<T> extends RecordingKvStore<T> {
+  FailingKvStore(super.name, {required this.failure});
+
+  final Exception failure;
+  bool isFailing = false;
+
+  @override
+  Future<void> putAll(Map<String, T?> values) async {
+    if (isFailing) throw failure;
+
+    await super.putAll(values);
+  }
 }
 
 void main() {
@@ -230,6 +246,52 @@ void main() {
         unawaited(store.close());
         async.flushMicrotasks();
       });
+    });
+  });
+
+  group('SyncKVStore persistence failures', () {
+    late FakeLoggingService logging;
+    late FailingKvStore<int> storage;
+    late SyncKVStore<int> store;
+    final diskFull = Exception('disk full');
+
+    setUp(() async {
+      logging = FakeLoggingService();
+      storage = FailingKvStore<int>('failing', failure: diskFull);
+      store = await SyncKVStore.load<int>(storage, loggingService: logging);
+      addTearDown(() {
+        storage.isFailing = false;
+
+        return store.close();
+      });
+    });
+
+    test('a write that keeps failing to persist is reported once', () async {
+      storage.isFailing = true;
+      store.put('a', 1);
+      await store.flush();
+      store.put('b', 2);
+      await store.flush();
+
+      expect(
+        logging.reportedExceptions.single,
+        isA<LogRecord>()
+            .having((r) => r.error, 'error', diskFull)
+            .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+      );
+    });
+
+    test('a failure after writes persist again is reported again', () async {
+      storage.isFailing = true;
+      store.put('a', 1);
+      await store.flush();
+      storage.isFailing = false;
+      await store.flush();
+      storage.isFailing = true;
+      store.put('b', 2);
+      await store.flush();
+
+      expect(logging.reportedExceptions, hasLength(2));
     });
   });
 }

@@ -63,6 +63,15 @@ AuthUser initialAuthUser = AuthUser(
 late StreamController<AuthUser?> userChangesController;
 late BehaviorSubject<bool> connectivityController;
 late RecordingAnalyticsProvider analytics;
+late FakeLoggingService logging;
+
+MockFirebaseAuthRepository get _authRepository =>
+    globalProviderContainer.read(authRepositoryProvider)
+        as MockFirebaseAuthRepository;
+
+MockFunctionsService get _functions =>
+    globalProviderContainer.read(functionsServiceProvider)
+        as MockFunctionsService;
 
 @GenerateNiceMocks([
   MockSpec<AuthStorage>(),
@@ -700,6 +709,169 @@ void main() {
       );
     });
 
+    group('error reports =>', () {
+      final failure = StateError('auth backend failed');
+      final streamFailureStack = StackTrace.current;
+
+      blocTest<AuthBloc, AuthState>(
+        'a failed sign-in reports its error with the stack',
+        setUp: () => when(
+          _authRepository.signInWithEmailPassword(
+            email: 'email',
+            password: 'password',
+          ),
+        ).thenThrow(failure),
+        build: _createAuthBloc,
+        act: (bloc) async {
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(
+            const SignInWithEmailPassword(email: 'email', password: 'password'),
+          );
+        },
+        wait: const Duration(milliseconds: 100),
+        verify: (_) => expect(
+          logging.reportedExceptions.single,
+          isA<LogRecord>()
+              .having((r) => r.error, 'error', failure)
+              .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+        ),
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a failed sign-up reports its error with the stack',
+        setUp: () => when(
+          _authRepository.signUpWithEmailPassword(
+            email: 'email',
+            password: 'password',
+          ),
+        ).thenThrow(failure),
+        build: _createAuthBloc,
+        act: (bloc) async {
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(
+            const SignUpWithEmailPassword(email: 'email', password: 'password'),
+          );
+        },
+        wait: const Duration(milliseconds: 100),
+        verify: (_) => expect(
+          logging.reportedExceptions.single,
+          isA<LogRecord>()
+              .having((r) => r.error, 'error', failure)
+              .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+        ),
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a failed password reset email reports its error with the stack',
+        setUp: () => when(
+          _authRepository.sendPasswordResetEmail(email: 'email'),
+        ).thenThrow(failure),
+        build: _createAuthBloc,
+        act: (bloc) async {
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const SendPasswordResetEmail(email: 'email'));
+        },
+        wait: const Duration(milliseconds: 100),
+        verify: (_) => expect(
+          logging.reportedExceptions.single,
+          isA<LogRecord>()
+              .having((r) => r.error, 'error', failure)
+              .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+        ),
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a failed sign-out reports its error with the stack',
+        setUp: () => when(_authRepository.signOut()).thenThrow(failure),
+        build: _createAuthBloc,
+        act: (bloc) async {
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const SignOut(SignOutSource.signOutButton));
+        },
+        wait: const Duration(milliseconds: 100),
+        verify: (_) => expect(
+          logging.reportedExceptions.single,
+          isA<LogRecord>()
+              .having((r) => r.error, 'error', failure)
+              .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+        ),
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a failed user reload reports its error with the stack',
+        setUp: () => when(_authRepository.reload()).thenThrow(failure),
+        build: _createAuthBloc,
+        act: (bloc) async {
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const ReloadUser());
+        },
+        wait: const Duration(milliseconds: 100),
+        verify: (_) => expect(
+          logging.reportedExceptions.single,
+          isA<LogRecord>()
+              .having((r) => r.error, 'error', failure)
+              .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+        ),
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a failed invitation code reports its error with the stack',
+        setUp: () => when(
+          _functions.applyInvitationCode('INVITE-CODE'),
+        ).thenThrow(failure),
+        build: _createAuthBloc,
+        act: (bloc) async {
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const ApplyInvitationCode('INVITE-CODE'));
+        },
+        wait: const Duration(milliseconds: 100),
+        verify: (_) => expect(
+          logging.reportedExceptions.single,
+          isA<LogRecord>()
+              .having((r) => r.error, 'error', failure)
+              .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+        ),
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a failed verification email resend reports its error with the stack',
+        setUp: () =>
+            when(_authRepository.sendEmailVerification()).thenThrow(failure),
+        build: _createAuthBloc,
+        act: (bloc) async {
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const SendEmailVerification());
+        },
+        wait: const Duration(milliseconds: 100),
+        verify: (_) => expect(
+          logging.reportedExceptions.single,
+          isA<LogRecord>()
+              .having((r) => r.error, 'error', failure)
+              .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+        ),
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a failing user stream reports its error with the stack',
+        build: _createAuthBloc,
+        act: (_) async {
+          await Future<void>.delayed(Duration.zero);
+          userChangesController.addError(failure, streamFailureStack);
+        },
+        wait: const Duration(milliseconds: 100),
+        verify: (_) => expect(
+          logging.reportedExceptions.single,
+          isA<LogRecord>()
+              .having((r) => r.error, 'error', failure)
+              .having(
+                (r) => r.stackTrace,
+                'stackTrace',
+                same(streamFailureStack),
+              ),
+        ),
+      );
+    });
+
     group('loaded =>', () {
       test(
         'loaded_whenTokenCarriesNoHasuraUserId_settlesWithoutWaiting',
@@ -722,6 +894,7 @@ void main() {
 
 Future<void> _setUp() async {
   analytics = RecordingAnalyticsProvider();
+  logging = FakeLoggingService();
 
   final overrides = [
     await _setUpMockConnectivity(),
@@ -868,7 +1041,8 @@ AuthBloc _createAuthBloc({
     featureFlagsRepository: FakeFeatureFlagsRepo(
       enableAccountClaimingByEmail: enableAccountClaimingByEmail,
     ),
-    analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+    analyticsService: AnalyticsService([analytics], logging),
+    loggingService: logging,
     loadCachedUser: !noCachedUser,
   );
 }
