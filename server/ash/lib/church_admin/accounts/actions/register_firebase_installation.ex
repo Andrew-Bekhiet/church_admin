@@ -64,7 +64,8 @@ defmodule ChurchAdmin.Accounts.Actions.RegisterFirebaseInstallation do
   end
 
   defp try_claim(claim) do
-    Ash.DataLayer.transaction(DeviceToken, fn ->
+    DeviceToken
+    |> Ash.DataLayer.transaction(fn ->
       with :ok <- delete_installation_id_of_older_sessions_of_other_users(claim),
            :ok <- delete_registration_tokens_of_user(claim),
            {:ok, _row} <- write_installation_id_row(claim) do

@@ -127,7 +127,7 @@ defmodule ChurchAdminWeb.Graphql.AccountsMutationsTest do
         conn,
         "mutation { registerFirebaseInstallation(input: {installationId: \"fid-1\"}) }",
         %{},
-        Map.put(as_user(user), "auth_time", auth_time)
+        user |> as_user() |> Map.put("auth_time", auth_time)
       )
 
     assert response["data"]["registerFirebaseInstallation"] == true
