@@ -50,6 +50,15 @@ defmodule ChurchAdmin.Attendance.Meeting do
     end
   end
 
+  @auto_schedule [
+    :auto_attendance_weekday,
+    :auto_attendance_start_time,
+    :auto_attendance_end_time,
+    :auto_communion_start_time,
+    :auto_communion_end_time,
+    :auto_attendance_records_servants
+  ]
+
   actions do
     read :read do
       primary? true
@@ -72,11 +81,12 @@ defmodule ChurchAdmin.Attendance.Meeting do
         :service_study_year,
         :service_gender,
         :group_id
+        | @auto_schedule
       ]
     end
 
     update :update_meeting do
-      accept [:name, :audience, :color, :is_archived, :show_kodas_checkbox]
+      accept [:name, :audience, :color, :is_archived, :show_kodas_checkbox | @auto_schedule]
       require_atomic? false
 
       change {RecheckAfterUpdate, check: {MeetingWriteGate, []}}
@@ -103,9 +113,22 @@ defmodule ChurchAdmin.Attendance.Meeting do
     change {ConstraintCodes,
             codes: %{
               "meetings_scope_check" => Codes.meeting_service_or_group_required(),
-              "meetings_service_properties_check" => Codes.meeting_group_with_service_properties()
+              "meetings_service_properties_check" =>
+                Codes.meeting_group_with_service_properties(),
+              "meetings_auto_attendance_weekday_and_window_set_together_check" =>
+                Codes.meeting_auto_attendance_incomplete(),
+              "meetings_auto_communion_window_bounds_set_together_check" =>
+                Codes.meeting_auto_communion_incomplete(),
+              "meetings_auto_communion_window_requires_attendance_window_check" =>
+                Codes.meeting_auto_communion_without_attendance(),
+              "meetings_auto_attendance_window_starts_before_it_ends_check" =>
+                Codes.meeting_auto_attendance_window_reversed(),
+              "meetings_auto_communion_window_starts_before_it_ends_check" =>
+                Codes.meeting_auto_communion_window_reversed(),
+              "meetings_auto_communion_and_attendance_windows_disjoint_check" =>
+                Codes.meeting_auto_windows_overlap()
             }},
-           on: :create
+           on: [:create, :update]
   end
 
   validations do

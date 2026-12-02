@@ -26,6 +26,9 @@ defmodule ChurchAdmin.Errors.Codes do
     group/default-meeting-mismatch group/default-meeting-archived
     meeting/service-study-year-mismatch meeting/service-or-group-required
     meeting/group-with-service-properties
+    meeting/auto-attendance-incomplete meeting/auto-communion-incomplete
+    meeting/auto-communion-without-attendance meeting/auto-attendance-window-reversed
+    meeting/auto-communion-window-reversed meeting/auto-windows-overlap
     street/area-required address/street-outside-area store/admin-family-or-address-required
     attendance/already-recorded attendance/meeting-not-found attendance/meeting-archived
     attendance/audience-mismatch attendance/not-a-servant-of-meeting attendance/not-in-meeting

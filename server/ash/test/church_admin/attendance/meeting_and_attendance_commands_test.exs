@@ -211,6 +211,89 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
     end
   end
 
+  describe "the automatic attendance schedule" do
+    @schedule %{
+      auto_attendance_weekday: 5,
+      auto_attendance_start_time: ~T[10:00:00],
+      auto_attendance_end_time: ~T[12:00:00],
+      auto_communion_start_time: ~T[09:00:00],
+      auto_communion_end_time: ~T[09:30:00],
+      auto_attendance_records_servants: true
+    }
+
+    @no_schedule %{
+      auto_attendance_weekday: nil,
+      auto_attendance_start_time: nil,
+      auto_attendance_end_time: nil,
+      auto_communion_start_time: nil,
+      auto_communion_end_time: nil,
+      auto_attendance_records_servants: false
+    }
+
+    setup ctx do
+      meeting = Factory.meeting!(service_id: ctx.service.id)
+      actor = actor_with(["approved", "recordAllAttendance", "recordAllServantsAttendance"])
+      {:ok, meeting: meeting, actor: actor}
+    end
+
+    test "is set when a meeting is created, changed and cleared", ctx do
+      assert {:ok, created} =
+               Attendance.create_meeting(
+                 Map.merge(@schedule, %{name: "Friday", service_id: ctx.service.id}),
+                 actor: ctx.actor
+               )
+
+      assert Map.take(created, Map.keys(@schedule)) == @schedule
+
+      assert {:ok, updated} =
+               Attendance.update_meeting(ctx.meeting, @schedule, actor: ctx.actor)
+
+      assert Map.take(updated, Map.keys(@schedule)) == @schedule
+
+      assert {:ok, cleared} = Attendance.update_meeting(updated, @no_schedule, actor: ctx.actor)
+      assert Map.take(cleared, Map.keys(@no_schedule)) == @no_schedule
+    end
+
+    test "is refused with a code for each rule the database holds it to", ctx do
+      for {change, code} <- [
+            {%{auto_attendance_end_time: nil}, "meeting/auto-attendance-incomplete"},
+            {%{auto_communion_end_time: nil}, "meeting/auto-communion-incomplete"},
+            {%{
+               auto_attendance_weekday: nil,
+               auto_attendance_start_time: nil,
+               auto_attendance_end_time: nil
+             }, "meeting/auto-communion-without-attendance"},
+            {%{auto_attendance_end_time: ~T[09:59:00], auto_attendance_start_time: ~T[11:00:00]},
+             "meeting/auto-attendance-window-reversed"},
+            {%{auto_communion_end_time: ~T[08:00:00]}, "meeting/auto-communion-window-reversed"},
+            {%{auto_communion_end_time: ~T[10:30:00]}, "meeting/auto-windows-overlap"}
+          ] do
+        schedule = Map.merge(@schedule, change)
+
+        assert codes(Attendance.update_meeting(ctx.meeting, schedule, actor: ctx.actor)) ==
+                 [code],
+               "update with #{inspect(change)}"
+
+        assert codes(
+                 Attendance.create_meeting(
+                   Map.merge(schedule, %{name: "Refused", service_id: ctx.service.id}),
+                   actor: ctx.actor
+                 )
+               ) == [code],
+               "create with #{inspect(change)}"
+      end
+
+      assert column("history.meetings", "auto_attendance_weekday", ctx.meeting.id) == nil
+    end
+
+    test "is changed only by an actor who may edit the meeting", ctx do
+      outsider = actor_with(["approved"], [{:group, ctx.group.id, []}])
+
+      assert forbidden?(Attendance.update_meeting(ctx.meeting, @schedule, actor: outsider))
+      assert column("history.meetings", "auto_attendance_weekday", ctx.meeting.id) == nil
+    end
+  end
+
   describe "attendance records" do
     setup ctx do
       family = Factory.family!()
