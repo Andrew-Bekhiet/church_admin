@@ -74,8 +74,11 @@ defmodule ChurchAdmin.Notifications.StudyYearRollAlertTest do
 
       assert :ok = perform(run)
 
-      messages = 3 |> sent_messages() |> Enum.sort_by(& &1.token)
-      assert Enum.map(messages, & &1.token) == ["token-1", "token-2", "token-3"]
+      messages = 3 |> sent_messages() |> Enum.sort_by(& &1.target)
+
+      assert Enum.map(messages, & &1.target) ==
+               Enum.map(["token-1", "token-2", "token-3"], &{:registration_token, &1})
+
       refute_receive {:fcm_message, _}
 
       for message <- messages do
@@ -99,7 +102,7 @@ defmodule ChurchAdmin.Notifications.StudyYearRollAlertTest do
 
       assert :ok = perform(run!("failed"))
 
-      assert [%Message{token: "maintainer-token"}] = sent_messages(1)
+      assert [%Message{target: {:registration_token, "maintainer-token"}}] = sent_messages(1)
       refute_receive {:fcm_message, _}
     end
 
@@ -109,7 +112,7 @@ defmodule ChurchAdmin.Notifications.StudyYearRollAlertTest do
 
       assert :ok = perform(run!("failed"))
 
-      assert [%Message{token: "shared"}] = sent_messages(1)
+      assert [%Message{target: {:registration_token, "shared"}}] = sent_messages(1)
       refute_receive {:fcm_message, _}
     end
 
@@ -189,7 +192,7 @@ defmodule ChurchAdmin.Notifications.StudyYearRollAlertTest do
 
       assert :ok = perform(run)
 
-      assert 2 |> sent_messages() |> Enum.map(& &1.token) |> Enum.sort() ==
+      assert 2 |> sent_messages() |> Enum.map(&elem(&1.target, 1)) |> Enum.sort() ==
                Enum.sort([stale, "fresh"])
 
       assert tokens_in_db() == ["fresh"]
