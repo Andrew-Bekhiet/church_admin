@@ -49,9 +49,6 @@ class User extends ViewableWithIDAndImage
 
   final UserPreferences? preferences;
 
-  @JsonKey(name: 'deviceTokens', defaultValue: <FcmToken>[])
-  final List<FcmToken> fcmTokens;
-
   final List<AdminOnData>? servicesHistory;
 
   final List<AdminOnData>? classesHistory;
@@ -95,7 +92,6 @@ class User extends ViewableWithIDAndImage
     required this.uid,
     required this.name,
     this.permissions = const PermissionsSet.empty(),
-    this.fcmTokens = const [],
     this.currentUserCanManageThisUser = false,
     this.userType = UserType.human,
     this.email,
