@@ -27,8 +27,6 @@ export interface SentClassMembership {
   updatedAt: DateTime;
 }
 
-export const CLASS_MEMBERSHIP_REF_PREFIX = "m:cls:";
-
 export function cohortRefOf({ kind, id }: KhenEtfiCohortId): string {
   switch (kind) {
     case "service":

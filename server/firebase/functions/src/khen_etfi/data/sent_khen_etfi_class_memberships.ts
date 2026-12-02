@@ -1,7 +1,10 @@
 import { DateTime } from "luxon";
 import { z } from "zod";
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
-import { CLASS_MEMBERSHIP_REF_PREFIX } from "../domain/khen_etfi_membership";
+import {
+  CLASS_COHORT_REF_PREFIX,
+  CLASS_MEMBERSHIP_REF_PREFIX,
+} from "../domain/khen_etfi_ref";
 
 export interface SentClassMembershipRow {
   personId: string;
@@ -9,8 +12,6 @@ export interface SentClassMembershipRow {
   deleted: boolean;
   updatedAt: DateTime;
 }
-
-const CLASS_COHORT_REF_PREFIX = "cls:";
 
 const sentMembershipPayload = z.object({
   person_ref: z.string(),
