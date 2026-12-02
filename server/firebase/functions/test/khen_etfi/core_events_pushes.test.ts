@@ -9,7 +9,7 @@ import {
   seedPermission,
   seedPushTarget,
 } from "../support/local_hasura";
-import { grantPermission, khenEtfiAccount, rowWhere, seedPersonInFamily, seedUserAccount } from "../support/khen_etfi_seeds";
+import { grantPermission, khenEtfiBot, rowWhere, seedPersonInFamily, seedUserAccount } from "../support/khen_etfi_seeds";
 import {
   CoreEventEnvelope,
   configureCoreEventsSecret,
@@ -30,13 +30,13 @@ const INBOX_INSERTED_AT = "2026-12-02T10:00:01.123456";
 describe("coreEvents for push.send", () => {
   let restoreSecret: () => void;
   let environment: KhenEtfiTestEnvironment;
-  let accountUid: string;
+  let botUid: string;
 
   before(async () => {
     restoreSecret = configureCoreEventsSecret();
     environment = await startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
-    accountUid = (await khenEtfiAccount()).uid;
+    botUid = (await khenEtfiBot()).uid;
   });
 
   after(async () => {
@@ -113,7 +113,7 @@ describe("coreEvents for push.send", () => {
     });
   });
 
-  it("sends the push to every device of the users named by Firebase uid, from the Khen Etfi account", async () => {
+  it("sends the push to every device of the users named by Firebase uid, from the Khen Etfi bot", async () => {
     const first = await seedRecipientWithTargets();
     const second = await seedRecipientWithTargets();
     const outsider = await seedRecipientWithTargets();
@@ -122,7 +122,7 @@ describe("coreEvents for push.send", () => {
 
     const status = await receiveThenDeliver(event, fake.send);
 
-    const payload = { ...expectedPayload, data: { ...expectedPayload.data, senderUID: accountUid } };
+    const payload = { ...expectedPayload, data: { ...expectedPayload.data, senderUID: botUid } };
     assert.equal(status, 200);
     assert.deepEqual(withParamsParsed(sortedByTarget(fake.sent)), sortedByTarget([
       { ...payload, token: first.token },

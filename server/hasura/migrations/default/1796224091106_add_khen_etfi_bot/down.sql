@@ -13,7 +13,7 @@ begin
         or exists (select 1 from history.edit_history where recorded_by = account.uid)
       )
   ) then
-    raise exception 'Cannot roll back: the Khen Etfi account has recorded confessions, communions, attendance or edits';
+    raise exception 'Cannot roll back: the Khen Etfi bot has recorded confessions, communions, attendance or edits';
   end if;
 
   if exists (
@@ -27,7 +27,7 @@ begin
         or exists (select 1 from public.users_fcm_tokens where "uid" = account.uid)
       )
   ) then
-    raise exception 'Cannot roll back: the Khen Etfi account holds permissions, admin scopes or FCM tokens, or is linked to a person';
+    raise exception 'Cannot roll back: the Khen Etfi bot holds permissions, admin scopes or FCM tokens, or is linked to a person';
   end if;
 end $$;
 

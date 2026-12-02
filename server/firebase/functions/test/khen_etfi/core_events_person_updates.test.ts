@@ -11,7 +11,7 @@ import {
   seedService,
   softDeletePerson,
 } from "../support/local_hasura";
-import { khenEtfiAccount, rowWhere, seedPersonInFamily, seedUserAccount } from "../support/khen_etfi_seeds";
+import { khenEtfiBot, rowWhere, seedPersonInFamily, seedUserAccount } from "../support/khen_etfi_seeds";
 import {
   configureCoreEventsSecret,
   coreEventOf,
@@ -107,15 +107,15 @@ describe("coreEvents for person.update_requested", () => {
     assert.deepEqual(await editorsOfPerson(personId), [approvingServant.uid]);
   });
 
-  it("records the edit as the Khen Etfi account when the approving servant is unknown or not named", async () => {
-    const { uid: accountUid } = await khenEtfiAccount();
+  it("records the edit as the Khen Etfi bot when the approving servant is unknown or not named", async () => {
+    const { uid: botUid } = await khenEtfiBot();
 
     for (const approvedBy of ["an-auth-id-we-do-not-hold", null]) {
       const personId = await seedPersonInFamily();
 
       await postSignedCoreEvent(updateEventOf(personId, { name: `name ${randomUUID()}` }, approvedBy));
 
-      assert.deepEqual(await editorsOfPerson(personId), [accountUid]);
+      assert.deepEqual(await editorsOfPerson(personId), [botUid]);
     }
   });
 
