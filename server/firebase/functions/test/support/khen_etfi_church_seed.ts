@@ -9,7 +9,7 @@ import {
 import {
   addPersonToGroup,
   addPersonToService,
-  khenEtfiAccount,
+  khenEtfiBot,
   linkPersonToUser,
   recordSacramentDay,
   seedMaintenanceBotUser,
@@ -57,7 +57,7 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
 
   await recordSacramentDay("history.confession_history", memberId, "2026-11-20", servantUser.uid);
   await recordSacramentDay("history.kodas_history", memberId, "2026-11-22", servantUser.uid);
-  const khenEtfi = await khenEtfiAccount();
+  const khenEtfi = await khenEtfiBot();
   await recordSacramentDay("history.confession_history", memberId, "2026-11-27", khenEtfi.uid);
   const maintenanceBot = await seedMaintenanceBotUser();
 
