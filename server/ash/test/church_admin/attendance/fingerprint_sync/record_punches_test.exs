@@ -730,11 +730,14 @@ defmodule ChurchAdmin.Attendance.FingerprintSync.RecordPunchesTest do
       assert last_synced_at() == ~U[2026-11-14 05:00:15Z]
     end
 
-    test "keeps the later sync time when an earlier call finishes after it" do
+    test "keeps the later sync time, logging no failure, when an earlier call finishes after it" do
       sync_punches([], ~U[2026-11-14 05:00:15Z])
-      sync_punches([], ~U[2026-11-14 05:00:00Z])
+
+      errors_logged =
+        capture_log([level: :error], fn -> sync_punches([], ~U[2026-11-14 05:00:00Z]) end)
 
       assert last_synced_at() == ~U[2026-11-14 05:00:15Z]
+      assert errors_logged == ""
     end
 
     test "marks the sync time when no punch of the batch is linked" do

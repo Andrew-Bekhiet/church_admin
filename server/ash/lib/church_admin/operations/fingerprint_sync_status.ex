@@ -49,6 +49,7 @@ defmodule ChurchAdmin.Operations.FingerprintSyncStatus do
       upsert? true
       upsert_fields [:last_synced_at]
       upsert_condition expr(last_synced_at < upsert_conflict(:last_synced_at))
+      return_skipped_upsert? true
     end
   end
 
