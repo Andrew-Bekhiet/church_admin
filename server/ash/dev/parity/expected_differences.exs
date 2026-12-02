@@ -452,6 +452,15 @@
   },
   %{
     rule: "write",
+    subject: ["deleteFamily", "deleteService", "deleteArea", "deleteStreet"],
+    kind: ["outcome_differs", "row_only_in_hasura"],
+    user: "unapproved/* +deleteData",
+    reason:
+      "Every raw permission gate requires approval on the branch (decision 107); master's delete filters read deleteData and writeAllData without it, so an unapproved holder soft-deleted rows.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "write",
     subject: "deleteClass",
     kind: ["outcome_differs", "row_only_in_hasura"],
     reason:
