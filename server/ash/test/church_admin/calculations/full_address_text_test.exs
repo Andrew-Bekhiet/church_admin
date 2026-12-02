@@ -7,6 +7,7 @@ defmodule ChurchAdmin.Calculations.FullAddressTextTest do
   use ChurchAdmin.DataCase, async: false
 
   alias ChurchAdmin.Factory
+  alias ChurchAdmin.People.Person
   alias ChurchAdmin.Places.{Address, District, Street}
 
   require Ash.Query
@@ -86,6 +87,22 @@ defmodule ChurchAdmin.Calculations.FullAddressTextTest do
 
     assert length(sorted_texts) == length(@cases)
     assert sorted_texts == Enum.map(rows, fn [text] -> text end)
+  end
+
+  test "a person without an address has no address line, a blank address has an empty one" do
+    without_address = Factory.person!()
+    blank_family = Factory.family!()
+    Factory.address!(%{family_id: blank_family.id})
+    with_blank_address = Factory.person!(%{family_id: blank_family.id})
+
+    with_a_line =
+      Person
+      |> Ash.Query.filter_input(%{address: %{full_address_text: %{is_nil: false}}})
+      |> Ash.read!(authorize?: false, page: false)
+      |> MapSet.new(& &1.id)
+
+    refute without_address.id in with_a_line
+    assert with_blank_address.id in with_a_line
   end
 
   test "filtering by the calculation finds the addresses whose line contains a word" do
