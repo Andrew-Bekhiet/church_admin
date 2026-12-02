@@ -16,6 +16,8 @@ export type KhenEtfiCoreCollection =
 export const KHEN_ETFI_CORE_COLLECTION_OF_KIND: Record<KhenEtfiSyncKind, KhenEtfiCoreCollection> = {
   person: "people",
   cohort: "cohorts",
+  user: "users",
+  assignment: "assignments",
 };
 
 export interface KhenEtfiCoreConfig {
