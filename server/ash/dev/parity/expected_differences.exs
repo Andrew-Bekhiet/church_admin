@@ -6,7 +6,6 @@
 # ChurchAdmin.Dev.Parity.Gate. The list may only shrink: a full run fails on
 # an entry that explains nothing.
 [
-  # Rule 1, data preserved.
   %{
     rule: "preservation",
     subject: "auth.users_permissions_by_entity_id_cache",
@@ -34,16 +33,18 @@
   %{
     rule: "preservation",
     subject: "operations.study_year_roll_runs",
-    kind: "row_count_differs",
+    kind: ["row_count_differs", "rows_differ"],
     reason:
-      "A one-time migration records season 2026 as rolled by the previous system when no 2026 row exists (decision 109); an added row changes every column checksum too.",
+      "A one-time migration records season 2026 as rolled by the previous system when no 2026 row exists (decision 109).",
     issue: "ENG-266"
   },
   %{
     rule: "preservation",
     subject: "operations.study_year_roll_runs",
     kind: "column_values_differ",
-    reason: "Follows from the season 2026 marker row above (decision 109).",
+    key: ["id", "season_year", "status", "recorded_at", "error", "step_counts"],
+    reason:
+      "The season 2026 marker row above (decision 109) adds a value to every column of the snapshot.",
     issue: "ENG-266"
   },
   %{
@@ -60,8 +61,6 @@
     reason: "Oban's job tables replace pg_cron and Hasura event triggers (decisions 18-19).",
     issue: "ENG-266"
   },
-
-  # Rule 2, read parity. `user` is "<approved|unapproved>/<user type>:<uid>".
   %{
     rule: "read",
     user: "unapproved/*",
@@ -168,17 +167,237 @@
   },
   %{
     rule: "read",
+    subject: "areas",
+    kind: "field_extra_in_ash",
+    key: ["last_edit", "last_edit_user_name", "last_visit", "last_visit_user_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "attendanceRecords",
+    kind: "field_extra_in_ash",
+    key: ["meeting_name", "person_name", "recorded_by_user_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "classMemberships",
+    kind: "field_extra_in_ash",
+    key: ["class_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "classes",
     kind: "field_extra_in_ash",
     key: [
-      "*_name",
-      "*_order",
-      "last_*",
-      "address_*",
-      "main_phone",
-      "address_full_address_text"
+      "last_edit",
+      "last_edit_user_name",
+      "service_name",
+      "study_year_from_order",
+      "study_year_to_order"
     ],
     reason:
-      "Ash exposes values of related rows as calculations and aggregates for sorting and display (Hasura serves them through relationship objects); rule 2 does not compare their values yet.",
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "families",
+    kind: "field_extra_in_ash",
+    key: [
+      "address_area_name",
+      "address_district_name",
+      "address_full_address_text",
+      "address_street_name",
+      "church_name",
+      "last_edit",
+      "last_edit_user_name",
+      "last_father_visit",
+      "last_father_visit_user_name",
+      "last_visit",
+      "last_visit_user_name"
+    ],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "familyContacts",
+    kind: "field_extra_in_ash",
+    key: ["person_type_order"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "familyRelations",
+    kind: "field_extra_in_ash",
+    key: ["child_name", "parent_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "groupMemberships",
+    kind: "field_extra_in_ash",
+    key: ["group_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "groups",
+    kind: "field_extra_in_ash",
+    key: ["default_meeting_name", "last_edit", "last_edit_user_name", "service_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "meetings",
+    kind: "field_extra_in_ash",
+    key: ["group_name", "service_name", "study_year_order"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "personHobbies",
+    kind: "field_extra_in_ash",
+    key: ["hobby_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "personTags",
+    kind: "field_extra_in_ash",
+    key: ["tag_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "persons",
+    kind: "field_extra_in_ash",
+    key: [
+      "address_area_name",
+      "address_district_name",
+      "address_full_address_text",
+      "address_street_name",
+      "church_name",
+      "college_name",
+      "family_name",
+      "father_name",
+      "job_name",
+      "last_attended_at",
+      "last_call",
+      "last_call_user_name",
+      "last_confession_day",
+      "last_confession_day_user_name",
+      "last_edit",
+      "last_edit_user_name",
+      "last_kodas_day",
+      "last_kodas_day_user_name",
+      "last_visit_at",
+      "last_visit_at_user_name",
+      "main_phone",
+      "person_type_order",
+      "qualification_name",
+      "school_name",
+      "serving_church_name",
+      "shammas_level_order",
+      "state_name",
+      "store_name",
+      "study_year_order",
+      "user_name"
+    ],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "serviceMemberships",
+    kind: "field_extra_in_ash",
+    key: ["service_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "serviceMembershipsAsAdmin",
+    kind: "field_extra_in_ash",
+    key: ["service_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "services",
+    kind: "field_extra_in_ash",
+    key: [
+      "default_meeting_name",
+      "last_edit",
+      "last_edit_user_name",
+      "next_service_name",
+      "study_year_from_order",
+      "study_year_to_order"
+    ],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "stores",
+    kind: "field_extra_in_ash",
+    key: [
+      "address_area_name",
+      "address_district_name",
+      "address_full_address_text",
+      "address_street_name",
+      "admin_family_name",
+      "last_edit",
+      "last_edit_user_name"
+    ],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "streets",
+    kind: "field_extra_in_ash",
+    key: ["last_edit", "last_edit_user_name", "last_visit", "last_visit_user_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "users",
+    kind: "field_extra_in_ash",
+    key: ["last_edit", "last_edit_user_name", "person_name"],
+    reason:
+      "Values of related rows Ash exposes as calculations and aggregates for sorting and display; Hasura serves them through relationship objects. Rule 2 does not compare their values yet.",
     issue: "ENG-266"
   },
   %{
@@ -198,8 +417,6 @@
       "The computed field became an Ash calculation readable with the membership (decision 61); Hasura served it to its admin role only. Exposes nothing beyond the membership and the service the user already reads.",
     issue: "ENG-266"
   },
-
-  # Rule 4, write parity. `key` is "<in_scope|out_of_scope|none>[|<table>|<row key>]".
   %{
     rule: "write",
     kind: "hasura_ignores_ash_rejects",
@@ -210,6 +427,7 @@
   %{
     rule: "write",
     subject: ["overrideDataCheck", "clearDataCheckOverride"],
+    kind: ["outcome_differs", "row_only_in_ash"],
     reason:
       "Catch-up port pending (lane accounts): master requires changeDataChecks on data check overrides and dropped the own-family branch.",
     issue: "ENG-266"
@@ -230,8 +448,6 @@
       "Hasura let bare deleteData or writeAllData delete any class; the fixed rule needs approval, deleteData and edit on the class's service (decision 107).",
     issue: "ENG-266"
   },
-
-  # Rule 3, query parity. `subject` is the case description.
   %{
     rule: "query",
     kind: "failed_on_hasura",
