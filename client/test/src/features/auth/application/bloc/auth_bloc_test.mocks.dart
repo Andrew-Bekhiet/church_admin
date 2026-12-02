@@ -123,8 +123,9 @@ class _FakeDataChecksDAO_16 extends _i1.SmartFake implements _i2.DataChecksDAO {
     : super(parent, parentInvocation);
 }
 
-class _FakeFcmTokensDAO_17 extends _i1.SmartFake implements _i2.FcmTokensDAO {
-  _FakeFcmTokensDAO_17(Object parent, Invocation parentInvocation)
+class _FakeFirebaseInstallationsDAO_17 extends _i1.SmartFake
+    implements _i2.FirebaseInstallationsDAO {
+  _FakeFirebaseInstallationsDAO_17(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -599,14 +600,17 @@ class MockDatabaseService extends _i1.Mock implements _i2.DatabaseService {
   ) as _i2.DataChecksDAO);
 
   @override
-  _i2.FcmTokensDAO get fcmTokens => (super.noSuchMethod(
-    Invocation.getter(#fcmTokens),
-    returnValue: _FakeFcmTokensDAO_17(this, Invocation.getter(#fcmTokens)),
-    returnValueForMissingStub: _FakeFcmTokensDAO_17(
+  _i2.FirebaseInstallationsDAO get firebaseInstallations => (super.noSuchMethod(
+    Invocation.getter(#firebaseInstallations),
+    returnValue: _FakeFirebaseInstallationsDAO_17(
       this,
-      Invocation.getter(#fcmTokens),
+      Invocation.getter(#firebaseInstallations),
     ),
-  ) as _i2.FcmTokensDAO);
+    returnValueForMissingStub: _FakeFirebaseInstallationsDAO_17(
+      this,
+      Invocation.getter(#firebaseInstallations),
+    ),
+  ) as _i2.FirebaseInstallationsDAO);
 
   @override
   _i2.AccountsDAO get accounts => (super.noSuchMethod(

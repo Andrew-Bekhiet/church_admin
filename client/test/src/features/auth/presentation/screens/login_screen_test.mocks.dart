@@ -132,8 +132,9 @@ class _FakeDataChecksDAO_17 extends _i1.SmartFake implements _i3.DataChecksDAO {
     : super(parent, parentInvocation);
 }
 
-class _FakeFcmTokensDAO_18 extends _i1.SmartFake implements _i3.FcmTokensDAO {
-  _FakeFcmTokensDAO_18(Object parent, Invocation parentInvocation)
+class _FakeFirebaseInstallationsDAO_18 extends _i1.SmartFake
+    implements _i3.FirebaseInstallationsDAO {
+  _FakeFirebaseInstallationsDAO_18(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -644,14 +645,17 @@ class MockDatabaseService extends _i1.Mock implements _i3.DatabaseService {
   ) as _i3.DataChecksDAO);
 
   @override
-  _i3.FcmTokensDAO get fcmTokens => (super.noSuchMethod(
-    Invocation.getter(#fcmTokens),
-    returnValue: _FakeFcmTokensDAO_18(this, Invocation.getter(#fcmTokens)),
-    returnValueForMissingStub: _FakeFcmTokensDAO_18(
+  _i3.FirebaseInstallationsDAO get firebaseInstallations => (super.noSuchMethod(
+    Invocation.getter(#firebaseInstallations),
+    returnValue: _FakeFirebaseInstallationsDAO_18(
       this,
-      Invocation.getter(#fcmTokens),
+      Invocation.getter(#firebaseInstallations),
     ),
-  ) as _i3.FcmTokensDAO);
+    returnValueForMissingStub: _FakeFirebaseInstallationsDAO_18(
+      this,
+      Invocation.getter(#firebaseInstallations),
+    ),
+  ) as _i3.FirebaseInstallationsDAO);
 
   @override
   _i3.AccountsDAO get accounts => (super.noSuchMethod(
@@ -1030,16 +1034,6 @@ class MockNotificationsService extends _i1.Mock
     returnValue: _i6.Future<void>.value(),
     returnValueForMissingStub: _i6.Future<void>.value(),
   ) as _i6.Future<void>);
-
-  @override
-  _i6.Future<bool> registerFCMTokenAndListenForChanges({String? cachedToken}) =>
-      (super.noSuchMethod(
-        Invocation.method(#registerFCMTokenAndListenForChanges, [], {
-          #cachedToken: cachedToken,
-        }),
-        returnValue: _i6.Future<bool>.value(false),
-        returnValueForMissingStub: _i6.Future<bool>.value(false),
-      ) as _i6.Future<bool>);
 
   @override
   _i6.Future<bool> requestNotificationsPermission() => (super.noSuchMethod(

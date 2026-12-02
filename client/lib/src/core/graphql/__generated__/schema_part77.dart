@@ -2690,45 +2690,53 @@ class _CopyWithStubImpl_Input_InvitationFilterInput<TRes>
       CopyWith_Input_UserFilterInput.stub(_res);
 }
 
-class Input_RegisterFcmTokenInput {
-  factory Input_RegisterFcmTokenInput({required String token}) =>
-      Input_RegisterFcmTokenInput._({r'token': token});
+class Input_RegisterFirebaseInstallationInput {
+  factory Input_RegisterFirebaseInstallationInput({
+    required String installationId,
+  }) => Input_RegisterFirebaseInstallationInput._({
+    r'installationId': installationId,
+  });
 
-  Input_RegisterFcmTokenInput._(this._$data);
+  Input_RegisterFirebaseInstallationInput._(this._$data);
 
-  factory Input_RegisterFcmTokenInput.fromJson(Map<String, dynamic> data) {
+  factory Input_RegisterFirebaseInstallationInput.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
-    final l$token = data['token'];
-    result$data['token'] = (l$token as String);
-    return Input_RegisterFcmTokenInput._(result$data);
+    final l$installationId = data['installationId'];
+    result$data['installationId'] = (l$installationId as String);
+    return Input_RegisterFirebaseInstallationInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  String get token => (_$data['token'] as String);
+  String get installationId => (_$data['installationId'] as String);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
-    final l$token = token;
-    result$data['token'] = l$token;
+    final l$installationId = installationId;
+    result$data['installationId'] = l$installationId;
     return result$data;
   }
 
-  CopyWith_Input_RegisterFcmTokenInput<Input_RegisterFcmTokenInput>
-  get copyWith => CopyWith_Input_RegisterFcmTokenInput(this, (i) => i);
+  CopyWith_Input_RegisterFirebaseInstallationInput<
+    Input_RegisterFirebaseInstallationInput
+  >
+  get copyWith =>
+      CopyWith_Input_RegisterFirebaseInstallationInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_RegisterFcmTokenInput ||
+    if (other is! Input_RegisterFirebaseInstallationInput ||
         runtimeType != other.runtimeType) {
       return false;
     }
-    final l$token = token;
-    final lOther$token = other.token;
-    if (l$token != lOther$token) {
+    final l$installationId = installationId;
+    final lOther$installationId = other.installationId;
+    if (l$installationId != lOther$installationId) {
       return false;
     }
     return true;
@@ -2736,7 +2744,7 @@ class Input_RegisterFcmTokenInput {
 
   @override
   int get hashCode {
-    final l$token = token;
-    return Object.hashAll([l$token]);
+    final l$installationId = installationId;
+    return Object.hashAll([l$installationId]);
   }
 }

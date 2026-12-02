@@ -10283,17 +10283,8 @@ type Invitation {
   user: User
 }
 
-"The result of the :register_fcm_token mutation"
-type RegisterFcmTokenResult {
-  "The successful result of the mutation"
-  result: DeviceToken
-
-  "Any errors generated, if the mutation failed"
-  errors: [MutationError!]!
-}
-
-input RegisterFcmTokenInput {
-  token: String!
+input RegisterFirebaseInstallationInput {
+  installationId: String!
 }
 
 enum DeviceTokenSortField {
@@ -13082,8 +13073,8 @@ type RootMutationType {
 
   createTag(input: CreateTagInput!): CreateTagResult
 
-  "Remembers the device token for the acting user; registering it again returns the stored row."
-  registerFcmToken(input: RegisterFcmTokenInput!): RegisterFcmTokenResult
+  "Takes this device's Firebase installation ID for the acting user from users of older sessions and replaces the user's registration tokens; false when a later session owns it."
+  registerFirebaseInstallation(input: RegisterFirebaseInstallationInput!): Boolean!
 
   createInvitation(input: CreateInvitationInput!): CreateInvitationResult
 
