@@ -45,7 +45,7 @@ describe("currentServantAssignmentPayload", () => {
 
   it("sends no study year for a row limited to a year the Core does not know", () => {
     const payload = currentServantAssignmentPayload(
-      serviceAssignment({ serviceStudyYear: 0 }),
+      serviceAssignment({ serviceStudyYear: 19 }),
       null,
     );
 
