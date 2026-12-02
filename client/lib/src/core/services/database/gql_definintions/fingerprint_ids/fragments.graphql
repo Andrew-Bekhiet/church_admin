@@ -1,0 +1,9 @@
+fragment PersonFingerprintId on PersonFingerprintId {
+  id
+  employeeCode
+  addedAt
+  addedBy
+  addedByUser {
+    ...User
+  }
+}

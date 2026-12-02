@@ -1,0 +1,15 @@
+mutation addPersonFingerprintId($input: AddPersonFingerprintIdInput!) {
+  addPersonFingerprintId(input: $input) {
+    result {
+      ...PersonFingerprintId
+    }
+  }
+}
+
+mutation removePersonFingerprintId($id: ID!) {
+  removePersonFingerprintId(id: $id) {
+    result {
+      id
+    }
+  }
+}

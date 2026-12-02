@@ -1,0 +1,8 @@
+query fingerprintSyncStatuses {
+  fingerprintSyncStatuses {
+    results {
+      keyset
+      lastSyncedAt
+    }
+  }
+}

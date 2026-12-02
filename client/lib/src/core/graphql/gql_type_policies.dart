@@ -31,5 +31,6 @@ abstract final class GqlTypePolicies {
     'Edit': _embedded,
     'ServiceMembership': _embedded,
     'GroupMembership': _embedded,
+    'FingerprintSyncStatus': _embedded,
   };
 }

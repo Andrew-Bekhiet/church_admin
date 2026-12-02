@@ -1,0 +1,20 @@
+query personFingerprintIds(
+  $filter: PersonFingerprintIdFilterInput
+  $sort: [PersonFingerprintIdSortInput]
+  $first: Int
+  $after: String
+) {
+  personFingerprintIds(
+    filter: $filter
+    sort: $sort
+    first: $first
+    after: $after
+  ) {
+    count
+    endKeyset
+    results {
+      keyset
+      ...PersonFingerprintId
+    }
+  }
+}

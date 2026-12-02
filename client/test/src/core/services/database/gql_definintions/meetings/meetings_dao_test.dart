@@ -110,6 +110,36 @@ void main() {
     expect(opened, MeetingFixtures.firstYearClass);
   });
 
+  test('a meeting with an automatic attendance schedule opens with its '
+      'weekday', () {
+    final scheduled = MeetingFixtures.liturgy.copyWith(
+      autoAttendanceWeekday: DateTime.friday,
+    );
+
+    final opened = fakeAsync((async) {
+      final backend = FakeAshBackend([
+        FakeAshTable(
+          typename: 'Meeting',
+          listRoot: 'meetings',
+          rows: [MeetingRow(scheduled)],
+          projectsSelections: true,
+        ),
+      ]);
+      Meeting? emitted;
+      final subscription = backend.db.meetings
+          .streamSingleById(id: scheduled.id)
+          .listen((meeting) => emitted = meeting);
+      async.elapse(FakeAshBackend.settleTime);
+      unawaited(subscription.cancel());
+      backend.dispose();
+
+      return emitted;
+    });
+
+    expect(opened?.hasAutoAttendanceSchedule, isTrue);
+    expect(opened?.autoAttendanceWeekday, DateTime.friday);
+  });
+
   group('writing', () {
     final draft = Meeting(
       id: '',
