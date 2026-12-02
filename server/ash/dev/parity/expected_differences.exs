@@ -433,6 +433,28 @@
   },
   %{
     rule: "query",
+    kind: "case_only_in_master",
+    subject: ["Meeting audience *", "Meeting order by audience"],
+    reason:
+      "Meeting audience is no longer an advanced-search field on the branch: the UI could never build a filter on it (decision 101).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "query",
+    kind: "rows_differ",
+    subject: [
+      "User adminOn.classes MultiSelectOperator.isNotEmpty",
+      "User adminOn.classes MultiSelectOperator._nin",
+      "Class adminUsers.user MultiSelectOperator.isNotEmpty",
+      "Class adminUsers.user MultiSelectOperator._nin",
+      "Class adminUsers.user PrimitiveOperator.is*Null"
+    ],
+    reason:
+      "A grant's classes and Class.admins use the shared coverage rule (same service, grant year null or within the class's range, gender null or equal); Hasura matched start year and exact gender, so the branch finds more grant-class pairs (decisions 107-108).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "query",
     kind: "failed_on_hasura",
     subject: [
       "*Person lastAttendance*",
