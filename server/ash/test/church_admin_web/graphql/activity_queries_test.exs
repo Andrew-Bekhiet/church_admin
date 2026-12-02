@@ -127,9 +127,10 @@ defmodule ChurchAdminWeb.Graphql.ActivityQueriesTest do
     assert [%{"time" => father_time}] = data["latestFatherVisits"]["results"]
     assert father_time == 300 |> ActivityWorld.at() |> DateTime.to_iso8601()
     assert data["latestEdits"]["count"] == 1
-    assert data["latestCalls"]["count"] == length(ActivityWorld.person_names())
-    assert data["latestConfessions"]["count"] == length(ActivityWorld.person_names())
-    assert data["latestKodases"]["count"] == length(ActivityWorld.person_names())
+    live_persons = length(ActivityWorld.person_names() -- [:deleted, :area_deleted])
+    assert data["latestCalls"]["count"] == live_persons
+    assert data["latestConfessions"]["count"] == live_persons
+    assert data["latestKodases"]["count"] == live_persons
     assert data["edits"]["count"] >= 2
     assert data["activityDays"]["count"] == 2
   end
