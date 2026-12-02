@@ -136,7 +136,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
       },
       documents:
         master_documents(Keyword.fetch!(opts, :repo_root), Keyword.fetch!(opts, :master_ref)),
-      branch_documents: ClientMutations.from_checkout(Keyword.fetch!(opts, :repo_root))
+      branch_documents: opts |> Keyword.fetch!(:repo_root) |> ClientMutations.from_checkout()
     }
 
     commands =

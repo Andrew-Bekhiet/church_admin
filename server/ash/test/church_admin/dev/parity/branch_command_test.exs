@@ -22,7 +22,7 @@ defmodule ChurchAdmin.Dev.Parity.BranchCommandTest do
     %{
       actor: ActorLoader.load(manager.uid),
       delete_family:
-        Map.fetch!(ClientMutations.from_checkout(@repo_root), {"families", "deleteFamily"})
+        @repo_root |> ClientMutations.from_checkout() |> Map.fetch!({"families", "deleteFamily"})
     }
   end
 

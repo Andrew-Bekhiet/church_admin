@@ -16,7 +16,7 @@ defmodule ChurchAdmin.Dev.Parity.ClientMutations do
     |> Path.wildcard()
     |> Enum.map(&Path.relative_to(&1, repo_root))
     |> Enum.filter(&client_document?/1)
-    |> Map.new(&{&1, File.read!(Path.join(repo_root, &1))})
+    |> Map.new(&{&1, repo_root |> Path.join(&1) |> File.read!()})
     |> from_sources()
   end
 
