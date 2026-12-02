@@ -482,6 +482,7 @@ defmodule ChurchAdmin.Attendance.FingerprintSync.RecordPunchesTest do
     test "changes nothing when a recorded batch is sent again" do
       %{service: service} = seed_scheduled_meeting!(@full_friday)
       mina = seed_member_with_employee_code!(service)
+
       batch = [
         punch(mina.employee_code, "2026-11-13 07:10:00"),
         punch(mina.employee_code, "2026-11-13 09:30:00")
