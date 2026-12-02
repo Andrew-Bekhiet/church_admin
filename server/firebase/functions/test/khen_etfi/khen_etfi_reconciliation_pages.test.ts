@@ -6,8 +6,8 @@ import { KHEN_ETFI_SYNC_KINDS } from "../../src/khen_etfi/domain/khen_etfi_recor
 import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
 import {
   ADDED_AT,
-  addToServiceAndPost,
   post,
+  seedServiceAndClassMembershipsAlreadySent,
 } from "../support/khen_etfi_membership_events";
 import {
   clearKhenEtfiSyncState,
@@ -61,7 +61,7 @@ describe("the updated_at a reconciliation reports", () => {
     await insertEventOf("public.classes", await tableRowOf("public.classes", classId));
     await insertEventOf("public.persons", await tableRowOf("public.persons", personId));
     await insertEventOf("public.persons", await tableRowOf("public.persons", servantPersonId));
-    await addToServiceAndPost(personId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(personId, serviceId);
     await insertEventOf("auth.users_data", await rowWhere("auth.users_data", `uid = '${servant.uid}'`));
     await insertEventOf(
       "auth.users_admin_on",
