@@ -203,7 +203,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
   defp effective?(result),
     do:
       elem(result.hasura, 0) == :accepted and elem(result.ash, 0) == :accepted and
-        result.hasura_rows > 0
+        result.hasura_rows > 0 and result.ash_rows > 0
 
   defp vacuous_commands(commands, results) do
     for command <- commands,
