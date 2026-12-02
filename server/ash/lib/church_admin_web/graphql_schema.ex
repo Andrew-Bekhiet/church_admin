@@ -1,6 +1,9 @@
 defmodule ChurchAdminWeb.GraphqlSchema do
   use Absinthe.Schema
 
+  use ChurchAdminWeb.Graphql.CompileAfterAshModules,
+    domains: Application.compile_env!(:church_admin, :ash_domains)
+
   use AshGraphql,
     domains: Application.compile_env!(:church_admin, :ash_domains),
     auto_import_absinthe_types?: false,
