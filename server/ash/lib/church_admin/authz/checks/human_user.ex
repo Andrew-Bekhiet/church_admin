@@ -28,7 +28,7 @@ defmodule ChurchAdmin.Authz.Checks.HumanUser do
 
     case opts[:path] do
       nil -> human
-      path -> Ash.Query.Exists.new(List.wrap(path), human)
+      path -> path |> List.wrap() |> Ash.Query.Exists.new(human)
     end
   end
 end
