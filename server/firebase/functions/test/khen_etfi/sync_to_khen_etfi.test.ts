@@ -117,7 +117,9 @@ describe("syncToKhenEtfi", () => {
     const logText = logged.mock.calls
       .map((call) => call.arguments.map((argument) => inspect(argument, { depth: 10 })).join(" "))
       .join("\n");
-    assert.doesNotMatch(logText, new RegExp(process.env.HASURA_ADMIN_SECRET!));
+    const adminSecret = process.env.HASURA_ADMIN_SECRET;
+    assert.ok(adminSecret, "the test needs HASURA_ADMIN_SECRET to look for it in the log");
+    assert.equal(logText.includes(adminSecret), false);
   });
 
   it("answers 200 so Hasura does not retry when the Core refuses the record", async () => {
