@@ -4,7 +4,7 @@
 
 app_dir="$(cd "$(dirname "$0")/../.." && pwd)"
 parity_dir="$app_dir/dev/parity"
-repo_root="$(git -C "$app_dir" rev-parse --show-toplevel)"
+repo_root="$(git -C "$app_dir" rev-parse --show-toplevel 2>/dev/null || true)"
 
 export MASTER_REF="${MASTER_REF:-a46870a661e1dc52a430c8b4acd5f924c9730b6c}"
 export PARITY_PROJECT="${PARITY_PROJECT:-church-admin-ash-parity}"

@@ -1,0 +1,17 @@
+diff --git lib/church_admin/authz/scope.ex lib/church_admin/authz/scope.ex
+index 9b4d8005e..e3585365d 100644
+--- lib/church_admin/authz/scope.ex
++++ lib/church_admin/authz/scope.ex
+@@ -272,11 +272,7 @@ defmodule ChurchAdmin.Authz.Scope do
+   defp person_in_restricted_service(%Grant{} = grant) do
+     all_of([
+       expr(exists(service_memberships, service_id == ^grant.scope_id)),
+-      if(is_nil(grant.gender), do: true, else: expr(gender == ^grant.gender)),
+-      if(is_nil(grant.study_year),
+-        do: true,
+-        else: expr(not is_nil(study_year_id) and study_year_id == ^grant.study_year)
+-      )
++      if(is_nil(grant.gender), do: true, else: expr(gender == ^grant.gender))
+     ])
+   end
+ 
