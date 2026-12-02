@@ -10,8 +10,8 @@ import {
   syncServiceCohortOfEvent,
 } from "./sync_cohort_to_khen_etfi";
 import {
-  sendNewCommunionDateOfEvent,
-  sendNewConfessionDateOfEvent,
+  sendNewCommunionDateOfEventUnlessFromKhenEtfi,
+  sendNewConfessionDateOfEventUnlessFromKhenEtfi,
 } from "./send_sacrament_dates_to_khen_etfi";
 import {
   syncClassMembershipsOfClassesEvent,
@@ -55,6 +55,6 @@ export const khenEtfiSyncHandlersBySourceTable: ReadonlyMap<
   ["auth.users_data", [syncUsersAndAssignmentsOfUsersDataEvent]],
   ["auth.users_permissions", [syncUserAndAssignmentsOfPermissionsEvent]],
   ["auth.users_admin_on", [syncServantAssignmentOfUsersAdminOnEvent]],
-  ["history.confession_history", [sendNewConfessionDateOfEvent]],
-  ["history.kodas_history", [sendNewCommunionDateOfEvent]],
+  ["history.confession_history", [sendNewConfessionDateOfEventUnlessFromKhenEtfi]],
+  ["history.kodas_history", [sendNewCommunionDateOfEventUnlessFromKhenEtfi]],
 ]);
