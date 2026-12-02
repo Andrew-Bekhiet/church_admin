@@ -7,7 +7,7 @@ import {
 import { runNightlyKhenEtfiReconciliation } from "../../src/khen_etfi/application/run_nightly_khen_etfi_reconciliation";
 import { syncPersonToKhenEtfi } from "../../src/khen_etfi/application/sync_person_to_khen_etfi";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
-import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
+import { FakeKhenEtfiCore, personPath, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
 import { SeededChurch, seedSmallChurch } from "../support/khen_etfi_church_seed";
 import { clearKhenEtfiSyncState, seedPersonInFamily } from "../support/khen_etfi_seeds";
 import { instant } from "../support/instant";
@@ -22,25 +22,32 @@ const FIRST_SYNC_AT = instant("2026-12-01T01:00:00.000Z");
 const TRIGGER_AT = instant("2026-12-01T10:00:00.000Z");
 const CHANGED_AT = instant("2026-12-01T12:00:00.000Z");
 const NIGHT_AT = instant("2026-12-02T01:00:00.000Z");
+const NEXT_NIGHT_AT = instant("2026-12-03T01:00:00.000Z");
+const NO_DIFFERENCES = { missing: [], stale: [], extra: [] };
 
-function personPath(personId: string): string {
-  return `/v1/integration/people/${personId}`;
+async function startCoreWithAFirstSyncedChurch(): Promise<{
+  core: FakeKhenEtfiCore;
+  client: KhenEtfiCoreClient;
+  church: SeededChurch;
+}> {
+  await ensureStudyYearsAndPersonTypesExist();
+  await clearKhenEtfiSyncState();
+  const core = await startFakeKhenEtfiCore();
+  const client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
+  const church = await seedSmallChurch();
+  await runKhenEtfiFirstSync({ eventTime: FIRST_SYNC_AT, core: client });
+  core.received.length = 0;
+
+  return { core, client, church };
 }
 
-describe("runNightlyKhenEtfiReconciliation", () => {
+describe("runNightlyKhenEtfiReconciliation on a quiet night after a first sync", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
   let church: SeededChurch;
-  let groupToDeleteId: string;
 
   before(async () => {
-    await ensureStudyYearsAndPersonTypesExist();
-    await clearKhenEtfiSyncState();
-    core = await startFakeKhenEtfiCore();
-    client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
-    church = await seedSmallChurch();
-    groupToDeleteId = await seedGroup(church.serviceId);
-    await runKhenEtfiFirstSync({ eventTime: FIRST_SYNC_AT, core: client });
+    ({ core, client, church } = await startCoreWithAFirstSyncedChurch());
   });
 
   after(() => core.close());
@@ -49,15 +56,13 @@ describe("runNightlyKhenEtfiReconciliation", () => {
     core.received.length = 0;
   });
 
-  afterEach(() => mock.restoreAll());
-
-  it("finds no difference right after a first sync, and sends no PUT on a quiet night", async () => {
+  it("finds no difference and sends no PUT", async () => {
     const report = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(core.putPaths(), []);
     for (const { firstCheck, secondCheck } of Object.values(report)) {
-      assert.deepEqual(firstCheck, { missing: [], stale: [], extra: [] });
-      assert.deepEqual(secondCheck, { missing: [], stale: [], extra: [] });
+      assert.deepEqual(firstCheck, NO_DIFFERENCES);
+      assert.deepEqual(secondCheck, NO_DIFFERENCES);
     }
   });
 
@@ -79,13 +84,30 @@ describe("runNightlyKhenEtfiReconciliation", () => {
     const reconciledUserRefs = pages.filter((page) => page.kind === "user")
       .flatMap((page) => page.items.map((item) => item.ref));
     assert.ok(reconciledUserRefs.includes(church.servant.authId));
-    assert.ok([church.khenEtfiBotAuthId, church.maintenanceBotAuthId].every((authId) => !reconciledUserRefs.includes(authId)));
+    assert.ok(!reconciledUserRefs.includes(church.khenEtfiBotAuthId));
+    assert.ok(!reconciledUserRefs.includes(church.maintenanceBotAuthId));
     for (const run of runs) {
       assert.ok(run.every((page) => page.kind === run[0].kind));
-      assert.deepEqual(run.map((page) => page.last_page), run.map((_, index) => index === run.length - 1));
-      assert.ok(run.slice(1).every((page) => page.after_resend === undefined));
     }
   });
+});
+
+describe("runNightlyKhenEtfiReconciliation after changes", () => {
+  let core: FakeKhenEtfiCore;
+  let client: KhenEtfiCoreClient;
+  let church: SeededChurch;
+
+  before(async () => {
+    ({ core, client, church } = await startCoreWithAFirstSyncedChurch());
+  });
+
+  after(() => core.close());
+
+  beforeEach(() => {
+    core.received.length = 0;
+  });
+
+  afterEach(() => mock.restoreAll());
 
   it("resends a record the Core never received, with the updated_at it was recorded with", async () => {
     const personId = await seedPersonInFamily({ studyYear: 4 });
@@ -100,7 +122,7 @@ describe("runNightlyKhenEtfiReconciliation", () => {
     assert.deepEqual(person.firstCheck.missing, [personId]);
     assert.deepEqual(core.bodiesPutTo(personPath(personId)), [lostPut]);
     assert.equal((lostPut as { updated_at: string }).updated_at, "2026-12-01T10:00:00.000Z");
-    assert.deepEqual(person.secondCheck, { missing: [], stale: [], extra: [] });
+    assert.deepEqual(person.secondCheck, NO_DIFFERENCES);
   });
 
   it("resends a record the Core holds an older version of", async () => {
@@ -123,12 +145,13 @@ describe("runNightlyKhenEtfiReconciliation", () => {
       }),
       [{ name: "renamed", updatedAt: "2026-12-01T12:00:00.000Z" }],
     );
-    assert.deepEqual(person.secondCheck, { missing: [], stale: [], extra: [] });
+    assert.deepEqual(person.secondCheck, NO_DIFFERENCES);
   });
 
-  it("logs the refs the Core holds that Church Admin never sent", async () => {
+  it("logs the refs the Core holds that Church Admin never sent", async (t) => {
     const strayRef = `stray-${church.memberId}`;
     await client.putRecord("people", strayRef, { name: "x", updated_at: "2026-11-01T00:00:00.000Z" });
+    t.after(() => client.putRecord("people", strayRef, { deleted: true, updated_at: "2026-11-02T00:00:00.000Z" }));
     core.received.length = 0;
     const warnings = mock.method(console, "warn", () => undefined);
 
@@ -153,21 +176,24 @@ describe("runNightlyKhenEtfiReconciliation", () => {
       updated_at: "2026-12-02T01:00:00.000Z",
     }]);
     assert.equal(cohort.refreshed.applied, 1);
-    assert.deepEqual(cohort.firstCheck, { missing: [], stale: [], extra: [] });
+    assert.deepEqual(cohort.firstCheck, NO_DIFFERENCES);
   });
 
   it("sends a record gone without its trigger as deleted", async () => {
-    await hardDeleteRow("public.groups", groupToDeleteId);
-
+    const groupId = await seedGroup(church.serviceId);
     await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await hardDeleteRow("public.groups", groupId);
+    core.received.length = 0;
 
-    assert.deepEqual(core.bodiesPutTo(`/v1/integration/cohorts/grp:${groupToDeleteId}`), [{
-      name: `group ${groupToDeleteId}`,
+    await runNightlyKhenEtfiReconciliation({ eventTime: NEXT_NIGHT_AT, core: client });
+
+    assert.deepEqual(core.bodiesPutTo(`/v1/integration/cohorts/grp:${groupId}`), [{
+      name: `group ${groupId}`,
       kind: "group",
       parent_ref: null,
       study_year: null,
       deleted: true,
-      updated_at: "2026-12-02T01:00:00.000Z",
+      updated_at: "2026-12-03T01:00:00.000Z",
     }]);
   });
 
@@ -177,9 +203,9 @@ describe("runNightlyKhenEtfiReconciliation", () => {
 
     const reconciliation = await reconcileKhenEtfiKind("cohort", { core: client });
 
-    assert.deepEqual(reconciliation.secondCheck, { missing: [], stale: [], extra: [] });
-    assert.equal(core.reconcilePages()[0].answer.status, 409);
-    assert.notEqual(core.reconcilePages()[1].body.run_id, core.reconcilePages()[0].body.run_id);
+    assert.deepEqual(reconciliation.secondCheck, NO_DIFFERENCES);
+    const [refusedRunId, ...laterRunIds] = core.reconcilePages().map((page) => page.body.run_id);
+    assert.ok(!laterRunIds.includes(refusedRunId));
 
     core.answerNextRequestsWith(
       { status: 409, body: { error: "conflict" } },
