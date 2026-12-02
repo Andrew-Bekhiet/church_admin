@@ -1,12 +1,14 @@
 import { DateTime } from "luxon";
 import { isCoreEventRecorded } from "../data/khen_etfi_core_events_inbox";
 import { CoreEvent, CoreEventOutcome } from "../domain/core_event";
+import { applyPersonUpdateFromKhenEtfi } from "./apply_person_update_from_khen_etfi";
 import { recordSacramentFromKhenEtfi } from "./record_sacrament_from_khen_etfi";
 
 type CoreEventApplier = (event: CoreEvent, now: DateTime) => Promise<CoreEventOutcome>;
 
 const APPLIER_BY_TYPE: ReadonlyMap<string, CoreEventApplier> = new Map([
   ["sacrament.recorded", recordSacramentFromKhenEtfi],
+  ["person.update_requested", applyPersonUpdateFromKhenEtfi],
 ]);
 
 export async function applyCoreEventOnce(

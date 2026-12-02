@@ -6,8 +6,8 @@ import {
 import { personRef } from "./khen_etfi_ref";
 import { khenEtfiStudyYearOf } from "./khen_etfi_study_year";
 
-const FATHER_PERSON_TYPE_NAME = "أب";
-const MOTHER_PERSON_TYPE_NAME = "أم";
+export const FATHER_PERSON_TYPE_NAME = "أب";
+export const MOTHER_PERSON_TYPE_NAME = "أم";
 
 export type KhenEtfiGender = "male" | "female";
 
@@ -114,13 +114,15 @@ function familyAdminContactsOfType(
 }
 
 function distinctPhonesMainFirstThenOldest(contacts: KhenEtfiContact[]): string[] {
-  const sortedPhones = [...contacts]
-    .sort((a, b) =>
-      byMainPhoneFirst(a, b) || byCreationTime(a, b) || byId(a, b)
-    )
-    .map((contact) => contact.phone);
+  return [...new Set(contactsMainFirstThenOldest(contacts).map((contact) => contact.phone))];
+}
 
-  return [...new Set(sortedPhones)];
+export function contactsMainFirstThenOldest<Contact extends KhenEtfiContact>(
+  contacts: Contact[],
+): Contact[] {
+  return [...contacts].sort((a, b) =>
+    byMainPhoneFirst(a, b) || byCreationTime(a, b) || byId(a, b)
+  );
 }
 
 function byMainPhoneFirst(a: KhenEtfiContact, b: KhenEtfiContact): number {

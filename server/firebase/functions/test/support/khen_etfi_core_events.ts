@@ -135,3 +135,41 @@ export async function sacramentDaysOf(
 
   return rows.map(([day, recordedBy]) => ({ day, recordedBy }));
 }
+
+export interface StoredContact {
+  phone: string;
+  isMainPhone: boolean;
+}
+
+function storedContactsOf(rows: string[][]): StoredContact[] {
+  return rows.map(([phone, isMainPhone]) => ({ phone, isMainPhone: isMainPhone === "t" }));
+}
+
+export async function ownContactsOf(personId: string): Promise<StoredContact[]> {
+  return storedContactsOf(await runSql(
+    `select phone, is_main_phone from public.contacts
+     where person_id = '${personId}' order by is_main_phone desc, phone;`,
+  ));
+}
+
+export async function unclaimedFamilyContactsOf(
+  familyId: string,
+  personTypeName: string,
+): Promise<StoredContact[]> {
+  return storedContactsOf(await runSql(
+    `select c.phone, c.is_main_phone from public.contacts as c
+     inner join public.person_types as t on t.id = c.person_type_id
+     where c.family_id = '${familyId}' and t.name = ${sqlText(personTypeName)}
+     order by c.is_main_phone desc, c.phone;`,
+  ));
+}
+
+export async function editorsOfPerson(personId: string): Promise<string[]> {
+  const rows = await runSql(
+    `select recorded_by from history.edit_history
+     where "table" = 'persons' and record_id = '${personId}' and recorded_by is not null
+     order by "time";`,
+  );
+
+  return rows.map(([recordedBy]) => recordedBy);
+}
