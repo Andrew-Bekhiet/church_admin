@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import { errorMessageOf } from "../../error_message_of";
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import { KhenEtfiKindReconciliation, reconcileKhenEtfiKind } from "./reconcile_khen_etfi_kind";
@@ -55,7 +56,7 @@ export async function runNightlyKhenEtfiReconciliation({
       console.error("Failed to reconcile a kind with the Khen Etfi Core", {
         kind,
         seconds: (Date.now() - startedAt) / MS_PER_SECOND,
-        message: e instanceof Error ? e.message : String(e),
+        message: errorMessageOf(e),
       });
     }
   }
