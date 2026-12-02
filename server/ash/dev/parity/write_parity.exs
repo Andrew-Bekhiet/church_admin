@@ -573,7 +573,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
 
   defp hasura_error_text(error) do
     internal = get_in(error, ["extensions", "internal", "error", "message"])
-    Enum.join(Enum.reject([error["message"], internal], &is_nil/1), ": ")
+    [error["message"], internal] |> Enum.reject(&is_nil/1) |> Enum.join(": ")
   end
 
   defp hasura_error_kind(errors) do
