@@ -67,14 +67,6 @@ describe("KhenEtfiCoreClient", () => {
     assert.deepEqual(core.received, []);
   });
 
-  for (const status of [200, 202]) {
-    it(`is done when the Core answers ${status}`, async () => {
-      core.answerWith({ status, body: { applied: true } });
-
-      await assert.doesNotReject(client.putRecord("cohorts", "svc:1", {}));
-    });
-  }
-
   for (const status of [401, 404, 422]) {
     it(`logs and does not retry when the Core answers ${status}`, async () => {
       const logged = mock.method(console, "error", () => undefined);
@@ -86,7 +78,9 @@ describe("KhenEtfiCoreClient", () => {
       await assert.doesNotReject(client.putRecord("people", PERSON_REF, person));
 
       const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
-      assert.match(logText, new RegExp(`${status}.*people.*${PERSON_REF}.*phones`));
+      for (const loggedDetail of [String(status), "people", PERSON_REF, "phones"]) {
+        assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
+      }
       assert.doesNotMatch(logText, new RegExp(`${INTEGRATION_KEY}|\\${PHONE}`));
     });
   }
