@@ -17,6 +17,12 @@ export class FakeClock implements KhenEtfiClock {
     return new Promise((wake) => this.pending.push({ wakeAt: this.time + ms, wake }));
   }
 
+  async untilSomeoneSleeps(): Promise<void> {
+    while (this.pending.length === 0) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  }
+
   async runUntilSettled<T>(work: Promise<T>): Promise<T> {
     let settled = false;
     const tracked = work.finally(() => {

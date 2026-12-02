@@ -5,7 +5,6 @@ import { KhenEtfiCoreClient } from "../../../src/khen_etfi/core/khen_etfi_core_c
 import { FakeClock } from "../../support/fake_clock";
 import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../../support/fake_khen_etfi_core";
 
-const CORE_LIMIT_PER_MINUTE = 1200;
 const ONE_MINUTE_MS = 60_000;
 
 function mostCallsStartedInAnyMinute(startTimes: number[]): number {
@@ -36,7 +35,6 @@ describe("KhenEtfiCallPacer", () => {
 
     assert.equal(startTimes.length, 2500);
     assert.ok(mostCallsStartedInAnyMinute(startTimes) <= 1000);
-    assert.ok(mostCallsStartedInAnyMinute(startTimes) < CORE_LIMIT_PER_MINUTE);
   });
 
   it("does not hold back calls that are already spaced out", async () => {
@@ -50,22 +48,6 @@ describe("KhenEtfiCallPacer", () => {
     })());
 
     assert.equal(clock.now(), 5_000);
-  });
-
-  it("holds every caller back after a 429, not only the one that got it", async () => {
-    const clock = new FakeClock();
-    const pacer = new KhenEtfiCallPacer({ clock });
-    let otherCallerStartedAt = -1;
-
-    await clock.runUntilSettled(Promise.all([
-      pacer.backOff({ attempt: 1, retryAfterMs: 30_000 }),
-      (async () => {
-        await pacer.waitForTurn();
-        otherCallerStartedAt = clock.now();
-      })(),
-    ]));
-
-    assert.ok(otherCallerStartedAt >= 30_000);
   });
 });
 
@@ -98,7 +80,10 @@ describe("KhenEtfiCoreClient with a pacer", () => {
 
   it("waits as long as the Core's Retry-After asks after a 429, then sends again", async () => {
     client = newPacedClient();
-    core.answerNextRequestsWith({ status: 429, headers: { "retry-after": "20" } });
+    core.answerNextRequestsWith(
+      { status: 429, headers: { "retry-after": "20" } },
+      { status: 200, body: { applied: true } },
+    );
 
     const outcome = await clock.runUntilSettled(client.putRecord("cohorts", "svc:paced-1", {
       name: "service",
@@ -115,7 +100,11 @@ describe("KhenEtfiCoreClient with a pacer", () => {
 
   it("sends again after a 5xx or a timeout, each with its own full timeout", async () => {
     client = newPacedClient();
-    core.answerNextRequestsWith({ status: 503 }, { status: 200, delayMs: 1000 });
+    core.answerNextRequestsWith(
+      { status: 503 },
+      { status: 200, body: { applied: true }, delayMs: 1000 },
+      { status: 200, body: { applied: true } },
+    );
 
     const outcome = await clock.runUntilSettled(client.putRecord("cohorts", "svc:paced-2", {
       name: "service",
@@ -124,6 +113,31 @@ describe("KhenEtfiCoreClient with a pacer", () => {
 
     assert.equal(outcome, "applied");
     assert.equal(core.putPaths().length, 3);
+  });
+
+  it("holds back another caller's call while one waits out a 429", async () => {
+    client = newPacedClient();
+    core.answerNextRequestsWith(
+      { status: 429, headers: { "retry-after": "30" } },
+      { status: 200, body: { applied: true } },
+      { status: 200, body: { applied: true } },
+    );
+    const record = { name: "service", updated_at: "2026-11-21T09:00:00.000Z" };
+    const sendTimesByUrl = new Map<string, number[]>();
+    const realFetch = globalThis.fetch;
+    mock.method(globalThis, "fetch", (url: string, init?: RequestInit) => {
+      sendTimesByUrl.set(url, [...(sendTimesByUrl.get(url) ?? []), clock.now()]);
+
+      return realFetch(url, init);
+    });
+
+    const throttledCall = client.putRecord("cohorts", "svc:paced-4", record);
+    await clock.untilSomeoneSleeps();
+    const otherCall = client.putRecord("cohorts", "svc:paced-5", record);
+    await clock.runUntilSettled(Promise.all([throttledCall, otherCall]));
+
+    const [otherCallSentAt] = sendTimesByUrl.get(`${core.baseUrl}/v1/integration/cohorts/svc:paced-5`) ?? [];
+    assert.ok(otherCallSentAt >= 30_000, `sent at ${otherCallSentAt}`);
   });
 
   it("gives up and throws once every attempt failed", async () => {
