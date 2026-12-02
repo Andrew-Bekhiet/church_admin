@@ -16,8 +16,6 @@
 # Only a run without --command and --uid fails on stale expected differences.
 # Exits 0, 1 or 2 (see ChurchAdmin.Dev.Parity.Gate).
 
-Code.require_file("write_commands.exs", __DIR__)
-
 defmodule ChurchAdmin.Parity.WriteParity do
   alias ChurchAdmin.Authz.ActorLoader
   alias ChurchAdmin.Dev.Parity.{Difference, Gate, WriteDelta}
@@ -753,14 +751,19 @@ defmodule ChurchAdmin.Parity.WriteParity do
   end
 end
 
-Logger.configure(level: :warning)
-{:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql, :req])
-{:ok, _repo} = ChurchAdmin.Repo.start_link()
-
 try do
+  Code.require_file("write_commands.exs", __DIR__)
+  Logger.configure(level: :warning)
+  {:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql, :req])
+  {:ok, _repo} = ChurchAdmin.Repo.start_link()
+
   System.argv() |> ChurchAdmin.Parity.WriteParity.run() |> System.halt()
 rescue
   error ->
     IO.puts(:stderr, Exception.format(:error, error, __STACKTRACE__))
+    System.halt(ChurchAdmin.Dev.Parity.Gate.harness_failure_exit_code())
+catch
+  kind, reason ->
+    IO.puts(:stderr, Exception.format(kind, reason, __STACKTRACE__))
     System.halt(ChurchAdmin.Dev.Parity.Gate.harness_failure_exit_code())
 end

@@ -13,8 +13,6 @@
 # ChurchAdmin.Dev.Parity.Gate). A unit that adds read policies for a resource
 # adds its root to dev/equivalence_roots.exs.
 
-Code.require_file("../equivalence_roots.exs", __DIR__)
-
 defmodule ChurchAdmin.Parity.ReadParity do
   alias ChurchAdmin.Authz.{Actor, ActorLoader}
   alias ChurchAdmin.Dev.Parity.{Difference, Gate, Values}
@@ -558,14 +556,19 @@ defmodule ChurchAdmin.Parity.ReadParity do
   end
 end
 
-Logger.configure(level: :warning)
-{:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql, :req])
-{:ok, _repo} = ChurchAdmin.Repo.start_link()
-
 try do
+  Code.require_file("../equivalence_roots.exs", __DIR__)
+  Logger.configure(level: :warning)
+  {:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql, :req])
+  {:ok, _repo} = ChurchAdmin.Repo.start_link()
+
   System.argv() |> ChurchAdmin.Parity.ReadParity.run() |> System.halt()
 rescue
   error ->
     IO.puts(:stderr, Exception.format(:error, error, __STACKTRACE__))
+    System.halt(ChurchAdmin.Dev.Parity.Gate.harness_failure_exit_code())
+catch
+  kind, reason ->
+    IO.puts(:stderr, Exception.format(kind, reason, __STACKTRACE__))
     System.halt(ChurchAdmin.Dev.Parity.Gate.harness_failure_exit_code())
 end

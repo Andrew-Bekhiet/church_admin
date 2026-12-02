@@ -529,14 +529,18 @@ defmodule ChurchAdmin.Parity.QueryParity do
   end
 end
 
-Logger.configure(level: :warning)
-{:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql, :req, :absinthe])
-{:ok, _repo} = ChurchAdmin.Repo.start_link()
-
 try do
+  Logger.configure(level: :warning)
+  {:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql, :req, :absinthe])
+  {:ok, _repo} = ChurchAdmin.Repo.start_link()
+
   System.argv() |> ChurchAdmin.Parity.QueryParity.run() |> System.halt()
 rescue
   error ->
     IO.puts(:stderr, Exception.format(:error, error, __STACKTRACE__))
+    System.halt(ChurchAdmin.Dev.Parity.Gate.harness_failure_exit_code())
+catch
+  kind, reason ->
+    IO.puts(:stderr, Exception.format(kind, reason, __STACKTRACE__))
     System.halt(ChurchAdmin.Dev.Parity.Gate.harness_failure_exit_code())
 end

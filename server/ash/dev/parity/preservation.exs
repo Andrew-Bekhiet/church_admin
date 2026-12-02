@@ -10,11 +10,11 @@
 
 alias ChurchAdmin.Dev.Parity.{Gate, Preservation}
 
-Logger.configure(level: :warning)
-{:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql])
-{:ok, _repo} = ChurchAdmin.Repo.start_link()
-
 try do
+  Logger.configure(level: :warning)
+  {:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql])
+  {:ok, _repo} = ChurchAdmin.Repo.start_link()
+
   case System.argv() do
     ["manifest", out] ->
       File.write!(

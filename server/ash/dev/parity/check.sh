@@ -24,11 +24,26 @@ shift 2
 hasura_url="http://localhost:$PARITY_TWIN_A_HASURA_PORT/v1/graphql"
 
 on_twin_b() {
-  (cd "$app_dir" && MIX_ENV=dev DB_PORT="$PARITY_TWIN_B_DB_PORT" DB_PASSWORD="$PARITY_DB_PASSWORD" \
+  (cd "$app_dir" && MIX_ENV=dev DB_HOST=127.0.0.1 DB_NAME=church_admin DB_USER=postgres \
+    DB_PORT="$PARITY_TWIN_B_DB_PORT" DB_PASSWORD="$PARITY_DB_PASSWORD" \
     mix run --no-start "$@")
 }
 
+# A rule exits 1 only after writing its report; exit 1 without one is a
+# crash (a script that failed to compile, say), which is a harness failure.
 run_rule() {
+  report="$out_dir/$1.csv"
+  rm -f "$report"
+  dispatch_rule "$@"
+  code=$?
+  if [ "$code" -eq 1 ] && [ ! -f "$report" ]; then
+    echo "rule $1 crashed before writing $report" >&2
+    code=2
+  fi
+  return "$code"
+}
+
+dispatch_rule() {
   case "$1" in
     preservation)
       on_twin_b dev/parity/preservation.exs compare "$out_dir/preservation-before.json" \
