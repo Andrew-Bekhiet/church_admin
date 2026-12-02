@@ -240,4 +240,22 @@ defmodule ChurchAdminWeb.Graphql.OrganizationAttendanceMutationsTest do
 
     assert first_code(response) == "meeting/service-study-year-mismatch"
   end
+
+  test "only a holder of recordAllServantsAttendance makes a meeting record servants", %{
+    conn: conn,
+    writer: writer
+  } do
+    meeting = Factory.meeting!(service_id: Factory.service!().id)
+    persons_recorder = Factory.user!()
+    Factory.permissions!(persons_recorder, ~w(approved readAllData recordAllAttendance))
+
+    document =
+      "mutation($id: ID!) { updateMeeting(id: $id, input: {autoAttendanceRecordsServants: true}) { result { autoAttendanceRecordsServants } } }"
+
+    assert conn |> run(persons_recorder, document, %{"id" => meeting.id}) |> first_code() ==
+             "forbidden"
+
+    assert run(conn, writer, document, %{"id" => meeting.id})["data"]["updateMeeting"] ==
+             %{"result" => %{"autoAttendanceRecordsServants" => true}}
+  end
 end

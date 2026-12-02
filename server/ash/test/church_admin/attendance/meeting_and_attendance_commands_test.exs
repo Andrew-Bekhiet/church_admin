@@ -285,6 +285,52 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
       assert column("history.meetings", "auto_attendance_weekday", ctx.meeting.id) == nil
     end
 
+    test "records servants only when set by a holder of recordAllServantsAttendance", ctx do
+      persons_recorder = actor_with(["approved", "recordAllAttendance"])
+
+      assert @schedule
+             |> Map.merge(%{name: "Refused", service_id: ctx.service.id})
+             |> Attendance.create_meeting(actor: persons_recorder)
+             |> forbidden?()
+
+      assert forbidden?(
+               Attendance.update_meeting(ctx.meeting, @schedule, actor: persons_recorder)
+             )
+
+      assert column("history.meetings", "auto_attendance_records_servants", ctx.meeting.id) ==
+               "false"
+
+      assert {:ok, without_servants} =
+               @schedule
+               |> Map.merge(%{
+                 name: "Persons only",
+                 service_id: ctx.service.id,
+                 auto_attendance_records_servants: false
+               })
+               |> Attendance.create_meeting(actor: persons_recorder)
+
+      assert without_servants.auto_attendance_records_servants == false
+    end
+
+    test "lets an editor without recordAllServantsAttendance keep or clear it", ctx do
+      persons_recorder = actor_with(["approved", "recordAllAttendance"])
+      {:ok, recording} = Attendance.update_meeting(ctx.meeting, @schedule, actor: ctx.actor)
+
+      assert {:ok, renamed} =
+               Attendance.update_meeting(recording, Map.put(@schedule, :name, "Renamed"),
+                 actor: persons_recorder
+               )
+
+      assert %{name: "Renamed", auto_attendance_records_servants: true} = renamed
+
+      assert {:ok, cleared} =
+               Attendance.update_meeting(renamed, %{auto_attendance_records_servants: false},
+                 actor: persons_recorder
+               )
+
+      assert cleared.auto_attendance_records_servants == false
+    end
+
     test "is changed only by an actor who may edit the meeting", ctx do
       outsider = actor_with(["approved"], [{:group, ctx.group.id, []}])
 
