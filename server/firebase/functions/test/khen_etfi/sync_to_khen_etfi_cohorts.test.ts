@@ -37,10 +37,9 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
     environment.core.received.length = 0;
   });
 
-  async function postInsertThenDeletion(
+  async function postInsertThenSoftDeletion(
     qualifiedTable: string,
     id: string,
-    deleteRow: (qualifiedTable: string, id: string) => Promise<void>,
   ): Promise<unknown[]> {
     const insertedRow = await tableRowOf(qualifiedTable, id);
     await postToSyncToKhenEtfi(hasuraEventOf({
@@ -49,17 +48,34 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
       newRow: insertedRow,
       createdAt: INSERTED_AT,
     }));
-    await deleteRow(qualifiedTable, id);
-    const deletionEvent = deleteRow === hardDeleteRow
-      ? { op: "DELETE" as const, oldRow: insertedRow }
-      : {
-        op: "UPDATE" as const,
-        oldRow: insertedRow,
-        newRow: await tableRowOf(qualifiedTable, id),
-      };
+    await softDeleteRow(qualifiedTable, id);
     await postToSyncToKhenEtfi(hasuraEventOf({
       qualifiedTable,
-      ...deletionEvent,
+      op: "UPDATE",
+      oldRow: insertedRow,
+      newRow: await tableRowOf(qualifiedTable, id),
+      createdAt: DELETED_AT,
+    }));
+
+    return environment.core.received.map((request) => request.body);
+  }
+
+  async function postInsertThenHardDeletion(
+    qualifiedTable: string,
+    id: string,
+  ): Promise<unknown[]> {
+    const insertedRow = await tableRowOf(qualifiedTable, id);
+    await postToSyncToKhenEtfi(hasuraEventOf({
+      qualifiedTable,
+      op: "INSERT",
+      newRow: insertedRow,
+      createdAt: INSERTED_AT,
+    }));
+    await hardDeleteRow(qualifiedTable, id);
+    await postToSyncToKhenEtfi(hasuraEventOf({
+      qualifiedTable,
+      op: "DELETE",
+      oldRow: insertedRow,
       createdAt: DELETED_AT,
     }));
 
@@ -69,7 +85,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
   it("sends a single-year service with its year, then its soft deletion", async () => {
     const serviceId = await seedServiceForYears(4, 4);
 
-    const bodies = await postInsertThenDeletion("public.services", serviceId, softDeleteRow);
+    const bodies = await postInsertThenSoftDeletion("public.services", serviceId);
 
     assert.deepEqual(environment.core.received.map((request) => request.path), [
       cohortPath(`svc:${serviceId}`),
@@ -97,7 +113,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
   it("sends a service covering several years without a year, then its hard deletion", async () => {
     const serviceId = await seedServiceForYears(4, 6);
 
-    const bodies = await postInsertThenDeletion("public.services", serviceId, hardDeleteRow);
+    const bodies = await postInsertThenHardDeletion("public.services", serviceId);
 
     assert.deepEqual(bodies, [
       {
@@ -121,7 +137,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
   it("sends a group without a parent or a year, then its soft deletion", async () => {
     const groupId = await seedGroup(await seedServiceForYears(4, 4));
 
-    const bodies = await postInsertThenDeletion("public.groups", groupId, softDeleteRow);
+    const bodies = await postInsertThenSoftDeletion("public.groups", groupId);
 
     assert.deepEqual(environment.core.received.map((request) => request.path), [
       cohortPath(`grp:${groupId}`),
@@ -150,7 +166,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
     const serviceId = await seedServiceForYears(4, 6);
     const classId = await seedClass(serviceId, 5, 5);
 
-    const bodies = await postInsertThenDeletion("public.classes", classId, hardDeleteRow);
+    const bodies = await postInsertThenHardDeletion("public.classes", classId);
 
     assert.deepEqual(environment.core.received.map((request) => request.path), [
       cohortPath(`cls:${classId}`),
@@ -179,7 +195,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
     const serviceId = await seedServiceForYears(4, 6);
     const classId = await seedClass(serviceId, 4, 6);
 
-    const bodies = await postInsertThenDeletion("public.classes", classId, softDeleteRow);
+    const bodies = await postInsertThenSoftDeletion("public.classes", classId);
 
     assert.deepEqual(
       bodies.map((body) => (body as { study_year: unknown }).study_year),
