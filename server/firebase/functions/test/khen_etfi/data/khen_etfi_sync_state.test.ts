@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { describe, it } from "node:test";
+import { recordCurrentPayloadAndGetUpdatedAt } from "../../../src/khen_etfi/data/khen_etfi_sync_state";
+import { instant } from "../../support/instant";
+import { seedKhenEtfiSyncState, khenEtfiSyncStateOf } from "../../support/local_hasura";
+
+const firstPayload = { name: "مينا", phones: { self: ["+201000000001"] } };
+const changedPayload = { name: "مينا عادل", phones: { self: ["+201000000001"] } };
+
+function newRef(): string {
+  return randomUUID();
+}
+
+describe("recordCurrentPayloadAndGetUpdatedAt", () => {
+  it("records a payload never sent at the event time", async () => {
+    const ref = newRef();
+    const eventTime = instant("2026-11-21T09:00:00.123Z");
+
+    const recorded = await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "person",
+      ref,
+      eventTime,
+      currentPayload: async () => firstPayload,
+    });
+
+    assert.equal(recorded?.updatedAt.toMillis(), eventTime.toMillis());
+    assert.deepEqual(await khenEtfiSyncStateOf("person", ref), {
+      payload: firstPayload,
+      updatedAt: "2026-11-21T09:00:00.123Z",
+    });
+  });
+
+  it("keeps the stored updated_at when a later event finds the same payload", async () => {
+    const ref = newRef();
+    await seedKhenEtfiSyncState("person", ref, firstPayload, "2026-11-21T09:00:00.123Z");
+
+    const recorded = await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "person",
+      ref,
+      eventTime: instant("2026-11-25T09:00:00Z"),
+      currentPayload: async () => ({ ...firstPayload }),
+    });
+
+    assert.equal(recorded?.updatedAt.toUTC().toISO(), "2026-11-21T09:00:00.123Z");
+    assert.equal(
+      (await khenEtfiSyncStateOf("person", ref))?.updatedAt,
+      "2026-11-21T09:00:00.123Z",
+    );
+  });
+
+  it("moves updated_at past the stored one when an older event finds a changed payload", async () => {
+    const ref = newRef();
+    await seedKhenEtfiSyncState("person", ref, firstPayload, "2026-11-21T09:00:00.123Z");
+
+    const recorded = await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "person",
+      ref,
+      eventTime: instant("2026-11-20T09:00:00Z"),
+      currentPayload: async () => changedPayload,
+    });
+
+    assert.equal(recorded?.updatedAt.toUTC().toISO(), "2026-11-21T09:00:00.124Z");
+    assert.deepEqual(await khenEtfiSyncStateOf("person", ref), {
+      payload: changedPayload,
+      updatedAt: "2026-11-21T09:00:00.124Z",
+    });
+  });
+
+  it("moves past a stored updated_at that has microseconds", async () => {
+    const ref = newRef();
+    await seedKhenEtfiSyncState("cohort", ref, firstPayload, "2026-11-21T09:00:00.123456Z");
+
+    const recorded = await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "cohort",
+      ref,
+      eventTime: instant("2026-11-20T09:00:00Z"),
+      currentPayload: async () => changedPayload,
+    });
+
+    assert.equal(recorded?.updatedAt.toUTC().toISO(), "2026-11-21T09:00:00.124Z");
+  });
+
+  it("keeps the newer payload another event recorded while this one was being built", async () => {
+    const ref = newRef();
+    let currentState = firstPayload;
+
+    const recorded = await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "person",
+      ref,
+      eventTime: instant("2026-11-21T09:00:00Z"),
+      currentPayload: async () => {
+        const stateSeenByThisEvent = currentState;
+
+        if (stateSeenByThisEvent === firstPayload) {
+          currentState = changedPayload;
+          await recordCurrentPayloadAndGetUpdatedAt({
+            kind: "person",
+            ref,
+            eventTime: instant("2026-11-21T09:00:05Z"),
+            currentPayload: async () => changedPayload,
+          });
+        }
+
+        return stateSeenByThisEvent;
+      },
+    });
+
+    assert.deepEqual(await khenEtfiSyncStateOf("person", ref), {
+      payload: changedPayload,
+      updatedAt: "2026-11-21T09:00:05.000Z",
+    });
+    assert.deepEqual(recorded?.payload, changedPayload);
+  });
+
+  it("records nothing when there is nothing to send", async () => {
+    const ref = newRef();
+
+    const recorded = await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "person",
+      ref,
+      eventTime: instant("2026-11-21T09:00:00Z"),
+      currentPayload: async () => null,
+    });
+
+    assert.equal(recorded, null);
+    assert.equal(await khenEtfiSyncStateOf("person", ref), undefined);
+  });
+});
