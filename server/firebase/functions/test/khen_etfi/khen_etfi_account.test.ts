@@ -58,4 +58,24 @@ describe("the Khen Etfi account", () => {
     assert.equal(await nameOfUser(account.uid), "تحديثات من خين اتفي");
     assert.deepEqual(humanRename.data, { updateAuthUsersData: { affectedRows: 1 } });
   });
+
+  it("cannot be granted a permission by a servant who manages every user", async () => {
+    const servant = await seedServantManagingAllUsers();
+    const account = await khenEtfiAccount();
+
+    const grant = await graphqlAs(
+      "user",
+      `mutation grantPermission($uid: uuid!) {
+        insertAuthUsersPermissionsOne(object: { uid: $uid, permission: "approved" }) { uid }
+      }`,
+      { uid: account.uid },
+      servant,
+    );
+
+    assert.ok(grant.errors && grant.errors.length > 0);
+    assert.deepEqual(
+      await runSql(`select permission from auth.users_permissions where uid = '${account.uid}';`),
+      [],
+    );
+  });
 });
