@@ -157,6 +157,7 @@ defmodule ChurchAdmin.Equivalence.Roots do
         hasura: "authUsersData",
         resource: User,
         key: [{"uid", :uid}],
+        values: [{"userType", :user_type}],
         flag: {"currentUserCanManageThisUser", :current_user_can_manage_this_user}
       },
       %{
