@@ -32,10 +32,21 @@ echo "migrating a fresh database with master's Hasura ($MASTER_REF)..." >&2
 snapshot_compose down --volumes --remove-orphans >/dev/null 2>&1 || true
 snapshot_compose up --detach --build --wait snapshot_postgres snapshot_hasura >&2
 
-for seed in "$app_dir"/priv/repo/seeds/*.sql "$fixture"; do
+snapshot_psql() {
   snapshot_compose exec -T snapshot_postgres psql --username postgres --dbname church_admin \
-    --set ON_ERROR_STOP=1 --quiet <"$seed" >&2
+    --set ON_ERROR_STOP=1 --quiet "$@"
+}
+
+load_started_at="$(snapshot_psql --tuples-only --no-align --command "select now()")"
+for seed in "$app_dir"/priv/repo/seeds/*.sql "$fixture"; do
+  snapshot_psql <"$seed" >&2
 done
+
+# Master's triggers log an edit for every row the load inserts, all stamped
+# with the load's own time, so most records end on several equally latest
+# edits and history.latest_edits picks one per query plan. The fixture brings
+# its own edit history, dated before the load.
+snapshot_psql --command "delete from history.edit_history where time >= '$load_started_at'" >&2
 
 snapshot_compose exec -T snapshot_postgres pg_dump --username postgres --dbname church_admin \
   --format custom >"$out"
