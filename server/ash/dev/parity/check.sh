@@ -1,0 +1,67 @@
+#!/bin/sh
+# Runs parity rules against twins that dev/parity/twins.sh brought up, writing
+# each rule's CSV report into OUT_DIR (the directory given to `twins.sh up`).
+# Extra arguments go to the rule's script (e.g. `--uid UID --root persons`
+# for read). Exits with the worst rule's code: 0 every difference explained,
+# 1 unexplained or stale, 2 harness failure.
+#
+#   dev/parity/check.sh RULE OUT_DIR [args]
+#   RULE: preservation | read | all
+set -u
+
+. "$(dirname "$0")/common.sh"
+trap 'rm -rf "$work_dir"' EXIT INT TERM
+
+if [ "$#" -lt 2 ]; then
+  echo "usage: $0 preservation|read|all OUT_DIR [args]" >&2
+  exit 64
+fi
+rule="$1"
+out_dir="$(cd "$2" && pwd)"
+shift 2
+
+hasura_url="http://localhost:$PARITY_TWIN_A_HASURA_PORT/v1/graphql"
+
+on_twin_b() {
+  (cd "$app_dir" && MIX_ENV=dev DB_PORT="$PARITY_TWIN_B_DB_PORT" DB_PASSWORD="$PARITY_DB_PASSWORD" \
+    mix run --no-start "$@")
+}
+
+run_rule() {
+  case "$1" in
+    preservation)
+      on_twin_b dev/parity/preservation.exs compare "$out_dir/preservation-before.json" \
+        "$out_dir/preservation.csv"
+      ;;
+    read)
+      shift
+      on_twin_b dev/parity/read_parity.exs --hasura-url "$hasura_url" \
+        --admin-secret "$PARITY_HASURA_SECRET" --out "$out_dir/read.csv" "$@"
+      ;;
+    *)
+      echo "unknown rule $1" >&2
+      return 64
+      ;;
+  esac
+}
+
+worst=0
+remember() {
+  if [ "$1" -gt "$worst" ]; then worst="$1"; fi
+}
+
+case "$rule" in
+  all)
+    for each in preservation read; do
+      echo "== rule: $each" >&2
+      run_rule "$each"
+      remember $?
+    done
+    ;;
+  *)
+    run_rule "$rule" "$@"
+    remember $?
+    ;;
+esac
+
+exit "$worst"

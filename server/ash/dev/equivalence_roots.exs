@@ -1,4 +1,4 @@
-# The roots `dev/equivalence.exs` compares. A unit that adds read policies
+# The roots `dev/parity/read_parity.exs` compares. A unit that adds read policies
 # for a resource adds its root here.
 
 defmodule ChurchAdmin.Equivalence.Roots do

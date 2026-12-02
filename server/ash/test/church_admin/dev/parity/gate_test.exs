@@ -72,6 +72,20 @@ defmodule ChurchAdmin.Dev.Parity.GateTest do
       assert verdict.unexpected == [other]
     end
 
+    test "a list of patterns matches a value any of them matches" do
+      areas = difference(subject: "areas")
+      streets = difference(subject: "streets")
+      persons = difference(subject: "persons")
+
+      verdict =
+        Gate.verdict([areas, streets, persons], [entry(subject: ["areas", "str*"])],
+          rules: ["read"],
+          full_run?: false
+        )
+
+      assert verdict.unexpected == [persons]
+    end
+
     test "an entry that matched nothing in a full run of its rule is stale" do
       stale = entry(subject: "families")
 

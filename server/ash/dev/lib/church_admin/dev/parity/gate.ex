@@ -5,7 +5,7 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
 
   An entry names a `rule` and any of `subject`, `kind`, `key` and `user`
   (a field it leaves out matches anything; `*` inside a value matches any run
-  of characters), plus the `reason` and the Linear `issue` behind it. A run
+  of characters; a list matches what any of its patterns matches), plus the `reason` and the Linear `issue` behind it. A run
   fails on a difference no entry explains and, when it covered every user and
   case of a rule, on an entry of that rule that explained nothing (stale).
 
@@ -108,6 +108,9 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
         end
       end)
   end
+
+  defp glob_match?(patterns, value) when is_list(patterns),
+    do: Enum.any?(patterns, &glob_match?(&1, value))
 
   defp glob_match?(pattern, value) do
     regex =

@@ -59,5 +59,143 @@
     kind: "table_added",
     reason: "Oban's job tables replace pg_cron and Hasura event triggers (decisions 18-19).",
     issue: "ENG-266"
+  },
+
+  # Rule 2, read parity. `user` is "<approved|unapproved>/<user type>:<uid>".
+  %{
+    rule: "read",
+    user: "unapproved/*",
+    kind: ["missing_in_ash", "count_differs"],
+    subject: [
+      "areas",
+      "areaStreets",
+      "streets",
+      "districts",
+      "services",
+      "activityDays",
+      "studyYears",
+      "churches",
+      "fathers",
+      "schools",
+      "colleges",
+      "universities",
+      "jobs",
+      "qualifications",
+      "hobbies",
+      "tags",
+      "personStates",
+      "personTypes",
+      "shammasLevels"
+    ],
+    reason:
+      "Maintainer's answer of 2026-10-20: unapproved users read nothing except their own person data; Hasura let them read places, services and lookups (decision 110).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    user: "unapproved/human:*",
+    kind: ["extra_in_ash", "count_differs"],
+    subject: [
+      "persons",
+      "contacts",
+      "familyContacts",
+      "mainContacts",
+      "confessions",
+      "kodases",
+      "edits"
+    ],
+    reason:
+      "An unapproved user reads their own person and the rows hung off it; Hasura hid their own person until approval (decision 110).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    user: "approved/*",
+    kind: "missing_in_ash",
+    subject: [
+      "contacts",
+      "familyContacts",
+      "mainContacts",
+      "serviceMemberships",
+      "groupMemberships",
+      "classMemberships"
+    ],
+    reason:
+      "Maintainer's answer: an archived (soft-deleted) person's memberships and contacts are hidden from every actor; Hasura showed them (decision 111). Seed check: every missing row hangs off a deleted person.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "scopeGrants.classes",
+    kind: "extra_in_ash",
+    reason:
+      "A grant's class list uses the shared class-coverage rule (same service, null year or gender = any) and shows what the grant can read, as the maintainer chose (option b); Hasura matched start year and exact gender (decisions 107-108).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "users",
+    kind: ["flag_differs", "field_missing_in_ash"],
+    reason:
+      "Catch-up port pending (lane accounts): automated accounts are read-only and userType is not served yet (decision 189).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "meetings",
+    kind: "field_missing_in_ash",
+    key: "auto*",
+    reason:
+      "Catch-up port pending (lane fingerprint): the auto attendance and communion windows on meetings are not served yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "persons",
+    kind: "field_missing_in_ash",
+    key: "nationalId",
+    reason: "persons.national_id is removed by the maintainer's decision (decision 54).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "studyYears",
+    kind: "field_missing_in_ash",
+    key: "id",
+    reason:
+      "Ash serves the primary key order as the study year's id; the generated text id column is private (decision 37).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    kind: "field_extra_in_ash",
+    key: [
+      "*_name",
+      "*_order",
+      "last_*",
+      "address_*",
+      "main_phone",
+      "address_full_address_text"
+    ],
+    reason:
+      "Ash exposes values of related rows as calculations and aggregates for sorting and display (Hasura serves them through relationship objects); rule 2 does not compare their values yet.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "attendanceRecords",
+    kind: "field_extra_in_ash",
+    key: "time",
+    reason: "`time` is a calculation repeating `datetime`, which Hasura serves too.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "read",
+    subject: "serviceMemberships",
+    kind: "field_extra_in_ash",
+    key: "is_outside_service_study_years",
+    reason:
+      "The computed field became an Ash calculation readable with the membership (decision 61); Hasura served it to its admin role only. Exposes nothing beyond the membership and the service the user already reads.",
+    issue: "ENG-266"
   }
 ]
