@@ -27,6 +27,44 @@ export async function isCoreEventRecorded(id: string): Promise<boolean> {
   return data["integrationKhenEtfiCoreEventsByPk"] != null;
 }
 
+export async function fieldsChangedByPersonEventsOccurredAfter({
+  type,
+  personRef,
+  occurredAt,
+}: {
+  type: string;
+  personRef: string;
+  occurredAt: string;
+}): Promise<Set<string>> {
+  const data = dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        query khenEtfiEventsOfPersonOccurredAfter(
+          $type: String!
+          $personRef: jsonb!
+          $occurredAt: timestamptz!
+        ) {
+          integrationKhenEtfiCoreEvents(
+            where: {
+              type: { _eq: $type }
+              occurredAt: { _gt: $occurredAt }
+              data: { _contains: $personRef }
+            }
+          ) {
+            data
+          }
+        }
+      `,
+      variables: { type, personRef: { person_ref: personRef }, occurredAt },
+      operationName: "khenEtfiEventsOfPersonOccurredAfter",
+    }),
+  );
+  const laterEvents: { data: { changes?: Record<string, unknown> } }[] =
+    data["integrationKhenEtfiCoreEvents"];
+
+  return new Set(laterEvents.flatMap((event) => Object.keys(event.data.changes ?? {})));
+}
+
 export interface ChangesRecordedWithTheEvent {
   operationName: string;
   variableDefinitions?: string;

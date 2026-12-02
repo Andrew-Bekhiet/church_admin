@@ -229,6 +229,24 @@ describe("coreEvents for person.update_requested", () => {
     assert.deepEqual(await ownContactsOf(personId), []);
   });
 
+  it("keeps what a later approved edit set when an older edit arrives after it, and applies the rest", async () => {
+    const personId = await seedPersonInFamily({ gender: true });
+    const laterName = `later ${randomUUID()}`;
+    const laterEdit = { ...updateEventOf(personId, { name: laterName }), occurred_at: "2026-12-02T10:05:00.000Z" };
+    const olderEdit = {
+      ...updateEventOf(personId, { name: `older ${randomUUID()}`, gender: "female" }),
+      occurred_at: "2026-12-02T10:00:00.000Z",
+    };
+    mock.method(console, "warn", () => undefined);
+    await postSignedCoreEvent(laterEdit);
+
+    const status = await postSignedCoreEvent(olderEdit);
+
+    assert.equal(status, 200);
+    const person = await personRowOf(personId);
+    assert.deepEqual([person.name, person.gender], [laterName, false]);
+  });
+
   it("answers 200 and changes nothing for a person we do not hold or no longer hold", async () => {
     const softDeletedPersonId = await seedPersonInFamily({ name: `kept ${randomUUID()}` });
     const keptName = (await personRowOf(softDeletedPersonId)).name;

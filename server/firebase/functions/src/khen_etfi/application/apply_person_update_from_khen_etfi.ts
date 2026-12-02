@@ -3,11 +3,16 @@ import { humanUserUidOfAuthId } from "../data/human_user_uid_of_auth_id";
 import { isPersonStillHeld } from "../data/is_person_still_held";
 import { isStudyYearDefined } from "../data/is_study_year_defined";
 import { khenEtfiBotUid } from "../data/khen_etfi_bot";
-import { recordCoreEventWithChangesUnlessRecorded } from "../data/khen_etfi_core_events_inbox";
+import {
+  fieldsChangedByPersonEventsOccurredAfter,
+  recordCoreEventWithChangesUnlessRecorded,
+} from "../data/khen_etfi_core_events_inbox";
 import { loadPersonToUpdateFromKhenEtfi } from "../data/load_person_to_update_from_khen_etfi";
 import { CoreEvent, CoreEventOutcome } from "../domain/core_event";
 import {
+  PERSON_UPDATE_REQUESTED_TYPE,
   PersonChangesToWrite,
+  changesNotSetByLaterUpdates,
   personChangesToWriteOf,
   personUpdateRequested,
 } from "../domain/khen_etfi_person_update";
@@ -27,9 +32,22 @@ export async function applyPersonUpdateFromKhenEtfi(
 
   if (!person) return "ignored";
 
-  const requestedStudyYearExists = changes.study_year != null &&
-    await isStudyYearDefined(changes.study_year);
-  const toWrite = personChangesToWriteOf(changes, person, requestedStudyYearExists);
+  const { kept, setLater } = changesNotSetByLaterUpdates(
+    changes,
+    await fieldsChangedByPersonEventsOccurredAfter({
+      type: PERSON_UPDATE_REQUESTED_TYPE,
+      personRef,
+      occurredAt: event.occurred_at,
+    }),
+  );
+
+  if (setLater.length > 0) {
+    console.warn("Skipped Khen Etfi changes a later approved edit already set", event.id, setLater);
+  }
+
+  const requestedStudyYearExists = kept.study_year != null &&
+    await isStudyYearDefined(kept.study_year);
+  const toWrite = personChangesToWriteOf(kept, person, requestedStudyYearExists);
 
   if (toWrite.droppedChanges.length > 0) {
     console.warn(
