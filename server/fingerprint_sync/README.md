@@ -5,7 +5,7 @@ Two Windows PowerShell 5.1 scripts for the fingerprint server (BioTime, Windows 
 ## What you need
 
 1. A BioTime superuser, since BioTime gives API tokens to no other account. Create a dedicated one for this.
-2. The endpoint's URL: the Ash server's public address followed by `/api/fingerprint/punches`, for example `https://<ash host>/api/fingerprint/punches`, served from the same commit as these scripts. A server that does not answer with the report records nothing these scripts send, so the poller stops with `answered without` and keeps its cursor. It must be an `https` URL.
+2. The endpoint's URL: the Ash server's public address followed by `/api/fingerprint/punches`, for example `https://<ash host>/api/fingerprint/punches`, served from the same commit as these scripts. A response without the report does not confirm that the batch was recorded, so the poller stops with `answered without` and keeps its cursor to send the batch again. It must be an `https` URL.
 3. The secret set as `FINGERPRINT_SYNC_SECRET` on the Ash server. While it is unset the endpoint answers 401 to every request.
 
 ## Install
