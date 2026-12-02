@@ -14,7 +14,7 @@ import {
   syncMembershipToKhenEtfi,
 } from "./sync_membership_to_khen_etfi";
 
-export async function syncMembershipsOfPersonsServicesEvent(
+export async function syncServiceAndClassMembershipsOfPersonsServicesEvent(
   event: HasuraTableEvent,
   core: KhenEtfiCoreClient,
 ): Promise<void> {
