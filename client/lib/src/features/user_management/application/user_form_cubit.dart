@@ -88,6 +88,8 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
       final uid = await persist(draft);
 
       _analyticsService.track(saveEventOf(draft, const AttemptSucceeded()));
+      if (isClosed) return;
+
       emit(UserFormSaved(draft, uid));
     } catch (e, stackTrace) {
       unawaited(
@@ -103,6 +105,8 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
       _analyticsService.track(
         saveEventOf(draft, UserManagementAnalyticsEvent.failedOutcomeOf(e)),
       );
+      if (isClosed) return;
+
       emit(UserFormEditing(draft, error: e));
     }
   }

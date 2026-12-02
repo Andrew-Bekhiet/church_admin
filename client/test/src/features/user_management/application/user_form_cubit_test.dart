@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -51,12 +52,12 @@ void main() {
       );
     },
   );
-  test('a failed save reports its error with the stack', () async {
-    final functions = _MockFunctionsService();
-    final logging = FakeLoggingService();
+  group('error reports', () {
+    late _MockFunctionsService functions;
+    late FakeLoggingService logging;
     final rejected = StateError('createUser rejected');
-    when(() => functions.createUser(any())).thenThrow(rejected);
-    final cubit = CreateUserCubit(
+
+    CreateUserCubit cubitWithValidDraft() => CreateUserCubit(
       initial: UserDraft(
         name: 'مينا',
         email: '',
@@ -68,15 +69,40 @@ void main() {
       functions: functions,
       loggingService: logging,
     );
-    addTearDown(cubit.close);
 
-    await cubit.save();
+    setUp(() {
+      functions = _MockFunctionsService();
+      logging = FakeLoggingService();
+    });
 
-    expect(
-      logging.reportedExceptions.single,
-      isA<LogRecord>()
-          .having((r) => r.error, 'error', rejected)
-          .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+    blocTest<CreateUserCubit, UserFormState>(
+      'a failed save reports its error with the stack',
+      setUp: () => when(() => functions.createUser(any())).thenThrow(rejected),
+      build: cubitWithValidDraft,
+      act: (cubit) => cubit.save(),
+      verify: (_) => expect(
+        logging.reportedExceptions.single,
+        isA<LogRecord>()
+            .having((r) => r.error, 'error', rejected)
+            .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+      ),
+    );
+
+    blocTest<CreateUserCubit, UserFormState>(
+      'a save that succeeds after the form closed reports nothing',
+      build: cubitWithValidDraft,
+      act: (cubit) async {
+        final response = Completer<String>();
+        when(
+          () => functions.createUser(any()),
+        ).thenAnswer((_) => response.future);
+
+        final save = cubit.save();
+        await cubit.close();
+        response.complete('new-uid');
+        await save;
+      },
+      verify: (_) => expect(logging.reportedExceptions, isEmpty),
     );
   });
 }

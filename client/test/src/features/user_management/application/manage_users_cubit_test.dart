@@ -45,6 +45,7 @@ void main() {
     late _MockUsersDAO dao;
     late FakeLoggingService logging;
     final usersFailure = StateError('users query failed');
+    final usersFailureStack = StackTrace.current;
 
     void stubUsers(List<User> users, {int pageSize = pageSize}) {
       when(() => dao.baseStreamAllConfig).thenReturn(MockStreamAllConfig());
@@ -388,7 +389,7 @@ void main() {
           (_) => PaginatableStream<User, String?>(
             parametersStream: Stream.value(null),
             pageSize: pageSize,
-            factory: (_) => Stream.error(usersFailure, StackTrace.current),
+            factory: (_) => Stream.error(usersFailure, usersFailureStack),
           ),
         );
       },
@@ -398,7 +399,7 @@ void main() {
         logging.reportedExceptions.single,
         isA<LogRecord>()
             .having((r) => r.error, 'error', usersFailure)
-            .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+            .having((r) => r.stackTrace, 'stackTrace', same(usersFailureStack)),
       ),
     );
   });
