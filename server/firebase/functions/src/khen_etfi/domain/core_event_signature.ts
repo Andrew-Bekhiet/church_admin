@@ -10,14 +10,15 @@ export function isSignedByCoreWithinTolerance({
   secret,
   nowSeconds,
 }: {
-  rawBody: Buffer;
+  rawBody: Buffer | undefined;
   timestampHeader: string | undefined;
   signatureHeader: string | undefined;
   secret: string;
   nowSeconds: number;
 }): boolean {
   const timestamp = Number(timestampHeader);
-  const isTimestampWithinTolerance = timestampHeader !== undefined &&
+  const isTimestampWithinTolerance = rawBody !== undefined &&
+    timestampHeader !== undefined &&
     timestampHeader.trim() !== "" &&
     Number.isFinite(timestamp) &&
     Math.abs(nowSeconds - timestamp) <= TOLERATED_CLOCK_DIFFERENCE_SECONDS;

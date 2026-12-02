@@ -14,10 +14,10 @@ function signatureOf(timestamp: string, rawBody: Buffer, secret = SECRET): strin
 function isSigned(overrides: {
   timestamp?: string | undefined;
   signature?: string | undefined;
-  rawBody?: Buffer;
+  rawBody?: Buffer | undefined;
 } = {}): boolean {
   const timestamp = "timestamp" in overrides ? overrides.timestamp : String(NOW_SECONDS);
-  const rawBody = overrides.rawBody ?? RAW_BODY;
+  const rawBody = "rawBody" in overrides ? overrides.rawBody : RAW_BODY;
 
   return isSignedByCoreWithinTolerance({
     rawBody,
@@ -68,5 +68,9 @@ describe("isSignedByCoreWithinTolerance", () => {
   it("refuses a missing or non-numeric timestamp", () => {
     assert.equal(isSigned({ timestamp: undefined }), false);
     assert.equal(isSigned({ timestamp: "soon", signature: signatureOf("soon", RAW_BODY) }), false);
+  });
+
+  it("refuses a request without a body", () => {
+    assert.equal(isSigned({ rawBody: undefined }), false);
   });
 });
