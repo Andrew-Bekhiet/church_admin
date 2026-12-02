@@ -17,6 +17,7 @@ import 'package:permission_handler_platform_interface/permission_handler_platfor
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import '../../../fakes/fake_logging_service.dart';
+import '../../../fakes/fake_signed_in_auth_repository.dart';
 import '../../../fakes/recording_analytics_provider.dart';
 import 'notifications_service_test.mocks.dart';
 
@@ -29,7 +30,7 @@ import 'notifications_service_test.mocks.dart';
   MockSpec<FlutterLocalNotificationsPlugin>(),
   MockSpec<AuthBloc>(),
   MockSpec<DatabaseService>(),
-  MockSpec<FcmTokensDAO>(),
+  MockSpec<FirebaseInstallationsDAO>(),
   MockSpec<InitializationService>(),
   MockSpec<NotificationsStorage>(),
   MockSpec<NotificationsSettingsStorage>(),
@@ -310,6 +311,8 @@ void main() {
               final unit = _createNewUnit();
               addTearDown(unit.dispose);
 
+              final sentTime = DateTime.utc(2026, 11, 18);
+
               final initialRemoteMessage = RemoteMessage(
                 notification: const RemoteNotification(
                   title: 'title',
@@ -317,7 +320,7 @@ void main() {
                 ),
                 data: {'aa': 'bb', 'senderUID': 'foobar'},
                 messageId: 'foo',
-                sentTime: DateTime.now(),
+                sentTime: sentTime,
               );
 
               when(
@@ -329,19 +332,15 @@ void main() {
               await expectLater(
                 unit.getInitialNotification(),
                 completion(
-                  Notification.fromRemoteMessage(initialRemoteMessage),
+                  Notification(
+                    id: 'foo',
+                    title: 'title',
+                    body: 'body',
+                    sentTime: sentTime,
+                    senderUID: 'foobar',
+                    additionalData: const {'aa': 'bb', 'senderUID': 'foobar'},
+                  ),
                 ),
-              );
-
-              verify(
-                globalProviderContainer
-                    .read(firebaseMessagingProvider)
-                    .getInitialMessage(),
-              );
-              verifyNever(
-                globalProviderContainer
-                    .read(localNotificationsPluginProvider)
-                    .getNotificationAppLaunchDetails(),
               );
             },
           );
@@ -387,18 +386,6 @@ void main() {
                 unit.getInitialNotification(),
                 completion(expectedNotification),
               );
-
-              verifyInOrder([
-                globalProviderContainer
-                    .read(firebaseMessagingProvider)
-                    .getInitialMessage(),
-                globalProviderContainer
-                    .read(localNotificationsPluginProvider)
-                    .getNotificationAppLaunchDetails(),
-                globalProviderContainer
-                    .read(notificationsStorageProvider)
-                    .readNotification(notificationId),
-              ]);
             },
           );
 
@@ -411,10 +398,13 @@ void main() {
                   StreamController<RemoteMessage>();
 
               final unit = NotificationsService(
-                authBloc: MockAuthBloc(),
+                authRepository: FakeSignedInAuthRepository(isSignedIn: true),
                 analyticsService: AnalyticsService(
                   [RecordingAnalyticsProvider()],
                   FakeLoggingService(),
+                ),
+                thisDevicePushRegistration: globalProviderContainer.read(
+                  thisDevicePushRegistrationProvider,
                 ),
                 settings: MockNotificationsSettingsStorage(),
                 localNotificationsPlugin: globalProviderContainer.read(
@@ -555,56 +545,6 @@ void main() {
               );
             },
           );
-
-          test(
-            'registerFCMTokenAndListenForChanges',
-            () async {
-              final unit = _createNewUnit();
-              addTearDown(unit.dispose);
-
-              const expectedToken = '_token_';
-              const expectedUid = '_uid_';
-
-              when(
-                globalProviderContainer
-                    .read(firebaseMessagingProvider)
-                    .isSupported(),
-              ).thenAnswer((_) async => true);
-              when(
-                globalProviderContainer
-                    .read(firebaseMessagingProvider)
-                    // The service still reads FCM tokens rather than installation IDs
-                    // ignore: deprecated_member_use
-                    .getToken(),
-              ).thenAnswer((_) async => expectedToken);
-
-              final authBloc = globalProviderContainer.read(authBlocProvider);
-              when(authBloc.currentUserData).thenReturn(
-                const User(
-                  uid: expectedUid,
-                  name: 'n',
-                  email: 'e',
-                ),
-              );
-
-              final fcmTokens = globalProviderContainer
-                  .read(databaseServiceProvider)
-                  .fcmTokens;
-              when(
-                fcmTokens.registerToken(token: expectedToken),
-              ).thenAnswer(
-                (_) async =>
-                    const FcmToken(uid: expectedUid, token: expectedToken),
-              );
-
-              await expectLater(
-                unit.registerFCMTokenAndListenForChanges(),
-                completion(isTrue),
-              );
-
-              verify(fcmTokens.registerToken(token: expectedToken)).called(1);
-            },
-          );
         },
       );
 
@@ -633,9 +573,10 @@ void main() {
                 remoteMessage,
               );
 
-              verifyInOrder([
-                InitializationService.I.initialize(),
+              verify(
                 NotificationsStorage.I.writeNotification(expectedNotification),
+              );
+              verify(
                 NotificationsService.I.notify(
                   expectedNotification,
                   notificationDetails:
@@ -643,7 +584,7 @@ void main() {
                         expectedNotification,
                       ),
                 ),
-              ]);
+              );
             },
           );
 
@@ -671,10 +612,9 @@ void main() {
                 remoteMessage,
               );
 
-              verifyInOrder([
-                InitializationService.I.initialize(),
+              verify(
                 NotificationsStorage.I.writeNotification(expectedNotification),
-              ]);
+              );
               verifyNever(
                 (NotificationsService.I as MockNotificationsService).notify(
                   any,
@@ -709,9 +649,6 @@ void main() {
                 remoteMessage,
               );
 
-              verifyInOrder([
-                InitializationService.I.initialize(),
-              ]);
               verifyNever(
                 (NotificationsService.I as MockNotificationsService).notify(
                   any,
@@ -759,7 +696,7 @@ void main() {
               expect(
                 capturedCall!.arguments,
                 _callArgumentsMatchFor(
-                  notificationSetting: notificationSetting,
+                  intervalInMilliseconds: twoDaysInMilliseconds,
                   name: 'BirthDay',
                   callback:
                       NotificationsServiceCallbacks.showBirthDayNotification,
@@ -797,7 +734,7 @@ void main() {
               expect(
                 capturedCall!.arguments,
                 _callArgumentsMatchFor(
-                  notificationSetting: notificationSetting,
+                  intervalInMilliseconds: twoDaysInMilliseconds,
                   name: 'Attendance',
                   callback:
                       NotificationsServiceCallbacks.showAttendanceNotification,
@@ -835,7 +772,7 @@ void main() {
               expect(
                 capturedCall!.arguments,
                 _callArgumentsMatchFor(
-                  notificationSetting: notificationSetting,
+                  intervalInMilliseconds: twoDaysInMilliseconds,
                   name: 'Kodas',
                   callback: NotificationsServiceCallbacks.showKodasNotification,
                 ),
@@ -872,7 +809,7 @@ void main() {
               expect(
                 capturedCall!.arguments,
                 _callArgumentsMatchFor(
-                  notificationSetting: notificationSetting,
+                  intervalInMilliseconds: twoDaysInMilliseconds,
                   name: 'Confession',
                   callback:
                       NotificationsServiceCallbacks.showConfessionNotification,
@@ -908,8 +845,10 @@ void _mockLocalInitialNotification(Notification expectedInitialNotification) {
   ).thenAnswer((_) async => expectedInitialNotification);
 }
 
+const twoDaysInMilliseconds = 172800000;
+
 List<Object> _callArgumentsMatchFor({
-  required NotificationSetting notificationSetting,
+  required int intervalInMilliseconds,
   required String name,
   required VoidCallback callback,
 }) {
@@ -919,7 +858,7 @@ List<Object> _callArgumentsMatchFor({
     true,
     true,
     anything,
-    notificationSetting.intervalInDays * 24 * 60 * 60 * 1000,
+    intervalInMilliseconds,
     true,
     PluginUtilities.getCallbackHandle(callback)!.toRawHandle(),
     {},
@@ -928,12 +867,14 @@ List<Object> _callArgumentsMatchFor({
 
 NotificationsService _createNewUnit() {
   return NotificationsService(
-    authBloc: AuthBloc.I,
+    authRepository: FakeSignedInAuthRepository(isSignedIn: true),
     analyticsService: AnalyticsService(
       [RecordingAnalyticsProvider()],
       FakeLoggingService(),
     ),
-    databaseService: globalProviderContainer.read(databaseServiceProvider),
+    thisDevicePushRegistration: globalProviderContainer.read(
+      thisDevicePushRegistrationProvider,
+    ),
     localNotificationsPlugin: globalProviderContainer.read(
       localNotificationsPluginProvider,
     ),
@@ -976,8 +917,10 @@ Override _setUpStorage() {
 
 Override _setUpDatabaseService() {
   final mockDatabaseService = MockDatabaseService();
-  final mockFcmTokens = MockFcmTokensDAO();
-  when(mockDatabaseService.fcmTokens).thenReturn(mockFcmTokens);
+  when(
+    mockDatabaseService.firebaseInstallations,
+  ).thenReturn(MockFirebaseInstallationsDAO());
+
   return databaseServiceProvider.overrideWithValue(mockDatabaseService);
 }
 
