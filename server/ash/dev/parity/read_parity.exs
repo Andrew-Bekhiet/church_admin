@@ -109,7 +109,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
     values =
       for {key, {_, hasura_values}, {_, ash_values}} <- both,
           {field, hasura_value} <- hasura_values,
-          ash_value = Map.fetch!(ash_values, field),
+          ash_value <- [Map.fetch!(ash_values, field)],
           ash_value != hasura_value,
           do:
             difference(
