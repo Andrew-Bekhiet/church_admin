@@ -171,6 +171,40 @@ describe("coreEvents for push.send", () => {
     assert.deepEqual(redelivery.sent, []);
   });
 
+  it("sends each message once when Hasura delivers the same inbox row twice at the same time", async () => {
+    const recipient = await seedRecipientWithTargets();
+    const event = pushEventOf({ uids: [recipient.authId] });
+    await postSignedCoreEvent(event);
+    const inboxInsert = await inboxInsertEventOf(event.id);
+    const fake = fakeSend();
+
+    const statuses = await Promise.all([
+      postHasuraEventTo(khenEtfiPushDeliveryWebhook(fake.send), inboxInsert),
+      postHasuraEventTo(khenEtfiPushDeliveryWebhook(fake.send), inboxInsert),
+    ]);
+
+    assert.deepEqual(statuses, [200, 200]);
+    assert.deepEqual(
+      sortedByTarget(fake.sent).map((message) => ("fid" in message ? message.fid : (message as { token: string }).token)),
+      [recipient.installationId, recipient.token].sort(),
+    );
+  });
+
+  it("answers 503 when sending fails, then sends the push when Hasura retries", async () => {
+    mock.method(console, "error", () => undefined);
+    const recipient = await seedRecipientWithTargets();
+    const event = pushEventOf({ uids: [recipient.authId] });
+    await postSignedCoreEvent(event);
+    const failingSend = () => Promise.reject(new Error("Firebase is unreachable"));
+    const retry = fakeSend();
+
+    const failedStatus = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(failingSend), await inboxInsertEventOf(event.id));
+    const retriedStatus = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(retry.send), await inboxInsertEventOf(event.id));
+
+    assert.deepEqual([failedStatus, retriedStatus], [503, 200]);
+    assert.equal(retry.sent.length, 2);
+  });
+
   it("answers 200 to a repeated push.send id and sends it once", async () => {
     const recipient = await seedRecipientWithTargets();
     const event = pushEventOf({ uids: [recipient.authId] });
