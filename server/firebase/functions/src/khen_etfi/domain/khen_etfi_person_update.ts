@@ -3,6 +3,8 @@ import { KhenEtfiContact, contactsMainFirstThenOldest } from "./khen_etfi_person
 
 const PUBLIC_E164_PHONE_DOMAIN_PATTERN = /^\+[1-9][0-9]{6,14}$/;
 
+export const PERSON_UPDATE_REQUESTED_TYPE = "person.update_requested";
+
 export const personUpdateRequested = z.object({
   person_ref: z.string(),
   approved_by: z.string().nullish(),
@@ -40,6 +42,19 @@ export interface PersonChangesToWrite {
   deletedContactIds: string[];
   insertedContacts: Record<string, unknown>[];
   droppedChanges: string[];
+}
+
+export function changesNotSetByLaterUpdates(
+  changes: KhenEtfiPersonChanges,
+  fieldsSetByLaterUpdates: ReadonlySet<string>,
+): { kept: KhenEtfiPersonChanges; setLater: string[] } {
+  const fields = Object.keys(changes) as (keyof KhenEtfiPersonChanges)[];
+  const setLater = fields.filter((field) => fieldsSetByLaterUpdates.has(field));
+  const kept = Object.fromEntries(
+    Object.entries(changes).filter(([field]) => !fieldsSetByLaterUpdates.has(field)),
+  ) as KhenEtfiPersonChanges;
+
+  return { kept, setLater };
 }
 
 export function personChangesToWriteOf(
