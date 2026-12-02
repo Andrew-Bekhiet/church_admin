@@ -91,3 +91,6 @@ part "schema_part87.dart";
 part "schema_part88.dart";
 part "schema_part89.dart";
 part "schema_part90.dart";
+part "schema_part91.dart";
+part "schema_part92.dart";
+part "schema_part93.dart";

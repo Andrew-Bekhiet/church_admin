@@ -50,6 +50,9 @@ config :church_admin, ChurchAdmin.Auth.TokenVerifier,
   firebase_project_id: firebase_project_id
 
 config :church_admin,
+  fingerprint_sync_secret: auth_env.("FINGERPRINT_SYNC_SECRET", nil)
+
+config :church_admin,
   account_claiming_by_email?:
     auth_env.("ACCOUNT_CLAIMING_BY_EMAIL", if(config_env() == :prod, do: "false", else: "true")) ==
       "true"

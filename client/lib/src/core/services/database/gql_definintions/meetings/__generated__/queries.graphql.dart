@@ -691,6 +691,7 @@ class Query_meetings_meetings_results implements Fragment_Meeting {
     this.color,
     required this.isArchived,
     required this.showKodasCheckbox,
+    this.autoAttendanceWeekday,
     this.serviceId,
     this.serviceGender,
     this.serviceStudyYear,
@@ -709,6 +710,7 @@ class Query_meetings_meetings_results implements Fragment_Meeting {
     final l$color = json['color'];
     final l$isArchived = json['isArchived'];
     final l$showKodasCheckbox = json['showKodasCheckbox'];
+    final l$autoAttendanceWeekday = json['autoAttendanceWeekday'];
     final l$serviceId = json['serviceId'];
     final l$serviceGender = json['serviceGender'];
     final l$serviceStudyYear = json['serviceStudyYear'];
@@ -725,6 +727,7 @@ class Query_meetings_meetings_results implements Fragment_Meeting {
       color: (l$color as int?),
       isArchived: (l$isArchived as bool),
       showKodasCheckbox: (l$showKodasCheckbox as bool),
+      autoAttendanceWeekday: (l$autoAttendanceWeekday as int?),
       serviceId: (l$serviceId as String?),
       serviceGender: (l$serviceGender as bool?),
       serviceStudyYear: (l$serviceStudyYear as int?),
@@ -758,6 +761,8 @@ class Query_meetings_meetings_results implements Fragment_Meeting {
 
   final bool showKodasCheckbox;
 
+  final int? autoAttendanceWeekday;
+
   final String? serviceId;
 
   final bool? serviceGender;
@@ -790,6 +795,8 @@ class Query_meetings_meetings_results implements Fragment_Meeting {
     _resultData['isArchived'] = l$isArchived;
     final l$showKodasCheckbox = showKodasCheckbox;
     _resultData['showKodasCheckbox'] = l$showKodasCheckbox;
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    _resultData['autoAttendanceWeekday'] = l$autoAttendanceWeekday;
     final l$serviceId = serviceId;
     _resultData['serviceId'] = l$serviceId;
     final l$serviceGender = serviceGender;
@@ -818,6 +825,7 @@ class Query_meetings_meetings_results implements Fragment_Meeting {
     final l$color = color;
     final l$isArchived = isArchived;
     final l$showKodasCheckbox = showKodasCheckbox;
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
     final l$serviceId = serviceId;
     final l$serviceGender = serviceGender;
     final l$serviceStudyYear = serviceStudyYear;
@@ -834,6 +842,7 @@ class Query_meetings_meetings_results implements Fragment_Meeting {
       l$color,
       l$isArchived,
       l$showKodasCheckbox,
+      l$autoAttendanceWeekday,
       l$serviceId,
       l$serviceGender,
       l$serviceStudyYear,
@@ -887,6 +896,11 @@ class Query_meetings_meetings_results implements Fragment_Meeting {
     final l$showKodasCheckbox = showKodasCheckbox;
     final lOther$showKodasCheckbox = other.showKodasCheckbox;
     if (l$showKodasCheckbox != lOther$showKodasCheckbox) {
+      return false;
+    }
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final lOther$autoAttendanceWeekday = other.autoAttendanceWeekday;
+    if (l$autoAttendanceWeekday != lOther$autoAttendanceWeekday) {
       return false;
     }
     final l$serviceId = serviceId;
@@ -956,6 +970,7 @@ abstract class CopyWith_Query_meetings_meetings_results<TRes> {
     int? color,
     bool? isArchived,
     bool? showKodasCheckbox,
+    int? autoAttendanceWeekday,
     String? serviceId,
     bool? serviceGender,
     int? serviceStudyYear,
@@ -988,6 +1003,7 @@ class _CopyWithImpl_Query_meetings_meetings_results<TRes>
     Object? color = _undefined,
     Object? isArchived = _undefined,
     Object? showKodasCheckbox = _undefined,
+    Object? autoAttendanceWeekday = _undefined,
     Object? serviceId = _undefined,
     Object? serviceGender = _undefined,
     Object? serviceStudyYear = _undefined,
@@ -1014,6 +1030,9 @@ class _CopyWithImpl_Query_meetings_meetings_results<TRes>
           showKodasCheckbox == _undefined || showKodasCheckbox == null
           ? _instance.showKodasCheckbox
           : (showKodasCheckbox as bool),
+      autoAttendanceWeekday: autoAttendanceWeekday == _undefined
+          ? _instance.autoAttendanceWeekday
+          : (autoAttendanceWeekday as int?),
       serviceId: serviceId == _undefined
           ? _instance.serviceId
           : (serviceId as String?),
@@ -1081,6 +1100,7 @@ class _CopyWithStubImpl_Query_meetings_meetings_results<TRes>
     int? color,
     bool? isArchived,
     bool? showKodasCheckbox,
+    int? autoAttendanceWeekday,
     String? serviceId,
     bool? serviceGender,
     int? serviceStudyYear,
@@ -6444,6 +6464,7 @@ class Query_meetingsWithDays_meetings_results implements Fragment_Meeting {
     this.color,
     required this.isArchived,
     required this.showKodasCheckbox,
+    this.autoAttendanceWeekday,
     this.serviceId,
     this.serviceGender,
     this.serviceStudyYear,
@@ -6465,6 +6486,7 @@ class Query_meetingsWithDays_meetings_results implements Fragment_Meeting {
     final l$color = json['color'];
     final l$isArchived = json['isArchived'];
     final l$showKodasCheckbox = json['showKodasCheckbox'];
+    final l$autoAttendanceWeekday = json['autoAttendanceWeekday'];
     final l$serviceId = json['serviceId'];
     final l$serviceGender = json['serviceGender'];
     final l$serviceStudyYear = json['serviceStudyYear'];
@@ -6482,6 +6504,7 @@ class Query_meetingsWithDays_meetings_results implements Fragment_Meeting {
       color: (l$color as int?),
       isArchived: (l$isArchived as bool),
       showKodasCheckbox: (l$showKodasCheckbox as bool),
+      autoAttendanceWeekday: (l$autoAttendanceWeekday as int?),
       serviceId: (l$serviceId as String?),
       serviceGender: (l$serviceGender as bool?),
       serviceStudyYear: (l$serviceStudyYear as int?),
@@ -6522,6 +6545,8 @@ class Query_meetingsWithDays_meetings_results implements Fragment_Meeting {
 
   final bool showKodasCheckbox;
 
+  final int? autoAttendanceWeekday;
+
   final String? serviceId;
 
   final bool? serviceGender;
@@ -6556,6 +6581,8 @@ class Query_meetingsWithDays_meetings_results implements Fragment_Meeting {
     _resultData['isArchived'] = l$isArchived;
     final l$showKodasCheckbox = showKodasCheckbox;
     _resultData['showKodasCheckbox'] = l$showKodasCheckbox;
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    _resultData['autoAttendanceWeekday'] = l$autoAttendanceWeekday;
     final l$serviceId = serviceId;
     _resultData['serviceId'] = l$serviceId;
     final l$serviceGender = serviceGender;
@@ -6586,6 +6613,7 @@ class Query_meetingsWithDays_meetings_results implements Fragment_Meeting {
     final l$color = color;
     final l$isArchived = isArchived;
     final l$showKodasCheckbox = showKodasCheckbox;
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
     final l$serviceId = serviceId;
     final l$serviceGender = serviceGender;
     final l$serviceStudyYear = serviceStudyYear;
@@ -6603,6 +6631,7 @@ class Query_meetingsWithDays_meetings_results implements Fragment_Meeting {
       l$color,
       l$isArchived,
       l$showKodasCheckbox,
+      l$autoAttendanceWeekday,
       l$serviceId,
       l$serviceGender,
       l$serviceStudyYear,
@@ -6657,6 +6686,11 @@ class Query_meetingsWithDays_meetings_results implements Fragment_Meeting {
     final l$showKodasCheckbox = showKodasCheckbox;
     final lOther$showKodasCheckbox = other.showKodasCheckbox;
     if (l$showKodasCheckbox != lOther$showKodasCheckbox) {
+      return false;
+    }
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final lOther$autoAttendanceWeekday = other.autoAttendanceWeekday;
+    if (l$autoAttendanceWeekday != lOther$autoAttendanceWeekday) {
       return false;
     }
     final l$serviceId = serviceId;
@@ -6741,6 +6775,7 @@ abstract class CopyWith_Query_meetingsWithDays_meetings_results<TRes> {
     int? color,
     bool? isArchived,
     bool? showKodasCheckbox,
+    int? autoAttendanceWeekday,
     String? serviceId,
     bool? serviceGender,
     int? serviceStudyYear,
@@ -6787,6 +6822,7 @@ class _CopyWithImpl_Query_meetingsWithDays_meetings_results<TRes>
     Object? color = _undefined,
     Object? isArchived = _undefined,
     Object? showKodasCheckbox = _undefined,
+    Object? autoAttendanceWeekday = _undefined,
     Object? serviceId = _undefined,
     Object? serviceGender = _undefined,
     Object? serviceStudyYear = _undefined,
@@ -6814,6 +6850,9 @@ class _CopyWithImpl_Query_meetingsWithDays_meetings_results<TRes>
           showKodasCheckbox == _undefined || showKodasCheckbox == null
           ? _instance.showKodasCheckbox
           : (showKodasCheckbox as bool),
+      autoAttendanceWeekday: autoAttendanceWeekday == _undefined
+          ? _instance.autoAttendanceWeekday
+          : (autoAttendanceWeekday as int?),
       serviceId: serviceId == _undefined
           ? _instance.serviceId
           : (serviceId as String?),
@@ -6902,6 +6941,7 @@ class _CopyWithStubImpl_Query_meetingsWithDays_meetings_results<TRes>
     int? color,
     bool? isArchived,
     bool? showKodasCheckbox,
+    int? autoAttendanceWeekday,
     String? serviceId,
     bool? serviceGender,
     int? serviceStudyYear,

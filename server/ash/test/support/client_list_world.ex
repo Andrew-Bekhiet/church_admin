@@ -13,7 +13,7 @@ defmodule ChurchAdmin.ClientListWorld do
   alias ChurchAdmin.Catalog.{Church, College, Father, Job, PersonState}
   alias ChurchAdmin.Catalog.{Qualification, School, ShammasLevel}
   alias ChurchAdmin.Factory
-  alias ChurchAdmin.People.Contact
+  alias ChurchAdmin.People.{Contact, PersonFingerprintId}
   alias ChurchAdmin.Places.District
 
   @day ~D[2026-03-01]
@@ -24,8 +24,8 @@ defmodule ChurchAdmin.ClientListWorld do
           scoped: ChurchAdmin.Authz.Actor.t()
         }
   def build! do
-    full_admin = user!(~w(approved readAllData writeAllData manageAllUsers))
-    scoped = user!(~w(approved))
+    full_admin = user!(~w(approved readAllData writeAllData manageAllUsers manageFingerprintIds))
+    scoped = user!(~w(approved manageFingerprintIds))
     service = Factory.service!()
     group = Factory.group!(service)
     store = Factory.store!()
@@ -43,6 +43,7 @@ defmodule ChurchAdmin.ClientListWorld do
     seed_class!(service)
     seed_activity!(person, full_admin.uid)
     seed_attendance!(service, person, full_admin.uid)
+    seed_fingerprint_id!(person, full_admin.uid)
 
     %{full_admin: actor!(full_admin), scoped: actor!(scoped)}
   end
@@ -118,6 +119,14 @@ defmodule ChurchAdmin.ClientListWorld do
       as_servant: false,
       datetime: @moment,
       recorded_by: recorded_by
+    })
+  end
+
+  defp seed_fingerprint_id!(person, added_by) do
+    Ash.Seed.seed!(PersonFingerprintId, %{
+      person_id: person.id,
+      employee_code: "1042",
+      added_by: added_by
     })
   end
 

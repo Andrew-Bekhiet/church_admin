@@ -85,7 +85,7 @@ defmodule ChurchAdmin.Realtime.Live.ClientListWindowsTest do
   test "every client list document, as printed, has one root field with rows of a known table" do
     documents = list_documents()
 
-    assert length(documents) == 41
+    assert length(documents) == 42
 
     for {operation, document} <- documents do
       assert document.root_field != nil, operation

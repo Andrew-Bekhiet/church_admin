@@ -700,65 +700,63 @@ class _CopyWithStubImpl_Input_PersonHobbySortInput<TRes>
   call({Enum_SortOrder? order, Enum_PersonHobbySortField? field}) => _res;
 }
 
-class Input_RecordPersonSpiritualDaysInput {
-  factory Input_RecordPersonSpiritualDaysInput({
-    required DateTime confessionDay,
-    required DateTime kodasDay,
-  }) => Input_RecordPersonSpiritualDaysInput._({
-    r'confessionDay': confessionDay,
-    r'kodasDay': kodasDay,
+class Input_AddPersonFingerprintIdInput {
+  factory Input_AddPersonFingerprintIdInput({
+    required String personId,
+    required String employeeCode,
+  }) => Input_AddPersonFingerprintIdInput._({
+    r'personId': personId,
+    r'employeeCode': employeeCode,
   });
 
-  Input_RecordPersonSpiritualDaysInput._(this._$data);
+  Input_AddPersonFingerprintIdInput._(this._$data);
 
-  factory Input_RecordPersonSpiritualDaysInput.fromJson(
+  factory Input_AddPersonFingerprintIdInput.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
-    final l$confessionDay = data['confessionDay'];
-    result$data['confessionDay'] = dateFromString(l$confessionDay);
-    final l$kodasDay = data['kodasDay'];
-    result$data['kodasDay'] = dateFromString(l$kodasDay);
-    return Input_RecordPersonSpiritualDaysInput._(result$data);
+    final l$personId = data['personId'];
+    result$data['personId'] = (l$personId as String);
+    final l$employeeCode = data['employeeCode'];
+    result$data['employeeCode'] = (l$employeeCode as String);
+    return Input_AddPersonFingerprintIdInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  DateTime get confessionDay => (_$data['confessionDay'] as DateTime);
+  String get personId => (_$data['personId'] as String);
 
-  DateTime get kodasDay => (_$data['kodasDay'] as DateTime);
+  String get employeeCode => (_$data['employeeCode'] as String);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
-    final l$confessionDay = confessionDay;
-    result$data['confessionDay'] = dateToString(l$confessionDay);
-    final l$kodasDay = kodasDay;
-    result$data['kodasDay'] = dateToString(l$kodasDay);
+    final l$personId = personId;
+    result$data['personId'] = l$personId;
+    final l$employeeCode = employeeCode;
+    result$data['employeeCode'] = l$employeeCode;
     return result$data;
   }
 
-  CopyWith_Input_RecordPersonSpiritualDaysInput<
-    Input_RecordPersonSpiritualDaysInput
-  >
-  get copyWith => CopyWith_Input_RecordPersonSpiritualDaysInput(this, (i) => i);
+  CopyWith_Input_AddPersonFingerprintIdInput<Input_AddPersonFingerprintIdInput>
+  get copyWith => CopyWith_Input_AddPersonFingerprintIdInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_RecordPersonSpiritualDaysInput ||
+    if (other is! Input_AddPersonFingerprintIdInput ||
         runtimeType != other.runtimeType) {
       return false;
     }
-    final l$confessionDay = confessionDay;
-    final lOther$confessionDay = other.confessionDay;
-    if (l$confessionDay != lOther$confessionDay) {
+    final l$personId = personId;
+    final lOther$personId = other.personId;
+    if (l$personId != lOther$personId) {
       return false;
     }
-    final l$kodasDay = kodasDay;
-    final lOther$kodasDay = other.kodasDay;
-    if (l$kodasDay != lOther$kodasDay) {
+    final l$employeeCode = employeeCode;
+    final lOther$employeeCode = other.employeeCode;
+    if (l$employeeCode != lOther$employeeCode) {
       return false;
     }
     return true;
@@ -766,960 +764,310 @@ class Input_RecordPersonSpiritualDaysInput {
 
   @override
   int get hashCode {
-    final l$confessionDay = confessionDay;
-    final l$kodasDay = kodasDay;
-    return Object.hashAll([l$confessionDay, l$kodasDay]);
+    final l$personId = personId;
+    final l$employeeCode = employeeCode;
+    return Object.hashAll([l$personId, l$employeeCode]);
   }
 }
 
-abstract class CopyWith_Input_RecordPersonSpiritualDaysInput<TRes> {
-  factory CopyWith_Input_RecordPersonSpiritualDaysInput(
-    Input_RecordPersonSpiritualDaysInput instance,
-    TRes Function(Input_RecordPersonSpiritualDaysInput) then,
-  ) = _CopyWithImpl_Input_RecordPersonSpiritualDaysInput;
+abstract class CopyWith_Input_AddPersonFingerprintIdInput<TRes> {
+  factory CopyWith_Input_AddPersonFingerprintIdInput(
+    Input_AddPersonFingerprintIdInput instance,
+    TRes Function(Input_AddPersonFingerprintIdInput) then,
+  ) = _CopyWithImpl_Input_AddPersonFingerprintIdInput;
 
-  factory CopyWith_Input_RecordPersonSpiritualDaysInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_RecordPersonSpiritualDaysInput;
+  factory CopyWith_Input_AddPersonFingerprintIdInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_AddPersonFingerprintIdInput;
 
-  TRes call({DateTime? confessionDay, DateTime? kodasDay});
+  TRes call({String? personId, String? employeeCode});
 }
 
-class _CopyWithImpl_Input_RecordPersonSpiritualDaysInput<TRes>
-    implements CopyWith_Input_RecordPersonSpiritualDaysInput<TRes> {
-  _CopyWithImpl_Input_RecordPersonSpiritualDaysInput(
-    this._instance,
-    this._then,
-  );
+class _CopyWithImpl_Input_AddPersonFingerprintIdInput<TRes>
+    implements CopyWith_Input_AddPersonFingerprintIdInput<TRes> {
+  _CopyWithImpl_Input_AddPersonFingerprintIdInput(this._instance, this._then);
 
-  final Input_RecordPersonSpiritualDaysInput _instance;
+  final Input_AddPersonFingerprintIdInput _instance;
 
-  final TRes Function(Input_RecordPersonSpiritualDaysInput) _then;
+  final TRes Function(Input_AddPersonFingerprintIdInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({
-    Object? confessionDay = _undefined,
-    Object? kodasDay = _undefined,
+    Object? personId = _undefined,
+    Object? employeeCode = _undefined,
   }) => _then(
-    Input_RecordPersonSpiritualDaysInput._({
+    Input_AddPersonFingerprintIdInput._({
       ..._instance._$data,
-      if (confessionDay != _undefined && confessionDay != null)
-        'confessionDay': (confessionDay as DateTime),
-      if (kodasDay != _undefined && kodasDay != null)
-        'kodasDay': (kodasDay as DateTime),
+      if (personId != _undefined && personId != null)
+        'personId': (personId as String),
+      if (employeeCode != _undefined && employeeCode != null)
+        'employeeCode': (employeeCode as String),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_RecordPersonSpiritualDaysInput<TRes>
-    implements CopyWith_Input_RecordPersonSpiritualDaysInput<TRes> {
-  _CopyWithStubImpl_Input_RecordPersonSpiritualDaysInput(this._res);
+class _CopyWithStubImpl_Input_AddPersonFingerprintIdInput<TRes>
+    implements CopyWith_Input_AddPersonFingerprintIdInput<TRes> {
+  _CopyWithStubImpl_Input_AddPersonFingerprintIdInput(this._res);
 
   TRes _res;
 
-  call({DateTime? confessionDay, DateTime? kodasDay}) => _res;
+  call({String? personId, String? employeeCode}) => _res;
 }
 
-class Input_UpdatePersonInput {
-  factory Input_UpdatePersonInput({
-    String? name,
-    DateTime? birthdate,
-    bool? gender,
-    bool? isShammas,
-    String? shammasLevelId,
-    String? schoolId,
-    String? collegeId,
-    String? churchId,
-    String? fatherId,
-    bool? isStudent,
-    String? jobId,
-    String? jobDescription,
-    String? qualificationId,
-    String? personTypeId,
-    String? stateId,
-    bool? isServant,
-    String? notes,
-    String? uid,
-    String? familyId,
-    String? storeId,
-    int? studyYearId,
-    int? color,
-    String? workStatus,
-    String? martialStatus,
-    String? servingChurchId,
-    String? serviceType,
-    List<String>? services,
-    List<String>? groups,
-    List<String>? tags,
-    List<String>? hobbies,
-    List<Input_ContactInput>? contacts,
-    List<Input_FamilyContactInput>? familyContacts,
-    Input_AddressInput? address,
-    DateTime? lastConfession,
-    DateTime? lastKodas,
-    DateTime? lastCall,
-    DateTime? lastVisit,
-  }) => Input_UpdatePersonInput._({
-    if (name != null) r'name': name,
-    if (birthdate != null) r'birthdate': birthdate,
-    if (gender != null) r'gender': gender,
-    if (isShammas != null) r'isShammas': isShammas,
-    if (shammasLevelId != null) r'shammasLevelId': shammasLevelId,
-    if (schoolId != null) r'schoolId': schoolId,
-    if (collegeId != null) r'collegeId': collegeId,
-    if (churchId != null) r'churchId': churchId,
-    if (fatherId != null) r'fatherId': fatherId,
-    if (isStudent != null) r'isStudent': isStudent,
-    if (jobId != null) r'jobId': jobId,
-    if (jobDescription != null) r'jobDescription': jobDescription,
-    if (qualificationId != null) r'qualificationId': qualificationId,
-    if (personTypeId != null) r'personTypeId': personTypeId,
-    if (stateId != null) r'stateId': stateId,
-    if (isServant != null) r'isServant': isServant,
-    if (notes != null) r'notes': notes,
-    if (uid != null) r'uid': uid,
-    if (familyId != null) r'familyId': familyId,
-    if (storeId != null) r'storeId': storeId,
-    if (studyYearId != null) r'studyYearId': studyYearId,
-    if (color != null) r'color': color,
-    if (workStatus != null) r'workStatus': workStatus,
-    if (martialStatus != null) r'martialStatus': martialStatus,
-    if (servingChurchId != null) r'servingChurchId': servingChurchId,
-    if (serviceType != null) r'serviceType': serviceType,
-    if (services != null) r'services': services,
-    if (groups != null) r'groups': groups,
-    if (tags != null) r'tags': tags,
-    if (hobbies != null) r'hobbies': hobbies,
-    if (contacts != null) r'contacts': contacts,
-    if (familyContacts != null) r'familyContacts': familyContacts,
-    if (address != null) r'address': address,
-    if (lastConfession != null) r'lastConfession': lastConfession,
-    if (lastKodas != null) r'lastKodas': lastKodas,
-    if (lastCall != null) r'lastCall': lastCall,
-    if (lastVisit != null) r'lastVisit': lastVisit,
+class Input_PersonFingerprintIdFilterAddedBy {
+  factory Input_PersonFingerprintIdFilterAddedBy({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_PersonFingerprintIdFilterAddedBy._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_UpdatePersonInput._(this._$data);
+  Input_PersonFingerprintIdFilterAddedBy._(this._$data);
 
-  factory Input_UpdatePersonInput.fromJson(Map<String, dynamic> data) {
+  factory Input_PersonFingerprintIdFilterAddedBy.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
-    if (data.containsKey('name')) {
-      final l$name = data['name'];
-      result$data['name'] = (l$name as String?);
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
     }
-    if (data.containsKey('birthdate')) {
-      final l$birthdate = data['birthdate'];
-      result$data['birthdate'] = l$birthdate == null
-          ? null
-          : dateFromString(l$birthdate);
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
     }
-    if (data.containsKey('gender')) {
-      final l$gender = data['gender'];
-      result$data['gender'] = (l$gender as bool?);
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
     }
-    if (data.containsKey('isShammas')) {
-      final l$isShammas = data['isShammas'];
-      result$data['isShammas'] = (l$isShammas as bool?);
-    }
-    if (data.containsKey('shammasLevelId')) {
-      final l$shammasLevelId = data['shammasLevelId'];
-      result$data['shammasLevelId'] = (l$shammasLevelId as String?);
-    }
-    if (data.containsKey('schoolId')) {
-      final l$schoolId = data['schoolId'];
-      result$data['schoolId'] = (l$schoolId as String?);
-    }
-    if (data.containsKey('collegeId')) {
-      final l$collegeId = data['collegeId'];
-      result$data['collegeId'] = (l$collegeId as String?);
-    }
-    if (data.containsKey('churchId')) {
-      final l$churchId = data['churchId'];
-      result$data['churchId'] = (l$churchId as String?);
-    }
-    if (data.containsKey('fatherId')) {
-      final l$fatherId = data['fatherId'];
-      result$data['fatherId'] = (l$fatherId as String?);
-    }
-    if (data.containsKey('isStudent')) {
-      final l$isStudent = data['isStudent'];
-      result$data['isStudent'] = (l$isStudent as bool?);
-    }
-    if (data.containsKey('jobId')) {
-      final l$jobId = data['jobId'];
-      result$data['jobId'] = (l$jobId as String?);
-    }
-    if (data.containsKey('jobDescription')) {
-      final l$jobDescription = data['jobDescription'];
-      result$data['jobDescription'] = (l$jobDescription as String?);
-    }
-    if (data.containsKey('qualificationId')) {
-      final l$qualificationId = data['qualificationId'];
-      result$data['qualificationId'] = (l$qualificationId as String?);
-    }
-    if (data.containsKey('personTypeId')) {
-      final l$personTypeId = data['personTypeId'];
-      result$data['personTypeId'] = (l$personTypeId as String?);
-    }
-    if (data.containsKey('stateId')) {
-      final l$stateId = data['stateId'];
-      result$data['stateId'] = (l$stateId as String?);
-    }
-    if (data.containsKey('isServant')) {
-      final l$isServant = data['isServant'];
-      result$data['isServant'] = (l$isServant as bool?);
-    }
-    if (data.containsKey('notes')) {
-      final l$notes = data['notes'];
-      result$data['notes'] = (l$notes as String?);
-    }
-    if (data.containsKey('uid')) {
-      final l$uid = data['uid'];
-      result$data['uid'] = (l$uid as String?);
-    }
-    if (data.containsKey('familyId')) {
-      final l$familyId = data['familyId'];
-      result$data['familyId'] = (l$familyId as String?);
-    }
-    if (data.containsKey('storeId')) {
-      final l$storeId = data['storeId'];
-      result$data['storeId'] = (l$storeId as String?);
-    }
-    if (data.containsKey('studyYearId')) {
-      final l$studyYearId = data['studyYearId'];
-      result$data['studyYearId'] = (l$studyYearId as int?);
-    }
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = (l$color as int?);
-    }
-    if (data.containsKey('workStatus')) {
-      final l$workStatus = data['workStatus'];
-      result$data['workStatus'] = (l$workStatus as String?);
-    }
-    if (data.containsKey('martialStatus')) {
-      final l$martialStatus = data['martialStatus'];
-      result$data['martialStatus'] = (l$martialStatus as String?);
-    }
-    if (data.containsKey('servingChurchId')) {
-      final l$servingChurchId = data['servingChurchId'];
-      result$data['servingChurchId'] = (l$servingChurchId as String?);
-    }
-    if (data.containsKey('serviceType')) {
-      final l$serviceType = data['serviceType'];
-      result$data['serviceType'] = (l$serviceType as String?);
-    }
-    if (data.containsKey('services')) {
-      final l$services = data['services'];
-      result$data['services'] = (l$services as List<dynamic>?)
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
           ?.map((e) => (e as String))
           .toList();
     }
-    if (data.containsKey('groups')) {
-      final l$groups = data['groups'];
-      result$data['groups'] = (l$groups as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
     }
-    if (data.containsKey('tags')) {
-      final l$tags = data['tags'];
-      result$data['tags'] = (l$tags as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
     }
-    if (data.containsKey('hobbies')) {
-      final l$hobbies = data['hobbies'];
-      result$data['hobbies'] = (l$hobbies as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
     }
-    if (data.containsKey('contacts')) {
-      final l$contacts = data['contacts'];
-      result$data['contacts'] = (l$contacts as List<dynamic>?)
-          ?.map((e) => Input_ContactInput.fromJson((e as Map<String, dynamic>)))
-          .toList();
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
     }
-    if (data.containsKey('familyContacts')) {
-      final l$familyContacts = data['familyContacts'];
-      result$data['familyContacts'] = (l$familyContacts as List<dynamic>?)
-          ?.map(
-            (e) =>
-                Input_FamilyContactInput.fromJson((e as Map<String, dynamic>)),
-          )
-          .toList();
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
     }
-    if (data.containsKey('address')) {
-      final l$address = data['address'];
-      result$data['address'] = l$address == null
-          ? null
-          : Input_AddressInput.fromJson((l$address as Map<String, dynamic>));
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    if (data.containsKey('lastConfession')) {
-      final l$lastConfession = data['lastConfession'];
-      result$data['lastConfession'] = l$lastConfession == null
-          ? null
-          : dateFromString(l$lastConfession);
-    }
-    if (data.containsKey('lastKodas')) {
-      final l$lastKodas = data['lastKodas'];
-      result$data['lastKodas'] = l$lastKodas == null
-          ? null
-          : dateFromString(l$lastKodas);
-    }
-    if (data.containsKey('lastCall')) {
-      final l$lastCall = data['lastCall'];
-      result$data['lastCall'] = l$lastCall == null
-          ? null
-          : tstzFromString(l$lastCall);
-    }
-    if (data.containsKey('lastVisit')) {
-      final l$lastVisit = data['lastVisit'];
-      result$data['lastVisit'] = l$lastVisit == null
-          ? null
-          : tstzFromString(l$lastVisit);
-    }
-    return Input_UpdatePersonInput._(result$data);
+    return Input_PersonFingerprintIdFilterAddedBy._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  String? get name => (_$data['name'] as String?);
+  bool? get isNil => (_$data['isNil'] as bool?);
 
-  DateTime? get birthdate => (_$data['birthdate'] as DateTime?);
+  String? get eq => (_$data['eq'] as String?);
 
-  bool? get gender => (_$data['gender'] as bool?);
+  String? get notEq => (_$data['notEq'] as String?);
 
-  bool? get isShammas => (_$data['isShammas'] as bool?);
+  List<String>? get $in => (_$data['in'] as List<String>?);
 
-  String? get shammasLevelId => (_$data['shammasLevelId'] as String?);
+  String? get lessThan => (_$data['lessThan'] as String?);
 
-  String? get schoolId => (_$data['schoolId'] as String?);
+  String? get greaterThan => (_$data['greaterThan'] as String?);
 
-  String? get collegeId => (_$data['collegeId'] as String?);
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
 
-  String? get churchId => (_$data['churchId'] as String?);
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
 
-  String? get fatherId => (_$data['fatherId'] as String?);
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
 
-  bool? get isStudent => (_$data['isStudent'] as bool?);
-
-  String? get jobId => (_$data['jobId'] as String?);
-
-  String? get jobDescription => (_$data['jobDescription'] as String?);
-
-  String? get qualificationId => (_$data['qualificationId'] as String?);
-
-  String? get personTypeId => (_$data['personTypeId'] as String?);
-
-  String? get stateId => (_$data['stateId'] as String?);
-
-  bool? get isServant => (_$data['isServant'] as bool?);
-
-  String? get notes => (_$data['notes'] as String?);
-
-  String? get uid => (_$data['uid'] as String?);
-
-  String? get familyId => (_$data['familyId'] as String?);
-
-  String? get storeId => (_$data['storeId'] as String?);
-
-  int? get studyYearId => (_$data['studyYearId'] as int?);
-
-  int? get color => (_$data['color'] as int?);
-
-  String? get workStatus => (_$data['workStatus'] as String?);
-
-  String? get martialStatus => (_$data['martialStatus'] as String?);
-
-  String? get servingChurchId => (_$data['servingChurchId'] as String?);
-
-  String? get serviceType => (_$data['serviceType'] as String?);
-
-  List<String>? get services => (_$data['services'] as List<String>?);
-
-  List<String>? get groups => (_$data['groups'] as List<String>?);
-
-  List<String>? get tags => (_$data['tags'] as List<String>?);
-
-  List<String>? get hobbies => (_$data['hobbies'] as List<String>?);
-
-  List<Input_ContactInput>? get contacts =>
-      (_$data['contacts'] as List<Input_ContactInput>?);
-
-  List<Input_FamilyContactInput>? get familyContacts =>
-      (_$data['familyContacts'] as List<Input_FamilyContactInput>?);
-
-  Input_AddressInput? get address => (_$data['address'] as Input_AddressInput?);
-
-  DateTime? get lastConfession => (_$data['lastConfession'] as DateTime?);
-
-  DateTime? get lastKodas => (_$data['lastKodas'] as DateTime?);
-
-  DateTime? get lastCall => (_$data['lastCall'] as DateTime?);
-
-  DateTime? get lastVisit => (_$data['lastVisit'] as DateTime?);
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
-    if (_$data.containsKey('name')) {
-      final l$name = name;
-      result$data['name'] = l$name;
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
     }
-    if (_$data.containsKey('birthdate')) {
-      final l$birthdate = birthdate;
-      result$data['birthdate'] = l$birthdate == null
-          ? null
-          : dateToString(l$birthdate);
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
     }
-    if (_$data.containsKey('gender')) {
-      final l$gender = gender;
-      result$data['gender'] = l$gender;
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
     }
-    if (_$data.containsKey('isShammas')) {
-      final l$isShammas = isShammas;
-      result$data['isShammas'] = l$isShammas;
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
     }
-    if (_$data.containsKey('shammasLevelId')) {
-      final l$shammasLevelId = shammasLevelId;
-      result$data['shammasLevelId'] = l$shammasLevelId;
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
     }
-    if (_$data.containsKey('schoolId')) {
-      final l$schoolId = schoolId;
-      result$data['schoolId'] = l$schoolId;
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
     }
-    if (_$data.containsKey('collegeId')) {
-      final l$collegeId = collegeId;
-      result$data['collegeId'] = l$collegeId;
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
     }
-    if (_$data.containsKey('churchId')) {
-      final l$churchId = churchId;
-      result$data['churchId'] = l$churchId;
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
     }
-    if (_$data.containsKey('fatherId')) {
-      final l$fatherId = fatherId;
-      result$data['fatherId'] = l$fatherId;
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
     }
-    if (_$data.containsKey('isStudent')) {
-      final l$isStudent = isStudent;
-      result$data['isStudent'] = l$isStudent;
-    }
-    if (_$data.containsKey('jobId')) {
-      final l$jobId = jobId;
-      result$data['jobId'] = l$jobId;
-    }
-    if (_$data.containsKey('jobDescription')) {
-      final l$jobDescription = jobDescription;
-      result$data['jobDescription'] = l$jobDescription;
-    }
-    if (_$data.containsKey('qualificationId')) {
-      final l$qualificationId = qualificationId;
-      result$data['qualificationId'] = l$qualificationId;
-    }
-    if (_$data.containsKey('personTypeId')) {
-      final l$personTypeId = personTypeId;
-      result$data['personTypeId'] = l$personTypeId;
-    }
-    if (_$data.containsKey('stateId')) {
-      final l$stateId = stateId;
-      result$data['stateId'] = l$stateId;
-    }
-    if (_$data.containsKey('isServant')) {
-      final l$isServant = isServant;
-      result$data['isServant'] = l$isServant;
-    }
-    if (_$data.containsKey('notes')) {
-      final l$notes = notes;
-      result$data['notes'] = l$notes;
-    }
-    if (_$data.containsKey('uid')) {
-      final l$uid = uid;
-      result$data['uid'] = l$uid;
-    }
-    if (_$data.containsKey('familyId')) {
-      final l$familyId = familyId;
-      result$data['familyId'] = l$familyId;
-    }
-    if (_$data.containsKey('storeId')) {
-      final l$storeId = storeId;
-      result$data['storeId'] = l$storeId;
-    }
-    if (_$data.containsKey('studyYearId')) {
-      final l$studyYearId = studyYearId;
-      result$data['studyYearId'] = l$studyYearId;
-    }
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color;
-    }
-    if (_$data.containsKey('workStatus')) {
-      final l$workStatus = workStatus;
-      result$data['workStatus'] = l$workStatus;
-    }
-    if (_$data.containsKey('martialStatus')) {
-      final l$martialStatus = martialStatus;
-      result$data['martialStatus'] = l$martialStatus;
-    }
-    if (_$data.containsKey('servingChurchId')) {
-      final l$servingChurchId = servingChurchId;
-      result$data['servingChurchId'] = l$servingChurchId;
-    }
-    if (_$data.containsKey('serviceType')) {
-      final l$serviceType = serviceType;
-      result$data['serviceType'] = l$serviceType;
-    }
-    if (_$data.containsKey('services')) {
-      final l$services = services;
-      result$data['services'] = l$services?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('groups')) {
-      final l$groups = groups;
-      result$data['groups'] = l$groups?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('tags')) {
-      final l$tags = tags;
-      result$data['tags'] = l$tags?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('hobbies')) {
-      final l$hobbies = hobbies;
-      result$data['hobbies'] = l$hobbies?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('contacts')) {
-      final l$contacts = contacts;
-      result$data['contacts'] = l$contacts?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('familyContacts')) {
-      final l$familyContacts = familyContacts;
-      result$data['familyContacts'] = l$familyContacts
-          ?.map((e) => e.toJson())
-          .toList();
-    }
-    if (_$data.containsKey('address')) {
-      final l$address = address;
-      result$data['address'] = l$address?.toJson();
-    }
-    if (_$data.containsKey('lastConfession')) {
-      final l$lastConfession = lastConfession;
-      result$data['lastConfession'] = l$lastConfession == null
-          ? null
-          : dateToString(l$lastConfession);
-    }
-    if (_$data.containsKey('lastKodas')) {
-      final l$lastKodas = lastKodas;
-      result$data['lastKodas'] = l$lastKodas == null
-          ? null
-          : dateToString(l$lastKodas);
-    }
-    if (_$data.containsKey('lastCall')) {
-      final l$lastCall = lastCall;
-      result$data['lastCall'] = l$lastCall == null
-          ? null
-          : tstzToString(l$lastCall);
-    }
-    if (_$data.containsKey('lastVisit')) {
-      final l$lastVisit = lastVisit;
-      result$data['lastVisit'] = l$lastVisit == null
-          ? null
-          : tstzToString(l$lastVisit);
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
     }
     return result$data;
   }
 
-  CopyWith_Input_UpdatePersonInput<Input_UpdatePersonInput> get copyWith =>
-      CopyWith_Input_UpdatePersonInput(this, (i) => i);
+  CopyWith_Input_PersonFingerprintIdFilterAddedBy<
+    Input_PersonFingerprintIdFilterAddedBy
+  >
+  get copyWith =>
+      CopyWith_Input_PersonFingerprintIdFilterAddedBy(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_UpdatePersonInput || runtimeType != other.runtimeType) {
+    if (other is! Input_PersonFingerprintIdFilterAddedBy ||
+        runtimeType != other.runtimeType) {
       return false;
     }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
       return false;
     }
-    if (l$name != lOther$name) {
+    if (l$isNil != lOther$isNil) {
       return false;
     }
-    final l$birthdate = birthdate;
-    final lOther$birthdate = other.birthdate;
-    if (_$data.containsKey('birthdate') !=
-        other._$data.containsKey('birthdate')) {
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
       return false;
     }
-    if (l$birthdate != lOther$birthdate) {
+    if (l$eq != lOther$eq) {
       return false;
     }
-    final l$gender = gender;
-    final lOther$gender = other.gender;
-    if (_$data.containsKey('gender') != other._$data.containsKey('gender')) {
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
       return false;
     }
-    if (l$gender != lOther$gender) {
+    if (l$notEq != lOther$notEq) {
       return false;
     }
-    final l$isShammas = isShammas;
-    final lOther$isShammas = other.isShammas;
-    if (_$data.containsKey('isShammas') !=
-        other._$data.containsKey('isShammas')) {
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
       return false;
     }
-    if (l$isShammas != lOther$isShammas) {
-      return false;
-    }
-    final l$shammasLevelId = shammasLevelId;
-    final lOther$shammasLevelId = other.shammasLevelId;
-    if (_$data.containsKey('shammasLevelId') !=
-        other._$data.containsKey('shammasLevelId')) {
-      return false;
-    }
-    if (l$shammasLevelId != lOther$shammasLevelId) {
-      return false;
-    }
-    final l$schoolId = schoolId;
-    final lOther$schoolId = other.schoolId;
-    if (_$data.containsKey('schoolId') !=
-        other._$data.containsKey('schoolId')) {
-      return false;
-    }
-    if (l$schoolId != lOther$schoolId) {
-      return false;
-    }
-    final l$collegeId = collegeId;
-    final lOther$collegeId = other.collegeId;
-    if (_$data.containsKey('collegeId') !=
-        other._$data.containsKey('collegeId')) {
-      return false;
-    }
-    if (l$collegeId != lOther$collegeId) {
-      return false;
-    }
-    final l$churchId = churchId;
-    final lOther$churchId = other.churchId;
-    if (_$data.containsKey('churchId') !=
-        other._$data.containsKey('churchId')) {
-      return false;
-    }
-    if (l$churchId != lOther$churchId) {
-      return false;
-    }
-    final l$fatherId = fatherId;
-    final lOther$fatherId = other.fatherId;
-    if (_$data.containsKey('fatherId') !=
-        other._$data.containsKey('fatherId')) {
-      return false;
-    }
-    if (l$fatherId != lOther$fatherId) {
-      return false;
-    }
-    final l$isStudent = isStudent;
-    final lOther$isStudent = other.isStudent;
-    if (_$data.containsKey('isStudent') !=
-        other._$data.containsKey('isStudent')) {
-      return false;
-    }
-    if (l$isStudent != lOther$isStudent) {
-      return false;
-    }
-    final l$jobId = jobId;
-    final lOther$jobId = other.jobId;
-    if (_$data.containsKey('jobId') != other._$data.containsKey('jobId')) {
-      return false;
-    }
-    if (l$jobId != lOther$jobId) {
-      return false;
-    }
-    final l$jobDescription = jobDescription;
-    final lOther$jobDescription = other.jobDescription;
-    if (_$data.containsKey('jobDescription') !=
-        other._$data.containsKey('jobDescription')) {
-      return false;
-    }
-    if (l$jobDescription != lOther$jobDescription) {
-      return false;
-    }
-    final l$qualificationId = qualificationId;
-    final lOther$qualificationId = other.qualificationId;
-    if (_$data.containsKey('qualificationId') !=
-        other._$data.containsKey('qualificationId')) {
-      return false;
-    }
-    if (l$qualificationId != lOther$qualificationId) {
-      return false;
-    }
-    final l$personTypeId = personTypeId;
-    final lOther$personTypeId = other.personTypeId;
-    if (_$data.containsKey('personTypeId') !=
-        other._$data.containsKey('personTypeId')) {
-      return false;
-    }
-    if (l$personTypeId != lOther$personTypeId) {
-      return false;
-    }
-    final l$stateId = stateId;
-    final lOther$stateId = other.stateId;
-    if (_$data.containsKey('stateId') != other._$data.containsKey('stateId')) {
-      return false;
-    }
-    if (l$stateId != lOther$stateId) {
-      return false;
-    }
-    final l$isServant = isServant;
-    final lOther$isServant = other.isServant;
-    if (_$data.containsKey('isServant') !=
-        other._$data.containsKey('isServant')) {
-      return false;
-    }
-    if (l$isServant != lOther$isServant) {
-      return false;
-    }
-    final l$notes = notes;
-    final lOther$notes = other.notes;
-    if (_$data.containsKey('notes') != other._$data.containsKey('notes')) {
-      return false;
-    }
-    if (l$notes != lOther$notes) {
-      return false;
-    }
-    final l$uid = uid;
-    final lOther$uid = other.uid;
-    if (_$data.containsKey('uid') != other._$data.containsKey('uid')) {
-      return false;
-    }
-    if (l$uid != lOther$uid) {
-      return false;
-    }
-    final l$familyId = familyId;
-    final lOther$familyId = other.familyId;
-    if (_$data.containsKey('familyId') !=
-        other._$data.containsKey('familyId')) {
-      return false;
-    }
-    if (l$familyId != lOther$familyId) {
-      return false;
-    }
-    final l$storeId = storeId;
-    final lOther$storeId = other.storeId;
-    if (_$data.containsKey('storeId') != other._$data.containsKey('storeId')) {
-      return false;
-    }
-    if (l$storeId != lOther$storeId) {
-      return false;
-    }
-    final l$studyYearId = studyYearId;
-    final lOther$studyYearId = other.studyYearId;
-    if (_$data.containsKey('studyYearId') !=
-        other._$data.containsKey('studyYearId')) {
-      return false;
-    }
-    if (l$studyYearId != lOther$studyYearId) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$workStatus = workStatus;
-    final lOther$workStatus = other.workStatus;
-    if (_$data.containsKey('workStatus') !=
-        other._$data.containsKey('workStatus')) {
-      return false;
-    }
-    if (l$workStatus != lOther$workStatus) {
-      return false;
-    }
-    final l$martialStatus = martialStatus;
-    final lOther$martialStatus = other.martialStatus;
-    if (_$data.containsKey('martialStatus') !=
-        other._$data.containsKey('martialStatus')) {
-      return false;
-    }
-    if (l$martialStatus != lOther$martialStatus) {
-      return false;
-    }
-    final l$servingChurchId = servingChurchId;
-    final lOther$servingChurchId = other.servingChurchId;
-    if (_$data.containsKey('servingChurchId') !=
-        other._$data.containsKey('servingChurchId')) {
-      return false;
-    }
-    if (l$servingChurchId != lOther$servingChurchId) {
-      return false;
-    }
-    final l$serviceType = serviceType;
-    final lOther$serviceType = other.serviceType;
-    if (_$data.containsKey('serviceType') !=
-        other._$data.containsKey('serviceType')) {
-      return false;
-    }
-    if (l$serviceType != lOther$serviceType) {
-      return false;
-    }
-    final l$services = services;
-    final lOther$services = other.services;
-    if (_$data.containsKey('services') !=
-        other._$data.containsKey('services')) {
-      return false;
-    }
-    if (l$services != null && lOther$services != null) {
-      if (l$services.length != lOther$services.length) {
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
         return false;
       }
-      for (int i = 0; i < l$services.length; i++) {
-        final l$services$entry = l$services[i];
-        final lOther$services$entry = lOther$services[i];
-        if (l$services$entry != lOther$services$entry) {
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
           return false;
         }
       }
-    } else if (l$services != lOther$services) {
+    } else if (l$$in != lOther$$in) {
       return false;
     }
-    final l$groups = groups;
-    final lOther$groups = other.groups;
-    if (_$data.containsKey('groups') != other._$data.containsKey('groups')) {
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
       return false;
     }
-    if (l$groups != null && lOther$groups != null) {
-      if (l$groups.length != lOther$groups.length) {
-        return false;
-      }
-      for (int i = 0; i < l$groups.length; i++) {
-        final l$groups$entry = l$groups[i];
-        final lOther$groups$entry = lOther$groups[i];
-        if (l$groups$entry != lOther$groups$entry) {
-          return false;
-        }
-      }
-    } else if (l$groups != lOther$groups) {
+    if (l$lessThan != lOther$lessThan) {
       return false;
     }
-    final l$tags = tags;
-    final lOther$tags = other.tags;
-    if (_$data.containsKey('tags') != other._$data.containsKey('tags')) {
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
       return false;
     }
-    if (l$tags != null && lOther$tags != null) {
-      if (l$tags.length != lOther$tags.length) {
-        return false;
-      }
-      for (int i = 0; i < l$tags.length; i++) {
-        final l$tags$entry = l$tags[i];
-        final lOther$tags$entry = lOther$tags[i];
-        if (l$tags$entry != lOther$tags$entry) {
-          return false;
-        }
-      }
-    } else if (l$tags != lOther$tags) {
+    if (l$greaterThan != lOther$greaterThan) {
       return false;
     }
-    final l$hobbies = hobbies;
-    final lOther$hobbies = other.hobbies;
-    if (_$data.containsKey('hobbies') != other._$data.containsKey('hobbies')) {
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
       return false;
     }
-    if (l$hobbies != null && lOther$hobbies != null) {
-      if (l$hobbies.length != lOther$hobbies.length) {
-        return false;
-      }
-      for (int i = 0; i < l$hobbies.length; i++) {
-        final l$hobbies$entry = l$hobbies[i];
-        final lOther$hobbies$entry = lOther$hobbies[i];
-        if (l$hobbies$entry != lOther$hobbies$entry) {
-          return false;
-        }
-      }
-    } else if (l$hobbies != lOther$hobbies) {
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
       return false;
     }
-    final l$contacts = contacts;
-    final lOther$contacts = other.contacts;
-    if (_$data.containsKey('contacts') !=
-        other._$data.containsKey('contacts')) {
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
       return false;
     }
-    if (l$contacts != null && lOther$contacts != null) {
-      if (l$contacts.length != lOther$contacts.length) {
-        return false;
-      }
-      for (int i = 0; i < l$contacts.length; i++) {
-        final l$contacts$entry = l$contacts[i];
-        final lOther$contacts$entry = lOther$contacts[i];
-        if (l$contacts$entry != lOther$contacts$entry) {
-          return false;
-        }
-      }
-    } else if (l$contacts != lOther$contacts) {
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
       return false;
     }
-    final l$familyContacts = familyContacts;
-    final lOther$familyContacts = other.familyContacts;
-    if (_$data.containsKey('familyContacts') !=
-        other._$data.containsKey('familyContacts')) {
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
       return false;
     }
-    if (l$familyContacts != null && lOther$familyContacts != null) {
-      if (l$familyContacts.length != lOther$familyContacts.length) {
-        return false;
-      }
-      for (int i = 0; i < l$familyContacts.length; i++) {
-        final l$familyContacts$entry = l$familyContacts[i];
-        final lOther$familyContacts$entry = lOther$familyContacts[i];
-        if (l$familyContacts$entry != lOther$familyContacts$entry) {
-          return false;
-        }
-      }
-    } else if (l$familyContacts != lOther$familyContacts) {
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
       return false;
     }
-    final l$address = address;
-    final lOther$address = other.address;
-    if (_$data.containsKey('address') != other._$data.containsKey('address')) {
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
       return false;
     }
-    if (l$address != lOther$address) {
-      return false;
-    }
-    final l$lastConfession = lastConfession;
-    final lOther$lastConfession = other.lastConfession;
-    if (_$data.containsKey('lastConfession') !=
-        other._$data.containsKey('lastConfession')) {
-      return false;
-    }
-    if (l$lastConfession != lOther$lastConfession) {
-      return false;
-    }
-    final l$lastKodas = lastKodas;
-    final lOther$lastKodas = other.lastKodas;
-    if (_$data.containsKey('lastKodas') !=
-        other._$data.containsKey('lastKodas')) {
-      return false;
-    }
-    if (l$lastKodas != lOther$lastKodas) {
-      return false;
-    }
-    final l$lastCall = lastCall;
-    final lOther$lastCall = other.lastCall;
-    if (_$data.containsKey('lastCall') !=
-        other._$data.containsKey('lastCall')) {
-      return false;
-    }
-    if (l$lastCall != lOther$lastCall) {
-      return false;
-    }
-    final l$lastVisit = lastVisit;
-    final lOther$lastVisit = other.lastVisit;
-    if (_$data.containsKey('lastVisit') !=
-        other._$data.containsKey('lastVisit')) {
-      return false;
-    }
-    if (l$lastVisit != lOther$lastVisit) {
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
       return false;
     }
     return true;
@@ -1727,1271 +1075,403 @@ class Input_UpdatePersonInput {
 
   @override
   int get hashCode {
-    final l$name = name;
-    final l$birthdate = birthdate;
-    final l$gender = gender;
-    final l$isShammas = isShammas;
-    final l$shammasLevelId = shammasLevelId;
-    final l$schoolId = schoolId;
-    final l$collegeId = collegeId;
-    final l$churchId = churchId;
-    final l$fatherId = fatherId;
-    final l$isStudent = isStudent;
-    final l$jobId = jobId;
-    final l$jobDescription = jobDescription;
-    final l$qualificationId = qualificationId;
-    final l$personTypeId = personTypeId;
-    final l$stateId = stateId;
-    final l$isServant = isServant;
-    final l$notes = notes;
-    final l$uid = uid;
-    final l$familyId = familyId;
-    final l$storeId = storeId;
-    final l$studyYearId = studyYearId;
-    final l$color = color;
-    final l$workStatus = workStatus;
-    final l$martialStatus = martialStatus;
-    final l$servingChurchId = servingChurchId;
-    final l$serviceType = serviceType;
-    final l$services = services;
-    final l$groups = groups;
-    final l$tags = tags;
-    final l$hobbies = hobbies;
-    final l$contacts = contacts;
-    final l$familyContacts = familyContacts;
-    final l$address = address;
-    final l$lastConfession = lastConfession;
-    final l$lastKodas = lastKodas;
-    final l$lastCall = lastCall;
-    final l$lastVisit = lastVisit;
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
     return Object.hashAll([
-      _$data.containsKey('name') ? l$name : const {},
-      _$data.containsKey('birthdate') ? l$birthdate : const {},
-      _$data.containsKey('gender') ? l$gender : const {},
-      _$data.containsKey('isShammas') ? l$isShammas : const {},
-      _$data.containsKey('shammasLevelId') ? l$shammasLevelId : const {},
-      _$data.containsKey('schoolId') ? l$schoolId : const {},
-      _$data.containsKey('collegeId') ? l$collegeId : const {},
-      _$data.containsKey('churchId') ? l$churchId : const {},
-      _$data.containsKey('fatherId') ? l$fatherId : const {},
-      _$data.containsKey('isStudent') ? l$isStudent : const {},
-      _$data.containsKey('jobId') ? l$jobId : const {},
-      _$data.containsKey('jobDescription') ? l$jobDescription : const {},
-      _$data.containsKey('qualificationId') ? l$qualificationId : const {},
-      _$data.containsKey('personTypeId') ? l$personTypeId : const {},
-      _$data.containsKey('stateId') ? l$stateId : const {},
-      _$data.containsKey('isServant') ? l$isServant : const {},
-      _$data.containsKey('notes') ? l$notes : const {},
-      _$data.containsKey('uid') ? l$uid : const {},
-      _$data.containsKey('familyId') ? l$familyId : const {},
-      _$data.containsKey('storeId') ? l$storeId : const {},
-      _$data.containsKey('studyYearId') ? l$studyYearId : const {},
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('workStatus') ? l$workStatus : const {},
-      _$data.containsKey('martialStatus') ? l$martialStatus : const {},
-      _$data.containsKey('servingChurchId') ? l$servingChurchId : const {},
-      _$data.containsKey('serviceType') ? l$serviceType : const {},
-      _$data.containsKey('services')
-          ? l$services == null
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
                 ? null
-                : Object.hashAll(l$services.map((v) => v))
+                : Object.hashAll(l$$in.map((v) => v))
           : const {},
-      _$data.containsKey('groups')
-          ? l$groups == null
-                ? null
-                : Object.hashAll(l$groups.map((v) => v))
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
           : const {},
-      _$data.containsKey('tags')
-          ? l$tags == null
-                ? null
-                : Object.hashAll(l$tags.map((v) => v))
-          : const {},
-      _$data.containsKey('hobbies')
-          ? l$hobbies == null
-                ? null
-                : Object.hashAll(l$hobbies.map((v) => v))
-          : const {},
-      _$data.containsKey('contacts')
-          ? l$contacts == null
-                ? null
-                : Object.hashAll(l$contacts.map((v) => v))
-          : const {},
-      _$data.containsKey('familyContacts')
-          ? l$familyContacts == null
-                ? null
-                : Object.hashAll(l$familyContacts.map((v) => v))
-          : const {},
-      _$data.containsKey('address') ? l$address : const {},
-      _$data.containsKey('lastConfession') ? l$lastConfession : const {},
-      _$data.containsKey('lastKodas') ? l$lastKodas : const {},
-      _$data.containsKey('lastCall') ? l$lastCall : const {},
-      _$data.containsKey('lastVisit') ? l$lastVisit : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
     ]);
   }
 }
 
-abstract class CopyWith_Input_UpdatePersonInput<TRes> {
-  factory CopyWith_Input_UpdatePersonInput(
-    Input_UpdatePersonInput instance,
-    TRes Function(Input_UpdatePersonInput) then,
-  ) = _CopyWithImpl_Input_UpdatePersonInput;
+abstract class CopyWith_Input_PersonFingerprintIdFilterAddedBy<TRes> {
+  factory CopyWith_Input_PersonFingerprintIdFilterAddedBy(
+    Input_PersonFingerprintIdFilterAddedBy instance,
+    TRes Function(Input_PersonFingerprintIdFilterAddedBy) then,
+  ) = _CopyWithImpl_Input_PersonFingerprintIdFilterAddedBy;
 
-  factory CopyWith_Input_UpdatePersonInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_UpdatePersonInput;
+  factory CopyWith_Input_PersonFingerprintIdFilterAddedBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFingerprintIdFilterAddedBy;
 
   TRes call({
-    String? name,
-    DateTime? birthdate,
-    bool? gender,
-    bool? isShammas,
-    String? shammasLevelId,
-    String? schoolId,
-    String? collegeId,
-    String? churchId,
-    String? fatherId,
-    bool? isStudent,
-    String? jobId,
-    String? jobDescription,
-    String? qualificationId,
-    String? personTypeId,
-    String? stateId,
-    bool? isServant,
-    String? notes,
-    String? uid,
-    String? familyId,
-    String? storeId,
-    int? studyYearId,
-    int? color,
-    String? workStatus,
-    String? martialStatus,
-    String? servingChurchId,
-    String? serviceType,
-    List<String>? services,
-    List<String>? groups,
-    List<String>? tags,
-    List<String>? hobbies,
-    List<Input_ContactInput>? contacts,
-    List<Input_FamilyContactInput>? familyContacts,
-    Input_AddressInput? address,
-    DateTime? lastConfession,
-    DateTime? lastKodas,
-    DateTime? lastCall,
-    DateTime? lastVisit,
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
   });
-  TRes contacts(
-    Iterable<Input_ContactInput>? Function(
-      Iterable<CopyWith_Input_ContactInput<Input_ContactInput>>?,
-    )
-    _fn,
-  );
-  TRes familyContacts(
-    Iterable<Input_FamilyContactInput>? Function(
-      Iterable<CopyWith_Input_FamilyContactInput<Input_FamilyContactInput>>?,
-    )
-    _fn,
-  );
-  CopyWith_Input_AddressInput<TRes> get address;
 }
 
-class _CopyWithImpl_Input_UpdatePersonInput<TRes>
-    implements CopyWith_Input_UpdatePersonInput<TRes> {
-  _CopyWithImpl_Input_UpdatePersonInput(this._instance, this._then);
+class _CopyWithImpl_Input_PersonFingerprintIdFilterAddedBy<TRes>
+    implements CopyWith_Input_PersonFingerprintIdFilterAddedBy<TRes> {
+  _CopyWithImpl_Input_PersonFingerprintIdFilterAddedBy(
+    this._instance,
+    this._then,
+  );
 
-  final Input_UpdatePersonInput _instance;
+  final Input_PersonFingerprintIdFilterAddedBy _instance;
 
-  final TRes Function(Input_UpdatePersonInput) _then;
+  final TRes Function(Input_PersonFingerprintIdFilterAddedBy) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({
-    Object? name = _undefined,
-    Object? birthdate = _undefined,
-    Object? gender = _undefined,
-    Object? isShammas = _undefined,
-    Object? shammasLevelId = _undefined,
-    Object? schoolId = _undefined,
-    Object? collegeId = _undefined,
-    Object? churchId = _undefined,
-    Object? fatherId = _undefined,
-    Object? isStudent = _undefined,
-    Object? jobId = _undefined,
-    Object? jobDescription = _undefined,
-    Object? qualificationId = _undefined,
-    Object? personTypeId = _undefined,
-    Object? stateId = _undefined,
-    Object? isServant = _undefined,
-    Object? notes = _undefined,
-    Object? uid = _undefined,
-    Object? familyId = _undefined,
-    Object? storeId = _undefined,
-    Object? studyYearId = _undefined,
-    Object? color = _undefined,
-    Object? workStatus = _undefined,
-    Object? martialStatus = _undefined,
-    Object? servingChurchId = _undefined,
-    Object? serviceType = _undefined,
-    Object? services = _undefined,
-    Object? groups = _undefined,
-    Object? tags = _undefined,
-    Object? hobbies = _undefined,
-    Object? contacts = _undefined,
-    Object? familyContacts = _undefined,
-    Object? address = _undefined,
-    Object? lastConfession = _undefined,
-    Object? lastKodas = _undefined,
-    Object? lastCall = _undefined,
-    Object? lastVisit = _undefined,
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_UpdatePersonInput._({
+    Input_PersonFingerprintIdFilterAddedBy._({
       ..._instance._$data,
-      if (name != _undefined) 'name': (name as String?),
-      if (birthdate != _undefined) 'birthdate': (birthdate as DateTime?),
-      if (gender != _undefined) 'gender': (gender as bool?),
-      if (isShammas != _undefined) 'isShammas': (isShammas as bool?),
-      if (shammasLevelId != _undefined)
-        'shammasLevelId': (shammasLevelId as String?),
-      if (schoolId != _undefined) 'schoolId': (schoolId as String?),
-      if (collegeId != _undefined) 'collegeId': (collegeId as String?),
-      if (churchId != _undefined) 'churchId': (churchId as String?),
-      if (fatherId != _undefined) 'fatherId': (fatherId as String?),
-      if (isStudent != _undefined) 'isStudent': (isStudent as bool?),
-      if (jobId != _undefined) 'jobId': (jobId as String?),
-      if (jobDescription != _undefined)
-        'jobDescription': (jobDescription as String?),
-      if (qualificationId != _undefined)
-        'qualificationId': (qualificationId as String?),
-      if (personTypeId != _undefined) 'personTypeId': (personTypeId as String?),
-      if (stateId != _undefined) 'stateId': (stateId as String?),
-      if (isServant != _undefined) 'isServant': (isServant as bool?),
-      if (notes != _undefined) 'notes': (notes as String?),
-      if (uid != _undefined) 'uid': (uid as String?),
-      if (familyId != _undefined) 'familyId': (familyId as String?),
-      if (storeId != _undefined) 'storeId': (storeId as String?),
-      if (studyYearId != _undefined) 'studyYearId': (studyYearId as int?),
-      if (color != _undefined) 'color': (color as int?),
-      if (workStatus != _undefined) 'workStatus': (workStatus as String?),
-      if (martialStatus != _undefined)
-        'martialStatus': (martialStatus as String?),
-      if (servingChurchId != _undefined)
-        'servingChurchId': (servingChurchId as String?),
-      if (serviceType != _undefined) 'serviceType': (serviceType as String?),
-      if (services != _undefined) 'services': (services as List<String>?),
-      if (groups != _undefined) 'groups': (groups as List<String>?),
-      if (tags != _undefined) 'tags': (tags as List<String>?),
-      if (hobbies != _undefined) 'hobbies': (hobbies as List<String>?),
-      if (contacts != _undefined)
-        'contacts': (contacts as List<Input_ContactInput>?),
-      if (familyContacts != _undefined)
-        'familyContacts': (familyContacts as List<Input_FamilyContactInput>?),
-      if (address != _undefined) 'address': (address as Input_AddressInput?),
-      if (lastConfession != _undefined)
-        'lastConfession': (lastConfession as DateTime?),
-      if (lastKodas != _undefined) 'lastKodas': (lastKodas as DateTime?),
-      if (lastCall != _undefined) 'lastCall': (lastCall as DateTime?),
-      if (lastVisit != _undefined) 'lastVisit': (lastVisit as DateTime?),
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
     }),
   );
-
-  TRes contacts(
-    Iterable<Input_ContactInput>? Function(
-      Iterable<CopyWith_Input_ContactInput<Input_ContactInput>>?,
-    )
-    _fn,
-  ) => call(
-    contacts: _fn(
-      _instance.contacts?.map((e) => CopyWith_Input_ContactInput(e, (i) => i)),
-    )?.toList(),
-  );
-
-  TRes familyContacts(
-    Iterable<Input_FamilyContactInput>? Function(
-      Iterable<CopyWith_Input_FamilyContactInput<Input_FamilyContactInput>>?,
-    )
-    _fn,
-  ) => call(
-    familyContacts: _fn(
-      _instance.familyContacts?.map(
-        (e) => CopyWith_Input_FamilyContactInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_AddressInput<TRes> get address {
-    final local$address = _instance.address;
-    return local$address == null
-        ? CopyWith_Input_AddressInput.stub(_then(_instance))
-        : CopyWith_Input_AddressInput(local$address, (e) => call(address: e));
-  }
 }
 
-class _CopyWithStubImpl_Input_UpdatePersonInput<TRes>
-    implements CopyWith_Input_UpdatePersonInput<TRes> {
-  _CopyWithStubImpl_Input_UpdatePersonInput(this._res);
+class _CopyWithStubImpl_Input_PersonFingerprintIdFilterAddedBy<TRes>
+    implements CopyWith_Input_PersonFingerprintIdFilterAddedBy<TRes> {
+  _CopyWithStubImpl_Input_PersonFingerprintIdFilterAddedBy(this._res);
 
   TRes _res;
 
   call({
-    String? name,
-    DateTime? birthdate,
-    bool? gender,
-    bool? isShammas,
-    String? shammasLevelId,
-    String? schoolId,
-    String? collegeId,
-    String? churchId,
-    String? fatherId,
-    bool? isStudent,
-    String? jobId,
-    String? jobDescription,
-    String? qualificationId,
-    String? personTypeId,
-    String? stateId,
-    bool? isServant,
-    String? notes,
-    String? uid,
-    String? familyId,
-    String? storeId,
-    int? studyYearId,
-    int? color,
-    String? workStatus,
-    String? martialStatus,
-    String? servingChurchId,
-    String? serviceType,
-    List<String>? services,
-    List<String>? groups,
-    List<String>? tags,
-    List<String>? hobbies,
-    List<Input_ContactInput>? contacts,
-    List<Input_FamilyContactInput>? familyContacts,
-    Input_AddressInput? address,
-    DateTime? lastConfession,
-    DateTime? lastKodas,
-    DateTime? lastCall,
-    DateTime? lastVisit,
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
   }) => _res;
-
-  contacts(_fn) => _res;
-
-  familyContacts(_fn) => _res;
-
-  CopyWith_Input_AddressInput<TRes> get address =>
-      CopyWith_Input_AddressInput.stub(_res);
 }
 
-class Input_CreatePersonInput {
-  factory Input_CreatePersonInput({
-    required String name,
-    DateTime? birthdate,
-    bool? gender,
-    bool? isShammas,
-    String? shammasLevelId,
-    String? schoolId,
-    String? collegeId,
-    String? churchId,
-    String? fatherId,
-    bool? isStudent,
-    String? jobId,
-    String? jobDescription,
-    String? qualificationId,
-    String? personTypeId,
-    String? stateId,
-    bool? isServant,
-    String? notes,
-    String? uid,
-    String? familyId,
-    String? storeId,
-    int? studyYearId,
-    int? color,
-    String? workStatus,
-    String? martialStatus,
-    String? servingChurchId,
-    String? serviceType,
-    List<String>? services,
-    List<String>? groups,
-    List<String>? tags,
-    List<String>? hobbies,
-    List<Input_ContactInput>? contacts,
-    List<Input_FamilyContactInput>? familyContacts,
-    Input_AddressInput? address,
-    String? newFamilyName,
-    DateTime? lastConfession,
-    DateTime? lastKodas,
-    DateTime? lastCall,
-    DateTime? lastVisit,
-  }) => Input_CreatePersonInput._({
-    r'name': name,
-    if (birthdate != null) r'birthdate': birthdate,
-    if (gender != null) r'gender': gender,
-    if (isShammas != null) r'isShammas': isShammas,
-    if (shammasLevelId != null) r'shammasLevelId': shammasLevelId,
-    if (schoolId != null) r'schoolId': schoolId,
-    if (collegeId != null) r'collegeId': collegeId,
-    if (churchId != null) r'churchId': churchId,
-    if (fatherId != null) r'fatherId': fatherId,
-    if (isStudent != null) r'isStudent': isStudent,
-    if (jobId != null) r'jobId': jobId,
-    if (jobDescription != null) r'jobDescription': jobDescription,
-    if (qualificationId != null) r'qualificationId': qualificationId,
-    if (personTypeId != null) r'personTypeId': personTypeId,
-    if (stateId != null) r'stateId': stateId,
-    if (isServant != null) r'isServant': isServant,
-    if (notes != null) r'notes': notes,
-    if (uid != null) r'uid': uid,
-    if (familyId != null) r'familyId': familyId,
-    if (storeId != null) r'storeId': storeId,
-    if (studyYearId != null) r'studyYearId': studyYearId,
-    if (color != null) r'color': color,
-    if (workStatus != null) r'workStatus': workStatus,
-    if (martialStatus != null) r'martialStatus': martialStatus,
-    if (servingChurchId != null) r'servingChurchId': servingChurchId,
-    if (serviceType != null) r'serviceType': serviceType,
-    if (services != null) r'services': services,
-    if (groups != null) r'groups': groups,
-    if (tags != null) r'tags': tags,
-    if (hobbies != null) r'hobbies': hobbies,
-    if (contacts != null) r'contacts': contacts,
-    if (familyContacts != null) r'familyContacts': familyContacts,
-    if (address != null) r'address': address,
-    if (newFamilyName != null) r'newFamilyName': newFamilyName,
-    if (lastConfession != null) r'lastConfession': lastConfession,
-    if (lastKodas != null) r'lastKodas': lastKodas,
-    if (lastCall != null) r'lastCall': lastCall,
-    if (lastVisit != null) r'lastVisit': lastVisit,
+class Input_PersonFingerprintIdFilterAddedAt {
+  factory Input_PersonFingerprintIdFilterAddedAt({
+    bool? isNil,
+    DateTime? eq,
+    DateTime? notEq,
+    List<DateTime>? $in,
+    DateTime? lessThan,
+    DateTime? greaterThan,
+    DateTime? lessThanOrEqual,
+    DateTime? greaterThanOrEqual,
+    DateTime? isDistinctFrom,
+    DateTime? isNotDistinctFrom,
+  }) => Input_PersonFingerprintIdFilterAddedAt._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_CreatePersonInput._(this._$data);
+  Input_PersonFingerprintIdFilterAddedAt._(this._$data);
 
-  factory Input_CreatePersonInput.fromJson(Map<String, dynamic> data) {
+  factory Input_PersonFingerprintIdFilterAddedAt.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
-    final l$name = data['name'];
-    result$data['name'] = (l$name as String);
-    if (data.containsKey('birthdate')) {
-      final l$birthdate = data['birthdate'];
-      result$data['birthdate'] = l$birthdate == null
-          ? null
-          : dateFromString(l$birthdate);
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
     }
-    if (data.containsKey('gender')) {
-      final l$gender = data['gender'];
-      result$data['gender'] = (l$gender as bool?);
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = l$eq == null ? null : tstzFromString(l$eq);
     }
-    if (data.containsKey('isShammas')) {
-      final l$isShammas = data['isShammas'];
-      result$data['isShammas'] = (l$isShammas as bool?);
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = l$notEq == null ? null : tstzFromString(l$notEq);
     }
-    if (data.containsKey('shammasLevelId')) {
-      final l$shammasLevelId = data['shammasLevelId'];
-      result$data['shammasLevelId'] = (l$shammasLevelId as String?);
-    }
-    if (data.containsKey('schoolId')) {
-      final l$schoolId = data['schoolId'];
-      result$data['schoolId'] = (l$schoolId as String?);
-    }
-    if (data.containsKey('collegeId')) {
-      final l$collegeId = data['collegeId'];
-      result$data['collegeId'] = (l$collegeId as String?);
-    }
-    if (data.containsKey('churchId')) {
-      final l$churchId = data['churchId'];
-      result$data['churchId'] = (l$churchId as String?);
-    }
-    if (data.containsKey('fatherId')) {
-      final l$fatherId = data['fatherId'];
-      result$data['fatherId'] = (l$fatherId as String?);
-    }
-    if (data.containsKey('isStudent')) {
-      final l$isStudent = data['isStudent'];
-      result$data['isStudent'] = (l$isStudent as bool?);
-    }
-    if (data.containsKey('jobId')) {
-      final l$jobId = data['jobId'];
-      result$data['jobId'] = (l$jobId as String?);
-    }
-    if (data.containsKey('jobDescription')) {
-      final l$jobDescription = data['jobDescription'];
-      result$data['jobDescription'] = (l$jobDescription as String?);
-    }
-    if (data.containsKey('qualificationId')) {
-      final l$qualificationId = data['qualificationId'];
-      result$data['qualificationId'] = (l$qualificationId as String?);
-    }
-    if (data.containsKey('personTypeId')) {
-      final l$personTypeId = data['personTypeId'];
-      result$data['personTypeId'] = (l$personTypeId as String?);
-    }
-    if (data.containsKey('stateId')) {
-      final l$stateId = data['stateId'];
-      result$data['stateId'] = (l$stateId as String?);
-    }
-    if (data.containsKey('isServant')) {
-      final l$isServant = data['isServant'];
-      result$data['isServant'] = (l$isServant as bool?);
-    }
-    if (data.containsKey('notes')) {
-      final l$notes = data['notes'];
-      result$data['notes'] = (l$notes as String?);
-    }
-    if (data.containsKey('uid')) {
-      final l$uid = data['uid'];
-      result$data['uid'] = (l$uid as String?);
-    }
-    if (data.containsKey('familyId')) {
-      final l$familyId = data['familyId'];
-      result$data['familyId'] = (l$familyId as String?);
-    }
-    if (data.containsKey('storeId')) {
-      final l$storeId = data['storeId'];
-      result$data['storeId'] = (l$storeId as String?);
-    }
-    if (data.containsKey('studyYearId')) {
-      final l$studyYearId = data['studyYearId'];
-      result$data['studyYearId'] = (l$studyYearId as int?);
-    }
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = (l$color as int?);
-    }
-    if (data.containsKey('workStatus')) {
-      final l$workStatus = data['workStatus'];
-      result$data['workStatus'] = (l$workStatus as String?);
-    }
-    if (data.containsKey('martialStatus')) {
-      final l$martialStatus = data['martialStatus'];
-      result$data['martialStatus'] = (l$martialStatus as String?);
-    }
-    if (data.containsKey('servingChurchId')) {
-      final l$servingChurchId = data['servingChurchId'];
-      result$data['servingChurchId'] = (l$servingChurchId as String?);
-    }
-    if (data.containsKey('serviceType')) {
-      final l$serviceType = data['serviceType'];
-      result$data['serviceType'] = (l$serviceType as String?);
-    }
-    if (data.containsKey('services')) {
-      final l$services = data['services'];
-      result$data['services'] = (l$services as List<dynamic>?)
-          ?.map((e) => (e as String))
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => tstzFromString(e))
           .toList();
     }
-    if (data.containsKey('groups')) {
-      final l$groups = data['groups'];
-      result$data['groups'] = (l$groups as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
-    }
-    if (data.containsKey('tags')) {
-      final l$tags = data['tags'];
-      result$data['tags'] = (l$tags as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
-    }
-    if (data.containsKey('hobbies')) {
-      final l$hobbies = data['hobbies'];
-      result$data['hobbies'] = (l$hobbies as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
-    }
-    if (data.containsKey('contacts')) {
-      final l$contacts = data['contacts'];
-      result$data['contacts'] = (l$contacts as List<dynamic>?)
-          ?.map((e) => Input_ContactInput.fromJson((e as Map<String, dynamic>)))
-          .toList();
-    }
-    if (data.containsKey('familyContacts')) {
-      final l$familyContacts = data['familyContacts'];
-      result$data['familyContacts'] = (l$familyContacts as List<dynamic>?)
-          ?.map(
-            (e) =>
-                Input_FamilyContactInput.fromJson((e as Map<String, dynamic>)),
-          )
-          .toList();
-    }
-    if (data.containsKey('address')) {
-      final l$address = data['address'];
-      result$data['address'] = l$address == null
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = l$lessThan == null
           ? null
-          : Input_AddressInput.fromJson((l$address as Map<String, dynamic>));
+          : tstzFromString(l$lessThan);
     }
-    if (data.containsKey('newFamilyName')) {
-      final l$newFamilyName = data['newFamilyName'];
-      result$data['newFamilyName'] = (l$newFamilyName as String?);
-    }
-    if (data.containsKey('lastConfession')) {
-      final l$lastConfession = data['lastConfession'];
-      result$data['lastConfession'] = l$lastConfession == null
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = l$greaterThan == null
           ? null
-          : dateFromString(l$lastConfession);
+          : tstzFromString(l$greaterThan);
     }
-    if (data.containsKey('lastKodas')) {
-      final l$lastKodas = data['lastKodas'];
-      result$data['lastKodas'] = l$lastKodas == null
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
           ? null
-          : dateFromString(l$lastKodas);
+          : tstzFromString(l$lessThanOrEqual);
     }
-    if (data.containsKey('lastCall')) {
-      final l$lastCall = data['lastCall'];
-      result$data['lastCall'] = l$lastCall == null
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
           ? null
-          : tstzFromString(l$lastCall);
+          : tstzFromString(l$greaterThanOrEqual);
     }
-    if (data.containsKey('lastVisit')) {
-      final l$lastVisit = data['lastVisit'];
-      result$data['lastVisit'] = l$lastVisit == null
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = l$isDistinctFrom == null
           ? null
-          : tstzFromString(l$lastVisit);
+          : tstzFromString(l$isDistinctFrom);
     }
-    return Input_CreatePersonInput._(result$data);
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
+          ? null
+          : tstzFromString(l$isNotDistinctFrom);
+    }
+    return Input_PersonFingerprintIdFilterAddedAt._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  String get name => (_$data['name'] as String);
+  bool? get isNil => (_$data['isNil'] as bool?);
 
-  DateTime? get birthdate => (_$data['birthdate'] as DateTime?);
+  DateTime? get eq => (_$data['eq'] as DateTime?);
 
-  bool? get gender => (_$data['gender'] as bool?);
+  DateTime? get notEq => (_$data['notEq'] as DateTime?);
 
-  bool? get isShammas => (_$data['isShammas'] as bool?);
+  List<DateTime>? get $in => (_$data['in'] as List<DateTime>?);
 
-  String? get shammasLevelId => (_$data['shammasLevelId'] as String?);
+  DateTime? get lessThan => (_$data['lessThan'] as DateTime?);
 
-  String? get schoolId => (_$data['schoolId'] as String?);
+  DateTime? get greaterThan => (_$data['greaterThan'] as DateTime?);
 
-  String? get collegeId => (_$data['collegeId'] as String?);
+  DateTime? get lessThanOrEqual => (_$data['lessThanOrEqual'] as DateTime?);
 
-  String? get churchId => (_$data['churchId'] as String?);
+  DateTime? get greaterThanOrEqual =>
+      (_$data['greaterThanOrEqual'] as DateTime?);
 
-  String? get fatherId => (_$data['fatherId'] as String?);
+  DateTime? get isDistinctFrom => (_$data['isDistinctFrom'] as DateTime?);
 
-  bool? get isStudent => (_$data['isStudent'] as bool?);
-
-  String? get jobId => (_$data['jobId'] as String?);
-
-  String? get jobDescription => (_$data['jobDescription'] as String?);
-
-  String? get qualificationId => (_$data['qualificationId'] as String?);
-
-  String? get personTypeId => (_$data['personTypeId'] as String?);
-
-  String? get stateId => (_$data['stateId'] as String?);
-
-  bool? get isServant => (_$data['isServant'] as bool?);
-
-  String? get notes => (_$data['notes'] as String?);
-
-  String? get uid => (_$data['uid'] as String?);
-
-  String? get familyId => (_$data['familyId'] as String?);
-
-  String? get storeId => (_$data['storeId'] as String?);
-
-  int? get studyYearId => (_$data['studyYearId'] as int?);
-
-  int? get color => (_$data['color'] as int?);
-
-  String? get workStatus => (_$data['workStatus'] as String?);
-
-  String? get martialStatus => (_$data['martialStatus'] as String?);
-
-  String? get servingChurchId => (_$data['servingChurchId'] as String?);
-
-  String? get serviceType => (_$data['serviceType'] as String?);
-
-  List<String>? get services => (_$data['services'] as List<String>?);
-
-  List<String>? get groups => (_$data['groups'] as List<String>?);
-
-  List<String>? get tags => (_$data['tags'] as List<String>?);
-
-  List<String>? get hobbies => (_$data['hobbies'] as List<String>?);
-
-  List<Input_ContactInput>? get contacts =>
-      (_$data['contacts'] as List<Input_ContactInput>?);
-
-  List<Input_FamilyContactInput>? get familyContacts =>
-      (_$data['familyContacts'] as List<Input_FamilyContactInput>?);
-
-  Input_AddressInput? get address => (_$data['address'] as Input_AddressInput?);
-
-  String? get newFamilyName => (_$data['newFamilyName'] as String?);
-
-  DateTime? get lastConfession => (_$data['lastConfession'] as DateTime?);
-
-  DateTime? get lastKodas => (_$data['lastKodas'] as DateTime?);
-
-  DateTime? get lastCall => (_$data['lastCall'] as DateTime?);
-
-  DateTime? get lastVisit => (_$data['lastVisit'] as DateTime?);
+  DateTime? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as DateTime?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
-    final l$name = name;
-    result$data['name'] = l$name;
-    if (_$data.containsKey('birthdate')) {
-      final l$birthdate = birthdate;
-      result$data['birthdate'] = l$birthdate == null
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq == null ? null : tstzToString(l$eq);
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq == null ? null : tstzToString(l$notEq);
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => tstzToString(e)).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan == null
           ? null
-          : dateToString(l$birthdate);
+          : tstzToString(l$lessThan);
     }
-    if (_$data.containsKey('gender')) {
-      final l$gender = gender;
-      result$data['gender'] = l$gender;
-    }
-    if (_$data.containsKey('isShammas')) {
-      final l$isShammas = isShammas;
-      result$data['isShammas'] = l$isShammas;
-    }
-    if (_$data.containsKey('shammasLevelId')) {
-      final l$shammasLevelId = shammasLevelId;
-      result$data['shammasLevelId'] = l$shammasLevelId;
-    }
-    if (_$data.containsKey('schoolId')) {
-      final l$schoolId = schoolId;
-      result$data['schoolId'] = l$schoolId;
-    }
-    if (_$data.containsKey('collegeId')) {
-      final l$collegeId = collegeId;
-      result$data['collegeId'] = l$collegeId;
-    }
-    if (_$data.containsKey('churchId')) {
-      final l$churchId = churchId;
-      result$data['churchId'] = l$churchId;
-    }
-    if (_$data.containsKey('fatherId')) {
-      final l$fatherId = fatherId;
-      result$data['fatherId'] = l$fatherId;
-    }
-    if (_$data.containsKey('isStudent')) {
-      final l$isStudent = isStudent;
-      result$data['isStudent'] = l$isStudent;
-    }
-    if (_$data.containsKey('jobId')) {
-      final l$jobId = jobId;
-      result$data['jobId'] = l$jobId;
-    }
-    if (_$data.containsKey('jobDescription')) {
-      final l$jobDescription = jobDescription;
-      result$data['jobDescription'] = l$jobDescription;
-    }
-    if (_$data.containsKey('qualificationId')) {
-      final l$qualificationId = qualificationId;
-      result$data['qualificationId'] = l$qualificationId;
-    }
-    if (_$data.containsKey('personTypeId')) {
-      final l$personTypeId = personTypeId;
-      result$data['personTypeId'] = l$personTypeId;
-    }
-    if (_$data.containsKey('stateId')) {
-      final l$stateId = stateId;
-      result$data['stateId'] = l$stateId;
-    }
-    if (_$data.containsKey('isServant')) {
-      final l$isServant = isServant;
-      result$data['isServant'] = l$isServant;
-    }
-    if (_$data.containsKey('notes')) {
-      final l$notes = notes;
-      result$data['notes'] = l$notes;
-    }
-    if (_$data.containsKey('uid')) {
-      final l$uid = uid;
-      result$data['uid'] = l$uid;
-    }
-    if (_$data.containsKey('familyId')) {
-      final l$familyId = familyId;
-      result$data['familyId'] = l$familyId;
-    }
-    if (_$data.containsKey('storeId')) {
-      final l$storeId = storeId;
-      result$data['storeId'] = l$storeId;
-    }
-    if (_$data.containsKey('studyYearId')) {
-      final l$studyYearId = studyYearId;
-      result$data['studyYearId'] = l$studyYearId;
-    }
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color;
-    }
-    if (_$data.containsKey('workStatus')) {
-      final l$workStatus = workStatus;
-      result$data['workStatus'] = l$workStatus;
-    }
-    if (_$data.containsKey('martialStatus')) {
-      final l$martialStatus = martialStatus;
-      result$data['martialStatus'] = l$martialStatus;
-    }
-    if (_$data.containsKey('servingChurchId')) {
-      final l$servingChurchId = servingChurchId;
-      result$data['servingChurchId'] = l$servingChurchId;
-    }
-    if (_$data.containsKey('serviceType')) {
-      final l$serviceType = serviceType;
-      result$data['serviceType'] = l$serviceType;
-    }
-    if (_$data.containsKey('services')) {
-      final l$services = services;
-      result$data['services'] = l$services?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('groups')) {
-      final l$groups = groups;
-      result$data['groups'] = l$groups?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('tags')) {
-      final l$tags = tags;
-      result$data['tags'] = l$tags?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('hobbies')) {
-      final l$hobbies = hobbies;
-      result$data['hobbies'] = l$hobbies?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('contacts')) {
-      final l$contacts = contacts;
-      result$data['contacts'] = l$contacts?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('familyContacts')) {
-      final l$familyContacts = familyContacts;
-      result$data['familyContacts'] = l$familyContacts
-          ?.map((e) => e.toJson())
-          .toList();
-    }
-    if (_$data.containsKey('address')) {
-      final l$address = address;
-      result$data['address'] = l$address?.toJson();
-    }
-    if (_$data.containsKey('newFamilyName')) {
-      final l$newFamilyName = newFamilyName;
-      result$data['newFamilyName'] = l$newFamilyName;
-    }
-    if (_$data.containsKey('lastConfession')) {
-      final l$lastConfession = lastConfession;
-      result$data['lastConfession'] = l$lastConfession == null
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan == null
           ? null
-          : dateToString(l$lastConfession);
+          : tstzToString(l$greaterThan);
     }
-    if (_$data.containsKey('lastKodas')) {
-      final l$lastKodas = lastKodas;
-      result$data['lastKodas'] = l$lastKodas == null
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
           ? null
-          : dateToString(l$lastKodas);
+          : tstzToString(l$lessThanOrEqual);
     }
-    if (_$data.containsKey('lastCall')) {
-      final l$lastCall = lastCall;
-      result$data['lastCall'] = l$lastCall == null
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
           ? null
-          : tstzToString(l$lastCall);
+          : tstzToString(l$greaterThanOrEqual);
     }
-    if (_$data.containsKey('lastVisit')) {
-      final l$lastVisit = lastVisit;
-      result$data['lastVisit'] = l$lastVisit == null
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom == null
           ? null
-          : tstzToString(l$lastVisit);
+          : tstzToString(l$isDistinctFrom);
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
+          ? null
+          : tstzToString(l$isNotDistinctFrom);
     }
     return result$data;
   }
 
-  CopyWith_Input_CreatePersonInput<Input_CreatePersonInput> get copyWith =>
-      CopyWith_Input_CreatePersonInput(this, (i) => i);
+  CopyWith_Input_PersonFingerprintIdFilterAddedAt<
+    Input_PersonFingerprintIdFilterAddedAt
+  >
+  get copyWith =>
+      CopyWith_Input_PersonFingerprintIdFilterAddedAt(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_CreatePersonInput || runtimeType != other.runtimeType) {
+    if (other is! Input_PersonFingerprintIdFilterAddedAt ||
+        runtimeType != other.runtimeType) {
       return false;
     }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (l$name != lOther$name) {
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
       return false;
     }
-    final l$birthdate = birthdate;
-    final lOther$birthdate = other.birthdate;
-    if (_$data.containsKey('birthdate') !=
-        other._$data.containsKey('birthdate')) {
+    if (l$isNil != lOther$isNil) {
       return false;
     }
-    if (l$birthdate != lOther$birthdate) {
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
       return false;
     }
-    final l$gender = gender;
-    final lOther$gender = other.gender;
-    if (_$data.containsKey('gender') != other._$data.containsKey('gender')) {
+    if (l$eq != lOther$eq) {
       return false;
     }
-    if (l$gender != lOther$gender) {
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
       return false;
     }
-    final l$isShammas = isShammas;
-    final lOther$isShammas = other.isShammas;
-    if (_$data.containsKey('isShammas') !=
-        other._$data.containsKey('isShammas')) {
+    if (l$notEq != lOther$notEq) {
       return false;
     }
-    if (l$isShammas != lOther$isShammas) {
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
       return false;
     }
-    final l$shammasLevelId = shammasLevelId;
-    final lOther$shammasLevelId = other.shammasLevelId;
-    if (_$data.containsKey('shammasLevelId') !=
-        other._$data.containsKey('shammasLevelId')) {
-      return false;
-    }
-    if (l$shammasLevelId != lOther$shammasLevelId) {
-      return false;
-    }
-    final l$schoolId = schoolId;
-    final lOther$schoolId = other.schoolId;
-    if (_$data.containsKey('schoolId') !=
-        other._$data.containsKey('schoolId')) {
-      return false;
-    }
-    if (l$schoolId != lOther$schoolId) {
-      return false;
-    }
-    final l$collegeId = collegeId;
-    final lOther$collegeId = other.collegeId;
-    if (_$data.containsKey('collegeId') !=
-        other._$data.containsKey('collegeId')) {
-      return false;
-    }
-    if (l$collegeId != lOther$collegeId) {
-      return false;
-    }
-    final l$churchId = churchId;
-    final lOther$churchId = other.churchId;
-    if (_$data.containsKey('churchId') !=
-        other._$data.containsKey('churchId')) {
-      return false;
-    }
-    if (l$churchId != lOther$churchId) {
-      return false;
-    }
-    final l$fatherId = fatherId;
-    final lOther$fatherId = other.fatherId;
-    if (_$data.containsKey('fatherId') !=
-        other._$data.containsKey('fatherId')) {
-      return false;
-    }
-    if (l$fatherId != lOther$fatherId) {
-      return false;
-    }
-    final l$isStudent = isStudent;
-    final lOther$isStudent = other.isStudent;
-    if (_$data.containsKey('isStudent') !=
-        other._$data.containsKey('isStudent')) {
-      return false;
-    }
-    if (l$isStudent != lOther$isStudent) {
-      return false;
-    }
-    final l$jobId = jobId;
-    final lOther$jobId = other.jobId;
-    if (_$data.containsKey('jobId') != other._$data.containsKey('jobId')) {
-      return false;
-    }
-    if (l$jobId != lOther$jobId) {
-      return false;
-    }
-    final l$jobDescription = jobDescription;
-    final lOther$jobDescription = other.jobDescription;
-    if (_$data.containsKey('jobDescription') !=
-        other._$data.containsKey('jobDescription')) {
-      return false;
-    }
-    if (l$jobDescription != lOther$jobDescription) {
-      return false;
-    }
-    final l$qualificationId = qualificationId;
-    final lOther$qualificationId = other.qualificationId;
-    if (_$data.containsKey('qualificationId') !=
-        other._$data.containsKey('qualificationId')) {
-      return false;
-    }
-    if (l$qualificationId != lOther$qualificationId) {
-      return false;
-    }
-    final l$personTypeId = personTypeId;
-    final lOther$personTypeId = other.personTypeId;
-    if (_$data.containsKey('personTypeId') !=
-        other._$data.containsKey('personTypeId')) {
-      return false;
-    }
-    if (l$personTypeId != lOther$personTypeId) {
-      return false;
-    }
-    final l$stateId = stateId;
-    final lOther$stateId = other.stateId;
-    if (_$data.containsKey('stateId') != other._$data.containsKey('stateId')) {
-      return false;
-    }
-    if (l$stateId != lOther$stateId) {
-      return false;
-    }
-    final l$isServant = isServant;
-    final lOther$isServant = other.isServant;
-    if (_$data.containsKey('isServant') !=
-        other._$data.containsKey('isServant')) {
-      return false;
-    }
-    if (l$isServant != lOther$isServant) {
-      return false;
-    }
-    final l$notes = notes;
-    final lOther$notes = other.notes;
-    if (_$data.containsKey('notes') != other._$data.containsKey('notes')) {
-      return false;
-    }
-    if (l$notes != lOther$notes) {
-      return false;
-    }
-    final l$uid = uid;
-    final lOther$uid = other.uid;
-    if (_$data.containsKey('uid') != other._$data.containsKey('uid')) {
-      return false;
-    }
-    if (l$uid != lOther$uid) {
-      return false;
-    }
-    final l$familyId = familyId;
-    final lOther$familyId = other.familyId;
-    if (_$data.containsKey('familyId') !=
-        other._$data.containsKey('familyId')) {
-      return false;
-    }
-    if (l$familyId != lOther$familyId) {
-      return false;
-    }
-    final l$storeId = storeId;
-    final lOther$storeId = other.storeId;
-    if (_$data.containsKey('storeId') != other._$data.containsKey('storeId')) {
-      return false;
-    }
-    if (l$storeId != lOther$storeId) {
-      return false;
-    }
-    final l$studyYearId = studyYearId;
-    final lOther$studyYearId = other.studyYearId;
-    if (_$data.containsKey('studyYearId') !=
-        other._$data.containsKey('studyYearId')) {
-      return false;
-    }
-    if (l$studyYearId != lOther$studyYearId) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$workStatus = workStatus;
-    final lOther$workStatus = other.workStatus;
-    if (_$data.containsKey('workStatus') !=
-        other._$data.containsKey('workStatus')) {
-      return false;
-    }
-    if (l$workStatus != lOther$workStatus) {
-      return false;
-    }
-    final l$martialStatus = martialStatus;
-    final lOther$martialStatus = other.martialStatus;
-    if (_$data.containsKey('martialStatus') !=
-        other._$data.containsKey('martialStatus')) {
-      return false;
-    }
-    if (l$martialStatus != lOther$martialStatus) {
-      return false;
-    }
-    final l$servingChurchId = servingChurchId;
-    final lOther$servingChurchId = other.servingChurchId;
-    if (_$data.containsKey('servingChurchId') !=
-        other._$data.containsKey('servingChurchId')) {
-      return false;
-    }
-    if (l$servingChurchId != lOther$servingChurchId) {
-      return false;
-    }
-    final l$serviceType = serviceType;
-    final lOther$serviceType = other.serviceType;
-    if (_$data.containsKey('serviceType') !=
-        other._$data.containsKey('serviceType')) {
-      return false;
-    }
-    if (l$serviceType != lOther$serviceType) {
-      return false;
-    }
-    final l$services = services;
-    final lOther$services = other.services;
-    if (_$data.containsKey('services') !=
-        other._$data.containsKey('services')) {
-      return false;
-    }
-    if (l$services != null && lOther$services != null) {
-      if (l$services.length != lOther$services.length) {
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
         return false;
       }
-      for (int i = 0; i < l$services.length; i++) {
-        final l$services$entry = l$services[i];
-        final lOther$services$entry = lOther$services[i];
-        if (l$services$entry != lOther$services$entry) {
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
           return false;
         }
       }
-    } else if (l$services != lOther$services) {
+    } else if (l$$in != lOther$$in) {
       return false;
     }
-    final l$groups = groups;
-    final lOther$groups = other.groups;
-    if (_$data.containsKey('groups') != other._$data.containsKey('groups')) {
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
       return false;
     }
-    if (l$groups != null && lOther$groups != null) {
-      if (l$groups.length != lOther$groups.length) {
-        return false;
-      }
-      for (int i = 0; i < l$groups.length; i++) {
-        final l$groups$entry = l$groups[i];
-        final lOther$groups$entry = lOther$groups[i];
-        if (l$groups$entry != lOther$groups$entry) {
-          return false;
-        }
-      }
-    } else if (l$groups != lOther$groups) {
+    if (l$lessThan != lOther$lessThan) {
       return false;
     }
-    final l$tags = tags;
-    final lOther$tags = other.tags;
-    if (_$data.containsKey('tags') != other._$data.containsKey('tags')) {
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
       return false;
     }
-    if (l$tags != null && lOther$tags != null) {
-      if (l$tags.length != lOther$tags.length) {
-        return false;
-      }
-      for (int i = 0; i < l$tags.length; i++) {
-        final l$tags$entry = l$tags[i];
-        final lOther$tags$entry = lOther$tags[i];
-        if (l$tags$entry != lOther$tags$entry) {
-          return false;
-        }
-      }
-    } else if (l$tags != lOther$tags) {
+    if (l$greaterThan != lOther$greaterThan) {
       return false;
     }
-    final l$hobbies = hobbies;
-    final lOther$hobbies = other.hobbies;
-    if (_$data.containsKey('hobbies') != other._$data.containsKey('hobbies')) {
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
       return false;
     }
-    if (l$hobbies != null && lOther$hobbies != null) {
-      if (l$hobbies.length != lOther$hobbies.length) {
-        return false;
-      }
-      for (int i = 0; i < l$hobbies.length; i++) {
-        final l$hobbies$entry = l$hobbies[i];
-        final lOther$hobbies$entry = lOther$hobbies[i];
-        if (l$hobbies$entry != lOther$hobbies$entry) {
-          return false;
-        }
-      }
-    } else if (l$hobbies != lOther$hobbies) {
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
       return false;
     }
-    final l$contacts = contacts;
-    final lOther$contacts = other.contacts;
-    if (_$data.containsKey('contacts') !=
-        other._$data.containsKey('contacts')) {
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
       return false;
     }
-    if (l$contacts != null && lOther$contacts != null) {
-      if (l$contacts.length != lOther$contacts.length) {
-        return false;
-      }
-      for (int i = 0; i < l$contacts.length; i++) {
-        final l$contacts$entry = l$contacts[i];
-        final lOther$contacts$entry = lOther$contacts[i];
-        if (l$contacts$entry != lOther$contacts$entry) {
-          return false;
-        }
-      }
-    } else if (l$contacts != lOther$contacts) {
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
       return false;
     }
-    final l$familyContacts = familyContacts;
-    final lOther$familyContacts = other.familyContacts;
-    if (_$data.containsKey('familyContacts') !=
-        other._$data.containsKey('familyContacts')) {
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
       return false;
     }
-    if (l$familyContacts != null && lOther$familyContacts != null) {
-      if (l$familyContacts.length != lOther$familyContacts.length) {
-        return false;
-      }
-      for (int i = 0; i < l$familyContacts.length; i++) {
-        final l$familyContacts$entry = l$familyContacts[i];
-        final lOther$familyContacts$entry = lOther$familyContacts[i];
-        if (l$familyContacts$entry != lOther$familyContacts$entry) {
-          return false;
-        }
-      }
-    } else if (l$familyContacts != lOther$familyContacts) {
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
       return false;
     }
-    final l$address = address;
-    final lOther$address = other.address;
-    if (_$data.containsKey('address') != other._$data.containsKey('address')) {
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
       return false;
     }
-    if (l$address != lOther$address) {
-      return false;
-    }
-    final l$newFamilyName = newFamilyName;
-    final lOther$newFamilyName = other.newFamilyName;
-    if (_$data.containsKey('newFamilyName') !=
-        other._$data.containsKey('newFamilyName')) {
-      return false;
-    }
-    if (l$newFamilyName != lOther$newFamilyName) {
-      return false;
-    }
-    final l$lastConfession = lastConfession;
-    final lOther$lastConfession = other.lastConfession;
-    if (_$data.containsKey('lastConfession') !=
-        other._$data.containsKey('lastConfession')) {
-      return false;
-    }
-    if (l$lastConfession != lOther$lastConfession) {
-      return false;
-    }
-    final l$lastKodas = lastKodas;
-    final lOther$lastKodas = other.lastKodas;
-    if (_$data.containsKey('lastKodas') !=
-        other._$data.containsKey('lastKodas')) {
-      return false;
-    }
-    if (l$lastKodas != lOther$lastKodas) {
-      return false;
-    }
-    final l$lastCall = lastCall;
-    final lOther$lastCall = other.lastCall;
-    if (_$data.containsKey('lastCall') !=
-        other._$data.containsKey('lastCall')) {
-      return false;
-    }
-    if (l$lastCall != lOther$lastCall) {
-      return false;
-    }
-    final l$lastVisit = lastVisit;
-    final lOther$lastVisit = other.lastVisit;
-    if (_$data.containsKey('lastVisit') !=
-        other._$data.containsKey('lastVisit')) {
-      return false;
-    }
-    if (l$lastVisit != lOther$lastVisit) {
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
       return false;
     }
     return true;
@@ -2999,107 +1479,1302 @@ class Input_CreatePersonInput {
 
   @override
   int get hashCode {
-    final l$name = name;
-    final l$birthdate = birthdate;
-    final l$gender = gender;
-    final l$isShammas = isShammas;
-    final l$shammasLevelId = shammasLevelId;
-    final l$schoolId = schoolId;
-    final l$collegeId = collegeId;
-    final l$churchId = churchId;
-    final l$fatherId = fatherId;
-    final l$isStudent = isStudent;
-    final l$jobId = jobId;
-    final l$jobDescription = jobDescription;
-    final l$qualificationId = qualificationId;
-    final l$personTypeId = personTypeId;
-    final l$stateId = stateId;
-    final l$isServant = isServant;
-    final l$notes = notes;
-    final l$uid = uid;
-    final l$familyId = familyId;
-    final l$storeId = storeId;
-    final l$studyYearId = studyYearId;
-    final l$color = color;
-    final l$workStatus = workStatus;
-    final l$martialStatus = martialStatus;
-    final l$servingChurchId = servingChurchId;
-    final l$serviceType = serviceType;
-    final l$services = services;
-    final l$groups = groups;
-    final l$tags = tags;
-    final l$hobbies = hobbies;
-    final l$contacts = contacts;
-    final l$familyContacts = familyContacts;
-    final l$address = address;
-    final l$newFamilyName = newFamilyName;
-    final l$lastConfession = lastConfession;
-    final l$lastKodas = lastKodas;
-    final l$lastCall = lastCall;
-    final l$lastVisit = lastVisit;
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
     return Object.hashAll([
-      l$name,
-      _$data.containsKey('birthdate') ? l$birthdate : const {},
-      _$data.containsKey('gender') ? l$gender : const {},
-      _$data.containsKey('isShammas') ? l$isShammas : const {},
-      _$data.containsKey('shammasLevelId') ? l$shammasLevelId : const {},
-      _$data.containsKey('schoolId') ? l$schoolId : const {},
-      _$data.containsKey('collegeId') ? l$collegeId : const {},
-      _$data.containsKey('churchId') ? l$churchId : const {},
-      _$data.containsKey('fatherId') ? l$fatherId : const {},
-      _$data.containsKey('isStudent') ? l$isStudent : const {},
-      _$data.containsKey('jobId') ? l$jobId : const {},
-      _$data.containsKey('jobDescription') ? l$jobDescription : const {},
-      _$data.containsKey('qualificationId') ? l$qualificationId : const {},
-      _$data.containsKey('personTypeId') ? l$personTypeId : const {},
-      _$data.containsKey('stateId') ? l$stateId : const {},
-      _$data.containsKey('isServant') ? l$isServant : const {},
-      _$data.containsKey('notes') ? l$notes : const {},
-      _$data.containsKey('uid') ? l$uid : const {},
-      _$data.containsKey('familyId') ? l$familyId : const {},
-      _$data.containsKey('storeId') ? l$storeId : const {},
-      _$data.containsKey('studyYearId') ? l$studyYearId : const {},
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('workStatus') ? l$workStatus : const {},
-      _$data.containsKey('martialStatus') ? l$martialStatus : const {},
-      _$data.containsKey('servingChurchId') ? l$servingChurchId : const {},
-      _$data.containsKey('serviceType') ? l$serviceType : const {},
-      _$data.containsKey('services')
-          ? l$services == null
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
                 ? null
-                : Object.hashAll(l$services.map((v) => v))
+                : Object.hashAll(l$$in.map((v) => v))
           : const {},
-      _$data.containsKey('groups')
-          ? l$groups == null
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_PersonFingerprintIdFilterAddedAt<TRes> {
+  factory CopyWith_Input_PersonFingerprintIdFilterAddedAt(
+    Input_PersonFingerprintIdFilterAddedAt instance,
+    TRes Function(Input_PersonFingerprintIdFilterAddedAt) then,
+  ) = _CopyWithImpl_Input_PersonFingerprintIdFilterAddedAt;
+
+  factory CopyWith_Input_PersonFingerprintIdFilterAddedAt.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFingerprintIdFilterAddedAt;
+
+  TRes call({
+    bool? isNil,
+    DateTime? eq,
+    DateTime? notEq,
+    List<DateTime>? $in,
+    DateTime? lessThan,
+    DateTime? greaterThan,
+    DateTime? lessThanOrEqual,
+    DateTime? greaterThanOrEqual,
+    DateTime? isDistinctFrom,
+    DateTime? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_PersonFingerprintIdFilterAddedAt<TRes>
+    implements CopyWith_Input_PersonFingerprintIdFilterAddedAt<TRes> {
+  _CopyWithImpl_Input_PersonFingerprintIdFilterAddedAt(
+    this._instance,
+    this._then,
+  );
+
+  final Input_PersonFingerprintIdFilterAddedAt _instance;
+
+  final TRes Function(Input_PersonFingerprintIdFilterAddedAt) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_PersonFingerprintIdFilterAddedAt._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as DateTime?),
+      if (notEq != _undefined) 'notEq': (notEq as DateTime?),
+      if ($in != _undefined) 'in': ($in as List<DateTime>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as DateTime?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as DateTime?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as DateTime?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as DateTime?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as DateTime?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as DateTime?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_PersonFingerprintIdFilterAddedAt<TRes>
+    implements CopyWith_Input_PersonFingerprintIdFilterAddedAt<TRes> {
+  _CopyWithStubImpl_Input_PersonFingerprintIdFilterAddedAt(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    DateTime? eq,
+    DateTime? notEq,
+    List<DateTime>? $in,
+    DateTime? lessThan,
+    DateTime? greaterThan,
+    DateTime? lessThanOrEqual,
+    DateTime? greaterThanOrEqual,
+    DateTime? isDistinctFrom,
+    DateTime? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_PersonFingerprintIdFilterEmployeeCode {
+  factory Input_PersonFingerprintIdFilterEmployeeCode({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => Input_PersonFingerprintIdFilterEmployeeCode._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (contains != null) r'contains': contains,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
+    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
+    if (like != null) r'like': like,
+    if (ilike != null) r'ilike': ilike,
+  });
+
+  Input_PersonFingerprintIdFilterEmployeeCode._(this._$data);
+
+  factory Input_PersonFingerprintIdFilterEmployeeCode.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('contains')) {
+      final l$contains = data['contains'];
+      result$data['contains'] = (l$contains as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    if (data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = data['stringEndsWith'];
+      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
+    }
+    if (data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = data['stringStartsWith'];
+      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
+    }
+    if (data.containsKey('like')) {
+      final l$like = data['like'];
+      result$data['like'] = (l$like as String?);
+    }
+    if (data.containsKey('ilike')) {
+      final l$ilike = data['ilike'];
+      result$data['ilike'] = (l$ilike as String?);
+    }
+    return Input_PersonFingerprintIdFilterEmployeeCode._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get contains => (_$data['contains'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
+
+  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
+
+  String? get like => (_$data['like'] as String?);
+
+  String? get ilike => (_$data['ilike'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('contains')) {
+      final l$contains = contains;
+      result$data['contains'] = l$contains;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    if (_$data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = stringEndsWith;
+      result$data['stringEndsWith'] = l$stringEndsWith;
+    }
+    if (_$data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = stringStartsWith;
+      result$data['stringStartsWith'] = l$stringStartsWith;
+    }
+    if (_$data.containsKey('like')) {
+      final l$like = like;
+      result$data['like'] = l$like;
+    }
+    if (_$data.containsKey('ilike')) {
+      final l$ilike = ilike;
+      result$data['ilike'] = l$ilike;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonFingerprintIdFilterEmployeeCode<
+    Input_PersonFingerprintIdFilterEmployeeCode
+  >
+  get copyWith =>
+      CopyWith_Input_PersonFingerprintIdFilterEmployeeCode(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonFingerprintIdFilterEmployeeCode ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$contains = contains;
+    final lOther$contains = other.contains;
+    if (_$data.containsKey('contains') !=
+        other._$data.containsKey('contains')) {
+      return false;
+    }
+    if (l$contains != lOther$contains) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    final l$stringEndsWith = stringEndsWith;
+    final lOther$stringEndsWith = other.stringEndsWith;
+    if (_$data.containsKey('stringEndsWith') !=
+        other._$data.containsKey('stringEndsWith')) {
+      return false;
+    }
+    if (l$stringEndsWith != lOther$stringEndsWith) {
+      return false;
+    }
+    final l$stringStartsWith = stringStartsWith;
+    final lOther$stringStartsWith = other.stringStartsWith;
+    if (_$data.containsKey('stringStartsWith') !=
+        other._$data.containsKey('stringStartsWith')) {
+      return false;
+    }
+    if (l$stringStartsWith != lOther$stringStartsWith) {
+      return false;
+    }
+    final l$like = like;
+    final lOther$like = other.like;
+    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
+      return false;
+    }
+    if (l$like != lOther$like) {
+      return false;
+    }
+    final l$ilike = ilike;
+    final lOther$ilike = other.ilike;
+    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
+      return false;
+    }
+    if (l$ilike != lOther$ilike) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$contains = contains;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final l$stringEndsWith = stringEndsWith;
+    final l$stringStartsWith = stringStartsWith;
+    final l$like = like;
+    final l$ilike = ilike;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
                 ? null
-                : Object.hashAll(l$groups.map((v) => v))
+                : Object.hashAll(l$$in.map((v) => v))
           : const {},
-      _$data.containsKey('tags')
-          ? l$tags == null
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('contains') ? l$contains : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
+      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
+      _$data.containsKey('like') ? l$like : const {},
+      _$data.containsKey('ilike') ? l$ilike : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_PersonFingerprintIdFilterEmployeeCode<TRes> {
+  factory CopyWith_Input_PersonFingerprintIdFilterEmployeeCode(
+    Input_PersonFingerprintIdFilterEmployeeCode instance,
+    TRes Function(Input_PersonFingerprintIdFilterEmployeeCode) then,
+  ) = _CopyWithImpl_Input_PersonFingerprintIdFilterEmployeeCode;
+
+  factory CopyWith_Input_PersonFingerprintIdFilterEmployeeCode.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFingerprintIdFilterEmployeeCode;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  });
+}
+
+class _CopyWithImpl_Input_PersonFingerprintIdFilterEmployeeCode<TRes>
+    implements CopyWith_Input_PersonFingerprintIdFilterEmployeeCode<TRes> {
+  _CopyWithImpl_Input_PersonFingerprintIdFilterEmployeeCode(
+    this._instance,
+    this._then,
+  );
+
+  final Input_PersonFingerprintIdFilterEmployeeCode _instance;
+
+  final TRes Function(Input_PersonFingerprintIdFilterEmployeeCode) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
+  }) => _then(
+    Input_PersonFingerprintIdFilterEmployeeCode._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_PersonFingerprintIdFilterEmployeeCode<TRes>
+    implements CopyWith_Input_PersonFingerprintIdFilterEmployeeCode<TRes> {
+  _CopyWithStubImpl_Input_PersonFingerprintIdFilterEmployeeCode(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_PersonFingerprintIdFilterPersonId {
+  factory Input_PersonFingerprintIdFilterPersonId({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_PersonFingerprintIdFilterPersonId._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_PersonFingerprintIdFilterPersonId._(this._$data);
+
+  factory Input_PersonFingerprintIdFilterPersonId.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    return Input_PersonFingerprintIdFilterPersonId._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonFingerprintIdFilterPersonId<
+    Input_PersonFingerprintIdFilterPersonId
+  >
+  get copyWith =>
+      CopyWith_Input_PersonFingerprintIdFilterPersonId(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonFingerprintIdFilterPersonId ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
                 ? null
-                : Object.hashAll(l$tags.map((v) => v))
+                : Object.hashAll(l$$in.map((v) => v))
           : const {},
-      _$data.containsKey('hobbies')
-          ? l$hobbies == null
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_PersonFingerprintIdFilterPersonId<TRes> {
+  factory CopyWith_Input_PersonFingerprintIdFilterPersonId(
+    Input_PersonFingerprintIdFilterPersonId instance,
+    TRes Function(Input_PersonFingerprintIdFilterPersonId) then,
+  ) = _CopyWithImpl_Input_PersonFingerprintIdFilterPersonId;
+
+  factory CopyWith_Input_PersonFingerprintIdFilterPersonId.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFingerprintIdFilterPersonId;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_PersonFingerprintIdFilterPersonId<TRes>
+    implements CopyWith_Input_PersonFingerprintIdFilterPersonId<TRes> {
+  _CopyWithImpl_Input_PersonFingerprintIdFilterPersonId(
+    this._instance,
+    this._then,
+  );
+
+  final Input_PersonFingerprintIdFilterPersonId _instance;
+
+  final TRes Function(Input_PersonFingerprintIdFilterPersonId) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_PersonFingerprintIdFilterPersonId._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_PersonFingerprintIdFilterPersonId<TRes>
+    implements CopyWith_Input_PersonFingerprintIdFilterPersonId<TRes> {
+  _CopyWithStubImpl_Input_PersonFingerprintIdFilterPersonId(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_PersonFingerprintIdFilterId {
+  factory Input_PersonFingerprintIdFilterId({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_PersonFingerprintIdFilterId._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_PersonFingerprintIdFilterId._(this._$data);
+
+  factory Input_PersonFingerprintIdFilterId.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    return Input_PersonFingerprintIdFilterId._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonFingerprintIdFilterId<Input_PersonFingerprintIdFilterId>
+  get copyWith => CopyWith_Input_PersonFingerprintIdFilterId(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonFingerprintIdFilterId ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
                 ? null
-                : Object.hashAll(l$hobbies.map((v) => v))
+                : Object.hashAll(l$$in.map((v) => v))
           : const {},
-      _$data.containsKey('contacts')
-          ? l$contacts == null
-                ? null
-                : Object.hashAll(l$contacts.map((v) => v))
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
           : const {},
-      _$data.containsKey('familyContacts')
-          ? l$familyContacts == null
-                ? null
-                : Object.hashAll(l$familyContacts.map((v) => v))
-          : const {},
-      _$data.containsKey('address') ? l$address : const {},
-      _$data.containsKey('newFamilyName') ? l$newFamilyName : const {},
-      _$data.containsKey('lastConfession') ? l$lastConfession : const {},
-      _$data.containsKey('lastKodas') ? l$lastKodas : const {},
-      _$data.containsKey('lastCall') ? l$lastCall : const {},
-      _$data.containsKey('lastVisit') ? l$lastVisit : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
     ]);
   }
 }

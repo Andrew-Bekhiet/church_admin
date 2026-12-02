@@ -1,456 +1,59 @@
 // Part 83 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_PersonTypeFilterId<TRes> {
-  factory CopyWith_Input_PersonTypeFilterId(
-    Input_PersonTypeFilterId instance,
-    TRes Function(Input_PersonTypeFilterId) then,
-  ) = _CopyWithImpl_Input_PersonTypeFilterId;
+abstract class CopyWith_Input_ShammasLevelFilterInput<TRes> {
+  factory CopyWith_Input_ShammasLevelFilterInput(
+    Input_ShammasLevelFilterInput instance,
+    TRes Function(Input_ShammasLevelFilterInput) then,
+  ) = _CopyWithImpl_Input_ShammasLevelFilterInput;
 
-  factory CopyWith_Input_PersonTypeFilterId.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonTypeFilterId;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_PersonTypeFilterId<TRes>
-    implements CopyWith_Input_PersonTypeFilterId<TRes> {
-  _CopyWithImpl_Input_PersonTypeFilterId(this._instance, this._then);
-
-  final Input_PersonTypeFilterId _instance;
-
-  final TRes Function(Input_PersonTypeFilterId) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
+  factory CopyWith_Input_ShammasLevelFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_ShammasLevelFilterInput;
 
   TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_PersonTypeFilterId._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_PersonTypeFilterId<TRes>
-    implements CopyWith_Input_PersonTypeFilterId<TRes> {
-  _CopyWithStubImpl_Input_PersonTypeFilterId(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_PersonTypeFilterInput {
-  factory Input_PersonTypeFilterInput({
-    List<Input_PersonTypeFilterInput>? and,
-    List<Input_PersonTypeFilterInput>? or,
-    List<Input_PersonTypeFilterInput>? not,
-    Input_PersonTypeFilterId? id,
-    Input_PersonTypeFilterName? name,
-    Input_PersonTypeFilterOrder? order,
-    Input_PersonTypeFilterIsFamilyAdmin? isFamilyAdmin,
-    Input_PersonTypeFilterIsHidden? isHidden,
-  }) => Input_PersonTypeFilterInput._({
-    if (and != null) r'and': and,
-    if (or != null) r'or': or,
-    if (not != null) r'not': not,
-    if (id != null) r'id': id,
-    if (name != null) r'name': name,
-    if (order != null) r'order': order,
-    if (isFamilyAdmin != null) r'isFamilyAdmin': isFamilyAdmin,
-    if (isHidden != null) r'isHidden': isHidden,
-  });
-
-  Input_PersonTypeFilterInput._(this._$data);
-
-  factory Input_PersonTypeFilterInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('and')) {
-      final l$and = data['and'];
-      result$data['and'] = (l$and as List<dynamic>?)
-          ?.map(
-            (e) => Input_PersonTypeFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('or')) {
-      final l$or = data['or'];
-      result$data['or'] = (l$or as List<dynamic>?)
-          ?.map(
-            (e) => Input_PersonTypeFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('not')) {
-      final l$not = data['not'];
-      result$data['not'] = (l$not as List<dynamic>?)
-          ?.map(
-            (e) => Input_PersonTypeFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : Input_PersonTypeFilterId.fromJson((l$id as Map<String, dynamic>));
-    }
-    if (data.containsKey('name')) {
-      final l$name = data['name'];
-      result$data['name'] = l$name == null
-          ? null
-          : Input_PersonTypeFilterName.fromJson(
-              (l$name as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('order')) {
-      final l$order = data['order'];
-      result$data['order'] = l$order == null
-          ? null
-          : Input_PersonTypeFilterOrder.fromJson(
-              (l$order as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('isFamilyAdmin')) {
-      final l$isFamilyAdmin = data['isFamilyAdmin'];
-      result$data['isFamilyAdmin'] = l$isFamilyAdmin == null
-          ? null
-          : Input_PersonTypeFilterIsFamilyAdmin.fromJson(
-              (l$isFamilyAdmin as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('isHidden')) {
-      final l$isHidden = data['isHidden'];
-      result$data['isHidden'] = l$isHidden == null
-          ? null
-          : Input_PersonTypeFilterIsHidden.fromJson(
-              (l$isHidden as Map<String, dynamic>),
-            );
-    }
-    return Input_PersonTypeFilterInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  List<Input_PersonTypeFilterInput>? get and =>
-      (_$data['and'] as List<Input_PersonTypeFilterInput>?);
-
-  List<Input_PersonTypeFilterInput>? get or =>
-      (_$data['or'] as List<Input_PersonTypeFilterInput>?);
-
-  List<Input_PersonTypeFilterInput>? get not =>
-      (_$data['not'] as List<Input_PersonTypeFilterInput>?);
-
-  Input_PersonTypeFilterId? get id =>
-      (_$data['id'] as Input_PersonTypeFilterId?);
-
-  Input_PersonTypeFilterName? get name =>
-      (_$data['name'] as Input_PersonTypeFilterName?);
-
-  Input_PersonTypeFilterOrder? get order =>
-      (_$data['order'] as Input_PersonTypeFilterOrder?);
-
-  Input_PersonTypeFilterIsFamilyAdmin? get isFamilyAdmin =>
-      (_$data['isFamilyAdmin'] as Input_PersonTypeFilterIsFamilyAdmin?);
-
-  Input_PersonTypeFilterIsHidden? get isHidden =>
-      (_$data['isHidden'] as Input_PersonTypeFilterIsHidden?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('and')) {
-      final l$and = and;
-      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('or')) {
-      final l$or = or;
-      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('not')) {
-      final l$not = not;
-      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id?.toJson();
-    }
-    if (_$data.containsKey('name')) {
-      final l$name = name;
-      result$data['name'] = l$name?.toJson();
-    }
-    if (_$data.containsKey('order')) {
-      final l$order = order;
-      result$data['order'] = l$order?.toJson();
-    }
-    if (_$data.containsKey('isFamilyAdmin')) {
-      final l$isFamilyAdmin = isFamilyAdmin;
-      result$data['isFamilyAdmin'] = l$isFamilyAdmin?.toJson();
-    }
-    if (_$data.containsKey('isHidden')) {
-      final l$isHidden = isHidden;
-      result$data['isHidden'] = l$isHidden?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_PersonTypeFilterInput<Input_PersonTypeFilterInput>
-  get copyWith => CopyWith_Input_PersonTypeFilterInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_PersonTypeFilterInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$and = and;
-    final lOther$and = other.and;
-    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
-      return false;
-    }
-    if (l$and != null && lOther$and != null) {
-      if (l$and.length != lOther$and.length) {
-        return false;
-      }
-      for (int i = 0; i < l$and.length; i++) {
-        final l$and$entry = l$and[i];
-        final lOther$and$entry = lOther$and[i];
-        if (l$and$entry != lOther$and$entry) {
-          return false;
-        }
-      }
-    } else if (l$and != lOther$and) {
-      return false;
-    }
-    final l$or = or;
-    final lOther$or = other.or;
-    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
-      return false;
-    }
-    if (l$or != null && lOther$or != null) {
-      if (l$or.length != lOther$or.length) {
-        return false;
-      }
-      for (int i = 0; i < l$or.length; i++) {
-        final l$or$entry = l$or[i];
-        final lOther$or$entry = lOther$or[i];
-        if (l$or$entry != lOther$or$entry) {
-          return false;
-        }
-      }
-    } else if (l$or != lOther$or) {
-      return false;
-    }
-    final l$not = not;
-    final lOther$not = other.not;
-    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
-      return false;
-    }
-    if (l$not != null && lOther$not != null) {
-      if (l$not.length != lOther$not.length) {
-        return false;
-      }
-      for (int i = 0; i < l$not.length; i++) {
-        final l$not$entry = l$not[i];
-        final lOther$not$entry = lOther$not[i];
-        if (l$not$entry != lOther$not$entry) {
-          return false;
-        }
-      }
-    } else if (l$not != lOther$not) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
-      return false;
-    }
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$order = order;
-    final lOther$order = other.order;
-    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
-      return false;
-    }
-    if (l$order != lOther$order) {
-      return false;
-    }
-    final l$isFamilyAdmin = isFamilyAdmin;
-    final lOther$isFamilyAdmin = other.isFamilyAdmin;
-    if (_$data.containsKey('isFamilyAdmin') !=
-        other._$data.containsKey('isFamilyAdmin')) {
-      return false;
-    }
-    if (l$isFamilyAdmin != lOther$isFamilyAdmin) {
-      return false;
-    }
-    final l$isHidden = isHidden;
-    final lOther$isHidden = other.isHidden;
-    if (_$data.containsKey('isHidden') !=
-        other._$data.containsKey('isHidden')) {
-      return false;
-    }
-    if (l$isHidden != lOther$isHidden) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$and = and;
-    final l$or = or;
-    final l$not = not;
-    final l$id = id;
-    final l$name = name;
-    final l$order = order;
-    final l$isFamilyAdmin = isFamilyAdmin;
-    final l$isHidden = isHidden;
-    return Object.hashAll([
-      _$data.containsKey('and')
-          ? l$and == null
-                ? null
-                : Object.hashAll(l$and.map((v) => v))
-          : const {},
-      _$data.containsKey('or')
-          ? l$or == null
-                ? null
-                : Object.hashAll(l$or.map((v) => v))
-          : const {},
-      _$data.containsKey('not')
-          ? l$not == null
-                ? null
-                : Object.hashAll(l$not.map((v) => v))
-          : const {},
-      _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('name') ? l$name : const {},
-      _$data.containsKey('order') ? l$order : const {},
-      _$data.containsKey('isFamilyAdmin') ? l$isFamilyAdmin : const {},
-      _$data.containsKey('isHidden') ? l$isHidden : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_PersonTypeFilterInput<TRes> {
-  factory CopyWith_Input_PersonTypeFilterInput(
-    Input_PersonTypeFilterInput instance,
-    TRes Function(Input_PersonTypeFilterInput) then,
-  ) = _CopyWithImpl_Input_PersonTypeFilterInput;
-
-  factory CopyWith_Input_PersonTypeFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonTypeFilterInput;
-
-  TRes call({
-    List<Input_PersonTypeFilterInput>? and,
-    List<Input_PersonTypeFilterInput>? or,
-    List<Input_PersonTypeFilterInput>? not,
-    Input_PersonTypeFilterId? id,
-    Input_PersonTypeFilterName? name,
-    Input_PersonTypeFilterOrder? order,
-    Input_PersonTypeFilterIsFamilyAdmin? isFamilyAdmin,
-    Input_PersonTypeFilterIsHidden? isHidden,
+    List<Input_ShammasLevelFilterInput>? and,
+    List<Input_ShammasLevelFilterInput>? or,
+    List<Input_ShammasLevelFilterInput>? not,
+    Input_ShammasLevelFilterId? id,
+    Input_ShammasLevelFilterName? name,
+    Input_ShammasLevelFilterOrder? order,
   });
   TRes and(
-    Iterable<Input_PersonTypeFilterInput>? Function(
+    Iterable<Input_ShammasLevelFilterInput>? Function(
       Iterable<
-        CopyWith_Input_PersonTypeFilterInput<Input_PersonTypeFilterInput>
+        CopyWith_Input_ShammasLevelFilterInput<Input_ShammasLevelFilterInput>
       >?,
     )
     _fn,
   );
   TRes or(
-    Iterable<Input_PersonTypeFilterInput>? Function(
+    Iterable<Input_ShammasLevelFilterInput>? Function(
       Iterable<
-        CopyWith_Input_PersonTypeFilterInput<Input_PersonTypeFilterInput>
+        CopyWith_Input_ShammasLevelFilterInput<Input_ShammasLevelFilterInput>
       >?,
     )
     _fn,
   );
   TRes not(
-    Iterable<Input_PersonTypeFilterInput>? Function(
+    Iterable<Input_ShammasLevelFilterInput>? Function(
       Iterable<
-        CopyWith_Input_PersonTypeFilterInput<Input_PersonTypeFilterInput>
+        CopyWith_Input_ShammasLevelFilterInput<Input_ShammasLevelFilterInput>
       >?,
     )
     _fn,
   );
-  CopyWith_Input_PersonTypeFilterId<TRes> get id;
-  CopyWith_Input_PersonTypeFilterName<TRes> get name;
-  CopyWith_Input_PersonTypeFilterOrder<TRes> get order;
-  CopyWith_Input_PersonTypeFilterIsFamilyAdmin<TRes> get isFamilyAdmin;
-  CopyWith_Input_PersonTypeFilterIsHidden<TRes> get isHidden;
+  CopyWith_Input_ShammasLevelFilterId<TRes> get id;
+  CopyWith_Input_ShammasLevelFilterName<TRes> get name;
+  CopyWith_Input_ShammasLevelFilterOrder<TRes> get order;
 }
 
-class _CopyWithImpl_Input_PersonTypeFilterInput<TRes>
-    implements CopyWith_Input_PersonTypeFilterInput<TRes> {
-  _CopyWithImpl_Input_PersonTypeFilterInput(this._instance, this._then);
+class _CopyWithImpl_Input_ShammasLevelFilterInput<TRes>
+    implements CopyWith_Input_ShammasLevelFilterInput<TRes> {
+  _CopyWithImpl_Input_ShammasLevelFilterInput(this._instance, this._then);
 
-  final Input_PersonTypeFilterInput _instance;
+  final Input_ShammasLevelFilterInput _instance;
 
-  final TRes Function(Input_PersonTypeFilterInput) _then;
+  final TRes Function(Input_ShammasLevelFilterInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -461,130 +64,107 @@ class _CopyWithImpl_Input_PersonTypeFilterInput<TRes>
     Object? id = _undefined,
     Object? name = _undefined,
     Object? order = _undefined,
-    Object? isFamilyAdmin = _undefined,
-    Object? isHidden = _undefined,
   }) => _then(
-    Input_PersonTypeFilterInput._({
+    Input_ShammasLevelFilterInput._({
       ..._instance._$data,
-      if (and != _undefined) 'and': (and as List<Input_PersonTypeFilterInput>?),
-      if (or != _undefined) 'or': (or as List<Input_PersonTypeFilterInput>?),
-      if (not != _undefined) 'not': (not as List<Input_PersonTypeFilterInput>?),
-      if (id != _undefined) 'id': (id as Input_PersonTypeFilterId?),
-      if (name != _undefined) 'name': (name as Input_PersonTypeFilterName?),
-      if (order != _undefined) 'order': (order as Input_PersonTypeFilterOrder?),
-      if (isFamilyAdmin != _undefined)
-        'isFamilyAdmin':
-            (isFamilyAdmin as Input_PersonTypeFilterIsFamilyAdmin?),
-      if (isHidden != _undefined)
-        'isHidden': (isHidden as Input_PersonTypeFilterIsHidden?),
+      if (and != _undefined)
+        'and': (and as List<Input_ShammasLevelFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_ShammasLevelFilterInput>?),
+      if (not != _undefined)
+        'not': (not as List<Input_ShammasLevelFilterInput>?),
+      if (id != _undefined) 'id': (id as Input_ShammasLevelFilterId?),
+      if (name != _undefined) 'name': (name as Input_ShammasLevelFilterName?),
+      if (order != _undefined)
+        'order': (order as Input_ShammasLevelFilterOrder?),
     }),
   );
 
   TRes and(
-    Iterable<Input_PersonTypeFilterInput>? Function(
+    Iterable<Input_ShammasLevelFilterInput>? Function(
       Iterable<
-        CopyWith_Input_PersonTypeFilterInput<Input_PersonTypeFilterInput>
+        CopyWith_Input_ShammasLevelFilterInput<Input_ShammasLevelFilterInput>
       >?,
     )
     _fn,
   ) => call(
     and: _fn(
       _instance.and?.map(
-        (e) => CopyWith_Input_PersonTypeFilterInput(e, (i) => i),
+        (e) => CopyWith_Input_ShammasLevelFilterInput(e, (i) => i),
       ),
     )?.toList(),
   );
 
   TRes or(
-    Iterable<Input_PersonTypeFilterInput>? Function(
+    Iterable<Input_ShammasLevelFilterInput>? Function(
       Iterable<
-        CopyWith_Input_PersonTypeFilterInput<Input_PersonTypeFilterInput>
+        CopyWith_Input_ShammasLevelFilterInput<Input_ShammasLevelFilterInput>
       >?,
     )
     _fn,
   ) => call(
     or: _fn(
       _instance.or?.map(
-        (e) => CopyWith_Input_PersonTypeFilterInput(e, (i) => i),
+        (e) => CopyWith_Input_ShammasLevelFilterInput(e, (i) => i),
       ),
     )?.toList(),
   );
 
   TRes not(
-    Iterable<Input_PersonTypeFilterInput>? Function(
+    Iterable<Input_ShammasLevelFilterInput>? Function(
       Iterable<
-        CopyWith_Input_PersonTypeFilterInput<Input_PersonTypeFilterInput>
+        CopyWith_Input_ShammasLevelFilterInput<Input_ShammasLevelFilterInput>
       >?,
     )
     _fn,
   ) => call(
     not: _fn(
       _instance.not?.map(
-        (e) => CopyWith_Input_PersonTypeFilterInput(e, (i) => i),
+        (e) => CopyWith_Input_ShammasLevelFilterInput(e, (i) => i),
       ),
     )?.toList(),
   );
 
-  CopyWith_Input_PersonTypeFilterId<TRes> get id {
+  CopyWith_Input_ShammasLevelFilterId<TRes> get id {
     final local$id = _instance.id;
     return local$id == null
-        ? CopyWith_Input_PersonTypeFilterId.stub(_then(_instance))
-        : CopyWith_Input_PersonTypeFilterId(local$id, (e) => call(id: e));
+        ? CopyWith_Input_ShammasLevelFilterId.stub(_then(_instance))
+        : CopyWith_Input_ShammasLevelFilterId(local$id, (e) => call(id: e));
   }
 
-  CopyWith_Input_PersonTypeFilterName<TRes> get name {
+  CopyWith_Input_ShammasLevelFilterName<TRes> get name {
     final local$name = _instance.name;
     return local$name == null
-        ? CopyWith_Input_PersonTypeFilterName.stub(_then(_instance))
-        : CopyWith_Input_PersonTypeFilterName(local$name, (e) => call(name: e));
+        ? CopyWith_Input_ShammasLevelFilterName.stub(_then(_instance))
+        : CopyWith_Input_ShammasLevelFilterName(
+            local$name,
+            (e) => call(name: e),
+          );
   }
 
-  CopyWith_Input_PersonTypeFilterOrder<TRes> get order {
+  CopyWith_Input_ShammasLevelFilterOrder<TRes> get order {
     final local$order = _instance.order;
     return local$order == null
-        ? CopyWith_Input_PersonTypeFilterOrder.stub(_then(_instance))
-        : CopyWith_Input_PersonTypeFilterOrder(
+        ? CopyWith_Input_ShammasLevelFilterOrder.stub(_then(_instance))
+        : CopyWith_Input_ShammasLevelFilterOrder(
             local$order,
             (e) => call(order: e),
           );
   }
-
-  CopyWith_Input_PersonTypeFilterIsFamilyAdmin<TRes> get isFamilyAdmin {
-    final local$isFamilyAdmin = _instance.isFamilyAdmin;
-    return local$isFamilyAdmin == null
-        ? CopyWith_Input_PersonTypeFilterIsFamilyAdmin.stub(_then(_instance))
-        : CopyWith_Input_PersonTypeFilterIsFamilyAdmin(
-            local$isFamilyAdmin,
-            (e) => call(isFamilyAdmin: e),
-          );
-  }
-
-  CopyWith_Input_PersonTypeFilterIsHidden<TRes> get isHidden {
-    final local$isHidden = _instance.isHidden;
-    return local$isHidden == null
-        ? CopyWith_Input_PersonTypeFilterIsHidden.stub(_then(_instance))
-        : CopyWith_Input_PersonTypeFilterIsHidden(
-            local$isHidden,
-            (e) => call(isHidden: e),
-          );
-  }
 }
 
-class _CopyWithStubImpl_Input_PersonTypeFilterInput<TRes>
-    implements CopyWith_Input_PersonTypeFilterInput<TRes> {
-  _CopyWithStubImpl_Input_PersonTypeFilterInput(this._res);
+class _CopyWithStubImpl_Input_ShammasLevelFilterInput<TRes>
+    implements CopyWith_Input_ShammasLevelFilterInput<TRes> {
+  _CopyWithStubImpl_Input_ShammasLevelFilterInput(this._res);
 
   TRes _res;
 
   call({
-    List<Input_PersonTypeFilterInput>? and,
-    List<Input_PersonTypeFilterInput>? or,
-    List<Input_PersonTypeFilterInput>? not,
-    Input_PersonTypeFilterId? id,
-    Input_PersonTypeFilterName? name,
-    Input_PersonTypeFilterOrder? order,
-    Input_PersonTypeFilterIsFamilyAdmin? isFamilyAdmin,
-    Input_PersonTypeFilterIsHidden? isHidden,
+    List<Input_ShammasLevelFilterInput>? and,
+    List<Input_ShammasLevelFilterInput>? or,
+    List<Input_ShammasLevelFilterInput>? not,
+    Input_ShammasLevelFilterId? id,
+    Input_ShammasLevelFilterName? name,
+    Input_ShammasLevelFilterOrder? order,
   }) => _res;
 
   and(_fn) => _res;
@@ -593,34 +173,28 @@ class _CopyWithStubImpl_Input_PersonTypeFilterInput<TRes>
 
   not(_fn) => _res;
 
-  CopyWith_Input_PersonTypeFilterId<TRes> get id =>
-      CopyWith_Input_PersonTypeFilterId.stub(_res);
+  CopyWith_Input_ShammasLevelFilterId<TRes> get id =>
+      CopyWith_Input_ShammasLevelFilterId.stub(_res);
 
-  CopyWith_Input_PersonTypeFilterName<TRes> get name =>
-      CopyWith_Input_PersonTypeFilterName.stub(_res);
+  CopyWith_Input_ShammasLevelFilterName<TRes> get name =>
+      CopyWith_Input_ShammasLevelFilterName.stub(_res);
 
-  CopyWith_Input_PersonTypeFilterOrder<TRes> get order =>
-      CopyWith_Input_PersonTypeFilterOrder.stub(_res);
-
-  CopyWith_Input_PersonTypeFilterIsFamilyAdmin<TRes> get isFamilyAdmin =>
-      CopyWith_Input_PersonTypeFilterIsFamilyAdmin.stub(_res);
-
-  CopyWith_Input_PersonTypeFilterIsHidden<TRes> get isHidden =>
-      CopyWith_Input_PersonTypeFilterIsHidden.stub(_res);
+  CopyWith_Input_ShammasLevelFilterOrder<TRes> get order =>
+      CopyWith_Input_ShammasLevelFilterOrder.stub(_res);
 }
 
-class Input_PersonTypeSortInput {
-  factory Input_PersonTypeSortInput({
+class Input_ShammasLevelSortInput {
+  factory Input_ShammasLevelSortInput({
     Enum_SortOrder? order,
-    required Enum_PersonTypeSortField field,
-  }) => Input_PersonTypeSortInput._({
+    required Enum_ShammasLevelSortField field,
+  }) => Input_ShammasLevelSortInput._({
     if (order != null) r'order': order,
     r'field': field,
   });
 
-  Input_PersonTypeSortInput._(this._$data);
+  Input_ShammasLevelSortInput._(this._$data);
 
-  factory Input_PersonTypeSortInput.fromJson(Map<String, dynamic> data) {
+  factory Input_ShammasLevelSortInput.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('order')) {
       final l$order = data['order'];
@@ -629,18 +203,18 @@ class Input_PersonTypeSortInput {
           : fromJson_Enum_SortOrder((l$order as String));
     }
     final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_PersonTypeSortField(
+    result$data['field'] = fromJson_Enum_ShammasLevelSortField(
       (l$field as String),
     );
-    return Input_PersonTypeSortInput._(result$data);
+    return Input_ShammasLevelSortInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
 
-  Enum_PersonTypeSortField get field =>
-      (_$data['field'] as Enum_PersonTypeSortField);
+  Enum_ShammasLevelSortField get field =>
+      (_$data['field'] as Enum_ShammasLevelSortField);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -651,19 +225,19 @@ class Input_PersonTypeSortInput {
           : toJson_Enum_SortOrder(l$order);
     }
     final l$field = field;
-    result$data['field'] = toJson_Enum_PersonTypeSortField(l$field);
+    result$data['field'] = toJson_Enum_ShammasLevelSortField(l$field);
     return result$data;
   }
 
-  CopyWith_Input_PersonTypeSortInput<Input_PersonTypeSortInput> get copyWith =>
-      CopyWith_Input_PersonTypeSortInput(this, (i) => i);
+  CopyWith_Input_ShammasLevelSortInput<Input_ShammasLevelSortInput>
+  get copyWith => CopyWith_Input_ShammasLevelSortInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonTypeSortInput ||
+    if (other is! Input_ShammasLevelSortInput ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -694,60 +268,654 @@ class Input_PersonTypeSortInput {
   }
 }
 
-abstract class CopyWith_Input_PersonTypeSortInput<TRes> {
-  factory CopyWith_Input_PersonTypeSortInput(
-    Input_PersonTypeSortInput instance,
-    TRes Function(Input_PersonTypeSortInput) then,
-  ) = _CopyWithImpl_Input_PersonTypeSortInput;
+abstract class CopyWith_Input_ShammasLevelSortInput<TRes> {
+  factory CopyWith_Input_ShammasLevelSortInput(
+    Input_ShammasLevelSortInput instance,
+    TRes Function(Input_ShammasLevelSortInput) then,
+  ) = _CopyWithImpl_Input_ShammasLevelSortInput;
 
-  factory CopyWith_Input_PersonTypeSortInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonTypeSortInput;
+  factory CopyWith_Input_ShammasLevelSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_ShammasLevelSortInput;
 
-  TRes call({Enum_SortOrder? order, Enum_PersonTypeSortField? field});
+  TRes call({Enum_SortOrder? order, Enum_ShammasLevelSortField? field});
 }
 
-class _CopyWithImpl_Input_PersonTypeSortInput<TRes>
-    implements CopyWith_Input_PersonTypeSortInput<TRes> {
-  _CopyWithImpl_Input_PersonTypeSortInput(this._instance, this._then);
+class _CopyWithImpl_Input_ShammasLevelSortInput<TRes>
+    implements CopyWith_Input_ShammasLevelSortInput<TRes> {
+  _CopyWithImpl_Input_ShammasLevelSortInput(this._instance, this._then);
 
-  final Input_PersonTypeSortInput _instance;
+  final Input_ShammasLevelSortInput _instance;
 
-  final TRes Function(Input_PersonTypeSortInput) _then;
+  final TRes Function(Input_ShammasLevelSortInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
-    Input_PersonTypeSortInput._({
+    Input_ShammasLevelSortInput._({
       ..._instance._$data,
       if (order != _undefined) 'order': (order as Enum_SortOrder?),
       if (field != _undefined && field != null)
-        'field': (field as Enum_PersonTypeSortField),
+        'field': (field as Enum_ShammasLevelSortField),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_PersonTypeSortInput<TRes>
-    implements CopyWith_Input_PersonTypeSortInput<TRes> {
-  _CopyWithStubImpl_Input_PersonTypeSortInput(this._res);
+class _CopyWithStubImpl_Input_ShammasLevelSortInput<TRes>
+    implements CopyWith_Input_ShammasLevelSortInput<TRes> {
+  _CopyWithStubImpl_Input_ShammasLevelSortInput(this._res);
 
   TRes _res;
 
-  call({Enum_SortOrder? order, Enum_PersonTypeSortField? field}) => _res;
+  call({Enum_SortOrder? order, Enum_ShammasLevelSortField? field}) => _res;
 }
 
-class Input_PersonStateFilterColor {
-  factory Input_PersonStateFilterColor({
+class Input_CreateSchoolInput {
+  factory Input_CreateSchoolInput({required String name}) =>
+      Input_CreateSchoolInput._({r'name': name});
+
+  Input_CreateSchoolInput._(this._$data);
+
+  factory Input_CreateSchoolInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    final l$name = data['name'];
+    result$data['name'] = (l$name as String);
+    return Input_CreateSchoolInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  String get name => (_$data['name'] as String);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    final l$name = name;
+    result$data['name'] = l$name;
+    return result$data;
+  }
+
+  CopyWith_Input_CreateSchoolInput<Input_CreateSchoolInput> get copyWith =>
+      CopyWith_Input_CreateSchoolInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_CreateSchoolInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (l$name != lOther$name) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$name = name;
+    return Object.hashAll([l$name]);
+  }
+}
+
+abstract class CopyWith_Input_CreateSchoolInput<TRes> {
+  factory CopyWith_Input_CreateSchoolInput(
+    Input_CreateSchoolInput instance,
+    TRes Function(Input_CreateSchoolInput) then,
+  ) = _CopyWithImpl_Input_CreateSchoolInput;
+
+  factory CopyWith_Input_CreateSchoolInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_CreateSchoolInput;
+
+  TRes call({String? name});
+}
+
+class _CopyWithImpl_Input_CreateSchoolInput<TRes>
+    implements CopyWith_Input_CreateSchoolInput<TRes> {
+  _CopyWithImpl_Input_CreateSchoolInput(this._instance, this._then);
+
+  final Input_CreateSchoolInput _instance;
+
+  final TRes Function(Input_CreateSchoolInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? name = _undefined}) => _then(
+    Input_CreateSchoolInput._({
+      ..._instance._$data,
+      if (name != _undefined && name != null) 'name': (name as String),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_CreateSchoolInput<TRes>
+    implements CopyWith_Input_CreateSchoolInput<TRes> {
+  _CopyWithStubImpl_Input_CreateSchoolInput(this._res);
+
+  TRes _res;
+
+  call({String? name}) => _res;
+}
+
+class Input_SchoolFilterName {
+  factory Input_SchoolFilterName({
     bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
-  }) => Input_PersonStateFilterColor._({
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => Input_SchoolFilterName._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (contains != null) r'contains': contains,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
+    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
+    if (like != null) r'like': like,
+    if (ilike != null) r'ilike': ilike,
+  });
+
+  Input_SchoolFilterName._(this._$data);
+
+  factory Input_SchoolFilterName.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('contains')) {
+      final l$contains = data['contains'];
+      result$data['contains'] = (l$contains as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    if (data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = data['stringEndsWith'];
+      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
+    }
+    if (data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = data['stringStartsWith'];
+      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
+    }
+    if (data.containsKey('like')) {
+      final l$like = data['like'];
+      result$data['like'] = (l$like as String?);
+    }
+    if (data.containsKey('ilike')) {
+      final l$ilike = data['ilike'];
+      result$data['ilike'] = (l$ilike as String?);
+    }
+    return Input_SchoolFilterName._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get contains => (_$data['contains'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
+
+  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
+
+  String? get like => (_$data['like'] as String?);
+
+  String? get ilike => (_$data['ilike'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('contains')) {
+      final l$contains = contains;
+      result$data['contains'] = l$contains;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    if (_$data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = stringEndsWith;
+      result$data['stringEndsWith'] = l$stringEndsWith;
+    }
+    if (_$data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = stringStartsWith;
+      result$data['stringStartsWith'] = l$stringStartsWith;
+    }
+    if (_$data.containsKey('like')) {
+      final l$like = like;
+      result$data['like'] = l$like;
+    }
+    if (_$data.containsKey('ilike')) {
+      final l$ilike = ilike;
+      result$data['ilike'] = l$ilike;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_SchoolFilterName<Input_SchoolFilterName> get copyWith =>
+      CopyWith_Input_SchoolFilterName(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_SchoolFilterName || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$contains = contains;
+    final lOther$contains = other.contains;
+    if (_$data.containsKey('contains') !=
+        other._$data.containsKey('contains')) {
+      return false;
+    }
+    if (l$contains != lOther$contains) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    final l$stringEndsWith = stringEndsWith;
+    final lOther$stringEndsWith = other.stringEndsWith;
+    if (_$data.containsKey('stringEndsWith') !=
+        other._$data.containsKey('stringEndsWith')) {
+      return false;
+    }
+    if (l$stringEndsWith != lOther$stringEndsWith) {
+      return false;
+    }
+    final l$stringStartsWith = stringStartsWith;
+    final lOther$stringStartsWith = other.stringStartsWith;
+    if (_$data.containsKey('stringStartsWith') !=
+        other._$data.containsKey('stringStartsWith')) {
+      return false;
+    }
+    if (l$stringStartsWith != lOther$stringStartsWith) {
+      return false;
+    }
+    final l$like = like;
+    final lOther$like = other.like;
+    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
+      return false;
+    }
+    if (l$like != lOther$like) {
+      return false;
+    }
+    final l$ilike = ilike;
+    final lOther$ilike = other.ilike;
+    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
+      return false;
+    }
+    if (l$ilike != lOther$ilike) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$contains = contains;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final l$stringEndsWith = stringEndsWith;
+    final l$stringStartsWith = stringStartsWith;
+    final l$like = like;
+    final l$ilike = ilike;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('contains') ? l$contains : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
+      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
+      _$data.containsKey('like') ? l$like : const {},
+      _$data.containsKey('ilike') ? l$ilike : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_SchoolFilterName<TRes> {
+  factory CopyWith_Input_SchoolFilterName(
+    Input_SchoolFilterName instance,
+    TRes Function(Input_SchoolFilterName) then,
+  ) = _CopyWithImpl_Input_SchoolFilterName;
+
+  factory CopyWith_Input_SchoolFilterName.stub(TRes res) =
+      _CopyWithStubImpl_Input_SchoolFilterName;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  });
+}
+
+class _CopyWithImpl_Input_SchoolFilterName<TRes>
+    implements CopyWith_Input_SchoolFilterName<TRes> {
+  _CopyWithImpl_Input_SchoolFilterName(this._instance, this._then);
+
+  final Input_SchoolFilterName _instance;
+
+  final TRes Function(Input_SchoolFilterName) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
+  }) => _then(
+    Input_SchoolFilterName._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_SchoolFilterName<TRes>
+    implements CopyWith_Input_SchoolFilterName<TRes> {
+  _CopyWithStubImpl_Input_SchoolFilterName(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_SchoolFilterId {
+  factory Input_SchoolFilterId({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_SchoolFilterId._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -760,9 +928,9 @@ class Input_PersonStateFilterColor {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_PersonStateFilterColor._(this._$data);
+  Input_SchoolFilterId._(this._$data);
 
-  factory Input_PersonStateFilterColor.fromJson(Map<String, dynamic> data) {
+  factory Input_SchoolFilterId.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -770,66 +938,66 @@ class Input_PersonStateFilterColor {
     }
     if (data.containsKey('eq')) {
       final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as int?);
+      result$data['eq'] = (l$eq as String?);
     }
     if (data.containsKey('notEq')) {
       final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as int?);
+      result$data['notEq'] = (l$notEq as String?);
     }
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as int))
+          ?.map((e) => (e as String))
           .toList();
     }
     if (data.containsKey('lessThan')) {
       final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as int?);
+      result$data['lessThan'] = (l$lessThan as String?);
     }
     if (data.containsKey('greaterThan')) {
       final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as int?);
+      result$data['greaterThan'] = (l$greaterThan as String?);
     }
     if (data.containsKey('lessThanOrEqual')) {
       final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as int?);
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
     }
     if (data.containsKey('greaterThanOrEqual')) {
       final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as int?);
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
     }
     if (data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as int?);
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
     }
     if (data.containsKey('isNotDistinctFrom')) {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as int?);
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    return Input_PersonStateFilterColor._(result$data);
+    return Input_SchoolFilterId._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   bool? get isNil => (_$data['isNil'] as bool?);
 
-  int? get eq => (_$data['eq'] as int?);
+  String? get eq => (_$data['eq'] as String?);
 
-  int? get notEq => (_$data['notEq'] as int?);
+  String? get notEq => (_$data['notEq'] as String?);
 
-  List<int>? get $in => (_$data['in'] as List<int>?);
+  List<String>? get $in => (_$data['in'] as List<String>?);
 
-  int? get lessThan => (_$data['lessThan'] as int?);
+  String? get lessThan => (_$data['lessThan'] as String?);
 
-  int? get greaterThan => (_$data['greaterThan'] as int?);
+  String? get greaterThan => (_$data['greaterThan'] as String?);
 
-  int? get lessThanOrEqual => (_$data['lessThanOrEqual'] as int?);
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
 
-  int? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as int?);
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
 
-  int? get isDistinctFrom => (_$data['isDistinctFrom'] as int?);
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
 
-  int? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as int?);
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -876,16 +1044,15 @@ class Input_PersonStateFilterColor {
     return result$data;
   }
 
-  CopyWith_Input_PersonStateFilterColor<Input_PersonStateFilterColor>
-  get copyWith => CopyWith_Input_PersonStateFilterColor(this, (i) => i);
+  CopyWith_Input_SchoolFilterId<Input_SchoolFilterId> get copyWith =>
+      CopyWith_Input_SchoolFilterId(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonStateFilterColor ||
-        runtimeType != other.runtimeType) {
+    if (other is! Input_SchoolFilterId || runtimeType != other.runtimeType) {
       return false;
     }
     final l$isNil = isNil;
@@ -1021,36 +1188,36 @@ class Input_PersonStateFilterColor {
   }
 }
 
-abstract class CopyWith_Input_PersonStateFilterColor<TRes> {
-  factory CopyWith_Input_PersonStateFilterColor(
-    Input_PersonStateFilterColor instance,
-    TRes Function(Input_PersonStateFilterColor) then,
-  ) = _CopyWithImpl_Input_PersonStateFilterColor;
+abstract class CopyWith_Input_SchoolFilterId<TRes> {
+  factory CopyWith_Input_SchoolFilterId(
+    Input_SchoolFilterId instance,
+    TRes Function(Input_SchoolFilterId) then,
+  ) = _CopyWithImpl_Input_SchoolFilterId;
 
-  factory CopyWith_Input_PersonStateFilterColor.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonStateFilterColor;
+  factory CopyWith_Input_SchoolFilterId.stub(TRes res) =
+      _CopyWithStubImpl_Input_SchoolFilterId;
 
   TRes call({
     bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
   });
 }
 
-class _CopyWithImpl_Input_PersonStateFilterColor<TRes>
-    implements CopyWith_Input_PersonStateFilterColor<TRes> {
-  _CopyWithImpl_Input_PersonStateFilterColor(this._instance, this._then);
+class _CopyWithImpl_Input_SchoolFilterId<TRes>
+    implements CopyWith_Input_SchoolFilterId<TRes> {
+  _CopyWithImpl_Input_SchoolFilterId(this._instance, this._then);
 
-  final Input_PersonStateFilterColor _instance;
+  final Input_SchoolFilterId _instance;
 
-  final TRes Function(Input_PersonStateFilterColor) _then;
+  final TRes Function(Input_SchoolFilterId) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1066,48 +1233,618 @@ class _CopyWithImpl_Input_PersonStateFilterColor<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_PersonStateFilterColor._({
+    Input_SchoolFilterId._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as int?),
-      if (notEq != _undefined) 'notEq': (notEq as int?),
-      if ($in != _undefined) 'in': ($in as List<int>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as int?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as int?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
       if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as int?),
+        'lessThanOrEqual': (lessThanOrEqual as String?),
       if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as int?),
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
       if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as int?),
+        'isDistinctFrom': (isDistinctFrom as String?),
       if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as int?),
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_PersonStateFilterColor<TRes>
-    implements CopyWith_Input_PersonStateFilterColor<TRes> {
-  _CopyWithStubImpl_Input_PersonStateFilterColor(this._res);
+class _CopyWithStubImpl_Input_SchoolFilterId<TRes>
+    implements CopyWith_Input_SchoolFilterId<TRes> {
+  _CopyWithStubImpl_Input_SchoolFilterId(this._res);
 
   TRes _res;
 
   call({
     bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
   }) => _res;
 }
 
-class Input_PersonStateFilterName {
-  factory Input_PersonStateFilterName({
+class Input_SchoolFilterInput {
+  factory Input_SchoolFilterInput({
+    List<Input_SchoolFilterInput>? and,
+    List<Input_SchoolFilterInput>? or,
+    List<Input_SchoolFilterInput>? not,
+    Input_SchoolFilterId? id,
+    Input_SchoolFilterName? name,
+  }) => Input_SchoolFilterInput._({
+    if (and != null) r'and': and,
+    if (or != null) r'or': or,
+    if (not != null) r'not': not,
+    if (id != null) r'id': id,
+    if (name != null) r'name': name,
+  });
+
+  Input_SchoolFilterInput._(this._$data);
+
+  factory Input_SchoolFilterInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('and')) {
+      final l$and = data['and'];
+      result$data['and'] = (l$and as List<dynamic>?)
+          ?.map(
+            (e) =>
+                Input_SchoolFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('or')) {
+      final l$or = data['or'];
+      result$data['or'] = (l$or as List<dynamic>?)
+          ?.map(
+            (e) =>
+                Input_SchoolFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('not')) {
+      final l$not = data['not'];
+      result$data['not'] = (l$not as List<dynamic>?)
+          ?.map(
+            (e) =>
+                Input_SchoolFilterInput.fromJson((e as Map<String, dynamic>)),
+          )
+          .toList();
+    }
+    if (data.containsKey('id')) {
+      final l$id = data['id'];
+      result$data['id'] = l$id == null
+          ? null
+          : Input_SchoolFilterId.fromJson((l$id as Map<String, dynamic>));
+    }
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = l$name == null
+          ? null
+          : Input_SchoolFilterName.fromJson((l$name as Map<String, dynamic>));
+    }
+    return Input_SchoolFilterInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  List<Input_SchoolFilterInput>? get and =>
+      (_$data['and'] as List<Input_SchoolFilterInput>?);
+
+  List<Input_SchoolFilterInput>? get or =>
+      (_$data['or'] as List<Input_SchoolFilterInput>?);
+
+  List<Input_SchoolFilterInput>? get not =>
+      (_$data['not'] as List<Input_SchoolFilterInput>?);
+
+  Input_SchoolFilterId? get id => (_$data['id'] as Input_SchoolFilterId?);
+
+  Input_SchoolFilterName? get name =>
+      (_$data['name'] as Input_SchoolFilterName?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('and')) {
+      final l$and = and;
+      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('or')) {
+      final l$or = or;
+      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('not')) {
+      final l$not = not;
+      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('id')) {
+      final l$id = id;
+      result$data['id'] = l$id?.toJson();
+    }
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_SchoolFilterInput<Input_SchoolFilterInput> get copyWith =>
+      CopyWith_Input_SchoolFilterInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_SchoolFilterInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$and = and;
+    final lOther$and = other.and;
+    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
+      return false;
+    }
+    if (l$and != null && lOther$and != null) {
+      if (l$and.length != lOther$and.length) {
+        return false;
+      }
+      for (int i = 0; i < l$and.length; i++) {
+        final l$and$entry = l$and[i];
+        final lOther$and$entry = lOther$and[i];
+        if (l$and$entry != lOther$and$entry) {
+          return false;
+        }
+      }
+    } else if (l$and != lOther$and) {
+      return false;
+    }
+    final l$or = or;
+    final lOther$or = other.or;
+    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
+      return false;
+    }
+    if (l$or != null && lOther$or != null) {
+      if (l$or.length != lOther$or.length) {
+        return false;
+      }
+      for (int i = 0; i < l$or.length; i++) {
+        final l$or$entry = l$or[i];
+        final lOther$or$entry = lOther$or[i];
+        if (l$or$entry != lOther$or$entry) {
+          return false;
+        }
+      }
+    } else if (l$or != lOther$or) {
+      return false;
+    }
+    final l$not = not;
+    final lOther$not = other.not;
+    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
+      return false;
+    }
+    if (l$not != null && lOther$not != null) {
+      if (l$not.length != lOther$not.length) {
+        return false;
+      }
+      for (int i = 0; i < l$not.length; i++) {
+        final l$not$entry = l$not[i];
+        final lOther$not$entry = lOther$not[i];
+        if (l$not$entry != lOther$not$entry) {
+          return false;
+        }
+      }
+    } else if (l$not != lOther$not) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
+      return false;
+    }
+    if (l$id != lOther$id) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$and = and;
+    final l$or = or;
+    final l$not = not;
+    final l$id = id;
+    final l$name = name;
+    return Object.hashAll([
+      _$data.containsKey('and')
+          ? l$and == null
+                ? null
+                : Object.hashAll(l$and.map((v) => v))
+          : const {},
+      _$data.containsKey('or')
+          ? l$or == null
+                ? null
+                : Object.hashAll(l$or.map((v) => v))
+          : const {},
+      _$data.containsKey('not')
+          ? l$not == null
+                ? null
+                : Object.hashAll(l$not.map((v) => v))
+          : const {},
+      _$data.containsKey('id') ? l$id : const {},
+      _$data.containsKey('name') ? l$name : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_SchoolFilterInput<TRes> {
+  factory CopyWith_Input_SchoolFilterInput(
+    Input_SchoolFilterInput instance,
+    TRes Function(Input_SchoolFilterInput) then,
+  ) = _CopyWithImpl_Input_SchoolFilterInput;
+
+  factory CopyWith_Input_SchoolFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_SchoolFilterInput;
+
+  TRes call({
+    List<Input_SchoolFilterInput>? and,
+    List<Input_SchoolFilterInput>? or,
+    List<Input_SchoolFilterInput>? not,
+    Input_SchoolFilterId? id,
+    Input_SchoolFilterName? name,
+  });
+  TRes and(
+    Iterable<Input_SchoolFilterInput>? Function(
+      Iterable<CopyWith_Input_SchoolFilterInput<Input_SchoolFilterInput>>?,
+    )
+    _fn,
+  );
+  TRes or(
+    Iterable<Input_SchoolFilterInput>? Function(
+      Iterable<CopyWith_Input_SchoolFilterInput<Input_SchoolFilterInput>>?,
+    )
+    _fn,
+  );
+  TRes not(
+    Iterable<Input_SchoolFilterInput>? Function(
+      Iterable<CopyWith_Input_SchoolFilterInput<Input_SchoolFilterInput>>?,
+    )
+    _fn,
+  );
+  CopyWith_Input_SchoolFilterId<TRes> get id;
+  CopyWith_Input_SchoolFilterName<TRes> get name;
+}
+
+class _CopyWithImpl_Input_SchoolFilterInput<TRes>
+    implements CopyWith_Input_SchoolFilterInput<TRes> {
+  _CopyWithImpl_Input_SchoolFilterInput(this._instance, this._then);
+
+  final Input_SchoolFilterInput _instance;
+
+  final TRes Function(Input_SchoolFilterInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? and = _undefined,
+    Object? or = _undefined,
+    Object? not = _undefined,
+    Object? id = _undefined,
+    Object? name = _undefined,
+  }) => _then(
+    Input_SchoolFilterInput._({
+      ..._instance._$data,
+      if (and != _undefined) 'and': (and as List<Input_SchoolFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_SchoolFilterInput>?),
+      if (not != _undefined) 'not': (not as List<Input_SchoolFilterInput>?),
+      if (id != _undefined) 'id': (id as Input_SchoolFilterId?),
+      if (name != _undefined) 'name': (name as Input_SchoolFilterName?),
+    }),
+  );
+
+  TRes and(
+    Iterable<Input_SchoolFilterInput>? Function(
+      Iterable<CopyWith_Input_SchoolFilterInput<Input_SchoolFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    and: _fn(
+      _instance.and?.map((e) => CopyWith_Input_SchoolFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  TRes or(
+    Iterable<Input_SchoolFilterInput>? Function(
+      Iterable<CopyWith_Input_SchoolFilterInput<Input_SchoolFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    or: _fn(
+      _instance.or?.map((e) => CopyWith_Input_SchoolFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  TRes not(
+    Iterable<Input_SchoolFilterInput>? Function(
+      Iterable<CopyWith_Input_SchoolFilterInput<Input_SchoolFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    not: _fn(
+      _instance.not?.map((e) => CopyWith_Input_SchoolFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  CopyWith_Input_SchoolFilterId<TRes> get id {
+    final local$id = _instance.id;
+    return local$id == null
+        ? CopyWith_Input_SchoolFilterId.stub(_then(_instance))
+        : CopyWith_Input_SchoolFilterId(local$id, (e) => call(id: e));
+  }
+
+  CopyWith_Input_SchoolFilterName<TRes> get name {
+    final local$name = _instance.name;
+    return local$name == null
+        ? CopyWith_Input_SchoolFilterName.stub(_then(_instance))
+        : CopyWith_Input_SchoolFilterName(local$name, (e) => call(name: e));
+  }
+}
+
+class _CopyWithStubImpl_Input_SchoolFilterInput<TRes>
+    implements CopyWith_Input_SchoolFilterInput<TRes> {
+  _CopyWithStubImpl_Input_SchoolFilterInput(this._res);
+
+  TRes _res;
+
+  call({
+    List<Input_SchoolFilterInput>? and,
+    List<Input_SchoolFilterInput>? or,
+    List<Input_SchoolFilterInput>? not,
+    Input_SchoolFilterId? id,
+    Input_SchoolFilterName? name,
+  }) => _res;
+
+  and(_fn) => _res;
+
+  or(_fn) => _res;
+
+  not(_fn) => _res;
+
+  CopyWith_Input_SchoolFilterId<TRes> get id =>
+      CopyWith_Input_SchoolFilterId.stub(_res);
+
+  CopyWith_Input_SchoolFilterName<TRes> get name =>
+      CopyWith_Input_SchoolFilterName.stub(_res);
+}
+
+class Input_SchoolSortInput {
+  factory Input_SchoolSortInput({
+    Enum_SortOrder? order,
+    required Enum_SchoolSortField field,
+  }) => Input_SchoolSortInput._({
+    if (order != null) r'order': order,
+    r'field': field,
+  });
+
+  Input_SchoolSortInput._(this._$data);
+
+  factory Input_SchoolSortInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('order')) {
+      final l$order = data['order'];
+      result$data['order'] = l$order == null
+          ? null
+          : fromJson_Enum_SortOrder((l$order as String));
+    }
+    final l$field = data['field'];
+    result$data['field'] = fromJson_Enum_SchoolSortField((l$field as String));
+    return Input_SchoolSortInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
+
+  Enum_SchoolSortField get field => (_$data['field'] as Enum_SchoolSortField);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('order')) {
+      final l$order = order;
+      result$data['order'] = l$order == null
+          ? null
+          : toJson_Enum_SortOrder(l$order);
+    }
+    final l$field = field;
+    result$data['field'] = toJson_Enum_SchoolSortField(l$field);
+    return result$data;
+  }
+
+  CopyWith_Input_SchoolSortInput<Input_SchoolSortInput> get copyWith =>
+      CopyWith_Input_SchoolSortInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_SchoolSortInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$order = order;
+    final lOther$order = other.order;
+    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
+      return false;
+    }
+    if (l$order != lOther$order) {
+      return false;
+    }
+    final l$field = field;
+    final lOther$field = other.field;
+    if (l$field != lOther$field) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$order = order;
+    final l$field = field;
+    return Object.hashAll([
+      _$data.containsKey('order') ? l$order : const {},
+      l$field,
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_SchoolSortInput<TRes> {
+  factory CopyWith_Input_SchoolSortInput(
+    Input_SchoolSortInput instance,
+    TRes Function(Input_SchoolSortInput) then,
+  ) = _CopyWithImpl_Input_SchoolSortInput;
+
+  factory CopyWith_Input_SchoolSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_SchoolSortInput;
+
+  TRes call({Enum_SortOrder? order, Enum_SchoolSortField? field});
+}
+
+class _CopyWithImpl_Input_SchoolSortInput<TRes>
+    implements CopyWith_Input_SchoolSortInput<TRes> {
+  _CopyWithImpl_Input_SchoolSortInput(this._instance, this._then);
+
+  final Input_SchoolSortInput _instance;
+
+  final TRes Function(Input_SchoolSortInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
+    Input_SchoolSortInput._({
+      ..._instance._$data,
+      if (order != _undefined) 'order': (order as Enum_SortOrder?),
+      if (field != _undefined && field != null)
+        'field': (field as Enum_SchoolSortField),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_SchoolSortInput<TRes>
+    implements CopyWith_Input_SchoolSortInput<TRes> {
+  _CopyWithStubImpl_Input_SchoolSortInput(this._res);
+
+  TRes _res;
+
+  call({Enum_SortOrder? order, Enum_SchoolSortField? field}) => _res;
+}
+
+class Input_CreateQualificationInput {
+  factory Input_CreateQualificationInput({required String name}) =>
+      Input_CreateQualificationInput._({r'name': name});
+
+  Input_CreateQualificationInput._(this._$data);
+
+  factory Input_CreateQualificationInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    final l$name = data['name'];
+    result$data['name'] = (l$name as String);
+    return Input_CreateQualificationInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  String get name => (_$data['name'] as String);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    final l$name = name;
+    result$data['name'] = l$name;
+    return result$data;
+  }
+
+  CopyWith_Input_CreateQualificationInput<Input_CreateQualificationInput>
+  get copyWith => CopyWith_Input_CreateQualificationInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_CreateQualificationInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (l$name != lOther$name) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$name = name;
+    return Object.hashAll([l$name]);
+  }
+}
+
+abstract class CopyWith_Input_CreateQualificationInput<TRes> {
+  factory CopyWith_Input_CreateQualificationInput(
+    Input_CreateQualificationInput instance,
+    TRes Function(Input_CreateQualificationInput) then,
+  ) = _CopyWithImpl_Input_CreateQualificationInput;
+
+  factory CopyWith_Input_CreateQualificationInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_CreateQualificationInput;
+
+  TRes call({String? name});
+}
+
+class _CopyWithImpl_Input_CreateQualificationInput<TRes>
+    implements CopyWith_Input_CreateQualificationInput<TRes> {
+  _CopyWithImpl_Input_CreateQualificationInput(this._instance, this._then);
+
+  final Input_CreateQualificationInput _instance;
+
+  final TRes Function(Input_CreateQualificationInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? name = _undefined}) => _then(
+    Input_CreateQualificationInput._({
+      ..._instance._$data,
+      if (name != _undefined && name != null) 'name': (name as String),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_CreateQualificationInput<TRes>
+    implements CopyWith_Input_CreateQualificationInput<TRes> {
+  _CopyWithStubImpl_Input_CreateQualificationInput(this._res);
+
+  TRes _res;
+
+  call({String? name}) => _res;
+}
+
+class Input_QualificationFilterName {
+  factory Input_QualificationFilterName({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -1123,7 +1860,7 @@ class Input_PersonStateFilterName {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_PersonStateFilterName._({
+  }) => Input_QualificationFilterName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1141,9 +1878,9 @@ class Input_PersonStateFilterName {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_PersonStateFilterName._(this._$data);
+  Input_QualificationFilterName._(this._$data);
 
-  factory Input_PersonStateFilterName.fromJson(Map<String, dynamic> data) {
+  factory Input_QualificationFilterName.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1207,7 +1944,7 @@ class Input_PersonStateFilterName {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_PersonStateFilterName._(result$data);
+    return Input_QualificationFilterName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -1307,15 +2044,15 @@ class Input_PersonStateFilterName {
     return result$data;
   }
 
-  CopyWith_Input_PersonStateFilterName<Input_PersonStateFilterName>
-  get copyWith => CopyWith_Input_PersonStateFilterName(this, (i) => i);
+  CopyWith_Input_QualificationFilterName<Input_QualificationFilterName>
+  get copyWith => CopyWith_Input_QualificationFilterName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonStateFilterName ||
+    if (other is! Input_QualificationFilterName ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1505,14 +2242,14 @@ class Input_PersonStateFilterName {
   }
 }
 
-abstract class CopyWith_Input_PersonStateFilterName<TRes> {
-  factory CopyWith_Input_PersonStateFilterName(
-    Input_PersonStateFilterName instance,
-    TRes Function(Input_PersonStateFilterName) then,
-  ) = _CopyWithImpl_Input_PersonStateFilterName;
+abstract class CopyWith_Input_QualificationFilterName<TRes> {
+  factory CopyWith_Input_QualificationFilterName(
+    Input_QualificationFilterName instance,
+    TRes Function(Input_QualificationFilterName) then,
+  ) = _CopyWithImpl_Input_QualificationFilterName;
 
-  factory CopyWith_Input_PersonStateFilterName.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonStateFilterName;
+  factory CopyWith_Input_QualificationFilterName.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationFilterName;
 
   TRes call({
     bool? isNil,
@@ -1533,13 +2270,13 @@ abstract class CopyWith_Input_PersonStateFilterName<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_PersonStateFilterName<TRes>
-    implements CopyWith_Input_PersonStateFilterName<TRes> {
-  _CopyWithImpl_Input_PersonStateFilterName(this._instance, this._then);
+class _CopyWithImpl_Input_QualificationFilterName<TRes>
+    implements CopyWith_Input_QualificationFilterName<TRes> {
+  _CopyWithImpl_Input_QualificationFilterName(this._instance, this._then);
 
-  final Input_PersonStateFilterName _instance;
+  final Input_QualificationFilterName _instance;
 
-  final TRes Function(Input_PersonStateFilterName) _then;
+  final TRes Function(Input_QualificationFilterName) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1560,7 +2297,7 @@ class _CopyWithImpl_Input_PersonStateFilterName<TRes>
     Object? like = _undefined,
     Object? ilike = _undefined,
   }) => _then(
-    Input_PersonStateFilterName._({
+    Input_QualificationFilterName._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -1587,9 +2324,9 @@ class _CopyWithImpl_Input_PersonStateFilterName<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_PersonStateFilterName<TRes>
-    implements CopyWith_Input_PersonStateFilterName<TRes> {
-  _CopyWithStubImpl_Input_PersonStateFilterName(this._res);
+class _CopyWithStubImpl_Input_QualificationFilterName<TRes>
+    implements CopyWith_Input_QualificationFilterName<TRes> {
+  _CopyWithStubImpl_Input_QualificationFilterName(this._res);
 
   TRes _res;
 
@@ -1612,8 +2349,8 @@ class _CopyWithStubImpl_Input_PersonStateFilterName<TRes>
   }) => _res;
 }
 
-class Input_PersonStateFilterId {
-  factory Input_PersonStateFilterId({
+class Input_QualificationFilterId {
+  factory Input_QualificationFilterId({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -1624,7 +2361,7 @@ class Input_PersonStateFilterId {
     String? greaterThanOrEqual,
     String? isDistinctFrom,
     String? isNotDistinctFrom,
-  }) => Input_PersonStateFilterId._({
+  }) => Input_QualificationFilterId._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1637,9 +2374,9 @@ class Input_PersonStateFilterId {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_PersonStateFilterId._(this._$data);
+  Input_QualificationFilterId._(this._$data);
 
-  factory Input_PersonStateFilterId.fromJson(Map<String, dynamic> data) {
+  factory Input_QualificationFilterId.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1683,7 +2420,7 @@ class Input_PersonStateFilterId {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    return Input_PersonStateFilterId._(result$data);
+    return Input_QualificationFilterId._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -1753,15 +2490,15 @@ class Input_PersonStateFilterId {
     return result$data;
   }
 
-  CopyWith_Input_PersonStateFilterId<Input_PersonStateFilterId> get copyWith =>
-      CopyWith_Input_PersonStateFilterId(this, (i) => i);
+  CopyWith_Input_QualificationFilterId<Input_QualificationFilterId>
+  get copyWith => CopyWith_Input_QualificationFilterId(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonStateFilterId ||
+    if (other is! Input_QualificationFilterId ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1894,610 +2631,6 @@ class Input_PersonStateFilterId {
           : const {},
       _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
       _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_PersonStateFilterId<TRes> {
-  factory CopyWith_Input_PersonStateFilterId(
-    Input_PersonStateFilterId instance,
-    TRes Function(Input_PersonStateFilterId) then,
-  ) = _CopyWithImpl_Input_PersonStateFilterId;
-
-  factory CopyWith_Input_PersonStateFilterId.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonStateFilterId;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_PersonStateFilterId<TRes>
-    implements CopyWith_Input_PersonStateFilterId<TRes> {
-  _CopyWithImpl_Input_PersonStateFilterId(this._instance, this._then);
-
-  final Input_PersonStateFilterId _instance;
-
-  final TRes Function(Input_PersonStateFilterId) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_PersonStateFilterId._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_PersonStateFilterId<TRes>
-    implements CopyWith_Input_PersonStateFilterId<TRes> {
-  _CopyWithStubImpl_Input_PersonStateFilterId(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_PersonStateFilterInput {
-  factory Input_PersonStateFilterInput({
-    List<Input_PersonStateFilterInput>? and,
-    List<Input_PersonStateFilterInput>? or,
-    List<Input_PersonStateFilterInput>? not,
-    Input_PersonStateFilterId? id,
-    Input_PersonStateFilterName? name,
-    Input_PersonStateFilterColor? color,
-  }) => Input_PersonStateFilterInput._({
-    if (and != null) r'and': and,
-    if (or != null) r'or': or,
-    if (not != null) r'not': not,
-    if (id != null) r'id': id,
-    if (name != null) r'name': name,
-    if (color != null) r'color': color,
-  });
-
-  Input_PersonStateFilterInput._(this._$data);
-
-  factory Input_PersonStateFilterInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('and')) {
-      final l$and = data['and'];
-      result$data['and'] = (l$and as List<dynamic>?)
-          ?.map(
-            (e) => Input_PersonStateFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('or')) {
-      final l$or = data['or'];
-      result$data['or'] = (l$or as List<dynamic>?)
-          ?.map(
-            (e) => Input_PersonStateFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('not')) {
-      final l$not = data['not'];
-      result$data['not'] = (l$not as List<dynamic>?)
-          ?.map(
-            (e) => Input_PersonStateFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : Input_PersonStateFilterId.fromJson((l$id as Map<String, dynamic>));
-    }
-    if (data.containsKey('name')) {
-      final l$name = data['name'];
-      result$data['name'] = l$name == null
-          ? null
-          : Input_PersonStateFilterName.fromJson(
-              (l$name as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = l$color == null
-          ? null
-          : Input_PersonStateFilterColor.fromJson(
-              (l$color as Map<String, dynamic>),
-            );
-    }
-    return Input_PersonStateFilterInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  List<Input_PersonStateFilterInput>? get and =>
-      (_$data['and'] as List<Input_PersonStateFilterInput>?);
-
-  List<Input_PersonStateFilterInput>? get or =>
-      (_$data['or'] as List<Input_PersonStateFilterInput>?);
-
-  List<Input_PersonStateFilterInput>? get not =>
-      (_$data['not'] as List<Input_PersonStateFilterInput>?);
-
-  Input_PersonStateFilterId? get id =>
-      (_$data['id'] as Input_PersonStateFilterId?);
-
-  Input_PersonStateFilterName? get name =>
-      (_$data['name'] as Input_PersonStateFilterName?);
-
-  Input_PersonStateFilterColor? get color =>
-      (_$data['color'] as Input_PersonStateFilterColor?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('and')) {
-      final l$and = and;
-      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('or')) {
-      final l$or = or;
-      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('not')) {
-      final l$not = not;
-      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id?.toJson();
-    }
-    if (_$data.containsKey('name')) {
-      final l$name = name;
-      result$data['name'] = l$name?.toJson();
-    }
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_PersonStateFilterInput<Input_PersonStateFilterInput>
-  get copyWith => CopyWith_Input_PersonStateFilterInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_PersonStateFilterInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$and = and;
-    final lOther$and = other.and;
-    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
-      return false;
-    }
-    if (l$and != null && lOther$and != null) {
-      if (l$and.length != lOther$and.length) {
-        return false;
-      }
-      for (int i = 0; i < l$and.length; i++) {
-        final l$and$entry = l$and[i];
-        final lOther$and$entry = lOther$and[i];
-        if (l$and$entry != lOther$and$entry) {
-          return false;
-        }
-      }
-    } else if (l$and != lOther$and) {
-      return false;
-    }
-    final l$or = or;
-    final lOther$or = other.or;
-    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
-      return false;
-    }
-    if (l$or != null && lOther$or != null) {
-      if (l$or.length != lOther$or.length) {
-        return false;
-      }
-      for (int i = 0; i < l$or.length; i++) {
-        final l$or$entry = l$or[i];
-        final lOther$or$entry = lOther$or[i];
-        if (l$or$entry != lOther$or$entry) {
-          return false;
-        }
-      }
-    } else if (l$or != lOther$or) {
-      return false;
-    }
-    final l$not = not;
-    final lOther$not = other.not;
-    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
-      return false;
-    }
-    if (l$not != null && lOther$not != null) {
-      if (l$not.length != lOther$not.length) {
-        return false;
-      }
-      for (int i = 0; i < l$not.length; i++) {
-        final l$not$entry = l$not[i];
-        final lOther$not$entry = lOther$not[i];
-        if (l$not$entry != lOther$not$entry) {
-          return false;
-        }
-      }
-    } else if (l$not != lOther$not) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
-      return false;
-    }
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$and = and;
-    final l$or = or;
-    final l$not = not;
-    final l$id = id;
-    final l$name = name;
-    final l$color = color;
-    return Object.hashAll([
-      _$data.containsKey('and')
-          ? l$and == null
-                ? null
-                : Object.hashAll(l$and.map((v) => v))
-          : const {},
-      _$data.containsKey('or')
-          ? l$or == null
-                ? null
-                : Object.hashAll(l$or.map((v) => v))
-          : const {},
-      _$data.containsKey('not')
-          ? l$not == null
-                ? null
-                : Object.hashAll(l$not.map((v) => v))
-          : const {},
-      _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('name') ? l$name : const {},
-      _$data.containsKey('color') ? l$color : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_PersonStateFilterInput<TRes> {
-  factory CopyWith_Input_PersonStateFilterInput(
-    Input_PersonStateFilterInput instance,
-    TRes Function(Input_PersonStateFilterInput) then,
-  ) = _CopyWithImpl_Input_PersonStateFilterInput;
-
-  factory CopyWith_Input_PersonStateFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonStateFilterInput;
-
-  TRes call({
-    List<Input_PersonStateFilterInput>? and,
-    List<Input_PersonStateFilterInput>? or,
-    List<Input_PersonStateFilterInput>? not,
-    Input_PersonStateFilterId? id,
-    Input_PersonStateFilterName? name,
-    Input_PersonStateFilterColor? color,
-  });
-  TRes and(
-    Iterable<Input_PersonStateFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_PersonStateFilterInput<Input_PersonStateFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  TRes or(
-    Iterable<Input_PersonStateFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_PersonStateFilterInput<Input_PersonStateFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  TRes not(
-    Iterable<Input_PersonStateFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_PersonStateFilterInput<Input_PersonStateFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  CopyWith_Input_PersonStateFilterId<TRes> get id;
-  CopyWith_Input_PersonStateFilterName<TRes> get name;
-  CopyWith_Input_PersonStateFilterColor<TRes> get color;
-}
-
-class _CopyWithImpl_Input_PersonStateFilterInput<TRes>
-    implements CopyWith_Input_PersonStateFilterInput<TRes> {
-  _CopyWithImpl_Input_PersonStateFilterInput(this._instance, this._then);
-
-  final Input_PersonStateFilterInput _instance;
-
-  final TRes Function(Input_PersonStateFilterInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? and = _undefined,
-    Object? or = _undefined,
-    Object? not = _undefined,
-    Object? id = _undefined,
-    Object? name = _undefined,
-    Object? color = _undefined,
-  }) => _then(
-    Input_PersonStateFilterInput._({
-      ..._instance._$data,
-      if (and != _undefined)
-        'and': (and as List<Input_PersonStateFilterInput>?),
-      if (or != _undefined) 'or': (or as List<Input_PersonStateFilterInput>?),
-      if (not != _undefined)
-        'not': (not as List<Input_PersonStateFilterInput>?),
-      if (id != _undefined) 'id': (id as Input_PersonStateFilterId?),
-      if (name != _undefined) 'name': (name as Input_PersonStateFilterName?),
-      if (color != _undefined)
-        'color': (color as Input_PersonStateFilterColor?),
-    }),
-  );
-
-  TRes and(
-    Iterable<Input_PersonStateFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_PersonStateFilterInput<Input_PersonStateFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    and: _fn(
-      _instance.and?.map(
-        (e) => CopyWith_Input_PersonStateFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes or(
-    Iterable<Input_PersonStateFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_PersonStateFilterInput<Input_PersonStateFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    or: _fn(
-      _instance.or?.map(
-        (e) => CopyWith_Input_PersonStateFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes not(
-    Iterable<Input_PersonStateFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_PersonStateFilterInput<Input_PersonStateFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    not: _fn(
-      _instance.not?.map(
-        (e) => CopyWith_Input_PersonStateFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_PersonStateFilterId<TRes> get id {
-    final local$id = _instance.id;
-    return local$id == null
-        ? CopyWith_Input_PersonStateFilterId.stub(_then(_instance))
-        : CopyWith_Input_PersonStateFilterId(local$id, (e) => call(id: e));
-  }
-
-  CopyWith_Input_PersonStateFilterName<TRes> get name {
-    final local$name = _instance.name;
-    return local$name == null
-        ? CopyWith_Input_PersonStateFilterName.stub(_then(_instance))
-        : CopyWith_Input_PersonStateFilterName(
-            local$name,
-            (e) => call(name: e),
-          );
-  }
-
-  CopyWith_Input_PersonStateFilterColor<TRes> get color {
-    final local$color = _instance.color;
-    return local$color == null
-        ? CopyWith_Input_PersonStateFilterColor.stub(_then(_instance))
-        : CopyWith_Input_PersonStateFilterColor(
-            local$color,
-            (e) => call(color: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_PersonStateFilterInput<TRes>
-    implements CopyWith_Input_PersonStateFilterInput<TRes> {
-  _CopyWithStubImpl_Input_PersonStateFilterInput(this._res);
-
-  TRes _res;
-
-  call({
-    List<Input_PersonStateFilterInput>? and,
-    List<Input_PersonStateFilterInput>? or,
-    List<Input_PersonStateFilterInput>? not,
-    Input_PersonStateFilterId? id,
-    Input_PersonStateFilterName? name,
-    Input_PersonStateFilterColor? color,
-  }) => _res;
-
-  and(_fn) => _res;
-
-  or(_fn) => _res;
-
-  not(_fn) => _res;
-
-  CopyWith_Input_PersonStateFilterId<TRes> get id =>
-      CopyWith_Input_PersonStateFilterId.stub(_res);
-
-  CopyWith_Input_PersonStateFilterName<TRes> get name =>
-      CopyWith_Input_PersonStateFilterName.stub(_res);
-
-  CopyWith_Input_PersonStateFilterColor<TRes> get color =>
-      CopyWith_Input_PersonStateFilterColor.stub(_res);
-}
-
-class Input_PersonStateSortInput {
-  factory Input_PersonStateSortInput({
-    Enum_SortOrder? order,
-    required Enum_PersonStateSortField field,
-  }) => Input_PersonStateSortInput._({
-    if (order != null) r'order': order,
-    r'field': field,
-  });
-
-  Input_PersonStateSortInput._(this._$data);
-
-  factory Input_PersonStateSortInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('order')) {
-      final l$order = data['order'];
-      result$data['order'] = l$order == null
-          ? null
-          : fromJson_Enum_SortOrder((l$order as String));
-    }
-    final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_PersonStateSortField(
-      (l$field as String),
-    );
-    return Input_PersonStateSortInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
-
-  Enum_PersonStateSortField get field =>
-      (_$data['field'] as Enum_PersonStateSortField);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('order')) {
-      final l$order = order;
-      result$data['order'] = l$order == null
-          ? null
-          : toJson_Enum_SortOrder(l$order);
-    }
-    final l$field = field;
-    result$data['field'] = toJson_Enum_PersonStateSortField(l$field);
-    return result$data;
-  }
-
-  CopyWith_Input_PersonStateSortInput<Input_PersonStateSortInput>
-  get copyWith => CopyWith_Input_PersonStateSortInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_PersonStateSortInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$order = order;
-    final lOther$order = other.order;
-    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
-      return false;
-    }
-    if (l$order != lOther$order) {
-      return false;
-    }
-    final l$field = field;
-    final lOther$field = other.field;
-    if (l$field != lOther$field) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$order = order;
-    final l$field = field;
-    return Object.hashAll([
-      _$data.containsKey('order') ? l$order : const {},
-      l$field,
     ]);
   }
 }

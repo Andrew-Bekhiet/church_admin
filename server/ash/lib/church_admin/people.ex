@@ -22,6 +22,7 @@ defmodule ChurchAdmin.People do
       define :record_person_spiritual_days, action: :record_person_spiritual_days
     end
 
+    resource ChurchAdmin.People.PersonFingerprintId
     resource ChurchAdmin.People.PersonHobby
     resource ChurchAdmin.People.PersonTag
     resource ChurchAdmin.People.ResolvedContact

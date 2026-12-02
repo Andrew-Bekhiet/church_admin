@@ -1,96 +1,574 @@
 // Part 73 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_ScopeGrantFilterGroupAdminOnUsers<TRes> {
-  factory CopyWith_Input_ScopeGrantFilterGroupAdminOnUsers(
-    Input_ScopeGrantFilterGroupAdminOnUsers instance,
-    TRes Function(Input_ScopeGrantFilterGroupAdminOnUsers) then,
-  ) = _CopyWithImpl_Input_ScopeGrantFilterGroupAdminOnUsers;
+abstract class CopyWith_Input_UserFilterInput<TRes> {
+  factory CopyWith_Input_UserFilterInput(
+    Input_UserFilterInput instance,
+    TRes Function(Input_UserFilterInput) then,
+  ) = _CopyWithImpl_Input_UserFilterInput;
 
-  factory CopyWith_Input_ScopeGrantFilterGroupAdminOnUsers.stub(TRes res) =
-      _CopyWithStubImpl_Input_ScopeGrantFilterGroupAdminOnUsers;
+  factory CopyWith_Input_UserFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_UserFilterInput;
 
   TRes call({
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool?>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
+    List<Input_UserFilterInput>? and,
+    List<Input_UserFilterInput>? or,
+    List<Input_UserFilterInput>? not,
+    Input_UserFilterUid? uid,
+    Input_UserFilterName? name,
+    Input_UserFilterEmail? email,
+    Input_UserFilterPhotoUpdatedAt? photoUpdatedAt,
+    Input_UserFilterBlurhash? blurhash,
+    Input_UserFilterAuthId? authId,
+    Input_UserFilterUserType? userType,
+    Input_InvitationFilterInput? invitation,
+    Input_PersonFilterInput? person,
+    Input_UserPreferencesFilterInput? preferences,
+    Input_LatestEditFilterInput? latestEdit,
+    Input_ScopeGrantFilterInput? scopeGrants,
+    Input_DeviceTokenFilterInput? deviceTokens,
+    Input_UserPermissionFilterInput? permissions,
+    Input_UserFilterLastEdit? lastEdit,
+    Input_UserFilterLastEditUserName? lastEditUserName,
+    Input_UserFilterPersonName? personName,
+    Input_UserFilterCurrentUserCanManageThisUser? currentUserCanManageThisUser,
   });
+  TRes and(
+    Iterable<Input_UserFilterInput>? Function(
+      Iterable<CopyWith_Input_UserFilterInput<Input_UserFilterInput>>?,
+    )
+    _fn,
+  );
+  TRes or(
+    Iterable<Input_UserFilterInput>? Function(
+      Iterable<CopyWith_Input_UserFilterInput<Input_UserFilterInput>>?,
+    )
+    _fn,
+  );
+  TRes not(
+    Iterable<Input_UserFilterInput>? Function(
+      Iterable<CopyWith_Input_UserFilterInput<Input_UserFilterInput>>?,
+    )
+    _fn,
+  );
+  CopyWith_Input_UserFilterUid<TRes> get uid;
+  CopyWith_Input_UserFilterName<TRes> get name;
+  CopyWith_Input_UserFilterEmail<TRes> get email;
+  CopyWith_Input_UserFilterPhotoUpdatedAt<TRes> get photoUpdatedAt;
+  CopyWith_Input_UserFilterBlurhash<TRes> get blurhash;
+  CopyWith_Input_UserFilterAuthId<TRes> get authId;
+  CopyWith_Input_UserFilterUserType<TRes> get userType;
+  CopyWith_Input_InvitationFilterInput<TRes> get invitation;
+  CopyWith_Input_PersonFilterInput<TRes> get person;
+  CopyWith_Input_UserPreferencesFilterInput<TRes> get preferences;
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit;
+  CopyWith_Input_ScopeGrantFilterInput<TRes> get scopeGrants;
+  CopyWith_Input_DeviceTokenFilterInput<TRes> get deviceTokens;
+  CopyWith_Input_UserPermissionFilterInput<TRes> get permissions;
+  CopyWith_Input_UserFilterLastEdit<TRes> get lastEdit;
+  CopyWith_Input_UserFilterLastEditUserName<TRes> get lastEditUserName;
+  CopyWith_Input_UserFilterPersonName<TRes> get personName;
+  CopyWith_Input_UserFilterCurrentUserCanManageThisUser<TRes>
+  get currentUserCanManageThisUser;
 }
 
-class _CopyWithImpl_Input_ScopeGrantFilterGroupAdminOnUsers<TRes>
-    implements CopyWith_Input_ScopeGrantFilterGroupAdminOnUsers<TRes> {
-  _CopyWithImpl_Input_ScopeGrantFilterGroupAdminOnUsers(
-    this._instance,
-    this._then,
-  );
+class _CopyWithImpl_Input_UserFilterInput<TRes>
+    implements CopyWith_Input_UserFilterInput<TRes> {
+  _CopyWithImpl_Input_UserFilterInput(this._instance, this._then);
 
-  final Input_ScopeGrantFilterGroupAdminOnUsers _instance;
+  final Input_UserFilterInput _instance;
 
-  final TRes Function(Input_ScopeGrantFilterGroupAdminOnUsers) _then;
+  final TRes Function(Input_UserFilterInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
+    Object? and = _undefined,
+    Object? or = _undefined,
+    Object? not = _undefined,
+    Object? uid = _undefined,
+    Object? name = _undefined,
+    Object? email = _undefined,
+    Object? photoUpdatedAt = _undefined,
+    Object? blurhash = _undefined,
+    Object? authId = _undefined,
+    Object? userType = _undefined,
+    Object? invitation = _undefined,
+    Object? person = _undefined,
+    Object? preferences = _undefined,
+    Object? latestEdit = _undefined,
+    Object? scopeGrants = _undefined,
+    Object? deviceTokens = _undefined,
+    Object? permissions = _undefined,
+    Object? lastEdit = _undefined,
+    Object? lastEditUserName = _undefined,
+    Object? personName = _undefined,
+    Object? currentUserCanManageThisUser = _undefined,
   }) => _then(
-    Input_ScopeGrantFilterGroupAdminOnUsers._({
+    Input_UserFilterInput._({
       ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as bool?),
-      if (notEq != _undefined) 'notEq': (notEq as bool?),
-      if ($in != _undefined) 'in': ($in as List<bool?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as bool?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as bool?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
+      if (and != _undefined) 'and': (and as List<Input_UserFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_UserFilterInput>?),
+      if (not != _undefined) 'not': (not as List<Input_UserFilterInput>?),
+      if (uid != _undefined) 'uid': (uid as Input_UserFilterUid?),
+      if (name != _undefined) 'name': (name as Input_UserFilterName?),
+      if (email != _undefined) 'email': (email as Input_UserFilterEmail?),
+      if (photoUpdatedAt != _undefined)
+        'photoUpdatedAt': (photoUpdatedAt as Input_UserFilterPhotoUpdatedAt?),
+      if (blurhash != _undefined)
+        'blurhash': (blurhash as Input_UserFilterBlurhash?),
+      if (authId != _undefined) 'authId': (authId as Input_UserFilterAuthId?),
+      if (userType != _undefined)
+        'userType': (userType as Input_UserFilterUserType?),
+      if (invitation != _undefined)
+        'invitation': (invitation as Input_InvitationFilterInput?),
+      if (person != _undefined) 'person': (person as Input_PersonFilterInput?),
+      if (preferences != _undefined)
+        'preferences': (preferences as Input_UserPreferencesFilterInput?),
+      if (latestEdit != _undefined)
+        'latestEdit': (latestEdit as Input_LatestEditFilterInput?),
+      if (scopeGrants != _undefined)
+        'scopeGrants': (scopeGrants as Input_ScopeGrantFilterInput?),
+      if (deviceTokens != _undefined)
+        'deviceTokens': (deviceTokens as Input_DeviceTokenFilterInput?),
+      if (permissions != _undefined)
+        'permissions': (permissions as Input_UserPermissionFilterInput?),
+      if (lastEdit != _undefined)
+        'lastEdit': (lastEdit as Input_UserFilterLastEdit?),
+      if (lastEditUserName != _undefined)
+        'lastEditUserName':
+            (lastEditUserName as Input_UserFilterLastEditUserName?),
+      if (personName != _undefined)
+        'personName': (personName as Input_UserFilterPersonName?),
+      if (currentUserCanManageThisUser != _undefined)
+        'currentUserCanManageThisUser':
+            (currentUserCanManageThisUser
+                as Input_UserFilterCurrentUserCanManageThisUser?),
     }),
   );
+
+  TRes and(
+    Iterable<Input_UserFilterInput>? Function(
+      Iterable<CopyWith_Input_UserFilterInput<Input_UserFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    and: _fn(
+      _instance.and?.map((e) => CopyWith_Input_UserFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  TRes or(
+    Iterable<Input_UserFilterInput>? Function(
+      Iterable<CopyWith_Input_UserFilterInput<Input_UserFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    or: _fn(
+      _instance.or?.map((e) => CopyWith_Input_UserFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  TRes not(
+    Iterable<Input_UserFilterInput>? Function(
+      Iterable<CopyWith_Input_UserFilterInput<Input_UserFilterInput>>?,
+    )
+    _fn,
+  ) => call(
+    not: _fn(
+      _instance.not?.map((e) => CopyWith_Input_UserFilterInput(e, (i) => i)),
+    )?.toList(),
+  );
+
+  CopyWith_Input_UserFilterUid<TRes> get uid {
+    final local$uid = _instance.uid;
+    return local$uid == null
+        ? CopyWith_Input_UserFilterUid.stub(_then(_instance))
+        : CopyWith_Input_UserFilterUid(local$uid, (e) => call(uid: e));
+  }
+
+  CopyWith_Input_UserFilterName<TRes> get name {
+    final local$name = _instance.name;
+    return local$name == null
+        ? CopyWith_Input_UserFilterName.stub(_then(_instance))
+        : CopyWith_Input_UserFilterName(local$name, (e) => call(name: e));
+  }
+
+  CopyWith_Input_UserFilterEmail<TRes> get email {
+    final local$email = _instance.email;
+    return local$email == null
+        ? CopyWith_Input_UserFilterEmail.stub(_then(_instance))
+        : CopyWith_Input_UserFilterEmail(local$email, (e) => call(email: e));
+  }
+
+  CopyWith_Input_UserFilterPhotoUpdatedAt<TRes> get photoUpdatedAt {
+    final local$photoUpdatedAt = _instance.photoUpdatedAt;
+    return local$photoUpdatedAt == null
+        ? CopyWith_Input_UserFilterPhotoUpdatedAt.stub(_then(_instance))
+        : CopyWith_Input_UserFilterPhotoUpdatedAt(
+            local$photoUpdatedAt,
+            (e) => call(photoUpdatedAt: e),
+          );
+  }
+
+  CopyWith_Input_UserFilterBlurhash<TRes> get blurhash {
+    final local$blurhash = _instance.blurhash;
+    return local$blurhash == null
+        ? CopyWith_Input_UserFilterBlurhash.stub(_then(_instance))
+        : CopyWith_Input_UserFilterBlurhash(
+            local$blurhash,
+            (e) => call(blurhash: e),
+          );
+  }
+
+  CopyWith_Input_UserFilterAuthId<TRes> get authId {
+    final local$authId = _instance.authId;
+    return local$authId == null
+        ? CopyWith_Input_UserFilterAuthId.stub(_then(_instance))
+        : CopyWith_Input_UserFilterAuthId(local$authId, (e) => call(authId: e));
+  }
+
+  CopyWith_Input_UserFilterUserType<TRes> get userType {
+    final local$userType = _instance.userType;
+    return local$userType == null
+        ? CopyWith_Input_UserFilterUserType.stub(_then(_instance))
+        : CopyWith_Input_UserFilterUserType(
+            local$userType,
+            (e) => call(userType: e),
+          );
+  }
+
+  CopyWith_Input_InvitationFilterInput<TRes> get invitation {
+    final local$invitation = _instance.invitation;
+    return local$invitation == null
+        ? CopyWith_Input_InvitationFilterInput.stub(_then(_instance))
+        : CopyWith_Input_InvitationFilterInput(
+            local$invitation,
+            (e) => call(invitation: e),
+          );
+  }
+
+  CopyWith_Input_PersonFilterInput<TRes> get person {
+    final local$person = _instance.person;
+    return local$person == null
+        ? CopyWith_Input_PersonFilterInput.stub(_then(_instance))
+        : CopyWith_Input_PersonFilterInput(
+            local$person,
+            (e) => call(person: e),
+          );
+  }
+
+  CopyWith_Input_UserPreferencesFilterInput<TRes> get preferences {
+    final local$preferences = _instance.preferences;
+    return local$preferences == null
+        ? CopyWith_Input_UserPreferencesFilterInput.stub(_then(_instance))
+        : CopyWith_Input_UserPreferencesFilterInput(
+            local$preferences,
+            (e) => call(preferences: e),
+          );
+  }
+
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit {
+    final local$latestEdit = _instance.latestEdit;
+    return local$latestEdit == null
+        ? CopyWith_Input_LatestEditFilterInput.stub(_then(_instance))
+        : CopyWith_Input_LatestEditFilterInput(
+            local$latestEdit,
+            (e) => call(latestEdit: e),
+          );
+  }
+
+  CopyWith_Input_ScopeGrantFilterInput<TRes> get scopeGrants {
+    final local$scopeGrants = _instance.scopeGrants;
+    return local$scopeGrants == null
+        ? CopyWith_Input_ScopeGrantFilterInput.stub(_then(_instance))
+        : CopyWith_Input_ScopeGrantFilterInput(
+            local$scopeGrants,
+            (e) => call(scopeGrants: e),
+          );
+  }
+
+  CopyWith_Input_DeviceTokenFilterInput<TRes> get deviceTokens {
+    final local$deviceTokens = _instance.deviceTokens;
+    return local$deviceTokens == null
+        ? CopyWith_Input_DeviceTokenFilterInput.stub(_then(_instance))
+        : CopyWith_Input_DeviceTokenFilterInput(
+            local$deviceTokens,
+            (e) => call(deviceTokens: e),
+          );
+  }
+
+  CopyWith_Input_UserPermissionFilterInput<TRes> get permissions {
+    final local$permissions = _instance.permissions;
+    return local$permissions == null
+        ? CopyWith_Input_UserPermissionFilterInput.stub(_then(_instance))
+        : CopyWith_Input_UserPermissionFilterInput(
+            local$permissions,
+            (e) => call(permissions: e),
+          );
+  }
+
+  CopyWith_Input_UserFilterLastEdit<TRes> get lastEdit {
+    final local$lastEdit = _instance.lastEdit;
+    return local$lastEdit == null
+        ? CopyWith_Input_UserFilterLastEdit.stub(_then(_instance))
+        : CopyWith_Input_UserFilterLastEdit(
+            local$lastEdit,
+            (e) => call(lastEdit: e),
+          );
+  }
+
+  CopyWith_Input_UserFilterLastEditUserName<TRes> get lastEditUserName {
+    final local$lastEditUserName = _instance.lastEditUserName;
+    return local$lastEditUserName == null
+        ? CopyWith_Input_UserFilterLastEditUserName.stub(_then(_instance))
+        : CopyWith_Input_UserFilterLastEditUserName(
+            local$lastEditUserName,
+            (e) => call(lastEditUserName: e),
+          );
+  }
+
+  CopyWith_Input_UserFilterPersonName<TRes> get personName {
+    final local$personName = _instance.personName;
+    return local$personName == null
+        ? CopyWith_Input_UserFilterPersonName.stub(_then(_instance))
+        : CopyWith_Input_UserFilterPersonName(
+            local$personName,
+            (e) => call(personName: e),
+          );
+  }
+
+  CopyWith_Input_UserFilterCurrentUserCanManageThisUser<TRes>
+  get currentUserCanManageThisUser {
+    final local$currentUserCanManageThisUser =
+        _instance.currentUserCanManageThisUser;
+    return local$currentUserCanManageThisUser == null
+        ? CopyWith_Input_UserFilterCurrentUserCanManageThisUser.stub(
+            _then(_instance),
+          )
+        : CopyWith_Input_UserFilterCurrentUserCanManageThisUser(
+            local$currentUserCanManageThisUser,
+            (e) => call(currentUserCanManageThisUser: e),
+          );
+  }
 }
 
-class _CopyWithStubImpl_Input_ScopeGrantFilterGroupAdminOnUsers<TRes>
-    implements CopyWith_Input_ScopeGrantFilterGroupAdminOnUsers<TRes> {
-  _CopyWithStubImpl_Input_ScopeGrantFilterGroupAdminOnUsers(this._res);
+class _CopyWithStubImpl_Input_UserFilterInput<TRes>
+    implements CopyWith_Input_UserFilterInput<TRes> {
+  _CopyWithStubImpl_Input_UserFilterInput(this._res);
 
   TRes _res;
 
   call({
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool?>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
+    List<Input_UserFilterInput>? and,
+    List<Input_UserFilterInput>? or,
+    List<Input_UserFilterInput>? not,
+    Input_UserFilterUid? uid,
+    Input_UserFilterName? name,
+    Input_UserFilterEmail? email,
+    Input_UserFilterPhotoUpdatedAt? photoUpdatedAt,
+    Input_UserFilterBlurhash? blurhash,
+    Input_UserFilterAuthId? authId,
+    Input_UserFilterUserType? userType,
+    Input_InvitationFilterInput? invitation,
+    Input_PersonFilterInput? person,
+    Input_UserPreferencesFilterInput? preferences,
+    Input_LatestEditFilterInput? latestEdit,
+    Input_ScopeGrantFilterInput? scopeGrants,
+    Input_DeviceTokenFilterInput? deviceTokens,
+    Input_UserPermissionFilterInput? permissions,
+    Input_UserFilterLastEdit? lastEdit,
+    Input_UserFilterLastEditUserName? lastEditUserName,
+    Input_UserFilterPersonName? personName,
+    Input_UserFilterCurrentUserCanManageThisUser? currentUserCanManageThisUser,
   }) => _res;
+
+  and(_fn) => _res;
+
+  or(_fn) => _res;
+
+  not(_fn) => _res;
+
+  CopyWith_Input_UserFilterUid<TRes> get uid =>
+      CopyWith_Input_UserFilterUid.stub(_res);
+
+  CopyWith_Input_UserFilterName<TRes> get name =>
+      CopyWith_Input_UserFilterName.stub(_res);
+
+  CopyWith_Input_UserFilterEmail<TRes> get email =>
+      CopyWith_Input_UserFilterEmail.stub(_res);
+
+  CopyWith_Input_UserFilterPhotoUpdatedAt<TRes> get photoUpdatedAt =>
+      CopyWith_Input_UserFilterPhotoUpdatedAt.stub(_res);
+
+  CopyWith_Input_UserFilterBlurhash<TRes> get blurhash =>
+      CopyWith_Input_UserFilterBlurhash.stub(_res);
+
+  CopyWith_Input_UserFilterAuthId<TRes> get authId =>
+      CopyWith_Input_UserFilterAuthId.stub(_res);
+
+  CopyWith_Input_UserFilterUserType<TRes> get userType =>
+      CopyWith_Input_UserFilterUserType.stub(_res);
+
+  CopyWith_Input_InvitationFilterInput<TRes> get invitation =>
+      CopyWith_Input_InvitationFilterInput.stub(_res);
+
+  CopyWith_Input_PersonFilterInput<TRes> get person =>
+      CopyWith_Input_PersonFilterInput.stub(_res);
+
+  CopyWith_Input_UserPreferencesFilterInput<TRes> get preferences =>
+      CopyWith_Input_UserPreferencesFilterInput.stub(_res);
+
+  CopyWith_Input_LatestEditFilterInput<TRes> get latestEdit =>
+      CopyWith_Input_LatestEditFilterInput.stub(_res);
+
+  CopyWith_Input_ScopeGrantFilterInput<TRes> get scopeGrants =>
+      CopyWith_Input_ScopeGrantFilterInput.stub(_res);
+
+  CopyWith_Input_DeviceTokenFilterInput<TRes> get deviceTokens =>
+      CopyWith_Input_DeviceTokenFilterInput.stub(_res);
+
+  CopyWith_Input_UserPermissionFilterInput<TRes> get permissions =>
+      CopyWith_Input_UserPermissionFilterInput.stub(_res);
+
+  CopyWith_Input_UserFilterLastEdit<TRes> get lastEdit =>
+      CopyWith_Input_UserFilterLastEdit.stub(_res);
+
+  CopyWith_Input_UserFilterLastEditUserName<TRes> get lastEditUserName =>
+      CopyWith_Input_UserFilterLastEditUserName.stub(_res);
+
+  CopyWith_Input_UserFilterPersonName<TRes> get personName =>
+      CopyWith_Input_UserFilterPersonName.stub(_res);
+
+  CopyWith_Input_UserFilterCurrentUserCanManageThisUser<TRes>
+  get currentUserCanManageThisUser =>
+      CopyWith_Input_UserFilterCurrentUserCanManageThisUser.stub(_res);
 }
 
-class Input_ScopeGrantFilterGroupAllowEdit {
-  factory Input_ScopeGrantFilterGroupAllowEdit({
+class Input_UserSortInput {
+  factory Input_UserSortInput({
+    Enum_SortOrder? order,
+    required Enum_UserSortField field,
+  }) => Input_UserSortInput._({
+    if (order != null) r'order': order,
+    r'field': field,
+  });
+
+  Input_UserSortInput._(this._$data);
+
+  factory Input_UserSortInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('order')) {
+      final l$order = data['order'];
+      result$data['order'] = l$order == null
+          ? null
+          : fromJson_Enum_SortOrder((l$order as String));
+    }
+    final l$field = data['field'];
+    result$data['field'] = fromJson_Enum_UserSortField((l$field as String));
+    return Input_UserSortInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
+
+  Enum_UserSortField get field => (_$data['field'] as Enum_UserSortField);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('order')) {
+      final l$order = order;
+      result$data['order'] = l$order == null
+          ? null
+          : toJson_Enum_SortOrder(l$order);
+    }
+    final l$field = field;
+    result$data['field'] = toJson_Enum_UserSortField(l$field);
+    return result$data;
+  }
+
+  CopyWith_Input_UserSortInput<Input_UserSortInput> get copyWith =>
+      CopyWith_Input_UserSortInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_UserSortInput || runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$order = order;
+    final lOther$order = other.order;
+    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
+      return false;
+    }
+    if (l$order != lOther$order) {
+      return false;
+    }
+    final l$field = field;
+    final lOther$field = other.field;
+    if (l$field != lOther$field) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$order = order;
+    final l$field = field;
+    return Object.hashAll([
+      _$data.containsKey('order') ? l$order : const {},
+      l$field,
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_UserSortInput<TRes> {
+  factory CopyWith_Input_UserSortInput(
+    Input_UserSortInput instance,
+    TRes Function(Input_UserSortInput) then,
+  ) = _CopyWithImpl_Input_UserSortInput;
+
+  factory CopyWith_Input_UserSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_UserSortInput;
+
+  TRes call({Enum_SortOrder? order, Enum_UserSortField? field});
+}
+
+class _CopyWithImpl_Input_UserSortInput<TRes>
+    implements CopyWith_Input_UserSortInput<TRes> {
+  _CopyWithImpl_Input_UserSortInput(this._instance, this._then);
+
+  final Input_UserSortInput _instance;
+
+  final TRes Function(Input_UserSortInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
+    Input_UserSortInput._({
+      ..._instance._$data,
+      if (order != _undefined) 'order': (order as Enum_SortOrder?),
+      if (field != _undefined && field != null)
+        'field': (field as Enum_UserSortField),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_UserSortInput<TRes>
+    implements CopyWith_Input_UserSortInput<TRes> {
+  _CopyWithStubImpl_Input_UserSortInput(this._res);
+
+  TRes _res;
+
+  call({Enum_SortOrder? order, Enum_UserSortField? field}) => _res;
+}
+
+class Input_ScopeGrantFilterGroupAllowRecordServantsAttendance {
+  factory Input_ScopeGrantFilterGroupAllowRecordServantsAttendance({
     bool? isNil,
     bool? eq,
     bool? notEq,
@@ -101,7 +579,7 @@ class Input_ScopeGrantFilterGroupAllowEdit {
     bool? greaterThanOrEqual,
     bool? isDistinctFrom,
     bool? isNotDistinctFrom,
-  }) => Input_ScopeGrantFilterGroupAllowEdit._({
+  }) => Input_ScopeGrantFilterGroupAllowRecordServantsAttendance._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -114,9 +592,9 @@ class Input_ScopeGrantFilterGroupAllowEdit {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ScopeGrantFilterGroupAllowEdit._(this._$data);
+  Input_ScopeGrantFilterGroupAllowRecordServantsAttendance._(this._$data);
 
-  factory Input_ScopeGrantFilterGroupAllowEdit.fromJson(
+  factory Input_ScopeGrantFilterGroupAllowRecordServantsAttendance.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
@@ -162,7 +640,9 @@ class Input_ScopeGrantFilterGroupAllowEdit {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
     }
-    return Input_ScopeGrantFilterGroupAllowEdit._(result$data);
+    return Input_ScopeGrantFilterGroupAllowRecordServantsAttendance._(
+      result$data,
+    );
   }
 
   Map<String, dynamic> _$data;
@@ -232,771 +712,21 @@ class Input_ScopeGrantFilterGroupAllowEdit {
     return result$data;
   }
 
-  CopyWith_Input_ScopeGrantFilterGroupAllowEdit<
-    Input_ScopeGrantFilterGroupAllowEdit
-  >
-  get copyWith => CopyWith_Input_ScopeGrantFilterGroupAllowEdit(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_ScopeGrantFilterGroupAllowEdit ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_ScopeGrantFilterGroupAllowEdit<TRes> {
-  factory CopyWith_Input_ScopeGrantFilterGroupAllowEdit(
-    Input_ScopeGrantFilterGroupAllowEdit instance,
-    TRes Function(Input_ScopeGrantFilterGroupAllowEdit) then,
-  ) = _CopyWithImpl_Input_ScopeGrantFilterGroupAllowEdit;
-
-  factory CopyWith_Input_ScopeGrantFilterGroupAllowEdit.stub(TRes res) =
-      _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowEdit;
-
-  TRes call({
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool?>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_ScopeGrantFilterGroupAllowEdit<TRes>
-    implements CopyWith_Input_ScopeGrantFilterGroupAllowEdit<TRes> {
-  _CopyWithImpl_Input_ScopeGrantFilterGroupAllowEdit(
-    this._instance,
-    this._then,
-  );
-
-  final Input_ScopeGrantFilterGroupAllowEdit _instance;
-
-  final TRes Function(Input_ScopeGrantFilterGroupAllowEdit) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_ScopeGrantFilterGroupAllowEdit._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as bool?),
-      if (notEq != _undefined) 'notEq': (notEq as bool?),
-      if ($in != _undefined) 'in': ($in as List<bool?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as bool?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as bool?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowEdit<TRes>
-    implements CopyWith_Input_ScopeGrantFilterGroupAllowEdit<TRes> {
-  _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowEdit(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool?>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_ScopeGrantFilterAdminOnGroup {
-  factory Input_ScopeGrantFilterAdminOnGroup({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => Input_ScopeGrantFilterAdminOnGroup._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_ScopeGrantFilterAdminOnGroup._(this._$data);
-
-  factory Input_ScopeGrantFilterAdminOnGroup.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String?))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
-    }
-    return Input_ScopeGrantFilterAdminOnGroup._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  String? get eq => (_$data['eq'] as String?);
-
-  String? get notEq => (_$data['notEq'] as String?);
-
-  List<String?>? get $in => (_$data['in'] as List<String?>?);
-
-  String? get lessThan => (_$data['lessThan'] as String?);
-
-  String? get greaterThan => (_$data['greaterThan'] as String?);
-
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
-
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
-
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_ScopeGrantFilterAdminOnGroup<
-    Input_ScopeGrantFilterAdminOnGroup
-  >
-  get copyWith => CopyWith_Input_ScopeGrantFilterAdminOnGroup(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_ScopeGrantFilterAdminOnGroup ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_ScopeGrantFilterAdminOnGroup<TRes> {
-  factory CopyWith_Input_ScopeGrantFilterAdminOnGroup(
-    Input_ScopeGrantFilterAdminOnGroup instance,
-    TRes Function(Input_ScopeGrantFilterAdminOnGroup) then,
-  ) = _CopyWithImpl_Input_ScopeGrantFilterAdminOnGroup;
-
-  factory CopyWith_Input_ScopeGrantFilterAdminOnGroup.stub(TRes res) =
-      _CopyWithStubImpl_Input_ScopeGrantFilterAdminOnGroup;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_ScopeGrantFilterAdminOnGroup<TRes>
-    implements CopyWith_Input_ScopeGrantFilterAdminOnGroup<TRes> {
-  _CopyWithImpl_Input_ScopeGrantFilterAdminOnGroup(this._instance, this._then);
-
-  final Input_ScopeGrantFilterAdminOnGroup _instance;
-
-  final TRes Function(Input_ScopeGrantFilterAdminOnGroup) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_ScopeGrantFilterAdminOnGroup._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_ScopeGrantFilterAdminOnGroup<TRes>
-    implements CopyWith_Input_ScopeGrantFilterAdminOnGroup<TRes> {
-  _CopyWithStubImpl_Input_ScopeGrantFilterAdminOnGroup(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_ScopeGrantFilterServiceAdminOnUsers {
-  factory Input_ScopeGrantFilterServiceAdminOnUsers({
-    bool? isNil,
-    bool? eq,
-    bool? notEq,
-    List<bool?>? $in,
-    bool? lessThan,
-    bool? greaterThan,
-    bool? lessThanOrEqual,
-    bool? greaterThanOrEqual,
-    bool? isDistinctFrom,
-    bool? isNotDistinctFrom,
-  }) => Input_ScopeGrantFilterServiceAdminOnUsers._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_ScopeGrantFilterServiceAdminOnUsers._(this._$data);
-
-  factory Input_ScopeGrantFilterServiceAdminOnUsers.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as bool?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as bool?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as bool?))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as bool?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as bool?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
-    }
-    return Input_ScopeGrantFilterServiceAdminOnUsers._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  bool? get eq => (_$data['eq'] as bool?);
-
-  bool? get notEq => (_$data['notEq'] as bool?);
-
-  List<bool?>? get $in => (_$data['in'] as List<bool?>?);
-
-  bool? get lessThan => (_$data['lessThan'] as bool?);
-
-  bool? get greaterThan => (_$data['greaterThan'] as bool?);
-
-  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
-
-  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
-
-  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
-
-  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_ScopeGrantFilterServiceAdminOnUsers<
-    Input_ScopeGrantFilterServiceAdminOnUsers
+  CopyWith_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance<
+    Input_ScopeGrantFilterGroupAllowRecordServantsAttendance
   >
   get copyWith =>
-      CopyWith_Input_ScopeGrantFilterServiceAdminOnUsers(this, (i) => i);
+      CopyWith_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance(
+        this,
+        (i) => i,
+      );
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ScopeGrantFilterServiceAdminOnUsers ||
+    if (other is! Input_ScopeGrantFilterGroupAllowRecordServantsAttendance ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1133,14 +863,18 @@ class Input_ScopeGrantFilterServiceAdminOnUsers {
   }
 }
 
-abstract class CopyWith_Input_ScopeGrantFilterServiceAdminOnUsers<TRes> {
-  factory CopyWith_Input_ScopeGrantFilterServiceAdminOnUsers(
-    Input_ScopeGrantFilterServiceAdminOnUsers instance,
-    TRes Function(Input_ScopeGrantFilterServiceAdminOnUsers) then,
-  ) = _CopyWithImpl_Input_ScopeGrantFilterServiceAdminOnUsers;
+abstract class CopyWith_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance<
+  TRes
+> {
+  factory CopyWith_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance(
+    Input_ScopeGrantFilterGroupAllowRecordServantsAttendance instance,
+    TRes Function(Input_ScopeGrantFilterGroupAllowRecordServantsAttendance)
+    then,
+  ) = _CopyWithImpl_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance;
 
-  factory CopyWith_Input_ScopeGrantFilterServiceAdminOnUsers.stub(TRes res) =
-      _CopyWithStubImpl_Input_ScopeGrantFilterServiceAdminOnUsers;
+  factory CopyWith_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance;
 
   TRes call({
     bool? isNil,
@@ -1156,16 +890,22 @@ abstract class CopyWith_Input_ScopeGrantFilterServiceAdminOnUsers<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_ScopeGrantFilterServiceAdminOnUsers<TRes>
-    implements CopyWith_Input_ScopeGrantFilterServiceAdminOnUsers<TRes> {
-  _CopyWithImpl_Input_ScopeGrantFilterServiceAdminOnUsers(
+class _CopyWithImpl_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance<
+  TRes
+>
+    implements
+        CopyWith_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance<
+          TRes
+        > {
+  _CopyWithImpl_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance(
     this._instance,
     this._then,
   );
 
-  final Input_ScopeGrantFilterServiceAdminOnUsers _instance;
+  final Input_ScopeGrantFilterGroupAllowRecordServantsAttendance _instance;
 
-  final TRes Function(Input_ScopeGrantFilterServiceAdminOnUsers) _then;
+  final TRes Function(Input_ScopeGrantFilterGroupAllowRecordServantsAttendance)
+  _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1181,7 +921,7 @@ class _CopyWithImpl_Input_ScopeGrantFilterServiceAdminOnUsers<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_ScopeGrantFilterServiceAdminOnUsers._({
+    Input_ScopeGrantFilterGroupAllowRecordServantsAttendance._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as bool?),
@@ -1201,9 +941,16 @@ class _CopyWithImpl_Input_ScopeGrantFilterServiceAdminOnUsers<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_ScopeGrantFilterServiceAdminOnUsers<TRes>
-    implements CopyWith_Input_ScopeGrantFilterServiceAdminOnUsers<TRes> {
-  _CopyWithStubImpl_Input_ScopeGrantFilterServiceAdminOnUsers(this._res);
+class _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance<
+  TRes
+>
+    implements
+        CopyWith_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance<
+          TRes
+        > {
+  _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowRecordServantsAttendance(
+    this._res,
+  );
 
   TRes _res;
 
@@ -1221,8 +968,8 @@ class _CopyWithStubImpl_Input_ScopeGrantFilterServiceAdminOnUsers<TRes>
   }) => _res;
 }
 
-class Input_ScopeGrantFilterServiceAllowEdit {
-  factory Input_ScopeGrantFilterServiceAllowEdit({
+class Input_ScopeGrantFilterGroupAllowRecordAttendance {
+  factory Input_ScopeGrantFilterGroupAllowRecordAttendance({
     bool? isNil,
     bool? eq,
     bool? notEq,
@@ -1233,7 +980,7 @@ class Input_ScopeGrantFilterServiceAllowEdit {
     bool? greaterThanOrEqual,
     bool? isDistinctFrom,
     bool? isNotDistinctFrom,
-  }) => Input_ScopeGrantFilterServiceAllowEdit._({
+  }) => Input_ScopeGrantFilterGroupAllowRecordAttendance._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1246,9 +993,9 @@ class Input_ScopeGrantFilterServiceAllowEdit {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ScopeGrantFilterServiceAllowEdit._(this._$data);
+  Input_ScopeGrantFilterGroupAllowRecordAttendance._(this._$data);
 
-  factory Input_ScopeGrantFilterServiceAllowEdit.fromJson(
+  factory Input_ScopeGrantFilterGroupAllowRecordAttendance.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
@@ -1294,7 +1041,7 @@ class Input_ScopeGrantFilterServiceAllowEdit {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
     }
-    return Input_ScopeGrantFilterServiceAllowEdit._(result$data);
+    return Input_ScopeGrantFilterGroupAllowRecordAttendance._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -1364,18 +1111,18 @@ class Input_ScopeGrantFilterServiceAllowEdit {
     return result$data;
   }
 
-  CopyWith_Input_ScopeGrantFilterServiceAllowEdit<
-    Input_ScopeGrantFilterServiceAllowEdit
+  CopyWith_Input_ScopeGrantFilterGroupAllowRecordAttendance<
+    Input_ScopeGrantFilterGroupAllowRecordAttendance
   >
   get copyWith =>
-      CopyWith_Input_ScopeGrantFilterServiceAllowEdit(this, (i) => i);
+      CopyWith_Input_ScopeGrantFilterGroupAllowRecordAttendance(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ScopeGrantFilterServiceAllowEdit ||
+    if (other is! Input_ScopeGrantFilterGroupAllowRecordAttendance ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1512,14 +1259,15 @@ class Input_ScopeGrantFilterServiceAllowEdit {
   }
 }
 
-abstract class CopyWith_Input_ScopeGrantFilterServiceAllowEdit<TRes> {
-  factory CopyWith_Input_ScopeGrantFilterServiceAllowEdit(
-    Input_ScopeGrantFilterServiceAllowEdit instance,
-    TRes Function(Input_ScopeGrantFilterServiceAllowEdit) then,
-  ) = _CopyWithImpl_Input_ScopeGrantFilterServiceAllowEdit;
+abstract class CopyWith_Input_ScopeGrantFilterGroupAllowRecordAttendance<TRes> {
+  factory CopyWith_Input_ScopeGrantFilterGroupAllowRecordAttendance(
+    Input_ScopeGrantFilterGroupAllowRecordAttendance instance,
+    TRes Function(Input_ScopeGrantFilterGroupAllowRecordAttendance) then,
+  ) = _CopyWithImpl_Input_ScopeGrantFilterGroupAllowRecordAttendance;
 
-  factory CopyWith_Input_ScopeGrantFilterServiceAllowEdit.stub(TRes res) =
-      _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowEdit;
+  factory CopyWith_Input_ScopeGrantFilterGroupAllowRecordAttendance.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowRecordAttendance;
 
   TRes call({
     bool? isNil,
@@ -1535,16 +1283,16 @@ abstract class CopyWith_Input_ScopeGrantFilterServiceAllowEdit<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_ScopeGrantFilterServiceAllowEdit<TRes>
-    implements CopyWith_Input_ScopeGrantFilterServiceAllowEdit<TRes> {
-  _CopyWithImpl_Input_ScopeGrantFilterServiceAllowEdit(
+class _CopyWithImpl_Input_ScopeGrantFilterGroupAllowRecordAttendance<TRes>
+    implements CopyWith_Input_ScopeGrantFilterGroupAllowRecordAttendance<TRes> {
+  _CopyWithImpl_Input_ScopeGrantFilterGroupAllowRecordAttendance(
     this._instance,
     this._then,
   );
 
-  final Input_ScopeGrantFilterServiceAllowEdit _instance;
+  final Input_ScopeGrantFilterGroupAllowRecordAttendance _instance;
 
-  final TRes Function(Input_ScopeGrantFilterServiceAllowEdit) _then;
+  final TRes Function(Input_ScopeGrantFilterGroupAllowRecordAttendance) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1560,7 +1308,7 @@ class _CopyWithImpl_Input_ScopeGrantFilterServiceAllowEdit<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_ScopeGrantFilterServiceAllowEdit._({
+    Input_ScopeGrantFilterGroupAllowRecordAttendance._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as bool?),
@@ -1580,9 +1328,9 @@ class _CopyWithImpl_Input_ScopeGrantFilterServiceAllowEdit<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowEdit<TRes>
-    implements CopyWith_Input_ScopeGrantFilterServiceAllowEdit<TRes> {
-  _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowEdit(this._res);
+class _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowRecordAttendance<TRes>
+    implements CopyWith_Input_ScopeGrantFilterGroupAllowRecordAttendance<TRes> {
+  _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowRecordAttendance(this._res);
 
   TRes _res;
 
@@ -1600,387 +1348,8 @@ class _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowEdit<TRes>
   }) => _res;
 }
 
-class Input_ScopeGrantFilterServiceStudyYear {
-  factory Input_ScopeGrantFilterServiceStudyYear({
-    bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int?>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
-  }) => Input_ScopeGrantFilterServiceStudyYear._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_ScopeGrantFilterServiceStudyYear._(this._$data);
-
-  factory Input_ScopeGrantFilterServiceStudyYear.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as int?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as int?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as int?))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as int?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as int?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as int?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as int?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as int?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as int?);
-    }
-    return Input_ScopeGrantFilterServiceStudyYear._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  int? get eq => (_$data['eq'] as int?);
-
-  int? get notEq => (_$data['notEq'] as int?);
-
-  List<int?>? get $in => (_$data['in'] as List<int?>?);
-
-  int? get lessThan => (_$data['lessThan'] as int?);
-
-  int? get greaterThan => (_$data['greaterThan'] as int?);
-
-  int? get lessThanOrEqual => (_$data['lessThanOrEqual'] as int?);
-
-  int? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as int?);
-
-  int? get isDistinctFrom => (_$data['isDistinctFrom'] as int?);
-
-  int? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as int?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_ScopeGrantFilterServiceStudyYear<
-    Input_ScopeGrantFilterServiceStudyYear
-  >
-  get copyWith =>
-      CopyWith_Input_ScopeGrantFilterServiceStudyYear(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_ScopeGrantFilterServiceStudyYear ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_ScopeGrantFilterServiceStudyYear<TRes> {
-  factory CopyWith_Input_ScopeGrantFilterServiceStudyYear(
-    Input_ScopeGrantFilterServiceStudyYear instance,
-    TRes Function(Input_ScopeGrantFilterServiceStudyYear) then,
-  ) = _CopyWithImpl_Input_ScopeGrantFilterServiceStudyYear;
-
-  factory CopyWith_Input_ScopeGrantFilterServiceStudyYear.stub(TRes res) =
-      _CopyWithStubImpl_Input_ScopeGrantFilterServiceStudyYear;
-
-  TRes call({
-    bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int?>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_ScopeGrantFilterServiceStudyYear<TRes>
-    implements CopyWith_Input_ScopeGrantFilterServiceStudyYear<TRes> {
-  _CopyWithImpl_Input_ScopeGrantFilterServiceStudyYear(
-    this._instance,
-    this._then,
-  );
-
-  final Input_ScopeGrantFilterServiceStudyYear _instance;
-
-  final TRes Function(Input_ScopeGrantFilterServiceStudyYear) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_ScopeGrantFilterServiceStudyYear._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as int?),
-      if (notEq != _undefined) 'notEq': (notEq as int?),
-      if ($in != _undefined) 'in': ($in as List<int?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as int?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as int?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as int?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as int?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as int?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as int?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_ScopeGrantFilterServiceStudyYear<TRes>
-    implements CopyWith_Input_ScopeGrantFilterServiceStudyYear<TRes> {
-  _CopyWithStubImpl_Input_ScopeGrantFilterServiceStudyYear(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    int? eq,
-    int? notEq,
-    List<int?>? $in,
-    int? lessThan,
-    int? greaterThan,
-    int? lessThanOrEqual,
-    int? greaterThanOrEqual,
-    int? isDistinctFrom,
-    int? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_ScopeGrantFilterServiceGender {
-  factory Input_ScopeGrantFilterServiceGender({
+class Input_ScopeGrantFilterServiceAllowRecordServantsAttendance {
+  factory Input_ScopeGrantFilterServiceAllowRecordServantsAttendance({
     bool? isNil,
     bool? eq,
     bool? notEq,
@@ -1991,7 +1360,7 @@ class Input_ScopeGrantFilterServiceGender {
     bool? greaterThanOrEqual,
     bool? isDistinctFrom,
     bool? isNotDistinctFrom,
-  }) => Input_ScopeGrantFilterServiceGender._({
+  }) => Input_ScopeGrantFilterServiceAllowRecordServantsAttendance._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -2004,9 +1373,9 @@ class Input_ScopeGrantFilterServiceGender {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ScopeGrantFilterServiceGender._(this._$data);
+  Input_ScopeGrantFilterServiceAllowRecordServantsAttendance._(this._$data);
 
-  factory Input_ScopeGrantFilterServiceGender.fromJson(
+  factory Input_ScopeGrantFilterServiceAllowRecordServantsAttendance.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
@@ -2052,7 +1421,9 @@ class Input_ScopeGrantFilterServiceGender {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
     }
-    return Input_ScopeGrantFilterServiceGender._(result$data);
+    return Input_ScopeGrantFilterServiceAllowRecordServantsAttendance._(
+      result$data,
+    );
   }
 
   Map<String, dynamic> _$data;
@@ -2122,17 +1493,21 @@ class Input_ScopeGrantFilterServiceGender {
     return result$data;
   }
 
-  CopyWith_Input_ScopeGrantFilterServiceGender<
-    Input_ScopeGrantFilterServiceGender
+  CopyWith_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance<
+    Input_ScopeGrantFilterServiceAllowRecordServantsAttendance
   >
-  get copyWith => CopyWith_Input_ScopeGrantFilterServiceGender(this, (i) => i);
+  get copyWith =>
+      CopyWith_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance(
+        this,
+        (i) => i,
+      );
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ScopeGrantFilterServiceGender ||
+    if (other is! Input_ScopeGrantFilterServiceAllowRecordServantsAttendance ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -2269,14 +1644,18 @@ class Input_ScopeGrantFilterServiceGender {
   }
 }
 
-abstract class CopyWith_Input_ScopeGrantFilterServiceGender<TRes> {
-  factory CopyWith_Input_ScopeGrantFilterServiceGender(
-    Input_ScopeGrantFilterServiceGender instance,
-    TRes Function(Input_ScopeGrantFilterServiceGender) then,
-  ) = _CopyWithImpl_Input_ScopeGrantFilterServiceGender;
+abstract class CopyWith_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance<
+  TRes
+> {
+  factory CopyWith_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance(
+    Input_ScopeGrantFilterServiceAllowRecordServantsAttendance instance,
+    TRes Function(Input_ScopeGrantFilterServiceAllowRecordServantsAttendance)
+    then,
+  ) = _CopyWithImpl_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance;
 
-  factory CopyWith_Input_ScopeGrantFilterServiceGender.stub(TRes res) =
-      _CopyWithStubImpl_Input_ScopeGrantFilterServiceGender;
+  factory CopyWith_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance;
 
   TRes call({
     bool? isNil,
@@ -2292,13 +1671,24 @@ abstract class CopyWith_Input_ScopeGrantFilterServiceGender<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_ScopeGrantFilterServiceGender<TRes>
-    implements CopyWith_Input_ScopeGrantFilterServiceGender<TRes> {
-  _CopyWithImpl_Input_ScopeGrantFilterServiceGender(this._instance, this._then);
+class _CopyWithImpl_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance<
+  TRes
+>
+    implements
+        CopyWith_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance<
+          TRes
+        > {
+  _CopyWithImpl_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance(
+    this._instance,
+    this._then,
+  );
 
-  final Input_ScopeGrantFilterServiceGender _instance;
+  final Input_ScopeGrantFilterServiceAllowRecordServantsAttendance _instance;
 
-  final TRes Function(Input_ScopeGrantFilterServiceGender) _then;
+  final TRes Function(
+    Input_ScopeGrantFilterServiceAllowRecordServantsAttendance,
+  )
+  _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -2314,7 +1704,7 @@ class _CopyWithImpl_Input_ScopeGrantFilterServiceGender<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_ScopeGrantFilterServiceGender._({
+    Input_ScopeGrantFilterServiceAllowRecordServantsAttendance._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as bool?),
@@ -2334,9 +1724,16 @@ class _CopyWithImpl_Input_ScopeGrantFilterServiceGender<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_ScopeGrantFilterServiceGender<TRes>
-    implements CopyWith_Input_ScopeGrantFilterServiceGender<TRes> {
-  _CopyWithStubImpl_Input_ScopeGrantFilterServiceGender(this._res);
+class _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance<
+  TRes
+>
+    implements
+        CopyWith_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance<
+          TRes
+        > {
+  _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowRecordServantsAttendance(
+    this._res,
+  );
 
   TRes _res;
 
@@ -2354,19 +1751,19 @@ class _CopyWithStubImpl_Input_ScopeGrantFilterServiceGender<TRes>
   }) => _res;
 }
 
-class Input_ScopeGrantFilterAdminOnService {
-  factory Input_ScopeGrantFilterAdminOnService({
+class Input_ScopeGrantFilterServiceAllowRecordAttendance {
+  factory Input_ScopeGrantFilterServiceAllowRecordAttendance({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => Input_ScopeGrantFilterAdminOnService._({
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => Input_ScopeGrantFilterServiceAllowRecordAttendance._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -2379,9 +1776,9 @@ class Input_ScopeGrantFilterAdminOnService {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ScopeGrantFilterAdminOnService._(this._$data);
+  Input_ScopeGrantFilterServiceAllowRecordAttendance._(this._$data);
 
-  factory Input_ScopeGrantFilterAdminOnService.fromJson(
+  factory Input_ScopeGrantFilterServiceAllowRecordAttendance.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
@@ -2391,66 +1788,66 @@ class Input_ScopeGrantFilterAdminOnService {
     }
     if (data.containsKey('eq')) {
       final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
+      result$data['eq'] = (l$eq as bool?);
     }
     if (data.containsKey('notEq')) {
       final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
+      result$data['notEq'] = (l$notEq as bool?);
     }
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String?))
+          ?.map((e) => (e as bool?))
           .toList();
     }
     if (data.containsKey('lessThan')) {
       final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
+      result$data['lessThan'] = (l$lessThan as bool?);
     }
     if (data.containsKey('greaterThan')) {
       final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
+      result$data['greaterThan'] = (l$greaterThan as bool?);
     }
     if (data.containsKey('lessThanOrEqual')) {
       final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
     }
     if (data.containsKey('greaterThanOrEqual')) {
       final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
     }
     if (data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
     }
     if (data.containsKey('isNotDistinctFrom')) {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
     }
-    return Input_ScopeGrantFilterAdminOnService._(result$data);
+    return Input_ScopeGrantFilterServiceAllowRecordAttendance._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   bool? get isNil => (_$data['isNil'] as bool?);
 
-  String? get eq => (_$data['eq'] as String?);
+  bool? get eq => (_$data['eq'] as bool?);
 
-  String? get notEq => (_$data['notEq'] as String?);
+  bool? get notEq => (_$data['notEq'] as bool?);
 
-  List<String?>? get $in => (_$data['in'] as List<String?>?);
+  List<bool?>? get $in => (_$data['in'] as List<bool?>?);
 
-  String? get lessThan => (_$data['lessThan'] as String?);
+  bool? get lessThan => (_$data['lessThan'] as bool?);
 
-  String? get greaterThan => (_$data['greaterThan'] as String?);
+  bool? get greaterThan => (_$data['greaterThan'] as bool?);
 
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
 
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
 
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
 
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -2497,17 +1894,785 @@ class Input_ScopeGrantFilterAdminOnService {
     return result$data;
   }
 
-  CopyWith_Input_ScopeGrantFilterAdminOnService<
-    Input_ScopeGrantFilterAdminOnService
+  CopyWith_Input_ScopeGrantFilterServiceAllowRecordAttendance<
+    Input_ScopeGrantFilterServiceAllowRecordAttendance
   >
-  get copyWith => CopyWith_Input_ScopeGrantFilterAdminOnService(this, (i) => i);
+  get copyWith => CopyWith_Input_ScopeGrantFilterServiceAllowRecordAttendance(
+    this,
+    (i) => i,
+  );
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ScopeGrantFilterAdminOnService ||
+    if (other is! Input_ScopeGrantFilterServiceAllowRecordAttendance ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_ScopeGrantFilterServiceAllowRecordAttendance<
+  TRes
+> {
+  factory CopyWith_Input_ScopeGrantFilterServiceAllowRecordAttendance(
+    Input_ScopeGrantFilterServiceAllowRecordAttendance instance,
+    TRes Function(Input_ScopeGrantFilterServiceAllowRecordAttendance) then,
+  ) = _CopyWithImpl_Input_ScopeGrantFilterServiceAllowRecordAttendance;
+
+  factory CopyWith_Input_ScopeGrantFilterServiceAllowRecordAttendance.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowRecordAttendance;
+
+  TRes call({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_ScopeGrantFilterServiceAllowRecordAttendance<TRes>
+    implements
+        CopyWith_Input_ScopeGrantFilterServiceAllowRecordAttendance<TRes> {
+  _CopyWithImpl_Input_ScopeGrantFilterServiceAllowRecordAttendance(
+    this._instance,
+    this._then,
+  );
+
+  final Input_ScopeGrantFilterServiceAllowRecordAttendance _instance;
+
+  final TRes Function(Input_ScopeGrantFilterServiceAllowRecordAttendance) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_ScopeGrantFilterServiceAllowRecordAttendance._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as bool?),
+      if (notEq != _undefined) 'notEq': (notEq as bool?),
+      if ($in != _undefined) 'in': ($in as List<bool?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as bool?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as bool?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowRecordAttendance<TRes>
+    implements
+        CopyWith_Input_ScopeGrantFilterServiceAllowRecordAttendance<TRes> {
+  _CopyWithStubImpl_Input_ScopeGrantFilterServiceAllowRecordAttendance(
+    this._res,
+  );
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_ScopeGrantFilterGroupAllowExport {
+  factory Input_ScopeGrantFilterGroupAllowExport({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => Input_ScopeGrantFilterGroupAllowExport._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_ScopeGrantFilterGroupAllowExport._(this._$data);
+
+  factory Input_ScopeGrantFilterGroupAllowExport.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as bool?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as bool?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as bool?))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as bool?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as bool?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
+    }
+    return Input_ScopeGrantFilterGroupAllowExport._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  bool? get eq => (_$data['eq'] as bool?);
+
+  bool? get notEq => (_$data['notEq'] as bool?);
+
+  List<bool?>? get $in => (_$data['in'] as List<bool?>?);
+
+  bool? get lessThan => (_$data['lessThan'] as bool?);
+
+  bool? get greaterThan => (_$data['greaterThan'] as bool?);
+
+  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
+
+  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
+
+  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
+
+  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_ScopeGrantFilterGroupAllowExport<
+    Input_ScopeGrantFilterGroupAllowExport
+  >
+  get copyWith =>
+      CopyWith_Input_ScopeGrantFilterGroupAllowExport(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_ScopeGrantFilterGroupAllowExport ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_ScopeGrantFilterGroupAllowExport<TRes> {
+  factory CopyWith_Input_ScopeGrantFilterGroupAllowExport(
+    Input_ScopeGrantFilterGroupAllowExport instance,
+    TRes Function(Input_ScopeGrantFilterGroupAllowExport) then,
+  ) = _CopyWithImpl_Input_ScopeGrantFilterGroupAllowExport;
+
+  factory CopyWith_Input_ScopeGrantFilterGroupAllowExport.stub(TRes res) =
+      _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowExport;
+
+  TRes call({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_ScopeGrantFilterGroupAllowExport<TRes>
+    implements CopyWith_Input_ScopeGrantFilterGroupAllowExport<TRes> {
+  _CopyWithImpl_Input_ScopeGrantFilterGroupAllowExport(
+    this._instance,
+    this._then,
+  );
+
+  final Input_ScopeGrantFilterGroupAllowExport _instance;
+
+  final TRes Function(Input_ScopeGrantFilterGroupAllowExport) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_ScopeGrantFilterGroupAllowExport._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as bool?),
+      if (notEq != _undefined) 'notEq': (notEq as bool?),
+      if ($in != _undefined) 'in': ($in as List<bool?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as bool?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as bool?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowExport<TRes>
+    implements CopyWith_Input_ScopeGrantFilterGroupAllowExport<TRes> {
+  _CopyWithStubImpl_Input_ScopeGrantFilterGroupAllowExport(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_ScopeGrantFilterServiceAllowExport {
+  factory Input_ScopeGrantFilterServiceAllowExport({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => Input_ScopeGrantFilterServiceAllowExport._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_ScopeGrantFilterServiceAllowExport._(this._$data);
+
+  factory Input_ScopeGrantFilterServiceAllowExport.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as bool?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as bool?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as bool?))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as bool?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as bool?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
+    }
+    return Input_ScopeGrantFilterServiceAllowExport._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  bool? get eq => (_$data['eq'] as bool?);
+
+  bool? get notEq => (_$data['notEq'] as bool?);
+
+  List<bool?>? get $in => (_$data['in'] as List<bool?>?);
+
+  bool? get lessThan => (_$data['lessThan'] as bool?);
+
+  bool? get greaterThan => (_$data['greaterThan'] as bool?);
+
+  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
+
+  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
+
+  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
+
+  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_ScopeGrantFilterServiceAllowExport<
+    Input_ScopeGrantFilterServiceAllowExport
+  >
+  get copyWith =>
+      CopyWith_Input_ScopeGrantFilterServiceAllowExport(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_ScopeGrantFilterServiceAllowExport ||
         runtimeType != other.runtimeType) {
       return false;
     }

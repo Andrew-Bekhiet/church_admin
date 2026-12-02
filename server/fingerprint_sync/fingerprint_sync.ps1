@@ -193,9 +193,9 @@ function Send-Punches($Config, $Secrets, $Transactions) {
         punches = $punches
     }
     $response = Invoke-JsonRequestBeforeRunDeadline 'POST' $Config.functionUrl @{ 'X-Fingerprint-Sync-Secret' = $Secrets.syncSecret } $body
-    if (-not $response.Ok) { throw "recordFingerprintPunches answered HTTP $($response.Status) to a batch of $($punches.Count): $($response.Error)" }
+    if (-not $response.Ok) { throw "The Ash endpoint POST /api/fingerprint/punches answered HTTP $($response.Status) to a batch of $($punches.Count): $($response.Error)" }
     foreach ($field in $ReportFields) {
-        if ($null -eq $response.Json.$field) { throw "recordFingerprintPunches answered without $field, so it may not have recorded the batch; deploy the current function" }
+        if ($null -eq $response.Json.$field) { throw "The Ash endpoint POST /api/fingerprint/punches answered without $field, so it may not have recorded the batch; deploy the current backend" }
     }
     return $response.Json
 }
@@ -229,9 +229,9 @@ function Invoke-PollAndCountWarnings($Config, $Secrets) {
         $counts = ($ReportFields | ForEach-Object { "$_=$($totals[$_])" }) -join ' '
         Write-Log 'INFO' "sent=$sent of $($unsent.Count) $counts cursor=$($cursor.highestSentId)"
         $warnings = @(
-            if ($totals.ignoredUnlinkedEmployeeCode -gt 0) { "$($totals.ignoredUnlinkedEmployeeCode) punches have a fingerprint ID linked to no person; the function's log names each one" }
-            if ($totals.ignoredMalformed -gt 0) { "$($totals.ignoredMalformed) punches were rejected by the function as malformed" }
-            if ($totals.ignoredTooOld -gt 0) { "$($totals.ignoredTooOld) punches were older than the function accepts" }
+            if ($totals.ignoredUnlinkedEmployeeCode -gt 0) { "$($totals.ignoredUnlinkedEmployeeCode) punches have a fingerprint ID linked to no person; the Ash server's log names each one" }
+            if ($totals.ignoredMalformed -gt 0) { "$($totals.ignoredMalformed) punches were rejected by the Ash endpoint as malformed" }
+            if ($totals.ignoredTooOld -gt 0) { "$($totals.ignoredTooOld) punches were older than the Ash endpoint accepts" }
             if ($totals.ignoredInFuture -gt 0) { "$($totals.ignoredInFuture) punches were in the future; check the BioTime server and device clocks" }
         )
         foreach ($warning in $warnings) { Write-Log 'WARN' $warning }
@@ -247,11 +247,11 @@ function Test-BiotimeAndFunctionAccess($Config, $Secrets) {
     # The function checks the secret before the body, so an empty object proves the secret without marking a sync.
     $response = Invoke-JsonRequestBeforeRunDeadline 'POST' $Config.functionUrl @{ 'X-Fingerprint-Sync-Secret' = $Secrets.syncSecret } @{}
     if ($response.Status -eq 400) {
-        Write-Log 'INFO' 'check: recordFingerprintPunches accepted the sync secret'
+        Write-Log 'INFO' 'check: the Ash endpoint accepted the sync secret'
         return $true
     }
-    if ($response.Status -eq 401) { Write-Log 'ERROR' 'check: recordFingerprintPunches rejected the sync secret' } else {
-        Write-Log 'ERROR' "check: recordFingerprintPunches answered HTTP $($response.Status), expected 400: $($response.Error)"
+    if ($response.Status -eq 401) { Write-Log 'ERROR' 'check: the Ash endpoint rejected the sync secret' } else {
+        Write-Log 'ERROR' "check: the Ash endpoint answered HTTP $($response.Status), expected 400: $($response.Error)"
     }
     return $false
 }

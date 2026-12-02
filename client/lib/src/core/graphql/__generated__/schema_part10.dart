@@ -1,14 +1,14 @@
 // Part 10 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_PersonFilterServingChurchName<TRes> {
-  factory CopyWith_Input_PersonFilterServingChurchName(
-    Input_PersonFilterServingChurchName instance,
-    TRes Function(Input_PersonFilterServingChurchName) then,
-  ) = _CopyWithImpl_Input_PersonFilterServingChurchName;
+abstract class CopyWith_Input_PersonFilterQualificationName<TRes> {
+  factory CopyWith_Input_PersonFilterQualificationName(
+    Input_PersonFilterQualificationName instance,
+    TRes Function(Input_PersonFilterQualificationName) then,
+  ) = _CopyWithImpl_Input_PersonFilterQualificationName;
 
-  factory CopyWith_Input_PersonFilterServingChurchName.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonFilterServingChurchName;
+  factory CopyWith_Input_PersonFilterQualificationName.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFilterQualificationName;
 
   TRes call({
     bool? isNil,
@@ -29,13 +29,13 @@ abstract class CopyWith_Input_PersonFilterServingChurchName<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_PersonFilterServingChurchName<TRes>
-    implements CopyWith_Input_PersonFilterServingChurchName<TRes> {
-  _CopyWithImpl_Input_PersonFilterServingChurchName(this._instance, this._then);
+class _CopyWithImpl_Input_PersonFilterQualificationName<TRes>
+    implements CopyWith_Input_PersonFilterQualificationName<TRes> {
+  _CopyWithImpl_Input_PersonFilterQualificationName(this._instance, this._then);
 
-  final Input_PersonFilterServingChurchName _instance;
+  final Input_PersonFilterQualificationName _instance;
 
-  final TRes Function(Input_PersonFilterServingChurchName) _then;
+  final TRes Function(Input_PersonFilterQualificationName) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -56,7 +56,7 @@ class _CopyWithImpl_Input_PersonFilterServingChurchName<TRes>
     Object? like = _undefined,
     Object? ilike = _undefined,
   }) => _then(
-    Input_PersonFilterServingChurchName._({
+    Input_PersonFilterQualificationName._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -83,9 +83,9 @@ class _CopyWithImpl_Input_PersonFilterServingChurchName<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_PersonFilterServingChurchName<TRes>
-    implements CopyWith_Input_PersonFilterServingChurchName<TRes> {
-  _CopyWithStubImpl_Input_PersonFilterServingChurchName(this._res);
+class _CopyWithStubImpl_Input_PersonFilterQualificationName<TRes>
+    implements CopyWith_Input_PersonFilterQualificationName<TRes> {
+  _CopyWithStubImpl_Input_PersonFilterQualificationName(this._res);
 
   TRes _res;
 
@@ -108,8 +108,8 @@ class _CopyWithStubImpl_Input_PersonFilterServingChurchName<TRes>
   }) => _res;
 }
 
-class Input_PersonFilterChurchName {
-  factory Input_PersonFilterChurchName({
+class Input_PersonFilterJobName {
+  factory Input_PersonFilterJobName({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -125,7 +125,7 @@ class Input_PersonFilterChurchName {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_PersonFilterChurchName._({
+  }) => Input_PersonFilterJobName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -143,9 +143,9 @@ class Input_PersonFilterChurchName {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_PersonFilterChurchName._(this._$data);
+  Input_PersonFilterJobName._(this._$data);
 
-  factory Input_PersonFilterChurchName.fromJson(Map<String, dynamic> data) {
+  factory Input_PersonFilterJobName.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -209,7 +209,7 @@ class Input_PersonFilterChurchName {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_PersonFilterChurchName._(result$data);
+    return Input_PersonFilterJobName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -309,15 +309,15 @@ class Input_PersonFilterChurchName {
     return result$data;
   }
 
-  CopyWith_Input_PersonFilterChurchName<Input_PersonFilterChurchName>
-  get copyWith => CopyWith_Input_PersonFilterChurchName(this, (i) => i);
+  CopyWith_Input_PersonFilterJobName<Input_PersonFilterJobName> get copyWith =>
+      CopyWith_Input_PersonFilterJobName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonFilterChurchName ||
+    if (other is! Input_PersonFilterJobName ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -507,14 +507,14 @@ class Input_PersonFilterChurchName {
   }
 }
 
-abstract class CopyWith_Input_PersonFilterChurchName<TRes> {
-  factory CopyWith_Input_PersonFilterChurchName(
-    Input_PersonFilterChurchName instance,
-    TRes Function(Input_PersonFilterChurchName) then,
-  ) = _CopyWithImpl_Input_PersonFilterChurchName;
+abstract class CopyWith_Input_PersonFilterJobName<TRes> {
+  factory CopyWith_Input_PersonFilterJobName(
+    Input_PersonFilterJobName instance,
+    TRes Function(Input_PersonFilterJobName) then,
+  ) = _CopyWithImpl_Input_PersonFilterJobName;
 
-  factory CopyWith_Input_PersonFilterChurchName.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonFilterChurchName;
+  factory CopyWith_Input_PersonFilterJobName.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFilterJobName;
 
   TRes call({
     bool? isNil,
@@ -535,13 +535,13 @@ abstract class CopyWith_Input_PersonFilterChurchName<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_PersonFilterChurchName<TRes>
-    implements CopyWith_Input_PersonFilterChurchName<TRes> {
-  _CopyWithImpl_Input_PersonFilterChurchName(this._instance, this._then);
+class _CopyWithImpl_Input_PersonFilterJobName<TRes>
+    implements CopyWith_Input_PersonFilterJobName<TRes> {
+  _CopyWithImpl_Input_PersonFilterJobName(this._instance, this._then);
 
-  final Input_PersonFilterChurchName _instance;
+  final Input_PersonFilterJobName _instance;
 
-  final TRes Function(Input_PersonFilterChurchName) _then;
+  final TRes Function(Input_PersonFilterJobName) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -562,7 +562,7 @@ class _CopyWithImpl_Input_PersonFilterChurchName<TRes>
     Object? like = _undefined,
     Object? ilike = _undefined,
   }) => _then(
-    Input_PersonFilterChurchName._({
+    Input_PersonFilterJobName._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -589,9 +589,9 @@ class _CopyWithImpl_Input_PersonFilterChurchName<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_PersonFilterChurchName<TRes>
-    implements CopyWith_Input_PersonFilterChurchName<TRes> {
-  _CopyWithStubImpl_Input_PersonFilterChurchName(this._res);
+class _CopyWithStubImpl_Input_PersonFilterJobName<TRes>
+    implements CopyWith_Input_PersonFilterJobName<TRes> {
+  _CopyWithStubImpl_Input_PersonFilterJobName(this._res);
 
   TRes _res;
 
@@ -614,8 +614,8 @@ class _CopyWithStubImpl_Input_PersonFilterChurchName<TRes>
   }) => _res;
 }
 
-class Input_PersonFilterStoreName {
-  factory Input_PersonFilterStoreName({
+class Input_PersonFilterFatherName {
+  factory Input_PersonFilterFatherName({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -631,7 +631,7 @@ class Input_PersonFilterStoreName {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_PersonFilterStoreName._({
+  }) => Input_PersonFilterFatherName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -649,9 +649,9 @@ class Input_PersonFilterStoreName {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_PersonFilterStoreName._(this._$data);
+  Input_PersonFilterFatherName._(this._$data);
 
-  factory Input_PersonFilterStoreName.fromJson(Map<String, dynamic> data) {
+  factory Input_PersonFilterFatherName.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -715,7 +715,7 @@ class Input_PersonFilterStoreName {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_PersonFilterStoreName._(result$data);
+    return Input_PersonFilterFatherName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -815,15 +815,15 @@ class Input_PersonFilterStoreName {
     return result$data;
   }
 
-  CopyWith_Input_PersonFilterStoreName<Input_PersonFilterStoreName>
-  get copyWith => CopyWith_Input_PersonFilterStoreName(this, (i) => i);
+  CopyWith_Input_PersonFilterFatherName<Input_PersonFilterFatherName>
+  get copyWith => CopyWith_Input_PersonFilterFatherName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonFilterStoreName ||
+    if (other is! Input_PersonFilterFatherName ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1013,14 +1013,14 @@ class Input_PersonFilterStoreName {
   }
 }
 
-abstract class CopyWith_Input_PersonFilterStoreName<TRes> {
-  factory CopyWith_Input_PersonFilterStoreName(
-    Input_PersonFilterStoreName instance,
-    TRes Function(Input_PersonFilterStoreName) then,
-  ) = _CopyWithImpl_Input_PersonFilterStoreName;
+abstract class CopyWith_Input_PersonFilterFatherName<TRes> {
+  factory CopyWith_Input_PersonFilterFatherName(
+    Input_PersonFilterFatherName instance,
+    TRes Function(Input_PersonFilterFatherName) then,
+  ) = _CopyWithImpl_Input_PersonFilterFatherName;
 
-  factory CopyWith_Input_PersonFilterStoreName.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonFilterStoreName;
+  factory CopyWith_Input_PersonFilterFatherName.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFilterFatherName;
 
   TRes call({
     bool? isNil,
@@ -1041,13 +1041,13 @@ abstract class CopyWith_Input_PersonFilterStoreName<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_PersonFilterStoreName<TRes>
-    implements CopyWith_Input_PersonFilterStoreName<TRes> {
-  _CopyWithImpl_Input_PersonFilterStoreName(this._instance, this._then);
+class _CopyWithImpl_Input_PersonFilterFatherName<TRes>
+    implements CopyWith_Input_PersonFilterFatherName<TRes> {
+  _CopyWithImpl_Input_PersonFilterFatherName(this._instance, this._then);
 
-  final Input_PersonFilterStoreName _instance;
+  final Input_PersonFilterFatherName _instance;
 
-  final TRes Function(Input_PersonFilterStoreName) _then;
+  final TRes Function(Input_PersonFilterFatherName) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1068,7 +1068,7 @@ class _CopyWithImpl_Input_PersonFilterStoreName<TRes>
     Object? like = _undefined,
     Object? ilike = _undefined,
   }) => _then(
-    Input_PersonFilterStoreName._({
+    Input_PersonFilterFatherName._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -1095,9 +1095,9 @@ class _CopyWithImpl_Input_PersonFilterStoreName<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_PersonFilterStoreName<TRes>
-    implements CopyWith_Input_PersonFilterStoreName<TRes> {
-  _CopyWithStubImpl_Input_PersonFilterStoreName(this._res);
+class _CopyWithStubImpl_Input_PersonFilterFatherName<TRes>
+    implements CopyWith_Input_PersonFilterFatherName<TRes> {
+  _CopyWithStubImpl_Input_PersonFilterFatherName(this._res);
 
   TRes _res;
 
@@ -1120,8 +1120,8 @@ class _CopyWithStubImpl_Input_PersonFilterStoreName<TRes>
   }) => _res;
 }
 
-class Input_PersonFilterUserName {
-  factory Input_PersonFilterUserName({
+class Input_PersonFilterSchoolName {
+  factory Input_PersonFilterSchoolName({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -1137,7 +1137,7 @@ class Input_PersonFilterUserName {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_PersonFilterUserName._({
+  }) => Input_PersonFilterSchoolName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1155,9 +1155,9 @@ class Input_PersonFilterUserName {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_PersonFilterUserName._(this._$data);
+  Input_PersonFilterSchoolName._(this._$data);
 
-  factory Input_PersonFilterUserName.fromJson(Map<String, dynamic> data) {
+  factory Input_PersonFilterSchoolName.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1221,7 +1221,7 @@ class Input_PersonFilterUserName {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_PersonFilterUserName._(result$data);
+    return Input_PersonFilterSchoolName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -1321,15 +1321,15 @@ class Input_PersonFilterUserName {
     return result$data;
   }
 
-  CopyWith_Input_PersonFilterUserName<Input_PersonFilterUserName>
-  get copyWith => CopyWith_Input_PersonFilterUserName(this, (i) => i);
+  CopyWith_Input_PersonFilterSchoolName<Input_PersonFilterSchoolName>
+  get copyWith => CopyWith_Input_PersonFilterSchoolName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonFilterUserName ||
+    if (other is! Input_PersonFilterSchoolName ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1519,14 +1519,14 @@ class Input_PersonFilterUserName {
   }
 }
 
-abstract class CopyWith_Input_PersonFilterUserName<TRes> {
-  factory CopyWith_Input_PersonFilterUserName(
-    Input_PersonFilterUserName instance,
-    TRes Function(Input_PersonFilterUserName) then,
-  ) = _CopyWithImpl_Input_PersonFilterUserName;
+abstract class CopyWith_Input_PersonFilterSchoolName<TRes> {
+  factory CopyWith_Input_PersonFilterSchoolName(
+    Input_PersonFilterSchoolName instance,
+    TRes Function(Input_PersonFilterSchoolName) then,
+  ) = _CopyWithImpl_Input_PersonFilterSchoolName;
 
-  factory CopyWith_Input_PersonFilterUserName.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonFilterUserName;
+  factory CopyWith_Input_PersonFilterSchoolName.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFilterSchoolName;
 
   TRes call({
     bool? isNil,
@@ -1547,13 +1547,13 @@ abstract class CopyWith_Input_PersonFilterUserName<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_PersonFilterUserName<TRes>
-    implements CopyWith_Input_PersonFilterUserName<TRes> {
-  _CopyWithImpl_Input_PersonFilterUserName(this._instance, this._then);
+class _CopyWithImpl_Input_PersonFilterSchoolName<TRes>
+    implements CopyWith_Input_PersonFilterSchoolName<TRes> {
+  _CopyWithImpl_Input_PersonFilterSchoolName(this._instance, this._then);
 
-  final Input_PersonFilterUserName _instance;
+  final Input_PersonFilterSchoolName _instance;
 
-  final TRes Function(Input_PersonFilterUserName) _then;
+  final TRes Function(Input_PersonFilterSchoolName) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1574,7 +1574,7 @@ class _CopyWithImpl_Input_PersonFilterUserName<TRes>
     Object? like = _undefined,
     Object? ilike = _undefined,
   }) => _then(
-    Input_PersonFilterUserName._({
+    Input_PersonFilterSchoolName._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -1601,9 +1601,9 @@ class _CopyWithImpl_Input_PersonFilterUserName<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_PersonFilterUserName<TRes>
-    implements CopyWith_Input_PersonFilterUserName<TRes> {
-  _CopyWithStubImpl_Input_PersonFilterUserName(this._res);
+class _CopyWithStubImpl_Input_PersonFilterSchoolName<TRes>
+    implements CopyWith_Input_PersonFilterSchoolName<TRes> {
+  _CopyWithStubImpl_Input_PersonFilterSchoolName(this._res);
 
   TRes _res;
 
@@ -1626,8 +1626,8 @@ class _CopyWithStubImpl_Input_PersonFilterUserName<TRes>
   }) => _res;
 }
 
-class Input_PersonFilterFamilyName {
-  factory Input_PersonFilterFamilyName({
+class Input_PersonFilterCollegeName {
+  factory Input_PersonFilterCollegeName({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -1643,7 +1643,7 @@ class Input_PersonFilterFamilyName {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_PersonFilterFamilyName._({
+  }) => Input_PersonFilterCollegeName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1661,9 +1661,9 @@ class Input_PersonFilterFamilyName {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_PersonFilterFamilyName._(this._$data);
+  Input_PersonFilterCollegeName._(this._$data);
 
-  factory Input_PersonFilterFamilyName.fromJson(Map<String, dynamic> data) {
+  factory Input_PersonFilterCollegeName.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1727,7 +1727,7 @@ class Input_PersonFilterFamilyName {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_PersonFilterFamilyName._(result$data);
+    return Input_PersonFilterCollegeName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -1827,15 +1827,15 @@ class Input_PersonFilterFamilyName {
     return result$data;
   }
 
-  CopyWith_Input_PersonFilterFamilyName<Input_PersonFilterFamilyName>
-  get copyWith => CopyWith_Input_PersonFilterFamilyName(this, (i) => i);
+  CopyWith_Input_PersonFilterCollegeName<Input_PersonFilterCollegeName>
+  get copyWith => CopyWith_Input_PersonFilterCollegeName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonFilterFamilyName ||
+    if (other is! Input_PersonFilterCollegeName ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -2025,14 +2025,14 @@ class Input_PersonFilterFamilyName {
   }
 }
 
-abstract class CopyWith_Input_PersonFilterFamilyName<TRes> {
-  factory CopyWith_Input_PersonFilterFamilyName(
-    Input_PersonFilterFamilyName instance,
-    TRes Function(Input_PersonFilterFamilyName) then,
-  ) = _CopyWithImpl_Input_PersonFilterFamilyName;
+abstract class CopyWith_Input_PersonFilterCollegeName<TRes> {
+  factory CopyWith_Input_PersonFilterCollegeName(
+    Input_PersonFilterCollegeName instance,
+    TRes Function(Input_PersonFilterCollegeName) then,
+  ) = _CopyWithImpl_Input_PersonFilterCollegeName;
 
-  factory CopyWith_Input_PersonFilterFamilyName.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonFilterFamilyName;
+  factory CopyWith_Input_PersonFilterCollegeName.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonFilterCollegeName;
 
   TRes call({
     bool? isNil,
@@ -2053,13 +2053,13 @@ abstract class CopyWith_Input_PersonFilterFamilyName<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_PersonFilterFamilyName<TRes>
-    implements CopyWith_Input_PersonFilterFamilyName<TRes> {
-  _CopyWithImpl_Input_PersonFilterFamilyName(this._instance, this._then);
+class _CopyWithImpl_Input_PersonFilterCollegeName<TRes>
+    implements CopyWith_Input_PersonFilterCollegeName<TRes> {
+  _CopyWithImpl_Input_PersonFilterCollegeName(this._instance, this._then);
 
-  final Input_PersonFilterFamilyName _instance;
+  final Input_PersonFilterCollegeName _instance;
 
-  final TRes Function(Input_PersonFilterFamilyName) _then;
+  final TRes Function(Input_PersonFilterCollegeName) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -2080,7 +2080,7 @@ class _CopyWithImpl_Input_PersonFilterFamilyName<TRes>
     Object? like = _undefined,
     Object? ilike = _undefined,
   }) => _then(
-    Input_PersonFilterFamilyName._({
+    Input_PersonFilterCollegeName._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -2107,9 +2107,9 @@ class _CopyWithImpl_Input_PersonFilterFamilyName<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_PersonFilterFamilyName<TRes>
-    implements CopyWith_Input_PersonFilterFamilyName<TRes> {
-  _CopyWithStubImpl_Input_PersonFilterFamilyName(this._res);
+class _CopyWithStubImpl_Input_PersonFilterCollegeName<TRes>
+    implements CopyWith_Input_PersonFilterCollegeName<TRes> {
+  _CopyWithStubImpl_Input_PersonFilterCollegeName(this._res);
 
   TRes _res;
 
@@ -2132,8 +2132,8 @@ class _CopyWithStubImpl_Input_PersonFilterFamilyName<TRes>
   }) => _res;
 }
 
-class Input_PersonFilterLastCallUserName {
-  factory Input_PersonFilterLastCallUserName({
+class Input_PersonFilterServingChurchName {
+  factory Input_PersonFilterServingChurchName({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -2149,7 +2149,7 @@ class Input_PersonFilterLastCallUserName {
     String? stringStartsWith,
     String? like,
     String? ilike,
-  }) => Input_PersonFilterLastCallUserName._({
+  }) => Input_PersonFilterServingChurchName._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -2167,9 +2167,9 @@ class Input_PersonFilterLastCallUserName {
     if (ilike != null) r'ilike': ilike,
   });
 
-  Input_PersonFilterLastCallUserName._(this._$data);
+  Input_PersonFilterServingChurchName._(this._$data);
 
-  factory Input_PersonFilterLastCallUserName.fromJson(
+  factory Input_PersonFilterServingChurchName.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
@@ -2235,7 +2235,7 @@ class Input_PersonFilterLastCallUserName {
       final l$ilike = data['ilike'];
       result$data['ilike'] = (l$ilike as String?);
     }
-    return Input_PersonFilterLastCallUserName._(result$data);
+    return Input_PersonFilterServingChurchName._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -2335,17 +2335,17 @@ class Input_PersonFilterLastCallUserName {
     return result$data;
   }
 
-  CopyWith_Input_PersonFilterLastCallUserName<
-    Input_PersonFilterLastCallUserName
+  CopyWith_Input_PersonFilterServingChurchName<
+    Input_PersonFilterServingChurchName
   >
-  get copyWith => CopyWith_Input_PersonFilterLastCallUserName(this, (i) => i);
+  get copyWith => CopyWith_Input_PersonFilterServingChurchName(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_PersonFilterLastCallUserName ||
+    if (other is! Input_PersonFilterServingChurchName ||
         runtimeType != other.runtimeType) {
       return false;
     }

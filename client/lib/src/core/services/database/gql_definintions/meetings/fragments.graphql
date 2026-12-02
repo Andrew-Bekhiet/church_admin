@@ -5,6 +5,7 @@ fragment Meeting on Meeting {
   color
   isArchived
   showKodasCheckbox
+  autoAttendanceWeekday
   serviceId
   serviceGender
   serviceStudyYear

@@ -101,7 +101,27 @@ void main() {
         PersonFingerprintIdTileKeys.addedByAndDateFor(newFingerprintId.id),
       ),
     );
-    expect(addedByAndDate.data, contains(newFingerprintId.addedBy.name));
+    expect(addedByAndDate.data, contains(newFingerprintId.addedBy!.name));
+  });
+
+  testWidgets('a fingerprint number whose adder the user may not see shows '
+      'only the day it was added', (tester) async {
+    final byUnknownAdder = PersonFingerprintId(
+      id: newFingerprintId.id,
+      employeeCode: newFingerprintId.employeeCode,
+      addedAt: newFingerprintId.addedAt,
+    );
+    await pumpSheetShowing(tester, Stream.value([byUnknownAdder]));
+
+    final addedOn = tester.widget<Text>(
+      find.byKey(
+        PersonFingerprintIdTileKeys.addedByAndDateFor(byUnknownAdder.id),
+      ),
+    );
+    expect(
+      addedOn.data,
+      DateFormat.yMd('ar-EG').format(byUnknownAdder.addedAt),
+    );
   });
 
   testWidgets('a fingerprint number shows the day it was added', (

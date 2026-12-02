@@ -22,6 +22,7 @@ defmodule ChurchAdmin.Equivalence.Roots do
   alias ChurchAdmin.Attendance.{AttendanceRecord, Meeting, MeetingDay, RosterEntry}
   alias ChurchAdmin.Catalog
   alias ChurchAdmin.DataQuality.{DataCheck, Override}
+  alias ChurchAdmin.Operations.FingerprintSyncStatus
   alias ChurchAdmin.Organization.{Class, Group, Service}
 
   alias ChurchAdmin.People.{
@@ -32,6 +33,7 @@ defmodule ChurchAdmin.Equivalence.Roots do
     GroupMembership,
     MainContact,
     Person,
+    PersonFingerprintId,
     PersonHobby,
     PersonTag,
     ResolvedContact,
@@ -262,6 +264,18 @@ defmodule ChurchAdmin.Equivalence.Roots do
         key: [{"familyId", :family_id}]
       },
       %{name: "meetings", hasura: "historyMeetings", resource: Meeting, key: [{"id", :id}]},
+      %{
+        name: "personFingerprintIds",
+        hasura: "personsFingerprintIds",
+        resource: PersonFingerprintId,
+        key: [{"id", :id}]
+      },
+      %{
+        name: "fingerprintSyncStatuses",
+        hasura: "operationsFingerprintSyncStatus",
+        resource: FingerprintSyncStatus,
+        key: [{"lastSyncedAt", :last_synced_at}]
+      },
       %{
         name: "attendanceRecords",
         hasura: "historyAttendanceHistory",
