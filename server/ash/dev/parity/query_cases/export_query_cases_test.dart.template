@@ -66,8 +66,19 @@ void main() {
     ];
     final out = File(Platform.environment['PARITY_CASES_OUT']!);
     final lines = <String>[];
+    final timesSeen = <String, int>{};
 
     for (final queryCase in cases) {
+      final seen = timesSeen.update(
+        queryCase.description,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+      // Two picker paths can print the same description; both clients
+      // enumerate in the same order, so the suffix pairs them up.
+      final description = seen == 1
+          ? queryCase.description
+          : '${queryCase.description} #$seen';
       final query = queryCase.query.withEnabledFields();
       final where = [
         Filter(const DotField(), query.logicalOperator, query.filters),
@@ -75,7 +86,7 @@ void main() {
       try {
         lines.add(
           jsonEncode({
-            'description': queryCase.description,
+            'description': description,
             'type': query.queryableType.name,
             'filtered': query.filters.isNotEmpty,
             'translation': _translate(where, query.orderBy),
@@ -84,7 +95,7 @@ void main() {
       } on Object catch (error) {
         lines.add(
           jsonEncode({
-            'description': queryCase.description,
+            'description': description,
             'type': query.queryableType.name,
             'untranslatable': '$error',
           }),

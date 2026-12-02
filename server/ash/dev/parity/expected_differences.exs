@@ -460,5 +460,13 @@
     reason:
       "Master's Hasura has no persons lastAttendance or areas lastVisit relationship; master's own matrix skips these (AdvancedQueryKnownBackendGaps on a46870a66).",
     issue: "ENG-292"
+  },
+  %{
+    rule: "query",
+    kind: "failed_on_ash",
+    subject: ["Person lastAttendance.user *", "Person order by lastAttendance.user"],
+    reason:
+      "Persons have no latestAttendedAt relationship on the branch yet; the branch's matrix lists it as a known backend gap.",
+    issue: "ENG-292"
   }
 ]

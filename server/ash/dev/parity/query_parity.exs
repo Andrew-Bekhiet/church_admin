@@ -47,6 +47,10 @@ defmodule ChurchAdmin.Parity.QueryParity do
 
   @keys %{"User" => {"uid", "id"}, "StudyYear" => {"order", "id"}}
 
+  # Just above the seed run's share (716 of 1924) while sample values come
+  # from the Patrol matrix; lower it as cases draw values from the snapshot.
+  @max_vacuous_share 0.4
+
   def run(argv) do
     {opts, _rest} =
       OptionParser.parse!(argv,
@@ -132,11 +136,16 @@ defmodule ChurchAdmin.Parity.QueryParity do
       |> Enum.map(fn {:ok, result} -> result end)
 
     vacuous = Enum.count(results, &(elem(&1, 0) == :vacuous))
-    differences = one_sided ++ Enum.flat_map(results, &elem(&1, 1))
+    proven = Enum.count(results, &(elem(&1, 0) == :ran))
+
+    differences =
+      one_sided ++
+        Enum.flat_map(results, &elem(&1, 1)) ++ vacuous_share_difference(vacuous, length(shared))
 
     IO.puts(
-      "#{length(shared)} cases run on both twins as #{uid} " <>
-        "(#{vacuous} vacuous: fewer than 3 rows, so fewer than 3 pages), " <>
+      "#{length(shared)} cases run on both twins as #{uid}: #{proven} spanning at least " <>
+        "three pages, #{vacuous} vacuous (fewer than three rows; not counted as passes, " <>
+        "at most #{round(@max_vacuous_share * 100)}% allowed); " <>
         "#{length(one_sided)} offered by one client only"
     )
 
@@ -249,6 +258,21 @@ defmodule ChurchAdmin.Parity.QueryParity do
       else: value
   end
 
+  defp vacuous_share_difference(_vacuous, 0), do: []
+
+  defp vacuous_share_difference(vacuous, total) when vacuous / total <= @max_vacuous_share,
+    do: []
+
+  defp vacuous_share_difference(vacuous, total),
+    do: [
+      %Difference{
+        rule: "query",
+        subject: "all cases",
+        kind: "too_many_vacuous_cases",
+        detail: "#{vacuous} of #{total} cases have fewer than three rows"
+      }
+    ]
+
   defp one_side(entry, kind),
     do: %Difference{
       rule: "query",
@@ -270,11 +294,19 @@ defmodule ChurchAdmin.Parity.QueryParity do
     ]
 
   defp read_cases(path) do
-    path
-    |> File.stream!()
-    |> Stream.map(&Jason.decode!/1)
-    |> Stream.reject(&(Map.has_key?(&1, "unbuildable") or Map.has_key?(&1, "untranslatable")))
-    |> Map.new(&{&1["description"], &1})
+    cases =
+      path
+      |> File.stream!()
+      |> Enum.map(&Jason.decode!/1)
+      |> Enum.reject(&(Map.has_key?(&1, "unbuildable") or Map.has_key?(&1, "untranslatable")))
+
+    duplicates =
+      cases |> Enum.frequencies_by(& &1["description"]) |> Enum.filter(&(elem(&1, 1) > 1))
+
+    if duplicates != [],
+      do: raise("#{path} repeats case descriptions: #{inspect(Enum.map(duplicates, &elem(&1, 0)))}")
+
+    Map.new(cases, &{&1["description"], &1})
   end
 
   defp default_uid do
@@ -310,7 +342,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
                  nil,
                  0
                ),
-             page_size = max(div(length(all), 3), 1),
+             page_size = min(max(div(length(all), 3), 1), max_page_size(type)),
              {:ok, hasura_pages} <-
                hasura_pages(
                  hasura,
@@ -325,12 +357,39 @@ defmodule ChurchAdmin.Parity.QueryParity do
           verdict = if length(all) < 3, do: :vacuous, else: :ran
           {verdict, page_differences(master_case, hasura_pages, ash_pages)}
         else
-          {:error, side, message} ->
+          {:error, :hasura, message} ->
+            ash_outcome = ash_pages(actor, ash_types, ash_root, branch_case, max_page_size(type))
+
             {:ran,
-             difference(master_case, "failed_on_#{side}", type, String.slice(message, 0, 500))}
+             difference(master_case, "failed_on_hasura", type, String.slice(message, 0, 500)) ++
+               ash_failure(master_case, type, ash_outcome)}
+
+          {:error, :ash, message} ->
+            {:ran, difference(master_case, "failed_on_ash", type, String.slice(message, 0, 500))}
         end
     end
   end
+
+  defp ash_failure(_entry, _type, {:ok, _pages}), do: []
+
+  defp ash_failure(entry, type, {:error, :ash, message}),
+    do: difference(entry, "failed_on_ash", type, String.slice(message, 0, 500))
+
+  defp max_page_size(type) do
+    graphql_type = type |> Macro.underscore() |> String.to_existing_atom()
+
+    :church_admin
+    |> Application.fetch_env!(:ash_domains)
+    |> Enum.flat_map(&Ash.Domain.Info.resources/1)
+    |> Enum.find(&(AshGraphql.Resource.Info.type(&1) == graphql_type))
+    |> case do
+      nil -> 1000
+      resource -> resource |> Ash.Resource.Info.primary_action!(:read) |> page_limit()
+    end
+  end
+
+  defp page_limit(%{pagination: %{max_page_size: size}}) when is_integer(size), do: size
+  defp page_limit(_action), do: 1000
 
   defp page_differences(entry, hasura_pages, ash_pages) do
     hasura_ids = List.flatten(hasura_pages)
