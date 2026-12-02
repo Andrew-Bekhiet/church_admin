@@ -75,6 +75,9 @@ export default defineRailway((ctx) => {
       SCREEN_CAPTURE_NOTIFY_URL:
         "https://europe-west6-${{shared.FIREBASE_PROJECT_ID}}.cloudfunctions.net/notifyScreenCaptureAttempt",
       SCREEN_CAPTURE_WEBHOOK_SECRET: preserve(),
+      KHEN_ETFI_SYNC_URL:
+        "https://europe-west6-${{shared.FIREBASE_PROJECT_ID}}.cloudfunctions.net/syncToKhenEtfi",
+      KHEN_ETFI_SYNC_WEBHOOK_SECRET: preserve(),
     },
   });
 
