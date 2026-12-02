@@ -203,6 +203,22 @@ describe("coreEvents for person.update_requested", () => {
     ]);
   });
 
+  it("makes another of the family's father numbers its father number, and applies the rest", async () => {
+    const childId = await seedPersonInFamily({ personTypeName: "ابن" });
+    const familyId = (await personRowOf(childId)).family_id as string;
+    await seedFamilyContact(familyId, "أب", OLD_PHONE);
+    await seedFamilyContact(familyId, "أب", OTHER_PHONE);
+    const name = `name ${randomUUID()}`;
+
+    const status = await postSignedCoreEvent(updateEventOf(childId, { name, father_phone: OTHER_PHONE }));
+
+    assert.equal(status, 200);
+    assert.equal((await personRowOf(childId)).name, name);
+    assert.deepEqual(await unclaimedFamilyContactsOf(familyId, "أب"), [
+      { phone: OTHER_PHONE, isMainPhone: true },
+    ]);
+  });
+
   it("adds the mother's number to a family that had none", async () => {
     const childId = await seedPersonInFamily({ personTypeName: "ابن" });
     const familyId = (await personRowOf(childId)).family_id as string;
