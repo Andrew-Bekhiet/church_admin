@@ -59,7 +59,8 @@ keep_snapshot_template() {
 }
 
 ash() {
-  (cd "$app_dir" && MIX_ENV=dev DB_PORT="$PARITY_TWIN_B_DB_PORT" DB_PASSWORD="$PARITY_DB_PASSWORD" "$@")
+  (cd "$app_dir" && MIX_ENV=dev DB_HOST=127.0.0.1 DB_NAME=church_admin DB_USER=postgres \
+    DB_PORT="$PARITY_TWIN_B_DB_PORT" DB_PASSWORD="$PARITY_DB_PASSWORD" "$@")
 }
 
 case "${1:-}" in
