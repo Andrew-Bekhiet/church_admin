@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { after, afterEach, before, describe, it, mock } from "node:test";
 import { ensureStudyYearsAndPersonTypesExist, runSql, softDeletePerson } from "../support/local_hasura";
 import {
-  khenEtfiAccount,
+  khenEtfiBot,
   recordSacramentDay,
   seedPersonInFamily,
   seedUserAccount,
@@ -18,12 +18,12 @@ import {
 
 describe("coreEvents for sacrament.recorded", () => {
   let restoreSecret: () => void;
-  let accountUid: string;
+  let botUid: string;
 
   before(async () => {
     restoreSecret = configureCoreEventsSecret();
     await ensureStudyYearsAndPersonTypesExist();
-    accountUid = (await khenEtfiAccount()).uid;
+    botUid = (await khenEtfiBot()).uid;
   });
 
   after(() => restoreSecret());
@@ -34,7 +34,7 @@ describe("coreEvents for sacrament.recorded", () => {
     return coreEventOf("sacrament.recorded", { person_ref: personRef, kind, date });
   }
 
-  it("adds a confession to the person's history, recorded by the Khen Etfi account", async () => {
+  it("adds a confession to the person's history, recorded by the Khen Etfi bot", async () => {
     const personId = await seedPersonInFamily();
     const event = sacramentEventOf(personId, "confession", "2026-11-20");
 
@@ -42,7 +42,7 @@ describe("coreEvents for sacrament.recorded", () => {
 
     assert.equal(status, 200);
     assert.deepEqual(await sacramentDaysOf("history.confession_history", personId), [
-      { day: "2026-11-20", recordedBy: accountUid },
+      { day: "2026-11-20", recordedBy: botUid },
     ]);
     assert.equal((await storedCoreEventOf(event.id))?.applied, true);
   });
@@ -53,7 +53,7 @@ describe("coreEvents for sacrament.recorded", () => {
     await postSignedCoreEvent(sacramentEventOf(personId, "communion", "2026-11-22"));
 
     assert.deepEqual(await sacramentDaysOf("history.kodas_history", personId), [
-      { day: "2026-11-22", recordedBy: accountUid },
+      { day: "2026-11-22", recordedBy: botUid },
     ]);
     assert.deepEqual(await sacramentDaysOf("history.confession_history", personId), []);
   });

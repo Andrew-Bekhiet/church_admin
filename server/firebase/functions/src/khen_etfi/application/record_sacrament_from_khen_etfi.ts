@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 import { z } from "zod";
 import { isPersonStillHeld } from "../data/is_person_still_held";
-import { khenEtfiAccountUid } from "../data/khen_etfi_account";
+import { khenEtfiBotUid } from "../data/khen_etfi_bot";
 import { recordCoreEventWithChangesUnlessRecorded } from "../data/khen_etfi_core_events_inbox";
 import { CoreEvent, CoreEventOutcome } from "../domain/core_event";
 import { KhenEtfiSacramentKind } from "../domain/khen_etfi_sacrament";
@@ -64,7 +64,7 @@ export async function recordSacramentFromKhenEtfi(
       sacrament: {
         dayId: date,
         personId: personRef,
-        recordedBy: await khenEtfiAccountUid(),
+        recordedBy: await khenEtfiBotUid(),
       },
     },
   });

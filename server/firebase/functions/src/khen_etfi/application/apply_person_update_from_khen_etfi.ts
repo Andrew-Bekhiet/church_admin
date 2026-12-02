@@ -2,7 +2,7 @@ import { DateTime } from "luxon";
 import { humanUserUidOfAuthId } from "../data/human_user_uid_of_auth_id";
 import { isPersonStillHeld } from "../data/is_person_still_held";
 import { isStudyYearDefined } from "../data/is_study_year_defined";
-import { khenEtfiAccountUid } from "../data/khen_etfi_account";
+import { khenEtfiBotUid } from "../data/khen_etfi_bot";
 import { recordCoreEventWithChangesUnlessRecorded } from "../data/khen_etfi_core_events_inbox";
 import { loadPersonToUpdateFromKhenEtfi } from "../data/load_person_to_update_from_khen_etfi";
 import { CoreEvent, CoreEventOutcome } from "../domain/core_event";
@@ -51,7 +51,7 @@ export async function applyPersonUpdateFromKhenEtfi(
 async function editorUidOf(approvedBy: string | null | undefined): Promise<string> {
   const approvingServantUid = approvedBy ? await humanUserUidOfAuthId(approvedBy) : null;
 
-  return approvingServantUid ?? await khenEtfiAccountUid();
+  return approvingServantUid ?? await khenEtfiBotUid();
 }
 
 function mutationPartsOf(personId: string, toWrite: PersonChangesToWrite) {

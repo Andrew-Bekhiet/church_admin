@@ -3,7 +3,7 @@ import {
   SendPushMessages,
   sendPushToTargetsAndPruneUnregistered,
 } from "../../push/send_push_to_targets_and_prune_unregistered";
-import { khenEtfiAccountUid } from "../data/khen_etfi_account";
+import { khenEtfiBotUid } from "../data/khen_etfi_bot";
 import {
   isCoreEventApplied,
   markCoreEventAppliedUnlessApplied,
@@ -22,7 +22,7 @@ export async function deliverRecordedKhenEtfiPush(
   if (inboxRow.type !== PUSH_SEND_TYPE || await isCoreEventApplied(eventId)) return;
 
   const push = pushRequested.parse(inboxRow.data);
-  const senderUid = await khenEtfiAccountUid();
+  const senderUid = await khenEtfiBotUid();
   const { targetCount, deliveryErrors } = await sendPushToTargetsAndPruneUnregistered({
     targets: await pushTargetsOfKhenEtfiRecipients(push.recipients),
     buildPayload: () => khenEtfiPushPayloadOf(push, senderUid),

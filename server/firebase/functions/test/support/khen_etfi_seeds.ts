@@ -78,7 +78,7 @@ export async function seedMaintenanceBotUser(): Promise<SeededUser> {
   return { uid, authId: "non-human:maintenance_bot" };
 }
 
-export async function khenEtfiAccount(): Promise<SeededUser> {
+export async function khenEtfiBot(): Promise<SeededUser> {
   const [[uid, authId]] = await runSql(
     "select uid, auth_id from auth.users_data where user_type = 'khen_etfi_bot';",
   );
