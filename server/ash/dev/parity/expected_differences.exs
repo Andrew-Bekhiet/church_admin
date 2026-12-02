@@ -420,7 +420,7 @@
     subject: "deleteClass",
     kind: ["outcome_differs", "row_only_in_hasura"],
     reason:
-      "Hasura let bare deleteData or writeAllData delete any class; the fixed rule needs approval, deleteData and edit on the class's service (decision 107).",
+      "Hasura let deleteData, writeAllData or an edit grant on the class's service each delete a class on its own, approval aside; the fixed rule needs approval, deleteData and edit on the class's service (decision 107).",
     issue: "ENG-266"
   },
   %{
