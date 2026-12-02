@@ -78,8 +78,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
     {master, master_untranslatable} = read_cases(Path.join(cases_dir, "query-cases-master.jsonl"))
     {branch, branch_untranslatable} = read_cases(Path.join(cases_dir, "query-cases-branch.jsonl"))
 
-    selected? = &QueryCase.selected?(requested, &1)
     branch_offered = Map.merge(branch, branch_untranslatable)
+    selected? = &QueryCase.master_selected?(requested, &1, branch_offered)
     branch_description = &QueryCase.paired_branch_description(&1, branch_offered)
     master_descriptions = master |> Map.merge(master_untranslatable) |> Map.keys()
 

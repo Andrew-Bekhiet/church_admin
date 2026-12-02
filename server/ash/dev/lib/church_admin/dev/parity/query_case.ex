@@ -45,6 +45,16 @@ defmodule ChurchAdmin.Dev.Parity.QueryCase do
     do: requested == [] or Enum.any?(requested, &String.contains?(description, &1))
 
   @doc """
+  Whether a `--case` selection picks a master case: through its own
+  description or the description of the branch case paired with it.
+  """
+  @spec master_selected?([String.t()], String.t(), %{String.t() => term()}) :: boolean()
+  def master_selected?(requested, description, branch_cases) do
+    selected?(requested, description) or
+      selected?(requested, paired_branch_description(description, branch_cases))
+  end
+
+  @doc """
   Whether a `--case` selection picks a branch case: through its own
   description or the description of a master case paired with it.
   """
