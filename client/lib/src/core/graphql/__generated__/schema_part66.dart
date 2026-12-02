@@ -1,57 +1,455 @@
 // Part 66 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_EditFilterInput<TRes> {
-  factory CopyWith_Input_EditFilterInput(
-    Input_EditFilterInput instance,
-    TRes Function(Input_EditFilterInput) then,
-  ) = _CopyWithImpl_Input_EditFilterInput;
+abstract class CopyWith_Input_LatestCallFilterPersonId<TRes> {
+  factory CopyWith_Input_LatestCallFilterPersonId(
+    Input_LatestCallFilterPersonId instance,
+    TRes Function(Input_LatestCallFilterPersonId) then,
+  ) = _CopyWithImpl_Input_LatestCallFilterPersonId;
 
-  factory CopyWith_Input_EditFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_EditFilterInput;
+  factory CopyWith_Input_LatestCallFilterPersonId.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestCallFilterPersonId;
 
   TRes call({
-    List<Input_EditFilterInput>? and,
-    List<Input_EditFilterInput>? or,
-    List<Input_EditFilterInput>? not,
-    Input_EditFilterTable? table,
-    Input_EditFilterRecordId? recordId,
-    Input_EditFilterTime? time,
-    Input_EditFilterRecordedBy? recordedBy,
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_LatestCallFilterPersonId<TRes>
+    implements CopyWith_Input_LatestCallFilterPersonId<TRes> {
+  _CopyWithImpl_Input_LatestCallFilterPersonId(this._instance, this._then);
+
+  final Input_LatestCallFilterPersonId _instance;
+
+  final TRes Function(Input_LatestCallFilterPersonId) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_LatestCallFilterPersonId._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_LatestCallFilterPersonId<TRes>
+    implements CopyWith_Input_LatestCallFilterPersonId<TRes> {
+  _CopyWithStubImpl_Input_LatestCallFilterPersonId(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_LatestCallFilterInput {
+  factory Input_LatestCallFilterInput({
+    List<Input_LatestCallFilterInput>? and,
+    List<Input_LatestCallFilterInput>? or,
+    List<Input_LatestCallFilterInput>? not,
+    Input_LatestCallFilterPersonId? personId,
+    Input_LatestCallFilterTime? time,
+    Input_LatestCallFilterRecordedBy? recordedBy,
+    Input_PersonFilterInput? person,
+    Input_UserFilterInput? user,
+  }) => Input_LatestCallFilterInput._({
+    if (and != null) r'and': and,
+    if (or != null) r'or': or,
+    if (not != null) r'not': not,
+    if (personId != null) r'personId': personId,
+    if (time != null) r'time': time,
+    if (recordedBy != null) r'recordedBy': recordedBy,
+    if (person != null) r'person': person,
+    if (user != null) r'user': user,
+  });
+
+  Input_LatestCallFilterInput._(this._$data);
+
+  factory Input_LatestCallFilterInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('and')) {
+      final l$and = data['and'];
+      result$data['and'] = (l$and as List<dynamic>?)
+          ?.map(
+            (e) => Input_LatestCallFilterInput.fromJson(
+              (e as Map<String, dynamic>),
+            ),
+          )
+          .toList();
+    }
+    if (data.containsKey('or')) {
+      final l$or = data['or'];
+      result$data['or'] = (l$or as List<dynamic>?)
+          ?.map(
+            (e) => Input_LatestCallFilterInput.fromJson(
+              (e as Map<String, dynamic>),
+            ),
+          )
+          .toList();
+    }
+    if (data.containsKey('not')) {
+      final l$not = data['not'];
+      result$data['not'] = (l$not as List<dynamic>?)
+          ?.map(
+            (e) => Input_LatestCallFilterInput.fromJson(
+              (e as Map<String, dynamic>),
+            ),
+          )
+          .toList();
+    }
+    if (data.containsKey('personId')) {
+      final l$personId = data['personId'];
+      result$data['personId'] = l$personId == null
+          ? null
+          : Input_LatestCallFilterPersonId.fromJson(
+              (l$personId as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('time')) {
+      final l$time = data['time'];
+      result$data['time'] = l$time == null
+          ? null
+          : Input_LatestCallFilterTime.fromJson(
+              (l$time as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('recordedBy')) {
+      final l$recordedBy = data['recordedBy'];
+      result$data['recordedBy'] = l$recordedBy == null
+          ? null
+          : Input_LatestCallFilterRecordedBy.fromJson(
+              (l$recordedBy as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('person')) {
+      final l$person = data['person'];
+      result$data['person'] = l$person == null
+          ? null
+          : Input_PersonFilterInput.fromJson(
+              (l$person as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('user')) {
+      final l$user = data['user'];
+      result$data['user'] = l$user == null
+          ? null
+          : Input_UserFilterInput.fromJson((l$user as Map<String, dynamic>));
+    }
+    return Input_LatestCallFilterInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  List<Input_LatestCallFilterInput>? get and =>
+      (_$data['and'] as List<Input_LatestCallFilterInput>?);
+
+  List<Input_LatestCallFilterInput>? get or =>
+      (_$data['or'] as List<Input_LatestCallFilterInput>?);
+
+  List<Input_LatestCallFilterInput>? get not =>
+      (_$data['not'] as List<Input_LatestCallFilterInput>?);
+
+  Input_LatestCallFilterPersonId? get personId =>
+      (_$data['personId'] as Input_LatestCallFilterPersonId?);
+
+  Input_LatestCallFilterTime? get time =>
+      (_$data['time'] as Input_LatestCallFilterTime?);
+
+  Input_LatestCallFilterRecordedBy? get recordedBy =>
+      (_$data['recordedBy'] as Input_LatestCallFilterRecordedBy?);
+
+  Input_PersonFilterInput? get person =>
+      (_$data['person'] as Input_PersonFilterInput?);
+
+  Input_UserFilterInput? get user => (_$data['user'] as Input_UserFilterInput?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('and')) {
+      final l$and = and;
+      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('or')) {
+      final l$or = or;
+      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('not')) {
+      final l$not = not;
+      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('personId')) {
+      final l$personId = personId;
+      result$data['personId'] = l$personId?.toJson();
+    }
+    if (_$data.containsKey('time')) {
+      final l$time = time;
+      result$data['time'] = l$time?.toJson();
+    }
+    if (_$data.containsKey('recordedBy')) {
+      final l$recordedBy = recordedBy;
+      result$data['recordedBy'] = l$recordedBy?.toJson();
+    }
+    if (_$data.containsKey('person')) {
+      final l$person = person;
+      result$data['person'] = l$person?.toJson();
+    }
+    if (_$data.containsKey('user')) {
+      final l$user = user;
+      result$data['user'] = l$user?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_LatestCallFilterInput<Input_LatestCallFilterInput>
+  get copyWith => CopyWith_Input_LatestCallFilterInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_LatestCallFilterInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$and = and;
+    final lOther$and = other.and;
+    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
+      return false;
+    }
+    if (l$and != null && lOther$and != null) {
+      if (l$and.length != lOther$and.length) {
+        return false;
+      }
+      for (int i = 0; i < l$and.length; i++) {
+        final l$and$entry = l$and[i];
+        final lOther$and$entry = lOther$and[i];
+        if (l$and$entry != lOther$and$entry) {
+          return false;
+        }
+      }
+    } else if (l$and != lOther$and) {
+      return false;
+    }
+    final l$or = or;
+    final lOther$or = other.or;
+    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
+      return false;
+    }
+    if (l$or != null && lOther$or != null) {
+      if (l$or.length != lOther$or.length) {
+        return false;
+      }
+      for (int i = 0; i < l$or.length; i++) {
+        final l$or$entry = l$or[i];
+        final lOther$or$entry = lOther$or[i];
+        if (l$or$entry != lOther$or$entry) {
+          return false;
+        }
+      }
+    } else if (l$or != lOther$or) {
+      return false;
+    }
+    final l$not = not;
+    final lOther$not = other.not;
+    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
+      return false;
+    }
+    if (l$not != null && lOther$not != null) {
+      if (l$not.length != lOther$not.length) {
+        return false;
+      }
+      for (int i = 0; i < l$not.length; i++) {
+        final l$not$entry = l$not[i];
+        final lOther$not$entry = lOther$not[i];
+        if (l$not$entry != lOther$not$entry) {
+          return false;
+        }
+      }
+    } else if (l$not != lOther$not) {
+      return false;
+    }
+    final l$personId = personId;
+    final lOther$personId = other.personId;
+    if (_$data.containsKey('personId') !=
+        other._$data.containsKey('personId')) {
+      return false;
+    }
+    if (l$personId != lOther$personId) {
+      return false;
+    }
+    final l$time = time;
+    final lOther$time = other.time;
+    if (_$data.containsKey('time') != other._$data.containsKey('time')) {
+      return false;
+    }
+    if (l$time != lOther$time) {
+      return false;
+    }
+    final l$recordedBy = recordedBy;
+    final lOther$recordedBy = other.recordedBy;
+    if (_$data.containsKey('recordedBy') !=
+        other._$data.containsKey('recordedBy')) {
+      return false;
+    }
+    if (l$recordedBy != lOther$recordedBy) {
+      return false;
+    }
+    final l$person = person;
+    final lOther$person = other.person;
+    if (_$data.containsKey('person') != other._$data.containsKey('person')) {
+      return false;
+    }
+    if (l$person != lOther$person) {
+      return false;
+    }
+    final l$user = user;
+    final lOther$user = other.user;
+    if (_$data.containsKey('user') != other._$data.containsKey('user')) {
+      return false;
+    }
+    if (l$user != lOther$user) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$and = and;
+    final l$or = or;
+    final l$not = not;
+    final l$personId = personId;
+    final l$time = time;
+    final l$recordedBy = recordedBy;
+    final l$person = person;
+    final l$user = user;
+    return Object.hashAll([
+      _$data.containsKey('and')
+          ? l$and == null
+                ? null
+                : Object.hashAll(l$and.map((v) => v))
+          : const {},
+      _$data.containsKey('or')
+          ? l$or == null
+                ? null
+                : Object.hashAll(l$or.map((v) => v))
+          : const {},
+      _$data.containsKey('not')
+          ? l$not == null
+                ? null
+                : Object.hashAll(l$not.map((v) => v))
+          : const {},
+      _$data.containsKey('personId') ? l$personId : const {},
+      _$data.containsKey('time') ? l$time : const {},
+      _$data.containsKey('recordedBy') ? l$recordedBy : const {},
+      _$data.containsKey('person') ? l$person : const {},
+      _$data.containsKey('user') ? l$user : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_LatestCallFilterInput<TRes> {
+  factory CopyWith_Input_LatestCallFilterInput(
+    Input_LatestCallFilterInput instance,
+    TRes Function(Input_LatestCallFilterInput) then,
+  ) = _CopyWithImpl_Input_LatestCallFilterInput;
+
+  factory CopyWith_Input_LatestCallFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestCallFilterInput;
+
+  TRes call({
+    List<Input_LatestCallFilterInput>? and,
+    List<Input_LatestCallFilterInput>? or,
+    List<Input_LatestCallFilterInput>? not,
+    Input_LatestCallFilterPersonId? personId,
+    Input_LatestCallFilterTime? time,
+    Input_LatestCallFilterRecordedBy? recordedBy,
+    Input_PersonFilterInput? person,
     Input_UserFilterInput? user,
   });
   TRes and(
-    Iterable<Input_EditFilterInput>? Function(
-      Iterable<CopyWith_Input_EditFilterInput<Input_EditFilterInput>>?,
+    Iterable<Input_LatestCallFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestCallFilterInput<Input_LatestCallFilterInput>
+      >?,
     )
     _fn,
   );
   TRes or(
-    Iterable<Input_EditFilterInput>? Function(
-      Iterable<CopyWith_Input_EditFilterInput<Input_EditFilterInput>>?,
+    Iterable<Input_LatestCallFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestCallFilterInput<Input_LatestCallFilterInput>
+      >?,
     )
     _fn,
   );
   TRes not(
-    Iterable<Input_EditFilterInput>? Function(
-      Iterable<CopyWith_Input_EditFilterInput<Input_EditFilterInput>>?,
+    Iterable<Input_LatestCallFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestCallFilterInput<Input_LatestCallFilterInput>
+      >?,
     )
     _fn,
   );
-  CopyWith_Input_EditFilterTable<TRes> get table;
-  CopyWith_Input_EditFilterRecordId<TRes> get recordId;
-  CopyWith_Input_EditFilterTime<TRes> get time;
-  CopyWith_Input_EditFilterRecordedBy<TRes> get recordedBy;
+  CopyWith_Input_LatestCallFilterPersonId<TRes> get personId;
+  CopyWith_Input_LatestCallFilterTime<TRes> get time;
+  CopyWith_Input_LatestCallFilterRecordedBy<TRes> get recordedBy;
+  CopyWith_Input_PersonFilterInput<TRes> get person;
   CopyWith_Input_UserFilterInput<TRes> get user;
 }
 
-class _CopyWithImpl_Input_EditFilterInput<TRes>
-    implements CopyWith_Input_EditFilterInput<TRes> {
-  _CopyWithImpl_Input_EditFilterInput(this._instance, this._then);
+class _CopyWithImpl_Input_LatestCallFilterInput<TRes>
+    implements CopyWith_Input_LatestCallFilterInput<TRes> {
+  _CopyWithImpl_Input_LatestCallFilterInput(this._instance, this._then);
 
-  final Input_EditFilterInput _instance;
+  final Input_LatestCallFilterInput _instance;
 
-  final TRes Function(Input_EditFilterInput) _then;
+  final TRes Function(Input_LatestCallFilterInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -59,91 +457,106 @@ class _CopyWithImpl_Input_EditFilterInput<TRes>
     Object? and = _undefined,
     Object? or = _undefined,
     Object? not = _undefined,
-    Object? table = _undefined,
-    Object? recordId = _undefined,
+    Object? personId = _undefined,
     Object? time = _undefined,
     Object? recordedBy = _undefined,
+    Object? person = _undefined,
     Object? user = _undefined,
   }) => _then(
-    Input_EditFilterInput._({
+    Input_LatestCallFilterInput._({
       ..._instance._$data,
-      if (and != _undefined) 'and': (and as List<Input_EditFilterInput>?),
-      if (or != _undefined) 'or': (or as List<Input_EditFilterInput>?),
-      if (not != _undefined) 'not': (not as List<Input_EditFilterInput>?),
-      if (table != _undefined) 'table': (table as Input_EditFilterTable?),
-      if (recordId != _undefined)
-        'recordId': (recordId as Input_EditFilterRecordId?),
-      if (time != _undefined) 'time': (time as Input_EditFilterTime?),
+      if (and != _undefined) 'and': (and as List<Input_LatestCallFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_LatestCallFilterInput>?),
+      if (not != _undefined) 'not': (not as List<Input_LatestCallFilterInput>?),
+      if (personId != _undefined)
+        'personId': (personId as Input_LatestCallFilterPersonId?),
+      if (time != _undefined) 'time': (time as Input_LatestCallFilterTime?),
       if (recordedBy != _undefined)
-        'recordedBy': (recordedBy as Input_EditFilterRecordedBy?),
+        'recordedBy': (recordedBy as Input_LatestCallFilterRecordedBy?),
+      if (person != _undefined) 'person': (person as Input_PersonFilterInput?),
       if (user != _undefined) 'user': (user as Input_UserFilterInput?),
     }),
   );
 
   TRes and(
-    Iterable<Input_EditFilterInput>? Function(
-      Iterable<CopyWith_Input_EditFilterInput<Input_EditFilterInput>>?,
+    Iterable<Input_LatestCallFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestCallFilterInput<Input_LatestCallFilterInput>
+      >?,
     )
     _fn,
   ) => call(
     and: _fn(
-      _instance.and?.map((e) => CopyWith_Input_EditFilterInput(e, (i) => i)),
+      _instance.and?.map(
+        (e) => CopyWith_Input_LatestCallFilterInput(e, (i) => i),
+      ),
     )?.toList(),
   );
 
   TRes or(
-    Iterable<Input_EditFilterInput>? Function(
-      Iterable<CopyWith_Input_EditFilterInput<Input_EditFilterInput>>?,
+    Iterable<Input_LatestCallFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestCallFilterInput<Input_LatestCallFilterInput>
+      >?,
     )
     _fn,
   ) => call(
     or: _fn(
-      _instance.or?.map((e) => CopyWith_Input_EditFilterInput(e, (i) => i)),
+      _instance.or?.map(
+        (e) => CopyWith_Input_LatestCallFilterInput(e, (i) => i),
+      ),
     )?.toList(),
   );
 
   TRes not(
-    Iterable<Input_EditFilterInput>? Function(
-      Iterable<CopyWith_Input_EditFilterInput<Input_EditFilterInput>>?,
+    Iterable<Input_LatestCallFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestCallFilterInput<Input_LatestCallFilterInput>
+      >?,
     )
     _fn,
   ) => call(
     not: _fn(
-      _instance.not?.map((e) => CopyWith_Input_EditFilterInput(e, (i) => i)),
+      _instance.not?.map(
+        (e) => CopyWith_Input_LatestCallFilterInput(e, (i) => i),
+      ),
     )?.toList(),
   );
 
-  CopyWith_Input_EditFilterTable<TRes> get table {
-    final local$table = _instance.table;
-    return local$table == null
-        ? CopyWith_Input_EditFilterTable.stub(_then(_instance))
-        : CopyWith_Input_EditFilterTable(local$table, (e) => call(table: e));
-  }
-
-  CopyWith_Input_EditFilterRecordId<TRes> get recordId {
-    final local$recordId = _instance.recordId;
-    return local$recordId == null
-        ? CopyWith_Input_EditFilterRecordId.stub(_then(_instance))
-        : CopyWith_Input_EditFilterRecordId(
-            local$recordId,
-            (e) => call(recordId: e),
+  CopyWith_Input_LatestCallFilterPersonId<TRes> get personId {
+    final local$personId = _instance.personId;
+    return local$personId == null
+        ? CopyWith_Input_LatestCallFilterPersonId.stub(_then(_instance))
+        : CopyWith_Input_LatestCallFilterPersonId(
+            local$personId,
+            (e) => call(personId: e),
           );
   }
 
-  CopyWith_Input_EditFilterTime<TRes> get time {
+  CopyWith_Input_LatestCallFilterTime<TRes> get time {
     final local$time = _instance.time;
     return local$time == null
-        ? CopyWith_Input_EditFilterTime.stub(_then(_instance))
-        : CopyWith_Input_EditFilterTime(local$time, (e) => call(time: e));
+        ? CopyWith_Input_LatestCallFilterTime.stub(_then(_instance))
+        : CopyWith_Input_LatestCallFilterTime(local$time, (e) => call(time: e));
   }
 
-  CopyWith_Input_EditFilterRecordedBy<TRes> get recordedBy {
+  CopyWith_Input_LatestCallFilterRecordedBy<TRes> get recordedBy {
     final local$recordedBy = _instance.recordedBy;
     return local$recordedBy == null
-        ? CopyWith_Input_EditFilterRecordedBy.stub(_then(_instance))
-        : CopyWith_Input_EditFilterRecordedBy(
+        ? CopyWith_Input_LatestCallFilterRecordedBy.stub(_then(_instance))
+        : CopyWith_Input_LatestCallFilterRecordedBy(
             local$recordedBy,
             (e) => call(recordedBy: e),
+          );
+  }
+
+  CopyWith_Input_PersonFilterInput<TRes> get person {
+    final local$person = _instance.person;
+    return local$person == null
+        ? CopyWith_Input_PersonFilterInput.stub(_then(_instance))
+        : CopyWith_Input_PersonFilterInput(
+            local$person,
+            (e) => call(person: e),
           );
   }
 
@@ -155,20 +568,20 @@ class _CopyWithImpl_Input_EditFilterInput<TRes>
   }
 }
 
-class _CopyWithStubImpl_Input_EditFilterInput<TRes>
-    implements CopyWith_Input_EditFilterInput<TRes> {
-  _CopyWithStubImpl_Input_EditFilterInput(this._res);
+class _CopyWithStubImpl_Input_LatestCallFilterInput<TRes>
+    implements CopyWith_Input_LatestCallFilterInput<TRes> {
+  _CopyWithStubImpl_Input_LatestCallFilterInput(this._res);
 
   TRes _res;
 
   call({
-    List<Input_EditFilterInput>? and,
-    List<Input_EditFilterInput>? or,
-    List<Input_EditFilterInput>? not,
-    Input_EditFilterTable? table,
-    Input_EditFilterRecordId? recordId,
-    Input_EditFilterTime? time,
-    Input_EditFilterRecordedBy? recordedBy,
+    List<Input_LatestCallFilterInput>? and,
+    List<Input_LatestCallFilterInput>? or,
+    List<Input_LatestCallFilterInput>? not,
+    Input_LatestCallFilterPersonId? personId,
+    Input_LatestCallFilterTime? time,
+    Input_LatestCallFilterRecordedBy? recordedBy,
+    Input_PersonFilterInput? person,
     Input_UserFilterInput? user,
   }) => _res;
 
@@ -178,34 +591,34 @@ class _CopyWithStubImpl_Input_EditFilterInput<TRes>
 
   not(_fn) => _res;
 
-  CopyWith_Input_EditFilterTable<TRes> get table =>
-      CopyWith_Input_EditFilterTable.stub(_res);
+  CopyWith_Input_LatestCallFilterPersonId<TRes> get personId =>
+      CopyWith_Input_LatestCallFilterPersonId.stub(_res);
 
-  CopyWith_Input_EditFilterRecordId<TRes> get recordId =>
-      CopyWith_Input_EditFilterRecordId.stub(_res);
+  CopyWith_Input_LatestCallFilterTime<TRes> get time =>
+      CopyWith_Input_LatestCallFilterTime.stub(_res);
 
-  CopyWith_Input_EditFilterTime<TRes> get time =>
-      CopyWith_Input_EditFilterTime.stub(_res);
+  CopyWith_Input_LatestCallFilterRecordedBy<TRes> get recordedBy =>
+      CopyWith_Input_LatestCallFilterRecordedBy.stub(_res);
 
-  CopyWith_Input_EditFilterRecordedBy<TRes> get recordedBy =>
-      CopyWith_Input_EditFilterRecordedBy.stub(_res);
+  CopyWith_Input_PersonFilterInput<TRes> get person =>
+      CopyWith_Input_PersonFilterInput.stub(_res);
 
   CopyWith_Input_UserFilterInput<TRes> get user =>
       CopyWith_Input_UserFilterInput.stub(_res);
 }
 
-class Input_EditSortInput {
-  factory Input_EditSortInput({
+class Input_LatestCallSortInput {
+  factory Input_LatestCallSortInput({
     Enum_SortOrder? order,
-    required Enum_EditSortField field,
-  }) => Input_EditSortInput._({
+    required Enum_LatestCallSortField field,
+  }) => Input_LatestCallSortInput._({
     if (order != null) r'order': order,
     r'field': field,
   });
 
-  Input_EditSortInput._(this._$data);
+  Input_LatestCallSortInput._(this._$data);
 
-  factory Input_EditSortInput.fromJson(Map<String, dynamic> data) {
+  factory Input_LatestCallSortInput.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('order')) {
       final l$order = data['order'];
@@ -214,15 +627,18 @@ class Input_EditSortInput {
           : fromJson_Enum_SortOrder((l$order as String));
     }
     final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_EditSortField((l$field as String));
-    return Input_EditSortInput._(result$data);
+    result$data['field'] = fromJson_Enum_LatestCallSortField(
+      (l$field as String),
+    );
+    return Input_LatestCallSortInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
 
-  Enum_EditSortField get field => (_$data['field'] as Enum_EditSortField);
+  Enum_LatestCallSortField get field =>
+      (_$data['field'] as Enum_LatestCallSortField);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -233,19 +649,20 @@ class Input_EditSortInput {
           : toJson_Enum_SortOrder(l$order);
     }
     final l$field = field;
-    result$data['field'] = toJson_Enum_EditSortField(l$field);
+    result$data['field'] = toJson_Enum_LatestCallSortField(l$field);
     return result$data;
   }
 
-  CopyWith_Input_EditSortInput<Input_EditSortInput> get copyWith =>
-      CopyWith_Input_EditSortInput(this, (i) => i);
+  CopyWith_Input_LatestCallSortInput<Input_LatestCallSortInput> get copyWith =>
+      CopyWith_Input_LatestCallSortInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_EditSortInput || runtimeType != other.runtimeType) {
+    if (other is! Input_LatestCallSortInput ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$order = order;
@@ -275,62 +692,62 @@ class Input_EditSortInput {
   }
 }
 
-abstract class CopyWith_Input_EditSortInput<TRes> {
-  factory CopyWith_Input_EditSortInput(
-    Input_EditSortInput instance,
-    TRes Function(Input_EditSortInput) then,
-  ) = _CopyWithImpl_Input_EditSortInput;
+abstract class CopyWith_Input_LatestCallSortInput<TRes> {
+  factory CopyWith_Input_LatestCallSortInput(
+    Input_LatestCallSortInput instance,
+    TRes Function(Input_LatestCallSortInput) then,
+  ) = _CopyWithImpl_Input_LatestCallSortInput;
 
-  factory CopyWith_Input_EditSortInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_EditSortInput;
+  factory CopyWith_Input_LatestCallSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestCallSortInput;
 
-  TRes call({Enum_SortOrder? order, Enum_EditSortField? field});
+  TRes call({Enum_SortOrder? order, Enum_LatestCallSortField? field});
 }
 
-class _CopyWithImpl_Input_EditSortInput<TRes>
-    implements CopyWith_Input_EditSortInput<TRes> {
-  _CopyWithImpl_Input_EditSortInput(this._instance, this._then);
+class _CopyWithImpl_Input_LatestCallSortInput<TRes>
+    implements CopyWith_Input_LatestCallSortInput<TRes> {
+  _CopyWithImpl_Input_LatestCallSortInput(this._instance, this._then);
 
-  final Input_EditSortInput _instance;
+  final Input_LatestCallSortInput _instance;
 
-  final TRes Function(Input_EditSortInput) _then;
+  final TRes Function(Input_LatestCallSortInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
-    Input_EditSortInput._({
+    Input_LatestCallSortInput._({
       ..._instance._$data,
       if (order != _undefined) 'order': (order as Enum_SortOrder?),
       if (field != _undefined && field != null)
-        'field': (field as Enum_EditSortField),
+        'field': (field as Enum_LatestCallSortField),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_EditSortInput<TRes>
-    implements CopyWith_Input_EditSortInput<TRes> {
-  _CopyWithStubImpl_Input_EditSortInput(this._res);
+class _CopyWithStubImpl_Input_LatestCallSortInput<TRes>
+    implements CopyWith_Input_LatestCallSortInput<TRes> {
+  _CopyWithStubImpl_Input_LatestCallSortInput(this._res);
 
   TRes _res;
 
-  call({Enum_SortOrder? order, Enum_EditSortField? field}) => _res;
+  call({Enum_SortOrder? order, Enum_LatestCallSortField? field}) => _res;
 }
 
-class Input_RecordConfessionInput {
-  factory Input_RecordConfessionInput({
+class Input_RecordKodasInput {
+  factory Input_RecordKodasInput({
     required String personId,
     required DateTime day,
-  }) => Input_RecordConfessionInput._({r'personId': personId, r'day': day});
+  }) => Input_RecordKodasInput._({r'personId': personId, r'day': day});
 
-  Input_RecordConfessionInput._(this._$data);
+  Input_RecordKodasInput._(this._$data);
 
-  factory Input_RecordConfessionInput.fromJson(Map<String, dynamic> data) {
+  factory Input_RecordKodasInput.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     final l$personId = data['personId'];
     result$data['personId'] = (l$personId as String);
     final l$day = data['day'];
     result$data['day'] = dateFromString(l$day);
-    return Input_RecordConfessionInput._(result$data);
+    return Input_RecordKodasInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -348,16 +765,15 @@ class Input_RecordConfessionInput {
     return result$data;
   }
 
-  CopyWith_Input_RecordConfessionInput<Input_RecordConfessionInput>
-  get copyWith => CopyWith_Input_RecordConfessionInput(this, (i) => i);
+  CopyWith_Input_RecordKodasInput<Input_RecordKodasInput> get copyWith =>
+      CopyWith_Input_RecordKodasInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_RecordConfessionInput ||
-        runtimeType != other.runtimeType) {
+    if (other is! Input_RecordKodasInput || runtimeType != other.runtimeType) {
       return false;
     }
     final l$personId = personId;
@@ -381,30 +797,30 @@ class Input_RecordConfessionInput {
   }
 }
 
-abstract class CopyWith_Input_RecordConfessionInput<TRes> {
-  factory CopyWith_Input_RecordConfessionInput(
-    Input_RecordConfessionInput instance,
-    TRes Function(Input_RecordConfessionInput) then,
-  ) = _CopyWithImpl_Input_RecordConfessionInput;
+abstract class CopyWith_Input_RecordKodasInput<TRes> {
+  factory CopyWith_Input_RecordKodasInput(
+    Input_RecordKodasInput instance,
+    TRes Function(Input_RecordKodasInput) then,
+  ) = _CopyWithImpl_Input_RecordKodasInput;
 
-  factory CopyWith_Input_RecordConfessionInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_RecordConfessionInput;
+  factory CopyWith_Input_RecordKodasInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_RecordKodasInput;
 
   TRes call({String? personId, DateTime? day});
 }
 
-class _CopyWithImpl_Input_RecordConfessionInput<TRes>
-    implements CopyWith_Input_RecordConfessionInput<TRes> {
-  _CopyWithImpl_Input_RecordConfessionInput(this._instance, this._then);
+class _CopyWithImpl_Input_RecordKodasInput<TRes>
+    implements CopyWith_Input_RecordKodasInput<TRes> {
+  _CopyWithImpl_Input_RecordKodasInput(this._instance, this._then);
 
-  final Input_RecordConfessionInput _instance;
+  final Input_RecordKodasInput _instance;
 
-  final TRes Function(Input_RecordConfessionInput) _then;
+  final TRes Function(Input_RecordKodasInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({Object? personId = _undefined, Object? day = _undefined}) => _then(
-    Input_RecordConfessionInput._({
+    Input_RecordKodasInput._({
       ..._instance._$data,
       if (personId != _undefined && personId != null)
         'personId': (personId as String),
@@ -413,17 +829,17 @@ class _CopyWithImpl_Input_RecordConfessionInput<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_RecordConfessionInput<TRes>
-    implements CopyWith_Input_RecordConfessionInput<TRes> {
-  _CopyWithStubImpl_Input_RecordConfessionInput(this._res);
+class _CopyWithStubImpl_Input_RecordKodasInput<TRes>
+    implements CopyWith_Input_RecordKodasInput<TRes> {
+  _CopyWithStubImpl_Input_RecordKodasInput(this._res);
 
   TRes _res;
 
   call({String? personId, DateTime? day}) => _res;
 }
 
-class Input_ConfessionFilterTime {
-  factory Input_ConfessionFilterTime({
+class Input_KodasFilterTime {
+  factory Input_KodasFilterTime({
     bool? isNil,
     DateTime? eq,
     DateTime? notEq,
@@ -434,7 +850,7 @@ class Input_ConfessionFilterTime {
     DateTime? greaterThanOrEqual,
     DateTime? isDistinctFrom,
     DateTime? isNotDistinctFrom,
-  }) => Input_ConfessionFilterTime._({
+  }) => Input_KodasFilterTime._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -447,9 +863,9 @@ class Input_ConfessionFilterTime {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ConfessionFilterTime._(this._$data);
+  Input_KodasFilterTime._(this._$data);
 
-  factory Input_ConfessionFilterTime.fromJson(Map<String, dynamic> data) {
+  factory Input_KodasFilterTime.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -505,7 +921,7 @@ class Input_ConfessionFilterTime {
           ? null
           : dateFromString(l$isNotDistinctFrom);
     }
-    return Input_ConfessionFilterTime._(result$data);
+    return Input_KodasFilterTime._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -590,16 +1006,15 @@ class Input_ConfessionFilterTime {
     return result$data;
   }
 
-  CopyWith_Input_ConfessionFilterTime<Input_ConfessionFilterTime>
-  get copyWith => CopyWith_Input_ConfessionFilterTime(this, (i) => i);
+  CopyWith_Input_KodasFilterTime<Input_KodasFilterTime> get copyWith =>
+      CopyWith_Input_KodasFilterTime(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ConfessionFilterTime ||
-        runtimeType != other.runtimeType) {
+    if (other is! Input_KodasFilterTime || runtimeType != other.runtimeType) {
       return false;
     }
     final l$isNil = isNil;
@@ -735,14 +1150,14 @@ class Input_ConfessionFilterTime {
   }
 }
 
-abstract class CopyWith_Input_ConfessionFilterTime<TRes> {
-  factory CopyWith_Input_ConfessionFilterTime(
-    Input_ConfessionFilterTime instance,
-    TRes Function(Input_ConfessionFilterTime) then,
-  ) = _CopyWithImpl_Input_ConfessionFilterTime;
+abstract class CopyWith_Input_KodasFilterTime<TRes> {
+  factory CopyWith_Input_KodasFilterTime(
+    Input_KodasFilterTime instance,
+    TRes Function(Input_KodasFilterTime) then,
+  ) = _CopyWithImpl_Input_KodasFilterTime;
 
-  factory CopyWith_Input_ConfessionFilterTime.stub(TRes res) =
-      _CopyWithStubImpl_Input_ConfessionFilterTime;
+  factory CopyWith_Input_KodasFilterTime.stub(TRes res) =
+      _CopyWithStubImpl_Input_KodasFilterTime;
 
   TRes call({
     bool? isNil,
@@ -758,13 +1173,13 @@ abstract class CopyWith_Input_ConfessionFilterTime<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_ConfessionFilterTime<TRes>
-    implements CopyWith_Input_ConfessionFilterTime<TRes> {
-  _CopyWithImpl_Input_ConfessionFilterTime(this._instance, this._then);
+class _CopyWithImpl_Input_KodasFilterTime<TRes>
+    implements CopyWith_Input_KodasFilterTime<TRes> {
+  _CopyWithImpl_Input_KodasFilterTime(this._instance, this._then);
 
-  final Input_ConfessionFilterTime _instance;
+  final Input_KodasFilterTime _instance;
 
-  final TRes Function(Input_ConfessionFilterTime) _then;
+  final TRes Function(Input_KodasFilterTime) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -780,7 +1195,7 @@ class _CopyWithImpl_Input_ConfessionFilterTime<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_ConfessionFilterTime._({
+    Input_KodasFilterTime._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as DateTime?),
@@ -800,9 +1215,9 @@ class _CopyWithImpl_Input_ConfessionFilterTime<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_ConfessionFilterTime<TRes>
-    implements CopyWith_Input_ConfessionFilterTime<TRes> {
-  _CopyWithStubImpl_Input_ConfessionFilterTime(this._res);
+class _CopyWithStubImpl_Input_KodasFilterTime<TRes>
+    implements CopyWith_Input_KodasFilterTime<TRes> {
+  _CopyWithStubImpl_Input_KodasFilterTime(this._res);
 
   TRes _res;
 
@@ -820,8 +1235,8 @@ class _CopyWithStubImpl_Input_ConfessionFilterTime<TRes>
   }) => _res;
 }
 
-class Input_ConfessionFilterRecordedBy {
-  factory Input_ConfessionFilterRecordedBy({
+class Input_KodasFilterRecordedBy {
+  factory Input_KodasFilterRecordedBy({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -832,7 +1247,7 @@ class Input_ConfessionFilterRecordedBy {
     String? greaterThanOrEqual,
     String? isDistinctFrom,
     String? isNotDistinctFrom,
-  }) => Input_ConfessionFilterRecordedBy._({
+  }) => Input_KodasFilterRecordedBy._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -845,9 +1260,9 @@ class Input_ConfessionFilterRecordedBy {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ConfessionFilterRecordedBy._(this._$data);
+  Input_KodasFilterRecordedBy._(this._$data);
 
-  factory Input_ConfessionFilterRecordedBy.fromJson(Map<String, dynamic> data) {
+  factory Input_KodasFilterRecordedBy.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -891,7 +1306,7 @@ class Input_ConfessionFilterRecordedBy {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    return Input_ConfessionFilterRecordedBy._(result$data);
+    return Input_KodasFilterRecordedBy._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -961,15 +1376,15 @@ class Input_ConfessionFilterRecordedBy {
     return result$data;
   }
 
-  CopyWith_Input_ConfessionFilterRecordedBy<Input_ConfessionFilterRecordedBy>
-  get copyWith => CopyWith_Input_ConfessionFilterRecordedBy(this, (i) => i);
+  CopyWith_Input_KodasFilterRecordedBy<Input_KodasFilterRecordedBy>
+  get copyWith => CopyWith_Input_KodasFilterRecordedBy(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ConfessionFilterRecordedBy ||
+    if (other is! Input_KodasFilterRecordedBy ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1106,14 +1521,14 @@ class Input_ConfessionFilterRecordedBy {
   }
 }
 
-abstract class CopyWith_Input_ConfessionFilterRecordedBy<TRes> {
-  factory CopyWith_Input_ConfessionFilterRecordedBy(
-    Input_ConfessionFilterRecordedBy instance,
-    TRes Function(Input_ConfessionFilterRecordedBy) then,
-  ) = _CopyWithImpl_Input_ConfessionFilterRecordedBy;
+abstract class CopyWith_Input_KodasFilterRecordedBy<TRes> {
+  factory CopyWith_Input_KodasFilterRecordedBy(
+    Input_KodasFilterRecordedBy instance,
+    TRes Function(Input_KodasFilterRecordedBy) then,
+  ) = _CopyWithImpl_Input_KodasFilterRecordedBy;
 
-  factory CopyWith_Input_ConfessionFilterRecordedBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_ConfessionFilterRecordedBy;
+  factory CopyWith_Input_KodasFilterRecordedBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_KodasFilterRecordedBy;
 
   TRes call({
     bool? isNil,
@@ -1129,13 +1544,13 @@ abstract class CopyWith_Input_ConfessionFilterRecordedBy<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_ConfessionFilterRecordedBy<TRes>
-    implements CopyWith_Input_ConfessionFilterRecordedBy<TRes> {
-  _CopyWithImpl_Input_ConfessionFilterRecordedBy(this._instance, this._then);
+class _CopyWithImpl_Input_KodasFilterRecordedBy<TRes>
+    implements CopyWith_Input_KodasFilterRecordedBy<TRes> {
+  _CopyWithImpl_Input_KodasFilterRecordedBy(this._instance, this._then);
 
-  final Input_ConfessionFilterRecordedBy _instance;
+  final Input_KodasFilterRecordedBy _instance;
 
-  final TRes Function(Input_ConfessionFilterRecordedBy) _then;
+  final TRes Function(Input_KodasFilterRecordedBy) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1151,7 +1566,7 @@ class _CopyWithImpl_Input_ConfessionFilterRecordedBy<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_ConfessionFilterRecordedBy._({
+    Input_KodasFilterRecordedBy._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -1171,9 +1586,9 @@ class _CopyWithImpl_Input_ConfessionFilterRecordedBy<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_ConfessionFilterRecordedBy<TRes>
-    implements CopyWith_Input_ConfessionFilterRecordedBy<TRes> {
-  _CopyWithStubImpl_Input_ConfessionFilterRecordedBy(this._res);
+class _CopyWithStubImpl_Input_KodasFilterRecordedBy<TRes>
+    implements CopyWith_Input_KodasFilterRecordedBy<TRes> {
+  _CopyWithStubImpl_Input_KodasFilterRecordedBy(this._res);
 
   TRes _res;
 
@@ -1191,8 +1606,8 @@ class _CopyWithStubImpl_Input_ConfessionFilterRecordedBy<TRes>
   }) => _res;
 }
 
-class Input_ConfessionFilterPersonId {
-  factory Input_ConfessionFilterPersonId({
+class Input_KodasFilterPersonId {
+  factory Input_KodasFilterPersonId({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -1203,7 +1618,7 @@ class Input_ConfessionFilterPersonId {
     String? greaterThanOrEqual,
     String? isDistinctFrom,
     String? isNotDistinctFrom,
-  }) => Input_ConfessionFilterPersonId._({
+  }) => Input_KodasFilterPersonId._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1216,9 +1631,9 @@ class Input_ConfessionFilterPersonId {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ConfessionFilterPersonId._(this._$data);
+  Input_KodasFilterPersonId._(this._$data);
 
-  factory Input_ConfessionFilterPersonId.fromJson(Map<String, dynamic> data) {
+  factory Input_KodasFilterPersonId.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1262,7 +1677,7 @@ class Input_ConfessionFilterPersonId {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    return Input_ConfessionFilterPersonId._(result$data);
+    return Input_KodasFilterPersonId._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -1332,15 +1747,15 @@ class Input_ConfessionFilterPersonId {
     return result$data;
   }
 
-  CopyWith_Input_ConfessionFilterPersonId<Input_ConfessionFilterPersonId>
-  get copyWith => CopyWith_Input_ConfessionFilterPersonId(this, (i) => i);
+  CopyWith_Input_KodasFilterPersonId<Input_KodasFilterPersonId> get copyWith =>
+      CopyWith_Input_KodasFilterPersonId(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ConfessionFilterPersonId ||
+    if (other is! Input_KodasFilterPersonId ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1477,14 +1892,14 @@ class Input_ConfessionFilterPersonId {
   }
 }
 
-abstract class CopyWith_Input_ConfessionFilterPersonId<TRes> {
-  factory CopyWith_Input_ConfessionFilterPersonId(
-    Input_ConfessionFilterPersonId instance,
-    TRes Function(Input_ConfessionFilterPersonId) then,
-  ) = _CopyWithImpl_Input_ConfessionFilterPersonId;
+abstract class CopyWith_Input_KodasFilterPersonId<TRes> {
+  factory CopyWith_Input_KodasFilterPersonId(
+    Input_KodasFilterPersonId instance,
+    TRes Function(Input_KodasFilterPersonId) then,
+  ) = _CopyWithImpl_Input_KodasFilterPersonId;
 
-  factory CopyWith_Input_ConfessionFilterPersonId.stub(TRes res) =
-      _CopyWithStubImpl_Input_ConfessionFilterPersonId;
+  factory CopyWith_Input_KodasFilterPersonId.stub(TRes res) =
+      _CopyWithStubImpl_Input_KodasFilterPersonId;
 
   TRes call({
     bool? isNil,
@@ -1500,13 +1915,13 @@ abstract class CopyWith_Input_ConfessionFilterPersonId<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_ConfessionFilterPersonId<TRes>
-    implements CopyWith_Input_ConfessionFilterPersonId<TRes> {
-  _CopyWithImpl_Input_ConfessionFilterPersonId(this._instance, this._then);
+class _CopyWithImpl_Input_KodasFilterPersonId<TRes>
+    implements CopyWith_Input_KodasFilterPersonId<TRes> {
+  _CopyWithImpl_Input_KodasFilterPersonId(this._instance, this._then);
 
-  final Input_ConfessionFilterPersonId _instance;
+  final Input_KodasFilterPersonId _instance;
 
-  final TRes Function(Input_ConfessionFilterPersonId) _then;
+  final TRes Function(Input_KodasFilterPersonId) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1522,7 +1937,7 @@ class _CopyWithImpl_Input_ConfessionFilterPersonId<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_ConfessionFilterPersonId._({
+    Input_KodasFilterPersonId._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -1542,9 +1957,9 @@ class _CopyWithImpl_Input_ConfessionFilterPersonId<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_ConfessionFilterPersonId<TRes>
-    implements CopyWith_Input_ConfessionFilterPersonId<TRes> {
-  _CopyWithStubImpl_Input_ConfessionFilterPersonId(this._res);
+class _CopyWithStubImpl_Input_KodasFilterPersonId<TRes>
+    implements CopyWith_Input_KodasFilterPersonId<TRes> {
+  _CopyWithStubImpl_Input_KodasFilterPersonId(this._res);
 
   TRes _res;
 
@@ -1562,8 +1977,8 @@ class _CopyWithStubImpl_Input_ConfessionFilterPersonId<TRes>
   }) => _res;
 }
 
-class Input_ConfessionFilterDayId {
-  factory Input_ConfessionFilterDayId({
+class Input_KodasFilterDayId {
+  factory Input_KodasFilterDayId({
     bool? isNil,
     DateTime? eq,
     DateTime? notEq,
@@ -1574,7 +1989,7 @@ class Input_ConfessionFilterDayId {
     DateTime? greaterThanOrEqual,
     DateTime? isDistinctFrom,
     DateTime? isNotDistinctFrom,
-  }) => Input_ConfessionFilterDayId._({
+  }) => Input_KodasFilterDayId._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1587,9 +2002,9 @@ class Input_ConfessionFilterDayId {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ConfessionFilterDayId._(this._$data);
+  Input_KodasFilterDayId._(this._$data);
 
-  factory Input_ConfessionFilterDayId.fromJson(Map<String, dynamic> data) {
+  factory Input_KodasFilterDayId.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1645,7 +2060,7 @@ class Input_ConfessionFilterDayId {
           ? null
           : dateFromString(l$isNotDistinctFrom);
     }
-    return Input_ConfessionFilterDayId._(result$data);
+    return Input_KodasFilterDayId._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -1728,16 +2143,15 @@ class Input_ConfessionFilterDayId {
     return result$data;
   }
 
-  CopyWith_Input_ConfessionFilterDayId<Input_ConfessionFilterDayId>
-  get copyWith => CopyWith_Input_ConfessionFilterDayId(this, (i) => i);
+  CopyWith_Input_KodasFilterDayId<Input_KodasFilterDayId> get copyWith =>
+      CopyWith_Input_KodasFilterDayId(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ConfessionFilterDayId ||
-        runtimeType != other.runtimeType) {
+    if (other is! Input_KodasFilterDayId || runtimeType != other.runtimeType) {
       return false;
     }
     final l$isNil = isNil;
@@ -1873,14 +2287,14 @@ class Input_ConfessionFilterDayId {
   }
 }
 
-abstract class CopyWith_Input_ConfessionFilterDayId<TRes> {
-  factory CopyWith_Input_ConfessionFilterDayId(
-    Input_ConfessionFilterDayId instance,
-    TRes Function(Input_ConfessionFilterDayId) then,
-  ) = _CopyWithImpl_Input_ConfessionFilterDayId;
+abstract class CopyWith_Input_KodasFilterDayId<TRes> {
+  factory CopyWith_Input_KodasFilterDayId(
+    Input_KodasFilterDayId instance,
+    TRes Function(Input_KodasFilterDayId) then,
+  ) = _CopyWithImpl_Input_KodasFilterDayId;
 
-  factory CopyWith_Input_ConfessionFilterDayId.stub(TRes res) =
-      _CopyWithStubImpl_Input_ConfessionFilterDayId;
+  factory CopyWith_Input_KodasFilterDayId.stub(TRes res) =
+      _CopyWithStubImpl_Input_KodasFilterDayId;
 
   TRes call({
     bool? isNil,
@@ -1896,13 +2310,13 @@ abstract class CopyWith_Input_ConfessionFilterDayId<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_ConfessionFilterDayId<TRes>
-    implements CopyWith_Input_ConfessionFilterDayId<TRes> {
-  _CopyWithImpl_Input_ConfessionFilterDayId(this._instance, this._then);
+class _CopyWithImpl_Input_KodasFilterDayId<TRes>
+    implements CopyWith_Input_KodasFilterDayId<TRes> {
+  _CopyWithImpl_Input_KodasFilterDayId(this._instance, this._then);
 
-  final Input_ConfessionFilterDayId _instance;
+  final Input_KodasFilterDayId _instance;
 
-  final TRes Function(Input_ConfessionFilterDayId) _then;
+  final TRes Function(Input_KodasFilterDayId) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1918,7 +2332,7 @@ class _CopyWithImpl_Input_ConfessionFilterDayId<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_ConfessionFilterDayId._({
+    Input_KodasFilterDayId._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as DateTime?),
@@ -1938,9 +2352,9 @@ class _CopyWithImpl_Input_ConfessionFilterDayId<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_ConfessionFilterDayId<TRes>
-    implements CopyWith_Input_ConfessionFilterDayId<TRes> {
-  _CopyWithStubImpl_Input_ConfessionFilterDayId(this._res);
+class _CopyWithStubImpl_Input_KodasFilterDayId<TRes>
+    implements CopyWith_Input_KodasFilterDayId<TRes> {
+  _CopyWithStubImpl_Input_KodasFilterDayId(this._res);
 
   TRes _res;
 
@@ -1958,8 +2372,8 @@ class _CopyWithStubImpl_Input_ConfessionFilterDayId<TRes>
   }) => _res;
 }
 
-class Input_ConfessionFilterId {
-  factory Input_ConfessionFilterId({
+class Input_KodasFilterId {
+  factory Input_KodasFilterId({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -1970,7 +2384,7 @@ class Input_ConfessionFilterId {
     String? greaterThanOrEqual,
     String? isDistinctFrom,
     String? isNotDistinctFrom,
-  }) => Input_ConfessionFilterId._({
+  }) => Input_KodasFilterId._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1983,9 +2397,9 @@ class Input_ConfessionFilterId {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_ConfessionFilterId._(this._$data);
+  Input_KodasFilterId._(this._$data);
 
-  factory Input_ConfessionFilterId.fromJson(Map<String, dynamic> data) {
+  factory Input_KodasFilterId.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -2029,7 +2443,7 @@ class Input_ConfessionFilterId {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    return Input_ConfessionFilterId._(result$data);
+    return Input_KodasFilterId._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -2099,16 +2513,15 @@ class Input_ConfessionFilterId {
     return result$data;
   }
 
-  CopyWith_Input_ConfessionFilterId<Input_ConfessionFilterId> get copyWith =>
-      CopyWith_Input_ConfessionFilterId(this, (i) => i);
+  CopyWith_Input_KodasFilterId<Input_KodasFilterId> get copyWith =>
+      CopyWith_Input_KodasFilterId(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ConfessionFilterId ||
-        runtimeType != other.runtimeType) {
+    if (other is! Input_KodasFilterId || runtimeType != other.runtimeType) {
       return false;
     }
     final l$isNil = isNil;
@@ -2240,477 +2653,6 @@ class Input_ConfessionFilterId {
           : const {},
       _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
       _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_ConfessionFilterId<TRes> {
-  factory CopyWith_Input_ConfessionFilterId(
-    Input_ConfessionFilterId instance,
-    TRes Function(Input_ConfessionFilterId) then,
-  ) = _CopyWithImpl_Input_ConfessionFilterId;
-
-  factory CopyWith_Input_ConfessionFilterId.stub(TRes res) =
-      _CopyWithStubImpl_Input_ConfessionFilterId;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_ConfessionFilterId<TRes>
-    implements CopyWith_Input_ConfessionFilterId<TRes> {
-  _CopyWithImpl_Input_ConfessionFilterId(this._instance, this._then);
-
-  final Input_ConfessionFilterId _instance;
-
-  final TRes Function(Input_ConfessionFilterId) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_ConfessionFilterId._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_ConfessionFilterId<TRes>
-    implements CopyWith_Input_ConfessionFilterId<TRes> {
-  _CopyWithStubImpl_Input_ConfessionFilterId(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_ConfessionFilterInput {
-  factory Input_ConfessionFilterInput({
-    List<Input_ConfessionFilterInput>? and,
-    List<Input_ConfessionFilterInput>? or,
-    List<Input_ConfessionFilterInput>? not,
-    Input_ConfessionFilterId? id,
-    Input_ConfessionFilterDayId? dayId,
-    Input_ConfessionFilterPersonId? personId,
-    Input_ConfessionFilterRecordedBy? recordedBy,
-    Input_ConfessionFilterTime? time,
-    Input_ActivityDayFilterInput? day,
-    Input_PersonFilterInput? person,
-    Input_UserFilterInput? user,
-  }) => Input_ConfessionFilterInput._({
-    if (and != null) r'and': and,
-    if (or != null) r'or': or,
-    if (not != null) r'not': not,
-    if (id != null) r'id': id,
-    if (dayId != null) r'dayId': dayId,
-    if (personId != null) r'personId': personId,
-    if (recordedBy != null) r'recordedBy': recordedBy,
-    if (time != null) r'time': time,
-    if (day != null) r'day': day,
-    if (person != null) r'person': person,
-    if (user != null) r'user': user,
-  });
-
-  Input_ConfessionFilterInput._(this._$data);
-
-  factory Input_ConfessionFilterInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('and')) {
-      final l$and = data['and'];
-      result$data['and'] = (l$and as List<dynamic>?)
-          ?.map(
-            (e) => Input_ConfessionFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('or')) {
-      final l$or = data['or'];
-      result$data['or'] = (l$or as List<dynamic>?)
-          ?.map(
-            (e) => Input_ConfessionFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('not')) {
-      final l$not = data['not'];
-      result$data['not'] = (l$not as List<dynamic>?)
-          ?.map(
-            (e) => Input_ConfessionFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : Input_ConfessionFilterId.fromJson((l$id as Map<String, dynamic>));
-    }
-    if (data.containsKey('dayId')) {
-      final l$dayId = data['dayId'];
-      result$data['dayId'] = l$dayId == null
-          ? null
-          : Input_ConfessionFilterDayId.fromJson(
-              (l$dayId as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('personId')) {
-      final l$personId = data['personId'];
-      result$data['personId'] = l$personId == null
-          ? null
-          : Input_ConfessionFilterPersonId.fromJson(
-              (l$personId as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('recordedBy')) {
-      final l$recordedBy = data['recordedBy'];
-      result$data['recordedBy'] = l$recordedBy == null
-          ? null
-          : Input_ConfessionFilterRecordedBy.fromJson(
-              (l$recordedBy as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('time')) {
-      final l$time = data['time'];
-      result$data['time'] = l$time == null
-          ? null
-          : Input_ConfessionFilterTime.fromJson(
-              (l$time as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('day')) {
-      final l$day = data['day'];
-      result$data['day'] = l$day == null
-          ? null
-          : Input_ActivityDayFilterInput.fromJson(
-              (l$day as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('person')) {
-      final l$person = data['person'];
-      result$data['person'] = l$person == null
-          ? null
-          : Input_PersonFilterInput.fromJson(
-              (l$person as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('user')) {
-      final l$user = data['user'];
-      result$data['user'] = l$user == null
-          ? null
-          : Input_UserFilterInput.fromJson((l$user as Map<String, dynamic>));
-    }
-    return Input_ConfessionFilterInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  List<Input_ConfessionFilterInput>? get and =>
-      (_$data['and'] as List<Input_ConfessionFilterInput>?);
-
-  List<Input_ConfessionFilterInput>? get or =>
-      (_$data['or'] as List<Input_ConfessionFilterInput>?);
-
-  List<Input_ConfessionFilterInput>? get not =>
-      (_$data['not'] as List<Input_ConfessionFilterInput>?);
-
-  Input_ConfessionFilterId? get id =>
-      (_$data['id'] as Input_ConfessionFilterId?);
-
-  Input_ConfessionFilterDayId? get dayId =>
-      (_$data['dayId'] as Input_ConfessionFilterDayId?);
-
-  Input_ConfessionFilterPersonId? get personId =>
-      (_$data['personId'] as Input_ConfessionFilterPersonId?);
-
-  Input_ConfessionFilterRecordedBy? get recordedBy =>
-      (_$data['recordedBy'] as Input_ConfessionFilterRecordedBy?);
-
-  Input_ConfessionFilterTime? get time =>
-      (_$data['time'] as Input_ConfessionFilterTime?);
-
-  Input_ActivityDayFilterInput? get day =>
-      (_$data['day'] as Input_ActivityDayFilterInput?);
-
-  Input_PersonFilterInput? get person =>
-      (_$data['person'] as Input_PersonFilterInput?);
-
-  Input_UserFilterInput? get user => (_$data['user'] as Input_UserFilterInput?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('and')) {
-      final l$and = and;
-      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('or')) {
-      final l$or = or;
-      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('not')) {
-      final l$not = not;
-      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id?.toJson();
-    }
-    if (_$data.containsKey('dayId')) {
-      final l$dayId = dayId;
-      result$data['dayId'] = l$dayId?.toJson();
-    }
-    if (_$data.containsKey('personId')) {
-      final l$personId = personId;
-      result$data['personId'] = l$personId?.toJson();
-    }
-    if (_$data.containsKey('recordedBy')) {
-      final l$recordedBy = recordedBy;
-      result$data['recordedBy'] = l$recordedBy?.toJson();
-    }
-    if (_$data.containsKey('time')) {
-      final l$time = time;
-      result$data['time'] = l$time?.toJson();
-    }
-    if (_$data.containsKey('day')) {
-      final l$day = day;
-      result$data['day'] = l$day?.toJson();
-    }
-    if (_$data.containsKey('person')) {
-      final l$person = person;
-      result$data['person'] = l$person?.toJson();
-    }
-    if (_$data.containsKey('user')) {
-      final l$user = user;
-      result$data['user'] = l$user?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_ConfessionFilterInput<Input_ConfessionFilterInput>
-  get copyWith => CopyWith_Input_ConfessionFilterInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_ConfessionFilterInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$and = and;
-    final lOther$and = other.and;
-    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
-      return false;
-    }
-    if (l$and != null && lOther$and != null) {
-      if (l$and.length != lOther$and.length) {
-        return false;
-      }
-      for (int i = 0; i < l$and.length; i++) {
-        final l$and$entry = l$and[i];
-        final lOther$and$entry = lOther$and[i];
-        if (l$and$entry != lOther$and$entry) {
-          return false;
-        }
-      }
-    } else if (l$and != lOther$and) {
-      return false;
-    }
-    final l$or = or;
-    final lOther$or = other.or;
-    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
-      return false;
-    }
-    if (l$or != null && lOther$or != null) {
-      if (l$or.length != lOther$or.length) {
-        return false;
-      }
-      for (int i = 0; i < l$or.length; i++) {
-        final l$or$entry = l$or[i];
-        final lOther$or$entry = lOther$or[i];
-        if (l$or$entry != lOther$or$entry) {
-          return false;
-        }
-      }
-    } else if (l$or != lOther$or) {
-      return false;
-    }
-    final l$not = not;
-    final lOther$not = other.not;
-    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
-      return false;
-    }
-    if (l$not != null && lOther$not != null) {
-      if (l$not.length != lOther$not.length) {
-        return false;
-      }
-      for (int i = 0; i < l$not.length; i++) {
-        final l$not$entry = l$not[i];
-        final lOther$not$entry = lOther$not[i];
-        if (l$not$entry != lOther$not$entry) {
-          return false;
-        }
-      }
-    } else if (l$not != lOther$not) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$dayId = dayId;
-    final lOther$dayId = other.dayId;
-    if (_$data.containsKey('dayId') != other._$data.containsKey('dayId')) {
-      return false;
-    }
-    if (l$dayId != lOther$dayId) {
-      return false;
-    }
-    final l$personId = personId;
-    final lOther$personId = other.personId;
-    if (_$data.containsKey('personId') !=
-        other._$data.containsKey('personId')) {
-      return false;
-    }
-    if (l$personId != lOther$personId) {
-      return false;
-    }
-    final l$recordedBy = recordedBy;
-    final lOther$recordedBy = other.recordedBy;
-    if (_$data.containsKey('recordedBy') !=
-        other._$data.containsKey('recordedBy')) {
-      return false;
-    }
-    if (l$recordedBy != lOther$recordedBy) {
-      return false;
-    }
-    final l$time = time;
-    final lOther$time = other.time;
-    if (_$data.containsKey('time') != other._$data.containsKey('time')) {
-      return false;
-    }
-    if (l$time != lOther$time) {
-      return false;
-    }
-    final l$day = day;
-    final lOther$day = other.day;
-    if (_$data.containsKey('day') != other._$data.containsKey('day')) {
-      return false;
-    }
-    if (l$day != lOther$day) {
-      return false;
-    }
-    final l$person = person;
-    final lOther$person = other.person;
-    if (_$data.containsKey('person') != other._$data.containsKey('person')) {
-      return false;
-    }
-    if (l$person != lOther$person) {
-      return false;
-    }
-    final l$user = user;
-    final lOther$user = other.user;
-    if (_$data.containsKey('user') != other._$data.containsKey('user')) {
-      return false;
-    }
-    if (l$user != lOther$user) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$and = and;
-    final l$or = or;
-    final l$not = not;
-    final l$id = id;
-    final l$dayId = dayId;
-    final l$personId = personId;
-    final l$recordedBy = recordedBy;
-    final l$time = time;
-    final l$day = day;
-    final l$person = person;
-    final l$user = user;
-    return Object.hashAll([
-      _$data.containsKey('and')
-          ? l$and == null
-                ? null
-                : Object.hashAll(l$and.map((v) => v))
-          : const {},
-      _$data.containsKey('or')
-          ? l$or == null
-                ? null
-                : Object.hashAll(l$or.map((v) => v))
-          : const {},
-      _$data.containsKey('not')
-          ? l$not == null
-                ? null
-                : Object.hashAll(l$not.map((v) => v))
-          : const {},
-      _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('dayId') ? l$dayId : const {},
-      _$data.containsKey('personId') ? l$personId : const {},
-      _$data.containsKey('recordedBy') ? l$recordedBy : const {},
-      _$data.containsKey('time') ? l$time : const {},
-      _$data.containsKey('day') ? l$day : const {},
-      _$data.containsKey('person') ? l$person : const {},
-      _$data.containsKey('user') ? l$user : const {},
     ]);
   }
 }

@@ -1,1594 +1,14 @@
 // Part 62 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_LatestFatherVisitSortInput<TRes> {
-  factory CopyWith_Input_LatestFatherVisitSortInput(
-    Input_LatestFatherVisitSortInput instance,
-    TRes Function(Input_LatestFatherVisitSortInput) then,
-  ) = _CopyWithImpl_Input_LatestFatherVisitSortInput;
-
-  factory CopyWith_Input_LatestFatherVisitSortInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestFatherVisitSortInput;
-
-  TRes call({Enum_SortOrder? order, Enum_LatestFatherVisitSortField? field});
-}
-
-class _CopyWithImpl_Input_LatestFatherVisitSortInput<TRes>
-    implements CopyWith_Input_LatestFatherVisitSortInput<TRes> {
-  _CopyWithImpl_Input_LatestFatherVisitSortInput(this._instance, this._then);
-
-  final Input_LatestFatherVisitSortInput _instance;
-
-  final TRes Function(Input_LatestFatherVisitSortInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
-    Input_LatestFatherVisitSortInput._({
-      ..._instance._$data,
-      if (order != _undefined) 'order': (order as Enum_SortOrder?),
-      if (field != _undefined && field != null)
-        'field': (field as Enum_LatestFatherVisitSortField),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_LatestFatherVisitSortInput<TRes>
-    implements CopyWith_Input_LatestFatherVisitSortInput<TRes> {
-  _CopyWithStubImpl_Input_LatestFatherVisitSortInput(this._res);
-
-  TRes _res;
-
-  call({Enum_SortOrder? order, Enum_LatestFatherVisitSortField? field}) => _res;
-}
-
-class Input_LatestEditFilterRecordedBy {
-  factory Input_LatestEditFilterRecordedBy({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => Input_LatestEditFilterRecordedBy._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_LatestEditFilterRecordedBy._(this._$data);
-
-  factory Input_LatestEditFilterRecordedBy.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String?))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
-    }
-    return Input_LatestEditFilterRecordedBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  String? get eq => (_$data['eq'] as String?);
-
-  String? get notEq => (_$data['notEq'] as String?);
-
-  List<String?>? get $in => (_$data['in'] as List<String?>?);
-
-  String? get lessThan => (_$data['lessThan'] as String?);
-
-  String? get greaterThan => (_$data['greaterThan'] as String?);
-
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
-
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
-
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_LatestEditFilterRecordedBy<Input_LatestEditFilterRecordedBy>
-  get copyWith => CopyWith_Input_LatestEditFilterRecordedBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_LatestEditFilterRecordedBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_LatestEditFilterRecordedBy<TRes> {
-  factory CopyWith_Input_LatestEditFilterRecordedBy(
-    Input_LatestEditFilterRecordedBy instance,
-    TRes Function(Input_LatestEditFilterRecordedBy) then,
-  ) = _CopyWithImpl_Input_LatestEditFilterRecordedBy;
-
-  factory CopyWith_Input_LatestEditFilterRecordedBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestEditFilterRecordedBy;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_LatestEditFilterRecordedBy<TRes>
-    implements CopyWith_Input_LatestEditFilterRecordedBy<TRes> {
-  _CopyWithImpl_Input_LatestEditFilterRecordedBy(this._instance, this._then);
-
-  final Input_LatestEditFilterRecordedBy _instance;
-
-  final TRes Function(Input_LatestEditFilterRecordedBy) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_LatestEditFilterRecordedBy._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_LatestEditFilterRecordedBy<TRes>
-    implements CopyWith_Input_LatestEditFilterRecordedBy<TRes> {
-  _CopyWithStubImpl_Input_LatestEditFilterRecordedBy(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String?>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_LatestEditFilterTime {
-  factory Input_LatestEditFilterTime({
-    bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime?>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
-  }) => Input_LatestEditFilterTime._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_LatestEditFilterTime._(this._$data);
-
-  factory Input_LatestEditFilterTime.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = l$eq == null ? null : tstzFromString(l$eq);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = l$notEq == null ? null : tstzFromString(l$notEq);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => e == null ? null : tstzFromString(e))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = l$lessThan == null
-          ? null
-          : tstzFromString(l$lessThan);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = l$greaterThan == null
-          ? null
-          : tstzFromString(l$greaterThan);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
-          ? null
-          : tstzFromString(l$lessThanOrEqual);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
-          ? null
-          : tstzFromString(l$greaterThanOrEqual);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = l$isDistinctFrom == null
-          ? null
-          : tstzFromString(l$isDistinctFrom);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
-          ? null
-          : tstzFromString(l$isNotDistinctFrom);
-    }
-    return Input_LatestEditFilterTime._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  DateTime? get eq => (_$data['eq'] as DateTime?);
-
-  DateTime? get notEq => (_$data['notEq'] as DateTime?);
-
-  List<DateTime?>? get $in => (_$data['in'] as List<DateTime?>?);
-
-  DateTime? get lessThan => (_$data['lessThan'] as DateTime?);
-
-  DateTime? get greaterThan => (_$data['greaterThan'] as DateTime?);
-
-  DateTime? get lessThanOrEqual => (_$data['lessThanOrEqual'] as DateTime?);
-
-  DateTime? get greaterThanOrEqual =>
-      (_$data['greaterThanOrEqual'] as DateTime?);
-
-  DateTime? get isDistinctFrom => (_$data['isDistinctFrom'] as DateTime?);
-
-  DateTime? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as DateTime?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq == null ? null : tstzToString(l$eq);
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq == null ? null : tstzToString(l$notEq);
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in
-          ?.map((e) => e == null ? null : tstzToString(e))
-          .toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan == null
-          ? null
-          : tstzToString(l$lessThan);
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan == null
-          ? null
-          : tstzToString(l$greaterThan);
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
-          ? null
-          : tstzToString(l$lessThanOrEqual);
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
-          ? null
-          : tstzToString(l$greaterThanOrEqual);
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom == null
-          ? null
-          : tstzToString(l$isDistinctFrom);
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
-          ? null
-          : tstzToString(l$isNotDistinctFrom);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_LatestEditFilterTime<Input_LatestEditFilterTime>
-  get copyWith => CopyWith_Input_LatestEditFilterTime(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_LatestEditFilterTime ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_LatestEditFilterTime<TRes> {
-  factory CopyWith_Input_LatestEditFilterTime(
-    Input_LatestEditFilterTime instance,
-    TRes Function(Input_LatestEditFilterTime) then,
-  ) = _CopyWithImpl_Input_LatestEditFilterTime;
-
-  factory CopyWith_Input_LatestEditFilterTime.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestEditFilterTime;
-
-  TRes call({
-    bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime?>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_LatestEditFilterTime<TRes>
-    implements CopyWith_Input_LatestEditFilterTime<TRes> {
-  _CopyWithImpl_Input_LatestEditFilterTime(this._instance, this._then);
-
-  final Input_LatestEditFilterTime _instance;
-
-  final TRes Function(Input_LatestEditFilterTime) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_LatestEditFilterTime._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as DateTime?),
-      if (notEq != _undefined) 'notEq': (notEq as DateTime?),
-      if ($in != _undefined) 'in': ($in as List<DateTime?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as DateTime?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as DateTime?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as DateTime?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as DateTime?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as DateTime?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as DateTime?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_LatestEditFilterTime<TRes>
-    implements CopyWith_Input_LatestEditFilterTime<TRes> {
-  _CopyWithStubImpl_Input_LatestEditFilterTime(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime?>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_LatestEditFilterRecordId {
-  factory Input_LatestEditFilterRecordId({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => Input_LatestEditFilterRecordId._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_LatestEditFilterRecordId._(this._$data);
-
-  factory Input_LatestEditFilterRecordId.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
-    }
-    return Input_LatestEditFilterRecordId._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  String? get eq => (_$data['eq'] as String?);
-
-  String? get notEq => (_$data['notEq'] as String?);
-
-  List<String>? get $in => (_$data['in'] as List<String>?);
-
-  String? get lessThan => (_$data['lessThan'] as String?);
-
-  String? get greaterThan => (_$data['greaterThan'] as String?);
-
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
-
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
-
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_LatestEditFilterRecordId<Input_LatestEditFilterRecordId>
-  get copyWith => CopyWith_Input_LatestEditFilterRecordId(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_LatestEditFilterRecordId ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_LatestEditFilterRecordId<TRes> {
-  factory CopyWith_Input_LatestEditFilterRecordId(
-    Input_LatestEditFilterRecordId instance,
-    TRes Function(Input_LatestEditFilterRecordId) then,
-  ) = _CopyWithImpl_Input_LatestEditFilterRecordId;
-
-  factory CopyWith_Input_LatestEditFilterRecordId.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestEditFilterRecordId;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_LatestEditFilterRecordId<TRes>
-    implements CopyWith_Input_LatestEditFilterRecordId<TRes> {
-  _CopyWithImpl_Input_LatestEditFilterRecordId(this._instance, this._then);
-
-  final Input_LatestEditFilterRecordId _instance;
-
-  final TRes Function(Input_LatestEditFilterRecordId) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_LatestEditFilterRecordId._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_LatestEditFilterRecordId<TRes>
-    implements CopyWith_Input_LatestEditFilterRecordId<TRes> {
-  _CopyWithStubImpl_Input_LatestEditFilterRecordId(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_LatestEditFilterTable {
-  factory Input_LatestEditFilterTable({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? contains,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-    String? stringEndsWith,
-    String? stringStartsWith,
-    String? like,
-    String? ilike,
-  }) => Input_LatestEditFilterTable._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (contains != null) r'contains': contains,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
-    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
-    if (like != null) r'like': like,
-    if (ilike != null) r'ilike': ilike,
-  });
-
-  Input_LatestEditFilterTable._(this._$data);
-
-  factory Input_LatestEditFilterTable.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('contains')) {
-      final l$contains = data['contains'];
-      result$data['contains'] = (l$contains as String?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
-    }
-    if (data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = data['stringEndsWith'];
-      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
-    }
-    if (data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = data['stringStartsWith'];
-      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
-    }
-    if (data.containsKey('like')) {
-      final l$like = data['like'];
-      result$data['like'] = (l$like as String?);
-    }
-    if (data.containsKey('ilike')) {
-      final l$ilike = data['ilike'];
-      result$data['ilike'] = (l$ilike as String?);
-    }
-    return Input_LatestEditFilterTable._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  String? get eq => (_$data['eq'] as String?);
-
-  String? get notEq => (_$data['notEq'] as String?);
-
-  List<String>? get $in => (_$data['in'] as List<String>?);
-
-  String? get lessThan => (_$data['lessThan'] as String?);
-
-  String? get greaterThan => (_$data['greaterThan'] as String?);
-
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
-
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
-
-  String? get contains => (_$data['contains'] as String?);
-
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
-
-  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
-
-  String? get like => (_$data['like'] as String?);
-
-  String? get ilike => (_$data['ilike'] as String?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('contains')) {
-      final l$contains = contains;
-      result$data['contains'] = l$contains;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    if (_$data.containsKey('stringEndsWith')) {
-      final l$stringEndsWith = stringEndsWith;
-      result$data['stringEndsWith'] = l$stringEndsWith;
-    }
-    if (_$data.containsKey('stringStartsWith')) {
-      final l$stringStartsWith = stringStartsWith;
-      result$data['stringStartsWith'] = l$stringStartsWith;
-    }
-    if (_$data.containsKey('like')) {
-      final l$like = like;
-      result$data['like'] = l$like;
-    }
-    if (_$data.containsKey('ilike')) {
-      final l$ilike = ilike;
-      result$data['ilike'] = l$ilike;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_LatestEditFilterTable<Input_LatestEditFilterTable>
-  get copyWith => CopyWith_Input_LatestEditFilterTable(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_LatestEditFilterTable ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$contains = contains;
-    final lOther$contains = other.contains;
-    if (_$data.containsKey('contains') !=
-        other._$data.containsKey('contains')) {
-      return false;
-    }
-    if (l$contains != lOther$contains) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    final l$stringEndsWith = stringEndsWith;
-    final lOther$stringEndsWith = other.stringEndsWith;
-    if (_$data.containsKey('stringEndsWith') !=
-        other._$data.containsKey('stringEndsWith')) {
-      return false;
-    }
-    if (l$stringEndsWith != lOther$stringEndsWith) {
-      return false;
-    }
-    final l$stringStartsWith = stringStartsWith;
-    final lOther$stringStartsWith = other.stringStartsWith;
-    if (_$data.containsKey('stringStartsWith') !=
-        other._$data.containsKey('stringStartsWith')) {
-      return false;
-    }
-    if (l$stringStartsWith != lOther$stringStartsWith) {
-      return false;
-    }
-    final l$like = like;
-    final lOther$like = other.like;
-    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
-      return false;
-    }
-    if (l$like != lOther$like) {
-      return false;
-    }
-    final l$ilike = ilike;
-    final lOther$ilike = other.ilike;
-    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
-      return false;
-    }
-    if (l$ilike != lOther$ilike) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$contains = contains;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final l$stringEndsWith = stringEndsWith;
-    final l$stringStartsWith = stringStartsWith;
-    final l$like = like;
-    final l$ilike = ilike;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('contains') ? l$contains : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
-      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
-      _$data.containsKey('like') ? l$like : const {},
-      _$data.containsKey('ilike') ? l$ilike : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_LatestEditFilterTable<TRes> {
-  factory CopyWith_Input_LatestEditFilterTable(
-    Input_LatestEditFilterTable instance,
-    TRes Function(Input_LatestEditFilterTable) then,
-  ) = _CopyWithImpl_Input_LatestEditFilterTable;
-
-  factory CopyWith_Input_LatestEditFilterTable.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestEditFilterTable;
+abstract class CopyWith_Input_LatestVisitFilterTable<TRes> {
+  factory CopyWith_Input_LatestVisitFilterTable(
+    Input_LatestVisitFilterTable instance,
+    TRes Function(Input_LatestVisitFilterTable) then,
+  ) = _CopyWithImpl_Input_LatestVisitFilterTable;
+
+  factory CopyWith_Input_LatestVisitFilterTable.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestVisitFilterTable;
 
   TRes call({
     bool? isNil,
@@ -1609,13 +29,13 @@ abstract class CopyWith_Input_LatestEditFilterTable<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_LatestEditFilterTable<TRes>
-    implements CopyWith_Input_LatestEditFilterTable<TRes> {
-  _CopyWithImpl_Input_LatestEditFilterTable(this._instance, this._then);
+class _CopyWithImpl_Input_LatestVisitFilterTable<TRes>
+    implements CopyWith_Input_LatestVisitFilterTable<TRes> {
+  _CopyWithImpl_Input_LatestVisitFilterTable(this._instance, this._then);
 
-  final Input_LatestEditFilterTable _instance;
+  final Input_LatestVisitFilterTable _instance;
 
-  final TRes Function(Input_LatestEditFilterTable) _then;
+  final TRes Function(Input_LatestVisitFilterTable) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1636,7 +56,7 @@ class _CopyWithImpl_Input_LatestEditFilterTable<TRes>
     Object? like = _undefined,
     Object? ilike = _undefined,
   }) => _then(
-    Input_LatestEditFilterTable._({
+    Input_LatestVisitFilterTable._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as String?),
@@ -1663,9 +83,9 @@ class _CopyWithImpl_Input_LatestEditFilterTable<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_LatestEditFilterTable<TRes>
-    implements CopyWith_Input_LatestEditFilterTable<TRes> {
-  _CopyWithStubImpl_Input_LatestEditFilterTable(this._res);
+class _CopyWithStubImpl_Input_LatestVisitFilterTable<TRes>
+    implements CopyWith_Input_LatestVisitFilterTable<TRes> {
+  _CopyWithStubImpl_Input_LatestVisitFilterTable(this._res);
 
   TRes _res;
 
@@ -1688,17 +108,18 @@ class _CopyWithStubImpl_Input_LatestEditFilterTable<TRes>
   }) => _res;
 }
 
-class Input_LatestEditFilterInput {
-  factory Input_LatestEditFilterInput({
-    List<Input_LatestEditFilterInput>? and,
-    List<Input_LatestEditFilterInput>? or,
-    List<Input_LatestEditFilterInput>? not,
-    Input_LatestEditFilterTable? table,
-    Input_LatestEditFilterRecordId? recordId,
-    Input_LatestEditFilterTime? time,
-    Input_LatestEditFilterRecordedBy? recordedBy,
+class Input_LatestVisitFilterInput {
+  factory Input_LatestVisitFilterInput({
+    List<Input_LatestVisitFilterInput>? and,
+    List<Input_LatestVisitFilterInput>? or,
+    List<Input_LatestVisitFilterInput>? not,
+    Input_LatestVisitFilterTable? table,
+    Input_LatestVisitFilterRecordId? recordId,
+    Input_LatestVisitFilterTime? time,
+    Input_LatestVisitFilterRecordedBy? recordedBy,
+    Input_LatestVisitFilterVisitId? visitId,
     Input_UserFilterInput? user,
-  }) => Input_LatestEditFilterInput._({
+  }) => Input_LatestVisitFilterInput._({
     if (and != null) r'and': and,
     if (or != null) r'or': or,
     if (not != null) r'not': not,
@@ -1706,18 +127,19 @@ class Input_LatestEditFilterInput {
     if (recordId != null) r'recordId': recordId,
     if (time != null) r'time': time,
     if (recordedBy != null) r'recordedBy': recordedBy,
+    if (visitId != null) r'visitId': visitId,
     if (user != null) r'user': user,
   });
 
-  Input_LatestEditFilterInput._(this._$data);
+  Input_LatestVisitFilterInput._(this._$data);
 
-  factory Input_LatestEditFilterInput.fromJson(Map<String, dynamic> data) {
+  factory Input_LatestVisitFilterInput.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('and')) {
       final l$and = data['and'];
       result$data['and'] = (l$and as List<dynamic>?)
           ?.map(
-            (e) => Input_LatestEditFilterInput.fromJson(
+            (e) => Input_LatestVisitFilterInput.fromJson(
               (e as Map<String, dynamic>),
             ),
           )
@@ -1727,7 +149,7 @@ class Input_LatestEditFilterInput {
       final l$or = data['or'];
       result$data['or'] = (l$or as List<dynamic>?)
           ?.map(
-            (e) => Input_LatestEditFilterInput.fromJson(
+            (e) => Input_LatestVisitFilterInput.fromJson(
               (e as Map<String, dynamic>),
             ),
           )
@@ -1737,7 +159,7 @@ class Input_LatestEditFilterInput {
       final l$not = data['not'];
       result$data['not'] = (l$not as List<dynamic>?)
           ?.map(
-            (e) => Input_LatestEditFilterInput.fromJson(
+            (e) => Input_LatestVisitFilterInput.fromJson(
               (e as Map<String, dynamic>),
             ),
           )
@@ -1747,7 +169,7 @@ class Input_LatestEditFilterInput {
       final l$table = data['table'];
       result$data['table'] = l$table == null
           ? null
-          : Input_LatestEditFilterTable.fromJson(
+          : Input_LatestVisitFilterTable.fromJson(
               (l$table as Map<String, dynamic>),
             );
     }
@@ -1755,7 +177,7 @@ class Input_LatestEditFilterInput {
       final l$recordId = data['recordId'];
       result$data['recordId'] = l$recordId == null
           ? null
-          : Input_LatestEditFilterRecordId.fromJson(
+          : Input_LatestVisitFilterRecordId.fromJson(
               (l$recordId as Map<String, dynamic>),
             );
     }
@@ -1763,7 +185,7 @@ class Input_LatestEditFilterInput {
       final l$time = data['time'];
       result$data['time'] = l$time == null
           ? null
-          : Input_LatestEditFilterTime.fromJson(
+          : Input_LatestVisitFilterTime.fromJson(
               (l$time as Map<String, dynamic>),
             );
     }
@@ -1771,8 +193,16 @@ class Input_LatestEditFilterInput {
       final l$recordedBy = data['recordedBy'];
       result$data['recordedBy'] = l$recordedBy == null
           ? null
-          : Input_LatestEditFilterRecordedBy.fromJson(
+          : Input_LatestVisitFilterRecordedBy.fromJson(
               (l$recordedBy as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('visitId')) {
+      final l$visitId = data['visitId'];
+      result$data['visitId'] = l$visitId == null
+          ? null
+          : Input_LatestVisitFilterVisitId.fromJson(
+              (l$visitId as Map<String, dynamic>),
             );
     }
     if (data.containsKey('user')) {
@@ -1781,31 +211,34 @@ class Input_LatestEditFilterInput {
           ? null
           : Input_UserFilterInput.fromJson((l$user as Map<String, dynamic>));
     }
-    return Input_LatestEditFilterInput._(result$data);
+    return Input_LatestVisitFilterInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  List<Input_LatestEditFilterInput>? get and =>
-      (_$data['and'] as List<Input_LatestEditFilterInput>?);
+  List<Input_LatestVisitFilterInput>? get and =>
+      (_$data['and'] as List<Input_LatestVisitFilterInput>?);
 
-  List<Input_LatestEditFilterInput>? get or =>
-      (_$data['or'] as List<Input_LatestEditFilterInput>?);
+  List<Input_LatestVisitFilterInput>? get or =>
+      (_$data['or'] as List<Input_LatestVisitFilterInput>?);
 
-  List<Input_LatestEditFilterInput>? get not =>
-      (_$data['not'] as List<Input_LatestEditFilterInput>?);
+  List<Input_LatestVisitFilterInput>? get not =>
+      (_$data['not'] as List<Input_LatestVisitFilterInput>?);
 
-  Input_LatestEditFilterTable? get table =>
-      (_$data['table'] as Input_LatestEditFilterTable?);
+  Input_LatestVisitFilterTable? get table =>
+      (_$data['table'] as Input_LatestVisitFilterTable?);
 
-  Input_LatestEditFilterRecordId? get recordId =>
-      (_$data['recordId'] as Input_LatestEditFilterRecordId?);
+  Input_LatestVisitFilterRecordId? get recordId =>
+      (_$data['recordId'] as Input_LatestVisitFilterRecordId?);
 
-  Input_LatestEditFilterTime? get time =>
-      (_$data['time'] as Input_LatestEditFilterTime?);
+  Input_LatestVisitFilterTime? get time =>
+      (_$data['time'] as Input_LatestVisitFilterTime?);
 
-  Input_LatestEditFilterRecordedBy? get recordedBy =>
-      (_$data['recordedBy'] as Input_LatestEditFilterRecordedBy?);
+  Input_LatestVisitFilterRecordedBy? get recordedBy =>
+      (_$data['recordedBy'] as Input_LatestVisitFilterRecordedBy?);
+
+  Input_LatestVisitFilterVisitId? get visitId =>
+      (_$data['visitId'] as Input_LatestVisitFilterVisitId?);
 
   Input_UserFilterInput? get user => (_$data['user'] as Input_UserFilterInput?);
 
@@ -1839,6 +272,10 @@ class Input_LatestEditFilterInput {
       final l$recordedBy = recordedBy;
       result$data['recordedBy'] = l$recordedBy?.toJson();
     }
+    if (_$data.containsKey('visitId')) {
+      final l$visitId = visitId;
+      result$data['visitId'] = l$visitId?.toJson();
+    }
     if (_$data.containsKey('user')) {
       final l$user = user;
       result$data['user'] = l$user?.toJson();
@@ -1846,15 +283,15 @@ class Input_LatestEditFilterInput {
     return result$data;
   }
 
-  CopyWith_Input_LatestEditFilterInput<Input_LatestEditFilterInput>
-  get copyWith => CopyWith_Input_LatestEditFilterInput(this, (i) => i);
+  CopyWith_Input_LatestVisitFilterInput<Input_LatestVisitFilterInput>
+  get copyWith => CopyWith_Input_LatestVisitFilterInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_LatestEditFilterInput ||
+    if (other is! Input_LatestVisitFilterInput ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1949,6 +386,14 @@ class Input_LatestEditFilterInput {
     if (l$recordedBy != lOther$recordedBy) {
       return false;
     }
+    final l$visitId = visitId;
+    final lOther$visitId = other.visitId;
+    if (_$data.containsKey('visitId') != other._$data.containsKey('visitId')) {
+      return false;
+    }
+    if (l$visitId != lOther$visitId) {
+      return false;
+    }
     final l$user = user;
     final lOther$user = other.user;
     if (_$data.containsKey('user') != other._$data.containsKey('user')) {
@@ -1969,6 +414,7 @@ class Input_LatestEditFilterInput {
     final l$recordId = recordId;
     final l$time = time;
     final l$recordedBy = recordedBy;
+    final l$visitId = visitId;
     final l$user = user;
     return Object.hashAll([
       _$data.containsKey('and')
@@ -1990,68 +436,71 @@ class Input_LatestEditFilterInput {
       _$data.containsKey('recordId') ? l$recordId : const {},
       _$data.containsKey('time') ? l$time : const {},
       _$data.containsKey('recordedBy') ? l$recordedBy : const {},
+      _$data.containsKey('visitId') ? l$visitId : const {},
       _$data.containsKey('user') ? l$user : const {},
     ]);
   }
 }
 
-abstract class CopyWith_Input_LatestEditFilterInput<TRes> {
-  factory CopyWith_Input_LatestEditFilterInput(
-    Input_LatestEditFilterInput instance,
-    TRes Function(Input_LatestEditFilterInput) then,
-  ) = _CopyWithImpl_Input_LatestEditFilterInput;
+abstract class CopyWith_Input_LatestVisitFilterInput<TRes> {
+  factory CopyWith_Input_LatestVisitFilterInput(
+    Input_LatestVisitFilterInput instance,
+    TRes Function(Input_LatestVisitFilterInput) then,
+  ) = _CopyWithImpl_Input_LatestVisitFilterInput;
 
-  factory CopyWith_Input_LatestEditFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestEditFilterInput;
+  factory CopyWith_Input_LatestVisitFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestVisitFilterInput;
 
   TRes call({
-    List<Input_LatestEditFilterInput>? and,
-    List<Input_LatestEditFilterInput>? or,
-    List<Input_LatestEditFilterInput>? not,
-    Input_LatestEditFilterTable? table,
-    Input_LatestEditFilterRecordId? recordId,
-    Input_LatestEditFilterTime? time,
-    Input_LatestEditFilterRecordedBy? recordedBy,
+    List<Input_LatestVisitFilterInput>? and,
+    List<Input_LatestVisitFilterInput>? or,
+    List<Input_LatestVisitFilterInput>? not,
+    Input_LatestVisitFilterTable? table,
+    Input_LatestVisitFilterRecordId? recordId,
+    Input_LatestVisitFilterTime? time,
+    Input_LatestVisitFilterRecordedBy? recordedBy,
+    Input_LatestVisitFilterVisitId? visitId,
     Input_UserFilterInput? user,
   });
   TRes and(
-    Iterable<Input_LatestEditFilterInput>? Function(
+    Iterable<Input_LatestVisitFilterInput>? Function(
       Iterable<
-        CopyWith_Input_LatestEditFilterInput<Input_LatestEditFilterInput>
+        CopyWith_Input_LatestVisitFilterInput<Input_LatestVisitFilterInput>
       >?,
     )
     _fn,
   );
   TRes or(
-    Iterable<Input_LatestEditFilterInput>? Function(
+    Iterable<Input_LatestVisitFilterInput>? Function(
       Iterable<
-        CopyWith_Input_LatestEditFilterInput<Input_LatestEditFilterInput>
+        CopyWith_Input_LatestVisitFilterInput<Input_LatestVisitFilterInput>
       >?,
     )
     _fn,
   );
   TRes not(
-    Iterable<Input_LatestEditFilterInput>? Function(
+    Iterable<Input_LatestVisitFilterInput>? Function(
       Iterable<
-        CopyWith_Input_LatestEditFilterInput<Input_LatestEditFilterInput>
+        CopyWith_Input_LatestVisitFilterInput<Input_LatestVisitFilterInput>
       >?,
     )
     _fn,
   );
-  CopyWith_Input_LatestEditFilterTable<TRes> get table;
-  CopyWith_Input_LatestEditFilterRecordId<TRes> get recordId;
-  CopyWith_Input_LatestEditFilterTime<TRes> get time;
-  CopyWith_Input_LatestEditFilterRecordedBy<TRes> get recordedBy;
+  CopyWith_Input_LatestVisitFilterTable<TRes> get table;
+  CopyWith_Input_LatestVisitFilterRecordId<TRes> get recordId;
+  CopyWith_Input_LatestVisitFilterTime<TRes> get time;
+  CopyWith_Input_LatestVisitFilterRecordedBy<TRes> get recordedBy;
+  CopyWith_Input_LatestVisitFilterVisitId<TRes> get visitId;
   CopyWith_Input_UserFilterInput<TRes> get user;
 }
 
-class _CopyWithImpl_Input_LatestEditFilterInput<TRes>
-    implements CopyWith_Input_LatestEditFilterInput<TRes> {
-  _CopyWithImpl_Input_LatestEditFilterInput(this._instance, this._then);
+class _CopyWithImpl_Input_LatestVisitFilterInput<TRes>
+    implements CopyWith_Input_LatestVisitFilterInput<TRes> {
+  _CopyWithImpl_Input_LatestVisitFilterInput(this._instance, this._then);
 
-  final Input_LatestEditFilterInput _instance;
+  final Input_LatestVisitFilterInput _instance;
 
-  final TRes Function(Input_LatestEditFilterInput) _then;
+  final TRes Function(Input_LatestVisitFilterInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -2063,102 +512,121 @@ class _CopyWithImpl_Input_LatestEditFilterInput<TRes>
     Object? recordId = _undefined,
     Object? time = _undefined,
     Object? recordedBy = _undefined,
+    Object? visitId = _undefined,
     Object? user = _undefined,
   }) => _then(
-    Input_LatestEditFilterInput._({
+    Input_LatestVisitFilterInput._({
       ..._instance._$data,
-      if (and != _undefined) 'and': (and as List<Input_LatestEditFilterInput>?),
-      if (or != _undefined) 'or': (or as List<Input_LatestEditFilterInput>?),
-      if (not != _undefined) 'not': (not as List<Input_LatestEditFilterInput>?),
-      if (table != _undefined) 'table': (table as Input_LatestEditFilterTable?),
+      if (and != _undefined)
+        'and': (and as List<Input_LatestVisitFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_LatestVisitFilterInput>?),
+      if (not != _undefined)
+        'not': (not as List<Input_LatestVisitFilterInput>?),
+      if (table != _undefined)
+        'table': (table as Input_LatestVisitFilterTable?),
       if (recordId != _undefined)
-        'recordId': (recordId as Input_LatestEditFilterRecordId?),
-      if (time != _undefined) 'time': (time as Input_LatestEditFilterTime?),
+        'recordId': (recordId as Input_LatestVisitFilterRecordId?),
+      if (time != _undefined) 'time': (time as Input_LatestVisitFilterTime?),
       if (recordedBy != _undefined)
-        'recordedBy': (recordedBy as Input_LatestEditFilterRecordedBy?),
+        'recordedBy': (recordedBy as Input_LatestVisitFilterRecordedBy?),
+      if (visitId != _undefined)
+        'visitId': (visitId as Input_LatestVisitFilterVisitId?),
       if (user != _undefined) 'user': (user as Input_UserFilterInput?),
     }),
   );
 
   TRes and(
-    Iterable<Input_LatestEditFilterInput>? Function(
+    Iterable<Input_LatestVisitFilterInput>? Function(
       Iterable<
-        CopyWith_Input_LatestEditFilterInput<Input_LatestEditFilterInput>
+        CopyWith_Input_LatestVisitFilterInput<Input_LatestVisitFilterInput>
       >?,
     )
     _fn,
   ) => call(
     and: _fn(
       _instance.and?.map(
-        (e) => CopyWith_Input_LatestEditFilterInput(e, (i) => i),
+        (e) => CopyWith_Input_LatestVisitFilterInput(e, (i) => i),
       ),
     )?.toList(),
   );
 
   TRes or(
-    Iterable<Input_LatestEditFilterInput>? Function(
+    Iterable<Input_LatestVisitFilterInput>? Function(
       Iterable<
-        CopyWith_Input_LatestEditFilterInput<Input_LatestEditFilterInput>
+        CopyWith_Input_LatestVisitFilterInput<Input_LatestVisitFilterInput>
       >?,
     )
     _fn,
   ) => call(
     or: _fn(
       _instance.or?.map(
-        (e) => CopyWith_Input_LatestEditFilterInput(e, (i) => i),
+        (e) => CopyWith_Input_LatestVisitFilterInput(e, (i) => i),
       ),
     )?.toList(),
   );
 
   TRes not(
-    Iterable<Input_LatestEditFilterInput>? Function(
+    Iterable<Input_LatestVisitFilterInput>? Function(
       Iterable<
-        CopyWith_Input_LatestEditFilterInput<Input_LatestEditFilterInput>
+        CopyWith_Input_LatestVisitFilterInput<Input_LatestVisitFilterInput>
       >?,
     )
     _fn,
   ) => call(
     not: _fn(
       _instance.not?.map(
-        (e) => CopyWith_Input_LatestEditFilterInput(e, (i) => i),
+        (e) => CopyWith_Input_LatestVisitFilterInput(e, (i) => i),
       ),
     )?.toList(),
   );
 
-  CopyWith_Input_LatestEditFilterTable<TRes> get table {
+  CopyWith_Input_LatestVisitFilterTable<TRes> get table {
     final local$table = _instance.table;
     return local$table == null
-        ? CopyWith_Input_LatestEditFilterTable.stub(_then(_instance))
-        : CopyWith_Input_LatestEditFilterTable(
+        ? CopyWith_Input_LatestVisitFilterTable.stub(_then(_instance))
+        : CopyWith_Input_LatestVisitFilterTable(
             local$table,
             (e) => call(table: e),
           );
   }
 
-  CopyWith_Input_LatestEditFilterRecordId<TRes> get recordId {
+  CopyWith_Input_LatestVisitFilterRecordId<TRes> get recordId {
     final local$recordId = _instance.recordId;
     return local$recordId == null
-        ? CopyWith_Input_LatestEditFilterRecordId.stub(_then(_instance))
-        : CopyWith_Input_LatestEditFilterRecordId(
+        ? CopyWith_Input_LatestVisitFilterRecordId.stub(_then(_instance))
+        : CopyWith_Input_LatestVisitFilterRecordId(
             local$recordId,
             (e) => call(recordId: e),
           );
   }
 
-  CopyWith_Input_LatestEditFilterTime<TRes> get time {
+  CopyWith_Input_LatestVisitFilterTime<TRes> get time {
     final local$time = _instance.time;
     return local$time == null
-        ? CopyWith_Input_LatestEditFilterTime.stub(_then(_instance))
-        : CopyWith_Input_LatestEditFilterTime(local$time, (e) => call(time: e));
+        ? CopyWith_Input_LatestVisitFilterTime.stub(_then(_instance))
+        : CopyWith_Input_LatestVisitFilterTime(
+            local$time,
+            (e) => call(time: e),
+          );
   }
 
-  CopyWith_Input_LatestEditFilterRecordedBy<TRes> get recordedBy {
+  CopyWith_Input_LatestVisitFilterRecordedBy<TRes> get recordedBy {
     final local$recordedBy = _instance.recordedBy;
     return local$recordedBy == null
-        ? CopyWith_Input_LatestEditFilterRecordedBy.stub(_then(_instance))
-        : CopyWith_Input_LatestEditFilterRecordedBy(
+        ? CopyWith_Input_LatestVisitFilterRecordedBy.stub(_then(_instance))
+        : CopyWith_Input_LatestVisitFilterRecordedBy(
             local$recordedBy,
             (e) => call(recordedBy: e),
+          );
+  }
+
+  CopyWith_Input_LatestVisitFilterVisitId<TRes> get visitId {
+    final local$visitId = _instance.visitId;
+    return local$visitId == null
+        ? CopyWith_Input_LatestVisitFilterVisitId.stub(_then(_instance))
+        : CopyWith_Input_LatestVisitFilterVisitId(
+            local$visitId,
+            (e) => call(visitId: e),
           );
   }
 
@@ -2170,20 +638,21 @@ class _CopyWithImpl_Input_LatestEditFilterInput<TRes>
   }
 }
 
-class _CopyWithStubImpl_Input_LatestEditFilterInput<TRes>
-    implements CopyWith_Input_LatestEditFilterInput<TRes> {
-  _CopyWithStubImpl_Input_LatestEditFilterInput(this._res);
+class _CopyWithStubImpl_Input_LatestVisitFilterInput<TRes>
+    implements CopyWith_Input_LatestVisitFilterInput<TRes> {
+  _CopyWithStubImpl_Input_LatestVisitFilterInput(this._res);
 
   TRes _res;
 
   call({
-    List<Input_LatestEditFilterInput>? and,
-    List<Input_LatestEditFilterInput>? or,
-    List<Input_LatestEditFilterInput>? not,
-    Input_LatestEditFilterTable? table,
-    Input_LatestEditFilterRecordId? recordId,
-    Input_LatestEditFilterTime? time,
-    Input_LatestEditFilterRecordedBy? recordedBy,
+    List<Input_LatestVisitFilterInput>? and,
+    List<Input_LatestVisitFilterInput>? or,
+    List<Input_LatestVisitFilterInput>? not,
+    Input_LatestVisitFilterTable? table,
+    Input_LatestVisitFilterRecordId? recordId,
+    Input_LatestVisitFilterTime? time,
+    Input_LatestVisitFilterRecordedBy? recordedBy,
+    Input_LatestVisitFilterVisitId? visitId,
     Input_UserFilterInput? user,
   }) => _res;
 
@@ -2193,34 +662,37 @@ class _CopyWithStubImpl_Input_LatestEditFilterInput<TRes>
 
   not(_fn) => _res;
 
-  CopyWith_Input_LatestEditFilterTable<TRes> get table =>
-      CopyWith_Input_LatestEditFilterTable.stub(_res);
+  CopyWith_Input_LatestVisitFilterTable<TRes> get table =>
+      CopyWith_Input_LatestVisitFilterTable.stub(_res);
 
-  CopyWith_Input_LatestEditFilterRecordId<TRes> get recordId =>
-      CopyWith_Input_LatestEditFilterRecordId.stub(_res);
+  CopyWith_Input_LatestVisitFilterRecordId<TRes> get recordId =>
+      CopyWith_Input_LatestVisitFilterRecordId.stub(_res);
 
-  CopyWith_Input_LatestEditFilterTime<TRes> get time =>
-      CopyWith_Input_LatestEditFilterTime.stub(_res);
+  CopyWith_Input_LatestVisitFilterTime<TRes> get time =>
+      CopyWith_Input_LatestVisitFilterTime.stub(_res);
 
-  CopyWith_Input_LatestEditFilterRecordedBy<TRes> get recordedBy =>
-      CopyWith_Input_LatestEditFilterRecordedBy.stub(_res);
+  CopyWith_Input_LatestVisitFilterRecordedBy<TRes> get recordedBy =>
+      CopyWith_Input_LatestVisitFilterRecordedBy.stub(_res);
+
+  CopyWith_Input_LatestVisitFilterVisitId<TRes> get visitId =>
+      CopyWith_Input_LatestVisitFilterVisitId.stub(_res);
 
   CopyWith_Input_UserFilterInput<TRes> get user =>
       CopyWith_Input_UserFilterInput.stub(_res);
 }
 
-class Input_LatestEditSortInput {
-  factory Input_LatestEditSortInput({
+class Input_LatestVisitSortInput {
+  factory Input_LatestVisitSortInput({
     Enum_SortOrder? order,
-    required Enum_LatestEditSortField field,
-  }) => Input_LatestEditSortInput._({
+    required Enum_LatestVisitSortField field,
+  }) => Input_LatestVisitSortInput._({
     if (order != null) r'order': order,
     r'field': field,
   });
 
-  Input_LatestEditSortInput._(this._$data);
+  Input_LatestVisitSortInput._(this._$data);
 
-  factory Input_LatestEditSortInput.fromJson(Map<String, dynamic> data) {
+  factory Input_LatestVisitSortInput.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('order')) {
       final l$order = data['order'];
@@ -2229,18 +701,18 @@ class Input_LatestEditSortInput {
           : fromJson_Enum_SortOrder((l$order as String));
     }
     final l$field = data['field'];
-    result$data['field'] = fromJson_Enum_LatestEditSortField(
+    result$data['field'] = fromJson_Enum_LatestVisitSortField(
       (l$field as String),
     );
-    return Input_LatestEditSortInput._(result$data);
+    return Input_LatestVisitSortInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
 
-  Enum_LatestEditSortField get field =>
-      (_$data['field'] as Enum_LatestEditSortField);
+  Enum_LatestVisitSortField get field =>
+      (_$data['field'] as Enum_LatestVisitSortField);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -2251,19 +723,19 @@ class Input_LatestEditSortInput {
           : toJson_Enum_SortOrder(l$order);
     }
     final l$field = field;
-    result$data['field'] = toJson_Enum_LatestEditSortField(l$field);
+    result$data['field'] = toJson_Enum_LatestVisitSortField(l$field);
     return result$data;
   }
 
-  CopyWith_Input_LatestEditSortInput<Input_LatestEditSortInput> get copyWith =>
-      CopyWith_Input_LatestEditSortInput(this, (i) => i);
+  CopyWith_Input_LatestVisitSortInput<Input_LatestVisitSortInput>
+  get copyWith => CopyWith_Input_LatestVisitSortInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_LatestEditSortInput ||
+    if (other is! Input_LatestVisitSortInput ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -2294,49 +766,49 @@ class Input_LatestEditSortInput {
   }
 }
 
-abstract class CopyWith_Input_LatestEditSortInput<TRes> {
-  factory CopyWith_Input_LatestEditSortInput(
-    Input_LatestEditSortInput instance,
-    TRes Function(Input_LatestEditSortInput) then,
-  ) = _CopyWithImpl_Input_LatestEditSortInput;
+abstract class CopyWith_Input_LatestVisitSortInput<TRes> {
+  factory CopyWith_Input_LatestVisitSortInput(
+    Input_LatestVisitSortInput instance,
+    TRes Function(Input_LatestVisitSortInput) then,
+  ) = _CopyWithImpl_Input_LatestVisitSortInput;
 
-  factory CopyWith_Input_LatestEditSortInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_LatestEditSortInput;
+  factory CopyWith_Input_LatestVisitSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestVisitSortInput;
 
-  TRes call({Enum_SortOrder? order, Enum_LatestEditSortField? field});
+  TRes call({Enum_SortOrder? order, Enum_LatestVisitSortField? field});
 }
 
-class _CopyWithImpl_Input_LatestEditSortInput<TRes>
-    implements CopyWith_Input_LatestEditSortInput<TRes> {
-  _CopyWithImpl_Input_LatestEditSortInput(this._instance, this._then);
+class _CopyWithImpl_Input_LatestVisitSortInput<TRes>
+    implements CopyWith_Input_LatestVisitSortInput<TRes> {
+  _CopyWithImpl_Input_LatestVisitSortInput(this._instance, this._then);
 
-  final Input_LatestEditSortInput _instance;
+  final Input_LatestVisitSortInput _instance;
 
-  final TRes Function(Input_LatestEditSortInput) _then;
+  final TRes Function(Input_LatestVisitSortInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
-    Input_LatestEditSortInput._({
+    Input_LatestVisitSortInput._({
       ..._instance._$data,
       if (order != _undefined) 'order': (order as Enum_SortOrder?),
       if (field != _undefined && field != null)
-        'field': (field as Enum_LatestEditSortField),
+        'field': (field as Enum_LatestVisitSortField),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_LatestEditSortInput<TRes>
-    implements CopyWith_Input_LatestEditSortInput<TRes> {
-  _CopyWithStubImpl_Input_LatestEditSortInput(this._res);
+class _CopyWithStubImpl_Input_LatestVisitSortInput<TRes>
+    implements CopyWith_Input_LatestVisitSortInput<TRes> {
+  _CopyWithStubImpl_Input_LatestVisitSortInput(this._res);
 
   TRes _res;
 
-  call({Enum_SortOrder? order, Enum_LatestEditSortField? field}) => _res;
+  call({Enum_SortOrder? order, Enum_LatestVisitSortField? field}) => _res;
 }
 
-class Input_LatestConfessionFilterRecordedBy {
-  factory Input_LatestConfessionFilterRecordedBy({
+class Input_LatestKodasFilterRecordedBy {
+  factory Input_LatestKodasFilterRecordedBy({
     bool? isNil,
     String? eq,
     String? notEq,
@@ -2347,7 +819,7 @@ class Input_LatestConfessionFilterRecordedBy {
     String? greaterThanOrEqual,
     String? isDistinctFrom,
     String? isNotDistinctFrom,
-  }) => Input_LatestConfessionFilterRecordedBy._({
+  }) => Input_LatestKodasFilterRecordedBy._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -2360,9 +832,9 @@ class Input_LatestConfessionFilterRecordedBy {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_LatestConfessionFilterRecordedBy._(this._$data);
+  Input_LatestKodasFilterRecordedBy._(this._$data);
 
-  factory Input_LatestConfessionFilterRecordedBy.fromJson(
+  factory Input_LatestKodasFilterRecordedBy.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
@@ -2408,7 +880,7 @@ class Input_LatestConfessionFilterRecordedBy {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    return Input_LatestConfessionFilterRecordedBy._(result$data);
+    return Input_LatestKodasFilterRecordedBy._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -2478,18 +950,15 @@ class Input_LatestConfessionFilterRecordedBy {
     return result$data;
   }
 
-  CopyWith_Input_LatestConfessionFilterRecordedBy<
-    Input_LatestConfessionFilterRecordedBy
-  >
-  get copyWith =>
-      CopyWith_Input_LatestConfessionFilterRecordedBy(this, (i) => i);
+  CopyWith_Input_LatestKodasFilterRecordedBy<Input_LatestKodasFilterRecordedBy>
+  get copyWith => CopyWith_Input_LatestKodasFilterRecordedBy(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_LatestConfessionFilterRecordedBy ||
+    if (other is! Input_LatestKodasFilterRecordedBy ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -2622,6 +1091,1471 @@ class Input_LatestConfessionFilterRecordedBy {
           : const {},
       _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
       _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_LatestKodasFilterRecordedBy<TRes> {
+  factory CopyWith_Input_LatestKodasFilterRecordedBy(
+    Input_LatestKodasFilterRecordedBy instance,
+    TRes Function(Input_LatestKodasFilterRecordedBy) then,
+  ) = _CopyWithImpl_Input_LatestKodasFilterRecordedBy;
+
+  factory CopyWith_Input_LatestKodasFilterRecordedBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestKodasFilterRecordedBy;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_LatestKodasFilterRecordedBy<TRes>
+    implements CopyWith_Input_LatestKodasFilterRecordedBy<TRes> {
+  _CopyWithImpl_Input_LatestKodasFilterRecordedBy(this._instance, this._then);
+
+  final Input_LatestKodasFilterRecordedBy _instance;
+
+  final TRes Function(Input_LatestKodasFilterRecordedBy) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_LatestKodasFilterRecordedBy._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_LatestKodasFilterRecordedBy<TRes>
+    implements CopyWith_Input_LatestKodasFilterRecordedBy<TRes> {
+  _CopyWithStubImpl_Input_LatestKodasFilterRecordedBy(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_LatestKodasFilterTime {
+  factory Input_LatestKodasFilterTime({
+    bool? isNil,
+    DateTime? eq,
+    DateTime? notEq,
+    List<DateTime?>? $in,
+    DateTime? lessThan,
+    DateTime? greaterThan,
+    DateTime? lessThanOrEqual,
+    DateTime? greaterThanOrEqual,
+    DateTime? isDistinctFrom,
+    DateTime? isNotDistinctFrom,
+  }) => Input_LatestKodasFilterTime._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_LatestKodasFilterTime._(this._$data);
+
+  factory Input_LatestKodasFilterTime.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = l$eq == null ? null : dateFromString(l$eq);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = l$notEq == null ? null : dateFromString(l$notEq);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => e == null ? null : dateFromString(e))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = l$lessThan == null
+          ? null
+          : dateFromString(l$lessThan);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = l$greaterThan == null
+          ? null
+          : dateFromString(l$greaterThan);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
+          ? null
+          : dateFromString(l$lessThanOrEqual);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
+          ? null
+          : dateFromString(l$greaterThanOrEqual);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = l$isDistinctFrom == null
+          ? null
+          : dateFromString(l$isDistinctFrom);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
+          ? null
+          : dateFromString(l$isNotDistinctFrom);
+    }
+    return Input_LatestKodasFilterTime._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  DateTime? get eq => (_$data['eq'] as DateTime?);
+
+  DateTime? get notEq => (_$data['notEq'] as DateTime?);
+
+  List<DateTime?>? get $in => (_$data['in'] as List<DateTime?>?);
+
+  DateTime? get lessThan => (_$data['lessThan'] as DateTime?);
+
+  DateTime? get greaterThan => (_$data['greaterThan'] as DateTime?);
+
+  DateTime? get lessThanOrEqual => (_$data['lessThanOrEqual'] as DateTime?);
+
+  DateTime? get greaterThanOrEqual =>
+      (_$data['greaterThanOrEqual'] as DateTime?);
+
+  DateTime? get isDistinctFrom => (_$data['isDistinctFrom'] as DateTime?);
+
+  DateTime? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as DateTime?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq == null ? null : dateToString(l$eq);
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq == null ? null : dateToString(l$notEq);
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in
+          ?.map((e) => e == null ? null : dateToString(e))
+          .toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan == null
+          ? null
+          : dateToString(l$lessThan);
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan == null
+          ? null
+          : dateToString(l$greaterThan);
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
+          ? null
+          : dateToString(l$lessThanOrEqual);
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
+          ? null
+          : dateToString(l$greaterThanOrEqual);
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom == null
+          ? null
+          : dateToString(l$isDistinctFrom);
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
+          ? null
+          : dateToString(l$isNotDistinctFrom);
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_LatestKodasFilterTime<Input_LatestKodasFilterTime>
+  get copyWith => CopyWith_Input_LatestKodasFilterTime(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_LatestKodasFilterTime ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_LatestKodasFilterTime<TRes> {
+  factory CopyWith_Input_LatestKodasFilterTime(
+    Input_LatestKodasFilterTime instance,
+    TRes Function(Input_LatestKodasFilterTime) then,
+  ) = _CopyWithImpl_Input_LatestKodasFilterTime;
+
+  factory CopyWith_Input_LatestKodasFilterTime.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestKodasFilterTime;
+
+  TRes call({
+    bool? isNil,
+    DateTime? eq,
+    DateTime? notEq,
+    List<DateTime?>? $in,
+    DateTime? lessThan,
+    DateTime? greaterThan,
+    DateTime? lessThanOrEqual,
+    DateTime? greaterThanOrEqual,
+    DateTime? isDistinctFrom,
+    DateTime? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_LatestKodasFilterTime<TRes>
+    implements CopyWith_Input_LatestKodasFilterTime<TRes> {
+  _CopyWithImpl_Input_LatestKodasFilterTime(this._instance, this._then);
+
+  final Input_LatestKodasFilterTime _instance;
+
+  final TRes Function(Input_LatestKodasFilterTime) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_LatestKodasFilterTime._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as DateTime?),
+      if (notEq != _undefined) 'notEq': (notEq as DateTime?),
+      if ($in != _undefined) 'in': ($in as List<DateTime?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as DateTime?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as DateTime?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as DateTime?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as DateTime?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as DateTime?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as DateTime?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_LatestKodasFilterTime<TRes>
+    implements CopyWith_Input_LatestKodasFilterTime<TRes> {
+  _CopyWithStubImpl_Input_LatestKodasFilterTime(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    DateTime? eq,
+    DateTime? notEq,
+    List<DateTime?>? $in,
+    DateTime? lessThan,
+    DateTime? greaterThan,
+    DateTime? lessThanOrEqual,
+    DateTime? greaterThanOrEqual,
+    DateTime? isDistinctFrom,
+    DateTime? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_LatestKodasFilterPersonId {
+  factory Input_LatestKodasFilterPersonId({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => Input_LatestKodasFilterPersonId._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_LatestKodasFilterPersonId._(this._$data);
+
+  factory Input_LatestKodasFilterPersonId.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as String?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as String?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as String))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as String?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as String?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+    }
+    return Input_LatestKodasFilterPersonId._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  String? get eq => (_$data['eq'] as String?);
+
+  String? get notEq => (_$data['notEq'] as String?);
+
+  List<String>? get $in => (_$data['in'] as List<String>?);
+
+  String? get lessThan => (_$data['lessThan'] as String?);
+
+  String? get greaterThan => (_$data['greaterThan'] as String?);
+
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_LatestKodasFilterPersonId<Input_LatestKodasFilterPersonId>
+  get copyWith => CopyWith_Input_LatestKodasFilterPersonId(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_LatestKodasFilterPersonId ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_LatestKodasFilterPersonId<TRes> {
+  factory CopyWith_Input_LatestKodasFilterPersonId(
+    Input_LatestKodasFilterPersonId instance,
+    TRes Function(Input_LatestKodasFilterPersonId) then,
+  ) = _CopyWithImpl_Input_LatestKodasFilterPersonId;
+
+  factory CopyWith_Input_LatestKodasFilterPersonId.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestKodasFilterPersonId;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_LatestKodasFilterPersonId<TRes>
+    implements CopyWith_Input_LatestKodasFilterPersonId<TRes> {
+  _CopyWithImpl_Input_LatestKodasFilterPersonId(this._instance, this._then);
+
+  final Input_LatestKodasFilterPersonId _instance;
+
+  final TRes Function(Input_LatestKodasFilterPersonId) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+  }) => _then(
+    Input_LatestKodasFilterPersonId._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_LatestKodasFilterPersonId<TRes>
+    implements CopyWith_Input_LatestKodasFilterPersonId<TRes> {
+  _CopyWithStubImpl_Input_LatestKodasFilterPersonId(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+  }) => _res;
+}
+
+class Input_LatestKodasFilterInput {
+  factory Input_LatestKodasFilterInput({
+    List<Input_LatestKodasFilterInput>? and,
+    List<Input_LatestKodasFilterInput>? or,
+    List<Input_LatestKodasFilterInput>? not,
+    Input_LatestKodasFilterPersonId? personId,
+    Input_LatestKodasFilterTime? time,
+    Input_LatestKodasFilterRecordedBy? recordedBy,
+    Input_PersonFilterInput? person,
+    Input_UserFilterInput? user,
+  }) => Input_LatestKodasFilterInput._({
+    if (and != null) r'and': and,
+    if (or != null) r'or': or,
+    if (not != null) r'not': not,
+    if (personId != null) r'personId': personId,
+    if (time != null) r'time': time,
+    if (recordedBy != null) r'recordedBy': recordedBy,
+    if (person != null) r'person': person,
+    if (user != null) r'user': user,
+  });
+
+  Input_LatestKodasFilterInput._(this._$data);
+
+  factory Input_LatestKodasFilterInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('and')) {
+      final l$and = data['and'];
+      result$data['and'] = (l$and as List<dynamic>?)
+          ?.map(
+            (e) => Input_LatestKodasFilterInput.fromJson(
+              (e as Map<String, dynamic>),
+            ),
+          )
+          .toList();
+    }
+    if (data.containsKey('or')) {
+      final l$or = data['or'];
+      result$data['or'] = (l$or as List<dynamic>?)
+          ?.map(
+            (e) => Input_LatestKodasFilterInput.fromJson(
+              (e as Map<String, dynamic>),
+            ),
+          )
+          .toList();
+    }
+    if (data.containsKey('not')) {
+      final l$not = data['not'];
+      result$data['not'] = (l$not as List<dynamic>?)
+          ?.map(
+            (e) => Input_LatestKodasFilterInput.fromJson(
+              (e as Map<String, dynamic>),
+            ),
+          )
+          .toList();
+    }
+    if (data.containsKey('personId')) {
+      final l$personId = data['personId'];
+      result$data['personId'] = l$personId == null
+          ? null
+          : Input_LatestKodasFilterPersonId.fromJson(
+              (l$personId as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('time')) {
+      final l$time = data['time'];
+      result$data['time'] = l$time == null
+          ? null
+          : Input_LatestKodasFilterTime.fromJson(
+              (l$time as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('recordedBy')) {
+      final l$recordedBy = data['recordedBy'];
+      result$data['recordedBy'] = l$recordedBy == null
+          ? null
+          : Input_LatestKodasFilterRecordedBy.fromJson(
+              (l$recordedBy as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('person')) {
+      final l$person = data['person'];
+      result$data['person'] = l$person == null
+          ? null
+          : Input_PersonFilterInput.fromJson(
+              (l$person as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('user')) {
+      final l$user = data['user'];
+      result$data['user'] = l$user == null
+          ? null
+          : Input_UserFilterInput.fromJson((l$user as Map<String, dynamic>));
+    }
+    return Input_LatestKodasFilterInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  List<Input_LatestKodasFilterInput>? get and =>
+      (_$data['and'] as List<Input_LatestKodasFilterInput>?);
+
+  List<Input_LatestKodasFilterInput>? get or =>
+      (_$data['or'] as List<Input_LatestKodasFilterInput>?);
+
+  List<Input_LatestKodasFilterInput>? get not =>
+      (_$data['not'] as List<Input_LatestKodasFilterInput>?);
+
+  Input_LatestKodasFilterPersonId? get personId =>
+      (_$data['personId'] as Input_LatestKodasFilterPersonId?);
+
+  Input_LatestKodasFilterTime? get time =>
+      (_$data['time'] as Input_LatestKodasFilterTime?);
+
+  Input_LatestKodasFilterRecordedBy? get recordedBy =>
+      (_$data['recordedBy'] as Input_LatestKodasFilterRecordedBy?);
+
+  Input_PersonFilterInput? get person =>
+      (_$data['person'] as Input_PersonFilterInput?);
+
+  Input_UserFilterInput? get user => (_$data['user'] as Input_UserFilterInput?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('and')) {
+      final l$and = and;
+      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('or')) {
+      final l$or = or;
+      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('not')) {
+      final l$not = not;
+      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('personId')) {
+      final l$personId = personId;
+      result$data['personId'] = l$personId?.toJson();
+    }
+    if (_$data.containsKey('time')) {
+      final l$time = time;
+      result$data['time'] = l$time?.toJson();
+    }
+    if (_$data.containsKey('recordedBy')) {
+      final l$recordedBy = recordedBy;
+      result$data['recordedBy'] = l$recordedBy?.toJson();
+    }
+    if (_$data.containsKey('person')) {
+      final l$person = person;
+      result$data['person'] = l$person?.toJson();
+    }
+    if (_$data.containsKey('user')) {
+      final l$user = user;
+      result$data['user'] = l$user?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
+  get copyWith => CopyWith_Input_LatestKodasFilterInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_LatestKodasFilterInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$and = and;
+    final lOther$and = other.and;
+    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
+      return false;
+    }
+    if (l$and != null && lOther$and != null) {
+      if (l$and.length != lOther$and.length) {
+        return false;
+      }
+      for (int i = 0; i < l$and.length; i++) {
+        final l$and$entry = l$and[i];
+        final lOther$and$entry = lOther$and[i];
+        if (l$and$entry != lOther$and$entry) {
+          return false;
+        }
+      }
+    } else if (l$and != lOther$and) {
+      return false;
+    }
+    final l$or = or;
+    final lOther$or = other.or;
+    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
+      return false;
+    }
+    if (l$or != null && lOther$or != null) {
+      if (l$or.length != lOther$or.length) {
+        return false;
+      }
+      for (int i = 0; i < l$or.length; i++) {
+        final l$or$entry = l$or[i];
+        final lOther$or$entry = lOther$or[i];
+        if (l$or$entry != lOther$or$entry) {
+          return false;
+        }
+      }
+    } else if (l$or != lOther$or) {
+      return false;
+    }
+    final l$not = not;
+    final lOther$not = other.not;
+    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
+      return false;
+    }
+    if (l$not != null && lOther$not != null) {
+      if (l$not.length != lOther$not.length) {
+        return false;
+      }
+      for (int i = 0; i < l$not.length; i++) {
+        final l$not$entry = l$not[i];
+        final lOther$not$entry = lOther$not[i];
+        if (l$not$entry != lOther$not$entry) {
+          return false;
+        }
+      }
+    } else if (l$not != lOther$not) {
+      return false;
+    }
+    final l$personId = personId;
+    final lOther$personId = other.personId;
+    if (_$data.containsKey('personId') !=
+        other._$data.containsKey('personId')) {
+      return false;
+    }
+    if (l$personId != lOther$personId) {
+      return false;
+    }
+    final l$time = time;
+    final lOther$time = other.time;
+    if (_$data.containsKey('time') != other._$data.containsKey('time')) {
+      return false;
+    }
+    if (l$time != lOther$time) {
+      return false;
+    }
+    final l$recordedBy = recordedBy;
+    final lOther$recordedBy = other.recordedBy;
+    if (_$data.containsKey('recordedBy') !=
+        other._$data.containsKey('recordedBy')) {
+      return false;
+    }
+    if (l$recordedBy != lOther$recordedBy) {
+      return false;
+    }
+    final l$person = person;
+    final lOther$person = other.person;
+    if (_$data.containsKey('person') != other._$data.containsKey('person')) {
+      return false;
+    }
+    if (l$person != lOther$person) {
+      return false;
+    }
+    final l$user = user;
+    final lOther$user = other.user;
+    if (_$data.containsKey('user') != other._$data.containsKey('user')) {
+      return false;
+    }
+    if (l$user != lOther$user) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$and = and;
+    final l$or = or;
+    final l$not = not;
+    final l$personId = personId;
+    final l$time = time;
+    final l$recordedBy = recordedBy;
+    final l$person = person;
+    final l$user = user;
+    return Object.hashAll([
+      _$data.containsKey('and')
+          ? l$and == null
+                ? null
+                : Object.hashAll(l$and.map((v) => v))
+          : const {},
+      _$data.containsKey('or')
+          ? l$or == null
+                ? null
+                : Object.hashAll(l$or.map((v) => v))
+          : const {},
+      _$data.containsKey('not')
+          ? l$not == null
+                ? null
+                : Object.hashAll(l$not.map((v) => v))
+          : const {},
+      _$data.containsKey('personId') ? l$personId : const {},
+      _$data.containsKey('time') ? l$time : const {},
+      _$data.containsKey('recordedBy') ? l$recordedBy : const {},
+      _$data.containsKey('person') ? l$person : const {},
+      _$data.containsKey('user') ? l$user : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_LatestKodasFilterInput<TRes> {
+  factory CopyWith_Input_LatestKodasFilterInput(
+    Input_LatestKodasFilterInput instance,
+    TRes Function(Input_LatestKodasFilterInput) then,
+  ) = _CopyWithImpl_Input_LatestKodasFilterInput;
+
+  factory CopyWith_Input_LatestKodasFilterInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_LatestKodasFilterInput;
+
+  TRes call({
+    List<Input_LatestKodasFilterInput>? and,
+    List<Input_LatestKodasFilterInput>? or,
+    List<Input_LatestKodasFilterInput>? not,
+    Input_LatestKodasFilterPersonId? personId,
+    Input_LatestKodasFilterTime? time,
+    Input_LatestKodasFilterRecordedBy? recordedBy,
+    Input_PersonFilterInput? person,
+    Input_UserFilterInput? user,
+  });
+  TRes and(
+    Iterable<Input_LatestKodasFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
+      >?,
+    )
+    _fn,
+  );
+  TRes or(
+    Iterable<Input_LatestKodasFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
+      >?,
+    )
+    _fn,
+  );
+  TRes not(
+    Iterable<Input_LatestKodasFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
+      >?,
+    )
+    _fn,
+  );
+  CopyWith_Input_LatestKodasFilterPersonId<TRes> get personId;
+  CopyWith_Input_LatestKodasFilterTime<TRes> get time;
+  CopyWith_Input_LatestKodasFilterRecordedBy<TRes> get recordedBy;
+  CopyWith_Input_PersonFilterInput<TRes> get person;
+  CopyWith_Input_UserFilterInput<TRes> get user;
+}
+
+class _CopyWithImpl_Input_LatestKodasFilterInput<TRes>
+    implements CopyWith_Input_LatestKodasFilterInput<TRes> {
+  _CopyWithImpl_Input_LatestKodasFilterInput(this._instance, this._then);
+
+  final Input_LatestKodasFilterInput _instance;
+
+  final TRes Function(Input_LatestKodasFilterInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? and = _undefined,
+    Object? or = _undefined,
+    Object? not = _undefined,
+    Object? personId = _undefined,
+    Object? time = _undefined,
+    Object? recordedBy = _undefined,
+    Object? person = _undefined,
+    Object? user = _undefined,
+  }) => _then(
+    Input_LatestKodasFilterInput._({
+      ..._instance._$data,
+      if (and != _undefined)
+        'and': (and as List<Input_LatestKodasFilterInput>?),
+      if (or != _undefined) 'or': (or as List<Input_LatestKodasFilterInput>?),
+      if (not != _undefined)
+        'not': (not as List<Input_LatestKodasFilterInput>?),
+      if (personId != _undefined)
+        'personId': (personId as Input_LatestKodasFilterPersonId?),
+      if (time != _undefined) 'time': (time as Input_LatestKodasFilterTime?),
+      if (recordedBy != _undefined)
+        'recordedBy': (recordedBy as Input_LatestKodasFilterRecordedBy?),
+      if (person != _undefined) 'person': (person as Input_PersonFilterInput?),
+      if (user != _undefined) 'user': (user as Input_UserFilterInput?),
+    }),
+  );
+
+  TRes and(
+    Iterable<Input_LatestKodasFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
+      >?,
+    )
+    _fn,
+  ) => call(
+    and: _fn(
+      _instance.and?.map(
+        (e) => CopyWith_Input_LatestKodasFilterInput(e, (i) => i),
+      ),
+    )?.toList(),
+  );
+
+  TRes or(
+    Iterable<Input_LatestKodasFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
+      >?,
+    )
+    _fn,
+  ) => call(
+    or: _fn(
+      _instance.or?.map(
+        (e) => CopyWith_Input_LatestKodasFilterInput(e, (i) => i),
+      ),
+    )?.toList(),
+  );
+
+  TRes not(
+    Iterable<Input_LatestKodasFilterInput>? Function(
+      Iterable<
+        CopyWith_Input_LatestKodasFilterInput<Input_LatestKodasFilterInput>
+      >?,
+    )
+    _fn,
+  ) => call(
+    not: _fn(
+      _instance.not?.map(
+        (e) => CopyWith_Input_LatestKodasFilterInput(e, (i) => i),
+      ),
+    )?.toList(),
+  );
+
+  CopyWith_Input_LatestKodasFilterPersonId<TRes> get personId {
+    final local$personId = _instance.personId;
+    return local$personId == null
+        ? CopyWith_Input_LatestKodasFilterPersonId.stub(_then(_instance))
+        : CopyWith_Input_LatestKodasFilterPersonId(
+            local$personId,
+            (e) => call(personId: e),
+          );
+  }
+
+  CopyWith_Input_LatestKodasFilterTime<TRes> get time {
+    final local$time = _instance.time;
+    return local$time == null
+        ? CopyWith_Input_LatestKodasFilterTime.stub(_then(_instance))
+        : CopyWith_Input_LatestKodasFilterTime(
+            local$time,
+            (e) => call(time: e),
+          );
+  }
+
+  CopyWith_Input_LatestKodasFilterRecordedBy<TRes> get recordedBy {
+    final local$recordedBy = _instance.recordedBy;
+    return local$recordedBy == null
+        ? CopyWith_Input_LatestKodasFilterRecordedBy.stub(_then(_instance))
+        : CopyWith_Input_LatestKodasFilterRecordedBy(
+            local$recordedBy,
+            (e) => call(recordedBy: e),
+          );
+  }
+
+  CopyWith_Input_PersonFilterInput<TRes> get person {
+    final local$person = _instance.person;
+    return local$person == null
+        ? CopyWith_Input_PersonFilterInput.stub(_then(_instance))
+        : CopyWith_Input_PersonFilterInput(
+            local$person,
+            (e) => call(person: e),
+          );
+  }
+
+  CopyWith_Input_UserFilterInput<TRes> get user {
+    final local$user = _instance.user;
+    return local$user == null
+        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
+        : CopyWith_Input_UserFilterInput(local$user, (e) => call(user: e));
+  }
+}
+
+class _CopyWithStubImpl_Input_LatestKodasFilterInput<TRes>
+    implements CopyWith_Input_LatestKodasFilterInput<TRes> {
+  _CopyWithStubImpl_Input_LatestKodasFilterInput(this._res);
+
+  TRes _res;
+
+  call({
+    List<Input_LatestKodasFilterInput>? and,
+    List<Input_LatestKodasFilterInput>? or,
+    List<Input_LatestKodasFilterInput>? not,
+    Input_LatestKodasFilterPersonId? personId,
+    Input_LatestKodasFilterTime? time,
+    Input_LatestKodasFilterRecordedBy? recordedBy,
+    Input_PersonFilterInput? person,
+    Input_UserFilterInput? user,
+  }) => _res;
+
+  and(_fn) => _res;
+
+  or(_fn) => _res;
+
+  not(_fn) => _res;
+
+  CopyWith_Input_LatestKodasFilterPersonId<TRes> get personId =>
+      CopyWith_Input_LatestKodasFilterPersonId.stub(_res);
+
+  CopyWith_Input_LatestKodasFilterTime<TRes> get time =>
+      CopyWith_Input_LatestKodasFilterTime.stub(_res);
+
+  CopyWith_Input_LatestKodasFilterRecordedBy<TRes> get recordedBy =>
+      CopyWith_Input_LatestKodasFilterRecordedBy.stub(_res);
+
+  CopyWith_Input_PersonFilterInput<TRes> get person =>
+      CopyWith_Input_PersonFilterInput.stub(_res);
+
+  CopyWith_Input_UserFilterInput<TRes> get user =>
+      CopyWith_Input_UserFilterInput.stub(_res);
+}
+
+class Input_LatestKodasSortInput {
+  factory Input_LatestKodasSortInput({
+    Enum_SortOrder? order,
+    required Enum_LatestKodasSortField field,
+  }) => Input_LatestKodasSortInput._({
+    if (order != null) r'order': order,
+    r'field': field,
+  });
+
+  Input_LatestKodasSortInput._(this._$data);
+
+  factory Input_LatestKodasSortInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('order')) {
+      final l$order = data['order'];
+      result$data['order'] = l$order == null
+          ? null
+          : fromJson_Enum_SortOrder((l$order as String));
+    }
+    final l$field = data['field'];
+    result$data['field'] = fromJson_Enum_LatestKodasSortField(
+      (l$field as String),
+    );
+    return Input_LatestKodasSortInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_SortOrder? get order => (_$data['order'] as Enum_SortOrder?);
+
+  Enum_LatestKodasSortField get field =>
+      (_$data['field'] as Enum_LatestKodasSortField);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('order')) {
+      final l$order = order;
+      result$data['order'] = l$order == null
+          ? null
+          : toJson_Enum_SortOrder(l$order);
+    }
+    final l$field = field;
+    result$data['field'] = toJson_Enum_LatestKodasSortField(l$field);
+    return result$data;
+  }
+
+  CopyWith_Input_LatestKodasSortInput<Input_LatestKodasSortInput>
+  get copyWith => CopyWith_Input_LatestKodasSortInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_LatestKodasSortInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$order = order;
+    final lOther$order = other.order;
+    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
+      return false;
+    }
+    if (l$order != lOther$order) {
+      return false;
+    }
+    final l$field = field;
+    final lOther$field = other.field;
+    if (l$field != lOther$field) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$order = order;
+    final l$field = field;
+    return Object.hashAll([
+      _$data.containsKey('order') ? l$order : const {},
+      l$field,
     ]);
   }
 }

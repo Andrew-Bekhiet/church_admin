@@ -692,6 +692,159 @@ type PersonHobby {
   keyset: String
 }
 
+"The result of the :remove_person_fingerprint_id mutation"
+type RemovePersonFingerprintIdResult {
+  "The record that was successfully deleted"
+  result: PersonFingerprintId
+
+  "Any errors generated, if the mutation failed"
+  errors: [MutationError!]!
+}
+
+"The result of the :add_person_fingerprint_id mutation"
+type AddPersonFingerprintIdResult {
+  "The successful result of the mutation"
+  result: PersonFingerprintId
+
+  "Any errors generated, if the mutation failed"
+  errors: [MutationError!]!
+}
+
+input AddPersonFingerprintIdInput {
+  personId: ID!
+  employeeCode: String!
+}
+
+enum PersonFingerprintIdSortField {
+  ID
+  PERSON_ID
+  EMPLOYEE_CODE
+  ADDED_AT
+  ADDED_BY
+}
+
+"A keyset page of :person_fingerprint_id"
+type KeysetPageOfPersonFingerprintId {
+  "Total count on all pages"
+  count: Int
+
+  "The records contained in the page"
+  results: [PersonFingerprintId!]
+
+  "The first keyset in the results"
+  startKeyset: String
+
+  "The last keyset in the results"
+  endKeyset: String
+}
+
+input PersonFingerprintIdFilterAddedBy {
+  isNil: Boolean
+  eq: ID
+  notEq: ID
+  in: [ID!]
+  lessThan: ID
+  greaterThan: ID
+  lessThanOrEqual: ID
+  greaterThanOrEqual: ID
+  isDistinctFrom: ID
+  isNotDistinctFrom: ID
+}
+
+input PersonFingerprintIdFilterAddedAt {
+  isNil: Boolean
+  eq: DateTime
+  notEq: DateTime
+  in: [DateTime!]
+  lessThan: DateTime
+  greaterThan: DateTime
+  lessThanOrEqual: DateTime
+  greaterThanOrEqual: DateTime
+  isDistinctFrom: DateTime
+  isNotDistinctFrom: DateTime
+}
+
+input PersonFingerprintIdFilterEmployeeCode {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String!]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
+}
+
+input PersonFingerprintIdFilterPersonId {
+  isNil: Boolean
+  eq: ID
+  notEq: ID
+  in: [ID!]
+  lessThan: ID
+  greaterThan: ID
+  lessThanOrEqual: ID
+  greaterThanOrEqual: ID
+  isDistinctFrom: ID
+  isNotDistinctFrom: ID
+}
+
+input PersonFingerprintIdFilterId {
+  isNil: Boolean
+  eq: ID
+  notEq: ID
+  in: [ID!]
+  lessThan: ID
+  greaterThan: ID
+  lessThanOrEqual: ID
+  greaterThanOrEqual: ID
+  isDistinctFrom: ID
+  isNotDistinctFrom: ID
+}
+
+input PersonFingerprintIdFilterInput {
+  and: [PersonFingerprintIdFilterInput!]
+  or: [PersonFingerprintIdFilterInput!]
+  not: [PersonFingerprintIdFilterInput!]
+  id: PersonFingerprintIdFilterId
+  personId: PersonFingerprintIdFilterPersonId
+  employeeCode: PersonFingerprintIdFilterEmployeeCode
+  addedAt: PersonFingerprintIdFilterAddedAt
+  addedBy: PersonFingerprintIdFilterAddedBy
+  person: PersonFilterInput
+  addedByUser: UserFilterInput
+}
+
+input PersonFingerprintIdSortInput {
+  order: SortOrder
+  field: PersonFingerprintIdSortField!
+}
+
+type PersonFingerprintId {
+  id: ID!
+
+  personId: ID!
+
+  employeeCode: String!
+
+  addedAt: DateTime!
+
+  addedBy: ID!
+
+  person: Person
+
+  addedByUser: User
+
+  "The pagination keyset."
+  keyset: String
+}
+
 "The result of the :delete_person mutation"
 type DeletePersonResult {
   "The record that was successfully deleted"
@@ -7083,6 +7236,12 @@ enum MeetingSortField {
   IS_ARCHIVED
   COLOR
   SHOW_KODAS_CHECKBOX
+  AUTO_ATTENDANCE_WEEKDAY
+  AUTO_ATTENDANCE_START_TIME
+  AUTO_ATTENDANCE_END_TIME
+  AUTO_COMMUNION_START_TIME
+  AUTO_COMMUNION_END_TIME
+  AUTO_ATTENDANCE_RECORDS_SERVANTS
   SERVICE_NAME
   GROUP_NAME
   STUDY_YEAR_ORDER
@@ -7150,6 +7309,84 @@ input MeetingFilterServiceName {
   stringStartsWith: String
   like: String
   ilike: String
+}
+
+input MeetingFilterAutoAttendanceRecordsServants {
+  isNil: Boolean
+  eq: Boolean
+  notEq: Boolean
+  in: [Boolean!]
+  lessThan: Boolean
+  greaterThan: Boolean
+  lessThanOrEqual: Boolean
+  greaterThanOrEqual: Boolean
+  isDistinctFrom: Boolean
+  isNotDistinctFrom: Boolean
+}
+
+input MeetingFilterAutoCommunionEndTime {
+  isNil: Boolean
+  eq: Time
+  notEq: Time
+  in: [Time]
+  lessThan: Time
+  greaterThan: Time
+  lessThanOrEqual: Time
+  greaterThanOrEqual: Time
+  isDistinctFrom: Time
+  isNotDistinctFrom: Time
+}
+
+input MeetingFilterAutoCommunionStartTime {
+  isNil: Boolean
+  eq: Time
+  notEq: Time
+  in: [Time]
+  lessThan: Time
+  greaterThan: Time
+  lessThanOrEqual: Time
+  greaterThanOrEqual: Time
+  isDistinctFrom: Time
+  isNotDistinctFrom: Time
+}
+
+input MeetingFilterAutoAttendanceEndTime {
+  isNil: Boolean
+  eq: Time
+  notEq: Time
+  in: [Time]
+  lessThan: Time
+  greaterThan: Time
+  lessThanOrEqual: Time
+  greaterThanOrEqual: Time
+  isDistinctFrom: Time
+  isNotDistinctFrom: Time
+}
+
+input MeetingFilterAutoAttendanceStartTime {
+  isNil: Boolean
+  eq: Time
+  notEq: Time
+  in: [Time]
+  lessThan: Time
+  greaterThan: Time
+  lessThanOrEqual: Time
+  greaterThanOrEqual: Time
+  isDistinctFrom: Time
+  isNotDistinctFrom: Time
+}
+
+input MeetingFilterAutoAttendanceWeekday {
+  isNil: Boolean
+  eq: Int
+  notEq: Int
+  in: [Int]
+  lessThan: Int
+  greaterThan: Int
+  lessThanOrEqual: Int
+  greaterThanOrEqual: Int
+  isDistinctFrom: Int
+  isNotDistinctFrom: Int
 }
 
 input MeetingFilterShowKodasCheckbox {
@@ -7301,6 +7538,12 @@ input MeetingFilterInput {
   isArchived: MeetingFilterIsArchived
   color: MeetingFilterColor
   showKodasCheckbox: MeetingFilterShowKodasCheckbox
+  autoAttendanceWeekday: MeetingFilterAutoAttendanceWeekday
+  autoAttendanceStartTime: MeetingFilterAutoAttendanceStartTime
+  autoAttendanceEndTime: MeetingFilterAutoAttendanceEndTime
+  autoCommunionStartTime: MeetingFilterAutoCommunionStartTime
+  autoCommunionEndTime: MeetingFilterAutoCommunionEndTime
+  autoAttendanceRecordsServants: MeetingFilterAutoAttendanceRecordsServants
   group: GroupFilterInput
   service: ServiceFilterInput
   studyYear: StudyYearFilterInput
@@ -7337,6 +7580,18 @@ type Meeting {
   color: Int
 
   showKodasCheckbox: Boolean!
+
+  autoAttendanceWeekday: Int
+
+  autoAttendanceStartTime: Time
+
+  autoAttendanceEndTime: Time
+
+  autoCommunionStartTime: Time
+
+  autoCommunionEndTime: Time
+
+  autoAttendanceRecordsServants: Boolean!
 
   group: Group
 
@@ -9247,6 +9502,7 @@ enum UserSortField {
   PHOTO_UPDATED_AT
   BLURHASH
   AUTH_ID
+  USER_TYPE
   CURRENT_USER_CAN_MANAGE_THIS_USER
   LAST_EDIT
   LAST_EDIT_USER_NAME
@@ -9328,6 +9584,24 @@ input UserFilterLastEdit {
   greaterThanOrEqual: DateTime
   isDistinctFrom: DateTime
   isNotDistinctFrom: DateTime
+}
+
+input UserFilterUserType {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String!]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
 }
 
 input UserFilterAuthId {
@@ -9438,6 +9712,7 @@ input UserFilterInput {
   photoUpdatedAt: UserFilterPhotoUpdatedAt
   blurhash: UserFilterBlurhash
   authId: UserFilterAuthId
+  userType: UserFilterUserType
   invitation: InvitationFilterInput
   person: PersonFilterInput
   preferences: UserPreferencesFilterInput
@@ -9470,6 +9745,8 @@ type User {
   blurhash: String
 
   authId: String
+
+  userType: String!
 
   invitation: Invitation
 
@@ -11914,9 +12191,79 @@ type ScreenCaptureAttempt {
   recordedAt: DateTime!
 }
 
+enum FingerprintSyncStatusSortField {
+  LAST_SYNCED_AT
+}
+
+"A keyset page of :fingerprint_sync_status"
+type KeysetPageOfFingerprintSyncStatus {
+  "Total count on all pages"
+  count: Int
+
+  "The records contained in the page"
+  results: [FingerprintSyncStatus!]
+
+  "The first keyset in the results"
+  startKeyset: String
+
+  "The last keyset in the results"
+  endKeyset: String
+}
+
+input FingerprintSyncStatusFilterLastSyncedAt {
+  isNil: Boolean
+  eq: DateTime
+  notEq: DateTime
+  in: [DateTime!]
+  lessThan: DateTime
+  greaterThan: DateTime
+  lessThanOrEqual: DateTime
+  greaterThanOrEqual: DateTime
+  isDistinctFrom: DateTime
+  isNotDistinctFrom: DateTime
+}
+
+input FingerprintSyncStatusFilterInput {
+  and: [FingerprintSyncStatusFilterInput!]
+  or: [FingerprintSyncStatusFilterInput!]
+  not: [FingerprintSyncStatusFilterInput!]
+  lastSyncedAt: FingerprintSyncStatusFilterLastSyncedAt
+}
+
+input FingerprintSyncStatusSortInput {
+  order: SortOrder
+  field: FingerprintSyncStatusSortField!
+}
+
+type FingerprintSyncStatus {
+  lastSyncedAt: DateTime!
+
+  "The pagination keyset."
+  keyset: String
+}
+
 type RootQueryType {
   appDownloadLink(platform: AppPlatform): AppDownloadLink!
   photoDownloadUrl(subject: PhotoSubject!, id: ID!, contentType: String): PhotoLink!
+  fingerprintSyncStatuses(
+    "How to sort the records in the response"
+    sort: [FingerprintSyncStatusSortInput]
+
+    "A filter to limit the results"
+    filter: FingerprintSyncStatusFilterInput
+
+    "The number of records to return from the beginning. Maximum 1000"
+    first: Int
+
+    "Show records before the specified keyset."
+    before: String
+
+    "Show records after the specified keyset."
+    after: String
+
+    "The number of records to return to the end. Maximum 1000"
+    last: Int
+  ): KeysetPageOfFingerprintSyncStatus
   dataChecks(
     "How to sort the records in the response"
     sort: [DataCheckSortInput]
@@ -12968,6 +13315,25 @@ type RootQueryType {
     "The number of records to return to the end. Maximum 1000"
     last: Int
   ): KeysetPageOfPerson
+  personFingerprintIds(
+    "How to sort the records in the response"
+    sort: [PersonFingerprintIdSortInput]
+
+    "A filter to limit the results"
+    filter: PersonFingerprintIdFilterInput
+
+    "The number of records to return from the beginning. Maximum 1000"
+    first: Int
+
+    "Show records before the specified keyset."
+    before: String
+
+    "Show records after the specified keyset."
+    after: String
+
+    "The number of records to return to the end. Maximum 1000"
+    last: Int
+  ): KeysetPageOfPersonFingerprintId
   personHobbies(
     "How to sort the records in the response"
     sort: [PersonHobbySortInput]
@@ -13179,6 +13545,12 @@ type RootMutationType {
   recordPersonSpiritualDays(id: ID!, input: RecordPersonSpiritualDaysInput!): RecordPersonSpiritualDaysResult
 
   deletePerson(id: ID!): DeletePersonResult
+
+  "Links a BioTime employee code to the person, so the fingerprint sync records their punches."
+  addPersonFingerprintId(input: AddPersonFingerprintIdInput!): AddPersonFingerprintIdResult
+
+  "Unlinks the BioTime employee code from its person."
+  removePersonFingerprintId(id: ID!): RemovePersonFingerprintIdResult
 }
 
 """
@@ -13207,3 +13579,9 @@ The `Date` scalar type represents a date. The Date appears in a JSON
 response as an ISO8601 formatted string, without a time component.
 """
 scalar Date
+
+"""
+The `Time` scalar type represents a time. The Time appears in a JSON
+response as an ISO8601 formatted string, without a date component.
+"""
+scalar Time

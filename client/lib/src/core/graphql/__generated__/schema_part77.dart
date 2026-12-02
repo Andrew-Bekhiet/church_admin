@@ -1,36 +1,635 @@
 // Part 77 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_InvitationFilterClaimedAt<TRes> {
-  factory CopyWith_Input_InvitationFilterClaimedAt(
-    Input_InvitationFilterClaimedAt instance,
-    TRes Function(Input_InvitationFilterClaimedAt) then,
-  ) = _CopyWithImpl_Input_InvitationFilterClaimedAt;
+abstract class CopyWith_Input_ScopeGrantSortInput<TRes> {
+  factory CopyWith_Input_ScopeGrantSortInput(
+    Input_ScopeGrantSortInput instance,
+    TRes Function(Input_ScopeGrantSortInput) then,
+  ) = _CopyWithImpl_Input_ScopeGrantSortInput;
 
-  factory CopyWith_Input_InvitationFilterClaimedAt.stub(TRes res) =
-      _CopyWithStubImpl_Input_InvitationFilterClaimedAt;
+  factory CopyWith_Input_ScopeGrantSortInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_ScopeGrantSortInput;
+
+  TRes call({Enum_SortOrder? order, Enum_ScopeGrantSortField? field});
+}
+
+class _CopyWithImpl_Input_ScopeGrantSortInput<TRes>
+    implements CopyWith_Input_ScopeGrantSortInput<TRes> {
+  _CopyWithImpl_Input_ScopeGrantSortInput(this._instance, this._then);
+
+  final Input_ScopeGrantSortInput _instance;
+
+  final TRes Function(Input_ScopeGrantSortInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? order = _undefined, Object? field = _undefined}) => _then(
+    Input_ScopeGrantSortInput._({
+      ..._instance._$data,
+      if (order != _undefined) 'order': (order as Enum_SortOrder?),
+      if (field != _undefined && field != null)
+        'field': (field as Enum_ScopeGrantSortField),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_ScopeGrantSortInput<TRes>
+    implements CopyWith_Input_ScopeGrantSortInput<TRes> {
+  _CopyWithStubImpl_Input_ScopeGrantSortInput(this._res);
+
+  TRes _res;
+
+  call({Enum_SortOrder? order, Enum_ScopeGrantSortField? field}) => _res;
+}
+
+class Input_UpdateMyPreferencesInput {
+  factory Input_UpdateMyPreferencesInput({
+    bool? darkTheme,
+    bool? greatFeastTheme,
+    String? lastHomeMode,
+    String? lastWhatsappMessageText,
+    Json? orderByPreferencesPatch,
+    Json? secondLinePreferencesPatch,
+  }) => Input_UpdateMyPreferencesInput._({
+    if (darkTheme != null) r'darkTheme': darkTheme,
+    if (greatFeastTheme != null) r'greatFeastTheme': greatFeastTheme,
+    if (lastHomeMode != null) r'lastHomeMode': lastHomeMode,
+    if (lastWhatsappMessageText != null)
+      r'lastWhatsappMessageText': lastWhatsappMessageText,
+    if (orderByPreferencesPatch != null)
+      r'orderByPreferencesPatch': orderByPreferencesPatch,
+    if (secondLinePreferencesPatch != null)
+      r'secondLinePreferencesPatch': secondLinePreferencesPatch,
+  });
+
+  Input_UpdateMyPreferencesInput._(this._$data);
+
+  factory Input_UpdateMyPreferencesInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('darkTheme')) {
+      final l$darkTheme = data['darkTheme'];
+      result$data['darkTheme'] = (l$darkTheme as bool?);
+    }
+    if (data.containsKey('greatFeastTheme')) {
+      final l$greatFeastTheme = data['greatFeastTheme'];
+      result$data['greatFeastTheme'] = (l$greatFeastTheme as bool?);
+    }
+    if (data.containsKey('lastHomeMode')) {
+      final l$lastHomeMode = data['lastHomeMode'];
+      result$data['lastHomeMode'] = (l$lastHomeMode as String?);
+    }
+    if (data.containsKey('lastWhatsappMessageText')) {
+      final l$lastWhatsappMessageText = data['lastWhatsappMessageText'];
+      result$data['lastWhatsappMessageText'] =
+          (l$lastWhatsappMessageText as String?);
+    }
+    if (data.containsKey('orderByPreferencesPatch')) {
+      final l$orderByPreferencesPatch = data['orderByPreferencesPatch'];
+      result$data['orderByPreferencesPatch'] =
+          (l$orderByPreferencesPatch as Json?);
+    }
+    if (data.containsKey('secondLinePreferencesPatch')) {
+      final l$secondLinePreferencesPatch = data['secondLinePreferencesPatch'];
+      result$data['secondLinePreferencesPatch'] =
+          (l$secondLinePreferencesPatch as Json?);
+    }
+    return Input_UpdateMyPreferencesInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get darkTheme => (_$data['darkTheme'] as bool?);
+
+  bool? get greatFeastTheme => (_$data['greatFeastTheme'] as bool?);
+
+  String? get lastHomeMode => (_$data['lastHomeMode'] as String?);
+
+  String? get lastWhatsappMessageText =>
+      (_$data['lastWhatsappMessageText'] as String?);
+
+  Json? get orderByPreferencesPatch =>
+      (_$data['orderByPreferencesPatch'] as Json?);
+
+  Json? get secondLinePreferencesPatch =>
+      (_$data['secondLinePreferencesPatch'] as Json?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('darkTheme')) {
+      final l$darkTheme = darkTheme;
+      result$data['darkTheme'] = l$darkTheme;
+    }
+    if (_$data.containsKey('greatFeastTheme')) {
+      final l$greatFeastTheme = greatFeastTheme;
+      result$data['greatFeastTheme'] = l$greatFeastTheme;
+    }
+    if (_$data.containsKey('lastHomeMode')) {
+      final l$lastHomeMode = lastHomeMode;
+      result$data['lastHomeMode'] = l$lastHomeMode;
+    }
+    if (_$data.containsKey('lastWhatsappMessageText')) {
+      final l$lastWhatsappMessageText = lastWhatsappMessageText;
+      result$data['lastWhatsappMessageText'] = l$lastWhatsappMessageText;
+    }
+    if (_$data.containsKey('orderByPreferencesPatch')) {
+      final l$orderByPreferencesPatch = orderByPreferencesPatch;
+      result$data['orderByPreferencesPatch'] = l$orderByPreferencesPatch;
+    }
+    if (_$data.containsKey('secondLinePreferencesPatch')) {
+      final l$secondLinePreferencesPatch = secondLinePreferencesPatch;
+      result$data['secondLinePreferencesPatch'] = l$secondLinePreferencesPatch;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_UpdateMyPreferencesInput<Input_UpdateMyPreferencesInput>
+  get copyWith => CopyWith_Input_UpdateMyPreferencesInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_UpdateMyPreferencesInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$darkTheme = darkTheme;
+    final lOther$darkTheme = other.darkTheme;
+    if (_$data.containsKey('darkTheme') !=
+        other._$data.containsKey('darkTheme')) {
+      return false;
+    }
+    if (l$darkTheme != lOther$darkTheme) {
+      return false;
+    }
+    final l$greatFeastTheme = greatFeastTheme;
+    final lOther$greatFeastTheme = other.greatFeastTheme;
+    if (_$data.containsKey('greatFeastTheme') !=
+        other._$data.containsKey('greatFeastTheme')) {
+      return false;
+    }
+    if (l$greatFeastTheme != lOther$greatFeastTheme) {
+      return false;
+    }
+    final l$lastHomeMode = lastHomeMode;
+    final lOther$lastHomeMode = other.lastHomeMode;
+    if (_$data.containsKey('lastHomeMode') !=
+        other._$data.containsKey('lastHomeMode')) {
+      return false;
+    }
+    if (l$lastHomeMode != lOther$lastHomeMode) {
+      return false;
+    }
+    final l$lastWhatsappMessageText = lastWhatsappMessageText;
+    final lOther$lastWhatsappMessageText = other.lastWhatsappMessageText;
+    if (_$data.containsKey('lastWhatsappMessageText') !=
+        other._$data.containsKey('lastWhatsappMessageText')) {
+      return false;
+    }
+    if (l$lastWhatsappMessageText != lOther$lastWhatsappMessageText) {
+      return false;
+    }
+    final l$orderByPreferencesPatch = orderByPreferencesPatch;
+    final lOther$orderByPreferencesPatch = other.orderByPreferencesPatch;
+    if (_$data.containsKey('orderByPreferencesPatch') !=
+        other._$data.containsKey('orderByPreferencesPatch')) {
+      return false;
+    }
+    if (l$orderByPreferencesPatch != lOther$orderByPreferencesPatch) {
+      return false;
+    }
+    final l$secondLinePreferencesPatch = secondLinePreferencesPatch;
+    final lOther$secondLinePreferencesPatch = other.secondLinePreferencesPatch;
+    if (_$data.containsKey('secondLinePreferencesPatch') !=
+        other._$data.containsKey('secondLinePreferencesPatch')) {
+      return false;
+    }
+    if (l$secondLinePreferencesPatch != lOther$secondLinePreferencesPatch) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$darkTheme = darkTheme;
+    final l$greatFeastTheme = greatFeastTheme;
+    final l$lastHomeMode = lastHomeMode;
+    final l$lastWhatsappMessageText = lastWhatsappMessageText;
+    final l$orderByPreferencesPatch = orderByPreferencesPatch;
+    final l$secondLinePreferencesPatch = secondLinePreferencesPatch;
+    return Object.hashAll([
+      _$data.containsKey('darkTheme') ? l$darkTheme : const {},
+      _$data.containsKey('greatFeastTheme') ? l$greatFeastTheme : const {},
+      _$data.containsKey('lastHomeMode') ? l$lastHomeMode : const {},
+      _$data.containsKey('lastWhatsappMessageText')
+          ? l$lastWhatsappMessageText
+          : const {},
+      _$data.containsKey('orderByPreferencesPatch')
+          ? l$orderByPreferencesPatch
+          : const {},
+      _$data.containsKey('secondLinePreferencesPatch')
+          ? l$secondLinePreferencesPatch
+          : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_UpdateMyPreferencesInput<TRes> {
+  factory CopyWith_Input_UpdateMyPreferencesInput(
+    Input_UpdateMyPreferencesInput instance,
+    TRes Function(Input_UpdateMyPreferencesInput) then,
+  ) = _CopyWithImpl_Input_UpdateMyPreferencesInput;
+
+  factory CopyWith_Input_UpdateMyPreferencesInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_UpdateMyPreferencesInput;
 
   TRes call({
-    bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime?>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
+    bool? darkTheme,
+    bool? greatFeastTheme,
+    String? lastHomeMode,
+    String? lastWhatsappMessageText,
+    Json? orderByPreferencesPatch,
+    Json? secondLinePreferencesPatch,
   });
 }
 
-class _CopyWithImpl_Input_InvitationFilterClaimedAt<TRes>
-    implements CopyWith_Input_InvitationFilterClaimedAt<TRes> {
-  _CopyWithImpl_Input_InvitationFilterClaimedAt(this._instance, this._then);
+class _CopyWithImpl_Input_UpdateMyPreferencesInput<TRes>
+    implements CopyWith_Input_UpdateMyPreferencesInput<TRes> {
+  _CopyWithImpl_Input_UpdateMyPreferencesInput(this._instance, this._then);
 
-  final Input_InvitationFilterClaimedAt _instance;
+  final Input_UpdateMyPreferencesInput _instance;
 
-  final TRes Function(Input_InvitationFilterClaimedAt) _then;
+  final TRes Function(Input_UpdateMyPreferencesInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? darkTheme = _undefined,
+    Object? greatFeastTheme = _undefined,
+    Object? lastHomeMode = _undefined,
+    Object? lastWhatsappMessageText = _undefined,
+    Object? orderByPreferencesPatch = _undefined,
+    Object? secondLinePreferencesPatch = _undefined,
+  }) => _then(
+    Input_UpdateMyPreferencesInput._({
+      ..._instance._$data,
+      if (darkTheme != _undefined) 'darkTheme': (darkTheme as bool?),
+      if (greatFeastTheme != _undefined)
+        'greatFeastTheme': (greatFeastTheme as bool?),
+      if (lastHomeMode != _undefined) 'lastHomeMode': (lastHomeMode as String?),
+      if (lastWhatsappMessageText != _undefined)
+        'lastWhatsappMessageText': (lastWhatsappMessageText as String?),
+      if (orderByPreferencesPatch != _undefined)
+        'orderByPreferencesPatch': (orderByPreferencesPatch as Json?),
+      if (secondLinePreferencesPatch != _undefined)
+        'secondLinePreferencesPatch': (secondLinePreferencesPatch as Json?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_UpdateMyPreferencesInput<TRes>
+    implements CopyWith_Input_UpdateMyPreferencesInput<TRes> {
+  _CopyWithStubImpl_Input_UpdateMyPreferencesInput(this._res);
+
+  TRes _res;
+
+  call({
+    bool? darkTheme,
+    bool? greatFeastTheme,
+    String? lastHomeMode,
+    String? lastWhatsappMessageText,
+    Json? orderByPreferencesPatch,
+    Json? secondLinePreferencesPatch,
+  }) => _res;
+}
+
+class Input_UserPreferencesFilterSecondLinePreferences {
+  factory Input_UserPreferencesFilterSecondLinePreferences({
+    bool? isNil,
+    Json? eq,
+    Json? notEq,
+    List<Json>? $in,
+    Json? lessThan,
+    Json? greaterThan,
+    Json? lessThanOrEqual,
+    Json? greaterThanOrEqual,
+    Json? isDistinctFrom,
+    Json? isNotDistinctFrom,
+  }) => Input_UserPreferencesFilterSecondLinePreferences._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_UserPreferencesFilterSecondLinePreferences._(this._$data);
+
+  factory Input_UserPreferencesFilterSecondLinePreferences.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as Json?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as Json?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as Json))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as Json?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as Json?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as Json?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as Json?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as Json?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as Json?);
+    }
+    return Input_UserPreferencesFilterSecondLinePreferences._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  Json? get eq => (_$data['eq'] as Json?);
+
+  Json? get notEq => (_$data['notEq'] as Json?);
+
+  List<Json>? get $in => (_$data['in'] as List<Json>?);
+
+  Json? get lessThan => (_$data['lessThan'] as Json?);
+
+  Json? get greaterThan => (_$data['greaterThan'] as Json?);
+
+  Json? get lessThanOrEqual => (_$data['lessThanOrEqual'] as Json?);
+
+  Json? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as Json?);
+
+  Json? get isDistinctFrom => (_$data['isDistinctFrom'] as Json?);
+
+  Json? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as Json?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_UserPreferencesFilterSecondLinePreferences<
+    Input_UserPreferencesFilterSecondLinePreferences
+  >
+  get copyWith =>
+      CopyWith_Input_UserPreferencesFilterSecondLinePreferences(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_UserPreferencesFilterSecondLinePreferences ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_UserPreferencesFilterSecondLinePreferences<TRes> {
+  factory CopyWith_Input_UserPreferencesFilterSecondLinePreferences(
+    Input_UserPreferencesFilterSecondLinePreferences instance,
+    TRes Function(Input_UserPreferencesFilterSecondLinePreferences) then,
+  ) = _CopyWithImpl_Input_UserPreferencesFilterSecondLinePreferences;
+
+  factory CopyWith_Input_UserPreferencesFilterSecondLinePreferences.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Input_UserPreferencesFilterSecondLinePreferences;
+
+  TRes call({
+    bool? isNil,
+    Json? eq,
+    Json? notEq,
+    List<Json>? $in,
+    Json? lessThan,
+    Json? greaterThan,
+    Json? lessThanOrEqual,
+    Json? greaterThanOrEqual,
+    Json? isDistinctFrom,
+    Json? isNotDistinctFrom,
+  });
+}
+
+class _CopyWithImpl_Input_UserPreferencesFilterSecondLinePreferences<TRes>
+    implements CopyWith_Input_UserPreferencesFilterSecondLinePreferences<TRes> {
+  _CopyWithImpl_Input_UserPreferencesFilterSecondLinePreferences(
+    this._instance,
+    this._then,
+  );
+
+  final Input_UserPreferencesFilterSecondLinePreferences _instance;
+
+  final TRes Function(Input_UserPreferencesFilterSecondLinePreferences) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -46,48 +645,48 @@ class _CopyWithImpl_Input_InvitationFilterClaimedAt<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_InvitationFilterClaimedAt._({
+    Input_UserPreferencesFilterSecondLinePreferences._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as DateTime?),
-      if (notEq != _undefined) 'notEq': (notEq as DateTime?),
-      if ($in != _undefined) 'in': ($in as List<DateTime?>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as DateTime?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as DateTime?),
+      if (eq != _undefined) 'eq': (eq as Json?),
+      if (notEq != _undefined) 'notEq': (notEq as Json?),
+      if ($in != _undefined) 'in': ($in as List<Json>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as Json?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as Json?),
       if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as DateTime?),
+        'lessThanOrEqual': (lessThanOrEqual as Json?),
       if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as DateTime?),
+        'greaterThanOrEqual': (greaterThanOrEqual as Json?),
       if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as DateTime?),
+        'isDistinctFrom': (isDistinctFrom as Json?),
       if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as DateTime?),
+        'isNotDistinctFrom': (isNotDistinctFrom as Json?),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_InvitationFilterClaimedAt<TRes>
-    implements CopyWith_Input_InvitationFilterClaimedAt<TRes> {
-  _CopyWithStubImpl_Input_InvitationFilterClaimedAt(this._res);
+class _CopyWithStubImpl_Input_UserPreferencesFilterSecondLinePreferences<TRes>
+    implements CopyWith_Input_UserPreferencesFilterSecondLinePreferences<TRes> {
+  _CopyWithStubImpl_Input_UserPreferencesFilterSecondLinePreferences(this._res);
 
   TRes _res;
 
   call({
     bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime?>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
+    Json? eq,
+    Json? notEq,
+    List<Json>? $in,
+    Json? lessThan,
+    Json? greaterThan,
+    Json? lessThanOrEqual,
+    Json? greaterThanOrEqual,
+    Json? isDistinctFrom,
+    Json? isNotDistinctFrom,
   }) => _res;
 }
 
-class Input_InvitationFilterExpiresAt {
-  factory Input_InvitationFilterExpiresAt({
+class Input_UserPreferencesFilterUpdatedAt {
+  factory Input_UserPreferencesFilterUpdatedAt({
     bool? isNil,
     DateTime? eq,
     DateTime? notEq,
@@ -98,7 +697,7 @@ class Input_InvitationFilterExpiresAt {
     DateTime? greaterThanOrEqual,
     DateTime? isDistinctFrom,
     DateTime? isNotDistinctFrom,
-  }) => Input_InvitationFilterExpiresAt._({
+  }) => Input_UserPreferencesFilterUpdatedAt._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -111,9 +710,11 @@ class Input_InvitationFilterExpiresAt {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_InvitationFilterExpiresAt._(this._$data);
+  Input_UserPreferencesFilterUpdatedAt._(this._$data);
 
-  factory Input_InvitationFilterExpiresAt.fromJson(Map<String, dynamic> data) {
+  factory Input_UserPreferencesFilterUpdatedAt.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -169,7 +770,7 @@ class Input_InvitationFilterExpiresAt {
           ? null
           : tstzFromString(l$isNotDistinctFrom);
     }
-    return Input_InvitationFilterExpiresAt._(result$data);
+    return Input_UserPreferencesFilterUpdatedAt._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -252,15 +853,17 @@ class Input_InvitationFilterExpiresAt {
     return result$data;
   }
 
-  CopyWith_Input_InvitationFilterExpiresAt<Input_InvitationFilterExpiresAt>
-  get copyWith => CopyWith_Input_InvitationFilterExpiresAt(this, (i) => i);
+  CopyWith_Input_UserPreferencesFilterUpdatedAt<
+    Input_UserPreferencesFilterUpdatedAt
+  >
+  get copyWith => CopyWith_Input_UserPreferencesFilterUpdatedAt(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_InvitationFilterExpiresAt ||
+    if (other is! Input_UserPreferencesFilterUpdatedAt ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -397,14 +1000,14 @@ class Input_InvitationFilterExpiresAt {
   }
 }
 
-abstract class CopyWith_Input_InvitationFilterExpiresAt<TRes> {
-  factory CopyWith_Input_InvitationFilterExpiresAt(
-    Input_InvitationFilterExpiresAt instance,
-    TRes Function(Input_InvitationFilterExpiresAt) then,
-  ) = _CopyWithImpl_Input_InvitationFilterExpiresAt;
+abstract class CopyWith_Input_UserPreferencesFilterUpdatedAt<TRes> {
+  factory CopyWith_Input_UserPreferencesFilterUpdatedAt(
+    Input_UserPreferencesFilterUpdatedAt instance,
+    TRes Function(Input_UserPreferencesFilterUpdatedAt) then,
+  ) = _CopyWithImpl_Input_UserPreferencesFilterUpdatedAt;
 
-  factory CopyWith_Input_InvitationFilterExpiresAt.stub(TRes res) =
-      _CopyWithStubImpl_Input_InvitationFilterExpiresAt;
+  factory CopyWith_Input_UserPreferencesFilterUpdatedAt.stub(TRes res) =
+      _CopyWithStubImpl_Input_UserPreferencesFilterUpdatedAt;
 
   TRes call({
     bool? isNil,
@@ -420,13 +1023,16 @@ abstract class CopyWith_Input_InvitationFilterExpiresAt<TRes> {
   });
 }
 
-class _CopyWithImpl_Input_InvitationFilterExpiresAt<TRes>
-    implements CopyWith_Input_InvitationFilterExpiresAt<TRes> {
-  _CopyWithImpl_Input_InvitationFilterExpiresAt(this._instance, this._then);
+class _CopyWithImpl_Input_UserPreferencesFilterUpdatedAt<TRes>
+    implements CopyWith_Input_UserPreferencesFilterUpdatedAt<TRes> {
+  _CopyWithImpl_Input_UserPreferencesFilterUpdatedAt(
+    this._instance,
+    this._then,
+  );
 
-  final Input_InvitationFilterExpiresAt _instance;
+  final Input_UserPreferencesFilterUpdatedAt _instance;
 
-  final TRes Function(Input_InvitationFilterExpiresAt) _then;
+  final TRes Function(Input_UserPreferencesFilterUpdatedAt) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -442,7 +1048,7 @@ class _CopyWithImpl_Input_InvitationFilterExpiresAt<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_InvitationFilterExpiresAt._({
+    Input_UserPreferencesFilterUpdatedAt._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
       if (eq != _undefined) 'eq': (eq as DateTime?),
@@ -462,9 +1068,9 @@ class _CopyWithImpl_Input_InvitationFilterExpiresAt<TRes>
   );
 }
 
-class _CopyWithStubImpl_Input_InvitationFilterExpiresAt<TRes>
-    implements CopyWith_Input_InvitationFilterExpiresAt<TRes> {
-  _CopyWithStubImpl_Input_InvitationFilterExpiresAt(this._res);
+class _CopyWithStubImpl_Input_UserPreferencesFilterUpdatedAt<TRes>
+    implements CopyWith_Input_UserPreferencesFilterUpdatedAt<TRes> {
+  _CopyWithStubImpl_Input_UserPreferencesFilterUpdatedAt(this._res);
 
   TRes _res;
 
@@ -482,19 +1088,24 @@ class _CopyWithStubImpl_Input_InvitationFilterExpiresAt<TRes>
   }) => _res;
 }
 
-class Input_InvitationFilterCreatedAt {
-  factory Input_InvitationFilterCreatedAt({
+class Input_UserPreferencesFilterLastWhatsappMessageText {
+  factory Input_UserPreferencesFilterLastWhatsappMessageText({
     bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
-  }) => Input_InvitationFilterCreatedAt._({
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => Input_UserPreferencesFilterLastWhatsappMessageText._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -503,13 +1114,20 @@ class Input_InvitationFilterCreatedAt {
     if (greaterThan != null) r'greaterThan': greaterThan,
     if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
     if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (contains != null) r'contains': contains,
     if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
+    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
+    if (like != null) r'like': like,
+    if (ilike != null) r'ilike': ilike,
   });
 
-  Input_InvitationFilterCreatedAt._(this._$data);
+  Input_UserPreferencesFilterLastWhatsappMessageText._(this._$data);
 
-  factory Input_InvitationFilterCreatedAt.fromJson(Map<String, dynamic> data) {
+  factory Input_UserPreferencesFilterLastWhatsappMessageText.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -517,79 +1135,96 @@ class Input_InvitationFilterCreatedAt {
     }
     if (data.containsKey('eq')) {
       final l$eq = data['eq'];
-      result$data['eq'] = l$eq == null ? null : tstzFromString(l$eq);
+      result$data['eq'] = (l$eq as String?);
     }
     if (data.containsKey('notEq')) {
       final l$notEq = data['notEq'];
-      result$data['notEq'] = l$notEq == null ? null : tstzFromString(l$notEq);
+      result$data['notEq'] = (l$notEq as String?);
     }
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => tstzFromString(e))
+          ?.map((e) => (e as String?))
           .toList();
     }
     if (data.containsKey('lessThan')) {
       final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = l$lessThan == null
-          ? null
-          : tstzFromString(l$lessThan);
+      result$data['lessThan'] = (l$lessThan as String?);
     }
     if (data.containsKey('greaterThan')) {
       final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = l$greaterThan == null
-          ? null
-          : tstzFromString(l$greaterThan);
+      result$data['greaterThan'] = (l$greaterThan as String?);
     }
     if (data.containsKey('lessThanOrEqual')) {
       final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
-          ? null
-          : tstzFromString(l$lessThanOrEqual);
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
     }
     if (data.containsKey('greaterThanOrEqual')) {
       final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
-          ? null
-          : tstzFromString(l$greaterThanOrEqual);
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+    }
+    if (data.containsKey('contains')) {
+      final l$contains = data['contains'];
+      result$data['contains'] = (l$contains as String?);
     }
     if (data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = l$isDistinctFrom == null
-          ? null
-          : tstzFromString(l$isDistinctFrom);
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
     }
     if (data.containsKey('isNotDistinctFrom')) {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
-          ? null
-          : tstzFromString(l$isNotDistinctFrom);
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    return Input_InvitationFilterCreatedAt._(result$data);
+    if (data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = data['stringEndsWith'];
+      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
+    }
+    if (data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = data['stringStartsWith'];
+      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
+    }
+    if (data.containsKey('like')) {
+      final l$like = data['like'];
+      result$data['like'] = (l$like as String?);
+    }
+    if (data.containsKey('ilike')) {
+      final l$ilike = data['ilike'];
+      result$data['ilike'] = (l$ilike as String?);
+    }
+    return Input_UserPreferencesFilterLastWhatsappMessageText._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   bool? get isNil => (_$data['isNil'] as bool?);
 
-  DateTime? get eq => (_$data['eq'] as DateTime?);
+  String? get eq => (_$data['eq'] as String?);
 
-  DateTime? get notEq => (_$data['notEq'] as DateTime?);
+  String? get notEq => (_$data['notEq'] as String?);
 
-  List<DateTime>? get $in => (_$data['in'] as List<DateTime>?);
+  List<String?>? get $in => (_$data['in'] as List<String?>?);
 
-  DateTime? get lessThan => (_$data['lessThan'] as DateTime?);
+  String? get lessThan => (_$data['lessThan'] as String?);
 
-  DateTime? get greaterThan => (_$data['greaterThan'] as DateTime?);
+  String? get greaterThan => (_$data['greaterThan'] as String?);
 
-  DateTime? get lessThanOrEqual => (_$data['lessThanOrEqual'] as DateTime?);
+  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
 
-  DateTime? get greaterThanOrEqual =>
-      (_$data['greaterThanOrEqual'] as DateTime?);
+  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
 
-  DateTime? get isDistinctFrom => (_$data['isDistinctFrom'] as DateTime?);
+  String? get contains => (_$data['contains'] as String?);
 
-  DateTime? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as DateTime?);
+  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+
+  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
+
+  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
+
+  String? get like => (_$data['like'] as String?);
+
+  String? get ilike => (_$data['ilike'] as String?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -599,64 +1234,77 @@ class Input_InvitationFilterCreatedAt {
     }
     if (_$data.containsKey('eq')) {
       final l$eq = eq;
-      result$data['eq'] = l$eq == null ? null : tstzToString(l$eq);
+      result$data['eq'] = l$eq;
     }
     if (_$data.containsKey('notEq')) {
       final l$notEq = notEq;
-      result$data['notEq'] = l$notEq == null ? null : tstzToString(l$notEq);
+      result$data['notEq'] = l$notEq;
     }
     if (_$data.containsKey('in')) {
       final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => tstzToString(e)).toList();
+      result$data['in'] = l$$in?.map((e) => e).toList();
     }
     if (_$data.containsKey('lessThan')) {
       final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan == null
-          ? null
-          : tstzToString(l$lessThan);
+      result$data['lessThan'] = l$lessThan;
     }
     if (_$data.containsKey('greaterThan')) {
       final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan == null
-          ? null
-          : tstzToString(l$greaterThan);
+      result$data['greaterThan'] = l$greaterThan;
     }
     if (_$data.containsKey('lessThanOrEqual')) {
       final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual == null
-          ? null
-          : tstzToString(l$lessThanOrEqual);
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
     }
     if (_$data.containsKey('greaterThanOrEqual')) {
       final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual == null
-          ? null
-          : tstzToString(l$greaterThanOrEqual);
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('contains')) {
+      final l$contains = contains;
+      result$data['contains'] = l$contains;
     }
     if (_$data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom == null
-          ? null
-          : tstzToString(l$isDistinctFrom);
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
     }
     if (_$data.containsKey('isNotDistinctFrom')) {
       final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom == null
-          ? null
-          : tstzToString(l$isNotDistinctFrom);
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    if (_$data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = stringEndsWith;
+      result$data['stringEndsWith'] = l$stringEndsWith;
+    }
+    if (_$data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = stringStartsWith;
+      result$data['stringStartsWith'] = l$stringStartsWith;
+    }
+    if (_$data.containsKey('like')) {
+      final l$like = like;
+      result$data['like'] = l$like;
+    }
+    if (_$data.containsKey('ilike')) {
+      final l$ilike = ilike;
+      result$data['ilike'] = l$ilike;
     }
     return result$data;
   }
 
-  CopyWith_Input_InvitationFilterCreatedAt<Input_InvitationFilterCreatedAt>
-  get copyWith => CopyWith_Input_InvitationFilterCreatedAt(this, (i) => i);
+  CopyWith_Input_UserPreferencesFilterLastWhatsappMessageText<
+    Input_UserPreferencesFilterLastWhatsappMessageText
+  >
+  get copyWith => CopyWith_Input_UserPreferencesFilterLastWhatsappMessageText(
+    this,
+    (i) => i,
+  );
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_InvitationFilterCreatedAt ||
+    if (other is! Input_UserPreferencesFilterLastWhatsappMessageText ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -739,6 +1387,15 @@ class Input_InvitationFilterCreatedAt {
     if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
       return false;
     }
+    final l$contains = contains;
+    final lOther$contains = other.contains;
+    if (_$data.containsKey('contains') !=
+        other._$data.containsKey('contains')) {
+      return false;
+    }
+    if (l$contains != lOther$contains) {
+      return false;
+    }
     final l$isDistinctFrom = isDistinctFrom;
     final lOther$isDistinctFrom = other.isDistinctFrom;
     if (_$data.containsKey('isDistinctFrom') !=
@@ -757,6 +1414,40 @@ class Input_InvitationFilterCreatedAt {
     if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
       return false;
     }
+    final l$stringEndsWith = stringEndsWith;
+    final lOther$stringEndsWith = other.stringEndsWith;
+    if (_$data.containsKey('stringEndsWith') !=
+        other._$data.containsKey('stringEndsWith')) {
+      return false;
+    }
+    if (l$stringEndsWith != lOther$stringEndsWith) {
+      return false;
+    }
+    final l$stringStartsWith = stringStartsWith;
+    final lOther$stringStartsWith = other.stringStartsWith;
+    if (_$data.containsKey('stringStartsWith') !=
+        other._$data.containsKey('stringStartsWith')) {
+      return false;
+    }
+    if (l$stringStartsWith != lOther$stringStartsWith) {
+      return false;
+    }
+    final l$like = like;
+    final lOther$like = other.like;
+    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
+      return false;
+    }
+    if (l$like != lOther$like) {
+      return false;
+    }
+    final l$ilike = ilike;
+    final lOther$ilike = other.ilike;
+    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
+      return false;
+    }
+    if (l$ilike != lOther$ilike) {
+      return false;
+    }
     return true;
   }
 
@@ -770,8 +1461,13 @@ class Input_InvitationFilterCreatedAt {
     final l$greaterThan = greaterThan;
     final l$lessThanOrEqual = lessThanOrEqual;
     final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$contains = contains;
     final l$isDistinctFrom = isDistinctFrom;
     final l$isNotDistinctFrom = isNotDistinctFrom;
+    final l$stringEndsWith = stringEndsWith;
+    final l$stringStartsWith = stringStartsWith;
+    final l$like = like;
+    final l$ilike = ilike;
     return Object.hashAll([
       _$data.containsKey('isNil') ? l$isNil : const {},
       _$data.containsKey('eq') ? l$eq : const {},
@@ -787,42 +1483,59 @@ class Input_InvitationFilterCreatedAt {
       _$data.containsKey('greaterThanOrEqual')
           ? l$greaterThanOrEqual
           : const {},
+      _$data.containsKey('contains') ? l$contains : const {},
       _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
       _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
+      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
+      _$data.containsKey('like') ? l$like : const {},
+      _$data.containsKey('ilike') ? l$ilike : const {},
     ]);
   }
 }
 
-abstract class CopyWith_Input_InvitationFilterCreatedAt<TRes> {
-  factory CopyWith_Input_InvitationFilterCreatedAt(
-    Input_InvitationFilterCreatedAt instance,
-    TRes Function(Input_InvitationFilterCreatedAt) then,
-  ) = _CopyWithImpl_Input_InvitationFilterCreatedAt;
+abstract class CopyWith_Input_UserPreferencesFilterLastWhatsappMessageText<
+  TRes
+> {
+  factory CopyWith_Input_UserPreferencesFilterLastWhatsappMessageText(
+    Input_UserPreferencesFilterLastWhatsappMessageText instance,
+    TRes Function(Input_UserPreferencesFilterLastWhatsappMessageText) then,
+  ) = _CopyWithImpl_Input_UserPreferencesFilterLastWhatsappMessageText;
 
-  factory CopyWith_Input_InvitationFilterCreatedAt.stub(TRes res) =
-      _CopyWithStubImpl_Input_InvitationFilterCreatedAt;
+  factory CopyWith_Input_UserPreferencesFilterLastWhatsappMessageText.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Input_UserPreferencesFilterLastWhatsappMessageText;
 
   TRes call({
     bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
   });
 }
 
-class _CopyWithImpl_Input_InvitationFilterCreatedAt<TRes>
-    implements CopyWith_Input_InvitationFilterCreatedAt<TRes> {
-  _CopyWithImpl_Input_InvitationFilterCreatedAt(this._instance, this._then);
+class _CopyWithImpl_Input_UserPreferencesFilterLastWhatsappMessageText<TRes>
+    implements
+        CopyWith_Input_UserPreferencesFilterLastWhatsappMessageText<TRes> {
+  _CopyWithImpl_Input_UserPreferencesFilterLastWhatsappMessageText(
+    this._instance,
+    this._then,
+  );
 
-  final Input_InvitationFilterCreatedAt _instance;
+  final Input_UserPreferencesFilterLastWhatsappMessageText _instance;
 
-  final TRes Function(Input_InvitationFilterCreatedAt) _then;
+  final TRes Function(Input_UserPreferencesFilterLastWhatsappMessageText) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -835,62 +1548,87 @@ class _CopyWithImpl_Input_InvitationFilterCreatedAt<TRes>
     Object? greaterThan = _undefined,
     Object? lessThanOrEqual = _undefined,
     Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
   }) => _then(
-    Input_InvitationFilterCreatedAt._({
+    Input_UserPreferencesFilterLastWhatsappMessageText._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as DateTime?),
-      if (notEq != _undefined) 'notEq': (notEq as DateTime?),
-      if ($in != _undefined) 'in': ($in as List<DateTime>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as DateTime?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as DateTime?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
       if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as DateTime?),
+        'lessThanOrEqual': (lessThanOrEqual as String?),
       if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as DateTime?),
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
       if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as DateTime?),
+        'isDistinctFrom': (isDistinctFrom as String?),
       if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as DateTime?),
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_InvitationFilterCreatedAt<TRes>
-    implements CopyWith_Input_InvitationFilterCreatedAt<TRes> {
-  _CopyWithStubImpl_Input_InvitationFilterCreatedAt(this._res);
+class _CopyWithStubImpl_Input_UserPreferencesFilterLastWhatsappMessageText<TRes>
+    implements
+        CopyWith_Input_UserPreferencesFilterLastWhatsappMessageText<TRes> {
+  _CopyWithStubImpl_Input_UserPreferencesFilterLastWhatsappMessageText(
+    this._res,
+  );
 
   TRes _res;
 
   call({
     bool? isNil,
-    DateTime? eq,
-    DateTime? notEq,
-    List<DateTime>? $in,
-    DateTime? lessThan,
-    DateTime? greaterThan,
-    DateTime? lessThanOrEqual,
-    DateTime? greaterThanOrEqual,
-    DateTime? isDistinctFrom,
-    DateTime? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_InvitationFilterCreatedBy {
-  factory Input_InvitationFilterCreatedBy({
-    bool? isNil,
     String? eq,
     String? notEq,
-    List<String>? $in,
+    List<String?>? $in,
     String? lessThan,
     String? greaterThan,
     String? lessThanOrEqual,
     String? greaterThanOrEqual,
+    String? contains,
     String? isDistinctFrom,
     String? isNotDistinctFrom,
-  }) => Input_InvitationFilterCreatedBy._({
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_UserPreferencesFilterLastHomeMode {
+  factory Input_UserPreferencesFilterLastHomeMode({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => Input_UserPreferencesFilterLastHomeMode._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -899,13 +1637,20 @@ class Input_InvitationFilterCreatedBy {
     if (greaterThan != null) r'greaterThan': greaterThan,
     if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
     if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (contains != null) r'contains': contains,
     if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+    if (stringEndsWith != null) r'stringEndsWith': stringEndsWith,
+    if (stringStartsWith != null) r'stringStartsWith': stringStartsWith,
+    if (like != null) r'like': like,
+    if (ilike != null) r'ilike': ilike,
   });
 
-  Input_InvitationFilterCreatedBy._(this._$data);
+  Input_UserPreferencesFilterLastHomeMode._(this._$data);
 
-  factory Input_InvitationFilterCreatedBy.fromJson(Map<String, dynamic> data) {
+  factory Input_UserPreferencesFilterLastHomeMode.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -922,7 +1667,7 @@ class Input_InvitationFilterCreatedBy {
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String))
+          ?.map((e) => (e as String?))
           .toList();
     }
     if (data.containsKey('lessThan')) {
@@ -941,6 +1686,10 @@ class Input_InvitationFilterCreatedBy {
       final l$greaterThanOrEqual = data['greaterThanOrEqual'];
       result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
     }
+    if (data.containsKey('contains')) {
+      final l$contains = data['contains'];
+      result$data['contains'] = (l$contains as String?);
+    }
     if (data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = data['isDistinctFrom'];
       result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
@@ -949,7 +1698,23 @@ class Input_InvitationFilterCreatedBy {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
       result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
     }
-    return Input_InvitationFilterCreatedBy._(result$data);
+    if (data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = data['stringEndsWith'];
+      result$data['stringEndsWith'] = (l$stringEndsWith as String?);
+    }
+    if (data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = data['stringStartsWith'];
+      result$data['stringStartsWith'] = (l$stringStartsWith as String?);
+    }
+    if (data.containsKey('like')) {
+      final l$like = data['like'];
+      result$data['like'] = (l$like as String?);
+    }
+    if (data.containsKey('ilike')) {
+      final l$ilike = data['ilike'];
+      result$data['ilike'] = (l$ilike as String?);
+    }
+    return Input_UserPreferencesFilterLastHomeMode._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -960,7 +1725,7 @@ class Input_InvitationFilterCreatedBy {
 
   String? get notEq => (_$data['notEq'] as String?);
 
-  List<String>? get $in => (_$data['in'] as List<String>?);
+  List<String?>? get $in => (_$data['in'] as List<String?>?);
 
   String? get lessThan => (_$data['lessThan'] as String?);
 
@@ -970,9 +1735,493 @@ class Input_InvitationFilterCreatedBy {
 
   String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
 
+  String? get contains => (_$data['contains'] as String?);
+
   String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
 
   String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+
+  String? get stringEndsWith => (_$data['stringEndsWith'] as String?);
+
+  String? get stringStartsWith => (_$data['stringStartsWith'] as String?);
+
+  String? get like => (_$data['like'] as String?);
+
+  String? get ilike => (_$data['ilike'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('isNil')) {
+      final l$isNil = isNil;
+      result$data['isNil'] = l$isNil;
+    }
+    if (_$data.containsKey('eq')) {
+      final l$eq = eq;
+      result$data['eq'] = l$eq;
+    }
+    if (_$data.containsKey('notEq')) {
+      final l$notEq = notEq;
+      result$data['notEq'] = l$notEq;
+    }
+    if (_$data.containsKey('in')) {
+      final l$$in = $in;
+      result$data['in'] = l$$in?.map((e) => e).toList();
+    }
+    if (_$data.containsKey('lessThan')) {
+      final l$lessThan = lessThan;
+      result$data['lessThan'] = l$lessThan;
+    }
+    if (_$data.containsKey('greaterThan')) {
+      final l$greaterThan = greaterThan;
+      result$data['greaterThan'] = l$greaterThan;
+    }
+    if (_$data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = lessThanOrEqual;
+      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
+    }
+    if (_$data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = greaterThanOrEqual;
+      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
+    }
+    if (_$data.containsKey('contains')) {
+      final l$contains = contains;
+      result$data['contains'] = l$contains;
+    }
+    if (_$data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = isDistinctFrom;
+      result$data['isDistinctFrom'] = l$isDistinctFrom;
+    }
+    if (_$data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = isNotDistinctFrom;
+      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
+    }
+    if (_$data.containsKey('stringEndsWith')) {
+      final l$stringEndsWith = stringEndsWith;
+      result$data['stringEndsWith'] = l$stringEndsWith;
+    }
+    if (_$data.containsKey('stringStartsWith')) {
+      final l$stringStartsWith = stringStartsWith;
+      result$data['stringStartsWith'] = l$stringStartsWith;
+    }
+    if (_$data.containsKey('like')) {
+      final l$like = like;
+      result$data['like'] = l$like;
+    }
+    if (_$data.containsKey('ilike')) {
+      final l$ilike = ilike;
+      result$data['ilike'] = l$ilike;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_UserPreferencesFilterLastHomeMode<
+    Input_UserPreferencesFilterLastHomeMode
+  >
+  get copyWith =>
+      CopyWith_Input_UserPreferencesFilterLastHomeMode(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_UserPreferencesFilterLastHomeMode ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$isNil = isNil;
+    final lOther$isNil = other.isNil;
+    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
+      return false;
+    }
+    if (l$isNil != lOther$isNil) {
+      return false;
+    }
+    final l$eq = eq;
+    final lOther$eq = other.eq;
+    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
+      return false;
+    }
+    if (l$eq != lOther$eq) {
+      return false;
+    }
+    final l$notEq = notEq;
+    final lOther$notEq = other.notEq;
+    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
+      return false;
+    }
+    if (l$notEq != lOther$notEq) {
+      return false;
+    }
+    final l$$in = $in;
+    final lOther$$in = other.$in;
+    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
+      return false;
+    }
+    if (l$$in != null && lOther$$in != null) {
+      if (l$$in.length != lOther$$in.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$in.length; i++) {
+        final l$$in$entry = l$$in[i];
+        final lOther$$in$entry = lOther$$in[i];
+        if (l$$in$entry != lOther$$in$entry) {
+          return false;
+        }
+      }
+    } else if (l$$in != lOther$$in) {
+      return false;
+    }
+    final l$lessThan = lessThan;
+    final lOther$lessThan = other.lessThan;
+    if (_$data.containsKey('lessThan') !=
+        other._$data.containsKey('lessThan')) {
+      return false;
+    }
+    if (l$lessThan != lOther$lessThan) {
+      return false;
+    }
+    final l$greaterThan = greaterThan;
+    final lOther$greaterThan = other.greaterThan;
+    if (_$data.containsKey('greaterThan') !=
+        other._$data.containsKey('greaterThan')) {
+      return false;
+    }
+    if (l$greaterThan != lOther$greaterThan) {
+      return false;
+    }
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final lOther$lessThanOrEqual = other.lessThanOrEqual;
+    if (_$data.containsKey('lessThanOrEqual') !=
+        other._$data.containsKey('lessThanOrEqual')) {
+      return false;
+    }
+    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
+      return false;
+    }
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
+    if (_$data.containsKey('greaterThanOrEqual') !=
+        other._$data.containsKey('greaterThanOrEqual')) {
+      return false;
+    }
+    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
+      return false;
+    }
+    final l$contains = contains;
+    final lOther$contains = other.contains;
+    if (_$data.containsKey('contains') !=
+        other._$data.containsKey('contains')) {
+      return false;
+    }
+    if (l$contains != lOther$contains) {
+      return false;
+    }
+    final l$isDistinctFrom = isDistinctFrom;
+    final lOther$isDistinctFrom = other.isDistinctFrom;
+    if (_$data.containsKey('isDistinctFrom') !=
+        other._$data.containsKey('isDistinctFrom')) {
+      return false;
+    }
+    if (l$isDistinctFrom != lOther$isDistinctFrom) {
+      return false;
+    }
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
+    if (_$data.containsKey('isNotDistinctFrom') !=
+        other._$data.containsKey('isNotDistinctFrom')) {
+      return false;
+    }
+    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
+      return false;
+    }
+    final l$stringEndsWith = stringEndsWith;
+    final lOther$stringEndsWith = other.stringEndsWith;
+    if (_$data.containsKey('stringEndsWith') !=
+        other._$data.containsKey('stringEndsWith')) {
+      return false;
+    }
+    if (l$stringEndsWith != lOther$stringEndsWith) {
+      return false;
+    }
+    final l$stringStartsWith = stringStartsWith;
+    final lOther$stringStartsWith = other.stringStartsWith;
+    if (_$data.containsKey('stringStartsWith') !=
+        other._$data.containsKey('stringStartsWith')) {
+      return false;
+    }
+    if (l$stringStartsWith != lOther$stringStartsWith) {
+      return false;
+    }
+    final l$like = like;
+    final lOther$like = other.like;
+    if (_$data.containsKey('like') != other._$data.containsKey('like')) {
+      return false;
+    }
+    if (l$like != lOther$like) {
+      return false;
+    }
+    final l$ilike = ilike;
+    final lOther$ilike = other.ilike;
+    if (_$data.containsKey('ilike') != other._$data.containsKey('ilike')) {
+      return false;
+    }
+    if (l$ilike != lOther$ilike) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$isNil = isNil;
+    final l$eq = eq;
+    final l$notEq = notEq;
+    final l$$in = $in;
+    final l$lessThan = lessThan;
+    final l$greaterThan = greaterThan;
+    final l$lessThanOrEqual = lessThanOrEqual;
+    final l$greaterThanOrEqual = greaterThanOrEqual;
+    final l$contains = contains;
+    final l$isDistinctFrom = isDistinctFrom;
+    final l$isNotDistinctFrom = isNotDistinctFrom;
+    final l$stringEndsWith = stringEndsWith;
+    final l$stringStartsWith = stringStartsWith;
+    final l$like = like;
+    final l$ilike = ilike;
+    return Object.hashAll([
+      _$data.containsKey('isNil') ? l$isNil : const {},
+      _$data.containsKey('eq') ? l$eq : const {},
+      _$data.containsKey('notEq') ? l$notEq : const {},
+      _$data.containsKey('in')
+          ? l$$in == null
+                ? null
+                : Object.hashAll(l$$in.map((v) => v))
+          : const {},
+      _$data.containsKey('lessThan') ? l$lessThan : const {},
+      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
+      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
+      _$data.containsKey('greaterThanOrEqual')
+          ? l$greaterThanOrEqual
+          : const {},
+      _$data.containsKey('contains') ? l$contains : const {},
+      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
+      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
+      _$data.containsKey('stringEndsWith') ? l$stringEndsWith : const {},
+      _$data.containsKey('stringStartsWith') ? l$stringStartsWith : const {},
+      _$data.containsKey('like') ? l$like : const {},
+      _$data.containsKey('ilike') ? l$ilike : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_UserPreferencesFilterLastHomeMode<TRes> {
+  factory CopyWith_Input_UserPreferencesFilterLastHomeMode(
+    Input_UserPreferencesFilterLastHomeMode instance,
+    TRes Function(Input_UserPreferencesFilterLastHomeMode) then,
+  ) = _CopyWithImpl_Input_UserPreferencesFilterLastHomeMode;
+
+  factory CopyWith_Input_UserPreferencesFilterLastHomeMode.stub(TRes res) =
+      _CopyWithStubImpl_Input_UserPreferencesFilterLastHomeMode;
+
+  TRes call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  });
+}
+
+class _CopyWithImpl_Input_UserPreferencesFilterLastHomeMode<TRes>
+    implements CopyWith_Input_UserPreferencesFilterLastHomeMode<TRes> {
+  _CopyWithImpl_Input_UserPreferencesFilterLastHomeMode(
+    this._instance,
+    this._then,
+  );
+
+  final Input_UserPreferencesFilterLastHomeMode _instance;
+
+  final TRes Function(Input_UserPreferencesFilterLastHomeMode) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? isNil = _undefined,
+    Object? eq = _undefined,
+    Object? notEq = _undefined,
+    Object? $in = _undefined,
+    Object? lessThan = _undefined,
+    Object? greaterThan = _undefined,
+    Object? lessThanOrEqual = _undefined,
+    Object? greaterThanOrEqual = _undefined,
+    Object? contains = _undefined,
+    Object? isDistinctFrom = _undefined,
+    Object? isNotDistinctFrom = _undefined,
+    Object? stringEndsWith = _undefined,
+    Object? stringStartsWith = _undefined,
+    Object? like = _undefined,
+    Object? ilike = _undefined,
+  }) => _then(
+    Input_UserPreferencesFilterLastHomeMode._({
+      ..._instance._$data,
+      if (isNil != _undefined) 'isNil': (isNil as bool?),
+      if (eq != _undefined) 'eq': (eq as String?),
+      if (notEq != _undefined) 'notEq': (notEq as String?),
+      if ($in != _undefined) 'in': ($in as List<String?>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (lessThanOrEqual != _undefined)
+        'lessThanOrEqual': (lessThanOrEqual as String?),
+      if (greaterThanOrEqual != _undefined)
+        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+      if (contains != _undefined) 'contains': (contains as String?),
+      if (isDistinctFrom != _undefined)
+        'isDistinctFrom': (isDistinctFrom as String?),
+      if (isNotDistinctFrom != _undefined)
+        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+      if (stringEndsWith != _undefined)
+        'stringEndsWith': (stringEndsWith as String?),
+      if (stringStartsWith != _undefined)
+        'stringStartsWith': (stringStartsWith as String?),
+      if (like != _undefined) 'like': (like as String?),
+      if (ilike != _undefined) 'ilike': (ilike as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_UserPreferencesFilterLastHomeMode<TRes>
+    implements CopyWith_Input_UserPreferencesFilterLastHomeMode<TRes> {
+  _CopyWithStubImpl_Input_UserPreferencesFilterLastHomeMode(this._res);
+
+  TRes _res;
+
+  call({
+    bool? isNil,
+    String? eq,
+    String? notEq,
+    List<String?>? $in,
+    String? lessThan,
+    String? greaterThan,
+    String? lessThanOrEqual,
+    String? greaterThanOrEqual,
+    String? contains,
+    String? isDistinctFrom,
+    String? isNotDistinctFrom,
+    String? stringEndsWith,
+    String? stringStartsWith,
+    String? like,
+    String? ilike,
+  }) => _res;
+}
+
+class Input_UserPreferencesFilterGreatFeastTheme {
+  factory Input_UserPreferencesFilterGreatFeastTheme({
+    bool? isNil,
+    bool? eq,
+    bool? notEq,
+    List<bool>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => Input_UserPreferencesFilterGreatFeastTheme._({
+    if (isNil != null) r'isNil': isNil,
+    if (eq != null) r'eq': eq,
+    if (notEq != null) r'notEq': notEq,
+    if ($in != null) r'in': $in,
+    if (lessThan != null) r'lessThan': lessThan,
+    if (greaterThan != null) r'greaterThan': greaterThan,
+    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
+    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
+    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
+    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
+  });
+
+  Input_UserPreferencesFilterGreatFeastTheme._(this._$data);
+
+  factory Input_UserPreferencesFilterGreatFeastTheme.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('isNil')) {
+      final l$isNil = data['isNil'];
+      result$data['isNil'] = (l$isNil as bool?);
+    }
+    if (data.containsKey('eq')) {
+      final l$eq = data['eq'];
+      result$data['eq'] = (l$eq as bool?);
+    }
+    if (data.containsKey('notEq')) {
+      final l$notEq = data['notEq'];
+      result$data['notEq'] = (l$notEq as bool?);
+    }
+    if (data.containsKey('in')) {
+      final l$$in = data['in'];
+      result$data['in'] = (l$$in as List<dynamic>?)
+          ?.map((e) => (e as bool))
+          .toList();
+    }
+    if (data.containsKey('lessThan')) {
+      final l$lessThan = data['lessThan'];
+      result$data['lessThan'] = (l$lessThan as bool?);
+    }
+    if (data.containsKey('greaterThan')) {
+      final l$greaterThan = data['greaterThan'];
+      result$data['greaterThan'] = (l$greaterThan as bool?);
+    }
+    if (data.containsKey('lessThanOrEqual')) {
+      final l$lessThanOrEqual = data['lessThanOrEqual'];
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
+    }
+    if (data.containsKey('greaterThanOrEqual')) {
+      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
+    }
+    if (data.containsKey('isDistinctFrom')) {
+      final l$isDistinctFrom = data['isDistinctFrom'];
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
+    }
+    if (data.containsKey('isNotDistinctFrom')) {
+      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
+    }
+    return Input_UserPreferencesFilterGreatFeastTheme._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  bool? get isNil => (_$data['isNil'] as bool?);
+
+  bool? get eq => (_$data['eq'] as bool?);
+
+  bool? get notEq => (_$data['notEq'] as bool?);
+
+  List<bool>? get $in => (_$data['in'] as List<bool>?);
+
+  bool? get lessThan => (_$data['lessThan'] as bool?);
+
+  bool? get greaterThan => (_$data['greaterThan'] as bool?);
+
+  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
+
+  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
+
+  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
+
+  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -1019,15 +2268,18 @@ class Input_InvitationFilterCreatedBy {
     return result$data;
   }
 
-  CopyWith_Input_InvitationFilterCreatedBy<Input_InvitationFilterCreatedBy>
-  get copyWith => CopyWith_Input_InvitationFilterCreatedBy(this, (i) => i);
+  CopyWith_Input_UserPreferencesFilterGreatFeastTheme<
+    Input_UserPreferencesFilterGreatFeastTheme
+  >
+  get copyWith =>
+      CopyWith_Input_UserPreferencesFilterGreatFeastTheme(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_InvitationFilterCreatedBy ||
+    if (other is! Input_UserPreferencesFilterGreatFeastTheme ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1164,36 +2416,39 @@ class Input_InvitationFilterCreatedBy {
   }
 }
 
-abstract class CopyWith_Input_InvitationFilterCreatedBy<TRes> {
-  factory CopyWith_Input_InvitationFilterCreatedBy(
-    Input_InvitationFilterCreatedBy instance,
-    TRes Function(Input_InvitationFilterCreatedBy) then,
-  ) = _CopyWithImpl_Input_InvitationFilterCreatedBy;
+abstract class CopyWith_Input_UserPreferencesFilterGreatFeastTheme<TRes> {
+  factory CopyWith_Input_UserPreferencesFilterGreatFeastTheme(
+    Input_UserPreferencesFilterGreatFeastTheme instance,
+    TRes Function(Input_UserPreferencesFilterGreatFeastTheme) then,
+  ) = _CopyWithImpl_Input_UserPreferencesFilterGreatFeastTheme;
 
-  factory CopyWith_Input_InvitationFilterCreatedBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_InvitationFilterCreatedBy;
+  factory CopyWith_Input_UserPreferencesFilterGreatFeastTheme.stub(TRes res) =
+      _CopyWithStubImpl_Input_UserPreferencesFilterGreatFeastTheme;
 
   TRes call({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
+    bool? eq,
+    bool? notEq,
+    List<bool>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
   });
 }
 
-class _CopyWithImpl_Input_InvitationFilterCreatedBy<TRes>
-    implements CopyWith_Input_InvitationFilterCreatedBy<TRes> {
-  _CopyWithImpl_Input_InvitationFilterCreatedBy(this._instance, this._then);
+class _CopyWithImpl_Input_UserPreferencesFilterGreatFeastTheme<TRes>
+    implements CopyWith_Input_UserPreferencesFilterGreatFeastTheme<TRes> {
+  _CopyWithImpl_Input_UserPreferencesFilterGreatFeastTheme(
+    this._instance,
+    this._then,
+  );
 
-  final Input_InvitationFilterCreatedBy _instance;
+  final Input_UserPreferencesFilterGreatFeastTheme _instance;
 
-  final TRes Function(Input_InvitationFilterCreatedBy) _then;
+  final TRes Function(Input_UserPreferencesFilterGreatFeastTheme) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1209,59 +2464,59 @@ class _CopyWithImpl_Input_InvitationFilterCreatedBy<TRes>
     Object? isDistinctFrom = _undefined,
     Object? isNotDistinctFrom = _undefined,
   }) => _then(
-    Input_InvitationFilterCreatedBy._({
+    Input_UserPreferencesFilterGreatFeastTheme._({
       ..._instance._$data,
       if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
+      if (eq != _undefined) 'eq': (eq as bool?),
+      if (notEq != _undefined) 'notEq': (notEq as bool?),
+      if ($in != _undefined) 'in': ($in as List<bool>?),
+      if (lessThan != _undefined) 'lessThan': (lessThan as bool?),
+      if (greaterThan != _undefined) 'greaterThan': (greaterThan as bool?),
       if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
+        'lessThanOrEqual': (lessThanOrEqual as bool?),
       if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
+        'greaterThanOrEqual': (greaterThanOrEqual as bool?),
       if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
+        'isDistinctFrom': (isDistinctFrom as bool?),
       if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
+        'isNotDistinctFrom': (isNotDistinctFrom as bool?),
     }),
   );
 }
 
-class _CopyWithStubImpl_Input_InvitationFilterCreatedBy<TRes>
-    implements CopyWith_Input_InvitationFilterCreatedBy<TRes> {
-  _CopyWithStubImpl_Input_InvitationFilterCreatedBy(this._res);
+class _CopyWithStubImpl_Input_UserPreferencesFilterGreatFeastTheme<TRes>
+    implements CopyWith_Input_UserPreferencesFilterGreatFeastTheme<TRes> {
+  _CopyWithStubImpl_Input_UserPreferencesFilterGreatFeastTheme(this._res);
 
   TRes _res;
 
   call({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
+    bool? eq,
+    bool? notEq,
+    List<bool>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
   }) => _res;
 }
 
-class Input_InvitationFilterUserUid {
-  factory Input_InvitationFilterUserUid({
+class Input_UserPreferencesFilterDarkTheme {
+  factory Input_UserPreferencesFilterDarkTheme({
     bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => Input_InvitationFilterUserUid._({
+    bool? eq,
+    bool? notEq,
+    List<bool?>? $in,
+    bool? lessThan,
+    bool? greaterThan,
+    bool? lessThanOrEqual,
+    bool? greaterThanOrEqual,
+    bool? isDistinctFrom,
+    bool? isNotDistinctFrom,
+  }) => Input_UserPreferencesFilterDarkTheme._({
     if (isNil != null) r'isNil': isNil,
     if (eq != null) r'eq': eq,
     if (notEq != null) r'notEq': notEq,
@@ -1274,9 +2529,11 @@ class Input_InvitationFilterUserUid {
     if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
   });
 
-  Input_InvitationFilterUserUid._(this._$data);
+  Input_UserPreferencesFilterDarkTheme._(this._$data);
 
-  factory Input_InvitationFilterUserUid.fromJson(Map<String, dynamic> data) {
+  factory Input_UserPreferencesFilterDarkTheme.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('isNil')) {
       final l$isNil = data['isNil'];
@@ -1284,66 +2541,66 @@ class Input_InvitationFilterUserUid {
     }
     if (data.containsKey('eq')) {
       final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
+      result$data['eq'] = (l$eq as bool?);
     }
     if (data.containsKey('notEq')) {
       final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
+      result$data['notEq'] = (l$notEq as bool?);
     }
     if (data.containsKey('in')) {
       final l$$in = data['in'];
       result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String))
+          ?.map((e) => (e as bool?))
           .toList();
     }
     if (data.containsKey('lessThan')) {
       final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
+      result$data['lessThan'] = (l$lessThan as bool?);
     }
     if (data.containsKey('greaterThan')) {
       final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
+      result$data['greaterThan'] = (l$greaterThan as bool?);
     }
     if (data.containsKey('lessThanOrEqual')) {
       final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
+      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as bool?);
     }
     if (data.containsKey('greaterThanOrEqual')) {
       final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
+      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as bool?);
     }
     if (data.containsKey('isDistinctFrom')) {
       final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
+      result$data['isDistinctFrom'] = (l$isDistinctFrom as bool?);
     }
     if (data.containsKey('isNotDistinctFrom')) {
       final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
+      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as bool?);
     }
-    return Input_InvitationFilterUserUid._(result$data);
+    return Input_UserPreferencesFilterDarkTheme._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
   bool? get isNil => (_$data['isNil'] as bool?);
 
-  String? get eq => (_$data['eq'] as String?);
+  bool? get eq => (_$data['eq'] as bool?);
 
-  String? get notEq => (_$data['notEq'] as String?);
+  bool? get notEq => (_$data['notEq'] as bool?);
 
-  List<String>? get $in => (_$data['in'] as List<String>?);
+  List<bool?>? get $in => (_$data['in'] as List<bool?>?);
 
-  String? get lessThan => (_$data['lessThan'] as String?);
+  bool? get lessThan => (_$data['lessThan'] as bool?);
 
-  String? get greaterThan => (_$data['greaterThan'] as String?);
+  bool? get greaterThan => (_$data['greaterThan'] as bool?);
 
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
+  bool? get lessThanOrEqual => (_$data['lessThanOrEqual'] as bool?);
 
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
+  bool? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as bool?);
 
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
+  bool? get isDistinctFrom => (_$data['isDistinctFrom'] as bool?);
 
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
+  bool? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as bool?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -1390,15 +2647,17 @@ class Input_InvitationFilterUserUid {
     return result$data;
   }
 
-  CopyWith_Input_InvitationFilterUserUid<Input_InvitationFilterUserUid>
-  get copyWith => CopyWith_Input_InvitationFilterUserUid(this, (i) => i);
+  CopyWith_Input_UserPreferencesFilterDarkTheme<
+    Input_UserPreferencesFilterDarkTheme
+  >
+  get copyWith => CopyWith_Input_UserPreferencesFilterDarkTheme(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_InvitationFilterUserUid ||
+    if (other is! Input_UserPreferencesFilterDarkTheme ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -1532,1211 +2791,5 @@ class Input_InvitationFilterUserUid {
       _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
       _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
     ]);
-  }
-}
-
-abstract class CopyWith_Input_InvitationFilterUserUid<TRes> {
-  factory CopyWith_Input_InvitationFilterUserUid(
-    Input_InvitationFilterUserUid instance,
-    TRes Function(Input_InvitationFilterUserUid) then,
-  ) = _CopyWithImpl_Input_InvitationFilterUserUid;
-
-  factory CopyWith_Input_InvitationFilterUserUid.stub(TRes res) =
-      _CopyWithStubImpl_Input_InvitationFilterUserUid;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_InvitationFilterUserUid<TRes>
-    implements CopyWith_Input_InvitationFilterUserUid<TRes> {
-  _CopyWithImpl_Input_InvitationFilterUserUid(this._instance, this._then);
-
-  final Input_InvitationFilterUserUid _instance;
-
-  final TRes Function(Input_InvitationFilterUserUid) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_InvitationFilterUserUid._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_InvitationFilterUserUid<TRes>
-    implements CopyWith_Input_InvitationFilterUserUid<TRes> {
-  _CopyWithStubImpl_Input_InvitationFilterUserUid(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_InvitationFilterId {
-  factory Input_InvitationFilterId({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => Input_InvitationFilterId._({
-    if (isNil != null) r'isNil': isNil,
-    if (eq != null) r'eq': eq,
-    if (notEq != null) r'notEq': notEq,
-    if ($in != null) r'in': $in,
-    if (lessThan != null) r'lessThan': lessThan,
-    if (greaterThan != null) r'greaterThan': greaterThan,
-    if (lessThanOrEqual != null) r'lessThanOrEqual': lessThanOrEqual,
-    if (greaterThanOrEqual != null) r'greaterThanOrEqual': greaterThanOrEqual,
-    if (isDistinctFrom != null) r'isDistinctFrom': isDistinctFrom,
-    if (isNotDistinctFrom != null) r'isNotDistinctFrom': isNotDistinctFrom,
-  });
-
-  Input_InvitationFilterId._(this._$data);
-
-  factory Input_InvitationFilterId.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isNil')) {
-      final l$isNil = data['isNil'];
-      result$data['isNil'] = (l$isNil as bool?);
-    }
-    if (data.containsKey('eq')) {
-      final l$eq = data['eq'];
-      result$data['eq'] = (l$eq as String?);
-    }
-    if (data.containsKey('notEq')) {
-      final l$notEq = data['notEq'];
-      result$data['notEq'] = (l$notEq as String?);
-    }
-    if (data.containsKey('in')) {
-      final l$$in = data['in'];
-      result$data['in'] = (l$$in as List<dynamic>?)
-          ?.map((e) => (e as String))
-          .toList();
-    }
-    if (data.containsKey('lessThan')) {
-      final l$lessThan = data['lessThan'];
-      result$data['lessThan'] = (l$lessThan as String?);
-    }
-    if (data.containsKey('greaterThan')) {
-      final l$greaterThan = data['greaterThan'];
-      result$data['greaterThan'] = (l$greaterThan as String?);
-    }
-    if (data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = data['lessThanOrEqual'];
-      result$data['lessThanOrEqual'] = (l$lessThanOrEqual as String?);
-    }
-    if (data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = data['greaterThanOrEqual'];
-      result$data['greaterThanOrEqual'] = (l$greaterThanOrEqual as String?);
-    }
-    if (data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = data['isDistinctFrom'];
-      result$data['isDistinctFrom'] = (l$isDistinctFrom as String?);
-    }
-    if (data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = data['isNotDistinctFrom'];
-      result$data['isNotDistinctFrom'] = (l$isNotDistinctFrom as String?);
-    }
-    return Input_InvitationFilterId._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isNil => (_$data['isNil'] as bool?);
-
-  String? get eq => (_$data['eq'] as String?);
-
-  String? get notEq => (_$data['notEq'] as String?);
-
-  List<String>? get $in => (_$data['in'] as List<String>?);
-
-  String? get lessThan => (_$data['lessThan'] as String?);
-
-  String? get greaterThan => (_$data['greaterThan'] as String?);
-
-  String? get lessThanOrEqual => (_$data['lessThanOrEqual'] as String?);
-
-  String? get greaterThanOrEqual => (_$data['greaterThanOrEqual'] as String?);
-
-  String? get isDistinctFrom => (_$data['isDistinctFrom'] as String?);
-
-  String? get isNotDistinctFrom => (_$data['isNotDistinctFrom'] as String?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isNil')) {
-      final l$isNil = isNil;
-      result$data['isNil'] = l$isNil;
-    }
-    if (_$data.containsKey('eq')) {
-      final l$eq = eq;
-      result$data['eq'] = l$eq;
-    }
-    if (_$data.containsKey('notEq')) {
-      final l$notEq = notEq;
-      result$data['notEq'] = l$notEq;
-    }
-    if (_$data.containsKey('in')) {
-      final l$$in = $in;
-      result$data['in'] = l$$in?.map((e) => e).toList();
-    }
-    if (_$data.containsKey('lessThan')) {
-      final l$lessThan = lessThan;
-      result$data['lessThan'] = l$lessThan;
-    }
-    if (_$data.containsKey('greaterThan')) {
-      final l$greaterThan = greaterThan;
-      result$data['greaterThan'] = l$greaterThan;
-    }
-    if (_$data.containsKey('lessThanOrEqual')) {
-      final l$lessThanOrEqual = lessThanOrEqual;
-      result$data['lessThanOrEqual'] = l$lessThanOrEqual;
-    }
-    if (_$data.containsKey('greaterThanOrEqual')) {
-      final l$greaterThanOrEqual = greaterThanOrEqual;
-      result$data['greaterThanOrEqual'] = l$greaterThanOrEqual;
-    }
-    if (_$data.containsKey('isDistinctFrom')) {
-      final l$isDistinctFrom = isDistinctFrom;
-      result$data['isDistinctFrom'] = l$isDistinctFrom;
-    }
-    if (_$data.containsKey('isNotDistinctFrom')) {
-      final l$isNotDistinctFrom = isNotDistinctFrom;
-      result$data['isNotDistinctFrom'] = l$isNotDistinctFrom;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_InvitationFilterId<Input_InvitationFilterId> get copyWith =>
-      CopyWith_Input_InvitationFilterId(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_InvitationFilterId ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isNil = isNil;
-    final lOther$isNil = other.isNil;
-    if (_$data.containsKey('isNil') != other._$data.containsKey('isNil')) {
-      return false;
-    }
-    if (l$isNil != lOther$isNil) {
-      return false;
-    }
-    final l$eq = eq;
-    final lOther$eq = other.eq;
-    if (_$data.containsKey('eq') != other._$data.containsKey('eq')) {
-      return false;
-    }
-    if (l$eq != lOther$eq) {
-      return false;
-    }
-    final l$notEq = notEq;
-    final lOther$notEq = other.notEq;
-    if (_$data.containsKey('notEq') != other._$data.containsKey('notEq')) {
-      return false;
-    }
-    if (l$notEq != lOther$notEq) {
-      return false;
-    }
-    final l$$in = $in;
-    final lOther$$in = other.$in;
-    if (_$data.containsKey('in') != other._$data.containsKey('in')) {
-      return false;
-    }
-    if (l$$in != null && lOther$$in != null) {
-      if (l$$in.length != lOther$$in.length) {
-        return false;
-      }
-      for (int i = 0; i < l$$in.length; i++) {
-        final l$$in$entry = l$$in[i];
-        final lOther$$in$entry = lOther$$in[i];
-        if (l$$in$entry != lOther$$in$entry) {
-          return false;
-        }
-      }
-    } else if (l$$in != lOther$$in) {
-      return false;
-    }
-    final l$lessThan = lessThan;
-    final lOther$lessThan = other.lessThan;
-    if (_$data.containsKey('lessThan') !=
-        other._$data.containsKey('lessThan')) {
-      return false;
-    }
-    if (l$lessThan != lOther$lessThan) {
-      return false;
-    }
-    final l$greaterThan = greaterThan;
-    final lOther$greaterThan = other.greaterThan;
-    if (_$data.containsKey('greaterThan') !=
-        other._$data.containsKey('greaterThan')) {
-      return false;
-    }
-    if (l$greaterThan != lOther$greaterThan) {
-      return false;
-    }
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final lOther$lessThanOrEqual = other.lessThanOrEqual;
-    if (_$data.containsKey('lessThanOrEqual') !=
-        other._$data.containsKey('lessThanOrEqual')) {
-      return false;
-    }
-    if (l$lessThanOrEqual != lOther$lessThanOrEqual) {
-      return false;
-    }
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final lOther$greaterThanOrEqual = other.greaterThanOrEqual;
-    if (_$data.containsKey('greaterThanOrEqual') !=
-        other._$data.containsKey('greaterThanOrEqual')) {
-      return false;
-    }
-    if (l$greaterThanOrEqual != lOther$greaterThanOrEqual) {
-      return false;
-    }
-    final l$isDistinctFrom = isDistinctFrom;
-    final lOther$isDistinctFrom = other.isDistinctFrom;
-    if (_$data.containsKey('isDistinctFrom') !=
-        other._$data.containsKey('isDistinctFrom')) {
-      return false;
-    }
-    if (l$isDistinctFrom != lOther$isDistinctFrom) {
-      return false;
-    }
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    final lOther$isNotDistinctFrom = other.isNotDistinctFrom;
-    if (_$data.containsKey('isNotDistinctFrom') !=
-        other._$data.containsKey('isNotDistinctFrom')) {
-      return false;
-    }
-    if (l$isNotDistinctFrom != lOther$isNotDistinctFrom) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isNil = isNil;
-    final l$eq = eq;
-    final l$notEq = notEq;
-    final l$$in = $in;
-    final l$lessThan = lessThan;
-    final l$greaterThan = greaterThan;
-    final l$lessThanOrEqual = lessThanOrEqual;
-    final l$greaterThanOrEqual = greaterThanOrEqual;
-    final l$isDistinctFrom = isDistinctFrom;
-    final l$isNotDistinctFrom = isNotDistinctFrom;
-    return Object.hashAll([
-      _$data.containsKey('isNil') ? l$isNil : const {},
-      _$data.containsKey('eq') ? l$eq : const {},
-      _$data.containsKey('notEq') ? l$notEq : const {},
-      _$data.containsKey('in')
-          ? l$$in == null
-                ? null
-                : Object.hashAll(l$$in.map((v) => v))
-          : const {},
-      _$data.containsKey('lessThan') ? l$lessThan : const {},
-      _$data.containsKey('greaterThan') ? l$greaterThan : const {},
-      _$data.containsKey('lessThanOrEqual') ? l$lessThanOrEqual : const {},
-      _$data.containsKey('greaterThanOrEqual')
-          ? l$greaterThanOrEqual
-          : const {},
-      _$data.containsKey('isDistinctFrom') ? l$isDistinctFrom : const {},
-      _$data.containsKey('isNotDistinctFrom') ? l$isNotDistinctFrom : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_InvitationFilterId<TRes> {
-  factory CopyWith_Input_InvitationFilterId(
-    Input_InvitationFilterId instance,
-    TRes Function(Input_InvitationFilterId) then,
-  ) = _CopyWithImpl_Input_InvitationFilterId;
-
-  factory CopyWith_Input_InvitationFilterId.stub(TRes res) =
-      _CopyWithStubImpl_Input_InvitationFilterId;
-
-  TRes call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  });
-}
-
-class _CopyWithImpl_Input_InvitationFilterId<TRes>
-    implements CopyWith_Input_InvitationFilterId<TRes> {
-  _CopyWithImpl_Input_InvitationFilterId(this._instance, this._then);
-
-  final Input_InvitationFilterId _instance;
-
-  final TRes Function(Input_InvitationFilterId) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isNil = _undefined,
-    Object? eq = _undefined,
-    Object? notEq = _undefined,
-    Object? $in = _undefined,
-    Object? lessThan = _undefined,
-    Object? greaterThan = _undefined,
-    Object? lessThanOrEqual = _undefined,
-    Object? greaterThanOrEqual = _undefined,
-    Object? isDistinctFrom = _undefined,
-    Object? isNotDistinctFrom = _undefined,
-  }) => _then(
-    Input_InvitationFilterId._({
-      ..._instance._$data,
-      if (isNil != _undefined) 'isNil': (isNil as bool?),
-      if (eq != _undefined) 'eq': (eq as String?),
-      if (notEq != _undefined) 'notEq': (notEq as String?),
-      if ($in != _undefined) 'in': ($in as List<String>?),
-      if (lessThan != _undefined) 'lessThan': (lessThan as String?),
-      if (greaterThan != _undefined) 'greaterThan': (greaterThan as String?),
-      if (lessThanOrEqual != _undefined)
-        'lessThanOrEqual': (lessThanOrEqual as String?),
-      if (greaterThanOrEqual != _undefined)
-        'greaterThanOrEqual': (greaterThanOrEqual as String?),
-      if (isDistinctFrom != _undefined)
-        'isDistinctFrom': (isDistinctFrom as String?),
-      if (isNotDistinctFrom != _undefined)
-        'isNotDistinctFrom': (isNotDistinctFrom as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_InvitationFilterId<TRes>
-    implements CopyWith_Input_InvitationFilterId<TRes> {
-  _CopyWithStubImpl_Input_InvitationFilterId(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isNil,
-    String? eq,
-    String? notEq,
-    List<String>? $in,
-    String? lessThan,
-    String? greaterThan,
-    String? lessThanOrEqual,
-    String? greaterThanOrEqual,
-    String? isDistinctFrom,
-    String? isNotDistinctFrom,
-  }) => _res;
-}
-
-class Input_InvitationFilterInput {
-  factory Input_InvitationFilterInput({
-    List<Input_InvitationFilterInput>? and,
-    List<Input_InvitationFilterInput>? or,
-    List<Input_InvitationFilterInput>? not,
-    Input_InvitationFilterId? id,
-    Input_InvitationFilterUserUid? userUid,
-    Input_InvitationFilterCreatedBy? createdBy,
-    Input_InvitationFilterCreatedAt? createdAt,
-    Input_InvitationFilterExpiresAt? expiresAt,
-    Input_InvitationFilterClaimedAt? claimedAt,
-    Input_InvitationFilterCode? code,
-    Input_UserFilterInput? creator,
-    Input_UserFilterInput? user,
-  }) => Input_InvitationFilterInput._({
-    if (and != null) r'and': and,
-    if (or != null) r'or': or,
-    if (not != null) r'not': not,
-    if (id != null) r'id': id,
-    if (userUid != null) r'userUid': userUid,
-    if (createdBy != null) r'createdBy': createdBy,
-    if (createdAt != null) r'createdAt': createdAt,
-    if (expiresAt != null) r'expiresAt': expiresAt,
-    if (claimedAt != null) r'claimedAt': claimedAt,
-    if (code != null) r'code': code,
-    if (creator != null) r'creator': creator,
-    if (user != null) r'user': user,
-  });
-
-  Input_InvitationFilterInput._(this._$data);
-
-  factory Input_InvitationFilterInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('and')) {
-      final l$and = data['and'];
-      result$data['and'] = (l$and as List<dynamic>?)
-          ?.map(
-            (e) => Input_InvitationFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('or')) {
-      final l$or = data['or'];
-      result$data['or'] = (l$or as List<dynamic>?)
-          ?.map(
-            (e) => Input_InvitationFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('not')) {
-      final l$not = data['not'];
-      result$data['not'] = (l$not as List<dynamic>?)
-          ?.map(
-            (e) => Input_InvitationFilterInput.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
-          .toList();
-    }
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : Input_InvitationFilterId.fromJson((l$id as Map<String, dynamic>));
-    }
-    if (data.containsKey('userUid')) {
-      final l$userUid = data['userUid'];
-      result$data['userUid'] = l$userUid == null
-          ? null
-          : Input_InvitationFilterUserUid.fromJson(
-              (l$userUid as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('createdBy')) {
-      final l$createdBy = data['createdBy'];
-      result$data['createdBy'] = l$createdBy == null
-          ? null
-          : Input_InvitationFilterCreatedBy.fromJson(
-              (l$createdBy as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('createdAt')) {
-      final l$createdAt = data['createdAt'];
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : Input_InvitationFilterCreatedAt.fromJson(
-              (l$createdAt as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('expiresAt')) {
-      final l$expiresAt = data['expiresAt'];
-      result$data['expiresAt'] = l$expiresAt == null
-          ? null
-          : Input_InvitationFilterExpiresAt.fromJson(
-              (l$expiresAt as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('claimedAt')) {
-      final l$claimedAt = data['claimedAt'];
-      result$data['claimedAt'] = l$claimedAt == null
-          ? null
-          : Input_InvitationFilterClaimedAt.fromJson(
-              (l$claimedAt as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('code')) {
-      final l$code = data['code'];
-      result$data['code'] = l$code == null
-          ? null
-          : Input_InvitationFilterCode.fromJson(
-              (l$code as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('creator')) {
-      final l$creator = data['creator'];
-      result$data['creator'] = l$creator == null
-          ? null
-          : Input_UserFilterInput.fromJson((l$creator as Map<String, dynamic>));
-    }
-    if (data.containsKey('user')) {
-      final l$user = data['user'];
-      result$data['user'] = l$user == null
-          ? null
-          : Input_UserFilterInput.fromJson((l$user as Map<String, dynamic>));
-    }
-    return Input_InvitationFilterInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  List<Input_InvitationFilterInput>? get and =>
-      (_$data['and'] as List<Input_InvitationFilterInput>?);
-
-  List<Input_InvitationFilterInput>? get or =>
-      (_$data['or'] as List<Input_InvitationFilterInput>?);
-
-  List<Input_InvitationFilterInput>? get not =>
-      (_$data['not'] as List<Input_InvitationFilterInput>?);
-
-  Input_InvitationFilterId? get id =>
-      (_$data['id'] as Input_InvitationFilterId?);
-
-  Input_InvitationFilterUserUid? get userUid =>
-      (_$data['userUid'] as Input_InvitationFilterUserUid?);
-
-  Input_InvitationFilterCreatedBy? get createdBy =>
-      (_$data['createdBy'] as Input_InvitationFilterCreatedBy?);
-
-  Input_InvitationFilterCreatedAt? get createdAt =>
-      (_$data['createdAt'] as Input_InvitationFilterCreatedAt?);
-
-  Input_InvitationFilterExpiresAt? get expiresAt =>
-      (_$data['expiresAt'] as Input_InvitationFilterExpiresAt?);
-
-  Input_InvitationFilterClaimedAt? get claimedAt =>
-      (_$data['claimedAt'] as Input_InvitationFilterClaimedAt?);
-
-  Input_InvitationFilterCode? get code =>
-      (_$data['code'] as Input_InvitationFilterCode?);
-
-  Input_UserFilterInput? get creator =>
-      (_$data['creator'] as Input_UserFilterInput?);
-
-  Input_UserFilterInput? get user => (_$data['user'] as Input_UserFilterInput?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('and')) {
-      final l$and = and;
-      result$data['and'] = l$and?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('or')) {
-      final l$or = or;
-      result$data['or'] = l$or?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('not')) {
-      final l$not = not;
-      result$data['not'] = l$not?.map((e) => e.toJson()).toList();
-    }
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id?.toJson();
-    }
-    if (_$data.containsKey('userUid')) {
-      final l$userUid = userUid;
-      result$data['userUid'] = l$userUid?.toJson();
-    }
-    if (_$data.containsKey('createdBy')) {
-      final l$createdBy = createdBy;
-      result$data['createdBy'] = l$createdBy?.toJson();
-    }
-    if (_$data.containsKey('createdAt')) {
-      final l$createdAt = createdAt;
-      result$data['createdAt'] = l$createdAt?.toJson();
-    }
-    if (_$data.containsKey('expiresAt')) {
-      final l$expiresAt = expiresAt;
-      result$data['expiresAt'] = l$expiresAt?.toJson();
-    }
-    if (_$data.containsKey('claimedAt')) {
-      final l$claimedAt = claimedAt;
-      result$data['claimedAt'] = l$claimedAt?.toJson();
-    }
-    if (_$data.containsKey('code')) {
-      final l$code = code;
-      result$data['code'] = l$code?.toJson();
-    }
-    if (_$data.containsKey('creator')) {
-      final l$creator = creator;
-      result$data['creator'] = l$creator?.toJson();
-    }
-    if (_$data.containsKey('user')) {
-      final l$user = user;
-      result$data['user'] = l$user?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_InvitationFilterInput<Input_InvitationFilterInput>
-  get copyWith => CopyWith_Input_InvitationFilterInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_InvitationFilterInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$and = and;
-    final lOther$and = other.and;
-    if (_$data.containsKey('and') != other._$data.containsKey('and')) {
-      return false;
-    }
-    if (l$and != null && lOther$and != null) {
-      if (l$and.length != lOther$and.length) {
-        return false;
-      }
-      for (int i = 0; i < l$and.length; i++) {
-        final l$and$entry = l$and[i];
-        final lOther$and$entry = lOther$and[i];
-        if (l$and$entry != lOther$and$entry) {
-          return false;
-        }
-      }
-    } else if (l$and != lOther$and) {
-      return false;
-    }
-    final l$or = or;
-    final lOther$or = other.or;
-    if (_$data.containsKey('or') != other._$data.containsKey('or')) {
-      return false;
-    }
-    if (l$or != null && lOther$or != null) {
-      if (l$or.length != lOther$or.length) {
-        return false;
-      }
-      for (int i = 0; i < l$or.length; i++) {
-        final l$or$entry = l$or[i];
-        final lOther$or$entry = lOther$or[i];
-        if (l$or$entry != lOther$or$entry) {
-          return false;
-        }
-      }
-    } else if (l$or != lOther$or) {
-      return false;
-    }
-    final l$not = not;
-    final lOther$not = other.not;
-    if (_$data.containsKey('not') != other._$data.containsKey('not')) {
-      return false;
-    }
-    if (l$not != null && lOther$not != null) {
-      if (l$not.length != lOther$not.length) {
-        return false;
-      }
-      for (int i = 0; i < l$not.length; i++) {
-        final l$not$entry = l$not[i];
-        final lOther$not$entry = lOther$not[i];
-        if (l$not$entry != lOther$not$entry) {
-          return false;
-        }
-      }
-    } else if (l$not != lOther$not) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$userUid = userUid;
-    final lOther$userUid = other.userUid;
-    if (_$data.containsKey('userUid') != other._$data.containsKey('userUid')) {
-      return false;
-    }
-    if (l$userUid != lOther$userUid) {
-      return false;
-    }
-    final l$createdBy = createdBy;
-    final lOther$createdBy = other.createdBy;
-    if (_$data.containsKey('createdBy') !=
-        other._$data.containsKey('createdBy')) {
-      return false;
-    }
-    if (l$createdBy != lOther$createdBy) {
-      return false;
-    }
-    final l$createdAt = createdAt;
-    final lOther$createdAt = other.createdAt;
-    if (_$data.containsKey('createdAt') !=
-        other._$data.containsKey('createdAt')) {
-      return false;
-    }
-    if (l$createdAt != lOther$createdAt) {
-      return false;
-    }
-    final l$expiresAt = expiresAt;
-    final lOther$expiresAt = other.expiresAt;
-    if (_$data.containsKey('expiresAt') !=
-        other._$data.containsKey('expiresAt')) {
-      return false;
-    }
-    if (l$expiresAt != lOther$expiresAt) {
-      return false;
-    }
-    final l$claimedAt = claimedAt;
-    final lOther$claimedAt = other.claimedAt;
-    if (_$data.containsKey('claimedAt') !=
-        other._$data.containsKey('claimedAt')) {
-      return false;
-    }
-    if (l$claimedAt != lOther$claimedAt) {
-      return false;
-    }
-    final l$code = code;
-    final lOther$code = other.code;
-    if (_$data.containsKey('code') != other._$data.containsKey('code')) {
-      return false;
-    }
-    if (l$code != lOther$code) {
-      return false;
-    }
-    final l$creator = creator;
-    final lOther$creator = other.creator;
-    if (_$data.containsKey('creator') != other._$data.containsKey('creator')) {
-      return false;
-    }
-    if (l$creator != lOther$creator) {
-      return false;
-    }
-    final l$user = user;
-    final lOther$user = other.user;
-    if (_$data.containsKey('user') != other._$data.containsKey('user')) {
-      return false;
-    }
-    if (l$user != lOther$user) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$and = and;
-    final l$or = or;
-    final l$not = not;
-    final l$id = id;
-    final l$userUid = userUid;
-    final l$createdBy = createdBy;
-    final l$createdAt = createdAt;
-    final l$expiresAt = expiresAt;
-    final l$claimedAt = claimedAt;
-    final l$code = code;
-    final l$creator = creator;
-    final l$user = user;
-    return Object.hashAll([
-      _$data.containsKey('and')
-          ? l$and == null
-                ? null
-                : Object.hashAll(l$and.map((v) => v))
-          : const {},
-      _$data.containsKey('or')
-          ? l$or == null
-                ? null
-                : Object.hashAll(l$or.map((v) => v))
-          : const {},
-      _$data.containsKey('not')
-          ? l$not == null
-                ? null
-                : Object.hashAll(l$not.map((v) => v))
-          : const {},
-      _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('userUid') ? l$userUid : const {},
-      _$data.containsKey('createdBy') ? l$createdBy : const {},
-      _$data.containsKey('createdAt') ? l$createdAt : const {},
-      _$data.containsKey('expiresAt') ? l$expiresAt : const {},
-      _$data.containsKey('claimedAt') ? l$claimedAt : const {},
-      _$data.containsKey('code') ? l$code : const {},
-      _$data.containsKey('creator') ? l$creator : const {},
-      _$data.containsKey('user') ? l$user : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_InvitationFilterInput<TRes> {
-  factory CopyWith_Input_InvitationFilterInput(
-    Input_InvitationFilterInput instance,
-    TRes Function(Input_InvitationFilterInput) then,
-  ) = _CopyWithImpl_Input_InvitationFilterInput;
-
-  factory CopyWith_Input_InvitationFilterInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_InvitationFilterInput;
-
-  TRes call({
-    List<Input_InvitationFilterInput>? and,
-    List<Input_InvitationFilterInput>? or,
-    List<Input_InvitationFilterInput>? not,
-    Input_InvitationFilterId? id,
-    Input_InvitationFilterUserUid? userUid,
-    Input_InvitationFilterCreatedBy? createdBy,
-    Input_InvitationFilterCreatedAt? createdAt,
-    Input_InvitationFilterExpiresAt? expiresAt,
-    Input_InvitationFilterClaimedAt? claimedAt,
-    Input_InvitationFilterCode? code,
-    Input_UserFilterInput? creator,
-    Input_UserFilterInput? user,
-  });
-  TRes and(
-    Iterable<Input_InvitationFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_InvitationFilterInput<Input_InvitationFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  TRes or(
-    Iterable<Input_InvitationFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_InvitationFilterInput<Input_InvitationFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  TRes not(
-    Iterable<Input_InvitationFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_InvitationFilterInput<Input_InvitationFilterInput>
-      >?,
-    )
-    _fn,
-  );
-  CopyWith_Input_InvitationFilterId<TRes> get id;
-  CopyWith_Input_InvitationFilterUserUid<TRes> get userUid;
-  CopyWith_Input_InvitationFilterCreatedBy<TRes> get createdBy;
-  CopyWith_Input_InvitationFilterCreatedAt<TRes> get createdAt;
-  CopyWith_Input_InvitationFilterExpiresAt<TRes> get expiresAt;
-  CopyWith_Input_InvitationFilterClaimedAt<TRes> get claimedAt;
-  CopyWith_Input_InvitationFilterCode<TRes> get code;
-  CopyWith_Input_UserFilterInput<TRes> get creator;
-  CopyWith_Input_UserFilterInput<TRes> get user;
-}
-
-class _CopyWithImpl_Input_InvitationFilterInput<TRes>
-    implements CopyWith_Input_InvitationFilterInput<TRes> {
-  _CopyWithImpl_Input_InvitationFilterInput(this._instance, this._then);
-
-  final Input_InvitationFilterInput _instance;
-
-  final TRes Function(Input_InvitationFilterInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? and = _undefined,
-    Object? or = _undefined,
-    Object? not = _undefined,
-    Object? id = _undefined,
-    Object? userUid = _undefined,
-    Object? createdBy = _undefined,
-    Object? createdAt = _undefined,
-    Object? expiresAt = _undefined,
-    Object? claimedAt = _undefined,
-    Object? code = _undefined,
-    Object? creator = _undefined,
-    Object? user = _undefined,
-  }) => _then(
-    Input_InvitationFilterInput._({
-      ..._instance._$data,
-      if (and != _undefined) 'and': (and as List<Input_InvitationFilterInput>?),
-      if (or != _undefined) 'or': (or as List<Input_InvitationFilterInput>?),
-      if (not != _undefined) 'not': (not as List<Input_InvitationFilterInput>?),
-      if (id != _undefined) 'id': (id as Input_InvitationFilterId?),
-      if (userUid != _undefined)
-        'userUid': (userUid as Input_InvitationFilterUserUid?),
-      if (createdBy != _undefined)
-        'createdBy': (createdBy as Input_InvitationFilterCreatedBy?),
-      if (createdAt != _undefined)
-        'createdAt': (createdAt as Input_InvitationFilterCreatedAt?),
-      if (expiresAt != _undefined)
-        'expiresAt': (expiresAt as Input_InvitationFilterExpiresAt?),
-      if (claimedAt != _undefined)
-        'claimedAt': (claimedAt as Input_InvitationFilterClaimedAt?),
-      if (code != _undefined) 'code': (code as Input_InvitationFilterCode?),
-      if (creator != _undefined) 'creator': (creator as Input_UserFilterInput?),
-      if (user != _undefined) 'user': (user as Input_UserFilterInput?),
-    }),
-  );
-
-  TRes and(
-    Iterable<Input_InvitationFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_InvitationFilterInput<Input_InvitationFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    and: _fn(
-      _instance.and?.map(
-        (e) => CopyWith_Input_InvitationFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes or(
-    Iterable<Input_InvitationFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_InvitationFilterInput<Input_InvitationFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    or: _fn(
-      _instance.or?.map(
-        (e) => CopyWith_Input_InvitationFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  TRes not(
-    Iterable<Input_InvitationFilterInput>? Function(
-      Iterable<
-        CopyWith_Input_InvitationFilterInput<Input_InvitationFilterInput>
-      >?,
-    )
-    _fn,
-  ) => call(
-    not: _fn(
-      _instance.not?.map(
-        (e) => CopyWith_Input_InvitationFilterInput(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_InvitationFilterId<TRes> get id {
-    final local$id = _instance.id;
-    return local$id == null
-        ? CopyWith_Input_InvitationFilterId.stub(_then(_instance))
-        : CopyWith_Input_InvitationFilterId(local$id, (e) => call(id: e));
-  }
-
-  CopyWith_Input_InvitationFilterUserUid<TRes> get userUid {
-    final local$userUid = _instance.userUid;
-    return local$userUid == null
-        ? CopyWith_Input_InvitationFilterUserUid.stub(_then(_instance))
-        : CopyWith_Input_InvitationFilterUserUid(
-            local$userUid,
-            (e) => call(userUid: e),
-          );
-  }
-
-  CopyWith_Input_InvitationFilterCreatedBy<TRes> get createdBy {
-    final local$createdBy = _instance.createdBy;
-    return local$createdBy == null
-        ? CopyWith_Input_InvitationFilterCreatedBy.stub(_then(_instance))
-        : CopyWith_Input_InvitationFilterCreatedBy(
-            local$createdBy,
-            (e) => call(createdBy: e),
-          );
-  }
-
-  CopyWith_Input_InvitationFilterCreatedAt<TRes> get createdAt {
-    final local$createdAt = _instance.createdAt;
-    return local$createdAt == null
-        ? CopyWith_Input_InvitationFilterCreatedAt.stub(_then(_instance))
-        : CopyWith_Input_InvitationFilterCreatedAt(
-            local$createdAt,
-            (e) => call(createdAt: e),
-          );
-  }
-
-  CopyWith_Input_InvitationFilterExpiresAt<TRes> get expiresAt {
-    final local$expiresAt = _instance.expiresAt;
-    return local$expiresAt == null
-        ? CopyWith_Input_InvitationFilterExpiresAt.stub(_then(_instance))
-        : CopyWith_Input_InvitationFilterExpiresAt(
-            local$expiresAt,
-            (e) => call(expiresAt: e),
-          );
-  }
-
-  CopyWith_Input_InvitationFilterClaimedAt<TRes> get claimedAt {
-    final local$claimedAt = _instance.claimedAt;
-    return local$claimedAt == null
-        ? CopyWith_Input_InvitationFilterClaimedAt.stub(_then(_instance))
-        : CopyWith_Input_InvitationFilterClaimedAt(
-            local$claimedAt,
-            (e) => call(claimedAt: e),
-          );
-  }
-
-  CopyWith_Input_InvitationFilterCode<TRes> get code {
-    final local$code = _instance.code;
-    return local$code == null
-        ? CopyWith_Input_InvitationFilterCode.stub(_then(_instance))
-        : CopyWith_Input_InvitationFilterCode(local$code, (e) => call(code: e));
-  }
-
-  CopyWith_Input_UserFilterInput<TRes> get creator {
-    final local$creator = _instance.creator;
-    return local$creator == null
-        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
-        : CopyWith_Input_UserFilterInput(
-            local$creator,
-            (e) => call(creator: e),
-          );
-  }
-
-  CopyWith_Input_UserFilterInput<TRes> get user {
-    final local$user = _instance.user;
-    return local$user == null
-        ? CopyWith_Input_UserFilterInput.stub(_then(_instance))
-        : CopyWith_Input_UserFilterInput(local$user, (e) => call(user: e));
-  }
-}
-
-class _CopyWithStubImpl_Input_InvitationFilterInput<TRes>
-    implements CopyWith_Input_InvitationFilterInput<TRes> {
-  _CopyWithStubImpl_Input_InvitationFilterInput(this._res);
-
-  TRes _res;
-
-  call({
-    List<Input_InvitationFilterInput>? and,
-    List<Input_InvitationFilterInput>? or,
-    List<Input_InvitationFilterInput>? not,
-    Input_InvitationFilterId? id,
-    Input_InvitationFilterUserUid? userUid,
-    Input_InvitationFilterCreatedBy? createdBy,
-    Input_InvitationFilterCreatedAt? createdAt,
-    Input_InvitationFilterExpiresAt? expiresAt,
-    Input_InvitationFilterClaimedAt? claimedAt,
-    Input_InvitationFilterCode? code,
-    Input_UserFilterInput? creator,
-    Input_UserFilterInput? user,
-  }) => _res;
-
-  and(_fn) => _res;
-
-  or(_fn) => _res;
-
-  not(_fn) => _res;
-
-  CopyWith_Input_InvitationFilterId<TRes> get id =>
-      CopyWith_Input_InvitationFilterId.stub(_res);
-
-  CopyWith_Input_InvitationFilterUserUid<TRes> get userUid =>
-      CopyWith_Input_InvitationFilterUserUid.stub(_res);
-
-  CopyWith_Input_InvitationFilterCreatedBy<TRes> get createdBy =>
-      CopyWith_Input_InvitationFilterCreatedBy.stub(_res);
-
-  CopyWith_Input_InvitationFilterCreatedAt<TRes> get createdAt =>
-      CopyWith_Input_InvitationFilterCreatedAt.stub(_res);
-
-  CopyWith_Input_InvitationFilterExpiresAt<TRes> get expiresAt =>
-      CopyWith_Input_InvitationFilterExpiresAt.stub(_res);
-
-  CopyWith_Input_InvitationFilterClaimedAt<TRes> get claimedAt =>
-      CopyWith_Input_InvitationFilterClaimedAt.stub(_res);
-
-  CopyWith_Input_InvitationFilterCode<TRes> get code =>
-      CopyWith_Input_InvitationFilterCode.stub(_res);
-
-  CopyWith_Input_UserFilterInput<TRes> get creator =>
-      CopyWith_Input_UserFilterInput.stub(_res);
-
-  CopyWith_Input_UserFilterInput<TRes> get user =>
-      CopyWith_Input_UserFilterInput.stub(_res);
-}
-
-class Input_RegisterFcmTokenInput {
-  factory Input_RegisterFcmTokenInput({required String token}) =>
-      Input_RegisterFcmTokenInput._({r'token': token});
-
-  Input_RegisterFcmTokenInput._(this._$data);
-
-  factory Input_RegisterFcmTokenInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    final l$token = data['token'];
-    result$data['token'] = (l$token as String);
-    return Input_RegisterFcmTokenInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  String get token => (_$data['token'] as String);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$token = token;
-    result$data['token'] = l$token;
-    return result$data;
-  }
-
-  CopyWith_Input_RegisterFcmTokenInput<Input_RegisterFcmTokenInput>
-  get copyWith => CopyWith_Input_RegisterFcmTokenInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_RegisterFcmTokenInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$token = token;
-    final lOther$token = other.token;
-    if (l$token != lOther$token) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$token = token;
-    return Object.hashAll([l$token]);
   }
 }
