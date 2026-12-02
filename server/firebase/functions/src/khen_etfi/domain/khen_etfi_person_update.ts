@@ -151,8 +151,10 @@ function replaceParentPhone(
     return;
   }
 
+  const familyListsPhoneForParent = parentContacts.some((contact) => contact.phone === phone);
+
   if (parentPersonId !== null) {
-    addPhoneToParentPerson(parentPersonId, phone, parentContacts, written);
+    if (!familyListsPhoneForParent) addPhoneToParentPerson(parentPersonId, phone, parentContacts, written);
 
     return;
   }
@@ -188,8 +190,6 @@ function addPhoneToParentPerson(
   written: PersonChangesToWrite,
 ): void {
   const ownContacts = parentContacts.filter((contact) => contact.personId === parentPersonId);
-
-  if (ownContacts.some((contact) => contact.phone === phone)) return;
 
   written.insertedContacts.push({
     personId: parentPersonId,

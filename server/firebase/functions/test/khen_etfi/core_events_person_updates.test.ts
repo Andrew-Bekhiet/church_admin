@@ -219,6 +219,22 @@ describe("coreEvents for person.update_requested", () => {
     ]);
   });
 
+  it("adds nothing to the mother when the family already lists mother_phone as a mother number no person holds", async () => {
+    const familyId = await seedFamily();
+    const childId = await seedPerson({ familyId, personTypeName: "ابن" });
+    const motherId = await seedPerson({ familyId, personTypeName: "أم" });
+    await seedPerson({ familyId, personTypeName: "أم" });
+    await seedOwnContact(motherId, OLD_PHONE, true);
+    await seedFamilyContact(familyId, "أم", NEW_PHONE);
+
+    await postSignedCoreEvent(updateEventOf(childId, { mother_phone: NEW_PHONE }));
+
+    assert.deepEqual(await ownContactsOf(motherId), [{ phone: OLD_PHONE, isMainPhone: true }]);
+    assert.deepEqual(await unclaimedFamilyContactsOf(familyId, "أم"), [
+      { phone: NEW_PHONE, isMainPhone: false },
+    ]);
+  });
+
   it("adds the mother's number to a family that had none", async () => {
     const childId = await seedPersonInFamily({ personTypeName: "ابن" });
     const familyId = (await personRowOf(childId)).family_id as string;
