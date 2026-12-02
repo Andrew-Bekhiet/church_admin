@@ -463,8 +463,46 @@
     rule: "write",
     subject: "deleteClass",
     kind: ["outcome_differs", "row_only_in_hasura"],
+    key: ["in_scope", "in_scope|*", "out_of_scope", "out_of_scope|*"],
     reason:
       "Hasura let deleteData, writeAllData or an edit grant on the class's service each delete a class on its own, approval aside; the fixed rule needs approval, deleteData and edit on the class's service (decision 107).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "write",
+    subject: [
+      "updatePerson",
+      "updateFamily",
+      "updateClass",
+      "updateGroup",
+      "updateStreet",
+      "updateStore",
+      "updatePersonSpiritData",
+      "deleteGroup"
+    ],
+    kind: ["outcome_differs", "row_only_in_hasura"],
+    key: "out_of_scope_soft_deleted*",
+    reason:
+      "The target is already soft-deleted: master's update filters (and its group delete filter) ignore deleted_at, so Hasura renamed or re-deleted it and wrote an edit row; the branch hides archived rows and answers not_found. The user chose the branch's refusal for a data-check override on a soft-deleted family (fixer2 16(b)) and the same decision covers writes to soft-deleted targets.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "write",
+    subject: "overrideDataCheck",
+    kind: ["outcome_differs", "row_only_in_hasura"],
+    key: "out_of_scope_soft_deleted*",
+    reason:
+      "User decision: the branch refuses a data-check override on a soft-deleted family (relation/not-found, ReferencesVisible), where master inserted one.",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "write",
+    subject: "deleteFamily",
+    kind: ["outcome_differs", "row_only_in_hasura"],
+    key: ["out_of_scope", "out_of_scope|*"],
+    user: "approved/* +deleteData",
+    reason:
+      "User decision: writeAllData acts only with readAllData on the branch, so a writeAllData holder without readAllData cannot find a live family outside its scope and gets not_found; master's delete filter let it soft-delete the family.",
     issue: "ENG-266"
   },
   %{
