@@ -21,6 +21,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final FunctionsService _functionsService;
   final FeatureFlagsRepository _featureFlagsRepository;
   final AnalyticsService _analyticsService;
+  final LoggingService _loggingService;
 
   Timer? _refreshTokenTimer;
 
@@ -73,6 +74,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this._functionsService,
     required this._featureFlagsRepository,
     required this._analyticsService,
+    required this._loggingService,
     bool loadCachedUser = true,
   }) : super(const AuthInitial()) {
     on<ListenToSubscriptions>(
@@ -162,11 +164,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
         return AuthAuthenticated(authUser: authUser, userData: userData);
       },
-      onError: (error, stackTrace) => AuthExceptionState(
-        exception: error,
-        stackTrace: stackTrace,
-        previousState: state,
-      ),
+      onError: (error, stackTrace) {
+        _reportFailure(event, error, stackTrace);
+
+        return AuthExceptionState(
+          exception: error,
+          stackTrace: stackTrace,
+          previousState: state,
+        );
+      },
     );
   }
 
@@ -253,7 +259,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       await _authStorage.saveUserPasswordHash(event.email, event.password);
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      _reportAndEmitFailure(emit, event, e, stackTrace);
     }
   }
 
@@ -280,7 +286,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _authStorage.saveUserPasswordHash(event.email, event.password);
       await _authRepository.sendEmailVerification();
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      _reportAndEmitFailure(emit, event, e, stackTrace);
     }
   }
 
@@ -301,7 +307,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       _analyticsService.track(
         PasswordResetSend(AuthAnalyticsEvent.failedOutcomeOf(e)),
       );
-      _emitFailure(emit, e, stackTrace);
+      _reportAndEmitFailure(emit, event, e, stackTrace);
     }
   }
 
@@ -317,7 +323,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(const AuthUnauthenticated());
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      _reportAndEmitFailure(emit, event, e, stackTrace);
     }
   }
 
@@ -334,7 +340,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       _analyticsService.track(EmailVerificationCheck(isVerified: isVerified));
       if (!isVerified) emit(previousState);
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      _reportAndEmitFailure(emit, event, e, stackTrace);
     }
   }
 
@@ -367,6 +373,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       _analyticsService.track(
         InvitationCodeApply(AuthAnalyticsEvent.failedOutcomeOf(e)),
       );
+      _reportFailure(event, e, stackTrace);
       emit(
         AuthExceptionState(
           exception: e,
@@ -390,21 +397,37 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(previousState);
     } catch (e, stackTrace) {
-      _emitFailure(emit, e, stackTrace);
+      _reportAndEmitFailure(emit, event, e, stackTrace);
     }
   }
 
-  void _emitFailure(
+  void _reportAndEmitFailure(
     Emitter<AuthState> emit,
+    AuthEvent event,
     Object error,
     StackTrace stackTrace,
-  ) => emit(
-    AuthExceptionState(
-      exception: error,
-      stackTrace: stackTrace,
-      previousState: state,
-    ),
-  );
+  ) {
+    _reportFailure(event, error, stackTrace);
+    emit(
+      AuthExceptionState(
+        exception: error,
+        stackTrace: stackTrace,
+        previousState: state,
+      ),
+    );
+  }
+
+  void _reportFailure(AuthEvent event, Object error, StackTrace stackTrace) =>
+      unawaited(
+        _loggingService.exception(
+          LogRecord(
+            moduleName: '$AuthBloc',
+            eventName: '${event.runtimeType}',
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        ),
+      );
 
   @override
   Future<void> close() async {

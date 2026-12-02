@@ -172,6 +172,7 @@ final authBlocProvider = Provider<AuthBloc>((ref) {
     functionsService: ref.watch(functionsServiceProvider),
     featureFlagsRepository: ref.watch(featureFlagsRepoProvider),
     analyticsService: ref.watch(analyticsServiceProvider),
+    loggingService: ref.watch(loggingServiceProvider),
   );
 
   ref.onDispose(authBloc.close);
