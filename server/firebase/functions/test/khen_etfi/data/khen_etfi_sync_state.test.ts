@@ -113,6 +113,39 @@ describe("recordCurrentPayloadAndGetUpdatedAt", () => {
     assert.deepEqual(recorded?.payload, changedPayload);
   });
 
+  it("records the source as it stands when it changed back while this event was writing", async () => {
+    const ref = newRef();
+    await seedKhenEtfiSyncState("person", ref, firstPayload, "2026-11-21T09:00:00.000Z");
+    let currentState = changedPayload;
+    let thisEventHasLoadedTheSource = false;
+
+    const recorded = await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "person",
+      ref,
+      eventTime: instant("2026-11-21T09:00:05Z"),
+      currentPayload: async () => {
+        const stateSeenByThisEvent = currentState;
+
+        if (!thisEventHasLoadedTheSource) {
+          thisEventHasLoadedTheSource = true;
+          currentState = firstPayload;
+          await recordCurrentPayloadAndGetUpdatedAt({
+            kind: "person",
+            ref,
+            eventTime: instant("2026-11-21T09:00:06Z"),
+            currentPayload: async () => firstPayload,
+          });
+        }
+
+        return stateSeenByThisEvent;
+      },
+    });
+
+    assert.deepEqual(recorded?.payload, firstPayload);
+    assert.deepEqual((await khenEtfiSyncStateOf("person", ref))?.payload, firstPayload);
+    assert.ok(recorded!.updatedAt.toMillis() > instant("2026-11-21T09:00:05Z").toMillis());
+  });
+
   it("records nothing when there is nothing to send", async () => {
     const ref = newRef();
 

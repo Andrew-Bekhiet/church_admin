@@ -3,7 +3,7 @@ import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import { updatedAtToRecord } from "../domain/khen_etfi_updated_at";
 
-const MAX_ATTEMPTS_WHILE_OTHER_EVENTS_WRITE = 5;
+const MAX_PASSES_UNTIL_SYNC_STATE_MATCHES_SOURCE = 6;
 
 export interface RecordedKhenEtfiPayload<Payload> {
   payload: Payload;
@@ -27,9 +27,9 @@ export async function recordCurrentPayloadAndGetUpdatedAt<Payload>({
   currentPayload: () => Promise<Payload | null>;
 }): Promise<RecordedKhenEtfiPayload<Payload> | null> {
   for (
-    let attempt = 1;
-    attempt <= MAX_ATTEMPTS_WHILE_OTHER_EVENTS_WRITE;
-    attempt++
+    let pass = 1;
+    pass <= MAX_PASSES_UNTIL_SYNC_STATE_MATCHES_SOURCE;
+    pass++
   ) {
     const stored = await storedRowOf(kind, ref);
     const payload = await currentPayload();
@@ -47,21 +47,21 @@ export async function recordCurrentPayloadAndGetUpdatedAt<Payload>({
 
     if (!changed) return { payload, updatedAt };
 
-    const wroteBeforeAnyOtherEvent = stored === null
-      ? await insertIfStillAbsent(kind, ref, payload, updatedAt)
-      : await replaceIfStillStoredAt(
+    if (stored === null) {
+      await insertIfStillAbsent(kind, ref, payload, updatedAt);
+    } else {
+      await replaceIfStillStoredAt(
         kind,
         ref,
         stored.hasuraUpdatedAt,
         payload,
         updatedAt,
       );
-
-    if (wroteBeforeAnyOtherEvent) return { payload, updatedAt };
+    }
   }
 
   throw new Error(
-    `Other events kept changing the Khen Etfi sync state of ${kind} ${ref}`,
+    `The Khen Etfi sync state of ${kind} ${ref} and its source kept changing`,
   );
 }
 
