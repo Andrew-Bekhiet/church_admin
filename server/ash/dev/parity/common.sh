@@ -23,6 +23,18 @@ case "$PARITY_PROJECT" in
     ;;
 esac
 
+# The twins receive production dumps, so they may only run on this machine's
+# daemon; a remote context or DOCKER_HOST would stream the dump to that host.
+docker_endpoint="${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null || true)}"
+case "$docker_endpoint" in
+  unix://*) ;;
+  *)
+    echo "dev/parity runs only against a local Docker daemon (a unix:// socket), not '${docker_endpoint:-no endpoint}':" \
+      "unset DOCKER_HOST or switch to a local docker context" >&2
+    exit 64
+    ;;
+esac
+
 work_dir="$(mktemp -d)"
 export HASURA_DIR="$work_dir/server/hasura"
 
