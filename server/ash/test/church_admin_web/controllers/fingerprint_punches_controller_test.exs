@@ -44,6 +44,15 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
     %{now: now, date: date, time_of_day: time_of_day}
   end
 
+  defp yesterday_noon_in_cairo(cairo) do
+    yesterday = Date.add(cairo.date, -1)
+
+    %{
+      punched_at: "#{yesterday} 12:00:00",
+      schedule: [iso_weekday: Date.day_of_week(yesterday), attendance: {"11:00", "13:00"}]
+    }
+  end
+
   defp punch(employee_code, punched_at_cairo_time) do
     %{
       "employeeCode" => employee_code,
@@ -54,18 +63,15 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
 
   test "answers 200 with what it did with the punch, records it and marks the sync time" do
     cairo = cairo_wall_clock_now()
-    weekday = CairoWallClock.wall_clock_at(cairo.now).iso_weekday
-
-    %{meeting: meeting, service: service} =
-      seed_scheduled_meeting!(iso_weekday: weekday, attendance: {"00:00", "23:59:59"})
-
+    yesterday_noon = yesterday_noon_in_cairo(cairo)
+    %{meeting: meeting, service: service} = seed_scheduled_meeting!(yesterday_noon.schedule)
     mina = seed_member_with_employee_code!(service)
 
     conn =
       post_batch(
         %{
           "biotimeServerLocalTime" => "#{cairo.date}T#{cairo.time_of_day}",
-          "punches" => [punch(mina.employee_code, "#{cairo.date} #{cairo.time_of_day}")]
+          "punches" => [punch(mina.employee_code, yesterday_noon.punched_at)]
         },
         @configured_secret
       )
@@ -134,11 +140,8 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
 
   test "answers 500 when the punches cannot be recorded" do
     cairo = cairo_wall_clock_now()
-    weekday = CairoWallClock.wall_clock_at(cairo.now).iso_weekday
-
-    %{service: service} =
-      seed_scheduled_meeting!(iso_weekday: weekday, attendance: {"00:00", "23:59:59"})
-
+    yesterday_noon = yesterday_noon_in_cairo(cairo)
+    %{service: service} = seed_scheduled_meeting!(yesterday_noon.schedule)
     mina = seed_member_with_employee_code!(service)
 
     Repo.query!(
@@ -149,7 +152,7 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
       post_batch(
         %{
           "biotimeServerLocalTime" => "#{cairo.date}T#{cairo.time_of_day}",
-          "punches" => [punch(mina.employee_code, "#{cairo.date} #{cairo.time_of_day}")]
+          "punches" => [punch(mina.employee_code, yesterday_noon.punched_at)]
         },
         @configured_secret
       )
