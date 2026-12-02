@@ -318,3 +318,8 @@ fi
 warn "Delete $DUMP_PATH when you no longer need it."
 
 finish
+for result in "${RESULTS[@]}"; do say "$result"; done
+if printf '%s\n' "${RESULTS[@]}" | grep -qv ': every difference explained$'; then
+  warn "Not every rule ran clean, so this run does not verify the checkout."
+  exit 1
+fi
