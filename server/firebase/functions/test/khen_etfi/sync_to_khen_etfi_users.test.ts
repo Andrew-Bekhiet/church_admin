@@ -185,7 +185,7 @@ describe("syncToKhenEtfi for users", () => {
     assert.deepEqual(userPaths(), []);
   });
 
-  it("never sends a non-human user, even one linked to a person", async () => {
+  it("never sends an automated account, even one linked to a person", async () => {
     const bot = await seedMaintenanceBotUser();
     const personId = await seedPersonInFamily();
     await runSql(`update public.persons set uid = null where uid = '${bot.uid}';`);

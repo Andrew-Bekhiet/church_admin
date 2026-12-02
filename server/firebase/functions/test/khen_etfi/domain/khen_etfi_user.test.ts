@@ -28,7 +28,7 @@ describe("currentKhenEtfiUserPayload", () => {
 
   const skipCases: [string, KhenEtfiUserRecord | null][] = [
     ["a deleted user", null],
-    ["a non-human user", humanUser({ userType: "fingerprint_bot" })],
+    ["an automated account", humanUser({ userType: "fingerprint_bot" })],
     ["a user without a linked person", humanUser({ personId: null })],
   ];
 
