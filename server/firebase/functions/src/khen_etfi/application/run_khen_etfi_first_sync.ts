@@ -50,7 +50,7 @@ export async function runKhenEtfiFirstSync({
     });
   }
 
-  await sendEverySacramentDateNotRecordedByKhenEtfi({ core, tally: outcomes, concurrency });
+  await sendEverySacramentDateNotRecordedByKhenEtfi({ core, counts: outcomes.sacraments, concurrency });
 
   return { outcomes, counts: await countsSideBySide(core) };
 }
@@ -68,7 +68,7 @@ export async function planKhenEtfiFirstSync(
 
   steps.push({
     name: SACRAMENT_DATES_STEP,
-    records: (await sacramentDatesNotRecordedByKhenEtfi()).size,
+    records: (await sacramentDatesNotRecordedByKhenEtfi({ onOrAfterDay: null })).size,
   });
 
   return { steps, counts: await countsSideBySide(core) };

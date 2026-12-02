@@ -1,5 +1,6 @@
 import { DateTime } from "luxon";
 import { errorMessageOf } from "../../error_message_of";
+import { CAIRO_TIME_ZONE } from "../../fingerprint/domain/cairo_wall_clock";
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import { deleteCoreEventsReceivedBefore } from "../data/khen_etfi_core_events_inbox";
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
@@ -10,12 +11,18 @@ import {
   emptyKhenEtfiOutcomeTally,
   refreshKhenEtfiRecordsOf,
 } from "./refresh_khen_etfi_records";
+import { sendSacramentDatesNotRecordedByKhenEtfiOnOrAfter } from "./send_sacrament_dates_not_recorded_by_khen_etfi";
 
 const MS_PER_SECOND = 1000;
 const DAYS_CORE_EVENTS_ARE_KEPT = 30;
+const DAYS_OF_SACRAMENT_DATES_RESENT = 30;
 const OLD_CORE_EVENTS_STEP = "Khen Etfi messages received over 30 days before";
+const RECENT_SACRAMENT_DATES_STEP = "sacrament dates of the last 30 days";
 
-type KhenEtfiNightlyStep = KhenEtfiSyncKind | typeof OLD_CORE_EVENTS_STEP;
+type KhenEtfiNightlyStep =
+  | KhenEtfiSyncKind
+  | typeof OLD_CORE_EVENTS_STEP
+  | typeof RECENT_SACRAMENT_DATES_STEP;
 
 export type KhenEtfiRefreshedKindReconciliation = KhenEtfiKindReconciliation & {
   refreshed: KhenEtfiOutcomeCounts;
@@ -24,6 +31,7 @@ export type KhenEtfiRefreshedKindReconciliation = KhenEtfiKindReconciliation & {
 export interface KhenEtfiNightlyReport {
   deletedCoreEventCount: number;
   kinds: Record<KhenEtfiSyncKind, KhenEtfiRefreshedKindReconciliation>;
+  sacramentDates: KhenEtfiOutcomeCounts;
 }
 
 interface NightlyRequest {
@@ -77,6 +85,11 @@ export async function runNightlyKhenEtfiReconciliation({
     if (reconciliation !== null) kinds[kind] = reconciliation;
   }
 
+  const sacramentDates = await resultOrLoggedFailure(
+    RECENT_SACRAMENT_DATES_STEP,
+    () => resendSacramentDatesOfTheLast30DaysInCairo({ eventTime, core, concurrency }),
+  );
+
   if (failedSteps.length > 0) {
     throw new Error(`The Khen Etfi reconciliation failed for ${failedSteps.join(", ")}`);
   }
@@ -84,7 +97,22 @@ export async function runNightlyKhenEtfiReconciliation({
   return {
     deletedCoreEventCount: deletedCoreEventCount as number,
     kinds: kinds as KhenEtfiNightlyReport["kinds"],
+    sacramentDates: sacramentDates as KhenEtfiOutcomeCounts,
   };
+}
+
+async function resendSacramentDatesOfTheLast30DaysInCairo(
+  { eventTime, core, concurrency }: NightlyRequest,
+): Promise<KhenEtfiOutcomeCounts> {
+  const counts = emptyKhenEtfiOutcomeTally().sacraments;
+  const firstDay = eventTime.setZone(CAIRO_TIME_ZONE)
+    .minus({ days: DAYS_OF_SACRAMENT_DATES_RESENT })
+    .toISODate() as string;
+
+  await sendSacramentDatesNotRecordedByKhenEtfiOnOrAfter(firstDay, { core, counts, concurrency });
+  console.log("Resent the sacrament dates of the last 30 days to the Khen Etfi Core", { firstDay, counts });
+
+  return counts;
 }
 
 async function deleteCoreEventsReceivedMoreThan30DaysBefore(eventTime: DateTime): Promise<number> {
