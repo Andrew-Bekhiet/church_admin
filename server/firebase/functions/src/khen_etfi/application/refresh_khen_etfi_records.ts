@@ -16,7 +16,7 @@ export type KhenEtfiOutcomeTally = Record<KhenEtfiSyncKind | "sacraments", KhenE
 
 const RECORD_OUTCOMES: readonly KhenEtfiRecordOutcome[] = [
   "applied",
-  "unchanged",
+  "not_applied",
   "waiting",
   "refused",
   "not_sent",

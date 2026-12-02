@@ -39,7 +39,7 @@ describe("KhenEtfiCoreClient answers", () => {
 
     assert.deepEqual([first, repeated, waiting, refused], [
       "applied",
-      "unchanged",
+      "not_applied",
       "waiting",
       "refused",
     ]);
@@ -54,7 +54,7 @@ describe("KhenEtfiCoreClient answers", () => {
     core.answerWith({ status: 202, body: { added: 0, waiting: true } });
     const waiting = await client.putSacraments("answers-person-2", sacraments);
 
-    assert.deepEqual([added, known, waiting], ["applied", "unchanged", "waiting"]);
+    assert.deepEqual([added, known, waiting], ["applied", "not_applied", "waiting"]);
   });
 
   it("posts a reconcile page and reads back what the Core lacks", async () => {
