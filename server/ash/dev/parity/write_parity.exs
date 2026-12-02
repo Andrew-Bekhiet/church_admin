@@ -26,6 +26,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
     ClientMutations,
     Difference,
     Gate,
+    OutcomeKind,
     ProbeGrants,
     WriteDelta
   }
@@ -610,30 +611,11 @@ defmodule ChurchAdmin.Parity.WriteParity do
   defp outcome_differences(_probe, _hasura, {:harness_error, _}), do: []
 
   defp outcome_differences(probe, {hasura, hasura_detail}, {ash, ash_detail}) do
-    case {hasura, decision(ash)} do
-      {same, same} ->
-        []
-
-      {:ignored, :rejected} ->
-        [
-          outcome_difference(
-            probe,
-            "hasura_ignores_ash_rejects",
-            hasura,
-            hasura_detail,
-            ash,
-            ash_detail
-          )
-        ]
-
-      _different ->
-        [outcome_difference(probe, "outcome_differs", hasura, hasura_detail, ash, ash_detail)]
+    case OutcomeKind.of(hasura, ash) do
+      nil -> []
+      kind -> [outcome_difference(probe, kind, hasura, hasura_detail, ash, ash_detail)]
     end
   end
-
-  defp decision(:forbidden), do: :rejected
-  defp decision(:ignored), do: :rejected
-  defp decision(outcome), do: outcome
 
   defp outcome_difference(probe, kind, hasura, hasura_detail, ash, ash_detail),
     do:
