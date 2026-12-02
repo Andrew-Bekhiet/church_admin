@@ -1,7 +1,7 @@
 import axios, { AxiosResponse } from "axios";
 import { https } from "firebase-functions/v1";
 import { AdminOnEntry } from "./auth/caller_manages_scopes";
-import { PushTarget } from "./push/push_target";
+import { PushTarget, distinctPushTargetsOf } from "./push/push_target";
 import { hasuraAdminSecret, hasuraServer } from "./secrets";
 
 export const publicPhotoTables = [
@@ -527,13 +527,8 @@ export async function getPushTargetsForAnyOfPermissions(
 
   const users: { fcmTokens: PushTarget[] }[] =
     dataOrThrow(hasura_response)["authUsersData"] ?? [];
-  const targetsByKindAndToken = new Map<string, PushTarget>();
 
-  for (const { kind, token } of users.flatMap((u) => u.fcmTokens)) {
-    targetsByKindAndToken.set(`${kind}:${token}`, { kind, token });
-  }
-
-  return [...targetsByKindAndToken.values()];
+  return distinctPushTargetsOf(users.flatMap((u) => u.fcmTokens));
 }
 
 export async function deletePushTargetsOfAnyOwner(
