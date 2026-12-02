@@ -305,16 +305,6 @@ export function sqlText(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
 }
 
-export async function clearKhenEtfiSyncState(): Promise<void> {
-  await runSql("delete from integration.khen_etfi_sync_state;");
-}
-
-export async function khenEtfiSyncStateRowCount(): Promise<number> {
-  const [[count]] = await runSql("select count(*) from integration.khen_etfi_sync_state;");
-
-  return Number(count);
-}
-
 export async function ensureStudyYearsAndPersonTypesExist(): Promise<void> {
   await runSql(
     `insert into public.study_years (name, "order") values

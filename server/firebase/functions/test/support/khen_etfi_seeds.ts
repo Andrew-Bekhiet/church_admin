@@ -224,3 +224,13 @@ export async function recordSacramentDay(
 
   return rowId;
 }
+
+export async function clearKhenEtfiSyncState(): Promise<void> {
+  await runSql("delete from integration.khen_etfi_sync_state;");
+}
+
+export async function khenEtfiSyncStateRowCount(): Promise<number> {
+  const [[count]] = await runSql("select count(*) from integration.khen_etfi_sync_state;");
+
+  return Number(count);
+}

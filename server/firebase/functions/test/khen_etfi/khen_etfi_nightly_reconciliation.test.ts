@@ -9,10 +9,9 @@ import { syncPersonToKhenEtfi } from "../../src/khen_etfi/application/sync_perso
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
 import { SeededChurch, seedSmallChurch } from "../support/khen_etfi_church_seed";
-import { seedPersonInFamily } from "../support/khen_etfi_seeds";
+import { clearKhenEtfiSyncState, seedPersonInFamily } from "../support/khen_etfi_seeds";
 import { instant } from "../support/instant";
 import {
-  clearKhenEtfiSyncState,
   ensureStudyYearsAndPersonTypesExist,
   hardDeleteRow,
   runSql,
