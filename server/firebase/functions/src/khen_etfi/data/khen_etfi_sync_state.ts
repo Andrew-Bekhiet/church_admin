@@ -24,7 +24,7 @@ export async function recordCurrentPayloadAndGetUpdatedAt<Payload>({
   kind: KhenEtfiSyncKind;
   ref: string;
   eventTime: DateTime;
-  currentPayload: () => Promise<Payload | null>;
+  currentPayload: (sentBefore: unknown | null) => Promise<Payload | null>;
 }): Promise<RecordedKhenEtfiPayload<Payload> | null> {
   for (
     let pass = 1;
@@ -32,7 +32,7 @@ export async function recordCurrentPayloadAndGetUpdatedAt<Payload>({
     pass++
   ) {
     const stored = await storedRowOf(kind, ref);
-    const payload = await currentPayload();
+    const payload = await currentPayload(stored?.payload ?? null);
 
     if (payload === null) return null;
 
