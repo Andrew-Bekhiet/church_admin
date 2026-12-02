@@ -43,6 +43,7 @@ export interface FakeKhenEtfiCore {
   answerWith(answer: CoreAnswer | null): void;
   answerPathWith(path: string, answer: CoreAnswer | null): void;
   answerNextRequestsWith(...answers: CoreAnswer[]): void;
+  answerReconcilePagesOfKindWith(kind: string, answer: CoreAnswer | null): void;
   acceptedBodiesPutTo(path: string): unknown[];
   putPaths(): string[];
   reconcilePages(): ReconcilePageReceived[];
@@ -57,6 +58,7 @@ interface HeldRecord {
 const INTEGRATION_PREFIX = "/v1/integration/";
 const UNPROCESSABLE_CONTENT = 422;
 const FIRST_CLIENT_ERROR = 400;
+const RECONCILE_PATH = `${INTEGRATION_PREFIX}reconcile`;
 const RECORD_COLLECTIONS = ["people", "cohorts", "users", "assignments"] as const;
 const COLLECTION_OF_RECONCILE_KIND: Record<string, string> = {
   person: "people",
@@ -213,6 +215,11 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
   let scriptedAnswer: CoreAnswer | null = null;
   const scriptedAnswersByPath = new Map<string, CoreAnswer>();
   const nextAnswers: CoreAnswer[] = [];
+  const reconcileAnswersByKind = new Map<string, CoreAnswer>();
+  const scriptedReconcileAnswerOf = (method: string, path: string, body: unknown) =>
+    method === "POST" && path === RECONCILE_PATH
+      ? reconcileAnswersByKind.get((body as ReconcilePageBody).kind)
+      : undefined;
 
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
@@ -225,6 +232,7 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
       const body = rawBody ? JSON.parse(rawBody) : undefined;
       const answer = nextAnswers.shift() ??
         scriptedAnswersByPath.get(path) ??
+        scriptedReconcileAnswerOf(method, path, body) ??
         scriptedAnswer ??
         model.answer(method, path, body);
 
@@ -259,6 +267,13 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
     answerNextRequestsWith(...answers) {
       nextAnswers.push(...answers);
     },
+    answerReconcilePagesOfKindWith(kind, kindAnswer) {
+      if (kindAnswer === null) {
+        reconcileAnswersByKind.delete(kind);
+      } else {
+        reconcileAnswersByKind.set(kind, kindAnswer);
+      }
+    },
     acceptedBodiesPutTo(path) {
       return received
         .filter((request) =>
@@ -275,7 +290,7 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
     },
     reconcilePages() {
       return received
-        .filter((request) => request.method === "POST" && request.path === "/v1/integration/reconcile")
+        .filter((request) => request.method === "POST" && request.path === RECONCILE_PATH)
         .map((request) => ({ body: request.body as ReconcilePageBody, answer: request.answer }));
     },
     close() {

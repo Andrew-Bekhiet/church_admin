@@ -9,7 +9,14 @@ import { syncPersonToKhenEtfi } from "../../src/khen_etfi/application/sync_perso
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { FakeKhenEtfiCore, personPath, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
 import { SeededChurch, seedSmallChurch } from "../support/khen_etfi_church_seed";
-import { clearKhenEtfiSyncState, seedPersonInFamily } from "../support/khen_etfi_seeds";
+import {
+  addPersonToService,
+  clearKhenEtfiSyncState,
+  linkPersonToUser,
+  seedPersonInFamily,
+  seedServantAssignment,
+  seedUserAccount,
+} from "../support/khen_etfi_seeds";
 import { instant } from "../support/instant";
 import {
   ensureStudyYearsAndPersonTypesExist,
@@ -195,6 +202,63 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
       deleted: true,
       updated_at: "2026-12-03T01:00:00.000Z",
     }]);
+  });
+
+  it("sends a membership, a servant assignment and a user's link gone without their triggers", async () => {
+    const memberId = await seedPersonInFamily({ studyYear: 4 });
+    await addPersonToService(memberId, church.serviceId);
+    const servant = await seedUserAccount({ approved: true });
+    const servantPersonId = await seedPersonInFamily();
+    await linkPersonToUser(servantPersonId, servant.uid);
+    const permissionId = await seedServantAssignment(servant.uid, { serviceId: church.serviceId });
+    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await runSql(
+      `delete from public.persons_services where person_id = '${memberId}';
+       delete from auth.users_admin_on where permission_id = '${permissionId}';`,
+    );
+    await linkPersonToUser(servantPersonId, null);
+    core.received.length = 0;
+
+    await runNightlyKhenEtfiReconciliation({ eventTime: NEXT_NIGHT_AT, core: client });
+
+    const lastBodyPutTo = (path: string) => core.bodiesPutTo(path).slice(-1)[0] as Record<string, unknown>;
+    const membership = lastBodyPutTo(`/v1/integration/assignments/m:svc:${church.serviceId}:${memberId}`);
+    const assignment = lastBodyPutTo(`/v1/integration/assignments/s:${permissionId}`);
+    assert.deepEqual(
+      { deleted: membership.deleted, updatedAt: membership.updated_at },
+      { deleted: true, updatedAt: "2026-12-03T01:00:00.000Z" },
+    );
+    assert.deepEqual(
+      { deleted: assignment.deleted, updatedAt: assignment.updated_at },
+      { deleted: true, updatedAt: "2026-12-03T01:00:00.000Z" },
+    );
+    assert.deepEqual(lastBodyPutTo(`/v1/integration/users/${servant.authId}`), {
+      person_ref: servantPersonId,
+      state: "disabled",
+      updated_at: "2026-12-03T01:00:00.000Z",
+    });
+  });
+
+  it("goes on with the other kinds when one fails, then fails the night naming it", async (t) => {
+    mock.method(console, "error", () => undefined);
+    core.answerReconcilePagesOfKindWith("user", { status: 503 });
+    t.after(() => core.answerReconcilePagesOfKindWith("user", null));
+
+    await assert.rejects(
+      runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client }),
+      /failed for user$/,
+    );
+
+    const answeredRuns = new Set(
+      core.reconcilePages()
+        .filter((page) => page.answer.status === 200)
+        .map((page) => `${page.body.kind} ${page.body.after_resend === true ? "second" : "first"}`),
+    );
+    assert.deepEqual([...answeredRuns], [
+      "cohort first", "cohort second",
+      "person first", "person second",
+      "assignment first", "assignment second",
+    ]);
   });
 
   it("starts a kind over once when the Core refuses a run, and gives up the second time", async () => {
