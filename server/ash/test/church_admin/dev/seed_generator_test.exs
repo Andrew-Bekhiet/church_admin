@@ -59,4 +59,11 @@ defmodule ChurchAdmin.Dev.SeedGeneratorTest do
       assert seed =~ ChurchAdmin.Dev.SeedGenerator.Ids.seed_class(position)
     end
   end
+
+  test "the writeAllData kinds alone hold changeDataChecks, as master's backfill gave them" do
+    for kind <- ChurchAdmin.Dev.SeedGenerator.UserMatrix.kinds() do
+      assert {kind.key, "changeDataChecks" in kind.permissions} ==
+               {kind.key, "writeAllData" in kind.permissions}
+    end
+  end
 end

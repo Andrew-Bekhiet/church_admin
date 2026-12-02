@@ -72,15 +72,20 @@ defmodule ChurchAdmin.Dev.SeedGenerator.UserMatrix do
   defp unscoped_kinds do
     [
       kind("unapproved", [], nil, []),
-      kind("unapproved_with_grants", ~w(readAllData writeAllData), :standalone, [
+      kind("unapproved_with_grants", ~w(readAllData writeAllData changeDataChecks), :standalone, [
         service(edit: true),
         area(edit: true)
       ]),
       kind("approved_only", ~w(approved), nil, []),
       kind("approved_plain", ~w(approved), :family_admin, []),
       kind("read_all", ~w(approved readAllData), :standalone, []),
-      kind("read_write", ~w(approved readAllData writeAllData), :standalone, []),
-      kind("manage_users", ~w(approved readAllData writeAllData manageAllUsers), :standalone, []),
+      kind("read_write", ~w(approved readAllData writeAllData changeDataChecks), :standalone, []),
+      kind(
+        "manage_users",
+        ~w(approved readAllData writeAllData manageAllUsers changeDataChecks),
+        :standalone,
+        []
+      ),
       kind("record_all_attendance", ~w(approved recordAllAttendance), :standalone, []),
       kind(
         "record_all_attendance_read",
@@ -98,7 +103,7 @@ defmodule ChurchAdmin.Dev.SeedGenerator.UserMatrix do
       kind("delete_data", ~w(approved deleteData), :standalone, []),
       kind("export_all", ~w(approved readAllData exportAllData), :standalone, []),
       kind("app_maintenance", ~w(approved appMaintenance), :standalone, []),
-      kind("write_without_read", ~w(approved writeAllData), :standalone, [])
+      kind("write_without_read", ~w(approved writeAllData changeDataChecks), :standalone, [])
     ]
   end
 
