@@ -6,8 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class FingerprintLastSyncCubit extends Cubit<FingerprintLastSyncState> {
   late final StreamSubscription<DateTime?> _subscription;
 
-  FingerprintLastSyncCubit({FingerprintSyncStatusDAO? fingerprintSyncStatus})
-    : super(const FingerprintLastSyncLoading()) {
+  final LoggingService _loggingService;
+
+  FingerprintLastSyncCubit({
+    FingerprintSyncStatusDAO? fingerprintSyncStatus,
+    LoggingService? loggingService,
+  }) : _loggingService = loggingService ?? LoggingService.I,
+       super(const FingerprintLastSyncLoading()) {
     _subscription =
         (fingerprintSyncStatus ?? DatabaseService.I.fingerprintSyncStatus)
             .streamLastSyncedAtOrNullIfNeverSynced()
@@ -17,9 +22,22 @@ class FingerprintLastSyncCubit extends Cubit<FingerprintLastSyncState> {
                     ? const FingerprintLastSyncNever()
                     : FingerprintLastSyncKnown(lastSyncedAt),
               ),
-              onError: (Object error) =>
-                  emit(FingerprintLastSyncUnavailable(error)),
+              onError: _logAndShowLoadError,
             );
+  }
+
+  void _logAndShowLoadError(Object error, StackTrace stackTrace) {
+    unawaited(
+      _loggingService.exception(
+        LogRecord(
+          moduleName: '$FingerprintLastSyncCubit',
+          eventName: 'streamLastSyncedAtOrNullIfNeverSynced',
+          error: error,
+          stackTrace: stackTrace,
+        ),
+      ),
+    );
+    emit(FingerprintLastSyncUnavailable(error));
   }
 
   @override

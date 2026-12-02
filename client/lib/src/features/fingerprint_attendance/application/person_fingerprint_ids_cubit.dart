@@ -6,13 +6,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
   final String _personId;
   final FingerprintIdsDAO _fingerprintIdsDao;
+  final LoggingService _loggingService;
   late final StreamSubscription<List<PersonFingerprintId>> _subscription;
 
   PersonFingerprintIdsCubit({
     required this._personId,
     FingerprintIdsDAO? fingerprintIdsDao,
+    LoggingService? loggingService,
   }) : _fingerprintIdsDao =
            fingerprintIdsDao ?? DatabaseService.I.fingerprintIds,
+       _loggingService = loggingService ?? LoggingService.I,
        super(const PersonFingerprintIdsLoading()) {
     _subscription = _fingerprintIdsDao
         .streamOfPerson(_personId)
@@ -23,7 +26,7 @@ class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
             ),
             _ => PersonFingerprintIdsLoaded(fingerprintIds: fingerprintIds),
           }),
-          onError: _reportLoadErrorUnlessFingerprintIdsAreShown,
+          onError: _logLoadErrorAndShowItUnlessFingerprintIdsAreShown,
         );
   }
 
@@ -44,7 +47,11 @@ class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
         return FingerprintIdRemoved(fingerprintId.id);
       });
 
-  void _reportLoadErrorUnlessFingerprintIdsAreShown(Object error) {
+  void _logLoadErrorAndShowItUnlessFingerprintIdsAreShown(
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    _logError('streamOfPerson', error, stackTrace);
     if (state is PersonFingerprintIdsLoaded) return;
 
     emit(PersonFingerprintIdsFailedToLoad(error: error));
@@ -60,7 +67,10 @@ class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
     FingerprintIdsWrite finishedWrite;
     try {
       finishedWrite = await write();
-    } catch (error) {
+    } on FingerprintEmployeeCodeAlreadyLinkedException catch (error) {
+      finishedWrite = FingerprintIdsWriteFailed(error);
+    } catch (error, stackTrace) {
+      _logError('write', error, stackTrace);
       finishedWrite = FingerprintIdsWriteFailed(error);
     }
 
@@ -68,6 +78,18 @@ class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
 
     _emitWriteIfLoaded(finishedWrite);
   }
+
+  void _logError(String eventName, Object error, StackTrace stackTrace) =>
+      unawaited(
+        _loggingService.exception(
+          LogRecord(
+            moduleName: '$PersonFingerprintIdsCubit',
+            eventName: eventName,
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        ),
+      );
 
   void _emitWriteIfLoaded(FingerprintIdsWrite write) {
     if (state case final PersonFingerprintIdsLoaded loaded) {
