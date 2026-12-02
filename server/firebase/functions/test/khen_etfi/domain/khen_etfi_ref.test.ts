@@ -6,6 +6,7 @@ import {
   groupCohortRef,
   isValidKhenEtfiRef,
   membershipRef,
+  permissionIdOfServantAssignmentRef,
   personRef,
   servantAssignmentRef,
   serviceCohortRef,
@@ -64,4 +65,14 @@ describe("Khen Etfi refs", () => {
       assert.throws(() => assertValidKhenEtfiRef(invalidRef), RangeError);
     });
   }
+});
+
+describe("permissionIdOfServantAssignmentRef", () => {
+  it("reads the permission id back from a servant assignment ref", () => {
+    assert.equal(permissionIdOfServantAssignmentRef(servantAssignmentRef("p-1")), "p-1");
+  });
+
+  it("reads nothing from a membership ref", () => {
+    assert.equal(permissionIdOfServantAssignmentRef(membershipRef("svc:1", "p-1")), null);
+  });
 });

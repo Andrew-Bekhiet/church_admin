@@ -60,3 +60,9 @@ export function churchWideServantAssignmentRefPrefixOf(uid: string): string {
 export function churchWideServantAssignmentRef(uid: string, cohortRef: string): string {
   return assertValidKhenEtfiRef(`${churchWideServantAssignmentRefPrefixOf(uid)}${cohortRef}`);
 }
+
+export function permissionIdOfServantAssignmentRef(ref: string): string | null {
+  return ref.startsWith(SERVANT_ASSIGNMENT_REF_PREFIX)
+    ? ref.slice(SERVANT_ASSIGNMENT_REF_PREFIX.length)
+    : null;
+}

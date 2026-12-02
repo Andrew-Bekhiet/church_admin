@@ -5,31 +5,33 @@ import { HasuraTableEvent, oldAndNewRowsOf } from "../domain/hasura_table_event"
 import { isValidKhenEtfiRef, userRef } from "../domain/khen_etfi_ref";
 import { currentKhenEtfiUserPayload } from "../domain/khen_etfi_user";
 import { usersDataSourceRow } from "../domain/khen_etfi_user_source_rows";
-import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
+import {
+  KhenEtfiSendOutcome,
+  KhenEtfiSendRequest,
+  recordAndSendCurrentRecordToKhenEtfi,
+} from "./record_and_send_current_record_to_khen_etfi";
 import { syncAssignmentsOfUserToKhenEtfi } from "./sync_assignments_of_user_to_khen_etfi";
 
 export async function syncUserToKhenEtfi({
   authId,
   eventTime,
   core,
-}: {
-  authId: string;
-  eventTime: DateTime;
-  core: KhenEtfiCoreClient;
-}): Promise<void> {
+  skipUnchanged,
+}: KhenEtfiSendRequest & { authId: string }): Promise<KhenEtfiSendOutcome> {
   if (!isValidKhenEtfiRef(authId)) {
     console.error("A user's auth_id cannot be a Khen Etfi ref, not sending it", {
       authIdLength: authId.length,
     });
 
-    return;
+    return "not_sent";
   }
 
-  await recordAndSendCurrentRecordToKhenEtfi({
+  return recordAndSendCurrentRecordToKhenEtfi({
     kind: "user",
     ref: userRef(authId),
     eventTime,
     core,
+    skipUnchanged,
     currentPayload: async (sentBefore) =>
       currentKhenEtfiUserPayload(await loadKhenEtfiUser(authId), sentBefore),
   });
