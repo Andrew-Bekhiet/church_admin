@@ -10,9 +10,13 @@ import {
   everyServiceMembership,
   everyServiceOrGroupAssignmentPermissionId,
 } from "../data/khen_etfi_source_records";
-import { cohortOfRef, cohortRefOf, membershipOfRef } from "../domain/khen_etfi_membership";
+import { cohortIdOfRef, cohortRefOf, membershipOfRef } from "../domain/khen_etfi_membership";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import {
+  CLASS_COHORT_REF_PREFIX,
+  GROUP_COHORT_REF_PREFIX,
+  MEMBERSHIP_REF_PREFIX,
+  SERVICE_COHORT_REF_PREFIX,
   classCohortRef,
   groupCohortRef,
   membershipRef,
@@ -77,7 +81,7 @@ function cohortStep(
     holdsSentRef: (ref) => ref.startsWith(refPrefix),
     currentRefs: async () => (await everyId()).map(refOf),
     sendRef: (ref, isCurrent, request) => {
-      const cohort = cohortOfRef(ref);
+      const cohort = cohortIdOfRef(ref);
 
       if (cohort === null) throw new Error(`Not a cohort ref: ${ref}`);
 
@@ -90,13 +94,13 @@ function cohortStep(
 
 function membershipStep(
   name: string,
-  refPrefix: string,
+  cohortRefPrefix: string,
   everyMembership: () => Promise<KhenEtfiMembershipSource[]>,
 ): KhenEtfiRefreshStep {
   return {
     name,
     kind: "assignment",
-    holdsSentRef: (ref) => ref.startsWith(refPrefix),
+    holdsSentRef: (ref) => ref.startsWith(`${MEMBERSHIP_REF_PREFIX}${cohortRefPrefix}`),
     currentRefs: async () =>
       (await everyMembership()).map(({ personId, cohort }) =>
         membershipRef(cohortRefOf(cohort), personId)),
@@ -111,9 +115,9 @@ function membershipStep(
 }
 
 export const KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER: readonly KhenEtfiRefreshStep[] = [
-  cohortStep("services", "svc:", everyServiceId, serviceCohortRef, syncServiceToKhenEtfi),
-  cohortStep("groups", "grp:", everyGroupId, groupCohortRef, syncGroupToKhenEtfi),
-  cohortStep("classes", "cls:", everyClassId, classCohortRef, syncClassToKhenEtfi),
+  cohortStep("services", SERVICE_COHORT_REF_PREFIX, everyServiceId, serviceCohortRef, syncServiceToKhenEtfi),
+  cohortStep("groups", GROUP_COHORT_REF_PREFIX, everyGroupId, groupCohortRef, syncGroupToKhenEtfi),
+  cohortStep("classes", CLASS_COHORT_REF_PREFIX, everyClassId, classCohortRef, syncClassToKhenEtfi),
   {
     name: "persons",
     kind: "person",
@@ -131,9 +135,9 @@ export const KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER: readonly KhenEtfiRefre
     currentRefs: authIdsOfEveryHumanUserWithAPerson,
     sendRef: (ref, _isCurrent, request) => syncUserToKhenEtfi({ ...request, authId: ref }),
   },
-  membershipStep("service memberships", "m:svc:", everyServiceMembership),
-  membershipStep("group memberships", "m:grp:", everyGroupMembership),
-  membershipStep("class memberships", "m:cls:", everyLiveClassMembership),
+  membershipStep("service memberships", SERVICE_COHORT_REF_PREFIX, everyServiceMembership),
+  membershipStep("group memberships", GROUP_COHORT_REF_PREFIX, everyGroupMembership),
+  membershipStep("class memberships", CLASS_COHORT_REF_PREFIX, everyLiveClassMembership),
   {
     name: "servant assignments",
     kind: "assignment",

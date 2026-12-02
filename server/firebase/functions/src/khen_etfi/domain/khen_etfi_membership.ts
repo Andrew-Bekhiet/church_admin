@@ -1,6 +1,10 @@
 import { DateTime } from "luxon";
 import { deletedFlagOf } from "./khen_etfi_record";
 import {
+  CLASS_COHORT_REF_PREFIX,
+  GROUP_COHORT_REF_PREFIX,
+  MEMBERSHIP_REF_PREFIX,
+  SERVICE_COHORT_REF_PREFIX,
   classCohortRef,
   groupCohortRef,
   personRef,
@@ -38,25 +42,33 @@ export function cohortRefOf({ kind, id }: KhenEtfiCohortId): string {
   }
 }
 
-const COHORT_KIND_OF_REF_PREFIX: Record<string, KhenEtfiCohortKind> = {
-  svc: "service",
-  grp: "group",
-  cls: "class",
+const COHORT_REF_PREFIX_OF_KIND: Record<KhenEtfiCohortKind, string> = {
+  service: SERVICE_COHORT_REF_PREFIX,
+  group: GROUP_COHORT_REF_PREFIX,
+  class: CLASS_COHORT_REF_PREFIX,
 };
 
-export function cohortOfRef(cohortRef: string): KhenEtfiCohortId | null {
-  const [, prefix, id] = /^(svc|grp|cls):(.+)$/.exec(cohortRef) ?? [];
+export function cohortIdOfRef(cohortRef: string): KhenEtfiCohortId | null {
+  for (const [kind, prefix] of Object.entries(COHORT_REF_PREFIX_OF_KIND)) {
+    const id = cohortRef.startsWith(prefix) ? cohortRef.slice(prefix.length) : "";
 
-  return prefix === undefined ? null : { kind: COHORT_KIND_OF_REF_PREFIX[prefix], id };
+    if (id !== "") return { kind: kind as KhenEtfiCohortKind, id };
+  }
+
+  return null;
 }
 
 export function membershipOfRef(
   ref: string,
 ): { cohort: KhenEtfiCohortId; personId: string } | null {
-  const [, cohortRef, personId] = /^m:((?:svc|grp|cls):[^:]+):(.+)$/.exec(ref) ?? [];
-  const cohort = cohortRef === undefined ? null : cohortOfRef(cohortRef);
+  const cohortWithPersonId = ref.startsWith(MEMBERSHIP_REF_PREFIX)
+    ? cohortIdOfRef(ref.slice(MEMBERSHIP_REF_PREFIX.length))
+    : null;
+  const [, cohortId, personId] = /^([^:]+):(.+)$/.exec(cohortWithPersonId?.id ?? "") ?? [];
 
-  return cohort && { cohort, personId };
+  if (cohortWithPersonId === null || cohortId === undefined) return null;
+
+  return { cohort: { kind: cohortWithPersonId.kind, id: cohortId }, personId };
 }
 
 export function currentMembershipPayload(
