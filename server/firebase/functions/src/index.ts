@@ -19,6 +19,7 @@ export * from "./download_app";
 export * from "./export/export";
 export * from "./fingerprint/record_fingerprint_punches";
 export * from "./khen_etfi/core_events";
+export * from "./khen_etfi/reconcile_with_khen_etfi";
 export * from "./khen_etfi/send_khen_etfi_pushes";
 export * from "./khen_etfi/sync_to_khen_etfi";
 export * from "./notify_screen_capture_attempt";
