@@ -1,7 +1,14 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../core/services/database/gql_definintions/users/user_fixtures.dart';
+import '../../../fakes/fake_ash_backend.dart';
+import '../../../fakes/fake_feature_flags_repo.dart';
 
 class _MockUsersDAO extends Mock implements UsersDAO {}
 
@@ -60,42 +67,44 @@ void main() {
         ],
     ];
 
-    blocTest<ManageUsersCubit, ManageUsersState>(
-      'asks the server for the users the viewer can manage and for every '
-      'automated account',
-      setUp: () => stubUsers([]),
-      build: () => ManageUsersCubit(usersDao: dao),
-      wait: Duration.zero,
-      verify: (_) async {
-        final where =
-            verify(
-                  () => dao.streamAllWithConfig(
-                    streamAllConfig: any(named: 'streamAllConfig'),
-                    searchQuery: any(named: 'searchQuery'),
-                    where: captureAny(named: 'where'),
-                    overrideTotalLimit: any(named: 'overrideTotalLimit'),
-                  ),
-                ).captured.single
-                as Stream<List<Filter>>;
+    test('lists the users the viewer can manage and every automated '
+        'account', () {
+      initGlobalProviderContainer([
+        featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+      ]);
+      addTearDown(resetGlobalProviderContainer);
 
-        expect(const AshFilterTranslator().toFilterInput(await where.first), {
-          'or': [
-            {
-              'currentUserCanManageThisUser': {'eq': true},
-            },
-            {
-              'not': [
-                {
-                  'userType': {
-                    'in': [UserType.human.storedName],
-                  },
-                },
-              ],
-            },
-          ],
-        });
-      },
-    );
+      const manageableHuman = User(
+        uid: 'manageable-human',
+        name: 'خادم يديره المستخدم',
+        currentUserCanManageThisUser: true,
+      );
+      const unmanageableHuman = User(
+        uid: 'unmanageable-human',
+        name: 'خادم لا يديره المستخدم',
+      );
+
+      final listedUids = fakeAsync((async) {
+        final backend = FakeAshBackend([
+          UserFixtures.usersTable(
+            rows: [manageableHuman, unmanageableHuman, fingerprintBot],
+          ),
+        ]);
+        final cubit = ManageUsersCubit(usersDao: backend.db.users);
+        async.elapse(FakeAshBackend.settleTime);
+
+        final uids = [for (final user in cubit.state.users) user.uid];
+        unawaited(cubit.close());
+        backend.dispose();
+
+        return uids;
+      });
+
+      expect(
+        listedUids,
+        unorderedEquals([manageableHuman.uid, fingerprintBot.uid]),
+      );
+    });
 
     blocTest<ManageUsersCubit, ManageUsersState>(
       'an automated account stays in the flat list',
