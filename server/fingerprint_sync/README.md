@@ -1,12 +1,12 @@
 # Fingerprint sync
 
-Two Windows PowerShell 5.1 scripts for the fingerprint server (BioTime, Windows 10). A scheduled task runs `fingerprint_sync.ps1` every minute as SYSTEM. Each run polls BioTime three times, at 0, 20 and 40 seconds, and posts new punches to the `recordFingerprintPunches` function, at most 500 per request. A poll with no new punches still posts an empty batch, so the app's last fingerprint attendance sync time shows the poller is alive. Every run ends within about 54 seconds.
+Two Windows PowerShell 5.1 scripts for the fingerprint server (BioTime, Windows 10). A scheduled task runs `fingerprint_sync.ps1` every minute as SYSTEM. Each run polls BioTime three times, at 0, 20 and 40 seconds, and posts new punches to the backend's fingerprint endpoint, `POST /api/fingerprint/punches` on the Ash server, at most 500 per request. The scripts still call it `recordFingerprintPunches` and "the function", after the Cloud Function it replaces; the request and the answer are the same. A poll with no new punches still posts an empty batch, so the app's last fingerprint attendance sync time shows the poller is alive. Every run ends within about 54 seconds.
 
 ## What you need
 
 1. A BioTime superuser, since BioTime gives API tokens to no other account. Create a dedicated one for this.
-2. The function's URL, from the Firebase console under Functions, `recordFingerprintPunches`, deployed from the same commit as these scripts. An older function records nothing these scripts send, so the poller stops with `answered without` and keeps its cursor. It must be an `https` URL.
-3. The function's `FINGERPRINT_SYNC_SECRET`.
+2. The endpoint's URL: the Ash server's public address followed by `/api/fingerprint/punches`, for example `https://<ash host>/api/fingerprint/punches`, served from the same commit as these scripts. A server that does not answer with the report records nothing these scripts send, so the poller stops with `answered without` and keeps its cursor. It must be an `https` URL.
+3. The secret set as `FINGERPRINT_SYNC_SECRET` on the Ash server. While it is unset the endpoint answers 401 to every request.
 
 ## Install
 
@@ -17,7 +17,7 @@ Two Windows PowerShell 5.1 scripts for the fingerprint server (BioTime, Windows 
    powershell -ExecutionPolicy Bypass -File C:\fingerprint_sync\setup_fingerprint_sync.ps1
    ```
 
-3. Answer the prompts: BioTime's address (`http://<lan ip>:8082` on this server), the BioTime username, the function URL, the BioTime password and the sync secret.
+3. Answer the prompts: BioTime's address (`http://<lan ip>:8082` on this server), the BioTime username, the endpoint URL (asked as `recordFingerprintPunches URL`), the BioTime password and the sync secret.
 
 Setup then:
 
@@ -60,7 +60,7 @@ This removes the task. Delete `C:\fingerprint_sync` afterwards to remove the set
 | `ERROR ... not in ascending id order` | BioTime listed transactions out of id order, so the poller cannot tell which are new. It sends nothing and keeps its cursor until the order is restored. |
 | `ERROR ... below the cursor` | BioTime's newest transaction has a lower id than the last one sent, as after a restore from a backup or a move to another database. The poller sends nothing, because new punches would get ids it treats as sent. Reset the cursor as under "Update or change a setting". The same line appears when BioTime's newest transaction was deleted by hand; it then clears by itself with the next punch. |
 | `ERROR ... not yyyy-MM-dd HH:mm:ss` | BioTime returned a punch time in a layout the function cannot read. The poller sends nothing from the batch of up to 500 transactions that holds it, or after it, until that transaction is corrected or deleted in BioTime. |
-| `WARN ... linked to no person` | A punch's fingerprint ID matches no person in the app. The line says how many; the function's own log in the Firebase console names each ID. These punches are not recorded and are not sent again. Set the fingerprint ID on each person so their later punches are recorded. |
+| `WARN ... linked to no person` | A punch's fingerprint ID matches no person in the app. The line says how many; the Ash server's log names each ID. These punches are not recorded and are not sent again. Set the fingerprint ID on each person so their later punches are recorded. |
 | `WARN ... rejected by the function as malformed` | The function could not read a punch, for example one with no fingerprint ID. It is not recorded. |
 | `WARN ... older than the function accepts` | The punches were more than 10 days old, usually from a device that was offline. They are not recorded. |
 | `WARN ... in the future` | The fingerprint server's or a device's clock is ahead of Cairo time. These punches are not recorded and are not sent again. Fix the clock so later punches are recorded. |
