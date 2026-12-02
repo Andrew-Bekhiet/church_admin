@@ -11,6 +11,16 @@ interface FamilyAdminContactRow extends OwnedContact {
   personType: { name: string };
 }
 
+interface ParentPersonRow {
+  id: string;
+  personType: { name: string };
+}
+
+interface FamilyParents {
+  parentContacts: Record<Parent, OwnedContact[]>;
+  parentPersonIds: Record<Parent, string[]>;
+}
+
 export async function loadPersonToUpdateFromKhenEtfi(
   personId: string,
 ): Promise<PersonToUpdate | null> {
@@ -53,23 +63,30 @@ export async function loadPersonToUpdateFromKhenEtfi(
     id: person.id,
     familyId: person.familyId,
     mainOwnContact: person.contacts[0] ?? null,
-    parentContacts: await parentContactsOf(person.id, person.familyId),
+    ...await familyParentsOf(person.id, person.familyId),
     parentPersonTypeIds,
   };
 }
 
-async function parentContactsOf(
+async function familyParentsOf(
   personId: string,
   familyId: string | null,
-): Promise<Record<Parent, OwnedContact[]>> {
-  const parentContacts: Record<Parent, OwnedContact[]> = { father: [], mother: [] };
+): Promise<FamilyParents> {
+  const parents: FamilyParents = {
+    parentContacts: { father: [], mother: [] },
+    parentPersonIds: { father: [], mother: [] },
+  };
 
-  if (familyId === null) return parentContacts;
+  if (familyId === null) return parents;
 
   const data = dataOrThrow(
     await makeGraphqlRequest({
       query: `
-        query khenEtfiParentContactsToUpdate($personId: uuid!, $familyId: uuid!) {
+        query khenEtfiFamilyParentsToUpdate(
+          $personId: uuid!
+          $familyId: uuid!
+          $parentTypeNames: [String!]!
+        ) {
           resolvedContacts(
             where: {
               effectiveFamilyId: { _eq: $familyId }
@@ -91,18 +108,36 @@ async function parentContactsOf(
               name
             }
           }
+          persons(
+            where: {
+              familyId: { _eq: $familyId }
+              id: { _neq: $personId }
+              deletedAt: { _isNull: true }
+              personType: { name: { _in: $parentTypeNames } }
+            }
+            orderBy: { id: ASC }
+          ) {
+            id
+            personType {
+              name
+            }
+          }
         }
       `,
-      variables: { personId, familyId },
-      operationName: "khenEtfiParentContactsToUpdate",
+      variables: { personId, familyId, parentTypeNames: [...PARENT_BY_PERSON_TYPE_NAME.keys()] },
+      operationName: "khenEtfiFamilyParentsToUpdate",
     }),
   );
 
   for (const { personType, ...contact } of data["resolvedContacts"] as FamilyAdminContactRow[]) {
     const parent = PARENT_BY_PERSON_TYPE_NAME.get(personType.name);
 
-    if (parent) parentContacts[parent].push(contact);
+    if (parent) parents.parentContacts[parent].push(contact);
   }
 
-  return parentContacts;
+  for (const { id, personType } of data["persons"] as ParentPersonRow[]) {
+    parents.parentPersonIds[PARENT_BY_PERSON_TYPE_NAME.get(personType.name)!].push(id);
+  }
+
+  return parents;
 }
