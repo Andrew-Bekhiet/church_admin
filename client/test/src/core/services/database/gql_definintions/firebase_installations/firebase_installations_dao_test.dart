@@ -46,7 +46,9 @@ void main() {
   });
 
   test('a server rejection reaches the caller with its code', () async {
-    serving((_) => throw const FakeAshRejection('push/invalid-installation-id'));
+    serving(
+      (_) => throw const FakeAshRejection('push/invalid-installation-id'),
+    );
 
     await expectLater(
       backend.db.firebaseInstallations.registerFirebaseInstallation(
