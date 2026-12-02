@@ -3,10 +3,10 @@ defmodule ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection do
   The `modify_resolution` of every destroy mutation: loads the calculations,
   aggregates and relationships the client selected on the destroyed record.
 
-  AshGraphql 1.13 puts them on the mutation's query and passes no `load:` to
-  `Ash.bulk_destroy`, and Ash's atomic strategies (soft destroys run as
-  updates) load only `load:`, so they reached serialization unloaded after
-  the write had committed. `lazy?` keeps what a non-atomic destroy already
+  AshGraphql (1.12, and 1.13 alike) puts them on the mutation's query and
+  passes no `load:` to `Ash.bulk_destroy`, and Ash's atomic strategies (soft
+  destroys run as updates) load only `load:`, so they reached serialization
+  unloaded after the write had committed. `lazy?` keeps what a non-atomic destroy already
   loaded before the write. `ChurchAdminWeb.Graphql.DestroyMutationsTest`
   fails for a destroy mutation without it.
   """
