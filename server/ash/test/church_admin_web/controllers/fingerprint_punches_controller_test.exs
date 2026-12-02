@@ -122,11 +122,14 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
     assert post_batch(%{}, @configured_secret).status == 400
   end
 
-  test "answers 400 to a batch without the BioTime server time or with one carrying an offset" do
+  test "answers 400 to a batch without the BioTime server time, with an offset, or in UTC without seconds" do
     assert post_batch(%{"punches" => []}, @configured_secret).status == 400
 
     with_offset = %{@empty_batch | "biotimeServerLocalTime" => "2026-11-13T14:00:00+02:00"}
     assert post_batch(with_offset, @configured_secret).status == 400
+
+    utc_without_seconds = %{@empty_batch | "biotimeServerLocalTime" => "2026-11-13T14:00Z"}
+    assert post_batch(utc_without_seconds, @configured_secret).status == 400
   end
 
   test "accepts a BioTime server time in UTC or without seconds" do

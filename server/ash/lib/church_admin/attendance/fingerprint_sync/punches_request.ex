@@ -10,7 +10,7 @@ defmodule ChurchAdmin.Attendance.FingerprintSync.PunchesRequest do
   alias ChurchAdmin.Attendance.FingerprintSync.CairoWallClock
 
   @max_punches_per_request 500
-  @local_date_time ~r/\A(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?Z?\z/
+  @local_date_time ~r/\A(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?:(:\d{2}(?:\.\d+)?)Z?)?\z/
   @biotime_punch_time ~r/\A\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\z/
 
   @type t :: %{biotime_server_local_time: String.t(), punches: [term()]}
