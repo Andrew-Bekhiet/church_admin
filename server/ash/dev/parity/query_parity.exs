@@ -81,16 +81,19 @@ defmodule ChurchAdmin.Parity.QueryParity do
       requested == [] or Enum.any?(requested, &String.contains?(description, &1))
     end
 
+    branch_description = &branch_description(&1, branch)
+    paired = master |> Map.keys() |> MapSet.new(branch_description)
+
     one_sided =
       for(
         {description, entry} <- master,
         selected?.(description),
-        not Map.has_key?(branch, description),
+        not Map.has_key?(branch, branch_description.(description)),
         do: one_side(entry, "case_only_in_master")
       ) ++
         for {description, entry} <- branch,
             selected?.(description),
-            not Map.has_key?(master, description),
+            not MapSet.member?(paired, description),
             do: one_side(entry, "case_only_in_branch")
 
     hasura_types = hasura_argument_types(hasura, uid)
@@ -107,7 +110,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
     shared =
       for {description, master_case} <- master,
           selected?.(description),
-          branch_case = Map.get(branch, description),
+          branch_case = Map.get(branch, branch_description.(description)),
           branch_case != nil,
           do: {master_case, branch_case}
 
@@ -267,6 +270,29 @@ defmodule ChurchAdmin.Parity.QueryParity do
         detail: "#{vacuous} of #{total} cases have fewer than three rows"
       }
     ]
+
+  # Master's client walks a many-to-many through its join rows
+  # (`adminUsers.user`); the branch's offers the related rows themselves
+  # (decisions 50 and 62). A null check on the join row's target is master's
+  # spelling of an empty check on the list.
+  @flattened_join_rows ~w(adminUsers.user areas.area children.child hobbies.hobby parents.parent streets.street tags.tag)
+
+  defp branch_description(description, branch) do
+    with false <- Map.has_key?(branch, description),
+         [type, path, operator] <- String.split(description, " ", parts: 3),
+         true <- path in @flattened_join_rows,
+         [relationship, _target] = String.split(path, "."),
+         paired = "#{type} #{relationship} #{list_operator(operator)}",
+         true <- Map.has_key?(branch, paired) do
+      paired
+    else
+      _unpaired -> description
+    end
+  end
+
+  defp list_operator("PrimitiveOperator.isNull"), do: "MultiSelectOperator.isEmpty"
+  defp list_operator("PrimitiveOperator.isNotNull"), do: "MultiSelectOperator.isNotEmpty"
+  defp list_operator(operator), do: operator
 
   defp one_side(entry, kind),
     do: %Difference{
