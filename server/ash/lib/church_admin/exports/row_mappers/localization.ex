@@ -20,6 +20,7 @@ defmodule ChurchAdmin.Exports.RowMappers.Localization do
     "line" => "الموقع",
     "areas" => "المناطق",
     "address" => "العنوان",
+    "fullAddressText" => "العنوان بالكامل",
     "geolocation" => "الموقع",
     "notes" => "ملاحظات",
     "adminFamily" => "العائلة المسؤولة",

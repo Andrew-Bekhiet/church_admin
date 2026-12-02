@@ -58,6 +58,7 @@ defmodule ChurchAdmin.Exports.RowMappers.Fragments do
   @spec address(map() | nil) :: pairs()
   def address(address) do
     [
+      {"address.fullAddressText", field(address, :full_address_text) || ""},
       {"address.area.name", name_or_blank(address, :area)},
       {"address.area.id", id_or_blank(address, :area)},
       {"address.houseCode", field(address, :house_code)},

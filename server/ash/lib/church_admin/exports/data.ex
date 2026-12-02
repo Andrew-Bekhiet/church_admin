@@ -10,7 +10,7 @@ defmodule ChurchAdmin.Exports.Data do
   alias ChurchAdmin.Exports.{Filters, RowMappers, Selection}
   alias ChurchAdmin.People.ResolvedContact
 
-  @address [address: [:area, :street, :district]]
+  @address [address: [:area, :street, :district, :full_address_text]]
   @latest_edit [latest_edit: :user]
 
   @tables %{

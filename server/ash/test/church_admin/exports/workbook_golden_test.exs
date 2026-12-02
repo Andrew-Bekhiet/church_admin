@@ -12,6 +12,7 @@ defmodule ChurchAdmin.Exports.WorkbookGoldenTest do
 
   @all_sheets ~w(persons families stores streets areas classes groups services)
   @id_header ~r/(^|\.)u?id$/
+  @full_address_text "12 ش النيل متفرع من النصر حي المعادي الدور 3 شقة 7"
 
   setup do
     {:ok, world: build_world!()}
@@ -61,6 +62,7 @@ defmodule ChurchAdmin.Exports.WorkbookGoldenTest do
       street_id: street.id,
       district_id: district.id,
       house_code: "12",
+      substreet_name: "شارع النصر",
       storey_number: 3,
       apartment_number: 7,
       geolocation: %{"type" => "Point", "coordinates" => [31.25, 30.0]}
@@ -230,6 +232,7 @@ defmodule ChurchAdmin.Exports.WorkbookGoldenTest do
              "رقم الهاتف" => "01001234567",
              "أرقام الهواتف الأخرى: عمل" => "01007654321",
              "رقم الهاتف (الأب)" => "01111111111",
+             "العنوان: العنوان بالكامل" => @full_address_text,
              "العنوان: المنطقة" => "منطقة 1",
              "العنوان: الشارع" => "شارع النيل",
              "العنوان: الحي" => "حي المعادي",
@@ -269,6 +272,7 @@ defmodule ChurchAdmin.Exports.WorkbookGoldenTest do
              "تاريخ الزواج" => "2015-06-01",
              "ملاحظات" => "ملاحظة",
              "المتاجر" => "متجر الخير",
+             "العنوان: العنوان بالكامل" => @full_address_text,
              "العنوان: المنطقة" => "منطقة 1",
              "id" => id
            } = record(build!(world), "families", "عائلة مينا")
@@ -279,6 +283,7 @@ defmodule ChurchAdmin.Exports.WorkbookGoldenTest do
   test "a store row", %{world: world} do
     assert %{
              "العائلة المسؤولة" => "عائلة مينا",
+             "العنوان: العنوان بالكامل" => @full_address_text,
              "العنوان: رقم الشقة" => 7,
              "id" => id
            } = record(build!(world), "stores", "متجر الخير")
