@@ -24,7 +24,8 @@ tear_down() {
   snapshot_compose down --volumes --remove-orphans >/dev/null 2>&1 || true
   rm -rf "$work_dir"
 }
-trap tear_down EXIT INT TERM
+trap tear_down EXIT
+trap 'exit 130' INT TERM
 
 export_master_hasura
 

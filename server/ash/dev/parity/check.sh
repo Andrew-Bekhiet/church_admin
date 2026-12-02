@@ -11,7 +11,8 @@
 set -u
 
 . "$(dirname "$0")/common.sh"
-trap 'rm -rf "$work_dir"' EXIT INT TERM
+trap 'rm -rf "$work_dir"' EXIT
+trap 'exit 130' INT TERM
 
 if [ "$#" -lt 2 ]; then
   echo "usage: $0 preservation|read|query|write|timings|all OUT_DIR [args]" >&2

@@ -18,7 +18,8 @@
 set -eu
 
 . "$(dirname "$0")/common.sh"
-trap 'rm -rf "$work_dir"' EXIT INT TERM
+trap 'rm -rf "$work_dir"' EXIT
+trap 'exit 130' INT TERM
 
 twins_compose() { parity_compose "$PARITY_PROJECT" --profile twins "$@"; }
 
