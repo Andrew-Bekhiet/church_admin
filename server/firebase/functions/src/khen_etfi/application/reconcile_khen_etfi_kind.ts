@@ -18,7 +18,7 @@ import {
   forEachConcurrently,
   outcomeOrFailure,
 } from "./refresh_khen_etfi_records";
-import { KhenEtfiSendOutcome } from "./send_current_record_to_khen_etfi";
+import { KhenEtfiSendOutcome } from "./record_and_send_current_record_to_khen_etfi";
 
 export interface KhenEtfiKindDifferences {
   missing: string[];

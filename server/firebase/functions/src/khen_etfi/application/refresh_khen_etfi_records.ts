@@ -4,7 +4,7 @@ import {
   KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER,
   KhenEtfiRefreshStep,
 } from "./khen_etfi_refresh_steps";
-import { KhenEtfiSendOutcome, KhenEtfiSendRequest } from "./send_current_record_to_khen_etfi";
+import { KhenEtfiSendOutcome, KhenEtfiSendRequest } from "./record_and_send_current_record_to_khen_etfi";
 
 export const DEFAULT_KHEN_ETFI_CONCURRENCY = 4;
 
