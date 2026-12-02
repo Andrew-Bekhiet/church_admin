@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
+import { DateTime } from "luxon";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { KhenEtfiCallPacer } from "../../src/khen_etfi/core/khen_etfi_call_pacer";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { runKhenEtfiSyncCommand } from "../../src/khen_etfi/khen_etfi_sync_command";
+import { CAIRO_TIME_ZONE } from "../../src/fingerprint/domain/cairo_wall_clock";
 import { FakeKhenEtfiCore, personPath, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
+import { recordSacramentDate } from "../support/khen_etfi_church_seed";
 import {
   clearKhenEtfiSyncState,
   khenEtfiSyncStateRowCount,
   seedPersonInFamily,
+  seedUserAccount,
 } from "../support/khen_etfi_seeds";
 import { ensureStudyYearsAndPersonTypesExist } from "../support/local_hasura";
 
@@ -121,6 +125,20 @@ describe("runKhenEtfiSyncCommand", () => {
       const strayExitCode = await runKhenEtfiSyncCommand(["reconcile"], unpacedSingleAttempt());
 
       assert.deepEqual([inSyncExitCode, strayExitCode], [EXIT_OK, EXIT_NOT_IN_SYNC]);
+    });
+
+    it("exits 1 from a reconcile when the Core fails a sacrament date of the last 30 days", async (t) => {
+      mock.method(console, "error", () => undefined);
+      await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
+      const personId = await seedPersonInFamily({ studyYear: 4 });
+      const yesterdayInCairo = DateTime.now().setZone(CAIRO_TIME_ZONE).minus({ days: 1 }).toISODate() as string;
+      await recordSacramentDate(personId, { kind: "confession", date: yesterdayInCairo }, (await seedUserAccount()).uid);
+      core.answerPathWith(`${personPath(personId)}/sacraments`, { status: 503 });
+      t.after(() => core.answerPathWith(`${personPath(personId)}/sacraments`, null));
+
+      const exitCode = await runKhenEtfiSyncCommand(["reconcile"], unpacedSingleAttempt());
+
+      assert.equal(exitCode, EXIT_NOT_IN_SYNC);
     });
   });
 });
