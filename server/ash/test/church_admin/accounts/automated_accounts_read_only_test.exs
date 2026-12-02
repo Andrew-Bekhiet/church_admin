@@ -63,7 +63,7 @@ defmodule ChurchAdmin.Accounts.AutomatedAccountsReadOnlyTest do
   end
 
   describe "the user row" do
-    test "a user manager may not rename or re-email an automated account", ctx do
+    test "a user manager may not rename an automated account", ctx do
       assert codes(Accounts.update_user(ctx.bot, %{name: "Renamed bot"}, actor: ctx.actor)) ==
                ["forbidden"]
 
