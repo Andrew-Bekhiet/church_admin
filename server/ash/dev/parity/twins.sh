@@ -25,8 +25,6 @@ twin_psql() {
   twins_compose exec -T "$service" psql --username postgres --set ON_ERROR_STOP=1 --quiet "$@"
 }
 
-# pg_cron jobs restored with the snapshot would change the frozen data on
-# their schedule; every comparison assumes it stays frozen.
 restore_snapshot() {
   service="$1"
   dump="$2"

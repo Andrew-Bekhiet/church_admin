@@ -176,8 +176,6 @@ defmodule ChurchAdmin.Parity.WriteParity do
       elem(result.hasura, 0) == :accepted and elem(result.ash, 0) == :accepted and
         result.hasura_rows > 0
 
-  # A command no actor got accepted with an effect on both twins proves
-  # nothing about its writes.
   defp vacuous_commands(commands, results) do
     for command <- commands,
         not Enum.any?(results, &(&1.command == command.name and effective?(&1))) do
@@ -246,8 +244,6 @@ defmodule ChurchAdmin.Parity.WriteParity do
     end
   end
 
-  # One actor per distinct set of raw permissions and grant shapes (which
-  # scope kind, which flags, whether the year or gender is restricted).
   defp actor_patterns(requested_uids) do
     %{rows: rows} =
       ChurchAdmin.Repo.query!("""
@@ -317,8 +313,6 @@ defmodule ChurchAdmin.Parity.WriteParity do
     })
   end
 
-  # A person on the meeting's roster, through a meeting the actor sees (in
-  # scope) or one it does not (out of scope).
   defp attendee_targets(visible_meetings) do
     visible = MapSet.new(visible_meetings)
 
@@ -582,8 +576,6 @@ defmodule ChurchAdmin.Parity.WriteParity do
     end
   end
 
-  # Errors that mean the probe itself is wrong (a document or variables
-  # master's client would not send), not that Hasura refused the write.
   @hasura_harness_codes ~w(validation-failed parse-failed bad-request)
 
   defp hasura_error_text(error) do
@@ -676,7 +668,6 @@ defmodule ChurchAdmin.Parity.WriteParity do
     end
   end
 
-  # Master's client documents with the fragments each operation uses.
   defp master_documents(repo_root, master_ref) do
     prefix = "client/lib/src/core/services/database/gql_definintions/"
 

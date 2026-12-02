@@ -18,7 +18,6 @@ defmodule ChurchAdmin.Parity.QueryParity do
   alias ChurchAdmin.Authz.ActorLoader
   alias ChurchAdmin.Dev.Parity.{Difference, Gate}
 
-  # Client type name => {Hasura root field, Ash list query}.
   @roots %{
     "Person" => {"persons", "persons"},
     "Family" => {"families", "families"},
@@ -156,10 +155,6 @@ defmodule ChurchAdmin.Parity.QueryParity do
     |> Gate.report!(Keyword.fetch!(opts, :out))
   end
 
-  # Rule 8 groundwork: the first page (100 rows) of every root list and of
-  # every advanced-query case, timed on both twins (median of three runs,
-  # one at a time). Ash runs in-process, so its time leaves out HTTP; Hasura's
-  # includes it. Only records numbers: budgets come from the maintainer's run.
   defp write_timings(sides, shared, out) do
     root_lists =
       for {type, _roots} <- @roots do
@@ -304,7 +299,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
       cases |> Enum.frequencies_by(& &1["description"]) |> Enum.filter(&(elem(&1, 1) > 1))
 
     if duplicates != [],
-      do: raise("#{path} repeats case descriptions: #{inspect(Enum.map(duplicates, &elem(&1, 0)))}")
+      do:
+        raise("#{path} repeats case descriptions: #{inspect(Enum.map(duplicates, &elem(&1, 0)))}")
 
     Map.new(cases, &{&1["description"], &1})
   end
@@ -428,8 +424,6 @@ defmodule ChurchAdmin.Parity.QueryParity do
     Enum.find(0..max(length(a), length(b)), &(Enum.at(a, &1) != Enum.at(b, &1)))
   end
 
-  # Master sends `where: {_and: $where}` and its orderBy plus the key
-  # ascending unless the order already ends with the key.
   defp hasura_pages(hasura, uid, types, root, key, entry, page_size) do
     0
     |> Stream.iterate(&(&1 + page_size))
@@ -445,7 +439,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
 
   defp hasura_page(hasura, uid, types, root, key, entry, limit, offset) do
     %{"where" => where, "orderBy" => master_order_by} = entry["translation"]
-    order_by = with_key_order(master_order_by, key, entry)
+    order_by = with_key_order(master_order_by, key)
     {where_type, order_type} = Map.fetch!(types, root)
     limit_argument = if limit, do: ", limit: #{limit}", else: ""
 
@@ -461,9 +455,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
     end
   end
 
-  defp with_key_order(order_by, key, entry) do
-    order_by = if entry["filtered"] and order_by == [], do: [], else: order_by
-
+  defp with_key_order(order_by, key) do
     case List.last(order_by) do
       %{^key => _direction} -> order_by
       _other -> order_by ++ [%{key => "ASC"}]

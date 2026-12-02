@@ -32,8 +32,6 @@ echo "migrating a fresh database with master's Hasura ($MASTER_REF)..." >&2
 snapshot_compose down --volumes --remove-orphans >/dev/null 2>&1 || true
 snapshot_compose up --detach --build --wait snapshot_postgres snapshot_hasura >&2
 
-# Master's services seed draws random ids; the branch's copy pins them, and
-# the fixture refers to those ids.
 for seed in "$app_dir"/priv/repo/seeds/*.sql "$fixture"; do
   snapshot_compose exec -T snapshot_postgres psql --username postgres --dbname church_admin \
     --set ON_ERROR_STOP=1 --quiet <"$seed" >&2

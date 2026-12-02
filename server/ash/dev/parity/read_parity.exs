@@ -140,8 +140,6 @@ defmodule ChurchAdmin.Parity.ReadParity do
   defp user_label(nil), do: "anonymous"
   defp user_label(uid), do: "#{:persistent_term.get({__MODULE__, :user_classes})[uid]}:#{uid}"
 
-  # "approved/human" or "unapproved/fingerprint_bot", so an expected
-  # difference can name a kind of actor on any snapshot.
   defp remember_user_classes do
     %{rows: rows} =
       ChurchAdmin.Repo.query!("""
@@ -155,9 +153,6 @@ defmodule ChurchAdmin.Parity.ReadParity do
     :persistent_term.put({__MODULE__, :user_classes}, Map.new(rows, &List.to_tuple/1))
   end
 
-  # Which fields of a plain root both sides expose, matched by column name:
-  # Hasura's camelCase field against an Ash public attribute (by name or
-  # source column), calculation or aggregate.
   defp field_map(%{hasura: root_field} = root, schema)
        when not is_map_key(root, :via) and not is_map_key(root, :nested) and
               not is_map_key(root, :through) do
@@ -215,7 +210,6 @@ defmodule ChurchAdmin.Parity.ReadParity do
       extra_in_ash: []
     }
 
-  # A Postgres enum Hasura serves as a plain string, stored in camelCase.
   defp ash_enum?(resource, name) do
     case Ash.Resource.Info.attribute(resource, name) do
       %{type: type} -> Spark.implements_behaviour?(type, Ash.Type.Enum)
@@ -409,8 +403,6 @@ defmodule ChurchAdmin.Parity.ReadParity do
     ]
   end
 
-  # Role `user`'s query root: each root field's object type, each object
-  # type's scalar fields without arguments, and the aggregate root fields.
   defp hasura_schema(hasura) do
     document = """
     { rows: __schema { queryType { fields { name args { name } type { ...unwrapped } } }
