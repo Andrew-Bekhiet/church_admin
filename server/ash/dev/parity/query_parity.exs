@@ -5,7 +5,8 @@
 # a third of the result or smaller, so a result of three or more rows spans
 # at least three pages; Hasura pages by offset under master's order plus the
 # key (master's client appends it), Ash by keyset. The ordered ids of every
-# page must match. Cases only one client offers are differences too. Run
+# page must match. Cases only one client offers, and cases a client offers
+# but fails to translate, are differences too. Run
 # through dev/parity/check.sh query; the configured database is twin B:
 #
 #   mix run --no-start dev/parity/query_parity.exs --hasura-url URL \
@@ -74,27 +75,38 @@ defmodule ChurchAdmin.Parity.QueryParity do
     requested = Keyword.get_values(opts, :case)
     cases_dir = Keyword.fetch!(opts, :cases_dir)
 
-    master = read_cases(Path.join(cases_dir, "query-cases-master.jsonl"))
-    branch = read_cases(Path.join(cases_dir, "query-cases-branch.jsonl"))
+    {master, master_untranslatable} = read_cases(Path.join(cases_dir, "query-cases-master.jsonl"))
+    {branch, branch_untranslatable} = read_cases(Path.join(cases_dir, "query-cases-branch.jsonl"))
 
     selected? = fn description ->
       requested == [] or Enum.any?(requested, &String.contains?(description, &1))
     end
 
-    branch_description = &branch_description(&1, branch)
-    paired = master |> Map.keys() |> MapSet.new(branch_description)
+    branch_offered = Map.merge(branch, branch_untranslatable)
+    branch_description = &branch_description(&1, branch_offered)
+
+    paired =
+      master |> Map.merge(master_untranslatable) |> Map.keys() |> MapSet.new(branch_description)
 
     one_sided =
       for(
         {description, entry} <- master,
         selected?.(description),
-        not Map.has_key?(branch, branch_description.(description)),
+        not Map.has_key?(branch_offered, branch_description.(description)),
         do: one_side(entry, "case_only_in_master")
       ) ++
         for {description, entry} <- branch,
             selected?.(description),
             not MapSet.member?(paired, description),
             do: one_side(entry, "case_only_in_branch")
+
+    untranslatable =
+      untranslatable_differences(
+        master_untranslatable,
+        branch_untranslatable,
+        branch_description,
+        selected?
+      )
 
     hasura_types = hasura_argument_types(hasura, uid)
     ash_types = ash_argument_types()
@@ -117,11 +129,39 @@ defmodule ChurchAdmin.Parity.QueryParity do
     if timings_out = opts[:timings] do
       write_timings(sides, shared, timings_out)
     else
-      compare_all(sides, shared, one_sided, requested, opts)
+      compare_all(sides, shared, %{one_sided: one_sided, untranslatable: untranslatable}, opts)
     end
   end
 
-  defp compare_all(sides, shared, one_sided, requested, opts) do
+  defp untranslatable_differences(master, branch, branch_description, selected?) do
+    paired_with_master = master |> Map.keys() |> MapSet.new(branch_description)
+
+    for(
+      {description, entry} <- master,
+      selected?.(description),
+      do:
+        case Map.fetch(branch, branch_description.(description)) do
+          {:ok, branch_entry} ->
+            one_side(
+              entry,
+              "case_untranslatable_in_both",
+              "master: #{entry["untranslatable"]}; branch: #{branch_entry["untranslatable"]}"
+            )
+
+          :error ->
+            one_side(entry, "case_untranslatable_in_master", entry["untranslatable"])
+        end
+    ) ++
+      for {description, entry} <- branch,
+          selected?.(description),
+          not MapSet.member?(paired_with_master, description),
+          do: one_side(entry, "case_untranslatable_in_branch", entry["untranslatable"])
+  end
+
+  defp compare_all(sides, shared, unrun, opts) do
+    %{one_sided: one_sided, untranslatable: untranslatable} = unrun
+    requested = Keyword.get_values(opts, :case)
+
     %{hasura: hasura, uid: uid, actor: actor, hasura_types: hasura_types, ash_types: ash_types} =
       sides
 
@@ -142,13 +182,15 @@ defmodule ChurchAdmin.Parity.QueryParity do
 
     differences =
       one_sided ++
+        untranslatable ++
         Enum.flat_map(results, &elem(&1, 1)) ++ vacuous_share_difference(vacuous, length(shared))
 
     IO.puts(
       "#{length(shared)} cases run on both twins as #{uid}: #{proven} spanning at least " <>
         "three pages, #{vacuous} vacuous (fewer than three rows; not counted as passes, " <>
         "at most #{round(@max_vacuous_share * 100)}% allowed); " <>
-        "#{length(one_sided)} offered by one client only"
+        "#{length(one_sided)} offered by one client only, " <>
+        "#{length(untranslatable)} offered but not translated by a client"
     )
 
     entries = __DIR__ |> Path.join("expected_differences.exs") |> Gate.load_entries!()
@@ -294,13 +336,13 @@ defmodule ChurchAdmin.Parity.QueryParity do
   defp list_operator("PrimitiveOperator.isNotNull"), do: "MultiSelectOperator.isNotEmpty"
   defp list_operator(operator), do: operator
 
-  defp one_side(entry, kind),
+  defp one_side(entry, kind, detail \\ ""),
     do: %Difference{
       rule: "query",
       subject: entry["description"],
       kind: kind,
       key: entry["type"] || "",
-      detail: ""
+      detail: detail
     }
 
   defp difference(entry, kind, key, detail),
@@ -319,7 +361,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
       path
       |> File.stream!()
       |> Enum.map(&Jason.decode!/1)
-      |> Enum.reject(&(Map.has_key?(&1, "unbuildable") or Map.has_key?(&1, "untranslatable")))
+      |> Enum.reject(&Map.has_key?(&1, "unbuildable"))
 
     duplicates =
       cases |> Enum.frequencies_by(& &1["description"]) |> Enum.filter(&(elem(&1, 1) > 1))
@@ -328,7 +370,10 @@ defmodule ChurchAdmin.Parity.QueryParity do
       do:
         raise("#{path} repeats case descriptions: #{inspect(Enum.map(duplicates, &elem(&1, 0)))}")
 
-    Map.new(cases, &{&1["description"], &1})
+    {untranslatable, translated} = Enum.split_with(cases, &Map.has_key?(&1, "untranslatable"))
+
+    {Map.new(translated, &{&1["description"], &1}),
+     Map.new(untranslatable, &{&1["description"], &1})}
   end
 
   defp default_uid do
