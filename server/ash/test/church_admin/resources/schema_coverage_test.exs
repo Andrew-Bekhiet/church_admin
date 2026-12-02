@@ -16,8 +16,6 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
       "the user kinds `User.user_type` names; master grants no role access to the table"
   }
 
-  @columns_not_ported_yet %{}
-
   test "every column of a mapped relation is an attribute" do
     for resource <- ResourceCatalog.resources() do
       {schema, table} = ResourceCatalog.relation(resource)
@@ -25,34 +23,13 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
       attribute_columns =
         resource |> Ash.Resource.Info.attributes() |> MapSet.new(&to_string(&1.source))
 
-      not_ported_yet = Map.get(@columns_not_ported_yet, {schema, table}, [])
-
       uncovered =
         for column <- columns_of(schema, table),
             not MapSet.member?(attribute_columns, column),
-            column not in not_ported_yet,
             do: column
 
       assert uncovered == [], "#{inspect(resource)} has no attribute for #{inspect(uncovered)}"
     end
-  end
-
-  test "every column not ported yet still exists and has no attribute" do
-    attribute_columns_by_relation =
-      Map.new(ResourceCatalog.resources(), fn resource ->
-        {ResourceCatalog.relation(resource),
-         resource |> Ash.Resource.Info.attributes() |> MapSet.new(&to_string(&1.source))}
-      end)
-
-    stale =
-      for {{schema, table} = relation, columns} <- @columns_not_ported_yet,
-          existing = schema |> columns_of(table) |> MapSet.new(),
-          mapped = Map.fetch!(attribute_columns_by_relation, relation),
-          column <- columns,
-          column not in existing or column in mapped,
-          do: {relation, column}
-
-    assert stale == []
   end
 
   test "every attribute maps to a column of the relation" do
