@@ -26,7 +26,7 @@ try do
 
     ["compare", before, out] ->
       snapshot = before |> File.read!() |> Jason.decode!()
-      migrated = Preservation.manifest!(ChurchAdmin.Repo)
+      migrated = Preservation.manifest!(ChurchAdmin.Repo, snapshot)
       differences = Preservation.compare(snapshot, migrated)
       entries = __DIR__ |> Path.join("expected_differences.exs") |> Gate.load_entries!()
 

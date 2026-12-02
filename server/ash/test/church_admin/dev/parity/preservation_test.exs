@@ -46,6 +46,53 @@ defmodule ChurchAdmin.Dev.Parity.PreservationTest do
            ]
   end
 
+  describe "rows" do
+    @before %{
+      "public.persons" => %{
+        "rows" => 2,
+        "columns" => %{"id" => "a", "name" => "b", "gone" => "g"},
+        "column_order" => ["id", "name", "gone"],
+        "row_checksum" => "all",
+        "row_checksum_without" => %{"id" => "no-id", "name" => "no-name", "gone" => "no-gone"}
+      }
+    }
+
+    defp after_with(row_checksum, columns \\ %{"id" => "a", "name" => "b", "gone" => "g"}),
+      do: %{
+        "public.persons" => %{
+          "rows" => 2,
+          "columns" => columns,
+          "row_checksum_over_snapshot" => row_checksum
+        }
+      }
+
+    test "values moved between rows are caught although every column keeps its values" do
+      assert kinds(Preservation.compare(@before, after_with("moved"))) == [
+               {"public.persons", "rows_differ", ""}
+             ]
+
+      assert Preservation.compare(@before, after_with("all")) == []
+    end
+
+    test "rows are compared without the one column a migration dropped" do
+      columns = %{"id" => "a", "name" => "b"}
+
+      assert kinds(Preservation.compare(@before, after_with("no-gone", columns))) == [
+               {"public.persons", "column_dropped", "gone"}
+             ]
+
+      assert {"public.persons", "rows_differ", ""} in kinds(
+               Preservation.compare(@before, after_with("changed", columns))
+             )
+    end
+
+    test "rows of a table that lost two columns cannot be compared, which is a difference" do
+      assert {"public.persons", "rows_not_comparable", ""} in kinds(
+               Preservation.compare(@before, after_with("x", %{"id" => "a"}))
+             )
+    end
+  end
+
   test "every difference belongs to the preservation rule" do
     migrated = Map.delete(@snapshot, "public.dropped")
 
