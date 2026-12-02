@@ -67,6 +67,25 @@ defmodule ChurchAdmin.Dev.Parity.QueryCaseTest do
     end
   end
 
+  describe "partition_fact/1" do
+    test "names whether the branch's own results partition the list" do
+      assert QueryCase.partition_fact([
+               {:ok, [["a"]]},
+               {:ok, [["b"], ["c"]]},
+               {:ok, [["a", "b", "c"]]}
+             ]) ==
+               "master sends isNotEmpty for isEmpty, branch partitions"
+
+      assert QueryCase.partition_fact([{:ok, [["a", "b"]]}, {:ok, [["b"]]}, {:ok, [["a", "b"]]}]) ==
+               "master sends isNotEmpty for isEmpty, branch does not partition"
+    end
+
+    test "a query that failed leaves the partition unchecked" do
+      assert QueryCase.partition_fact([{:ok, [["a"]]}, {:error, :ash, "boom"}, {:ok, [["a"]]}]) ==
+               "master sends isNotEmpty for isEmpty, branch partition check failed"
+    end
+  end
+
   describe "branch_selected?/4" do
     @master_cases [
       "Class adminUsers.user MultiSelectOperator._nin",

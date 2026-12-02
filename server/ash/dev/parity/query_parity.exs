@@ -253,23 +253,12 @@ defmodule ChurchAdmin.Parity.QueryParity do
       ash_root = @roots |> Map.fetch!(master_case["type"]) |> elem(1)
       every_row = %{"translation" => %{"filter" => nil, "sort" => []}}
 
-      [empty, non_empty, all] =
-        Enum.map([branch_empty, branch_non_empty, every_row], fn branch_case ->
-          {:ok, pages} =
-            ash_pages(
-              sides.actor,
-              sides.ash_types,
-              ash_root,
-              branch_case,
-              max_page_size(master_case["type"])
-            )
-
-          List.flatten(pages)
-        end)
-
-      if QueryCase.partition?(empty, non_empty, all),
-        do: ["master sends isNotEmpty for isEmpty, branch partitions"],
-        else: ["master sends isNotEmpty for isEmpty, branch does not partition"]
+      [branch_empty, branch_non_empty, every_row]
+      |> Enum.map(
+        &ash_pages(sides.actor, sides.ash_types, ash_root, &1, max_page_size(master_case["type"]))
+      )
+      |> QueryCase.partition_fact()
+      |> List.wrap()
     else
       _not_class_a -> []
     end

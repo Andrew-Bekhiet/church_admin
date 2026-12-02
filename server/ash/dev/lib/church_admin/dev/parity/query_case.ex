@@ -90,6 +90,20 @@ defmodule ChurchAdmin.Dev.Parity.QueryCase do
     end
   end
 
+  @doc """
+  The class A fact from the pages of the branch's own is-empty, is-not-empty
+  and unfiltered results; a query that failed leaves the partition unchecked.
+  """
+  @spec partition_fact([{:ok, [[String.t()]]} | {:error, :ash, String.t()}]) :: String.t()
+  def partition_fact([{:ok, empty}, {:ok, non_empty}, {:ok, all}]) do
+    if partition?(List.flatten(empty), List.flatten(non_empty), List.flatten(all)),
+      do: "master sends isNotEmpty for isEmpty, branch partitions",
+      else: "master sends isNotEmpty for isEmpty, branch does not partition"
+  end
+
+  def partition_fact(_results_with_a_failure),
+    do: "master sends isNotEmpty for isEmpty, branch partition check failed"
+
   @spec partition?([String.t()], [String.t()], [String.t()]) :: boolean()
   def partition?(empty_ids, non_empty_ids, all_ids) do
     empty = MapSet.new(empty_ids)
