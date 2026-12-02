@@ -10,6 +10,7 @@ import {
   post,
 } from "../support/khen_etfi_membership_events";
 import {
+  clearKhenEtfiSyncState,
   linkPersonToUser,
   rowWhere,
   seedPersonInFamily,
@@ -18,7 +19,6 @@ import {
 } from "../support/khen_etfi_seeds";
 import { KhenEtfiTestEnvironment, startKhenEtfiTestEnvironment } from "../support/khen_etfi_webhook";
 import {
-  clearKhenEtfiSyncState,
   ensureStudyYearsAndPersonTypesExist,
   runSql,
   seedClass,

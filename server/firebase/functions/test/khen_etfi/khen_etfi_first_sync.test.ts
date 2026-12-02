@@ -10,11 +10,13 @@ import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../support/fake_khen_et
 import { MEMBER_PHONE, SeededChurch, seedSmallChurch } from "../support/khen_etfi_church_seed";
 import { instant } from "../support/instant";
 import {
-  clearKhenEtfiSyncState,
   ensureStudyYearsAndPersonTypesExist,
-  khenEtfiSyncStateRowCount,
 } from "../support/local_hasura";
-import { seedPersonInFamily } from "../support/khen_etfi_seeds";
+import {
+  clearKhenEtfiSyncState,
+  khenEtfiSyncStateRowCount,
+  seedPersonInFamily,
+} from "../support/khen_etfi_seeds";
 
 const FIRST_RUN_AT = instant("2026-12-01T01:00:00.000Z");
 const RERUN_AT = instant("2026-12-02T01:00:00.000Z");
