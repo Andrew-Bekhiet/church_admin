@@ -1,5 +1,5 @@
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
-import { HasuraTableEvent, HasuraTableRow } from "../domain/hasura_table_event";
+import { HasuraTableEvent, oldAndNewRowsOf } from "../domain/hasura_table_event";
 import {
   CLASS_COLUMNS_DECIDING_CLASS_MEMBERSHIP,
   PERSON_COLUMNS_DECIDING_CLASS_MEMBERSHIP,
@@ -18,7 +18,7 @@ export async function syncMembershipsOfPersonsServicesEvent(
   event: HasuraTableEvent,
   core: KhenEtfiCoreClient,
 ): Promise<void> {
-  const links = rowsOf(event).map((row) => personsServiceSourceRow.parse(row));
+  const links = oldAndNewRowsOf(event).map((row) => personsServiceSourceRow.parse(row));
   const { eventTime } = event;
 
   for (const link of distinctBy(links, (l) => `${l.person_id}:${l.service_id}`)) {
@@ -39,7 +39,7 @@ export async function syncMembershipsOfPersonsGroupsEvent(
   event: HasuraTableEvent,
   core: KhenEtfiCoreClient,
 ): Promise<void> {
-  const links = rowsOf(event).map((row) => personsGroupSourceRow.parse(row));
+  const links = oldAndNewRowsOf(event).map((row) => personsGroupSourceRow.parse(row));
 
   for (const link of distinctBy(links, (l) => `${l.person_id}:${l.group_id}`)) {
     await syncMembershipToKhenEtfi({
@@ -91,10 +91,6 @@ export async function syncClassMembershipsOfClassesEvent(
     eventTime: event.eventTime,
     core,
   });
-}
-
-function rowsOf(event: HasuraTableEvent): HasuraTableRow[] {
-  return [event.oldRow, event.newRow].filter((row) => row !== null);
 }
 
 function distinctBy<Item>(items: Item[], keyOf: (item: Item) => string): Item[] {
