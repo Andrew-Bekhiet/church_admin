@@ -229,5 +229,20 @@
     reason:
       "Hasura let bare deleteData or writeAllData delete any class; the fixed rule needs approval, deleteData and edit on the class's service (decision 107).",
     issue: "ENG-266"
+  },
+
+  # Rule 3, query parity. `subject` is the case description.
+  %{
+    rule: "query",
+    kind: "failed_on_hasura",
+    subject: [
+      "*Person lastAttendance*",
+      "*Person order by lastAttendance*",
+      "*Area lastVisit*",
+      "*Area order by lastVisit*"
+    ],
+    reason:
+      "Master's Hasura has no persons lastAttendance or areas lastVisit relationship; master's own matrix skips these (AdvancedQueryKnownBackendGaps on a46870a66).",
+    issue: "ENG-292"
   }
 ]
