@@ -219,6 +219,14 @@ defmodule ChurchAdmin.Places.Store do
     first :address_street_name, [:address, :street], :name, public?: true
     first :address_district_name, [:address, :district], :name, public?: true
     first :address_full_address_text, :address, :full_address_text, public?: true
+    first :address_house_code, :address, :house_code, public?: true
+    first :address_substreet_name, :address, :substreet_name, public?: true
+    first :address_special_landmark, :address, :special_landmark, public?: true
+    first :address_storey_number, :address, :storey_number, public?: true
+    first :address_apartment_number, :address, :apartment_number, public?: true
+    first :address_geolocation, :address, :geolocation, public?: true
+    first :address_family_name, [:address, :family], :name, public?: true
+    first :address_store_name, [:address, :store], :name, public?: true
     first :admin_family_name, :admin_family, :name, public?: true
     first :last_edit, :latest_edit, :time, public?: true
     first :last_edit_user_name, [:latest_edit, :user], :name, public?: true
