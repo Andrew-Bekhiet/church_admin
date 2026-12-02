@@ -6,7 +6,8 @@ defmodule ChurchAdmin.Activity.LatestVisit do
     extensions: [AshGraphql.Resource],
     fragments: [
       ChurchAdmin.Filters.RelatedInputFiltersFragment,
-      ChurchAdmin.Authz.Fragments.HistoryRecord
+      ChurchAdmin.Authz.Fragments.HistoryRecord,
+      ChurchAdmin.Authz.Fragments.RecordNotSoftDeleted
     ]
 
   alias ChurchAdmin.Accounts.User

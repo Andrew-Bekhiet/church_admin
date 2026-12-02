@@ -26,12 +26,13 @@ defmodule ChurchAdmin.Authz.Activity.ActivityPolicyTest do
 
   # Rows that point at a person are read with the person's read scope; rows
   # that point at (table, record_id) with the view's history-record scope.
-  # Master reached the latest-per-person views only through persons, so they
-  # leave out soft-deleted persons, whose history rows stay readable.
+  # Master reached the latest-row views only through their records, so they
+  # leave out soft-deleted records, whose history rows stay readable.
   @person_owned [Confession, Kodas, Call]
   @latest_of_person [LatestCall, LatestConfession, LatestKodas]
   @soft_deleted_persons MapSet.new([{:persons, :deleted}, {:persons, :area_deleted}])
-  @record_keyed [Visit, Edit, LatestEdit, LatestVisit]
+  @record_keyed [Visit, Edit]
+  @latest_of_record [LatestEdit, LatestVisit]
 
   for kind <- [:anonymous | AuthzWorld.actor_kinds()] do
     @kind kind
@@ -56,6 +57,9 @@ defmodule ChurchAdmin.Authz.Activity.ActivityPolicyTest do
           )
         )
         |> Map.merge(Map.new(@record_keyed, &{&1, readable}))
+        |> Map.merge(
+          Map.new(@latest_of_record, &{&1, MapSet.difference(readable, @soft_deleted_persons)})
+        )
         |> Map.put(LatestFatherVisit, father_visited)
 
       mismatches =
@@ -86,7 +90,9 @@ defmodule ChurchAdmin.Authz.Activity.ActivityPolicyTest do
     system = Actor.system()
 
     for resource <-
-          @person_owned ++ @latest_of_person ++ @record_keyed ++ [LatestFatherVisit, ActivityDay] do
+          @person_owned ++
+            @latest_of_person ++
+            @record_keyed ++ @latest_of_record ++ [LatestFatherVisit, ActivityDay] do
       assert Ash.read!(resource, actor: system, page: false) != [],
              "#{inspect(resource)} is empty for the system actor"
     end
@@ -113,6 +119,22 @@ defmodule ChurchAdmin.Authz.Activity.ActivityPolicyTest do
       |> Ash.read!(actor: actor(world, :read_all), page: false)
 
     assert without_calls.id in Enum.map(found, & &1.id)
+  end
+
+  test "the latest visit, father visit and edit of a soft-deleted family or area are hidden",
+       %{world: world} do
+    family = world.records.f_area
+    area = world.records.a1
+    Ash.Seed.update!(family, %{deleted_at: Factory.deleted_at()})
+    Ash.Seed.update!(area, %{deleted_at: Factory.deleted_at()})
+
+    for resource <- [LatestVisit, LatestEdit, LatestFatherVisit],
+        hidden <- [{:families, :f_area}, {:areas, :a1}] do
+      refute hidden in pointed_at(world, resource, :read_all),
+             "#{inspect(resource)} shows #{inspect(hidden)}"
+    end
+
+    assert {:families, :f_area} in pointed_at(world, Visit, :read_all)
   end
 
   test "an unapproved user's own user row is the only activity record it reads", %{world: world} do
