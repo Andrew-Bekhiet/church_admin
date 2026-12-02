@@ -24,8 +24,7 @@ defmodule ChurchAdmin.Resources.SchemaCoverageTest do
       auto_attendance_weekday auto_attendance_start_time auto_attendance_end_time
       auto_communion_start_time auto_communion_end_time auto_attendance_records_servants
     ),
-    {"auth", "users_data"} => ~w(user_type),
-    {"public", "users_fcm_tokens"} => ~w(kind owner_session_started_at)
+    {"auth", "users_data"} => ~w(user_type)
   }
 
   test "every column of a mapped relation is an attribute" do
