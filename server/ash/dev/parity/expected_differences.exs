@@ -409,14 +409,6 @@
   },
   %{
     rule: "write",
-    subject: ["overrideDataCheck", "clearDataCheckOverride"],
-    kind: ["outcome_differs", "row_only_in_ash"],
-    reason:
-      "Catch-up port pending (lane accounts): master requires changeDataChecks on data check overrides and dropped the own-family branch.",
-    issue: "ENG-266"
-  },
-  %{
-    rule: "write",
     kind: "row_only_in_hasura",
     key: "*|auth.users_permissions_by_entity_id_cache|*",
     reason:
