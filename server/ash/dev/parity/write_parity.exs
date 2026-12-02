@@ -121,14 +121,16 @@ defmodule ChurchAdmin.Parity.WriteParity do
     )
 
     results =
-      probes
-      |> Enum.with_index(1)
-      |> Enum.map(fn {probe, index} ->
-        if rem(index, 25) == 0, do: IO.puts("probe #{index}/#{length(probes)}")
-        run_probe(ctx, probe, keys, columns)
-      end)
-
-    restore_snapshots(ctx)
+      try do
+        probes
+        |> Enum.with_index(1)
+        |> Enum.map(fn {probe, index} ->
+          if rem(index, 25) == 0, do: IO.puts("probe #{index}/#{length(probes)}")
+          run_probe(ctx, probe, keys, columns)
+        end)
+      after
+        restore_snapshots(ctx)
+      end
 
     out = Keyword.fetch!(opts, :out)
     write_outcomes(results, String.replace_suffix(out, ".csv", "") <> "-outcomes.csv")
@@ -458,7 +460,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
 
   defp await_hasura(hasura, attempts) do
     case post(hasura, :admin, "{ rows: studyYears(limit: 1) { name } }") do
-      %{"data" => %{"rows" => _}} ->
+      {:ok, %{"data" => %{"rows" => _}}} ->
         :ok
 
       _not_yet ->
@@ -468,15 +470,23 @@ defmodule ChurchAdmin.Parity.WriteParity do
   end
 
   defp run_probe(ctx, probe, keys, columns) do
+    case attempt_probe(ctx, probe, keys, columns) do
+      %{hasura: {:harness_error, "transport " <> _}} -> attempt_probe(ctx, probe, keys, columns)
+      result -> result
+    end
+  end
+
+  defp attempt_probe(ctx, probe, keys, columns) do
     reset_twins(ctx, "church_admin_probe")
     since = DateTime.add(DateTime.utc_now(), -1, :second)
     probe_ctx = %{target: probe.target, uid: probe.uid}
 
     hasura_outcome = run_hasura(ctx, probe, probe_ctx)
     ash_outcome = run_ash(probe, probe_ctx)
+    window = {since, DateTime.add(DateTime.utc_now(), 1, :second)}
 
-    hasura_delta = delta(ctx.twins.a, keys, columns, since)
-    ash_delta = delta(ctx.twins.b, keys, columns, since)
+    hasura_delta = delta(ctx.twins.a, keys, columns, window)
+    ash_delta = delta(ctx.twins.b, keys, columns, window)
 
     row_differences =
       for difference <- WriteDelta.compare(hasura_delta, ash_delta) do
@@ -497,21 +507,19 @@ defmodule ChurchAdmin.Parity.WriteParity do
       ash: ash_outcome,
       hasura_rows: length(hasura_delta),
       ash_rows: length(ash_delta),
-      differences:
-        outcome_differences(probe, hasura_outcome, ash_outcome, hasura_delta ++ ash_delta) ++
-          row_differences
+      differences: outcome_differences(probe, hasura_outcome, ash_outcome) ++ row_differences
     }
   end
 
-  defp outcome_differences(_probe, {:harness_error, _}, _ash, _delta), do: []
-  defp outcome_differences(_probe, _hasura, {:harness_error, _}, _delta), do: []
+  defp outcome_differences(_probe, {:harness_error, _}, _ash), do: []
+  defp outcome_differences(_probe, _hasura, {:harness_error, _}), do: []
 
-  defp outcome_differences(probe, {hasura, hasura_detail}, {ash, ash_detail}, delta) do
+  defp outcome_differences(probe, {hasura, hasura_detail}, {ash, ash_detail}) do
     case {hasura, decision(ash)} do
       {same, same} ->
         []
 
-      {:accepted, :rejected} when ash == :forbidden and delta == [] ->
+      {:ignored, :rejected} ->
         [
           outcome_difference(
             probe,
@@ -529,6 +537,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
   end
 
   defp decision(:forbidden), do: :rejected
+  defp decision(:ignored), do: :rejected
   defp decision(outcome), do: outcome
 
   defp outcome_difference(probe, kind, hasura, hasura_detail, ash, ash_detail),
@@ -557,11 +566,19 @@ defmodule ChurchAdmin.Parity.WriteParity do
     variables = variables_for.(probe_ctx)
 
     case post(ctx.hasura, probe.uid, document, variables, operation) do
-      %{"errors" => errors} ->
+      {:ok, %{"errors" => errors}} ->
         {hasura_error_kind(errors), Enum.map_join(errors, "; ", &hasura_error_text/1)}
 
-      %{"data" => _data} ->
-        {:accepted, ""}
+      {:ok, %{"data" => data}} when map_size(data) > 0 ->
+        if Enum.all?(data, fn {_field, value} -> is_nil(value) end),
+          do: {:ignored, "every root field returned null"},
+          else: {:accepted, ""}
+
+      {:ok, body} ->
+        {:harness_error, "unexpected body #{inspect(body)}"}
+
+      {:transport_error, message} ->
+        {:harness_error, "transport " <> message}
     end
   end
 
@@ -604,7 +621,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
   defp first_line(message),
     do: message |> String.split("\n", trim: true) |> Enum.take(3) |> Enum.join(" ")
 
-  defp delta(twin, keys, columns, since) do
+  defp delta(twin, keys, columns, {since, until}) do
     changes =
       with_connection(twin, "church_admin", fn conn ->
         %{rows: rows} =
@@ -617,12 +634,14 @@ defmodule ChurchAdmin.Parity.WriteParity do
         Enum.map(rows, fn [table, op, old, new] -> %{table: table, op: op, old: old, new: new} end)
       end)
 
-    changes |> WriteDelta.net(keys) |> WriteDelta.normalize(since: since, columns: columns)
+    changes
+    |> WriteDelta.net(keys)
+    |> WriteDelta.normalize(since: since, until: until, columns: columns)
   end
 
   defp hasura!(hasura, uid, document) do
     case post(hasura, uid, document) do
-      %{"data" => %{"rows" => rows}} -> rows
+      {:ok, %{"data" => %{"rows" => rows}}} -> rows
       body -> raise "Hasura failed for #{uid}: #{inspect(body)}"
     end
   end
@@ -651,8 +670,9 @@ defmodule ChurchAdmin.Parity.WriteParity do
            receive_timeout: 120_000,
            retry: false
          ) do
-      {:ok, response} -> response.body
-      {:error, error} -> %{"errors" => [%{"message" => Exception.message(error)}]}
+      {:ok, %{status: 200, body: body}} -> {:ok, body}
+      {:ok, response} -> {:transport_error, "HTTP #{response.status}: #{inspect(response.body)}"}
+      {:error, error} -> {:transport_error, Exception.message(error)}
     end
   end
 
