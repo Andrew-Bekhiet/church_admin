@@ -61,7 +61,8 @@ keep_snapshot_template() {
 }
 
 twins_identity() {
-  echo "snapshot $(shasum -a 256 <"$1" | cut -d ' ' -f 1)"
+  checksum="$(shasum -a 256 <"$1")" || return 1
+  echo "snapshot ${checksum%% *}"
   echo "master $MASTER_REF"
   echo "checkout $(git -C "$app_dir" rev-parse HEAD 2>/dev/null || echo unknown)"
 }
