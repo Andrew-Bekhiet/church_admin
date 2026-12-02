@@ -8,18 +8,22 @@ export function assertValidKhenEtfiRef(ref: string): string {
   return ref;
 }
 
+export const SERVICE_COHORT_REF_PREFIX = "svc:";
+export const GROUP_COHORT_REF_PREFIX = "grp:";
+export const CLASS_COHORT_REF_PREFIX = "cls:";
+
 export function personRef(personId: string): string {
   return assertValidKhenEtfiRef(personId);
 }
 
 export function serviceCohortRef(serviceId: string): string {
-  return assertValidKhenEtfiRef(`svc:${serviceId}`);
+  return assertValidKhenEtfiRef(`${SERVICE_COHORT_REF_PREFIX}${serviceId}`);
 }
 
 export function groupCohortRef(groupId: string): string {
-  return assertValidKhenEtfiRef(`grp:${groupId}`);
+  return assertValidKhenEtfiRef(`${GROUP_COHORT_REF_PREFIX}${groupId}`);
 }
 
 export function classCohortRef(classId: string): string {
-  return assertValidKhenEtfiRef(`cls:${classId}`);
+  return assertValidKhenEtfiRef(`${CLASS_COHORT_REF_PREFIX}${classId}`);
 }
