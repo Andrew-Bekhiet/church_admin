@@ -7,7 +7,8 @@ defmodule ChurchAdmin.Accounts.Actions.RegisterFirebaseInstallation do
   later session. A later session of another user holds the one-owner index,
   so the claim rolls back and answers false. It is tried twice, because a
   concurrent claim from an older session can hold the index while this one
-  inserts and has committed by the second try.
+  inserts and has committed by the second try. Any other failure, returned
+  or raised, is logged and answered `push/installation-registration-failed`.
   """
 
   use Ash.Resource.Actions.Implementation
@@ -46,6 +47,8 @@ defmodule ChurchAdmin.Accounts.Actions.RegisterFirebaseInstallation do
       {:ok, false} -> try_claim(claim)
       outcome -> outcome
     end
+  rescue
+    error -> {:error, error}
   end
 
   defp answer({:ok, true}, _uid), do: {:ok, true}

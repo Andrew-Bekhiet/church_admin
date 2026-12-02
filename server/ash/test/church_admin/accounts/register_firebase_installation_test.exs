@@ -6,6 +6,7 @@ defmodule ChurchAdmin.Accounts.RegisterFirebaseInstallationTest do
 
   alias ChurchAdmin.Accounts.DeviceToken
   alias ChurchAdmin.Auth.Principal
+  alias ChurchAdmin.Authz.Actor
 
   @earlier_session ~U[2026-11-20 10:00:00Z]
   @middle_session ~U[2026-11-20 11:00:00Z]
@@ -194,5 +195,29 @@ defmodule ChurchAdmin.Accounts.RegisterFirebaseInstallationTest do
 
     assert [_] = Ash.read!(DeviceToken, actor: actor_for(owner), page: false)
     assert [] = Ash.read!(DeviceToken, actor: actor_for(other), page: false)
+  end
+
+  test "a write the database refuses is reported as a failed registration, not as a lost claim" do
+    uid_without_user = Ash.UUIDv7.generate()
+
+    actor = %Actor{
+      uid: uid_without_user,
+      approved?: true,
+      principal: %Principal{
+        auth_id: "firebase-#{uid_without_user}",
+        uid: uid_without_user,
+        claims: %{"auth_time" => DateTime.to_unix(@later_session)}
+      }
+    }
+
+    log =
+      capture_log(fn ->
+        assert {:error, error} =
+                 Accounts.register_firebase_installation(new_push_token(), actor: actor)
+
+        assert codes(error) == ["push/installation-registration-failed"]
+      end)
+
+    assert log =~ "Could not register Firebase installation"
   end
 end
