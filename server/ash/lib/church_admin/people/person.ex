@@ -461,7 +461,7 @@ defmodule ChurchAdmin.People.Person do
     max :last_kodas_day, :kodases, :day_id, public?: true
     first :last_kodas_day_user_name, [:latest_kodas, :user], :name, public?: true
     max :last_attended_at, :attendance_records, :datetime, public?: true
-    max :last_visit_at, :visits, :time, public?: true
+    max :last_visit_at, :visits, :time, filter: expr(not is_father_visit), public?: true
     first :last_visit_at_user_name, [:latest_visit, :user], :name, public?: true
 
     first :main_phone, :contacts, :phone, filter: expr(is_main_phone), public?: true

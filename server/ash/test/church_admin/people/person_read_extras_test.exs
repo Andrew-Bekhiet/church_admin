@@ -74,6 +74,21 @@ defmodule ChurchAdmin.People.PersonReadExtrasTest do
                ActivityWorld.at(200)
     end
 
+    test "a father visit is not the person's last visit, as in master's latest visits", %{
+      world: world
+    } do
+      Ash.Seed.seed!(Visit, %{
+        table: "persons",
+        record_id: world.records.m1.id,
+        time: ActivityWorld.at(900),
+        is_father_visit: true,
+        recorded_by: world.recorded_by
+      })
+
+      assert read_person!(world.records.m1, :last_visit_at).last_visit_at ==
+               ActivityWorld.at(200)
+    end
+
     test "the person's histories and latest rows load by their domain names", %{world: world} do
       loaded =
         read_person!(world.records.m1, [
