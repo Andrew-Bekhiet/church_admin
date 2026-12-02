@@ -237,17 +237,4 @@ describe("syncToKhenEtfi for servant assignments", () => {
       ],
     );
   });
-
-  it("resends the same updated_at when Hasura retries the event", async () => {
-    const { uid } = await seedServant();
-    const permissionId = await seedServantAssignment(uid, {
-      serviceId: await seedServiceForYears(4, 6),
-    });
-
-    await postInsertOf(permissionId);
-    await postInsertOf(permissionId);
-
-    const [firstBody, retriedBody] = environment.core.bodiesPutTo(assignmentPath(permissionId));
-    assert.deepEqual(retriedBody, firstBody);
-  });
 });

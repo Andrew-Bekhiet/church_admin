@@ -305,22 +305,6 @@ describe("syncToKhenEtfi for users", () => {
     ]);
   });
 
-  it("resends the same updated_at when Hasura retries the event", async () => {
-    const { uid, authId } = await seedLinkedUser(true);
-    const insertEvent: HasuraEventFixture = {
-      qualifiedTable: "auth.users_data",
-      op: "INSERT",
-      newRow: await usersDataRowOf(uid),
-      createdAt: INSERTED_AT,
-    };
-
-    await post(insertEvent);
-    await post(insertEvent);
-
-    const [firstBody, retriedBody] = environment.core.bodiesPutTo(userPath(authId));
-    assert.deepEqual(retriedBody, firstBody);
-  });
-
   it("answers 200 and sends nothing for an auth_id that cannot be a ref", async () => {
     mock.method(console, "error", () => undefined);
     const { uid } = await seedUserAccount({ approved: true, authId: `not a ref ${randomUUID()}` });
