@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  cohortOfRef,
+  cohortIdOfRef,
   currentMembershipPayload,
   idsWhoseClassMembershipToResend,
   membershipOfRef,
@@ -68,10 +68,10 @@ describe("idsWhoseClassMembershipToResend", () => {
   });
 });
 
-describe("cohortOfRef and membershipOfRef", () => {
+describe("cohortIdOfRef and membershipOfRef", () => {
   it("reads the cohort back from each kind of cohort ref", () => {
     assert.deepEqual(
-      ["svc", "grp", "cls"].map((prefix) => cohortOfRef(`${prefix}:${SERVICE_ID}`)),
+      ["svc", "grp", "cls"].map((prefix) => cohortIdOfRef(`${prefix}:${SERVICE_ID}`)),
       [
         { kind: "service", id: SERVICE_ID },
         { kind: "group", id: SERVICE_ID },
@@ -88,7 +88,7 @@ describe("cohortOfRef and membershipOfRef", () => {
   });
 
   it("reads nothing from a ref of another kind", () => {
-    assert.equal(cohortOfRef(PERSON_ID), null);
+    assert.equal(cohortIdOfRef(PERSON_ID), null);
     assert.equal(membershipOfRef(`s:${SERVICE_ID}`), null);
     assert.equal(membershipOfRef(`m:area:${SERVICE_ID}:${PERSON_ID}`), null);
   });
