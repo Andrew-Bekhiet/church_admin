@@ -43,6 +43,8 @@ defmodule ChurchAdmin.Parity.WriteParity do
     store: "stores"
   }
 
+  @soft_deletable_targets Map.put(@flagged_roots, :overridden_family, "families")
+
   @usage_exit_code 64
 
   @capture_sql [
@@ -408,8 +410,25 @@ defmodule ChurchAdmin.Parity.WriteParity do
           [{"in_scope", List.first(editable)}, {"out_of_scope", out_of_scope}]
       end
 
-    Enum.reject(scoped, fn {_scope, target} -> is_nil(target) end)
+    scoped
+    |> Enum.reject(fn {_scope, target} -> is_nil(target) end)
+    |> Enum.map(&label_soft_deleted_target(&1, kind))
   end
+
+  defp label_soft_deleted_target({"out_of_scope", target} = scoped, kind) do
+    with {:ok, table} <- Map.fetch(@soft_deletable_targets, kind),
+         %{rows: [[true]]} <-
+           ChurchAdmin.Repo.query!(
+             "select deleted_at is not null from public.#{table} where id = $1::text::uuid",
+             [target]
+           ) do
+      {"out_of_scope_soft_deleted", target}
+    else
+      _live_or_not_soft_deletable -> scoped
+    end
+  end
+
+  defp label_soft_deleted_target(scoped, _kind), do: scoped
 
   defp all_ids(root) do
     table = if String.contains?(root, "."), do: root, else: "public.#{root}"
