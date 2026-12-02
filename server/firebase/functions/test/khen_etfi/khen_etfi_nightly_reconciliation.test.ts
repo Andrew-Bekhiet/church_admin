@@ -79,7 +79,7 @@ describe("runNightlyKhenEtfiReconciliation", () => {
     const reconciledUserRefs = pages.filter((page) => page.kind === "user")
       .flatMap((page) => page.items.map((item) => item.ref));
     assert.ok(reconciledUserRefs.includes(church.servant.authId));
-    assert.ok(church.automatedAuthIds.every((authId) => !reconciledUserRefs.includes(authId)));
+    assert.ok([church.khenEtfiBotAuthId, church.maintenanceBotAuthId].every((authId) => !reconciledUserRefs.includes(authId)));
     for (const run of runs) {
       assert.ok(run.every((page) => page.kind === run[0].kind));
       assert.deepEqual(run.map((page) => page.last_page), run.map((_, index) => index === run.length - 1));
