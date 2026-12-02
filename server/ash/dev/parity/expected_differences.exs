@@ -133,23 +133,6 @@
   },
   %{
     rule: "read",
-    subject: "users",
-    kind: ["flag_differs", "field_missing_in_ash"],
-    reason:
-      "Catch-up port pending (lane accounts): automated accounts are read-only and userType is not served yet (decision 189).",
-    issue: "ENG-266"
-  },
-  %{
-    rule: "read",
-    subject: "meetings",
-    kind: "field_missing_in_ash",
-    key: "auto*",
-    reason:
-      "Catch-up port pending (lane fingerprint): the auto attendance and communion windows on meetings are not served yet.",
-    issue: "ENG-266"
-  },
-  %{
-    rule: "read",
     subject: "persons",
     kind: "field_missing_in_ash",
     key: "nationalId",
