@@ -3,18 +3,26 @@ import { after, afterEach, before, beforeEach, describe, it, mock } from "node:t
 import {
   ensureStudyYearsAndPersonTypesExist,
   runSql,
-  seedClass,
   seedGroup,
   seedServiceForYears,
-  softDeleteRow,
   tableRowOf,
 } from "../support/local_hasura";
+import { addPersonToGroup, addPersonToService, rowWhere, seedPersonInFamily } from "../support/khen_etfi_seeds";
 import {
-  addPersonToGroup,
-  addPersonToService,
-  rowWhere,
-  seedPersonInFamily,
-} from "../support/khen_etfi_seeds";
+  ADDED_AT,
+  ADDED_UPDATED_AT,
+  CHANGED_AT,
+  CHANGED_UPDATED_AT,
+  addToServiceAndPost,
+  assignmentPathsReceivedBy,
+  changeRowAndPost,
+  deletedMembershipOf,
+  membershipOf,
+  membershipPath,
+  personsServicesRowOf,
+  post,
+  seedServiceWithYearClasses,
+} from "../support/khen_etfi_membership_events";
 import {
   HasuraEventFixture,
   KhenEtfiTestEnvironment,
@@ -23,24 +31,7 @@ import {
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
 
-const ADDED_AT = "2026-11-21T09:00:00.123456";
-const CHANGED_AT = "2026-11-22T10:30:00.654321";
-const ADDED_UPDATED_AT = "2026-11-21T09:00:00.123Z";
-const CHANGED_UPDATED_AT = "2026-11-22T10:30:00.654Z";
-
-function membershipPath(cohortRef: string, personId: string): string {
-  return `/v1/integration/assignments/m:${cohortRef}:${personId}`;
-}
-
-function membershipOf(cohortRef: string, personId: string, updatedAt: string) {
-  return { kind: "membership", person_ref: personId, cohort_ref: cohortRef, updated_at: updatedAt };
-}
-
-function deletedMembershipOf(cohortRef: string, personId: string, updatedAt: string) {
-  return { ...membershipOf(cohortRef, personId, updatedAt), deleted: true };
-}
-
-describe("syncToKhenEtfi for memberships", () => {
+describe("syncToKhenEtfi for service, group and a person's class memberships", () => {
   let environment: KhenEtfiTestEnvironment;
 
   before(async () => {
@@ -55,56 +46,6 @@ describe("syncToKhenEtfi for memberships", () => {
   });
 
   afterEach(() => mock.restoreAll());
-
-  function post(fixture: HasuraEventFixture): Promise<number> {
-    return postToSyncToKhenEtfi(hasuraEventOf(fixture));
-  }
-
-  function assignmentPaths(): string[] {
-    return environment.core.received
-      .map((request) => request.path)
-      .filter((path) => path.startsWith("/v1/integration/assignments/"));
-  }
-
-  function personsServicesRowOf(personId: string, serviceId: string) {
-    return rowWhere(
-      "public.persons_services",
-      `person_id = '${personId}' and service_id = '${serviceId}'`,
-    );
-  }
-
-  async function addToServiceAndPost(personId: string, serviceId: string): Promise<void> {
-    await addPersonToService(personId, serviceId);
-    await post({
-      qualifiedTable: "public.persons_services",
-      op: "INSERT",
-      newRow: await personsServicesRowOf(personId, serviceId),
-      createdAt: ADDED_AT,
-    });
-  }
-
-  async function seedServiceWithYearClasses() {
-    const serviceId = await seedServiceForYears(4, 6);
-
-    return {
-      serviceId,
-      fourthYearClassId: await seedClass(serviceId, 4, 4),
-      fifthYearClassId: await seedClass(serviceId, 5, 5),
-    };
-  }
-
-  async function changePersonAndPost(personId: string, set: string): Promise<number> {
-    const rowBefore = await tableRowOf("public.persons", personId);
-    await runSql(`update public.persons set ${set} where id = '${personId}';`);
-
-    return post({
-      qualifiedTable: "public.persons",
-      op: "UPDATE",
-      oldRow: rowBefore,
-      newRow: await tableRowOf("public.persons", personId),
-      createdAt: CHANGED_AT,
-    });
-  }
 
   it("sends a person added to a service with the class of his year in it", async () => {
     const { serviceId, fourthYearClassId, fifthYearClassId } = await seedServiceWithYearClasses();
@@ -181,9 +122,9 @@ describe("syncToKhenEtfi for memberships", () => {
     });
     environment.core.received.length = 0;
 
-    await changePersonAndPost(personId, "study_year_id = 5");
+    await changeRowAndPost("public.persons", personId, "study_year_id = 5");
 
-    assert.deepEqual(assignmentPaths().sort(), [
+    assert.deepEqual(assignmentPathsReceivedBy(environment.core).sort(), [
       membershipPath(`cls:${fifthYearClassId}`, personId),
       membershipPath(`cls:${fourthYearClassId}`, personId),
     ].sort());
@@ -203,85 +144,91 @@ describe("syncToKhenEtfi for memberships", () => {
     await addToServiceAndPost(personId, serviceId);
     environment.core.received.length = 0;
 
-    await changePersonAndPost(personId, "deleted_at = now()");
+    await changeRowAndPost("public.persons", personId, "deleted_at = now()");
 
-    assert.deepEqual(assignmentPaths(), [membershipPath(`cls:${fourthYearClassId}`, personId)]);
+    assert.deepEqual(assignmentPathsReceivedBy(environment.core), [membershipPath(`cls:${fourthYearClassId}`, personId)]);
     assert.deepEqual(
       environment.core.bodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
       [deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT)],
     );
   });
 
-  it("moves memberships to the people of a class's new year range", async () => {
-    const serviceId = await seedServiceForYears(4, 6);
-    const classId = await seedClass(serviceId, 4, 4);
-    const fourthYearPersonId = await seedPersonInFamily({ studyYear: 4 });
-    const fifthYearPersonId = await seedPersonInFamily({ studyYear: 5 });
-    await addToServiceAndPost(fourthYearPersonId, serviceId);
-    await addToServiceAndPost(fifthYearPersonId, serviceId);
-    const classBefore = await tableRowOf("public.classes", classId);
+  it("deletes the class memberships of a hard-deleted person", async () => {
+    const { serviceId, fourthYearClassId } = await seedServiceWithYearClasses();
+    const personId = await seedPersonInFamily({ studyYear: 4 });
+    await addToServiceAndPost(personId, serviceId);
+    const personRow = await tableRowOf("public.persons", personId);
+    environment.core.received.length = 0;
+
+    await runSql(`delete from public.persons where id = '${personId}';`);
+    await post({
+      qualifiedTable: "public.persons",
+      op: "DELETE",
+      oldRow: personRow,
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(
+      environment.core.bodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
+      [deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT)],
+    );
+  });
+
+  it("moves a service membership whose row changes service", async () => {
+    const firstServiceId = await seedServiceForYears(4, 6);
+    const secondServiceId = await seedServiceForYears(4, 6);
+    const personId = await seedPersonInFamily({ studyYear: 4 });
+    await addToServiceAndPost(personId, firstServiceId);
+    const rowBefore = await personsServicesRowOf(personId, firstServiceId);
     environment.core.received.length = 0;
 
     await runSql(
-      `update public.classes set service_study_year = 5, service_study_year_to = 5 where id = '${classId}';`,
+      `update public.persons_services set service_id = '${secondServiceId}' where rel_id = '${rowBefore.rel_id}';`,
     );
     await post({
-      qualifiedTable: "public.classes",
+      qualifiedTable: "public.persons_services",
       op: "UPDATE",
-      oldRow: classBefore,
-      newRow: await tableRowOf("public.classes", classId),
+      oldRow: rowBefore,
+      newRow: await personsServicesRowOf(personId, secondServiceId),
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${classId}`, fourthYearPersonId)),
-      [deletedMembershipOf(`cls:${classId}`, fourthYearPersonId, CHANGED_UPDATED_AT)],
-    );
-    assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${classId}`, fifthYearPersonId)),
-      [membershipOf(`cls:${classId}`, fifthYearPersonId, CHANGED_UPDATED_AT)],
-    );
-  });
-
-  it("deletes the memberships of a soft-deleted class", async () => {
-    const serviceId = await seedServiceForYears(4, 6);
-    const classId = await seedClass(serviceId, 4, 4);
-    const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, serviceId);
-    const classBefore = await tableRowOf("public.classes", classId);
-    environment.core.received.length = 0;
-
-    await softDeleteRow("public.classes", classId);
-    await post({
-      qualifiedTable: "public.classes",
-      op: "UPDATE",
-      oldRow: classBefore,
-      newRow: await tableRowOf("public.classes", classId),
-      createdAt: CHANGED_AT,
-    });
-
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`cls:${classId}`, personId)), [
-      deletedMembershipOf(`cls:${classId}`, personId, CHANGED_UPDATED_AT),
+    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`svc:${firstServiceId}`, personId)), [
+      deletedMembershipOf(`svc:${firstServiceId}`, personId, CHANGED_UPDATED_AT),
+    ]);
+    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`svc:${secondServiceId}`, personId)), [
+      membershipOf(`svc:${secondServiceId}`, personId, CHANGED_UPDATED_AT),
     ]);
   });
 
-  it("sends no membership when only a class's name changes", async () => {
+  it("moves a group membership whose row changes group", async () => {
     const serviceId = await seedServiceForYears(4, 6);
-    const classId = await seedClass(serviceId, 4, 4);
-    await addToServiceAndPost(await seedPersonInFamily({ studyYear: 4 }), serviceId);
-    const classBefore = await tableRowOf("public.classes", classId);
+    const firstGroupId = await seedGroup(serviceId);
+    const secondGroupId = await seedGroup(serviceId);
+    const personId = await seedPersonInFamily({ studyYear: 4 });
+    await addPersonToService(personId, serviceId);
+    await addPersonToGroup(personId, firstGroupId);
+    const rowBefore = await rowWhere("public.persons_groups", `person_id = '${personId}'`);
+    await post({ qualifiedTable: "public.persons_groups", op: "INSERT", newRow: rowBefore, createdAt: ADDED_AT });
     environment.core.received.length = 0;
 
-    await runSql(`update public.classes set name = 'renamed' where id = '${classId}';`);
+    await runSql(
+      `update public.persons_groups set group_id = '${secondGroupId}' where rel_id = '${rowBefore.rel_id}';`,
+    );
     await post({
-      qualifiedTable: "public.classes",
+      qualifiedTable: "public.persons_groups",
       op: "UPDATE",
-      oldRow: classBefore,
-      newRow: await tableRowOf("public.classes", classId),
+      oldRow: rowBefore,
+      newRow: await rowWhere("public.persons_groups", `person_id = '${personId}'`),
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(assignmentPaths(), []);
+    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`grp:${firstGroupId}`, personId)), [
+      deletedMembershipOf(`grp:${firstGroupId}`, personId, CHANGED_UPDATED_AT),
+    ]);
+    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`grp:${secondGroupId}`, personId)), [
+      membershipOf(`grp:${secondGroupId}`, personId, CHANGED_UPDATED_AT),
+    ]);
   });
 
   it("resends a lost class membership's deletion with the same updated_at when Hasura retries", async () => {
