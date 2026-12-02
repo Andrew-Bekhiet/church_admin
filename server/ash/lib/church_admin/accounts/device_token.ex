@@ -14,7 +14,6 @@ defmodule ChurchAdmin.Accounts.DeviceToken do
     type :device_token
 
     mutations do
-      create :register_fcm_token, :register_fcm_token
       action :register_firebase_installation, :register_firebase_installation
     end
   end
@@ -36,16 +35,6 @@ defmodule ChurchAdmin.Accounts.DeviceToken do
 
   actions do
     defaults [:read, :destroy]
-
-    create :register_fcm_token do
-      description "Remembers the device token for the acting user; registering it again returns the stored row."
-      accept [:token]
-      upsert? true
-      upsert_condition expr(false)
-      return_skipped_upsert? true
-
-      change set_attribute(:uid, actor(:uid))
-    end
 
     create :claim_firebase_installation do
       description "Records the installation ID as the user's, unless the user's row for it came from a later session."
@@ -85,11 +74,6 @@ defmodule ChurchAdmin.Accounts.DeviceToken do
 
     policy action(:register_firebase_installation) do
       authorize_if Approved
-    end
-
-    policy action(:register_fcm_token) do
-      forbid_if expr(is_nil(^actor(:uid)))
-      authorize_if expr(uid == ^actor(:uid))
     end
   end
 

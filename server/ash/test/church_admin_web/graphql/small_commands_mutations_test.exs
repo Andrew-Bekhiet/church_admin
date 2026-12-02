@@ -163,28 +163,6 @@ defmodule ChurchAdminWeb.Graphql.SmallCommandsMutationsTest do
     end
   end
 
-  describe "registerFcmToken" do
-    @document """
-    mutation($input: RegisterFcmTokenInput!) {
-      registerFcmToken(input: $input) { result { uid token createdAt } }
-    }
-    """
-
-    test "stores the token for the signed-in user, idempotently", %{conn: conn, world: world} do
-      user = world.users.unapproved
-      variables = %{"input" => %{"token" => "device-1"}}
-
-      assert %{"data" => %{"registerFcmToken" => %{"result" => first}}} =
-               run(conn, @document, user, variables)
-
-      assert %{"data" => %{"registerFcmToken" => %{"result" => ^first}}} =
-               run(conn, @document, user, variables)
-
-      assert %{"uid" => uid, "token" => "device-1"} = first
-      assert uid == user.uid
-    end
-  end
-
   describe "overrideDataCheck and clearDataCheckOverride" do
     @override """
     mutation($input: OverrideDataCheckInput!) {

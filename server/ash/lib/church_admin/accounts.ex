@@ -3,8 +3,6 @@ defmodule ChurchAdmin.Accounts do
 
   resources do
     resource ChurchAdmin.Accounts.DeviceToken do
-      define :register_fcm_token, action: :register_fcm_token, args: [:token]
-
       define :register_firebase_installation,
         action: :register_firebase_installation,
         args: [:installation_id]
