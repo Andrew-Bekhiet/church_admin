@@ -1,0 +1,70 @@
+import { z } from "zod";
+import { KhenEtfiCohortId, cohortRefOf } from "./khen_etfi_membership";
+import { KhenEtfiGender, khenEtfiGenderOf } from "./khen_etfi_person";
+import { personRef } from "./khen_etfi_ref";
+import { khenEtfiStudyYearOf } from "./khen_etfi_study_year";
+
+export type KhenEtfiServantPermission = "view" | "set_rule" | "follow_servants";
+
+export interface ServantAssignmentRecord {
+  servantPersonId: string | null;
+  cohort: (KhenEtfiCohortId & { kind: "service" | "group" }) | null;
+  serviceGender: boolean | null;
+  serviceStudyYear: number | null;
+  allowEdit: boolean;
+  adminOnUsers: boolean;
+}
+
+export interface KhenEtfiServantAssignmentPayload {
+  kind: "servant";
+  person_ref: string;
+  cohort_ref: string;
+  scope: { gender: KhenEtfiGender | null; study_year: number | null };
+  permissions: KhenEtfiServantPermission[];
+  deleted?: true;
+}
+
+const servantAssignmentSentBefore = z.object({
+  kind: z.literal("servant"),
+  person_ref: z.string(),
+  cohort_ref: z.string(),
+  scope: z.object({
+    gender: z.enum(["male", "female"]).nullable(),
+    study_year: z.number().nullable(),
+  }),
+  permissions: z.array(z.enum(["view", "set_rule", "follow_servants"])),
+});
+
+export function currentServantAssignmentPayload(
+  assignment: ServantAssignmentRecord | null,
+  sentBefore: unknown | null,
+): KhenEtfiServantAssignmentPayload | null {
+  if (assignment?.servantPersonId && assignment.cohort) {
+    return {
+      kind: "servant",
+      person_ref: personRef(assignment.servantPersonId),
+      cohort_ref: cohortRefOf(assignment.cohort),
+      scope: assignment.cohort.kind === "service"
+        ? {
+          gender: khenEtfiGenderOf(assignment.serviceGender),
+          study_year: khenEtfiStudyYearOf(assignment.serviceStudyYear),
+        }
+        : { gender: null, study_year: null },
+      permissions: permissionsOf(assignment),
+    };
+  }
+
+  if (sentBefore === null) return null;
+
+  return { ...servantAssignmentSentBefore.parse(sentBefore), deleted: true };
+}
+
+function permissionsOf(
+  { allowEdit, adminOnUsers }: ServantAssignmentRecord,
+): KhenEtfiServantPermission[] {
+  return [
+    "view",
+    ...(allowEdit ? ["set_rule" as const] : []),
+    ...(adminOnUsers ? ["follow_servants" as const] : []),
+  ];
+}

@@ -1,0 +1,94 @@
+import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { ServantAssignmentRecord } from "../domain/khen_etfi_servant_assignment";
+
+interface AdminOnRow {
+  adminOnService: string | null;
+  serviceGender: boolean | null;
+  serviceStudyYear: number | null;
+  serviceAllowEdit: boolean | null;
+  serviceAdminOnUsers: boolean | null;
+  adminOnGroup: string | null;
+  groupAllowEdit: boolean | null;
+  groupAdminOnUsers: boolean | null;
+  user: { person: { id: string } | null };
+}
+
+export async function loadServantAssignment(
+  permissionId: string,
+): Promise<ServantAssignmentRecord | null> {
+  const data = dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        query khenEtfiServantAssignment($permissionId: uuid!) {
+          authUsersAdminOnByPk(permissionId: $permissionId) {
+            adminOnService
+            serviceGender
+            serviceStudyYear
+            serviceAllowEdit
+            serviceAdminOnUsers
+            adminOnGroup
+            groupAllowEdit
+            groupAdminOnUsers
+            user {
+              person {
+                id
+              }
+            }
+          }
+        }
+      `,
+      variables: { permissionId },
+      operationName: "khenEtfiServantAssignment",
+    }),
+  );
+  const row: AdminOnRow | null = data["authUsersAdminOnByPk"];
+
+  return row && servantAssignmentOf(row);
+}
+
+function servantAssignmentOf(row: AdminOnRow): ServantAssignmentRecord {
+  const common = {
+    servantPersonId: row.user.person?.id ?? null,
+    serviceGender: row.serviceGender,
+    serviceStudyYear: row.serviceStudyYear,
+  };
+
+  if (row.adminOnService !== null) {
+    return {
+      ...common,
+      cohort: { kind: "service", id: row.adminOnService },
+      allowEdit: row.serviceAllowEdit ?? false,
+      adminOnUsers: row.serviceAdminOnUsers ?? false,
+    };
+  }
+
+  if (row.adminOnGroup !== null) {
+    return {
+      ...common,
+      cohort: { kind: "group", id: row.adminOnGroup },
+      allowEdit: row.groupAllowEdit ?? false,
+      adminOnUsers: row.groupAdminOnUsers ?? false,
+    };
+  }
+
+  return { ...common, cohort: null, allowEdit: false, adminOnUsers: false };
+}
+
+export async function servantAssignmentIdsOfUser(uid: string): Promise<string[]> {
+  const data = dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        query khenEtfiServantAssignmentIdsOfUser($uid: uuid!) {
+          authUsersAdminOn(where: { uid: { _eq: $uid } }, orderBy: { permissionId: ASC }) {
+            permissionId
+          }
+        }
+      `,
+      variables: { uid },
+      operationName: "khenEtfiServantAssignmentIdsOfUser",
+    }),
+  );
+
+  return (data["authUsersAdminOn"] as { permissionId: string }[])
+    .map((row) => row.permissionId);
+}

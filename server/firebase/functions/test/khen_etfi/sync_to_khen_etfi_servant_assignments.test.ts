@@ -1,0 +1,222 @@
+import assert from "node:assert/strict";
+import { after, before, beforeEach, describe, it } from "node:test";
+import {
+  ensureStudyYearsAndPersonTypesExist,
+  runSql,
+  seedGroup,
+  seedServiceForYears,
+  tableRowOf,
+} from "../support/local_hasura";
+import {
+  linkPersonToUser,
+  reassignServantAssignment,
+  rowWhere,
+  seedArea,
+  seedPersonInFamily,
+  seedServantAssignment,
+  seedUserAccount,
+} from "../support/khen_etfi_seeds";
+import {
+  HasuraEventFixture,
+  KhenEtfiTestEnvironment,
+  hasuraEventOf,
+  postToSyncToKhenEtfi,
+  startKhenEtfiTestEnvironment,
+} from "../support/khen_etfi_webhook";
+
+const ASSIGNED_AT = "2026-11-21T09:00:00.123456";
+const CHANGED_AT = "2026-11-22T10:30:00.654321";
+const ASSIGNED_UPDATED_AT = "2026-11-21T09:00:00.123Z";
+const CHANGED_UPDATED_AT = "2026-11-22T10:30:00.654Z";
+
+function assignmentPath(permissionId: string): string {
+  return `/v1/integration/assignments/s:${permissionId}`;
+}
+
+function adminOnRowOf(permissionId: string): Promise<Record<string, unknown>> {
+  return rowWhere("auth.users_admin_on", `permission_id = '${permissionId}'`);
+}
+
+describe("syncToKhenEtfi for servant assignments", () => {
+  let environment: KhenEtfiTestEnvironment;
+
+  before(async () => {
+    environment = await startKhenEtfiTestEnvironment();
+    await ensureStudyYearsAndPersonTypesExist();
+  });
+
+  after(() => environment.restore());
+
+  beforeEach(() => {
+    environment.core.received.length = 0;
+  });
+
+  function post(fixture: HasuraEventFixture): Promise<number> {
+    return postToSyncToKhenEtfi(hasuraEventOf(fixture));
+  }
+
+  async function seedServant() {
+    const { uid } = await seedUserAccount({ approved: true });
+    const personId = await seedPersonInFamily();
+    await linkPersonToUser(personId, uid);
+
+    return { uid, personId };
+  }
+
+  async function postInsertOf(permissionId: string): Promise<number> {
+    return post({
+      qualifiedTable: "auth.users_admin_on",
+      op: "INSERT",
+      newRow: await adminOnRowOf(permissionId),
+      createdAt: ASSIGNED_AT,
+    });
+  }
+
+  it("sends a service servant limited to his gender and year who may edit and manage servants", async () => {
+    const { uid, personId } = await seedServant();
+    const serviceId = await seedServiceForYears(4, 6);
+    const permissionId = await seedServantAssignment(
+      uid,
+      { serviceId, serviceGender: true, serviceStudyYear: 5 },
+      { allowEdit: true, adminOnUsers: true },
+    );
+
+    assert.equal(await postInsertOf(permissionId), 200);
+
+    assert.deepEqual(environment.core.bodiesPutTo(assignmentPath(permissionId)), [{
+      kind: "servant",
+      person_ref: personId,
+      cohort_ref: `svc:${serviceId}`,
+      scope: { gender: "male", study_year: 5 },
+      permissions: ["view", "set_rule", "follow_servants"],
+      updated_at: ASSIGNED_UPDATED_AT,
+    }]);
+  });
+
+  it("sends a group servant who may only view, for every gender and year", async () => {
+    const { uid, personId } = await seedServant();
+    const groupId = await seedGroup(await seedServiceForYears(4, 6));
+    const permissionId = await seedServantAssignment(uid, { groupId });
+
+    await postInsertOf(permissionId);
+
+    assert.deepEqual(environment.core.bodiesPutTo(assignmentPath(permissionId)), [{
+      kind: "servant",
+      person_ref: personId,
+      cohort_ref: `grp:${groupId}`,
+      scope: { gender: null, study_year: null },
+      permissions: ["view"],
+      updated_at: ASSIGNED_UPDATED_AT,
+    }]);
+  });
+
+  it("never sends an area servant", async () => {
+    const { uid } = await seedServant();
+    const permissionId = await seedServantAssignment(uid, { areaId: await seedArea() });
+
+    await postInsertOf(permissionId);
+
+    assert.deepEqual(environment.core.received, []);
+  });
+
+  it("deletes an assignment that moves from a service to an area", async () => {
+    const { uid, personId } = await seedServant();
+    const serviceId = await seedServiceForYears(4, 6);
+    const permissionId = await seedServantAssignment(uid, { serviceId });
+    await postInsertOf(permissionId);
+    const rowBefore = await adminOnRowOf(permissionId);
+
+    await reassignServantAssignment(permissionId, { areaId: await seedArea() });
+    await post({
+      qualifiedTable: "auth.users_admin_on",
+      op: "UPDATE",
+      oldRow: rowBefore,
+      newRow: await adminOnRowOf(permissionId),
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(environment.core.bodiesPutTo(assignmentPath(permissionId))[1], {
+      kind: "servant",
+      person_ref: personId,
+      cohort_ref: `svc:${serviceId}`,
+      scope: { gender: null, study_year: null },
+      permissions: ["view"],
+      deleted: true,
+      updated_at: CHANGED_UPDATED_AT,
+    });
+  });
+
+  it("deletes a removed assignment with a newer updated_at", async () => {
+    const { uid } = await seedServant();
+    const permissionId = await seedServantAssignment(uid, {
+      serviceId: await seedServiceForYears(4, 6),
+    });
+    await postInsertOf(permissionId);
+    const row = await adminOnRowOf(permissionId);
+
+    await runSql(`delete from auth.users_admin_on where permission_id = '${permissionId}';`);
+    await post({
+      qualifiedTable: "auth.users_admin_on",
+      op: "DELETE",
+      oldRow: row,
+      createdAt: CHANGED_AT,
+    });
+
+    const [sent, deleted] = environment.core.bodiesPutTo(assignmentPath(permissionId));
+    assert.deepEqual(deleted, { ...(sent as object), deleted: true, updated_at: CHANGED_UPDATED_AT });
+  });
+
+  it("sends a servant's assignments once his person is linked, and deletes them when unlinked", async () => {
+    const { uid } = await seedUserAccount({ approved: true });
+    const personId = await seedPersonInFamily();
+    const permissionId = await seedServantAssignment(uid, {
+      serviceId: await seedServiceForYears(4, 6),
+    });
+    await postInsertOf(permissionId);
+    const unlinkedPersonRow = await tableRowOf("public.persons", personId);
+
+    await linkPersonToUser(personId, uid);
+    const linkedPersonRow = await tableRowOf("public.persons", personId);
+    await post({
+      qualifiedTable: "public.persons",
+      op: "UPDATE",
+      oldRow: unlinkedPersonRow,
+      newRow: linkedPersonRow,
+      createdAt: ASSIGNED_AT,
+    });
+    await linkPersonToUser(personId, null);
+    await post({
+      qualifiedTable: "public.persons",
+      op: "UPDATE",
+      oldRow: linkedPersonRow,
+      newRow: await tableRowOf("public.persons", personId),
+      createdAt: CHANGED_AT,
+    });
+
+    const bodies = environment.core.bodiesPutTo(assignmentPath(permissionId)) as {
+      person_ref: string;
+      deleted?: boolean;
+      updated_at: string;
+    }[];
+    assert.deepEqual(
+      bodies.map(({ person_ref, deleted, updated_at }) => ({ person_ref, deleted, updated_at })),
+      [
+        { person_ref: personId, deleted: undefined, updated_at: ASSIGNED_UPDATED_AT },
+        { person_ref: personId, deleted: true, updated_at: CHANGED_UPDATED_AT },
+      ],
+    );
+  });
+
+  it("resends the same updated_at when Hasura retries the event", async () => {
+    const { uid } = await seedServant();
+    const permissionId = await seedServantAssignment(uid, {
+      serviceId: await seedServiceForYears(4, 6),
+    });
+
+    await postInsertOf(permissionId);
+    await postInsertOf(permissionId);
+
+    const [firstBody, retriedBody] = environment.core.bodiesPutTo(assignmentPath(permissionId));
+    assert.deepEqual(retriedBody, firstBody);
+  });
+});

@@ -129,3 +129,75 @@ export async function addPersonToGroup(personId: string, groupId: string): Promi
     `insert into public.persons_groups (person_id, group_id) values ('${personId}', '${groupId}');`,
   );
 }
+
+export async function seedArea(): Promise<string> {
+  const [[areaId]] = await runSql(
+    "insert into public.areas (name) values ('area') returning id;",
+  );
+
+  return areaId;
+}
+
+export type AdminOnFixture =
+  | { serviceId: string; serviceGender?: boolean | null; serviceStudyYear?: number | null }
+  | { groupId: string }
+  | { areaId: string };
+
+export interface ServantAssignmentFixture {
+  allowEdit?: boolean;
+  adminOnUsers?: boolean;
+}
+
+function adminOnColumnValuesOf(
+  adminOn: AdminOnFixture,
+  { allowEdit = false, adminOnUsers = false }: ServantAssignmentFixture,
+): Record<string, string> {
+  const sqlBoolean = (value: boolean | null | undefined) => (value == null ? "null" : String(value));
+  const isService = "serviceId" in adminOn;
+  const isGroup = "groupId" in adminOn;
+  const isArea = "areaId" in adminOn;
+  const scopedFlag = (applies: boolean, value: boolean) => (applies ? String(value) : "null");
+
+  return {
+    admin_on_service: isService ? `'${adminOn.serviceId}'` : "null",
+    service_gender: isService ? sqlBoolean(adminOn.serviceGender) : "null",
+    service_study_year: isService ? String(adminOn.serviceStudyYear ?? "null") : "null",
+    service_allow_edit: scopedFlag(isService, allowEdit),
+    service_admin_on_users: scopedFlag(isService, adminOnUsers),
+    admin_on_group: isGroup ? `'${adminOn.groupId}'` : "null",
+    group_allow_edit: scopedFlag(isGroup, allowEdit),
+    group_admin_on_users: scopedFlag(isGroup, adminOnUsers),
+    admin_on_area: isArea ? `'${adminOn.areaId}'` : "null",
+    area_allow_edit: scopedFlag(isArea, allowEdit),
+    area_admin_on_users: scopedFlag(isArea, adminOnUsers),
+  };
+}
+
+export async function seedServantAssignment(
+  uid: string,
+  adminOn: AdminOnFixture,
+  fixture: ServantAssignmentFixture = {},
+): Promise<string> {
+  const columnValues = adminOnColumnValuesOf(adminOn, fixture);
+  const [[permissionId]] = await runSql(
+    `insert into auth.users_admin_on (uid, ${Object.keys(columnValues).join(", ")})
+     values ('${uid}', ${Object.values(columnValues).join(", ")})
+     returning permission_id;`,
+  );
+
+  return permissionId;
+}
+
+export async function reassignServantAssignment(
+  permissionId: string,
+  adminOn: AdminOnFixture,
+  fixture: ServantAssignmentFixture = {},
+): Promise<void> {
+  const assignments = Object.entries(adminOnColumnValuesOf(adminOn, fixture))
+    .map(([column, value]) => `${column} = ${value}`)
+    .join(", ");
+
+  await runSql(
+    `update auth.users_admin_on set ${assignments} where permission_id = '${permissionId}';`,
+  );
+}
