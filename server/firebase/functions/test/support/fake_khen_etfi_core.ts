@@ -18,6 +18,7 @@ export interface FakeKhenEtfiCore {
   baseUrl: string;
   received: RequestReceivedByCore[];
   answerWith(answer: CoreAnswer): void;
+  answerPathWith(path: string, answer: CoreAnswer | null): void;
   bodiesPutTo(path: string): unknown[];
   close(): Promise<void>;
 }
@@ -25,6 +26,7 @@ export interface FakeKhenEtfiCore {
 export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
   const received: RequestReceivedByCore[] = [];
   let answer: CoreAnswer = { status: 200, body: { applied: true } };
+  const answersByPath = new Map<string, CoreAnswer>();
 
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
@@ -40,7 +42,7 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
         body: rawBody ? JSON.parse(rawBody) : undefined,
       });
 
-      const { status, body, delayMs } = answer;
+      const { status, body, delayMs } = answersByPath.get(request.url ?? "") ?? answer;
 
       setTimeout(() => {
         response.writeHead(status, { "content-type": "application/json" });
@@ -57,6 +59,13 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
     received,
     answerWith(nextAnswer) {
       answer = nextAnswer;
+    },
+    answerPathWith(path, pathAnswer) {
+      if (pathAnswer === null) {
+        answersByPath.delete(path);
+      } else {
+        answersByPath.set(path, pathAnswer);
+      }
     },
     bodiesPutTo(path) {
       return received

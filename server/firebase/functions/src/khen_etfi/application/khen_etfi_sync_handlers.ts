@@ -5,6 +5,12 @@ import {
   syncGroupCohortOfEvent,
   syncServiceCohortOfEvent,
 } from "./sync_cohort_to_khen_etfi";
+import {
+  syncClassMembershipsOfClassesEvent,
+  syncClassMembershipsOfPersonsEvent,
+  syncMembershipsOfPersonsGroupsEvent,
+  syncMembershipsOfPersonsServicesEvent,
+} from "./sync_memberships_of_events";
 import { syncPersonsAffectedByContactsEvent } from "./sync_persons_affected_by_contacts_event";
 import { syncPersonsAffectedByPersonsEvent } from "./sync_persons_affected_by_persons_event";
 import {
@@ -24,12 +30,21 @@ export const khenEtfiSyncHandlersBySourceTable: ReadonlyMap<
 > = new Map([
   [
     "public.persons",
-    [syncPersonsAffectedByPersonsEvent, syncUsersRelinkedByPersonsEvent],
+    [
+      syncPersonsAffectedByPersonsEvent,
+      syncUsersRelinkedByPersonsEvent,
+      syncClassMembershipsOfPersonsEvent,
+    ],
   ],
   ["public.contacts", [syncPersonsAffectedByContactsEvent]],
   ["public.services", [syncServiceCohortOfEvent]],
   ["public.groups", [syncGroupCohortOfEvent]],
-  ["public.classes", [syncClassCohortOfEvent]],
+  [
+    "public.classes",
+    [syncClassCohortOfEvent, syncClassMembershipsOfClassesEvent],
+  ],
+  ["public.persons_services", [syncMembershipsOfPersonsServicesEvent]],
+  ["public.persons_groups", [syncMembershipsOfPersonsGroupsEvent]],
   ["auth.users_data", [syncUsersOfUsersDataEvent]],
   ["auth.users_permissions", [syncUserOfApprovalEvent]],
 ]);
