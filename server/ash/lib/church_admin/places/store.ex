@@ -41,7 +41,10 @@ defmodule ChurchAdmin.Places.Store do
     mutations do
       create :create_store, :create_store
       update :update_store, :update_store
-      destroy :delete_store, :destroy
+
+      destroy :delete_store, :destroy,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

@@ -50,7 +50,10 @@ defmodule ChurchAdmin.Organization.Service do
     mutations do
       create :create_service, :create_service
       update :update_service, :update_service
-      destroy :delete_service, :destroy
+
+      destroy :delete_service, :destroy,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

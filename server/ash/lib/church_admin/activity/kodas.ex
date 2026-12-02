@@ -29,7 +29,10 @@ defmodule ChurchAdmin.Activity.Kodas do
 
     mutations do
       create :record_kodas, :record_kodas
-      destroy :delete_kodas, :delete_kodas
+
+      destroy :delete_kodas, :delete_kodas,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

@@ -50,7 +50,10 @@ defmodule ChurchAdmin.People.Family do
     mutations do
       create :create_family, :create_family
       update :update_family, :update_family
-      destroy :delete_family, :destroy
+
+      destroy :delete_family, :destroy,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

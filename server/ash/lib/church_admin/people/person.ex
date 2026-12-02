@@ -124,7 +124,10 @@ defmodule ChurchAdmin.People.Person do
       create :create_person, :create_person
       update :update_person, :update_person
       update :record_person_spiritual_days, :record_person_spiritual_days
-      destroy :delete_person, :destroy
+
+      destroy :delete_person, :destroy,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

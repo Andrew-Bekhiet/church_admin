@@ -47,7 +47,10 @@ defmodule ChurchAdmin.Places.Street do
     mutations do
       create :create_street, :create_street
       update :update_street, :update_street
-      destroy :delete_street, :destroy
+
+      destroy :delete_street, :destroy,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

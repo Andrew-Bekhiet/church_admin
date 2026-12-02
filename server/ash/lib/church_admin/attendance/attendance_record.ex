@@ -27,7 +27,10 @@ defmodule ChurchAdmin.Attendance.AttendanceRecord do
     mutations do
       create :mark_attendance, :mark_attendance
       update :update_attendance_time, :update_attendance_time
-      destroy :unmark_attendance, :unmark_attendance
+
+      destroy :unmark_attendance, :unmark_attendance,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

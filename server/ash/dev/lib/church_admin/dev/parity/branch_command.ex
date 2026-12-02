@@ -12,8 +12,12 @@ defmodule ChurchAdmin.Dev.Parity.BranchCommand do
   runs (the API answers 500 to it), a document the schema refused
   (`invalid_document`, no `data`) is `:harness_error`, and every other code is
   `:rejected`.
+
+  `run_document` stands in for `Pipeline.run_parsed/4` only in tests that
+  need a raise the real schema no longer has.
   """
 
+  alias Absinthe.Language
   alias Absinthe.Language.Source
   alias Absinthe.Phase.Parse
   alias ChurchAdmin.Authz.Actor
@@ -23,19 +27,27 @@ defmodule ChurchAdmin.Dev.Parity.BranchCommand do
 
   @forbidden_codes ~w(forbidden forbidden_field)
 
-  @spec run(String.t(), String.t(), map(), Actor.t()) :: outcome()
-  def run(document, operation, variables, %Actor{} = actor) do
+  @type run_document :: (Language.Document.t(), String.t(), map(), Actor.t() -> map())
+
+  @spec run(String.t(), String.t(), map(), Actor.t(), run_document()) :: outcome()
+  def run(
+        document,
+        operation,
+        variables,
+        %Actor{} = actor,
+        run_document \\ &Pipeline.run_parsed/4
+      ) do
     case Parse.run(%Source{body: document}, []) do
       {:ok, %{input: parsed}} ->
-        run_parsed(parsed, operation, variables, actor)
+        run_parsed(run_document, parsed, operation, variables, actor)
 
       {:error, blueprint} ->
         {:harness_error, "unparsable document #{operation}: #{inspect(blueprint.execution)}"}
     end
   end
 
-  defp run_parsed(parsed, operation, variables, actor) do
-    parsed |> Pipeline.run_parsed(operation, variables, actor) |> outcome()
+  defp run_parsed(run_document, parsed, operation, variables, actor) do
+    parsed |> run_document.(operation, variables, actor) |> outcome()
   rescue
     error -> {:crashed, "raised " <> Exception.message(error)}
   end

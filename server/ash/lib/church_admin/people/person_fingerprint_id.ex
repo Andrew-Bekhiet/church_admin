@@ -31,7 +31,10 @@ defmodule ChurchAdmin.People.PersonFingerprintId do
 
     mutations do
       create :add_person_fingerprint_id, :add_person_fingerprint_id
-      destroy :remove_person_fingerprint_id, :remove_person_fingerprint_id
+
+      destroy :remove_person_fingerprint_id, :remove_person_fingerprint_id,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

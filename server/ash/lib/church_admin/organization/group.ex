@@ -44,7 +44,10 @@ defmodule ChurchAdmin.Organization.Group do
     mutations do
       create :create_group, :create_group
       update :update_group, :update_group
-      destroy :delete_group, :destroy
+
+      destroy :delete_group, :destroy,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

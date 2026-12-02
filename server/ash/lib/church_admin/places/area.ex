@@ -46,7 +46,10 @@ defmodule ChurchAdmin.Places.Area do
     mutations do
       create :create_area, :create_area
       update :update_area, :update_area
-      destroy :delete_area, :destroy
+
+      destroy :delete_area, :destroy,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

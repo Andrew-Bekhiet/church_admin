@@ -24,7 +24,10 @@ defmodule ChurchAdmin.DataQuality.Override do
 
     mutations do
       create :override_data_check, :override_data_check
-      destroy :clear_data_check_override, :clear_data_check_override
+
+      destroy :clear_data_check_override, :clear_data_check_override,
+        modify_resolution:
+          {ChurchAdminWeb.Graphql.LoadDestroyedRecordSelection, :load_selection, []}
     end
   end
 

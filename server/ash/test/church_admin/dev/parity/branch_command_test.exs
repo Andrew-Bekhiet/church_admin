@@ -4,12 +4,10 @@ defmodule ChurchAdmin.Dev.Parity.BranchCommandTest do
   alias ChurchAdmin.Authz.ActorLoader
   alias ChurchAdmin.Dev.Parity.{BranchCommand, ClientMutations}
   alias ChurchAdmin.Factory
+  alias ChurchAdminWeb.Graphql.Pipeline
 
   @repo_root Path.expand("../../../../../..", __DIR__)
   @soft_deleted_at ~U[2026-01-01 00:00:00.000000Z]
-  @delete_family_selecting_id """
-  mutation deleteFamily($id: ID!) { deleteFamily(id: $id) { result { id } } }
-  """
 
   setup do
     Repo.query!(
@@ -42,12 +40,7 @@ defmodule ChurchAdmin.Dev.Parity.BranchCommandTest do
     family = Factory.family!()
 
     assert {:accepted, ""} =
-             BranchCommand.run(
-               @delete_family_selecting_id,
-               "deleteFamily",
-               %{"id" => family.id},
-               ctx.actor
-             )
+             BranchCommand.run(ctx.delete_family, "deleteFamily", %{"id" => family.id}, ctx.actor)
 
     assert %DateTime{} = deleted_at(family)
   end
@@ -55,8 +48,19 @@ defmodule ChurchAdmin.Dev.Parity.BranchCommandTest do
   test "a document that raises after writing is a crash, with the write kept", ctx do
     family = Factory.family!()
 
-    assert {:crashed, "raised " <> _message} =
-             BranchCommand.run(ctx.delete_family, "deleteFamily", %{"id" => family.id}, ctx.actor)
+    write_then_raise = fn parsed, operation, variables, actor ->
+      Pipeline.run_parsed(parsed, operation, variables, actor)
+      raise "the response failed after the write"
+    end
+
+    assert {:crashed, "raised the response failed after the write"} =
+             BranchCommand.run(
+               ctx.delete_family,
+               "deleteFamily",
+               %{"id" => family.id},
+               ctx.actor,
+               write_then_raise
+             )
 
     assert %DateTime{} = deleted_at(family)
   end
