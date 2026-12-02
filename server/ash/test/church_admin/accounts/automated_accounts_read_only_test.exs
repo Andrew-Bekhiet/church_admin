@@ -76,7 +76,7 @@ defmodule ChurchAdmin.Accounts.AutomatedAccountsReadOnlyTest do
                ["forbidden"]
     end
 
-    test "permissions and scopes of an automated account cannot be replaced", ctx do
+    test "the permissions of an automated account cannot be replaced", ctx do
       assert codes(
                Accounts.update_user_permissions(ctx.bot, %{permissions: ["approved"]},
                  actor: ctx.actor
