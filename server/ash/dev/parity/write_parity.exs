@@ -1,0 +1,618 @@
+# Rule 4, write parity: every command of dev/parity/write_commands.exs, by
+# one actor per permission pattern, on a target in the actor's scope and one
+# outside it, each on fresh clones of both twins: master's Hasura on twin A
+# and the Ash action on twin B must accept or reject alike and leave the same
+# rows in every table (generated ids and timestamps normalised), edit history,
+# recorded_by and soft-delete columns included. Changes are read from capture
+# triggers installed in the clone template (church_admin_probe), never in the
+# snapshot itself; twin A and B are restored from church_admin_snapshot at
+# the end. Run through dev/parity/check.sh write; the configured database is
+# twin B:
+#
+#   mix run --no-start dev/parity/write_parity.exs --hasura-url URL \
+#     --admin-secret S --out OUT.csv --twin-a-port P --twin-b-port P \
+#     --master-ref REF [--command NAME]... [--uid UID]...
+#
+# Only a run without --command and --uid fails on stale expected differences.
+# Exits 0, 1 or 2 (see ChurchAdmin.Dev.Parity.Gate).
+
+Code.require_file("write_commands.exs", __DIR__)
+
+defmodule ChurchAdmin.Parity.WriteParity do
+  alias ChurchAdmin.Authz.ActorLoader
+  alias ChurchAdmin.Dev.Parity.{Difference, Gate, WriteDelta}
+  alias ChurchAdmin.Parity.WriteCommands
+
+  @flagged_roots %{
+    person: "persons",
+    family: "families",
+    service: "services",
+    class: "classes",
+    group: "groups",
+    area: "areas",
+    street: "streets",
+    store: "stores"
+  }
+
+  @capture_sql [
+    "create schema parity_capture",
+    """
+    create table parity_capture.changes (
+      seq bigserial primary key, tbl text not null, op text not null, old jsonb, new jsonb)
+    """,
+    """
+    create function parity_capture.record() returns trigger language plpgsql as $$
+    begin
+      insert into parity_capture.changes (tbl, op, old, new)
+      values (tg_table_schema || '.' || tg_table_name, tg_op,
+              case when tg_op <> 'INSERT' then to_jsonb(old) end,
+              case when tg_op <> 'DELETE' then to_jsonb(new) end);
+      return null;
+    end $$
+    """
+  ]
+
+  @tables_sql """
+  select n.nspname || '.' || c.relname,
+         array(select a.attname::text from pg_attribute a
+               where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped order by a.attnum),
+         array(select a.attname::text from pg_index i
+               join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any(i.indkey)
+               where i.indrelid = c.oid and i.indisprimary order by a.attname)
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where c.relkind in ('r', 'p') and not c.relispartition
+    and n.nspname not in ('pg_catalog', 'information_schema', 'hdb_catalog', 'cron',
+                          'topology', 'parity_capture')
+    and n.nspname not like 'pg\\_%' and n.nspname not like '\\_timescaledb%'
+    and n.nspname not like 'timescaledb%'
+    and not exists (select from pg_depend d
+                    where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e')
+  """
+
+  def run(argv) do
+    {opts, _rest} =
+      OptionParser.parse!(argv,
+        strict: [
+          hasura_url: :string,
+          admin_secret: :string,
+          out: :string,
+          twin_a_port: :integer,
+          twin_b_port: :integer,
+          master_ref: :string,
+          command: :keep,
+          uid: :keep
+        ]
+      )
+
+    requested_commands = Keyword.get_values(opts, :command)
+    requested_uids = Keyword.get_values(opts, :uid)
+
+    ctx = %{
+      hasura: %{
+        url: Keyword.fetch!(opts, :hasura_url),
+        secret: Keyword.fetch!(opts, :admin_secret)
+      },
+      twins: %{
+        a: twin_connection_options(Keyword.fetch!(opts, :twin_a_port)),
+        b: twin_connection_options(Keyword.fetch!(opts, :twin_b_port))
+      },
+      documents: master_documents(Keyword.fetch!(opts, :master_ref))
+    }
+
+    commands =
+      Enum.filter(
+        WriteCommands.commands(),
+        &(requested_commands == [] or &1.name in requested_commands)
+      )
+
+    actors = actor_patterns(requested_uids)
+    targets = Map.new(actors, fn {uid, _label} -> {uid, targets_for(ctx, uid)} end)
+
+    {keys, columns} = prepare_probe_templates(ctx)
+
+    probes =
+      for {uid, label} <- actors,
+          command <- commands,
+          {scope, target} <- probe_targets(command.target, targets[uid]),
+          do: %{uid: uid, label: label, command: command, scope: scope, target: target}
+
+    IO.puts(
+      "#{length(probes)} probes: #{length(actors)} actor patterns x #{length(commands)} commands"
+    )
+
+    rows_compared = :counters.new(1, [])
+    :persistent_term.put({__MODULE__, :rows_compared}, rows_compared)
+
+    differences =
+      probes
+      |> Enum.with_index(1)
+      |> Enum.flat_map(fn {probe, index} ->
+        if rem(index, 25) == 0, do: IO.puts("probe #{index}/#{length(probes)}")
+        run_probe(ctx, probe, keys, columns)
+      end)
+
+    restore_snapshots(ctx)
+    IO.puts("#{:counters.get(rows_compared, 1)} changed rows written by Hasura compared")
+
+    entries = __DIR__ |> Path.join("expected_differences.exs") |> Gate.load_entries!()
+    full_run? = requested_commands == [] and requested_uids == []
+
+    differences
+    |> Gate.verdict(entries, rules: ["write"], full_run?: full_run?)
+    |> Gate.report!(Keyword.fetch!(opts, :out))
+  end
+
+  defp twin_connection_options(port) do
+    config = ChurchAdmin.Repo.config()
+
+    [
+      hostname: Keyword.get(config, :hostname, "localhost"),
+      port: port,
+      username: Keyword.fetch!(config, :username),
+      password: Keyword.fetch!(config, :password)
+    ]
+  end
+
+  defp with_connection(options, database, fun) do
+    {:ok, conn} = Postgrex.start_link([database: database, pool_size: 1] ++ options)
+
+    try do
+      fun.(conn)
+    after
+      GenServer.stop(conn)
+    end
+  end
+
+  # One actor per distinct set of raw permissions and grant shapes (which
+  # scope kind, which flags, whether the year or gender is restricted).
+  defp actor_patterns(requested_uids) do
+    %{rows: rows} =
+      ChurchAdmin.Repo.query!("""
+      select u.uid::text,
+             case when exists (select from auth.users_permissions p
+                               where p.uid = u.uid and p.permission = 'approved')
+                  then 'approved' else 'unapproved' end || '/' || u.user_type,
+             coalesce((select string_agg(permission, ' ' order by permission)
+                       from auth.users_permissions p where p.uid = u.uid), '') || ' | ' ||
+             coalesce((select string_agg(shape, ' ' order by shape) from (
+                select concat_ws(',',
+                  case when g.admin_on_service is not null then 'service'
+                       when g.admin_on_group is not null then 'group' else 'area' end,
+                  case when g.service_study_year is not null then 'year' end,
+                  case when g.service_gender is not null then 'gender' end,
+                  case when coalesce(g.service_allow_edit, g.group_allow_edit, g.area_allow_edit) then 'edit' end,
+                  case when coalesce(g.service_admin_on_users, g.group_admin_on_users, g.area_admin_on_users) then 'users' end,
+                  case when g.service_write_related_families or g.group_write_related_families then 'related' end,
+                  case when coalesce(g.service_allow_record_attendance, g.group_allow_record_attendance) then 'attendance' end,
+                  case when coalesce(g.service_allow_record_servants_attendance, g.group_allow_record_servants_attendance) then 'servants' end,
+                  case when coalesce(g.service_allow_export, g.group_allow_export, g.area_allow_export) then 'export' end
+                ) as shape
+                from auth.users_admin_on g where g.uid = u.uid) shapes), '')
+      from auth.users_data u
+      order by u.uid
+      """)
+
+    rows
+    |> Enum.filter(fn [uid | _] -> requested_uids == [] or uid in requested_uids end)
+    |> Enum.uniq_by(fn [_uid, _class, pattern] -> pattern end)
+    |> Enum.map(fn [uid, class, _pattern] -> {uid, "#{class}:#{uid}"} end)
+  end
+
+  defp targets_for(ctx, uid) do
+    flagged =
+      Map.new(@flagged_roots, fn {kind, root} ->
+        rows =
+          hasura!(ctx.hasura, uid, "{ rows: #{root}(orderBy: [{id: ASC}]) { id userCanEdit } }")
+
+        editable = for %{"id" => id, "userCanEdit" => true} <- rows, do: id
+        visible = Enum.map(rows, & &1["id"])
+        {kind, %{editable: editable, visible: visible, all: all_ids(root)}}
+      end)
+
+    editable_persons = MapSet.new(flagged.person.editable)
+    visible_attendance = hasura_ids(ctx.hasura, uid, "historyAttendanceHistory")
+    visible_meetings = hasura_ids(ctx.hasura, uid, "historyMeetings")
+    editable_families = MapSet.new(flagged.family.editable)
+
+    Map.merge(flagged, %{
+      kodas:
+        split_by(
+          sql_pairs("select id::text, person_id::text from history.kodas_history"),
+          editable_persons
+        ),
+      attendance:
+        split_by(
+          Enum.map(all_ids("history.attendance_history"), &{&1, &1}),
+          MapSet.new(visible_attendance)
+        ),
+      overridden_family:
+        split_by(
+          sql_pairs("select family_id::text, family_id::text from public.data_check_overrides"),
+          editable_families
+        ),
+      attendee: attendee_targets(visible_meetings, flagged.person)
+    })
+  end
+
+  defp attendee_targets(visible_meetings, persons) do
+    meeting = List.first(visible_meetings) || List.first(all_ids("history.meetings"))
+    in_person = List.first(persons.editable)
+    out_person = Enum.find(persons.all, &(&1 not in persons.editable))
+
+    %{
+      in_scope: in_person && meeting && %{meeting_id: meeting, person_id: in_person},
+      out_of_scope: out_person && meeting && %{meeting_id: meeting, person_id: out_person}
+    }
+  end
+
+  defp split_by(pairs, in_scope_set) do
+    %{
+      in_scope: Enum.find_value(pairs, fn {id, owner} -> if owner in in_scope_set, do: id end),
+      out_of_scope:
+        Enum.find_value(pairs, fn {id, owner} -> if owner not in in_scope_set, do: id end)
+    }
+  end
+
+  defp probe_targets(:none, _targets), do: [{"none", nil}]
+
+  defp probe_targets(kind, targets) do
+    case Map.fetch!(targets, kind) do
+      %{in_scope: in_scope, out_of_scope: out_of_scope} ->
+        [{"in_scope", in_scope}, {"out_of_scope", out_of_scope}]
+
+      %{editable: editable, visible: visible, all: all} ->
+        in_scope = List.first(editable)
+
+        out_of_scope =
+          Enum.find(visible, &(&1 not in editable)) || Enum.find(all, &(&1 not in editable))
+
+        [{"in_scope", in_scope}, {"out_of_scope", out_of_scope}]
+    end
+    |> Enum.reject(fn {_scope, target} -> is_nil(target) end)
+  end
+
+  defp all_ids(root) do
+    table = if String.contains?(root, "."), do: root, else: "public.#{root}"
+    %{rows: rows} = ChurchAdmin.Repo.query!("select id::text from #{table} order by id")
+    List.flatten(rows)
+  end
+
+  defp sql_pairs(sql) do
+    %{rows: rows} = ChurchAdmin.Repo.query!(sql <> " order by 1")
+    Enum.map(rows, &List.to_tuple/1)
+  end
+
+  defp hasura_ids(hasura, uid, root),
+    do:
+      hasura
+      |> hasura!(uid, "{ rows: #{root}(orderBy: [{id: ASC}]) { id } }")
+      |> Enum.map(& &1["id"])
+
+  defp prepare_probe_templates(ctx) do
+    tables =
+      for twin <- [:a, :b], into: %{} do
+        with_connection(ctx.twins[twin], "postgres", fn conn ->
+          Postgrex.query!(conn, "drop database if exists church_admin_probe", [])
+
+          Postgrex.query!(
+            conn,
+            "create database church_admin_probe template church_admin_snapshot strategy file_copy",
+            []
+          )
+        end)
+
+        tables =
+          with_connection(ctx.twins[twin], "church_admin_probe", fn conn ->
+            %{rows: rows} = Postgrex.query!(conn, @tables_sql, [])
+            Enum.each(@capture_sql, &Postgrex.query!(conn, &1, []))
+
+            for [table, _columns, _keys] <- rows do
+              Postgrex.query!(
+                conn,
+                "create trigger zz_parity_capture after insert or update or delete on " <>
+                  "#{quote_table(table)} for each row execute function parity_capture.record()",
+                []
+              )
+            end
+
+            rows
+          end)
+
+        {twin, Map.new(tables, fn [table, columns, keys] -> {table, {columns, keys}} end)}
+      end
+
+    keys =
+      Map.merge(
+        Map.new(tables.a, fn {table, {_columns, keys}} -> {table, keys} end),
+        Map.new(tables.b, fn {table, {_columns, keys}} -> {table, keys} end)
+      )
+      |> Map.reject(fn {_table, keys} -> keys == [] end)
+
+    columns =
+      for {table, {a_columns, _}} <- tables.a,
+          {b_columns, _} = Map.get(tables.b, table, {nil, nil}),
+          b_columns != nil,
+          into: %{},
+          do: {table, Enum.filter(a_columns, &(&1 in b_columns))}
+
+    {keys, columns}
+  end
+
+  defp quote_table(table) do
+    [schema, name] = String.split(table, ".", parts: 2)
+    ~s("#{schema}"."#{name}")
+  end
+
+  defp reset_twins(ctx, template) do
+    :ok = ChurchAdmin.Repo.stop()
+
+    for twin <- [:a, :b] do
+      with_connection(ctx.twins[twin], "postgres", fn conn ->
+        Postgrex.query!(conn, "drop database if exists church_admin with (force)", [])
+
+        Postgrex.query!(
+          conn,
+          "create database church_admin template #{template} strategy file_copy",
+          []
+        )
+      end)
+    end
+
+    {:ok, _repo} = ChurchAdmin.Repo.start_link()
+    await_hasura(ctx.hasura, 50)
+  end
+
+  defp restore_snapshots(ctx), do: reset_twins(ctx, "church_admin_snapshot")
+
+  defp await_hasura(_hasura, 0), do: raise("Hasura did not reconnect to the reset twin A")
+
+  defp await_hasura(hasura, attempts) do
+    case post(hasura, :admin, "{ rows: studyYears(limit: 1) { name } }") do
+      %{"data" => %{"rows" => _}} ->
+        :ok
+
+      _not_yet ->
+        Process.sleep(200)
+        await_hasura(hasura, attempts - 1)
+    end
+  end
+
+  defp run_probe(ctx, probe, keys, columns) do
+    reset_twins(ctx, "church_admin_probe")
+    since = DateTime.add(DateTime.utc_now(), -1, :second)
+    probe_ctx = %{target: probe.target, uid: probe.uid}
+
+    hasura_outcome = run_hasura(ctx, probe, probe_ctx)
+    ash_outcome = run_ash(probe, probe_ctx)
+
+    hasura_delta = delta(ctx.twins.a, keys, columns, since)
+    ash_delta = delta(ctx.twins.b, keys, columns, since)
+
+    row_differences =
+      for difference <- WriteDelta.compare(hasura_delta, ash_delta) do
+        to_difference(
+          probe,
+          difference.kind,
+          "#{probe.scope}|#{difference.key}",
+          difference.detail
+        )
+      end
+
+    :counters.add(:persistent_term.get({__MODULE__, :rows_compared}), 1, length(hasura_delta))
+    outcome_differences(probe, hasura_outcome, ash_outcome, hasura_delta) ++ row_differences
+  end
+
+  defp outcome_differences(_probe, {same, _}, {same, _}, _hasura_delta), do: []
+
+  defp outcome_differences(probe, {hasura, hasura_detail}, {ash, ash_detail}, hasura_delta) do
+    kind =
+      if hasura == :accepted and ash == :rejected and hasura_delta == [],
+        do: "hasura_ignores_ash_rejects",
+        else: "outcome_differs"
+
+    [
+      to_difference(
+        probe,
+        kind,
+        probe.scope,
+        "hasura=#{hasura} #{hasura_detail} ash=#{ash} #{ash_detail}"
+      )
+    ]
+  end
+
+  defp to_difference(probe, kind, key, detail),
+    do: %Difference{
+      rule: "write",
+      subject: probe.command.name,
+      kind: kind,
+      key: key,
+      user: probe.label,
+      detail: String.slice(detail, 0, 2000)
+    }
+
+  defp run_hasura(ctx, probe, probe_ctx) do
+    {folder, operation} = probe.command.document
+    document = Map.fetch!(ctx.documents, {folder, operation})
+    variables = probe.command.variables.(probe_ctx)
+
+    case post(ctx.hasura, probe.uid, document, variables, operation) do
+      %{"errors" => errors} -> {:rejected, errors |> Enum.map_join("; ", & &1["message"])}
+      %{"data" => _data} -> {:accepted, ""}
+    end
+  end
+
+  defp run_ash(probe, probe_ctx) do
+    actor = ActorLoader.load(probe.uid)
+
+    case probe.command.ash.(Map.put(probe_ctx, :actor, actor)) do
+      {:error, error} ->
+        {:rejected, error |> Ash.Error.to_error_class() |> Exception.message() |> first_line()}
+
+      :ok ->
+        {:accepted, ""}
+
+      {:ok, _result} ->
+        {:accepted, ""}
+    end
+  rescue
+    error -> {:rejected, "raised " <> first_line(Exception.message(error))}
+  end
+
+  defp first_line(message),
+    do: message |> String.split("\n", trim: true) |> Enum.take(3) |> Enum.join(" ")
+
+  defp delta(twin, keys, columns, since) do
+    changes =
+      with_connection(twin, "church_admin", fn conn ->
+        %{rows: rows} =
+          Postgrex.query!(
+            conn,
+            "select tbl, op, old, new from parity_capture.changes order by seq",
+            []
+          )
+
+        Enum.map(rows, fn [table, op, old, new] -> %{table: table, op: op, old: old, new: new} end)
+      end)
+
+    changes |> WriteDelta.net(keys) |> WriteDelta.normalize(since: since, columns: columns)
+  end
+
+  defp hasura!(hasura, uid, document) do
+    case post(hasura, uid, document) do
+      %{"data" => %{"rows" => rows}} -> rows
+      body -> raise "Hasura failed for #{uid}: #{inspect(body)}"
+    end
+  end
+
+  defp post(hasura, uid, document, variables \\ %{}, operation \\ nil) do
+    headers =
+      case uid do
+        :admin ->
+          [{"x-hasura-admin-secret", hasura.secret}]
+
+        uid ->
+          [
+            {"x-hasura-admin-secret", hasura.secret},
+            {"x-hasura-role", "user"},
+            {"x-hasura-user-id", uid}
+          ]
+      end
+
+    body =
+      %{query: document, variables: variables}
+      |> then(&if(operation, do: Map.put(&1, :operationName, operation), else: &1))
+
+    case Req.post(hasura.url,
+           json: body,
+           headers: headers,
+           receive_timeout: 120_000,
+           retry: false
+         ) do
+      {:ok, response} -> response.body
+      {:error, error} -> %{"errors" => [%{"message" => Exception.message(error)}]}
+    end
+  end
+
+  # Master's client documents with the fragments each operation uses.
+  defp master_documents(master_ref) do
+    repo_root = Path.expand("../../../..", __DIR__)
+    prefix = "client/lib/src/core/services/database/gql_definintions/"
+
+    {listing, 0} =
+      System.cmd("git", [
+        "-C",
+        repo_root,
+        "ls-tree",
+        "-r",
+        "--name-only",
+        master_ref,
+        "client/lib"
+      ])
+
+    sources =
+      listing
+      |> String.split("\n", trim: true)
+      |> Enum.filter(&(String.ends_with?(&1, ".gql") or String.ends_with?(&1, ".graphql")))
+      |> Enum.reject(&String.ends_with?(&1, "schema.graphql"))
+      |> Map.new(fn path ->
+        {text, 0} = System.cmd("git", ["-C", repo_root, "show", "#{master_ref}:#{path}"])
+        {path, text}
+      end)
+
+    fragments =
+      for {_path, text} <- sources, {name, body} <- definitions(text, "fragment"), into: %{} do
+        {name, body}
+      end
+
+    for {path, text} <- sources,
+        String.starts_with?(path, prefix),
+        {operation, body} <- definitions(text, "mutation"),
+        into: %{} do
+      folder = path |> String.replace_prefix(prefix, "") |> Path.dirname()
+      {{folder, operation}, Enum.join([body | used_fragments(body, fragments, [])], "\n")}
+    end
+  end
+
+  defp definitions(text, keyword) do
+    ~r/^#{keyword}\s+(\w+)/m
+    |> Regex.scan(text, return: :index, capture: :all)
+    |> Enum.map(fn [{start, _}, {name_start, name_length}] ->
+      {binary_part(text, name_start, name_length), balanced_block(text, start)}
+    end)
+  end
+
+  defp balanced_block(text, start) do
+    rest = binary_part(text, start, byte_size(text) - start)
+
+    {length, _depth, _parens} =
+      rest
+      |> String.graphemes()
+      |> Enum.reduce_while({0, 0, 0}, fn char, {length, depth, parens} ->
+        length = length + byte_size(char)
+
+        case {char, depth, parens} do
+          {"(", _, _} -> {:cont, {length, depth, parens + 1}}
+          {")", _, _} -> {:cont, {length, depth, parens - 1}}
+          {"{", _, _} -> {:cont, {length, depth + 1, parens}}
+          {"}", 1, 0} -> {:halt, {length, 0, 0}}
+          {"}", _, _} -> {:cont, {length, depth - 1, parens}}
+          _other -> {:cont, {length, depth, parens}}
+        end
+      end)
+
+    binary_part(rest, 0, length)
+  end
+
+  defp used_fragments(body, fragments, seen) do
+    names =
+      ~r/\.\.\.\s*(\w+)/
+      |> Regex.scan(body, capture: :all_but_first)
+      |> List.flatten()
+      |> Enum.uniq()
+      |> Enum.reject(&(&1 in seen or &1 == "on"))
+      |> Enum.filter(&Map.has_key?(fragments, &1))
+
+    Enum.reduce(names, [], fn name, acc ->
+      if name in seen or Enum.any?(acc, &String.contains?(&1, "fragment #{name} ")) do
+        acc
+      else
+        fragment = Map.fetch!(fragments, name)
+        nested = used_fragments(fragment, fragments, seen ++ names)
+        acc ++ [fragment | Enum.reject(nested, &(&1 in acc))]
+      end
+    end)
+    |> Enum.uniq()
+  end
+end
+
+Logger.configure(level: :warning)
+{:ok, _apps} = Application.ensure_all_started([:postgrex, :ecto_sql, :req])
+{:ok, _repo} = ChurchAdmin.Repo.start_link()
+
+try do
+  System.argv() |> ChurchAdmin.Parity.WriteParity.run() |> System.halt()
+rescue
+  error ->
+    IO.puts(:stderr, Exception.format(:error, error, __STACKTRACE__))
+    System.halt(ChurchAdmin.Dev.Parity.Gate.harness_failure_exit_code())
+end

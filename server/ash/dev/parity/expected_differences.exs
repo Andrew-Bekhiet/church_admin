@@ -197,5 +197,21 @@
     reason:
       "The computed field became an Ash calculation readable with the membership (decision 61); Hasura served it to its admin role only. Exposes nothing beyond the membership and the service the user already reads.",
     issue: "ENG-266"
+  },
+
+  # Rule 4, write parity. `key` is "<in_scope|out_of_scope|none>[|<table>|<row key>]".
+  %{
+    rule: "write",
+    kind: "hasura_ignores_ash_rejects",
+    reason:
+      "Hasura answers a by-primary-key update or delete outside the role's permission filter with null and no error; Ash answers Forbidden. Neither twin changes a row (the probe checks that).",
+    issue: "ENG-266"
+  },
+  %{
+    rule: "write",
+    subject: ["overrideDataCheck", "clearDataCheckOverride"],
+    reason:
+      "Catch-up port pending (lane accounts): master requires changeDataChecks on data check overrides and dropped the own-family branch.",
+    issue: "ENG-266"
   }
 ]

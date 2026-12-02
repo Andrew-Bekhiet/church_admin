@@ -6,14 +6,14 @@
 # 1 unexplained or stale, 2 harness failure.
 #
 #   dev/parity/check.sh RULE OUT_DIR [args]
-#   RULE: preservation | read | all
+#   RULE: preservation | read | write | all
 set -u
 
 . "$(dirname "$0")/common.sh"
 trap 'rm -rf "$work_dir"' EXIT INT TERM
 
 if [ "$#" -lt 2 ]; then
-  echo "usage: $0 preservation|read|all OUT_DIR [args]" >&2
+  echo "usage: $0 preservation|read|write|all OUT_DIR [args]" >&2
   exit 64
 fi
 rule="$1"
@@ -38,6 +38,13 @@ run_rule() {
       on_twin_b dev/parity/read_parity.exs --hasura-url "$hasura_url" \
         --admin-secret "$PARITY_HASURA_SECRET" --out "$out_dir/read.csv" "$@"
       ;;
+    write)
+      shift
+      on_twin_b dev/parity/write_parity.exs --hasura-url "$hasura_url" \
+        --admin-secret "$PARITY_HASURA_SECRET" --out "$out_dir/write.csv" \
+        --twin-a-port "$PARITY_TWIN_A_DB_PORT" --twin-b-port "$PARITY_TWIN_B_DB_PORT" \
+        --master-ref "$MASTER_REF" "$@"
+      ;;
     *)
       echo "unknown rule $1" >&2
       return 64
@@ -52,7 +59,7 @@ remember() {
 
 case "$rule" in
   all)
-    for each in preservation read; do
+    for each in preservation read write; do
       echo "== rule: $each" >&2
       run_rule "$each"
       remember $?
