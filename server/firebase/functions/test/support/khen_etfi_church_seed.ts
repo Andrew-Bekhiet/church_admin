@@ -1,3 +1,4 @@
+import { KhenEtfiSacramentDate } from "../../src/khen_etfi/domain/khen_etfi_sacrament";
 import {
   seedClass,
   seedGroup,
@@ -24,12 +25,28 @@ export interface SeededChurch {
   classId: string;
   deletedClassId: string;
   memberId: string;
+  memberSacramentDatesRecordedInChurchAdmin: KhenEtfiSacramentDate[];
+  memberSacramentDateRecordedByKhenEtfi: KhenEtfiSacramentDate;
   deletedPersonId: string;
   servant: { uid: string; authId: string; personId: string; permissionId: string };
-  automatedAuthIds: string[];
+  khenEtfiBotAuthId: string;
+  maintenanceBotAuthId: string;
 }
 
 export const MEMBER_PHONE = `+2010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+
+const SACRAMENT_HISTORY_TABLE_OF_KIND = {
+  confession: "history.confession_history",
+  communion: "history.kodas_history",
+} as const;
+
+export async function recordSacramentDate(
+  personId: string,
+  { kind, date }: KhenEtfiSacramentDate,
+  recordedBy: string,
+): Promise<string> {
+  return recordSacramentDay(SACRAMENT_HISTORY_TABLE_OF_KIND[kind], personId, date, recordedBy);
+}
 
 export async function seedSmallChurch(): Promise<SeededChurch> {
   const serviceId = await seedServiceForYears(4, 6);
@@ -55,10 +72,19 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
     { allowEdit: true },
   );
 
-  await recordSacramentDay("history.confession_history", memberId, "2026-11-20", servantUser.uid);
-  await recordSacramentDay("history.kodas_history", memberId, "2026-11-22", servantUser.uid);
+  const memberSacramentDatesRecordedInChurchAdmin: KhenEtfiSacramentDate[] = [
+    { kind: "confession", date: "2026-11-20" },
+    { kind: "communion", date: "2026-11-22" },
+  ];
+  for (const date of memberSacramentDatesRecordedInChurchAdmin) {
+    await recordSacramentDate(memberId, date, servantUser.uid);
+  }
   const khenEtfi = await khenEtfiBot();
-  await recordSacramentDay("history.confession_history", memberId, "2026-11-27", khenEtfi.uid);
+  const memberSacramentDateRecordedByKhenEtfi: KhenEtfiSacramentDate = {
+    kind: "confession",
+    date: "2026-11-27",
+  };
+  await recordSacramentDate(memberId, memberSacramentDateRecordedByKhenEtfi, khenEtfi.uid);
   const maintenanceBot = await seedMaintenanceBotUser();
 
   return {
@@ -67,6 +93,8 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
     classId,
     deletedClassId,
     memberId,
+    memberSacramentDatesRecordedInChurchAdmin,
+    memberSacramentDateRecordedByKhenEtfi,
     deletedPersonId,
     servant: {
       uid: servantUser.uid,
@@ -74,6 +102,7 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
       personId: servantPersonId,
       permissionId,
     },
-    automatedAuthIds: [khenEtfi.authId as string, maintenanceBot.authId as string],
+    khenEtfiBotAuthId: khenEtfi.authId as string,
+    maintenanceBotAuthId: maintenanceBot.authId as string,
   };
 }
