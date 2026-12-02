@@ -44,6 +44,8 @@ export async function runKhenEtfiSyncCommand(args: string[]): Promise<number> {
 
   const core = KhenEtfiCoreClient.fromSecrets({ pacer: new KhenEtfiCallPacer() });
 
+  await core.counts();
+
   if (command === "first-sync") {
     return isDryRun ? printFirstSyncPlan(core) : firstSyncAndPrintReport(core);
   }
