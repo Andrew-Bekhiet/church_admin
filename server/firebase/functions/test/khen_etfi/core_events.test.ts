@@ -24,12 +24,12 @@ describe("coreEvents", () => {
 
   afterEach(() => mock.restoreAll());
 
-  async function confessionEventOfNewPerson() {
+  async function confessionEventOfNewPerson(date = "2026-11-20") {
     const personId = await seedPersonInFamily();
     const event = coreEventOf("sacrament.recorded", {
       person_ref: personId,
       kind: "confession",
-      date: "2026-11-20",
+      date,
     });
 
     return { personId, event };
@@ -48,9 +48,10 @@ describe("coreEvents", () => {
 
   it("answers 401 and records nothing for a message whose body changed after signing", async () => {
     mock.method(console, "error", () => undefined);
-    const { personId, event } = await confessionEventOfNewPerson();
+    const signedDate = "2026-11-20";
+    const { personId, event } = await confessionEventOfNewPerson(signedDate);
     const request = signedRequestOf(event);
-    request.rawBody = Buffer.from(request.rawBody.toString("utf8").replace("2026-11-20", "2026-11-21"));
+    request.rawBody = Buffer.from(request.rawBody.toString("utf8").replace(signedDate, "2026-11-21"));
 
     assert.equal(await postToCoreEvents(request), 401);
     assert.deepEqual(await sacramentDaysOf("history.confession_history", personId), []);
