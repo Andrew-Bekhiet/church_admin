@@ -330,3 +330,139 @@ export async function khenEtfiSyncStateOf(
     updatedAt,
   }))[0];
 }
+
+export async function ensureStudyYearsAndPersonTypesExist(): Promise<void> {
+  await runSql(
+    `insert into public.study_years (name, "order") values
+       ('KG 2', 0), ('رابعة ابتدائي', 4), ('خامسة ابتدائي', 5), ('سادسة ابتدائي', 6)
+     on conflict do nothing;
+     insert into public.person_types (name, "order", is_family_admin, is_hidden) values
+       ('أب', 1, true, false), ('أم', 2, true, false), ('ابن', 3, false, false)
+     on conflict do nothing;`,
+  );
+}
+
+export async function seedFamily(): Promise<string> {
+  const familyId = randomUUID();
+
+  await runSql(
+    `insert into public.families (id, name) values ('${familyId}', 'family ${familyId}');`,
+  );
+
+  return familyId;
+}
+
+export interface PersonFixture {
+  name?: string;
+  gender?: boolean;
+  birthdate?: string | null;
+  studyYear?: number | null;
+  familyId?: string | null;
+  personTypeName?: string | null;
+}
+
+function sqlTextOrNull(value: string | null | undefined): string {
+  return value === null || value === undefined ? "null" : sqlText(value);
+}
+
+export async function seedPerson(fixture: PersonFixture = {}): Promise<string> {
+  const personId = randomUUID();
+  const personTypeId = fixture.personTypeName
+    ? `(select id from public.person_types where name = ${sqlText(fixture.personTypeName)})`
+    : "null";
+
+  await runSql(
+    `insert into public.persons (id, name, gender, birthdate, study_year_id, family_id, person_type_id)
+     values ('${personId}', ${sqlText(fixture.name ?? `person ${personId}`)}, ${fixture.gender ?? true},
+       ${sqlTextOrNull(fixture.birthdate)}, ${fixture.studyYear ?? "null"},
+       ${sqlTextOrNull(fixture.familyId)}, ${personTypeId});`,
+  );
+
+  return personId;
+}
+
+export async function seedOwnContact(
+  personId: string,
+  phone: string,
+  isMainPhone = false,
+): Promise<string> {
+  const [[contactId]] = await runSql(
+    `insert into public.contacts (person_id, phone, is_main_phone)
+     values ('${personId}', '${phone}', ${isMainPhone}) returning id;`,
+  );
+
+  return contactId;
+}
+
+export async function seedFamilyContact(
+  familyId: string,
+  personTypeName: string,
+  phone: string,
+): Promise<string> {
+  const [[contactId]] = await runSql(
+    `insert into public.contacts (family_id, person_type_id, phone)
+     values ('${familyId}', (select id from public.person_types where name = ${sqlText(personTypeName)}),
+       '${phone}') returning id;`,
+  );
+
+  return contactId;
+}
+
+export async function seedServiceForYears(
+  studyYearFrom: number | null,
+  studyYearTo: number | null,
+): Promise<string> {
+  const serviceId = randomUUID();
+
+  await runSql(
+    `insert into public.services (id, name, study_year_from_id, study_year_to_id)
+     values ('${serviceId}', 'service ${serviceId}', ${studyYearFrom ?? "null"}, ${studyYearTo ?? "null"});`,
+  );
+
+  return serviceId;
+}
+
+export async function seedGroup(serviceId: string): Promise<string> {
+  const groupId = randomUUID();
+
+  await runSql(
+    `insert into public.groups (id, name, service_id)
+     values ('${groupId}', 'group ${groupId}', '${serviceId}');`,
+  );
+
+  return groupId;
+}
+
+export async function seedClass(
+  serviceId: string,
+  studyYearFrom: number,
+  studyYearTo: number,
+): Promise<string> {
+  const classId = randomUUID();
+
+  await runSql(
+    `insert into public.classes (id, name, service_id, service_study_year, service_study_year_to)
+     values ('${classId}', 'class ${classId}', '${serviceId}', ${studyYearFrom}, ${studyYearTo});`,
+  );
+
+  return classId;
+}
+
+export async function tableRowOf(
+  qualifiedTable: string,
+  id: string,
+): Promise<Record<string, unknown>> {
+  const [[rowJson]] = await runSql(
+    `select row_to_json(source_row)::text from ${qualifiedTable} as source_row where id = '${id}';`,
+  );
+
+  return JSON.parse(rowJson);
+}
+
+export async function softDeleteRow(qualifiedTable: string, id: string): Promise<void> {
+  await runSql(`update ${qualifiedTable} set deleted_at = now() where id = '${id}';`);
+}
+
+export async function hardDeleteRow(qualifiedTable: string, id: string): Promise<void> {
+  await runSql(`delete from ${qualifiedTable} where id = '${id}';`);
+}
