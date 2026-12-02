@@ -73,6 +73,7 @@ defmodule ChurchAdmin.Dev.SeedSpec do
   }
 
   @pending_users 3
+  @automated_accounts_the_baseline_inserts 1
 
   @services_seed_counts %{services: 7, classes: 30, meetings: 6}
 
@@ -122,7 +123,7 @@ defmodule ChurchAdmin.Dev.SeedSpec do
       "public.groups" => spec.groups,
       "history.meetings" => @services_seed_counts.meetings + spec.generated_meetings,
       "public.contacts" => spec.contacts,
-      "auth.users_data" => users,
+      "auth.users_data" => users + @automated_accounts_the_baseline_inserts,
       "auth.invitations" => @pending_users,
       "public.users_preferences" => users,
       "public.users_fcm_tokens" => (users - @pending_users) * spec.fcm_tokens_per_user,
