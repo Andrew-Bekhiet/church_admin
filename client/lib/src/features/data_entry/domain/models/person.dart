@@ -444,11 +444,8 @@ class PersonFields extends _PersonFields {
       address.redirectTo(AddressFields().fullAddressText, isExpandable: false);
 
   @override
-  FieldMetadata<Point> get geolocation => address.redirectTo(
-    AddressFields().geolocation,
-    isExpandable: false,
-    isOrderable: false,
-  );
+  FieldMetadata<Point> get geolocation =>
+      address.redirectTo(AddressFields().geolocation, isExpandable: false);
 
   @override
   List<FieldMetadata<Object>> get allFields => {

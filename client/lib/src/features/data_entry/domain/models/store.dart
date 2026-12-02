@@ -87,11 +87,8 @@ class Store extends ViewableWithIDAndImage
 // ignore: solid_lints/avoid_multiple_declarations_per_file
 class StoreFields extends _StoreFields with AddressDetailFields {
   @override
-  FieldMetadata<Point> get geolocation => address.redirectTo(
-    AddressFields().geolocation,
-    isExpandable: false,
-    isOrderable: false,
-  );
+  FieldMetadata<Point> get geolocation =>
+      address.redirectTo(AddressFields().geolocation, isExpandable: false);
 
   @override
   List<FieldMetadata<Object>> get allFields =>
