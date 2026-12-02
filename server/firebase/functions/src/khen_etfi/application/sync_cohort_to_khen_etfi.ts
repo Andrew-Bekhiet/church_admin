@@ -47,7 +47,6 @@ function cohortSyncFor({
   ): Promise<void> => {
     await recordAndSendCurrentRecordToKhenEtfi({
       kind: "cohort",
-      collection: "cohorts",
       ref: refOf(id),
       eventTime,
       core,
