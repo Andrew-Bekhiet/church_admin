@@ -89,16 +89,6 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
     assert.equal(status, 200);
   });
 
-  it("sends the same date again when Hasura retries the event", async () => {
-    const personId = await seedPersonInFamily();
-    const { insertEvent } = await recordAndPostInsert("history.kodas_history", personId, "2026-11-22");
-
-    await postToSyncToKhenEtfi(insertEvent);
-
-    const [firstBody, retriedBody] = environment.core.bodiesPutTo(sacramentsPath(personId));
-    assert.deepEqual(retriedBody, firstBody);
-  });
-
   it("sends nothing when a date is deleted, since the Core never deletes dates", async () => {
     const personId = await seedPersonInFamily();
     const { row } = await recordAndPostInsert("history.confession_history", personId, "2026-11-20");

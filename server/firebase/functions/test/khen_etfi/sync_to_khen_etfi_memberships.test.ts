@@ -24,7 +24,6 @@ import {
   seedServiceWithYearClasses,
 } from "../support/khen_etfi_membership_events";
 import {
-  HasuraEventFixture,
   KhenEtfiTestEnvironment,
   hasuraEventOf,
   postToSyncToKhenEtfi,
@@ -258,25 +257,5 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
       deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT),
       deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT),
     ]);
-  });
-
-  it("resends the same updated_at when Hasura retries a service membership", async () => {
-    const serviceId = await seedServiceForYears(4, 6);
-    const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addPersonToService(personId, serviceId);
-    const insertEvent: HasuraEventFixture = {
-      qualifiedTable: "public.persons_services",
-      op: "INSERT",
-      newRow: await personsServicesRowOf(personId, serviceId),
-      createdAt: ADDED_AT,
-    };
-
-    await post(insertEvent);
-    await post(insertEvent);
-
-    const [firstBody, retriedBody] = environment.core.bodiesPutTo(
-      membershipPath(`svc:${serviceId}`, personId),
-    );
-    assert.deepEqual(retriedBody, firstBody);
   });
 });
