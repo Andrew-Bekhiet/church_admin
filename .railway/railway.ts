@@ -78,6 +78,8 @@ export default defineRailway((ctx) => {
       KHEN_ETFI_SYNC_URL:
         "https://europe-west6-${{shared.FIREBASE_PROJECT_ID}}.cloudfunctions.net/syncToKhenEtfi",
       KHEN_ETFI_SYNC_WEBHOOK_SECRET: preserve(),
+      KHEN_ETFI_PUSHES_URL:
+        "https://europe-west6-${{shared.FIREBASE_PROJECT_ID}}.cloudfunctions.net/sendKhenEtfiPushes",
     },
   });
 
