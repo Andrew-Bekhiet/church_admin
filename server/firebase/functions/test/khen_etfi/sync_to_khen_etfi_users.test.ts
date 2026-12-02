@@ -1,0 +1,291 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
+import {
+  ensureStudyYearsAndPersonTypesExist,
+  runSql,
+  tableRowOf,
+} from "../support/local_hasura";
+import {
+  grantPermission,
+  linkPersonToUser,
+  revokePermission,
+  rowWhere,
+  seedMaintenanceBotUser,
+  seedPersonInFamily,
+  seedUserAccount,
+} from "../support/khen_etfi_seeds";
+import {
+  HasuraEventFixture,
+  KhenEtfiTestEnvironment,
+  hasuraEventOf,
+  postToSyncToKhenEtfi,
+  startKhenEtfiTestEnvironment,
+} from "../support/khen_etfi_webhook";
+
+const INSERTED_AT = "2026-11-21T09:00:00.123456";
+const CHANGED_AT = "2026-11-22T10:30:00.654321";
+const INSERTED_UPDATED_AT = "2026-11-21T09:00:00.123Z";
+const CHANGED_UPDATED_AT = "2026-11-22T10:30:00.654Z";
+
+function userPath(authId: string | null): string {
+  return `/v1/integration/users/${authId}`;
+}
+
+function usersDataRowOf(uid: string): Promise<Record<string, unknown>> {
+  return rowWhere("auth.users_data", `uid = '${uid}'`);
+}
+
+describe("syncToKhenEtfi for users", () => {
+  let environment: KhenEtfiTestEnvironment;
+
+  before(async () => {
+    environment = await startKhenEtfiTestEnvironment();
+    await ensureStudyYearsAndPersonTypesExist();
+  });
+
+  after(() => environment.restore());
+
+  beforeEach(() => {
+    environment.core.received.length = 0;
+  });
+
+  afterEach(() => mock.restoreAll());
+
+  function post(fixture: HasuraEventFixture): Promise<number> {
+    return postToSyncToKhenEtfi(hasuraEventOf(fixture));
+  }
+
+  function userPaths(): string[] {
+    return environment.core.received
+      .map((request) => request.path)
+      .filter((path) => path.startsWith("/v1/integration/users/"));
+  }
+
+  async function seedLinkedUser(approved: boolean) {
+    const user = await seedUserAccount({ approved });
+    const personId = await seedPersonInFamily();
+    await linkPersonToUser(personId, user.uid);
+
+    return { ...user, personId };
+  }
+
+  it("sends an approved user with his person, and neither his email nor admin", async () => {
+    const { uid, authId, personId } = await seedLinkedUser(true);
+
+    const status = await post({
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: await usersDataRowOf(uid),
+      createdAt: INSERTED_AT,
+    });
+
+    assert.equal(status, 200);
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+      { person_ref: personId, state: "approved", updated_at: INSERTED_UPDATED_AT },
+    ]);
+  });
+
+  it("sends a user as pending, then approved when the approval is granted", async () => {
+    const { uid, authId, personId } = await seedLinkedUser(false);
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: await usersDataRowOf(uid),
+      createdAt: INSERTED_AT,
+    });
+
+    await grantPermission(uid, "approved");
+    await post({
+      qualifiedTable: "auth.users_permissions",
+      op: "INSERT",
+      newRow: { uid, permission: "approved" },
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+      { person_ref: personId, state: "pending", updated_at: INSERTED_UPDATED_AT },
+      { person_ref: personId, state: "approved", updated_at: CHANGED_UPDATED_AT },
+    ]);
+  });
+
+  it("sends a user back to pending when the approval is taken away", async () => {
+    const { uid, authId, personId } = await seedLinkedUser(true);
+
+    await revokePermission(uid, "approved");
+    await post({
+      qualifiedTable: "auth.users_permissions",
+      op: "DELETE",
+      oldRow: { uid, permission: "approved" },
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+      { person_ref: personId, state: "pending", updated_at: CHANGED_UPDATED_AT },
+    ]);
+  });
+
+  it("sends nothing for a permission other than approved", async () => {
+    const { uid } = await seedLinkedUser(true);
+
+    await grantPermission(uid, "readAllData");
+    await post({
+      qualifiedTable: "auth.users_permissions",
+      op: "INSERT",
+      newRow: { uid, permission: "readAllData" },
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(userPaths(), []);
+  });
+
+  it("never sends a non-human user, even one linked to a person", async () => {
+    const bot = await seedMaintenanceBotUser();
+    const personId = await seedPersonInFamily();
+    await runSql(`update public.persons set uid = null where uid = '${bot.uid}';`);
+    await linkPersonToUser(personId, bot.uid);
+
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "UPDATE",
+      oldRow: await usersDataRowOf(bot.uid),
+      newRow: await usersDataRowOf(bot.uid),
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(userPaths(), []);
+  });
+
+  it("sends nothing for a user who has not signed up yet", async () => {
+    const { uid } = await seedUserAccount({ approved: true, authId: null });
+    await linkPersonToUser(await seedPersonInFamily(), uid);
+
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: await usersDataRowOf(uid),
+      createdAt: INSERTED_AT,
+    });
+
+    assert.deepEqual(userPaths(), []);
+  });
+
+  it("sends a user once a person is linked, and disables him when the person is unlinked", async () => {
+    const { uid, authId } = await seedUserAccount({ approved: true });
+    const personId = await seedPersonInFamily();
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: await usersDataRowOf(uid),
+      createdAt: INSERTED_AT,
+    });
+    const unlinkedPersonRow = await tableRowOf("public.persons", personId);
+
+    await linkPersonToUser(personId, uid);
+    const linkedPersonRow = await tableRowOf("public.persons", personId);
+    await post({
+      qualifiedTable: "public.persons",
+      op: "UPDATE",
+      oldRow: unlinkedPersonRow,
+      newRow: linkedPersonRow,
+      createdAt: INSERTED_AT,
+    });
+    await linkPersonToUser(personId, null);
+    await post({
+      qualifiedTable: "public.persons",
+      op: "UPDATE",
+      oldRow: linkedPersonRow,
+      newRow: await tableRowOf("public.persons", personId),
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+      { person_ref: personId, state: "approved", updated_at: INSERTED_UPDATED_AT },
+      { person_ref: personId, state: "disabled", updated_at: CHANGED_UPDATED_AT },
+    ]);
+  });
+
+  it("disables the old Firebase uid and sends the new one when auth_id changes", async () => {
+    const { uid, authId: oldAuthId, personId } = await seedLinkedUser(true);
+    const rowBefore = await usersDataRowOf(uid);
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: rowBefore,
+      createdAt: INSERTED_AT,
+    });
+    environment.core.received.length = 0;
+    const newAuthId = `auth-${randomUUID()}`;
+
+    await runSql(`update auth.users_data set auth_id = '${newAuthId}' where uid = '${uid}';`);
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "UPDATE",
+      oldRow: rowBefore,
+      newRow: await usersDataRowOf(uid),
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(userPaths(), [userPath(oldAuthId), userPath(newAuthId)]);
+    assert.deepEqual(environment.core.received.map((request) => request.body), [
+      { person_ref: personId, state: "disabled", updated_at: CHANGED_UPDATED_AT },
+      { person_ref: personId, state: "approved", updated_at: CHANGED_UPDATED_AT },
+    ]);
+  });
+
+  it("disables a deleted user", async () => {
+    const { uid, authId, personId } = await seedLinkedUser(true);
+    const row = await usersDataRowOf(uid);
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: row,
+      createdAt: INSERTED_AT,
+    });
+
+    await runSql(`delete from auth.users_data where uid = '${uid}';`);
+    await post({
+      qualifiedTable: "auth.users_data",
+      op: "DELETE",
+      oldRow: row,
+      createdAt: CHANGED_AT,
+    });
+
+    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+      { person_ref: personId, state: "approved", updated_at: INSERTED_UPDATED_AT },
+      { person_ref: personId, state: "disabled", updated_at: CHANGED_UPDATED_AT },
+    ]);
+  });
+
+  it("resends the same updated_at when Hasura retries the event", async () => {
+    const { uid, authId } = await seedLinkedUser(true);
+    const insertEvent: HasuraEventFixture = {
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: await usersDataRowOf(uid),
+      createdAt: INSERTED_AT,
+    };
+
+    await post(insertEvent);
+    await post(insertEvent);
+
+    const [firstBody, retriedBody] = environment.core.bodiesPutTo(userPath(authId));
+    assert.deepEqual(retriedBody, firstBody);
+  });
+
+  it("answers 200 and sends nothing for an auth_id that cannot be a ref", async () => {
+    mock.method(console, "error", () => undefined);
+    const { uid } = await seedUserAccount({ approved: true, authId: `not a ref ${randomUUID()}` });
+    await linkPersonToUser(await seedPersonInFamily(), uid);
+
+    const status = await post({
+      qualifiedTable: "auth.users_data",
+      op: "INSERT",
+      newRow: await usersDataRowOf(uid),
+      createdAt: INSERTED_AT,
+    });
+
+    assert.equal(status, 200);
+    assert.deepEqual(userPaths(), []);
+  });
+});

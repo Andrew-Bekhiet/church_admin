@@ -1,7 +1,11 @@
 const KHEN_ETFI_REF_PATTERN = /^[A-Za-z0-9_.:-]{1,128}$/;
 
+export function isValidKhenEtfiRef(ref: string): boolean {
+  return KHEN_ETFI_REF_PATTERN.test(ref);
+}
+
 export function assertValidKhenEtfiRef(ref: string): string {
-  if (!KHEN_ETFI_REF_PATTERN.test(ref)) {
+  if (!isValidKhenEtfiRef(ref)) {
     throw new RangeError(`Not a valid Khen Etfi ref: ${JSON.stringify(ref)}`);
   }
 
@@ -26,4 +30,16 @@ export function groupCohortRef(groupId: string): string {
 
 export function classCohortRef(classId: string): string {
   return assertValidKhenEtfiRef(`${CLASS_COHORT_REF_PREFIX}${classId}`);
+}
+
+export function userRef(authId: string): string {
+  return assertValidKhenEtfiRef(authId);
+}
+
+export function membershipRef(cohortRef: string, personId: string): string {
+  return assertValidKhenEtfiRef(`m:${cohortRef}:${personId}`);
+}
+
+export function servantAssignmentRef(permissionId: string): string {
+  return assertValidKhenEtfiRef(`s:${permissionId}`);
 }
