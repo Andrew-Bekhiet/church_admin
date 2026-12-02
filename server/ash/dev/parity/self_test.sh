@@ -38,19 +38,19 @@ prepare_scratch_copy() {
 }
 
 run_rule_in_scratch() {
-  rule="$1"
-  args="$2"
-  report="$3"
-  rm -f "$report/$rule.csv"
+  scratch_rule="$1"
+  scratch_args="$2"
+  rule_dir="$3"
+  rm -f "$rule_dir/$scratch_rule.csv"
   # shellcheck disable=SC2086
-  PARITY_REPO_ROOT="$repo_root" "$scratch/dev/parity/check.sh" "$rule" "$report" $args \
-    >"$report/run.log" 2>&1
-  code=$?
-  if [ "$code" -ge 2 ] || [ ! -f "$report/$rule.csv" ]; then
-    echo "the rule failed to run (exit $code); see $report/run.log" >&2
+  PARITY_REPO_ROOT="$repo_root" "$scratch/dev/parity/check.sh" "$scratch_rule" "$rule_dir" \
+    $scratch_args >"$rule_dir/run.log" 2>&1
+  rule_code=$?
+  if [ "$rule_code" -ge 2 ] || [ ! -f "$rule_dir/$scratch_rule.csv" ]; then
+    echo "the rule failed to run (exit $rule_code); see $rule_dir/run.log" >&2
     return 2
   fi
-  return "$code"
+  return "$rule_code"
 }
 
 run_case() {
@@ -64,6 +64,7 @@ run_case() {
   prepare_scratch_copy
 
   run_rule_in_scratch "$rule" "$args" "$report/unpatched" || [ $? -eq 1 ] || return 2
+  [ -f "$report/unpatched/$rule.csv" ] || return 2
   if grep -Eq "$pattern" "$report/unpatched/$rule.csv"; then
     echo "self-test $name: the pattern already matches without the patch; the case proves nothing" >&2
     return 2
