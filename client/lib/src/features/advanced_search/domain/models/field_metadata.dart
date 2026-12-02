@@ -50,6 +50,12 @@ class FieldMetadata<T extends Object> with Equatable {
     _ => null,
   };
 
+  /// A related object without a value of its own to show or compare (an
+  /// address, a data check) is picked through one of its own fields.
+  bool get isPickedThroughSubField =>
+      operators.isEmpty ||
+      !(fieldQueryableType?.isSelectableAsReference ?? true);
+
   FieldMetadata get sortKey =>
       switch (referencedObjectType?.fieldsMetadataByName) {
         {'order': final subField} ||

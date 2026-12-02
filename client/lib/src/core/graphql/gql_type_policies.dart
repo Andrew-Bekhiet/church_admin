@@ -25,6 +25,9 @@ abstract final class GqlTypePolicies {
     // The Ash StudyYear's id is its encoded order, and list selections built
     // from its key field (`QueryableType.keyField`) select order, not id.
     'StudyYear': TypePolicy(keyFields: {'order': true}),
+    // A sort or second line through a data check selects its key field,
+    // familyId, which the DataCheck fragment selects too.
+    'DataCheck': TypePolicy(keyFields: {'familyId': true}),
   };
 
   static const Map<String, TypePolicy> _embeddedRows = {

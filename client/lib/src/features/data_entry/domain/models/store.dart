@@ -22,7 +22,7 @@ class Store extends ViewableWithIDAndImage
   @QueryableField(label: 'الاسم')
   final String name;
 
-  @QueryableField(label: 'تفاصيل العنوان', orderable: false)
+  @QueryableField(label: 'تفاصيل العنوان')
   final Address? address;
 
   @JsonKey(name: 'adminFamily')

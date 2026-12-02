@@ -1,10 +1,14 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../fakes/fake_feature_flags_repo.dart';
 
 import 'ash_schema_conformance.dart';
 import 'ash_schema_sdl.dart';
 import 'sample_filters.dart';
 import 'server_todo.dart';
+import 'sort_choices.dart';
 
 /// Each entity port adds its name here once the Ash resource serves it.
 const Set<String> portedEntities = {
@@ -50,7 +54,19 @@ const Set<String> portedEntities = {
   'Visit',
 };
 
+class _MockDBGraphQLClient extends Mock implements DBGraphQLClient {}
+
 void main() {
+  setUp(
+    () => initGlobalProviderContainer([
+      databaseServiceProvider.overrideWithValue(
+        DatabaseService(_MockDBGraphQLClient()),
+      ),
+      featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+    ]),
+  );
+  tearDown(resetGlobalProviderContainer);
+
   const filterTranslator = AshFilterTranslator();
   const sortTranslator = AshSortTranslator();
 
@@ -85,9 +101,9 @@ void main() {
     final todo = ServerTodo('Sort fields the server has to provide');
 
     for (final queryable in checkedQueryables) {
-      final orderable = queryable.fieldsMetadata.where(
-        (field) => field.isOrderable && !field.isCodeOnly,
-      );
+      final orderable = sortChoicesOf(
+        queryable,
+      ).where((field) => !field.isCodeOnly);
 
       for (final field in orderable) {
         final sortField = sortTranslator.toSortInput([

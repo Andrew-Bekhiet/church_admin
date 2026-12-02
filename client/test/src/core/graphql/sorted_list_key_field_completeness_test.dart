@@ -6,6 +6,8 @@ import 'package:gql/ast.dart';
 import 'package:gql/language.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../fakes/fake_feature_flags_repo.dart';
+import '../services/database/ash_query/sort_choices.dart';
 import 'gql_key_field_checker.dart';
 
 class _MockDBGraphQLClient extends Mock implements DBGraphQLClient {}
@@ -28,6 +30,14 @@ void main() {
   final database = DatabaseService(_MockDBGraphQLClient());
   final metadata = AdvancedQueriesMetadata();
 
+  setUp(
+    () => initGlobalProviderContainer([
+      databaseServiceProvider.overrideWithValue(database),
+      featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+    ]),
+  );
+  tearDown(resetGlobalProviderContainer);
+
   for (final MapEntry(key: type, value: dao) in database.daosByType.entries) {
     if (dao is! StreamableDAO) continue;
 
@@ -39,9 +49,7 @@ void main() {
       'related object',
       () {
         final messages = [
-          for (final field in listType.fieldsMetadata.where(
-            (f) => f.isOrderable,
-          ))
+          for (final field in sortChoicesOf(listType))
             for (final violation in _violations(
               ArrangedListDocument(
                 dao.baseStreamAllConfig.document,

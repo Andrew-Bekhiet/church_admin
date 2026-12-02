@@ -124,7 +124,7 @@ void main() {
           OrderByPreferenceKey(type: person),
           [
             OrderBy(
-              field: fields.address.redirectTo(AddressFields().houseCode),
+              field: fields.tags.redirectTo(TagFields().name),
             ),
             OrderBy(field: fields.birthdate),
           ],
@@ -143,7 +143,7 @@ void main() {
           OrderByPreferenceKey(type: person),
           [
             OrderBy(
-              field: fields.address.redirectTo(AddressFields().houseCode),
+              field: fields.tags.redirectTo(TagFields().name),
             ),
           ],
         );
@@ -161,7 +161,7 @@ void main() {
           OrderByPreferenceKey(type: person),
           [
             OrderBy(
-              field: fields.address.redirectTo(AddressFields().houseCode),
+              field: fields.tags.redirectTo(TagFields().name),
             ),
           ],
         );
@@ -193,7 +193,7 @@ void main() {
       () async {
         await preferences.setLastSecondLineFieldFor(
           OrderByPreferenceKey(type: person),
-          fields.address.redirectTo(AddressFields().houseCode),
+          fields.tags.redirectTo(TagFields().name),
         );
 
         final controller = createController();
@@ -207,7 +207,7 @@ void main() {
       (tester) async {
         await preferences.setLastSecondLineFieldFor(
           OrderByPreferenceKey(type: person),
-          fields.address.redirectTo(AddressFields().houseCode),
+          fields.tags.redirectTo(TagFields().name),
         );
         final controller = createController();
 

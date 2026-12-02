@@ -36,7 +36,6 @@ class _PersonFields {
     name: 'address',
     label: 'تفاصيل العنوان',
     isCodeOnly: false,
-    isOrderable: false,
   );
 
   final FieldMetadata<DateTime> birthdate = FieldMetadata<DateTime>(
@@ -453,7 +452,6 @@ class _PersonFields {
     name: 'dataCheck',
     label: 'اكتمال البيانات',
     isCodeOnly: false,
-    isOrderable: false,
     operators: {
       ...MultiSelectOperator.values,
       PrimitiveOperator.isNull,

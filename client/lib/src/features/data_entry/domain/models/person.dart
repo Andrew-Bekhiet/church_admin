@@ -24,7 +24,7 @@ class Person extends ViewableWithIDAndImage
   @QueryableField(label: 'الاسم')
   final String name;
 
-  @QueryableField(label: 'تفاصيل العنوان', orderable: false)
+  @QueryableField(label: 'تفاصيل العنوان')
   final Address? address;
 
   @JsonKey(defaultValue: <PhoneContact>[])
@@ -172,7 +172,7 @@ class Person extends ViewableWithIDAndImage
   final LastRecordedByInfo? lastEdit;
 
   @override
-  @QueryableField(label: 'اكتمال البيانات', orderable: false)
+  @QueryableField(label: 'اكتمال البيانات')
   final DataCheck? dataCheck;
 
   @JsonKey(

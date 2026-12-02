@@ -36,7 +36,6 @@ class _FamilyFields {
     name: 'address',
     label: 'تفاصيل العنوان',
     isCodeOnly: false,
-    isOrderable: false,
   );
 
   final FieldMetadata<MartialStatus> status = FieldMetadata<MartialStatus>(
@@ -197,7 +196,6 @@ class _FamilyFields {
     name: 'dataCheck',
     label: 'اكتمال البيانات',
     isCodeOnly: false,
-    isOrderable: false,
     operators: {
       ...MultiSelectOperator.values,
       PrimitiveOperator.isNull,

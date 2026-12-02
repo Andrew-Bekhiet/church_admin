@@ -36,7 +36,6 @@ class _StoreFields {
     name: 'address',
     label: 'تفاصيل العنوان',
     isCodeOnly: false,
-    isOrderable: false,
   );
 
   final FieldMetadata<Family> family = FieldMetadata<Family>(

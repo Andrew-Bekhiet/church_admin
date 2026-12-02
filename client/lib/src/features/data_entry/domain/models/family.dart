@@ -22,7 +22,7 @@ class Family extends ViewableWithIDAndImage
   @QueryableField(label: 'الاسم')
   final String name;
 
-  @QueryableField(label: 'تفاصيل العنوان', orderable: false)
+  @QueryableField(label: 'تفاصيل العنوان')
   final Address? address;
 
   @JsonKey(defaultValue: MartialStatus.married)
@@ -76,7 +76,7 @@ class Family extends ViewableWithIDAndImage
   final LastRecordedByInfo? lastFatherVisit;
 
   @override
-  @QueryableField(label: 'اكتمال البيانات', orderable: false)
+  @QueryableField(label: 'اكتمال البيانات')
   final DataCheck? dataCheck;
 
   @override

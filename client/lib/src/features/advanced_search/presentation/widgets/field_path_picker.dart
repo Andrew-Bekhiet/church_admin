@@ -105,11 +105,7 @@ class FieldPathPicker extends StatelessWidget {
   }
 
   FieldMetadata _redirectedToSelectableSubField(FieldMetadata selected) {
-    final needsSubField =
-        selected.operators.isEmpty ||
-        !(selected.fieldQueryableType?.isSelectableAsReference ?? true);
-
-    if (!needsSubField) {
+    if (!selected.isPickedThroughSubField) {
       return selected;
     }
 
