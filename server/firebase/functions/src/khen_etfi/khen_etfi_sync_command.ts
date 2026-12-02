@@ -26,7 +26,10 @@ const EXIT_OK = 0;
 const EXIT_NOT_IN_SYNC = 1;
 const EXIT_USAGE = 2;
 
-export async function runKhenEtfiSyncCommand(args: string[]): Promise<number> {
+export async function runKhenEtfiSyncCommand(
+  args: string[],
+  { pacer = new KhenEtfiCallPacer() }: { pacer?: KhenEtfiCallPacer } = {},
+): Promise<number> {
   const [command, ...flags] = args;
   const isDryRun = flags.includes("--dry-run");
   const unsetNames = REQUIRED_ENVIRONMENT.filter((name) => !process.env[name]);
@@ -43,7 +46,7 @@ export async function runKhenEtfiSyncCommand(args: string[]): Promise<number> {
     return EXIT_USAGE;
   }
 
-  const core = KhenEtfiCoreClient.fromSecrets({ pacer: new KhenEtfiCallPacer() });
+  const core = KhenEtfiCoreClient.fromSecrets({ pacer });
 
   await assertKhenEtfiCoreAnswers(core);
 
