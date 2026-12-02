@@ -28,7 +28,7 @@ defmodule ChurchAdmin.Accounts.Actions.RegisterFirebaseInstallation do
   def run(input, _opts, %{actor: %{uid: uid, principal: %{claims: %{"auth_time" => auth_time}}}}) do
     case input.arguments.installation_id do
       "" ->
-        {:error, DomainError.exception(code: Codes.invalid_installation_id())}
+        {:error, DomainError.exception(code: Codes.push_invalid_installation_id())}
 
       installation_id ->
         claim = %{
@@ -60,7 +60,7 @@ defmodule ChurchAdmin.Accounts.Actions.RegisterFirebaseInstallation do
 
   defp answer({:error, error}, uid) do
     Logger.error("Could not register Firebase installation for #{uid}: #{inspect(error)}")
-    {:error, DomainError.exception(code: Codes.installation_registration_failed())}
+    {:error, DomainError.exception(code: Codes.push_installation_registration_failed())}
   end
 
   defp try_claim(claim) do

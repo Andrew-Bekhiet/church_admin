@@ -167,7 +167,7 @@ defmodule ChurchAdmin.Accounts.RegisterFirebaseInstallationTest do
 
       assert {:error, error} = register(user, unquote(blank), @later_session)
 
-      assert codes(error) == ["invalid-installation-id"]
+      assert codes(error) == ["push/invalid-installation-id"]
       assert push_targets_of(user) == []
     end
   end
@@ -185,5 +185,14 @@ defmodule ChurchAdmin.Accounts.RegisterFirebaseInstallationTest do
     assert {:error, error} = Accounts.register_firebase_installation(new_push_token(), actor: nil)
 
     assert codes(error) == ["forbidden"]
+  end
+
+  test "a registered installation id is readable only by its owner" do
+    owner = user_with!(["approved"])
+    other = user_with!(["approved"])
+    {:ok, true} = register(owner, new_push_token(), @later_session)
+
+    assert [_] = Ash.read!(DeviceToken, actor: actor_for(owner), page: false)
+    assert [] = Ash.read!(DeviceToken, actor: actor_for(other), page: false)
   end
 end
