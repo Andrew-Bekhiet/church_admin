@@ -439,7 +439,7 @@
     rule: "write",
     kind: "hasura_ignores_ash_rejects",
     reason:
-      "Hasura answers a by-primary-key update or delete outside the role's permission filter with null and no error; Ash answers Forbidden. Neither twin changes a row (the probe checks that).",
+      "Hasura answers a by-primary-key update or delete outside the role's permission filter with null and no error; Ash answers forbidden, or not_found when the actor cannot read the row. Neither twin changes a row (the probe checks that).",
     issue: "ENG-266"
   },
   %{
