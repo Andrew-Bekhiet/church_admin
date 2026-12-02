@@ -4,7 +4,7 @@ import { DateTime } from "luxon";
 import { errorMessageOf } from "../error_message_of";
 import { SendPushMessages } from "../push/send_push_to_targets_and_prune_unregistered";
 import { answered401UnlessKhenEtfiSyncSecretMatches } from "./answered_401_unless_khen_etfi_sync_secret_matches";
-import { deliverRecordedKhenEtfiPush } from "./application/deliver_recorded_khen_etfi_push";
+import { deliverRecordedKhenEtfiPushUnlessDelivered } from "./application/deliver_recorded_khen_etfi_push_unless_delivered";
 import { hasuraTableEvent } from "./domain/hasura_table_event";
 
 export function khenEtfiPushDeliveryWebhook(send: SendPushMessages) {
@@ -21,7 +21,7 @@ export function khenEtfiPushDeliveryWebhook(send: SendPushMessages) {
     }
 
     try {
-      await deliverRecordedKhenEtfiPush(parsedEvent.data.newRow, DateTime.now(), send);
+      await deliverRecordedKhenEtfiPushUnlessDelivered(parsedEvent.data.newRow, DateTime.now(), send);
     } catch (e) {
       console.error(
         "Failed to deliver a Khen Etfi push, Hasura will retry",

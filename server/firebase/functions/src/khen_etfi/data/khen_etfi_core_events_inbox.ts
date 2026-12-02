@@ -80,14 +80,14 @@ export async function recordCoreEventWithChangesUnlessRecorded(
   return "recorded";
 }
 
-export async function markCoreEventAppliedUnlessApplied(
+export async function claimCoreEventUnlessApplied(
   id: string,
   appliedAt: DateTime,
-): Promise<void> {
-  dataOrThrow(
+): Promise<boolean> {
+  const data = dataOrThrow(
     await makeGraphqlRequest({
       query: `
-        mutation markKhenEtfiCoreEventApplied($id: String!, $appliedAt: timestamptz!) {
+        mutation claimKhenEtfiCoreEvent($id: String!, $appliedAt: timestamptz!) {
           updateIntegrationKhenEtfiCoreEvents(
             where: { id: { _eq: $id }, appliedAt: { _isNull: true } }
             _set: { appliedAt: $appliedAt }
@@ -97,27 +97,30 @@ export async function markCoreEventAppliedUnlessApplied(
         }
       `,
       variables: { id, appliedAt: appliedAt.toUTC().toISO() },
-      operationName: "markKhenEtfiCoreEventApplied",
+      operationName: "claimKhenEtfiCoreEvent",
     }),
   );
+
+  return data["updateIntegrationKhenEtfiCoreEvents"].affectedRows > 0;
 }
 
-export async function isCoreEventApplied(id: string): Promise<boolean> {
-  const data = dataOrThrow(
+export async function releaseCoreEventClaim(id: string): Promise<void> {
+  dataOrThrow(
     await makeGraphqlRequest({
       query: `
-        query khenEtfiCoreEventApplied($id: String!) {
-          integrationKhenEtfiCoreEventsByPk(id: $id) {
-            appliedAt
+        mutation releaseKhenEtfiCoreEventClaim($id: String!) {
+          updateIntegrationKhenEtfiCoreEvents(
+            where: { id: { _eq: $id } }
+            _set: { appliedAt: null }
+          ) {
+            affectedRows
           }
         }
       `,
       variables: { id },
-      operationName: "khenEtfiCoreEventApplied",
+      operationName: "releaseKhenEtfiCoreEventClaim",
     }),
   );
-
-  return data["integrationKhenEtfiCoreEventsByPk"]?.appliedAt != null;
 }
 
 function isInboxPrimaryKeyViolation(error: HasuraError): boolean {
