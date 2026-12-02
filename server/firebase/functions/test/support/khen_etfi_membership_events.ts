@@ -37,7 +37,10 @@ export function personsServicesRowOf(personId: string, serviceId: string) {
   );
 }
 
-export async function addToServiceAndPost(personId: string, serviceId: string): Promise<void> {
+export async function seedServiceAndClassMembershipsAlreadySent(
+  personId: string,
+  serviceId: string,
+): Promise<void> {
   await addPersonToService(personId, serviceId);
   await post({
     qualifiedTable: "public.persons_services",
