@@ -3,8 +3,10 @@
 # applies one patch from dev/parity/self_test/ to a scratch copy of the app
 # (never this checkout), runs one rule against the twins (dev/parity/twins.sh
 # must be up) and passes only when that rule exits 1 and its report holds an
-# unexpected difference matching the case's pattern. Exits 0 when every case
-# was caught, 1 when the harness missed one, 2 when a case could not run.
+# unexpected difference matching the case's pattern (fields: case name, rule,
+# rule arguments, grep -E pattern), which the unpatched copy must not report.
+# Exits 0 when every case was caught, 1 when the harness missed one, 2 when a
+# case could not run.
 #
 #   dev/parity/self_test.sh OUT_DIR
 set -u
@@ -20,7 +22,6 @@ out_dir="$(cd "$1" && pwd)"
 scratch="$work_dir/ash"
 trap 'rm -rf "$work_dir"' EXIT INT TERM
 
-# case name | rule | rule arguments | report pattern (grep -E on CSV lines)
 cases="
 read_drops_person_study_year_scope|read|--root persons|^unexpected,read,persons,extra_in_ash,
 read_blanks_person_birthday|read|--root persons|^unexpected,read,persons,value_differs,[^,]*\.birthday,
@@ -36,33 +37,50 @@ prepare_scratch_copy() {
   cp -Rpc "$app_dir/_build" "$scratch/_build" 2>/dev/null || cp -Rp "$app_dir/_build" "$scratch/_build"
 }
 
+run_rule_in_scratch() {
+  rule="$1"
+  args="$2"
+  report="$3"
+  rm -f "$report/$rule.csv"
+  # shellcheck disable=SC2086
+  PARITY_REPO_ROOT="$repo_root" "$scratch/dev/parity/check.sh" "$rule" "$report" $args \
+    >"$report/run.log" 2>&1
+  code=$?
+  if [ "$code" -ge 2 ] || [ ! -f "$report/$rule.csv" ]; then
+    echo "the rule failed to run (exit $code); see $report/run.log" >&2
+    return 2
+  fi
+  return "$code"
+}
+
 run_case() {
   name="$1"
   rule="$2"
   args="$3"
   pattern="$4"
   report="$out_dir/self-test-$name"
-  mkdir -p "$report"
+  mkdir -p "$report/unpatched"
   cp "$out_dir/preservation-before.json" "$report/" 2>/dev/null || true
-
   prepare_scratch_copy
+
+  run_rule_in_scratch "$rule" "$args" "$report/unpatched" || [ $? -eq 1 ] || return 2
+  if grep -Eq "$pattern" "$report/unpatched/$rule.csv"; then
+    echo "self-test $name: the pattern already matches without the patch; the case proves nothing" >&2
+    return 2
+  fi
+
   if ! patch --quiet --strip 0 --directory "$scratch" <"$parity_dir/self_test/$name.patch"; then
     echo "self-test $name: the patch no longer applies; refresh it" >&2
     return 2
   fi
 
-  # shellcheck disable=SC2086
-  PARITY_REPO_ROOT="$repo_root" "$scratch/dev/parity/check.sh" "$rule" "$report" $args >"$report/run.log" 2>&1
+  run_rule_in_scratch "$rule" "$args" "$report"
   code=$?
+  [ "$code" -eq 2 ] && return 2
 
   if [ "$code" -eq 1 ] && grep -Eq "$pattern" "$report/$rule.csv"; then
     echo "self-test $name: caught ($(grep -Ec "$pattern" "$report/$rule.csv") matching differences)"
     return 0
-  fi
-
-  if [ "$code" -eq 2 ] || [ "$code" -gt 2 ]; then
-    echo "self-test $name: the rule failed to run (exit $code); see $report/run.log" >&2
-    return 2
   fi
 
   echo "self-test $name: MISSED (rule $rule exited $code without a difference matching $pattern)" >&2
