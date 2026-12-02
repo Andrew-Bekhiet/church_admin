@@ -135,6 +135,68 @@ defmodule ChurchAdmin.ReleaseTest do
     assert Ecto.Migrator.migrated_versions(ChurchAdmin.Repo) == before
   end
 
+  describe "a database Hasura migrated" do
+    setup do
+      baseline = Enum.map(BaselineMigration.folders(), &BaselineMigration.version/1)
+      later = Ecto.Migrator.migrated_versions(ChurchAdmin.Repo) -- baseline
+      cli_state = %{"migrations" => %{"default" => Map.new(baseline, &{to_string(&1), false})}}
+
+      ChurchAdmin.Repo.query!("create schema hdb_catalog")
+      ChurchAdmin.Repo.query!("create table hdb_catalog.hdb_version (cli_state jsonb not null)")
+      ChurchAdmin.Repo.query!("insert into hdb_catalog.hdb_version values ($1)", [cli_state])
+      ChurchAdmin.Repo.query!("delete from ash_schema_migrations")
+      ChurchAdmin.Repo.query!("delete from public.shammas_levels")
+
+      %{baseline: baseline, later: later}
+    end
+
+    defp recorded_versions do
+      %{rows: rows} = ChurchAdmin.Repo.query!("select version from ash_schema_migrations")
+      rows |> List.flatten() |> Enum.sort()
+    end
+
+    defp reference_rows do
+      %{rows: [[count]]} = ChurchAdmin.Repo.query!("select count(*) from public.shammas_levels")
+      count
+    end
+
+    test "is adopted: its Hasura versions are recorded, then later migrations run", context do
+      assert Release.adopt_hasura_database(migrations: []) == :ok
+
+      assert recorded_versions() == Enum.sort(context.baseline)
+    end
+
+    test "adoption never loads the reference seed into it" do
+      assert Release.adopt_hasura_database(migrations: []) == :ok
+
+      assert reference_rows() == 0
+    end
+
+    test "adopting it again changes nothing", context do
+      assert Release.adopt_hasura_database(migrations: []) == :ok
+      assert Release.adopt_hasura_database(migrations: []) == :ok
+
+      assert recorded_versions() == Enum.sort(context.baseline)
+    end
+
+    test "migrate refuses it until it is adopted, pointing at adoption" do
+      error = assert_raise RuntimeError, fn -> Release.migrate() end
+
+      assert error.message =~ "adopt_hasura_database"
+      assert recorded_versions() == []
+    end
+
+    test "migrate runs normally once it is adopted", context do
+      ChurchAdmin.Repo.query!(
+        "insert into ash_schema_migrations (version, inserted_at) select unnest($1::bigint[]), now()",
+        [context.baseline ++ context.later]
+      )
+
+      assert Release.migrate() == :ok
+      assert reference_rows() == 0
+    end
+  end
+
   describe "reference_seed_due?/1" do
     setup do
       baseline_versions = Enum.map(BaselineMigration.folders(), &BaselineMigration.version/1)

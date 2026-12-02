@@ -23,7 +23,7 @@ The church_admin backend: Phoenix 1.8 (API only) + Ash 3, OTP app `:church_admin
 
 ## Adopting a Hasura-era database
 
-`ChurchAdmin.Release.adopt_hasura_database()` (a release runs it with `bin/church_admin eval`; a checkout with `mix church_admin.adopt_hasura_database`) hands a database master's Hasura migrated over to Ash: it refuses, changing nothing, unless `hdb_catalog.hdb_version.cli_state` lists exactly the baseline folders with none dirty, then records those versions in `ash_schema_migrations` and runs `migrate/0` (reference seed once, then every later migration). Running it again only migrates.
+`ChurchAdmin.Release.adopt_hasura_database()` (a release runs it with `bin/church_admin eval`; a checkout with `mix church_admin.adopt_hasura_database`) hands a database master's Hasura migrated over to Ash: it refuses, changing nothing, unless `hdb_catalog.hdb_version.cli_state` lists exactly the baseline folders with none dirty, then records those versions in `ash_schema_migrations` and applies every later migration. It never loads the reference seed (production already holds those rows, and its own rows win). Running it again only migrates. `ChurchAdmin.Release.migrate()`, which the production image runs on every start, raises on a Hasura-migrated database with no baseline version recorded, so a container pointed at an unadopted database fails to start instead of replaying the baseline onto it.
 
 ## Parity harness
 
