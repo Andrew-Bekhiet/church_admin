@@ -6,6 +6,8 @@ import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../fakes/fake_logging_service.dart';
+
 class _MockUsersDAO extends Mock implements UsersDAO {}
 
 class MockStreamAllConfig<T extends ViewableWithID> extends Mock
@@ -41,6 +43,8 @@ void main() {
     );
 
     late _MockUsersDAO dao;
+    late FakeLoggingService logging;
+    final usersFailure = StateError('users query failed');
 
     void stubUsers(List<User> users, {int pageSize = pageSize}) {
       when(() => dao.baseStreamAllConfig).thenReturn(MockStreamAllConfig());
@@ -88,6 +92,7 @@ void main() {
     setUpAll(() => registerFallbackValue(MockStreamAllConfig<User>()));
     setUp(() {
       dao = _MockUsersDAO();
+      logging = FakeLoggingService();
     });
 
     Matcher subgroup(List<String> userNames, {String? title}) =>
@@ -367,6 +372,34 @@ void main() {
           allStudyYears(['مريم', 'مينا', 'يوسف']),
         ]),
       ]),
+    );
+    blocTest<ManageUsersCubit, ManageUsersState>(
+      'a users list that fails to load reports its error with the stack',
+      setUp: () {
+        when(() => dao.baseStreamAllConfig).thenReturn(MockStreamAllConfig());
+        when(
+          () => dao.streamAllWithConfig(
+            streamAllConfig: any(named: 'streamAllConfig'),
+            searchQuery: any(named: 'searchQuery'),
+            where: any(named: 'where'),
+            overrideTotalLimit: any(named: 'overrideTotalLimit'),
+          ),
+        ).thenAnswer(
+          (_) => PaginatableStream<User, String?>(
+            parametersStream: Stream.value(null),
+            pageSize: pageSize,
+            factory: (_) => Stream.error(usersFailure, StackTrace.current),
+          ),
+        );
+      },
+      build: () => ManageUsersCubit(usersDao: dao, loggingService: logging),
+      wait: Duration.zero,
+      verify: (_) => expect(
+        logging.reportedExceptions.single,
+        isA<LogRecord>()
+            .having((r) => r.error, 'error', usersFailure)
+            .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+      ),
     );
   });
 }

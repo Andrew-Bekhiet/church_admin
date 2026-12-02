@@ -4,6 +4,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../fakes/fake_logging_service.dart';
+
 class _MockFunctionsService extends Mock implements FunctionsService {}
 
 void main() {
@@ -49,4 +51,32 @@ void main() {
       );
     },
   );
+  test('a failed save reports its error with the stack', () async {
+    final functions = _MockFunctionsService();
+    final logging = FakeLoggingService();
+    final rejected = StateError('createUser rejected');
+    when(() => functions.createUser(any())).thenThrow(rejected);
+    final cubit = CreateUserCubit(
+      initial: UserDraft(
+        name: 'مينا',
+        email: '',
+        person: LinkExistingPerson(Person(id: 'p1', name: 'مينا')),
+        permissions: const PermissionsSet.empty(),
+        adminOn: const [],
+        invitation: const NoInvitation(),
+      ),
+      functions: functions,
+      loggingService: logging,
+    );
+    addTearDown(cubit.close);
+
+    await cubit.save();
+
+    expect(
+      logging.reportedExceptions.single,
+      isA<LogRecord>()
+          .having((r) => r.error, 'error', rejected)
+          .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+    );
+  });
 }

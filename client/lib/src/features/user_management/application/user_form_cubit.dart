@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 abstract class UserFormCubit extends Cubit<UserFormState> {
   final AnalyticsService _analyticsService;
+  final LoggingService _loggingService;
 
-  UserFormCubit(UserDraft initial, {AnalyticsService? analyticsService})
-    : _analyticsService = analyticsService ?? AnalyticsService.I,
-      super(UserFormEditing(initial));
+  UserFormCubit(
+    UserDraft initial, {
+    AnalyticsService? analyticsService,
+    LoggingService? loggingService,
+  }) : _analyticsService = analyticsService ?? AnalyticsService.I,
+       _loggingService = loggingService ?? LoggingService.I,
+       super(UserFormEditing(initial));
 
   void setName(String name) => _emitEditing(
     state.draft.copyWith(
@@ -82,7 +89,17 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
 
       _analyticsService.track(saveEventOf(draft, const AttemptSucceeded()));
       emit(UserFormSaved(draft, uid));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      unawaited(
+        _loggingService.exception(
+          LogRecord(
+            moduleName: '$runtimeType',
+            eventName: 'save',
+            error: e,
+            stackTrace: stackTrace,
+          ),
+        ),
+      );
       _analyticsService.track(
         saveEventOf(draft, UserManagementAnalyticsEvent.failedOutcomeOf(e)),
       );

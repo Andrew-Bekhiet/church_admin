@@ -12,10 +12,15 @@ class ManageUsersCubit extends Cubit<ManageUsersState> {
   late final StreamSubscription<List<User>> _usersSubscription;
   late final StreamSubscription<String> _searchTrackingSubscription;
   final AnalyticsService _analyticsService;
+  final LoggingService _loggingService;
 
-  ManageUsersCubit({UsersDAO? usersDao, AnalyticsService? analyticsService})
-    : _analyticsService = analyticsService ?? AnalyticsService.I,
-      super(const ManageUsersState()) {
+  ManageUsersCubit({
+    UsersDAO? usersDao,
+    AnalyticsService? analyticsService,
+    LoggingService? loggingService,
+  }) : _analyticsService = analyticsService ?? AnalyticsService.I,
+       _loggingService = loggingService ?? LoggingService.I,
+       super(const ManageUsersState()) {
     final dao = usersDao ?? DatabaseService.I.users;
 
     _users = dao.streamAllWithConfig(
@@ -40,8 +45,7 @@ class ManageUsersCubit extends Cubit<ManageUsersState> {
 
     _usersSubscription = _users.listen(
       _loadNextPage,
-      onError: (Object error) =>
-          emit(state.copyWith(isLoading: false, error: error)),
+      onError: _reportAndShowLoadError,
     );
 
     _searchTrackingSubscription = _search
@@ -70,6 +74,20 @@ class ManageUsersCubit extends Cubit<ManageUsersState> {
   void _showView(ManageUsersView view) {
     _analyticsService.track(ManageUsersViewSwitch(view));
     emit(state.copyWith(preferredView: view));
+  }
+
+  void _reportAndShowLoadError(Object error, StackTrace stackTrace) {
+    unawaited(
+      _loggingService.exception(
+        LogRecord(
+          moduleName: '$ManageUsersCubit',
+          eventName: 'loadUsers',
+          error: error,
+          stackTrace: stackTrace,
+        ),
+      ),
+    );
+    emit(state.copyWith(isLoading: false, error: error));
   }
 
   void _loadNextPage(List<User> users) {
