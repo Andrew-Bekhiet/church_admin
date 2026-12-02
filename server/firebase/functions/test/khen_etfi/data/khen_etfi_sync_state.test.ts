@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { describe, it } from "node:test";
 import { recordCurrentPayloadAndGetUpdatedAt } from "../../../src/khen_etfi/data/khen_etfi_sync_state";
 import { instant } from "../../support/instant";
-import { seedKhenEtfiSyncState, khenEtfiSyncStateOf } from "../../support/local_hasura";
+import { seedKhenEtfiSyncState, khenEtfiSyncStateOf } from "../../support/khen_etfi_seeds";
 
 const firstPayload = { name: "مينا", phones: { self: ["+201000000001"] } };
 const changedPayload = { name: "مينا عادل", phones: { self: ["+201000000001"] } };

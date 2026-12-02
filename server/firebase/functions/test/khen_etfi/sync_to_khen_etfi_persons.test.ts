@@ -17,6 +17,7 @@ import {
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
+import { personPath } from "../support/fake_khen_etfi_core";
 
 const FATHER_PHONE = "+201011111111";
 const MOTHER_PHONE = "+201022222222";
@@ -50,10 +51,6 @@ async function seedFamilyWithFatherMotherPhoneAndChild(): Promise<SeededFamily> 
   await seedOwnContact(childId, CHILD_PHONE, true);
 
   return { familyId, fatherId, childId };
-}
-
-function personPath(personId: string): string {
-  return `/v1/integration/people/${personId}`;
 }
 
 describe("syncToKhenEtfi for public.persons", () => {

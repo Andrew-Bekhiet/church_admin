@@ -15,14 +15,11 @@ import {
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
+import { personPath } from "../support/fake_khen_etfi_core";
 
 const FATHER_PHONE = "+201011111111";
 const NEW_PHONE = "+201044444444";
 const CHANGED_AT = "2026-11-22T10:30:00.654321";
-
-function personPath(personId: string): string {
-  return `/v1/integration/people/${personId}`;
-}
 
 function phonesPutTo(
   environment: KhenEtfiTestEnvironment,
