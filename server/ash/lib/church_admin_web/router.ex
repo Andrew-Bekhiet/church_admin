@@ -36,6 +36,8 @@ defmodule ChurchAdminWeb.Router do
 
   scope "/api", ChurchAdminWeb do
     pipe_through :api
+
+    post "/fingerprint/punches", FingerprintPunchesController, :record
   end
 
   scope "/api/files", ChurchAdminWeb do
