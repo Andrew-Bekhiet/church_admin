@@ -75,14 +75,14 @@ export async function refreshKhenEtfiRecordsOf(
 ): Promise<void> {
   for (const { step, records } of await planKhenEtfiRefreshOf(kind)) {
     await forEachConcurrently(records, concurrency, async ({ ref, isCurrent }) => {
-      const outcome = await outcomeOrFailure(kind, ref, () => step.sendRef(ref, isCurrent, request));
+      const outcome = await outcomeOrLoggedFailure(kind, ref, () => step.sendRef(ref, isCurrent, request));
 
       tally[kind][outcome]++;
     });
   }
 }
 
-export async function outcomeOrFailure<Outcome>(
+export async function outcomeOrLoggedFailure<Outcome>(
   kind: KhenEtfiSyncKind | "sacraments",
   ref: string,
   send: () => Promise<Outcome>,

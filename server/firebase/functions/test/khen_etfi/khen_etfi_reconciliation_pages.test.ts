@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { checkKhenEtfiKind } from "../../src/khen_etfi/application/reconcile_khen_etfi_kind";
+import { reconcileRunDifferencesOf } from "../../src/khen_etfi/application/reconcile_khen_etfi_kind";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { KHEN_ETFI_SYNC_KINDS } from "../../src/khen_etfi/domain/khen_etfi_record";
 import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
@@ -74,7 +74,7 @@ describe("the updated_at a reconciliation reports", () => {
     );
 
     for (const kind of KHEN_ETFI_SYNC_KINDS) {
-      const differences = await checkKhenEtfiKind(kind, { core: client, afterResend: false });
+      const differences = await reconcileRunDifferencesOf(kind, { core: client, afterResend: false });
 
       assert.deepEqual(differences, { missing: [], stale: [], extra: [] }, kind);
     }
@@ -96,7 +96,7 @@ describe("the updated_at a reconciliation reports", () => {
   });
 });
 
-describe("checkKhenEtfiKind pages", () => {
+describe("reconcileRunDifferencesOf pages", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
 
@@ -132,7 +132,7 @@ describe("checkKhenEtfiKind pages", () => {
   }
 
   it("still sends one last page for a kind with no records", async () => {
-    await checkKhenEtfiKind("cohort", { core: client, afterResend: false });
+    await reconcileRunDifferencesOf("cohort", { core: client, afterResend: false });
 
     assert.deepEqual(pageShapes(), [{ items: 0, lastPage: true, afterResend: false }]);
   });
@@ -140,7 +140,7 @@ describe("checkKhenEtfiKind pages", () => {
   it("sends exactly 1000 refs as one last page", async () => {
     await seedUserSyncStateRows(1000);
 
-    await checkKhenEtfiKind("user", { core: client, afterResend: false });
+    await reconcileRunDifferencesOf("user", { core: client, afterResend: false });
 
     assert.deepEqual(pageShapes(), [{ items: 1000, lastPage: true, afterResend: false }]);
   });
@@ -148,7 +148,7 @@ describe("checkKhenEtfiKind pages", () => {
   it("splits 1001 refs over two pages of one run, marking only the first after a resend", async () => {
     await seedUserSyncStateRows(1001);
 
-    const differences = await checkKhenEtfiKind("user", { core: client, afterResend: true });
+    const differences = await reconcileRunDifferencesOf("user", { core: client, afterResend: true });
 
     assert.deepEqual(pageShapes(), [
       { items: 1000, lastPage: false, afterResend: true },

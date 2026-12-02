@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
-import { updatedAtToRecord } from "../domain/khen_etfi_updated_at";
+import { StoredKhenEtfiSyncState, updatedAtToRecord } from "../domain/khen_etfi_updated_at";
 
 const MAX_PASSES_UNTIL_SYNC_STATE_MATCHES_SOURCE = 6;
 
@@ -9,11 +9,6 @@ export interface RecordedKhenEtfiPayload<Payload> {
   payload: Payload;
   updatedAt: DateTime;
   changed: boolean;
-}
-
-export interface StoredKhenEtfiRecord {
-  payload: unknown;
-  updatedAt: DateTime;
 }
 
 interface StoredRow {
@@ -73,10 +68,10 @@ export async function recordCurrentPayloadAndGetUpdatedAt<Payload>({
   );
 }
 
-export async function storedKhenEtfiRecordOf(
+export async function storedKhenEtfiSyncStateOf(
   kind: KhenEtfiSyncKind,
   ref: string,
-): Promise<StoredKhenEtfiRecord | null> {
+): Promise<StoredKhenEtfiSyncState | null> {
   const stored = await storedRowOf(kind, ref);
 
   return stored && {
