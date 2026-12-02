@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:fake_async/fake_async.dart';
@@ -67,13 +65,7 @@ void main() {
         ],
     ];
 
-    test('lists the users the viewer can manage and every automated '
-        'account', () {
-      initGlobalProviderContainer([
-        featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
-      ]);
-      addTearDown(resetGlobalProviderContainer);
-
+    group('over the Ash backend', () {
       const manageableHuman = User(
         uid: 'manageable-human',
         name: 'خادم يديره المستخدم',
@@ -84,25 +76,35 @@ void main() {
         name: 'خادم لا يديره المستخدم',
       );
 
-      final listedUids = fakeAsync((async) {
-        final backend = FakeAshBackend([
-          UserFixtures.usersTable(
-            rows: [manageableHuman, unmanageableHuman, fingerprintBot],
-          ),
-        ]);
-        final cubit = ManageUsersCubit(usersDao: backend.db.users);
-        async.elapse(FakeAshBackend.settleTime);
+      late FakeAsync time;
+      late FakeAshBackend backend;
 
-        final uids = [for (final user in cubit.state.users) user.uid];
-        unawaited(cubit.close());
-        backend.dispose();
-
-        return uids;
-      });
-
-      expect(
-        listedUids,
-        unorderedEquals([manageableHuman.uid, fingerprintBot.uid]),
+      blocTest<ManageUsersCubit, ManageUsersState>(
+        'lists the users the viewer can manage and every automated account',
+        setUp: () {
+          initGlobalProviderContainer([
+            featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+          ]);
+          time = FakeAsync();
+          backend = time.run(
+            (_) => FakeAshBackend([
+              UserFixtures.usersTable(
+                rows: [manageableHuman, unmanageableHuman, fingerprintBot],
+              ),
+            ]),
+          );
+        },
+        build: () =>
+            time.run((_) => ManageUsersCubit(usersDao: backend.db.users)),
+        act: (_) => time.elapse(FakeAshBackend.settleTime),
+        verify: (cubit) => expect(
+          [for (final user in cubit.state.users) user.uid],
+          unorderedEquals([manageableHuman.uid, fingerprintBot.uid]),
+        ),
+        tearDown: () {
+          backend.dispose();
+          resetGlobalProviderContainer();
+        },
       );
     });
 
