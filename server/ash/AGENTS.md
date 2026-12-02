@@ -36,7 +36,7 @@ dev/parity/check.sh preservation OUT            # rule 1: row counts and per-col
 dev/parity/check.sh read OUT [--uid U] [--root R]   # rule 2: keys, flags, every shared field, counts
 dev/parity/export_query_cases.sh OUT            # rule 3 input: each client's translation of every case
 dev/parity/check.sh query OUT [--case TEXT]     # rule 3: ordered ids page by page (>= 3 pages)
-dev/parity/check.sh write OUT [--command C] [--uid U]   # rule 4: every command x actor pattern x scope
+dev/parity/check.sh write OUT [--command C] [--uid U]   # rule 4: probed commands x actor pattern x scope
 dev/parity/check.sh timings OUT                 # rule 8 groundwork: first-page timings, both twins
 dev/parity/check.sh all OUT                     # rules 1-4
 dev/parity/self_test.sh OUT                     # rule 6: patched scratch copies must fail rules 2 and 4
@@ -45,7 +45,7 @@ dev/parity/twins.sh down
 
 - Rule 2 (`read_parity.exs`, roots in `dev/equivalence_roots.exs`) compares, per plain root, every scalar field Hasura's role `user` can select that matches a public Ash attribute, calculation or aggregate by column name; a field only one side exposes is a difference. `via`, `nested` and `through` roots compare keys only, and Ash's sortable values of related rows (`*_name`, `last_*`) are not value-compared yet.
 - Rule 3 runs one exporter (`query_cases/`) in `git archive` copies of master's and this commit's client, so each side uses its own filter and sort translation; and/or/not combinations are built from the value-free filters both clients offer. Sample values come from the Patrol matrix, so many filtered cases are vacuous (fewer than three rows; the run counts them).
-- Rule 4 (`write_parity.exs`, commands in `write_commands.exs`) clones `church_admin_probe` (the snapshot plus capture-only `AFTER` row triggers) into `church_admin` on both twins for every probe, runs master's client mutation (from `MASTER_REF`'s `.gql` files with their fragments) as role `user` on twin A and the Ash action in-process on twin B, and compares net row changes with generated keys and probe-time timestamps normalised. Actors: one per distinct permission and grant shape. Cloud Functions commands (invitations, account claim, export, push registration, fingerprint ingest) are not probed.
+- Rule 4 (`write_parity.exs`, commands in `write_commands.exs`) clones `church_admin_probe` (the snapshot plus capture-only `AFTER` row triggers) into `church_admin` on both twins for every probe, runs master's client mutation (from `MASTER_REF`'s `.gql` files with their fragments) as role `user` on twin A and the Ash action in-process on twin B, and compares net row changes with generated keys and probe-time timestamps normalised. Actors: one per distinct permission and grant shape. A Hasura validation error or an Ash raise exits 2, a command no actor got accepted with an effect on both twins is a `vacuous_command` difference, and `write-outcomes.csv` lists every probe. Not probed yet: Cloud Functions commands (user creation, invitations, account claim, account deletion, export, push registration, fingerprint ingest), creates other than `insertPerson` and `createTag`, updates that move a row out of the actor's scope, `updateMeeting`, `updateUser`, `updateUserPermissions`, photos and preferences.
 - The maintainer's real-data run is `dev/parity/shadow_run_wizard.sh`: it takes the path of a dump the maintainer made and never connects to production.
 
 ## Local stack
