@@ -1,0 +1,12 @@
+diff --git lib/church_admin/activity/latest_call.ex lib/church_admin/activity/latest_call.ex
+--- lib/church_admin/activity/latest_call.ex
++++ lib/church_admin/activity/latest_call.ex
+@@ -41,7 +41,7 @@
+   end
+ 
+   policies do
+-    bypass System do
++    bypass always() do
+       authorize_if always()
+     end
+   end

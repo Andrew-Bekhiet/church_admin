@@ -101,7 +101,10 @@
       "mainContacts",
       "confessions",
       "kodases",
-      "edits"
+      "edits",
+      "latestConfessions",
+      "latestKodases",
+      "persons.lastEdit"
     ],
     reason:
       "An unapproved user reads their own person and the rows hung off it; Hasura hid their own person until approval (decision 110).",

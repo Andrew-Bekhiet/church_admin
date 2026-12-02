@@ -333,9 +333,9 @@ defmodule ChurchAdmin.Equivalence.Roots do
 
   # Hasura tracks the latest-per-record views without root fields, reachable
   # only through the entity relationships (`persons { lastCall { ... } }`), so
-  # these roots page the entity and read the nested row. Ash rows are limited
-  # to the entities Hasura showed the user, because the view can hold rows of
-  # entities the user cannot read as entities (soft-deleted persons).
+  # these roots page the entity and read the nested row. Ash serves each view
+  # as its own root, so every Ash row of an entity Hasura did not show (a
+  # soft-deleted person, say) is a difference.
   defp latest_roots do
     person_logs =
       for {name, path, resource} <- [
@@ -346,7 +346,7 @@ defmodule ChurchAdmin.Equivalence.Roots do
         %{
           name: name,
           hasura: "persons",
-          via: %{path: path, id_attribute: :person_id, table: nil},
+          via: %{path: path, table: nil},
           resource: resource,
           key: [{"personId", :person_id}]
         }
@@ -372,7 +372,7 @@ defmodule ChurchAdmin.Equivalence.Roots do
         %{
           name: "#{entity}.#{path}",
           hasura: entity,
-          via: %{path: path, id_attribute: :record_id, table: table},
+          via: %{path: path, table: table},
           resource: resource,
           key: [{"table", :table}, {"recordId", :record_id}]
         }

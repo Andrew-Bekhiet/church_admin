@@ -83,8 +83,8 @@ defmodule ChurchAdmin.Parity.ReadParity do
 
   defp compare(hasura, schema, uid, root, field_map) do
     user = user_label(uid)
-    {hasura_rows, entity_ids} = hasura_rows(hasura, uid, root, field_map)
-    ash_rows = ash_rows(uid, root, entity_ids, field_map)
+    hasura_rows = hasura_rows(hasura, uid, root, field_map)
+    ash_rows = ash_rows(uid, root, field_map)
 
     missing =
       for key <- Map.keys(hasura_rows) -- Map.keys(ash_rows),
@@ -270,7 +270,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
 
   defp count_differences(_hasura, _schema, _uid, _root), do: []
 
-  defp hasura_rows(_hasura, nil, _root, _field_map), do: {%{}, MapSet.new()}
+  defp hasura_rows(_hasura, nil, _root, _field_map), do: %{}
 
   defp hasura_rows(hasura, uid, %{via: via} = root, _field_map) do
     page = Map.get(root, :page, 100_000)
@@ -278,20 +278,19 @@ defmodule ChurchAdmin.Parity.ReadParity do
 
     page_offsets = Stream.iterate(0, &(&1 + page))
 
-    Enum.reduce_while(page_offsets, {%{}, MapSet.new()}, fn offset, {rows, ids} ->
+    Enum.reduce_while(page_offsets, %{}, fn offset, rows ->
       document =
         "{ rows: #{root.hasura}(limit: #{page}, offset: #{offset}, orderBy: [{id: ASC}]) " <>
           "{ id #{via.path} { #{nested} } } }"
 
       page_rows = hasura_query!(hasura, uid, document)
-      ids = Enum.into(page_rows, ids, & &1["id"])
 
       rows =
         for entity <- page_rows, nested_row = entity[via.path], into: rows do
           {hasura_key(nested_row, root), {false, %{}}}
         end
 
-      if length(page_rows) < page, do: {:halt, {rows, ids}}, else: {:cont, {rows, ids}}
+      if length(page_rows) < page, do: {:halt, rows}, else: {:cont, rows}
     end)
   end
 
@@ -318,7 +317,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
         if length(page_rows) < page, do: {:halt, acc}, else: {:cont, acc}
       end)
 
-    {rows, nil}
+    rows
   end
 
   defp hasura_rows(hasura, uid, root, field_map) do
@@ -346,7 +345,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
         if length(page_rows) < page, do: {:halt, acc}, else: {:cont, acc}
       end)
 
-    {rows, nil}
+    rows
   end
 
   defp hasura_row_value(row, root, field_map) do
@@ -451,7 +450,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
   defp actor_for(uid) when is_binary(uid), do: ActorLoader.load(uid)
   defp actor_for(nil), do: nil
 
-  defp ash_rows(uid, %{nested: nested} = root, _entity_ids, _field_map) do
+  defp ash_rows(uid, %{nested: nested} = root, _field_map) do
     attributes = Enum.map(root.key, &elem(&1, 1))
     child_attributes = Enum.map(nested.key, &elem(&1, 1))
 
@@ -468,7 +467,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
     |> Map.new()
   end
 
-  defp ash_rows(uid, root, entity_ids, field_map) do
+  defp ash_rows(uid, root, field_map) do
     attributes = Enum.map(root.key, &elem(&1, 1))
     flag_attributes = root |> flag_attribute() |> List.wrap()
 
@@ -478,7 +477,7 @@ defmodule ChurchAdmin.Parity.ReadParity do
     root.resource
     |> Ash.Query.load(loadable)
     |> Ash.read!(actor: actor_for(uid), page: false)
-    |> Enum.filter(&of_entity_hasura_showed?(&1, root, entity_ids))
+    |> Enum.filter(&of_via_table?(&1, root))
     |> Map.new(fn row ->
       {Enum.map_join(attributes, "|", &key_part(Map.fetch!(row, &1))),
        ash_row_value(row, root, field_map)}
@@ -491,14 +490,8 @@ defmodule ChurchAdmin.Parity.ReadParity do
     end)
   end
 
-  defp of_entity_hasura_showed?(_row, %{via: _via}, nil), do: false
-
-  defp of_entity_hasura_showed?(row, %{via: via}, entity_ids) do
-    (is_nil(via.table) or row.table == via.table) and
-      to_string(Map.fetch!(row, via.id_attribute)) in entity_ids
-  end
-
-  defp of_entity_hasura_showed?(_row, _root, _entity_ids), do: true
+  defp of_via_table?(row, %{via: %{table: table}}) when is_binary(table), do: row.table == table
+  defp of_via_table?(_row, _root), do: true
 
   defp ash_row_value(row, root, field_map) do
     values =

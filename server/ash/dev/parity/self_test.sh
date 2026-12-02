@@ -25,6 +25,7 @@ trap 'rm -rf "$work_dir"' EXIT INT TERM
 cases="
 read_drops_person_study_year_scope|read|--root persons|^unexpected,read,persons,extra_in_ash,
 read_blanks_person_birthday|read|--root persons|^unexpected,read,persons,value_differs,[^,]*\.birthday,
+read_widens_latest_call_scope|read|--root latestCalls|^unexpected,read,latestCalls,extra_in_ash,
 write_skips_person_edit_history|write|--command updatePerson|^unexpected,write,updatePerson,row_only_in_hasura,in_scope\|history.edit_history
 "
 
