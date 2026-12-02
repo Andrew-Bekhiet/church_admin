@@ -2,6 +2,9 @@
 # PARITY_PROJECT names the compose projects (default church-admin-ash-parity);
 # the PARITY_*_PORT variables move the published ports.
 
+# Reports, manifests and dumps quote real people's rows.
+umask 077
+
 app_dir="$(cd "$(dirname "$0")/../.." && pwd)"
 parity_dir="$app_dir/dev/parity"
 repo_root="${PARITY_REPO_ROOT:-$(git -C "$app_dir" rev-parse --show-toplevel 2>/dev/null || true)}"

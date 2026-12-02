@@ -69,6 +69,7 @@ case "${1:-}" in
     fi
     dump="$(absolute_path "$2")"
     mkdir -p "$3"
+    chmod 700 "$3"
     out_dir="$(cd "$3" && pwd)"
     export_master_hasura
 

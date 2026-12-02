@@ -194,6 +194,7 @@ finish() {
 #   server/ash/dev/parity/shadow_run_wizard.sh
 
 TOTAL_STAGES=10
+umask 077
 PARITY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="$(cd "$PARITY_DIR/../.." && pwd)"
 ENV_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/church-admin/shadow-run.env"
@@ -248,6 +249,7 @@ say "repository and share them only privately."
 ask OUT_DIR "Directory for the reports (created if missing):"
 OUT_DIR="${OUT_DIR/#\~/$HOME}"
 mkdir -p "$OUT_DIR"
+chmod 700 "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd -P)"
 if git -C "$OUT_DIR" rev-parse --show-toplevel >/dev/null 2>&1; then
   warn "$OUT_DIR is inside a git repository. Pick a directory outside every repository."
