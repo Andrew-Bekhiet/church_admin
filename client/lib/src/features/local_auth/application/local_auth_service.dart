@@ -11,10 +11,13 @@ class LocalAuthService with WidgetsBindingObserver {
   static LocalAuthService get I =>
       globalProviderContainer.read(localAuthServiceProvider);
 
-  static const Set<LocalAuthExceptionCode> _promptDismissalCodes = {
+  static const Set<LocalAuthExceptionCode> _userOutcomeCodes = {
     LocalAuthExceptionCode.userCanceled,
     LocalAuthExceptionCode.systemCanceled,
     LocalAuthExceptionCode.timeout,
+    LocalAuthExceptionCode.temporaryLockout,
+    LocalAuthExceptionCode.biometricLockout,
+    LocalAuthExceptionCode.userRequestedFallback,
   };
 
   final Duration timeToReauth;
@@ -168,7 +171,7 @@ class LocalAuthService with WidgetsBindingObserver {
             return result;
           },
           onError: (Object error, StackTrace stackTrace) {
-            _reportUnlessPromptWasDismissed(error, stackTrace);
+            _reportUnlessUserOutcome(error, stackTrace);
             _localAuthCompleter?.complete(false);
             _localAuthCompleter = null;
 
@@ -177,12 +180,12 @@ class LocalAuthService with WidgetsBindingObserver {
         );
   }
 
-  void _reportUnlessPromptWasDismissed(Object error, StackTrace stackTrace) {
+  void _reportUnlessUserOutcome(Object error, StackTrace stackTrace) {
     if (error
         case LocalAuthException(
           :final code,
         )
-        when _promptDismissalCodes.contains(code)) {
+        when _userOutcomeCodes.contains(code)) {
       return;
     }
 

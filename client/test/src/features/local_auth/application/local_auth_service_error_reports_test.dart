@@ -85,15 +85,18 @@ void main() {
     );
   });
 
-  for (final dismissal in [
+  for (final userOutcome in [
     LocalAuthExceptionCode.userCanceled,
     LocalAuthExceptionCode.systemCanceled,
     LocalAuthExceptionCode.timeout,
+    LocalAuthExceptionCode.temporaryLockout,
+    LocalAuthExceptionCode.biometricLockout,
+    LocalAuthExceptionCode.userRequestedFallback,
   ]) {
     test(
-      'a biometric prompt ending in ${dismissal.name} is not reported',
+      'a biometric prompt ending in ${userOutcome.name} is not reported',
       () async {
-        await unlockFailingWith(LocalAuthException(code: dismissal));
+        await unlockFailingWith(LocalAuthException(code: userOutcome));
 
         expect(logging.reportedExceptions, isEmpty);
       },

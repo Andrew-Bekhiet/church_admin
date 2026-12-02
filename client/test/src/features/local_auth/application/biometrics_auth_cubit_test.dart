@@ -234,6 +234,23 @@ void main() {
   );
 
   blocTest<BiometricsAuthCubit, BiometricsAuthState>(
+    'a wrong password is not reported',
+    build: buildCubit,
+    act: (cubit) => cubit.submitPassword('wrong'),
+    verify: (_) => expect(logging.reportedExceptions, isEmpty),
+  );
+
+  blocTest<BiometricsAuthCubit, BiometricsAuthState>(
+    'a biometric prompt that does not recognise the user is not reported',
+    setUp: () =>
+        when(() => localAuthService.authenticate())
+            .thenAnswer((_) async => false),
+    build: buildCubit,
+    act: (cubit) => cubit.authenticateBiometrically(),
+    verify: (_) => expect(logging.reportedExceptions, isEmpty),
+  );
+
+  blocTest<BiometricsAuthCubit, BiometricsAuthState>(
     'a failed password check reports its error with the stack',
     setUp: () =>
         when(() => authStorage.getPasswordHash()).thenThrow(unavailable),
