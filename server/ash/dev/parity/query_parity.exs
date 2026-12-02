@@ -372,7 +372,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
   # Master sends `where: {_and: $where}` and its orderBy plus the key
   # ascending unless the order already ends with the key.
   defp hasura_pages(hasura, uid, types, root, key, entry, page_size) do
-    Stream.iterate(0, &(&1 + page_size))
+    0
+    |> Stream.iterate(&(&1 + page_size))
     |> Enum.reduce_while({:ok, []}, fn offset, {:ok, pages} ->
       case hasura_page(hasura, uid, types, root, key, entry, page_size, offset) do
         {:ok, []} -> {:halt, {:ok, Enum.reverse(pages)}}
@@ -384,8 +385,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
   end
 
   defp hasura_page(hasura, uid, types, root, key, entry, limit, offset) do
-    %{"where" => where, "orderBy" => order_by} = entry["translation"]
-    order_by = with_key_order(order_by, key, entry)
+    %{"where" => where, "orderBy" => master_order_by} = entry["translation"]
+    order_by = with_key_order(master_order_by, key, entry)
     {where_type, order_type} = Map.fetch!(types, root)
     limit_argument = if limit, do: ", limit: #{limit}", else: ""
 
@@ -411,8 +412,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
   end
 
   defp ash_pages(actor, types, root, entry, page_size) do
-    %{"filter" => filter, "sort" => sort} = entry["translation"]
-    sort = if sort == [], do: nil, else: sort
+    %{"filter" => filter, "sort" => sort_input} = entry["translation"]
+    sort = if sort_input == [], do: nil, else: sort_input
     {filter_type, sort_type} = Map.fetch!(types, root)
 
     document = """
@@ -423,7 +424,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
     }
     """
 
-    Stream.cycle([:page])
+    [:page]
+    |> Stream.cycle()
     |> Enum.reduce_while({:ok, [], nil}, fn :page, {:ok, pages, after_keyset} ->
       variables = %{
         "filter" => filter,
@@ -458,8 +460,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
   end
 
   defp ash_first_page(actor, types, root, entry, size) do
-    %{"filter" => filter, "sort" => sort} = entry["translation"]
-    sort = if sort == [], do: nil, else: sort
+    %{"filter" => filter, "sort" => sort_input} = entry["translation"]
+    sort = if sort_input == [], do: nil, else: sort_input
     {filter_type, sort_type} = Map.fetch!(types, root)
 
     document = """

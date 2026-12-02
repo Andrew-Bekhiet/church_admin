@@ -237,7 +237,8 @@ defmodule ChurchAdmin.Parity.WriteParity do
   end
 
   defp attendee_targets(visible_meetings, persons) do
-    meeting = List.first(visible_meetings) || List.first(all_ids("history.meetings"))
+    any_meeting = "history.meetings" |> all_ids() |> List.first()
+    meeting = List.first(visible_meetings) || any_meeting
     in_person = List.first(persons.editable)
     out_person = Enum.find(persons.all, &(&1 not in persons.editable))
 
@@ -258,19 +259,19 @@ defmodule ChurchAdmin.Parity.WriteParity do
   defp probe_targets(:none, _targets), do: [{"none", nil}]
 
   defp probe_targets(kind, targets) do
-    case Map.fetch!(targets, kind) do
-      %{in_scope: in_scope, out_of_scope: out_of_scope} ->
-        [{"in_scope", in_scope}, {"out_of_scope", out_of_scope}]
+    scoped =
+      case Map.fetch!(targets, kind) do
+        %{in_scope: in_scope, out_of_scope: out_of_scope} ->
+          [{"in_scope", in_scope}, {"out_of_scope", out_of_scope}]
 
-      %{editable: editable, visible: visible, all: all} ->
-        in_scope = List.first(editable)
+        %{editable: editable, visible: visible, all: all} ->
+          out_of_scope =
+            Enum.find(visible, &(&1 not in editable)) || Enum.find(all, &(&1 not in editable))
 
-        out_of_scope =
-          Enum.find(visible, &(&1 not in editable)) || Enum.find(all, &(&1 not in editable))
+          [{"in_scope", List.first(editable)}, {"out_of_scope", out_of_scope}]
+      end
 
-        [{"in_scope", in_scope}, {"out_of_scope", out_of_scope}]
-    end
-    |> Enum.reject(fn {_scope, target} -> is_nil(target) end)
+    Enum.reject(scoped, fn {_scope, target} -> is_nil(target) end)
   end
 
   defp all_ids(root) do
@@ -324,11 +325,11 @@ defmodule ChurchAdmin.Parity.WriteParity do
       end
 
     keys =
-      Map.merge(
-        Map.new(tables.a, fn {table, {_columns, keys}} -> {table, keys} end),
-        Map.new(tables.b, fn {table, {_columns, keys}} -> {table, keys} end)
-      )
-      |> Map.reject(fn {_table, keys} -> keys == [] end)
+      for twin <- [:a, :b],
+          {table, {_columns, keys}} <- tables[twin],
+          keys != [],
+          into: %{},
+          do: {table, keys}
 
     columns =
       for {table, {a_columns, _}} <- tables.a,
@@ -400,7 +401,8 @@ defmodule ChurchAdmin.Parity.WriteParity do
         )
       end
 
-    :counters.add(:persistent_term.get({__MODULE__, :rows_compared}), 1, length(hasura_delta))
+    rows_compared = :persistent_term.get({__MODULE__, :rows_compared})
+    :counters.add(rows_compared, 1, length(hasura_delta))
     outcome_differences(probe, hasura_outcome, ash_outcome, hasura_delta) ++ row_differences
   end
 
@@ -435,7 +437,8 @@ defmodule ChurchAdmin.Parity.WriteParity do
   defp run_hasura(ctx, probe, probe_ctx) do
     {folder, operation} = probe.command.document
     document = Map.fetch!(ctx.documents, {folder, operation})
-    variables = probe.command.variables.(probe_ctx)
+    %{variables: variables_for} = probe.command
+    variables = variables_for.(probe_ctx)
 
     case post(ctx.hasura, probe.uid, document, variables, operation) do
       %{"errors" => errors} -> {:rejected, errors |> Enum.map_join("; ", & &1["message"])}
@@ -446,7 +449,9 @@ defmodule ChurchAdmin.Parity.WriteParity do
   defp run_ash(probe, probe_ctx) do
     actor = ActorLoader.load(probe.uid)
 
-    case probe.command.ash.(Map.put(probe_ctx, :actor, actor)) do
+    %{ash: run_action} = probe.command
+
+    case probe_ctx |> Map.put(:actor, actor) |> run_action.() do
       {:error, error} ->
         {:rejected, error |> Ash.Error.to_error_class() |> Exception.message() |> first_line()}
 
@@ -519,10 +524,8 @@ defmodule ChurchAdmin.Parity.WriteParity do
   defp master_documents(repo_root, master_ref) do
     prefix = "client/lib/src/core/services/database/gql_definintions/"
 
-    {listing, 0} =
-      System.cmd("git", [
-        "-C",
-        repo_root,
+    listing =
+      git(repo_root, [
         "ls-tree",
         "-r",
         "--name-only",
@@ -533,11 +536,9 @@ defmodule ChurchAdmin.Parity.WriteParity do
     sources =
       listing
       |> String.split("\n", trim: true)
-      |> Enum.filter(&(String.ends_with?(&1, ".gql") or String.ends_with?(&1, ".graphql")))
-      |> Enum.reject(&String.ends_with?(&1, "schema.graphql"))
+      |> Enum.filter(&client_document?/1)
       |> Map.new(fn path ->
-        {text, 0} = System.cmd("git", ["-C", repo_root, "show", "#{master_ref}:#{path}"])
-        {path, text}
+        {path, git(repo_root, ["show", "#{master_ref}:#{path}"])}
       end)
 
     fragments =
@@ -550,8 +551,18 @@ defmodule ChurchAdmin.Parity.WriteParity do
         {operation, body} <- definitions(text, "mutation"),
         into: %{} do
       folder = path |> String.replace_prefix(prefix, "") |> Path.dirname()
-      {{folder, operation}, Enum.join([body | used_fragments(body, fragments, [])], "\n")}
+      {{folder, operation}, Enum.join([body | used_fragments(body, fragments)], "\n")}
     end
+  end
+
+  defp client_document?(path),
+    do:
+      (String.ends_with?(path, ".gql") or String.ends_with?(path, ".graphql")) and
+        not String.ends_with?(path, "schema.graphql")
+
+  defp git(repo_root, args) do
+    {output, 0} = System.cmd("git", ["-C", repo_root | args], env: %{"DB_PASSWORD" => nil})
+    output
   end
 
   defp definitions(text, keyword) do
@@ -584,25 +595,23 @@ defmodule ChurchAdmin.Parity.WriteParity do
     binary_part(rest, 0, length)
   end
 
-  defp used_fragments(body, fragments, seen) do
-    names =
-      ~r/\.\.\.\s*(\w+)/
-      |> Regex.scan(body, capture: :all_but_first)
-      |> List.flatten()
-      |> Enum.uniq()
-      |> Enum.reject(&(&1 in seen or &1 == "on"))
-      |> Enum.filter(&Map.has_key?(fragments, &1))
+  defp used_fragments(body, fragments) do
+    body
+    |> fragment_names(fragments, MapSet.new())
+    |> Enum.sort()
+    |> Enum.map(&Map.fetch!(fragments, &1))
+  end
 
-    Enum.reduce(names, [], fn name, acc ->
-      if name in seen or Enum.any?(acc, &String.contains?(&1, "fragment #{name} ")) do
-        acc
-      else
-        fragment = Map.fetch!(fragments, name)
-        nested = used_fragments(fragment, fragments, seen ++ names)
-        acc ++ [fragment | Enum.reject(nested, &(&1 in acc))]
-      end
+  defp fragment_names(body, fragments, found) do
+    ~r/\.\.\.\s*(\w+)/
+    |> Regex.scan(body, capture: :all_but_first)
+    |> List.flatten()
+    |> Enum.filter(&Map.has_key?(fragments, &1))
+    |> Enum.reduce(found, fn name, found ->
+      if MapSet.member?(found, name),
+        do: found,
+        else: fragment_names(Map.fetch!(fragments, name), fragments, MapSet.put(found, name))
     end)
-    |> Enum.uniq()
   end
 end
 

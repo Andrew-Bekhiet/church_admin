@@ -178,10 +178,10 @@ defmodule ChurchAdmin.Parity.WriteCommands do
   end
 
   defp organization_commands do
-    for {kind, resource, folder, entity} <- [
-          {:service, Service, "services", "Service"},
-          {:class, Class, "classes", "Class"},
-          {:group, Group, "groups", "Group"}
+    for {kind, resource, folder, entity, update_action} <- [
+          {:service, Service, "services", "Service", :update_service},
+          {:class, Class, "classes", "Class", :update_class},
+          {:group, Group, "groups", "Group", :update_group}
         ],
         command <- [:update, :delete] do
       id_variable = "#{String.downcase(entity)}Id"
@@ -193,7 +193,7 @@ defmodule ChurchAdmin.Parity.WriteCommands do
             target: kind,
             document: {folder, "update#{entity}"},
             variables: &%{id_variable => &1.target, "new#{entity}" => %{"name" => @name}},
-            ash: &update(resource, &1, :"update_#{kind}", %{name: @name})
+            ash: &update(resource, &1, update_action, %{name: @name})
           }
 
         :delete ->
