@@ -29,7 +29,8 @@ version_at_least() {
 
 newest_runtime_node_major() {
   curl -fsSL https://cdn.jsdelivr.net/npm/firebase-tools@latest/lib/deploy/functions/runtimes/supported/types.js |
-    awk '/nodejs[0-9]+: \{/ { match($0, /nodejs[0-9]+/); major = substr($0, RSTART + 6, RLENGTH - 6) }
+    awk '/^ *[a-z0-9]+: \{/ { major = "" }
+         /^ *nodejs[0-9]+: \{/ { match($0, /nodejs[0-9]+/); major = substr($0, RSTART + 6, RLENGTH - 6) }
          /status: "GA"/ && major { print major; major = "" }' |
     sort -n | tail -1
 }
