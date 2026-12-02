@@ -3,6 +3,9 @@
 # the `variables` the master client sends) with the Ash action the branch's
 # client calls (`ash`), for one `target` kind: the probe runs it once on a
 # target the actor may edit and once on one it may not (`:none` runs once).
+# A command naming a `grant` (a permission no seeded actor holds together
+# with edit rights) also probes every actor that can edit with the permission
+# added after the probe's reset (`ChurchAdmin.Dev.Parity.ProbeGrants`).
 # Inputs are fixed so both twins receive the same write.
 
 defmodule ChurchAdmin.Parity.WriteCommands do
@@ -154,6 +157,7 @@ defmodule ChurchAdmin.Parity.WriteCommands do
       },
       %{
         name: "deleteFamily",
+        grant: "deleteData",
         target: :family,
         document: {"families", "deleteFamily"},
         variables: &%{"familyId" => &1.target},
@@ -174,6 +178,7 @@ defmodule ChurchAdmin.Parity.WriteCommands do
       },
       %{
         name: "overrideDataCheck",
+        grant: "changeDataChecks",
         target: :family,
         document: {"data_checks", "overrideDataCheck"},
         variables: &%{"familyId" => &1.target, "isComplete" => true},
@@ -182,6 +187,7 @@ defmodule ChurchAdmin.Parity.WriteCommands do
       },
       %{
         name: "clearDataCheckOverride",
+        grant: "changeDataChecks",
         target: :overridden_family,
         document: {"data_checks", "clearDataCheckOverride"},
         variables: &%{"familyId" => &1.target},
@@ -212,6 +218,7 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         :delete ->
           %{
             name: "delete#{entity}",
+            grant: "deleteData",
             target: kind,
             document: {folder, "delete#{entity}"},
             variables: &%{id_variable => &1.target},
@@ -233,6 +240,7 @@ defmodule ChurchAdmin.Parity.WriteCommands do
       },
       %{
         name: "deleteArea",
+        grant: "deleteData",
         target: :area,
         document: {"areas", "deleteArea"},
         variables: &%{"areaId" => &1.target},
@@ -256,6 +264,7 @@ defmodule ChurchAdmin.Parity.WriteCommands do
       },
       %{
         name: "deleteStreet",
+        grant: "deleteData",
         target: :street,
         document: {"streets", "deleteStreet"},
         variables: &%{"streetId" => &1.target},
@@ -289,6 +298,7 @@ defmodule ChurchAdmin.Parity.WriteCommands do
       },
       %{
         name: "deleteStore",
+        grant: "deleteData",
         target: :store,
         document: {"stores", "deleteStore"},
         variables: &%{"storeId" => &1.target},

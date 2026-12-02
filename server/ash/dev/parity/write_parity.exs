@@ -19,7 +19,7 @@
 
 defmodule ChurchAdmin.Parity.WriteParity do
   alias ChurchAdmin.Authz.ActorLoader
-  alias ChurchAdmin.Dev.Parity.{Difference, Gate, WriteDelta}
+  alias ChurchAdmin.Dev.Parity.{Difference, Gate, ProbeGrants, WriteDelta}
   alias ChurchAdmin.Parity.WriteCommands
 
   @flagged_roots %{
@@ -135,18 +135,27 @@ defmodule ChurchAdmin.Parity.WriteParity do
       )
 
     actors = actor_patterns(requested_uids)
-    targets = Map.new(actors, fn {uid, _label} -> {uid, targets_for(ctx, uid)} end)
+    targets = Map.new(actors, fn {uid, _label, _pattern} -> {uid, targets_for(ctx, uid)} end)
 
     {keys, columns} = prepare_probe_templates(ctx)
 
     probes =
-      for {uid, label} <- actors,
+      for {uid, actor_label, pattern} <- actors,
           command <- commands,
+          {grant, label} <- ProbeGrants.variants(command[:grant], pattern, actor_label),
           {scope, target} <- probe_targets(command.target, targets[uid]),
-          do: %{uid: uid, label: label, command: command, scope: scope, target: target}
+          do: %{
+            uid: uid,
+            label: label,
+            grant: grant,
+            command: command,
+            scope: scope,
+            target: target
+          }
 
     IO.puts(
-      "#{length(probes)} probes: #{length(actors)} actor patterns x #{length(commands)} commands"
+      "#{length(probes)} probes: #{length(actors)} actor patterns x #{length(commands)} commands" <>
+        ", with permission variants"
     )
 
     results =
@@ -302,7 +311,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
 
     rows
     |> one_actor_per_pattern_unless_named(requested_uids)
-    |> Enum.map(fn [uid, class, _pattern] -> {uid, "#{class}:#{uid}"} end)
+    |> Enum.map(fn [uid, class, pattern] -> {uid, "#{class}:#{uid}", pattern} end)
   end
 
   defp one_actor_per_pattern_unless_named(rows, []),
@@ -506,6 +515,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
 
   defp attempt_probe(ctx, probe, keys, columns) do
     reset_twins(ctx, "church_admin_probe")
+    grant_on_both_twins(ctx, probe)
     since = DateTime.add(DateTime.utc_now(), -1, :second)
     probe_ctx = %{target: probe.target, uid: probe.uid}
 
@@ -538,6 +548,25 @@ defmodule ChurchAdmin.Parity.WriteParity do
       ash_rows: length(ash_delta),
       differences: outcome_differences(probe, hasura_outcome, ash_outcome) ++ row_differences
     }
+  end
+
+  defp grant_on_both_twins(_ctx, %{grant: nil}), do: :ok
+
+  defp grant_on_both_twins(ctx, %{grant: permission, uid: uid}) do
+    for twin <- [:a, :b] do
+      with_connection(ctx.twins[twin], "church_admin", fn conn ->
+        Postgrex.query!(
+          conn,
+          "insert into auth.users_permissions (uid, permission) values ($1::text::uuid, $2) " <>
+            "on conflict do nothing",
+          [uid, permission]
+        )
+
+        Postgrex.query!(conn, "delete from parity_capture.changes", [])
+      end)
+    end
+
+    :ok
   end
 
   # Master's soft-delete triggers turn a by-pk delete into an update and cancel
