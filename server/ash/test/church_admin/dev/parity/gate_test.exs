@@ -95,6 +95,16 @@ defmodule ChurchAdmin.Dev.Parity.GateTest do
       assert Gate.exit_code(verdict) == 1
     end
 
+    test "a list item that matched nothing makes its entry stale" do
+      areas = difference(subject: "areas")
+      entry = entry(subject: ["areas", "streets"])
+
+      verdict = Gate.verdict([areas], [entry], rules: ["read"], full_run?: true)
+
+      assert verdict.unexpected == []
+      assert [%{subject: ["areas", "streets"]}] = verdict.stale_entries
+    end
+
     test "entries are not stale in a partial run or for a rule that did not run" do
       partial = Gate.verdict([], [entry([])], rules: ["read"], full_run?: false)
       other_rule = Gate.verdict([], [entry(rule: "write")], rules: ["read"], full_run?: true)
@@ -120,6 +130,18 @@ defmodule ChurchAdmin.Dev.Parity.GateTest do
       assert {:error, [_ | _]} = Gate.validate_entries([entry(reason: "")])
       assert {:error, [_ | _]} = Gate.validate_entries([entry(issue: nil)])
       assert {:error, [_ | _]} = Gate.validate_entries([entry(issue: "soon")])
+    end
+
+    test "rejects an entry with a key the gate does not know" do
+      assert {:error, [message]} = Gate.validate_entries([entry(keys: "p1")])
+      assert message =~ "keys"
+    end
+
+    test "rejects an entry that matches every difference of its rule" do
+      assert {:error, [message]} =
+               Gate.validate_entries([%{rule: "read", reason: "why", issue: "ENG-266"}])
+
+      assert message =~ "matcher"
     end
 
     test "rejects an entry naming an unknown rule" do

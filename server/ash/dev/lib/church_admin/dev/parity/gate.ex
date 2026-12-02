@@ -17,6 +17,7 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
 
   @rules ~w(preservation read query write)
   @matched_fields [:subject, :kind, :key, :user]
+  @entry_keys [:rule, :reason, :issue | @matched_fields]
 
   @type entry :: %{required(:rule) => String.t(), optional(atom()) => String.t()}
   @type verdict :: %{
@@ -56,9 +57,7 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
 
     stale_entries =
       if Keyword.fetch!(opts, :full_run?) do
-        Enum.filter(entries, fn entry ->
-          entry.rule in rules and not Enum.any?(explained, &matches?(entry, &1))
-        end)
+        Enum.filter(entries, &(&1.rule in rules and stale?(&1, explained)))
       else
         []
       end
@@ -97,6 +96,25 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
     exit_code(verdict)
   end
 
+  # Stale when the entry, or any single item of one of its pattern lists,
+  # explains nothing the run found.
+  defp stale?(entry, explained) do
+    entry
+    |> single_item_entries()
+    |> Enum.any?(fn narrowed -> not Enum.any?(explained, &matches?(narrowed, &1)) end)
+  end
+
+  defp single_item_entries(entry) do
+    narrowed =
+      for field <- @matched_fields,
+          patterns = Map.get(entry, field),
+          is_list(patterns),
+          pattern <- patterns,
+          do: Map.put(entry, field, pattern)
+
+    [entry | narrowed]
+  end
+
   defp explained_by_any?(difference, entries), do: Enum.any?(entries, &matches?(&1, difference))
 
   defp matches?(entry, %Difference{} = difference) do
@@ -122,7 +140,15 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
   end
 
   defp entry_problems({entry, position}) do
+    unknown_keys = Map.keys(entry) -- @entry_keys
+
     [
+      unless(unknown_keys == [],
+        do: "entry #{position}: unknown keys #{inspect(unknown_keys)}"
+      ),
+      unless(Enum.any?(@matched_fields, &Map.has_key?(entry, &1)),
+        do: "entry #{position}: needs at least one matcher (subject, kind, key or user)"
+      ),
       unless(entry[:rule] in @rules,
         do: "entry #{position}: rule #{inspect(entry[:rule])} is not one of #{inspect(@rules)}"
       ),
