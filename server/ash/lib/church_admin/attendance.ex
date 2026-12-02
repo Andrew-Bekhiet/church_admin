@@ -8,6 +8,8 @@ defmodule ChurchAdmin.Attendance do
       define :unmark_attendance, action: :unmark_attendance
     end
 
+    resource ChurchAdmin.Attendance.AutoPresenceCandidate
+
     resource ChurchAdmin.Attendance.Meeting do
       define :create_meeting, action: :create_meeting
       define :update_meeting, action: :update_meeting

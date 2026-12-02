@@ -74,6 +74,15 @@ defmodule ChurchAdmin.Attendance.AttendanceRecord do
     end
 
     destroy :unmark_attendance
+
+    create :record_fingerprint_presence do
+      description "Records the person present at the punch time unless an earlier time is already recorded."
+      accept [:meeting_id, :person_id, :as_servant, :datetime, :recorded_by]
+      upsert? true
+      upsert_identity :unique_attendance_per_day_meeting_person_and_role
+      upsert_fields [:datetime, :recorded_by]
+      upsert_condition expr(datetime > upsert_conflict(:datetime))
+    end
   end
 
   policies do

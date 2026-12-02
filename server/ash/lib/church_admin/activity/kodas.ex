@@ -73,6 +73,21 @@ defmodule ChurchAdmin.Activity.Kodas do
               table: "persons", record_id: :person_id, recorded_by: {:attribute, :recorded_by}}
     end
 
+    create :record_fingerprint_communion do
+      description "Records the person's communion on the Cairo day of a punch, unless that day already has one."
+      accept [:person_id, :day_id, :recorded_by]
+      upsert? true
+      upsert_identity :unique_day_id_person_id
+      upsert_fields [:recorded_by]
+      upsert_condition expr(false)
+      return_skipped_upsert? true
+
+      change EnsureAttendanceDay
+
+      change {RecordEdit,
+              table: "persons", record_id: :person_id, recorded_by: {:attribute, :recorded_by}}
+    end
+
     destroy :delete_kodas do
       primary? true
     end
