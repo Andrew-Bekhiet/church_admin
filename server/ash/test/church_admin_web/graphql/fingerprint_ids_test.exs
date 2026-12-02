@@ -28,7 +28,7 @@ defmodule ChurchAdminWeb.Graphql.FingerprintIdsTest do
     user
   end
 
-  defp run(conn, user, document, variables \\ %{}) do
+  defp run(conn, user, document, variables) do
     claims = user |> Factory.firebase_account!() |> FirebaseTokens.valid_claims()
 
     conn

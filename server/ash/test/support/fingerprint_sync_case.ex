@@ -21,20 +21,7 @@ defmodule ChurchAdmin.FingerprintSyncCase do
 
   setup tags do
     ChurchAdmin.DataCase.setup_sandbox(tags)
-    ensure_fingerprint_bot!()
     :ok
-  end
-
-  @doc """
-  The baseline's fingerprint bot user, seeded again when a test that
-  truncates `auth.users_data` (`ChurchAdmin.LiveCase`) removed it.
-  """
-  def ensure_fingerprint_bot! do
-    Repo.query!("""
-    insert into auth.users_data (name, auth_id, user_type)
-    select 'بصمة الحضور', 'non-human:fingerprint_bot', 'fingerprint_bot'
-    where not exists (select 1 from auth.users_data where user_type = 'fingerprint_bot')
-    """)
   end
 
   def seed_service!, do: Factory.service!()

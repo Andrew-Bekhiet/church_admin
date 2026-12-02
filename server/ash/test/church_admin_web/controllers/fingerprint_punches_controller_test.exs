@@ -4,7 +4,6 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
   import ChurchAdmin.FingerprintSyncCase,
     only: [
       attendance_of: 1,
-      ensure_fingerprint_bot!: 0,
       last_synced_at: 0,
       seed_member_with_employee_code!: 1,
       seed_scheduled_meeting!: 1
@@ -25,7 +24,6 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
   @empty_batch %{"biotimeServerLocalTime" => "2026-11-13T14:00:00", "punches" => []}
 
   setup do
-    ensure_fingerprint_bot!()
     previous = Application.get_env(:church_admin, :fingerprint_sync_secret)
     Application.put_env(:church_admin, :fingerprint_sync_secret, @configured_secret)
     on_exit(fn -> Application.put_env(:church_admin, :fingerprint_sync_secret, previous) end)
