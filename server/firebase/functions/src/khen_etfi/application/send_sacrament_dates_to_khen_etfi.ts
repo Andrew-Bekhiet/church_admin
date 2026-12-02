@@ -22,7 +22,7 @@ export async function sendSacramentDatesToKhenEtfi({
   }
 }
 
-function sendRecordedDateOfEventAs(kind: KhenEtfiSacramentKind) {
+function sendNewDateOfEventAs(kind: KhenEtfiSacramentKind) {
   return async (event: HasuraTableEvent, core: KhenEtfiCoreClient): Promise<void> => {
     const isNewlyRecorded = event.oldRow === null && event.newRow !== null;
 
@@ -38,6 +38,6 @@ function sendRecordedDateOfEventAs(kind: KhenEtfiSacramentKind) {
   };
 }
 
-export const sendRecordedConfessionDateOfEvent = sendRecordedDateOfEventAs("confession");
+export const sendNewConfessionDateOfEvent = sendNewDateOfEventAs("confession");
 
-export const sendRecordedCommunionDateOfEvent = sendRecordedDateOfEventAs("communion");
+export const sendNewCommunionDateOfEvent = sendNewDateOfEventAs("communion");
