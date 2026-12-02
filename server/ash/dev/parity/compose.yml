@@ -42,7 +42,7 @@ services:
   snapshot_postgres:
     <<: *postgres
     ports:
-      - "${PARITY_SNAPSHOT_DB_PORT:-55524}:5432"
+      - "127.0.0.1:${PARITY_SNAPSHOT_DB_PORT:-55524}:5432"
     profiles: [snapshot]
 
   snapshot_hasura:
@@ -59,7 +59,7 @@ services:
   twin_a_postgres:
     <<: *postgres
     ports:
-      - "${PARITY_TWIN_A_DB_PORT:-55522}:5432"
+      - "127.0.0.1:${PARITY_TWIN_A_DB_PORT:-55522}:5432"
     profiles: [twins]
 
   twin_a_hasura:
@@ -68,7 +68,7 @@ services:
       twin_a_postgres:
         condition: service_healthy
     ports:
-      - "${PARITY_TWIN_A_HASURA_PORT:-55590}:8080"
+      - "127.0.0.1:${PARITY_TWIN_A_HASURA_PORT:-55590}:8080"
     environment:
       <<: *hasura-environment
       HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:church-admin-ash-parity@twin_a_postgres:5432/church_admin
@@ -78,5 +78,5 @@ services:
   twin_b_postgres:
     <<: *postgres
     ports:
-      - "${PARITY_TWIN_B_DB_PORT:-55523}:5432"
+      - "127.0.0.1:${PARITY_TWIN_B_DB_PORT:-55523}:5432"
     profiles: [twins]
