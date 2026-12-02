@@ -20,6 +20,7 @@ abstract class CopyWith_Input_UserFilterInput<TRes> {
     Input_UserFilterPhotoUpdatedAt? photoUpdatedAt,
     Input_UserFilterBlurhash? blurhash,
     Input_UserFilterAuthId? authId,
+    Input_UserFilterUserType? userType,
     Input_InvitationFilterInput? invitation,
     Input_PersonFilterInput? person,
     Input_UserPreferencesFilterInput? preferences,
@@ -56,6 +57,7 @@ abstract class CopyWith_Input_UserFilterInput<TRes> {
   CopyWith_Input_UserFilterPhotoUpdatedAt<TRes> get photoUpdatedAt;
   CopyWith_Input_UserFilterBlurhash<TRes> get blurhash;
   CopyWith_Input_UserFilterAuthId<TRes> get authId;
+  CopyWith_Input_UserFilterUserType<TRes> get userType;
   CopyWith_Input_InvitationFilterInput<TRes> get invitation;
   CopyWith_Input_PersonFilterInput<TRes> get person;
   CopyWith_Input_UserPreferencesFilterInput<TRes> get preferences;
@@ -90,6 +92,7 @@ class _CopyWithImpl_Input_UserFilterInput<TRes>
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
     Object? authId = _undefined,
+    Object? userType = _undefined,
     Object? invitation = _undefined,
     Object? person = _undefined,
     Object? preferences = _undefined,
@@ -115,6 +118,8 @@ class _CopyWithImpl_Input_UserFilterInput<TRes>
       if (blurhash != _undefined)
         'blurhash': (blurhash as Input_UserFilterBlurhash?),
       if (authId != _undefined) 'authId': (authId as Input_UserFilterAuthId?),
+      if (userType != _undefined)
+        'userType': (userType as Input_UserFilterUserType?),
       if (invitation != _undefined)
         'invitation': (invitation as Input_InvitationFilterInput?),
       if (person != _undefined) 'person': (person as Input_PersonFilterInput?),
@@ -221,6 +226,16 @@ class _CopyWithImpl_Input_UserFilterInput<TRes>
     return local$authId == null
         ? CopyWith_Input_UserFilterAuthId.stub(_then(_instance))
         : CopyWith_Input_UserFilterAuthId(local$authId, (e) => call(authId: e));
+  }
+
+  CopyWith_Input_UserFilterUserType<TRes> get userType {
+    final local$userType = _instance.userType;
+    return local$userType == null
+        ? CopyWith_Input_UserFilterUserType.stub(_then(_instance))
+        : CopyWith_Input_UserFilterUserType(
+            local$userType,
+            (e) => call(userType: e),
+          );
   }
 
   CopyWith_Input_InvitationFilterInput<TRes> get invitation {
@@ -354,6 +369,7 @@ class _CopyWithStubImpl_Input_UserFilterInput<TRes>
     Input_UserFilterPhotoUpdatedAt? photoUpdatedAt,
     Input_UserFilterBlurhash? blurhash,
     Input_UserFilterAuthId? authId,
+    Input_UserFilterUserType? userType,
     Input_InvitationFilterInput? invitation,
     Input_PersonFilterInput? person,
     Input_UserPreferencesFilterInput? preferences,
@@ -390,6 +406,9 @@ class _CopyWithStubImpl_Input_UserFilterInput<TRes>
 
   CopyWith_Input_UserFilterAuthId<TRes> get authId =>
       CopyWith_Input_UserFilterAuthId.stub(_res);
+
+  CopyWith_Input_UserFilterUserType<TRes> get userType =>
+      CopyWith_Input_UserFilterUserType.stub(_res);
 
   CopyWith_Input_InvitationFilterInput<TRes> get invitation =>
       CopyWith_Input_InvitationFilterInput.stub(_res);

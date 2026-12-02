@@ -112,7 +112,11 @@ defmodule ChurchAdminWeb.Graphql.PeopleQueriesTest do
              data["families"]["results"]
 
     assert family_id == world.records.f_area.id
-    assert data["users"]["count"] == length(AuthzWorld.actor_kinds())
+    fingerprint_bot_the_baseline_inserts = 1
+
+    assert data["users"]["count"] ==
+             length(AuthzWorld.actor_kinds()) + fingerprint_bot_the_baseline_inserts
+
     assert data["serviceMemberships"]["count"] == 0
     assert data["addresses"]["count"] == 2
   end

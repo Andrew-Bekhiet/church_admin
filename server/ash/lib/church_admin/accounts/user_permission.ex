@@ -7,7 +7,7 @@ defmodule ChurchAdmin.Accounts.UserPermission do
     extensions: [AshGraphql.Resource]
 
   alias ChurchAdmin.Accounts.{Permission, User}
-  alias ChurchAdmin.Authz.Checks.{RelatedInScope, System}
+  alias ChurchAdmin.Authz.Checks.{HumanUser, RelatedInScope, System}
   alias ChurchAdmin.Types.Text
 
   graphql do
@@ -64,6 +64,7 @@ defmodule ChurchAdmin.Accounts.UserPermission do
     end
 
     policy action_type([:create, :destroy]) do
+      forbid_unless {HumanUser, path: :user}
       authorize_if {RelatedInScope, path: :user, entity: :user, access: :edit}
     end
   end

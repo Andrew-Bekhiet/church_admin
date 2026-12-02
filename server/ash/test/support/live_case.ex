@@ -46,7 +46,8 @@ defmodule ChurchAdmin.LiveCase do
 
   setup do
     ChurchAdmin.RealtimeCase.cleanup_sql([
-      "truncate #{Enum.join(@tables_tests_fill, ", ")} cascade"
+      "truncate #{Enum.join(@tables_tests_fill, ", ")} cascade",
+      ChurchAdmin.BaselineRows.restore_sql()
     ])
 
     :ok

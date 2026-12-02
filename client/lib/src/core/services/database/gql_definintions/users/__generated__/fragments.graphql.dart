@@ -15,6 +15,7 @@ class Fragment_UserOverview implements Fragment_User {
     required this.uid,
     required this.name,
     this.email,
+    required this.userType,
     this.photoUpdatedAt,
     this.blurhash,
     this.$__typename = 'User',
@@ -30,6 +31,7 @@ class Fragment_UserOverview implements Fragment_User {
     final l$uid = json['uid'];
     final l$name = json['name'];
     final l$email = json['email'];
+    final l$userType = json['userType'];
     final l$photoUpdatedAt = json['photoUpdatedAt'];
     final l$blurhash = json['blurhash'];
     final l$$__typename = json['__typename'];
@@ -43,6 +45,7 @@ class Fragment_UserOverview implements Fragment_User {
       uid: (l$uid as String),
       name: (l$name as String),
       email: (l$email as String?),
+      userType: (l$userType as String),
       photoUpdatedAt: l$photoUpdatedAt == null
           ? null
           : tstzFromString(l$photoUpdatedAt),
@@ -76,6 +79,8 @@ class Fragment_UserOverview implements Fragment_User {
 
   final String? email;
 
+  final String userType;
+
   final DateTime? photoUpdatedAt;
 
   final String? blurhash;
@@ -102,6 +107,8 @@ class Fragment_UserOverview implements Fragment_User {
     _resultData['name'] = l$name;
     final l$email = email;
     _resultData['email'] = l$email;
+    final l$userType = userType;
+    _resultData['userType'] = l$userType;
     final l$photoUpdatedAt = photoUpdatedAt;
     _resultData['photoUpdatedAt'] = l$photoUpdatedAt == null
         ? null
@@ -130,6 +137,7 @@ class Fragment_UserOverview implements Fragment_User {
     final l$uid = uid;
     final l$name = name;
     final l$email = email;
+    final l$userType = userType;
     final l$photoUpdatedAt = photoUpdatedAt;
     final l$blurhash = blurhash;
     final l$$__typename = $__typename;
@@ -143,6 +151,7 @@ class Fragment_UserOverview implements Fragment_User {
       l$uid,
       l$name,
       l$email,
+      l$userType,
       l$photoUpdatedAt,
       l$blurhash,
       l$$__typename,
@@ -180,6 +189,11 @@ class Fragment_UserOverview implements Fragment_User {
     final l$email = email;
     final lOther$email = other.email;
     if (l$email != lOther$email) {
+      return false;
+    }
+    final l$userType = userType;
+    final lOther$userType = other.userType;
+    if (l$userType != lOther$userType) {
       return false;
     }
     final l$photoUpdatedAt = photoUpdatedAt;
@@ -253,6 +267,7 @@ abstract class CopyWith_Fragment_UserOverview<TRes> {
     String? uid,
     String? name,
     String? email,
+    String? userType,
     DateTime? photoUpdatedAt,
     String? blurhash,
     String? $__typename,
@@ -291,6 +306,7 @@ class _CopyWithImpl_Fragment_UserOverview<TRes>
     Object? uid = _undefined,
     Object? name = _undefined,
     Object? email = _undefined,
+    Object? userType = _undefined,
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
     Object? $__typename = _undefined,
@@ -307,6 +323,9 @@ class _CopyWithImpl_Fragment_UserOverview<TRes>
           ? _instance.name
           : (name as String),
       email: email == _undefined ? _instance.email : (email as String?),
+      userType: userType == _undefined || userType == null
+          ? _instance.userType
+          : (userType as String),
       photoUpdatedAt: photoUpdatedAt == _undefined
           ? _instance.photoUpdatedAt
           : (photoUpdatedAt as DateTime?),
@@ -380,6 +399,7 @@ class _CopyWithStubImpl_Fragment_UserOverview<TRes>
     String? uid,
     String? name,
     String? email,
+    String? userType,
     DateTime? photoUpdatedAt,
     String? blurhash,
     String? $__typename,
@@ -654,6 +674,7 @@ class Fragment_UserDetails
     required this.uid,
     required this.name,
     this.email,
+    required this.userType,
     this.photoUpdatedAt,
     this.blurhash,
     this.$__typename = 'User',
@@ -673,6 +694,7 @@ class Fragment_UserDetails
     final l$uid = json['uid'];
     final l$name = json['name'];
     final l$email = json['email'];
+    final l$userType = json['userType'];
     final l$photoUpdatedAt = json['photoUpdatedAt'];
     final l$blurhash = json['blurhash'];
     final l$$__typename = json['__typename'];
@@ -690,6 +712,7 @@ class Fragment_UserDetails
       uid: (l$uid as String),
       name: (l$name as String),
       email: (l$email as String?),
+      userType: (l$userType as String),
       photoUpdatedAt: l$photoUpdatedAt == null
           ? null
           : tstzFromString(l$photoUpdatedAt),
@@ -745,6 +768,8 @@ class Fragment_UserDetails
 
   final String? email;
 
+  final String userType;
+
   final DateTime? photoUpdatedAt;
 
   final String? blurhash;
@@ -779,6 +804,8 @@ class Fragment_UserDetails
     _resultData['name'] = l$name;
     final l$email = email;
     _resultData['email'] = l$email;
+    final l$userType = userType;
+    _resultData['userType'] = l$userType;
     final l$photoUpdatedAt = photoUpdatedAt;
     _resultData['photoUpdatedAt'] = l$photoUpdatedAt == null
         ? null
@@ -817,6 +844,7 @@ class Fragment_UserDetails
     final l$uid = uid;
     final l$name = name;
     final l$email = email;
+    final l$userType = userType;
     final l$photoUpdatedAt = photoUpdatedAt;
     final l$blurhash = blurhash;
     final l$$__typename = $__typename;
@@ -834,6 +862,7 @@ class Fragment_UserDetails
       l$uid,
       l$name,
       l$email,
+      l$userType,
       l$photoUpdatedAt,
       l$blurhash,
       l$$__typename,
@@ -875,6 +904,11 @@ class Fragment_UserDetails
     final l$email = email;
     final lOther$email = other.email;
     if (l$email != lOther$email) {
+      return false;
+    }
+    final l$userType = userType;
+    final lOther$userType = other.userType;
+    if (l$userType != lOther$userType) {
       return false;
     }
     final l$photoUpdatedAt = photoUpdatedAt;
@@ -982,6 +1016,7 @@ abstract class CopyWith_Fragment_UserDetails<TRes> {
     String? uid,
     String? name,
     String? email,
+    String? userType,
     DateTime? photoUpdatedAt,
     String? blurhash,
     String? $__typename,
@@ -1042,6 +1077,7 @@ class _CopyWithImpl_Fragment_UserDetails<TRes>
     Object? uid = _undefined,
     Object? name = _undefined,
     Object? email = _undefined,
+    Object? userType = _undefined,
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
     Object? $__typename = _undefined,
@@ -1062,6 +1098,9 @@ class _CopyWithImpl_Fragment_UserDetails<TRes>
           ? _instance.name
           : (name as String),
       email: email == _undefined ? _instance.email : (email as String?),
+      userType: userType == _undefined || userType == null
+          ? _instance.userType
+          : (userType as String),
       photoUpdatedAt: photoUpdatedAt == _undefined
           ? _instance.photoUpdatedAt
           : (photoUpdatedAt as DateTime?),
@@ -1197,6 +1236,7 @@ class _CopyWithStubImpl_Fragment_UserDetails<TRes>
     String? uid,
     String? name,
     String? email,
+    String? userType,
     DateTime? photoUpdatedAt,
     String? blurhash,
     String? $__typename,

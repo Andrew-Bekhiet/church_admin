@@ -9247,6 +9247,7 @@ enum UserSortField {
   PHOTO_UPDATED_AT
   BLURHASH
   AUTH_ID
+  USER_TYPE
   CURRENT_USER_CAN_MANAGE_THIS_USER
   LAST_EDIT
   LAST_EDIT_USER_NAME
@@ -9328,6 +9329,24 @@ input UserFilterLastEdit {
   greaterThanOrEqual: DateTime
   isDistinctFrom: DateTime
   isNotDistinctFrom: DateTime
+}
+
+input UserFilterUserType {
+  isNil: Boolean
+  eq: String
+  notEq: String
+  in: [String!]
+  lessThan: String
+  greaterThan: String
+  lessThanOrEqual: String
+  greaterThanOrEqual: String
+  contains: String
+  isDistinctFrom: String
+  isNotDistinctFrom: String
+  stringEndsWith: String
+  stringStartsWith: String
+  like: String
+  ilike: String
 }
 
 input UserFilterAuthId {
@@ -9438,6 +9457,7 @@ input UserFilterInput {
   photoUpdatedAt: UserFilterPhotoUpdatedAt
   blurhash: UserFilterBlurhash
   authId: UserFilterAuthId
+  userType: UserFilterUserType
   invitation: InvitationFilterInput
   person: PersonFilterInput
   preferences: UserPreferencesFilterInput
@@ -9470,6 +9490,8 @@ type User {
   blurhash: String
 
   authId: String
+
+  userType: String!
 
   invitation: Invitation
 
