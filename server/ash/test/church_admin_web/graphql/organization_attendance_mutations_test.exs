@@ -241,7 +241,7 @@ defmodule ChurchAdminWeb.Graphql.OrganizationAttendanceMutationsTest do
     assert first_code(response) == "meeting/service-study-year-mismatch"
   end
 
-  test "only a holder of recordAllServantsAttendance makes a meeting record servants", %{
+  test "an actor who may not record servants' attendance cannot make a meeting record them", %{
     conn: conn,
     writer: writer
   } do
@@ -257,5 +257,56 @@ defmodule ChurchAdminWeb.Graphql.OrganizationAttendanceMutationsTest do
 
     assert run(conn, writer, document, %{"id" => meeting.id})["data"]["updateMeeting"] ==
              %{"result" => %{"autoAttendanceRecordsServants" => true}}
+  end
+
+  describe "a scoped servant-attendance grant" do
+    setup do
+      service = Factory.service!()
+      meeting = Factory.meeting!(service_id: service.id)
+      {:ok, service: service, meeting: meeting}
+    end
+
+    @turn_on_servants "mutation($id: ID!) { updateMeeting(id: $id, input: {autoAttendanceRecordsServants: true}) { result { autoAttendanceRecordsServants } } }"
+
+    test "lets its holder make a meeting it covers record servants", %{
+      conn: conn,
+      service: service,
+      meeting: meeting
+    } do
+      servants_recorder = Factory.user!()
+      Factory.permissions!(servants_recorder, ~w(approved))
+      Factory.grant!(servants_recorder, :service, service.id, record_servants?: true)
+
+      assert run(conn, servants_recorder, @turn_on_servants, %{"id" => meeting.id})["data"][
+               "updateMeeting"
+             ] == %{"result" => %{"autoAttendanceRecordsServants" => true}}
+
+      created =
+        run(
+          conn,
+          servants_recorder,
+          "mutation($service: ID!) { createMeeting(input: {name: \"Servants\", serviceId: $service, autoAttendanceRecordsServants: true}) { result { autoAttendanceRecordsServants } } }",
+          %{"service" => service.id}
+        )
+
+      assert created["data"]["createMeeting"] ==
+               %{"result" => %{"autoAttendanceRecordsServants" => true}}
+    end
+
+    test "does not let its holder do so for a meeting it does not cover", %{
+      conn: conn,
+      service: service,
+      meeting: meeting
+    } do
+      persons_recorder = Factory.user!()
+      Factory.permissions!(persons_recorder, ~w(approved))
+      Factory.grant!(persons_recorder, :service, service.id, record_persons?: true)
+      Factory.grant!(persons_recorder, :service, Factory.service!().id, record_servants?: true)
+
+      assert conn
+             |> run(persons_recorder, @turn_on_servants, %{"id" => meeting.id})
+             |> first_code() ==
+               "forbidden"
+    end
   end
 end

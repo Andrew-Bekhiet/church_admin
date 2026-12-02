@@ -232,7 +232,15 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
 
     setup ctx do
       meeting = Factory.meeting!(service_id: ctx.service.id)
-      actor = actor_with(["approved", "recordAllAttendance", "recordAllServantsAttendance"])
+
+      actor =
+        actor_with([
+          "approved",
+          "readAllData",
+          "recordAllAttendance",
+          "recordAllServantsAttendance"
+        ])
+
       {:ok, meeting: meeting, actor: actor}
     end
 
@@ -285,7 +293,8 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
       assert column("history.meetings", "auto_attendance_weekday", ctx.meeting.id) == nil
     end
 
-    test "records servants only when set by a holder of recordAllServantsAttendance", ctx do
+    test "records servants only when set by an actor who may record servants' attendance in it",
+         ctx do
       persons_recorder = actor_with(["approved", "recordAllAttendance"])
 
       assert @schedule
@@ -312,7 +321,7 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
       assert without_servants.auto_attendance_records_servants == false
     end
 
-    test "lets an editor without recordAllServantsAttendance keep or clear it", ctx do
+    test "lets an editor who may not record servants' attendance keep or clear it", ctx do
       persons_recorder = actor_with(["approved", "recordAllAttendance"])
       {:ok, recording} = Attendance.update_meeting(ctx.meeting, @schedule, actor: ctx.actor)
 

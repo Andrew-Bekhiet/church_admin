@@ -10,7 +10,14 @@ defmodule ChurchAdmin.Attendance.Meeting do
   alias ChurchAdmin.Attendance.Changes.ClearArchivedDefaultMeeting
   alias ChurchAdmin.Attendance.Validations.StudyYearWithinService
   alias ChurchAdmin.Authz.Changes.RecheckAfterUpdate
-  alias ChurchAdmin.Authz.Checks.{ApprovedWithPermission, InScope, MeetingWriteGate, System}
+
+  alias ChurchAdmin.Authz.Checks.{
+    InScope,
+    MayRecordServantsAttendanceInMeeting,
+    MeetingWriteGate,
+    System
+  }
+
   alias ChurchAdmin.Catalog.StudyYear
   alias ChurchAdmin.Errors.{Codes, ConstraintCodes}
   alias ChurchAdmin.Organization.{Group, Service}
@@ -112,7 +119,7 @@ defmodule ChurchAdmin.Attendance.Meeting do
       action_type([:create, :update]),
       changing_attributes(auto_attendance_records_servants: [to: true])
     ] do
-      authorize_if {ApprovedWithPermission, name: "recordAllServantsAttendance"}
+      authorize_if MayRecordServantsAttendanceInMeeting
     end
   end
 
