@@ -4,6 +4,7 @@ defmodule ChurchAdmin.Activity.LatestConfession do
     data_layer: AshPostgres.DataLayer,
     extensions: [AshGraphql.Resource],
     fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
       ChurchAdmin.Authz.Fragments.PersonChild,
       ChurchAdmin.Authz.Fragments.PersonNotSoftDeleted
     ]

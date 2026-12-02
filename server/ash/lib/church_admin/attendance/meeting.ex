@@ -3,7 +3,8 @@ defmodule ChurchAdmin.Attendance.Meeting do
     domain: ChurchAdmin.Attendance,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Attendance.{AttendanceRecord, MeetingAudience, MeetingDay, RosterEntry}
   alias ChurchAdmin.Attendance.Changes.ClearArchivedDefaultMeeting

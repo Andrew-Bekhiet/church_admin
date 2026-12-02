@@ -3,7 +3,8 @@ defmodule ChurchAdmin.Places.Address do
     domain: ChurchAdmin.Places,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Authz.Checks.{CreatedInCommand, RelatedInScope, System}
   alias ChurchAdmin.Errors.Codes

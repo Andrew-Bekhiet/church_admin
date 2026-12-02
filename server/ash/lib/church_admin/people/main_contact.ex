@@ -3,7 +3,10 @@ defmodule ChurchAdmin.People.MainContact do
     domain: ChurchAdmin.People,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    fragments: [ChurchAdmin.Archival.HideRecordsOfArchivedPerson],
+    fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
+      ChurchAdmin.Archival.HideRecordsOfArchivedPerson
+    ],
     extensions: [AshGraphql.Resource]
 
   alias ChurchAdmin.Authz.Checks.{RelatedInScope, System}

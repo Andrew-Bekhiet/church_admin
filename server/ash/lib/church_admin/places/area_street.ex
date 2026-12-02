@@ -3,7 +3,8 @@ defmodule ChurchAdmin.Places.AreaStreet do
     domain: ChurchAdmin.Places,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Authz.Checks.{Approved, RelatedInScope, System}
   alias ChurchAdmin.Places.{Area, Street}

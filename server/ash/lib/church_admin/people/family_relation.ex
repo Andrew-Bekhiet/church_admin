@@ -3,7 +3,8 @@ defmodule ChurchAdmin.People.FamilyRelation do
     domain: ChurchAdmin.People,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Authz.Checks.{RelatedInScope, System}
   alias ChurchAdmin.History.Changes.RecordEdit

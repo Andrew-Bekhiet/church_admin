@@ -3,7 +3,8 @@ defmodule ChurchAdmin.People.PersonTag do
     domain: ChurchAdmin.People,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Catalog.Tag
   alias ChurchAdmin.Authz.Checks.{RelatedInScope, System}

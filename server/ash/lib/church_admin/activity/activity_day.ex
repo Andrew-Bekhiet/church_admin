@@ -3,7 +3,8 @@ defmodule ChurchAdmin.Activity.ActivityDay do
     domain: ChurchAdmin.Activity,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Activity.{Confession, Kodas}
   alias ChurchAdmin.Authz.Checks.{Approved, ApprovedWithPermission, System}

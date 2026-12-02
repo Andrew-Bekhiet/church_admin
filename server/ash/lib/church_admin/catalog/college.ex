@@ -3,7 +3,10 @@ defmodule ChurchAdmin.Catalog.College do
     domain: ChurchAdmin.Catalog,
     data_layer: AshPostgres.DataLayer,
     extensions: [AshGraphql.Resource],
-    fragments: [ChurchAdmin.Authz.Fragments.Lookup]
+    fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
+      ChurchAdmin.Authz.Fragments.Lookup
+    ]
 
   alias ChurchAdmin.Authz.Checks.System
   alias ChurchAdmin.Catalog.University

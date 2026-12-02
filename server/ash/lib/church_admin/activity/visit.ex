@@ -4,7 +4,10 @@ defmodule ChurchAdmin.Activity.Visit do
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshGraphql.Resource],
-    fragments: [ChurchAdmin.Authz.Fragments.HistoryRecord]
+    fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
+      ChurchAdmin.Authz.Fragments.HistoryRecord
+    ]
 
   alias ChurchAdmin.Accounts.User
   alias ChurchAdmin.Activity.Changes.ApplyVisitSubject

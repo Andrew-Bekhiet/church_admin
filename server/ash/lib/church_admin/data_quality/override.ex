@@ -3,7 +3,8 @@ defmodule ChurchAdmin.DataQuality.Override do
     domain: ChurchAdmin.DataQuality,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Accounts.User
   alias ChurchAdmin.Authz.Checks.{ApprovedWithPermission, RelatedInScope, System}

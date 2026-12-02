@@ -4,7 +4,8 @@ defmodule ChurchAdmin.Attendance.RosterEntry do
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshGraphql.Resource],
-    primary_read_warning?: false
+    primary_read_warning?: false,
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Attendance.{AttendanceRecord, Meeting}
   alias ChurchAdmin.Authz.Checks.{HoldsRosterGrant, RelatedInScope, System}

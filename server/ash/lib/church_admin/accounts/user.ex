@@ -4,7 +4,10 @@ defmodule ChurchAdmin.Accounts.User do
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshGraphql.Resource, AshRateLimiter],
-    fragments: [ChurchAdmin.Files.RecordsPhoto]
+    fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
+      ChurchAdmin.Files.RecordsPhoto
+    ]
 
   alias ChurchAdmin.Accounts.{
     Actions,

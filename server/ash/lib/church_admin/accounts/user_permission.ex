@@ -4,7 +4,8 @@ defmodule ChurchAdmin.Accounts.UserPermission do
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     notifiers: [ChurchAdmin.Accounts.DisconnectSocketsOnRevokedApproval],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Accounts.{Permission, User}
   alias ChurchAdmin.Authz.Checks.{HumanUser, RelatedInScope, System}

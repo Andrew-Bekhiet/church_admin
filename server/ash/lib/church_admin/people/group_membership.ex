@@ -2,7 +2,10 @@ defmodule ChurchAdmin.People.GroupMembership do
   use Ash.Resource,
     domain: ChurchAdmin.People,
     data_layer: AshPostgres.DataLayer,
-    fragments: [ChurchAdmin.Archival.HideRecordsOfArchivedPerson],
+    fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
+      ChurchAdmin.Archival.HideRecordsOfArchivedPerson
+    ],
     extensions: [AshGraphql.Resource]
 
   alias ChurchAdmin.Organization.Group

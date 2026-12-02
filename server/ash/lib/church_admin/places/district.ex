@@ -3,7 +3,10 @@ defmodule ChurchAdmin.Places.District do
     domain: ChurchAdmin.Places,
     data_layer: AshPostgres.DataLayer,
     extensions: [AshGraphql.Resource],
-    fragments: [ChurchAdmin.Authz.Fragments.Lookup]
+    fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
+      ChurchAdmin.Authz.Fragments.Lookup
+    ]
 
   alias ChurchAdmin.Authz.Checks.System
   alias ChurchAdmin.Places.Address

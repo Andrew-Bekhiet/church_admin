@@ -2,7 +2,10 @@ defmodule ChurchAdmin.People.ClassMembership do
   use Ash.Resource,
     domain: ChurchAdmin.People,
     data_layer: AshPostgres.DataLayer,
-    fragments: [ChurchAdmin.Archival.HideRecordsOfArchivedPerson],
+    fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
+      ChurchAdmin.Archival.HideRecordsOfArchivedPerson
+    ],
     extensions: [AshGraphql.Resource]
 
   alias ChurchAdmin.Authz.Checks.{RelatedInScope, System}

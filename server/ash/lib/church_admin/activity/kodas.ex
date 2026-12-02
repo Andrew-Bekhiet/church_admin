@@ -3,7 +3,10 @@ defmodule ChurchAdmin.Activity.Kodas do
     domain: ChurchAdmin.Activity,
     data_layer: AshPostgres.DataLayer,
     extensions: [AshGraphql.Resource],
-    fragments: [ChurchAdmin.Authz.Fragments.PersonChild]
+    fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
+      ChurchAdmin.Authz.Fragments.PersonChild
+    ]
 
   alias ChurchAdmin.Accounts.User
   alias ChurchAdmin.Activity.ActivityDay

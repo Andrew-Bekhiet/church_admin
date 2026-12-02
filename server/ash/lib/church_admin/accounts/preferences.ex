@@ -3,7 +3,8 @@ defmodule ChurchAdmin.Accounts.Preferences do
     domain: ChurchAdmin.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Accounts.{HomeMode, User}
   alias ChurchAdmin.Accounts.Changes.MergeJsonbPatch

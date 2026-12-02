@@ -3,7 +3,8 @@ defmodule ChurchAdmin.Accounts.DeviceToken do
     domain: ChurchAdmin.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource],
+    fragments: [ChurchAdmin.Filters.RelatedInputFiltersFragment]
 
   alias ChurchAdmin.Accounts.Actions.RegisterFirebaseInstallation
   alias ChurchAdmin.Accounts.{PushTargetKind, User}

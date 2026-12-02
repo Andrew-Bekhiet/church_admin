@@ -4,6 +4,7 @@ defmodule ChurchAdmin.Organization.Group do
     data_layer: AshPostgres.DataLayer,
     extensions: [AshGraphql.Resource, AshArchival.Resource],
     fragments: [
+      ChurchAdmin.Filters.RelatedInputFiltersFragment,
       ChurchAdmin.Authz.Fragments.ScopedEntity,
       ChurchAdmin.Archival.HideArchived,
       ChurchAdmin.Files.RecordsPhoto
