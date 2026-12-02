@@ -1,4 +1,4 @@
--- Two users for a smoke run of dev/equivalence.sh, loaded after the enums seed
+-- Two users for a smoke run of the parity harness (dev/parity/snapshot.sh OUT FIXTURE), loaded after the enums seed
 -- (which carries the study years): `service_reader` (approved, read grant on the service) and
 -- `area_editor` (approved, edit grant on the area). Fixed ids so a run can
 -- name the users.

@@ -21,6 +21,33 @@ The church_admin backend: Phoenix 1.8 (API only) + Ash 3, OTP app `:church_admin
 
 `dev/compare_baseline_schema.sh` proves the Ecto baseline produces the same schema as master's Hasura migrations.
 
+## Adopting a Hasura-era database
+
+`ChurchAdmin.Release.adopt_hasura_database()` (a release runs it with `bin/church_admin eval`; a checkout with `mix church_admin.adopt_hasura_database`) hands a database master's Hasura migrated over to Ash: it refuses, changing nothing, unless `hdb_catalog.hdb_version.cli_state` lists exactly the baseline folders with none dirty, then records those versions in `ash_schema_migrations` and applies every later migration. It never loads the reference seed (production already holds those rows, and its own rows win). Running it again only migrates. `ChurchAdmin.Release.migrate()`, which the production image runs on every start, raises on a Hasura-migrated database with no baseline version recorded, so a container pointed at an unadopted database fails to start instead of replaying the baseline onto it.
+
+## Parity harness
+
+`dev/parity/` proves the Ash backend against master's Hasura (doc 8, verification rules 1–6 and 8) on **shadow twins**: two local databases restored from one snapshot, twin A served by master's Hasura (`MASTER_REF`, default a46870a66), twin B adopted and migrated by Ash. Every rule writes a CSV and is judged by `dev/parity/expected_differences.exs` (rule 5): each entry names a rule, optional `subject`/`kind`/`key`/`user` patterns (`*` globs, lists), a reason and a Linear issue; a run fails on an unexplained difference and, when it covered every user and case, on an entry that explains nothing. Entries take only those keys and need at least one matcher; an entry is stale when it, or any single item of one of its pattern lists, explains nothing. Exit codes: 0 explained, 1 differences or stale entries, 2 the harness failed (a rule that crashes before writing its report counts as 2). `user` reads `<approved|unapproved>/<user type>:<uid>`, so entries can name a kind of actor on any snapshot. Docker steps run outside the sandbox. Compose projects start with `church-admin-ash-parity` (`PARITY_PROJECT`); ports twin A 55522, Hasura 55590, twin B 55523, snapshot builder 55524 (`PARITY_*_PORT`). The pure parts live in `dev/lib/church_admin/dev/parity/` with tests.
+
+```sh
+dev/parity/snapshot.sh OUT/seed.dump            # dev snapshot: master's migrations + seeds + small fixture
+dev/parity/twins.sh up OUT/seed.dump OUT        # restore into both twins, rule-1 manifest, adopt twin B
+dev/parity/check.sh preservation OUT            # rule 1: row counts, per-column and whole-row checksums kept
+dev/parity/check.sh read OUT [--uid U] [--root R]   # rule 2: keys, flags, every shared field, counts
+dev/parity/export_query_cases.sh OUT            # rule 3 input: each client's translation of every case
+dev/parity/check.sh query OUT [--case TEXT]     # rule 3: ordered ids page by page (>= 3 pages)
+dev/parity/check.sh write OUT [--command C] [--uid U]   # rule 4: probed commands x actor pattern x scope
+dev/parity/check.sh timings OUT                 # rule 8 groundwork: first-page timings, both twins
+dev/parity/check.sh all OUT                     # rules 1-4
+dev/parity/self_test.sh OUT                     # rule 6: patched scratch copies must fail rules 2 and 4, unpatched ones must not
+dev/parity/twins.sh down
+```
+
+- Rule 2 (`read_parity.exs`, roots in `dev/equivalence_roots.exs`) compares, per plain root, every scalar field Hasura's role `user` can select that matches a public Ash attribute, calculation or aggregate by column name; a field only one side exposes is a difference. `via`, `nested` and `through` roots compare keys only, and Ash's sortable values of related rows (`*_name`, `last_*`) are not value-compared yet.
+- Rule 3 runs one exporter (`query_cases/`) in `git archive` copies of master's and this commit's client, so each side uses its own filter and sort translation; and/or/not combinations are built from the value-free filters both clients offer. Sample values come from the Patrol matrix, so many filtered cases are vacuous (fewer than three rows): they are counted apart, never as passes, and more than 40% of them fails the rule. Pages never exceed the resource's max page size; a case Hasura rejects still runs on Ash.
+- Rule 4 (`write_parity.exs`, commands in `write_commands.exs`) clones `church_admin_probe` (the snapshot plus capture-only `AFTER` row triggers) into `church_admin` on both twins for every probe, runs master's client mutation (from `MASTER_REF`'s `.gql` files with their fragments) as role `user` on twin A and the Ash action in-process on twin B, and compares net row changes with generated keys and probe-time timestamps normalised. Actors: one per distinct permission and grant shape. A Hasura validation error or an Ash raise exits 2, a command no actor got accepted with an effect on both twins is a `vacuous_command` difference, and `write-outcomes.csv` lists every probe. Not probed yet: Cloud Functions commands (user creation, invitations, account claim, account deletion, export, push registration, fingerprint ingest), creates other than `insertPerson` and `createTag`, updates that move a row out of the actor's scope, `updateMeeting`, `updateUser`, `updateUserPermissions`, photos and preferences.
+- The maintainer's real-data run is `dev/parity/shadow_run_wizard.sh`: it takes the path of a dump the maintainer made and never connects to production.
+
 ## Local stack
 
 `server/docker-compose.yml` is the whole backend: `postgres` (built from `server/postgres`, volume `pgdata_ash`), `ash` (built from `server/ash/Dockerfile`, running in dev env on `localhost:8080`, `/healthz`, `/gql`, `/socket`) and `firebase-emulators` (Auth 9099, Storage 9199, Database 9000, UI 4000; no functions emulator). There is no Hasura and no Cloud Functions. `/socket` serves server-side live queries on the `live_queries` topic (`LiveQueriesChannel`: `live:register`, `live:unregister`, `live:resync`, answered by `live:result` pushes); `ReplicationStream` feeds `Broadcaster`, which drives `Live.Registry`, and Postgres needs `wal_level = logical`, which `server/postgres` sets. The client's `API_SERVER_URL` is `http://localhost:8080`.
