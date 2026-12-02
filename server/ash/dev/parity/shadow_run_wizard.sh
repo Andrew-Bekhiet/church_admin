@@ -307,7 +307,7 @@ pause
 stage "Collect the reports"
 for result in "${RESULTS[@]}"; do say "$result"; done
 say "Reports in $OUT_DIR:"
-for report in preservation read query write timings; do
+for report in preservation read query write write-outcomes timings; do
   [[ -f "$OUT_DIR/$report.csv" ]] && step "$OUT_DIR/$report.csv"
 done
 say "Share the CSVs privately with whoever triages them; every unexpected row needs"
