@@ -34,6 +34,7 @@ export interface PersonToUpdate {
   familyId: string | null;
   mainOwnContact: KhenEtfiContact | null;
   parentContacts: Record<Parent, OwnedContact[]>;
+  parentPersonIds: Record<Parent, string[]>;
   parentPersonTypeIds: Record<Parent, string | null>;
 }
 
@@ -130,7 +131,6 @@ function replaceParentPhone(
 ): void {
   if (phone === undefined) return;
 
-  const parentContacts = contactsMainFirstThenOldest(person.parentContacts[parent]);
   const parentPersonTypeId = person.parentPersonTypeIds[parent];
   const canHoldParentPhone = person.familyId !== null && parentPersonTypeId !== null;
 
@@ -140,28 +140,62 @@ function replaceParentPhone(
     return;
   }
 
+  const parentContacts = contactsMainFirstThenOldest(person.parentContacts[parent]);
+  const unclaimedContacts = parentContacts.filter((contact) => contact.personId === null);
+  const parentPersonId = parentPersonToHoldPhoneOf(person.parentPersonIds[parent], parentContacts);
+
   if (phone === null) {
-    written.deletedContactIds.push(...parentContacts.map((contact) => contact.id));
+    written.deletedContactIds.push(...unclaimedContacts.map((contact) => contact.id));
+    if (parentPersonId !== null) written.droppedChanges.push(`${parent}_phone=null`);
 
     return;
   }
 
-  const [replaced] = parentContacts;
+  if (parentPersonId !== null) {
+    addPhoneToParentPerson(parentPersonId, phone, parentContacts, written);
+
+    return;
+  }
+
+  const [replaced] = unclaimedContacts;
 
   if (replaced?.phone === phone) return;
 
   if (replaced) written.deletedContactIds.push(replaced.id);
   written.insertedContacts.push({
-    ...(replaced ? ownerOf(replaced) : { familyId: person.familyId, personTypeId: parentPersonTypeId }),
+    familyId: person.familyId,
+    personTypeId: parentPersonTypeId,
     phone,
     isMainPhone: true,
   });
 }
 
-function ownerOf(contact: OwnedContact): Record<string, string | null> {
-  return contact.personId !== null
-    ? { personId: contact.personId }
-    : { familyId: contact.familyId, personTypeId: contact.personTypeId };
+function parentPersonToHoldPhoneOf(
+  parentPersonIds: string[],
+  parentContactsMainFirstThenOldest: OwnedContact[],
+): string | null {
+  const firstOwnedContact = parentContactsMainFirstThenOldest.find(
+    (contact) => contact.personId !== null && parentPersonIds.includes(contact.personId),
+  );
+
+  return firstOwnedContact?.personId ?? parentPersonIds[0] ?? null;
+}
+
+function addPhoneToParentPerson(
+  parentPersonId: string,
+  phone: string,
+  parentContacts: OwnedContact[],
+  written: PersonChangesToWrite,
+): void {
+  const ownContacts = parentContacts.filter((contact) => contact.personId === parentPersonId);
+
+  if (ownContacts.some((contact) => contact.phone === phone)) return;
+
+  written.insertedContacts.push({
+    personId: parentPersonId,
+    phone,
+    isMainPhone: !ownContacts.some((contact) => contact.isMainPhone),
+  });
 }
 
 function isE164Phone(phone: string): boolean {

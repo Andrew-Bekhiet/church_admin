@@ -150,7 +150,7 @@ describe("coreEvents for person.update_requested", () => {
     assert.deepEqual(await ownContactsOf(personId), [{ phone: NEW_PHONE, isMainPhone: true }]);
   });
 
-  it("changes the father's own main number when the father is a person in the family", async () => {
+  it("adds father_phone to the father's own numbers, keeping his main one, when the father is a person in the family", async () => {
     const familyId = await seedFamily();
     const childId = await seedPerson({ familyId, personTypeName: "ابن" });
     const fatherId = await seedPerson({ familyId, personTypeName: "أب" });
@@ -160,8 +160,34 @@ describe("coreEvents for person.update_requested", () => {
     await postSignedCoreEvent(updateEventOf(childId, { father_phone: NEW_PHONE }));
 
     assert.deepEqual(await ownContactsOf(fatherId), [
-      { phone: NEW_PHONE, isMainPhone: true },
+      { phone: OLD_PHONE, isMainPhone: true },
       { phone: OTHER_PHONE, isMainPhone: false },
+      { phone: NEW_PHONE, isMainPhone: false },
+    ]);
+  });
+
+  it("makes father_phone the main number of a father in the family who had none", async () => {
+    const familyId = await seedFamily();
+    const childId = await seedPerson({ familyId, personTypeName: "ابن" });
+    const fatherId = await seedPerson({ familyId, personTypeName: "أب" });
+
+    await postSignedCoreEvent(updateEventOf(childId, { father_phone: NEW_PHONE }));
+
+    assert.deepEqual(await ownContactsOf(fatherId), [{ phone: NEW_PHONE, isMainPhone: true }]);
+  });
+
+  it("changes none of the father's numbers when he already has father_phone", async () => {
+    const familyId = await seedFamily();
+    const childId = await seedPerson({ familyId, personTypeName: "ابن" });
+    const fatherId = await seedPerson({ familyId, personTypeName: "أب" });
+    await seedOwnContact(fatherId, OLD_PHONE, true);
+    await seedOwnContact(fatherId, NEW_PHONE);
+
+    await postSignedCoreEvent(updateEventOf(childId, { father_phone: NEW_PHONE }));
+
+    assert.deepEqual(await ownContactsOf(fatherId), [
+      { phone: OLD_PHONE, isMainPhone: true },
+      { phone: NEW_PHONE, isMainPhone: false },
     ]);
   });
 
@@ -203,16 +229,34 @@ describe("coreEvents for person.update_requested", () => {
     ]);
   });
 
-  it("clears the mother's own numbers for a null mother_phone when the mother is a person in the family", async () => {
+  it("keeps the mother's own numbers for a null mother_phone and warns naming the field", async () => {
+    const warn = mock.method(console, "warn", () => undefined);
     const familyId = await seedFamily();
     const childId = await seedPerson({ familyId, personTypeName: "ابن" });
     const motherId = await seedPerson({ familyId, personTypeName: "أم" });
     await seedOwnContact(motherId, OLD_PHONE, true);
-    await seedOwnContact(motherId, OTHER_PHONE);
 
     await postSignedCoreEvent(updateEventOf(childId, { mother_phone: null }));
 
-    assert.deepEqual(await ownContactsOf(motherId), []);
+    const warnings = JSON.stringify(warn.mock.calls.map((call) => call.arguments));
+    assert.deepEqual(await ownContactsOf(motherId), [{ phone: OLD_PHONE, isMainPhone: true }]);
+    assert.match(warnings, /mother_phone/);
+    assert.ok(!warnings.includes(OLD_PHONE));
+  });
+
+  it("clears the family's mother numbers no person holds and keeps the mothers' own for a null mother_phone", async () => {
+    mock.method(console, "warn", () => undefined);
+    const familyId = await seedFamily();
+    const childId = await seedPerson({ familyId, personTypeName: "ابن" });
+    const motherId = await seedPerson({ familyId, personTypeName: "أم" });
+    await seedPerson({ familyId, personTypeName: "أم" });
+    await seedOwnContact(motherId, OLD_PHONE, true);
+    await seedFamilyContact(familyId, "أم", OTHER_PHONE);
+
+    await postSignedCoreEvent(updateEventOf(childId, { mother_phone: null }));
+
+    assert.deepEqual(await unclaimedFamilyContactsOf(familyId, "أم"), []);
+    assert.deepEqual(await ownContactsOf(motherId), [{ phone: OLD_PHONE, isMainPhone: true }]);
   });
 
   it("drops a parent's number for a person without a family, and a phone that is not E.164, and applies the rest", async () => {
