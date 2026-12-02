@@ -260,6 +260,7 @@ defmodule ChurchAdmin.Accounts.User do
     attribute :photo_updated_at, AshPostgres.TimestamptzUsec, public?: true
     attribute :blurhash, Text, public?: true
     attribute :auth_id, Text, public?: true
+    attribute :user_type, Text, allow_nil?: false, default: "human", public?: true
   end
 
   relationships do
