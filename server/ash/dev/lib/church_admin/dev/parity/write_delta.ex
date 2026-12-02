@@ -7,8 +7,8 @@ defmodule ChurchAdmin.Dev.Parity.WriteDelta do
   change and after the last, dropping rows that end as they started.
   `normalize/2` turns those into `%{table:, change:, key:, row:}` sorted
   entries: the keys of inserted rows (generated ids, UUIDv4 on Hasura and
-  UUIDv7 on Ash) become placeholders wherever they appear, timestamps written
-  during the probe become `"<now>"`, and only the columns both twins have are
+  UUIDv7 on Ash) become placeholders wherever they appear, timestamps between the
+  probe's start and end become `"<now>"`, and only the columns both twins have are
   kept. `compare/2` lists how two normalized deltas differ.
   """
 
@@ -31,10 +31,14 @@ defmodule ChurchAdmin.Dev.Parity.WriteDelta do
     |> Map.reject(fn {_key, {before, after_change}} -> before == after_change end)
   end
 
-  @spec normalize(map(), since: DateTime.t(), columns: :all | %{String.t() => [String.t()]}) ::
+  @spec normalize(map(),
+          since: DateTime.t(),
+          until: DateTime.t(),
+          columns: :all | %{String.t() => [String.t()]}
+        ) ::
           [entry()]
   def normalize(net, opts) do
-    since = Keyword.fetch!(opts, :since)
+    window = {Keyword.fetch!(opts, :since), Keyword.fetch!(opts, :until)}
     columns = Keyword.fetch!(opts, :columns)
 
     fresh_keys =
@@ -44,7 +48,7 @@ defmodule ChurchAdmin.Dev.Parity.WriteDelta do
         part
       end
 
-    placeholders = placeholders(net, fresh_keys, since)
+    placeholders = placeholders(net, fresh_keys, window)
 
     net
     |> Enum.map(fn {{table, key}, {before, after_change}} ->
@@ -56,7 +60,7 @@ defmodule ChurchAdmin.Dev.Parity.WriteDelta do
           after_change &&
             after_change
             |> keep_columns(table, columns)
-            |> mask(fn value -> Map.get(placeholders, value, mask_timestamp(value, since)) end)
+            |> mask(fn value -> Map.get(placeholders, value, mask_timestamp(value, window)) end)
       }
     end)
     |> Enum.sort_by(&{&1.table, &1.key})
@@ -110,9 +114,9 @@ defmodule ChurchAdmin.Dev.Parity.WriteDelta do
     end
   end
 
-  defp placeholders(net, fresh_keys, since) do
+  defp placeholders(net, fresh_keys, window) do
     masked_fresh = fn value ->
-      if MapSet.member?(fresh_keys, value), do: "<new>", else: mask_timestamp(value, since)
+      if MapSet.member?(fresh_keys, value), do: "<new>", else: mask_timestamp(value, window)
     end
 
     net
@@ -137,15 +141,18 @@ defmodule ChurchAdmin.Dev.Parity.WriteDelta do
   defp mask(value, fun) when is_list(value), do: Enum.map(value, &mask(&1, fun))
   defp mask(value, fun), do: fun.(value)
 
-  defp mask_timestamp(value, since) when is_binary(value) do
+  defp mask_timestamp(value, {since, until}) when is_binary(value) do
     case DateTime.from_iso8601(value) do
       {:ok, datetime, _offset} ->
-        if DateTime.compare(datetime, since) == :lt, do: value, else: "<now>"
+        written_during_probe? =
+          DateTime.compare(datetime, since) != :lt and DateTime.compare(datetime, until) != :gt
+
+        if written_during_probe?, do: "<now>", else: value
 
       {:error, _reason} ->
         value
     end
   end
 
-  defp mask_timestamp(value, _since), do: value
+  defp mask_timestamp(value, _window), do: value
 end

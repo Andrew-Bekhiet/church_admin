@@ -4,12 +4,13 @@ defmodule ChurchAdmin.Dev.Parity.WriteDeltaTest do
   alias ChurchAdmin.Dev.Parity.WriteDelta
 
   @since ~U[2026-12-02 10:00:00Z]
+  @until ~U[2026-12-02 10:01:00Z]
   @keys %{"public.persons" => ["id"], "history.edit_history" => ["audit_id"]}
 
   defp change(table, op, old, new), do: %{table: table, op: op, old: old, new: new}
 
   defp delta(changes, columns \\ :all),
-    do: changes |> WriteDelta.net(@keys) |> WriteDelta.normalize(since: @since, columns: columns)
+    do: changes |> WriteDelta.net(@keys) |> WriteDelta.normalize(since: @since, until: @until, columns: columns)
 
   test "a row updated twice nets to its first and last image" do
     changes = [
@@ -95,6 +96,17 @@ defmodule ChurchAdmin.Dev.Parity.WriteDeltaTest do
     ]
 
     assert [%{row: %{"seen" => "2020-01-01T00:00:00+00:00"}}] = delta(old)
+  end
+
+  test "a timestamp later than the probe stays visible" do
+    later = [
+      change("public.persons", "UPDATE", %{"id" => "p1", "seen" => "x"}, %{
+        "id" => "p1",
+        "seen" => "2030-01-01T00:00:00+00:00"
+      })
+    ]
+
+    assert [%{row: %{"seen" => "2030-01-01T00:00:00+00:00"}}] = delta(later)
   end
 
   test "only the columns both twins have are compared" do
