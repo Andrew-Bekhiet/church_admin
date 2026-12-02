@@ -5,11 +5,14 @@
 # their database as the template church_admin_snapshot, from which the write
 # probe clones fresh databases. Before adoption, twin B's data manifest is
 # written to OUT_DIR/preservation-before.json for rule 1, and once both are up,
-# OUT_DIR/twins-identity names the snapshot, MASTER_REF and this checkout's
-# commit, as `twins.sh identity SNAPSHOT.dump` prints them.
+# OUT_DIR/twins-identity and both twins name the snapshot, MASTER_REF and this
+# checkout's commit, as `twins.sh identity SNAPSHOT.dump` prints them.
+# `twins.sh verify` exits 0 only when the running twins and OUT_DIR were both
+# built from SNAPSHOT.dump by this checkout.
 #
 #   dev/parity/twins.sh up SNAPSHOT.dump OUT_DIR
 #   dev/parity/twins.sh identity SNAPSHOT.dump
+#   dev/parity/twins.sh verify SNAPSHOT.dump OUT_DIR
 #   dev/parity/twins.sh down
 #   dev/parity/twins.sh psql a|b [psql args]
 #
@@ -67,6 +70,17 @@ twins_identity() {
   echo "checkout $(git -C "$app_dir" rev-parse HEAD 2>/dev/null || echo unknown)"
 }
 
+stamp_identity() {
+  printf '%s\n' "comment on database postgres is :'identity';" |
+    twin_psql "$1" --dbname postgres --set identity="$2" >/dev/null
+}
+
+stamped_identity() {
+  twin_psql "$1" --dbname postgres --no-align --tuples-only \
+    --command "select shobj_description(oid, 'pg_database') from pg_database where datname = 'postgres'" \
+    2>/dev/null
+}
+
 ash() {
   (cd "$app_dir" && MIX_ENV=dev DB_HOST=127.0.0.1 DB_NAME=church_admin DB_USER=postgres \
     DB_PORT="$PARITY_TWIN_B_DB_PORT" DB_PASSWORD="$PARITY_DB_PASSWORD" "$@")
@@ -101,6 +115,8 @@ case "${1:-}" in
     ash mix church_admin.adopt_hasura_database >&2
     keep_snapshot_template twin_b_postgres
     twins_identity "$dump" >"$out_dir/twins-identity"
+    stamp_identity twin_a_postgres "$(cat "$out_dir/twins-identity")"
+    stamp_identity twin_b_postgres "$(cat "$out_dir/twins-identity")"
     echo "twins are up: Hasura http://localhost:$PARITY_TWIN_A_HASURA_PORT, twin B on port $PARITY_TWIN_B_DB_PORT" >&2
     ;;
   identity)
@@ -109,6 +125,20 @@ case "${1:-}" in
       exit 64
     fi
     twins_identity "$2"
+    ;;
+  verify)
+    if [ "$#" -ne 3 ]; then
+      echo "usage: $0 verify SNAPSHOT.dump OUT_DIR" >&2
+      exit 64
+    fi
+    expected="$(twins_identity "$2")"
+    for built_by in "OUT_DIR:$(cat "$3/twins-identity" 2>/dev/null)" \
+      "twin A:$(stamped_identity twin_a_postgres)" "twin B:$(stamped_identity twin_b_postgres)"; do
+      if [ "${built_by#*:}" != "$expected" ]; then
+        echo "${built_by%%:*} was not built from $2 by this checkout" >&2
+        exit 1
+      fi
+    done
     ;;
   down)
     twins_compose down --volumes --remove-orphans
@@ -127,7 +157,7 @@ case "${1:-}" in
     esac
     ;;
   *)
-    echo "usage: $0 up SNAPSHOT.dump OUT_DIR | identity SNAPSHOT.dump | down | psql a|b [psql args]" >&2
+    echo "usage: $0 up SNAPSHOT.dump OUT_DIR | identity SNAPSHOT.dump | verify SNAPSHOT.dump OUT_DIR | down | psql a|b [psql args]" >&2
     exit 64
     ;;
 esac

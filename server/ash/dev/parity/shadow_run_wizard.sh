@@ -267,7 +267,7 @@ if confirm "Recreate the local twins from $DUMP_PATH now?"; then
     warn "twins.sh failed; see $OUT_DIR/twins-up.log"
     exit 1
   fi
-elif [[ "$("$PARITY_DIR/twins.sh" identity "$DUMP_PATH")" == "$(cat "$OUT_DIR/twins-identity" 2>/dev/null)" ]]; then
+elif "$PARITY_DIR/twins.sh" verify "$DUMP_PATH" "$OUT_DIR"; then
   note "Skipped: the twins built from this dump by this checkout are reused."
 else
   warn "The running twins were not built from $DUMP_PATH by this checkout into $OUT_DIR. Recreate them."
