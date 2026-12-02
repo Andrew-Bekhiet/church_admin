@@ -10,7 +10,10 @@ defmodule ChurchAdmin.Dev.Parity.WriteDeltaTest do
   defp change(table, op, old, new), do: %{table: table, op: op, old: old, new: new}
 
   defp delta(changes, columns \\ :all),
-    do: changes |> WriteDelta.net(@keys) |> WriteDelta.normalize(since: @since, until: @until, columns: columns)
+    do:
+      changes
+      |> WriteDelta.net(@keys)
+      |> WriteDelta.normalize(since: @since, until: @until, columns: columns)
 
   test "a row updated twice nets to its first and last image" do
     changes = [
