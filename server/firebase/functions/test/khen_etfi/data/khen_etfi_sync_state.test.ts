@@ -146,6 +146,40 @@ describe("recordCurrentPayloadAndGetUpdatedAt", () => {
     assert.ok(recorded!.updatedAt.toMillis() > instant("2026-11-21T09:00:05Z").toMillis());
   });
 
+  it("builds the current payload from the payload sent before", async () => {
+    const ref = newRef();
+    await seedKhenEtfiSyncState("user", ref, { person_ref: "p1", state: "approved" }, "2026-11-21T09:00:00.123Z");
+
+    const recorded = await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "user",
+      ref,
+      eventTime: instant("2026-11-22T09:00:00Z"),
+      currentPayload: async (sentBefore) => ({
+        ...(sentBefore as object),
+        state: "disabled",
+      }),
+    });
+
+    assert.deepEqual(recorded?.payload, { person_ref: "p1", state: "disabled" });
+  });
+
+  it("builds the current payload without a previous one for a ref never sent", async () => {
+    let sentBeforeSeen: unknown = "not called";
+
+    await recordCurrentPayloadAndGetUpdatedAt({
+      kind: "user",
+      ref: newRef(),
+      eventTime: instant("2026-11-22T09:00:00Z"),
+      currentPayload: async (sentBefore) => {
+        sentBeforeSeen = sentBefore;
+
+        return null;
+      },
+    });
+
+    assert.equal(sentBeforeSeen, null);
+  });
+
   it("records nothing when there is nothing to send", async () => {
     const ref = newRef();
 
