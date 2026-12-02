@@ -11,7 +11,12 @@ class HomeListControllers {
   });
 
   ViewableObjectListController? forTab(HomeTab tab) => switch (tab) {
-    HomeTab.summary => null,
+    HomeTab.summary ||
+    HomeTab.servantClass ||
+    HomeTab.servantRequests ||
+    HomeTab.servantLibrary ||
+    HomeTab.servantNotebook ||
+    HomeTab.servantAccount => null,
     HomeTab.services => _controllerOf<Service>(
       () => _databaseService.services.streamAll(
         where: _visibility.map((visibility) => visibility.serviceFilters),

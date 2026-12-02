@@ -53,6 +53,26 @@ enum HomeTab {
     createIcon: Symbols.person_add,
     createLabel: 'إضافة فرد',
     entity: Person,
+  ),
+  servantClass(
+    label: 'فصلي',
+    icon: Symbols.groups,
+  ),
+  servantRequests(
+    label: 'الطلبات',
+    icon: Symbols.fact_check,
+  ),
+  servantLibrary(
+    label: 'المكتبة',
+    icon: Symbols.menu_book,
+  ),
+  servantNotebook(
+    label: 'نوتتي',
+    icon: Symbols.auto_stories,
+  ),
+  servantAccount(
+    label: 'حسابي',
+    icon: Symbols.account_circle,
   );
 
   final String label;
@@ -62,8 +82,22 @@ enum HomeTab {
   final Type? entity;
   final ViewableObjectListType? defaultListType;
 
+  bool get isSpiritualNotebookTab => switch (this) {
+    servantClass ||
+    servantRequests ||
+    servantLibrary ||
+    servantNotebook ||
+    servantAccount => true,
+    _ => false,
+  };
+
   AppRoute? get createRoute => switch (this) {
-    summary => null,
+    summary ||
+    servantClass ||
+    servantRequests ||
+    servantLibrary ||
+    servantNotebook ||
+    servantAccount => null,
     services => const EditServiceRoute(),
     sundaySchoolPersons || churchDataPersons => const EditPersonRoute(),
     areas => const EditAreaRoute(),

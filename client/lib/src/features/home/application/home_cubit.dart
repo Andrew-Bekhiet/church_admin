@@ -122,10 +122,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> switchMode(HomeModeSwitchEntry entry) => changeMode(
-    switch (state.mode) {
-      HomeMode.sundaySchool => HomeMode.churchData,
-      HomeMode.churchData => HomeMode.sundaySchool,
-    },
+    state.mode.other,
     entry,
   );
 

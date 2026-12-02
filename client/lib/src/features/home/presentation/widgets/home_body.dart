@@ -43,6 +43,17 @@ class _HomeBodyState extends State<HomeBody> {
               final tab = tabs[i];
               final pageKey = PageStorageKey('Home => ${tab.entity} Page');
 
+              if (tab.isSpiritualNotebookTab) {
+                return SafeArea(
+                  left: false,
+                  right: false,
+                  bottom: false,
+                  child: CoreSessionGate(
+                    child: SpiritualNotebookTabHost(tab: tab),
+                  ),
+                );
+              }
+
               final page = switch ((tab, homeCubit.listControllerFor(tab))) {
                 (HomeTab.summary, _) => const HomeScreenSummary(),
                 (

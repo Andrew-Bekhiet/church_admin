@@ -52,6 +52,7 @@ Map<String, dynamic> _$UserPreferencesToJson(
 const _$HomeModeEnumMap = {
   HomeMode.sundaySchool: 'sundaySchool',
   HomeMode.churchData: 'churchData',
+  HomeMode.spiritualNotebook: 'spiritualNotebook',
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(
