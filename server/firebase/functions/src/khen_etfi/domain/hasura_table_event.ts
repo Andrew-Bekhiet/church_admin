@@ -24,6 +24,10 @@ export const hasuraTableEvent = z.object({
   triggerName: trigger.name,
 }));
 
+export function oldAndNewRowsOf(event: HasuraTableEvent): HasuraTableRow[] {
+  return [event.oldRow, event.newRow].filter((row) => row !== null);
+}
+
 function utcMillisecondInstantOf(hasuraUtcTimestamp: string): DateTime {
   return DateTime.fromISO(hasuraUtcTimestamp, { zone: "utc" })
     .startOf("millisecond");

@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import { authIdOfUser, loadKhenEtfiUser } from "../data/load_khen_etfi_user";
-import { HasuraTableEvent } from "../domain/hasura_table_event";
+import { HasuraTableEvent, oldAndNewRowsOf } from "../domain/hasura_table_event";
 import { isValidKhenEtfiRef, userRef } from "../domain/khen_etfi_ref";
 import { currentKhenEtfiUserPayload } from "../domain/khen_etfi_user";
 import {
@@ -58,7 +58,7 @@ export async function syncUsersOfUsersDataEvent(
   core: KhenEtfiCoreClient,
 ): Promise<void> {
   const authIds = new Set(
-    rowsOf(event)
+    oldAndNewRowsOf(event)
       .map((row) => usersDataSourceRow.parse(row).auth_id)
       .filter((authId) => authId !== null),
   );
@@ -73,7 +73,7 @@ export async function syncUserOfApprovalEvent(
   core: KhenEtfiCoreClient,
 ): Promise<void> {
   const uidsWhoseApprovalChanged = new Set(
-    rowsOf(event)
+    oldAndNewRowsOf(event)
       .map((row) => usersPermissionSourceRow.parse(row))
       .filter((row) => row.permission === APPROVED_PERMISSION)
       .map((row) => row.uid),
@@ -82,8 +82,4 @@ export async function syncUserOfApprovalEvent(
   for (const uid of uidsWhoseApprovalChanged) {
     await syncUserOfAccountWithUid({ uid, eventTime: event.eventTime, core });
   }
-}
-
-function rowsOf(event: HasuraTableEvent): Record<string, unknown>[] {
-  return [event.oldRow, event.newRow].filter((row) => row !== null);
 }
