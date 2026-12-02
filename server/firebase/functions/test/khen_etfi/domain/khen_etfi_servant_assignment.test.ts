@@ -43,6 +43,15 @@ describe("currentServantAssignmentPayload", () => {
     assert.deepEqual(payload?.scope, { gender: "female", study_year: 5 });
   });
 
+  it("sends a row limited to a baby class, KG or year zero as our study year order", () => {
+    assert.deepEqual(
+      [-4, -1, 0].map((serviceStudyYear) =>
+        currentServantAssignmentPayload(serviceAssignment({ serviceStudyYear }), null)
+          ?.scope.study_year),
+      [-4, -1, 0],
+    );
+  });
+
   it("sends no study year for a row limited to a year the Core does not know", () => {
     const payload = currentServantAssignmentPayload(
       serviceAssignment({ serviceStudyYear: 19 }),
