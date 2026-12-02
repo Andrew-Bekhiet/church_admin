@@ -8,6 +8,7 @@ import {
 } from "../support/local_hasura";
 import {
   grantPermission,
+  khenEtfiAccount,
   linkPersonToUser,
   revokePermission,
   rowWhere,
@@ -196,6 +197,24 @@ describe("syncToKhenEtfi for users", () => {
       op: "UPDATE",
       oldRow: await usersDataRowOf(bot.uid),
       newRow: await usersDataRowOf(bot.uid),
+      createdAt: CHANGED_AT,
+    });
+
+    assert.equal(status, 200);
+    assert.deepEqual(userPaths(), []);
+  });
+
+  it("never sends the Khen Etfi account, even linked to a person", async (t) => {
+    const account = await khenEtfiAccount();
+    const personId = await seedPersonInFamily({ name: "تحديثات من خين اتفي" });
+    await linkPersonToUser(personId, account.uid);
+    t.after(() => linkPersonToUser(personId, null));
+
+    const status = await post({
+      qualifiedTable: "auth.users_data",
+      op: "UPDATE",
+      oldRow: await usersDataRowOf(account.uid),
+      newRow: await usersDataRowOf(account.uid),
       createdAt: CHANGED_AT,
     });
 

@@ -78,6 +78,14 @@ export async function seedMaintenanceBotUser(): Promise<SeededUser> {
   return { uid, authId: "non-human:maintenance_bot" };
 }
 
+export async function khenEtfiAccount(): Promise<SeededUser> {
+  const [[uid, authId]] = await runSql(
+    "select uid, auth_id from auth.users_data where user_type = 'khen_etfi_bot';",
+  );
+
+  return { uid, authId };
+}
+
 export async function grantPermission(uid: string, permission: string): Promise<void> {
   await runSql(
     `insert into auth.users_permissions (uid, permission) values ('${uid}', ${sqlText(permission)});`,
