@@ -24,9 +24,10 @@ runs:
       run: rm -r lib/src/core/graphql/__generated__/; dart run build_runner build && ./scripts/split_schema_graphql_dart.sh
 
     - name: 🐦 Setup Shorebird
-      uses: shorebirdtech/setup-shorebird@1866dd9f55da8f25608b70bdde6e095c06f1dc01 # main
+      uses: shorebirdtech/setup-shorebird@81279ceaa0a4a77bca442ec3ceab14fa3ea5f7e9 # main
       with:
         cache: true
+        flutter-version: ${{ steps.setup-flutter.outputs.version }}
 
     - name: 📦 Populate the Flutter tool's cache of binary artifacts
       shell: bash
