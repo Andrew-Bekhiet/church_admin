@@ -13,7 +13,6 @@ import {
   ADDED_UPDATED_AT,
   CHANGED_AT,
   CHANGED_UPDATED_AT,
-  addToServiceAndPost,
   assignmentPathsReceivedBy,
   changeRowAndPost,
   deletedMembershipOf,
@@ -21,6 +20,7 @@ import {
   membershipPath,
   personsServicesRowOf,
   post,
+  seedServiceAndClassMembershipsAlreadySent,
   seedServiceWithYearClasses,
 } from "../support/khen_etfi_membership_events";
 import {
@@ -50,7 +50,13 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
     const { serviceId, fourthYearClassId, fifthYearClassId } = await seedServiceWithYearClasses();
     const personId = await seedPersonInFamily({ studyYear: 4 });
 
-    await addToServiceAndPost(personId, serviceId);
+    await addPersonToService(personId, serviceId);
+    await post({
+      qualifiedTable: "public.persons_services",
+      op: "INSERT",
+      newRow: await personsServicesRowOf(personId, serviceId),
+      createdAt: ADDED_AT,
+    });
 
     assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`svc:${serviceId}`, personId)), [
       membershipOf(`svc:${serviceId}`, personId, ADDED_UPDATED_AT),
@@ -65,7 +71,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
   it("deletes the service and class memberships of a person removed from the service", async () => {
     const { serviceId, fourthYearClassId } = await seedServiceWithYearClasses();
     const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(personId, serviceId);
     const row = await personsServicesRowOf(personId, serviceId);
     environment.core.received.length = 0;
 
@@ -111,7 +117,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
     const { serviceId, fourthYearClassId, fifthYearClassId } = await seedServiceWithYearClasses();
     const groupId = await seedGroup(serviceId);
     const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(personId, serviceId);
     await addPersonToGroup(personId, groupId);
     await post({
       qualifiedTable: "public.persons_groups",
@@ -140,7 +146,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
   it("deletes the class memberships of a soft-deleted person and keeps his service membership", async () => {
     const { serviceId, fourthYearClassId } = await seedServiceWithYearClasses();
     const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(personId, serviceId);
     environment.core.received.length = 0;
 
     await changeRowAndPost("public.persons", personId, "deleted_at = now()");
@@ -155,7 +161,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
   it("deletes the class memberships of a hard-deleted person", async () => {
     const { serviceId, fourthYearClassId } = await seedServiceWithYearClasses();
     const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(personId, serviceId);
     const personRow = await tableRowOf("public.persons", personId);
     environment.core.received.length = 0;
 
@@ -177,7 +183,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
     const firstServiceId = await seedServiceForYears(4, 6);
     const secondServiceId = await seedServiceForYears(4, 6);
     const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, firstServiceId);
+    await seedServiceAndClassMembershipsAlreadySent(personId, firstServiceId);
     const rowBefore = await personsServicesRowOf(personId, firstServiceId);
     environment.core.received.length = 0;
 
@@ -234,7 +240,13 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
     mock.method(console, "error", () => undefined);
     const { serviceId, fourthYearClassId } = await seedServiceWithYearClasses();
     const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, serviceId);
+    await addPersonToService(personId, serviceId);
+    await post({
+      qualifiedTable: "public.persons_services",
+      op: "INSERT",
+      newRow: await personsServicesRowOf(personId, serviceId),
+      createdAt: ADDED_AT,
+    });
     const lostMembershipPath = membershipPath(`cls:${fourthYearClassId}`, personId);
     const rowBefore = await tableRowOf("public.persons", personId);
     await runSql(`update public.persons set study_year_id = 5 where id = '${personId}';`);

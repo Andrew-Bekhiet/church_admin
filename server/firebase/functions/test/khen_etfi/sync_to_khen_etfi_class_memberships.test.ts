@@ -11,13 +11,13 @@ import { seedPersonInFamily } from "../support/khen_etfi_seeds";
 import {
   CHANGED_AT,
   CHANGED_UPDATED_AT,
-  addToServiceAndPost,
   assignmentPathsReceivedBy,
   changeRowAndPost,
   deletedMembershipOf,
   membershipOf,
   membershipPath,
   post,
+  seedServiceAndClassMembershipsAlreadySent,
 } from "../support/khen_etfi_membership_events";
 import { KhenEtfiTestEnvironment, startKhenEtfiTestEnvironment } from "../support/khen_etfi_webhook";
 
@@ -40,8 +40,8 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
     const classId = await seedClass(serviceId, 4, 4);
     const fourthYearPersonId = await seedPersonInFamily({ studyYear: 4 });
     const fifthYearPersonId = await seedPersonInFamily({ studyYear: 5 });
-    await addToServiceAndPost(fourthYearPersonId, serviceId);
-    await addToServiceAndPost(fifthYearPersonId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(fourthYearPersonId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(fifthYearPersonId, serviceId);
     environment.core.received.length = 0;
 
     await changeRowAndPost(
@@ -64,7 +64,7 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
     const serviceId = await seedServiceForYears(4, 6);
     const classId = await seedClass(serviceId, 4, 4);
     const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(personId, serviceId);
     environment.core.received.length = 0;
 
     await changeRowAndPost("public.classes", classId, "deleted_at = now()");
@@ -78,8 +78,8 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
     const serviceId = await seedServiceForYears(4, 6);
     const fourthYearPersonId = await seedPersonInFamily({ studyYear: 4 });
     const fifthYearPersonId = await seedPersonInFamily({ studyYear: 5 });
-    await addToServiceAndPost(fourthYearPersonId, serviceId);
-    await addToServiceAndPost(fifthYearPersonId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(fourthYearPersonId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(fifthYearPersonId, serviceId);
     environment.core.received.length = 0;
 
     const classId = await seedClass(serviceId, 4, 4);
@@ -103,7 +103,7 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
     const serviceId = await seedServiceForYears(4, 6);
     const classId = await seedClass(serviceId, 4, 4);
     const personId = await seedPersonInFamily({ studyYear: 4 });
-    await addToServiceAndPost(personId, serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(personId, serviceId);
     const classRow = await tableRowOf("public.classes", classId);
     environment.core.received.length = 0;
 
@@ -123,7 +123,7 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
   it("sends no membership when only a class's name changes", async () => {
     const serviceId = await seedServiceForYears(4, 6);
     const classId = await seedClass(serviceId, 4, 4);
-    await addToServiceAndPost(await seedPersonInFamily({ studyYear: 4 }), serviceId);
+    await seedServiceAndClassMembershipsAlreadySent(await seedPersonInFamily({ studyYear: 4 }), serviceId);
     environment.core.received.length = 0;
 
     const status = await changeRowAndPost("public.classes", classId, "name = 'renamed'");
