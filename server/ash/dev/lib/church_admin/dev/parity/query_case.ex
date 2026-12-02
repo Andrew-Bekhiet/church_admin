@@ -34,6 +34,6 @@ defmodule ChurchAdmin.Dev.Parity.QueryCase do
     non_empty = MapSet.new(non_empty_ids)
 
     MapSet.disjoint?(empty, non_empty) and
-      MapSet.equal?(MapSet.union(empty, non_empty), MapSet.new(all_ids))
+      empty |> MapSet.union(non_empty) |> MapSet.equal?(MapSet.new(all_ids))
   end
 end

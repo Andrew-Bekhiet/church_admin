@@ -104,7 +104,7 @@ defmodule ChurchAdmin.Dev.Parity.HasuraFilterShape do
 
     date_bound =
       if type == "TimestamptzComparisonExp" and
-           Enum.any?(Map.values(comparison), &date_only?/1),
+           comparison |> Map.values() |> Enum.any?(&date_only?/1),
          do: ["date-only bound on a timestamp"],
          else: []
 

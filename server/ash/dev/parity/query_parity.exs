@@ -183,11 +183,11 @@ defmodule ChurchAdmin.Parity.QueryParity do
     vacuous = Enum.count(results, &(elem(&1, 0) == :vacuous))
     proven = Enum.count(results, &(elem(&1, 0) == :ran))
 
+    compared = results |> Enum.flat_map(&elem(&1, 1)) |> Enum.map(&with_shape_facts(&1, sides))
+
     differences =
       one_sided ++
-        untranslatable ++
-        Enum.map(Enum.flat_map(results, &elem(&1, 1)), &with_shape_facts(&1, sides)) ++
-        vacuous_share_difference(vacuous, length(shared))
+        untranslatable ++ compared ++ vacuous_share_difference(vacuous, length(shared))
 
     IO.puts(
       "#{length(shared)} cases run on both twins as #{uid}: #{proven} spanning at least " <>

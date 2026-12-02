@@ -62,10 +62,10 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
   def verdict(differences, entries, opts) do
     rules = Keyword.fetch!(opts, :rules)
     judged = Enum.filter(differences, &(&1.rule in rules))
-    {explained, unexpected} = Enum.split_with(judged, &explained_by_any?(&1, entries))
+    {explained, unexplained} = Enum.split_with(judged, &explained_by_any?(&1, entries))
 
     {explained_by_components, unexpected} =
-      explain_by_components(unexpected, judged, explained, Keyword.get(opts, :components))
+      explain_by_components(unexplained, judged, explained, Keyword.get(opts, :components))
 
     stale_entries =
       if Keyword.fetch!(opts, :full_run?) do
