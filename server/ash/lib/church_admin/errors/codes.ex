@@ -37,6 +37,7 @@ defmodule ChurchAdmin.Errors.Codes do
     photo/own-photo-only
     export/forbidden
     person-type/order-taken
+    invalid-installation-id installation-registration-failed
   )
 
   @lifecycle_codes for resource <- @resources_with_lifecycle_codes,
