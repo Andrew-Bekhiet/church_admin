@@ -1,5 +1,6 @@
 import { https } from "firebase-functions/v2";
 import { DateTime } from "luxon";
+import { errorMessageOf } from "../error_message_of";
 import { hasuraAdminSecret } from "../secrets";
 import { applyCoreEventOnce } from "./application/apply_core_event_once";
 import { CoreEventOutcome, coreEvent } from "./domain/core_event";
@@ -68,7 +69,7 @@ export const coreEvents = https.onRequest(
         "Failed to apply a Khen Etfi message, the Core will retry",
         event.id,
         event.type,
-        e instanceof Error ? e.message : String(e),
+        errorMessageOf(e),
       );
       res.status(500).send();
     }

@@ -1,31 +1,15 @@
 import type { Response } from "express";
 import type { Request } from "firebase-functions/v2/https";
 import { DateTime } from "luxon";
-import { isSameSecret } from "../is_same_secret";
+import { errorMessageOf } from "../error_message_of";
 import { SendPushMessages } from "../push/send_push_to_targets_and_prune_unregistered";
+import { answered401UnlessKhenEtfiSyncSecretMatches } from "./answered_401_unless_khen_etfi_sync_secret_matches";
 import { deliverRecordedKhenEtfiPush } from "./application/deliver_recorded_khen_etfi_push";
 import { hasuraTableEvent } from "./domain/hasura_table_event";
-import { khenEtfiSyncWebhookSecret } from "./secrets";
 
 export function khenEtfiPushDeliveryWebhook(send: SendPushMessages) {
   return async (req: Request, res: Response): Promise<void> => {
-    const configuredSecret = khenEtfiSyncWebhookSecret.value();
-
-    if (!configuredSecret) {
-      console.error(
-        "KHEN_ETFI_SYNC_WEBHOOK_SECRET is not configured, rejecting request",
-      );
-      res.status(401).send();
-
-      return;
-    }
-
-    if (!isSameSecret(req.header("X-Khen-Etfi-Sync-Secret"), configuredSecret)) {
-      console.error("Invalid or missing Khen Etfi push delivery webhook secret");
-      res.status(401).send();
-
-      return;
-    }
+    if (answered401UnlessKhenEtfiSyncSecretMatches(req, res)) return;
 
     const parsedEvent = hasuraTableEvent.safeParse(req.body);
 
@@ -41,7 +25,7 @@ export function khenEtfiPushDeliveryWebhook(send: SendPushMessages) {
     } catch (e) {
       console.error(
         "Failed to deliver a Khen Etfi push, Hasura will retry",
-        e instanceof Error ? e.message : String(e),
+        errorMessageOf(e),
       );
       res.status(503).send();
 
