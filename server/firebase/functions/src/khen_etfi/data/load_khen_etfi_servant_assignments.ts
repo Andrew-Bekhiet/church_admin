@@ -74,18 +74,18 @@ function servantAssignmentOf(row: AdminOnRow): ServantAssignmentRecord {
   return { ...common, cohort: null, allowEdit: false, adminOnUsers: false };
 }
 
-export async function servantAssignmentIdsOfUser(uid: string): Promise<string[]> {
+export async function servantAssignmentPermissionIdsOfUser(uid: string): Promise<string[]> {
   const data = dataOrThrow(
     await makeGraphqlRequest({
       query: `
-        query khenEtfiServantAssignmentIdsOfUser($uid: uuid!) {
+        query khenEtfiServantAssignmentPermissionIdsOfUser($uid: uuid!) {
           authUsersAdminOn(where: { uid: { _eq: $uid } }, orderBy: { permissionId: ASC }) {
             permissionId
           }
         }
       `,
       variables: { uid },
-      operationName: "khenEtfiServantAssignmentIdsOfUser",
+      operationName: "khenEtfiServantAssignmentPermissionIdsOfUser",
     }),
   );
 

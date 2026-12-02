@@ -1,5 +1,5 @@
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
-import { servantAssignmentIdsOfUser } from "../data/load_khen_etfi_servant_assignments";
+import { servantAssignmentPermissionIdsOfUser } from "../data/load_khen_etfi_servant_assignments";
 import { HasuraTableEvent } from "../domain/hasura_table_event";
 import { personUserLinkSourceRow } from "../domain/khen_etfi_user_source_rows";
 import { syncServantAssignmentToKhenEtfi } from "./sync_servant_assignment_to_khen_etfi";
@@ -20,7 +20,7 @@ export async function syncUsersAndServantAssignmentsRelinkedByPersonsEvent(
 
     await syncUserOfAccountWithUid({ uid, eventTime, core });
 
-    for (const permissionId of await servantAssignmentIdsOfUser(uid)) {
+    for (const permissionId of await servantAssignmentPermissionIdsOfUser(uid)) {
       await syncServantAssignmentToKhenEtfi({ permissionId, eventTime, core });
     }
   }
