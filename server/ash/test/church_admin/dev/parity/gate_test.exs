@@ -121,6 +121,53 @@ defmodule ChurchAdmin.Dev.Parity.GateTest do
     end
   end
 
+  describe "verdict/3 with components" do
+    defp query_difference(subject),
+      do: %Difference{rule: "query", subject: subject, kind: "rows_differ", key: "Person"}
+
+    defp components_of("combination of " <> pair), do: String.split(pair, " and ")
+    defp components_of(_plain_case), do: []
+
+    defp judge(differences, entries),
+      do:
+        Gate.verdict(differences, entries,
+          rules: ["query"],
+          full_run?: true,
+          components: &components_of(&1.subject)
+        )
+
+    @expected_a %{rule: "query", subject: "a", reason: "why", issue: "ENG-266"}
+
+    test "a combination whose differing components all have an entry is explained by them" do
+      combination = query_difference("combination of a and b")
+
+      verdict = judge([query_difference("a"), combination], [@expected_a])
+
+      assert verdict.unexpected == []
+      assert [_a, explained_combination] = verdict.explained
+      assert explained_combination.subject == combination.subject
+      assert explained_combination.detail =~ "explained by its components: a"
+      assert verdict.stale_entries == []
+    end
+
+    test "a combination with a differing component no entry explains stays unexpected" do
+      combination = query_difference("combination of a and b")
+
+      verdict =
+        judge([query_difference("a"), query_difference("b"), combination], [@expected_a])
+
+      assert Enum.map(verdict.unexpected, & &1.subject) == ["b", combination.subject]
+    end
+
+    test "a combination whose components agree alone stays unexpected" do
+      combination = query_difference("combination of c and d")
+
+      verdict = judge([query_difference("a"), combination], [@expected_a])
+
+      assert verdict.unexpected == [combination]
+    end
+  end
+
   describe "validate_entries/1" do
     test "accepts entries with a reason and an issue" do
       assert Gate.validate_entries([entry([])]) == :ok

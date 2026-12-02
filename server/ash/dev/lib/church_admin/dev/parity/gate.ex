@@ -9,6 +9,12 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
   fails on a difference no entry explains and, when it covered every user and
   case of a rule, on an entry of that rule that explained nothing (stale).
 
+  A run may pass `components:`, a function from a difference to the subjects
+  it is built from (rule 3's and/or/not combinations). A difference no entry
+  explains is explained by its components when at least one of them differs
+  in the same run and an entry explains every one that does; the report says
+  so in its detail. Such a difference never keeps an entry from going stale.
+
   Exit codes: 0 every difference explained, 1 differences or stale entries,
   2 the harness itself failed (`harness_failure_exit_code/0`).
   """
@@ -48,12 +54,18 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
     if problems == [], do: :ok, else: {:error, problems}
   end
 
-  @spec verdict([Difference.t()], [entry()], rules: [String.t()], full_run?: boolean()) ::
-          verdict()
+  @spec verdict([Difference.t()], [entry()],
+          rules: [String.t()],
+          full_run?: boolean(),
+          components: (Difference.t() -> [String.t()])
+        ) :: verdict()
   def verdict(differences, entries, opts) do
     rules = Keyword.fetch!(opts, :rules)
     judged = Enum.filter(differences, &(&1.rule in rules))
     {explained, unexpected} = Enum.split_with(judged, &explained_by_any?(&1, entries))
+
+    {explained_by_components, unexpected} =
+      explain_by_components(unexpected, judged, explained, Keyword.get(opts, :components))
 
     stale_entries =
       if Keyword.fetch!(opts, :full_run?) do
@@ -62,7 +74,45 @@ defmodule ChurchAdmin.Dev.Parity.Gate do
         []
       end
 
-    %{unexpected: unexpected, explained: explained, stale_entries: stale_entries}
+    %{
+      unexpected: unexpected,
+      explained: explained ++ explained_by_components,
+      stale_entries: stale_entries
+    }
+  end
+
+  defp explain_by_components(unexpected, _judged, _explained, nil), do: {[], unexpected}
+
+  defp explain_by_components(unexpected, judged, explained, components) do
+    differing = Enum.group_by(judged, & &1.subject)
+    explained = MapSet.new(explained)
+
+    unexpected
+    |> Enum.map(fn difference ->
+      differing_components =
+        difference |> components.() |> Enum.filter(&Map.has_key?(differing, &1))
+
+      all_explained? =
+        differing_components != [] and
+          Enum.all?(differing_components, fn subject ->
+            Enum.all?(Map.fetch!(differing, subject), &MapSet.member?(explained, &1))
+          end)
+
+      if all_explained?,
+        do:
+          {:explained,
+           %{
+             difference
+             | detail:
+                 "#{difference.detail} (explained by its components: " <>
+                   "#{Enum.join(differing_components, "; ")})"
+           }},
+        else: {:unexpected, difference}
+    end)
+    |> Enum.split_with(&(elem(&1, 0) == :explained))
+    |> then(fn {by_components, still_unexpected} ->
+      {Enum.map(by_components, &elem(&1, 1)), Enum.map(still_unexpected, &elem(&1, 1))}
+    end)
   end
 
   @spec exit_code(verdict()) :: 0 | 1
