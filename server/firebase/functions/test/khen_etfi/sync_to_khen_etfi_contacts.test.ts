@@ -29,11 +29,23 @@ function phonesPutTo(
     .map((body) => (body as { phones: unknown }).phones);
 }
 
+interface FamilyWithFatherAndChild {
+  familyId: string;
+  fatherId: string;
+  childId: string;
+}
+
+async function seedFamilyWithFatherAndChild(): Promise<FamilyWithFatherAndChild> {
+  const familyId = await seedFamily();
+  const fatherId = await seedPerson({ familyId, personTypeName: "أب" });
+  await seedOwnContact(fatherId, FATHER_PHONE);
+  const childId = await seedPerson({ familyId, personTypeName: "ابن" });
+
+  return { familyId, fatherId, childId };
+}
+
 describe("syncToKhenEtfi for public.contacts", () => {
   let environment: KhenEtfiTestEnvironment;
-  let familyId: string;
-  let fatherId: string;
-  let childId: string;
 
   before(async () => {
     environment = await startKhenEtfiTestEnvironment();
@@ -42,12 +54,8 @@ describe("syncToKhenEtfi for public.contacts", () => {
 
   after(() => environment.restore());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     environment.core.received.length = 0;
-    familyId = await seedFamily();
-    fatherId = await seedPerson({ familyId, personTypeName: "أب" });
-    await seedOwnContact(fatherId, FATHER_PHONE);
-    childId = await seedPerson({ familyId, personTypeName: "ابن" });
   });
 
   async function postContactsEvent(
@@ -63,6 +71,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
   }
 
   it("resends only the person whose own phone was added", async () => {
+    const { childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedOwnContact(childId, NEW_PHONE);
 
     await postContactsEvent("INSERT", await tableRowOf("public.contacts", contactId));
@@ -76,6 +85,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
   });
 
   it("resends every family member when a family-level phone is added", async () => {
+    const { familyId, fatherId, childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedFamilyContact(familyId, "أم", NEW_PHONE);
 
     await postContactsEvent("INSERT", await tableRowOf("public.contacts", contactId));
@@ -89,6 +99,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
   });
 
   it("resends the father and his family when the father's own phone is added", async () => {
+    const { fatherId, childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedOwnContact(fatherId, NEW_PHONE);
 
     await postContactsEvent("INSERT", await tableRowOf("public.contacts", contactId));
@@ -102,6 +113,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
   });
 
   it("resends the person without a phone that was removed", async () => {
+    const { childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedOwnContact(childId, NEW_PHONE);
     const contactRow = await tableRowOf("public.contacts", contactId);
     await hardDeleteRow("public.contacts", contactId);
@@ -114,6 +126,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
   });
 
   it("sends nothing for a phone deleted with its hard-deleted owner", async () => {
+    const { childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedOwnContact(childId, NEW_PHONE);
     const contactRow = await tableRowOf("public.contacts", contactId);
     await hardDeleteRow("public.persons", childId);
