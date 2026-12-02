@@ -4,8 +4,10 @@ defmodule ChurchAdminWeb.Graphql.AccountsMutationsTest do
   import ChurchAdmin.AccountsCase,
     only: [user_with!: 0, user_with!: 1, stub_identity_toolkit: 0, permission_names: 1]
 
+  import Ash.Expr
+
   alias ChurchAdmin.{Factory, FirebaseTokens}
-  alias ChurchAdmin.Accounts.DeviceToken
+  alias ChurchAdmin.Accounts.{DeviceToken, Invitation, User}
 
   defp run(conn, document, variables, claims) do
     token = claims |> FirebaseTokens.valid_claims() |> FirebaseTokens.unsigned()
@@ -82,6 +84,80 @@ defmodule ChurchAdminWeb.Graphql.AccountsMutationsTest do
 
     refute response["errors"]
     assert permission_names(user) == ["approved", "readAllData"]
+  end
+
+  describe "an automated account" do
+    @create_invitation """
+    mutation Invite($input: CreateInvitationInput!) {
+      createInvitation(input: $input) { result { userUid code } }
+    }
+    """
+
+    @update_permissions """
+    mutation Update($id: ID!, $input: UpdateUserPermissionsInput) {
+      updateUserPermissions(id: $id, input: $input) { result { uid } }
+    }
+    """
+
+    defp fingerprint_bot do
+      User
+      |> Ash.Query.do_filter(expr(user_type == "fingerprint_bot"))
+      |> Ash.read_one!(authorize?: false)
+    end
+
+    defp invite(conn, user, manager) do
+      expires_at = DateTime.utc_now() |> DateTime.add(7, :day) |> DateTime.to_iso8601()
+
+      run(
+        conn,
+        @create_invitation,
+        %{"input" => %{"userUid" => user.uid, "expiresAt" => expires_at}},
+        as_user(manager)
+      )
+    end
+
+    defp invitation_count(user) do
+      Invitation
+      |> Ash.Query.do_filter(expr(user_uid == ^user.uid))
+      |> Ash.count!(authorize?: false)
+    end
+
+    test "cannot be invited, while a human can", %{conn: conn} do
+      manager = user_with!()
+      human = Factory.user!()
+      bot = fingerprint_bot()
+
+      assert %{"userUid" => human_uid} =
+               invite(conn, human, manager)["data"]["createInvitation"]["result"]
+
+      assert human_uid == human.uid
+
+      assert first_code(invite(build_conn(), bot, manager)) == "forbidden"
+      assert invitation_count(bot) == 0
+    end
+
+    test "gets no permissions or scopes", %{conn: conn} do
+      manager = user_with!()
+      bot = fingerprint_bot()
+      service = Factory.service!()
+
+      response =
+        run(
+          conn,
+          @update_permissions,
+          %{
+            "id" => bot.uid,
+            "input" => %{
+              "permissions" => ["approved", "readAllData"],
+              "adminOn" => [%{"adminOnService" => service.id, "serviceAllowEdit" => true}]
+            }
+          },
+          as_user(manager)
+        )
+
+      assert first_code(response) == "forbidden"
+      assert permission_names(bot) == []
+    end
   end
 
   test "applyInvitationCode is open to an account without a user and hides why it fails",
