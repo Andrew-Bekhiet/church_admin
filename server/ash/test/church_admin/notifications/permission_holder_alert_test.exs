@@ -117,6 +117,18 @@ defmodule ChurchAdmin.Notifications.PermissionHolderAlertTest do
              Enum.sort([%{"token" => registration_token}, %{"fid" => installation_id}])
   end
 
+  test "sends to both targets when a registration token and an installation id share one string" do
+    shared_string = new_push_token()
+    seed_push_target!(holder!(), {:registration_token, shared_string})
+    seed_push_target!(holder!(), {:installation_id, shared_string})
+    answer_fcm()
+
+    assert deliver_to_holders() == []
+
+    assert sent_requests() |> Enum.map(&Map.take(&1, ["token", "fid"])) |> Enum.sort() ==
+             Enum.sort([%{"token" => shared_string}, %{"fid" => shared_string}])
+  end
+
   test "sends nothing to a user who lacks the permission" do
     seed_push_target!(user!(), {:installation_id, new_push_token()})
     answer_fcm()
