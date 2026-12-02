@@ -7,14 +7,14 @@
 # 1 unexplained or stale, 2 harness failure.
 #
 #   dev/parity/check.sh RULE OUT_DIR [args]
-#   RULE: preservation | read | query | write | all
+#   RULE: preservation | read | query | write | timings | all (all leaves out timings)
 set -u
 
 . "$(dirname "$0")/common.sh"
 trap 'rm -rf "$work_dir"' EXIT INT TERM
 
 if [ "$#" -lt 2 ]; then
-  echo "usage: $0 preservation|read|query|write|all OUT_DIR [args]" >&2
+  echo "usage: $0 preservation|read|query|write|timings|all OUT_DIR [args]" >&2
   exit 64
 fi
 rule="$1"
@@ -43,6 +43,12 @@ run_rule() {
       shift
       on_twin_b dev/parity/query_parity.exs --hasura-url "$hasura_url" \
         --admin-secret "$PARITY_HASURA_SECRET" --cases-dir "$out_dir" --out "$out_dir/query.csv" "$@"
+      ;;
+    timings)
+      shift
+      on_twin_b dev/parity/query_parity.exs --hasura-url "$hasura_url" \
+        --admin-secret "$PARITY_HASURA_SECRET" --cases-dir "$out_dir" --out "$out_dir/query.csv" \
+        --timings "$out_dir/timings.csv" "$@"
       ;;
     write)
       shift

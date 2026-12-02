@@ -56,7 +56,8 @@ defmodule ChurchAdmin.Parity.QueryParity do
           cases_dir: :string,
           out: :string,
           uid: :string,
-          case: :keep
+          case: :keep,
+          timings: :string
         ]
       )
 
@@ -92,12 +93,31 @@ defmodule ChurchAdmin.Parity.QueryParity do
     hasura_types = hasura_argument_types(hasura, uid)
     ash_types = ash_argument_types()
 
+    sides = %{
+      hasura: hasura,
+      uid: uid,
+      actor: actor,
+      hasura_types: hasura_types,
+      ash_types: ash_types
+    }
+
     shared =
       for {description, master_case} <- master,
           selected?.(description),
           branch_case = Map.get(branch, description),
           branch_case != nil,
           do: {master_case, branch_case}
+
+    if timings_out = opts[:timings] do
+      write_timings(sides, shared, timings_out)
+    else
+      compare_all(sides, shared, one_sided, requested, opts)
+    end
+  end
+
+  defp compare_all(sides, shared, one_sided, requested, opts) do
+    %{hasura: hasura, uid: uid, actor: actor, hasura_types: hasura_types, ash_types: ash_types} =
+      sides
 
     results =
       shared
@@ -125,6 +145,108 @@ defmodule ChurchAdmin.Parity.QueryParity do
     differences
     |> Gate.verdict(entries, rules: ["query"], full_run?: requested == [])
     |> Gate.report!(Keyword.fetch!(opts, :out))
+  end
+
+  # Rule 8 groundwork: the first page (100 rows) of every root list and of
+  # every advanced-query case, timed on both twins (median of three runs,
+  # one at a time). Ash runs in-process, so its time leaves out HTTP; Hasura's
+  # includes it. Only records numbers: budgets come from the maintainer's run.
+  defp write_timings(sides, shared, out) do
+    root_lists =
+      for {type, _roots} <- @roots do
+        {%{
+           "description" => "#{type} list",
+           "type" => type,
+           "filtered" => false,
+           "translation" => %{"where" => [], "orderBy" => []}
+         }, %{"translation" => %{"filter" => nil, "sort" => []}}}
+      end
+
+    rows =
+      for {kind, cases} <- [{"root", root_lists}, {"search", shared}],
+          {master_case, branch_case} <- cases,
+          {:ok, {hasura_root, ash_root}} = Map.fetch(@roots, master_case["type"]),
+          timing = time_case(sides, hasura_root, ash_root, master_case, branch_case),
+          timing != nil do
+        [kind, master_case["description"] | timing]
+      end
+
+    lines =
+      for row <- [["kind", "subject", "rows", "hasura_ms", "ash_ms"] | rows],
+          do: Enum.map_join(row, ",", &csv_field/1)
+
+    File.write!(out, Enum.join(lines, "\n") <> "\n")
+
+    print_table("root lists", Enum.filter(rows, &(hd(&1) == "root")))
+
+    print_table(
+      "20 slowest searches",
+      rows
+      |> Enum.filter(&(hd(&1) == "search"))
+      |> Enum.sort_by(fn [_, _, _, hasura_ms, ash_ms] -> -max(hasura_ms, ash_ms) end)
+      |> Enum.take(20)
+    )
+
+    IO.puts("timings of #{length(rows)} queries in #{out}")
+    0
+  end
+
+  defp time_case(sides, hasura_root, ash_root, master_case, branch_case) do
+    key = master_case["type"] |> then(&Map.get(@keys, &1, {"id", "id"})) |> elem(0)
+
+    hasura_run = fn ->
+      hasura_page(
+        sides.hasura,
+        sides.uid,
+        sides.hasura_types,
+        hasura_root,
+        key,
+        master_case,
+        100,
+        0
+      )
+    end
+
+    ash_run = fn -> ash_first_page(sides.actor, sides.ash_types, ash_root, branch_case, 100) end
+
+    with {{:ok, ids}, hasura_ms} <- median_ms(hasura_run),
+         {{:ok, _ash_ids}, ash_ms} <- median_ms(ash_run) do
+      [length(ids), hasura_ms, ash_ms]
+    else
+      _failed -> nil
+    end
+  end
+
+  defp median_ms(run) do
+    timed =
+      for _attempt <- 1..3 do
+        {microseconds, result} = :timer.tc(run)
+        {result, microseconds / 1000}
+      end
+
+    {elem(hd(timed), 0),
+     timed |> Enum.map(&elem(&1, 1)) |> Enum.sort() |> Enum.at(1) |> Float.round(1)}
+  end
+
+  defp print_table(title, rows) do
+    IO.puts("\n#{title}\n" <> String.pad_trailing("query", 70) <> "   rows  hasura ms     ash ms")
+
+    for [_kind, subject, count, hasura_ms, ash_ms] <- rows do
+      IO.puts(
+        String.pad_trailing(String.slice(subject, 0, 70), 70) <>
+          String.pad_leading(to_string(count), 7) <>
+          String.pad_leading(to_string(hasura_ms), 11) <>
+          String.pad_leading(to_string(ash_ms), 11)
+      )
+    end
+  end
+
+  defp csv_field(value) do
+    value = to_string(value)
+
+    if String.contains?(value, [",", "\"", "\n"]),
+      do: ~s("#{String.replace(value, "\"", "\"\"")}"),
+      else: value
   end
 
   defp one_side(entry, kind),
@@ -332,6 +454,23 @@ defmodule ChurchAdmin.Parity.QueryParity do
     |> case do
       {:ok, pages, _} -> {:ok, pages}
       error -> error
+    end
+  end
+
+  defp ash_first_page(actor, types, root, entry, size) do
+    %{"filter" => filter, "sort" => sort} = entry["translation"]
+    sort = if sort == [], do: nil, else: sort
+    {filter_type, sort_type} = Map.fetch!(types, root)
+
+    document = """
+    query($filter: #{filter_type}, $sort: [#{sort_type}], $first: Int) {
+      rows: #{root}(filter: $filter, sort: $sort, first: $first) { results { id } }
+    }
+    """
+
+    case absinthe(document, %{"filter" => filter, "sort" => sort, "first" => size}, actor) do
+      {:ok, %{data: %{"rows" => %{"results" => results}}}} -> {:ok, Enum.map(results, & &1["id"])}
+      other -> {:error, :ash, inspect(other)}
     end
   end
 
