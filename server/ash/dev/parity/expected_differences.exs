@@ -478,12 +478,13 @@
       "updateStreet",
       "updateStore",
       "updatePersonSpiritData",
-      "deleteGroup"
+      "deleteGroup",
+      "deleteClass"
     ],
     kind: ["outcome_differs", "row_only_in_hasura"],
     key: "out_of_scope_soft_deleted*",
     reason:
-      "The target is already soft-deleted: master's update filters (and its group delete filter) ignore deleted_at, so Hasura renamed or re-deleted it and wrote an edit row; the branch hides archived rows and answers not_found. The user chose the branch's refusal for a data-check override on a soft-deleted family (fixer2 16(b)) and the same decision covers writes to soft-deleted targets.",
+      "The target is already soft-deleted: master's update filters (and its group and class delete filters) ignore deleted_at, so Hasura renamed or re-deleted it and wrote an edit row; the branch hides archived rows and answers not_found (forbidden first when the actor also lacks deleteData). The user chose the branch's refusal for a data-check override on a soft-deleted family (fixer2 16(b)) and the same decision covers writes to soft-deleted targets.",
     issue: "ENG-266"
   },
   %{
