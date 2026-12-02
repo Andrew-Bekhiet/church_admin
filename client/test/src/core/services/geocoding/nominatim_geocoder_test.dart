@@ -262,7 +262,7 @@ void main() {
     });
   });
 
-  test('a failed search reaches logging through the app Dio', () async {
+  test('a failed search is reported through the logging interceptor', () async {
     final logging = FakeLoggingService();
     final appDio = Dio()
       ..httpClientAdapter = ServiceUnavailableAdapter()
@@ -273,7 +273,7 @@ void main() {
     expect(
       logging.reportedErrors.single,
       isA<LogRecord>()
-          .having((r) => r.eventName, 'eventName', 'badResponse')
+          .having((r) => r.error, 'error', isA<DioException>())
           .having((r) => r.stackTrace, 'stackTrace', isNotNull),
     );
   });
