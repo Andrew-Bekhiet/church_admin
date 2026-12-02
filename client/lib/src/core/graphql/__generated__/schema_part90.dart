@@ -1561,6 +1561,7 @@ enum Enum_UserSortField {
   PHOTO_UPDATED_AT,
   BLURHASH,
   AUTH_ID,
+  USER_TYPE,
   CURRENT_USER_CAN_MANAGE_THIS_USER,
   LAST_EDIT,
   LAST_EDIT_USER_NAME,
@@ -1587,6 +1588,8 @@ String toJson_Enum_UserSortField(Enum_UserSortField e) {
       return r'BLURHASH';
     case Enum_UserSortField.AUTH_ID:
       return r'AUTH_ID';
+    case Enum_UserSortField.USER_TYPE:
+      return r'USER_TYPE';
     case Enum_UserSortField.CURRENT_USER_CAN_MANAGE_THIS_USER:
       return r'CURRENT_USER_CAN_MANAGE_THIS_USER';
     case Enum_UserSortField.LAST_EDIT:
@@ -1614,6 +1617,8 @@ Enum_UserSortField fromJson_Enum_UserSortField(String value) {
       return Enum_UserSortField.BLURHASH;
     case r'AUTH_ID':
       return Enum_UserSortField.AUTH_ID;
+    case r'USER_TYPE':
+      return Enum_UserSortField.USER_TYPE;
     case r'CURRENT_USER_CAN_MANAGE_THIS_USER':
       return Enum_UserSortField.CURRENT_USER_CAN_MANAGE_THIS_USER;
     case r'LAST_EDIT':

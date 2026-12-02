@@ -685,6 +685,7 @@ class Query_users_users_results
     required this.uid,
     required this.name,
     this.email,
+    required this.userType,
     this.photoUpdatedAt,
     this.blurhash,
     this.$__typename = 'User',
@@ -702,6 +703,7 @@ class Query_users_users_results
     final l$uid = json['uid'];
     final l$name = json['name'];
     final l$email = json['email'];
+    final l$userType = json['userType'];
     final l$photoUpdatedAt = json['photoUpdatedAt'];
     final l$blurhash = json['blurhash'];
     final l$$__typename = json['__typename'];
@@ -717,6 +719,7 @@ class Query_users_users_results
       uid: (l$uid as String),
       name: (l$name as String),
       email: (l$email as String?),
+      userType: (l$userType as String),
       photoUpdatedAt: l$photoUpdatedAt == null
           ? null
           : tstzFromString(l$photoUpdatedAt),
@@ -759,6 +762,8 @@ class Query_users_users_results
 
   final String? email;
 
+  final String userType;
+
   final DateTime? photoUpdatedAt;
 
   final String? blurhash;
@@ -789,6 +794,8 @@ class Query_users_users_results
     _resultData['name'] = l$name;
     final l$email = email;
     _resultData['email'] = l$email;
+    final l$userType = userType;
+    _resultData['userType'] = l$userType;
     final l$photoUpdatedAt = photoUpdatedAt;
     _resultData['photoUpdatedAt'] = l$photoUpdatedAt == null
         ? null
@@ -820,6 +827,7 @@ class Query_users_users_results
     final l$uid = uid;
     final l$name = name;
     final l$email = email;
+    final l$userType = userType;
     final l$photoUpdatedAt = photoUpdatedAt;
     final l$blurhash = blurhash;
     final l$$__typename = $__typename;
@@ -835,6 +843,7 @@ class Query_users_users_results
       l$uid,
       l$name,
       l$email,
+      l$userType,
       l$photoUpdatedAt,
       l$blurhash,
       l$$__typename,
@@ -879,6 +888,11 @@ class Query_users_users_results
     final l$email = email;
     final lOther$email = other.email;
     if (l$email != lOther$email) {
+      return false;
+    }
+    final l$userType = userType;
+    final lOther$userType = other.userType;
+    if (l$userType != lOther$userType) {
       return false;
     }
     final l$photoUpdatedAt = photoUpdatedAt;
@@ -966,6 +980,7 @@ abstract class CopyWith_Query_users_users_results<TRes> {
     String? uid,
     String? name,
     String? email,
+    String? userType,
     DateTime? photoUpdatedAt,
     String? blurhash,
     String? $__typename,
@@ -1016,6 +1031,7 @@ class _CopyWithImpl_Query_users_users_results<TRes>
     Object? uid = _undefined,
     Object? name = _undefined,
     Object? email = _undefined,
+    Object? userType = _undefined,
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
     Object? $__typename = _undefined,
@@ -1034,6 +1050,9 @@ class _CopyWithImpl_Query_users_users_results<TRes>
           ? _instance.name
           : (name as String),
       email: email == _undefined ? _instance.email : (email as String?),
+      userType: userType == _undefined || userType == null
+          ? _instance.userType
+          : (userType as String),
       photoUpdatedAt: photoUpdatedAt == _undefined
           ? _instance.photoUpdatedAt
           : (photoUpdatedAt as DateTime?),
@@ -1128,6 +1147,7 @@ class _CopyWithStubImpl_Query_users_users_results<TRes>
     String? uid,
     String? name,
     String? email,
+    String? userType,
     DateTime? photoUpdatedAt,
     String? blurhash,
     String? $__typename,
@@ -1882,6 +1902,7 @@ class Query_user_user
     required this.uid,
     required this.name,
     this.email,
+    required this.userType,
     this.photoUpdatedAt,
     this.blurhash,
     this.$__typename = 'User',
@@ -1901,6 +1922,7 @@ class Query_user_user
     final l$uid = json['uid'];
     final l$name = json['name'];
     final l$email = json['email'];
+    final l$userType = json['userType'];
     final l$photoUpdatedAt = json['photoUpdatedAt'];
     final l$blurhash = json['blurhash'];
     final l$$__typename = json['__typename'];
@@ -1918,6 +1940,7 @@ class Query_user_user
       uid: (l$uid as String),
       name: (l$name as String),
       email: (l$email as String?),
+      userType: (l$userType as String),
       photoUpdatedAt: l$photoUpdatedAt == null
           ? null
           : tstzFromString(l$photoUpdatedAt),
@@ -1973,6 +1996,8 @@ class Query_user_user
 
   final String? email;
 
+  final String userType;
+
   final DateTime? photoUpdatedAt;
 
   final String? blurhash;
@@ -2007,6 +2032,8 @@ class Query_user_user
     _resultData['name'] = l$name;
     final l$email = email;
     _resultData['email'] = l$email;
+    final l$userType = userType;
+    _resultData['userType'] = l$userType;
     final l$photoUpdatedAt = photoUpdatedAt;
     _resultData['photoUpdatedAt'] = l$photoUpdatedAt == null
         ? null
@@ -2045,6 +2072,7 @@ class Query_user_user
     final l$uid = uid;
     final l$name = name;
     final l$email = email;
+    final l$userType = userType;
     final l$photoUpdatedAt = photoUpdatedAt;
     final l$blurhash = blurhash;
     final l$$__typename = $__typename;
@@ -2062,6 +2090,7 @@ class Query_user_user
       l$uid,
       l$name,
       l$email,
+      l$userType,
       l$photoUpdatedAt,
       l$blurhash,
       l$$__typename,
@@ -2103,6 +2132,11 @@ class Query_user_user
     final l$email = email;
     final lOther$email = other.email;
     if (l$email != lOther$email) {
+      return false;
+    }
+    final l$userType = userType;
+    final lOther$userType = other.userType;
+    if (l$userType != lOther$userType) {
       return false;
     }
     final l$photoUpdatedAt = photoUpdatedAt;
@@ -2210,6 +2244,7 @@ abstract class CopyWith_Query_user_user<TRes> {
     String? uid,
     String? name,
     String? email,
+    String? userType,
     DateTime? photoUpdatedAt,
     String? blurhash,
     String? $__typename,
@@ -2266,6 +2301,7 @@ class _CopyWithImpl_Query_user_user<TRes>
     Object? uid = _undefined,
     Object? name = _undefined,
     Object? email = _undefined,
+    Object? userType = _undefined,
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
     Object? $__typename = _undefined,
@@ -2286,6 +2322,9 @@ class _CopyWithImpl_Query_user_user<TRes>
           ? _instance.name
           : (name as String),
       email: email == _undefined ? _instance.email : (email as String?),
+      userType: userType == _undefined || userType == null
+          ? _instance.userType
+          : (userType as String),
       photoUpdatedAt: photoUpdatedAt == _undefined
           ? _instance.photoUpdatedAt
           : (photoUpdatedAt as DateTime?),
@@ -2417,6 +2456,7 @@ class _CopyWithStubImpl_Query_user_user<TRes>
     String? uid,
     String? name,
     String? email,
+    String? userType,
     DateTime? photoUpdatedAt,
     String? blurhash,
     String? $__typename,
