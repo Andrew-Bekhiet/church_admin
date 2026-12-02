@@ -113,7 +113,7 @@ function printOutcomes(outcomes: KhenEtfiOutcomeTally): void {
   console.log("Answers from the Core:");
   Object.entries(outcomes).forEach(([kind, counts]) =>
     console.log(
-      `  ${kind.padEnd(10)} applied ${counts.applied}, not applied ${counts.unchanged},` +
+      `  ${kind.padEnd(10)} applied ${counts.applied}, not applied ${counts.not_applied},` +
       ` waiting (202) ${counts.waiting}, refused ${counts.refused},` +
       ` failed after retries ${counts.failed}, nothing to send ${counts.not_sent}`,
     ));

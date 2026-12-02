@@ -155,8 +155,8 @@ describe("runKhenEtfiFirstSync", () => {
 
     core.answerPathWith(`/v1/integration/people/${failingPersonId}`, null);
     assert.equal(report.outcomes.person.failed, 1);
-    assert.ok(report.outcomes.person.unchanged >= 3);
-    assert.ok(report.outcomes.sacraments.unchanged >= 1);
+    assert.ok(report.outcomes.person.not_applied >= 3);
+    assert.ok(report.outcomes.sacraments.not_applied >= 1);
     const logText = JSON.stringify(loggedErrors.mock.calls.map((call) => call.arguments));
     assert.match(logText, new RegExp(failingPersonId));
     assert.ok(!logText.includes(MEMBER_PHONE.slice(1)));

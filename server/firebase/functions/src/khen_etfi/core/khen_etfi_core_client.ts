@@ -25,7 +25,7 @@ export const KHEN_ETFI_CORE_COLLECTION_OF_KIND: Record<KhenEtfiSyncKind, KhenEtf
   assignment: "assignments",
 };
 
-export type KhenEtfiPutOutcome = "applied" | "unchanged" | "waiting" | "refused";
+export type KhenEtfiPutOutcome = "applied" | "not_applied" | "waiting" | "refused";
 
 export interface KhenEtfiCoreConfig {
   baseUrl: string;
@@ -213,7 +213,7 @@ export class KhenEtfiCoreClient {
     const answer = await response.json().catch(() => null);
 
     if (response.status === ACCEPTED_TO_WAIT) return "waiting";
-    if (response.ok) return isApplied(answer) ? "applied" : "unchanged";
+    if (response.ok) return isApplied(answer) ? "applied" : "not_applied";
 
     if (isRetryableStatus(response.status)) {
       throw new Error(
