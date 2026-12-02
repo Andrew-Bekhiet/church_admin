@@ -1,9 +1,24 @@
 import assert from "node:assert/strict";
-import { afterEach, describe, it, mock } from "node:test";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import { KhenEtfiCallPacer } from "../../src/khen_etfi/core/khen_etfi_call_pacer";
+import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { runKhenEtfiSyncCommand } from "../../src/khen_etfi/khen_etfi_sync_command";
-import { startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
+import { FakeKhenEtfiCore, personPath, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
+import {
+  clearKhenEtfiSyncState,
+  khenEtfiSyncStateRowCount,
+  seedPersonInFamily,
+} from "../support/khen_etfi_seeds";
+import { ensureStudyYearsAndPersonTypesExist } from "../support/local_hasura";
 
 const CORE_ENVIRONMENT_NAMES = ["KHEN_ETFI_CORE_URL", "KHEN_ETFI_INTEGRATION_KEY"] as const;
+const EXIT_OK = 0;
+const EXIT_NOT_IN_SYNC = 1;
+const EXIT_USAGE = 2;
+
+function unpacedSingleAttempt(): { pacer: KhenEtfiCallPacer } {
+  return { pacer: new KhenEtfiCallPacer({ callsPerMinute: 600_000, maxAttempts: 1 }) };
+}
 
 describe("runKhenEtfiSyncCommand", () => {
   const savedValues = CORE_ENVIRONMENT_NAMES.map((name) => process.env[name]);
@@ -28,7 +43,7 @@ describe("runKhenEtfiSyncCommand", () => {
 
     const exitCode = await runKhenEtfiSyncCommand(["first-sync"]);
 
-    assert.equal(exitCode, 2);
+    assert.equal(exitCode, EXIT_USAGE);
     const errorText = JSON.stringify(errors.mock.calls.map((call) => call.arguments));
     assert.match(errorText, /KHEN_ETFI_INTEGRATION_KEY/);
     assert.doesNotMatch(errorText, /KHEN_ETFI_CORE_URL|127\.0\.0\.1/);
@@ -51,6 +66,61 @@ describe("runKhenEtfiSyncCommand", () => {
   it("refuses a command it does not know", async () => {
     mock.method(console, "error", () => undefined);
 
-    assert.equal(await runKhenEtfiSyncCommand(["sync-everything"]), 2);
+    assert.equal(await runKhenEtfiSyncCommand(["sync-everything"]), EXIT_USAGE);
+  });
+
+  describe("against a Core that holds nothing yet", () => {
+    let core: FakeKhenEtfiCore;
+
+    beforeEach(async () => {
+      await ensureStudyYearsAndPersonTypesExist();
+      await clearKhenEtfiSyncState();
+      core = await startFakeKhenEtfiCore();
+      process.env.KHEN_ETFI_CORE_URL = core.baseUrl;
+      process.env.KHEN_ETFI_INTEGRATION_KEY = "the-integration-key";
+      mock.method(console, "log", () => undefined);
+    });
+
+    afterEach(() => core.close());
+
+    it("exits 0 once a first sync leaves the Core holding what we hold", async () => {
+      const exitCode = await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
+
+      assert.equal(exitCode, EXIT_OK);
+      assert.ok(core.putPaths().length > 0);
+    });
+
+    it("exits 1 when the Core fails a record during a first sync", async (t) => {
+      mock.method(console, "error", () => undefined);
+      const personId = await seedPersonInFamily({ studyYear: 4 });
+      core.answerPathWith(personPath(personId), { status: 503 });
+      t.after(() => core.answerPathWith(personPath(personId), null));
+
+      const exitCode = await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
+
+      assert.equal(exitCode, EXIT_NOT_IN_SYNC);
+    });
+
+    it("sends and records nothing on a first sync dry run", async () => {
+      const rowsBefore = await khenEtfiSyncStateRowCount();
+
+      const exitCode = await runKhenEtfiSyncCommand(["first-sync", "--dry-run"], unpacedSingleAttempt());
+
+      assert.equal(exitCode, EXIT_OK);
+      assert.deepEqual(core.putPaths(), []);
+      assert.equal(await khenEtfiSyncStateRowCount(), rowsBefore);
+    });
+
+    it("exits 0 from a reconcile in sync, and 1 while the Core keeps a ref we never sent", async () => {
+      mock.method(console, "warn", () => undefined);
+      await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
+
+      const inSyncExitCode = await runKhenEtfiSyncCommand(["reconcile"], unpacedSingleAttempt());
+      await new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" })
+        .putRecord("people", "stray-ref", { name: "x", updated_at: "2026-11-01T00:00:00.000Z" });
+      const strayExitCode = await runKhenEtfiSyncCommand(["reconcile"], unpacedSingleAttempt());
+
+      assert.deepEqual([inSyncExitCode, strayExitCode], [EXIT_OK, EXIT_NOT_IN_SYNC]);
+    });
   });
 });
