@@ -10,29 +10,39 @@ import 'lookup_cases.dart';
 void main() {
   for (final lookup in LookupCase.all) {
     group(lookup.typename, () {
-      test('the list shows the records the server returns', () {
-        expect(
-          FakeAshBackend.settledListing(
-            [lookup.table(initialRows: 3)],
-            (db) => lookup.dao(db.metadata).streamAll(),
-          ),
-          lookup.listed,
-        );
-      });
+      test(
+        'the list shows the records the server returns',
+        () => fakeAsync((async) {
+          expect(
+            FakeAshBackend.settledListing(
+              async,
+              [lookup.table(initialRows: 3)],
+              (db) => lookup.dao(db.metadata).streamAll(),
+            ),
+            lookup.listed,
+          );
+        }),
+      );
 
-      test('searching lists only the records whose name contains the text', () {
-        final wanted = lookup.listed[1];
+      test(
+        'searching lists only the records whose name contains the text',
+        () => fakeAsync((async) {
+          final wanted = lookup.listed[1];
 
-        expect(
-          FakeAshBackend.settledListing(
-            [lookup.table(initialRows: 3)],
-            (db) => lookup
-                .dao(db.metadata)
-                .streamAll(searchQuery: Stream.value(wanted.name.substring(1))),
-          ),
-          [wanted],
-        );
-      });
+          expect(
+            FakeAshBackend.settledListing(
+              async,
+              [lookup.table(initialRows: 3)],
+              (db) => lookup
+                  .dao(db.metadata)
+                  .streamAll(
+                    searchQuery: Stream.value(wanted.name.substring(1)),
+                  ),
+            ),
+            [wanted],
+          );
+        }),
+      );
 
       test('the list follows the change feed', () {
         fakeAsync((async) {

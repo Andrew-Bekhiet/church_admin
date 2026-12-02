@@ -22,7 +22,7 @@ void main() {
   group('reading', () {
     test(
       'the edit history of a record leaves out the edits of other tables',
-      () {
+      () => fakeAsync((async) {
         final edits = FakeAshTable(typename: 'Edit', listRoot: 'edits')
           ..add(
             HistoryRow(
@@ -45,51 +45,56 @@ void main() {
 
         expect(
           FakeAshBackend.settledListing(
+            async,
             [edits],
             (db) => db.history.paginateEditHistory<Person>(id: recordId),
           ),
           [entries[1]],
         );
-      },
+      }),
     );
 
-    test('the visit history of an area shows the visits of that area', () {
-      final visits = FakeAshTable(typename: 'Visit', listRoot: 'visits')
-        ..add(
-          HistoryRow(
-            entries[0],
-            keys: {
-              'id': 'visit-0',
-              'table': 'areas',
-              'recordId': recordId,
-              'isFatherVisit': false,
-            },
-          ),
-        )
-        ..add(
-          HistoryRow(
-            entries[1],
-            keys: {
-              'id': 'visit-1',
-              'table': 'streets',
-              'recordId': recordId,
-              'isFatherVisit': false,
-            },
-          ),
-        );
+    test(
+      'the visit history of an area shows the visits of that area',
+      () => fakeAsync((async) {
+        final visits = FakeAshTable(typename: 'Visit', listRoot: 'visits')
+          ..add(
+            HistoryRow(
+              entries[0],
+              keys: {
+                'id': 'visit-0',
+                'table': 'areas',
+                'recordId': recordId,
+                'isFatherVisit': false,
+              },
+            ),
+          )
+          ..add(
+            HistoryRow(
+              entries[1],
+              keys: {
+                'id': 'visit-1',
+                'table': 'streets',
+                'recordId': recordId,
+                'isFatherVisit': false,
+              },
+            ),
+          );
 
-      expect(
-        FakeAshBackend.settledListing(
-          [visits],
-          (db) => db.history.paginateVisitHistory<Area>(id: recordId),
-        ),
-        [entries[0]],
-      );
-    });
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [visits],
+            (db) => db.history.paginateVisitHistory<Area>(id: recordId),
+          ),
+          [entries[0]],
+        );
+      }),
+    );
 
     test(
       'the family visit history separates father visits from the others',
-      () {
+      () => fakeAsync((async) {
         final visits = FakeAshTable(typename: 'Visit', listRoot: 'visits')
           ..add(
             HistoryRow(
@@ -116,6 +121,7 @@ void main() {
 
         expect(
           FakeAshBackend.settledListing(
+            async,
             [visits],
             (db) => db.history.paginateFamilyVisitHistory(familyId: recordId),
           ),
@@ -123,6 +129,7 @@ void main() {
         );
         expect(
           FakeAshBackend.settledListing(
+            async,
             [visits],
             (db) => db.history.paginateFamilyVisitHistory(
               familyId: recordId,
@@ -131,7 +138,7 @@ void main() {
           ).map((visit) => visit.time),
           [entries[1].time],
         );
-      },
+      }),
     );
 
     test('the communicants of a day are the kodas records of that day', () {
@@ -216,14 +223,17 @@ void main() {
         lastVisit: recordedAt,
       );
 
-      expect(
-        FakeAshBackend.settledListing(
-          server.tables,
-          (db) => db.history.paginatePersonVisitHistory(
-            personId: HistoryLog.personId,
+      fakeAsync(
+        (async) => expect(
+          FakeAshBackend.settledListing(
+            async,
+            server.tables,
+            (db) => db.history.paginatePersonVisitHistory(
+              personId: HistoryLog.personId,
+            ),
           ),
+          [recordedByServant],
         ),
-        [recordedByServant],
       );
     });
 
@@ -240,23 +250,27 @@ void main() {
           isFatherVisit: true,
         );
 
-        expect(
-          FakeAshBackend.settledListing(
-            server.tables,
-            (db) => db.history.paginateFamilyVisitHistory(familyId: recordId),
-          ),
-          [recordedByServant],
-        );
-        expect(
-          FakeAshBackend.settledListing(
-            server.tables,
-            (db) => db.history.paginateFamilyVisitHistory(
-              familyId: recordId,
-              fatherVisit: true,
+        fakeAsync((async) {
+          expect(
+            FakeAshBackend.settledListing(
+              async,
+              server.tables,
+              (db) => db.history.paginateFamilyVisitHistory(familyId: recordId),
             ),
-          ).single.time,
-          recordedAt.add(const Duration(days: 1)),
-        );
+            [recordedByServant],
+          );
+          expect(
+            FakeAshBackend.settledListing(
+              async,
+              server.tables,
+              (db) => db.history.paginateFamilyVisitHistory(
+                familyId: recordId,
+                fatherVisit: true,
+              ),
+            ).single.time,
+            recordedAt.add(const Duration(days: 1)),
+          );
+        });
       },
     );
 
@@ -266,12 +280,15 @@ void main() {
         lastVisit: recordedAt,
       );
 
-      expect(
-        FakeAshBackend.settledListing(
-          server.tables,
-          (db) => db.history.paginateVisitHistory<Street>(id: recordId),
+      fakeAsync(
+        (async) => expect(
+          FakeAshBackend.settledListing(
+            async,
+            server.tables,
+            (db) => db.history.paginateVisitHistory<Street>(id: recordId),
+          ),
+          [recordedByServant],
         ),
-        [recordedByServant],
       );
     });
 
@@ -281,14 +298,17 @@ void main() {
         lastCall: recordedAt,
       );
 
-      expect(
-        FakeAshBackend.settledListing(
-          server.tables,
-          (db) => db.history.paginatePersonCallHistory(
-            personId: HistoryLog.personId,
+      fakeAsync(
+        (async) => expect(
+          FakeAshBackend.settledListing(
+            async,
+            server.tables,
+            (db) => db.history.paginatePersonCallHistory(
+              personId: HistoryLog.personId,
+            ),
           ),
+          [recordedByServant],
         ),
-        [recordedByServant],
       );
     });
 
@@ -300,14 +320,17 @@ void main() {
         lastConfession: day,
       );
 
-      expect(
-        FakeAshBackend.settledListing(
-          server.tables,
-          (db) => db.history.paginatePersonConfessionHistory(
-            personId: HistoryLog.personId,
-          ),
-        ).single.time,
-        day,
+      fakeAsync(
+        (async) => expect(
+          FakeAshBackend.settledListing(
+            async,
+            server.tables,
+            (db) => db.history.paginatePersonConfessionHistory(
+              personId: HistoryLog.personId,
+            ),
+          ).single.time,
+          day,
+        ),
       );
     });
 

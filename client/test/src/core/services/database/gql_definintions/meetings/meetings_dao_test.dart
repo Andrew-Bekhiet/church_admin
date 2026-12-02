@@ -14,8 +14,9 @@ void main() {
     ..sort((a, b) => a.name.compareTo(b.name));
 
   List<Meeting> listedBy(
+    FakeAsync async,
     PaginatableStreamBase<Meeting> Function(MeetingsDAO meetings) listing,
-  ) => FakeAshBackend.settledListing([
+  ) => FakeAshBackend.settledListing(async, [
     MeetingFixtures.meetingsTable(),
   ], (db) => listing(db.meetings));
 
@@ -30,33 +31,44 @@ void main() {
   }
 
   group('listing', () {
-    test('meetings are listed by name', () {
-      expect(listedBy((meetings) => meetings.streamAll()), byName);
-    });
+    test(
+      'meetings are listed by name',
+      () => fakeAsync((async) {
+        expect(listedBy(async, (meetings) => meetings.streamAll()), byName);
+      }),
+    );
 
-    test('searching lists only the meetings whose name contains the text', () {
-      expect(
-        listedBy(
-          (meetings) => meetings.streamAll(
-            searchQuery: Stream.value(MeetingFixtures.youthMeeting.name),
+    test(
+      'searching lists only the meetings whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (meetings) => meetings.streamAll(
+              searchQuery: Stream.value(MeetingFixtures.youthMeeting.name),
+            ),
           ),
-        ),
-        [MeetingFixtures.youthMeeting],
-      );
-    });
+          [MeetingFixtures.youthMeeting],
+        );
+      }),
+    );
 
-    test('filtering by archived lists only the archived meetings', () {
-      expect(
-        listedBy(
-          (meetings) => meetings.streamAll(
-            where: Stream.value([
-              Filter(MeetingFields().isArchived, BooleanOperator.is$, true),
-            ]),
+    test(
+      'filtering by archived lists only the archived meetings',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (meetings) => meetings.streamAll(
+              where: Stream.value([
+                Filter(MeetingFields().isArchived, BooleanOperator.is$, true),
+              ]),
+            ),
           ),
-        ),
-        [MeetingFixtures.retired],
-      );
-    });
+          [MeetingFixtures.retired],
+        );
+      }),
+    );
 
     test('the list follows the change feed', () {
       fakeAsync((async) {

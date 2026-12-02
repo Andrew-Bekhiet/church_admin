@@ -48,63 +48,75 @@ void main() {
   setUp(() => recorded = 0);
 
   group('the attendance of a person at a meeting', () {
-    test('is listed newest first', () {
-      final records = consecutiveDays(3);
+    test(
+      'is listed newest first',
+      () => fakeAsync((async) {
+        final records = consecutiveDays(3);
 
-      expect(
-        FakeAshBackend.settledListing(
-          [MeetingFixtures.attendanceTable(rowsOf(records.reversed))],
-          (db) => db.meetings.paginatePersonAttendance(
-            personId: personId,
-            meetingId: meetingId,
-          ),
-        ),
-        records.reversed.map(timeOf),
-      );
-    });
-
-    test('leaves out other people, other meetings and the other role', () {
-      final own = consecutiveDays(2);
-      final others = [
-        attendanceOn(DateTime(2026, 2), person: otherPersonId),
-        attendanceOn(DateTime(2026, 2, 2), meeting: otherMeetingId),
-        attendanceOn(DateTime(2026, 2, 3), asServant: true),
-      ];
-
-      expect(
-        FakeAshBackend.settledListing(
-          [
-            MeetingFixtures.attendanceTable(rowsOf([...own, ...others])),
-          ],
-          (db) => db.meetings.paginatePersonAttendance(
-            personId: personId,
-            meetingId: meetingId,
-          ),
-        ),
-        own.reversed.map(timeOf),
-      );
-    });
-
-    test('lists the servant attendance when asked as a servant', () {
-      final asServant = consecutiveDays(2, asServant: true);
-      final asMember = [attendanceOn(DateTime(2026, 2))];
-
-      expect(
-        FakeAshBackend.settledListing(
-          [
-            MeetingFixtures.attendanceTable(
-              rowsOf([...asServant, ...asMember]),
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [MeetingFixtures.attendanceTable(rowsOf(records.reversed))],
+            (db) => db.meetings.paginatePersonAttendance(
+              personId: personId,
+              meetingId: meetingId,
             ),
-          ],
-          (db) => db.meetings.paginatePersonAttendance(
-            personId: personId,
-            meetingId: meetingId,
-            asServant: true,
           ),
-        ),
-        asServant.reversed.map(timeOf),
-      );
-    });
+          records.reversed.map(timeOf),
+        );
+      }),
+    );
+
+    test(
+      'leaves out other people, other meetings and the other role',
+      () => fakeAsync((async) {
+        final own = consecutiveDays(2);
+        final others = [
+          attendanceOn(DateTime(2026, 2), person: otherPersonId),
+          attendanceOn(DateTime(2026, 2, 2), meeting: otherMeetingId),
+          attendanceOn(DateTime(2026, 2, 3), asServant: true),
+        ];
+
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [
+              MeetingFixtures.attendanceTable(rowsOf([...own, ...others])),
+            ],
+            (db) => db.meetings.paginatePersonAttendance(
+              personId: personId,
+              meetingId: meetingId,
+            ),
+          ),
+          own.reversed.map(timeOf),
+        );
+      }),
+    );
+
+    test(
+      'lists the servant attendance when asked as a servant',
+      () => fakeAsync((async) {
+        final asServant = consecutiveDays(2, asServant: true);
+        final asMember = [attendanceOn(DateTime(2026, 2))];
+
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [
+              MeetingFixtures.attendanceTable(
+                rowsOf([...asServant, ...asMember]),
+              ),
+            ],
+            (db) => db.meetings.paginatePersonAttendance(
+              personId: personId,
+              meetingId: meetingId,
+              asServant: true,
+            ),
+          ),
+          asServant.reversed.map(timeOf),
+        );
+      }),
+    );
 
     test('continues after the last loaded record when paging on', () {
       final records = consecutiveDays(120);

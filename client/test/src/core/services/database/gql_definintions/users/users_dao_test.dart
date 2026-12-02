@@ -22,9 +22,10 @@ void main() {
   tearDown(resetGlobalProviderContainer);
 
   List<User> listedBy(
+    FakeAsync async,
     PaginatableStreamBase<User> Function(UsersDAO users) listing, {
     Iterable<User>? rows,
-  }) => FakeAshBackend.settledListing([
+  }) => FakeAshBackend.settledListing(async, [
     UserFixtures.usersTable(rows: rows),
   ], (db) => listing(db.users));
 
@@ -61,70 +62,90 @@ void main() {
   }
 
   group('listing', () {
-    test('users are listed by name', () {
-      expect(listedBy((users) => users.streamAll()), [bishoy, marina, mina]);
-    });
+    test(
+      'users are listed by name',
+      () => fakeAsync((async) {
+        expect(listedBy(async, (users) => users.streamAll()), [
+          bishoy,
+          marina,
+          mina,
+        ]);
+      }),
+    );
 
-    test('the users the viewer cannot manage can be left out', () {
-      expect(
-        listedBy(
-          (users) => users.streamAll(
-            where: Stream.value([
-              Filter(
-                UserFields().currentUserCanManageThisUser,
-                PrimitiveOperator.eq,
-                true,
-              ),
-            ]),
+    test(
+      'the users the viewer cannot manage can be left out',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (users) => users.streamAll(
+              where: Stream.value([
+                Filter(
+                  UserFields().currentUserCanManageThisUser,
+                  PrimitiveOperator.eq,
+                  true,
+                ),
+              ]),
+            ),
           ),
-        ),
-        [marina, mina],
-      );
-    });
+          [marina, mina],
+        );
+      }),
+    );
 
-    test('searching lists only the users whose name contains the text', () {
-      expect(
-        listedBy(
-          (users) => users.streamAll(
-            searchQuery: Stream.value(marina.name.substring(2, 6)),
+    test(
+      'searching lists only the users whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (users) => users.streamAll(
+              searchQuery: Stream.value(marina.name.substring(2, 6)),
+            ),
           ),
-        ),
-        [marina],
-      );
-    });
+          [marina],
+        );
+      }),
+    );
 
-    test('filtering by email lists only the users whose email matches', () {
-      expect(
-        listedBy(
-          (users) => users.streamAll(
-            where: Stream.value([
-              Filter(
-                UserFields().email,
-                StringOperator.endsWith,
-                '@example.org',
-              ),
-            ]),
+    test(
+      'filtering by email lists only the users whose email matches',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (users) => users.streamAll(
+              where: Stream.value([
+                Filter(
+                  UserFields().email,
+                  StringOperator.endsWith,
+                  '@example.org',
+                ),
+              ]),
+            ),
           ),
-        ),
-        [marina],
-      );
-    });
+          [marina],
+        );
+      }),
+    );
 
     test(
       'the scopes a user administers are ordered by area, service, group',
-      () {
+      () => fakeAsync((async) {
         final scrambled = mina.copyWith(
           adminOn: mina.adminOn!.reversed.toList(),
         );
 
         expect(
           listedBy(
+            async,
             (users) => users.streamAll(),
             rows: [scrambled],
           ).single.adminOn,
           mina.adminOn,
         );
-      },
+      }),
     );
 
     test('the list follows the change feed', () {

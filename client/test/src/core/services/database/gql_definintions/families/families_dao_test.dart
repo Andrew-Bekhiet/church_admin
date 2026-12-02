@@ -30,9 +30,10 @@ void main() {
   tearDown(resetGlobalProviderContainer);
 
   List<Family> listedBy(
+    FakeAsync async,
     PaginatableStreamBase<Family> Function(FamiliesDAO families) listing, {
     Iterable<Family>? rows,
-  }) => FakeAshBackend.settledListing([
+  }) => FakeAshBackend.settledListing(async, [
     FamilyFixtures.familiesTable(rows: rows),
   ], (db) => listing(db.families));
 
@@ -78,147 +79,183 @@ void main() {
           .cast<String, dynamic>();
 
   group('listing', () {
-    test('families are listed by name', () {
-      expect(
-        listedBy(
-          (families) => families.streamAll(),
-          rows: [george, mark, boulos],
-        ),
-        [boulos, george, mark],
-      );
-    });
-
-    test('a listed family carries its data check', () {
-      expect(
-        listedBy(
-          (families) => families.streamAll(),
-          rows: [george],
-        ).single.dataCheck,
-        FamilyFixtures.completeCheck,
-      );
-    });
-
-    test('a listed family has no data check when the feature is off', () {
-      useDataChecks(enabled: false);
-
-      expect(
-        listedBy(
-          (families) => families.streamAll(),
-          rows: [george],
-        ).single.dataCheck,
-        isNull,
-      );
-    });
-
-    test('searching lists only the families whose name contains the text', () {
-      expect(
-        listedBy(
-          (families) => families.streamAll(
-            searchQuery: Stream.value(boulos.name.substring(5)),
+    test(
+      'families are listed by name',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (families) => families.streamAll(),
+            rows: [george, mark, boulos],
           ),
-        ),
-        [boulos],
-      );
-    });
+          [boulos, george, mark],
+        );
+      }),
+    );
 
-    test('filtering by colour lists only the families of that colour', () {
-      expect(
-        listedBy(
-          (families) => families.streamAll(
-            where: Stream.value([
-              Filter(FamilyFields().color, ColorOperator.eq, george.color),
-            ]),
+    test(
+      'a listed family carries its data check',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (families) => families.streamAll(),
+            rows: [george],
+          ).single.dataCheck,
+          FamilyFixtures.completeCheck,
+        );
+      }),
+    );
+
+    test(
+      'a listed family has no data check when the feature is off',
+      () => fakeAsync((async) {
+        useDataChecks(enabled: false);
+
+        expect(
+          listedBy(
+            async,
+            (families) => families.streamAll(),
+            rows: [george],
+          ).single.dataCheck,
+          isNull,
+        );
+      }),
+    );
+
+    test(
+      'searching lists only the families whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (families) => families.streamAll(
+              searchQuery: Stream.value(boulos.name.substring(5)),
+            ),
           ),
-        ),
-        [george],
-      );
-    });
+          [boulos],
+        );
+      }),
+    );
 
-    test('filtering by a parent lists the children of that family', () {
-      expect(
-        listedBy(
-          (families) => families.streamAll(
-            where: Stream.value([
-              Filter(
-                FamilyFields().parents.redirectTo(FamilyFields().id),
-                PrimitiveOperator.eq,
-                george.id,
-              ),
-            ]),
+    test(
+      'filtering by colour lists only the families of that colour',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (families) => families.streamAll(
+              where: Stream.value([
+                Filter(FamilyFields().color, ColorOperator.eq, george.color),
+              ]),
+            ),
           ),
-          rows: [
-            george,
-            boulos.copyWith(parents: [george]),
-            mark,
-          ],
-        ),
-        [boulos],
-      );
-    });
+          [george],
+        );
+      }),
+    );
 
-    test('families can be ordered by their last visit, newest first', () {
-      final visited = LastRecordedByInfo(time: FamilyFixtures.visitedAt);
-      final visitedLater = LastRecordedByInfo(
-        time: FamilyFixtures.fatherVisitedAt,
-      );
-      final lastVisited = george.copyWith(lastVisit: visitedLater);
-      final visitedBefore = boulos.copyWith(lastVisit: visited);
+    test(
+      'filtering by a parent lists the children of that family',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (families) => families.streamAll(
+              where: Stream.value([
+                Filter(
+                  FamilyFields().parents.redirectTo(FamilyFields().id),
+                  PrimitiveOperator.eq,
+                  george.id,
+                ),
+              ]),
+            ),
+            rows: [
+              george,
+              boulos.copyWith(parents: [george]),
+              mark,
+            ],
+          ),
+          [boulos],
+        );
+      }),
+    );
 
-      expect(
-        listedBy(
+    test(
+      'families can be ordered by their last visit, newest first',
+      () => fakeAsync((async) {
+        final visited = LastRecordedByInfo(time: FamilyFixtures.visitedAt);
+        final visitedLater = LastRecordedByInfo(
+          time: FamilyFixtures.fatherVisitedAt,
+        );
+        final lastVisited = george.copyWith(lastVisit: visitedLater);
+        final visitedBefore = boulos.copyWith(lastVisit: visited);
+
+        expect(
+          listedBy(
+            async,
+            (families) => families.streamAll(
+              orderBy: Stream.value([
+                OrderBy(
+                  field: FamilyFields().lastVisit.redirectTo(
+                    LastRecordedByInfoFields().time,
+                  ),
+                  value: OrderByValue.desc,
+                ),
+              ]),
+            ),
+            rows: [visitedBefore, mark, lastVisited],
+          ),
+          [lastVisited, visitedBefore, mark],
+        );
+      }),
+    );
+
+    test(
+      'families can be ordered by the name of their area',
+      () => fakeAsync((async) {
+        final inShubra = FamilyFixtures.address.copyWith(
+          area: PlaceFixtures.shubra,
+        );
+        final inAddress = george.copyWith(address: FamilyFixtures.address);
+        final inShubraFamily = boulos.copyWith(address: inShubra);
+
+        final listed = listedBy(
+          async,
           (families) => families.streamAll(
             orderBy: Stream.value([
               OrderBy(
-                field: FamilyFields().lastVisit.redirectTo(
-                  LastRecordedByInfoFields().time,
+                field: FamilyFields().address.redirectTo(
+                  AddressFields().area.redirectTo(AreaFields().name),
                 ),
-                value: OrderByValue.desc,
               ),
             ]),
           ),
-          rows: [visitedBefore, mark, lastVisited],
-        ),
-        [lastVisited, visitedBefore, mark],
-      );
-    });
+          rows: [mark, inShubraFamily, inAddress],
+        );
 
-    test('families can be ordered by the name of their area', () {
-      final inShubra = FamilyFixtures.address.copyWith(
-        area: PlaceFixtures.shubra,
-      );
-      final inAddress = george.copyWith(address: FamilyFixtures.address);
-      final inShubraFamily = boulos.copyWith(address: inShubra);
+        expect(
+          listed.map((family) => family.id),
+          [inAddress, inShubraFamily, mark].map((family) => family.id),
+        );
+      }),
+    );
 
-      final listed = listedBy(
-        (families) => families.streamAll(
-          orderBy: Stream.value([
-            OrderBy(
-              field: FamilyFields().address.redirectTo(
-                AddressFields().area.redirectTo(AreaFields().name),
-              ),
-            ),
-          ]),
-        ),
-        rows: [mark, inShubraFamily, inAddress],
-      );
+    test(
+      'the list with addresses carries address and marital status',
+      () => fakeAsync((async) {
+        final widowed = FamilyFixtures.georgeFamilyWithAddress;
 
-      expect(
-        listed.map((family) => family.id),
-        [inAddress, inShubraFamily, mark].map((family) => family.id),
-      );
-    });
-
-    test('the list with addresses carries address and marital status', () {
-      final widowed = FamilyFixtures.georgeFamilyWithAddress;
-
-      expect(
-        listedBy(
-          (families) => families.streamAllWithAddresses(),
-          rows: [widowed, boulos],
-        ),
-        [boulos, widowed],
-      );
-    });
+        expect(
+          listedBy(
+            async,
+            (families) => families.streamAllWithAddresses(),
+            rows: [widowed, boulos],
+          ),
+          [boulos, widowed],
+        );
+      }),
+    );
 
     test('the list follows the change feed', () {
       fakeAsync((async) {

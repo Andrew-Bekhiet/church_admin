@@ -17,9 +17,10 @@ void main() {
   const heliopolis = PlaceFixtures.heliopolis;
 
   List<Street> listedBy(
+    FakeAsync async,
     PaginatableStreamBase<Street> Function(StreetsDAO streets) listing, {
     FakeAshTable? table,
-  }) => FakeAshBackend.settledListing([
+  }) => FakeAshBackend.settledListing(async, [
     table ?? PlaceFixtures.streetsTable(),
   ], (db) => listing(db.streets));
 
@@ -38,37 +39,48 @@ void main() {
           .cast<String, dynamic>();
 
   group('listing', () {
-    test('streets are listed by name', () {
-      expect(listedBy((streets) => streets.streamAll()), [
-        corniche,
-        ramses,
-        nile,
-      ]);
-    });
+    test(
+      'streets are listed by name',
+      () => fakeAsync((async) {
+        expect(listedBy(async, (streets) => streets.streamAll()), [
+          corniche,
+          ramses,
+          nile,
+        ]);
+      }),
+    );
 
-    test('searching lists only the streets whose name contains the text', () {
-      expect(
-        listedBy(
-          (streets) => streets.streamAll(
-            searchQuery: Stream.value(nile.name.substring(8)),
+    test(
+      'searching lists only the streets whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (streets) => streets.streamAll(
+              searchQuery: Stream.value(nile.name.substring(8)),
+            ),
           ),
-        ),
-        [nile],
-      );
-    });
+          [nile],
+        );
+      }),
+    );
 
-    test('filtering by colour lists only the streets of that colour', () {
-      expect(
-        listedBy(
-          (streets) => streets.streamAll(
-            where: Stream.value([
-              Filter(StreetFields().color, ColorOperator.eq, ramses.color),
-            ]),
+    test(
+      'filtering by colour lists only the streets of that colour',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (streets) => streets.streamAll(
+              where: Stream.value([
+                Filter(StreetFields().color, ColorOperator.eq, ramses.color),
+              ]),
+            ),
           ),
-        ),
-        [ramses],
-      );
-    });
+          [ramses],
+        );
+      }),
+    );
 
     group('geographic filters are asked of the server', () {
       final cases = <String, ({Filter<Object> filter, Json sent})>{

@@ -22,31 +22,39 @@ void main() {
   );
 
   group('reading', () {
-    test('groups are listed by validity, those without one last', () {
-      expect(
-        FakeAshBackend.settledListing(
-          [
-            tableOf([open, reading, choir]),
-          ],
-          (db) => db.groups.streamAll(),
-        ),
-        [choir, reading, open],
-      );
-    });
-
-    test('searching lists only the groups whose name contains the text', () {
-      expect(
-        FakeAshBackend.settledListing(
-          [
-            tableOf([choir, reading, open]),
-          ],
-          (db) => db.groups.streamAll(
-            searchQuery: Stream.value(reading.name.substring(7)),
+    test(
+      'groups are listed by validity, those without one last',
+      () => fakeAsync((async) {
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [
+              tableOf([open, reading, choir]),
+            ],
+            (db) => db.groups.streamAll(),
           ),
-        ),
-        [reading],
-      );
-    });
+          [choir, reading, open],
+        );
+      }),
+    );
+
+    test(
+      'searching lists only the groups whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [
+              tableOf([choir, reading, open]),
+            ],
+            (db) => db.groups.streamAll(
+              searchQuery: Stream.value(reading.name.substring(7)),
+            ),
+          ),
+          [reading],
+        );
+      }),
+    );
 
     test('the list follows the change feed', () {
       fakeAsync((async) {

@@ -23,65 +23,81 @@ void main() {
   );
 
   group('reading', () {
-    test('classes are listed by study year, then girls first, then name', () {
-      expect(
-        FakeAshBackend.settledListing(
-          [
-            tableOf([love, faith, preparatory, hope]),
-          ],
-          (db) => db.classes.streamAll(),
-        ),
-        [hope, faith, love, preparatory],
-      );
-    });
-
-    test('classes can be ordered by name instead', () {
-      expect(
-        FakeAshBackend.settledListing(
-          [
-            tableOf([love, faith, preparatory, hope]),
-          ],
-          (db) => db.classes.streamAll(
-            orderBy: Stream.value([OrderBy(field: ClassFields().name)]),
+    test(
+      'classes are listed by study year, then girls first, then name',
+      () => fakeAsync((async) {
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [
+              tableOf([love, faith, preparatory, hope]),
+            ],
+            (db) => db.classes.streamAll(),
           ),
-        ),
-        [hope, faith, love, preparatory].sortedBy((class$) => class$.name),
-      );
-    });
+          [hope, faith, love, preparatory],
+        );
+      }),
+    );
 
-    test('searching lists only the classes whose name contains the text', () {
-      expect(
-        FakeAshBackend.settledListing(
-          [
-            tableOf([hope, faith, love]),
-          ],
-          (db) => db.classes.streamAll(
-            searchQuery: Stream.value(faith.name.substring(4)),
+    test(
+      'classes can be ordered by name instead',
+      () => fakeAsync((async) {
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [
+              tableOf([love, faith, preparatory, hope]),
+            ],
+            (db) => db.classes.streamAll(
+              orderBy: Stream.value([OrderBy(field: ClassFields().name)]),
+            ),
           ),
-        ),
-        [faith],
-      );
-    });
+          [hope, faith, love, preparatory].sortedBy((class$) => class$.name),
+        );
+      }),
+    );
 
-    test('classes can be filtered by their study year', () {
-      expect(
-        FakeAshBackend.settledListing(
-          [
-            tableOf([hope, faith, love, preparatory]),
-          ],
-          (db) => db.classes.streamAll(
-            where: Stream.value([
-              Filter(
-                ClassFields().studyYear,
-                MultiSelectOperator.anyOf,
-                [OrganizationFixtures.seventhGrade],
-              ),
-            ]),
+    test(
+      'searching lists only the classes whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [
+              tableOf([hope, faith, love]),
+            ],
+            (db) => db.classes.streamAll(
+              searchQuery: Stream.value(faith.name.substring(4)),
+            ),
           ),
-        ),
-        [preparatory],
-      );
-    });
+          [faith],
+        );
+      }),
+    );
+
+    test(
+      'classes can be filtered by their study year',
+      () => fakeAsync((async) {
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [
+              tableOf([hope, faith, love, preparatory]),
+            ],
+            (db) => db.classes.streamAll(
+              where: Stream.value([
+                Filter(
+                  ClassFields().studyYear,
+                  MultiSelectOperator.anyOf,
+                  [OrganizationFixtures.seventhGrade],
+                ),
+              ]),
+            ),
+          ),
+          [preparatory],
+        );
+      }),
+    );
 
     test('the list follows the change feed', () {
       fakeAsync((async) {

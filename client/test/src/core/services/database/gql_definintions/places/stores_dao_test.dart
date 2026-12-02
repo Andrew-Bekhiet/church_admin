@@ -24,8 +24,9 @@ void main() {
   tearDown(resetGlobalProviderContainer);
 
   List<Store> listedBy(
+    FakeAsync async,
     PaginatableStreamBase<Store> Function(StoresDAO stores) listing,
-  ) => FakeAshBackend.settledListing([
+  ) => FakeAshBackend.settledListing(async, [
     PlaceFixtures.storesTable(),
   ], (db) => listing(db.stores));
 
@@ -57,37 +58,48 @@ void main() {
   };
 
   group('listing', () {
-    test('stores are listed by name', () {
-      expect(listedBy((stores) => stores.streamAll()), [
-        pharmacy,
-        bakery,
-        bookshop,
-      ]);
-    });
+    test(
+      'stores are listed by name',
+      () => fakeAsync((async) {
+        expect(listedBy(async, (stores) => stores.streamAll()), [
+          pharmacy,
+          bakery,
+          bookshop,
+        ]);
+      }),
+    );
 
-    test('searching lists only the stores whose name contains the text', () {
-      expect(
-        listedBy(
-          (stores) => stores.streamAll(
-            searchQuery: Stream.value(bakery.name.substring(0, 4)),
+    test(
+      'searching lists only the stores whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (stores) => stores.streamAll(
+              searchQuery: Stream.value(bakery.name.substring(0, 4)),
+            ),
           ),
-        ),
-        [bakery],
-      );
-    });
+          [bakery],
+        );
+      }),
+    );
 
-    test('filtering by colour lists only the stores of that colour', () {
-      expect(
-        listedBy(
-          (stores) => stores.streamAll(
-            where: Stream.value([
-              Filter(StoreFields().color, ColorOperator.eq, bookshop.color),
-            ]),
+    test(
+      'filtering by colour lists only the stores of that colour',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (stores) => stores.streamAll(
+              where: Stream.value([
+                Filter(StoreFields().color, ColorOperator.eq, bookshop.color),
+              ]),
+            ),
           ),
-        ),
-        [bookshop],
-      );
-    });
+          [bookshop],
+        );
+      }),
+    );
 
     test('the list follows the change feed', () {
       fakeAsync((async) {

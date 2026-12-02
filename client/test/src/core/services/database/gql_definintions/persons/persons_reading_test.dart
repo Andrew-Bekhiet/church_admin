@@ -22,9 +22,10 @@ void main() {
   tearDown(resetGlobalProviderContainer);
 
   List<String> listedIds(
+    FakeAsync async,
     PaginatableStreamBase<Person> Function(PersonsDAO persons) listing, {
     FakeAshTable? table,
-  }) => FakeAshBackend.settledListing([
+  }) => FakeAshBackend.settledListing(async, [
     table ?? PersonFixtures.personsTable(),
   ], (db) => listing(db.persons)).map((person) => person.id).toList();
 
@@ -42,103 +43,126 @@ void main() {
   });
 
   group('listing', () {
-    test('persons are listed by name', () {
-      expect(listedIds((persons) => persons.streamAll()), [
-        abanoub.id,
-        beshoy.id,
-        mina.id,
-      ]);
-    });
+    test(
+      'persons are listed by name',
+      () => fakeAsync((async) {
+        expect(listedIds(async, (persons) => persons.streamAll()), [
+          abanoub.id,
+          beshoy.id,
+          mina.id,
+        ]);
+      }),
+    );
 
-    test('searching lists only the persons whose name contains the text', () {
-      expect(
-        listedIds(
-          (persons) => persons.streamAll(searchQuery: Stream.value('جرجس')),
-        ),
-        [abanoub.id, mina.id],
-      );
-    });
-
-    test('filtering by gender lists only the persons of that gender', () {
-      expect(
-        listedIds(
-          (persons) => persons.streamAll(
-            where: Stream.value([
-              Filter(PersonFields().gender, BooleanOperator.is$, false),
-            ]),
+    test(
+      'searching lists only the persons whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          listedIds(
+            async,
+            (persons) => persons.streamAll(searchQuery: Stream.value('جرجس')),
           ),
-        ),
-        [beshoy.id],
-      );
-    });
+          [abanoub.id, mina.id],
+        );
+      }),
+    );
 
-    test('filtering by service lists only the persons it serves', () {
-      expect(
-        listedIds(
-          (persons) => persons.streamAll(
-            where: Stream.value([
-              Filter(PersonFields().services, MultiSelectOperator.anyOf, [
-                PersonFixtures.primary,
+    test(
+      'filtering by gender lists only the persons of that gender',
+      () => fakeAsync((async) {
+        expect(
+          listedIds(
+            async,
+            (persons) => persons.streamAll(
+              where: Stream.value([
+                Filter(PersonFields().gender, BooleanOperator.is$, false),
               ]),
-            ]),
+            ),
           ),
-        ),
-        [mina.id],
-      );
-    });
+          [beshoy.id],
+        );
+      }),
+    );
 
-    test('sorting by study year lists the lower years first', () {
-      expect(
-        listedIds(
-          (persons) => persons.streamAll(
-            orderBy: Stream.value([
-              OrderBy(field: PersonFields().studyYear),
-              OrderBy(field: PersonFields().name),
-            ]),
+    test(
+      'filtering by service lists only the persons it serves',
+      () => fakeAsync((async) {
+        expect(
+          listedIds(
+            async,
+            (persons) => persons.streamAll(
+              where: Stream.value([
+                Filter(PersonFields().services, MultiSelectOperator.anyOf, [
+                  PersonFixtures.primary,
+                ]),
+              ]),
+            ),
           ),
-        ),
-        [abanoub.id, beshoy.id, mina.id],
-      );
-    });
+          [mina.id],
+        );
+      }),
+    );
 
-    test('searching by phone finds the person and the family it reaches', () {
-      final table = PersonFixtures.personsTable(
-        rows: [
-          PersonRow(
-            mina,
-            serverFields: {
-              'searchablePhones': [
-                {'phone': PersonFixtures.minaPhone.phone},
-              ],
-            },
+    test(
+      'sorting by study year lists the lower years first',
+      () => fakeAsync((async) {
+        expect(
+          listedIds(
+            async,
+            (persons) => persons.streamAll(
+              orderBy: Stream.value([
+                OrderBy(field: PersonFields().studyYear),
+                OrderBy(field: PersonFields().name),
+              ]),
+            ),
           ),
-          PersonRow(
-            beshoy,
-            serverFields: {
-              'searchablePhones': [
-                {'phone': PersonFixtures.otherFatherPhone.contact.phone},
-              ],
-            },
-          ),
-        ],
-      );
+          [abanoub.id, beshoy.id, mina.id],
+        );
+      }),
+    );
 
-      expect(
-        listedIds(
-          table: table,
-          (persons) => persons.streamAll(
-            where: Stream.value([
-              Filter(
-                PersonFields().mainPhone,
-                PhoneOperator.contains,
-                '0${PersonFixtures.minaPhone.phone.substring(3)}',
-              ),
-            ]),
+    test(
+      'searching by phone finds the person and the family it reaches',
+      () => fakeAsync((async) {
+        final table = PersonFixtures.personsTable(
+          rows: [
+            PersonRow(
+              mina,
+              serverFields: {
+                'searchablePhones': [
+                  {'phone': PersonFixtures.minaPhone.phone},
+                ],
+              },
+            ),
+            PersonRow(
+              beshoy,
+              serverFields: {
+                'searchablePhones': [
+                  {'phone': PersonFixtures.otherFatherPhone.contact.phone},
+                ],
+              },
+            ),
+          ],
+        );
+
+        expect(
+          listedIds(
+            async,
+            table: table,
+            (persons) => persons.streamAll(
+              where: Stream.value([
+                Filter(
+                  PersonFields().mainPhone,
+                  PhoneOperator.contains,
+                  '0${PersonFixtures.minaPhone.phone.substring(3)}',
+                ),
+              ]),
+            ),
           ),
-        ),
-        [mina.id],
-      );
-    });
+          [mina.id],
+        );
+      }),
+    );
 
     test('the list follows the change feed', () {
       fakeAsync((async) {

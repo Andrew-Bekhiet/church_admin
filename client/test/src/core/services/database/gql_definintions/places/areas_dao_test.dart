@@ -15,9 +15,10 @@ void main() {
   const heliopolis = PlaceFixtures.heliopolis;
 
   List<Area> listedBy(
+    FakeAsync async,
     PaginatableStreamBase<Area> Function(AreasDAO areas) listing, {
     Iterable<Area>? rows,
-  }) => FakeAshBackend.settledListing([
+  }) => FakeAshBackend.settledListing(async, [
     PlaceFixtures.areasTable(rows: rows),
   ], (db) => listing(db.areas));
 
@@ -32,24 +33,31 @@ void main() {
   }
 
   group('listing', () {
-    test('areas are listed by name', () {
-      expect(listedBy((areas) => areas.streamAll()), [
-        newCairo,
-        shubra,
-        heliopolis,
-      ]);
-    });
+    test(
+      'areas are listed by name',
+      () => fakeAsync((async) {
+        expect(listedBy(async, (areas) => areas.streamAll()), [
+          newCairo,
+          shubra,
+          heliopolis,
+        ]);
+      }),
+    );
 
-    test('searching lists only the areas whose name contains the text', () {
-      expect(
-        listedBy(
-          (areas) => areas.streamAll(
-            searchQuery: Stream.value(heliopolis.name.substring(2)),
+    test(
+      'searching lists only the areas whose name contains the text',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (areas) => areas.streamAll(
+              searchQuery: Stream.value(heliopolis.name.substring(2)),
+            ),
           ),
-        ),
-        [heliopolis],
-      );
-    });
+          [heliopolis],
+        );
+      }),
+    );
 
     test('an area listed by its last visit shows the time of that visit', () {
       final table = FakeAshTable(
@@ -80,18 +88,22 @@ void main() {
       );
     });
 
-    test('filtering by colour lists only the areas of that colour', () {
-      expect(
-        listedBy(
-          (areas) => areas.streamAll(
-            where: Stream.value([
-              Filter(AreaFields().color, ColorOperator.eq, newCairo.color),
-            ]),
+    test(
+      'filtering by colour lists only the areas of that colour',
+      () => fakeAsync((async) {
+        expect(
+          listedBy(
+            async,
+            (areas) => areas.streamAll(
+              where: Stream.value([
+                Filter(AreaFields().color, ColorOperator.eq, newCairo.color),
+              ]),
+            ),
           ),
-        ),
-        [newCairo],
-      );
-    });
+          [newCairo],
+        );
+      }),
+    );
 
     test('filtering by a point asks the server which areas contain it', () {
       final table = FakeAshTable(

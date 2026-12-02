@@ -10,36 +10,44 @@ import 'history_rows.dart';
 void main() {
   for (final log in HistoryLog.personLogs) {
     group('${log.typename} log', () {
-      test('lists the entries of the person newest first', () {
-        final entries = HistoryLog.entries(3);
+      test(
+        'lists the entries of the person newest first',
+        () => fakeAsync((async) {
+          final entries = HistoryLog.entries(3);
 
-        expect(
-          FakeAshBackend.settledListing(
-            [
-              log.table(ofPerson: [entries[1], entries[2], entries[0]]),
-            ],
-            (db) => log.listing(db.history, personId: HistoryLog.personId),
-          ),
-          entries.reversed,
-        );
-      });
+          expect(
+            FakeAshBackend.settledListing(
+              async,
+              [
+                log.table(ofPerson: [entries[1], entries[2], entries[0]]),
+              ],
+              (db) => log.listing(db.history, personId: HistoryLog.personId),
+            ),
+            entries.reversed,
+          );
+        }),
+      );
 
-      test('leaves out the entries of other people', () {
-        final entries = HistoryLog.entries(4);
+      test(
+        'leaves out the entries of other people',
+        () => fakeAsync((async) {
+          final entries = HistoryLog.entries(4);
 
-        expect(
-          FakeAshBackend.settledListing(
-            [
-              log.table(
-                ofPerson: entries.take(2).toList(),
-                ofOtherPerson: entries.skip(2).toList(),
-              ),
-            ],
-            (db) => log.listing(db.history, personId: HistoryLog.personId),
-          ),
-          entries.take(2).toList().reversed,
-        );
-      });
+          expect(
+            FakeAshBackend.settledListing(
+              async,
+              [
+                log.table(
+                  ofPerson: entries.take(2).toList(),
+                  ofOtherPerson: entries.skip(2).toList(),
+                ),
+              ],
+              (db) => log.listing(db.history, personId: HistoryLog.personId),
+            ),
+            entries.take(2).toList().reversed,
+          );
+        }),
+      );
 
       test('continues after the last loaded entry when paging on', () {
         final entries = HistoryLog.entries(120);

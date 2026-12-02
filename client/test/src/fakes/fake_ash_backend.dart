@@ -16,11 +16,13 @@ class FakeAshBackend {
   static const settleTime = Duration(seconds: 5);
 
   /// The list [listing] shows once it settles over a backend serving
-  /// [tables].
+  /// [tables], after [settleTime] elapses on the caller's [async]. Call it
+  /// inside that `fakeAsync` zone.
   static List<T> settledListing<T>(
+    FakeAsync async,
     List<FakeAshTable> tables,
     PaginatableStreamBase<T> Function(DatabaseService db) listing,
-  ) => fakeAsync((async) {
+  ) {
     final backend = FakeAshBackend(tables);
     final stream = listing(backend.db);
     final emitted = <List<T>>[];
@@ -32,7 +34,7 @@ class FakeAshBackend {
     backend.dispose();
 
     return emitted.last;
-  });
+  }
 
   final FakeAshTablesLink server;
   final Dio? dio;

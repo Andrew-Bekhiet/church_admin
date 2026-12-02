@@ -14,67 +14,75 @@ void main() {
   const servants = OrganizationFixtures.servantsService;
 
   group('reading', () {
-    test('services are listed by the study years they serve', () {
-      final table = FakeAshTable(
-        typename: 'Service',
-        projectsSelections: true,
-        listRoot: 'services',
-        rows: [
-          OrganizationRow.service(servants),
-          OrganizationRow.service(preparatory),
-          OrganizationRow.service(primary),
-        ],
-      );
+    test(
+      'services are listed by the study years they serve',
+      () => fakeAsync((async) {
+        final table = FakeAshTable(
+          typename: 'Service',
+          projectsSelections: true,
+          listRoot: 'services',
+          rows: [
+            OrganizationRow.service(servants),
+            OrganizationRow.service(preparatory),
+            OrganizationRow.service(primary),
+          ],
+        );
 
-      expect(
-        FakeAshBackend.settledListing(
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [table],
+            (db) => db.services.streamAll(),
+          ),
+          [primary, preparatory, servants],
+        );
+      }),
+    );
+
+    test(
+      'searching lists the services whose name, class or group matches',
+      () => fakeAsync((async) {
+        final inPrimary = primary.copyWith(
+          classes: [OrganizationFixtures.hopeClass],
+          groups: [OrganizationFixtures.choirGroup],
+        );
+        final inPreparatory = preparatory.copyWith(
+          classes: [OrganizationFixtures.preparatoryClass],
+          groups: [OrganizationFixtures.openGroup],
+        );
+        final table = FakeAshTable(
+          typename: 'Service',
+          projectsSelections: true,
+          listRoot: 'services',
+          rows: [
+            OrganizationRow.service(inPrimary),
+            OrganizationRow.service(inPreparatory),
+          ],
+        );
+
+        List<Service> searchedFor(String text) => FakeAshBackend.settledListing(
+          async,
           [table],
-          (db) => db.services.streamAll(),
-        ),
-        [primary, preparatory, servants],
-      );
-    });
+          (db) => db.services.streamAll(searchQuery: Stream.value(text)),
+        );
 
-    test('searching lists the services whose name, class or group matches', () {
-      final inPrimary = primary.copyWith(
-        classes: [OrganizationFixtures.hopeClass],
-        groups: [OrganizationFixtures.choirGroup],
-      );
-      final inPreparatory = preparatory.copyWith(
-        classes: [OrganizationFixtures.preparatoryClass],
-        groups: [OrganizationFixtures.openGroup],
-      );
-      final table = FakeAshTable(
-        typename: 'Service',
-        projectsSelections: true,
-        listRoot: 'services',
-        rows: [
-          OrganizationRow.service(inPrimary),
-          OrganizationRow.service(inPreparatory),
-        ],
-      );
-
-      List<Service> searchedFor(String text) => FakeAshBackend.settledListing(
-        [table],
-        (db) => db.services.streamAll(searchQuery: Stream.value(text)),
-      );
-
-      expect(searchedFor(preparatory.name), [
-        inPreparatory.copyWith(classes: [], groups: []),
-      ]);
-      expect(
-        searchedFor(OrganizationFixtures.hopeClass.name).map((s) => s.id),
-        [primary.id],
-      );
-      expect(
-        searchedFor(OrganizationFixtures.openGroup.name).map((s) => s.id),
-        [preparatory.id],
-      );
-    });
+        expect(searchedFor(preparatory.name), [
+          inPreparatory.copyWith(classes: [], groups: []),
+        ]);
+        expect(
+          searchedFor(OrganizationFixtures.hopeClass.name).map((s) => s.id),
+          [primary.id],
+        );
+        expect(
+          searchedFor(OrganizationFixtures.openGroup.name).map((s) => s.id),
+          [preparatory.id],
+        );
+      }),
+    );
 
     test(
       'searching shows only the matching classes and groups of a service',
-      () {
+      () => fakeAsync((async) {
         final service = primary.copyWith(
           classes: [
             OrganizationFixtures.hopeClass,
@@ -91,6 +99,7 @@ void main() {
 
         expect(
           FakeAshBackend.settledListing(
+            async,
             [table],
             (db) => db.services.streamAll(
               searchQuery: Stream.value(OrganizationFixtures.hopeClass.name),
@@ -103,53 +112,61 @@ void main() {
             ),
           ],
         );
-      },
+      }),
     );
 
-    test('a listed service carries its classes ordered by study year', () {
-      final service = primary.copyWith(
-        classes: [
-          OrganizationFixtures.loveClass,
-          OrganizationFixtures.faithClass,
-          OrganizationFixtures.hopeClass,
-        ],
-      );
-      final table = FakeAshTable(
-        typename: 'Service',
-        projectsSelections: true,
-        listRoot: 'services',
-        rows: [OrganizationRow.service(service)],
-      );
+    test(
+      'a listed service carries its classes ordered by study year',
+      () => fakeAsync((async) {
+        final service = primary.copyWith(
+          classes: [
+            OrganizationFixtures.loveClass,
+            OrganizationFixtures.faithClass,
+            OrganizationFixtures.hopeClass,
+          ],
+        );
+        final table = FakeAshTable(
+          typename: 'Service',
+          projectsSelections: true,
+          listRoot: 'services',
+          rows: [OrganizationRow.service(service)],
+        );
 
-      final listed = FakeAshBackend.settledListing(
-        [table],
-        (db) => db.services.streamAll(),
-      );
-
-      expect(listed.single.classes, [
-        OrganizationFixtures.hopeClass,
-        OrganizationFixtures.faithClass,
-        OrganizationFixtures.loveClass,
-      ]);
-    });
-
-    test('a listed service tells whether the user can edit it', () {
-      final editable = primary.copyWith(userCanEdit: true);
-      final table = FakeAshTable(
-        typename: 'Service',
-        projectsSelections: true,
-        listRoot: 'services',
-        rows: [OrganizationRow.service(editable)],
-      );
-
-      expect(
-        FakeAshBackend.settledListing(
+        final listed = FakeAshBackend.settledListing(
+          async,
           [table],
           (db) => db.services.streamAll(),
-        ).single.userCanEdit,
-        editable.userCanEdit,
-      );
-    });
+        );
+
+        expect(listed.single.classes, [
+          OrganizationFixtures.hopeClass,
+          OrganizationFixtures.faithClass,
+          OrganizationFixtures.loveClass,
+        ]);
+      }),
+    );
+
+    test(
+      'a listed service tells whether the user can edit it',
+      () => fakeAsync((async) {
+        final editable = primary.copyWith(userCanEdit: true);
+        final table = FakeAshTable(
+          typename: 'Service',
+          projectsSelections: true,
+          listRoot: 'services',
+          rows: [OrganizationRow.service(editable)],
+        );
+
+        expect(
+          FakeAshBackend.settledListing(
+            async,
+            [table],
+            (db) => db.services.streamAll(),
+          ).single.userCanEdit,
+          editable.userCanEdit,
+        );
+      }),
+    );
 
     test('the list follows the change feed', () {
       fakeAsync((async) {
