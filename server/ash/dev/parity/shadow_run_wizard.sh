@@ -247,13 +247,13 @@ say "The reports name users by uid and quote row values. Keep them outside the"
 say "repository and share them only privately."
 ask OUT_DIR "Directory for the reports (created if missing):"
 OUT_DIR="${OUT_DIR/#\~/$HOME}"
-case "$(cd "$(dirname "$OUT_DIR")" 2>/dev/null && pwd)/" in
-  "$(git -C "$APP_DIR" rev-parse --show-toplevel)/"*)
-    warn "That directory is inside the repository. Pick one outside it."
-    exit 1
-    ;;
-esac
 mkdir -p "$OUT_DIR"
+OUT_DIR="$(cd "$OUT_DIR" && pwd -P)"
+if git -C "$OUT_DIR" rev-parse --show-toplevel >/dev/null 2>&1; then
+  warn "$OUT_DIR is inside a git repository. Pick a directory outside every repository."
+  exit 1
+fi
+rm -f "$OUT_DIR"/{preservation,read,query,write,write-outcomes,timings}.csv
 write_env OUT_DIR "$OUT_DIR"
 
 stage "Restore both twins and adopt twin B"
@@ -261,8 +261,10 @@ say "dev/parity/twins.sh restores the dump into twin A (master's Hasura) and twi
 say "writes twin B's data manifest, then adopts and migrates twin B with Ash."
 note "Ports: twin A 55522 (Hasura 55590), twin B 55523. Existing twins are recreated."
 if confirm "Recreate the local twins from $DUMP_PATH now?"; then
-  "$PARITY_DIR/twins.sh" up "$DUMP_PATH" "$OUT_DIR" 2>&1 | tee "$OUT_DIR/twins-up.log"
-  [[ "${PIPESTATUS[0]}" -eq 0 ]] || { warn "twins.sh failed; see $OUT_DIR/twins-up.log"; exit 1; }
+  if ! "$PARITY_DIR/twins.sh" up "$DUMP_PATH" "$OUT_DIR" 2>&1 | tee "$OUT_DIR/twins-up.log"; then
+    warn "twins.sh failed; see $OUT_DIR/twins-up.log"
+    exit 1
+  fi
 else
   note "Skipped: the twins from an earlier run are reused."
 fi
