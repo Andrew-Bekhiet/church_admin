@@ -130,4 +130,79 @@ defmodule ChurchAdminWeb.Graphql.RelationshipFiltersTest do
       assert Enum.map(persons, & &1["id"]) == [ctx.other]
     end
   end
+
+  defp person_ids(conn, user, filter) do
+    document = """
+    query($filter: PersonFilterInput) {
+      persons(filter: $filter, first: 500) { count results { id } }
+    }
+    """
+
+    %{"persons" => %{"count" => count, "results" => results}} =
+      run(conn, user, document, %{"filter" => filter})
+
+    assert count == length(results)
+    MapSet.new(results, & &1["id"])
+  end
+
+  describe "a to-one row the actor cannot read" do
+    setup do
+      service = Factory.service!()
+      scoped = Factory.user!()
+      Factory.permissions!(scoped, ["approved"])
+      Factory.grant!(scoped, :service, service.id)
+
+      family = Factory.family!()
+      street_gone = Factory.street!(Factory.area!(), %{deleted_at: Factory.deleted_at()})
+      Factory.address!(%{family_id: family.id, street_id: street_gone.id})
+      on_street_gone = Factory.person!(family_id: family.id)
+      Factory.in_service!(on_street_gone, service)
+
+      area = Factory.area!()
+      area_reader = Factory.user!()
+      Factory.permissions!(area_reader, ["approved"])
+      Factory.grant!(area_reader, :area, area.id)
+      outside_family = Factory.family!(%{name: "family outside the area"})
+      store = Factory.store!(%{admin_family_id: outside_family.id})
+      Factory.address!(%{store_id: store.id, area_id: area.id})
+
+      {:ok,
+       scoped: scoped,
+       on_street_gone: on_street_gone.id,
+       area_reader: area_reader,
+       store: store.id}
+    end
+
+    test "counts as missing: a soft-deleted street is no street", ctx do
+      has_street = %{"address" => %{"street" => %{"id" => %{"isNil" => false}}}}
+
+      refute ctx.on_street_gone in person_ids(ctx.conn, ctx.admin, has_street)
+      assert ctx.on_street_gone in person_ids(ctx.conn, ctx.admin, %{"not" => [has_street]})
+    end
+
+    test "keeps a person in scope without calls among those whose last call has no recorder",
+         ctx do
+      filter = %{"not" => [%{"latestCall" => %{"user" => %{"uid" => %{"isNil" => false}}}}]}
+
+      assert ctx.on_street_gone in person_ids(ctx.conn, ctx.scoped, filter)
+    end
+
+    test "never matches on the value of a related row the actor cannot read", ctx do
+      document = """
+      query($filter: StoreFilterInput) { stores(filter: $filter) { results { id } } }
+      """
+
+      filter = %{"adminFamily" => %{"name" => %{"eq" => "family outside the area"}}}
+
+      store_ids = fn user ->
+        %{"stores" => %{"results" => results}} =
+          run(ctx.conn, user, document, %{"filter" => filter})
+
+        Enum.map(results, & &1["id"])
+      end
+
+      assert store_ids.(ctx.area_reader) == []
+      assert store_ids.(ctx.admin) == [ctx.store]
+    end
+  end
 end

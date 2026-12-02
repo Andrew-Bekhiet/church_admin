@@ -1,9 +1,12 @@
 defmodule ChurchAdmin.Filters.RelatedInputFilters do
   @moduledoc """
-  Gives a client's filter through a to-many relationship the meaning master's
-  Hasura gave it: `exists`. AshSql would left-join the related rows and test
-  each one, so `not(phones.phone == x)` kept a person with another phone, and
-  `is_nil(grants.area)` kept a user with no grant at all.
+  Gives a client's filter through a relationship the meaning master's Hasura
+  gave it, where a related row the actor cannot read does not exist.
+
+  Through a to-many relationship that is `exists`. AshSql would left-join the
+  related rows and test each one, so `not(phones.phone == x)` kept a person
+  with another phone, and `is_nil(grants.area)` kept a user with no grant at
+  all.
 
   Each comparison in the filter input whose reference crosses a to-many
   relationship becomes `exists(<path up to that relationship>, <comparison on
@@ -13,6 +16,17 @@ defmodule ChurchAdmin.Filters.RelatedInputFilters do
   two Hasura filters did. Only references that came from filter input are
   rewritten; the `exists` is input too, so Ash authorizes every relationship
   on its path inside it.
+
+  Through to-one relationships only, a reference reads as nil unless the actor
+  can read every related row on its path: `if(exists(<path>, true), <ref>,
+  nil)`, the shape Ash gives an authorized calculation. A missing row already
+  read as nil through the left join; a row the actor cannot read (a
+  soft-deleted street, a family out of scope) now reads the same. Ash would
+  otherwise add the related read policy to the `WHERE` of the whole query,
+  which dropped the parent, so "the address has no street" missed persons on
+  a deleted street and "the last call has no recorder" missed persons without
+  calls. The reference stops being input, so the `exists`, which is input, is
+  what authorizes the path.
 
   Every resource with a GraphQL type takes this through
   `ChurchAdmin.Filters.RelatedInputFiltersFragment`.
@@ -39,9 +53,21 @@ defmodule ChurchAdmin.Filters.RelatedInputFilters do
 
   defp rewrite(resource, comparison) do
     case to_many_crossing(resource, comparison) do
-      nil -> comparison
+      nil -> nil_unless_related_rows_readable(comparison)
       path -> exists_over(resource, path, comparison)
     end
+  end
+
+  defp nil_unless_related_rows_readable(comparison) do
+    Ash.Filter.map(comparison, fn
+      %Ref{input?: true, relationship_path: [_ | _] = path} = ref ->
+        readable = %{Exists.new(path, true) | input?: true}
+        {:ok, guarded} = Ash.Query.Function.If.new([readable, %{ref | input?: false}, nil])
+        {:halt, guarded}
+
+      other ->
+        other
+    end)
   end
 
   defp to_many_crossing(resource, comparison) do
