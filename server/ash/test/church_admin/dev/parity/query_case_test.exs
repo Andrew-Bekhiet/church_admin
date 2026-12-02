@@ -1,7 +1,7 @@
 defmodule ChurchAdmin.Dev.Parity.QueryCaseTest do
   use ExUnit.Case, async: true
 
-  alias ChurchAdmin.Dev.Parity.QueryCase
+  alias ChurchAdmin.Dev.Parity.{Difference, QueryCase}
 
   describe "components/1" do
     test "a combination names the two cases it combines" do
@@ -16,6 +16,28 @@ defmodule ChurchAdmin.Dev.Parity.QueryCaseTest do
 
     test "a plain case has no components" do
       assert QueryCase.components("Person tags.tag MultiSelectOperator.isEmpty") == []
+    end
+  end
+
+  describe "compared_components/1" do
+    @combination "combination and: Person (Person a MultiSelectOperator.isEmpty) ? (Person b PrimitiveOperator.isNull)"
+
+    test "a combination whose results differ names its components" do
+      for kind <- ~w(rows_differ order_differs) do
+        assert QueryCase.compared_components(%Difference{
+                 rule: "query",
+                 subject: @combination,
+                 kind: kind
+               }) == ["Person a MultiSelectOperator.isEmpty", "Person b PrimitiveOperator.isNull"]
+      end
+    end
+
+    test "a combination that failed on one side is not explained by its components" do
+      assert QueryCase.compared_components(%Difference{
+               rule: "query",
+               subject: @combination,
+               kind: "failed_on_ash"
+             }) == []
     end
   end
 

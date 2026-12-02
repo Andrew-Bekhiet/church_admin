@@ -8,6 +8,8 @@ defmodule ChurchAdmin.Dev.Parity.QueryCase do
   its own "is not empty".
   """
 
+  alias ChurchAdmin.Dev.Parity.Difference
+
   @spec components(String.t()) :: [String.t()]
   def components(description) do
     case Regex.run(~r/\Acombination [^:]+: \S+ \((.+)\) \? \((.+)\)\z/, description,
@@ -17,6 +19,18 @@ defmodule ChurchAdmin.Dev.Parity.QueryCase do
       nil -> []
     end
   end
+
+  @doc """
+  The components a differing combination may be explained by: only a result
+  difference inherits; a combination that failed on a side has a cause of its
+  own.
+  """
+  @spec compared_components(Difference.t()) :: [String.t()]
+  def compared_components(%Difference{kind: kind, subject: subject})
+      when kind in ["rows_differ", "order_differs"],
+      do: components(subject)
+
+  def compared_components(%Difference{}), do: []
 
   @spec not_empty_twin(String.t()) :: {:ok, String.t()} | :error
   def not_empty_twin(description) do

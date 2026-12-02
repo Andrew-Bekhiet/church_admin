@@ -203,7 +203,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
     |> Gate.verdict(entries,
       rules: ["query"],
       full_run?: requested == [],
-      components: &QueryCase.components(&1.subject)
+      components: &QueryCase.compared_components/1
     )
     |> Gate.report!(Keyword.fetch!(opts, :out))
   end
