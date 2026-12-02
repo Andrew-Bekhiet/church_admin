@@ -1,21 +1,16 @@
-const FIRST_PRIMARY_YEAR = 1;
-const LAST_CORE_UNIVERSITY_YEAR = 18;
+const LAST_CORE_STUDY_YEAR = 18;
 
 export function khenEtfiStudyYearOf(
   studyYearOrder: number | null,
 ): number | null {
-  if (
-    studyYearOrder === null ||
-    studyYearOrder < FIRST_PRIMARY_YEAR ||
-    studyYearOrder > LAST_CORE_UNIVERSITY_YEAR
-  ) {
+  if (studyYearOrder === null || studyYearOrder > LAST_CORE_STUDY_YEAR) {
     return null;
   }
 
   return studyYearOrder;
 }
 
-export function khenEtfiStudyYearOfRange(
+export function khenEtfiStudyYearOfSingleYearRange(
   fromOrder: number | null,
   toOrder: number | null,
 ): number | null {
