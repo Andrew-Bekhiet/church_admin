@@ -1,3 +1,4 @@
+import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import { assertValidKhenEtfiRef } from "../domain/khen_etfi_ref";
 import { khenEtfiCoreUrl, khenEtfiIntegrationKey } from "../secrets";
 
@@ -6,6 +7,11 @@ const TOO_MANY_REQUESTS = 429;
 const FIRST_SERVER_ERROR = 500;
 
 export type KhenEtfiCoreCollection = "people" | "cohorts";
+
+export const KHEN_ETFI_CORE_COLLECTION_OF_KIND: Record<KhenEtfiSyncKind, KhenEtfiCoreCollection> = {
+  person: "people",
+  cohort: "cohorts",
+};
 
 export interface KhenEtfiCoreConfig {
   baseUrl: string;

@@ -25,7 +25,6 @@ export async function syncPersonToKhenEtfi({
 }): Promise<void> {
   await recordAndSendCurrentRecordToKhenEtfi({
     kind: "person",
-    collection: "people",
     ref: personRef(personId),
     eventTime,
     core,
