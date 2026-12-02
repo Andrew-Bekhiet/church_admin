@@ -22,7 +22,7 @@ export interface KhenEtfiFamilyAdminContact extends KhenEtfiContact {
   personTypeName: string;
 }
 
-export interface KhenEtfiPersonRecord {
+export interface KhenEtfiPersonFields {
   id: string;
   name: string;
   gender: boolean | null;
@@ -30,9 +30,14 @@ export interface KhenEtfiPersonRecord {
   studyYear: number | null;
   familyId: string | null;
   deleted: boolean;
+}
+
+export interface KhenEtfiPersonContacts {
   ownContacts: KhenEtfiContact[];
   familyAdminContacts: KhenEtfiFamilyAdminContact[];
 }
+
+export type KhenEtfiPersonRecord = KhenEtfiPersonFields & KhenEtfiPersonContacts;
 
 export interface KhenEtfiPersonPayload {
   name: string;
