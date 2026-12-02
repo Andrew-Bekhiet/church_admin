@@ -10,6 +10,7 @@ defmodule ChurchAdmin.Exports.RowMappers.LocalizationTest do
     {"unknown", "unknown"},
     {"address.area.name", "العنوان: المنطقة"},
     {"address.houseCode", "العنوان: رقم العمارة"},
+    {"address.fullAddressText", "العنوان: العنوان بالكامل"},
     {"address.area.id", "address.area.id"},
     {"lastEdit.name", "أخر تحديث البيانات"},
     {"lastEdit.time", "أخر تحديث البيانات: الوقت"},

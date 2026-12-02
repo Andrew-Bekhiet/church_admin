@@ -5,5 +5,5 @@ abstract final class E2eDeviceCache {
   static bool holdsPerson(String id) => globalProviderContainer
       .read(graphQLCacheStore)
       .toMap()
-      .containsKey('Persons:$id');
+      .containsKey('Person:$id');
 }

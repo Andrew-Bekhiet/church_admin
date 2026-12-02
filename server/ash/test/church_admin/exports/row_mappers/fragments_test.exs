@@ -119,6 +119,7 @@ defmodule ChurchAdmin.Exports.RowMappers.FragmentsTest do
           area: struct!(Area, id: "a1", name: "منطقة"),
           street: struct!(Street, id: "s1", name: "شارع"),
           district: struct!(District, id: "d1", name: "حي"),
+          full_address_text: "12 ش شارع حي حي الدور 3 شقة 7",
           house_code: "12",
           storey_number: 3,
           apartment_number: 7,
@@ -126,6 +127,7 @@ defmodule ChurchAdmin.Exports.RowMappers.FragmentsTest do
         )
 
       assert Fragments.address(address) == [
+               {"address.fullAddressText", "12 ش شارع حي حي الدور 3 شقة 7"},
                {"address.area.name", "منطقة"},
                {"address.area.id", "a1"},
                {"address.houseCode", "12"},
@@ -142,8 +144,12 @@ defmodule ChurchAdmin.Exports.RowMappers.FragmentsTest do
     end
 
     test "has the same columns, empty, when there is no address" do
-      assert [{"address.area.name", ""}, {"address.area.id", ""}, {"address.houseCode", nil} | _] =
-               Fragments.address(nil)
+      assert [
+               {"address.fullAddressText", ""},
+               {"address.area.name", ""},
+               {"address.area.id", ""},
+               {"address.houseCode", nil} | _
+             ] = Fragments.address(nil)
     end
   end
 
