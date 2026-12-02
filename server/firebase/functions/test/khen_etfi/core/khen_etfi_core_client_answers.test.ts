@@ -22,7 +22,6 @@ describe("KhenEtfiCoreClient answers", () => {
 
   afterEach(() => {
     core.received.length = 0;
-    core.answerWith(null);
     mock.restoreAll();
   });
 
@@ -30,11 +29,16 @@ describe("KhenEtfiCoreClient answers", () => {
     mock.method(console, "error", () => undefined);
     const record = { name: "service", updated_at: "2026-11-21T09:00:00.000Z" };
 
+    core.answerNextRequestsWith(
+      { status: 200, body: { ref: "svc:answers-1", applied: true, state: "active" } },
+      { status: 200, body: { ref: "svc:answers-1", applied: false, state: null } },
+      { status: 202, body: { applied: false, state: "waiting_for_person" } },
+      { status: 422, body: { details: { fields: ["name"] } } },
+    );
+
     const first = await client.putRecord("cohorts", "svc:answers-1", record);
     const repeated = await client.putRecord("cohorts", "svc:answers-1", record);
-    core.answerWith({ status: 202, body: { applied: false, state: "waiting_for_person" } });
     const waiting = await client.putRecord("users", "auth-answers-1", record);
-    core.answerWith({ status: 422, body: { details: { fields: ["name"] } } });
     const refused = await client.putRecord("cohorts", "svc:answers-2", record);
 
     assert.deepEqual([first, repeated, waiting, refused], [
@@ -48,17 +52,24 @@ describe("KhenEtfiCoreClient answers", () => {
   it("says whether the Core added sacrament dates or kept them waiting", async () => {
     const sacraments = [{ kind: "confession" as const, date: "2026-11-20" }];
 
+    core.answerNextRequestsWith(
+      { status: 200, body: { added: 1, waiting: false } },
+      { status: 200, body: { added: 0, waiting: false } },
+      { status: 202, body: { added: 0, waiting: true } },
+    );
+
     const added = await client.putSacraments("answers-person-1", sacraments);
-    core.answerWith({ status: 200, body: { added: 0, waiting: false } });
     const known = await client.putSacraments("answers-person-1", sacraments);
-    core.answerWith({ status: 202, body: { added: 0, waiting: true } });
     const waiting = await client.putSacraments("answers-person-2", sacraments);
 
     assert.deepEqual([added, known, waiting], ["applied", "not_applied", "waiting"]);
   });
 
   it("posts a reconcile page and reads back what the Core lacks", async () => {
-    await client.putRecord("people", "answers-held", { updated_at: "2026-11-21T09:00:00.000Z" });
+    core.answerNextRequestsWith({
+      status: 200,
+      body: { missing: ["answers-never-sent"], stale: ["answers-held"], extra: [], done: true },
+    });
 
     const answer = await client.reconcile({
       runId: RUN_ID,
@@ -80,7 +91,7 @@ describe("KhenEtfiCoreClient answers", () => {
       ],
       last_page: true,
     }]);
-    assert.equal(core.received[1].headers["x-integration-key"], INTEGRATION_KEY);
+    assert.equal(core.received[0].headers["x-integration-key"], INTEGRATION_KEY);
     assert.deepEqual(answer, {
       missing: ["answers-never-sent"],
       stale: ["answers-held"],
@@ -90,6 +101,8 @@ describe("KhenEtfiCoreClient answers", () => {
   });
 
   it("marks only the run's first page after a resend", async () => {
+    core.answerNextRequestsWith({ status: 200, body: { missing: [], stale: [], extra: [], done: true } });
+
     await client.reconcile({
       runId: "0193b1c2-0000-7000-8000-000000000002",
       kind: "cohort",
@@ -102,7 +115,7 @@ describe("KhenEtfiCoreClient answers", () => {
   });
 
   it("throws a run conflict when the Core answers 409", async () => {
-    core.answerWith({ status: 409, body: { error: "conflict" } });
+    core.answerNextRequestsWith({ status: 409, body: { error: "conflict" } });
 
     await assert.rejects(
       client.reconcile({ runId: RUN_ID, kind: "user", items: [], lastPage: true, afterResend: false }),
@@ -111,7 +124,7 @@ describe("KhenEtfiCoreClient answers", () => {
   });
 
   it("throws when the Core fails a reconcile page", async () => {
-    core.answerWith({ status: 503 });
+    core.answerNextRequestsWith({ status: 503 });
 
     await assert.rejects(
       client.reconcile({ runId: RUN_ID, kind: "user", items: [], lastPage: true, afterResend: false }),
@@ -120,7 +133,10 @@ describe("KhenEtfiCoreClient answers", () => {
   });
 
   it("reads the Core's counts per kind", async () => {
-    core.answerWith({ status: 200, body: { people: 46, users: 10, cohorts: 11, assignments: 47 } });
+    core.answerNextRequestsWith({
+      status: 200,
+      body: { people: 46, users: 10, cohorts: 11, assignments: 47 },
+    });
 
     assert.deepEqual(await client.counts(), { people: 46, users: 10, cohorts: 11, assignments: 47 });
     assert.equal(core.received[0].method, "GET");
