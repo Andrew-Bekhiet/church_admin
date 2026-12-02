@@ -197,7 +197,7 @@ defmodule ChurchAdmin.ReleaseTest do
     end
   end
 
-  describe "reference_seed_due?/1" do
+  describe "reference_seed_due?/2" do
     setup do
       baseline_versions = Enum.map(BaselineMigration.folders(), &BaselineMigration.version/1)
 
@@ -205,18 +205,29 @@ defmodule ChurchAdmin.ReleaseTest do
     end
 
     test "a database without migrations needs it", context do
-      assert Release.reference_seed_due?([])
-      assert context.baseline_versions |> Enum.take(3) |> Release.reference_seed_due?()
+      assert Release.reference_seed_due?([], hasura_migrated?: false)
+
+      assert context.baseline_versions
+             |> Enum.take(3)
+             |> Release.reference_seed_due?(hasura_migrated?: false)
     end
 
     test "so does one that stopped right after the baseline, before the seed was loaded",
          context do
-      assert Release.reference_seed_due?(context.baseline_versions)
+      assert Release.reference_seed_due?(context.baseline_versions, hasura_migrated?: false)
     end
 
     test "a database that applied a migration after the baseline never gets it again",
          context do
-      refute Release.reference_seed_due?(context.baseline_versions ++ [context.after_baseline])
+      refute Release.reference_seed_due?(context.baseline_versions ++ [context.after_baseline],
+               hasura_migrated?: false
+             )
+    end
+
+    test "a database Hasura migrated never gets it, even when its adoption stopped " <>
+           "before any later migration was recorded",
+         context do
+      refute Release.reference_seed_due?(context.baseline_versions, hasura_migrated?: true)
     end
   end
 end

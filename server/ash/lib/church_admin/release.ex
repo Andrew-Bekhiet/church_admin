@@ -18,6 +18,8 @@ defmodule ChurchAdmin.Release do
   permission, study year and other enum rows the baseline schema needs), then
   every later migration. Once any migration after the baseline is recorded the
   seed is never loaded again, so rows a later migration changed stay changed.
+  A database Hasura migrated never gets the seed, even when its adoption
+  stopped before a later migration was recorded: its own rows win.
   A database that applied some migrations only gets the missing ones. The
   baseline replays only into a database whose `ash_schema_migrations` does not
   list it. It raises, changing nothing, on a database Hasura migrated that is
@@ -91,12 +93,16 @@ defmodule ChurchAdmin.Release do
 
   @doc """
   Whether the reference seed still has to be loaded, given the applied migration
-  versions: no migration after the last baseline version is among them. The seed
-  is `ON CONFLICT DO NOTHING`, so repeating it after an interrupted start is harmless.
+  versions and whether Hasura migrated the database (`hasura_migrated?:`): Hasura
+  did not, and no migration after the last baseline version is among them. The
+  seed is `ON CONFLICT DO NOTHING`, so repeating it after an interrupted start of
+  an empty database is harmless; a Hasura database holds rows it would re-add.
   """
-  @spec reference_seed_due?([pos_integer()]) :: boolean()
-  def reference_seed_due?(applied_versions),
-    do: Enum.all?(applied_versions, &(&1 <= BaselineMigration.last_version()))
+  @spec reference_seed_due?([pos_integer()], hasura_migrated?: boolean()) :: boolean()
+  def reference_seed_due?(applied_versions, opts) do
+    not Keyword.fetch!(opts, :hasura_migrated?) and
+      Enum.all?(applied_versions, &(&1 <= BaselineMigration.last_version()))
+  end
 
   @doc """
   Makes `email` the first administrator; see
@@ -138,7 +144,7 @@ defmodule ChurchAdmin.Release do
     do: Enum.map(BaselineMigration.folders(), &BaselineMigration.version/1)
 
   defp refuse_unadopted_hasura_database!(repo) do
-    hasura_migrated? = match?({:ok, _state}, hasura_migration_state(repo))
+    hasura_migrated? = hasura_migrated?(repo)
     recorded = repo |> Ecto.Migrator.migrated_versions() |> MapSet.new()
     adopted? = Enum.any?(baseline_versions(), &MapSet.member?(recorded, &1))
 
@@ -147,6 +153,8 @@ defmodule ChurchAdmin.Release do
               "run ChurchAdmin.Release.adopt_hasura_database() first"
     end
   end
+
+  defp hasura_migrated?(repo), do: match?({:ok, _state}, hasura_migration_state(repo))
 
   defp hasura_migration_state(repo) do
     %{rows: [[present?]]} =
@@ -185,7 +193,9 @@ defmodule ChurchAdmin.Release do
   defp join_sorted(versions), do: versions |> Enum.sort() |> Enum.join(", ")
 
   defp migrate_loading_reference_seed_once(repo) do
-    if reference_seed_due?(Ecto.Migrator.migrated_versions(repo)) do
+    if reference_seed_due?(Ecto.Migrator.migrated_versions(repo),
+         hasura_migrated?: hasura_migrated?(repo)
+       ) do
       Ecto.Migrator.run(repo, :up, to: BaselineMigration.last_version())
       Seeds.load_reference!()
     end
