@@ -82,6 +82,8 @@ defmodule ChurchAdmin.Attendance.AttendanceRecord do
       upsert_identity :unique_attendance_per_day_meeting_person_and_role
       upsert_fields [:datetime, :recorded_by]
       upsert_condition expr(datetime > upsert_conflict(:datetime))
+
+      validate MeetingTakesAttendance
     end
   end
 
