@@ -238,10 +238,9 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
 
     test "is set when a meeting is created, changed and cleared", ctx do
       assert {:ok, created} =
-               Attendance.create_meeting(
-                 Map.merge(@schedule, %{name: "Friday", service_id: ctx.service.id}),
-                 actor: ctx.actor
-               )
+               @schedule
+               |> Map.merge(%{name: "Friday", service_id: ctx.service.id})
+               |> Attendance.create_meeting(actor: ctx.actor)
 
       assert Map.take(created, Map.keys(@schedule)) == @schedule
 
@@ -274,12 +273,10 @@ defmodule ChurchAdmin.Attendance.MeetingAndAttendanceCommandsTest do
                  [code],
                "update with #{inspect(change)}"
 
-        assert codes(
-                 Attendance.create_meeting(
-                   Map.merge(schedule, %{name: "Refused", service_id: ctx.service.id}),
-                   actor: ctx.actor
-                 )
-               ) == [code],
+        assert schedule
+               |> Map.merge(%{name: "Refused", service_id: ctx.service.id})
+               |> Attendance.create_meeting(actor: ctx.actor)
+               |> codes() == [code],
                "create with #{inspect(change)}"
       end
 

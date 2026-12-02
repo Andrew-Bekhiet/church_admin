@@ -61,8 +61,8 @@ defmodule ChurchAdminWeb.Graphql.AddressAndDataCheckSortsTest do
         street_id: if(complete?, do: street.id)
       }
 
-      Factory.address!(Map.put(address, :family_id, family.id))
-      Factory.address!(Map.put(address, :store_id, store.id))
+      address |> Map.put(:family_id, family.id) |> Factory.address!()
+      address |> Map.put(:store_id, store.id) |> Factory.address!()
       Factory.person!(family_id: family.id, person_type_id: if(complete?, do: admin_type.id))
 
       if complete?,
