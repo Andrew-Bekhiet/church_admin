@@ -31,8 +31,10 @@ class PersonFingerprintIdTile extends StatelessWidget {
         style: TextTheme.of(context).titleMedium,
       ),
       subtitle: Text(
-        'بواسطة ${fingerprintId.addedBy.name} • '
-        '$addedOn',
+        switch (fingerprintId.addedBy) {
+          final addedBy? => 'بواسطة ${addedBy.name} • $addedOn',
+          null => addedOn,
+        },
         key: PersonFingerprintIdTileKeys.addedByAndDateFor(fingerprintId.id),
       ),
       trailing: IconButton(

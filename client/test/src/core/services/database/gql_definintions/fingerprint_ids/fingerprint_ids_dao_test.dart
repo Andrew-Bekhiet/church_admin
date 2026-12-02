@@ -29,11 +29,11 @@ class FingerprintIdRow implements ID, ToJson {
     'personId': personId,
     'employeeCode': fingerprintId.employeeCode,
     'addedAt': fingerprintId.addedAt.toUtc().toIso8601String(),
-    'addedBy': fingerprintId.addedBy.uid,
+    'addedBy': fingerprintId.addedBy!.uid,
     'addedByUser': addedByIsVisible
         ? {
-            ...fingerprintId.addedBy.toJson(),
-            'id': fingerprintId.addedBy.uid,
+            ...fingerprintId.addedBy!.toJson(),
+            'id': fingerprintId.addedBy!.uid,
             '__typename': 'User',
           }
         : null,
@@ -176,7 +176,6 @@ void main() {
             id: linked.id,
             employeeCode: linked.employeeCode,
             addedAt: linked.addedAt,
-            addedBy: User(uid: manager.uid, name: ''),
           ),
         ]);
 

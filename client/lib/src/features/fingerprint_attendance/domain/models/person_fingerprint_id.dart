@@ -5,7 +5,7 @@ class PersonFingerprintId extends Equatable {
   final String id;
   final String employeeCode;
   final DateTime addedAt;
-  final User addedBy;
+  final User? addedBy;
 
   @override
   List<Object?> get props => [id, employeeCode, addedAt, addedBy];
@@ -14,6 +14,6 @@ class PersonFingerprintId extends Equatable {
     required this.id,
     required this.employeeCode,
     required this.addedAt,
-    required this.addedBy,
+    this.addedBy,
   });
 }

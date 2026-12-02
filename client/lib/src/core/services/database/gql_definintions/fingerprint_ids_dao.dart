@@ -8,8 +8,6 @@ class FingerprintIdsDAO {
       'fingerprint/employee-code-taken';
 
   static PersonFingerprintId _fingerprintIdFrom(Json json) {
-    final addedByUid = json['addedBy'] as String;
-
     return PersonFingerprintId(
       id: json['id'] as String,
       employeeCode: json['employeeCode'] as String,
@@ -18,7 +16,7 @@ class FingerprintIdsDAO {
       ),
       addedBy: switch (json['addedByUser']) {
         final Map<String, dynamic> user => User.fromJson(user),
-        _ => User(uid: addedByUid, name: ''),
+        _ => null,
       },
     );
   }
