@@ -78,15 +78,15 @@ defmodule ChurchAdmin.Parity.QueryParity do
     {master, master_untranslatable} = read_cases(Path.join(cases_dir, "query-cases-master.jsonl"))
     {branch, branch_untranslatable} = read_cases(Path.join(cases_dir, "query-cases-branch.jsonl"))
 
-    selected? = fn description ->
-      requested == [] or Enum.any?(requested, &String.contains?(description, &1))
-    end
-
+    selected? = &QueryCase.selected?(requested, &1)
     branch_offered = Map.merge(branch, branch_untranslatable)
-    branch_description = &branch_description(&1, branch_offered)
+    branch_description = &QueryCase.paired_branch_description(&1, branch_offered)
+    master_descriptions = master |> Map.merge(master_untranslatable) |> Map.keys()
 
-    paired =
-      master |> Map.merge(master_untranslatable) |> Map.keys() |> MapSet.new(branch_description)
+    branch_selected? =
+      &QueryCase.branch_selected?(requested, &1, master_descriptions, branch_offered)
+
+    paired = MapSet.new(master_descriptions, branch_description)
 
     one_sided =
       for(
@@ -96,7 +96,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
         do: one_side(entry, "case_only_in_master")
       ) ++
         for {description, entry} <- branch,
-            selected?.(description),
+            branch_selected?.(description),
             not MapSet.member?(paired, description),
             do: one_side(entry, "case_only_in_branch")
 
@@ -105,7 +105,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
         master_untranslatable,
         branch_untranslatable,
         branch_description,
-        selected?
+        {selected?, branch_selected?}
       )
 
     hasura_types = hasura_argument_types(hasura, uid)
@@ -136,7 +136,12 @@ defmodule ChurchAdmin.Parity.QueryParity do
     end
   end
 
-  defp untranslatable_differences(master, branch, branch_description, selected?) do
+  defp untranslatable_differences(
+         master,
+         branch,
+         branch_description,
+         {selected?, branch_selected?}
+       ) do
     paired_with_master = master |> Map.keys() |> MapSet.new(branch_description)
 
     for(
@@ -156,7 +161,7 @@ defmodule ChurchAdmin.Parity.QueryParity do
         end
     ) ++
       for {description, entry} <- branch,
-          selected?.(description),
+          branch_selected?.(description),
           not MapSet.member?(paired_with_master, description),
           do: one_side(entry, "case_untranslatable_in_branch", entry["untranslatable"])
   end
@@ -394,29 +399,6 @@ defmodule ChurchAdmin.Parity.QueryParity do
         detail: "#{vacuous} of #{total} cases have fewer than three rows"
       }
     ]
-
-  # Master's client walks a many-to-many through its join rows
-  # (`adminUsers.user`); the branch's offers the related rows themselves
-  # (decisions 50 and 62). A null check on the join row's target is master's
-  # spelling of an empty check on the list.
-  @flattened_join_rows ~w(adminUsers.user areas.area children.child hobbies.hobby parents.parent streets.street tags.tag)
-
-  defp branch_description(description, branch) do
-    with false <- Map.has_key?(branch, description),
-         [type, path, operator] <- String.split(description, " ", parts: 3),
-         true <- path in @flattened_join_rows,
-         [relationship, _target] = String.split(path, "."),
-         paired = "#{type} #{relationship} #{list_operator(operator)}",
-         true <- Map.has_key?(branch, paired) do
-      paired
-    else
-      _unpaired -> description
-    end
-  end
-
-  defp list_operator("PrimitiveOperator.isNull"), do: "MultiSelectOperator.isEmpty"
-  defp list_operator("PrimitiveOperator.isNotNull"), do: "MultiSelectOperator.isNotEmpty"
-  defp list_operator(operator), do: operator
 
   defp one_side(entry, kind, detail \\ ""),
     do: %Difference{

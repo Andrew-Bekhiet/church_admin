@@ -2,13 +2,61 @@ defmodule ChurchAdmin.Dev.Parity.QueryCase do
   @moduledoc """
   What rule 3 reads from a query case's description
   (`<Type> <field path> <Operator.name>[ #n]`, or
-  `combination <logic>: <Type> (<case>) ? (<case>)`), and the partition check
-  behind class A: master's multi-select "is empty" sends the same filter as
-  "is not empty", so the branch's own "is empty" can only be checked against
-  its own "is not empty".
+  `combination <logic>: <Type> (<case>) ? (<case>)`), which branch case a
+  master case is paired with, which cases a `--case` selection picks, and the
+  partition check behind class A: master's multi-select "is empty" sends the
+  same filter as "is not empty", so the branch's own "is empty" can only be
+  checked against its own "is not empty".
   """
 
   alias ChurchAdmin.Dev.Parity.Difference
+
+  # Master's client walks a many-to-many through its join rows
+  # (`adminUsers.user`); the branch's offers the related rows themselves
+  # (decisions 50 and 62). A null check on the join row's target is master's
+  # spelling of an empty check on the list.
+  @flattened_join_rows ~w(adminUsers.user areas.area children.child hobbies.hobby parents.parent streets.street tags.tag)
+
+  @doc """
+  The description of the branch case paired with a master case: the same
+  description, or for a case through a many-to-many's join rows, the branch's
+  case on the list itself when the branch offers it.
+  """
+  @spec paired_branch_description(String.t(), %{String.t() => term()}) :: String.t()
+  def paired_branch_description(description, branch_cases) do
+    with false <- Map.has_key?(branch_cases, description),
+         [type, path, operator] <- String.split(description, " ", parts: 3),
+         true <- path in @flattened_join_rows,
+         [relationship, _target] = String.split(path, "."),
+         paired = "#{type} #{relationship} #{list_operator(operator)}",
+         true <- Map.has_key?(branch_cases, paired) do
+      paired
+    else
+      _unpaired -> description
+    end
+  end
+
+  defp list_operator("PrimitiveOperator.isNull"), do: "MultiSelectOperator.isEmpty"
+  defp list_operator("PrimitiveOperator.isNotNull"), do: "MultiSelectOperator.isNotEmpty"
+  defp list_operator(operator), do: operator
+
+  @spec selected?([String.t()], String.t()) :: boolean()
+  def selected?(requested, description),
+    do: requested == [] or Enum.any?(requested, &String.contains?(description, &1))
+
+  @doc """
+  Whether a `--case` selection picks a branch case: through its own
+  description or the description of a master case paired with it.
+  """
+  @spec branch_selected?([String.t()], String.t(), [String.t()], %{String.t() => term()}) ::
+          boolean()
+  def branch_selected?(requested, description, master_descriptions, branch_cases) do
+    selected?(requested, description) or
+      Enum.any?(master_descriptions, fn master_description ->
+        selected?(requested, master_description) and
+          paired_branch_description(master_description, branch_cases) == description
+      end)
+  end
 
   @spec components(String.t()) :: [String.t()]
   def components(description) do

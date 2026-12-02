@@ -66,4 +66,51 @@ defmodule ChurchAdmin.Dev.Parity.QueryCaseTest do
       refute QueryCase.partition?(["a"], ["b"], ["a", "b", "c"])
     end
   end
+
+  describe "branch_selected?/4" do
+    @master_cases [
+      "Class adminUsers.user MultiSelectOperator._nin",
+      "Person name StringOperator.contains"
+    ]
+    @branch_cases %{
+      "Class adminUsers MultiSelectOperator._nin" => %{},
+      "Person name StringOperator.contains" => %{}
+    }
+
+    test "a branch case is selected by the master description it is paired with" do
+      assert QueryCase.branch_selected?(
+               ["Class adminUsers.user"],
+               "Class adminUsers MultiSelectOperator._nin",
+               @master_cases,
+               @branch_cases
+             )
+    end
+
+    test "a branch case is selected by its own description" do
+      assert QueryCase.branch_selected?(
+               ["Class adminUsers MultiSelectOperator"],
+               "Class adminUsers MultiSelectOperator._nin",
+               @master_cases,
+               @branch_cases
+             )
+    end
+
+    test "a branch case neither description of the pair matches is not selected" do
+      refute QueryCase.branch_selected?(
+               ["Person name"],
+               "Class adminUsers MultiSelectOperator._nin",
+               @master_cases,
+               @branch_cases
+             )
+    end
+
+    test "every case is selected when no case is requested" do
+      assert QueryCase.branch_selected?(
+               [],
+               "Class adminUsers MultiSelectOperator._nin",
+               @master_cases,
+               @branch_cases
+             )
+    end
+  end
 end
