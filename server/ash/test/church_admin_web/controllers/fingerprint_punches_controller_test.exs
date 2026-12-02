@@ -39,9 +39,8 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
   end
 
   defp cairo_wall_clock_now do
-    now = DateTime.utc_now()
-    %{date: date, time_of_day: time_of_day} = CairoWallClock.wall_clock_at(now)
-    %{now: now, date: date, time_of_day: time_of_day}
+    %{date: date, time_of_day: time_of_day} = CairoWallClock.wall_clock_at(DateTime.utc_now())
+    %{date: date, time_of_day: time_of_day}
   end
 
   defp yesterday_noon_in_cairo(cairo) do
@@ -66,6 +65,7 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
     yesterday_noon = yesterday_noon_in_cairo(cairo)
     %{meeting: meeting, service: service} = seed_scheduled_meeting!(yesterday_noon.schedule)
     mina = seed_member_with_employee_code!(service)
+    sent_from = DateTime.truncate(DateTime.utc_now(), :second)
 
     conn =
       post_batch(
@@ -76,9 +76,12 @@ defmodule ChurchAdminWeb.FingerprintPunchesControllerTest do
         @configured_secret
       )
 
+    answered_by = DateTime.utc_now()
+
     assert json_response(conn, 200) == %{@empty_report | "matchedAWindow" => 1}
     assert mina.person |> attendance_of() |> Enum.map(& &1.meeting_id) == [meeting.id]
-    assert abs(DateTime.diff(last_synced_at(), cairo.now, :second)) <= 5
+    assert DateTime.compare(last_synced_at(), sent_from) != :lt
+    assert DateTime.compare(last_synced_at(), answered_by) != :gt
   end
 
   test "answers 401 to a wrong or missing secret" do
