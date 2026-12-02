@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import { after, afterEach, before, describe, it, mock } from "node:test";
+import {
+  KhenEtfiCoreClient,
+  KhenEtfiReconcileRunConflict,
+} from "../../../src/khen_etfi/core/khen_etfi_core_client";
+import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../../support/fake_khen_etfi_core";
+
+const INTEGRATION_KEY = "the-integration-key";
+const RUN_ID = "0193b1c2-0000-7000-8000-000000000001";
+
+describe("KhenEtfiCoreClient answers", () => {
+  let core: FakeKhenEtfiCore;
+  let client: KhenEtfiCoreClient;
+
+  before(async () => {
+    core = await startFakeKhenEtfiCore();
+    client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: INTEGRATION_KEY });
+  });
+
+  after(() => core.close());
+
+  afterEach(() => {
+    core.received.length = 0;
+    core.answerWith(null);
+    mock.restoreAll();
+  });
+
+  it("says whether the Core applied a record, kept it waiting, or refused it", async () => {
+    mock.method(console, "error", () => undefined);
+    const record = { name: "service", updated_at: "2026-11-21T09:00:00.000Z" };
+
+    const first = await client.putRecord("cohorts", "svc:answers-1", record);
+    const repeated = await client.putRecord("cohorts", "svc:answers-1", record);
+    core.answerWith({ status: 202, body: { applied: false, state: "waiting_for_person" } });
+    const waiting = await client.putRecord("users", "auth-answers-1", record);
+    core.answerWith({ status: 422, body: { details: { fields: ["name"] } } });
+    const refused = await client.putRecord("cohorts", "svc:answers-2", record);
+
+    assert.deepEqual([first, repeated, waiting, refused], [
+      "applied",
+      "unchanged",
+      "waiting",
+      "refused",
+    ]);
+  });
+
+  it("says whether the Core added sacrament dates or kept them waiting", async () => {
+    const sacraments = [{ kind: "confession" as const, date: "2026-11-20" }];
+
+    const added = await client.putSacraments("answers-person-1", sacraments);
+    core.answerWith({ status: 200, body: { added: 0, waiting: false } });
+    const known = await client.putSacraments("answers-person-1", sacraments);
+    core.answerWith({ status: 202, body: { added: 0, waiting: true } });
+    const waiting = await client.putSacraments("answers-person-2", sacraments);
+
+    assert.deepEqual([added, known, waiting], ["applied", "unchanged", "waiting"]);
+  });
+
+  it("posts a reconcile page and reads back what the Core lacks", async () => {
+    await client.putRecord("people", "answers-held", { updated_at: "2026-11-21T09:00:00.000Z" });
+
+    const answer = await client.reconcile({
+      runId: RUN_ID,
+      kind: "person",
+      items: [
+        { ref: "answers-held", updatedAt: "2026-11-22T09:00:00.000Z" },
+        { ref: "answers-never-sent", updatedAt: "2026-11-21T09:00:00.000Z" },
+      ],
+      lastPage: true,
+      afterResend: false,
+    });
+
+    assert.deepEqual(core.reconcilePages().map((page) => page.body), [{
+      run_id: RUN_ID,
+      kind: "person",
+      items: [
+        { ref: "answers-held", updated_at: "2026-11-22T09:00:00.000Z" },
+        { ref: "answers-never-sent", updated_at: "2026-11-21T09:00:00.000Z" },
+      ],
+      last_page: true,
+    }]);
+    assert.equal(core.received[1].headers["x-integration-key"], INTEGRATION_KEY);
+    assert.deepEqual(answer, {
+      missing: ["answers-never-sent"],
+      stale: ["answers-held"],
+      extra: [],
+      done: true,
+    });
+  });
+
+  it("marks only the run's first page after a resend", async () => {
+    await client.reconcile({
+      runId: "0193b1c2-0000-7000-8000-000000000002",
+      kind: "cohort",
+      items: [],
+      lastPage: true,
+      afterResend: true,
+    });
+
+    assert.equal(core.reconcilePages()[0].body.after_resend, true);
+  });
+
+  it("throws a run conflict when the Core answers 409", async () => {
+    core.answerWith({ status: 409, body: { error: "conflict" } });
+
+    await assert.rejects(
+      client.reconcile({ runId: RUN_ID, kind: "user", items: [], lastPage: true, afterResend: false }),
+      KhenEtfiReconcileRunConflict,
+    );
+  });
+
+  it("throws when the Core fails a reconcile page", async () => {
+    core.answerWith({ status: 503 });
+
+    await assert.rejects(
+      client.reconcile({ runId: RUN_ID, kind: "user", items: [], lastPage: true, afterResend: false }),
+      (error: unknown) => error instanceof Error && !(error instanceof KhenEtfiReconcileRunConflict),
+    );
+  });
+
+  it("reads the Core's counts per kind", async () => {
+    core.answerWith({ status: 200, body: { people: 46, users: 10, cohorts: 11, assignments: 47 } });
+
+    assert.deepEqual(await client.counts(), { people: 46, users: 10, cohorts: 11, assignments: 47 });
+    assert.equal(core.received[0].method, "GET");
+    assert.equal(core.received[0].path, "/v1/integration/counts");
+  });
+});
