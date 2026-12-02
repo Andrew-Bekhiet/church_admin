@@ -6,7 +6,11 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 const TOO_MANY_REQUESTS = 429;
 const FIRST_SERVER_ERROR = 500;
 
-export type KhenEtfiCoreCollection = "people" | "cohorts";
+export type KhenEtfiCoreCollection =
+  | "people"
+  | "cohorts"
+  | "users"
+  | "assignments";
 
 export const KHEN_ETFI_CORE_COLLECTION_OF_KIND: Record<KhenEtfiSyncKind, KhenEtfiCoreCollection> = {
   person: "people",

@@ -1,4 +1,89 @@
-import { runSql, sqlText } from "./local_hasura";
+import { randomUUID } from "node:crypto";
+import {
+  PersonFixture,
+  runSql,
+  seedFamily,
+  seedPerson,
+  sqlText,
+} from "./local_hasura";
+
+export async function seedPersonInFamily(fixture: PersonFixture = {}): Promise<string> {
+  return seedPerson({ familyId: await seedFamily(), ...fixture });
+}
+
+export interface SeededUser {
+  uid: string;
+  authId: string | null;
+}
+
+export async function seedUserAccount({
+  approved = false,
+  authId = `auth-${randomUUID()}`,
+}: { approved?: boolean; authId?: string | null } = {}): Promise<SeededUser> {
+  const uid = randomUUID();
+
+  await runSql(
+    `insert into auth.users_data (uid, name, email, auth_id)
+     values ('${uid}', 'user ${uid}', '${uid}@test.local', ${authId === null ? "null" : sqlText(authId)});`,
+  );
+
+  if (approved) await grantPermission(uid, "approved");
+
+  return { uid, authId };
+}
+
+export async function seedMaintenanceBotUser(): Promise<SeededUser> {
+  await runSql(
+    `insert into auth.users_data (name, auth_id, user_type)
+     values ('maintenance bot', 'non-human:maintenance_bot', 'maintenance_bot')
+     on conflict do nothing;`,
+  );
+  const [[uid]] = await runSql(
+    "select uid from auth.users_data where user_type = 'maintenance_bot';",
+  );
+
+  return { uid, authId: "non-human:maintenance_bot" };
+}
+
+export async function grantPermission(uid: string, permission: string): Promise<void> {
+  await runSql(
+    `insert into auth.users_permissions (uid, permission) values ('${uid}', ${sqlText(permission)});`,
+  );
+}
+
+export async function revokePermission(uid: string, permission: string): Promise<void> {
+  await runSql(
+    `delete from auth.users_permissions where uid = '${uid}' and permission = ${sqlText(permission)};`,
+  );
+}
+
+export async function linkPersonToUser(personId: string, uid: string | null): Promise<void> {
+  await runSql(
+    `update public.persons set uid = ${uid === null ? "null" : `'${uid}'`} where id = '${personId}';`,
+  );
+}
+
+export async function rowsWhere(
+  qualifiedTable: string,
+  condition: string,
+): Promise<Record<string, unknown>[]> {
+  const rows = await runSql(
+    `select row_to_json(source_row)::text from ${qualifiedTable} as source_row where ${condition};`,
+  );
+
+  return rows.map(([rowJson]) => JSON.parse(rowJson));
+}
+
+export async function rowWhere(
+  qualifiedTable: string,
+  condition: string,
+): Promise<Record<string, unknown>> {
+  const [row] = await rowsWhere(qualifiedTable, condition);
+
+  if (!row) throw new Error(`No row in ${qualifiedTable} where ${condition}`);
+
+  return row;
+}
 
 export async function seedKhenEtfiSyncState(
   kind: string,

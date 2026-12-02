@@ -4,8 +4,12 @@ import {
   assertValidKhenEtfiRef,
   classCohortRef,
   groupCohortRef,
+  isValidKhenEtfiRef,
+  membershipRef,
   personRef,
+  servantAssignmentRef,
   serviceCohortRef,
+  userRef,
 } from "../../../src/khen_etfi/domain/khen_etfi_ref";
 
 const PERSON_ID = "6f1c2a4e-0b7d-4c1e-9a55-3d2f7e8b9c01";
@@ -23,6 +27,28 @@ describe("Khen Etfi refs", () => {
         classCohortRef(PERSON_ID),
       ],
       [`svc:${PERSON_ID}`, `grp:${PERSON_ID}`, `cls:${PERSON_ID}`],
+    );
+  });
+
+  it("is the Firebase uid for a user", () => {
+    assert.equal(userRef("k2Jd9sQx0aT1"), "k2Jd9sQx0aT1");
+  });
+
+  it("joins the cohort's ref and the person's id for a membership", () => {
+    assert.equal(
+      membershipRef(classCohortRef(PERSON_ID), PERSON_ID),
+      `m:cls:${PERSON_ID}:${PERSON_ID}`,
+    );
+  });
+
+  it("prefixes the permission id for a servant assignment", () => {
+    assert.equal(servantAssignmentRef(PERSON_ID), `s:${PERSON_ID}`);
+  });
+
+  it("tells a valid ref from an invalid one without throwing", () => {
+    assert.deepEqual(
+      [isValidKhenEtfiRef("k2Jd9sQx0aT1"), isValidKhenEtfiRef("has space")],
+      [true, false],
     );
   });
 
