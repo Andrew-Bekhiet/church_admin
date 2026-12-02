@@ -137,6 +137,29 @@ defmodule ChurchAdmin.Authz.Activity.ActivityPolicyTest do
     assert {:families, :f_area} in pointed_at(world, Visit, :read_all)
   end
 
+  test "the latest visit, father visit and edit of a soft-deleted service, class, group, street, store or person are hidden",
+       %{world: world} do
+    soft_deleted = [
+      {:services, :s1},
+      {:classes, :c_y1},
+      {:groups, :g1},
+      {:streets, :st1},
+      {:stores, :store1},
+      {:persons, :m1}
+    ]
+
+    for {_table, name} <- soft_deleted,
+        do: Ash.Seed.update!(world.records[name], %{deleted_at: Factory.deleted_at()})
+
+    for resource <- [LatestVisit, LatestEdit, LatestFatherVisit], hidden <- soft_deleted do
+      refute hidden in pointed_at(world, resource, :read_all),
+             "#{inspect(resource)} shows #{inspect(hidden)}"
+    end
+
+    visited = pointed_at(world, Visit, :read_all)
+    assert Enum.all?(soft_deleted, &(&1 in visited))
+  end
+
   test "an unapproved user's own user row is the only activity record it reads", %{world: world} do
     assert pointed_at(world, Edit, :unapproved) == MapSet.new([{:users, :unapproved}])
     assert pointed_at(world, Confession, :unapproved) == MapSet.new()
