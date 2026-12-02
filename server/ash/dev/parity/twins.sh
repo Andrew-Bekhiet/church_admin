@@ -4,9 +4,12 @@
 # same snapshot adopted and migrated by Ash. Both keep an untouched copy of
 # their database as the template church_admin_snapshot, from which the write
 # probe clones fresh databases. Before adoption, twin B's data manifest is
-# written to OUT_DIR/preservation-before.json for rule 1.
+# written to OUT_DIR/preservation-before.json for rule 1, and once both are up,
+# OUT_DIR/twins-identity names the snapshot, MASTER_REF and this checkout's
+# commit, as `twins.sh identity SNAPSHOT.dump` prints them.
 #
 #   dev/parity/twins.sh up SNAPSHOT.dump OUT_DIR
+#   dev/parity/twins.sh identity SNAPSHOT.dump
 #   dev/parity/twins.sh down
 #   dev/parity/twins.sh psql a|b [psql args]
 #
@@ -56,6 +59,12 @@ keep_snapshot_template() {
     --command "create database church_admin_snapshot template church_admin strategy file_copy" >/dev/null
 }
 
+twins_identity() {
+  echo "snapshot $(shasum -a 256 <"$1" | cut -d ' ' -f 1)"
+  echo "master $MASTER_REF"
+  echo "checkout $(git -C "$app_dir" rev-parse HEAD 2>/dev/null || echo unknown)"
+}
+
 ash() {
   (cd "$app_dir" && MIX_ENV=dev DB_HOST=127.0.0.1 DB_NAME=church_admin DB_USER=postgres \
     DB_PORT="$PARITY_TWIN_B_DB_PORT" DB_PASSWORD="$PARITY_DB_PASSWORD" "$@")
@@ -71,6 +80,7 @@ case "${1:-}" in
     mkdir -p "$3"
     chmod 700 "$3"
     out_dir="$(cd "$3" && pwd)"
+    rm -f "$out_dir/twins-identity"
     export_master_hasura
 
     twins_compose down --volumes --remove-orphans >/dev/null 2>&1 || true
@@ -88,7 +98,15 @@ case "${1:-}" in
     ash mix run --no-start dev/parity/preservation.exs manifest "$out_dir/preservation-before.json" >&2
     ash mix church_admin.adopt_hasura_database >&2
     keep_snapshot_template twin_b_postgres
+    twins_identity "$dump" >"$out_dir/twins-identity"
     echo "twins are up: Hasura http://localhost:$PARITY_TWIN_A_HASURA_PORT, twin B on port $PARITY_TWIN_B_DB_PORT" >&2
+    ;;
+  identity)
+    if [ "$#" -ne 2 ]; then
+      echo "usage: $0 identity SNAPSHOT.dump" >&2
+      exit 64
+    fi
+    twins_identity "$2"
     ;;
   down)
     twins_compose down --volumes --remove-orphans
@@ -107,7 +125,7 @@ case "${1:-}" in
     esac
     ;;
   *)
-    echo "usage: $0 up SNAPSHOT.dump OUT_DIR | down | psql a|b [psql args]" >&2
+    echo "usage: $0 up SNAPSHOT.dump OUT_DIR | identity SNAPSHOT.dump | down | psql a|b [psql args]" >&2
     exit 64
     ;;
 esac
