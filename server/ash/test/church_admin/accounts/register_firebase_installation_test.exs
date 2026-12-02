@@ -239,13 +239,13 @@ defmodule ChurchAdmin.Accounts.RegisterFirebaseInstallationTest do
     Ecto.Adapters.SQL.Sandbox.mode(ChurchAdmin.Repo, :manual)
     test_process = self()
 
-    spawn(fn ->
-      outcome = Accounts.register_firebase_installation(installation_id, actor: actor)
-      send(test_process, {:registered, outcome})
-    end)
-
     log =
       capture_log(fn ->
+        spawn(fn ->
+          outcome = Accounts.register_firebase_installation(installation_id, actor: actor)
+          send(test_process, {:registered, outcome})
+        end)
+
         assert_receive {:registered, {:error, error}}, 5_000
         assert codes(error) == ["push/installation-registration-failed"]
       end)
