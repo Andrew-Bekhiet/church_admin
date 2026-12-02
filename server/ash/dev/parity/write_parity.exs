@@ -1,7 +1,8 @@
 # Rule 4, write parity: every command of dev/parity/write_commands.exs, by
 # one actor per permission pattern, on a target in the actor's scope and one
 # outside it, each on fresh clones of both twins: master's Hasura on twin A
-# and the Ash action on twin B must accept or reject alike and leave the same
+# and this checkout's client mutation through the `/gql` phases on twin B
+# must accept or reject alike and leave the same
 # rows in every table (generated ids and timestamps normalised), edit history,
 # recorded_by and soft-delete columns included. Changes are read from capture
 # triggers installed in the clone template (church_admin_probe), never in the
@@ -19,7 +20,16 @@
 
 defmodule ChurchAdmin.Parity.WriteParity do
   alias ChurchAdmin.Authz.ActorLoader
-  alias ChurchAdmin.Dev.Parity.{Difference, Gate, ProbeGrants, WriteDelta}
+
+  alias ChurchAdmin.Dev.Parity.{
+    BranchCommand,
+    ClientMutations,
+    Difference,
+    Gate,
+    ProbeGrants,
+    WriteDelta
+  }
+
   alias ChurchAdmin.Parity.WriteCommands
 
   @flagged_roots %{
@@ -125,7 +135,8 @@ defmodule ChurchAdmin.Parity.WriteParity do
         b: twin_connection_options(Keyword.fetch!(opts, :twin_b_port))
       },
       documents:
-        master_documents(Keyword.fetch!(opts, :repo_root), Keyword.fetch!(opts, :master_ref))
+        master_documents(Keyword.fetch!(opts, :repo_root), Keyword.fetch!(opts, :master_ref)),
+      branch_documents: ClientMutations.from_checkout(Keyword.fetch!(opts, :repo_root))
     }
 
     commands =
@@ -520,7 +531,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
     probe_ctx = %{target: probe.target, uid: probe.uid}
 
     hasura_answer = run_hasura(ctx, probe, probe_ctx)
-    ash_outcome = run_ash(probe, probe_ctx)
+    ash_outcome = run_branch(ctx, probe, probe_ctx)
     window = {since, DateTime.add(DateTime.utc_now(), 1, :second)}
 
     hasura_delta = delta(ctx.twins.a, keys, columns, window)
@@ -660,26 +671,18 @@ defmodule ChurchAdmin.Parity.WriteParity do
       else: :rejected
   end
 
-  defp run_ash(probe, probe_ctx) do
-    actor = ActorLoader.load(probe.uid)
-    %{ash: run_action} = probe.command
+  defp run_branch(ctx, probe, probe_ctx) do
+    {_folder, operation} = document_key = probe.command.branch_document
+    document = Map.fetch!(ctx.branch_documents, document_key)
+    variables = probe.command.branch_variables.(probe_ctx)
 
-    case probe_ctx |> Map.put(:actor, actor) |> run_action.() do
-      {:error, error} -> ash_error_outcome(Ash.Error.to_error_class(error))
-      :ok -> {:accepted, ""}
-      {:ok, _result} -> {:accepted, ""}
-    end
+    {outcome, detail} =
+      BranchCommand.run(document, operation, variables, ActorLoader.load(probe.uid))
+
+    {outcome, first_line(detail)}
   rescue
     error -> {:harness_error, "raised " <> first_line(Exception.message(error))}
   end
-
-  defp ash_error_outcome(%Ash.Error.Forbidden{} = error),
-    do: {:forbidden, first_line(Exception.message(error))}
-
-  defp ash_error_outcome(%Ash.Error.Invalid{} = error),
-    do: {:rejected, first_line(Exception.message(error))}
-
-  defp ash_error_outcome(error), do: {:harness_error, first_line(Exception.message(error))}
 
   defp first_line(message),
     do: message |> String.split("\n", trim: true) |> Enum.take(3) |> Enum.join(" ")
@@ -740,96 +743,17 @@ defmodule ChurchAdmin.Parity.WriteParity do
   end
 
   defp master_documents(repo_root, master_ref) do
-    prefix = "client/lib/src/core/services/database/gql_definintions/"
-
-    listing =
-      git(repo_root, [
-        "ls-tree",
-        "-r",
-        "--name-only",
-        master_ref,
-        "client/lib"
-      ])
-
-    sources =
-      listing
-      |> String.split("\n", trim: true)
-      |> Enum.filter(&client_document?/1)
-      |> Map.new(fn path ->
-        {path, git(repo_root, ["show", "#{master_ref}:#{path}"])}
-      end)
-
-    fragments =
-      for {_path, text} <- sources, {name, body} <- definitions(text, "fragment"), into: %{} do
-        {name, body}
-      end
-
-    for {path, text} <- sources,
-        String.starts_with?(path, prefix),
-        {operation, body} <- definitions(text, "mutation"),
-        into: %{} do
-      folder = path |> String.replace_prefix(prefix, "") |> Path.dirname()
-      {{folder, operation}, Enum.join([body | used_fragments(body, fragments)], "\n")}
-    end
+    repo_root
+    |> git(["ls-tree", "-r", "--name-only", master_ref, "client/lib"])
+    |> String.split("\n", trim: true)
+    |> Enum.filter(&ClientMutations.client_document?/1)
+    |> Map.new(&{&1, git(repo_root, ["show", "#{master_ref}:#{&1}"])})
+    |> ClientMutations.from_sources()
   end
-
-  defp client_document?(path),
-    do:
-      (String.ends_with?(path, ".gql") or String.ends_with?(path, ".graphql")) and
-        not String.ends_with?(path, "schema.graphql")
 
   defp git(repo_root, args) do
     {output, 0} = System.cmd("git", ["-C", repo_root | args], env: %{"DB_PASSWORD" => nil})
     output
-  end
-
-  defp definitions(text, keyword) do
-    ~r/^#{keyword}\s+(\w+)/m
-    |> Regex.scan(text, return: :index, capture: :all)
-    |> Enum.map(fn [{start, _}, {name_start, name_length}] ->
-      {binary_part(text, name_start, name_length), balanced_block(text, start)}
-    end)
-  end
-
-  defp balanced_block(text, start) do
-    rest = binary_part(text, start, byte_size(text) - start)
-
-    {length, _depth, _parens} =
-      rest
-      |> String.graphemes()
-      |> Enum.reduce_while({0, 0, 0}, fn char, {length, depth, parens} ->
-        length = length + byte_size(char)
-
-        case {char, depth, parens} do
-          {"(", _, _} -> {:cont, {length, depth, parens + 1}}
-          {")", _, _} -> {:cont, {length, depth, parens - 1}}
-          {"{", _, _} -> {:cont, {length, depth + 1, parens}}
-          {"}", 1, 0} -> {:halt, {length, 0, 0}}
-          {"}", _, _} -> {:cont, {length, depth - 1, parens}}
-          _other -> {:cont, {length, depth, parens}}
-        end
-      end)
-
-    binary_part(rest, 0, length)
-  end
-
-  defp used_fragments(body, fragments) do
-    body
-    |> fragment_names(fragments, MapSet.new())
-    |> Enum.sort()
-    |> Enum.map(&Map.fetch!(fragments, &1))
-  end
-
-  defp fragment_names(body, fragments, found) do
-    ~r/\.\.\.\s*(\w+)/
-    |> Regex.scan(body, capture: :all_but_first)
-    |> List.flatten()
-    |> Enum.filter(&Map.has_key?(fragments, &1))
-    |> Enum.reduce(found, fn name, found ->
-      if MapSet.member?(found, name),
-        do: found,
-        else: fragment_names(Map.fetch!(fragments, name), fragments, MapSet.put(found, name))
-    end)
   end
 end
 

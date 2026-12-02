@@ -1,22 +1,16 @@
 # The commands dev/parity/write_parity.exs probes. Each pairs master's client
 # mutation (`document`: {folder under gql_definintions, operation name} and
-# the `variables` the master client sends) with the Ash action the branch's
-# client calls (`ash`), for one `target` kind: the probe runs it once on a
-# target the actor may edit and once on one it may not (`:none` runs once).
+# the `variables` the master client sends) with this checkout's client
+# mutation (`branch_document` and `branch_variables`), which runs through the
+# `/gql` phases as the actor (`ChurchAdmin.Dev.Parity.BranchCommand`), for one
+# `target` kind: the probe runs it once on a target the actor may edit and
+# once on one it may not (`:none` runs once).
 # A command naming a `grant` (a permission no seeded actor holds together
 # with edit rights) also probes every actor that can edit with the permission
 # added after the probe's reset (`ChurchAdmin.Dev.Parity.ProbeGrants`).
 # Inputs are fixed so both twins receive the same write.
 
 defmodule ChurchAdmin.Parity.WriteCommands do
-  alias ChurchAdmin.Activity.{Call, Confession, Kodas, Visit}
-  alias ChurchAdmin.Attendance.AttendanceRecord
-  alias ChurchAdmin.Catalog.Tag
-  alias ChurchAdmin.DataQuality.Override
-  alias ChurchAdmin.Organization.{Class, Group, Service}
-  alias ChurchAdmin.People.{Family, Person}
-  alias ChurchAdmin.Places.{Area, Store, Street}
-
   @name "parity probe"
   @day "2026-11-28"
   @moment "2026-11-28T18:30:00Z"
@@ -41,7 +35,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
               "services" => %{"data" => [%{"serviceId" => &1.target}]}
             }
           },
-        ash: &create(Person, &1, :create_person, %{name: @name, services: [&1.target]})
+        branch_document: {"persons", "createPerson"},
+        branch_variables: &%{"input" => %{"name" => @name, "services" => [&1.target]}}
       },
       %{
         name: "updatePerson",
@@ -67,14 +62,16 @@ defmodule ChurchAdmin.Parity.WriteCommands do
             "insertHistoryVisitHistoryOne" => false
           }
         end,
-        ash: &update(Person, &1, :update_person, %{name: @name})
+        branch_document: {"persons", "updatePerson"},
+        branch_variables: &%{"id" => &1.target, "input" => %{"name" => @name}}
       },
       %{
         name: "deletePerson",
         target: :person,
         document: {"persons", "deletePerson"},
         variables: &%{"personId" => &1.target},
-        ash: &destroy(Person, &1, :destroy)
+        branch_document: {"persons", "deletePerson"},
+        branch_variables: &%{"id" => &1.target}
       },
       %{
         name: "updatePersonSpiritData",
@@ -82,51 +79,49 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         document: {"persons", "updatePersonSpiritData"},
         variables:
           &%{"personId" => &1.target, "lastConfession" => @day, "lastKodas" => "2026-11-29"},
-        ash:
-          &update(Person, &1, :record_person_spiritual_days, %{
-            confession_day: Date.from_iso8601!(@day),
-            kodas_day: ~D[2026-11-29]
-          })
+        branch_document: {"persons", "recordPersonSpiritualDays"},
+        branch_variables:
+          &%{"id" => &1.target, "input" => %{"confessionDay" => @day, "kodasDay" => "2026-11-29"}}
       },
       %{
         name: "insertPersonLastCall",
         target: :person,
         document: {"history", "insertPersonLastCall"},
         variables: &%{"personId" => &1.target, "lastCall" => @moment},
-        ash: &create(Call, &1, :record_call, %{person_id: &1.target, time: moment()})
+        branch_document: {"history", "recordCall"},
+        branch_variables: &%{"input" => %{"personId" => &1.target, "time" => @moment}}
       },
       %{
         name: "insertPersonLastConfession",
         target: :person,
         document: {"history", "insertPersonLastConfession"},
         variables: &%{"personId" => &1.target, "lastConfession" => @day},
-        ash: &create(Confession, &1, :record_confession, %{person_id: &1.target, day: day()})
+        branch_document: {"history", "recordConfession"},
+        branch_variables: &%{"input" => %{"personId" => &1.target, "day" => @day}}
       },
       %{
         name: "recordKodas",
         target: :person,
         document: {"history", "recordKodas"},
         variables: &%{"personId" => &1.target, "day" => @day},
-        ash: &create(Kodas, &1, :record_kodas, %{person_id: &1.target, day: day()})
+        branch_document: {"history", "recordKodas"},
+        branch_variables: &%{"input" => %{"personId" => &1.target, "day" => @day}}
       },
       %{
         name: "deleteKodas",
         target: :kodas,
         document: {"history", "deleteKodas"},
         variables: &%{"id" => &1.target},
-        ash: &destroy(Kodas, &1, :delete_kodas)
+        branch_document: {"history", "deleteKodas"},
+        branch_variables: &%{"id" => &1.target}
       },
       %{
         name: "insertPersonLastVisit",
         target: :person,
         document: {"history", "insertPersonLastVisit"},
         variables: &%{"personId" => &1.target, "lastVisit" => @moment},
-        ash:
-          &create(Visit, &1, :record_visit, %{
-            subject: :persons,
-            record_id: &1.target,
-            time: moment()
-          })
+        branch_document: {"history", "recordVisit"},
+        branch_variables: &visit_input("PERSONS", &1.target)
       }
     ]
   end
@@ -153,7 +148,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
             "insertFatherVisitHistory" => false
           }
         end,
-        ash: &update(Family, &1, :update_family, %{name: @name})
+        branch_document: {"families", "updateFamily"},
+        branch_variables: &%{"id" => &1.target, "input" => %{"name" => @name}}
       },
       %{
         name: "deleteFamily",
@@ -161,20 +157,24 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         target: :family,
         document: {"families", "deleteFamily"},
         variables: &%{"familyId" => &1.target},
-        ash: &destroy(Family, &1, :destroy)
+        branch_document: {"families", "deleteFamily"},
+        branch_variables: &%{"id" => &1.target}
       },
       %{
         name: "insertFamilyLastVisit",
         target: :family,
         document: {"history", "insertFamilyLastVisit"},
         variables: &%{"familyId" => &1.target, "lastVisit" => @moment, "isFatherVisit" => true},
-        ash:
-          &create(Visit, &1, :record_visit, %{
-            subject: :families,
-            record_id: &1.target,
-            time: moment(),
-            is_father_visit: true
-          })
+        branch_document: {"history", "recordVisit"},
+        branch_variables:
+          &%{
+            "input" => %{
+              "subject" => "FAMILIES",
+              "recordId" => &1.target,
+              "time" => @moment,
+              "isFatherVisit" => true
+            }
+          }
       },
       %{
         name: "overrideDataCheck",
@@ -182,8 +182,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         target: :family,
         document: {"data_checks", "overrideDataCheck"},
         variables: &%{"familyId" => &1.target, "isComplete" => true},
-        ash:
-          &create(Override, &1, :override_data_check, %{family_id: &1.target, is_complete: true})
+        branch_document: {"data_checks", "overrideDataCheck"},
+        branch_variables: &%{"input" => %{"familyId" => &1.target, "isComplete" => true}}
       },
       %{
         name: "clearDataCheckOverride",
@@ -191,16 +191,17 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         target: :overridden_family,
         document: {"data_checks", "clearDataCheckOverride"},
         variables: &%{"familyId" => &1.target},
-        ash: &destroy(Override, &1, :clear_data_check_override)
+        branch_document: {"data_checks", "clearDataCheckOverride"},
+        branch_variables: &%{"id" => &1.target}
       }
     ]
   end
 
   defp organization_commands do
-    for {kind, resource, folder, entity, update_action} <- [
-          {:service, Service, "services", "Service", :update_service},
-          {:class, Class, "classes", "Class", :update_class},
-          {:group, Group, "groups", "Group", :update_group}
+    for {kind, folder, entity} <- [
+          {:service, "services", "Service"},
+          {:class, "classes", "Class"},
+          {:group, "groups", "Group"}
         ],
         command <- [:update, :delete] do
       id_variable = "#{String.downcase(entity)}Id"
@@ -212,7 +213,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
             target: kind,
             document: {folder, "update#{entity}"},
             variables: &%{id_variable => &1.target, "new#{entity}" => %{"name" => @name}},
-            ash: &update(resource, &1, update_action, %{name: @name})
+            branch_document: {folder, "update#{entity}"},
+            branch_variables: &%{"id" => &1.target, "input" => %{"name" => @name}}
           }
 
         :delete ->
@@ -222,7 +224,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
             target: kind,
             document: {folder, "delete#{entity}"},
             variables: &%{id_variable => &1.target},
-            ash: &destroy(resource, &1, :destroy)
+            branch_document: {folder, "delete#{entity}"},
+            branch_variables: &%{"id" => &1.target}
           }
       end
     end
@@ -236,7 +239,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         document: {"areas", "updateArea"},
         variables:
           &%{"areaId" => &1.target, "newArea" => %{"name" => @name}, "updateLastVisit" => false},
-        ash: &update(Area, &1, :update_area, %{name: @name})
+        branch_document: {"areas", "updateArea"},
+        branch_variables: &%{"id" => &1.target, "input" => %{"name" => @name}}
       },
       %{
         name: "deleteArea",
@@ -244,7 +248,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         target: :area,
         document: {"areas", "deleteArea"},
         variables: &%{"areaId" => &1.target},
-        ash: &destroy(Area, &1, :destroy)
+        branch_document: {"areas", "deleteArea"},
+        branch_variables: &%{"id" => &1.target}
       },
       %{
         name: "updateStreet",
@@ -260,7 +265,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
             "insertAreasStreets" => false,
             "deleteAreasStreets" => false
           },
-        ash: &update(Street, &1, :update_street, %{name: @name})
+        branch_document: {"streets", "updateStreet"},
+        branch_variables: &%{"id" => &1.target, "input" => %{"name" => @name}}
       },
       %{
         name: "deleteStreet",
@@ -268,19 +274,16 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         target: :street,
         document: {"streets", "deleteStreet"},
         variables: &%{"streetId" => &1.target},
-        ash: &destroy(Street, &1, :destroy)
+        branch_document: {"streets", "deleteStreet"},
+        branch_variables: &%{"id" => &1.target}
       },
       %{
         name: "insertStreetLastVisit",
         target: :street,
         document: {"history", "insertStreetLastVisit"},
         variables: &%{"streetId" => &1.target, "lastVisit" => @moment},
-        ash:
-          &create(Visit, &1, :record_visit, %{
-            subject: :streets,
-            record_id: &1.target,
-            time: moment()
-          })
+        branch_document: {"history", "recordVisit"},
+        branch_variables: &visit_input("STREETS", &1.target)
       },
       %{
         name: "updateStore",
@@ -294,7 +297,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
             "updateAddress" => false,
             "updateStore" => true
           },
-        ash: &update(Store, &1, :update_store, %{name: @name})
+        branch_document: {"stores", "updateStore"},
+        branch_variables: &%{"id" => &1.target, "input" => %{"name" => @name}}
       },
       %{
         name: "deleteStore",
@@ -302,7 +306,8 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         target: :store,
         document: {"stores", "deleteStore"},
         variables: &%{"storeId" => &1.target},
-        ash: &destroy(Store, &1, :destroy)
+        branch_document: {"stores", "deleteStore"},
+        branch_variables: &%{"id" => &1.target}
       }
     ]
   end
@@ -322,27 +327,32 @@ defmodule ChurchAdmin.Parity.WriteCommands do
               "asServant" => false
             }
           },
-        ash:
-          &create(AttendanceRecord, &1, :mark_attendance, %{
-            meeting_id: &1.target.meeting_id,
-            person_id: &1.target.person_id,
-            datetime: moment(),
-            as_servant: false
-          })
+        branch_document: {"meetings", "markAttendance"},
+        branch_variables:
+          &%{
+            "input" => %{
+              "meetingId" => &1.target.meeting_id,
+              "personId" => &1.target.person_id,
+              "datetime" => @moment,
+              "asServant" => false
+            }
+          }
       },
       %{
         name: "updateAttendanceTime",
         target: :attendance,
         document: {"meetings", "updateAttendanceTime"},
         variables: &%{"id" => &1.target, "datetime" => @moment},
-        ash: &update(AttendanceRecord, &1, :update_attendance_time, %{datetime: moment()})
+        branch_document: {"meetings", "updateAttendanceTime"},
+        branch_variables: &%{"id" => &1.target, "input" => %{"datetime" => @moment}}
       },
       %{
         name: "unmarkAttendance",
         target: :attendance,
         document: {"meetings", "unmarkAttendance"},
         variables: &%{"id" => &1.target},
-        ash: &destroy(AttendanceRecord, &1, :unmark_attendance)
+        branch_document: {"meetings", "unmarkAttendance"},
+        branch_variables: &%{"id" => &1.target}
       }
     ]
   end
@@ -354,42 +364,12 @@ defmodule ChurchAdmin.Parity.WriteCommands do
         target: :none,
         document: {"metadata/tags", "createTag"},
         variables: fn _ctx -> %{"object" => %{"name" => @name}} end,
-        ash: &create(Tag, &1, :create_tag, %{name: @name})
+        branch_document: {"metadata/tags", "createTag"},
+        branch_variables: fn _ctx -> %{"input" => %{"name" => @name}} end
       }
     ]
   end
 
-  defp day, do: Date.from_iso8601!(@day)
-  defp moment, do: @moment |> DateTime.from_iso8601() |> elem(1)
-
-  defp create(resource, ctx, action, params) do
-    resource
-    |> Ash.Changeset.for_create(action, params, actor: ctx.actor)
-    |> Ash.create()
-  end
-
-  defp update(resource, ctx, action, params) do
-    with {:ok, record} <- fetch(resource, ctx.target) do
-      record
-      |> Ash.Changeset.for_update(action, params, actor: ctx.actor)
-      |> Ash.update()
-    end
-  end
-
-  defp destroy(resource, ctx, action) do
-    with {:ok, record} <- fetch(resource, ctx.target) do
-      record
-      |> Ash.Changeset.for_destroy(action, %{}, actor: ctx.actor)
-      |> Ash.destroy()
-    end
-  end
-
-  # The branch's client names a record by id; the action's own policies decide
-  # whether the actor may change it, so the record is found without them.
-  defp fetch(resource, id) do
-    case Ash.get(resource, id, authorize?: false) do
-      {:ok, record} -> {:ok, record}
-      {:error, error} -> {:error, error}
-    end
-  end
+  defp visit_input(subject, record_id),
+    do: %{"input" => %{"subject" => subject, "recordId" => record_id, "time" => @moment}}
 end
