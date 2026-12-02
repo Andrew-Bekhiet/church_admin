@@ -30,6 +30,7 @@ void main() {
     late StreamController<List<PersonFingerprintId>> serverCodes;
     late FakeLoggingService logging;
     final offline = StateError('offline');
+    final offlineStack = StackTrace.current;
 
     PersonFingerprintIdsCubit cubitOfPerson() => PersonFingerprintIdsCubit(
       personId: personId,
@@ -92,23 +93,23 @@ void main() {
     );
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
-      'a failed load reports its error with the stack',
+      'a failed load sends its error and stack to logging',
       build: cubitOfPerson,
-      act: (_) => serverCodes.addError(offline, StackTrace.current),
+      act: (_) => serverCodes.addError(offline, offlineStack),
       verify: (_) => expect(
         logging.reportedExceptions.single,
         isA<LogRecord>()
             .having((r) => r.error, 'error', offline)
-            .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+            .having((r) => r.stackTrace, 'stackTrace', same(offlineStack)),
       ),
     );
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
-      'a load that fails while codes are shown is still reported',
+      'a load that fails while codes are shown still goes to logging',
       build: cubitOfPerson,
       act: (_) => serverCodes
         ..add([gateFingerprintId])
-        ..addError(offline, StackTrace.current),
+        ..addError(offline, offlineStack),
       verify: (_) => expect(
         logging.reportedExceptions.single,
         isA<LogRecord>().having((r) => r.error, 'error', offline),

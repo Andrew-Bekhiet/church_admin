@@ -142,7 +142,7 @@ void main() {
     );
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
-      'a write the server rejects reports its error with the stack',
+      'a write the server rejects sends its error and stack to logging',
       setUp: () => when(() => dao.remove(gateFingerprintId.id)).thenThrow(
         writeRejected,
       ),
@@ -159,7 +159,7 @@ void main() {
     );
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
-      'a code already linked to someone is not reported as an error',
+      'a code already linked to someone is not sent to logging',
       setUp: () =>
           when(
             () => dao.addEmployeeCode(

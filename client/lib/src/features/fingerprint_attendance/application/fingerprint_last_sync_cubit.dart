@@ -22,11 +22,11 @@ class FingerprintLastSyncCubit extends Cubit<FingerprintLastSyncState> {
                     ? const FingerprintLastSyncNever()
                     : FingerprintLastSyncKnown(lastSyncedAt),
               ),
-              onError: _logAndShowLoadError,
+              onError: _reportAndShowLoadError,
             );
   }
 
-  void _logAndShowLoadError(Object error, StackTrace stackTrace) {
+  void _reportAndShowLoadError(Object error, StackTrace stackTrace) {
     unawaited(
       _loggingService.exception(
         LogRecord(

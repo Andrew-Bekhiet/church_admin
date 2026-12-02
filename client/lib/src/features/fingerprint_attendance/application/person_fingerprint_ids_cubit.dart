@@ -26,7 +26,7 @@ class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
             ),
             _ => PersonFingerprintIdsLoaded(fingerprintIds: fingerprintIds),
           }),
-          onError: _logLoadErrorAndShowItUnlessFingerprintIdsAreShown,
+          onError: _reportLoadErrorAndShowItUnlessFingerprintIdsAreShown,
         );
   }
 
@@ -47,11 +47,11 @@ class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
         return FingerprintIdRemoved(fingerprintId.id);
       });
 
-  void _logLoadErrorAndShowItUnlessFingerprintIdsAreShown(
+  void _reportLoadErrorAndShowItUnlessFingerprintIdsAreShown(
     Object error,
     StackTrace stackTrace,
   ) {
-    _logError('streamOfPerson', error, stackTrace);
+    _reportError('streamOfPerson', error, stackTrace);
     if (state is PersonFingerprintIdsLoaded) return;
 
     emit(PersonFingerprintIdsFailedToLoad(error: error));
@@ -70,7 +70,7 @@ class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
     } on FingerprintEmployeeCodeAlreadyLinkedException catch (error) {
       finishedWrite = FingerprintIdsWriteFailed(error);
     } catch (error, stackTrace) {
-      _logError('write', error, stackTrace);
+      _reportError('write', error, stackTrace);
       finishedWrite = FingerprintIdsWriteFailed(error);
     }
 
@@ -79,7 +79,7 @@ class PersonFingerprintIdsCubit extends Cubit<PersonFingerprintIdsState> {
     _emitWriteIfLoaded(finishedWrite);
   }
 
-  void _logError(String eventName, Object error, StackTrace stackTrace) =>
+  void _reportError(String eventName, Object error, StackTrace stackTrace) =>
       unawaited(
         _loggingService.exception(
           LogRecord(

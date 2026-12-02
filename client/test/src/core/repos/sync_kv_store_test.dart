@@ -62,7 +62,7 @@ class FailingKvStore<T> extends RecordingKvStore<T> {
   FailingKvStore(super.name, {required this.failure});
 
   final Exception failure;
-  bool isFailing = true;
+  bool isFailing = false;
 
   @override
   Future<void> putAll(Map<String, T?> values) async {
@@ -267,6 +267,7 @@ void main() {
     });
 
     test('a write that keeps failing to persist is reported once', () async {
+      storage.isFailing = true;
       store.put('a', 1);
       await store.flush();
       store.put('b', 2);
@@ -281,6 +282,7 @@ void main() {
     });
 
     test('a failure after writes persist again is reported again', () async {
+      storage.isFailing = true;
       store.put('a', 1);
       await store.flush();
       storage.isFailing = false;

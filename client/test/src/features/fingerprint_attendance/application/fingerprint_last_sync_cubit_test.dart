@@ -16,6 +16,7 @@ void main() {
     late StreamController<DateTime?> serverLastSyncedAt;
     late FakeLoggingService logging;
     final offline = StateError('offline');
+    final offlineStack = StackTrace.current;
 
     FingerprintLastSyncCubit cubit() => FingerprintLastSyncCubit(
       fingerprintSyncStatus: dao,
@@ -63,14 +64,14 @@ void main() {
     );
 
     blocTest<FingerprintLastSyncCubit, FingerprintLastSyncState>(
-      'a failed sync status read reports its error with the stack',
+      'a failed sync status read sends its error and stack to logging',
       build: cubit,
-      act: (_) => serverLastSyncedAt.addError(offline, StackTrace.current),
+      act: (_) => serverLastSyncedAt.addError(offline, offlineStack),
       verify: (_) => expect(
         logging.reportedExceptions.single,
         isA<LogRecord>()
             .having((r) => r.error, 'error', offline)
-            .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+            .having((r) => r.stackTrace, 'stackTrace', same(offlineStack)),
       ),
     );
 

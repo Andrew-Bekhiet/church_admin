@@ -46,6 +46,7 @@ void main() {
   late _MockAuthStorage authStorage;
   late RecordingAnalyticsProvider analytics;
   late FakeLoggingService logging;
+  final unavailable = PlatformException(code: 'unavailable');
 
   setUp(() {
     analytics = RecordingAnalyticsProvider();
@@ -218,35 +219,33 @@ void main() {
     expect(cubit.state, isA<BiometricsAuthReady>());
   });
 
-  test('a failed biometric prompt reports its error with the stack', () async {
-    final unavailable = PlatformException(code: 'unavailable');
-    when(() => localAuthService.authenticate()).thenThrow(unavailable);
-    final cubit = createCubit();
-
-    await cubit.authenticateBiometrically();
-
-    expect(
+  blocTest<BiometricsAuthCubit, BiometricsAuthState>(
+    'a failed biometric prompt reports its error with the stack',
+    setUp: () =>
+        when(() => localAuthService.authenticate()).thenThrow(unavailable),
+    build: buildCubit,
+    act: (cubit) => cubit.authenticateBiometrically(),
+    verify: (_) => expect(
       logging.reportedExceptions.single,
       isA<LogRecord>()
           .having((r) => r.error, 'error', unavailable)
           .having((r) => r.stackTrace, 'stackTrace', isNotNull),
-    );
-  });
+    ),
+  );
 
-  test('a failed password check reports its error with the stack', () async {
-    final unavailable = PlatformException(code: 'unavailable');
-    when(() => authStorage.getPasswordHash()).thenThrow(unavailable);
-    final cubit = createCubit();
-
-    await cubit.submitPassword('correct');
-
-    expect(
+  blocTest<BiometricsAuthCubit, BiometricsAuthState>(
+    'a failed password check reports its error with the stack',
+    setUp: () =>
+        when(() => authStorage.getPasswordHash()).thenThrow(unavailable),
+    build: buildCubit,
+    act: (cubit) => cubit.submitPassword('correct'),
+    verify: (_) => expect(
       logging.reportedExceptions.single,
       isA<LogRecord>()
           .having((r) => r.error, 'error', unavailable)
           .having((r) => r.stackTrace, 'stackTrace', isNotNull),
-    );
-  });
+    ),
+  );
 
   test('a missing signed-in email shows a retryable error', () async {
     when(() => authRepository.currentUserEmail).thenReturn(null);

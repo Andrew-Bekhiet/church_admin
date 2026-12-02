@@ -6,24 +6,23 @@ import '../../../../fakes/fake_logging_service.dart';
 
 void main() {
   late FakeLoggingService logging;
-  final corrupted = Exception('corrupted database file');
 
-  setUp(() {
-    logging = FakeLoggingService();
-    globalProviderContainer = ProviderContainer(
-      overrides: [
-        loggingServiceProvider.overrideWithValue(logging),
-        sembastProvider.overrideWith((ref, database) => throw corrupted),
-      ],
-      retry: (_, _) => null,
-    );
-  });
+  setUp(() => logging = FakeLoggingService());
 
   tearDown(resetGlobalProviderContainer);
 
   test(
     'a local database that fails to open is reported with the stack',
     () async {
+      final corrupted = Exception('corrupted database file');
+      globalProviderContainer = ProviderContainer(
+        overrides: [
+          loggingServiceProvider.overrideWithValue(logging),
+          sembastProvider.overrideWith((ref, database) => throw corrupted),
+        ],
+        retry: (_, _) => null,
+      );
+
       await const SembastInit().initialize();
 
       expect(

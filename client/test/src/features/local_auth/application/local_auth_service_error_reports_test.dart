@@ -72,6 +72,19 @@ void main() {
     );
   });
 
+  test('a biometric failure other than a dismissal is reported', () async {
+    const noHardware = LocalAuthException(
+      code: LocalAuthExceptionCode.noBiometricHardware,
+    );
+
+    await unlockFailingWith(noHardware);
+
+    expect(
+      logging.reportedExceptions.single,
+      isA<LogRecord>().having((r) => r.error, 'error', noHardware),
+    );
+  });
+
   for (final dismissal in [
     LocalAuthExceptionCode.userCanceled,
     LocalAuthExceptionCode.systemCanceled,
