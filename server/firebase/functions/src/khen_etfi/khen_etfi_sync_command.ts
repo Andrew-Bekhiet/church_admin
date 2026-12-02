@@ -118,11 +118,14 @@ async function reconcileAndPrintReport(core: KhenEtfiCoreClient): Promise<number
 
   console.log(
     `  ${"sacraments".padEnd(10)} of the last 30 days: applied ${sacramentDates.applied},` +
-    ` not applied ${sacramentDates.not_applied}, failed ${sacramentDates.failed}`,
+    ` not applied ${sacramentDates.not_applied}, refused ${sacramentDates.refused},` +
+    ` failed ${sacramentDates.failed}`,
   );
   printCounts(await countsSideBySide(core));
 
-  return differencesLeft ? EXIT_NOT_IN_SYNC : EXIT_OK;
+  const sacramentDatesNotResent = sacramentDates.failed + sacramentDates.refused > 0;
+
+  return differencesLeft || sacramentDatesNotResent ? EXIT_NOT_IN_SYNC : EXIT_OK;
 }
 
 function printOutcomes(outcomes: KhenEtfiOutcomeTally): void {
