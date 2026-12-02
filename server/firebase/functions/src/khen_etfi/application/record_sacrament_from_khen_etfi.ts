@@ -69,5 +69,5 @@ export async function recordSacramentFromKhenEtfi(
     },
   });
 
-  return recorded === "recorded" ? "applied" : "already_applied";
+  return recorded === "recorded" ? "applied" : "already_recorded";
 }

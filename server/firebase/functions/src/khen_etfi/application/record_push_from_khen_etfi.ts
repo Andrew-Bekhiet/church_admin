@@ -7,9 +7,7 @@ export async function recordPushFromKhenEtfi(
 ): Promise<CoreEventOutcome> {
   if (!pushRequested.safeParse(event.data).success) return "malformed";
 
-  const recorded = await recordCoreEventWithChangesUnlessRecorded(event, null, {
+  return recordCoreEventWithChangesUnlessRecorded(event, null, {
     operationName: "recordKhenEtfiPush",
   });
-
-  return recorded === "recorded" ? "applied" : "already_applied";
 }

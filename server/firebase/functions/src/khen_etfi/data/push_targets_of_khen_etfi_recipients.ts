@@ -5,8 +5,9 @@ import { KhenEtfiPush } from "../domain/khen_etfi_push";
 export async function pushTargetsOfKhenEtfiRecipients(
   recipients: KhenEtfiPush["recipients"],
 ): Promise<PushTarget[]> {
+  const recipientAuthIds = recipients.uids ?? [];
   const recipientConditions = [
-    { authId: { _in: recipients.uids ?? [] } },
+    { authId: { _in: recipientAuthIds } },
     ...(recipients.permission === undefined
       ? []
       : [{ permissions: { permission: { _eq: recipients.permission } } }]),

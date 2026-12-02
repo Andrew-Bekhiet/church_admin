@@ -45,7 +45,7 @@ export async function applyPersonUpdateFromKhenEtfi(
     asUser: await approverUidOrKhenEtfiBotUid(approvedBy),
   });
 
-  return recorded === "recorded" ? "applied" : "already_applied";
+  return recorded === "recorded" ? "applied" : "already_recorded";
 }
 
 async function approverUidOrKhenEtfiBotUid(approvedBy: string | null | undefined): Promise<string> {
