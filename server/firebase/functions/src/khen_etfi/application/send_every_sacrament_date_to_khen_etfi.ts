@@ -1,5 +1,5 @@
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
-import { khenEtfiAccountUid } from "../data/khen_etfi_account";
+import { khenEtfiBotUid } from "../data/khen_etfi_bot";
 import { sacramentDatesOfEveryPersonExceptRecordedBy } from "../data/khen_etfi_source_records";
 import { KhenEtfiSacramentDate } from "../domain/khen_etfi_sacrament";
 import {
@@ -10,7 +10,7 @@ import {
 import { sendSacramentDatesToKhenEtfi } from "./send_sacrament_dates_to_khen_etfi";
 
 export async function sacramentDatesToSendToKhenEtfi(): Promise<Map<string, KhenEtfiSacramentDate[]>> {
-  return sacramentDatesOfEveryPersonExceptRecordedBy(await khenEtfiAccountUid());
+  return sacramentDatesOfEveryPersonExceptRecordedBy(await khenEtfiBotUid());
 }
 
 export async function sendEverySacramentDateToKhenEtfi({
