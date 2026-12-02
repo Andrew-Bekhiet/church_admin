@@ -3,7 +3,10 @@ defmodule ChurchAdmin.Activity.LatestConfession do
     domain: ChurchAdmin.Activity,
     data_layer: AshPostgres.DataLayer,
     extensions: [AshGraphql.Resource],
-    fragments: [ChurchAdmin.Authz.Fragments.PersonChild]
+    fragments: [
+      ChurchAdmin.Authz.Fragments.PersonChild,
+      ChurchAdmin.Authz.Fragments.PersonNotSoftDeleted
+    ]
 
   alias ChurchAdmin.Accounts.User
   alias ChurchAdmin.Authz.Checks.System
