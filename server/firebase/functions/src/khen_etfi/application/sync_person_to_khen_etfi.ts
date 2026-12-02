@@ -10,7 +10,7 @@ import {
   deletedPersonFieldsOf,
 } from "../domain/khen_etfi_person_source_rows";
 import { personRef } from "../domain/khen_etfi_ref";
-import { sendCurrentRecordToKhenEtfi } from "./send_current_record_to_khen_etfi";
+import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
 
 export async function syncPersonToKhenEtfi({
   personId,
@@ -23,7 +23,7 @@ export async function syncPersonToKhenEtfi({
   core: KhenEtfiCoreClient;
   rowIfGone?: PersonSourceRow;
 }): Promise<void> {
-  await sendCurrentRecordToKhenEtfi({
+  await recordAndSendCurrentRecordToKhenEtfi({
     kind: "person",
     collection: "people",
     ref: personRef(personId),

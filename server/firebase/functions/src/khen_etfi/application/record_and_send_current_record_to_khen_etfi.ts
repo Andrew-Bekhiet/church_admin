@@ -6,7 +6,7 @@ import {
 import { recordCurrentPayloadAndGetUpdatedAt } from "../data/khen_etfi_sync_state";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 
-export async function sendCurrentRecordToKhenEtfi<Payload extends object>({
+export async function recordAndSendCurrentRecordToKhenEtfi<Payload extends object>({
   kind,
   collection,
   ref,

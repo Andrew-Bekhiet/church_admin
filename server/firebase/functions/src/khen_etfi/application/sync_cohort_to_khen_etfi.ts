@@ -23,7 +23,7 @@ import {
   groupCohortRef,
   serviceCohortRef,
 } from "../domain/khen_etfi_ref";
-import { sendCurrentRecordToKhenEtfi } from "./send_current_record_to_khen_etfi";
+import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
 
 export interface CohortSyncRequest {
   id: string;
@@ -45,7 +45,7 @@ function cohortSyncFor({
   return async (
     { id, eventTime, core, rowIfGone }: CohortSyncRequest,
   ): Promise<void> => {
-    await sendCurrentRecordToKhenEtfi({
+    await recordAndSendCurrentRecordToKhenEtfi({
       kind: "cohort",
       collection: "cohorts",
       ref: refOf(id),
