@@ -15,7 +15,8 @@ defmodule ChurchAdmin.Attendance.FingerprintSync.PresenceRecords do
   alias ChurchAdmin.Attendance.{AttendanceRecord, AutoPresenceCandidate}
   alias ChurchAdmin.Attendance.FingerprintSync.CairoWallClock
   alias ChurchAdmin.Authz.Actor
-  alias ChurchAdmin.Repo
+
+  @written_resources [Kodas, AttendanceRecord]
 
   @type presence :: %{person_id: String.t(), at: DateTime.t()}
   @type window_matches :: %{
@@ -150,7 +151,7 @@ defmodule ChurchAdmin.Attendance.FingerprintSync.PresenceRecords do
   end
 
   defp write_in_one_transaction(fingerprint_bot_uid, attendance_groups, communions) do
-    Repo.transaction(fn ->
+    Ash.DataLayer.transaction(@written_resources, fn ->
       recorded_by_bot = &Map.put(&1, :recorded_by, fingerprint_bot_uid)
 
       with :ok <-
@@ -172,7 +173,7 @@ defmodule ChurchAdmin.Attendance.FingerprintSync.PresenceRecords do
              end) do
         :ok
       else
-        {:error, error} -> Repo.rollback(error)
+        {:error, error} -> Ash.DataLayer.rollback(@written_resources, error)
       end
     end)
   end
