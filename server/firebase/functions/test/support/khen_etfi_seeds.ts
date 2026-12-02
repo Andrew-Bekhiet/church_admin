@@ -201,3 +201,18 @@ export async function reassignServantAssignment(
     `update auth.users_admin_on set ${assignments} where permission_id = '${permissionId}';`,
   );
 }
+
+export async function recordSacramentDay(
+  qualifiedTable: "history.confession_history" | "history.kodas_history",
+  personId: string,
+  day: string,
+  recordedBy: string,
+): Promise<string> {
+  const [[rowId]] = await runSql(
+    `insert into history.attendance_days (day) values ('${day}') on conflict do nothing;
+     insert into ${qualifiedTable} (day_id, person_id, recorded_by)
+     values ('${day}', '${personId}', '${recordedBy}') returning id;`,
+  );
+
+  return rowId;
+}
