@@ -13,9 +13,9 @@ import {
   refreshKhenEtfiRecordsOf,
 } from "./refresh_khen_etfi_records";
 import {
-  sacramentDatesToSendToKhenEtfi,
-  sendEverySacramentDateToKhenEtfi,
-} from "./send_every_sacrament_date_to_khen_etfi";
+  sacramentDatesNotRecordedByKhenEtfi,
+  sendEverySacramentDateNotRecordedByKhenEtfi,
+} from "./send_sacrament_dates_not_recorded_by_khen_etfi";
 
 export type KhenEtfiCountsSideBySide = Record<KhenEtfiSyncKind, { ours: number; core: number }>;
 
@@ -50,7 +50,7 @@ export async function runKhenEtfiFirstSync({
     });
   }
 
-  await sendEverySacramentDateToKhenEtfi({ core, tally: outcomes, concurrency });
+  await sendEverySacramentDateNotRecordedByKhenEtfi({ core, tally: outcomes, concurrency });
 
   return { outcomes, counts: await countsSideBySide(core) };
 }
@@ -68,7 +68,7 @@ export async function planKhenEtfiFirstSync(
 
   steps.push({
     name: SACRAMENT_DATES_STEP,
-    records: (await sacramentDatesToSendToKhenEtfi()).size,
+    records: (await sacramentDatesNotRecordedByKhenEtfi()).size,
   });
 
   return { steps, counts: await countsSideBySide(core) };

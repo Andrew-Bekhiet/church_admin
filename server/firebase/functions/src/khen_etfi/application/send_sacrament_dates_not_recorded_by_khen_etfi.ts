@@ -9,11 +9,11 @@ import {
 } from "./refresh_khen_etfi_records";
 import { sendSacramentDatesToKhenEtfi } from "./send_sacrament_dates_to_khen_etfi";
 
-export async function sacramentDatesToSendToKhenEtfi(): Promise<Map<string, KhenEtfiSacramentDate[]>> {
+export async function sacramentDatesNotRecordedByKhenEtfi(): Promise<Map<string, KhenEtfiSacramentDate[]>> {
   return sacramentDatesOfEveryPersonExceptRecordedBy(await khenEtfiBotUid());
 }
 
-export async function sendEverySacramentDateToKhenEtfi({
+export async function sendEverySacramentDateNotRecordedByKhenEtfi({
   core,
   tally,
   concurrency,
@@ -22,7 +22,7 @@ export async function sendEverySacramentDateToKhenEtfi({
   tally: KhenEtfiOutcomeTally;
   concurrency: number;
 }): Promise<void> {
-  const datesByPerson = [...(await sacramentDatesToSendToKhenEtfi()).entries()];
+  const datesByPerson = [...(await sacramentDatesNotRecordedByKhenEtfi()).entries()];
 
   await forEachConcurrently(datesByPerson, concurrency, async ([personId, sacraments]) => {
     const outcomes = await outcomeOrLoggedFailure(
