@@ -18,7 +18,10 @@ if [ "$#" -lt 2 ]; then
   exit 64
 fi
 rule="$1"
-out_dir="$(cd "$2" && pwd)"
+out_dir="$(cd "$2" 2>/dev/null && pwd)" || {
+  echo "OUT_DIR $2 is not a directory" >&2
+  exit 64
+}
 shift 2
 
 hasura_url="http://localhost:$PARITY_TWIN_A_HASURA_PORT/v1/graphql"
