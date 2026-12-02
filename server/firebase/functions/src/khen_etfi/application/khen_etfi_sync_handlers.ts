@@ -13,7 +13,7 @@ import {
   syncClassMembershipsOfClassesEvent,
   syncClassMembershipsOfPersonsEvent,
   syncMembershipsOfPersonsGroupsEvent,
-  syncMembershipsOfPersonsServicesEvent,
+  syncServiceAndClassMembershipsOfPersonsServicesEvent,
 } from "./sync_memberships_of_events";
 import { syncPersonsAffectedByContactsEvent } from "./sync_persons_affected_by_contacts_event";
 import { syncPersonsAffectedByPersonsEvent } from "./sync_persons_affected_by_persons_event";
@@ -48,7 +48,7 @@ export const khenEtfiSyncHandlersBySourceTable: ReadonlyMap<
     "public.classes",
     [syncClassCohortOfEvent, syncClassMembershipsOfClassesEvent],
   ],
-  ["public.persons_services", [syncMembershipsOfPersonsServicesEvent]],
+  ["public.persons_services", [syncServiceAndClassMembershipsOfPersonsServicesEvent]],
   ["public.persons_groups", [syncMembershipsOfPersonsGroupsEvent]],
   ["auth.users_data", [syncUsersOfUsersDataEvent]],
   ["auth.users_permissions", [syncUserOfApprovalEvent]],
