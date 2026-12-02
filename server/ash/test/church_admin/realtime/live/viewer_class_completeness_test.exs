@@ -16,6 +16,19 @@ defmodule ChurchAdmin.Realtime.Live.ViewerClassCompletenessTest do
 
   @registered_never_since_they_mint_links ~w(photoDownloadUrl appDownloadLink)
 
+  @selected_by_released_clients_only %{
+    "userDeviceTokens" => """
+    query userDeviceTokens($id: ID!) {
+      user(id: $id) {
+        uid
+        deviceTokens {
+          token
+        }
+      }
+    }
+    """
+  }
+
   defp reader!(permissions, service) do
     user = Factory.user!()
     Factory.permissions!(user, permissions)
@@ -78,6 +91,10 @@ defmodule ChurchAdmin.Realtime.Live.ViewerClassCompletenessTest do
     }
   end
 
+  defp documents, do: Map.merge(ClientDocuments.queries(), @selected_by_released_clients_only)
+
+  defp variable_sets("userDeviceTokens", ids), do: [%{"id" => ids["user"]}]
+
   defp variable_sets("user", ids) do
     [%{"id" => ids["user"], "fullData" => false}, %{"id" => ids["user"], "fullData" => true}]
   end
@@ -117,7 +134,7 @@ defmodule ChurchAdmin.Realtime.Live.ViewerClassCompletenessTest do
   end
 
   defp fields_that_differ(first, second, ids) do
-    for {operation, text} <- ClientDocuments.queries(),
+    for {operation, text} <- documents(),
         operation not in @registered_never_since_they_mint_links,
         variables <- variable_sets(operation, ids),
         field <-
@@ -203,7 +220,7 @@ defmodule ChurchAdmin.Realtime.Live.ViewerClassCompletenessTest do
     test "a client document whose results differ is keyed per viewer" do
       {first, second, ids} = world(@read_only_reader, 1)
 
-      for {operation, text} <- ClientDocuments.queries(),
+      for {operation, text} <- documents(),
           operation not in @registered_never_since_they_mint_links,
           variables <- variable_sets(operation, ids),
           results_of(text, operation, variables, first) !=
