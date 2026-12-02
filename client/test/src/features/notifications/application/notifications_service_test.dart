@@ -18,6 +18,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/fake_signed_in_auth_repository.dart';
+import '../../../fakes/mock_firebase_installations_dao.dart';
 import '../../../fakes/recording_analytics_provider.dart';
 import 'notifications_service_test.mocks.dart';
 
@@ -30,7 +31,6 @@ import 'notifications_service_test.mocks.dart';
   MockSpec<FlutterLocalNotificationsPlugin>(),
   MockSpec<AuthBloc>(),
   MockSpec<DatabaseService>(),
-  MockSpec<FirebaseInstallationsDAO>(),
   MockSpec<InitializationService>(),
   MockSpec<NotificationsStorage>(),
   MockSpec<NotificationsSettingsStorage>(),
