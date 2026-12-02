@@ -481,6 +481,7 @@ defmodule ChurchAdmin.Parity.WriteParity do
 
     hasura_delta = delta(ctx.twins.a, keys, columns, window)
     ash_delta = delta(ctx.twins.b, keys, columns, window)
+    hasura_outcome = accepted_if_written(hasura_outcome, hasura_delta)
 
     row_differences =
       for difference <- WriteDelta.compare(hasura_delta, ash_delta) do
@@ -504,6 +505,13 @@ defmodule ChurchAdmin.Parity.WriteParity do
       differences: outcome_differences(probe, hasura_outcome, ash_outcome) ++ row_differences
     }
   end
+
+  # Master's soft-delete triggers turn a by-pk delete into an update and cancel
+  # the delete, so Hasura answers null for a row it did soft-delete.
+  defp accepted_if_written({:ignored, _detail}, [_change | _]),
+    do: {:accepted, "answered null after writing rows"}
+
+  defp accepted_if_written(outcome, _delta), do: outcome
 
   defp outcome_differences(_probe, {:harness_error, _}, _ash), do: []
   defp outcome_differences(_probe, _hasura, {:harness_error, _}), do: []
