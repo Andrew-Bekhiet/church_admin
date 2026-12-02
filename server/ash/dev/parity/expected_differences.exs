@@ -509,6 +509,7 @@
   %{
     rule: "query",
     kind: "rows_differ",
+    subject: "* MultiSelectOperator._nin*",
     key: "*; negated inside a to-many relationship*",
     reason:
       "User decision (class N, fixer2 decision 7): noneOf and doesNotContain through a to-many relationship mean no related row matches, so a parent with no related row matches; master's _nin/_nilike inside the relationship meant some related row is another one, which also keeps a parent that has the excluded row next to another (PARITY_RESULTS 2026-12-03, fixer5 item 1: User permissions.permission noneOf).",
@@ -517,6 +518,7 @@
   %{
     rule: "query",
     kind: "rows_differ",
+    subject: ["* MultiSelectOperator._nin*", "* StringOperator.doesNotContain*"],
     key: "*; negated inside to-one relationships*",
     reason:
       "User decision (class N, to-one half; class C; fixer4 decision 3): noneOf and doesNotContain through to-one relationships are NOT EXISTS of the match, so a parent whose related row is missing or unreadable matches; master's _nin/_nilike inside the relationship required the row.",
