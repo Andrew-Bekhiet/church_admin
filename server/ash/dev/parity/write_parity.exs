@@ -14,7 +14,8 @@
 #     --master-ref REF --repo-root DIR [--command NAME]... [--uid UID]...
 #
 # Only a run without --command and --uid fails on stale expected differences.
-# Exits 0, 1 or 2 (see ChurchAdmin.Dev.Parity.Gate).
+# Exits 0, 1 or 2 (see ChurchAdmin.Dev.Parity.Gate), or 64 before probing when
+# a --command or --uid matches nothing.
 
 defmodule ChurchAdmin.Parity.WriteParity do
   alias ChurchAdmin.Authz.ActorLoader
@@ -31,6 +32,8 @@ defmodule ChurchAdmin.Parity.WriteParity do
     street: "streets",
     store: "stores"
   }
+
+  @usage_exit_code 64
 
   @capture_sql [
     "create schema parity_capture",
@@ -86,6 +89,32 @@ defmodule ChurchAdmin.Parity.WriteParity do
     requested_commands = Keyword.get_values(opts, :command)
     requested_uids = Keyword.get_values(opts, :uid)
 
+    case unmatched_selectors(requested_commands, requested_uids) do
+      [] ->
+        probe_and_judge(opts, requested_commands, requested_uids)
+
+      unmatched ->
+        IO.puts(:stderr, "no command or user matches #{Enum.join(unmatched, ", ")}")
+        @usage_exit_code
+    end
+  end
+
+  defp unmatched_selectors(requested_commands, requested_uids) do
+    known_commands = Enum.map(WriteCommands.commands(), & &1.name)
+
+    %{rows: rows} =
+      ChurchAdmin.Repo.query!(
+        "select uid::text from auth.users_data where uid::text = any($1)",
+        [requested_uids]
+      )
+
+    known_uids = List.flatten(rows)
+
+    for(command <- requested_commands, command not in known_commands, do: "--command #{command}") ++
+      for uid <- requested_uids, uid not in known_uids, do: "--uid #{uid}"
+  end
+
+  defp probe_and_judge(opts, requested_commands, requested_uids) do
     ctx = %{
       hasura: %{
         url: Keyword.fetch!(opts, :hasura_url),
