@@ -74,7 +74,7 @@ void main() {
       expect(DateUtils.dateOnly(todaysRecord.datetime), today);
       expect(todaysRecord.datetime.isAfter(DateTime.now()), isFalse);
 
-      step('persons and servants meeting: approved servants of the service');
+      step('persons and servants meeting: every servant of the service');
       expect(robot.canSwitchAudience, isTrue);
       await robot.showServants();
       expect(
@@ -82,7 +82,7 @@ void main() {
           meetingId: seed.bothAudiencesMeetingId,
           view: servants,
         ),
-        {seed.secondaryServantId, seed.user.personId},
+        seed.secondaryServiceServantIds,
       );
       await robot.markPresent(seed.secondaryServantId, asServant: true);
       expect(
@@ -116,7 +116,7 @@ void main() {
           meetingId: seed.servantsOnlyMeetingId,
           view: servants,
         ),
-        {seed.secondaryServantId, seed.user.personId},
+        seed.secondaryServiceServantIds,
       );
       expect(robot.canSwitchAudience, isFalse);
       await robot.markPresent(seed.user.personId, asServant: true);
