@@ -60,7 +60,7 @@ class _ViewPersonState extends State<ViewPerson> {
       appBarActionsBuilder: (context, person, baseActions) => [
         if (AuthBloc.I.currentUserData?.canManageFingerprintIdsOf(person) ??
             false)
-          PersonOverflowMenu(person: person),
+          PersonFingerprintIdsButton(person: person),
         ...baseActions,
       ],
       notFoundBuilder: (context) => Center(

@@ -112,7 +112,7 @@ void main() {
   }
 
   testWidgets(
-    'a fingerprint manager who can edit the person finds fingerprint attendance in the menu',
+    'tapping the fingerprint button opens the fingerprint numbers of the person',
     (tester) async {
       await pumpPersonViewedBy(
         tester,
@@ -123,43 +123,7 @@ void main() {
         },
         fingerprintIds: const [],
       );
-
-      await tester.tap(find.byKey(PersonOverflowMenuKeys.self));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byKey(
-          PersonOverflowMenuKeys.itemFor(
-            PersonOverflowAction.manageFingerprintIds,
-          ),
-        ),
-        findsOneWidget,
-      );
-    },
-  );
-
-  testWidgets(
-    'choosing fingerprint attendance opens the fingerprint numbers of the person',
-    (tester) async {
-      await pumpPersonViewedBy(
-        tester,
-        person: editablePerson,
-        viewerPermissions: {
-          UserPermission.approved,
-          UserPermission.manageFingerprintIds,
-        },
-        fingerprintIds: const [],
-      );
-      await tester.tap(find.byKey(PersonOverflowMenuKeys.self));
-      await tester.pumpAndSettle();
-
-      await tester.tap(
-        find.byKey(
-          PersonOverflowMenuKeys.itemFor(
-            PersonOverflowAction.manageFingerprintIds,
-          ),
-        ),
-      );
+      await tester.tap(find.byKey(PersonFingerprintIdsButtonKeys.self));
       await tester.pumpAndSettle();
 
       expect(
@@ -170,7 +134,7 @@ void main() {
   );
 
   testWidgets(
-    'a fingerprint manager who cannot edit the person gets no overflow menu',
+    'a fingerprint manager who cannot edit the person gets no fingerprint button',
     (tester) async {
       await pumpPersonViewedBy(
         tester,
@@ -182,12 +146,12 @@ void main() {
         fingerprintIds: const [],
       );
 
-      expect(find.byKey(PersonOverflowMenuKeys.self), findsNothing);
+      expect(find.byKey(PersonFingerprintIdsButtonKeys.self), findsNothing);
     },
   );
 
   testWidgets(
-    'a fingerprint manager who may edit all data finds the overflow menu for a person not marked editable',
+    'a fingerprint manager who may edit all data finds the fingerprint button for a person not marked editable',
     (tester) async {
       await pumpPersonViewedBy(
         tester,
@@ -201,12 +165,12 @@ void main() {
         fingerprintIds: const [],
       );
 
-      expect(find.byKey(PersonOverflowMenuKeys.self), findsOneWidget);
+      expect(find.byKey(PersonFingerprintIdsButtonKeys.self), findsOneWidget);
     },
   );
 
   testWidgets(
-    'an editor without the fingerprint permission gets no overflow menu',
+    'an editor without the fingerprint permission gets no fingerprint button',
     (tester) async {
       await pumpPersonViewedBy(
         tester,
@@ -215,12 +179,12 @@ void main() {
         fingerprintIds: const [],
       );
 
-      expect(find.byKey(PersonOverflowMenuKeys.self), findsNothing);
+      expect(find.byKey(PersonFingerprintIdsButtonKeys.self), findsNothing);
     },
   );
 
   testWidgets(
-    'the overflow menu sits to the right of the edit button so the edit button keeps its place',
+    'the fingerprint button sits to the right of the edit button so the edit button keeps its place',
     (tester) async {
       await pumpPersonViewedBy(
         tester,
@@ -233,7 +197,7 @@ void main() {
       );
 
       expect(
-        tester.getCenter(find.byKey(PersonOverflowMenuKeys.self)).dx,
+        tester.getCenter(find.byKey(PersonFingerprintIdsButtonKeys.self)).dx,
         greaterThan(tester.getCenter(find.byKey(ViewPersonKeys.editButton)).dx),
       );
     },
@@ -252,17 +216,7 @@ void main() {
         fingerprintIds: const [],
         personFinishedLoading: false,
       );
-      await tester.tap(find.byKey(PersonOverflowMenuKeys.self));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-
-      await tester.tap(
-        find.byKey(
-          PersonOverflowMenuKeys.itemFor(
-            PersonOverflowAction.manageFingerprintIds,
-          ),
-        ),
-      );
+      await tester.tap(find.byKey(PersonFingerprintIdsButtonKeys.self));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
