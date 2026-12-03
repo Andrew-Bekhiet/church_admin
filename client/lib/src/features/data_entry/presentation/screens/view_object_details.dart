@@ -74,8 +74,12 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
 
   final WidgetBuilder notFoundBuilder;
   final WidgetBuilderWithObject<T> editButtonBuilder;
-  final List<Widget> Function(BuildContext context, T object)?
-  extraAppBarActionsBuilder;
+  final List<Widget> Function(
+    BuildContext context,
+    T object,
+    List<Widget> baseActions,
+  )?
+  appBarActionsBuilder;
   final WidgetBuilderWithObject<T> detailsBuilder;
   final SliverPersistentHeaderDelegate? sliverPersistentHeaderDelegate;
   final Map<Type, Widget Function(BuildContext)> tabsContentBuilders;
@@ -92,7 +96,7 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
     this.childrenTypes = const [],
     this.tabsContentBuilders = const {},
     this.bottomNavBarBuilder,
-    this.extraAppBarActionsBuilder,
+    this.appBarActionsBuilder,
     this.sliverPersistentHeaderDelegate,
     this.floatingActionButtonBuilder,
     this.object,
@@ -157,21 +161,28 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
           objectData,
         );
 
+        final baseAppBarActions = [
+          if (!isObjectFullyLoaded)
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (canEditObject)
+            widget.editButtonBuilder(context, objectData),
+        ];
+
         final slivers = [
           SliverAppBar(
             stretch: true,
             pinned: true,
             expandedHeight: appBarMaxHeight,
-            actions: [
-              ...?widget.extraAppBarActionsBuilder?.call(context, objectData),
-              if (!isObjectFullyLoaded)
-                const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (canEditObject)
-                widget.editButtonBuilder(context, objectData),
-            ],
+            actions:
+                widget.appBarActionsBuilder?.call(
+                  context,
+                  objectData,
+                  baseAppBarActions,
+                ) ??
+                baseAppBarActions,
             flexibleSpace: ViewableObjectAppBar(
               circleCrop: objectData is Person || objectData is User,
               viewable: widget.object?.hasImage ?? false
