@@ -5,10 +5,10 @@
 # app's data, which shares the bundle id. It is reset without shutting down
 # because Simulator.app aborts when a device it is showing gets erased.
 #
-# Android uses $ANDROID_SERIAL, or on CI the only connected device, or else a
-# dedicated emulator, which is created and booted when missing. Another
-# emulator's AVD is never picked locally, since the dev app shares the package
-# id and every journey uninstalls it.
+# Android uses $E2E_ANDROID_SERIAL, or on CI the only connected device, or else
+# a dedicated emulator, which is created and booted when missing. Another
+# device is never picked locally, $ANDROID_SERIAL included, since the dev app
+# shares the package id and every journey uninstalls it.
 
 e2e_platform="${E2E_PLATFORM:-android}"
 e2e_device_name="${E2E_DEVICE_NAME:-church-admin-e2e}"
@@ -17,8 +17,9 @@ e2e_adb="$(command -v adb || echo "$e2e_android_sdk/platform-tools/adb")"
 e2e_backend_ports=(8080 9099 5001 9000 9199)
 e2e_boot_timeout_seconds=300
 
-e2e_pubspec_value() {
-  sed -n "s/^ *$1: *//p" "$client_dir/pubspec.yaml" | head -n 1
+e2e_patrol_pubspec_value() {
+  awk -v key="$1:" '/^patrol:/ { in_patrol = 1; next } /^[^ #]/ { in_patrol = 0 }
+    in_patrol && $1 == key { print $2; exit }' "$client_dir/pubspec.yaml"
 }
 
 e2e_ios_select_device() {
@@ -94,8 +95,8 @@ e2e_android_boot_avd() {
 }
 
 e2e_android_select_device() {
-  if [ -n "${ANDROID_SERIAL:-}" ]; then
-    device="$ANDROID_SERIAL"
+  if [ -n "${E2E_ANDROID_SERIAL:-}" ]; then
+    device="$E2E_ANDROID_SERIAL"
     return
   fi
 
@@ -123,11 +124,11 @@ e2e_select_device() {
 e2e_reset_app() {
   case "$e2e_platform" in
     ios)
-      xcrun simctl uninstall "$device" "$(e2e_pubspec_value bundle_id)" || true
+      xcrun simctl uninstall "$device" "$(e2e_patrol_pubspec_value bundle_id)" || true
       xcrun simctl keychain "$device" reset
       ;;
     android)
-      "$e2e_adb" -s "$device" uninstall "$(e2e_pubspec_value package_name)" >/dev/null 2>&1 || true
+      "$e2e_adb" -s "$device" uninstall "$(e2e_patrol_pubspec_value package_name)" >/dev/null 2>&1 || true
       local port
       for port in "${e2e_backend_ports[@]}"; do
         "$e2e_adb" -s "$device" reverse "tcp:$port" "tcp:$port" >/dev/null
