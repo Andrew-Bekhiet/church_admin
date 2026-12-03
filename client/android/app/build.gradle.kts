@@ -35,6 +35,7 @@ android {
         versionName = flutter.versionName
         multiDexEnabled = true
         testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }

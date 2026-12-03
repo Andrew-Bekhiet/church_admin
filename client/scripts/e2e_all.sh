@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Runs every journey in one Patrol invocation: one app build, one device
 # reset and one backend start, instead of e2e.sh's per journey. E2eJourney.test
-# restores the seeded database and auth accounts before each journey, but the
-# app's state on the device (stored preferences, keychain) carries over, so
-# a failure that e2e.sh does not reproduce leaked through that state; rerun
-# that journey with scripts/e2e.sh.
+# restores the seeded database and auth accounts before each journey, but on
+# iOS the app's state on the simulator (stored preferences, keychain) carries
+# over, so a failure that e2e.sh does not reproduce leaked through that state;
+# rerun that journey with scripts/e2e.sh. Android clears it between journeys.
 # Usage: [E2E_PLATFORM=ios|android] scripts/e2e_all.sh
 set -euo pipefail
 
