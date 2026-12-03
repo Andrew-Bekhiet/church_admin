@@ -220,21 +220,19 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
                 ),
               );
 
-        ThemeData newTheme = ThemingService.getDefault(
-          seedOverride: objectData.color,
-        );
-
-        if (widget.floatingActionButtonBuilder != null &&
-            widget.bottomNavBarBuilder != null) {
-          newTheme = newTheme.copyWith(
-            floatingActionButtonTheme: newTheme.floatingActionButtonTheme
-                .copyWith(elevation: 0),
-          );
-        }
+        final floatingActionButtonSitsInBottomBar =
+            widget.floatingActionButtonBuilder != null &&
+            widget.bottomNavBarBuilder != null;
+        final pageTheme = floatingActionButtonSitsInBottomBar
+            ? theme.copyWith(
+                floatingActionButtonTheme: theme.floatingActionButtonTheme
+                    .copyWith(elevation: 0),
+              )
+            : theme;
 
         return ListSelectionHost(
           child: Theme(
-            data: newTheme,
+            data: pageTheme,
             child: DefaultTabController(
               length: widget.childrenTypes.length,
               child: Scaffold(

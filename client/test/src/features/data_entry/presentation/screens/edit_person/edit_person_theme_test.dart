@@ -16,37 +16,13 @@ void main() {
 
   late EditPersonScreenHarness harness;
 
-  Color primaryOfScreen(WidgetTester tester) =>
-      Theme.of(tester.element(find.byType(Scaffold).first)).colorScheme.primary;
-
   setUp(() {
     harness = EditPersonScreenHarness()..install();
   });
 
   tearDown(defaultTearDown);
 
-  testWidgets("the screen is themed with the person's color", (tester) async {
-    await harness.open(
-      tester,
-      UpdatePerson(person: person.copyWith(color: Colors.teal)),
-    );
-
-    expect(
-      primaryOfScreen(tester),
-      ThemingService.getDefault(seedOverride: Colors.teal).colorScheme.primary,
-    );
-  });
-
-  testWidgets("a person without a color keeps the app's theme", (tester) async {
-    await harness.open(tester, UpdatePerson(person: person));
-
-    expect(
-      primaryOfScreen(tester),
-      ThemingService.getDefault().colorScheme.primary,
-    );
-  });
-
-  testWidgets('clearing the color returns the screen to the default theme', (
+  testWidgets("the person's color leaves the screen in the app's theme", (
     tester,
   ) async {
     await harness.open(
@@ -54,12 +30,10 @@ void main() {
       UpdatePerson(person: person.copyWith(color: Colors.teal)),
     );
 
-    await harness.scrollTo(tester, find.byTooltip('حذف اللون'));
-    await tester.tap(find.byTooltip('حذف اللون'));
-    await tester.pumpAndSettle();
-
     expect(
-      primaryOfScreen(tester),
+      Theme.of(
+        tester.element(find.byType(Scaffold).first),
+      ).colorScheme.primary,
       ThemingService.getDefault().colorScheme.primary,
     );
   });

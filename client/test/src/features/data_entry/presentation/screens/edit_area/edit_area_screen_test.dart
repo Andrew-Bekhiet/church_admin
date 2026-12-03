@@ -183,4 +183,20 @@ void main() {
     expect(harness.areasDAO.deletedIds, [storedArea.id]);
     expect(harness.routeStack, [const HomeScreenRoute()]);
   });
+
+  testWidgets("the area's color leaves the screen in the app's theme", (
+    tester,
+  ) async {
+    await harness.open(
+      tester,
+      EditAreaRoute(
+        intent: UpdateArea(area: storedArea.copyWith(color: Colors.purple)),
+      ),
+    );
+
+    expect(
+      Theme.of(tester.element(harness.nameField)).colorScheme.primary,
+      ThemingService.getDefault().colorScheme.primary,
+    );
+  });
 }
