@@ -1,3 +1,4 @@
+import com.google.gms.googleservices.GoogleServicesTask
 import java.io.FileInputStream
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -51,16 +52,16 @@ android {
             storePassword = releaseKey.getProperty("storePassword")
         }
         named("debug") {
-            val debugKey = Properties()
             val dKeystorePropertiesFile = rootProject.file("debugKey.properties")
             if (dKeystorePropertiesFile.exists()) {
+                val debugKey = Properties()
                 debugKey.load(FileInputStream(dKeystorePropertiesFile))
-            }
 
-            keyAlias = debugKey.getProperty("keyAlias")
-            keyPassword = debugKey.getProperty("keyPassword")
-            storeFile = debugKey.getProperty("storeFile")?.let { file(it) }
-            storePassword = debugKey.getProperty("storePassword")
+                keyAlias = debugKey.getProperty("keyAlias")
+                keyPassword = debugKey.getProperty("keyPassword")
+                storeFile = debugKey.getProperty("storeFile")?.let { file(it) }
+                storePassword = debugKey.getProperty("storePassword")
+            }
         }
     }
     buildTypes {
@@ -93,4 +94,14 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// A real google-services.json makes the native SDK create the default app with
+// its own API key, and Firebase.initializeApp then rejects e2e.env's as a duplicate.
+providers.environmentVariable("E2E_GOOGLE_SERVICES_JSON").orNull?.let { e2eGoogleServicesJson ->
+    afterEvaluate {
+        tasks.withType<GoogleServicesTask>().configureEach {
+            googleServicesJsonFiles.set(listOf(file(e2eGoogleServicesJson)))
+        }
+    }
 }
