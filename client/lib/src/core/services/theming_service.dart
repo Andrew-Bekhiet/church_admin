@@ -15,7 +15,6 @@ class ThemingService with WidgetsBindingObserver {
       globalProviderContainer.read(themingServiceProvider);
 
   static ThemeData getDefault({
-    Color? seedOverride,
     bool? isDarkOverride,
     bool? greatFeastThemeOverride,
     UserPreferencesService? userPreferencesService,
@@ -33,19 +32,19 @@ class ThemingService with WidgetsBindingObserver {
         greatFeastThemeOverride ??
         effectiveUserPreferencesService.greatFeastTheme;
 
-    Color? effectiveSeedOverride = seedOverride;
+    Color? greatFeastSeed;
 
     bool isUsingGreatFeastTheme = false;
 
     if (greatFeastTheme) {
       switch (LiturgySeason.current) {
         case LiturgySeason.holyWeek:
-          effectiveSeedOverride = Colors.black;
+          greatFeastSeed = Colors.black;
           isDark = true;
           isUsingGreatFeastTheme = true;
 
         case LiturgySeason.pentecost:
-          effectiveSeedOverride = Colors.white;
+          greatFeastSeed = Colors.white;
           isDark = false;
           isUsingGreatFeastTheme = true;
 
@@ -59,10 +58,10 @@ class ThemingService with WidgetsBindingObserver {
         ? FlexThemeData.dark
         : FlexThemeData.light;
 
-    final flexSchemeColor = effectiveSeedOverride != null
+    final flexSchemeColor = greatFeastSeed != null
         ? FlexSchemeColor.from(
-            primary: effectiveSeedOverride,
-            tertiary: effectiveSeedOverride.desaturate(90),
+            primary: greatFeastSeed,
+            tertiary: greatFeastSeed.desaturate(90),
           )
         : FlexSchemeColor.from(
             primary: AppColors.primary,

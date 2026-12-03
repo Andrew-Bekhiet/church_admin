@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,42 +56,33 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
 
     return BlocProvider.value(
       value: _familyRoles,
-      child:
-          ValueListenableBuilder<AdvancedFieldState<Color?, PersonEditError>>(
-            valueListenable: _form.color,
-            builder: (context, color, child) => Theme(
-              data: ThemingService.getDefault(seedOverride: color.value),
-              child: child!,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: _confirmExit,
+        child: Scaffold(
+          body: EditPersonScrollView(
+            form: _form,
+            metadata: _metadata,
+            onImportFromContacts: () => unawaited(
+              EditPersonContactsImport(
+                phoneContacts: _form.phones,
+                name: _form.identity.name,
+              ).run(context),
             ),
-            child: PopScope(
-              canPop: false,
-              onPopInvokedWithResult: _confirmExit,
-              child: Scaffold(
-                body: EditPersonScrollView(
-                  form: _form,
-                  metadata: _metadata,
-                  onImportFromContacts: () => unawaited(
-                    EditPersonContactsImport(
-                      phoneContacts: _form.phones,
-                      name: _form.identity.name,
-                    ).run(context),
-                  ),
-                  onChooseLocationOnMap: _chooseLocationOnMap,
-                  onDelete: switch (intent) {
-                    UpdatePerson(:final person)
-                        when person.user?.email == null =>
-                      _delete,
-                    _ => null,
-                  },
-                ),
-                floatingActionButton: EditPersonSaveButton(
-                  progress: _form.saveProgress,
-                  membershipsLoadState: _form.memberships.loadState,
-                  onPressed: _save,
-                ),
-              ),
-            ),
+            onChooseLocationOnMap: _chooseLocationOnMap,
+            onDelete: switch (intent) {
+              UpdatePerson(:final person) when person.user?.email == null =>
+                _delete,
+              _ => null,
+            },
           ),
+          floatingActionButton: EditPersonSaveButton(
+            progress: _form.saveProgress,
+            membershipsLoadState: _form.memberships.loadState,
+            onPressed: _save,
+          ),
+        ),
+      ),
     );
   }
 

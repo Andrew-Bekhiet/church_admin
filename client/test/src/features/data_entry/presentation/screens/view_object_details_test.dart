@@ -121,6 +121,20 @@ void main() {
           );
 
           testWidgets(
+            "the object's color leaves the page in the app's theme",
+            (tester) async {
+              await _pumpWidget(tester, area);
+
+              expect(
+                Theme.of(
+                  tester.element(find.byKey(const ValueKey('details'))),
+                ).colorScheme.primary,
+                ThemingService.getDefault().colorScheme.primary,
+              );
+            },
+          );
+
+          testWidgets(
             'Deleted/Not Found',
             (tester) async {
               final streamController = StreamController<Area?>()..add(null);

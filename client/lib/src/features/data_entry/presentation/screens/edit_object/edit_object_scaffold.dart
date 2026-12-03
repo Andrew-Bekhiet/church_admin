@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,86 +46,75 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
     return BlocListener<ObjectSaveCubit<T>, ObjectSaveProgress>(
       bloc: widget.saveCubit,
       listener: (context, progress) => _showSaveProgressWhileSaving(progress),
-      child:
-          ValueListenableBuilder<AdvancedFieldState<Color?, ObjectEditError>>(
-            valueListenable: _form.color,
-            builder: (context, color, child) => Theme(
-              data: ThemingService.getDefault(seedOverride: color.value),
-              child: child!,
-            ),
-            child: PopScope(
-              canPop: false,
-              onPopInvokedWithResult: _confirmExit,
-              child: Scaffold(
-                body: CustomScrollView(
-                  slivers: [
-                    SliverAppBar(
-                      stretch: true,
-                      pinned: true,
-                      expandedHeight: MediaQuery.sizeOf(context).width,
-                      actions: [
-                        if (_form.savedObject case final saved?
-                            when widget.canDelete(saved))
-                          ObjectDeleteButton<T>(
-                            saveCubit: widget.saveCubit,
-                            savedObject: saved,
-                          ),
-                      ],
-                      flexibleSpace: ListenableBuilder(
-                        listenable: Listenable.merge([_form.name, _form.color]),
-                        builder: (context, _) =>
-                            AdvancedPhotoField<ObjectEditError>(
-                              field: _form.photo,
-                              object: _form.toObject(),
-                              canDelete: !_form.isCreate,
-                              circleCrop: false,
-                            ),
-                      ),
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: _confirmExit,
+        child: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                stretch: true,
+                pinned: true,
+                expandedHeight: MediaQuery.sizeOf(context).width,
+                actions: [
+                  if (_form.savedObject case final saved?
+                      when widget.canDelete(saved))
+                    ObjectDeleteButton<T>(
+                      saveCubit: widget.saveCubit,
+                      savedObject: saved,
                     ),
-                    SliverPadding(
-                      padding: const EdgeInsets.only(
-                        bottom:
-                            EditObjectScaffold.floatingActionButtonClearance,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: FocusScope(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
-                                  ),
-                                  child: AdvancedTextInput<ObjectEditError>(
-                                    key: EditObjectScaffoldKeys.nameField,
-                                    field: _form.name,
-                                    translateError: ObjectEditError.messageOf,
-                                    labelText: 'الاسم',
-                                    hintText: widget.nameHint,
-                                    keyboardType: TextInputType.name,
-                                    autofillHints: const [AutofillHints.name],
-                                    textCapitalization:
-                                        TextCapitalization.words,
-                                  ),
-                                ),
-                                widget.fields,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                floatingActionButton: ObjectSaveButton(
-                  progress: widget.saveCubit,
-                  onPressed: _save,
+                ],
+                flexibleSpace: ListenableBuilder(
+                  listenable: Listenable.merge([_form.name, _form.color]),
+                  builder: (context, _) => AdvancedPhotoField<ObjectEditError>(
+                    field: _form.photo,
+                    object: _form.toObject(),
+                    canDelete: !_form.isCreate,
+                    circleCrop: false,
+                  ),
                 ),
               ),
-            ),
+              SliverPadding(
+                padding: const EdgeInsets.only(
+                  bottom: EditObjectScaffold.floatingActionButtonClearance,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: FocusScope(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
+                            child: AdvancedTextInput<ObjectEditError>(
+                              key: EditObjectScaffoldKeys.nameField,
+                              field: _form.name,
+                              translateError: ObjectEditError.messageOf,
+                              labelText: 'الاسم',
+                              hintText: widget.nameHint,
+                              keyboardType: TextInputType.name,
+                              autofillHints: const [AutofillHints.name],
+                              textCapitalization: TextCapitalization.words,
+                            ),
+                          ),
+                          widget.fields,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
+          floatingActionButton: ObjectSaveButton(
+            progress: widget.saveCubit,
+            onPressed: _save,
+          ),
+        ),
+      ),
     );
   }
 
