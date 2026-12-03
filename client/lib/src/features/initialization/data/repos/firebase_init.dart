@@ -53,13 +53,28 @@ class FirebaseInit implements Initializer {
     await FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
   }
 
+  /// Connects to [kEmulatorsHost] as given on every platform. The plugins
+  /// would otherwise rewrite `localhost` to the Android emulator's `10.0.2.2`,
+  /// which bypasses `adb reverse` and reaches nothing from a physical device.
   Future<void> _initializeFirebaseEmulators(String kEmulatorsHost) async {
-    await FirebaseAuth.instance.useAuthEmulator(kEmulatorsHost, 9099);
+    await FirebaseAuth.instance.useAuthEmulator(
+      kEmulatorsHost,
+      9099,
+      automaticHostMapping: false,
+    );
     FirebaseFunctions.instanceFor(
       region: 'europe-west6',
-    ).useFunctionsEmulator(kEmulatorsHost, 5001);
-    FirebaseFunctions.instance.useFunctionsEmulator(kEmulatorsHost, 5001);
-    FirebaseDatabase.instance.useDatabaseEmulator(kEmulatorsHost, 9000);
+    ).useFunctionsEmulator(kEmulatorsHost, 5001, automaticHostMapping: false);
+    FirebaseFunctions.instance.useFunctionsEmulator(
+      kEmulatorsHost,
+      5001,
+      automaticHostMapping: false,
+    );
+    FirebaseDatabase.instance.useDatabaseEmulator(
+      kEmulatorsHost,
+      9000,
+      automaticHostMapping: false,
+    );
   }
 
   void _initFirebaseFirebaseCloudMessaging() {
