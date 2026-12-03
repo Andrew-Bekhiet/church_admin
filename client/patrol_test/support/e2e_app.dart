@@ -173,9 +173,26 @@ abstract final class E2eApp {
   }
 
   static Future<void> unlock(WidgetTester tester, String password) async {
+    await _waitForStoredPasswordHash(tester);
     await tester.typeInto(lockPasswordField, password);
     await tester.tapOn(find.byKey(BiometricsAuthScreenKeys.submitButtonKey));
     await tester.waitForAbsent(lockPasswordField);
+  }
+
+  /// Sign-in shows the lock screen before it has stored the password hash
+  /// the lock screen checks against, and a password submitted in between is
+  /// rejected as wrong. A person cannot type that fast; the test can.
+  static Future<void> _waitForStoredPasswordHash(WidgetTester tester) async {
+    final deadline = DateTime.now().add(E2eWidgetTester.defaultTimeout);
+
+    while (await AuthStorage.I.getPasswordHash() == null) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw tester.failureShowingScreen(
+          'Sign-in did not store the password hash the lock screen checks',
+        );
+      }
+      await tester.pump(E2eWidgetTester.pollInterval);
+    }
   }
 
   static Future<void> enterHome(WidgetTester tester, String password) async {
