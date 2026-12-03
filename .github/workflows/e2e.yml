@@ -2,7 +2,7 @@ name: E2E journeys
 
 on:
   schedule:
-    - cron: "0 2 1,15 * *"
+    - cron: "0 2 * * 6,3"
 
   pull_request:
     paths:
