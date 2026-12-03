@@ -40,11 +40,6 @@ class ScopedAttendanceSeed {
       isMale: true,
     );
     await AttendanceE2eBackend.insertServantPerson(
-      'خادم ثانوي غير معتمد',
-      scopes: [ServiceAdminScope(secondaryId)],
-      isApproved: false,
-    );
-    await AttendanceE2eBackend.insertServantPerson(
       'خادم اعدادي',
       scopes: [ServiceAdminScope(preparatoryId)],
     );
@@ -89,6 +84,12 @@ class ScopedAttendanceSeed {
         'خادم ثانوي',
         scopes: [ServiceAdminScope(secondaryId)],
       ),
+      unapprovedSecondaryServantId:
+          await AttendanceE2eBackend.insertServantPerson(
+            'خادم ثانوي غير معتمد',
+            scopes: [ServiceAdminScope(secondaryId)],
+            isApproved: false,
+          ),
       notRecordablePersonId: await AttendanceE2eBackend.insertServedPerson(
         'مخدوم اعدادي',
         serviceId: preparatoryId,
@@ -131,9 +132,16 @@ class ScopedAttendanceSeed {
   final String secondaryServiceId;
   final String scopedPersonId;
   final String secondaryServantId;
+  final String unapprovedSecondaryServantId;
   final String notRecordablePersonId;
   final String personsRightsPersonId;
   final E2eUser user;
+
+  Set<String> get secondaryServiceServantIds => {
+    secondaryServantId,
+    unapprovedSecondaryServantId,
+    user.personId,
+  };
 
   const ScopedAttendanceSeed({
     required this.bothAudiencesMeetingId,
@@ -146,6 +154,7 @@ class ScopedAttendanceSeed {
     required this.secondaryServiceId,
     required this.scopedPersonId,
     required this.secondaryServantId,
+    required this.unapprovedSecondaryServantId,
     required this.notRecordablePersonId,
     required this.personsRightsPersonId,
     required this.user,

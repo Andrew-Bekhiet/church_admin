@@ -1,15 +1,15 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:patrol/patrol.dart';
 
 import 'support/attendance_e2e_backend.dart';
 import 'support/e2e_app.dart';
+import 'support/e2e_journey.dart';
 import 'support/record_attendance_robot.dart';
 import 'support/scoped_attendance_seed.dart';
 
 void main() {
-  patrolTest(
+  E2eJourney.test(
     'a service-scoped user records attendance only where, for whom and when '
     'their scopes allow',
     ($) async {
@@ -74,7 +74,7 @@ void main() {
       expect(DateUtils.dateOnly(todaysRecord.datetime), today);
       expect(todaysRecord.datetime.isAfter(DateTime.now()), isFalse);
 
-      step('persons and servants meeting: approved servants of the service');
+      step('persons and servants meeting: every servant of the service');
       expect(robot.canSwitchAudience, isTrue);
       await robot.showServants();
       expect(
@@ -82,7 +82,7 @@ void main() {
           meetingId: seed.bothAudiencesMeetingId,
           view: servants,
         ),
-        {seed.secondaryServantId, seed.user.personId},
+        seed.secondaryServiceServantIds,
       );
       await robot.markPresent(seed.secondaryServantId, asServant: true);
       expect(
@@ -116,7 +116,7 @@ void main() {
           meetingId: seed.servantsOnlyMeetingId,
           view: servants,
         ),
-        {seed.secondaryServantId, seed.user.personId},
+        seed.secondaryServiceServantIds,
       );
       expect(robot.canSwitchAudience, isFalse);
       await robot.markPresent(seed.user.personId, asServant: true);
