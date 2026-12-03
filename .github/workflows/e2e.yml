@@ -21,6 +21,9 @@ on:
 
   workflow_dispatch:
 
+  push:
+    branches: [debug/e2e-first-result-hang]
+
 permissions: {}
 
 concurrency:
@@ -147,23 +150,24 @@ jobs:
           profile: pixel_6
           disk-size: 6000M
           disable-animations: true
-          script: client/scripts/e2e_all.sh
+          script: E2E_DEBUG_OUT=$RUNNER_TEMP/debug E2E_DEBUG_ITERATIONS=5 client/scripts/e2e_debug_loop.sh
 
       - name: 🎲 Flag a red commit that passed on a rerun
         if: success() && needs.master-moved.outputs.rerun-of-red == 'true'
         run: echo "::warning::The journeys failed on $GITHUB_SHA before and passed now with no change, so at least one journey is flaky. Compare with the earlier red run."
 
       - name: 📜 Collect backend logs
-        if: failure()
+        if: always()
         run: server/scripts/e2e-backend.sh logs --no-color > "$RUNNER_TEMP/backend.log" 2>&1 || true
 
       - name: ☁️ Upload logs and reports
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-android
           path: |
             ${{ runner.temp }}/backend.log
+            ${{ runner.temp }}/debug/
             client/build/app/reports/androidTests/
             client/build/app/outputs/androidTest-results/
             client/patrol_test/screenshots/

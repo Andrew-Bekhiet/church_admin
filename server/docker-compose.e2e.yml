@@ -7,6 +7,7 @@ services:
 
   hasura:
     environment:
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup,http-log,webhook-log,websocket-log,livequery-poller-log
       STUDY_YEAR_ROLL_NOTIFY_URL: http://firebase-emulators:5001/demo-church-admin/europe-west6/notifyStudyYearRollFailure
       SCREEN_CAPTURE_NOTIFY_URL: http://firebase-emulators:5001/demo-church-admin/europe-west6/notifyScreenCaptureAttempt
 
