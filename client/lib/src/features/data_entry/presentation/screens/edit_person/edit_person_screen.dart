@@ -64,9 +64,13 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
               data: ThemingService.getDefault(seedOverride: color.value),
               child: child!,
             ),
-            child: PopScope(
-              canPop: false,
-              onPopInvokedWithResult: _confirmExit,
+            child: ValueListenableBuilder<AdvancedFormState>(
+              valueListenable: _form,
+              builder: (context, formState, scaffold) => PopScope(
+                canPop: !formState.wasModified,
+                onPopInvokedWithResult: _confirmExit,
+                child: scaffold!,
+              ),
               child: Scaffold(
                 body: EditPersonScrollView(
                   form: _form,
