@@ -36,7 +36,10 @@ void main() {
             (tester) async {
               await _pumpWidget(tester, area);
 
-              expect(find.byKey(const ValueKey('notFound')), findsNothing);
+              expect(
+                find.byKey(ViewObjectDetailsTestKeys.notFound),
+                findsNothing,
+              );
               expect(
                 find.descendant(
                   of: find.byType(ViewableObjectAppBar),
@@ -54,14 +57,14 @@ void main() {
               expect(
                 find.descendant(
                   of: find.byType(ViewObjectDetails<Area>),
-                  matching: find.byKey(const ValueKey('editButton')),
+                  matching: find.byKey(ViewObjectDetailsTestKeys.editButton),
                 ),
                 findsOneWidget,
               );
               expect(
                 find.descendant(
                   of: find.byType(ViewObjectDetails<Area>),
-                  matching: find.byKey(const ValueKey('details')),
+                  matching: find.byKey(ViewObjectDetailsTestKeys.details),
                 ),
                 findsOneWidget,
               );
@@ -75,14 +78,16 @@ void main() {
               expect(
                 find.descendant(
                   of: find.byType(ViewObjectDetails<Area>),
-                  matching: find.byKey(const ValueKey('personsTab')),
+                  matching: find.byKey(ViewObjectDetailsTestKeys.personsTab),
                 ),
                 findsOneWidget,
               );
               expect(
                 find.descendant(
                   of: find.byType(ViewObjectDetails<Area>),
-                  matching: find.byKey(const ValueKey('floatingActionButton')),
+                  matching: find.byKey(
+                    ViewObjectDetailsTestKeys.floatingActionButton,
+                  ),
                 ),
                 findsOneWidget,
               );
@@ -106,7 +111,7 @@ void main() {
                 findsOneWidget,
               );
               expect(
-                find.byKey(const ValueKey('floatingActionButton')),
+                find.byKey(ViewObjectDetailsTestKeys.floatingActionButton),
                 findsNothing,
               );
 
@@ -114,7 +119,7 @@ void main() {
               await tester.pump();
 
               expect(
-                find.byKey(const ValueKey('floatingActionButton')),
+                find.byKey(ViewObjectDetailsTestKeys.floatingActionButton),
                 findsOneWidget,
               );
             },
@@ -127,7 +132,7 @@ void main() {
 
               expect(
                 Theme.of(
-                  tester.element(find.byKey(const ValueKey('details'))),
+                  tester.element(find.byKey(ViewObjectDetailsTestKeys.details)),
                 ).colorScheme.primary,
                 ThemingService.getDefault().colorScheme.primary,
               );
@@ -146,7 +151,10 @@ void main() {
                 streamController: streamController,
               );
 
-              expect(find.byKey(const ValueKey('notFound')), findsOneWidget);
+              expect(
+                find.byKey(ViewObjectDetailsTestKeys.notFound),
+                findsOneWidget,
+              );
               expect(
                 find.descendant(
                   of: find.byType(ViewableObjectAppBar),
@@ -161,14 +169,14 @@ void main() {
               expect(
                 find.descendant(
                   of: find.byType(ViewObjectDetails<Area>),
-                  matching: find.byKey(const ValueKey('editButton')),
+                  matching: find.byKey(ViewObjectDetailsTestKeys.editButton),
                 ),
                 findsNothing,
               );
               expect(
                 find.descendant(
                   of: find.byType(ViewObjectDetails<Area>),
-                  matching: find.byKey(const ValueKey('details')),
+                  matching: find.byKey(ViewObjectDetailsTestKeys.details),
                 ),
                 findsNothing,
               );
@@ -182,14 +190,16 @@ void main() {
               expect(
                 find.descendant(
                   of: find.byType(ViewObjectDetails<Area>),
-                  matching: find.byKey(const ValueKey('personsTab')),
+                  matching: find.byKey(ViewObjectDetailsTestKeys.personsTab),
                 ),
                 findsNothing,
               );
               expect(
                 find.descendant(
                   of: find.byType(ViewObjectDetails<Area>),
-                  matching: find.byKey(const ValueKey('floatingActionButton')),
+                  matching: find.byKey(
+                    ViewObjectDetailsTestKeys.floatingActionButton,
+                  ),
                 ),
                 findsNothing,
               );
@@ -226,14 +236,14 @@ Future<void> _pumpWidget(
         objectId: area.id,
         objectStream: objectStreamController.stream,
         notFoundBuilder: (context) =>
-            const Placeholder(key: ValueKey('notFound')),
+            const Placeholder(key: ViewObjectDetailsTestKeys.notFound),
         editButtonBuilder: (context, person) => const Icon(
           Symbols.edit,
-          key: ValueKey('editButton'),
+          key: ViewObjectDetailsTestKeys.editButton,
         ),
         detailsBuilder: (context, person) => const SliverToBoxAdapter(
           child: Placeholder(
-            key: ValueKey('details'),
+            key: ViewObjectDetailsTestKeys.details,
             fallbackHeight: 70,
           ),
         ),
@@ -247,11 +257,12 @@ Future<void> _pumpWidget(
         ),
         childrenTypes: const [Person],
         tabsContentBuilders: {
-          Person: (context) => const Placeholder(key: ValueKey('personsTab')),
+          Person: (context) =>
+              const Placeholder(key: ViewObjectDetailsTestKeys.personsTab),
         },
         floatingActionButtonBuilder: (context, tabController, person) =>
             FloatingActionButton(
-              key: const ValueKey('floatingActionButton'),
+              key: ViewObjectDetailsTestKeys.floatingActionButton,
               child: const Icon(Symbols.add),
               onPressed: () {},
             ),
@@ -309,4 +320,21 @@ Override _mockAuthBloc() {
   );
 
   return authBlocProvider.overrideWithValue(mock);
+}
+
+abstract final class ViewObjectDetailsTestKeys extends WidgetKeys {
+  static const Key notFound = ValueKey((ViewObjectDetailsTestKeys, #notFound));
+  static const Key editButton = ValueKey((
+    ViewObjectDetailsTestKeys,
+    #editButton,
+  ));
+  static const Key details = ValueKey((ViewObjectDetailsTestKeys, #details));
+  static const Key personsTab = ValueKey((
+    ViewObjectDetailsTestKeys,
+    #personsTab,
+  ));
+  static const Key floatingActionButton = ValueKey((
+    ViewObjectDetailsTestKeys,
+    #floatingActionButton,
+  ));
 }
