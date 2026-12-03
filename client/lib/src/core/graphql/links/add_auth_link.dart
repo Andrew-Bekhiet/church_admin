@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:church_admin/src/core/graphql/links/auth_link_credentials.dart';
-import 'package:church_admin/src/core/graphql/links/websocket_frame_probe.dart';
 import 'package:graphql/client.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -103,7 +102,6 @@ class AddAuthLink extends Link {
 
   SocketClientConfig _createWSConfig() {
     return SocketClientConfig(
-      connectFn: WebSocketFrameProbe.connect,
       delayBetweenReconnectionAttempts: const Duration(
         seconds: 1,
         milliseconds: 500,

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:church_admin/church_admin.dart';
 import 'package:graphql/client.dart';
 
@@ -30,9 +28,6 @@ class AdvancedQueryCase {
       ];
 
       return '$description: ${reasons.join('; ')}';
-    } on TimeoutException catch (error) {
-      return '$description: $error; unanswered subscriptions: '
-          '${WebSocketFrameProbe.unansweredOperations.join(', ')}';
     } on Object catch (error) {
       return '$description: $error';
     } finally {
