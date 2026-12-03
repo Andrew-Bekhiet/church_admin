@@ -122,11 +122,14 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
     Map<String, Service> selection,
     Service service,
     Group group,
-  ) =>
-      selection[service.id]?.groups?.singleWhereOrNull(
-        (g) => g.id == group.id,
-      ) !=
-      null;
+  ) {
+    final selectedGroups = selection[service.id]?.groups;
+    final selectedGroup = selectedGroups?.singleWhereOrNull(
+      (g) => g.id == group.id,
+    );
+
+    return selectedGroup != null;
+  }
 
   @override
   void dispose() {
