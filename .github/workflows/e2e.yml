@@ -35,6 +35,7 @@ jobs:
       actions: read
     outputs:
       untested: ${{ steps.compare.outputs.untested }}
+      rerun-of-red: ${{ steps.compare.outputs.rerun-of-red }}
 
     steps:
       - name: 🔍 Compare master with the last commit the journeys ran on
@@ -43,10 +44,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          last_run_sha="$(gh run list --workflow e2e.yml --branch master --limit 50 \
-            --json headSha,conclusion \
-            --jq '[.[] | select(.conclusion == "success")][0].headSha // ""')"
+          runs="$(gh run list --workflow e2e.yml --branch master --limit 50 --json headSha,conclusion)"
+          last_run_sha="$(jq -r '[.[] | select(.conclusion == "success")][0].headSha // ""' <<<"$runs")"
+          red_runs_here="$(jq --arg sha "$GITHUB_SHA" '[.[] | select(.headSha == $sha and .conclusion == "failure")] | length' <<<"$runs")"
           echo "Last green run on: ${last_run_sha:-none}, master is at: $GITHUB_SHA"
+          echo "rerun-of-red=$([ "$red_runs_here" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
           if [ "$last_run_sha" = "$GITHUB_SHA" ]; then
             echo "untested=false" >> "$GITHUB_OUTPUT"
@@ -146,6 +148,10 @@ jobs:
           disable-animations: true
           script: client/scripts/e2e_all.sh
 
+      - name: 🎲 Flag a red commit that passed on a rerun
+        if: success() && needs.master-moved.outputs.rerun-of-red == 'true'
+        run: echo "::warning::The journeys failed on $GITHUB_SHA before and passed now with no change, so at least one journey is flaky. Compare with the earlier red run."
+
       - name: 📜 Collect backend logs
         if: failure()
         run: server/scripts/e2e-backend.sh logs --no-color > "$RUNNER_TEMP/backend.log" 2>&1 || true
@@ -159,4 +165,5 @@ jobs:
             ${{ runner.temp }}/backend.log
             client/build/app/reports/androidTests/
             client/build/app/outputs/androidTest-results/
+            client/patrol_test/screenshots/
           if-no-files-found: ignore
