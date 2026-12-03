@@ -212,6 +212,7 @@ class EditPersonScreenHarness {
   }
 
   Future<void> pressBack(WidgetTester tester) async {
+    await tester.pump();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
   }

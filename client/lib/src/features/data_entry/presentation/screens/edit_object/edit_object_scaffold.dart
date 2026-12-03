@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,9 +47,13 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
     return BlocListener<ObjectSaveCubit<T>, ObjectSaveProgress>(
       bloc: widget.saveCubit,
       listener: (context, progress) => _showSaveProgressWhileSaving(progress),
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: _confirmExit,
+      child: ValueListenableBuilder<AdvancedFormState>(
+        valueListenable: _form,
+        builder: (context, formState, scaffold) => PopScope(
+          canPop: !formState.wasModified,
+          onPopInvokedWithResult: _confirmExit,
+          child: scaffold!,
+        ),
         child: Scaffold(
           body: CustomScrollView(
             slivers: [

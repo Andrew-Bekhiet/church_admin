@@ -111,6 +111,40 @@ void main() {
 
       expect(harness.routeStack, [const HomeScreenRoute()]);
     });
+
+    testWidgets('without edits lets the back gesture preview the page below', (
+      tester,
+    ) async {
+      await harness.open(
+        tester,
+        const EditAreaRoute(intent: UpdateArea(area: storedArea)),
+      );
+
+      expect(
+        ModalRoute.of(tester.element(harness.nameField))?.popDisposition,
+        RoutePopDisposition.pop,
+      );
+    });
+
+    testWidgets(
+      'after an edit holds the back gesture for the discard question',
+      (
+        tester,
+      ) async {
+        await harness.open(
+          tester,
+          const EditAreaRoute(intent: UpdateArea(area: storedArea)),
+        );
+
+        await tester.enterText(harness.nameField, 'شبرا الخيمة');
+        await tester.pump();
+
+        expect(
+          ModalRoute.of(tester.element(harness.nameField))?.popDisposition,
+          RoutePopDisposition.doNotPop,
+        );
+      },
+    );
   });
 
   testWidgets('while deleting the message says so', (tester) async {
