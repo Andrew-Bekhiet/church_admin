@@ -166,6 +166,7 @@ dev_dependencies:
 
 patrol:
   app_name: St Mary Church
+  screenshot_on_failure: true
   ios:
     bundle_id: com.AndroidQuartz.churchAdmin
   android:
