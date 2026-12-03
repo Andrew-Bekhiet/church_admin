@@ -82,7 +82,8 @@ class ListSortRobot {
     while (!const ListEquality<String>().equals(shownIds, ids)) {
       if (DateTime.now().isAfter(deadline)) {
         throw tester.failureShowingScreen(
-          'The list showed $shownIds instead of $ids',
+          'The list showed $shownIds instead of $ids; '
+          '${_describeSelectedTab()}',
         );
       }
       await tester.pump(E2eWidgetTester.pollInterval);
@@ -178,6 +179,44 @@ class ListSortRobot {
       ],
       _ => null,
     };
+  }
+
+  String _describeSelectedTab() {
+    final index = _selectedTabIndex();
+    if (index == null) return 'no tab was selected';
+
+    final list = find.descendant(
+      of: _onTopScreen(
+        find.byWidgetPredicate(
+          (widget) => widget is LazyTabPage && widget.index == index,
+        ),
+      ),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is ViewableObjectList,
+      ),
+    );
+    final shown = switch (list.evaluate().firstOrNull?.widget) {
+      ViewableObjectList(:final objectsController) =>
+        switch (objectsController.currentFilteredObjectsOrNull) {
+          null =>
+            'a spinner, no items having arrived '
+                '(loading: ${objectsController.isLoading})',
+          [] => 'no items (loading: ${objectsController.isLoading})',
+          final items => 'the items ${items.map(_idOf).toList()}',
+        },
+      _ => 'nothing, its list not being built',
+    };
+
+    return 'tab $index was selected and showed $shown';
+  }
+
+  int? _selectedTabIndex() {
+    for (int index = 0; ; index++) {
+      final tab = _onTopScreen(find.byKey(ChipTabBarKeys.tab(index)));
+      final chip = tab.evaluate().firstOrNull?.widget;
+      if (chip is! ChoiceChip) return null;
+      if (chip.selected) return index;
+    }
   }
 
   /// While a pushed screen animates in, the screen below it is still on
