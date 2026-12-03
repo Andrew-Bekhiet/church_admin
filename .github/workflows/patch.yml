@@ -91,7 +91,7 @@ jobs:
         run: echo "version=${BASE_VERSION:-${GITHUB_REF_NAME#v}}" >> "$GITHUB_OUTPUT"
 
       - name: 🚀 Shorebird Patch Android
-        uses: shorebirdtech/shorebird-patch@deb179c67708c6b0caf7582eac41361c8d51948a # main
+        uses: shorebirdtech/shorebird-patch@5926a7550cbe6e024e6d6be074d2ab712aa62ba9 # main
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
         with:
@@ -168,7 +168,7 @@ jobs:
         run: echo "version=${BASE_VERSION:-${GITHUB_REF_NAME#v}}" >> "$GITHUB_OUTPUT"
 
       - name: 🚀 Shorebird Patch iOS
-        uses: shorebirdtech/shorebird-patch@deb179c67708c6b0caf7582eac41361c8d51948a # main
+        uses: shorebirdtech/shorebird-patch@5926a7550cbe6e024e6d6be074d2ab712aa62ba9 # main
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
         with:

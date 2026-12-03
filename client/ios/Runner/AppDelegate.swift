@@ -25,8 +25,11 @@ import FirebaseAuth
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenCaptureAttemptsStreamHandler") {
-      ScreenCaptureAttemptsStreamHandler.register(with: registrar)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenCaptureAttemptsListener") {
+      ScreenCaptureAttemptsStreamHandler.register(
+        with: registrar.messenger(),
+        streamHandler: ScreenCaptureAttemptsListener()
+      )
     }
 
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SmsComposer") {
@@ -44,30 +47,23 @@ import FirebaseAuth
   }
 }
 
-class ScreenCaptureAttemptsStreamHandler: NSObject, FlutterStreamHandler {
+class ScreenCaptureAttemptsListener: ScreenCaptureAttemptsStreamHandler {
   private var observers: [NSObjectProtocol] = []
 
-  static func register(with registrar: FlutterPluginRegistrar) {
-    FlutterEventChannel(
-      name: "church_admin/screen_capture_attempts",
-      binaryMessenger: registrar.messenger()
-    ).setStreamHandler(ScreenCaptureAttemptsStreamHandler())
-  }
-
-  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+  override func onListen(withArguments arguments: Any?, sink: PigeonEventSink<String>) {
     observers = [
       NotificationCenter.default.addObserver(
         forName: UIApplication.userDidTakeScreenshotNotification,
         object: nil,
         queue: .main
-      ) { _ in events("screenshot") },
+      ) { _ in sink.success("screenshot") },
       NotificationCenter.default.addObserver(
         forName: UIScreen.capturedDidChangeNotification,
         object: nil,
         queue: .main
       ) { notification in
         if (notification.object as? UIScreen)?.isCaptured == true {
-          events("screen_recording")
+          sink.success("screen_recording")
         }
       },
     ]
@@ -77,17 +73,13 @@ class ScreenCaptureAttemptsStreamHandler: NSObject, FlutterStreamHandler {
     }
 
     if isAlreadyCaptured {
-      events("screen_recording")
+      sink.success("screen_recording")
     }
-
-    return nil
   }
 
-  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+  override func onCancel(withArguments arguments: Any?) {
     observers.forEach { NotificationCenter.default.removeObserver($0) }
     observers = []
-
-    return nil
   }
 }
 
