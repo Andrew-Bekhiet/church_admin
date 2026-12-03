@@ -84,10 +84,20 @@ e2e_android_boot_avd() {
     >"${TMPDIR:-/tmp}/$e2e_device_name-emulator.log" 2>&1 &
 
   local deadline=$((SECONDS + e2e_boot_timeout_seconds))
-  until device="$(e2e_android_serial_running_avd "$e2e_device_name")" && [ -n "$device" ] &&
-    [ "$("$e2e_adb" -s "$device" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+  until device="$(e2e_android_serial_running_avd "$e2e_device_name")" && [ -n "$device" ]; do
     if [ "$SECONDS" -gt "$deadline" ]; then
-      echo "The $e2e_device_name emulator did not boot in ${e2e_boot_timeout_seconds}s" >&2
+      echo "The $e2e_device_name emulator did not start in ${e2e_boot_timeout_seconds}s" >&2
+      exit 1
+    fi
+    sleep 2
+  done
+}
+
+e2e_android_wait_for_boot() {
+  local deadline=$((SECONDS + e2e_boot_timeout_seconds))
+  until [ "$("$e2e_adb" -s "$device" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+    if [ "$SECONDS" -gt "$deadline" ]; then
+      echo "$device did not finish booting in ${e2e_boot_timeout_seconds}s" >&2
       exit 1
     fi
     sleep 2
@@ -95,6 +105,11 @@ e2e_android_boot_avd() {
 }
 
 e2e_android_select_device() {
+  e2e_android_pick_device
+  e2e_android_wait_for_boot
+}
+
+e2e_android_pick_device() {
   if [ -n "${E2E_ANDROID_SERIAL:-}" ]; then
     device="$E2E_ANDROID_SERIAL"
     return
