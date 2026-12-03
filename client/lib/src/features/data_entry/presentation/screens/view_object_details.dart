@@ -163,16 +163,14 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
             pinned: true,
             expandedHeight: appBarMaxHeight,
             actions: [
+              ...?widget.extraAppBarActionsBuilder?.call(context, objectData),
               if (!isObjectFullyLoaded)
                 const Padding(
                   padding: EdgeInsets.all(8),
                   child: Center(child: CircularProgressIndicator()),
                 )
-              else ...[
-                if (canEditObject)
-                  widget.editButtonBuilder(context, objectData),
-                ...?widget.extraAppBarActionsBuilder?.call(context, objectData),
-              ],
+              else if (canEditObject)
+                widget.editButtonBuilder(context, objectData),
             ],
             flexibleSpace: ViewableObjectAppBar(
               circleCrop: objectData is Person || objectData is User,

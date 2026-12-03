@@ -68,6 +68,7 @@ void main() {
     required Person person,
     required Set<UserPermission> viewerPermissions,
     required List<PersonFingerprintId> fingerprintIds,
+    bool personFinishedLoading = true,
   }) async {
     when(
       () => fingerprintIdsDao.streamOfPerson(person.id),
@@ -79,7 +80,8 @@ void main() {
         permissions: PermissionsSet.fromSet(viewerPermissions),
       ),
     );
-    final livePerson = StreamController<Person?>()..add(person);
+    final livePerson = StreamController<Person?>();
+    if (personFinishedLoading) livePerson.add(person);
     addTearDown(livePerson.close);
     when(
       () => persons.streamSingleById(
@@ -102,7 +104,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (personFinishedLoading) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
   }
 
   testWidgets(
@@ -210,6 +216,60 @@ void main() {
       );
 
       expect(find.byKey(PersonOverflowMenuKeys.self), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'the overflow menu sits to the right of the edit button so the edit button keeps its place',
+    (tester) async {
+      await pumpPersonViewedBy(
+        tester,
+        person: editablePerson,
+        viewerPermissions: {
+          UserPermission.approved,
+          UserPermission.manageFingerprintIds,
+        },
+        fingerprintIds: const [],
+      );
+
+      expect(
+        tester.getCenter(find.byKey(PersonOverflowMenuKeys.self)).dx,
+        greaterThan(tester.getCenter(find.byKey(ViewPersonKeys.editButton)).dx),
+      );
+    },
+  );
+
+  testWidgets(
+    'fingerprint numbers open before the person has finished loading',
+    (tester) async {
+      await pumpPersonViewedBy(
+        tester,
+        person: editablePerson,
+        viewerPermissions: {
+          UserPermission.approved,
+          UserPermission.manageFingerprintIds,
+        },
+        fingerprintIds: const [],
+        personFinishedLoading: false,
+      );
+      await tester.tap(find.byKey(PersonOverflowMenuKeys.self));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(
+        find.byKey(
+          PersonOverflowMenuKeys.itemFor(
+            PersonOverflowAction.manageFingerprintIds,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(
+        find.byKey(PersonFingerprintIdsSheetKeys.emptyNotice),
+        findsOneWidget,
+      );
     },
   );
 }
