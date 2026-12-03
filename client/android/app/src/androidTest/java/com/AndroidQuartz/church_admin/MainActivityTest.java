@@ -2,8 +2,10 @@ package com.AndroidQuartz.church_admin;
 
 import android.os.ParcelFileDescriptor;
 import androidx.test.platform.app.InstrumentationRegistry;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -30,12 +32,20 @@ public class MainActivityTest {
     private static void denyNotificationsUpFront(PatrolJUnitRunner instrumentation) {
         String command = "pm set-permission-flags " + instrumentation.getTargetContext().getPackageName()
                 + " android.permission.POST_NOTIFICATIONS user-set user-fixed";
-        try (InputStream output = new ParcelFileDescriptor.AutoCloseInputStream(
+        String output;
+        try (InputStream stream = new ParcelFileDescriptor.AutoCloseInputStream(
                 instrumentation.getUiAutomation().executeShellCommand(command))) {
-            while (output.read() != -1) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            byte[] buffer = new byte[1024];
+            for (int read; (read = stream.read(buffer)) != -1; ) {
+                bytes.write(buffer, 0, read);
             }
+            output = bytes.toString(StandardCharsets.UTF_8.name());
         } catch (IOException e) {
             throw new RuntimeException("Could not deny notification permission", e);
+        }
+        if (output.contains("Error") || output.contains("Exception")) {
+            throw new IllegalStateException("Could not deny notification permission: " + output);
         }
     }
 
