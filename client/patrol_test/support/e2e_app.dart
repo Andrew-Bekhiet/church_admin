@@ -218,14 +218,21 @@ abstract final class E2eApp {
     required String password,
   }) async {
     final backButton = find.byType(BackButton);
-    final summaryTab = find.byKey(
-      HomeBottomNavBarKeys.destinationFor(HomeTab.summary),
-    );
+    final summaryTabKey = HomeBottomNavBarKeys.destinationFor(HomeTab.summary);
+    final summaryTab = find.byKey(summaryTabKey);
     final deadline = DateTime.now().add(_returnHomeTimeout);
     var unlocks = 0;
     bool isHomeSettled() =>
         homeScreen.hitTestable().evaluate().isNotEmpty &&
         backButton.evaluate().isEmpty;
+    bool isSummaryTabSelected() {
+      final navigationBar = tester.widget<NavigationBar>(
+        find.ancestor(of: summaryTab, matching: find.byType(NavigationBar)),
+      );
+
+      return navigationBar.destinations[navigationBar.selectedIndex].key ==
+          summaryTabKey;
+    }
 
     while (!isHomeSettled()) {
       if (DateTime.now().isAfter(deadline)) {
@@ -251,8 +258,14 @@ abstract final class E2eApp {
         await tester.waitForAbsent(poppedBackButton);
         continue;
       }
-      if (summaryTab.hitTestable().evaluate().isNotEmpty) {
+      if (summaryTab.hitTestable().evaluate().isNotEmpty &&
+          !isSummaryTabSelected()) {
         await tester.tap(summaryTab.hitTestable());
+        await tester.waitUntil(
+          isSummaryTabSelected,
+          waitingFor: 'the summary tab to be selected',
+        );
+        continue;
       }
       await tester.pump(E2eWidgetTester.pollInterval);
     }
