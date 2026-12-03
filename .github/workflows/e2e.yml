@@ -15,6 +15,7 @@ on:
       - "client/android/app/src/debug/**"
       - "client/pubspec.yaml"
       - "client/lib/src/features/initialization/data/repos/firebase_init.dart"
+      - "client/lib/src/features/initialization/application/initialization_service.dart"
       - "client/e2e.env"
       - "server/scripts/e2e-backend.sh"
 
