@@ -168,6 +168,8 @@ patrol:
   app_name: St Mary Church
   ios:
     bundle_id: com.AndroidQuartz.churchAdmin
+  android:
+    package_name: com.AndroidQuartz.church_admin
 
 flutter:
   uses-material-design: true
