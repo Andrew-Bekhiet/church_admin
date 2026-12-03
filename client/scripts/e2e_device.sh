@@ -1,5 +1,5 @@
-# Sourced by e2e.sh and e2e_all.sh: picks the device for E2E_PLATFORM (ios,
-# the default, or android), resets the app on it and runs Patrol.
+# Sourced by e2e.sh and e2e_all.sh: picks the device for E2E_PLATFORM (android,
+# the default, or ios), resets the app on it and runs Patrol.
 #
 # iOS uses a dedicated simulator, so wiping the app never touches the dev
 # app's data, which shares the bundle id. It is reset without shutting down
@@ -10,7 +10,7 @@
 # emulator's AVD is never picked locally, since the dev app shares the package
 # id and every journey uninstalls it.
 
-e2e_platform="${E2E_PLATFORM:-ios}"
+e2e_platform="${E2E_PLATFORM:-android}"
 e2e_device_name="${E2E_DEVICE_NAME:-church-admin-e2e}"
 e2e_android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
 e2e_adb="$(command -v adb || echo "$e2e_android_sdk/platform-tools/adb")"

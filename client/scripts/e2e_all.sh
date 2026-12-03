@@ -5,7 +5,7 @@
 # iOS the app's state on the simulator (stored preferences, keychain) carries
 # over, so a failure that e2e.sh does not reproduce leaked through that state;
 # rerun that journey with scripts/e2e.sh. Android clears it between journeys.
-# Usage: [E2E_PLATFORM=ios|android] scripts/e2e_all.sh
+# Usage: [E2E_PLATFORM=android|ios] scripts/e2e_all.sh
 set -euo pipefail
 
 client_dir="$(cd "$(dirname "$0")/.." && pwd)"

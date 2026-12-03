@@ -2,7 +2,7 @@
 # Resets the hermetic backend and the app's state on a dedicated device (see
 # e2e_device.sh), then runs a Patrol test on it; with no argument, every
 # journey runs in turn, each against a fresh backend.
-# Usage: [E2E_PLATFORM=ios|android] scripts/e2e.sh [patrol_test/<file>_test.dart]
+# Usage: [E2E_PLATFORM=android|ios] scripts/e2e.sh [patrol_test/<file>_test.dart]
 set -euo pipefail
 
 client_dir="$(cd "$(dirname "$0")/.." && pwd)"
