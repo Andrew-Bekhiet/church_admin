@@ -99,12 +99,12 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      # Jetifier's parallel transforms of the Flutter engine jars can pass the
-      # project's 4 GB Gradle heap on a cold cache.
-      - name: 🐘 Give Gradle more heap
+      # A cold-cache build of the Flutter engine jars can pass the project's
+      # 4 GB Gradle heap; the runner's 16 GB leaves room for more.
+      - name: 🐘 Give Gradle more memory
         run: |
           mkdir -p ~/.gradle
-          echo "org.gradle.jvmargs=-Xmx6G -XX:+HeapDumpOnOutOfMemoryError" >> ~/.gradle/gradle.properties
+          echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError" >> ~/.gradle/gradle.properties
 
       - name: 💙 Setup Flutter
         uses: ./.github/actions/setup-flutter
