@@ -87,7 +87,8 @@ up() {
 
   sign_up "$admin_email" "$admin_password" >/dev/null
 
-  hasura_admin_query '{ authUsersData { uid email authId } }' | jq -e '.data.authUsersData | length == 1' >/dev/null ||
+  hasura_admin_query "{ authUsersData(where: {email: {_eq: \"$admin_email\"}, authId: {_isNull: false}}) { uid } }" |
+    jq -e '.data.authUsersData | length == 1' >/dev/null ||
     { echo "The blocking function did not create the admin user" >&2; exit 1; }
 
   hasura_run_sql_file "$server_dir/e2e/snapshot_seeded_state.sql" >/dev/null
