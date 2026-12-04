@@ -1,0 +1,170 @@
+name: E2E journeys
+
+on:
+  schedule:
+    - cron: "0 2 * * 6,3"
+
+  pull_request:
+    paths:
+      - ".github/workflows/e2e.yml"
+      - "client/scripts/e2e*.sh"
+      - "client/patrol_test/**"
+      - "client/android/app/src/androidTest/**"
+      - "client/android/app/google-services.e2e.json"
+      - "client/android/app/build.gradle.kts"
+      - "client/android/app/src/debug/**"
+      - "client/pubspec.yaml"
+      - "client/lib/src/features/initialization/data/repos/firebase_init.dart"
+      - "client/lib/src/features/initialization/application/initialization_service.dart"
+      - "client/e2e.env"
+      - "server/scripts/e2e-backend.sh"
+
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  master-moved:
+    name: Check for commits since the last run
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      untested: ${{ steps.compare.outputs.untested }}
+      rerun-of-red: ${{ steps.compare.outputs.rerun-of-red }}
+
+    steps:
+      - name: 🔍 Compare master with the last commit the journeys ran on
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          runs="$(gh run list --workflow e2e.yml --branch master --limit 50 --json headSha,conclusion)"
+          last_run_sha="$(jq -r '[.[] | select(.conclusion == "success")][0].headSha // ""' <<<"$runs")"
+          red_runs_here="$(jq --arg sha "$GITHUB_SHA" '[.[] | select(.headSha == $sha and .conclusion == "failure")] | length' <<<"$runs")"
+          echo "Last green run on: ${last_run_sha:-none}, master is at: $GITHUB_SHA"
+          echo "rerun-of-red=$([ "$red_runs_here" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+          if [ "$last_run_sha" = "$GITHUB_SHA" ]; then
+            echo "untested=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "untested=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  android:
+    name: Journeys on an Android emulator
+    needs: master-moved
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.master-moved.outputs.untested == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    env:
+      EMULATOR_API_LEVEL: 35
+      EMULATOR_TARGET: google_apis
+      EMULATOR_ARCH: x86_64
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: 🧹 Free up disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/.ghcup
+          sudo rm -rf /usr/local/share/powershell
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          df -h /
+
+      - name: ⚡ Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: ☕ Set Up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          cache: "gradle"
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: 💙 Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: 📦 Install dependencies
+        run: cd client && flutter pub get
+
+      - name: 🛡️ Install Patrol CLI
+        run: |
+          dart pub global activate patrol_cli 4.10.0
+          echo "${PUB_CACHE:-$HOME/.pub-cache}/bin" >> "$GITHUB_PATH"
+
+      - name: 🐳 Build the backend images
+        run: server/scripts/e2e-backend.sh compose build
+
+      # The emulator runner downloads the image once and only warns when the
+      # archive arrives corrupt, so the job then dies at its first adb call.
+      - name: 📲 Install the emulator and its system image
+        run: |
+          sdk="$ANDROID_HOME"
+          image="system-images;android-$EMULATOR_API_LEVEL;$EMULATOR_TARGET;$EMULATOR_ARCH"
+          image_dir="$sdk/${image//;//}"
+          sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+
+          for attempt in 1 2 3; do
+            "$sdkmanager" --install emulator "$image" --channel=0 > /dev/null || true
+            if [ -f "$image_dir/system.img" ] && [ -x "$sdk/emulator/emulator" ]; then exit 0; fi
+            echo "::warning::Attempt $attempt left $image or the emulator unusable; retrying"
+            rm -rf "$image_dir" "$sdk/emulator" "$sdk/.temp"
+          done
+
+          echo "::error::Could not install $image and the emulator"
+          exit 1
+
+      - name: 🧪 Run every journey
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          E2E_PLATFORM: android
+          PATROL_FLUTTER_COMMAND: flutter
+          PATROL: patrol
+        with:
+          api-level: ${{ env.EMULATOR_API_LEVEL }}
+          target: ${{ env.EMULATOR_TARGET }}
+          arch: ${{ env.EMULATOR_ARCH }}
+          profile: pixel_6
+          disk-size: 6000M
+          disable-animations: true
+          script: client/scripts/e2e_all.sh
+
+      - name: 🎲 Flag a red commit that passed on a rerun
+        if: success() && needs.master-moved.outputs.rerun-of-red == 'true'
+        run: echo "::warning::The journeys failed on $GITHUB_SHA before and passed now with no change, so at least one journey is flaky. Compare with the earlier red run."
+
+      - name: 📜 Collect backend logs
+        if: failure()
+        run: server/scripts/e2e-backend.sh logs --no-color > "$RUNNER_TEMP/backend.log" 2>&1 || true
+
+      - name: ☁️ Upload logs and reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-android
+          path: |
+            ${{ runner.temp }}/backend.log
+            client/build/app/reports/androidTests/
+            client/build/app/outputs/androidTest-results/
+            client/patrol_test/screenshots/
+          if-no-files-found: ignore

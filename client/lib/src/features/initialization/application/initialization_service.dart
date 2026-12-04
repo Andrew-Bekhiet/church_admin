@@ -23,6 +23,10 @@ class InitializationService {
     SembastInit(),
     FirebaseInit(
       kEmulatorsHost: String.fromEnvironment('FIREBASE_EMULATORS_HOST'),
+      mapLocalhostToAndroidEmulatorHost: bool.fromEnvironment(
+        'FIREBASE_EMULATORS_MAP_LOCALHOST_ON_ANDROID',
+        defaultValue: true,
+      ),
     ),
     FeatureFlagsInit(),
     LegacyTileCacheDeletionInit(),

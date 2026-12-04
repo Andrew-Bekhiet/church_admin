@@ -89,6 +89,36 @@ void main() {
     expect(find.text(primary.name), findsOneWidget);
   });
 
+  testWidgets(
+    "the person's service shows ticked on the first frame the selection page "
+    'lists it',
+    (tester) async {
+      harness.services.pickableServices = const [primary];
+      await harness.open(
+        tester,
+        UpdatePerson(person: person.copyWith(services: const [primary])),
+      );
+      const framesForThePageToList = 30;
+      final memberships = find.byKey(PersonEditMembershipsSectionKeys.field);
+      final primaryBox = find.byKey(
+        PersonServiceSelectionPageKeys.checkboxFor(primary.id),
+      );
+      await tester.ensureVisible(memberships);
+      await tester.pumpAndSettle();
+
+      await tester.tap(memberships);
+      for (
+        int frame = 0;
+        frame < framesForThePageToList && primaryBox.evaluate().isEmpty;
+        frame++
+      ) {
+        await tester.pump();
+      }
+
+      expect(tester.widget<Checkbox>(primaryBox).value, isTrue);
+    },
+  );
+
   testWidgets('the services loaded late are listed', (tester) async {
     await harness.open(
       tester,
