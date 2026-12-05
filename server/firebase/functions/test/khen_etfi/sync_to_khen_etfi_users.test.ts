@@ -8,6 +8,7 @@ import {
 } from "../support/local_hasura";
 import {
   grantPermission,
+  khenEtfiBot,
   linkPersonToUser,
   revokePermission,
   rowWhere,
@@ -190,6 +191,24 @@ describe("syncToKhenEtfi for users", () => {
     const personId = await seedPersonInFamily();
     await runSql(`update public.persons set uid = null where uid = '${bot.uid}';`);
     await linkPersonToUser(personId, bot.uid);
+
+    const status = await post({
+      qualifiedTable: "auth.users_data",
+      op: "UPDATE",
+      oldRow: await usersDataRowOf(bot.uid),
+      newRow: await usersDataRowOf(bot.uid),
+      createdAt: CHANGED_AT,
+    });
+
+    assert.equal(status, 200);
+    assert.deepEqual(userPaths(), []);
+  });
+
+  it("never sends the Khen Etfi bot, even linked to a person", async (t) => {
+    const bot = await khenEtfiBot();
+    const personId = await seedPersonInFamily({ name: "تحديثات من خين اتفي" });
+    await linkPersonToUser(personId, bot.uid);
+    t.after(() => linkPersonToUser(personId, null));
 
     const status = await post({
       qualifiedTable: "auth.users_data",

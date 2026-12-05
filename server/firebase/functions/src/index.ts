@@ -18,6 +18,8 @@ export * from "./auth/try_claim_account";
 export * from "./download_app";
 export * from "./export/export";
 export * from "./fingerprint/record_fingerprint_punches";
+export * from "./khen_etfi/core_events";
+export * from "./khen_etfi/send_khen_etfi_pushes";
 export * from "./khen_etfi/sync_to_khen_etfi";
 export * from "./notify_screen_capture_attempt";
 export * from "./notify_study_year_roll_failure";

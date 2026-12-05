@@ -12,6 +12,7 @@ export interface KhenEtfiSacramentDate {
 export const sacramentHistorySourceRow = z.object({
   person_id: z.string(),
   day_id: z.iso.date(),
+  recorded_by: z.string(),
 });
 
 export function sacramentDatesInCallSizedBatches(

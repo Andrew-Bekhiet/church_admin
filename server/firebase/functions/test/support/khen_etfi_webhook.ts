@@ -67,7 +67,10 @@ export function hasuraEventOf(fixture: HasuraEventFixture): unknown {
   };
 }
 
-export async function postToSyncToKhenEtfi(
+export type HasuraEventWebhook = (req: Request, res: Response) => unknown;
+
+export async function postHasuraEventTo(
+  webhook: HasuraEventWebhook,
   body: unknown,
   secretHeader: string | undefined = KHEN_ETFI_SYNC_SECRET,
 ): Promise<number> {
@@ -86,7 +89,7 @@ export async function postToSyncToKhenEtfi(
       },
     };
 
-    void syncToKhenEtfi(
+    void webhook(
       {
         method: "POST",
         body,
@@ -96,4 +99,11 @@ export async function postToSyncToKhenEtfi(
       response as unknown as Response,
     );
   });
+}
+
+export function postToSyncToKhenEtfi(
+  body: unknown,
+  secretHeader: string | undefined = KHEN_ETFI_SYNC_SECRET,
+): Promise<number> {
+  return postHasuraEventTo(syncToKhenEtfi, body, secretHeader);
 }
