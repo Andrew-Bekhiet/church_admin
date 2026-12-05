@@ -172,3 +172,21 @@ update_permissions:
         user_type:
           _eq: human
     comment: ""
+event_triggers:
+  - name: sync_users_data_to_khen_etfi
+    definition:
+      delete:
+        columns: '*'
+      enable_manual: true
+      insert:
+        columns: '*'
+      update:
+        columns: '*'
+    retry_conf:
+      interval_sec: 60
+      num_retries: 10
+      timeout_sec: 540
+    webhook: '{{KHEN_ETFI_SYNC_URL}}'
+    headers:
+      - name: X-Khen-Etfi-Sync-Secret
+        value_from_env: KHEN_ETFI_SYNC_WEBHOOK_SECRET

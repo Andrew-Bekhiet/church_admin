@@ -17,7 +17,7 @@ export async function recordAndSendCurrentRecordToKhenEtfi<Payload extends objec
   ref: string;
   eventTime: DateTime;
   core: KhenEtfiCoreClient;
-  currentPayload: () => Promise<Payload | null>;
+  currentPayload: (sentBefore: unknown | null) => Promise<Payload | null>;
 }): Promise<void> {
   const recorded = await recordCurrentPayloadAndGetUpdatedAt({
     kind,

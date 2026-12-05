@@ -107,4 +107,45 @@ describe("KhenEtfiCoreClient", () => {
 
     await assert.rejects(unreachable.putRecord("people", PERSON_REF, person));
   });
+  describe("putSacraments", () => {
+    const sacraments = [{ kind: "confession" as const, date: "2026-11-20" }];
+
+    it("puts the dates under the person with the integration key", async () => {
+      await client.putSacraments(PERSON_REF, sacraments);
+
+      assert.deepEqual(
+        core.received.map(({ method, path, headers, body }) => ({
+          method,
+          path,
+          integrationKey: headers["x-integration-key"],
+          body,
+        })),
+        [{
+          method: "PUT",
+          path: `/v1/integration/people/${PERSON_REF}/sacraments`,
+          integrationKey: INTEGRATION_KEY,
+          body: { sacraments },
+        }],
+      );
+    });
+
+    it("logs and does not throw when the Core refuses the dates", async () => {
+      const logged = mock.method(console, "error", () => undefined);
+      core.answerWith({ status: 422, body: { details: { fields: ["date"] } } });
+
+      await assert.doesNotReject(client.putSacraments(PERSON_REF, sacraments));
+
+      const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
+      for (const loggedDetail of ["422", "people/sacraments", PERSON_REF, "date"]) {
+        assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
+      }
+      assert.doesNotMatch(logText, new RegExp(INTEGRATION_KEY));
+    });
+
+    it("throws so Hasura retries when the Core fails", async () => {
+      core.answerWith({ status: 503 });
+
+      await assert.rejects(client.putSacraments(PERSON_REF, sacraments));
+    });
+  });
 });

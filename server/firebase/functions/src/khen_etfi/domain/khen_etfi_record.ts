@@ -1,4 +1,4 @@
-export type KhenEtfiSyncKind = "person" | "cohort";
+export type KhenEtfiSyncKind = "person" | "cohort" | "user" | "assignment";
 
 export interface KhenEtfiRecord<Payload> {
   ref: string;
