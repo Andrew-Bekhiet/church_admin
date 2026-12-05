@@ -74,14 +74,12 @@ service. Everything else is bookkeeping around it.
 
 ## Scheduling
 
-`pg_cron` 1.6 ships in the Postgres image but is not preloaded. Enabling it is a
-one-time operator action:
-
-1. Add `pg_cron` to `shared_preload_libraries` alongside `timescaledb`, and set
-   `cron.database_name = 'church_admin'`.
-2. Restart the database.
-3. Apply the migration, which runs `create extension if not exists pg_cron` and
-   registers the job.
+The Postgres image installs `pg_cron` from PGDG and preloads it
+(`shared_preload_libraries` and `cron.database_name = 'church_admin'` in
+`server/postgres/postgresql.conf`). The migration runs
+`create extension if not exists pg_cron` and registers the jobs. `cron.job`
+lives in `church_admin`, so a `pg_dump` of it carries the jobs to a restored
+database.
 
 The job is registered as `0 * 11 9 *` — hourly for the whole of 11 September,
 **UTC**. pg_cron evaluates cron expressions in the server timezone, so a literal

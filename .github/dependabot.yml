@@ -119,8 +119,8 @@ updates:
       - "*"
     multi-ecosystem-group: infrastructure
     ignore:
-      # A Postgres major (pg17 -> pg18) needs a dump/restore of production data, not a tag bump.
-      - dependency-name: timescale/timescaledb-ha
+      # A Postgres major (pg18 -> pg19) needs a dump/restore of production data, not a tag bump.
+      - dependency-name: postgres
         update-types:
           - version-update:semver-major
       # The emulator image tracks the Cloud Functions runtime, whose newest GA is Node 24.
