@@ -1,4 +1,3 @@
-\pset footer off
 select version();
 
 select
