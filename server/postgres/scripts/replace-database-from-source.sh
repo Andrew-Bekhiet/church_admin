@@ -37,16 +37,16 @@ createdb --template=template0 "$target_db"
 pg_restore --dbname="$target_db" --exit-on-error --single-transaction "$work_dir/db.dump"
 vacuumdb --analyze-only --quiet --dbname="$target_db"
 
+step "Catalog check of $target_db"
+psql -X -q -d "$target_db" -f "$scripts_dir/catalog-check.sql"
+
 step "Comparing per-table row counts"
 psql -X -q -d "$source_url" -f "$scripts_dir/table-row-counts.sql" > "$work_dir/source_counts.tsv"
 psql -X -q -d "$target_db" -f "$scripts_dir/table-row-counts.sql" > "$work_dir/target_counts.tsv"
 if diff "$work_dir/source_counts.tsv" "$work_dir/target_counts.tsv" > "$work_dir/counts.diff"; then
   echo "Row counts match in all $(wc -l < "$work_dir/target_counts.tsv") tables." >&2
 else
-  echo "Row counts differ (table, count):" >&2
+  echo "Row counts differ (table, count). Expected only if the source took writes during the dump:" >&2
   cat "$work_dir/counts.diff" >&2
-  exit 1
+  exit 2
 fi
-
-step "Catalog check of $target_db"
-psql -X -q -d "$target_db" -f "$scripts_dir/catalog-check.sql"

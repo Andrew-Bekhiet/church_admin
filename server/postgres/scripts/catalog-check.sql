@@ -36,4 +36,13 @@ select
 from cron.job
 order by jobname;
 
+select
+    coalesce(r.rolname, '(all roles)') as role,
+    coalesce(d.datname, '(all databases)') as database,
+    s.setconfig
+from pg_db_role_setting as s
+left join pg_roles as r on s.setrole = r.oid
+left join pg_database as d on s.setdatabase = d.oid
+order by 1, 2;
+
 select current_setting('shared_preload_libraries') as shared_preload_libraries;
