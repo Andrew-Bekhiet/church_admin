@@ -1,13 +1,14 @@
 import { DateTime } from "luxon";
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
-import { updatedAtToRecord } from "../domain/khen_etfi_updated_at";
+import { StoredKhenEtfiSyncState, updatedAtToRecord } from "../domain/khen_etfi_updated_at";
 
 const MAX_PASSES_UNTIL_SYNC_STATE_MATCHES_SOURCE = 6;
 
 export interface RecordedKhenEtfiPayload<Payload> {
   payload: Payload;
   updatedAt: DateTime;
+  changed: boolean;
 }
 
 interface StoredRow {
@@ -26,6 +27,8 @@ export async function recordCurrentPayloadAndGetUpdatedAt<Payload>({
   eventTime: DateTime;
   currentPayload: (sentBefore: unknown | null) => Promise<Payload | null>;
 }): Promise<RecordedKhenEtfiPayload<Payload> | null> {
+  let thisCallRecordedAChange = false;
+
   for (
     let pass = 1;
     pass <= MAX_PASSES_UNTIL_SYNC_STATE_MATCHES_SOURCE;
@@ -45,24 +48,36 @@ export async function recordCurrentPayloadAndGetUpdatedAt<Payload>({
       eventTime,
     );
 
-    if (!changed) return { payload, updatedAt };
+    if (!changed) return { payload, updatedAt, changed: thisCallRecordedAChange };
 
-    if (stored === null) {
-      await insertIfStillAbsent(kind, ref, payload, updatedAt);
-    } else {
-      await replaceIfStillStoredAt(
+    const wroteBeforeAnyOtherEvent = stored === null
+      ? await insertIfStillAbsent(kind, ref, payload, updatedAt)
+      : await replaceIfStillStoredAt(
         kind,
         ref,
         stored.hasuraUpdatedAt,
         payload,
         updatedAt,
       );
-    }
+
+    thisCallRecordedAChange ||= wroteBeforeAnyOtherEvent;
   }
 
   throw new Error(
     `The Khen Etfi sync state of ${kind} ${ref} and its source kept changing`,
   );
+}
+
+export async function storedKhenEtfiSyncStateOf(
+  kind: KhenEtfiSyncKind,
+  ref: string,
+): Promise<StoredKhenEtfiSyncState | null> {
+  const stored = await storedRowOf(kind, ref);
+
+  return stored && {
+    payload: stored.payload,
+    updatedAt: DateTime.fromISO(stored.hasuraUpdatedAt),
+  };
 }
 
 async function storedRowOf(

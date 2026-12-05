@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { personRef } from "./khen_etfi_ref";
 
-const HUMAN_USER_TYPE = "human";
+export const HUMAN_USER_TYPE = "human";
 
 export type KhenEtfiUserState = "approved" | "pending" | "disabled";
 

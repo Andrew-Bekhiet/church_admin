@@ -1,5 +1,3 @@
-import { DateTime } from "luxon";
-import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import {
   loadKhenEtfiPersonContacts,
   loadKhenEtfiPersonFields,
@@ -10,24 +8,28 @@ import {
   deletedPersonFieldsOf,
 } from "../domain/khen_etfi_person_source_rows";
 import { personRef } from "../domain/khen_etfi_ref";
-import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
+import {
+  KhenEtfiSendOutcome,
+  KhenEtfiSendRequest,
+  recordAndSendCurrentRecordToKhenEtfi,
+} from "./record_and_send_current_record_to_khen_etfi";
 
 export async function syncPersonToKhenEtfi({
   personId,
   eventTime,
   core,
+  skipUnchanged,
   rowIfGone,
-}: {
+}: KhenEtfiSendRequest & {
   personId: string;
-  eventTime: DateTime;
-  core: KhenEtfiCoreClient;
   rowIfGone?: PersonSourceRow;
-}): Promise<void> {
-  await recordAndSendCurrentRecordToKhenEtfi({
+}): Promise<KhenEtfiSendOutcome> {
+  return recordAndSendCurrentRecordToKhenEtfi({
     kind: "person",
     ref: personRef(personId),
     eventTime,
     core,
+    skipUnchanged,
     currentPayload: async () => {
       const fields = await loadKhenEtfiPersonFields(personId) ??
         (rowIfGone ? deletedPersonFieldsOf(rowIfGone) : null);

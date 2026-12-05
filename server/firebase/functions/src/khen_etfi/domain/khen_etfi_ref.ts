@@ -46,3 +46,9 @@ export function membershipRef(cohortRef: string, personId: string): string {
 export function servantAssignmentRef(permissionId: string): string {
   return assertValidKhenEtfiRef(`${SERVANT_ASSIGNMENT_REF_PREFIX}${permissionId}`);
 }
+
+export function permissionIdOfServantAssignmentRef(ref: string): string | null {
+  return ref.startsWith(SERVANT_ASSIGNMENT_REF_PREFIX)
+    ? ref.slice(SERVANT_ASSIGNMENT_REF_PREFIX.length)
+    : null;
+}

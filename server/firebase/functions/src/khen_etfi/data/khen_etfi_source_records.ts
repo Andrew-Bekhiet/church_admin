@@ -1,0 +1,196 @@
+import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { KhenEtfiCohortId } from "../domain/khen_etfi_membership";
+import { KhenEtfiSacramentDate } from "../domain/khen_etfi_sacrament";
+import { HUMAN_USER_TYPE } from "../domain/khen_etfi_user";
+
+const SACRAMENT_HISTORY_PAGE_SIZE = 5000;
+const UUID_BEFORE_EVERY_OTHER = "00000000-0000-0000-0000-000000000000";
+
+export interface KhenEtfiMembershipSource {
+  personId: string;
+  cohort: KhenEtfiCohortId;
+}
+
+async function rowsOf<Row>({
+  operationName,
+  variableDeclarations = "",
+  rootFieldWithArguments,
+  selectedFields,
+  variables = {},
+}: {
+  operationName: string;
+  variableDeclarations?: string;
+  rootFieldWithArguments: string;
+  selectedFields: string;
+  variables?: Record<string, unknown>;
+}): Promise<Row[]> {
+  const rootField = rootFieldWithArguments.split("(")[0];
+  const data = dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        query ${operationName}${variableDeclarations && `(${variableDeclarations})`} {
+          ${rootFieldWithArguments} {
+            ${selectedFields}
+          }
+        }
+      `,
+      variables,
+      operationName,
+    }),
+  );
+
+  return data[rootField];
+}
+
+async function idsOf(operationName: string, rootField: string): Promise<string[]> {
+  const rows = await rowsOf<{ id: string }>({
+    operationName,
+    rootFieldWithArguments: `${rootField}(orderBy: { id: ASC })`,
+    selectedFields: "id",
+  });
+
+  return rows.map((row) => row.id);
+}
+
+export const everyPersonId = () => idsOf("khenEtfiEveryPersonId", "persons");
+
+export const everyServiceId = () => idsOf("khenEtfiEveryServiceId", "services");
+
+export const everyGroupId = () => idsOf("khenEtfiEveryGroupId", "groups");
+
+export const everyClassId = () => idsOf("khenEtfiEveryClassId", "classes");
+
+export async function authIdsOfEveryHumanUserWithAPerson(): Promise<string[]> {
+  const rows = await rowsOf<{ authId: string }>({
+    operationName: "khenEtfiAuthIdsOfHumanUsersWithAPerson",
+    variableDeclarations: "$humanUserType: String!",
+    rootFieldWithArguments: `authUsersData(
+      where: { userType: { _eq: $humanUserType }, authId: { _isNull: false }, person: {} }
+      orderBy: { authId: ASC }
+    )`,
+    selectedFields: "authId",
+    variables: { humanUserType: HUMAN_USER_TYPE },
+  });
+
+  return rows.map((row) => row.authId);
+}
+
+export async function everyServiceMembership(): Promise<KhenEtfiMembershipSource[]> {
+  const rows = await rowsOf<{ personId: string; serviceId: string }>({
+    operationName: "khenEtfiEveryServiceMembership",
+    rootFieldWithArguments: "personsServices(orderBy: [{ serviceId: ASC }, { personId: ASC }])",
+    selectedFields: "personId serviceId",
+  });
+
+  return rows.map((row) => ({
+    personId: row.personId,
+    cohort: { kind: "service", id: row.serviceId },
+  }));
+}
+
+export async function everyGroupMembership(): Promise<KhenEtfiMembershipSource[]> {
+  const rows = await rowsOf<{ personId: string; groupId: string }>({
+    operationName: "khenEtfiEveryGroupMembership",
+    rootFieldWithArguments: "personsGroups(orderBy: [{ groupId: ASC }, { personId: ASC }])",
+    selectedFields: "personId groupId",
+  });
+
+  return rows.map((row) => ({
+    personId: row.personId,
+    cohort: { kind: "group", id: row.groupId },
+  }));
+}
+
+export async function everyLiveClassMembership(): Promise<KhenEtfiMembershipSource[]> {
+  const rows = await rowsOf<{ personId: string; classId: string }>({
+    operationName: "khenEtfiEveryLiveClassMembership",
+    rootFieldWithArguments: `classesPersons(
+      where: { person: { deletedAt: { _isNull: true } }, class: { deletedAt: { _isNull: true } } }
+      orderBy: [{ classId: ASC }, { personId: ASC }]
+    )`,
+    selectedFields: "personId classId",
+  });
+
+  return rows.map((row) => ({
+    personId: row.personId,
+    cohort: { kind: "class", id: row.classId },
+  }));
+}
+
+export async function everyServiceOrGroupAssignmentPermissionId(): Promise<string[]> {
+  const rows = await rowsOf<{ permissionId: string }>({
+    operationName: "khenEtfiEveryServiceOrGroupAssignmentPermissionId",
+    rootFieldWithArguments: `authUsersAdminOn(
+      where: { _or: [{ adminOnService: { _isNull: false } }, { adminOnGroup: { _isNull: false } }] }
+      orderBy: { permissionId: ASC }
+    )`,
+    selectedFields: "permissionId",
+  });
+
+  return rows.map((row) => row.permissionId);
+}
+
+const SACRAMENT_HISTORY_SOURCES = [
+  { kind: "confession", rootField: "historyConfessionHistory" },
+  { kind: "communion", rootField: "historyKodasHistory" },
+] as const;
+
+export async function sacramentDatesOfEveryPersonExceptRecordedBy(
+  excludedRecorderUid: string,
+  { onOrAfterDay }: { onOrAfterDay: string | null },
+): Promise<Map<string, KhenEtfiSacramentDate[]>> {
+  const datesByPerson = new Map<string, KhenEtfiSacramentDate[]>();
+
+  for (const { kind, rootField } of SACRAMENT_HISTORY_SOURCES) {
+    for await (const row of sacramentHistoryRows(rootField, excludedRecorderUid, onOrAfterDay)) {
+      const dates = datesByPerson.get(row.personId) ?? [];
+
+      dates.push({ kind, date: row.dayId });
+      datesByPerson.set(row.personId, dates);
+    }
+  }
+
+  datesByPerson.forEach((dates) => dates.sort(byKindInSourceOrderThenDate));
+
+  return datesByPerson;
+}
+
+function byKindInSourceOrderThenDate(a: KhenEtfiSacramentDate, b: KhenEtfiSacramentDate): number {
+  const kindOrder = (date: KhenEtfiSacramentDate) =>
+    SACRAMENT_HISTORY_SOURCES.findIndex((source) => source.kind === date.kind);
+
+  return kindOrder(a) - kindOrder(b) || a.date.localeCompare(b.date);
+}
+
+async function* sacramentHistoryRows(
+  rootField: string,
+  excludedRecorderUid: string,
+  onOrAfterDay: string | null,
+): AsyncGenerator<{ id: string; personId: string; dayId: string }> {
+  const isFromADay = onOrAfterDay !== null;
+  let afterId = UUID_BEFORE_EVERY_OTHER;
+
+  for (;;) {
+    const rows = await rowsOf<{ id: string; personId: string; dayId: string }>({
+      operationName: "khenEtfiSacramentHistoryPage",
+      variableDeclarations: `$afterId: uuid!, $excludedRecorderUid: uuid!${isFromADay ? ", $onOrAfterDay: date!" : ""}`,
+      rootFieldWithArguments: `${rootField}(
+        where: {
+          id: { _gt: $afterId }
+          recordedBy: { _neq: $excludedRecorderUid }
+          ${isFromADay ? "dayId: { _gte: $onOrAfterDay }" : ""}
+        }
+        orderBy: { id: ASC }
+        limit: ${SACRAMENT_HISTORY_PAGE_SIZE}
+      )`,
+      selectedFields: "id personId dayId",
+      variables: { afterId, excludedRecorderUid, ...(isFromADay ? { onOrAfterDay } : {}) },
+    });
+
+    yield* rows;
+
+    if (rows.length < SACRAMENT_HISTORY_PAGE_SIZE) return;
+
+    afterId = rows[rows.length - 1].id;
+  }
+}

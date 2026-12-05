@@ -1,0 +1,108 @@
+import { KhenEtfiSacramentDate } from "../../src/khen_etfi/domain/khen_etfi_sacrament";
+import {
+  seedClass,
+  seedGroup,
+  seedOwnContact,
+  seedServiceForYears,
+  softDeletePerson,
+  softDeleteRow,
+} from "./local_hasura";
+import {
+  addPersonToGroup,
+  addPersonToService,
+  khenEtfiBot,
+  linkPersonToUser,
+  recordSacramentDay,
+  seedMaintenanceBotUser,
+  seedPersonInFamily,
+  seedServantAssignment,
+  seedUserAccount,
+} from "./khen_etfi_seeds";
+
+export interface SeededChurch {
+  serviceId: string;
+  groupId: string;
+  classId: string;
+  deletedClassId: string;
+  memberId: string;
+  memberSacramentDatesRecordedInChurchAdmin: KhenEtfiSacramentDate[];
+  memberSacramentDateRecordedByKhenEtfi: KhenEtfiSacramentDate;
+  deletedPersonId: string;
+  servant: { uid: string; authId: string; personId: string; permissionId: string };
+  khenEtfiBotAuthId: string;
+  maintenanceBotAuthId: string;
+}
+
+export const MEMBER_PHONE = `+2010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+
+const SACRAMENT_HISTORY_TABLE_OF_KIND = {
+  confession: "history.confession_history",
+  communion: "history.kodas_history",
+} as const;
+
+export async function recordSacramentDate(
+  personId: string,
+  { kind, date }: KhenEtfiSacramentDate,
+  recordedBy: string,
+): Promise<string> {
+  return recordSacramentDay(SACRAMENT_HISTORY_TABLE_OF_KIND[kind], personId, date, recordedBy);
+}
+
+export async function seedSmallChurch(): Promise<SeededChurch> {
+  const serviceId = await seedServiceForYears(4, 6);
+  const groupId = await seedGroup(serviceId);
+  const classId = await seedClass(serviceId, 4, 4);
+  const deletedClassId = await seedClass(serviceId, 5, 5);
+  await softDeleteRow("public.classes", deletedClassId);
+
+  const memberId = await seedPersonInFamily({ studyYear: 4 });
+  await seedOwnContact(memberId, MEMBER_PHONE, true);
+  await addPersonToService(memberId, serviceId);
+  await addPersonToGroup(memberId, groupId);
+
+  const deletedPersonId = await seedPersonInFamily({ studyYear: 4 });
+  await softDeletePerson(deletedPersonId);
+
+  const servantUser = await seedUserAccount({ approved: true });
+  const servantPersonId = await seedPersonInFamily();
+  await linkPersonToUser(servantPersonId, servantUser.uid);
+  const permissionId = await seedServantAssignment(
+    servantUser.uid,
+    { serviceId },
+    { allowEdit: true },
+  );
+
+  const memberSacramentDatesRecordedInChurchAdmin: KhenEtfiSacramentDate[] = [
+    { kind: "confession", date: "2026-11-20" },
+    { kind: "communion", date: "2026-11-22" },
+  ];
+  for (const date of memberSacramentDatesRecordedInChurchAdmin) {
+    await recordSacramentDate(memberId, date, servantUser.uid);
+  }
+  const khenEtfi = await khenEtfiBot();
+  const memberSacramentDateRecordedByKhenEtfi: KhenEtfiSacramentDate = {
+    kind: "confession",
+    date: "2026-11-27",
+  };
+  await recordSacramentDate(memberId, memberSacramentDateRecordedByKhenEtfi, khenEtfi.uid);
+  const maintenanceBot = await seedMaintenanceBotUser();
+
+  return {
+    serviceId,
+    groupId,
+    classId,
+    deletedClassId,
+    memberId,
+    memberSacramentDatesRecordedInChurchAdmin,
+    memberSacramentDateRecordedByKhenEtfi,
+    deletedPersonId,
+    servant: {
+      uid: servantUser.uid,
+      authId: servantUser.authId as string,
+      personId: servantPersonId,
+      permissionId,
+    },
+    khenEtfiBotAuthId: khenEtfi.authId as string,
+    maintenanceBotAuthId: maintenanceBot.authId as string,
+  };
+}
