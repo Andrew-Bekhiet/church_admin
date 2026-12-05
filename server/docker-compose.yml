@@ -87,6 +87,8 @@ services:
       STUDY_YEAR_ROLL_WEBHOOK_SECRET: ${STUDY_YEAR_ROLL_WEBHOOK_SECRET:-local-dev-webhook-secret}
       SCREEN_CAPTURE_NOTIFY_URL: ${SCREEN_CAPTURE_NOTIFY_URL:-http://firebase-emulators:5001/church-admin-local/europe-west6/notifyScreenCaptureAttempt}
       SCREEN_CAPTURE_WEBHOOK_SECRET: ${SCREEN_CAPTURE_WEBHOOK_SECRET:-local-dev-webhook-secret}
+      KHEN_ETFI_SYNC_URL: ${KHEN_ETFI_SYNC_URL:-http://firebase-emulators:5001/church-admin-local/europe-west6/syncToKhenEtfi}
+      KHEN_ETFI_SYNC_WEBHOOK_SECRET: ${KHEN_ETFI_SYNC_WEBHOOK_SECRET:-local-dev-webhook-secret}
     ports:
       - "${HASURA_PORT:-8080}:8080"
     healthcheck:
