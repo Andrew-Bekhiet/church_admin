@@ -24,12 +24,15 @@ import {
   khenEtfiSyncStateRowCount,
   linkPersonToUser,
   revokeChurchWideGrantsOfEveryUser,
+  revokePermission,
   seedPersonInFamily,
+  seedServantAssignment,
   seedUserAccount,
 } from "../support/khen_etfi_seeds";
 
 const FIRST_RUN_AT = instant("2026-12-01T01:00:00.000Z");
 const RERUN_AT = instant("2026-12-02T01:00:00.000Z");
+const SERVANT_UNAPPROVED_AT = instant("2026-12-03T01:00:00.000Z");
 const FIRST_RUN_UPDATED_AT = "2026-12-01T01:00:00.000Z";
 const FAILING_PERSON_PHONE = `+2011${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
 
@@ -223,6 +226,20 @@ describe("runKhenEtfiFirstSync", () => {
     const logText = JSON.stringify(loggedErrors.mock.calls.map((call) => call.arguments));
     assert.match(logText, new RegExp(failingPersonId));
     assert.ok(!logText.includes(FAILING_PERSON_PHONE.slice("+20".length)));
+  });
+
+  it("sends an assignment as deleted once its servant is unapproved, and still counts it as Church Admin's", async () => {
+    const servant = await seedUserAccount({ approved: true });
+    await linkPersonToUser(await seedPersonInFamily(), servant.uid);
+    const permissionId = await seedServantAssignment(servant.uid, { serviceId: church.serviceId });
+    await runKhenEtfiFirstSync({ eventTime: RERUN_AT, core: client });
+    await revokePermission(servant.uid, "approved");
+
+    const { counts: { assignment } } = await runKhenEtfiFirstSync({ eventTime: SERVANT_UNAPPROVED_AT, core: client });
+
+    const [deletedAssignment] = core.acceptedBodiesPutTo(`/v1/integration/assignments/s:${permissionId}`).slice(-1);
+    assert.equal((deletedAssignment as { deleted?: boolean }).deleted, true);
+    assert.equal(assignment.source, assignment.syncState);
   });
 
   it("only counts what it would send on a dry run, and neither sends nor records anything", async () => {

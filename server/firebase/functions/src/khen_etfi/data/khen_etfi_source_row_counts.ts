@@ -1,38 +1,16 @@
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
-import { FIRST_CORE_STUDY_YEAR, LAST_CORE_STUDY_YEAR } from "../domain/khen_etfi_study_year";
 import { HUMAN_USER_TYPE } from "../domain/khen_etfi_user";
 import {
   APPROVED_PERMISSION,
   MANAGE_ALL_USERS_PERMISSION,
   READ_ALL_DATA_PERMISSION,
 } from "../domain/khen_etfi_user_source_rows";
+import {
+  ASSIGNABLE_USER_FILTER,
+  SENDABLE_SERVANT_ASSIGNMENT_FILTER,
+} from "./khen_etfi_source_records";
 import { LIVE_CLASS_MEMBERSHIP_FILTER } from "./load_khen_etfi_memberships";
-
-const ASSIGNABLE_USER_FILTER = `
-  userType: { _eq: $humanUserType }
-  person: {}
-  permissions: { permission: { _eq: $approved } }
-`;
-
-const SENDABLE_SERVANT_ASSIGNMENT_FILTER = `
-  user: { ${ASSIGNABLE_USER_FILTER} }
-  _or: [
-    { adminOnService: { _isNull: true }, adminOnGroup: { _isNull: false } }
-    {
-      adminOnService: { _isNull: false }
-      _or: [
-        { serviceStudyYear: { _isNull: true } }
-        {
-          serviceStudyYear: {
-            _gte: ${FIRST_CORE_STUDY_YEAR}
-            _lte: ${LAST_CORE_STUDY_YEAR}
-          }
-        }
-      ]
-    }
-  ]
-`;
 
 function countOf(alias: string, rootField: string, where = ""): string {
   return `

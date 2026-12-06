@@ -9,7 +9,7 @@ import {
   everyPersonId,
   everyServiceId,
   everyServiceMembership,
-  everyServiceOrGroupAssignmentPermissionId,
+  everySendableServantAssignmentPermissionId,
 } from "../data/khen_etfi_source_records";
 import { cohortIdOfRef, cohortRefOf, membershipOfRef } from "../domain/khen_etfi_membership";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
@@ -146,7 +146,7 @@ export const KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER: readonly KhenEtfiRefre
     kind: "assignment",
     holdsSentRef: (ref) => permissionIdOfServantAssignmentRef(ref) !== null,
     currentRefs: async () =>
-      (await everyServiceOrGroupAssignmentPermissionId()).map(servantAssignmentRef),
+      (await everySendableServantAssignmentPermissionId()).map(servantAssignmentRef),
     sendRef: (ref, _isCurrent, request) => {
       const permissionId = permissionIdOfServantAssignmentRef(ref);
 

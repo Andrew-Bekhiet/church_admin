@@ -2,11 +2,38 @@ import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
 import { churchWideAssignmentsOf } from "../domain/khen_etfi_church_wide_assignment";
 import { KhenEtfiCohortId } from "../domain/khen_etfi_membership";
 import { KhenEtfiSacramentDate } from "../domain/khen_etfi_sacrament";
+import { FIRST_CORE_STUDY_YEAR, LAST_CORE_STUDY_YEAR } from "../domain/khen_etfi_study_year";
 import { HUMAN_USER_TYPE } from "../domain/khen_etfi_user";
+import { APPROVED_PERMISSION } from "../domain/khen_etfi_user_source_rows";
 import { loadLiveChurchWideCohorts, loadReadAllDataHolders } from "./load_khen_etfi_church_wide_grants";
 
 const SACRAMENT_HISTORY_PAGE_SIZE = 5000;
 const UUID_BEFORE_EVERY_OTHER = "00000000-0000-0000-0000-000000000000";
+
+export const ASSIGNABLE_USER_FILTER = `
+  userType: { _eq: $humanUserType }
+  person: {}
+  permissions: { permission: { _eq: $approved } }
+`;
+
+export const SENDABLE_SERVANT_ASSIGNMENT_FILTER = `
+  user: { ${ASSIGNABLE_USER_FILTER} }
+  _or: [
+    { adminOnService: { _isNull: true }, adminOnGroup: { _isNull: false } }
+    {
+      adminOnService: { _isNull: false }
+      _or: [
+        { serviceStudyYear: { _isNull: true } }
+        {
+          serviceStudyYear: {
+            _gte: ${FIRST_CORE_STUDY_YEAR}
+            _lte: ${LAST_CORE_STUDY_YEAR}
+          }
+        }
+      ]
+    }
+  ]
+`;
 
 export interface KhenEtfiMembershipSource {
   personId: string;
@@ -119,14 +146,16 @@ export async function everyLiveClassMembership(): Promise<KhenEtfiMembershipSour
   }));
 }
 
-export async function everyServiceOrGroupAssignmentPermissionId(): Promise<string[]> {
+export async function everySendableServantAssignmentPermissionId(): Promise<string[]> {
   const rows = await rowsOf<{ permissionId: string }>({
-    operationName: "khenEtfiEveryServiceOrGroupAssignmentPermissionId",
+    operationName: "khenEtfiEverySendableServantAssignmentPermissionId",
+    variableDeclarations: "$humanUserType: String!, $approved: String!",
     rootFieldWithArguments: `authUsersAdminOn(
-      where: { _or: [{ adminOnService: { _isNull: false } }, { adminOnGroup: { _isNull: false } }] }
+      where: { ${SENDABLE_SERVANT_ASSIGNMENT_FILTER} }
       orderBy: { permissionId: ASC }
     )`,
     selectedFields: "permissionId",
+    variables: { humanUserType: HUMAN_USER_TYPE, approved: APPROVED_PERMISSION },
   });
 
   return rows.map((row) => row.permissionId);
