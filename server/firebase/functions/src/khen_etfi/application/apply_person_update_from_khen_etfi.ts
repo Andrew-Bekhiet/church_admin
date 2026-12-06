@@ -25,7 +25,7 @@ export async function applyPersonUpdateFromKhenEtfi(
 
   if (!parsed.success) return "malformed";
 
-  const { person_ref: personRef, approved_by: approvedBy, changes } = parsed.data;
+  const { person_ref: personRef, approved_by_uid: approvedByUid, changes } = parsed.data;
   const person = await isPersonStillHeld(personRef)
     ? await loadPersonToUpdateFromKhenEtfi(personRef)
     : null;
@@ -60,14 +60,14 @@ export async function applyPersonUpdateFromKhenEtfi(
   const recorded = await recordCoreEventWithChangesUnlessRecorded(event, now, {
     operationName: "applyKhenEtfiPersonUpdate",
     ...mutationPartsOf(person.id, toWrite),
-    asUser: await approverUidOrKhenEtfiBotUid(approvedBy),
+    asUser: await approverUidOrKhenEtfiBotUid(approvedByUid),
   });
 
   return recorded === "recorded" ? "applied" : "already_recorded";
 }
 
-async function approverUidOrKhenEtfiBotUid(approvedBy: string | null | undefined): Promise<string> {
-  const approvingServantUid = approvedBy ? await humanUserUidOfAuthId(approvedBy) : null;
+async function approverUidOrKhenEtfiBotUid(approvedByUid: string | null | undefined): Promise<string> {
+  const approvingServantUid = approvedByUid ? await humanUserUidOfAuthId(approvedByUid) : null;
 
   return approvingServantUid ?? await khenEtfiBotUid();
 }

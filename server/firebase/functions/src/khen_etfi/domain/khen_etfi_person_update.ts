@@ -7,7 +7,7 @@ export const PERSON_UPDATE_REQUESTED_TYPE = "person.update_requested";
 
 export const personUpdateRequested = z.object({
   person_ref: z.string(),
-  approved_by: z.string().nullish(),
+  approved_by_uid: z.string().nullish(),
   changes: z.object({
     name: z.string().min(1).nullish(),
     birth_date: z.iso.date().nullish(),

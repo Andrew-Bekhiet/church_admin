@@ -60,12 +60,12 @@ describe("coreEvents for person.update_requested", () => {
   function updateEventOf(
     personRef: string,
     changes: Record<string, unknown>,
-    approvedBy: string | null = approvingServant.authId,
+    approvedByUid: string | null = approvingServant.authId,
   ) {
     return coreEventOf("person.update_requested", {
       person_ref: personRef,
       request_id: randomUUID(),
-      ...(approvedBy === null ? {} : { approved_by: approvedBy }),
+      approved_by_uid: approvedByUid,
       changes,
     });
   }
@@ -110,10 +110,10 @@ describe("coreEvents for person.update_requested", () => {
   it("records the edit as the Khen Etfi bot when the approving servant is unknown or not named", async () => {
     const { uid: botUid } = await khenEtfiBot();
 
-    for (const approvedBy of ["an-auth-id-we-do-not-hold", null]) {
+    for (const approvedByUid of ["an-auth-id-we-do-not-hold", null]) {
       const personId = await seedPersonInFamily();
 
-      await postSignedCoreEvent(updateEventOf(personId, { name: `name ${randomUUID()}` }, approvedBy));
+      await postSignedCoreEvent(updateEventOf(personId, { name: `name ${randomUUID()}` }, approvedByUid));
 
       assert.deepEqual(await editorsOfPerson(personId), [botUid]);
     }
