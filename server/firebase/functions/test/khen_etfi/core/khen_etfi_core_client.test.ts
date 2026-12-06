@@ -89,6 +89,20 @@ describe("KhenEtfiCoreClient", () => {
     });
   }
 
+  it("logs the refused field and does not retry when the Core refuses a record", async () => {
+    const logged = mock.method(console, "error", () => undefined);
+
+    await assert.doesNotReject(
+      client.putRecord("people", PERSON_REF, { ...person, study_year: -1 }),
+    );
+
+    const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
+    for (const loggedDetail of ["422", "people", PERSON_REF, "study_year"]) {
+      assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
+    }
+    assert.doesNotMatch(logText, new RegExp(`${INTEGRATION_KEY}|\\${PHONE}`));
+  });
+
   for (const status of [429, 500, 503]) {
     it(`throws so Hasura retries when the Core answers ${status}`, async () => {
       core.answerWith({ status });

@@ -71,7 +71,7 @@ export class KhenEtfiCoreClient {
       status: response.status,
       collection,
       ref,
-      details: answer?.details ?? null,
+      details: answer?.error?.details ?? null,
     });
   }
 }
