@@ -106,7 +106,7 @@ export const CORE_RECORD_RULES_BY_COLLECTION: ReadonlyMap<string, CoreRecordRule
         z.object({
           kind: z.literal("priest"),
           person_ref: z.string(),
-          cohort_ref: z.undefined(),
+          cohort_ref: z.never().optional(),
           ...recordChange,
         }),
       ]),

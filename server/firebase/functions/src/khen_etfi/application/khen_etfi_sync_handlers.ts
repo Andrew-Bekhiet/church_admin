@@ -1,6 +1,10 @@
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import { HasuraTableEvent } from "../domain/hasura_table_event";
 import {
+  syncChurchWideAssignmentsOnGroupOfEvent,
+  syncChurchWideAssignmentsOnServiceOfEvent,
+} from "./sync_church_wide_assignments_to_khen_etfi";
+import {
   syncClassCohortOfEvent,
   syncGroupCohortOfEvent,
   syncServiceCohortOfEvent,
@@ -40,8 +44,8 @@ export const khenEtfiSyncHandlersBySourceTable: ReadonlyMap<
     ],
   ],
   ["public.contacts", [syncPersonsAffectedByContactsEvent]],
-  ["public.services", [syncServiceCohortOfEvent]],
-  ["public.groups", [syncGroupCohortOfEvent]],
+  ["public.services", [syncServiceCohortOfEvent, syncChurchWideAssignmentsOnServiceOfEvent]],
+  ["public.groups", [syncGroupCohortOfEvent, syncChurchWideAssignmentsOnGroupOfEvent]],
   [
     "public.classes",
     [syncClassCohortOfEvent, syncClassMembershipsOfClassesEvent],

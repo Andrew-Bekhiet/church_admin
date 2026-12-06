@@ -25,7 +25,7 @@ export interface KhenEtfiServantAssignmentPayload {
   deleted?: true;
 }
 
-const servantAssignmentSentBefore = z.object({
+export const servantAssignmentSentBefore = z.object({
   kind: z.literal("servant"),
   person_ref: z.string(),
   cohort_ref: z.string(),

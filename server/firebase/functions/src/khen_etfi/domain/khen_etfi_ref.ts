@@ -18,6 +18,8 @@ export const CLASS_COHORT_REF_PREFIX = "cls:";
 export const MEMBERSHIP_REF_PREFIX = "m:";
 export const CLASS_MEMBERSHIP_REF_PREFIX = `${MEMBERSHIP_REF_PREFIX}${CLASS_COHORT_REF_PREFIX}`;
 export const SERVANT_ASSIGNMENT_REF_PREFIX = "s:";
+export const PRIEST_ASSIGNMENT_REF_PREFIX = "p:";
+export const CHURCH_WIDE_SERVANT_ASSIGNMENT_REF_PREFIX = "cw:";
 
 export function personRef(personId: string): string {
   return assertValidKhenEtfiRef(personId);
@@ -45,4 +47,16 @@ export function membershipRef(cohortRef: string, personId: string): string {
 
 export function servantAssignmentRef(permissionId: string): string {
   return assertValidKhenEtfiRef(`${SERVANT_ASSIGNMENT_REF_PREFIX}${permissionId}`);
+}
+
+export function priestAssignmentRef(uid: string): string {
+  return assertValidKhenEtfiRef(`${PRIEST_ASSIGNMENT_REF_PREFIX}${uid}`);
+}
+
+export function churchWideServantAssignmentRefPrefixOf(uid: string): string {
+  return `${CHURCH_WIDE_SERVANT_ASSIGNMENT_REF_PREFIX}${uid}:`;
+}
+
+export function churchWideServantAssignmentRef(uid: string, cohortRef: string): string {
+  return assertValidKhenEtfiRef(`${churchWideServantAssignmentRefPrefixOf(uid)}${cohortRef}`);
 }
