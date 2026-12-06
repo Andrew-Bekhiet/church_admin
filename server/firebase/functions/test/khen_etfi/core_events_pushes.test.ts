@@ -9,7 +9,7 @@ import {
   seedPermission,
   seedPushTarget,
 } from "../support/local_hasura";
-import { grantPermission, khenEtfiBot, rowWhere, seedPersonInFamily, seedUserAccount } from "../support/khen_etfi_seeds";
+import { grantPermission, khenEtfiBot, seedPersonInFamily, seedUserAccount } from "../support/khen_etfi_seeds";
 import {
   CoreEventEnvelope,
   configureCoreEventsSecret,
@@ -19,13 +19,14 @@ import {
 } from "../support/khen_etfi_core_events";
 import {
   KhenEtfiTestEnvironment,
-  hasuraEventOf,
+  hasuraEventsRecordedFor,
+  latestHasuraEventRecordedFor,
   postHasuraEventTo,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
 import { fakeSend, sortedByTarget } from "../support/fake_push_send";
 
-const INBOX_INSERTED_AT = "2026-12-02T10:00:01.123456";
+const PUSH_RECORDED_AT = "2026-12-02T10:00:01.123456";
 
 describe("coreEvents for push.send", () => {
   let restoreSecret: () => void;
@@ -66,12 +67,12 @@ describe("coreEvents for push.send", () => {
     return { uid, authId: authId!, token, installationId };
   }
 
-  async function inboxInsertEventOf(eventId: string): Promise<unknown> {
-    return hasuraEventOf({
-      qualifiedTable: "integration.khen_etfi_core_events",
+  function pushInsertEventOf(eventId: string): Promise<unknown> {
+    return latestHasuraEventRecordedFor({
+      qualifiedTable: "integration.khen_etfi_pushes",
       op: "INSERT",
-      newRow: await rowWhere("integration.khen_etfi_core_events", `id = '${eventId}'`),
-      createdAt: INBOX_INSERTED_AT,
+      rowId: eventId,
+      createdAt: PUSH_RECORDED_AT,
     });
   }
 
@@ -81,7 +82,7 @@ describe("coreEvents for push.send", () => {
   ): Promise<number> {
     await postSignedCoreEvent(event);
 
-    return postHasuraEventTo(khenEtfiPushDeliveryWebhook(send), await inboxInsertEventOf(event.id));
+    return postHasuraEventTo(khenEtfiPushDeliveryWebhook(send), await pushInsertEventOf(event.id));
   }
 
   const expectedPayload = {
@@ -158,28 +159,28 @@ describe("coreEvents for push.send", () => {
     ]);
   });
 
-  it("sends nothing again when Hasura delivers the same inbox row twice", async () => {
+  it("sends nothing again when Hasura delivers the same push twice", async () => {
     const recipient = await seedRecipientWithTargets();
     const event = pushEventOf({ uids: [recipient.authId] });
     await receiveThenDeliver(event, fakeSend().send);
     const redelivery = fakeSend();
 
-    const status = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(redelivery.send), await inboxInsertEventOf(event.id));
+    const status = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(redelivery.send), await pushInsertEventOf(event.id));
 
     assert.equal(status, 200);
     assert.deepEqual(redelivery.sent, []);
   });
 
-  it("sends each message once when Hasura delivers the same inbox row twice at the same time", async () => {
+  it("sends each message once when Hasura delivers the same push twice at the same time", async () => {
     const recipient = await seedRecipientWithTargets();
     const event = pushEventOf({ uids: [recipient.authId] });
     await postSignedCoreEvent(event);
-    const inboxInsert = await inboxInsertEventOf(event.id);
+    const pushInsert = await pushInsertEventOf(event.id);
     const fake = fakeSend();
 
     const statuses = await Promise.all([
-      postHasuraEventTo(khenEtfiPushDeliveryWebhook(fake.send), inboxInsert),
-      postHasuraEventTo(khenEtfiPushDeliveryWebhook(fake.send), inboxInsert),
+      postHasuraEventTo(khenEtfiPushDeliveryWebhook(fake.send), pushInsert),
+      postHasuraEventTo(khenEtfiPushDeliveryWebhook(fake.send), pushInsert),
     ]);
 
     assert.deepEqual(statuses, [200, 200]);
@@ -197,8 +198,8 @@ describe("coreEvents for push.send", () => {
     const failingSend = () => Promise.reject(new Error("Firebase is unreachable"));
     const retry = fakeSend();
 
-    const failedStatus = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(failingSend), await inboxInsertEventOf(event.id));
-    const retriedStatus = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(retry.send), await inboxInsertEventOf(event.id));
+    const failedStatus = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(failingSend), await pushInsertEventOf(event.id));
+    const retriedStatus = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(retry.send), await pushInsertEventOf(event.id));
 
     assert.deepEqual([failedStatus, retriedStatus], [503, 200]);
     assert.equal(retry.sent.length, 2);
@@ -216,19 +217,35 @@ describe("coreEvents for push.send", () => {
     assert.deepEqual(repeatDelivery.sent, []);
   });
 
-  it("sends nothing for an inbox row that is not a push", async () => {
+  it("keeps the recipients and texts of a push out of the event Hasura records", async () => {
+    const recipient = await seedRecipientWithTargets();
+    const event = pushEventOf({ uids: [recipient.authId] });
+
+    await postSignedCoreEvent(event);
+
+    const recorded = await hasuraEventsRecordedFor({
+      qualifiedTable: "integration.khen_etfi_pushes",
+      op: "INSERT",
+      rowId: event.id,
+    });
+    assert.deepEqual(recorded.map(({ event: { data } }) => data.new), [{ id: event.id }]);
+  });
+
+  it("records no event for a message that is not a push", async () => {
     const sacramentEvent = coreEventOf("sacrament.recorded", {
       person_ref: await seedPersonInFamily(),
       kind: "confession",
       date: "2026-11-20",
     });
+
     await postSignedCoreEvent(sacramentEvent);
-    const fake = fakeSend();
 
-    const status = await postHasuraEventTo(khenEtfiPushDeliveryWebhook(fake.send), await inboxInsertEventOf(sacramentEvent.id));
-
-    assert.equal(status, 200);
-    assert.deepEqual(fake.sent, []);
+    const recordedForEitherTable = await Promise.all(
+      ["integration.khen_etfi_pushes", "integration.khen_etfi_core_events"].map((qualifiedTable) =>
+        hasuraEventsRecordedFor({ qualifiedTable, op: "INSERT", rowId: sacramentEvent.id })
+      ),
+    );
+    assert.deepEqual(recordedForEitherTable, [[], []]);
   });
 
   it("answers 401 and sends nothing for a wrong webhook secret", async () => {
@@ -240,7 +257,7 @@ describe("coreEvents for push.send", () => {
 
     const status = await postHasuraEventTo(
       khenEtfiPushDeliveryWebhook(fake.send),
-      await inboxInsertEventOf(event.id),
+      await pushInsertEventOf(event.id),
       "wrong-secret",
     );
 

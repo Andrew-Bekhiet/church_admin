@@ -118,49 +118,6 @@ export async function recordCoreEventWithChangesUnlessRecorded(
   return "recorded";
 }
 
-export async function claimCoreEventUnlessApplied(
-  id: string,
-  appliedAt: DateTime,
-): Promise<boolean> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        mutation claimKhenEtfiCoreEvent($id: String!, $appliedAt: timestamptz!) {
-          updateIntegrationKhenEtfiCoreEvents(
-            where: { id: { _eq: $id }, appliedAt: { _isNull: true } }
-            _set: { appliedAt: $appliedAt }
-          ) {
-            affectedRows
-          }
-        }
-      `,
-      variables: { id, appliedAt: appliedAt.toUTC().toISO() },
-      operationName: "claimKhenEtfiCoreEvent",
-    }),
-  );
-
-  return data["updateIntegrationKhenEtfiCoreEvents"].affectedRows > 0;
-}
-
-export async function releaseCoreEventClaim(id: string): Promise<void> {
-  dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        mutation releaseKhenEtfiCoreEventClaim($id: String!) {
-          updateIntegrationKhenEtfiCoreEvents(
-            where: { id: { _eq: $id } }
-            _set: { appliedAt: null }
-          ) {
-            affectedRows
-          }
-        }
-      `,
-      variables: { id },
-      operationName: "releaseKhenEtfiCoreEventClaim",
-    }),
-  );
-}
-
 function isInboxPrimaryKeyViolation(error: HasuraError): boolean {
   return error.extensions?.code === "constraint-violation" &&
     (error.message ?? "").includes(`"${INBOX_PRIMARY_KEY_CONSTRAINT}"`);
