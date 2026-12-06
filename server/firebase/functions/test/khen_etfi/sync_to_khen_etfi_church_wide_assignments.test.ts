@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, describe, it } from "node:test";
+import { after, before, beforeEach, describe, it, mock } from "node:test";
 import {
   ensureStudyYearsAndPersonTypesExist,
   hardDeleteRow,
@@ -49,6 +49,7 @@ describe("syncToKhenEtfi for church-wide grants", () => {
 
   beforeEach(() => {
     environment.core.received.length = 0;
+    mock.restoreAll();
   });
 
   function post(fixture: HasuraEventFixture): Promise<number> {
@@ -191,6 +192,30 @@ describe("syncToKhenEtfi for church-wide grants", () => {
       createdAt: CHANGED_AT,
     });
 
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(priestPath(uid)), [
+      { kind: "priest", person_ref: personId, updated_at: GRANTED_UPDATED_AT },
+      { kind: "priest", person_ref: personId, deleted: true, updated_at: CHANGED_UPDATED_AT },
+    ]);
+  });
+
+  it("resends a lost priest deletion with the same updated_at when Hasura retries", async () => {
+    mock.method(console, "error", () => undefined);
+    const { uid, personId } = await seedApprovedUserHolding(ALL_CHURCH_WIDE_GRANTS);
+    await postGranted(uid, "manageAllUsers");
+    await revokePermission(uid, "readAllData");
+    const revocation = hasuraEventOf({
+      qualifiedTable: "auth.users_permissions",
+      op: "DELETE",
+      oldRow: { uid, permission: "readAllData" },
+      createdAt: CHANGED_AT,
+    });
+
+    environment.core.answerPathWith(priestPath(uid), { status: 503 });
+    const failedStatus = await postToSyncToKhenEtfi(revocation);
+    environment.core.answerPathWith(priestPath(uid), null);
+    const retriedStatus = await postToSyncToKhenEtfi(revocation);
+
+    assert.deepEqual([failedStatus, retriedStatus], [503, 200]);
     assert.deepEqual(environment.core.acceptedBodiesPutTo(priestPath(uid)), [
       { kind: "priest", person_ref: personId, updated_at: GRANTED_UPDATED_AT },
       { kind: "priest", person_ref: personId, deleted: true, updated_at: CHANGED_UPDATED_AT },

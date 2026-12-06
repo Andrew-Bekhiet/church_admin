@@ -2,8 +2,8 @@ import { DateTime } from "luxon";
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import { loadKhenEtfiGroup, loadKhenEtfiService } from "../data/load_khen_etfi_cohorts";
 import {
-  liveChurchWideAssignmentRefsSentFor,
-  liveChurchWideServantAssignmentRefsSentOn,
+  churchWideAssignmentsSentFor,
+  churchWideServantAssignmentsSentOn,
   loadChurchWideGrantHolder,
   loadLiveChurchWideCohorts,
   loadReadAllDataHolders,
@@ -13,7 +13,9 @@ import {
   ChurchWideCohortId,
   KhenEtfiChurchWideAssignmentPayload,
   churchWideAssignmentsOf,
+  SentChurchWideAssignment,
   currentChurchWideAssignmentPayload,
+  sentChurchWideAssignmentRefsToRecheck,
 } from "../domain/khen_etfi_church_wide_assignment";
 import { sourceRowId } from "../domain/khen_etfi_cohort_source_rows";
 import { cohortRefOf } from "../domain/khen_etfi_membership";
@@ -40,7 +42,7 @@ export async function syncChurchWideAssignmentsOfUserToKhenEtfi({
 
   await recordAndSendGivenAndSentChurchWideAssignments({
     given,
-    sentRefs: await liveChurchWideAssignmentRefsSentFor(uid),
+    sent: await churchWideAssignmentsSentFor(uid),
     eventTime,
     core,
   });
@@ -59,7 +61,7 @@ export async function syncChurchWideAssignmentsOnCohortToKhenEtfi({
 
   await recordAndSendGivenAndSentChurchWideAssignments({
     given,
-    sentRefs: await liveChurchWideServantAssignmentRefsSentOn(cohortRef),
+    sent: await churchWideServantAssignmentsSentOn(cohortRef),
     eventTime,
     core,
   });
@@ -97,16 +99,17 @@ async function isLiveCohort({ kind, id }: ChurchWideCohortId): Promise<boolean> 
 
 async function recordAndSendGivenAndSentChurchWideAssignments({
   given,
-  sentRefs,
+  sent,
   eventTime,
   core,
 }: ChurchWideSyncRequest & {
   given: KhenEtfiRecord<KhenEtfiChurchWideAssignmentPayload>[];
-  sentRefs: string[];
+  sent: SentChurchWideAssignment[];
 }): Promise<void> {
   const givenByRef = new Map(given.map(({ ref, payload }) => [ref, payload]));
+  const sentRefsToRecheck = sentChurchWideAssignmentRefsToRecheck(sent, eventTime);
 
-  for (const ref of new Set([...givenByRef.keys(), ...sentRefs])) {
+  for (const ref of new Set([...givenByRef.keys(), ...sentRefsToRecheck])) {
     await recordAndSendCurrentRecordToKhenEtfi({
       kind: "assignment",
       ref,

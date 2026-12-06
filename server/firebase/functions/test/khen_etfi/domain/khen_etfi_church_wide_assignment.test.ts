@@ -1,9 +1,11 @@
+import { DateTime } from "luxon";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   ChurchWideGrantHolder,
   churchWideAssignmentsOf,
   currentChurchWideAssignmentPayload,
+  sentChurchWideAssignmentRefsToRecheck,
 } from "../../../src/khen_etfi/domain/khen_etfi_church_wide_assignment";
 
 const UID = "3b2a1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d";
@@ -114,5 +116,24 @@ describe("currentChurchWideAssignmentPayload", () => {
 
   it("sends nothing for an assignment neither given nor sent before", () => {
     assert.equal(currentChurchWideAssignmentPayload(null, null), null);
+  });
+});
+
+describe("sentChurchWideAssignmentRefsToRecheck", () => {
+  it("rechecks live assignments and deletions this event may have recorded, not older deletions", () => {
+    const eventTime = DateTime.fromISO("2026-11-22T10:30:00.654Z");
+
+    assert.deepEqual(
+      sentChurchWideAssignmentRefsToRecheck(
+        [
+          { ref: "live", deleted: false, updatedAt: eventTime.minus({ days: 1 }) },
+          { ref: "deleted by this event", deleted: true, updatedAt: eventTime },
+          { ref: "deleted after this event", deleted: true, updatedAt: eventTime.plus({ seconds: 1 }) },
+          { ref: "deleted before this event", deleted: true, updatedAt: eventTime.minus({ seconds: 1 }) },
+        ],
+        eventTime,
+      ),
+      ["live", "deleted by this event", "deleted after this event"],
+    );
   });
 });

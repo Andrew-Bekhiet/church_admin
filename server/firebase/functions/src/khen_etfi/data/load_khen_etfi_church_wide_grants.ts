@@ -1,8 +1,10 @@
+import { DateTime } from "luxon";
 import { z } from "zod";
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
 import {
   ChurchWideCohortId,
   ChurchWideGrantHolder,
+  SentChurchWideAssignment,
 } from "../domain/khen_etfi_church_wide_assignment";
 import {
   CHURCH_WIDE_SERVANT_ASSIGNMENT_REF_PREFIX,
@@ -37,6 +39,7 @@ const GRANT_HOLDER_FIELDS = `
 const sentAssignmentRow = z.object({
   ref: z.string(),
   payload: z.object({ deleted: z.literal(true).optional() }),
+  updatedAt: z.string(),
 });
 
 export async function loadChurchWideGrantHolder(
@@ -108,7 +111,7 @@ export async function loadLiveChurchWideCohorts(): Promise<ChurchWideCohortId[]>
   ];
 }
 
-export async function liveChurchWideAssignmentRefsSentFor(uid: string): Promise<string[]> {
+export async function churchWideAssignmentsSentFor(uid: string): Promise<SentChurchWideAssignment[]> {
   const data = dataOrThrow(
     await makeGraphqlRequest({
       query: `
@@ -121,6 +124,7 @@ export async function liveChurchWideAssignmentRefsSentFor(uid: string): Promise<
           ) {
             ref
             payload
+            updatedAt
           }
         }
       `,
@@ -132,12 +136,12 @@ export async function liveChurchWideAssignmentRefsSentFor(uid: string): Promise<
     }),
   );
 
-  return refsNotSentAsDeleted(data["integrationKhenEtfiSyncState"]);
+  return sentChurchWideAssignmentsOf(data["integrationKhenEtfiSyncState"]);
 }
 
-export async function liveChurchWideServantAssignmentRefsSentOn(
+export async function churchWideServantAssignmentsSentOn(
   cohortRef: string,
-): Promise<string[]> {
+): Promise<SentChurchWideAssignment[]> {
   const data = dataOrThrow(
     await makeGraphqlRequest({
       query: `
@@ -151,6 +155,7 @@ export async function liveChurchWideServantAssignmentRefsSentOn(
           ) {
             ref
             payload
+            updatedAt
           }
         }
       `,
@@ -159,7 +164,7 @@ export async function liveChurchWideServantAssignmentRefsSentOn(
     }),
   );
 
-  return refsNotSentAsDeleted(data["integrationKhenEtfiSyncStateWithRefs"]);
+  return sentChurchWideAssignmentsOf(data["integrationKhenEtfiSyncStateWithRefs"]);
 }
 
 function grantHolderOf(row: GrantHolderRow): ChurchWideGrantHolder {
@@ -174,9 +179,12 @@ function grantHolderOf(row: GrantHolderRow): ChurchWideGrantHolder {
   };
 }
 
-function refsNotSentAsDeleted(rows: unknown[]): string[] {
+function sentChurchWideAssignmentsOf(rows: unknown[]): SentChurchWideAssignment[] {
   return rows
     .map((row) => sentAssignmentRow.parse(row))
-    .filter((row) => row.payload.deleted !== true)
-    .map((row) => row.ref);
+    .map((row) => ({
+      ref: row.ref,
+      deleted: row.payload.deleted === true,
+      updatedAt: DateTime.fromISO(row.updatedAt),
+    }));
 }

@@ -1,3 +1,4 @@
+import { DateTime } from "luxon";
 import { z } from "zod";
 import { KhenEtfiAssignmentHolder, assignablePersonIdOf } from "./khen_etfi_assignment_holder";
 import { KhenEtfiCohortId, cohortRefOf } from "./khen_etfi_membership";
@@ -29,6 +30,12 @@ export interface KhenEtfiPriestAssignmentPayload {
   kind: "priest";
   person_ref: string;
   deleted?: true;
+}
+
+export interface SentChurchWideAssignment {
+  ref: string;
+  deleted: boolean;
+  updatedAt: DateTime;
 }
 
 export type KhenEtfiChurchWideAssignmentPayload =
@@ -79,6 +86,18 @@ export function currentChurchWideAssignmentPayload(
   if (sentBefore === null) return null;
 
   return { ...churchWideAssignmentSentBefore.parse(sentBefore), deleted: true };
+}
+
+export function sentChurchWideAssignmentRefsToRecheck(
+  sent: readonly SentChurchWideAssignment[],
+  eventTime: DateTime,
+): string[] {
+  const isDeletionThisEventMayHaveRecorded = (assignment: SentChurchWideAssignment) =>
+    assignment.deleted && assignment.updatedAt >= eventTime;
+
+  return sent
+    .filter((assignment) => !assignment.deleted || isDeletionThisEventMayHaveRecorded(assignment))
+    .map((assignment) => assignment.ref);
 }
 
 function grantsTakingEffectOf(grants: readonly string[]) {
