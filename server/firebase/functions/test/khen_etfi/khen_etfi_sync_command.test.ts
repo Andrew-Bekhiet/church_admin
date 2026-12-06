@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { DateTime } from "luxon";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { KhenEtfiCallPacer } from "../../src/khen_etfi/core/khen_etfi_call_pacer";
@@ -10,6 +11,7 @@ import { recordSacramentDate } from "../support/khen_etfi_church_seed";
 import {
   clearKhenEtfiSyncState,
   khenEtfiSyncStateRowCount,
+  linkPersonToUser,
   revokeChurchWideGrantsOfEveryUser,
   seedPersonInFamily,
   seedUserAccount,
@@ -101,6 +103,18 @@ describe("runKhenEtfiSyncCommand", () => {
       const personId = await seedPersonInFamily({ studyYear: 4 });
       core.answerPathWith(personPath(personId), { status: 503 });
       t.after(() => core.answerPathWith(personPath(personId), null));
+
+      const exitCode = await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
+
+      assert.equal(exitCode, EXIT_NOT_IN_SYNC);
+    });
+
+    it("exits 1 when Church Admin holds a record the first sync could not send", async (t) => {
+      mock.method(console, "error", () => undefined);
+      const userWithoutARef = await seedUserAccount({ approved: true, authId: `not a ref ${randomUUID()}` });
+      const personId = await seedPersonInFamily();
+      await linkPersonToUser(personId, userWithoutARef.uid);
+      t.after(() => linkPersonToUser(personId, null));
 
       const exitCode = await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
 

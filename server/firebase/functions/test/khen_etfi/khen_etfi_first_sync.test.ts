@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { after, afterEach, before, describe, it, mock } from "node:test";
 import {
   KhenEtfiFirstSyncReport,
@@ -21,8 +22,10 @@ import {
 import {
   clearKhenEtfiSyncState,
   khenEtfiSyncStateRowCount,
+  linkPersonToUser,
   revokeChurchWideGrantsOfEveryUser,
   seedPersonInFamily,
+  seedUserAccount,
 } from "../support/khen_etfi_seeds";
 
 const FIRST_RUN_AT = instant("2026-12-01T01:00:00.000Z");
@@ -108,6 +111,12 @@ describe("runKhenEtfiFirstSync", () => {
     assert.ok(!firstRunPutPaths().some((path) => path.startsWith(`/v1/integration/assignments/cw:${church.priest.uid}`)));
   });
 
+  it("leaves out assignments of unapproved servants, of scopes the Core cannot hold, and of areas", () => {
+    for (const permissionId of church.unsendablePermissionIds) {
+      assert.ok(!firstRunPutPaths().includes(`/v1/integration/assignments/s:${permissionId}`), permissionId);
+    }
+  });
+
   it("sends every record with the run's time as its updated_at", () => {
     const [member] = core.acceptedBodiesPutTo(personPath(church.memberId)) as {
       name: string;
@@ -152,15 +161,29 @@ describe("runKhenEtfiFirstSync", () => {
       date === church.memberSacramentDateRecordedByKhenEtfi.date));
   });
 
-  it("holds as many records per kind as it sent and as the Core counts, deleted records included", () => {
+  it("holds as many records per kind as Church Admin has, as it sent, and as the Core counts", () => {
     for (const kind of KHEN_ETFI_SYNC_KINDS) {
-      const { ours, core: coreCount } = firstReport.counts[kind];
+      const { source, syncState, core: coreCount } = firstReport.counts[kind];
 
-      assert.equal(ours, refsPutInFirstRunTo(KHEN_ETFI_CORE_COLLECTION_OF_KIND[kind]).size, kind);
-      assert.equal(ours, coreCount, kind);
+      assert.equal(syncState, refsPutInFirstRunTo(KHEN_ETFI_CORE_COLLECTION_OF_KIND[kind]).size, kind);
+      assert.equal(source, syncState, kind);
+      assert.equal(syncState, coreCount, kind);
     }
-    assert.equal(firstReport.outcomes.person.applied, firstReport.counts.person.ours);
+    assert.equal(firstReport.outcomes.person.applied, firstReport.counts.person.syncState);
     assert.equal(firstReport.outcomes.person.failed, 0);
+  });
+
+  it("counts a user it could not send among Church Admin's users, so the totals tell", async (t) => {
+    mock.method(console, "error", () => undefined);
+    const userWithoutARef = await seedUserAccount({ approved: true, authId: `not a ref ${randomUUID()}` });
+    const personId = await seedPersonInFamily();
+    await linkPersonToUser(personId, userWithoutARef.uid);
+    t.after(() => linkPersonToUser(personId, null));
+
+    const { counts: { user } } = await runKhenEtfiFirstSync({ eventTime: RERUN_AT, core: client });
+
+    assert.equal(user.source, user.syncState + 1);
+    assert.equal(user.syncState, user.core);
   });
 
   it("changes nothing in the Core when run again", async () => {
@@ -194,7 +217,7 @@ describe("runKhenEtfiFirstSync", () => {
     const report = await runKhenEtfiFirstSync({ eventTime: RERUN_AT, core: client });
 
     assert.equal(report.outcomes.person.failed, 1);
-    assert.equal(report.outcomes.person.not_applied, report.counts.person.ours - 1);
+    assert.equal(report.outcomes.person.not_applied, report.counts.person.syncState - 1);
     assert.ok(putsSince(runFrom).some(({ path }) => path === personPath(church.memberId)));
     assert.ok(putsSince(runFrom).some(({ path }) => path === `${personPath(church.memberId)}/sacraments`));
     const logText = JSON.stringify(loggedErrors.mock.calls.map((call) => call.arguments));

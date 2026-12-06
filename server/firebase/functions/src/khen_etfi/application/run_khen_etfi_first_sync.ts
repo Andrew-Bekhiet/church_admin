@@ -1,10 +1,7 @@
 import { DateTime } from "luxon";
-import {
-  KHEN_ETFI_CORE_COLLECTION_OF_KIND,
-  KhenEtfiCoreClient,
-} from "../core/khen_etfi_core_client";
-import { khenEtfiSyncStateRowCountsByKind } from "../data/khen_etfi_sync_state_pages";
-import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
+import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { KHEN_ETFI_SYNC_KINDS } from "../domain/khen_etfi_record";
+import { KhenEtfiCountsSideBySide, countsSideBySide } from "./khen_etfi_counts_side_by_side";
 import {
   DEFAULT_KHEN_ETFI_CONCURRENCY,
   KhenEtfiOutcomeTally,
@@ -16,8 +13,6 @@ import {
   sacramentDatesNotRecordedByKhenEtfi,
   sendEverySacramentDateNotRecordedByKhenEtfi,
 } from "./send_sacrament_dates_not_recorded_by_khen_etfi";
-
-export type KhenEtfiCountsSideBySide = Record<KhenEtfiSyncKind, { ours: number; core: number }>;
 
 export interface KhenEtfiFirstSyncReport {
   outcomes: KhenEtfiOutcomeTally;
@@ -72,16 +67,4 @@ export async function planKhenEtfiFirstSync(
   });
 
   return { steps, counts: await countsSideBySide(core) };
-}
-
-export async function countsSideBySide(core: KhenEtfiCoreClient): Promise<KhenEtfiCountsSideBySide> {
-  const ours = await khenEtfiSyncStateRowCountsByKind();
-  const coreCounts = await core.counts();
-
-  return Object.fromEntries(
-    KHEN_ETFI_SYNC_KINDS.map((kind) => [
-      kind,
-      { ours: ours[kind], core: coreCounts[KHEN_ETFI_CORE_COLLECTION_OF_KIND[kind]] },
-    ]),
-  ) as KhenEtfiCountsSideBySide;
 }

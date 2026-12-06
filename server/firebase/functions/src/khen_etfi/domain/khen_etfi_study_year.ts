@@ -1,5 +1,5 @@
-const FIRST_CORE_STUDY_YEAR = 1;
-const LAST_CORE_STUDY_YEAR = 18;
+export const FIRST_CORE_STUDY_YEAR = 1;
+export const LAST_CORE_STUDY_YEAR = 18;
 
 export function khenEtfiStudyYearOf(
   studyYearOrder: number | null,

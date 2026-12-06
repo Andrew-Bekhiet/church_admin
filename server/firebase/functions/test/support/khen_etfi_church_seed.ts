@@ -14,6 +14,7 @@ import {
   khenEtfiBot,
   linkPersonToUser,
   recordSacramentDay,
+  seedArea,
   seedMaintenanceBotUser,
   seedPersonInFamily,
   seedServantAssignment,
@@ -30,11 +31,14 @@ export interface SeededChurch {
   memberSacramentDateRecordedByKhenEtfi: KhenEtfiSacramentDate;
   deletedPersonId: string;
   servant: { uid: string; authId: string; personId: string; permissionId: string };
+  unsendablePermissionIds: string[];
   priest: { uid: string; personId: string };
   churchWideViewer: { uid: string; personId: string };
   khenEtfiBotAuthId: string;
   maintenanceBotAuthId: string;
 }
+
+const KG_1_STUDY_YEAR_ORDER = -1;
 
 export const MEMBER_PHONE = `+2010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
 
@@ -85,6 +89,13 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
     { serviceId },
     { allowEdit: true },
   );
+  const unapprovedServant = await seedUserAccount();
+  await linkPersonToUser(await seedPersonInFamily(), unapprovedServant.uid);
+  const unsendablePermissionIds = [
+    await seedServantAssignment(unapprovedServant.uid, { serviceId }),
+    await seedServantAssignment(servantUser.uid, { serviceId, serviceStudyYear: KG_1_STUDY_YEAR_ORDER }),
+    await seedServantAssignment(servantUser.uid, { areaId: await seedArea() }),
+  ];
   const priest = await seedApprovedUserWithAPersonHolding(["readAllData", "writeAllData", "manageAllUsers"]);
   const churchWideViewer = await seedApprovedUserWithAPersonHolding(["readAllData"]);
 
@@ -118,6 +129,7 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
       personId: servantPersonId,
       permissionId,
     },
+    unsendablePermissionIds,
     priest,
     churchWideViewer,
     khenEtfiBotAuthId: khenEtfi.authId as string,

@@ -5,9 +5,9 @@ import { KhenEtfiOutcomeTally } from "./application/refresh_khen_etfi_records";
 import {
   KhenEtfiCountsSideBySide,
   countsSideBySide,
-  planKhenEtfiFirstSync,
-  runKhenEtfiFirstSync,
-} from "./application/run_khen_etfi_first_sync";
+  doCountsMatch,
+} from "./application/khen_etfi_counts_side_by_side";
+import { planKhenEtfiFirstSync, runKhenEtfiFirstSync } from "./application/run_khen_etfi_first_sync";
 import { runNightlyKhenEtfiReconciliation } from "./application/run_nightly_khen_etfi_reconciliation";
 import { KhenEtfiCallPacer } from "./core/khen_etfi_call_pacer";
 import { KhenEtfiCoreClient } from "./core/khen_etfi_core_client";
@@ -139,13 +139,22 @@ function printOutcomes(outcomes: KhenEtfiOutcomeTally): void {
 }
 
 function printCounts(counts: KhenEtfiCountsSideBySide): void {
-  console.log("Totals per kind (ours from sync state, deleted included) beside GET /v1/integration/counts:");
-  Object.entries(counts).forEach(([kind, { ours, core }]) =>
-    console.log(`  ${kind.padEnd(10)} ours ${ours}, core ${core}${ours === core ? "" : "  <- differs"}`));
+  console.log(
+    "Totals per kind, deleted included: Church Admin's records counted the Core's way (source)," +
+    " the sync state, and GET /v1/integration/counts (core):",
+  );
+  Object.entries(counts).forEach(([kind, kindCounts]) => {
+    const { source, syncState, core } = kindCounts;
+
+    console.log(
+      `  ${kind.padEnd(10)} source ${source}, sync state ${syncState}, core ${core}` +
+      `${doCountsMatch(kindCounts) ? "" : "  <- differs"}`,
+    );
+  });
 }
 
 function countsMatch(counts: KhenEtfiCountsSideBySide): boolean {
-  return Object.values(counts).every(({ ours, core }) => ours === core);
+  return Object.values(counts).every(doCountsMatch);
 }
 
 function anyFailedOrRefused(outcomes: KhenEtfiOutcomeTally): boolean {
