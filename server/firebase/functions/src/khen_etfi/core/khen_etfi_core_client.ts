@@ -1,6 +1,6 @@
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import { assertValidKhenEtfiRef } from "../domain/khen_etfi_ref";
-import { khenEtfiCoreUrl, khenEtfiIntegrationKey } from "../secrets";
+import { khenEtfiCoreUrl, khenEtfiIntegrationKey } from "../../secrets";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 const TOO_MANY_REQUESTS = 429;

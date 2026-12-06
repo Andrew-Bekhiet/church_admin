@@ -1,7 +1,7 @@
 import type { Response } from "express";
 import type { Request } from "firebase-functions/v2/https";
 import { isSameSecret } from "../is_same_secret";
-import { khenEtfiSyncWebhookSecret } from "./secrets";
+import { khenEtfiSyncWebhookSecret } from "../secrets";
 
 export function answered401UnlessKhenEtfiSyncSecretMatches(
   req: Request,

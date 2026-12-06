@@ -1,15 +1,15 @@
 import { https } from "firebase-functions/v2";
 import { errorMessageOf } from "../error_message_of";
-import { hasuraAdminSecret } from "../secrets";
+import {
+  hasuraAdminSecret,
+  khenEtfiCoreUrl,
+  khenEtfiIntegrationKey,
+  khenEtfiSyncWebhookSecret,
+} from "../secrets";
 import { answered401UnlessKhenEtfiSyncSecretMatches } from "./answered_401_unless_khen_etfi_sync_secret_matches";
 import { khenEtfiSyncHandlersBySourceTable } from "./application/khen_etfi_sync_handlers";
 import { KhenEtfiCoreClient } from "./core/khen_etfi_core_client";
 import { hasuraTableEvent } from "./domain/hasura_table_event";
-import {
-  khenEtfiCoreUrl,
-  khenEtfiIntegrationKey,
-  khenEtfiSyncWebhookSecret,
-} from "./secrets";
 
 const HASURA_EVENT_RETRY_TIMEOUT_SECONDS = 540;
 
