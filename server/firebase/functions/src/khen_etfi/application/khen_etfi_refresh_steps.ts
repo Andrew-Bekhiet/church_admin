@@ -1,6 +1,7 @@
 import {
   KhenEtfiMembershipSource,
   authIdsOfEveryHumanUserWithAPerson,
+  everyChurchWideAssignmentRef,
   everyClassId,
   everyGroupId,
   everyGroupMembership,
@@ -17,6 +18,7 @@ import {
   GROUP_COHORT_REF_PREFIX,
   MEMBERSHIP_REF_PREFIX,
   SERVICE_COHORT_REF_PREFIX,
+  churchWideAssignmentOfRef,
   classCohortRef,
   groupCohortRef,
   membershipRef,
@@ -35,6 +37,7 @@ import {
   syncGroupToKhenEtfi,
   syncServiceToKhenEtfi,
 } from "./sync_cohort_to_khen_etfi";
+import { syncChurchWideAssignmentToKhenEtfi } from "./sync_church_wide_assignments_to_khen_etfi";
 import { syncMembershipToKhenEtfi } from "./sync_membership_to_khen_etfi";
 import { syncPersonToKhenEtfi } from "./sync_person_to_khen_etfi";
 import { syncServantAssignmentToKhenEtfi } from "./sync_servant_assignment_to_khen_etfi";
@@ -151,5 +154,12 @@ export const KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER: readonly KhenEtfiRefre
 
       return syncServantAssignmentToKhenEtfi({ ...request, permissionId });
     },
+  },
+  {
+    name: "church-wide assignments",
+    kind: "assignment",
+    holdsSentRef: (ref) => churchWideAssignmentOfRef(ref) !== null,
+    currentRefs: everyChurchWideAssignmentRef,
+    sendRef: (ref, _isCurrent, request) => syncChurchWideAssignmentToKhenEtfi({ ...request, ref }),
   },
 ];

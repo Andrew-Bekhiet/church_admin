@@ -10,6 +10,7 @@ import { recordSacramentDate } from "../support/khen_etfi_church_seed";
 import {
   clearKhenEtfiSyncState,
   khenEtfiSyncStateRowCount,
+  revokeChurchWideGrantsOfEveryUser,
   seedPersonInFamily,
   seedUserAccount,
 } from "../support/khen_etfi_seeds";
@@ -79,6 +80,7 @@ describe("runKhenEtfiSyncCommand", () => {
     beforeEach(async () => {
       await ensureStudyYearsAndPersonTypesExist();
       await clearKhenEtfiSyncState();
+      await revokeChurchWideGrantsOfEveryUser();
       core = await startFakeKhenEtfiCore();
       process.env.KHEN_ETFI_CORE_URL = core.baseUrl;
       process.env.KHEN_ETFI_INTEGRATION_KEY = "the-integration-key";

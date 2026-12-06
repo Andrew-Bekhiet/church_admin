@@ -1,7 +1,9 @@
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { churchWideAssignmentsOf } from "../domain/khen_etfi_church_wide_assignment";
 import { KhenEtfiCohortId } from "../domain/khen_etfi_membership";
 import { KhenEtfiSacramentDate } from "../domain/khen_etfi_sacrament";
 import { HUMAN_USER_TYPE } from "../domain/khen_etfi_user";
+import { loadLiveChurchWideCohorts, loadReadAllDataHolders } from "./load_khen_etfi_church_wide_grants";
 
 const SACRAMENT_HISTORY_PAGE_SIZE = 5000;
 const UUID_BEFORE_EVERY_OTHER = "00000000-0000-0000-0000-000000000000";
@@ -128,6 +130,14 @@ export async function everyServiceOrGroupAssignmentPermissionId(): Promise<strin
   });
 
   return rows.map((row) => row.permissionId);
+}
+
+export async function everyChurchWideAssignmentRef(): Promise<string[]> {
+  const liveCohorts = await loadLiveChurchWideCohorts();
+
+  return (await loadReadAllDataHolders())
+    .flatMap((holder) => churchWideAssignmentsOf(holder, liveCohorts))
+    .map((assignment) => assignment.ref);
 }
 
 const SACRAMENT_HISTORY_SOURCES = [

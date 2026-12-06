@@ -27,6 +27,8 @@ import {
   clearKhenEtfiSyncState,
   khenEtfiBot,
   linkPersonToUser,
+  revokeChurchWideGrantsOfEveryUser,
+  revokePermission,
   seedPersonInFamily,
   seedServantAssignment,
   seedUserAccount,
@@ -58,6 +60,7 @@ async function startCoreWithAFirstSyncedChurch(): Promise<{
 }> {
   await ensureStudyYearsAndPersonTypesExist();
   await clearKhenEtfiSyncState();
+  await revokeChurchWideGrantsOfEveryUser();
   const core = await startFakeKhenEtfiCore();
   const client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
   const church = await seedSmallChurch();
@@ -260,6 +263,35 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
       person_ref: servantPersonId,
       state: "disabled",
       updated_at: "2026-12-03T01:00:00.000Z",
+    });
+  });
+
+  it("sends church-wide assignments changed by grants revoked without their triggers", async () => {
+    await revokePermission(church.churchWideViewer.uid, "readAllData");
+    await revokePermission(church.priest.uid, "manageAllUsers");
+
+    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+
+    const lastBodyPutTo = (ref: string) =>
+      core.acceptedBodiesPutTo(`/v1/integration/assignments/${ref}`).slice(-1)[0] as Record<string, unknown>;
+    const viewerAssignment = lastBodyPutTo(`cw:${church.churchWideViewer.uid}:svc:${church.serviceId}`);
+    assert.deepEqual(
+      { deleted: viewerAssignment.deleted, updatedAt: viewerAssignment.updated_at },
+      { deleted: true, updatedAt: "2026-12-02T01:00:00.000Z" },
+    );
+    assert.deepEqual(lastBodyPutTo(`p:${church.priest.uid}`), {
+      kind: "priest",
+      person_ref: church.priest.personId,
+      deleted: true,
+      updated_at: "2026-12-02T01:00:00.000Z",
+    });
+    assert.deepEqual(lastBodyPutTo(`cw:${church.priest.uid}:grp:${church.groupId}`), {
+      kind: "servant",
+      person_ref: church.priest.personId,
+      cohort_ref: `grp:${church.groupId}`,
+      scope: { gender: null, study_year: null },
+      permissions: ["view", "set_rule"],
+      updated_at: "2026-12-02T01:00:00.000Z",
     });
   });
 

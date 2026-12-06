@@ -18,10 +18,15 @@ import {
   sentChurchWideAssignmentRefsToRecheck,
 } from "../domain/khen_etfi_church_wide_assignment";
 import { sourceRowId } from "../domain/khen_etfi_cohort_source_rows";
-import { cohortRefOf } from "../domain/khen_etfi_membership";
+import { cohortIdOfRef, cohortRefOf } from "../domain/khen_etfi_membership";
 import { isNewGoneOrChangedIn } from "../domain/khen_etfi_membership_source_rows";
 import { KhenEtfiRecord } from "../domain/khen_etfi_record";
-import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
+import { churchWideAssignmentOfRef } from "../domain/khen_etfi_ref";
+import {
+  KhenEtfiSendOutcome,
+  KhenEtfiSendRequest,
+  recordAndSendCurrentRecordToKhenEtfi,
+} from "./record_and_send_current_record_to_khen_etfi";
 
 const COHORT_COLUMNS_DECIDING_CHURCH_WIDE_ASSIGNMENTS = ["deleted_at"] as const;
 
@@ -65,6 +70,44 @@ export async function syncChurchWideAssignmentsOnCohortToKhenEtfi({
     eventTime,
     core,
   });
+}
+
+export async function syncChurchWideAssignmentToKhenEtfi({
+  ref,
+  eventTime,
+  core,
+  skipUnchanged,
+}: KhenEtfiSendRequest & { ref: string }): Promise<KhenEtfiSendOutcome> {
+  return recordAndSendCurrentRecordToKhenEtfi({
+    kind: "assignment",
+    ref,
+    eventTime,
+    core,
+    skipUnchanged,
+    currentPayload: async (sentBefore) =>
+      currentChurchWideAssignmentPayload(await givenChurchWideAssignmentOf(ref), sentBefore),
+  });
+}
+
+async function givenChurchWideAssignmentOf(
+  ref: string,
+): Promise<KhenEtfiChurchWideAssignmentPayload | null> {
+  const assignment = churchWideAssignmentOfRef(ref);
+
+  if (assignment === null) throw new Error(`Not a church-wide assignment ref: ${ref}`);
+
+  const holder = await loadChurchWideGrantHolder(assignment.uid);
+  const cohort = assignment.cohortRef === null ? null : churchWideCohortOfRef(assignment.cohortRef);
+  const liveCohorts = cohort !== null && await isLiveCohort(cohort) ? [cohort] : [];
+  const given = holder ? churchWideAssignmentsOf(holder, liveCohorts) : [];
+
+  return given.find((record) => record.ref === ref)?.payload ?? null;
+}
+
+function churchWideCohortOfRef(cohortRef: string): ChurchWideCohortId | null {
+  const cohort = cohortIdOfRef(cohortRef);
+
+  return cohort?.kind === "service" || cohort?.kind === "group" ? { kind: cohort.kind, id: cohort.id } : null;
 }
 
 function churchWideAssignmentsOnCohortOfEventAs(kind: ChurchWideCohortId["kind"]) {

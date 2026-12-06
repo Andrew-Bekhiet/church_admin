@@ -10,6 +10,7 @@ import {
 import {
   addPersonToGroup,
   addPersonToService,
+  grantPermission,
   khenEtfiBot,
   linkPersonToUser,
   recordSacramentDay,
@@ -29,6 +30,8 @@ export interface SeededChurch {
   memberSacramentDateRecordedByKhenEtfi: KhenEtfiSacramentDate;
   deletedPersonId: string;
   servant: { uid: string; authId: string; personId: string; permissionId: string };
+  priest: { uid: string; personId: string };
+  churchWideViewer: { uid: string; personId: string };
   khenEtfiBotAuthId: string;
   maintenanceBotAuthId: string;
 }
@@ -46,6 +49,17 @@ export async function recordSacramentDate(
   recordedBy: string,
 ): Promise<string> {
   return recordSacramentDay(SACRAMENT_HISTORY_TABLE_OF_KIND[kind], personId, date, recordedBy);
+}
+
+async function seedApprovedUserWithAPersonHolding(
+  grants: readonly string[],
+): Promise<{ uid: string; personId: string }> {
+  const { uid } = await seedUserAccount({ approved: true });
+  const personId = await seedPersonInFamily();
+  await linkPersonToUser(personId, uid);
+  for (const grant of grants) await grantPermission(uid, grant);
+
+  return { uid, personId };
 }
 
 export async function seedSmallChurch(): Promise<SeededChurch> {
@@ -71,6 +85,8 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
     { serviceId },
     { allowEdit: true },
   );
+  const priest = await seedApprovedUserWithAPersonHolding(["readAllData", "writeAllData", "manageAllUsers"]);
+  const churchWideViewer = await seedApprovedUserWithAPersonHolding(["readAllData"]);
 
   const memberSacramentDatesRecordedInChurchAdmin: KhenEtfiSacramentDate[] = [
     { kind: "confession", date: "2026-11-20" },
@@ -102,6 +118,8 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
       personId: servantPersonId,
       permissionId,
     },
+    priest,
+    churchWideViewer,
     khenEtfiBotAuthId: khenEtfi.authId as string,
     maintenanceBotAuthId: maintenanceBot.authId as string,
   };

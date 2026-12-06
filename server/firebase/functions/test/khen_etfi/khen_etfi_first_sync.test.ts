@@ -21,6 +21,7 @@ import {
 import {
   clearKhenEtfiSyncState,
   khenEtfiSyncStateRowCount,
+  revokeChurchWideGrantsOfEveryUser,
   seedPersonInFamily,
 } from "../support/khen_etfi_seeds";
 
@@ -39,6 +40,7 @@ const STEP_OF_PATH: [RegExp, string][] = [
   [/^\/v1\/integration\/assignments\/m:grp:/, "group memberships"],
   [/^\/v1\/integration\/assignments\/m:cls:/, "class memberships"],
   [/^\/v1\/integration\/assignments\/s:/, "servant assignments"],
+  [/^\/v1\/integration\/assignments\/(p|cw):/, "church-wide assignments"],
   [/^\/v1\/integration\/people\/[^/]+\/sacraments$/, "sacrament dates"],
 ];
 
@@ -58,6 +60,7 @@ describe("runKhenEtfiFirstSync", () => {
   before(async () => {
     await ensureStudyYearsAndPersonTypesExist();
     await clearKhenEtfiSyncState();
+    await revokeChurchWideGrantsOfEveryUser();
     core = await startFakeKhenEtfiCore();
     client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
     church = await seedSmallChurch();
@@ -92,6 +95,17 @@ describe("runKhenEtfiFirstSync", () => {
     assert.deepEqual(stepsInOrderSent(firstRunPutPaths()), STEP_OF_PATH.map(([, step]) => step));
     assert.ok(firstRunPutPaths().includes(`/v1/integration/assignments/m:cls:${church.classId}:${church.memberId}`));
     assert.ok(firstRunPutPaths().includes(`/v1/integration/assignments/s:${church.servant.permissionId}`));
+  });
+
+  it("sends the priest's role and church-wide viewers' assignments on every service and group", () => {
+    const viewerRefPrefix = `/v1/integration/assignments/cw:${church.churchWideViewer.uid}`;
+
+    assert.deepEqual(core.acceptedBodiesPutTo(`/v1/integration/assignments/p:${church.priest.uid}`), [
+      { kind: "priest", person_ref: church.priest.personId, updated_at: FIRST_RUN_UPDATED_AT },
+    ]);
+    assert.ok(firstRunPutPaths().includes(`${viewerRefPrefix}:svc:${church.serviceId}`));
+    assert.ok(firstRunPutPaths().includes(`${viewerRefPrefix}:grp:${church.groupId}`));
+    assert.ok(!firstRunPutPaths().some((path) => path.startsWith(`/v1/integration/assignments/cw:${church.priest.uid}`)));
   });
 
   it("sends every record with the run's time as its updated_at", () => {
