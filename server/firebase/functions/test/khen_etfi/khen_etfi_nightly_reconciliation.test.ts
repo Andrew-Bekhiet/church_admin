@@ -333,6 +333,24 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     assert.deepEqual(await sacramentDaysOf("history.confession_history", personId), []);
   });
 
+  it("forgets the push of a Khen Etfi message received over 30 days before the night", async () => {
+    const oldPushEventId = `evt_${randomUUID()}`;
+    await runSql(
+      `insert into integration.khen_etfi_core_events (id, type, occurred_at, data, received_at) values
+       (${sqlText(oldPushEventId)}, 'push.send', '2026-10-31T10:00:00Z', '{}',
+        ${sqlText(NIGHT_AT.minus({ days: 31 }).toISO() as string)});
+       insert into integration.khen_etfi_pushes (id, recipients, title, body, code, params, sent_at) values
+       (${sqlText(oldPushEventId)}, '{}', 'title', 'body', 'code', '{}', '2026-10-31T10:00:02Z');`,
+    );
+
+    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+
+    assert.deepEqual(
+      await runSql(`select id from integration.khen_etfi_pushes where id = ${sqlText(oldPushEventId)};`),
+      [],
+    );
+  });
+
   it("starts a kind over once when the Core refuses a run, and gives up the second time", async () => {
     mock.method(console, "warn", () => undefined);
     core.answerNextRequestsWith({ status: 409, body: coreErrorOf("conflict", "The run is finished or of another kind") });
