@@ -5,12 +5,22 @@ import {
   APPROVED_PERMISSION,
   MANAGE_ALL_USERS_PERMISSION,
   READ_ALL_DATA_PERMISSION,
+  WRITE_ALL_DATA_PERMISSION,
 } from "../domain/khen_etfi_user_source_rows";
 import {
   ASSIGNABLE_USER_FILTER,
   SENDABLE_SERVANT_ASSIGNMENT_FILTER,
 } from "./khen_etfi_source_records";
 import { LIVE_CLASS_MEMBERSHIP_FILTER } from "./load_khen_etfi_memberships";
+
+const READS_ALL_DATA = "{ permissions: { permission: { _eq: $readAllData } } }";
+const HOLDS_ALL_THREE_CHURCH_WIDE_GRANTS = `{
+  _and: [
+    ${READS_ALL_DATA}
+    { permissions: { permission: { _eq: $writeAllData } } }
+    { permissions: { permission: { _eq: $manageAllUsers } } }
+  ]
+}`;
 
 function countOf(alias: string, rootField: string, where = ""): string {
   return `
@@ -30,6 +40,7 @@ export async function khenEtfiSourceRowCountsByKind(): Promise<Record<KhenEtfiSy
           $humanUserType: String!
           $approved: String!
           $readAllData: String!
+          $writeAllData: String!
           $manageAllUsers: String!
         ) {
           ${countOf("persons", "persons")}
@@ -44,14 +55,14 @@ export async function khenEtfiSourceRowCountsByKind(): Promise<Record<KhenEtfiSy
           ${countOf("priests", "authUsersData", `
             _and: [
               { ${ASSIGNABLE_USER_FILTER} }
-              { permissions: { permission: { _eq: $manageAllUsers } } }
+              ${HOLDS_ALL_THREE_CHURCH_WIDE_GRANTS}
             ]
           `)}
           ${countOf("churchWideServants", "authUsersData", `
             _and: [
               { ${ASSIGNABLE_USER_FILTER} }
-              { permissions: { permission: { _eq: $readAllData } } }
-              { _not: { permissions: { permission: { _eq: $manageAllUsers } } } }
+              ${READS_ALL_DATA}
+              { _not: ${HOLDS_ALL_THREE_CHURCH_WIDE_GRANTS} }
             ]
           `)}
           ${countOf("liveServices", "services", "deletedAt: { _isNull: true }")}
@@ -62,6 +73,7 @@ export async function khenEtfiSourceRowCountsByKind(): Promise<Record<KhenEtfiSy
         humanUserType: HUMAN_USER_TYPE,
         approved: APPROVED_PERMISSION,
         readAllData: READ_ALL_DATA_PERMISSION,
+        writeAllData: WRITE_ALL_DATA_PERMISSION,
         manageAllUsers: MANAGE_ALL_USERS_PERMISSION,
       },
       operationName: "khenEtfiSourceRowCounts",

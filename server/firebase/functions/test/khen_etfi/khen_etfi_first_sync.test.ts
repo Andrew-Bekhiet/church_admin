@@ -21,6 +21,7 @@ import {
 } from "../support/local_hasura";
 import {
   clearKhenEtfiSyncState,
+  grantPermission,
   khenEtfiSyncStateRowCount,
   linkPersonToUser,
   revokeChurchWideGrantsOfEveryUser,
@@ -33,6 +34,7 @@ import {
 const FIRST_RUN_AT = instant("2026-12-01T01:00:00.000Z");
 const RERUN_AT = instant("2026-12-02T01:00:00.000Z");
 const SERVANT_UNAPPROVED_AT = instant("2026-12-03T01:00:00.000Z");
+const WRITE_GRANT_DELETED_AT = instant("2026-12-04T01:00:00.000Z");
 const FIRST_RUN_UPDATED_AT = "2026-12-01T01:00:00.000Z";
 const FAILING_PERSON_PHONE = `+2011${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
 
@@ -239,6 +241,19 @@ describe("runKhenEtfiFirstSync", () => {
 
     const [deletedAssignment] = core.acceptedBodiesPutTo(`/v1/integration/assignments/s:${permissionId}`).slice(-1);
     assert.equal((deletedAssignment as { deleted?: boolean }).deleted, true);
+    assert.equal(assignment.source, assignment.syncState);
+  });
+
+  it("counts a priest whose writeAllData grant was deleted as a viewer of every service and group, as it sends him", async () => {
+    const formerPriest = await seedUserAccount({ approved: true });
+    await linkPersonToUser(await seedPersonInFamily(), formerPriest.uid);
+    for (const grant of ["readAllData", "writeAllData", "manageAllUsers"]) {
+      await grantPermission(formerPriest.uid, grant);
+    }
+    await revokePermission(formerPriest.uid, "writeAllData");
+
+    const { counts: { assignment } } = await runKhenEtfiFirstSync({ eventTime: WRITE_GRANT_DELETED_AT, core: client });
+
     assert.equal(assignment.source, assignment.syncState);
   });
 
