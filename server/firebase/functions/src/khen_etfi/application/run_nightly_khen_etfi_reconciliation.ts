@@ -64,6 +64,12 @@ export async function runNightlyKhenEtfiReconciliationOf(
       throw new Error(`Differences with the Khen Etfi Core remain after resending ${kind}`);
     }
 
+    if (reconciliation.refreshed.failed > 0) {
+      throw new Error(
+        `Failed to refresh ${kind} records for the Khen Etfi Core: ${reconciliation.refreshed.failed} failed`,
+      );
+    }
+
     return reconciliation;
   });
 }
@@ -77,7 +83,15 @@ export async function runNightlyKhenEtfiHousekeeping(
 
     steps.throwIfAnyFailed();
 
-    return report as KhenEtfiNightlyHousekeepingReport;
+    const housekeeping = report as KhenEtfiNightlyHousekeepingReport;
+
+    if (housekeeping.sacramentDates.failed > 0) {
+      throw new Error(
+        `Failed to resend persons' sacrament dates to the Khen Etfi Core: ${housekeeping.sacramentDates.failed} failed`,
+      );
+    }
+
+    return housekeeping;
   });
 }
 

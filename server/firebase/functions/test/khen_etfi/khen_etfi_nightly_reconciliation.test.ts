@@ -376,6 +376,28 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
     assert.ok(core.putPaths().includes(`${personPath(church.memberId)}/sacraments`));
   });
 
+  it("fails a kind's night once it is reconciled when a record could not be refreshed", async () => {
+    mock.method(console, "error", () => undefined);
+    const groupId = await seedGroup(church.serviceId);
+    const groupPath = `/v1/integration/cohorts/grp:${groupId}`;
+    await runNightlyKhenEtfiReconciliationOf("cohort", tonight(NIGHT_AT));
+    await runSql(`update public.groups set name = 'renamed group' where id = '${groupId}';`);
+    core.received.length = 0;
+    core.answerNextRequestsWith({ status: 503 });
+
+    await assert.rejects(
+      runNightlyKhenEtfiReconciliationOf("cohort", tonight(NEXT_NIGHT_AT)),
+      /Failed to refresh cohort records .*: 1 failed/,
+    );
+
+    assert.deepEqual(
+      core.received
+        .filter(({ method, path }) => method === "PUT" && path === groupPath)
+        .map(({ body, answer }) => ({ name: (body as { name: string }).name, status: answer.status })),
+      [{ name: "renamed group", status: 503 }, { name: "renamed group", status: 200 }],
+    );
+  });
+
   it("resends the sacrament dates of the last 30 days in Cairo, but not those Khen Etfi recorded", async () => {
     const nightStillYesterdayInUtc = instant("2026-12-02T01:30:00.000+02:00");
     const personId = await seedPersonInFamily();
@@ -440,6 +462,26 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
       await runSql(`select id from integration.khen_etfi_pushes where id = ${sqlText(oldPushEventId)};`),
       [],
     );
+  });
+
+  it("fails the housekeeping once done when a person's sacrament dates could not be resent", async (t) => {
+    mock.method(console, "error", () => undefined);
+    const failingPersonId = await seedPersonInFamily();
+    const otherPersonId = await seedPersonInFamily();
+    const recordedLastWeek = { kind: "confession", date: "2026-11-25" } as const;
+    await recordSacramentDate(failingPersonId, recordedLastWeek, church.servant.uid);
+    await recordSacramentDate(otherPersonId, recordedLastWeek, church.servant.uid);
+    core.answerPathWith(`${personPath(failingPersonId)}/sacraments`, { status: 503 });
+    t.after(() => core.answerPathWith(`${personPath(failingPersonId)}/sacraments`, null));
+
+    await assert.rejects(
+      runNightlyKhenEtfiHousekeeping({ eventTime: NIGHT_AT, core: client, timeoutSeconds: TIMEOUT_SECONDS }),
+      /Failed to resend persons' sacrament dates .*: 1 failed/,
+    );
+
+    assert.deepEqual(core.acceptedBodiesPutTo(`${personPath(otherPersonId)}/sacraments`), [
+      { sacraments: [recordedLastWeek] },
+    ]);
   });
 
   it("warns when a kind's night takes over 70% of its timeout, and not before", async () => {
