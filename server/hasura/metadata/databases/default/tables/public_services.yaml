@@ -196,11 +196,33 @@ event_triggers:
     definition:
       delete:
         columns: '*'
+        payload:
+          - id
+          - name
+          - study_year_from_id
+          - study_year_to_id
+          - deleted_at
       enable_manual: true
       insert:
         columns: '*'
+        payload:
+          - id
+          - name
+          - study_year_from_id
+          - study_year_to_id
+          - deleted_at
       update:
-        columns: '*'
+        columns:
+          - name
+          - study_year_from_id
+          - study_year_to_id
+          - deleted_at
+        payload:
+          - id
+          - name
+          - study_year_from_id
+          - study_year_to_id
+          - deleted_at
     retry_conf:
       interval_sec: 60
       num_retries: 10

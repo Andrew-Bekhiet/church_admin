@@ -169,11 +169,28 @@ event_triggers:
     definition:
       delete:
         columns: '*'
+        payload:
+          - id
+          - person_id
+          - family_id
       enable_manual: true
       insert:
         columns: '*'
+        payload:
+          - id
+          - person_id
+          - family_id
       update:
-        columns: '*'
+        columns:
+          - phone
+          - is_main_phone
+          - person_id
+          - family_id
+          - person_type_id
+        payload:
+          - id
+          - person_id
+          - family_id
     retry_conf:
       interval_sec: 60
       num_retries: 10

@@ -223,11 +223,41 @@ event_triggers:
     definition:
       delete:
         columns: '*'
+        payload:
+          - id
+          - name
+          - service_id
+          - service_study_year
+          - service_study_year_to
+          - service_gender
+          - deleted_at
       enable_manual: true
       insert:
         columns: '*'
+        payload:
+          - id
+          - name
+          - service_id
+          - service_study_year
+          - service_study_year_to
+          - service_gender
+          - deleted_at
       update:
-        columns: '*'
+        columns:
+          - name
+          - service_id
+          - service_study_year
+          - service_study_year_to
+          - service_gender
+          - deleted_at
+        payload:
+          - id
+          - name
+          - service_id
+          - service_study_year
+          - service_study_year_to
+          - service_gender
+          - deleted_at
     retry_conf:
       interval_sec: 60
       num_retries: 10

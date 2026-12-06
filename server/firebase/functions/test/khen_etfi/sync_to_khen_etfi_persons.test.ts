@@ -12,6 +12,7 @@ import {
 } from "../support/local_hasura";
 import {
   KhenEtfiTestEnvironment,
+  hasuraEventsRecordedFor,
   latestHasuraEventRecordedFor,
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
@@ -250,5 +251,31 @@ describe("syncToKhenEtfi for public.persons", () => {
     assert.deepEqual(environment.core.received.map((request) => request.path), [
       personPath(childId),
     ]);
+  });
+
+  it("records no event for the Core when only a person's notes change", async () => {
+    const personId = await seedPerson({ familyId: await seedFamily() });
+
+    await runSql(`update public.persons set notes = 'يحتاج متابعة' where id = '${personId}';`);
+
+    assert.deepEqual(
+      await hasuraEventsRecordedFor({ qualifiedTable: "public.persons", op: "UPDATE", rowId: personId }),
+      [],
+    );
+  });
+
+  it("keeps a person's notes out of the event Hasura records", async () => {
+    const personId = await seedPerson({ familyId: await seedFamily() });
+
+    await runSql(
+      `update public.persons set name = 'مينا', notes = 'يحتاج متابعة' where id = '${personId}';`,
+    );
+
+    const [{ event }] = await hasuraEventsRecordedFor({
+      qualifiedTable: "public.persons",
+      op: "UPDATE",
+      rowId: personId,
+    });
+    assert.equal(JSON.stringify(event.data).includes("يحتاج متابعة"), false);
   });
 });
