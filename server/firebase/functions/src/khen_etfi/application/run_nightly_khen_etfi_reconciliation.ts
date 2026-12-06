@@ -6,7 +6,7 @@ import { deleteCoreEventsReceivedBefore } from "../data/khen_etfi_core_events_in
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import {
   KhenEtfiKindReconciliation,
-  differencesLeftAfterResendIn,
+  countOfDifferencesResendingShouldHaveFixedIn,
   reconcileKhenEtfiKind,
 } from "./reconcile_khen_etfi_kind";
 import {
@@ -60,7 +60,7 @@ export async function runNightlyKhenEtfiReconciliationOf(
   return warningPastMostOfTheTimeout(kind, { timeoutSeconds, now }, async () => {
     const reconciliation = await refreshAndReconcileKind(kind, request);
 
-    if (differencesLeftAfterResendIn(reconciliation) > 0) {
+    if (countOfDifferencesResendingShouldHaveFixedIn(reconciliation) > 0) {
       throw new Error(`Differences with the Khen Etfi Core remain after resending ${kind}`);
     }
 

@@ -191,6 +191,33 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
     assert.deepEqual(person.secondCheck, NO_DIFFERENCES);
   });
 
+  it("does not fail a kind's nights over a record the Core refuses each time, and warns with its ref", async (t) => {
+    mock.method(console, "error", () => undefined);
+    const warnings = mock.method(console, "warn", () => undefined);
+    const personId = await seedPersonInFamily({ studyYear: 4 });
+    core.answerPathWith(personPath(personId), {
+      status: 422,
+      body: coreErrorOf("validation_failed", "A field is invalid", {
+        fields: [{ field: "name", problems: ["name is not allowed"] }],
+      }),
+    });
+    t.after(async () => {
+      core.answerPathWith(personPath(personId), null);
+      await syncPersonToKhenEtfi({ personId, eventTime: TRIGGER_AT, core: client });
+    });
+    await syncPersonToKhenEtfi({ personId, eventTime: TRIGGER_AT, core: client });
+    await runNightlyKhenEtfiReconciliationOf("person", tonight(NIGHT_AT));
+    warnings.mock.resetCalls();
+
+    const person = await runNightlyKhenEtfiReconciliationOf("person", tonight(NEXT_NIGHT_AT));
+
+    assert.deepEqual(person.secondCheck.missing, [personId]);
+    assert.match(
+      JSON.stringify(warnings.mock.calls.map((call) => call.arguments)),
+      new RegExp(`refused.*"kind":"person","refused":\\{"count":1,"firstRefs":\\["${personId}"\\]\\}`),
+    );
+  });
+
   it("fails a kind's night at error level while the Core keeps refs never sent, logging 50 of them", async (t) => {
     const strayRefs = Array.from({ length: 51 }, (_, index) => `stray-${index}-${church.memberId}`);
     for (const ref of strayRefs) {

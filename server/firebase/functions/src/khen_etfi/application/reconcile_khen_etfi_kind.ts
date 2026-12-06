@@ -29,13 +29,37 @@ export interface KhenEtfiKindDifferences {
 export interface KhenEtfiKindReconciliation {
   firstCheck: KhenEtfiKindDifferences;
   resent: KhenEtfiOutcomeCounts;
+  refusedOnResend: string[];
   secondCheck: KhenEtfiKindDifferences;
 }
 
 const REFS_LOGGED_PER_LIST = 50;
 
+function countOf({ missing, stale, extra }: KhenEtfiKindDifferences): number {
+  return missing.length + stale.length + extra.length;
+}
+
 export function differencesLeftAfterResendIn({ secondCheck }: KhenEtfiKindReconciliation): number {
-  return secondCheck.missing.length + secondCheck.stale.length + secondCheck.extra.length;
+  return countOf(secondCheck);
+}
+
+function differencesResendingShouldHaveFixedIn(
+  { secondCheck, refusedOnResend }: KhenEtfiKindReconciliation,
+): KhenEtfiKindDifferences {
+  const refused = new Set(refusedOnResend);
+  const notRefused = (refs: string[]) => refs.filter((ref) => !refused.has(ref));
+
+  return {
+    missing: notRefused(secondCheck.missing),
+    stale: notRefused(secondCheck.stale),
+    extra: secondCheck.extra,
+  };
+}
+
+export function countOfDifferencesResendingShouldHaveFixedIn(
+  reconciliation: KhenEtfiKindReconciliation,
+): number {
+  return countOf(differencesResendingShouldHaveFixedIn(reconciliation));
 }
 
 function countAndFirstRefsOf(refs: string[]): { count: number; firstRefs: string[] } {
@@ -106,21 +130,34 @@ async function reconcileKindOnce(
   }
 
   const resent = emptyKhenEtfiOutcomeTally()[kind];
+  const refusedOnResend: string[] = [];
   const refsToResend = [...new Set([...firstCheck.missing, ...firstCheck.stale])];
 
   await forEachConcurrently(refsToResend, concurrency, async (ref) => {
-    resent[await outcomeOrLoggedFailure(kind, ref, () => resendStoredRecord(kind, ref, core))]++;
+    const outcome = await outcomeOrLoggedFailure(kind, ref, () => resendStoredRecord(kind, ref, core));
+
+    resent[outcome]++;
+    if (outcome === "refused") refusedOnResend.push(ref);
   });
 
   const secondCheck = await reconcileRunDifferencesOf(kind, { core, afterResend: true });
-  const reconciliation = { firstCheck, resent, secondCheck };
+  const reconciliation = { firstCheck, resent, refusedOnResend, secondCheck };
 
-  if (differencesLeftAfterResendIn(reconciliation) > 0) {
+  if (refusedOnResend.length > 0) {
+    console.warn("The Khen Etfi Core refused records resent to it, leaving them out of the differences", {
+      kind,
+      refused: countAndFirstRefsOf(refusedOnResend),
+    });
+  }
+
+  const differencesLeft = differencesResendingShouldHaveFixedIn(reconciliation);
+
+  if (countOf(differencesLeft) > 0) {
     console.error("Differences with the Khen Etfi Core remain after resending", {
       kind,
-      missing: countAndFirstRefsOf(secondCheck.missing),
-      stale: countAndFirstRefsOf(secondCheck.stale),
-      extra: countAndFirstRefsOf(secondCheck.extra),
+      missing: countAndFirstRefsOf(differencesLeft.missing),
+      stale: countAndFirstRefsOf(differencesLeft.stale),
+      extra: countAndFirstRefsOf(differencesLeft.extra),
     });
   }
 
