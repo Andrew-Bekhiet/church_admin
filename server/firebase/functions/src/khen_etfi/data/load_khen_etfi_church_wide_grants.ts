@@ -18,14 +18,14 @@ import {
   READ_ALL_DATA_PERMISSION,
 } from "../domain/khen_etfi_user_source_rows";
 
-interface GrantHolderRow {
+export interface GrantHolderRow {
   uid: string;
   userType: string;
   person: { id: string } | null;
   permissions: { permission: string }[];
 }
 
-const GRANT_HOLDER_FIELDS = `
+export const GRANT_HOLDER_FIELDS = `
   uid
   userType
   person {
@@ -167,7 +167,7 @@ export async function churchWideServantAssignmentsSentOn(
   return sentChurchWideAssignmentsOf(data["integrationKhenEtfiSyncStateWithRefs"]);
 }
 
-function grantHolderOf(row: GrantHolderRow): ChurchWideGrantHolder {
+export function grantHolderOf(row: GrantHolderRow): ChurchWideGrantHolder {
   const held = row.permissions.map(({ permission }) => permission);
 
   return {

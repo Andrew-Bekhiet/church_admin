@@ -77,6 +77,18 @@ export function churchWideAssignmentsOf(
   }));
 }
 
+export function churchWidePermissionsOf(holder: ChurchWideGrantHolder): KhenEtfiServantPermission[] {
+  if (assignablePersonIdOf(holder) === null) return [];
+
+  const { readsAllData, writesAllData, managesAllUsers } = grantsTakingEffectOf(holder.grants);
+
+  return [
+    ...(readsAllData ? ["view" as const] : []),
+    ...(writesAllData ? ["set_rule" as const] : []),
+    ...(managesAllUsers ? ["follow_servants" as const] : []),
+  ];
+}
+
 export function currentChurchWideAssignmentPayload(
   given: KhenEtfiChurchWideAssignmentPayload | null,
   sentBefore: unknown | null,

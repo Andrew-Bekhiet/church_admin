@@ -6,10 +6,21 @@ import {
   ensureStudyYearsAndPersonTypesExist,
   newPushToken,
   pushTargetsOf,
-  seedPermission,
+  seedGroup,
   seedPushTarget,
+  seedService,
 } from "../support/local_hasura";
-import { grantPermission, khenEtfiBot, seedPersonInFamily, seedUserAccount } from "../support/khen_etfi_seeds";
+import {
+  AdminOnFixture,
+  ServantAssignmentFixture,
+  grantPermission,
+  khenEtfiBot,
+  linkPersonToUser,
+  seedArea,
+  seedPersonInFamily,
+  seedServantAssignment,
+  seedUserAccount,
+} from "../support/khen_etfi_seeds";
 import {
   CoreEventEnvelope,
   configureCoreEventsSecret,
@@ -57,8 +68,15 @@ describe("coreEvents for push.send", () => {
     });
   }
 
-  async function seedRecipientWithTargets(): Promise<{ uid: string; authId: string; token: string; installationId: string }> {
-    const { uid, authId } = await seedUserAccount({ approved: true });
+  interface Recipient {
+    uid: string;
+    authId: string;
+    token: string;
+    installationId: string;
+  }
+
+  async function seedRecipientWithTargets({ approved = true } = {}): Promise<Recipient> {
+    const { uid, authId } = await seedUserAccount({ approved });
     const token = newPushToken();
     const installationId = newPushToken();
     await seedPushTarget(uid, { kind: "registration_token", token });
@@ -74,6 +92,56 @@ describe("coreEvents for push.send", () => {
       rowId: eventId,
       createdAt: PUSH_RECORDED_AT,
     });
+  }
+
+  interface ServantFixture extends ServantAssignmentFixture {
+    approved?: boolean;
+    churchWideGrants?: string[];
+    adminOn?: AdminOnFixture;
+  }
+
+  async function seedServantWithTargets(
+    { approved = true, churchWideGrants = [], adminOn, ...assignment }: ServantFixture,
+  ): Promise<Recipient> {
+    const servant = await seedRecipientWithTargets({ approved });
+    await linkPersonToUser(await seedPersonInFamily(), servant.uid);
+
+    for (const grant of churchWideGrants) await grantPermission(servant.uid, grant);
+
+    if (adminOn) await seedServantAssignment(servant.uid, adminOn, assignment);
+
+    return servant;
+  }
+
+  async function seedServantsOfEveryKind(): Promise<Record<string, Recipient>> {
+    const serviceId = await seedService();
+    const groupId = await seedGroup(serviceId);
+    const everything = { allowEdit: true, adminOnUsers: true };
+
+    return {
+      "service viewer": await seedServantWithTargets({ adminOn: { serviceId } }),
+      "group editor": await seedServantWithTargets({ adminOn: { groupId }, allowEdit: true }),
+      "service leader": await seedServantWithTargets({ adminOn: { serviceId }, ...everything }),
+      "group leader": await seedServantWithTargets({ adminOn: { groupId }, ...everything }),
+      "reader of all data": await seedServantWithTargets({ churchWideGrants: ["readAllData"] }),
+      "writer of all data": await seedServantWithTargets({ churchWideGrants: ["readAllData", "writeAllData"] }),
+      "priest": await seedServantWithTargets({
+        churchWideGrants: ["readAllData", "writeAllData", "manageAllUsers"],
+      }),
+      "unapproved service leader": await seedServantWithTargets({ approved: false, adminOn: { serviceId }, ...everything }),
+      "area servant": await seedServantWithTargets({ adminOn: { areaId: await seedArea() }, ...everything }),
+    };
+  }
+
+  function namesOfServantsSentTo(messages: Message[], servants: Record<string, Recipient>): string[] {
+    const sentTargets = new Set(
+      messages.map((message) => ("fid" in message ? message.fid : (message as { token: string }).token)),
+    );
+
+    return Object.entries(servants)
+      .filter(([, servant]) => sentTargets.has(servant.token) && sentTargets.has(servant.installationId))
+      .map(([name]) => name)
+      .sort();
   }
 
   async function receiveThenDeliver(
@@ -134,18 +202,53 @@ describe("coreEvents for push.send", () => {
     assert.ok(fake.sent.every((message) => !JSON.stringify(message).includes(outsider.token)));
   });
 
-  it("sends the push to the holders of recipients.permission", async () => {
-    const permission = await seedPermission();
-    const holder = await seedRecipientWithTargets();
-    await grantPermission(holder.uid, permission);
+  const SERVANTS_HOLDING_CORE_PERMISSION = {
+    view: [
+      "service viewer",
+      "group editor",
+      "service leader",
+      "group leader",
+      "reader of all data",
+      "writer of all data",
+      "priest",
+    ],
+    set_rule: ["group editor", "service leader", "group leader", "writer of all data", "priest"],
+    follow_servants: ["service leader", "group leader", "priest"],
+  };
+
+  for (const [permission, holders] of Object.entries(SERVANTS_HOLDING_CORE_PERMISSION)) {
+    it(`sends a push for recipients.permission ${permission} to the approved servants the Core gives ${permission}`, async () => {
+      const servants = await seedServantsOfEveryKind();
+      const fake = fakeSend();
+
+      await receiveThenDeliver(pushEventOf({ permission }), fake.send);
+
+      assert.deepEqual(namesOfServantsSentTo(fake.sent, servants), [...holders].sort());
+    });
+  }
+
+  it("sends nothing for a recipients.permission that names a Church Admin permission", async () => {
+    mock.method(console, "warn", () => undefined);
+    const priest = await seedServantWithTargets({
+      churchWideGrants: ["readAllData", "writeAllData", "manageAllUsers"],
+    });
     const fake = fakeSend();
 
-    await receiveThenDeliver(pushEventOf({ permission }), fake.send);
+    for (const permission of ["approved", "manageAllUsers"]) {
+      await receiveThenDeliver(pushEventOf({ permission }), fake.send);
+    }
 
-    assert.deepEqual(
-      sortedByTarget(fake.sent).map((message) => ("fid" in message ? message.fid : (message as { token: string }).token)),
-      [holder.installationId, holder.token].sort(),
-    );
+    assert.deepEqual(namesOfServantsSentTo(fake.sent, { priest }), []);
+  });
+
+  it("sends nothing to a user named by Firebase uid who is not approved", async () => {
+    mock.method(console, "warn", () => undefined);
+    const unapproved = await seedRecipientWithTargets({ approved: false });
+    const fake = fakeSend();
+
+    await receiveThenDeliver(pushEventOf({ uids: [unapproved.authId] }), fake.send);
+
+    assert.deepEqual(fake.sent, []);
   });
 
   it("removes the devices Firebase reports unregistered", async () => {
