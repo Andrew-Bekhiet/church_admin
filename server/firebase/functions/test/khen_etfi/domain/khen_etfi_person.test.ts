@@ -51,14 +51,14 @@ describe("khenEtfiPersonOf", () => {
     });
   });
 
-  it("sends a KG child's year as our order and no family for a person without one", () => {
+  it("sends a KG child without a study year and no family for a person without one", () => {
     const { payload } = khenEtfiPersonOf(
       personRecord({ studyYear: 0, familyId: null, birthdate: null }),
     );
 
     assert.deepEqual(
       [payload.study_year, payload.family_ref, payload.birth_date],
-      [0, null, null],
+      [null, null, null],
     );
   });
 

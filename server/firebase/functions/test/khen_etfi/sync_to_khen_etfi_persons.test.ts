@@ -105,6 +105,22 @@ describe("syncToKhenEtfi for public.persons", () => {
     }]);
   });
 
+  it("gets a KG 1 child into the Core without a study year", async () => {
+    const kgChildId = await seedPerson({ studyYear: -1, familyId: await seedFamily() });
+
+    await postPersonsEvent(
+      "INSERT",
+      { newRow: await tableRowOf("public.persons", kgChildId) },
+      INSERTED_AT,
+    );
+
+    assert.deepEqual(
+      environment.core.acceptedBodiesPutTo(personPath(kgChildId))
+        .map((body) => (body as { study_year: unknown }).study_year),
+      [null],
+    );
+  });
+
   it("sends a soft-deleted person as deleted at the time of the deletion", async () => {
     const { childId } = await seedFamilyWithFatherMotherPhoneAndChild();
     const childRow = await tableRowOf("public.persons", childId);

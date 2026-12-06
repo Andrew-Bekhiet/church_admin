@@ -301,7 +301,7 @@ export function sqlText(value: string): string {
 export async function ensureStudyYearsAndPersonTypesExist(): Promise<void> {
   await runSql(
     `insert into public.study_years (name, "order") values
-       ('KG 2', 0), ('رابعة ابتدائي', 4), ('خامسة ابتدائي', 5), ('سادسة ابتدائي', 6)
+       ('KG 1', -1), ('KG 2', 0), ('رابعة ابتدائي', 4), ('خامسة ابتدائي', 5), ('سادسة ابتدائي', 6)
      on conflict do nothing;
      insert into public.person_types (name, "order", is_family_admin, is_hidden) values
        ('أب', 1, true, false), ('أم', 2, true, false), ('ابن', 3, false, false)

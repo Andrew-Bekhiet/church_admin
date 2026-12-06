@@ -20,10 +20,10 @@ describe("khenEtfiStudyYearOf", () => {
     );
   });
 
-  it("keeps the baby class and KG years as our order", () => {
+  it("has no Core year for the baby class and KG years", () => {
     assert.deepEqual(
       BABY_CLASS_AND_KG_STUDY_YEAR_ORDERS.map(khenEtfiStudyYearOf),
-      BABY_CLASS_AND_KG_STUDY_YEAR_ORDERS,
+      [null, null, null, null, null],
     );
   });
 
@@ -41,8 +41,8 @@ describe("khenEtfiStudyYearOfSingleYearRange", () => {
     assert.equal(khenEtfiStudyYearOfSingleYearRange(4, 4), 4);
   });
 
-  it("is the KG year for a range of a single KG year", () => {
-    assert.equal(khenEtfiStudyYearOfSingleYearRange(0, 0), 0);
+  it("is null for a range of a single KG year", () => {
+    assert.equal(khenEtfiStudyYearOfSingleYearRange(0, 0), null);
   });
 
   it("is null for a range of several years", () => {
