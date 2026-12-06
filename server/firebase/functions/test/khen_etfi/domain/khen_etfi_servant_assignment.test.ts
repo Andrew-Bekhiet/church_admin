@@ -13,7 +13,7 @@ function serviceAssignment(
   overrides: Partial<ServantAssignmentRecord> = {},
 ): ServantAssignmentRecord {
   return {
-    servantPersonId: PERSON_ID,
+    servant: { userType: "human", personId: PERSON_ID, approved: true },
     cohort: { kind: "service", id: SERVICE_ID },
     serviceGender: null,
     serviceStudyYear: null,
@@ -93,7 +93,18 @@ describe("currentServantAssignmentPayload", () => {
   const skipCases: [string, ServantAssignmentRecord | null][] = [
     ["a deleted row", null],
     ["an area row", serviceAssignment({ cohort: null })],
-    ["a servant without a linked person", serviceAssignment({ servantPersonId: null })],
+    [
+      "a servant without a linked person",
+      serviceAssignment({ servant: { userType: "human", personId: null, approved: true } }),
+    ],
+    [
+      "a servant not approved",
+      serviceAssignment({ servant: { userType: "human", personId: PERSON_ID, approved: false } }),
+    ],
+    [
+      "an automated account",
+      serviceAssignment({ servant: { userType: "maintenance_bot", personId: PERSON_ID, approved: true } }),
+    ],
   ];
 
   for (const [skipCase, assignment] of skipCases) {

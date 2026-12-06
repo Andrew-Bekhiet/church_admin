@@ -4,11 +4,7 @@ import { authIdOfUser, loadKhenEtfiUser } from "../data/load_khen_etfi_user";
 import { HasuraTableEvent, oldAndNewRowsOf } from "../domain/hasura_table_event";
 import { isValidKhenEtfiRef, userRef } from "../domain/khen_etfi_ref";
 import { currentKhenEtfiUserPayload } from "../domain/khen_etfi_user";
-import {
-  APPROVED_PERMISSION,
-  usersDataSourceRow,
-  usersPermissionSourceRow,
-} from "../domain/khen_etfi_user_source_rows";
+import { usersDataSourceRow } from "../domain/khen_etfi_user_source_rows";
 import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
 
 export async function syncUserToKhenEtfi({
@@ -64,21 +60,5 @@ export async function syncUsersOfUsersDataEvent(
 
   for (const authId of authIds) {
     await syncUserToKhenEtfi({ authId, eventTime: event.eventTime, core });
-  }
-}
-
-export async function syncUserOfApprovalEvent(
-  event: HasuraTableEvent,
-  core: KhenEtfiCoreClient,
-): Promise<void> {
-  const uidsWhoseApprovalChanged = new Set(
-    oldAndNewRowsOf(event)
-      .map((row) => usersPermissionSourceRow.parse(row))
-      .filter((row) => row.permission === APPROVED_PERMISSION)
-      .map((row) => row.uid),
-  );
-
-  for (const uid of uidsWhoseApprovalChanged) {
-    await syncUserOfAccountWithUid({ uid, eventTime: event.eventTime, core });
   }
 }

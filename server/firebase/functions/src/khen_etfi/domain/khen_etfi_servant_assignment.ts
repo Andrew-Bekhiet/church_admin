@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { KhenEtfiAssignmentHolder, assignablePersonIdOf } from "./khen_etfi_assignment_holder";
 import { KhenEtfiCohortId, cohortRefOf } from "./khen_etfi_membership";
 import { KhenEtfiGender, khenEtfiGenderOf } from "./khen_etfi_person";
 import { personRef } from "./khen_etfi_ref";
@@ -7,7 +8,7 @@ import { canCoreHoldScopeStudyYear } from "./khen_etfi_study_year";
 export type KhenEtfiServantPermission = "view" | "set_rule" | "follow_servants";
 
 export interface ServantAssignmentRecord {
-  servantPersonId: string | null;
+  servant: KhenEtfiAssignmentHolder;
   cohort: (KhenEtfiCohortId & { kind: "service" | "group" }) | null;
   serviceGender: boolean | null;
   serviceStudyYear: number | null;
@@ -39,14 +40,16 @@ export function currentServantAssignmentPayload(
   assignment: ServantAssignmentRecord | null,
   sentBefore: unknown | null,
 ): KhenEtfiServantAssignmentPayload | null {
+  const servantPersonId = assignment && assignablePersonIdOf(assignment.servant);
+
   if (
-    assignment?.servantPersonId &&
-    assignment.cohort &&
+    servantPersonId &&
+    assignment?.cohort &&
     !hasScopeStudyYearTheCoreCannotHold(assignment)
   ) {
     return {
       kind: "servant",
-      person_ref: personRef(assignment.servantPersonId),
+      person_ref: personRef(servantPersonId),
       cohort_ref: cohortRefOf(assignment.cohort),
       scope: assignment.cohort.kind === "service"
         ? {

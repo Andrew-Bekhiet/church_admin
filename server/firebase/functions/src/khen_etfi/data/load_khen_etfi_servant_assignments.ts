@@ -1,5 +1,6 @@
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
 import { ServantAssignmentRecord } from "../domain/khen_etfi_servant_assignment";
+import { APPROVED_PERMISSION } from "../domain/khen_etfi_user_source_rows";
 
 interface AdminOnRow {
   adminOnService: string | null;
@@ -10,7 +11,7 @@ interface AdminOnRow {
   adminOnGroup: string | null;
   groupAllowEdit: boolean | null;
   groupAdminOnUsers: boolean | null;
-  user: { person: { id: string } | null };
+  user: { userType: string; person: { id: string } | null; permissions: unknown[] };
 }
 
 export async function loadServantAssignment(
@@ -19,7 +20,7 @@ export async function loadServantAssignment(
   const data = dataOrThrow(
     await makeGraphqlRequest({
       query: `
-        query khenEtfiServantAssignment($permissionId: uuid!) {
+        query khenEtfiServantAssignment($permissionId: uuid!, $approved: String!) {
           authUsersAdminOnByPk(permissionId: $permissionId) {
             adminOnService
             serviceGender
@@ -30,14 +31,18 @@ export async function loadServantAssignment(
             groupAllowEdit
             groupAdminOnUsers
             user {
+              userType
               person {
                 id
+              }
+              permissions(where: { permission: { _eq: $approved } }) {
+                permission
               }
             }
           }
         }
       `,
-      variables: { permissionId },
+      variables: { permissionId, approved: APPROVED_PERMISSION },
       operationName: "khenEtfiServantAssignment",
     }),
   );
@@ -48,7 +53,11 @@ export async function loadServantAssignment(
 
 function servantAssignmentOf(row: AdminOnRow): ServantAssignmentRecord {
   const common = {
-    servantPersonId: row.user.person?.id ?? null,
+    servant: {
+      userType: row.user.userType,
+      personId: row.user.person?.id ?? null,
+      approved: row.user.permissions.length > 0,
+    },
     serviceGender: row.serviceGender,
     serviceStudyYear: row.serviceStudyYear,
   };

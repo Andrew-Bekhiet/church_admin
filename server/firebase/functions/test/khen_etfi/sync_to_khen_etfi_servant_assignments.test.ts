@@ -8,7 +8,9 @@ import {
   tableRowOf,
 } from "../support/local_hasura";
 import {
+  grantPermission,
   linkPersonToUser,
+  revokePermission,
   reassignServantAssignment,
   rowWhere,
   seedArea,
@@ -250,6 +252,42 @@ describe("syncToKhenEtfi for servant assignments", () => {
       [
         { person_ref: personId, deleted: undefined, updated_at: ASSIGNED_UPDATED_AT },
         { person_ref: personId, deleted: true, updated_at: CHANGED_UPDATED_AT },
+      ],
+    );
+  });
+
+  it("sends a servant's assignment once he is approved, and deletes it when the approval is taken away", async () => {
+    const { uid } = await seedUserAccount({ approved: false });
+    await linkPersonToUser(await seedPersonInFamily(), uid);
+    const permissionId = await seedServantAssignment(uid, {
+      serviceId: await seedServiceForYears(4, 6),
+    });
+    await postInsertOf(permissionId);
+
+    await grantPermission(uid, "approved");
+    await post({
+      qualifiedTable: "auth.users_permissions",
+      op: "INSERT",
+      newRow: { uid, permission: "approved" },
+      createdAt: ASSIGNED_AT,
+    });
+    await revokePermission(uid, "approved");
+    await post({
+      qualifiedTable: "auth.users_permissions",
+      op: "DELETE",
+      oldRow: { uid, permission: "approved" },
+      createdAt: CHANGED_AT,
+    });
+
+    const bodies = environment.core.acceptedBodiesPutTo(assignmentPath(permissionId)) as {
+      deleted?: boolean;
+      updated_at: string;
+    }[];
+    assert.deepEqual(
+      bodies.map(({ deleted, updated_at }) => ({ deleted, updated_at })),
+      [
+        { deleted: undefined, updated_at: ASSIGNED_UPDATED_AT },
+        { deleted: true, updated_at: CHANGED_UPDATED_AT },
       ],
     );
   });
