@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
-import { runKhenEtfiFirstSync } from "../../src/khen_etfi/application/run_khen_etfi_first_sync";
+import {
+  planKhenEtfiFirstSync,
+  runKhenEtfiFirstSync,
+} from "../../src/khen_etfi/application/run_khen_etfi_first_sync";
 import {
   reconcileKhenEtfiKind,
 } from "../../src/khen_etfi/application/reconcile_khen_etfi_kind";
@@ -229,6 +232,19 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
       deleted: true,
       updated_at: "2026-12-03T01:00:00.000Z",
     }]);
+  });
+
+  it("stops refreshing a record gone from Church Admin once the Core holds it as deleted", async () => {
+    const groupsToRefresh = async () =>
+      (await planKhenEtfiFirstSync({ core: client })).steps.find(({ name }) => name === "groups")?.records;
+    const groupId = await seedGroup(church.serviceId);
+    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await hardDeleteRow("public.groups", groupId);
+    const groupsToRefreshBeforeSendingItDeleted = await groupsToRefresh();
+
+    await runNightlyKhenEtfiReconciliation({ eventTime: NEXT_NIGHT_AT, core: client });
+
+    assert.equal(await groupsToRefresh(), (groupsToRefreshBeforeSendingItDeleted as number) - 1);
   });
 
   it("sends a membership, a servant assignment and a user's link gone without their triggers", async () => {

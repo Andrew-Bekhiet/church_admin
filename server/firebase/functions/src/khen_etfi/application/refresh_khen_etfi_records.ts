@@ -1,5 +1,5 @@
 import { errorMessageOf } from "../../error_message_of";
-import { allKhenEtfiSyncStateRefsOf } from "../data/khen_etfi_sync_state_pages";
+import { allKhenEtfiSyncStateEntriesOf } from "../data/khen_etfi_sync_state_pages";
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import {
   KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER,
@@ -46,13 +46,15 @@ export interface PlannedKhenEtfiRefreshStep {
 export async function planKhenEtfiRefreshOf(
   kind: KhenEtfiSyncKind,
 ): Promise<PlannedKhenEtfiRefreshStep[]> {
-  const sentRefs = await allKhenEtfiSyncStateRefsOf(kind);
+  const sentRefsNotYetDeleted = (await allKhenEtfiSyncStateEntriesOf(kind))
+    .filter((entry) => !entry.sentAsDeleted)
+    .map((entry) => entry.ref);
   const planned: PlannedKhenEtfiRefreshStep[] = [];
 
   for (const step of KHEN_ETFI_REFRESH_STEPS_IN_FIRST_SYNC_ORDER.filter((s) => s.kind === kind)) {
     const currentRefs = await step.currentRefs();
     const current = new Set(currentRefs);
-    const goneRefs = sentRefs.filter((ref) => step.holdsSentRef(ref) && !current.has(ref));
+    const goneRefs = sentRefsNotYetDeleted.filter((ref) => step.holdsSentRef(ref) && !current.has(ref));
 
     planned.push({
       step,

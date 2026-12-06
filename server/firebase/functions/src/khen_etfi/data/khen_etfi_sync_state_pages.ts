@@ -7,6 +7,7 @@ export const KHEN_ETFI_SYNC_STATE_PAGE_SIZE = 1000;
 export interface KhenEtfiSyncStateEntry {
   ref: string;
   updatedAt: DateTime;
+  sentAsDeleted: boolean;
 }
 
 export async function khenEtfiSyncStatePageAfter(
@@ -24,6 +25,7 @@ export async function khenEtfiSyncStatePageAfter(
           ) {
             ref
             updatedAt
+            deleted: payload(path: "deleted")
           }
         }
       `,
@@ -31,13 +33,19 @@ export async function khenEtfiSyncStatePageAfter(
       operationName: "khenEtfiSyncStatePage",
     }),
   );
-  const rows: { ref: string; updatedAt: string }[] = data["integrationKhenEtfiSyncState"];
+  const rows: { ref: string; updatedAt: string; deleted: unknown }[] = data["integrationKhenEtfiSyncState"];
 
-  return rows.map((row) => ({ ref: row.ref, updatedAt: DateTime.fromISO(row.updatedAt) }));
+  return rows.map((row) => ({
+    ref: row.ref,
+    updatedAt: DateTime.fromISO(row.updatedAt),
+    sentAsDeleted: row.deleted === true,
+  }));
 }
 
-export async function allKhenEtfiSyncStateRefsOf(kind: KhenEtfiSyncKind): Promise<string[]> {
-  const refs: string[] = [];
+export async function allKhenEtfiSyncStateEntriesOf(
+  kind: KhenEtfiSyncKind,
+): Promise<KhenEtfiSyncStateEntry[]> {
+  const entries: KhenEtfiSyncStateEntry[] = [];
 
   for (
     let page = await khenEtfiSyncStatePageAfter(kind, null);
@@ -46,10 +54,10 @@ export async function allKhenEtfiSyncStateRefsOf(kind: KhenEtfiSyncKind): Promis
       ? []
       : await khenEtfiSyncStatePageAfter(kind, page[page.length - 1].ref)
   ) {
-    refs.push(...page.map((row) => row.ref));
+    entries.push(...page);
   }
 
-  return refs;
+  return entries;
 }
 
 export async function khenEtfiSyncStateRowCountsByKind(): Promise<Record<KhenEtfiSyncKind, number>> {
