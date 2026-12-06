@@ -6,7 +6,12 @@ import { KhenEtfiCallPacer } from "../../src/khen_etfi/core/khen_etfi_call_pacer
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { runKhenEtfiSyncCommand } from "../../src/khen_etfi/khen_etfi_sync_command";
 import { CAIRO_TIME_ZONE } from "../../src/fingerprint/domain/cairo_wall_clock";
-import { FakeKhenEtfiCore, personPath, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
+import {
+  FakeKhenEtfiCore,
+  coreErrorOf,
+  personPath,
+  startFakeKhenEtfiCore,
+} from "../support/fake_khen_etfi_core";
 import { recordSacramentDate } from "../support/khen_etfi_church_seed";
 import {
   clearKhenEtfiSyncState,
@@ -59,7 +64,7 @@ describe("runKhenEtfiSyncCommand", () => {
   it("stops before sending anything when the Core refuses the integration key", async (t) => {
     const core = await startFakeKhenEtfiCore();
     t.after(() => core.close());
-    core.answerWith({ status: 401, body: { error: "unauthenticated" } });
+    core.answerWith({ status: 401, body: coreErrorOf("unauthenticated", "The integration key is wrong") });
     process.env.KHEN_ETFI_CORE_URL = core.baseUrl;
     process.env.KHEN_ETFI_INTEGRATION_KEY = "a-wrong-key";
 
