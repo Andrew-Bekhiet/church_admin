@@ -47,6 +47,7 @@ export interface FakeKhenEtfiCore {
   acceptedBodiesPutTo(path: string): unknown[];
   putPaths(): string[];
   reconcilePages(): ReconcilePageReceived[];
+  forgetRecords(collection: string, refs: string[]): void;
   close(): Promise<void>;
 }
 
@@ -136,6 +137,12 @@ class KhenEtfiCoreModel {
         state: applied ? (deleted ? "archived" : "active") : null,
       },
     };
+  }
+
+  forgetRecords(collection: string, refs: string[]): void {
+    const records = this.heldRecordsOf(collection);
+
+    refs.forEach((ref) => records.delete(ref));
   }
 
   private heldRecordsOf(collection: string): Map<string, HeldRecord> {
@@ -292,6 +299,9 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
       return received
         .filter((request) => request.method === "POST" && request.path === RECONCILE_PATH)
         .map((request) => ({ body: request.body as ReconcilePageBody, answer: request.answer }));
+    },
+    forgetRecords(collection, refs) {
+      model.forgetRecords(collection, refs);
     },
     close() {
       server.closeAllConnections();

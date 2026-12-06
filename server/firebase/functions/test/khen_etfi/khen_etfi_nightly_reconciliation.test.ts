@@ -223,11 +223,7 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
     for (const ref of strayRefs) {
       await client.putRecord("people", ref, { name: "x", updated_at: "2026-11-01T00:00:00.000Z" });
     }
-    t.after(async () => {
-      for (const ref of strayRefs) {
-        await client.putRecord("people", ref, { deleted: true, updated_at: "2026-11-02T00:00:00.000Z" });
-      }
-    });
+    t.after(() => core.forgetRecords("people", strayRefs));
     core.received.length = 0;
     const warnings = mock.method(console, "warn", () => undefined);
     const errors = mock.method(console, "error", () => undefined);
