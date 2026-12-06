@@ -9,11 +9,10 @@ import {
   seedOwnContact,
   seedPerson,
   softDeleteRow,
-  tableRowOf,
 } from "../support/local_hasura";
 import {
   KhenEtfiTestEnvironment,
-  hasuraEventOf,
+  latestHasuraEventRecordedFor,
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
@@ -72,22 +71,23 @@ describe("syncToKhenEtfi for public.persons", () => {
 
   async function postPersonsEvent(
     op: "INSERT" | "UPDATE" | "DELETE",
-    rows: { oldRow?: Record<string, unknown>; newRow?: Record<string, unknown> },
+    personId: string,
     createdAt: string,
   ): Promise<number> {
     return postToSyncToKhenEtfi(
-      hasuraEventOf({ qualifiedTable: "public.persons", op, ...rows, createdAt }),
+      await latestHasuraEventRecordedFor({
+        qualifiedTable: "public.persons",
+        op,
+        rowId: personId,
+        createdAt,
+      }),
     );
   }
 
   it("sends a new person with own and family phones at the time of the change", async () => {
     const { familyId, childId } = await seedFamilyWithFatherMotherPhoneAndChild();
 
-    const status = await postPersonsEvent(
-      "INSERT",
-      { newRow: await tableRowOf("public.persons", childId) },
-      INSERTED_AT,
-    );
+    const status = await postPersonsEvent("INSERT", childId, INSERTED_AT);
 
     assert.equal(status, 200);
     assert.deepEqual(environment.core.received.map((request) => request.path), [
@@ -111,11 +111,7 @@ describe("syncToKhenEtfi for public.persons", () => {
   it("sends a father's own record without the mother's phones", async () => {
     const { fatherId } = await seedFamilyWithFatherMotherPhoneAndChild();
 
-    await postPersonsEvent(
-      "INSERT",
-      { newRow: await tableRowOf("public.persons", fatherId) },
-      INSERTED_AT,
-    );
+    await postPersonsEvent("INSERT", fatherId, INSERTED_AT);
 
     assert.deepEqual(
       (environment.core.acceptedBodiesPutTo(personPath(fatherId))[0] as { phones: unknown })
@@ -134,11 +130,7 @@ describe("syncToKhenEtfi for public.persons", () => {
     const guardianContactId = await seedFamilyContact(familyId, "ولي أمر", GUARDIAN_PHONE);
     const childId = await seedPerson({ familyId, personTypeName: "ابن" });
 
-    await postPersonsEvent(
-      "INSERT",
-      { newRow: await tableRowOf("public.persons", childId) },
-      INSERTED_AT,
-    );
+    await postPersonsEvent("INSERT", childId, INSERTED_AT);
 
     const warningText = JSON.stringify(warned.mock.calls.map((call) => call.arguments));
     assert.ok(warningText.includes(childId), "the warning names the person");
@@ -149,11 +141,7 @@ describe("syncToKhenEtfi for public.persons", () => {
   it("gets a KG 1 child into the Core without a study year", async () => {
     const kgChildId = await seedPerson({ studyYear: -1, familyId: await seedFamily() });
 
-    await postPersonsEvent(
-      "INSERT",
-      { newRow: await tableRowOf("public.persons", kgChildId) },
-      INSERTED_AT,
-    );
+    await postPersonsEvent("INSERT", kgChildId, INSERTED_AT);
 
     assert.deepEqual(
       environment.core.acceptedBodiesPutTo(personPath(kgChildId))
@@ -164,15 +152,10 @@ describe("syncToKhenEtfi for public.persons", () => {
 
   it("sends a soft-deleted person as deleted at the time of the deletion", async () => {
     const { childId } = await seedFamilyWithFatherMotherPhoneAndChild();
-    const childRow = await tableRowOf("public.persons", childId);
-    await postPersonsEvent("INSERT", { newRow: childRow }, INSERTED_AT);
+    await postPersonsEvent("INSERT", childId, INSERTED_AT);
     await softDeleteRow("public.persons", childId);
 
-    await postPersonsEvent(
-      "UPDATE",
-      { oldRow: childRow, newRow: await tableRowOf("public.persons", childId) },
-      CHANGED_AT,
-    );
+    await postPersonsEvent("UPDATE", childId, CHANGED_AT);
 
     const deletion = environment.core.acceptedBodiesPutTo(personPath(childId))[1];
     assert.deepEqual(
@@ -186,11 +169,10 @@ describe("syncToKhenEtfi for public.persons", () => {
 
   it("sends a hard-deleted person as deleted at the time of the deletion", async () => {
     const { familyId, childId } = await seedFamilyWithFatherMotherPhoneAndChild();
-    const childRow = await tableRowOf("public.persons", childId);
-    await postPersonsEvent("INSERT", { newRow: childRow }, INSERTED_AT);
+    await postPersonsEvent("INSERT", childId, INSERTED_AT);
     await hardDeleteRow("public.persons", childId);
 
-    await postPersonsEvent("DELETE", { oldRow: childRow }, CHANGED_AT);
+    await postPersonsEvent("DELETE", childId, CHANGED_AT);
 
     assert.deepEqual(environment.core.acceptedBodiesPutTo(personPath(childId))[1], {
       name: "مينا عادل فهيم",
@@ -206,10 +188,9 @@ describe("syncToKhenEtfi for public.persons", () => {
 
   it("resends the family without the father's phones when the father is deleted", async () => {
     const { fatherId, childId } = await seedFamilyWithFatherMotherPhoneAndChild();
-    const fatherRow = await tableRowOf("public.persons", fatherId);
     await hardDeleteRow("public.persons", fatherId);
 
-    await postPersonsEvent("DELETE", { oldRow: fatherRow }, CHANGED_AT);
+    await postPersonsEvent("DELETE", fatherId, CHANGED_AT);
 
     const [fatherDeletion] = environment.core.acceptedBodiesPutTo(personPath(fatherId)) as {
       deleted?: boolean;
@@ -228,17 +209,12 @@ describe("syncToKhenEtfi for public.persons", () => {
 
   it("resends the family without the father's phones when the father moves to another family", async () => {
     const { fatherId, childId } = await seedFamilyWithFatherMotherPhoneAndChild();
-    const fatherRow = await tableRowOf("public.persons", fatherId);
     const otherFamilyId = await seedFamily();
     await runSql(
       `update public.persons set family_id = '${otherFamilyId}' where id = '${fatherId}';`,
     );
 
-    await postPersonsEvent(
-      "UPDATE",
-      { oldRow: fatherRow, newRow: await tableRowOf("public.persons", fatherId) },
-      CHANGED_AT,
-    );
+    await postPersonsEvent("UPDATE", fatherId, CHANGED_AT);
 
     assert.equal(
       (environment.core.acceptedBodiesPutTo(personPath(fatherId))[0] as { family_ref: unknown })
@@ -254,14 +230,9 @@ describe("syncToKhenEtfi for public.persons", () => {
 
   it("resends the family without the father's phones when the father is soft-deleted", async () => {
     const { fatherId, childId } = await seedFamilyWithFatherMotherPhoneAndChild();
-    const fatherRow = await tableRowOf("public.persons", fatherId);
     await softDeleteRow("public.persons", fatherId);
 
-    await postPersonsEvent(
-      "UPDATE",
-      { oldRow: fatherRow, newRow: await tableRowOf("public.persons", fatherId) },
-      CHANGED_AT,
-    );
+    await postPersonsEvent("UPDATE", fatherId, CHANGED_AT);
 
     assert.deepEqual(
       (environment.core.acceptedBodiesPutTo(personPath(childId))[0] as { phones: unknown })
@@ -272,14 +243,9 @@ describe("syncToKhenEtfi for public.persons", () => {
 
   it("does not resend the family when a child's own fields change", async () => {
     const { childId } = await seedFamilyWithFatherMotherPhoneAndChild();
-    const childRow = await tableRowOf("public.persons", childId);
     await runSql(`update public.persons set name = 'مينا' where id = '${childId}';`);
 
-    await postPersonsEvent(
-      "UPDATE",
-      { oldRow: childRow, newRow: await tableRowOf("public.persons", childId) },
-      CHANGED_AT,
-    );
+    await postPersonsEvent("UPDATE", childId, CHANGED_AT);
 
     assert.deepEqual(environment.core.received.map((request) => request.path), [
       personPath(childId),

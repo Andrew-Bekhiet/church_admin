@@ -7,11 +7,10 @@ import {
   seedGroup,
   seedServiceForYears,
   softDeleteRow,
-  tableRowOf,
 } from "../support/local_hasura";
 import {
   KhenEtfiTestEnvironment,
-  hasuraEventOf,
+  latestHasuraEventRecordedFor,
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
@@ -41,19 +40,17 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
     qualifiedTable: string,
     id: string,
   ): Promise<unknown[]> {
-    const insertedRow = await tableRowOf(qualifiedTable, id);
-    await postToSyncToKhenEtfi(hasuraEventOf({
+    await postToSyncToKhenEtfi(await latestHasuraEventRecordedFor({
       qualifiedTable,
       op: "INSERT",
-      newRow: insertedRow,
+      rowId: id,
       createdAt: INSERTED_AT,
     }));
     await softDeleteRow(qualifiedTable, id);
-    await postToSyncToKhenEtfi(hasuraEventOf({
+    await postToSyncToKhenEtfi(await latestHasuraEventRecordedFor({
       qualifiedTable,
       op: "UPDATE",
-      oldRow: insertedRow,
-      newRow: await tableRowOf(qualifiedTable, id),
+      rowId: id,
       createdAt: DELETED_AT,
     }));
 
@@ -64,18 +61,17 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
     qualifiedTable: string,
     id: string,
   ): Promise<unknown[]> {
-    const insertedRow = await tableRowOf(qualifiedTable, id);
-    await postToSyncToKhenEtfi(hasuraEventOf({
+    await postToSyncToKhenEtfi(await latestHasuraEventRecordedFor({
       qualifiedTable,
       op: "INSERT",
-      newRow: insertedRow,
+      rowId: id,
       createdAt: INSERTED_AT,
     }));
     await hardDeleteRow(qualifiedTable, id);
-    await postToSyncToKhenEtfi(hasuraEventOf({
+    await postToSyncToKhenEtfi(await latestHasuraEventRecordedFor({
       qualifiedTable,
       op: "DELETE",
-      oldRow: insertedRow,
+      rowId: id,
       createdAt: DELETED_AT,
     }));
 

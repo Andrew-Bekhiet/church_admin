@@ -5,11 +5,11 @@ import {
   ensureStudyYearsAndPersonTypesExist,
   seedFamily,
   seedPerson,
-  tableRowOf,
 } from "../support/local_hasura";
 import {
   KhenEtfiTestEnvironment,
   hasuraEventOf,
+  latestHasuraEventRecordedFor,
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
@@ -32,10 +32,10 @@ describe("syncToKhenEtfi", () => {
     environment.core.received.length = 0;
     environment.core.answerWith(null);
     const personId = await seedPerson({ familyId: await seedFamily() });
-    personInsertEvent = hasuraEventOf({
+    personInsertEvent = await latestHasuraEventRecordedFor({
       qualifiedTable: "public.persons",
       op: "INSERT",
-      newRow: await tableRowOf("public.persons", personId),
+      rowId: personId,
       createdAt: EVENT_CREATED_AT,
     });
   });

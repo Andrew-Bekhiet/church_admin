@@ -7,11 +7,10 @@ import {
   seedFamilyContact,
   seedOwnContact,
   seedPerson,
-  tableRowOf,
 } from "../support/local_hasura";
 import {
   KhenEtfiTestEnvironment,
-  hasuraEventOf,
+  latestHasuraEventRecordedFor,
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
@@ -60,12 +59,12 @@ describe("syncToKhenEtfi for public.contacts", () => {
 
   async function postContactsEvent(
     op: "INSERT" | "DELETE",
-    contactRow: Record<string, unknown>,
+    contactId: string,
   ): Promise<number> {
-    return postToSyncToKhenEtfi(hasuraEventOf({
+    return postToSyncToKhenEtfi(await latestHasuraEventRecordedFor({
       qualifiedTable: "public.contacts",
       op,
-      ...(op === "INSERT" ? { newRow: contactRow } : { oldRow: contactRow }),
+      rowId: contactId,
       createdAt: CHANGED_AT,
     }));
   }
@@ -74,7 +73,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
     const { childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedOwnContact(childId, NEW_PHONE);
 
-    await postContactsEvent("INSERT", await tableRowOf("public.contacts", contactId));
+    await postContactsEvent("INSERT", contactId);
 
     assert.deepEqual(environment.core.received.map((request) => request.path), [
       personPath(childId),
@@ -88,7 +87,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
     const { familyId, fatherId, childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedFamilyContact(familyId, "أم", NEW_PHONE);
 
-    await postContactsEvent("INSERT", await tableRowOf("public.contacts", contactId));
+    await postContactsEvent("INSERT", contactId);
 
     assert.deepEqual(phonesPutTo(environment, childId), [
       { self: [], father: [FATHER_PHONE], mother: [NEW_PHONE] },
@@ -102,7 +101,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
     const { fatherId, childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedOwnContact(fatherId, NEW_PHONE);
 
-    await postContactsEvent("INSERT", await tableRowOf("public.contacts", contactId));
+    await postContactsEvent("INSERT", contactId);
 
     assert.deepEqual(phonesPutTo(environment, fatherId), [
       { self: [FATHER_PHONE, NEW_PHONE], father: [], mother: [] },
@@ -115,10 +114,9 @@ describe("syncToKhenEtfi for public.contacts", () => {
   it("resends the person without a phone that was removed", async () => {
     const { childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedOwnContact(childId, NEW_PHONE);
-    const contactRow = await tableRowOf("public.contacts", contactId);
     await hardDeleteRow("public.contacts", contactId);
 
-    await postContactsEvent("DELETE", contactRow);
+    await postContactsEvent("DELETE", contactId);
 
     assert.deepEqual(phonesPutTo(environment, childId), [
       { self: [], father: [FATHER_PHONE], mother: [] },
@@ -128,10 +126,9 @@ describe("syncToKhenEtfi for public.contacts", () => {
   it("sends nothing for a phone deleted with its hard-deleted owner", async () => {
     const { childId } = await seedFamilyWithFatherAndChild();
     const contactId = await seedOwnContact(childId, NEW_PHONE);
-    const contactRow = await tableRowOf("public.contacts", contactId);
     await hardDeleteRow("public.persons", childId);
 
-    const status = await postContactsEvent("DELETE", contactRow);
+    const status = await postContactsEvent("DELETE", contactId);
 
     assert.equal(status, 200);
     assert.deepEqual(environment.core.received, []);
