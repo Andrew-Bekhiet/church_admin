@@ -8,7 +8,12 @@ import {
 import { runNightlyKhenEtfiReconciliation } from "../../src/khen_etfi/application/run_nightly_khen_etfi_reconciliation";
 import { syncPersonToKhenEtfi } from "../../src/khen_etfi/application/sync_person_to_khen_etfi";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
-import { FakeKhenEtfiCore, personPath, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
+import {
+  FakeKhenEtfiCore,
+  coreErrorOf,
+  personPath,
+  startFakeKhenEtfiCore,
+} from "../support/fake_khen_etfi_core";
 import {
   configureCoreEventsSecret,
   coreEventOf,
@@ -139,13 +144,14 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     core.answerPathWith(personPath(personId), { status: 503 });
     await assert.rejects(syncPersonToKhenEtfi({ personId, eventTime: TRIGGER_AT, core: client }));
     core.answerPathWith(personPath(personId), null);
-    const [lostPut] = core.bodiesPutTo(personPath(personId));
+    const lostPut = core.received
+      .find(({ method, path }) => method === "PUT" && path === personPath(personId))?.body;
     core.received.length = 0;
 
     const { kinds: { person } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
     assert.deepEqual(person.firstCheck.missing, [personId]);
-    assert.deepEqual(core.bodiesPutTo(personPath(personId)), [lostPut]);
+    assert.deepEqual(core.acceptedBodiesPutTo(personPath(personId)), [lostPut]);
     assert.equal((lostPut as { updated_at: string }).updated_at, "2026-12-01T10:00:00.000Z");
     assert.deepEqual(person.secondCheck, NO_DIFFERENCES);
   });
@@ -163,7 +169,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
 
     assert.deepEqual(person.firstCheck.stale, [personId]);
     assert.deepEqual(
-      core.bodiesPutTo(personPath(personId)).map((body) => {
+      core.acceptedBodiesPutTo(personPath(personId)).map((body) => {
         const { name, updated_at: updatedAt } = body as { name: string; updated_at: string };
 
         return { name, updatedAt };
@@ -193,7 +199,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
 
     const { kinds: { cohort } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
 
-    assert.deepEqual(core.bodiesPutTo(`/v1/integration/cohorts/grp:${church.groupId}`), [{
+    assert.deepEqual(core.acceptedBodiesPutTo(`/v1/integration/cohorts/grp:${church.groupId}`), [{
       name: "renamed group",
       kind: "group",
       parent_ref: null,
@@ -212,7 +218,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
 
     await runNightlyKhenEtfiReconciliation({ eventTime: NEXT_NIGHT_AT, core: client });
 
-    assert.deepEqual(core.bodiesPutTo(`/v1/integration/cohorts/grp:${groupId}`), [{
+    assert.deepEqual(core.acceptedBodiesPutTo(`/v1/integration/cohorts/grp:${groupId}`), [{
       name: `group ${groupId}`,
       kind: "group",
       parent_ref: null,
@@ -239,7 +245,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
 
     await runNightlyKhenEtfiReconciliation({ eventTime: NEXT_NIGHT_AT, core: client });
 
-    const lastBodyPutTo = (path: string) => core.bodiesPutTo(path).slice(-1)[0] as Record<string, unknown>;
+    const lastBodyPutTo = (path: string) => core.acceptedBodiesPutTo(path).slice(-1)[0] as Record<string, unknown>;
     const membership = lastBodyPutTo(`/v1/integration/assignments/m:svc:${church.serviceId}:${memberId}`);
     const assignment = lastBodyPutTo(`/v1/integration/assignments/s:${permissionId}`);
     assert.deepEqual(
@@ -295,7 +301,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
       core: client,
     });
 
-    assert.deepEqual(core.bodiesPutTo(`${personPath(personId)}/sacraments`), [
+    assert.deepEqual(core.acceptedBodiesPutTo(`${personPath(personId)}/sacraments`), [
       { sacraments: [recorded30DaysBefore] },
     ]);
     assert.equal(sacramentDates.applied, 1);
@@ -329,7 +335,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
 
   it("starts a kind over once when the Core refuses a run, and gives up the second time", async () => {
     mock.method(console, "warn", () => undefined);
-    core.answerNextRequestsWith({ status: 409, body: { error: "conflict" } });
+    core.answerNextRequestsWith({ status: 409, body: coreErrorOf("conflict", "The run is finished or of another kind") });
 
     const reconciliation = await reconcileKhenEtfiKind("cohort", { core: client });
 
@@ -338,8 +344,8 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     assert.ok(!laterRunIds.includes(refusedRunId));
 
     core.answerNextRequestsWith(
-      { status: 409, body: { error: "conflict" } },
-      { status: 409, body: { error: "conflict" } },
+      { status: 409, body: coreErrorOf("conflict", "The run is finished or of another kind") },
+      { status: 409, body: coreErrorOf("conflict", "The run is finished or of another kind") },
     );
     await assert.rejects(reconcileKhenEtfiKind("cohort", { core: client }));
   });

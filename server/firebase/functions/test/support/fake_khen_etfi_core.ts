@@ -160,7 +160,7 @@ class KhenEtfiCoreModel {
     const run = this.runs.get(page.run_id) ?? { kind: page.kind, done: false, sent: new Set() };
 
     if (!records || run.done || run.kind !== page.kind) {
-      return { status: 409, body: { error: "conflict" } };
+      return { status: 409, body: coreErrorOf("conflict", "The run is finished or of another kind") };
     }
 
     this.runs.set(page.run_id, run);
@@ -189,7 +189,7 @@ function notFound(): CoreAnswer {
   return { status: 404, body: coreErrorOf("not_found", "No such route") };
 }
 
-function coreErrorOf(
+export function coreErrorOf(
   code: string,
   message: string,
   details: Record<string, unknown> = {},

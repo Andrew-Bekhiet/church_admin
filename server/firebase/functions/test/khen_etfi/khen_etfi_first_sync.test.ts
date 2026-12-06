@@ -95,7 +95,7 @@ describe("runKhenEtfiFirstSync", () => {
   });
 
   it("sends every record with the run's time as its updated_at", () => {
-    const [member] = core.bodiesPutTo(personPath(church.memberId)) as {
+    const [member] = core.acceptedBodiesPutTo(personPath(church.memberId)) as {
       name: string;
       phones: unknown;
       updated_at: string;
@@ -109,14 +109,14 @@ describe("runKhenEtfiFirstSync", () => {
         updated_at: FIRST_RUN_UPDATED_AT,
       },
     );
-    assert.deepEqual(core.bodiesPutTo(`/v1/integration/users/${church.servant.authId}`), [
+    assert.deepEqual(core.acceptedBodiesPutTo(`/v1/integration/users/${church.servant.authId}`), [
       { person_ref: church.servant.personId, state: "approved", updated_at: FIRST_RUN_UPDATED_AT },
     ]);
   });
 
   it("sends soft-deleted persons and classes as deleted, so the Core counts them", () => {
-    const [deletedPerson] = core.bodiesPutTo(personPath(church.deletedPersonId));
-    const [deletedClass] = core.bodiesPutTo(`/v1/integration/cohorts/cls:${church.deletedClassId}`);
+    const [deletedPerson] = core.acceptedBodiesPutTo(personPath(church.deletedPersonId));
+    const [deletedClass] = core.acceptedBodiesPutTo(`/v1/integration/cohorts/cls:${church.deletedClassId}`);
 
     assert.equal((deletedPerson as { deleted?: boolean }).deleted, true);
     assert.equal((deletedClass as { deleted?: boolean }).deleted, true);
@@ -128,7 +128,7 @@ describe("runKhenEtfiFirstSync", () => {
   });
 
   it("sends a person's confession and communion dates, but not those Khen Etfi recorded", () => {
-    const bodies = core.bodiesPutTo(`${personPath(church.memberId)}/sacraments`) as {
+    const bodies = core.acceptedBodiesPutTo(`${personPath(church.memberId)}/sacraments`) as {
       sacraments: KhenEtfiSacramentDate[];
     }[];
 

@@ -4,7 +4,7 @@ import {
   KhenEtfiCoreClient,
   KhenEtfiReconcileRunConflict,
 } from "../../../src/khen_etfi/core/khen_etfi_core_client";
-import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../../support/fake_khen_etfi_core";
+import { FakeKhenEtfiCore, coreErrorOf, startFakeKhenEtfiCore } from "../../support/fake_khen_etfi_core";
 
 const INTEGRATION_KEY = "the-integration-key";
 const RUN_ID = "0193b1c2-0000-7000-8000-000000000001";
@@ -33,7 +33,12 @@ describe("KhenEtfiCoreClient answers", () => {
       { status: 200, body: { ref: "svc:answers-1", applied: true, state: "active" } },
       { status: 200, body: { ref: "svc:answers-1", applied: false, state: null } },
       { status: 202, body: { applied: false, state: "waiting_for_person" } },
-      { status: 422, body: { details: { fields: ["name"] } } },
+      {
+        status: 422,
+        body: coreErrorOf("validation_failed", "A field is invalid", {
+          fields: [{ field: "kind", problems: ["Required"] }],
+        }),
+      },
     );
 
     const first = await client.putRecord("cohorts", "svc:answers-1", record);
@@ -115,7 +120,7 @@ describe("KhenEtfiCoreClient answers", () => {
   });
 
   it("throws a run conflict when the Core answers 409", async () => {
-    core.answerNextRequestsWith({ status: 409, body: { error: "conflict" } });
+    core.answerNextRequestsWith({ status: 409, body: coreErrorOf("conflict", "The run is finished or of another kind") });
 
     await assert.rejects(
       client.reconcile({ runId: RUN_ID, kind: "user", items: [], lastPage: true, afterResend: false }),
