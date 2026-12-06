@@ -53,13 +53,9 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
               required service,
               required group,
             }) => StreamBuilder<bool>(
-              initialData: false,
+              initialData: _isGroupSelected(selected.value, service, group),
               stream: selected.map(
-                (selection) =>
-                    selection[service.id]?.groups?.singleWhereOrNull(
-                      (g) => g.id == group.id,
-                    ) !=
-                    null,
+                (selection) => _isGroupSelected(selection, service, group),
               ),
               builder: (context, entryChecked) => CheckboxListTile(
                 onChanged: (c) {
@@ -99,7 +95,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
               subtitle,
               trailing,
             }) => StreamBuilder<bool>(
-              initialData: false,
+              initialData: selected.value.containsKey(s.id),
               stream: selected.map(
                 (selection) => selection.containsKey(s.id),
               ),
@@ -120,6 +116,19 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
             ),
       ),
     );
+  }
+
+  bool _isGroupSelected(
+    Map<String, Service> selection,
+    Service service,
+    Group group,
+  ) {
+    final selectedGroups = selection[service.id]?.groups;
+    final selectedGroup = selectedGroups?.singleWhereOrNull(
+      (g) => g.id == group.id,
+    );
+
+    return selectedGroup != null;
   }
 
   @override

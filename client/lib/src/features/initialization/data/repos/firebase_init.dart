@@ -10,8 +10,12 @@ import 'package:flutter/foundation.dart';
 
 class FirebaseInit implements Initializer {
   final String? kEmulatorsHost;
+  final bool mapLocalhostToAndroidEmulatorHost;
 
-  const FirebaseInit({this.kEmulatorsHost});
+  const FirebaseInit({
+    required this.mapLocalhostToAndroidEmulatorHost,
+    this.kEmulatorsHost,
+  });
 
   @override
   Future<void> initialize() async {
@@ -54,12 +58,28 @@ class FirebaseInit implements Initializer {
   }
 
   Future<void> _initializeFirebaseEmulators(String kEmulatorsHost) async {
-    await FirebaseAuth.instance.useAuthEmulator(kEmulatorsHost, 9099);
+    await FirebaseAuth.instance.useAuthEmulator(
+      kEmulatorsHost,
+      9099,
+      automaticHostMapping: mapLocalhostToAndroidEmulatorHost,
+    );
     FirebaseFunctions.instanceFor(
       region: 'europe-west6',
-    ).useFunctionsEmulator(kEmulatorsHost, 5001);
-    FirebaseFunctions.instance.useFunctionsEmulator(kEmulatorsHost, 5001);
-    FirebaseDatabase.instance.useDatabaseEmulator(kEmulatorsHost, 9000);
+    ).useFunctionsEmulator(
+      kEmulatorsHost,
+      5001,
+      automaticHostMapping: mapLocalhostToAndroidEmulatorHost,
+    );
+    FirebaseFunctions.instance.useFunctionsEmulator(
+      kEmulatorsHost,
+      5001,
+      automaticHostMapping: mapLocalhostToAndroidEmulatorHost,
+    );
+    FirebaseDatabase.instance.useDatabaseEmulator(
+      kEmulatorsHost,
+      9000,
+      automaticHostMapping: mapLocalhostToAndroidEmulatorHost,
+    );
   }
 
   void _initFirebaseFirebaseCloudMessaging() {

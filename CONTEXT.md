@@ -7,8 +7,12 @@ Servants of a church use this app to keep records of the families and people the
 ### People and accounts
 
 **Servant**:
-A church worker who uses the app. The UI says servant. Technical writing calls the same concept a user or an account.
+A church worker who has an account. Only an approved servant can use the app. The UI says servant. Technical writing calls the same concept a user or an account.
 _Avoid_: user or account in UI copy
+
+**Approved servant**:
+A servant whose account has been activated. The UI calls an unapproved account «حساب غير مفعل».
+_Avoid_: active user
 
 **Automated account**:
 A user that is not a person, such as the fingerprint bot. It cannot sign in and cannot be edited.
@@ -25,6 +29,9 @@ A named ability granted to a servant, either app-wide or for a single action.
 **Scope**:
 The families and groups a servant administers. The servant's permissions apply within it.
 _Also_: admin-on (the same concept)
+
+**Served study years**:
+The study years a servant's scope covers in a service. A servant serves either the whole service or specific study years, never both in one service.
 
 **Super admin**:
 A servant who holds read-all, write-all or manage-servants. It is derived from those permissions and never granted directly.
@@ -65,6 +72,13 @@ The geographic coordinates of an address. It is distinct from the address itself
 A pasted maps URL, short link, geo URI or plus code that resolves to a location.
 
 ### Attendance and communion
+
+**Meeting**:
+A recurring gathering of a service or group whose attendance is recorded. It may be narrowed to a study year or a gender, and to persons, servants or both.
+
+**Roster**:
+Everyone expected at a meeting: the persons in its service or group who fall within its narrowing, and the servants whose scope covers it, approved or not.
+_Avoid_: attendee list, eligible list
 
 **Communion**:
 A person taking communion, recorded with when it happened.

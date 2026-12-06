@@ -11,6 +11,15 @@ class LocalAuthService with WidgetsBindingObserver {
   static LocalAuthService get I =>
       globalProviderContainer.read(localAuthServiceProvider);
 
+  static const Set<LocalAuthExceptionCode> _userOutcomeCodes = {
+    LocalAuthExceptionCode.userCanceled,
+    LocalAuthExceptionCode.systemCanceled,
+    LocalAuthExceptionCode.timeout,
+    LocalAuthExceptionCode.temporaryLockout,
+    LocalAuthExceptionCode.biometricLockout,
+    LocalAuthExceptionCode.userRequestedFallback,
+  };
+
   final Duration timeToReauth;
 
   final CurrentPlatformService _currentPlatformService;
@@ -18,6 +27,7 @@ class LocalAuthService with WidgetsBindingObserver {
   final LocalAuthentication _localAuthPlugin;
 
   final NotificationsService _notificationsService;
+  final LoggingService _loggingService;
   final AuthRepository authRepository;
   final Clock _clock;
   bool _shouldAuthenticate = false;
@@ -50,8 +60,10 @@ class LocalAuthService with WidgetsBindingObserver {
     this.timeToReauth = const Duration(seconds: 30),
     CurrentPlatformService? currentPlatformService,
     NotificationsService? notificationService,
+    LoggingService? loggingService,
     Clock? clock,
   }) : _notificationsService = notificationService ?? NotificationsService.I,
+       _loggingService = loggingService ?? LoggingService.I,
        _clock = clock ?? const Clock(),
        _currentPlatformService =
            currentPlatformService ?? CurrentPlatformService.I {
@@ -70,8 +82,10 @@ class LocalAuthService with WidgetsBindingObserver {
     this.timeToReauth = const Duration(seconds: 30),
     CurrentPlatformService? currentPlatformService,
     NotificationsService? notificationService,
+    LoggingService? loggingService,
     Clock? clock,
   }) : _notificationsService = notificationService ?? NotificationsService.I,
+       _loggingService = loggingService ?? LoggingService.I,
        _clock = clock ?? const Clock(),
        _currentPlatformService =
            currentPlatformService ?? CurrentPlatformService.I {
@@ -156,13 +170,35 @@ class LocalAuthService with WidgetsBindingObserver {
 
             return result;
           },
-          onError: (error, stackTrace) {
+          onError: (Object error, StackTrace stackTrace) {
+            _reportUnlessUserOutcome(error, stackTrace);
             _localAuthCompleter?.complete(false);
             _localAuthCompleter = null;
 
             return false;
           },
         );
+  }
+
+  void _reportUnlessUserOutcome(Object error, StackTrace stackTrace) {
+    if (error
+        case LocalAuthException(
+          :final code,
+        )
+        when _userOutcomeCodes.contains(code)) {
+      return;
+    }
+
+    unawaited(
+      _loggingService.exception(
+        LogRecord(
+          moduleName: '$LocalAuthService',
+          eventName: 'authenticate',
+          error: error,
+          stackTrace: stackTrace,
+        ),
+      ),
+    );
   }
 
   Future<void> dispose() async {

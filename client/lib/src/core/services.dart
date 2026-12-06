@@ -13,6 +13,7 @@ export 'services/geocoding/nominatim_geocoder.dart';
 export 'services/launcher_service.dart';
 export 'services/post_hog_client.dart';
 export 'services/router.dart';
+export 'services/screen_capture_attempts_api.g.dart' show screenCaptureAttempts;
 export 'services/secrets/secrets_service.dart';
 export 'services/share_service.dart';
 export 'services/sms_composer_api.g.dart';

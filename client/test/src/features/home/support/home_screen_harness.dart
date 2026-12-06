@@ -92,7 +92,7 @@ class HomeScreenHarness {
   }
 
   Future<void> pump(WidgetTester tester, {bool settle = true}) async {
-    await _loadAppFonts();
+    await tester.runAsync(_loadAppFonts);
     tester.view
       ..physicalSize = const Size(720, 1600)
       ..devicePixelRatio = 1;

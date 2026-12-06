@@ -16,6 +16,7 @@ class EditUserCubit extends UserFormCubit {
     InvitationsDAO? invitationsDao,
     AuthBloc? authBloc,
     super.analyticsService,
+    super.loggingService,
   }) : _userBeforeEditing = user,
        _persistedUser = user,
        _usersDao = usersDao ?? DatabaseService.I.users,

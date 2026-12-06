@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter/foundation.dart';
 
@@ -42,8 +44,18 @@ class SembastInit implements Initializer {
       await SyncKVStore.load<Map>(
         mainSembastInstance.kv('HomeDailyDataIndexes'),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('Hive/Sembast initialization failed: $e');
+      unawaited(
+        LoggingService.I.exception(
+          LogRecord(
+            moduleName: '$SembastInit',
+            eventName: 'initialize',
+            error: e,
+            stackTrace: stackTrace,
+          ),
+        ),
+      );
       // Don't rethrow as this might be due to corrupted data and shouldn't prevent app startup
     }
   }

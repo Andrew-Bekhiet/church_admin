@@ -173,9 +173,26 @@ abstract final class E2eApp {
   }
 
   static Future<void> unlock(WidgetTester tester, String password) async {
+    await _waitForStoredPasswordHash(tester);
     await tester.typeInto(lockPasswordField, password);
     await tester.tapOn(find.byKey(BiometricsAuthScreenKeys.submitButtonKey));
     await tester.waitForAbsent(lockPasswordField);
+  }
+
+  /// Sign-in shows the lock screen before it has stored the password hash
+  /// the lock screen checks against, and a password submitted in between is
+  /// rejected as wrong. A person cannot type that fast; the test can.
+  static Future<void> _waitForStoredPasswordHash(WidgetTester tester) async {
+    final deadline = DateTime.now().add(E2eWidgetTester.defaultTimeout);
+
+    while (await AuthStorage.I.getPasswordHash() == null) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw tester.failureShowingScreen(
+          'Sign-in did not store the password hash the lock screen checks',
+        );
+      }
+      await tester.pump(E2eWidgetTester.pollInterval);
+    }
   }
 
   static Future<void> enterHome(WidgetTester tester, String password) async {
@@ -218,14 +235,21 @@ abstract final class E2eApp {
     required String password,
   }) async {
     final backButton = find.byType(BackButton);
-    final summaryTab = find.byKey(
-      HomeBottomNavBarKeys.destinationFor(HomeTab.summary),
-    );
+    final summaryTabKey = HomeBottomNavBarKeys.destinationFor(HomeTab.summary);
+    final summaryTab = find.byKey(summaryTabKey);
     final deadline = DateTime.now().add(_returnHomeTimeout);
     var unlocks = 0;
     bool isHomeSettled() =>
         homeScreen.hitTestable().evaluate().isNotEmpty &&
         backButton.evaluate().isEmpty;
+    bool isSummaryTabSelected() {
+      final navigationBar = tester.widget<NavigationBar>(
+        find.ancestor(of: summaryTab, matching: find.byType(NavigationBar)),
+      );
+
+      return navigationBar.destinations[navigationBar.selectedIndex].key ==
+          summaryTabKey;
+    }
 
     while (!isHomeSettled()) {
       if (DateTime.now().isAfter(deadline)) {
@@ -251,8 +275,14 @@ abstract final class E2eApp {
         await tester.waitForAbsent(poppedBackButton);
         continue;
       }
-      if (summaryTab.hitTestable().evaluate().isNotEmpty) {
+      if (summaryTab.hitTestable().evaluate().isNotEmpty &&
+          !isSummaryTabSelected()) {
         await tester.tap(summaryTab.hitTestable());
+        await tester.waitUntil(
+          isSummaryTabSelected,
+          waitingFor: 'the summary tab to be selected',
+        );
+        continue;
       }
       await tester.pump(E2eWidgetTester.pollInterval);
     }

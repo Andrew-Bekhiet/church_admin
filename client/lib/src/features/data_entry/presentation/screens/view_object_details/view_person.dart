@@ -57,7 +57,7 @@ class _ViewPersonState extends State<ViewPerson> {
         ).push(context),
         icon: const Icon(Symbols.edit),
       ),
-      extraAppBarActionsBuilder: (context, person) => [
+      appBarActionsBuilder: (context, person, baseActions) => [
         IconButton(
           key: ViewPersonKeys.spiritualNotebookButton,
           tooltip: 'النوتة الروحية',
@@ -66,7 +66,8 @@ class _ViewPersonState extends State<ViewPerson> {
         ),
         if (AuthBloc.I.currentUserData?.canManageFingerprintIdsOf(person) ??
             false)
-          PersonOverflowMenu(person: person),
+          PersonFingerprintIdsButton(person: person),
+        ...baseActions,
       ],
       notFoundBuilder: (context) => Center(
         child: Text(

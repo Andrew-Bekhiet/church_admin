@@ -1,16 +1,17 @@
+import com.google.gms.googleservices.GoogleServicesTask
 import java.io.FileInputStream
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    androidTestUtil("androidx.test:orchestrator:1.5.1")
 }
 
 
@@ -32,6 +33,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
+        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
@@ -51,18 +54,22 @@ android {
             storePassword = releaseKey.getProperty("storePassword")
         }
         named("debug") {
-            val debugKey = Properties()
             val dKeystorePropertiesFile = rootProject.file("debugKey.properties")
             if (dKeystorePropertiesFile.exists()) {
+                val debugKey = Properties()
                 debugKey.load(FileInputStream(dKeystorePropertiesFile))
-            }
 
-            keyAlias = debugKey.getProperty("keyAlias")
-            keyPassword = debugKey.getProperty("keyPassword")
-            storeFile = debugKey.getProperty("storeFile")?.let { file(it) }
-            storePassword = debugKey.getProperty("storePassword")
+                keyAlias = debugKey.getProperty("keyAlias")
+                keyPassword = debugKey.getProperty("keyPassword")
+                storeFile = debugKey.getProperty("storeFile")?.let { file(it) }
+                storePassword = debugKey.getProperty("storePassword")
+            }
         }
     }
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
+    }
+
     buildTypes {
         named("debug") {
             signingConfig = signingConfigs.getByName("debug")
@@ -93,4 +100,14 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// A real google-services.json makes the native SDK create the default app with
+// its own API key, and Firebase.initializeApp then rejects e2e.env's as a duplicate.
+providers.environmentVariable("E2E_GOOGLE_SERVICES_JSON").orNull?.let { e2eGoogleServicesJson ->
+    afterEvaluate {
+        tasks.withType<GoogleServicesTask>().configureEach {
+            googleServicesJsonFiles.set(listOf(file(e2eGoogleServicesJson)))
+        }
+    }
 }

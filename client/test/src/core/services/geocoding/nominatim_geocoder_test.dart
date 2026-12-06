@@ -6,7 +6,27 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../fakes/fake_logging_service.dart';
+
 class MockDio extends Mock implements Dio {}
+
+class ServiceUnavailableAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    '{}',
+    503,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
 
 void main() {
   const location = Point(30.0444, 31.2357);
@@ -240,5 +260,21 @@ void main() {
         greaterThanOrEqualTo(NominatimGeocoder.minimumRequestSpacing),
       );
     });
+  });
+
+  test('a failed search is reported through the logging interceptor', () async {
+    final logging = FakeLoggingService();
+    final appDio = Dio()
+      ..httpClientAdapter = ServiceUnavailableAdapter()
+      ..interceptors.add(DioLoggingInterceptor(logging));
+
+    await NominatimGeocoder(dio: appDio).locationOfPlace(placeName);
+
+    expect(
+      logging.reportedErrors.single,
+      isA<LogRecord>()
+          .having((r) => r.error, 'error', isA<DioException>())
+          .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+    );
   });
 }

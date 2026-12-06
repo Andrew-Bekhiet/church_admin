@@ -5,6 +5,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../fakes/fake_logging_service.dart';
+
 class _MockFingerprintIdsDAO extends Mock implements FingerprintIdsDAO {}
 
 void main() {
@@ -26,10 +28,13 @@ void main() {
 
     late _MockFingerprintIdsDAO dao;
     late StreamController<List<PersonFingerprintId>> serverCodes;
+    late FakeLoggingService logging;
+    final writeRejected = StateError('write rejected');
 
     PersonFingerprintIdsCubit cubitOfPerson() => PersonFingerprintIdsCubit(
       personId: personId,
       fingerprintIdsDao: dao,
+      loggingService: logging,
     );
 
     FingerprintIdsWrite? writeOf(PersonFingerprintIdsState state) =>
@@ -41,6 +46,7 @@ void main() {
 
     setUp(() {
       dao = _MockFingerprintIdsDAO();
+      logging = FakeLoggingService();
       serverCodes = StreamController();
       addTearDown(serverCodes.close);
       when(() => dao.streamOfPerson(personId))
@@ -133,6 +139,43 @@ void main() {
         writeOf(cubit.state),
         FingerprintEmployeeCodeAdded(gateFingerprintId.employeeCode),
       ),
+    );
+
+    blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
+      'a write the server rejects sends its error and stack to logging',
+      setUp: () => when(() => dao.remove(gateFingerprintId.id)).thenThrow(
+        writeRejected,
+      ),
+      build: cubitOfPerson,
+      seed: () =>
+          PersonFingerprintIdsLoaded(fingerprintIds: [gateFingerprintId]),
+      act: (cubit) => cubit.remove(gateFingerprintId),
+      verify: (_) => expect(
+        logging.reportedExceptions.single,
+        isA<LogRecord>()
+            .having((r) => r.error, 'error', writeRejected)
+            .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+      ),
+    );
+
+    blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
+      'a code already linked to someone is not sent to logging',
+      setUp: () =>
+          when(
+            () => dao.addEmployeeCode(
+              personId: personId,
+              employeeCode: gateFingerprintId.employeeCode,
+            ),
+          ).thenThrow(
+            FingerprintEmployeeCodeAlreadyLinkedException(
+              employeeCode: gateFingerprintId.employeeCode,
+              upstreamMessage: 'duplicate',
+            ),
+          ),
+      build: cubitOfPerson,
+      seed: () => const PersonFingerprintIdsLoaded(fingerprintIds: []),
+      act: (cubit) => cubit.addEmployeeCode(gateFingerprintId.employeeCode),
+      verify: (_) => expect(logging.reportedExceptions, isEmpty),
     );
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(

@@ -11,6 +11,9 @@ class FakeLoggingService extends Fake implements LoggingService {
       reportedExceptions.add(record);
 
   @override
+  Future<void> config(LogRecord record) async {}
+
+  @override
   Future<void> warning(LogRecord record) async {}
 
   @override

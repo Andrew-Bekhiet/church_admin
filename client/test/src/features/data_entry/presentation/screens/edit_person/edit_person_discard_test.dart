@@ -63,4 +63,39 @@ void main() {
     expect(find.text(discardDialogTitle), findsNothing);
     expect(find.text('open'), findsOneWidget);
   });
+
+  testWidgets('without edits the back gesture previews the page below', (
+    tester,
+  ) async {
+    await harness.open(tester, UpdatePerson(person: person));
+
+    expect(
+      ModalRoute.of(
+        tester.element(find.byKey(EditPersonSaveButtonKeys.saveButton)),
+      )?.popDisposition,
+      RoutePopDisposition.pop,
+    );
+  });
+
+  testWidgets(
+    'after changing the name the back gesture waits for the discard question',
+    (
+      tester,
+    ) async {
+      await harness.open(tester, UpdatePerson(person: person));
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'مينا'),
+        'مينا جرجس',
+      );
+      await tester.pump();
+
+      expect(
+        ModalRoute.of(
+          tester.element(find.byKey(EditPersonSaveButtonKeys.saveButton)),
+        )?.popDisposition,
+        RoutePopDisposition.doNotPop,
+      );
+    },
+  );
 }

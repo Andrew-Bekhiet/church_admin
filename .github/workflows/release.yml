@@ -120,7 +120,7 @@ jobs:
         run: echo "$APP_PROD_ENV_FILE" | base64 -d > .env
 
       - name: 🚀 Shorebird Release
-        uses: shorebirdtech/shorebird-release@296fa218e6bcd85833bfdde57a13515a30638a0e # main
+        uses: shorebirdtech/shorebird-release@a1cf9110be72c8488ed82e4e16bbb07fc5940158 # main
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
         with:
@@ -238,7 +238,7 @@ jobs:
         run: echo "$APP_PROD_ENV_FILE" | base64 -d > .env
 
       - name: 🚀 Shorebird Release
-        uses: shorebirdtech/shorebird-release@296fa218e6bcd85833bfdde57a13515a30638a0e # main
+        uses: shorebirdtech/shorebird-release@a1cf9110be72c8488ed82e4e16bbb07fc5940158 # main
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
         with:

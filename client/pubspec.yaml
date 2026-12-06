@@ -2,15 +2,13 @@ name: church_admin
 description: A new Flutter project.
 publish_to: "none"
 
-version: 2.23.0+59
+version: 2.24.0+60
 
 environment:
-  sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.0"
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.0"
 
 dependency_overrides:
-  # flutter_test pins test_api 0.7.12, whose only test release (1.31.1) caps analyzer below 14
-  analyzer: ^14.5.0
   # Until [heftapp/graphql_codegen#419](https://github.com/heftapp/graphql_codegen/pull/419) is released: 3.0.2 caps build below 5
   graphql_codegen:
     git:
@@ -63,7 +61,9 @@ dependencies:
   flutter_cache_manager: ^3.3.0
   flutter_contacts: ^2.0.0
   flutter_local_notifications: ^23.0.3
-  flutter_map: ^8.1.1
+  # 8.4.0 adds Marker.useDimensionsInMeters, which flutter_map_marker_cluster
+  # 8.2.2's MarkerNode implements Marker without, so the app stops compiling.
+  flutter_map: ">=8.3.2 <8.4.0"
   flutter_map_dragmarker: ^8.0.3
   flutter_map_location_marker: ^10.1.0
   flutter_map_marker_cluster: ^8.2.2
@@ -78,7 +78,7 @@ dependencies:
   graphql: ^5.2.0
   graphql_cache_inspector: ^0.0.2+1
   graphql_flutter: ^5.2.0-beta.8
-  image_cropper: ^13.0.0
+  image_cropper: ^14.0.0
   image_picker: ^1.0.1
   intl: ^0.20.2
   json_annotation: ^4.9.0
@@ -154,7 +154,7 @@ dev_dependencies:
   mockito: ^5.4.4
   mocktail: ^1.0.5
   path_provider_platform_interface: ^2.1.0
-  patrol: ^4.11.0
+  patrol: ^4.12.0
   permission_handler_platform_interface: ^4.0.2
   pigeon: ^30.0.4
   plugin_platform_interface: ^2.1.3
@@ -167,8 +167,11 @@ dev_dependencies:
 
 patrol:
   app_name: St Mary Church
+  screenshot_on_failure: true
   ios:
     bundle_id: com.AndroidQuartz.churchAdmin
+  android:
+    package_name: com.AndroidQuartz.church_admin
 
 flutter:
   uses-material-design: true

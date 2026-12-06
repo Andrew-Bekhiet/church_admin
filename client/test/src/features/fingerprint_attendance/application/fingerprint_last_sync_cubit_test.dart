@@ -5,6 +5,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../fakes/fake_logging_service.dart';
+
 class _MockFingerprintSyncStatusDAO extends Mock
     implements FingerprintSyncStatusDAO {}
 
@@ -12,12 +14,18 @@ void main() {
   group('FingerprintLastSyncCubit', () {
     late _MockFingerprintSyncStatusDAO dao;
     late StreamController<DateTime?> serverLastSyncedAt;
+    late FakeLoggingService logging;
+    final offline = StateError('offline');
+    final offlineStack = StackTrace.current;
 
-    FingerprintLastSyncCubit cubit() =>
-        FingerprintLastSyncCubit(fingerprintSyncStatus: dao);
+    FingerprintLastSyncCubit cubit() => FingerprintLastSyncCubit(
+      fingerprintSyncStatus: dao,
+      loggingService: logging,
+    );
 
     setUp(() {
       dao = _MockFingerprintSyncStatusDAO();
+      logging = FakeLoggingService();
       serverLastSyncedAt = StreamController();
       addTearDown(serverLastSyncedAt.close);
       when(
@@ -53,6 +61,18 @@ void main() {
       build: cubit,
       act: (_) => serverLastSyncedAt.addError(StateError('offline')),
       expect: () => [isA<FingerprintLastSyncUnavailable>()],
+    );
+
+    blocTest<FingerprintLastSyncCubit, FingerprintLastSyncState>(
+      'a failed sync status read sends its error and stack to logging',
+      build: cubit,
+      act: (_) => serverLastSyncedAt.addError(offline, offlineStack),
+      verify: (_) => expect(
+        logging.reportedExceptions.single,
+        isA<LogRecord>()
+            .having((r) => r.error, 'error', offline)
+            .having((r) => r.stackTrace, 'stackTrace', same(offlineStack)),
+      ),
     );
 
     blocTest<FingerprintLastSyncCubit, FingerprintLastSyncState>(

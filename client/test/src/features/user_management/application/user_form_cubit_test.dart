@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../fakes/fake_logging_service.dart';
 
 class _MockFunctionsService extends Mock implements FunctionsService {}
 
@@ -49,4 +52,57 @@ void main() {
       );
     },
   );
+  group('error reports', () {
+    late _MockFunctionsService functions;
+    late FakeLoggingService logging;
+    final rejected = StateError('createUser rejected');
+
+    CreateUserCubit cubitWithValidDraft() => CreateUserCubit(
+      initial: UserDraft(
+        name: 'مينا',
+        email: '',
+        person: LinkExistingPerson(Person(id: 'p1', name: 'مينا')),
+        permissions: const PermissionsSet.empty(),
+        adminOn: const [],
+        invitation: const NoInvitation(),
+      ),
+      functions: functions,
+      loggingService: logging,
+    );
+
+    setUp(() {
+      functions = _MockFunctionsService();
+      logging = FakeLoggingService();
+    });
+
+    blocTest<CreateUserCubit, UserFormState>(
+      'a failed save reports its error with the stack',
+      setUp: () => when(() => functions.createUser(any())).thenThrow(rejected),
+      build: cubitWithValidDraft,
+      act: (cubit) => cubit.save(),
+      verify: (_) => expect(
+        logging.reportedExceptions.single,
+        isA<LogRecord>()
+            .having((r) => r.error, 'error', rejected)
+            .having((r) => r.stackTrace, 'stackTrace', isNotNull),
+      ),
+    );
+
+    blocTest<CreateUserCubit, UserFormState>(
+      'a save that succeeds after the form closed reports nothing',
+      build: cubitWithValidDraft,
+      act: (cubit) async {
+        final response = Completer<String>();
+        when(
+          () => functions.createUser(any()),
+        ).thenAnswer((_) => response.future);
+
+        final save = cubit.save();
+        await cubit.close();
+        response.complete('new-uid');
+        await save;
+      },
+      verify: (_) => expect(logging.reportedExceptions, isEmpty),
+    );
+  });
 }
