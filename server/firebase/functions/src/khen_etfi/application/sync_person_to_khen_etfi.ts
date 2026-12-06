@@ -1,10 +1,14 @@
 import { DateTime } from "luxon";
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { isAnyFamilyAdminPersonType } from "../data/find_persons_sharing_family_phones";
 import {
   loadKhenEtfiPersonContacts,
   loadKhenEtfiPersonFields,
 } from "../data/load_khen_etfi_person";
-import { khenEtfiPersonOf } from "../domain/khen_etfi_person";
+import {
+  KhenEtfiPersonFields,
+  khenEtfiPersonOf,
+} from "../domain/khen_etfi_person";
 import {
   PersonSourceRow,
   deletedPersonFieldsOf,
@@ -30,7 +34,7 @@ export async function syncPersonToKhenEtfi({
     core,
     currentPayload: async () => {
       const fields = await loadKhenEtfiPersonFields(personId) ??
-        (rowIfGone ? deletedPersonFieldsOf(rowIfGone) : null);
+        (rowIfGone ? await fieldsOfGonePerson(rowIfGone) : null);
 
       if (fields === null) return null;
 
@@ -38,8 +42,18 @@ export async function syncPersonToKhenEtfi({
         personId,
         fields.familyId,
       );
+      const person = { ...fields, ...contacts };
 
-      return khenEtfiPersonOf({ ...fields, ...contacts }).payload;
+      return khenEtfiPersonOf(person).payload;
     },
   });
+}
+
+async function fieldsOfGonePerson(
+  row: PersonSourceRow,
+): Promise<KhenEtfiPersonFields> {
+  const isFamilyAdmin = row.person_type_id !== null &&
+    await isAnyFamilyAdminPersonType([row.person_type_id]);
+
+  return deletedPersonFieldsOf(row, isFamilyAdmin);
 }

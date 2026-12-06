@@ -19,7 +19,10 @@ export const contactSourceRow = z.object({
   family_id: z.string().nullable(),
 });
 
-export function deletedPersonFieldsOf(row: PersonSourceRow): KhenEtfiPersonFields {
+export function deletedPersonFieldsOf(
+  row: PersonSourceRow,
+  isFamilyAdmin: boolean,
+): KhenEtfiPersonFields {
   return {
     id: row.id,
     name: row.name,
@@ -27,6 +30,7 @@ export function deletedPersonFieldsOf(row: PersonSourceRow): KhenEtfiPersonField
     birthdate: row.birthdate,
     studyYear: row.study_year_id,
     familyId: row.family_id,
+    isFamilyAdmin,
     deleted: true,
   };
 }

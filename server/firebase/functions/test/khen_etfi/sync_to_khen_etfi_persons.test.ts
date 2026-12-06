@@ -105,6 +105,22 @@ describe("syncToKhenEtfi for public.persons", () => {
     }]);
   });
 
+  it("sends a father's own record without the mother's phones", async () => {
+    const { fatherId } = await seedFamilyWithFatherMotherPhoneAndChild();
+
+    await postPersonsEvent(
+      "INSERT",
+      { newRow: await tableRowOf("public.persons", fatherId) },
+      INSERTED_AT,
+    );
+
+    assert.deepEqual(
+      (environment.core.acceptedBodiesPutTo(personPath(fatherId))[0] as { phones: unknown })
+        .phones,
+      { self: [FATHER_PHONE], father: [], mother: [] },
+    );
+  });
+
   it("gets a KG 1 child into the Core without a study year", async () => {
     const kgChildId = await seedPerson({ studyYear: -1, familyId: await seedFamily() });
 
@@ -170,10 +186,13 @@ describe("syncToKhenEtfi for public.persons", () => {
 
     await postPersonsEvent("DELETE", { oldRow: fatherRow }, CHANGED_AT);
 
-    assert.equal(
-      (environment.core.acceptedBodiesPutTo(personPath(fatherId))[0] as { deleted?: boolean })
-        .deleted,
-      true,
+    const [fatherDeletion] = environment.core.acceptedBodiesPutTo(personPath(fatherId)) as {
+      deleted?: boolean;
+      phones: unknown;
+    }[];
+    assert.deepEqual(
+      [fatherDeletion.deleted, fatherDeletion.phones],
+      [true, { self: [], father: [], mother: [] }],
     );
     assert.deepEqual(
       (environment.core.acceptedBodiesPutTo(personPath(childId))[0] as { phones: unknown })

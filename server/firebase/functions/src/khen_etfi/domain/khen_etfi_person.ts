@@ -29,6 +29,7 @@ export interface KhenEtfiPersonFields {
   birthdate: string | null;
   studyYear: number | null;
   familyId: string | null;
+  isFamilyAdmin: boolean;
   deleted: boolean;
 }
 
@@ -68,20 +69,35 @@ export function khenEtfiPersonOf(
       family_ref: person.familyId,
       phones: {
         self: distinctPhonesMainFirstThenOldest(person.ownContacts),
-        father: distinctPhonesMainFirstThenOldest(
-          person.familyAdminContacts.filter(
-            (contact) => contact.personTypeName === FATHER_PERSON_TYPE_NAME,
-          ),
-        ),
-        mother: distinctPhonesMainFirstThenOldest(
-          person.familyAdminContacts.filter(
-            (contact) => contact.personTypeName === MOTHER_PERSON_TYPE_NAME,
-          ),
-        ),
+        ...parentPhonesOf(person),
       },
       ...deletedFlagOf(person.deleted),
     },
   };
+}
+
+function parentPhonesOf(
+  person: KhenEtfiPersonRecord,
+): { father: string[]; mother: string[] } {
+  if (person.isFamilyAdmin) return { father: [], mother: [] };
+
+  return {
+    father: distinctPhonesMainFirstThenOldest(
+      familyAdminContactsOfType(person, FATHER_PERSON_TYPE_NAME),
+    ),
+    mother: distinctPhonesMainFirstThenOldest(
+      familyAdminContactsOfType(person, MOTHER_PERSON_TYPE_NAME),
+    ),
+  };
+}
+
+function familyAdminContactsOfType(
+  person: KhenEtfiPersonRecord,
+  personTypeName: string,
+): KhenEtfiFamilyAdminContact[] {
+  return person.familyAdminContacts.filter(
+    (contact) => contact.personTypeName === personTypeName,
+  );
 }
 
 function distinctPhonesMainFirstThenOldest(contacts: KhenEtfiContact[]): string[] {

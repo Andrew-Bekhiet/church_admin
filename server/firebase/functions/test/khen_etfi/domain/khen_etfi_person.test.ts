@@ -19,6 +19,7 @@ function personRecord(
     birthdate: "2015-03-14",
     studyYear: 4,
     familyId: FAMILY_ID,
+    isFamilyAdmin: false,
     deleted: false,
     ownContacts: [],
     familyAdminContacts: [],
@@ -153,6 +154,31 @@ describe("khenEtfiPersonOf", () => {
       self: [],
       father: ["+201100000001", "+201100000002"],
       mother: ["+201200000001"],
+    });
+  });
+
+  it("sends a parent's own record without the other parent's phones", () => {
+    const { payload } = khenEtfiPersonOf(personRecord({
+      isFamilyAdmin: true,
+      ownContacts: [{
+        id: "f1",
+        phone: "+201100000001",
+        isMainPhone: true,
+        createdAt: "2026-01-01T00:00:00+00:00",
+      }],
+      familyAdminContacts: [{
+        id: "m1",
+        phone: "+201200000001",
+        isMainPhone: true,
+        createdAt: "2026-01-01T00:00:00+00:00",
+        personTypeName: "أم",
+      }],
+    }));
+
+    assert.deepEqual(payload.phones, {
+      self: ["+201100000001"],
+      father: [],
+      mother: [],
     });
   });
 });

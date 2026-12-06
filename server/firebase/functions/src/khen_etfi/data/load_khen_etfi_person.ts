@@ -31,6 +31,9 @@ export async function loadKhenEtfiPersonFields(
             birthdate
             studyYearId
             familyId
+            personType {
+              isFamilyAdmin
+            }
             deletedAt
           }
         }
@@ -50,6 +53,7 @@ export async function loadKhenEtfiPersonFields(
     birthdate: person.birthdate,
     studyYear: person.studyYearId,
     familyId: person.familyId,
+    isFamilyAdmin: person.personType?.isFamilyAdmin ?? false,
     deleted: person.deletedAt !== null,
   };
 }

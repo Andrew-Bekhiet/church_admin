@@ -94,7 +94,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
       { self: [], father: [FATHER_PHONE], mother: [NEW_PHONE] },
     ]);
     assert.deepEqual(phonesPutTo(environment, fatherId), [
-      { self: [FATHER_PHONE], father: [], mother: [NEW_PHONE] },
+      { self: [FATHER_PHONE], father: [], mother: [] },
     ]);
   });
 
