@@ -6,6 +6,7 @@ import {
   CORE_RECORD_RULES_BY_COLLECTION,
   CoreRecordChange,
   CoreRecordRule,
+  coreSacramentDates,
 } from "./khen_etfi_core_record_rules";
 
 export interface RequestReceivedByCore {
@@ -37,11 +38,16 @@ const FIRST_CLIENT_ERROR = 400;
 
 class KhenEtfiCoreModel {
   private readonly acceptedUpdatedAtByPath = new Map<string, string>();
+  private readonly sacramentDatesByPersonRef = new Map<string, Set<string>>();
 
   answer(method: string, path: string, body: unknown): CoreAnswer {
     const [collection, ref, ...subPath] = path.startsWith(INTEGRATION_PREFIX)
       ? path.slice(INTEGRATION_PREFIX.length).split("/")
       : [];
+    const isSacramentsPath = collection === "people" && subPath.join("/") === "sacraments";
+
+    if (method === "PUT" && ref && isSacramentsPath) return this.putSacraments(ref, body);
+
     const rule = CORE_RECORD_RULES_BY_COLLECTION.get(collection ?? "");
 
     if (method !== "PUT" || !rule || !ref || subPath.length > 0) {
@@ -53,6 +59,21 @@ class KhenEtfiCoreModel {
     if (!record.success) return validationFailedOf(record.error.issues);
 
     return this.put(path, ref, rule, record.data);
+  }
+
+  private putSacraments(personRef: string, body: unknown): CoreAnswer {
+    const dates = coreSacramentDates.safeParse(body);
+
+    if (!dates.success) return validationFailedOf(dates.error.issues);
+
+    const heldDates = this.sacramentDatesByPersonRef.get(personRef) ?? new Set<string>();
+    const sentDates = new Set(dates.data.sacraments.map(({ kind, date }) => `${kind}:${date}`));
+    const newDates = [...sentDates].filter((date) => !heldDates.has(date));
+
+    newDates.forEach((date) => heldDates.add(date));
+    this.sacramentDatesByPersonRef.set(personRef, heldDates);
+
+    return { status: 200, body: { person_ref: personRef, added: newDates.length, waiting: false } };
   }
 
   private put(

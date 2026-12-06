@@ -51,11 +51,11 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
     );
 
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${classId}`, fourthYearPersonId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${classId}`, fourthYearPersonId)),
       [deletedMembershipOf(`cls:${classId}`, fourthYearPersonId, CHANGED_UPDATED_AT)],
     );
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${classId}`, fifthYearPersonId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${classId}`, fifthYearPersonId)),
       [membershipOf(`cls:${classId}`, fifthYearPersonId, CHANGED_UPDATED_AT)],
     );
   });
@@ -69,7 +69,7 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
 
     await changeRowAndPost("public.classes", classId, "deleted_at = now()");
 
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`cls:${classId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`cls:${classId}`, personId)), [
       deletedMembershipOf(`cls:${classId}`, personId, CHANGED_UPDATED_AT),
     ]);
   });
@@ -94,7 +94,7 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
       membershipPath(`cls:${classId}`, fourthYearPersonId),
     ]);
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${classId}`, fourthYearPersonId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${classId}`, fourthYearPersonId)),
       [membershipOf(`cls:${classId}`, fourthYearPersonId, CHANGED_UPDATED_AT)],
     );
   });
@@ -115,7 +115,7 @@ describe("syncToKhenEtfi for the memberships of a class", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`cls:${classId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`cls:${classId}`, personId)), [
       deletedMembershipOf(`cls:${classId}`, personId, CHANGED_UPDATED_AT),
     ]);
   });

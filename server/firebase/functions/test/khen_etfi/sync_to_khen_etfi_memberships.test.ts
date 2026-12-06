@@ -58,14 +58,14 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
       createdAt: ADDED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`svc:${serviceId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`svc:${serviceId}`, personId)), [
       membershipOf(`svc:${serviceId}`, personId, ADDED_UPDATED_AT),
     ]);
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
       [membershipOf(`cls:${fourthYearClassId}`, personId, ADDED_UPDATED_AT)],
     );
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`cls:${fifthYearClassId}`, personId)), []);
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`cls:${fifthYearClassId}`, personId)), []);
   });
 
   it("deletes the service and class memberships of a person removed from the service", async () => {
@@ -83,11 +83,11 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`svc:${serviceId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`svc:${serviceId}`, personId)), [
       deletedMembershipOf(`svc:${serviceId}`, personId, CHANGED_UPDATED_AT),
     ]);
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
       [deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT)],
     );
   });
@@ -107,7 +107,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
     await runSql(`delete from public.persons_groups where rel_id = '${row.rel_id}';`);
     await post({ qualifiedTable: "public.persons_groups", op: "DELETE", oldRow: row, createdAt: CHANGED_AT });
 
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`grp:${groupId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`grp:${groupId}`, personId)), [
       membershipOf(`grp:${groupId}`, personId, ADDED_UPDATED_AT),
       deletedMembershipOf(`grp:${groupId}`, personId, CHANGED_UPDATED_AT),
     ]);
@@ -134,11 +134,11 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
       membershipPath(`cls:${fourthYearClassId}`, personId),
     ].sort());
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
       [deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT)],
     );
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${fifthYearClassId}`, personId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${fifthYearClassId}`, personId)),
       [membershipOf(`cls:${fifthYearClassId}`, personId, CHANGED_UPDATED_AT)],
     );
   });
@@ -153,7 +153,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
 
     assert.deepEqual(assignmentPathsReceivedBy(environment.core), [membershipPath(`cls:${fourthYearClassId}`, personId)]);
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
       [deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT)],
     );
   });
@@ -174,7 +174,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
     });
 
     assert.deepEqual(
-      environment.core.bodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
+      environment.core.acceptedBodiesPutTo(membershipPath(`cls:${fourthYearClassId}`, personId)),
       [deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT)],
     );
   });
@@ -198,10 +198,10 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`svc:${firstServiceId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`svc:${firstServiceId}`, personId)), [
       deletedMembershipOf(`svc:${firstServiceId}`, personId, CHANGED_UPDATED_AT),
     ]);
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`svc:${secondServiceId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`svc:${secondServiceId}`, personId)), [
       membershipOf(`svc:${secondServiceId}`, personId, CHANGED_UPDATED_AT),
     ]);
   });
@@ -228,10 +228,10 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`grp:${firstGroupId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`grp:${firstGroupId}`, personId)), [
       deletedMembershipOf(`grp:${firstGroupId}`, personId, CHANGED_UPDATED_AT),
     ]);
-    assert.deepEqual(environment.core.bodiesPutTo(membershipPath(`grp:${secondGroupId}`, personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(membershipPath(`grp:${secondGroupId}`, personId)), [
       membershipOf(`grp:${secondGroupId}`, personId, CHANGED_UPDATED_AT),
     ]);
   });
@@ -264,9 +264,8 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
     const retriedStatus = await postToSyncToKhenEtfi(studyYearChange);
 
     assert.deepEqual([failedStatus, retriedStatus], [503, 200]);
-    assert.deepEqual(environment.core.bodiesPutTo(lostMembershipPath), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(lostMembershipPath), [
       membershipOf(`cls:${fourthYearClassId}`, personId, ADDED_UPDATED_AT),
-      deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT),
       deletedMembershipOf(`cls:${fourthYearClassId}`, personId, CHANGED_UPDATED_AT),
     ]);
   });

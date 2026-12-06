@@ -81,7 +81,7 @@ describe("syncToKhenEtfi for users", () => {
     });
 
     assert.equal(status, 200);
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(authId)), [
       { person_ref: personId, state: "approved", updated_at: INSERTED_UPDATED_AT },
     ]);
   });
@@ -103,7 +103,7 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(authId)), [
       { person_ref: personId, state: "pending", updated_at: INSERTED_UPDATED_AT },
       { person_ref: personId, state: "approved", updated_at: CHANGED_UPDATED_AT },
     ]);
@@ -120,7 +120,7 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(authId)), [
       { person_ref: personId, state: "pending", updated_at: CHANGED_UPDATED_AT },
     ]);
   });
@@ -140,7 +140,7 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(authId)), [
       { person_ref: personId, state: "pending", updated_at: CHANGED_UPDATED_AT },
     ]);
   });
@@ -163,7 +163,7 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId))[1], {
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(authId))[1], {
       person_ref: personId,
       state: "disabled",
       updated_at: CHANGED_UPDATED_AT,
@@ -247,7 +247,7 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(authId)), [
       { person_ref: personId, state: "approved", updated_at: INSERTED_UPDATED_AT },
       { person_ref: personId, state: "disabled", updated_at: CHANGED_UPDATED_AT },
     ]);
@@ -274,10 +274,10 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(oldAuthId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(oldAuthId)), [
       { person_ref: personId, state: "disabled", updated_at: CHANGED_UPDATED_AT },
     ]);
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(newAuthId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(newAuthId)), [
       { person_ref: personId, state: "approved", updated_at: CHANGED_UPDATED_AT },
     ]);
   });
@@ -300,7 +300,7 @@ describe("syncToKhenEtfi for users", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(userPath(authId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(authId)), [
       { person_ref: personId, state: "approved", updated_at: INSERTED_UPDATED_AT },
       { person_ref: personId, state: "disabled", updated_at: CHANGED_UPDATED_AT },
     ]);

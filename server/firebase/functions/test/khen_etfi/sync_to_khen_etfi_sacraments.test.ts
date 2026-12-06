@@ -36,7 +36,7 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
 
   beforeEach(() => {
     environment.core.received.length = 0;
-    environment.core.answerWith({ status: 200, body: { added: 1, waiting: false } });
+    environment.core.answerWith(null);
   });
 
   async function recordAndPostInsert(
@@ -62,7 +62,7 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
     const { status } = await recordAndPostInsert("history.confession_history", personId, "2026-11-20");
 
     assert.equal(status, 200);
-    assert.deepEqual(environment.core.bodiesPutTo(sacramentsPath(personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(sacramentsPath(personId)), [
       { sacraments: [{ kind: "confession", date: "2026-11-20" }] },
     ]);
   });
@@ -72,7 +72,7 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
 
     await recordAndPostInsert("history.kodas_history", personId, "2026-11-22");
 
-    assert.deepEqual(environment.core.bodiesPutTo(sacramentsPath(personId)), [
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(sacramentsPath(personId)), [
       { sacraments: [{ kind: "communion", date: "2026-11-22" }] },
     ]);
   });

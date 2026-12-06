@@ -83,7 +83,7 @@ describe("syncToKhenEtfi for servant assignments", () => {
 
     assert.equal(await postInsertOf(permissionId), 200);
 
-    assert.deepEqual(environment.core.bodiesPutTo(assignmentPath(permissionId)), [{
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(assignmentPath(permissionId)), [{
       kind: "servant",
       person_ref: personId,
       cohort_ref: `svc:${serviceId}`,
@@ -100,7 +100,7 @@ describe("syncToKhenEtfi for servant assignments", () => {
 
     await postInsertOf(permissionId);
 
-    assert.deepEqual(environment.core.bodiesPutTo(assignmentPath(permissionId)), [{
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(assignmentPath(permissionId)), [{
       kind: "servant",
       person_ref: personId,
       cohort_ref: `grp:${groupId}`,
@@ -140,7 +140,7 @@ describe("syncToKhenEtfi for servant assignments", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(assignmentPath(permissionId))[1], {
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(assignmentPath(permissionId))[1], {
       kind: "servant",
       person_ref: personId,
       cohort_ref: `svc:${serviceId}`,
@@ -166,7 +166,7 @@ describe("syncToKhenEtfi for servant assignments", () => {
       createdAt: CHANGED_AT,
     });
 
-    assert.deepEqual(environment.core.bodiesPutTo(assignmentPath(permissionId))[1], {
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(assignmentPath(permissionId))[1], {
       kind: "servant",
       person_ref: personId,
       cohort_ref: `svc:${serviceId}`,
@@ -193,7 +193,7 @@ describe("syncToKhenEtfi for servant assignments", () => {
       createdAt: CHANGED_AT,
     });
 
-    const [sent, deleted] = environment.core.bodiesPutTo(assignmentPath(permissionId));
+    const [sent, deleted] = environment.core.acceptedBodiesPutTo(assignmentPath(permissionId));
     assert.deepEqual(deleted, { ...(sent as object), deleted: true, updated_at: CHANGED_UPDATED_AT });
   });
 
@@ -224,7 +224,7 @@ describe("syncToKhenEtfi for servant assignments", () => {
       createdAt: CHANGED_AT,
     });
 
-    const bodies = environment.core.bodiesPutTo(assignmentPath(permissionId)) as {
+    const bodies = environment.core.acceptedBodiesPutTo(assignmentPath(permissionId)) as {
       person_ref: string;
       deleted?: boolean;
       updated_at: string;

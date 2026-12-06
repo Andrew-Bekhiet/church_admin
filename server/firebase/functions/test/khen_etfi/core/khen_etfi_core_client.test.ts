@@ -149,12 +149,13 @@ describe("KhenEtfiCoreClient", () => {
 
     it("logs and does not throw when the Core refuses the dates", async () => {
       const logged = mock.method(console, "error", () => undefined);
-      core.answerWith({ status: 422, body: { details: { fields: ["date"] } } });
 
-      await assert.doesNotReject(client.putSacraments(PERSON_REF, sacraments));
+      await assert.doesNotReject(
+        client.putSacraments(PERSON_REF, [{ kind: "confession", date: "20/11/2026" }]),
+      );
 
       const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
-      for (const loggedDetail of ["422", "people/sacraments", PERSON_REF, "date"]) {
+      for (const loggedDetail of ["422", "people/sacraments", PERSON_REF, "sacraments.0.date"]) {
         assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
       }
       assert.doesNotMatch(logText, new RegExp(INTEGRATION_KEY));
