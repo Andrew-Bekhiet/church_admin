@@ -48,6 +48,9 @@ The study years a servant's scope covers in a service. A servant serves either t
 **Super admin**:
 A servant who holds read-all, write-all or manage-servants. It is derived from those permissions and never granted directly.
 
+**Church-wide grant**:
+Read-all, write-all or manage-servants: a permission that covers the whole church rather than a scope. Write-all counts only with read-all, and manage-servants only with both. In Khen Etfi, all three make the servant the priest; read-all lets him view every service and group, and write-all with it lets him set the rule there.
+
 **Access**:
 Everything that decides which records the server shows a servant: who they are, their permissions and their scope.
 
