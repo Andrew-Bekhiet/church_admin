@@ -30,7 +30,7 @@ describe("syncToKhenEtfi", () => {
 
   beforeEach(async () => {
     environment.core.received.length = 0;
-    environment.core.answerWith({ status: 200, body: { applied: true } });
+    environment.core.answerWith(null);
     const personId = await seedPerson({ familyId: await seedFamily() });
     personInsertEvent = hasuraEventOf({
       qualifiedTable: "public.persons",
@@ -94,6 +94,10 @@ describe("syncToKhenEtfi", () => {
       (retriedBody as { updated_at: string }).updated_at,
       "2026-11-21T09:00:00.123Z",
     );
+    assert.deepEqual(
+      environment.core.received.map((request) => (request.answer.body as { applied: boolean }).applied),
+      [true, false],
+    );
   });
 
   it("answers 503 so Hasura retries when the Core fails", async () => {
@@ -126,7 +130,14 @@ describe("syncToKhenEtfi", () => {
     mock.method(console, "error", () => undefined);
     environment.core.answerWith({
       status: 422,
-      body: { error: "validation_failed", details: { fields: ["name"] } },
+      body: {
+        error: {
+          code: "validation_failed",
+          message: "A field is invalid",
+          details: { fields: [{ field: "name", problems: ["name is required"] }] },
+        },
+        request_id: "req_1",
+      },
     });
 
     assert.equal(await postToSyncToKhenEtfi(personInsertEvent), 200);

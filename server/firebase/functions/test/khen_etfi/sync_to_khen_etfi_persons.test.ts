@@ -90,7 +90,7 @@ describe("syncToKhenEtfi for public.persons", () => {
     assert.deepEqual(environment.core.received.map((request) => request.path), [
       personPath(childId),
     ]);
-    assert.deepEqual(environment.core.bodiesPutTo(personPath(childId)), [{
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(personPath(childId)), [{
       name: "مينا عادل فهيم",
       gender: "male",
       birth_date: "2015-03-14",
@@ -117,7 +117,7 @@ describe("syncToKhenEtfi for public.persons", () => {
       CHANGED_AT,
     );
 
-    const deletion = environment.core.bodiesPutTo(personPath(childId))[1];
+    const deletion = environment.core.acceptedBodiesPutTo(personPath(childId))[1];
     assert.deepEqual(
       [
         (deletion as { deleted?: boolean }).deleted,
@@ -135,7 +135,7 @@ describe("syncToKhenEtfi for public.persons", () => {
 
     await postPersonsEvent("DELETE", { oldRow: childRow }, CHANGED_AT);
 
-    assert.deepEqual(environment.core.bodiesPutTo(personPath(childId))[1], {
+    assert.deepEqual(environment.core.acceptedBodiesPutTo(personPath(childId))[1], {
       name: "مينا عادل فهيم",
       gender: "male",
       birth_date: "2015-03-14",
@@ -155,12 +155,12 @@ describe("syncToKhenEtfi for public.persons", () => {
     await postPersonsEvent("DELETE", { oldRow: fatherRow }, CHANGED_AT);
 
     assert.equal(
-      (environment.core.bodiesPutTo(personPath(fatherId))[0] as { deleted?: boolean })
+      (environment.core.acceptedBodiesPutTo(personPath(fatherId))[0] as { deleted?: boolean })
         .deleted,
       true,
     );
     assert.deepEqual(
-      (environment.core.bodiesPutTo(personPath(childId))[0] as { phones: unknown })
+      (environment.core.acceptedBodiesPutTo(personPath(childId))[0] as { phones: unknown })
         .phones,
       { self: [CHILD_PHONE], father: [], mother: [MOTHER_PHONE] },
     );
@@ -181,12 +181,12 @@ describe("syncToKhenEtfi for public.persons", () => {
     );
 
     assert.equal(
-      (environment.core.bodiesPutTo(personPath(fatherId))[0] as { family_ref: unknown })
+      (environment.core.acceptedBodiesPutTo(personPath(fatherId))[0] as { family_ref: unknown })
         .family_ref,
       otherFamilyId,
     );
     assert.deepEqual(
-      (environment.core.bodiesPutTo(personPath(childId))[0] as { phones: unknown })
+      (environment.core.acceptedBodiesPutTo(personPath(childId))[0] as { phones: unknown })
         .phones,
       { self: [CHILD_PHONE], father: [], mother: [MOTHER_PHONE] },
     );
@@ -204,7 +204,7 @@ describe("syncToKhenEtfi for public.persons", () => {
     );
 
     assert.deepEqual(
-      (environment.core.bodiesPutTo(personPath(childId))[0] as { phones: unknown })
+      (environment.core.acceptedBodiesPutTo(personPath(childId))[0] as { phones: unknown })
         .phones,
       { self: [CHILD_PHONE], father: [], mother: [MOTHER_PHONE] },
     );

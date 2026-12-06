@@ -25,7 +25,7 @@ function phonesPutTo(
   environment: KhenEtfiTestEnvironment,
   personId: string,
 ): unknown[] {
-  return environment.core.bodiesPutTo(personPath(personId))
+  return environment.core.acceptedBodiesPutTo(personPath(personId))
     .map((body) => (body as { phones: unknown }).phones);
 }
 

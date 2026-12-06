@@ -29,7 +29,7 @@ describe("KhenEtfiCoreClient", () => {
 
   afterEach(() => {
     core.received.length = 0;
-    core.answerWith({ status: 200, body: { applied: true } });
+    core.answerWith(null);
     mock.restoreAll();
   });
 
@@ -55,7 +55,11 @@ describe("KhenEtfiCoreClient", () => {
   });
 
   it("keeps the colons of a cohort ref in the path", async () => {
-    await client.putRecord("cohorts", "svc:6f1c2a4e", {});
+    await client.putRecord("cohorts", "svc:6f1c2a4e", {
+      name: "خدمة ابتدائي",
+      kind: "service",
+      updated_at: "2026-11-21T09:00:00.000Z",
+    });
 
     assert.deepEqual(core.received.map((request) => request.path), [
       "/v1/integration/cohorts/svc:6f1c2a4e",
@@ -67,18 +71,18 @@ describe("KhenEtfiCoreClient", () => {
     assert.deepEqual(core.received, []);
   });
 
-  for (const status of [401, 404, 422]) {
+  for (const [status, code] of [[401, "unauthenticated"], [404, "not_found"]] as const) {
     it(`logs and does not retry when the Core answers ${status}`, async () => {
       const logged = mock.method(console, "error", () => undefined);
       core.answerWith({
         status,
-        body: { error: "validation_failed", details: { fields: ["phones"] } },
+        body: { error: { code, message: code, details: {} }, request_id: "req_1" },
       });
 
       await assert.doesNotReject(client.putRecord("people", PERSON_REF, person));
 
       const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
-      for (const loggedDetail of [String(status), "people", PERSON_REF, "phones"]) {
+      for (const loggedDetail of [String(status), "people", PERSON_REF]) {
         assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
       }
       assert.doesNotMatch(logText, new RegExp(`${INTEGRATION_KEY}|\\${PHONE}`));
