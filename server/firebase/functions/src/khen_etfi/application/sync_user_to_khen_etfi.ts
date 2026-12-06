@@ -6,6 +6,7 @@ import { isValidKhenEtfiRef, userRef } from "../domain/khen_etfi_ref";
 import { currentKhenEtfiUserPayload } from "../domain/khen_etfi_user";
 import { usersDataSourceRow } from "../domain/khen_etfi_user_source_rows";
 import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
+import { syncAssignmentsOfUserToKhenEtfi } from "./sync_assignments_of_user_to_khen_etfi";
 
 export async function syncUserToKhenEtfi({
   authId,
@@ -48,17 +49,22 @@ export async function syncUserOfAccountWithUid({
   if (authId !== null) await syncUserToKhenEtfi({ authId, eventTime, core });
 }
 
-export async function syncUsersOfUsersDataEvent(
+export async function syncUsersAndAssignmentsOfUsersDataEvent(
   event: HasuraTableEvent,
   core: KhenEtfiCoreClient,
 ): Promise<void> {
+  const usersDataRows = oldAndNewRowsOf(event).map((row) => usersDataSourceRow.parse(row));
   const authIds = new Set(
-    oldAndNewRowsOf(event)
-      .map((row) => usersDataSourceRow.parse(row).auth_id)
-      .filter((authId) => authId !== null),
+    usersDataRows.map((row) => row.auth_id).filter((authId) => authId !== null),
   );
+  const uids = new Set(usersDataRows.map((row) => row.uid));
+  const { eventTime } = event;
 
   for (const authId of authIds) {
-    await syncUserToKhenEtfi({ authId, eventTime: event.eventTime, core });
+    await syncUserToKhenEtfi({ authId, eventTime, core });
+  }
+
+  for (const uid of uids) {
+    await syncAssignmentsOfUserToKhenEtfi({ uid, eventTime, core });
   }
 }

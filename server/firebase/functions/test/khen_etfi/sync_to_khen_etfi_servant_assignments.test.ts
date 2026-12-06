@@ -295,6 +295,57 @@ describe("syncToKhenEtfi for servant assignments", () => {
     );
   });
 
+  it("deletes every assignment of a servant whose account becomes an automated one", async () => {
+    const { uid } = await seedServant();
+    const permissionId = await seedServantAssignment(uid, {
+      serviceId: await seedServiceForYears(4, 6),
+    });
+    for (const grant of ["readAllData", "writeAllData", "manageAllUsers"]) {
+      await grantPermission(uid, grant);
+    }
+    await post({
+      qualifiedTable: "auth.users_permissions",
+      op: "INSERT",
+      newRow: { uid, permission: "manageAllUsers" },
+      createdAt: ASSIGNED_AT,
+    });
+    const botType = `bot_${uid.replace(/-/g, "_")}`;
+
+    await runSql(
+      `insert into auth.user_types (name) values ('${botType}');
+       update auth.users_data
+       set user_type = '${botType}', auth_id = 'non-human:${botType}'
+       where uid = '${uid}';`,
+    );
+    await postToSyncToKhenEtfi(await latestHasuraEventRecordedFor({
+      qualifiedTable: "auth.users_data",
+      op: "UPDATE",
+      rowId: uid,
+      rowIdColumn: "uid",
+      createdAt: CHANGED_AT,
+    }));
+
+    const historyOf = (path: string) => (
+      environment.core.acceptedBodiesPutTo(path) as { deleted?: boolean; updated_at: string }[]
+    ).map(({ deleted, updated_at }) => ({ deleted, updated_at }));
+    assert.deepEqual(
+      {
+        servant: historyOf(assignmentPath(permissionId)),
+        priest: historyOf(`/v1/integration/assignments/p:${uid}`),
+      },
+      {
+        servant: [
+          { deleted: undefined, updated_at: ASSIGNED_UPDATED_AT },
+          { deleted: true, updated_at: CHANGED_UPDATED_AT },
+        ],
+        priest: [
+          { deleted: undefined, updated_at: ASSIGNED_UPDATED_AT },
+          { deleted: true, updated_at: CHANGED_UPDATED_AT },
+        ],
+      },
+    );
+  });
+
   it("records no event for the Core when only a servant's export or attendance rights change", async () => {
     const { uid } = await seedServant();
     const permissionId = await seedServantAssignment(uid, {

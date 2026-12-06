@@ -17,7 +17,10 @@ export const PERMISSIONS_DECIDING_ASSIGNMENTS: readonly string[] = [
   ...CHURCH_WIDE_PERMISSIONS,
 ];
 
-export const usersDataSourceRow = z.object({ auth_id: z.string().nullable() });
+export const usersDataSourceRow = z.object({
+  uid: z.string(),
+  auth_id: z.string().nullable(),
+});
 
 export const usersPermissionSourceRow = z.object({
   uid: z.string(),

@@ -22,7 +22,7 @@ import {
 import { syncPersonsAffectedByContactsEvent } from "./sync_persons_affected_by_contacts_event";
 import { syncPersonsAffectedByPersonsEvent } from "./sync_persons_affected_by_persons_event";
 import { syncUserAndAssignmentsOfPermissionsEvent } from "./sync_user_and_assignments_of_permissions_event";
-import { syncUsersOfUsersDataEvent } from "./sync_user_to_khen_etfi";
+import { syncUsersAndAssignmentsOfUsersDataEvent } from "./sync_user_to_khen_etfi";
 import { syncServantAssignmentOfUsersAdminOnEvent } from "./sync_servant_assignment_to_khen_etfi";
 import { syncUsersAndAssignmentsRelinkedByPersonsEvent } from "./sync_users_and_assignments_relinked_by_persons_event";
 
@@ -52,7 +52,7 @@ export const khenEtfiSyncHandlersBySourceTable: ReadonlyMap<
   ],
   ["public.persons_services", [syncServiceAndClassMembershipsOfPersonsServicesEvent]],
   ["public.persons_groups", [syncMembershipsOfPersonsGroupsEvent]],
-  ["auth.users_data", [syncUsersOfUsersDataEvent]],
+  ["auth.users_data", [syncUsersAndAssignmentsOfUsersDataEvent]],
   ["auth.users_permissions", [syncUserAndAssignmentsOfPermissionsEvent]],
   ["auth.users_admin_on", [syncServantAssignmentOfUsersAdminOnEvent]],
   ["history.confession_history", [sendNewConfessionDateOfEvent]],
