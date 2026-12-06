@@ -43,22 +43,24 @@ describe("currentServantAssignmentPayload", () => {
     assert.deepEqual(payload?.scope, { gender: "female", study_year: 5 });
   });
 
-  it("sends a row limited to a baby class, KG or year zero as our study year order", () => {
+  it("sends nothing for a servant limited to a baby class, KG, year zero or a year past the Core's last", () => {
     assert.deepEqual(
-      [-4, -1, 0].map((serviceStudyYear) =>
-        currentServantAssignmentPayload(serviceAssignment({ serviceStudyYear }), null)
-          ?.scope.study_year),
-      [-4, -1, 0],
+      [-4, -1, 0, 19].map((serviceStudyYear) =>
+        currentServantAssignmentPayload(serviceAssignment({ serviceStudyYear }), null)),
+      [null, null, null, null],
     );
   });
 
-  it("sends no study year for a row limited to a year the Core does not know", () => {
-    const payload = currentServantAssignmentPayload(
-      serviceAssignment({ serviceStudyYear: 19 }),
+  it("deletes a servant sent before once he is limited to a year the Core cannot hold", () => {
+    const sentBefore = currentServantAssignmentPayload(
+      serviceAssignment({ serviceStudyYear: 5 }),
       null,
     );
 
-    assert.equal(payload?.scope.study_year, null);
+    assert.deepEqual(
+      currentServantAssignmentPayload(serviceAssignment({ serviceStudyYear: 19 }), sentBefore),
+      { ...sentBefore, deleted: true },
+    );
   });
 
   it("adds set_rule for a servant who may edit, and follow_servants for one who manages users", () => {

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { KhenEtfiCohortId, cohortRefOf } from "./khen_etfi_membership";
 import { KhenEtfiGender, khenEtfiGenderOf } from "./khen_etfi_person";
 import { personRef } from "./khen_etfi_ref";
-import { khenEtfiStudyYearOf } from "./khen_etfi_study_year";
+import { canCoreHoldScopeStudyYear } from "./khen_etfi_study_year";
 
 export type KhenEtfiServantPermission = "view" | "set_rule" | "follow_servants";
 
@@ -39,7 +39,11 @@ export function currentServantAssignmentPayload(
   assignment: ServantAssignmentRecord | null,
   sentBefore: unknown | null,
 ): KhenEtfiServantAssignmentPayload | null {
-  if (assignment?.servantPersonId && assignment.cohort) {
+  if (
+    assignment?.servantPersonId &&
+    assignment.cohort &&
+    !hasScopeStudyYearTheCoreCannotHold(assignment)
+  ) {
     return {
       kind: "servant",
       person_ref: personRef(assignment.servantPersonId),
@@ -47,7 +51,7 @@ export function currentServantAssignmentPayload(
       scope: assignment.cohort.kind === "service"
         ? {
           gender: khenEtfiGenderOf(assignment.serviceGender),
-          study_year: khenEtfiStudyYearOf(assignment.serviceStudyYear),
+          study_year: assignment.serviceStudyYear,
         }
         : { gender: null, study_year: null },
       permissions: permissionsOf(assignment),
@@ -57,6 +61,12 @@ export function currentServantAssignmentPayload(
   if (sentBefore === null) return null;
 
   return { ...servantAssignmentSentBefore.parse(sentBefore), deleted: true };
+}
+
+export function hasScopeStudyYearTheCoreCannotHold(
+  { cohort, serviceStudyYear }: ServantAssignmentRecord,
+): boolean {
+  return cohort?.kind === "service" && !canCoreHoldScopeStudyYear(serviceStudyYear);
 }
 
 function permissionsOf(
