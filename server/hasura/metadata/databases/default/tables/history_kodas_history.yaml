@@ -123,6 +123,11 @@ event_triggers:
       enable_manual: true
       insert:
         columns: '*'
+        payload:
+          - id
+          - person_id
+          - day_id
+          - recorded_by
     retry_conf:
       interval_sec: 60
       num_retries: 10

@@ -177,11 +177,25 @@ event_triggers:
     definition:
       delete:
         columns: '*'
+        payload:
+          - uid
+          - auth_id
+          - user_type
       enable_manual: true
       insert:
         columns: '*'
+        payload:
+          - uid
+          - auth_id
+          - user_type
       update:
-        columns: '*'
+        columns:
+          - auth_id
+          - user_type
+        payload:
+          - uid
+          - auth_id
+          - user_type
     retry_conf:
       interval_sec: 60
       num_retries: 10

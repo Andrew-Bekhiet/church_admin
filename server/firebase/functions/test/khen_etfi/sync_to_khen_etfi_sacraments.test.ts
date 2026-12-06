@@ -10,6 +10,7 @@ import {
 import {
   KhenEtfiTestEnvironment,
   hasuraEventOf,
+  latestHasuraEventRecordedFor,
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
@@ -46,14 +47,14 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
   ) {
     const rowId = await recordSacramentDay(qualifiedTable, personId, day, recordedBy);
     const row = await rowWhere(qualifiedTable, `id = '${rowId}'`);
-    const insertEvent = hasuraEventOf({
+    const insertEvent = await latestHasuraEventRecordedFor({
       qualifiedTable,
       op: "INSERT",
-      newRow: row,
+      rowId,
       createdAt: RECORDED_AT,
     });
 
-    return { row, insertEvent, status: await postToSyncToKhenEtfi(insertEvent) };
+    return { row, status: await postToSyncToKhenEtfi(insertEvent) };
   }
 
   it("sends a recorded confession date to the person's sacraments", async () => {

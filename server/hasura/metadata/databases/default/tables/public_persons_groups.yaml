@@ -130,11 +130,25 @@ event_triggers:
     definition:
       delete:
         columns: '*'
+        payload:
+          - rel_id
+          - person_id
+          - group_id
       enable_manual: true
       insert:
         columns: '*'
+        payload:
+          - rel_id
+          - person_id
+          - group_id
       update:
-        columns: '*'
+        columns:
+          - person_id
+          - group_id
+        payload:
+          - rel_id
+          - person_id
+          - group_id
     retry_conf:
       interval_sec: 60
       num_retries: 10

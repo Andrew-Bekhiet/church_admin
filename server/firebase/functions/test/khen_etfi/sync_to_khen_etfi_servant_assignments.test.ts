@@ -22,6 +22,8 @@ import {
   HasuraEventFixture,
   KhenEtfiTestEnvironment,
   hasuraEventOf,
+  hasuraEventsRecordedFor,
+  latestHasuraEventRecordedFor,
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
@@ -67,12 +69,13 @@ describe("syncToKhenEtfi for servant assignments", () => {
   }
 
   async function postInsertOf(permissionId: string): Promise<number> {
-    return post({
+    return postToSyncToKhenEtfi(await latestHasuraEventRecordedFor({
       qualifiedTable: "auth.users_admin_on",
       op: "INSERT",
-      newRow: await adminOnRowOf(permissionId),
+      rowId: permissionId,
+      rowIdColumn: "permission_id",
       createdAt: ASSIGNED_AT,
-    });
+    }));
   }
 
   it("sends a service servant limited to his gender and year who may edit and manage servants", async () => {
@@ -289,6 +292,29 @@ describe("syncToKhenEtfi for servant assignments", () => {
         { deleted: undefined, updated_at: ASSIGNED_UPDATED_AT },
         { deleted: true, updated_at: CHANGED_UPDATED_AT },
       ],
+    );
+  });
+
+  it("records no event for the Core when only a servant's export or attendance rights change", async () => {
+    const { uid } = await seedServant();
+    const permissionId = await seedServantAssignment(uid, {
+      serviceId: await seedServiceForYears(4, 6),
+    });
+
+    await runSql(
+      `update auth.users_admin_on
+       set service_allow_export = true, service_allow_record_attendance = true
+       where permission_id = '${permissionId}';`,
+    );
+
+    assert.deepEqual(
+      await hasuraEventsRecordedFor({
+        qualifiedTable: "auth.users_admin_on",
+        op: "UPDATE",
+        rowId: permissionId,
+        rowIdColumn: "permission_id",
+      }),
+      [],
     );
   });
 });

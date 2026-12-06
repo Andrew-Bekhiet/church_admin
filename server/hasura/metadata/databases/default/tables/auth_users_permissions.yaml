@@ -89,11 +89,22 @@ event_triggers:
     definition:
       delete:
         columns: '*'
+        payload:
+          - uid
+          - permission
       enable_manual: true
       insert:
         columns: '*'
+        payload:
+          - uid
+          - permission
       update:
-        columns: '*'
+        columns:
+          - uid
+          - permission
+        payload:
+          - uid
+          - permission
     retry_conf:
       interval_sec: 60
       num_retries: 10

@@ -19,6 +19,8 @@ import {
   HasuraEventFixture,
   KhenEtfiTestEnvironment,
   hasuraEventOf,
+  hasuraEventsRecordedFor,
+  latestHasuraEventRecordedFor,
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
@@ -266,13 +268,13 @@ describe("syncToKhenEtfi for users", () => {
     const newAuthId = `auth-${randomUUID()}`;
 
     await runSql(`update auth.users_data set auth_id = '${newAuthId}' where uid = '${uid}';`);
-    await post({
+    await postToSyncToKhenEtfi(await latestHasuraEventRecordedFor({
       qualifiedTable: "auth.users_data",
       op: "UPDATE",
-      oldRow: rowBefore,
-      newRow: await usersDataRowOf(uid),
+      rowId: uid,
+      rowIdColumn: "uid",
       createdAt: CHANGED_AT,
-    });
+    }));
 
     assert.deepEqual(environment.core.acceptedBodiesPutTo(userPath(oldAuthId)), [
       { person_ref: personId, state: "disabled", updated_at: CHANGED_UPDATED_AT },
@@ -320,5 +322,39 @@ describe("syncToKhenEtfi for users", () => {
 
     assert.equal(status, 200);
     assert.deepEqual(userPaths(), []);
+  });
+
+  it("records no event for the Core when only a user's name or photo changes", async () => {
+    const { uid } = await seedUserAccount({ approved: true });
+
+    await runSql(
+      `update auth.users_data set name = 'مينا ${uid}', photo_updated_at = now() where uid = '${uid}';`,
+    );
+
+    assert.deepEqual(
+      await hasuraEventsRecordedFor({
+        qualifiedTable: "auth.users_data",
+        op: "UPDATE",
+        rowId: uid,
+        rowIdColumn: "uid",
+      }),
+      [],
+    );
+  });
+
+  it("keeps a user's name and email out of the event Hasura records", async () => {
+    const { uid } = await seedUserAccount({ approved: true });
+
+    await runSql(
+      `update auth.users_data set name = 'مينا ${uid}', auth_id = 'auth-${randomUUID()}' where uid = '${uid}';`,
+    );
+
+    const [{ event }] = await hasuraEventsRecordedFor({
+      qualifiedTable: "auth.users_data",
+      op: "UPDATE",
+      rowId: uid,
+      rowIdColumn: "uid",
+    });
+    assert.doesNotMatch(JSON.stringify(event.data), new RegExp(`مينا|${uid}@test.local`));
   });
 });
