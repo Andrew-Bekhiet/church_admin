@@ -19,10 +19,33 @@ export function pushRecordedWithTheEvent(
   };
 }
 
+export async function unsentKhenEtfiPushOf(id: string): Promise<KhenEtfiPush | null> {
+  const data = dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        query unsentKhenEtfiPush($id: String!) {
+          integrationKhenEtfiPushes(where: { id: { _eq: $id }, sentAt: { _isNull: true } }) {
+            recipients
+            title
+            body
+            code
+            params
+          }
+        }
+      `,
+      variables: { id },
+      operationName: "unsentKhenEtfiPush",
+    }),
+  );
+  const [unsent] = data["integrationKhenEtfiPushes"];
+
+  return unsent === undefined ? null : pushRequested.parse(unsent);
+}
+
 export async function claimKhenEtfiPushUnlessSent(
   id: string,
   sentAt: DateTime,
-): Promise<KhenEtfiPush | null> {
+): Promise<boolean> {
   const data = dataOrThrow(
     await makeGraphqlRequest({
       query: `
@@ -31,13 +54,7 @@ export async function claimKhenEtfiPushUnlessSent(
             where: { id: { _eq: $id }, sentAt: { _isNull: true } }
             _set: { sentAt: $sentAt }
           ) {
-            returning {
-              recipients
-              title
-              body
-              code
-              params
-            }
+            affectedRows
           }
         }
       `,
@@ -45,9 +62,8 @@ export async function claimKhenEtfiPushUnlessSent(
       operationName: "claimKhenEtfiPush",
     }),
   );
-  const [claimed] = data["updateIntegrationKhenEtfiPushes"].returning;
 
-  return claimed === undefined ? null : pushRequested.parse(claimed);
+  return data["updateIntegrationKhenEtfiPushes"].affectedRows > 0;
 }
 
 export async function releaseKhenEtfiPushClaim(id: string): Promise<void> {
