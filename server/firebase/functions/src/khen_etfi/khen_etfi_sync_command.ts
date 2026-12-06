@@ -1,6 +1,6 @@
 import { DateTime } from "luxon";
 import { errorMessageOf } from "../error_message_of";
-import { reconcileRunDifferencesOf } from "./application/reconcile_khen_etfi_kind";
+import { differencesLeftAfterResendIn, reconcileRunDifferencesOf } from "./application/reconcile_khen_etfi_kind";
 import { KhenEtfiOutcomeTally } from "./application/refresh_khen_etfi_records";
 import {
   KhenEtfiCountsSideBySide,
@@ -105,8 +105,8 @@ async function reconcileAndPrintReport(core: KhenEtfiCoreClient): Promise<number
 
   console.log(`Deleted ${deletedCoreEventCount} Khen Etfi messages received over 30 days ago.`);
   for (const kind of KHEN_ETFI_SYNC_KINDS) {
-    const { refreshed, firstCheck, resent, secondCheck } = kinds[kind];
-    const left = secondCheck.missing.length + secondCheck.stale.length + secondCheck.extra.length;
+    const { refreshed, firstCheck, resent } = kinds[kind];
+    const left = differencesLeftAfterResendIn(kinds[kind]);
 
     differencesLeft ||= left > 0;
     console.log(

@@ -8,7 +8,11 @@ import {
 import {
   reconcileKhenEtfiKind,
 } from "../../src/khen_etfi/application/reconcile_khen_etfi_kind";
-import { runNightlyKhenEtfiReconciliation } from "../../src/khen_etfi/application/run_nightly_khen_etfi_reconciliation";
+import {
+  runNightlyKhenEtfiHousekeeping,
+  runNightlyKhenEtfiReconciliation,
+  runNightlyKhenEtfiReconciliationOf,
+} from "../../src/khen_etfi/application/run_nightly_khen_etfi_reconciliation";
 import { syncPersonToKhenEtfi } from "../../src/khen_etfi/application/sync_person_to_khen_etfi";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import {
@@ -51,6 +55,7 @@ const CHANGED_AT = instant("2026-12-01T12:00:00.000Z");
 const NIGHT_AT = instant("2026-12-02T01:00:00.000Z");
 const NEXT_NIGHT_AT = instant("2026-12-03T01:00:00.000Z");
 const NO_DIFFERENCES = { missing: [], stale: [], extra: [] };
+const TIMEOUT_SECONDS = 1800;
 
 function isSacramentsPath(path: string): boolean {
   return path.endsWith("/sacraments");
@@ -128,10 +133,11 @@ describe("runNightlyKhenEtfiReconciliation on a quiet night after a first sync",
   });
 });
 
-describe("runNightlyKhenEtfiReconciliation after changes", () => {
+describe("the nightly Khen Etfi reconciliation after changes", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
   let church: SeededChurch;
+  const tonight = (eventTime: typeof NIGHT_AT) => ({ eventTime, core: client, timeoutSeconds: TIMEOUT_SECONDS });
 
   before(async () => {
     ({ core, client, church } = await startCoreWithAFirstSyncedChurch());
@@ -154,7 +160,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
       .find(({ method, path }) => method === "PUT" && path === personPath(personId))?.body;
     core.received.length = 0;
 
-    const { kinds: { person } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    const person = await runNightlyKhenEtfiReconciliationOf("person", tonight(NIGHT_AT));
 
     assert.deepEqual(person.firstCheck.missing, [personId]);
     assert.deepEqual(core.acceptedBodiesPutTo(personPath(personId)), [lostPut]);
@@ -171,7 +177,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     core.answerPathWith(personPath(personId), null);
     core.received.length = 0;
 
-    const { kinds: { person } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    const person = await runNightlyKhenEtfiReconciliationOf("person", tonight(NIGHT_AT));
 
     assert.deepEqual(person.firstCheck.stale, [personId]);
     assert.deepEqual(
@@ -185,25 +191,34 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     assert.deepEqual(person.secondCheck, NO_DIFFERENCES);
   });
 
-  it("logs the refs the Core holds that Church Admin never sent", async (t) => {
-    const strayRef = `stray-${church.memberId}`;
-    await client.putRecord("people", strayRef, { name: "x", updated_at: "2026-11-01T00:00:00.000Z" });
-    t.after(() => client.putRecord("people", strayRef, { deleted: true, updated_at: "2026-11-02T00:00:00.000Z" }));
+  it("fails a kind's night at error level while the Core keeps refs never sent, logging 50 of them", async (t) => {
+    const strayRefs = Array.from({ length: 51 }, (_, index) => `stray-${index}-${church.memberId}`);
+    for (const ref of strayRefs) {
+      await client.putRecord("people", ref, { name: "x", updated_at: "2026-11-01T00:00:00.000Z" });
+    }
+    t.after(async () => {
+      for (const ref of strayRefs) {
+        await client.putRecord("people", ref, { deleted: true, updated_at: "2026-11-02T00:00:00.000Z" });
+      }
+    });
     core.received.length = 0;
     const warnings = mock.method(console, "warn", () => undefined);
+    const errors = mock.method(console, "error", () => undefined);
 
-    const { kinds: { person } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await assert.rejects(runNightlyKhenEtfiReconciliationOf("person", tonight(NIGHT_AT)), /person/);
 
-    assert.deepEqual(person.firstCheck.extra, [strayRef]);
-    assert.deepEqual(person.secondCheck.extra, [strayRef]);
-    assert.match(JSON.stringify(warnings.mock.calls.map((call) => call.arguments)), new RegExp(strayRef));
-    assert.ok(!core.putPaths().includes(personPath(strayRef)));
+    const loggedText = (logged: typeof warnings) => JSON.stringify(logged.mock.calls.map((call) => call.arguments));
+    for (const logText of [loggedText(warnings), loggedText(errors)]) {
+      assert.equal(strayRefs.filter((ref) => logText.includes(`"${ref}"`)).length, 50);
+      assert.match(logText, /\b51\b/);
+    }
+    assert.ok(!core.putPaths().some((path) => path.includes("stray-")));
   });
 
   it("sends a record changed without its trigger, timed by the night's run", async () => {
     await runSql(`update public.groups set name = 'renamed group' where id = '${church.groupId}';`);
 
-    const { kinds: { cohort } } = await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    const cohort = await runNightlyKhenEtfiReconciliationOf("cohort", tonight(NIGHT_AT));
 
     assert.deepEqual(core.acceptedBodiesPutTo(`/v1/integration/cohorts/grp:${church.groupId}`), [{
       name: "renamed group",
@@ -218,11 +233,11 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
 
   it("sends a record gone without its trigger as deleted", async () => {
     const groupId = await seedGroup(church.serviceId);
-    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await runNightlyKhenEtfiReconciliationOf("cohort", tonight(NIGHT_AT));
     await hardDeleteRow("public.groups", groupId);
     core.received.length = 0;
 
-    await runNightlyKhenEtfiReconciliation({ eventTime: NEXT_NIGHT_AT, core: client });
+    await runNightlyKhenEtfiReconciliationOf("cohort", tonight(NEXT_NIGHT_AT));
 
     assert.deepEqual(core.acceptedBodiesPutTo(`/v1/integration/cohorts/grp:${groupId}`), [{
       name: `group ${groupId}`,
@@ -238,11 +253,11 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     const groupsToRefresh = async () =>
       (await planKhenEtfiFirstSync({ core: client })).steps.find(({ name }) => name === "groups")?.records;
     const groupId = await seedGroup(church.serviceId);
-    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await runNightlyKhenEtfiReconciliationOf("cohort", tonight(NIGHT_AT));
     await hardDeleteRow("public.groups", groupId);
     const groupsToRefreshBeforeSendingItDeleted = await groupsToRefresh();
 
-    await runNightlyKhenEtfiReconciliation({ eventTime: NEXT_NIGHT_AT, core: client });
+    await runNightlyKhenEtfiReconciliationOf("cohort", tonight(NEXT_NIGHT_AT));
 
     assert.equal(await groupsToRefresh(), (groupsToRefreshBeforeSendingItDeleted as number) - 1);
   });
@@ -286,7 +301,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     await revokePermission(church.churchWideViewer.uid, "readAllData");
     await revokePermission(church.priest.uid, "manageAllUsers");
 
-    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await runNightlyKhenEtfiReconciliationOf("assignment", tonight(NIGHT_AT));
 
     const lastBodyPutTo = (ref: string) =>
       core.acceptedBodiesPutTo(`/v1/integration/assignments/${ref}`).slice(-1)[0] as Record<string, unknown>;
@@ -344,9 +359,10 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
     await recordSacramentDate(personId, recorded31DaysBefore, church.servant.uid);
     await recordSacramentDate(personId, recordedByKhenEtfi, (await khenEtfiBot()).uid);
 
-    const { sacramentDates } = await runNightlyKhenEtfiReconciliation({
+    const { sacramentDates } = await runNightlyKhenEtfiHousekeeping({
       eventTime: nightStillYesterdayInUtc,
       core: client,
+      timeoutSeconds: TIMEOUT_SECONDS,
     });
 
     assert.deepEqual(core.acceptedBodiesPutTo(`${personPath(personId)}/sacraments`), [
@@ -372,7 +388,7 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
         ${receivedDaysBeforeNight(31)}, null);`,
     );
 
-    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await runNightlyKhenEtfiHousekeeping({ eventTime: NIGHT_AT, core: client, timeoutSeconds: TIMEOUT_SECONDS });
 
     assert.equal(await storedCoreEventOf(oldAppliedEventId), undefined);
     assert.equal(await storedCoreEventOf(oldUnappliedEventId), undefined);
@@ -391,11 +407,30 @@ describe("runNightlyKhenEtfiReconciliation after changes", () => {
        (${sqlText(oldPushEventId)}, '{}', 'title', 'body', 'code', '{}', '2026-10-31T10:00:02Z');`,
     );
 
-    await runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client });
+    await runNightlyKhenEtfiHousekeeping({ eventTime: NIGHT_AT, core: client, timeoutSeconds: TIMEOUT_SECONDS });
 
     assert.deepEqual(
       await runSql(`select id from integration.khen_etfi_pushes where id = ${sqlText(oldPushEventId)};`),
       [],
+    );
+  });
+
+  it("warns when a kind's night takes over 70% of its timeout, and not before", async () => {
+    const warnings = mock.method(console, "warn", () => undefined);
+    const nightTakingSeconds = (seconds: number) => {
+      const clockReadingsMs = [0, seconds * 1000];
+
+      return { ...tonight(NIGHT_AT), now: () => clockReadingsMs.shift() as number };
+    };
+
+    await runNightlyKhenEtfiReconciliationOf("cohort", nightTakingSeconds(1259));
+    const warningsUnder70Percent = warnings.mock.callCount();
+    await runNightlyKhenEtfiReconciliationOf("cohort", nightTakingSeconds(1261));
+
+    assert.equal(warningsUnder70Percent, 0);
+    assert.match(
+      JSON.stringify(warnings.mock.calls.map((call) => call.arguments)),
+      /"step":"cohort".*"seconds":1261.*"timeoutSeconds":1800/,
     );
   });
 

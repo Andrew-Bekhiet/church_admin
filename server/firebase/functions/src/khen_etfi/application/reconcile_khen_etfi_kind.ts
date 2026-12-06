@@ -32,6 +32,16 @@ export interface KhenEtfiKindReconciliation {
   secondCheck: KhenEtfiKindDifferences;
 }
 
+const REFS_LOGGED_PER_LIST = 50;
+
+export function differencesLeftAfterResendIn({ secondCheck }: KhenEtfiKindReconciliation): number {
+  return secondCheck.missing.length + secondCheck.stale.length + secondCheck.extra.length;
+}
+
+function countAndFirstRefsOf(refs: string[]): { count: number; firstRefs: string[] } {
+  return { count: refs.length, firstRefs: refs.slice(0, REFS_LOGGED_PER_LIST) };
+}
+
 export async function reconcileRunDifferencesOf(
   kind: KhenEtfiSyncKind,
   { core, afterResend }: { core: KhenEtfiCoreClient; afterResend: boolean },
@@ -91,7 +101,7 @@ async function reconcileKindOnce(
   if (firstCheck.extra.length > 0) {
     console.warn("The Khen Etfi Core holds records Church Admin never sent", {
       kind,
-      refs: firstCheck.extra,
+      extra: countAndFirstRefsOf(firstCheck.extra),
     });
   }
 
@@ -103,17 +113,18 @@ async function reconcileKindOnce(
   });
 
   const secondCheck = await reconcileRunDifferencesOf(kind, { core, afterResend: true });
-  const differencesLeft = secondCheck.missing.length + secondCheck.stale.length +
-    secondCheck.extra.length;
+  const reconciliation = { firstCheck, resent, secondCheck };
 
-  if (differencesLeft > 0) {
-    console.warn("Differences with the Khen Etfi Core remain after resending", {
+  if (differencesLeftAfterResendIn(reconciliation) > 0) {
+    console.error("Differences with the Khen Etfi Core remain after resending", {
       kind,
-      ...secondCheck,
+      missing: countAndFirstRefsOf(secondCheck.missing),
+      stale: countAndFirstRefsOf(secondCheck.stale),
+      extra: countAndFirstRefsOf(secondCheck.extra),
     });
   }
 
-  return { firstCheck, resent, secondCheck };
+  return reconciliation;
 }
 
 async function resendStoredRecord(

@@ -4,7 +4,11 @@ import { CAIRO_TIME_ZONE } from "../../fingerprint/domain/cairo_wall_clock";
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import { deleteCoreEventsReceivedBefore } from "../data/khen_etfi_core_events_inbox";
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
-import { KhenEtfiKindReconciliation, reconcileKhenEtfiKind } from "./reconcile_khen_etfi_kind";
+import {
+  KhenEtfiKindReconciliation,
+  differencesLeftAfterResendIn,
+  reconcileKhenEtfiKind,
+} from "./reconcile_khen_etfi_kind";
 import {
   DEFAULT_KHEN_ETFI_CONCURRENCY,
   KhenEtfiOutcomeCounts,
@@ -14,6 +18,7 @@ import {
 import { sendSacramentDatesNotRecordedByKhenEtfiOnOrAfter } from "./send_sacrament_dates_not_recorded_by_khen_etfi";
 
 const MS_PER_SECOND = 1000;
+const SHARE_OF_THE_TIMEOUT_WORTH_A_WARNING = 0.7;
 const DAYS_CORE_EVENTS_ARE_KEPT = 30;
 const DAYS_OF_SACRAMENT_DATES_RESENT = 30;
 const OLD_CORE_EVENTS_STEP = "Khen Etfi messages received over 30 days before";
@@ -28,81 +33,142 @@ export type KhenEtfiRefreshedKindReconciliation = KhenEtfiKindReconciliation & {
   refreshed: KhenEtfiOutcomeCounts;
 };
 
-export interface KhenEtfiNightlyReport {
+export interface KhenEtfiNightlyHousekeepingReport {
   deletedCoreEventCount: number;
-  kinds: Record<KhenEtfiSyncKind, KhenEtfiRefreshedKindReconciliation>;
   sacramentDates: KhenEtfiOutcomeCounts;
+}
+
+export interface KhenEtfiNightlyReport extends KhenEtfiNightlyHousekeepingReport {
+  kinds: Record<KhenEtfiSyncKind, KhenEtfiRefreshedKindReconciliation>;
 }
 
 interface NightlyRequest {
   eventTime: DateTime;
   core: KhenEtfiCoreClient;
-  concurrency: number;
+  concurrency?: number;
 }
 
-export async function runNightlyKhenEtfiReconciliation({
-  eventTime,
-  core,
-  concurrency = DEFAULT_KHEN_ETFI_CONCURRENCY,
-}: {
-  eventTime: DateTime;
-  core: KhenEtfiCoreClient;
-  concurrency?: number;
-}): Promise<KhenEtfiNightlyReport> {
-  const failedSteps: KhenEtfiNightlyStep[] = [];
-  const resultOrLoggedFailure = async <Result>(
-    step: KhenEtfiNightlyStep,
-    work: () => Promise<Result>,
-  ): Promise<Result | null> => {
-    const startedAt = Date.now();
+interface NightlyBudget {
+  timeoutSeconds: number;
+  now?: () => number;
+}
 
-    try {
-      return await work();
-    } catch (e) {
-      failedSteps.push(step);
-      console.error("Failed a step of the nightly Khen Etfi reconciliation", {
-        step,
-        seconds: (Date.now() - startedAt) / MS_PER_SECOND,
-        message: errorMessageOf(e),
-      });
+export async function runNightlyKhenEtfiReconciliationOf(
+  kind: KhenEtfiSyncKind,
+  { timeoutSeconds, now = Date.now, ...request }: NightlyRequest & NightlyBudget,
+): Promise<KhenEtfiRefreshedKindReconciliation> {
+  return warningPastMostOfTheTimeout(kind, { timeoutSeconds, now }, async () => {
+    const reconciliation = await refreshAndReconcileKind(kind, request);
 
-      return null;
+    if (differencesLeftAfterResendIn(reconciliation) > 0) {
+      throw new Error(`Differences with the Khen Etfi Core remain after resending ${kind}`);
     }
-  };
 
-  const deletedCoreEventCount = await resultOrLoggedFailure(
-    OLD_CORE_EVENTS_STEP,
-    () => deleteCoreEventsReceivedMoreThan30DaysBefore(eventTime),
-  );
+    return reconciliation;
+  });
+}
+
+export async function runNightlyKhenEtfiHousekeeping(
+  { timeoutSeconds, now = Date.now, ...request }: NightlyRequest & NightlyBudget,
+): Promise<KhenEtfiNightlyHousekeepingReport> {
+  return warningPastMostOfTheTimeout("housekeeping", { timeoutSeconds, now }, async () => {
+    const steps = nightlyStepsGoingOnPastFailures();
+    const report = await housekeepingOf(request, steps);
+
+    steps.throwIfAnyFailed();
+
+    return report as KhenEtfiNightlyHousekeepingReport;
+  });
+}
+
+export async function runNightlyKhenEtfiReconciliation(
+  request: NightlyRequest,
+): Promise<KhenEtfiNightlyReport> {
+  const steps = nightlyStepsGoingOnPastFailures();
   const kinds: Partial<KhenEtfiNightlyReport["kinds"]> = {};
 
   for (const kind of KHEN_ETFI_SYNC_KINDS) {
-    const reconciliation = await resultOrLoggedFailure(
-      kind,
-      () => refreshAndReconcileKind(kind, { eventTime, core, concurrency }),
-    );
+    const reconciliation = await steps.resultOrLoggedFailure(kind, () => refreshAndReconcileKind(kind, request));
 
     if (reconciliation !== null) kinds[kind] = reconciliation;
   }
 
-  const sacramentDates = await resultOrLoggedFailure(
-    RECENT_SACRAMENT_DATES_STEP,
-    () => resendSacramentDatesOfTheLast30DaysInCairo({ eventTime, core, concurrency }),
-  );
+  const housekeeping = await housekeepingOf(request, steps);
 
-  if (failedSteps.length > 0) {
-    throw new Error(`The Khen Etfi reconciliation failed for ${failedSteps.join(", ")}`);
-  }
+  steps.throwIfAnyFailed();
 
+  return { ...housekeeping, kinds: kinds as KhenEtfiNightlyReport["kinds"] } as KhenEtfiNightlyReport;
+}
+
+async function housekeepingOf(
+  request: NightlyRequest,
+  steps: NightlyStepsGoingOnPastFailures,
+): Promise<{ deletedCoreEventCount: number | null; sacramentDates: KhenEtfiOutcomeCounts | null }> {
   return {
-    deletedCoreEventCount: deletedCoreEventCount as number,
-    kinds: kinds as KhenEtfiNightlyReport["kinds"],
-    sacramentDates: sacramentDates as KhenEtfiOutcomeCounts,
+    deletedCoreEventCount: await steps.resultOrLoggedFailure(
+      OLD_CORE_EVENTS_STEP,
+      () => deleteCoreEventsReceivedMoreThan30DaysBefore(request.eventTime),
+    ),
+    sacramentDates: await steps.resultOrLoggedFailure(
+      RECENT_SACRAMENT_DATES_STEP,
+      () => resendSacramentDatesOfTheLast30DaysInCairo(request),
+    ),
   };
 }
 
+interface NightlyStepsGoingOnPastFailures {
+  resultOrLoggedFailure<Result>(step: KhenEtfiNightlyStep, work: () => Promise<Result>): Promise<Result | null>;
+  throwIfAnyFailed(): void;
+}
+
+function nightlyStepsGoingOnPastFailures(): NightlyStepsGoingOnPastFailures {
+  const failedSteps: KhenEtfiNightlyStep[] = [];
+
+  return {
+    async resultOrLoggedFailure(step, work) {
+      const startedAt = Date.now();
+
+      try {
+        return await work();
+      } catch (e) {
+        failedSteps.push(step);
+        console.error("Failed a step of the nightly Khen Etfi reconciliation", {
+          step,
+          seconds: (Date.now() - startedAt) / MS_PER_SECOND,
+          message: errorMessageOf(e),
+        });
+
+        return null;
+      }
+    },
+    throwIfAnyFailed() {
+      if (failedSteps.length > 0) {
+        throw new Error(`The Khen Etfi reconciliation failed for ${failedSteps.join(", ")}`);
+      }
+    },
+  };
+}
+
+async function warningPastMostOfTheTimeout<Result>(
+  step: KhenEtfiSyncKind | "housekeeping",
+  { timeoutSeconds, now }: Required<NightlyBudget>,
+  work: () => Promise<Result>,
+): Promise<Result> {
+  const startedAt = now();
+
+  try {
+    return await work();
+  } finally {
+    const seconds = (now() - startedAt) / MS_PER_SECOND;
+
+    if (seconds > timeoutSeconds * SHARE_OF_THE_TIMEOUT_WORTH_A_WARNING) {
+      console.warn("A nightly Khen Etfi run took over 70% of its timeout", { step, seconds, timeoutSeconds });
+    }
+  }
+}
+
 async function resendSacramentDatesOfTheLast30DaysInCairo(
-  { eventTime, core, concurrency }: NightlyRequest,
+  { eventTime, core, concurrency = DEFAULT_KHEN_ETFI_CONCURRENCY }: NightlyRequest,
 ): Promise<KhenEtfiOutcomeCounts> {
   const counts = emptyKhenEtfiOutcomeTally().sacraments;
   const firstDay = eventTime.setZone(CAIRO_TIME_ZONE)
@@ -127,7 +193,7 @@ async function deleteCoreEventsReceivedMoreThan30DaysBefore(eventTime: DateTime)
 
 async function refreshAndReconcileKind(
   kind: KhenEtfiSyncKind,
-  { eventTime, core, concurrency }: NightlyRequest,
+  { eventTime, core, concurrency = DEFAULT_KHEN_ETFI_CONCURRENCY }: NightlyRequest,
 ): Promise<KhenEtfiRefreshedKindReconciliation> {
   const startedAt = Date.now();
   const tally = emptyKhenEtfiOutcomeTally();
