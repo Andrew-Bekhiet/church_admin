@@ -11,7 +11,6 @@ class ServantAccountContent extends StatelessWidget {
   final VoidCallback onLoadMoreInbox;
   final void Function(NotificationPref pref, bool enabled) onTogglePref;
   final void Function(ItemReminder reminder, bool enabled) onToggleItemReminder;
-  final VoidCallback? onOpenAdminFeatures;
 
   const ServantAccountContent({
     required this.profile,
@@ -22,7 +21,6 @@ class ServantAccountContent extends StatelessWidget {
     required this.onLoadMoreInbox,
     required this.onTogglePref,
     required this.onToggleItemReminder,
-    this.onOpenAdminFeatures,
     super.key,
   });
 
@@ -88,23 +86,6 @@ class ServantAccountContent extends StatelessWidget {
               claimCode: state.claimCode,
               onGenerate: onGenerateClaimCode,
             ),
-            if (onOpenAdminFeatures case final openAdmin?)
-              Card.outlined(
-                child: ListTile(
-                  key: ServantAccountScreenKeys.adminFeaturesButton,
-                  leading: CircleAvatar(
-                    backgroundColor: colorScheme.primaryContainer,
-                    foregroundColor: colorScheme.onPrimaryContainer,
-                    child: const Icon(Symbols.admin_panel_settings),
-                  ),
-                  title: const Text('إدارة ميزات النوتة'),
-                  subtitle: const Text(
-                    'فتح وقفل الميزات للكنيسة والمراحل والفصول',
-                  ),
-                  trailing: const Icon(Symbols.chevron_left),
-                  onTap: openAdmin,
-                ),
-              ),
             Text('مين بيتابعني', style: sectionTitleStyle),
             Card.outlined(
               key: ServantAccountScreenKeys.followersSection,

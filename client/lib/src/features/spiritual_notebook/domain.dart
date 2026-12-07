@@ -1,9 +1,4 @@
 export 'domain/models/add_book_sheet_result.dart';
-export 'domain/models/admin_feature_cell.dart';
-export 'domain/models/admin_feature_key.dart';
-export 'domain/models/admin_feature_row.dart';
-export 'domain/models/admin_feature_table.dart';
-export 'domain/models/admin_setting.dart';
 export 'domain/models/claim_code_result.dart';
 export 'domain/models/cohort_invite.dart';
 export 'domain/models/cohort_member_summary.dart';
