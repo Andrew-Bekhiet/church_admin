@@ -278,14 +278,14 @@ class CoreSupervisionApi {
   }
 
   Future<LeaderboardData> getLeaderboard({
-    String period = 'year',
+    LeaderboardPeriod period = LeaderboardPeriod.year,
     int? studyYear,
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
       '/v1/leaderboard',
       queryParameters: {
-        'period': period,
+        'period': period.wireName,
         if (studyYear != null) 'study_year': studyYear,
       },
     );

@@ -10,8 +10,8 @@ class PersonSummary extends Equatable {
   final int? streak;
   final int? longestStreak;
   final TreeSnapshot? tree;
-  final int? completeDaysLastWeek;
-  final int? completeDaysLastMonth;
+  final int? completeDaysLast7;
+  final int? recentMonthCompleteDays;
   final int? medals;
   final String? lastConfession;
   final String? lastCommunion;
@@ -28,8 +28,8 @@ class PersonSummary extends Equatable {
     streak,
     longestStreak,
     tree,
-    completeDaysLastWeek,
-    completeDaysLastMonth,
+    completeDaysLast7,
+    recentMonthCompleteDays,
     medals,
     lastConfession,
     lastCommunion,
@@ -47,8 +47,8 @@ class PersonSummary extends Equatable {
     this.streak,
     this.longestStreak,
     this.tree,
-    this.completeDaysLastWeek,
-    this.completeDaysLastMonth,
+    this.completeDaysLast7,
+    this.recentMonthCompleteDays,
     this.medals,
     this.lastConfession,
     this.lastCommunion,
@@ -70,8 +70,8 @@ class PersonSummary extends Equatable {
       tree: rawTree is Map<String, dynamic>
           ? TreeSnapshot.fromJson(rawTree)
           : null,
-      completeDaysLastWeek: (json['complete_days_7d'] as num?)?.toInt(),
-      completeDaysLastMonth: (json['complete_days_30d'] as num?)?.toInt(),
+      completeDaysLast7: (json['complete_days_7d'] as num?)?.toInt(),
+      recentMonthCompleteDays: (json['complete_days_30d'] as num?)?.toInt(),
       medals: (json['medals'] as num?)?.toInt(),
       lastConfession: json['last_confession']?.toString(),
       lastCommunion: json['last_communion']?.toString(),

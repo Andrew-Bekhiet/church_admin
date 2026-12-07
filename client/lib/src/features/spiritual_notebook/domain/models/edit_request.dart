@@ -1,12 +1,24 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class EditRequest extends Equatable {
+  static Map<EditRequestField, Object?> _fieldsOf(Object? raw) => {
+    if (raw is Map<String, dynamic>)
+      for (final MapEntry(:key, :value) in raw.entries)
+        if (EditRequestField.fromWire(key) case final field?) field: value,
+  };
+
   final String id;
   final String personRef;
   final String displayName;
   final String state;
-  final Map<String, dynamic> changes;
-  final Map<String, dynamic> current;
+
+  /// Only the fields asked for; a null value clears the field.
+  final Map<EditRequestField, Object?> changes;
+
+  /// What the Core held when asked. Numbers that came from Church Admin are
+  /// always null here (church-admin.md §A10).
+  final Map<EditRequestField, Object?> current;
   final String? note;
   final String? appliedIn;
   final String? reason;
@@ -40,8 +52,6 @@ class EditRequest extends Equatable {
   });
 
   factory EditRequest.fromJson(Map<String, dynamic> json) {
-    final rawChanges = json['changes'];
-    final rawCurrent = json['current'];
     final rawCreatedAt = json['created_at']?.toString();
 
     return EditRequest(
@@ -49,8 +59,8 @@ class EditRequest extends Equatable {
       personRef: json['person_ref']?.toString() ?? '',
       displayName: json['display_name']?.toString() ?? '',
       state: json['state']?.toString() ?? 'pending',
-      changes: rawChanges is Map<String, dynamic> ? rawChanges : const {},
-      current: rawCurrent is Map<String, dynamic> ? rawCurrent : const {},
+      changes: _fieldsOf(json['changes']),
+      current: _fieldsOf(json['current']),
       note: json['note']?.toString(),
       appliedIn: json['applied_in']?.toString(),
       reason: json['reason']?.toString(),
