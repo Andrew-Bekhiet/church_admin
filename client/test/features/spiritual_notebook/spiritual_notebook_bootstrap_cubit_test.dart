@@ -50,7 +50,6 @@ void main() {
       'version_id': 'v1',
     });
     final linkRequest = LinkRequest.fromJson(const {'id': 'link-1'});
-    final editRequest = EditRequest.fromJson(const {'id': 'edit-1'});
 
     late MockCoreNotebookApi notebookApi;
     late MockCoreSupervisionApi supervisionApi;
@@ -71,9 +70,6 @@ void main() {
       ).thenAnswer((_) async => program);
       when(
         () => supervisionApi.getLinkRequests(any()),
-      ).thenAnswer((_) async => const []);
-      when(
-        () => supervisionApi.getEditRequests(any()),
       ).thenAnswer((_) async => const []);
       bootstrapCubit = SpiritualNotebookBootstrapCubit(
         notebookApi: notebookApi,
@@ -100,15 +96,11 @@ void main() {
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
-      'the badge counts the pending requests of the selected class once loaded',
-      setUp: () {
-        when(
-          () => supervisionApi.getLinkRequests(firstClass.id),
-        ).thenAnswer((_) async => [linkRequest]);
-        when(
-          () => supervisionApi.getEditRequests(firstClass.id),
-        ).thenAnswer((_) async => [editRequest]);
-      },
+      'the badge counts the link requests waiting in the selected class once '
+      'loaded',
+      setUp: () => when(
+        () => supervisionApi.getLinkRequests(firstClass.id),
+      ).thenAnswer((_) async => [linkRequest, linkRequest]),
       build: () => bootstrapCubit,
       act: (cubit) => cubit.load(),
       skip: 2,

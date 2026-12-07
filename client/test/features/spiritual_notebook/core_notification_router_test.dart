@@ -55,9 +55,6 @@ void main() {
         () => supervisionApi.getLinkRequests(any()),
       ).thenAnswer((_) async => const []);
       when(
-        () => supervisionApi.getEditRequests(any()),
-      ).thenAnswer((_) async => const []);
-      when(
         () => notebookApi.markInboxItemRead(
           profileId: any(named: 'profileId'),
           itemId: any(named: 'itemId'),
@@ -133,6 +130,29 @@ void main() {
 
       expect(homeCubit.state.currentTab, HomeTab.servantRequests);
       expect(bootstrapCubit.state.selectedCohort, secondClass);
+    });
+
+    test('a link request in the shown class counts it on the badge', () async {
+      await bootstrapCubit.load();
+      when(
+        () => supervisionApi.getLinkRequests(firstClass.id),
+      ).thenAnswer(
+        (_) async => [
+          LinkRequest.fromJson(const {'id': 'lr-1'}),
+        ],
+      );
+
+      CoreNotificationRouter.maybeOpenNotebookTabFor(
+        pushNotification.copyWith(
+          additionalData: {
+            'code': CorePushCode.linkRequest.wire,
+            'params': jsonEncode({'cohort_id': firstClass.id}),
+          },
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(bootstrapCubit.state.pendingRequestsCount, 1);
     });
 
     test(

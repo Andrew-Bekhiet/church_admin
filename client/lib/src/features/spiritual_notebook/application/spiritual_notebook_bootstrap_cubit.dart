@@ -70,6 +70,11 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
+  /// Counts the selected class's waiting requests again, for a push about a
+  /// new one.
+  Future<void> refreshPendingRequestsCount() =>
+      _refreshPendingRequestsCount(_generation);
+
   void setPendingRequestsCount(int count) {
     final current = state;
     if (current is! SpiritualNotebookBootstrapLoaded) return;
@@ -170,20 +175,19 @@ class SpiritualNotebookBootstrapCubit
       cohorts.firstWhereOrNull((c) => !c.isServantsCohort) ??
       cohorts.firstOrNull;
 
+  /// Counts the selected class's link requests, «طلبات مستنياك»
+  /// (church-admin.md §A16).
   Future<void> _refreshPendingRequestsCount(int generation) async {
     final cohort = state.selectedCohort;
     if (cohort == null || cohort.isServantsCohort) return;
 
     try {
-      final (linkRequests, editRequests) = await (
-        _supervisionApi.getLinkRequests(cohort.id),
-        _supervisionApi.getEditRequests(cohort.id),
-      ).waitRethrowingFirstError();
+      final linkRequests = await _supervisionApi.getLinkRequests(cohort.id);
       if (_isStale(generation) || state.selectedCohort?.id != cohort.id) {
         return;
       }
 
-      setPendingRequestsCount(linkRequests.length + editRequests.length);
+      setPendingRequestsCount(linkRequests.length);
     } on CoreApiException {
       return;
     }

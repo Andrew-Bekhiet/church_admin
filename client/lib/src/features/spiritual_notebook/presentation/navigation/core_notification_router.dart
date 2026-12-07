@@ -45,5 +45,8 @@ class CoreNotificationRouter {
     if (push.coreCohortId case final coreCohortId?) {
       await _bootstrapCubit.selectCohortByCoreId(coreCohortId);
     }
+    if (push.tab == HomeTab.servantRequests) {
+      await _bootstrapCubit.refreshPendingRequestsCount();
+    }
   }
 }
