@@ -43,6 +43,7 @@ part 'package:church_admin/src/features/spiritual_notebook/presentation/navigati
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_notebook_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_medals_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_rule_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_requests_route.dart';
 part 'package:church_admin/src/features/under_maintenance/presentation/navigation/under_maintenance_route.dart';
 part 'package:church_admin/src/features/update_user_data/presentation/navigation/update_user_spirit_data_route.dart';
 part 'package:church_admin/src/features/updates/presentation/navigation/force_update_route.dart';

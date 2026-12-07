@@ -63,17 +63,34 @@ void main() {
         milestoneEvery: 0,
       ),
     );
+    final firstLink = LinkRequest.fromJson(const {'id': 'link-1'});
+    final secondLink = LinkRequest.fromJson(const {'id': 'link-2'});
+    final editRequest = EditRequest.fromJson(const {'id': 'edit-1'});
+    const viewerOfEveryClass = CoreUserRole(
+      isPriest: false,
+      churchWide: {CoreServantPermission.view},
+      byCohortRef: {},
+    );
+    const servantsLeader = CoreUserRole(
+      isPriest: false,
+      churchWide: {},
+      byCohortRef: {
+        'svc:service-1': {CoreServantPermission.followServants},
+      },
+    );
 
     late MockCoreNotebookApi notebookApi;
     late MockCoreSupervisionApi supervisionApi;
     late StreamController<CoreForbiddenException> forbiddenResponses;
     late SpiritualNotebookBootstrapCubit bootstrapCubit;
     late Completer<List<CoreProfile>> profilesReply;
+    late CoreUserRole currentRole;
 
     setUp(() {
       notebookApi = MockCoreNotebookApi();
       supervisionApi = MockCoreSupervisionApi();
       forbiddenResponses = StreamController.broadcast();
+      currentRole = viewerOfEveryClass;
       when(
         () => notebookApi.getProfiles(),
       ).thenAnswer((_) async => const [profile]);
@@ -81,10 +98,17 @@ void main() {
       when(
         () => notebookApi.getProgram(program.id),
       ).thenAnswer((_) async => program);
+      when(
+        () => supervisionApi.getLinkRequests(any()),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => supervisionApi.getEditRequests(any()),
+      ).thenAnswer((_) async => const []);
       bootstrapCubit = SpiritualNotebookBootstrapCubit(
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
         forbiddenResponses: forbiddenResponses.stream,
+        currentRole: () => currentRole,
       );
     });
 
@@ -103,6 +127,112 @@ void main() {
           program: program,
         ),
       ),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'the bell counts the join and edit requests waiting in all his classes '
+      'once loaded',
+      setUp: () {
+        when(
+          () => supervisionApi.getLinkRequests(firstClass.id),
+        ).thenAnswer((_) async => [firstLink, secondLink]);
+        when(
+          () => supervisionApi.getEditRequests(secondClass.id),
+        ).thenAnswer((_) async => [editRequest]);
+      },
+      build: () => bootstrapCubit,
+      act: (cubit) async {
+        await cubit.load();
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.pendingRequestsCount, 3),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'the bell reads a class through the service that lists it, not on its '
+      'own',
+      setUp: () {
+        const service = CoreCohort(
+          id: 'cohort-service-1',
+          ref: 'svc:service-1',
+          name: 'خدمة إعدادي',
+          kind: CoreCohortKind.service,
+          deleted: false,
+        );
+        const classOfService = CoreCohort(
+          id: 'cohort-class-3',
+          ref: 'class-3',
+          name: 'فصل تالتة إعدادي',
+          kind: CoreCohortKind.classCohort,
+          parentRef: 'svc:service-1',
+          deleted: false,
+        );
+        when(
+          () => supervisionApi.getCohorts(),
+        ).thenAnswer((_) async => const [service, classOfService]);
+        when(
+          () => supervisionApi.getLinkRequests(service.id),
+        ).thenAnswer((_) async => [firstLink]);
+        when(
+          () => supervisionApi.getEditRequests(service.id),
+        ).thenAnswer((_) async => [editRequest]);
+        when(
+          () => supervisionApi.getLinkRequests(classOfService.id),
+        ).thenThrow(networkFailure);
+      },
+      build: () => bootstrapCubit,
+      act: (cubit) async {
+        await cubit.load();
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.pendingRequestsCount, 2),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'the classes he reviews are those he may view, without the servants '
+      'cohort',
+      build: () => bootstrapCubit,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) =>
+          expect(cubit.requestCohorts, [firstClass, secondClass]),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'the bell does not count requests of a class the user may not view',
+      setUp: () {
+        currentRole = servantsLeader;
+        when(
+          () => supervisionApi.getLinkRequests(firstClass.id),
+        ).thenAnswer((_) async => [firstLink, secondLink]);
+      },
+      build: () => bootstrapCubit,
+      act: (cubit) async {
+        await cubit.load();
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.pendingRequestsCount, 0),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'link requests that keep answering 403 reload the cohorts only once',
+      setUp: () => when(() => supervisionApi.getLinkRequests(any())).thenAnswer(
+        (_) async {
+          const forbidden = CoreForbiddenException(message: 'No view');
+          forbiddenResponses.add(forbidden);
+          throw forbidden;
+        },
+      ),
+      build: () => bootstrapCubit,
+      act: (cubit) async {
+        await cubit.load();
+        await pumpEventQueue();
+      },
+      expect: () => [
+        isA<SpiritualNotebookBootstrapLoading>(),
+        isA<SpiritualNotebookBootstrapLoaded>(),
+        isA<SpiritualNotebookBootstrapReloading>(),
+        isA<SpiritualNotebookBootstrapLoaded>(),
+      ],
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
@@ -157,6 +287,7 @@ void main() {
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
         forbiddenResponses: forbiddenResponses.stream,
+        currentRole: () => currentRole,
       ),
       act: (cubit) => cubit.load(),
       errors: () => [unreadableAnswer],
@@ -246,6 +377,32 @@ void main() {
         isA<SpiritualNotebookBootstrapReloading>(),
         isA<SpiritualNotebookBootstrapLoaded>(),
       ],
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'a push for a class selects it by the Core id, loading the cohorts first',
+      build: () => bootstrapCubit,
+      act: (cubit) => cubit.loadAndSelectCohortByCoreId(secondClass.id),
+      verify: (cubit) => expect(cubit.state.selectedCohort, secondClass),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'a push for a class he was just given reads his cohorts again first',
+      build: () => bootstrapCubit,
+      seed: () => const SpiritualNotebookBootstrapLoaded(cohorts: [firstClass]),
+      act: (cubit) => cubit.loadAndSelectCohortByCoreId(secondClass.id),
+      verify: (cubit) => expect(cubit.state.selectedCohort, secondClass),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'picking another class selects it',
+      build: () => bootstrapCubit,
+      seed: () => const SpiritualNotebookBootstrapLoaded(
+        cohorts: cohorts,
+        selectedCohort: firstClass,
+      ),
+      act: (cubit) => cubit.selectCohort(secondClass),
+      verify: (cubit) => expect(cubit.state.selectedCohort, secondClass),
     );
   });
 }
