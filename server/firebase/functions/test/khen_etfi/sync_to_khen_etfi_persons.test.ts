@@ -22,7 +22,7 @@ import { personPath } from "../support/fake_khen_etfi_core";
 const FATHER_PHONE = "+201011111111";
 const MOTHER_PHONE = "+201022222222";
 const CHILD_PHONE = "+201033333333";
-const GUARDIAN_PHONE = "+201055555555";
+const WIFE_PHONE = "+201055555555";
 const INSERTED_AT = "2026-11-21T09:00:00.123456";
 const CHANGED_AT = "2026-11-22T10:30:00.654321";
 
@@ -121,22 +121,22 @@ describe("syncToKhenEtfi for public.persons", () => {
     );
   });
 
-  it("warns with ids only about a family-admin phone that is neither the father's nor the mother's", async () => {
-    const warned = mock.method(console, "warn", () => undefined);
+  it("sends a wife's family phone as neither the father's nor the mother's", async () => {
     await runSql(
       `insert into public.person_types (name, "order", is_family_admin, is_hidden)
-       values ('ولي أمر', 7, true, false) on conflict do nothing;`,
+       values ('زوجة', 7, true, false) on conflict do nothing;`,
     );
     const familyId = await seedFamily();
-    const guardianContactId = await seedFamilyContact(familyId, "ولي أمر", GUARDIAN_PHONE);
+    await seedFamilyContact(familyId, "زوجة", WIFE_PHONE);
     const childId = await seedPerson({ familyId, personTypeName: "ابن" });
 
     await postPersonsEvent("INSERT", childId, INSERTED_AT);
 
-    const warningText = JSON.stringify(warned.mock.calls.map((call) => call.arguments));
-    assert.ok(warningText.includes(childId), "the warning names the person");
-    assert.ok(warningText.includes(guardianContactId), "the warning names the contact");
-    assert.equal(warningText.includes(GUARDIAN_PHONE), false);
+    assert.deepEqual(
+      (environment.core.acceptedBodiesPutTo(personPath(childId))[0] as { phones: unknown })
+        .phones,
+      { self: [], father: [], mother: [] },
+    );
   });
 
   it("gets a KG 1 child into the Core without a study year", async () => {

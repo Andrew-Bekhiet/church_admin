@@ -5,8 +5,6 @@ import {
 } from "../data/load_khen_etfi_person";
 import {
   KhenEtfiPersonFields,
-  KhenEtfiPersonRecord,
-  familyAdminContactIdsOfNeitherFatherNorMother,
   khenEtfiPersonOf,
 } from "../domain/khen_etfi_person";
 import {
@@ -46,11 +44,7 @@ export async function syncPersonToKhenEtfi({
         personId,
         fields.familyId,
       );
-      const person = { ...fields, ...contacts };
-
-      warnAboutFamilyAdminContactsOfNeitherFatherNorMother(person);
-
-      return khenEtfiPersonOf(person).payload;
+      return khenEtfiPersonOf({ ...fields, ...contacts }).payload;
     },
   });
 }
@@ -62,18 +56,4 @@ async function fieldsOfGonePerson(
     await isAnyFamilyAdminPersonType([row.person_type_id]);
 
   return deletedPersonFieldsOf(row, isFamilyAdmin);
-}
-
-function warnAboutFamilyAdminContactsOfNeitherFatherNorMother(
-  person: KhenEtfiPersonRecord,
-): void {
-  const contactIds = familyAdminContactIdsOfNeitherFatherNorMother(person);
-
-  if (contactIds.length === 0) return;
-
-  console.warn(
-    "Family-admin contacts match neither the father's nor the mother's person type, " +
-      "so their phones are not sent to the Khen Etfi Core",
-    { personId: person.id, contactIds },
-  );
 }
