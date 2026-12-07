@@ -226,17 +226,13 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
               FilledButton(
                 key: ServantLeaderboardScreenKeys.openMemberButton,
                 onPressed: () {
-                  Navigator.of(sheetContext)
-                    ..pop()
-                    ..push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ServantMemberLookupScreen(
-                          person:
-                              directory[ref] ??
-                              ResolvedPersonInfo.unresolved(ref),
-                        ),
-                      ),
-                    );
+                  Navigator.of(sheetContext).pop();
+                  unawaited(
+                    ServantMemberLookupRoute(
+                      person:
+                          directory[ref] ?? ResolvedPersonInfo.unresolved(ref),
+                    ).push(sheetContext),
+                  );
                 },
                 child: const Text('صفحة المخدوم'),
               ),

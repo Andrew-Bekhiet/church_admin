@@ -98,6 +98,12 @@ void main() {
       expect(reopen(const RecordAttendanceRoute(meeting: meeting)), [home]);
     });
 
+    test("a notebook member's page returns home", () {
+      final member = ResolvedPersonInfo.fromPerson(person);
+
+      expect(reopen(ServantMemberLookupRoute(person: member)), [home]);
+    });
+
     test('local authentication keeps the screen it unlocks', () {
       const unlocking = BiometricsAuthRoute(next: ManageUsersRoute());
 

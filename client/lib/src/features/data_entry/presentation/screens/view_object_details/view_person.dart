@@ -75,11 +75,10 @@ class _ViewPersonState extends State<ViewPerson> {
               return IconButton(
                 key: ViewPersonKeys.spiritualNotebookButton,
                 tooltip: 'النوتة الروحية',
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        ServantMemberLookupScreen(person: notebookPerson),
-                  ),
+                onPressed: () => unawaited(
+                  ServantMemberLookupRoute(
+                    person: notebookPerson,
+                  ).push(context),
                 ),
                 icon: const Icon(Symbols.auto_stories),
               );

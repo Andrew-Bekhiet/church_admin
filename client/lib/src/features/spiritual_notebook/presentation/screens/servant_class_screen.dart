@@ -238,11 +238,7 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
     required CoreCohort cohort,
     required ResolvedPersonInfo person,
   }) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ServantMemberScreen(cohort: cohort, person: person),
-      ),
-    );
+    unawaited(ServantMemberRoute(cohort: cohort, person: person).push(context));
   }
 
   void _openLeaderboard(BuildContext context, CoreCohort cohort) {

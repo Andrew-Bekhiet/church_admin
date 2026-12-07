@@ -78,11 +78,11 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
     _isOpeningMember = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              ServantMemberScreen(cohort: cohort, person: widget.person),
-        ),
+      unawaited(
+        ServantMemberRoute(
+          cohort: cohort,
+          person: widget.person,
+        ).pushReplacement(context),
       );
     });
   }
