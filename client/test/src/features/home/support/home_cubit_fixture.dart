@@ -19,6 +19,9 @@ class HomeCubitFixture {
   final FakeLocalAuthService localAuthService = FakeLocalAuthService();
   final RecordingAnalyticsProvider analytics = RecordingAnalyticsProvider();
 
+  /// How many queued notebook marks the Core would not take at sign-out.
+  int lostNotebookMarks = 0;
+
   HomeCubitFixture({
     HomeMode? lastHomeMode = HomeMode.sundaySchool,
     FakeHomeDailyDataRepository? dailyData,
@@ -40,5 +43,6 @@ class HomeCubitFixture {
     localAuthService: localAuthService,
     userPersistenceService: RecordingUserPersistenceService(),
     analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+    sendQueuedNotebookMarks: () async => lostNotebookMarks,
   );
 }

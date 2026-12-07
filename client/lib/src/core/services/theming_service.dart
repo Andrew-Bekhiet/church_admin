@@ -231,7 +231,7 @@ class ThemingService with WidgetsBindingObserver {
         ),
       ),
       visualDensity: VisualDensity.adaptivePlatformDensity,
-      extensions: [DataCheckColors.forScheme(colorScheme)],
+      extensions: _themeExtensions(colorScheme),
       actionIconTheme: ActionIconThemeData(
         drawerButtonIconBuilder: (_) => const Icon(Symbols.menu),
         endDrawerButtonIconBuilder: (_) => const Icon(Symbols.menu),
@@ -240,6 +240,13 @@ class ThemingService with WidgetsBindingObserver {
       ),
     );
   }
+
+  static List<ThemeExtension<dynamic>> _themeExtensions(
+    ColorScheme colorScheme,
+  ) => [
+    DataCheckColors.forScheme(colorScheme),
+    SpiritualNotebookColors.from(colorScheme),
+  ];
 
   final UserPreferencesService _userPreferencesService;
 

@@ -3,14 +3,18 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
 
 class SpiritualNotebookBootstrapCubit
-    extends Cubit<SpiritualNotebookBootstrapState> {
+    extends Cubit<SpiritualNotebookBootstrapState>
+    with CoreWriteRunner<SpiritualNotebookBootstrapState> {
   static SpiritualNotebookBootstrapCubit get I =>
       globalProviderContainer.read(spiritualNotebookBootstrapCubitProvider);
 
   final CoreNotebookApi _notebookApi;
   final CoreSupervisionApi _supervisionApi;
+  @override
+  final Uuid uuid;
   late final StreamSubscription<CoreForbiddenException> _forbiddenSubscription;
   Future<void>? _inFlightLoad;
   int _generation = 0;
@@ -23,6 +27,7 @@ class SpiritualNotebookBootstrapCubit
     required this._notebookApi,
     required this._supervisionApi,
     required Stream<CoreForbiddenException> forbiddenResponses,
+    this.uuid = const Uuid(),
   }) : super(const SpiritualNotebookBootstrapInitial()) {
     _forbiddenSubscription = forbiddenResponses.listen(
       (_) => _reloadOnForbidden(),
@@ -48,6 +53,22 @@ class SpiritualNotebookBootstrapCubit
     if (isClosed) return;
     emit(const SpiritualNotebookBootstrapInitial());
   }
+
+  /// Marks the inbox item a push opened read; a failure is left for the
+  /// inbox to show.
+  Future<void> markInboxItemOpened({
+    required String profileId,
+    required String inboxItemId,
+  }) => runCoreWrite(
+    action: (#markInboxItemOpened, inboxItemId),
+    write: (opId) => _notebookApi.markInboxItemRead(
+      profileId: profileId,
+      itemId: inboxItemId,
+      opId: opId,
+    ),
+    onSuccess: (_) => null,
+    onFailure: (_) => null,
+  );
 
   /// A 403 `forbidden` may mean an assignment was removed: reload the cohorts
   /// the user may follow, once per set of cohorts.

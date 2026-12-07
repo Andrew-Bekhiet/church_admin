@@ -28,4 +28,11 @@ class ProgramLevelsDef extends Equatable {
           : const [],
     );
   }
+
+  String nameForLevel(int level) {
+    final index = level - 1;
+    if (index >= 0 && index < names.length) return names[index];
+
+    return 'المستوى $level';
+  }
 }

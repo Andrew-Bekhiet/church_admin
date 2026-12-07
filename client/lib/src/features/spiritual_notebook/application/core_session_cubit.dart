@@ -7,7 +7,11 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
   static CoreSessionCubit get I =>
       globalProviderContainer.read(coreSessionCubitProvider);
 
+  static const Duration _queuedMarksTimeout = Duration(seconds: 10);
+
   final CoreSessionManager _sessionManager;
+  final CoreNotebookApi _notebookApi;
+  final OfflineMarkQueue _offlineMarkQueue;
   late final StreamSubscription<CoreApiException> _sessionLostSubscription;
   Timer? _rateLimitWait;
   int _generation = 0;
@@ -18,6 +22,8 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
 
   CoreSessionCubit({
     required this._sessionManager,
+    required this._notebookApi,
+    required this._offlineMarkQueue,
   }) : super(const CoreSessionInitial()) {
     _sessionLostSubscription = _sessionManager.sessionLost.listen(
       (exception) => emit(_stateAfter(exception)),
@@ -48,6 +54,36 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
     if (state is CoreSessionLoading || _isWaitingOutRateLimit) return;
 
     await _startSession(() => _sessionManager.exchange(forceRefresh: true));
+  }
+
+  /// Sends the marks queued offline while the Core session still holds, then
+  /// forgets the rest; call it before the Firebase sign-out ends the session.
+  /// Returns how many marks were lost. A send that takes too long or breaks
+  /// loses what is left instead of holding up or failing the sign-out.
+  Future<int> sendQueuedMarksBeforeSignOut() async {
+    try {
+      return await _offlineMarkQueue
+          .sendQueuedMarksThenClear(_notebookApi.sendQueuedMark)
+          .timeout(_queuedMarksTimeout);
+    } on TimeoutException {
+      return _forgetQueuedMarks();
+    } on Object catch (error, stackTrace) {
+      unawaited(
+        LoggingService.I.exception(
+          LogRecord(error: error, stackTrace: stackTrace),
+        ),
+      );
+
+      return _forgetQueuedMarks();
+    }
+  }
+
+  /// Forgets the marks still queued; returns how many there were.
+  Future<int> _forgetQueuedMarks() async {
+    final unsent = await _offlineMarkQueue.readAll();
+    await _offlineMarkQueue.clear();
+
+    return unsent.length;
   }
 
   void reset() {

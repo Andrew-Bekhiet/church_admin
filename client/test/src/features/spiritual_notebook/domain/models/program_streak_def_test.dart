@@ -16,6 +16,27 @@ void main() {
       expect(streak.firstMilestones, [5, 15, 25]);
       expect(streak.milestoneEvery, 10);
     });
+
+    test('the next milestone is the first one above the streak', () {
+      expect(streak.nextMilestoneAfter(0), 5);
+      expect(streak.nextMilestoneAfter(5), 15);
+    });
+
+    test('past the first milestones, one comes every N days', () {
+      expect(streak.nextMilestoneAfter(25), 35);
+      expect(streak.nextMilestoneAfter(36), 45);
+    });
+
+    test('with no repeat, nothing follows the last milestone', () {
+      final once = ProgramStreakDef.fromJson(const {
+        'milestones': {
+          'first': [7],
+          'every': 0,
+        },
+      });
+
+      expect(once.nextMilestoneAfter(7), isNull);
+    });
   });
 
   group('ProgramCatalog', () {
@@ -31,27 +52,13 @@ void main() {
         },
       });
 
-      expect(
-        program.streak,
-        const ProgramStreakDef(
-          countedItems: ['bible'],
-          firstMilestones: [7],
-          milestoneEvery: 30,
-        ),
-      );
+      expect(program.streak.nextMilestoneAfter(7), 37);
     });
 
     test('a program with no streak celebrates no milestone', () {
       final program = ProgramCatalog.fromJson(const {'id': 'servant-program'});
 
-      expect(
-        program.streak,
-        const ProgramStreakDef(
-          countedItems: [],
-          firstMilestones: [],
-          milestoneEvery: 0,
-        ),
-      );
+      expect(program.streak.nextMilestoneAfter(0), isNull);
     });
   });
 }

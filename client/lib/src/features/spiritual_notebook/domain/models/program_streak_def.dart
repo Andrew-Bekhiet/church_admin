@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
 /// The program's `streak`: which items keep the streak alive, and the
@@ -40,5 +41,18 @@ class ProgramStreakDef extends Equatable {
           : const [],
       milestoneEvery: (milestones['every'] as num?)?.toInt() ?? 0,
     );
+  }
+
+  /// The next streak length to celebrate after [streak] days, or null when
+  /// the program celebrates none.
+  int? nextMilestoneAfter(int streak) {
+    final next = firstMilestones.firstWhereOrNull((days) => days > streak);
+    if (next != null) return next;
+    if (milestoneEvery <= 0) return null;
+
+    final last = firstMilestones.lastOrNull ?? 0;
+    final stepsPast = (streak - last) ~/ milestoneEvery + 1;
+
+    return last + stepsPast * milestoneEvery;
   }
 }

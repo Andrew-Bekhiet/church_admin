@@ -50,4 +50,6 @@ class CoreProfile extends Equatable {
       pinProtected: json['pin_protected'] == true,
     );
   }
+
+  bool hasFeature(CoreFeature feature) => features.contains(feature);
 }
