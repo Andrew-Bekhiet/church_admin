@@ -62,6 +62,8 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       AdvancedSearchRoute() ||
       MeetingsAnalysisRoute() ||
       RecordAttendanceRoute() ||
+      ServantOwnMedalsRoute() ||
+      ServantOwnRuleRoute() ||
       EditPersonRoute() ||
       EditAreaRoute() ||
       EditServiceRoute() ||

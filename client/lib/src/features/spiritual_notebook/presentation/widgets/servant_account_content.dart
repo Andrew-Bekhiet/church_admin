@@ -1,0 +1,81 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+class ServantAccountContent extends StatelessWidget {
+  final CoreProfile profile;
+  final ServantAccountLoaded state;
+  final Future<void> Function() onRefresh;
+  final VoidCallback onGenerateClaimCode;
+  final ValueChanged<InboxItem> onInboxItemTap;
+  final VoidCallback onLoadMoreInbox;
+  final void Function(NotificationPref pref, bool enabled) onSetPrefEnabled;
+  final void Function(ItemReminder reminder, bool enabled)
+  onSetItemReminderEnabled;
+
+  const ServantAccountContent({
+    required this.profile,
+    required this.state,
+    required this.onRefresh,
+    required this.onGenerateClaimCode,
+    required this.onInboxItemTap,
+    required this.onLoadMoreInbox,
+    required this.onSetPrefEnabled,
+    required this.onSetItemReminderEnabled,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sectionTitleStyle = TextTheme.of(
+      context,
+    ).titleMedium?.copyWith(fontWeight: FontWeight.w700);
+
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsetsDirectional.only(
+          start: 16,
+          top: 12,
+          end: 16,
+          bottom: 24,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            ServantAccountHeader(displayName: profile.displayName),
+            ServantClaimCodeCard(
+              claimCode: state.claimCode,
+              isGenerating: state.isGeneratingClaimCode,
+              onGenerate: onGenerateClaimCode,
+            ),
+            Text('مين بيتابعني', style: sectionTitleStyle),
+            ServantFollowersCard(followers: state.followers),
+            Text(
+              'الإشعارات (${state.inbox.unreadCount} غير مقروء)',
+              style: sectionTitleStyle,
+            ),
+            ServantInboxCard(
+              items: state.inbox.items,
+              hasMore: state.hasMoreInbox,
+              isLoadingMore: state.isLoadingMoreInbox,
+              onItemTap: onInboxItemTap,
+              onLoadMore: onLoadMoreInbox,
+            ),
+            if (state.prefs.isNotEmpty)
+              ServantPrefsCard(
+                prefs: state.prefs,
+                onSetPrefEnabled: onSetPrefEnabled,
+              ),
+            if (state.itemReminders.isNotEmpty)
+              ServantItemRemindersCard(
+                itemReminders: state.itemReminders,
+                onSetItemReminderEnabled: onSetItemReminderEnabled,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

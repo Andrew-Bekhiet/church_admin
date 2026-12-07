@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../fakes/fake_logging_service.dart';
 import '../support/fake_core_server.dart';
@@ -33,6 +34,14 @@ void main() {
       expiresAt: DateTime.utc(2099),
       accountId: 'account-1',
       firebaseUid: servant.uid,
+    );
+    final queuedMark = QueuedMark(
+      opId: 'op-1',
+      profileId: 'profile-1',
+      day: '2026-12-01',
+      item: 'prayer_prime',
+      value: 1,
+      createdAt: DateTime.utc(2026, 12, 1, 8),
     );
 
     late StreamController<AuthUser?> userChanges;
@@ -64,6 +73,7 @@ void main() {
 
     setUp(() {
       FlutterSecureStorage.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({});
       userChanges = StreamController.broadcast();
       loggingService = FakeLoggingService();
       server = FakeCoreServer()
@@ -109,6 +119,20 @@ void main() {
             isA<CoreApiException>(),
           ),
         ]);
+      },
+    );
+
+    test(
+      'discards the marks queued offline, which the next user cannot send',
+      () async {
+        await OfflineMarkQueue().enqueue(queuedMark);
+
+        signInAndOutKeepingSessionIn(
+          CoreSessionStorage(storage: const FlutterSecureStorage()),
+        );
+        await pumpEventQueue();
+
+        expect(await OfflineMarkQueue().readAll(), isEmpty);
       },
     );
   });

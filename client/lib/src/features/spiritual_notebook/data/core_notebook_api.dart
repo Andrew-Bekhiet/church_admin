@@ -46,4 +46,205 @@ class CoreNotebookApi {
 
     return catalog;
   }
+
+  Future<DayView> getDay(String profileId, String day) =>
+      _http.getDayOf(['profiles', profileId], day);
+
+  Future<List<DayRangeItem>> getDayRange(
+    String profileId, {
+    required String from,
+    required String to,
+  }) => _http.getDayRangeOf(
+    ['profiles', profileId],
+    from: from,
+    to: to,
+  );
+
+  /// Sends a mark kept offline, with the `op_id` of the tap that made it.
+  Future<DayView> sendQueuedMark(QueuedMark mark) => markItem(
+    profileId: mark.profileId,
+    day: mark.day,
+    opId: mark.opId,
+    item: mark.item,
+    value: mark.value,
+  );
+
+  Future<DayView> markItem({
+    required String profileId,
+    required String day,
+    required String opId,
+    required String item,
+    required int value,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'POST',
+      _profilePath(profileId, ['days', day, 'marks']),
+      data: {
+        'op_id': opId,
+        'item': item,
+        'value': value,
+      },
+    );
+
+    return DayView.fromJson(response.data ?? const {});
+  }
+
+  Future<MedalCollection> getMedals(String profileId) =>
+      _http.getMedalsOf(['profiles', profileId]);
+
+  Future<RuleView> getRule(String profileId) =>
+      _http.getRuleOf(['profiles', profileId]);
+
+  Future<SacramentResult> recordSacrament({
+    required String profileId,
+    required String opId,
+    required String kind,
+    required String date,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'POST',
+      _profilePath(profileId, ['sacraments']),
+      data: {
+        'op_id': opId,
+        'kind': kind,
+        'date': date,
+      },
+    );
+
+    return SacramentResult.fromJson(response.data ?? const {});
+  }
+
+  Future<InboxPage> getInbox(
+    String profileId, {
+    int limit = 50,
+    String? cursor,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      _profilePath(profileId, ['inbox']),
+      queryParameters: {
+        'limit': limit,
+        if (cursor != null) 'cursor': cursor,
+      },
+    );
+
+    return InboxPage.fromJson(response.data ?? const {});
+  }
+
+  Future<InboxItem> markInboxItemRead({
+    required String profileId,
+    required String itemId,
+    required String opId,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'POST',
+      _profilePath(profileId, ['inbox', itemId, 'read']),
+      data: {'op_id': opId},
+    );
+
+    return InboxItem.fromJson(response.data ?? const {});
+  }
+
+  Future<List<NotificationPref>> getNotificationPrefs(String profileId) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      _profilePath(profileId, ['notification-prefs']),
+    );
+    final rawItems = response.data?['items'];
+    if (rawItems is! List) return const [];
+
+    return rawItems
+        .whereType<Map<String, dynamic>>()
+        .map(NotificationPref.fromJson)
+        .toList();
+  }
+
+  Future<List<NotificationPref>> updateNotificationPrefs({
+    required String profileId,
+    required String opId,
+    required List<NotificationPref> items,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'PUT',
+      _profilePath(profileId, ['notification-prefs']),
+      data: {
+        'op_id': opId,
+        'items': [for (final item in items) item.toWriteJson()],
+      },
+    );
+    final rawItems = response.data?['items'];
+    if (rawItems is! List) return const [];
+
+    return rawItems
+        .whereType<Map<String, dynamic>>()
+        .map(NotificationPref.fromJson)
+        .toList();
+  }
+
+  Future<List<ItemReminder>> getItemReminders(String profileId) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      _profilePath(profileId, ['item-reminders']),
+    );
+    final rawItems = response.data?['items'];
+    if (rawItems is! List) return const [];
+
+    return rawItems
+        .whereType<Map<String, dynamic>>()
+        .map(ItemReminder.fromJson)
+        .toList();
+  }
+
+  Future<List<ItemReminder>> updateItemReminders({
+    required String profileId,
+    required String opId,
+    required List<ItemReminder> items,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'PUT',
+      _profilePath(profileId, ['item-reminders']),
+      data: {
+        'op_id': opId,
+        'items': [for (final item in items) item.toWriteJson()],
+      },
+    );
+    final rawItems = response.data?['items'];
+    if (rawItems is! List) return const [];
+
+    return rawItems
+        .whereType<Map<String, dynamic>>()
+        .map(ItemReminder.fromJson)
+        .toList();
+  }
+
+  Future<List<FollowerView>> getFollowers(String profileId) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      _profilePath(profileId, ['followers']),
+    );
+    final rawItems = response.data?['items'];
+    if (rawItems is! List) return const [];
+
+    return rawItems
+        .whereType<Map<String, dynamic>>()
+        .map(FollowerView.fromJson)
+        .toList();
+  }
+
+  Future<ClaimCodeResult> createClaimCode({
+    required String profileId,
+    required String opId,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'POST',
+      _profilePath(profileId, ['claim-code']),
+      data: {'op_id': opId},
+    );
+
+    return ClaimCodeResult.fromJson(response.data ?? const {});
+  }
+
+  /// `/v1/profiles/{profileId}/…`, each segment percent-encoded.
+  String _profilePath(String profileId, [List<String> rest = const []]) =>
+      CoreHttpClient.pathOf(['profiles', profileId, ...rest]);
 }

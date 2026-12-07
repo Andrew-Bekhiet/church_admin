@@ -48,6 +48,8 @@ void main() {
 
       sessionCubit = CoreSessionCubit(
         sessionManager: sessionManager,
+        notebookApi: notebookApi,
+        offlineMarkQueue: OfflineMarkQueue(),
       );
       bootstrapCubit = SpiritualNotebookBootstrapCubit(
         notebookApi: notebookApi,
@@ -208,7 +210,11 @@ void main() {
       when(notebookApi.getProfiles).thenAnswer((_) async => const []);
       when(supervisionApi.getCohorts).thenAnswer((_) async => const []);
 
-      sessionCubit = CoreSessionCubit(sessionManager: sessionManager);
+      sessionCubit = CoreSessionCubit(
+        sessionManager: sessionManager,
+        notebookApi: notebookApi,
+        offlineMarkQueue: OfflineMarkQueue(),
+      );
       bootstrapCubit = SpiritualNotebookBootstrapCubit(
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
