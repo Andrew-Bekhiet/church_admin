@@ -47,7 +47,10 @@ void main() {
   late MockHomeCubit homeCubit;
   late MockSpiritualNotebookBootstrapCubit bootstrap;
 
-  setUpAll(() => registerFallbackValue(<String>[]));
+  setUpAll(() {
+    registerFallbackValue(<String>[]);
+    registerFallbackValue(LeaderboardPeriod.year);
+  });
 
   setUp(() {
     supervisionApi = MockCoreSupervisionApi();
@@ -125,5 +128,47 @@ void main() {
     await tester.pump();
 
     verify(() => supervisionApi.getCohortSummary(classCohort.id));
+  });
+
+  testWidgets('a class whose points board is off loses its board card', (
+    tester,
+  ) async {
+    when(
+      () => supervisionApi.getLeaderboard(
+        period: any(named: 'period'),
+        studyYear: any(named: 'studyYear'),
+      ),
+    ).thenThrow(const CoreFeatureDisabledException(message: ''));
+    whenListen(
+      homeCubit,
+      const Stream<HomeState>.empty(),
+      initialState: classTabShown,
+    );
+    await pumpSpiritualNotebookApp(
+      tester,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<HomeCubit>.value(value: homeCubit),
+          BlocProvider<SpiritualNotebookBootstrapCubit>.value(value: bootstrap),
+        ],
+        child: const ServantClassScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.byKey(ServantCohortContentKeys.leaderboardCard),
+    );
+    await tester.tap(find.byKey(ServantCohortContentKeys.leaderboardCard));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(ServantCohortContentKeys.statPendingRequests),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ServantCohortContentKeys.leaderboardCard),
+      findsNothing,
+    );
   });
 }

@@ -10,12 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// (church-admin.md §A14).
 class ServantClassScreen extends StatefulWidget {
   final VoidCallback? onOpenRequests;
-  final VoidCallback? onOpenLeaderboard;
   final VoidCallback? onOpenNotifications;
 
   const ServantClassScreen({
     this.onOpenRequests,
-    this.onOpenLeaderboard,
     this.onOpenNotifications,
     super.key,
   });
@@ -33,6 +31,10 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
   );
 
   String? _loadedCohortId;
+
+  /// Cohorts whose points board answered 403 `feature_disabled`: their
+  /// board card is hidden (church-admin.md §A15).
+  final Set<String> _cohortsWithBoardOff = {};
   bool _isSheetOpen = false;
 
   @override
@@ -109,7 +111,9 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
                         ? () => unawaited(_encourageAll(context))
                         : null,
                     onOpenRequests: widget.onOpenRequests,
-                    onOpenLeaderboard: widget.onOpenLeaderboard,
+                    onOpenLeaderboard: _cohortsWithBoardOff.contains(cohort.id)
+                        ? null
+                        : () => _openLeaderboard(context, cohort),
                     onOpenNotifications: widget.onOpenNotifications,
                   ),
                 );
@@ -237,6 +241,18 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ServantMemberScreen(cohort: cohort, person: person),
+      ),
+    );
+  }
+
+  void _openLeaderboard(BuildContext context, CoreCohort cohort) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ServantLeaderboardScreen(
+          cohort: cohort,
+          onFeatureDisabled: () =>
+              setState(() => _cohortsWithBoardOff.add(cohort.id)),
+        ),
       ),
     );
   }

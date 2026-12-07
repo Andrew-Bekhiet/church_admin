@@ -28,7 +28,13 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
       if (isClosed) return;
       emit(ServantLibraryLoaded(books: books, canManageBooks: canManageBooks));
     } on CoreFeatureDisabledException {
-      if (!isClosed) emit(const ServantLibraryFeatureDisabled());
+      if (isClosed) return;
+      // Adding and removing stay open to the priest (church-admin.md §A15).
+      emit(
+        canManageBooks
+            ? const ServantLibraryLoaded(books: [], canManageBooks: true)
+            : const ServantLibraryFeatureDisabled(),
+      );
     } on CoreApiException catch (error) {
       if (!isClosed) emit(ServantLibraryLoadFailed(error));
     }

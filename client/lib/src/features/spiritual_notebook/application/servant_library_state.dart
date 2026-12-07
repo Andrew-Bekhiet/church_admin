@@ -13,7 +13,8 @@ final class ServantLibraryLoading extends ServantLibraryState {
   const ServantLibraryLoading();
 }
 
-/// 403 `feature_disabled`: the library is off everywhere he serves.
+/// 403 `feature_disabled`: the library is off everywhere he serves, so its
+/// tab is hidden (church-admin.md §A15).
 final class ServantLibraryFeatureDisabled extends ServantLibraryState {
   @override
   List<Object?> get props => [];

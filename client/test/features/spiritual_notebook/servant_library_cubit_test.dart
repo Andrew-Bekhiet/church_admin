@@ -88,7 +88,24 @@ void main() {
     );
 
     blocTest<ServantLibraryCubit, ServantLibraryState>(
-      'a library that is off everywhere he serves shows as off',
+      'a library that is off everywhere a servant serves is off for him',
+      build: () {
+        when(
+          () => supervisionApi.getLibraryBooks(),
+        ).thenThrow(const CoreFeatureDisabledException(message: ''));
+
+        return ServantLibraryCubit(
+          supervisionApi: supervisionApi,
+          role: CoreUserRole.none,
+        );
+      },
+      act: (cubit) => cubit.load(),
+      verify: (cubit) =>
+          expect(cubit.state, const ServantLibraryFeatureDisabled()),
+    );
+
+    blocTest<ServantLibraryCubit, ServantLibraryState>(
+      'the priest can still add books to a library that is off',
       build: () {
         when(
           () => supervisionApi.getLibraryBooks(),
@@ -100,8 +117,14 @@ void main() {
         );
       },
       act: (cubit) => cubit.load(),
-      verify: (cubit) =>
-          expect(cubit.state, const ServantLibraryFeatureDisabled()),
+      verify: (cubit) => expect(
+        cubit.state,
+        isA<ServantLibraryLoaded>().having(
+          (state) => state.canManageBooks,
+          'canManageBooks',
+          isTrue,
+        ),
+      ),
     );
 
     blocTest<ServantLibraryCubit, ServantLibraryState>(

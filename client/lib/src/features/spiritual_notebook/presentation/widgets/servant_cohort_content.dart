@@ -146,7 +146,7 @@ class ServantCohortContent extends StatelessWidget {
               ),
             ),
           ],
-          if (!cohort.isServantsCohort) ...[
+          if (!cohort.isServantsCohort && onOpenLeaderboard != null) ...[
             const SizedBox(height: 12),
             Card.outlined(
               key: ServantCohortContentKeys.leaderboardCard,

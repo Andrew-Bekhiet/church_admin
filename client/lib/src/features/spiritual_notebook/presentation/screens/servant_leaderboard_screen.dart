@@ -10,7 +10,15 @@ class ServantLeaderboardScreen extends StatefulWidget {
   /// The cohort it was opened from; its school year is shown first.
   final CoreCohort? cohort;
 
-  const ServantLeaderboardScreen({this.cohort, super.key});
+  /// Told when the board of [cohort]'s school year is off, before the
+  /// screen closes (church-admin.md §A15).
+  final VoidCallback? onFeatureDisabled;
+
+  const ServantLeaderboardScreen({
+    this.cohort,
+    this.onFeatureDisabled,
+    super.key,
+  });
 
   @override
   State<ServantLeaderboardScreen> createState() =>
@@ -29,7 +37,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_cubit.load());
+    unawaited(_load());
   }
 
   @override
@@ -57,7 +65,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
             ],
           ),
           body: RefreshIndicator(
-            onRefresh: _cubit.load,
+            onRefresh: _load,
             child: ListView(
               padding: const EdgeInsetsDirectional.only(
                 start: 16,
@@ -71,9 +79,9 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                   studyYear: state.studyYear,
                   period: state.period,
                   onStudyYearSelected: (year) =>
-                      unawaited(_cubit.load(studyYear: year)),
+                      unawaited(_load(studyYear: year)),
                   onPeriodSelected: (period) =>
-                      unawaited(_cubit.load(period: period)),
+                      unawaited(_load(period: period)),
                 ),
                 const SizedBox(height: 16),
                 AnimatedSwitcher(
@@ -97,7 +105,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                         key: ServantLeaderboardScreenKeys.loadFailed,
                         title: 'تعذر تحميل الترتيب',
                         message: error.userMessage,
-                        onRetry: () => unawaited(_cubit.load()),
+                        onRetry: () => unawaited(_load()),
                       ),
                     ServantLeaderboardLoaded(:final data)
                         when data.items.isEmpty =>
@@ -122,6 +130,20 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
         ),
       ),
     );
+  }
+
+  /// Loads the board; when the class's own school year has it off, hides
+  /// its card and leaves rather than show an error (church-admin.md §A15).
+  Future<void> _load({LeaderboardPeriod? period, int? studyYear}) async {
+    await _cubit.load(period: period, studyYear: studyYear);
+    final state = _cubit.state;
+    if (!mounted ||
+        state is! ServantLeaderboardFeatureDisabled ||
+        state.studyYear != widget.cohort?.studyYear) {
+      return;
+    }
+    widget.onFeatureDisabled?.call();
+    Navigator.of(context).pop();
   }
 
   void _showRulesSheet(BuildContext context, LeaderboardRules rules) {

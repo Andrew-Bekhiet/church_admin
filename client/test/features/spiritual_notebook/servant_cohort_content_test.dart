@@ -54,6 +54,7 @@ void main() {
           onFilterSelected: (_) {},
           onMemberTap: (_) {},
           onEncourageAll: () {},
+          onOpenLeaderboard: () {},
         ),
       );
 

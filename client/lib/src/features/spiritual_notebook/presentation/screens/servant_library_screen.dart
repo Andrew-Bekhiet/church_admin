@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «المكتبة»: every servant reads the list; only the priest adds and
 /// removes books (church-admin.md §A11).
 class ServantLibraryScreen extends StatefulWidget {
-  const ServantLibraryScreen({super.key});
+  /// Hides the library when it is off for him (church-admin.md §A15).
+  final VoidCallback? onFeatureDisabled;
+
+  const ServantLibraryScreen({this.onFeatureDisabled, super.key});
 
   @override
   State<ServantLibraryScreen> createState() => _ServantLibraryScreenState();
@@ -23,7 +25,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_cubit.load());
+    unawaited(_load());
   }
 
   @override
@@ -45,23 +47,20 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
               key: ServantLibraryScreenKeys.loading,
               child: CircularProgressIndicator(),
             ),
-            ServantLibraryFeatureDisabled() => const CoreStatusView(
+            ServantLibraryFeatureDisabled() => const SizedBox.shrink(
               key: ServantLibraryScreenKeys.featureDisabled,
-              icon: Symbols.menu_book,
-              title: 'المكتبة غير مفعّلة',
-              subtitle: 'ميزة المكتبة مقفولة حالياً للخدمة.',
             ),
             ServantLibraryLoadFailed(:final error) =>
               CoreStatusView.retryableError(
                 key: ServantLibraryScreenKeys.loadFailed,
                 title: 'تعذر تحميل المكتبة',
                 message: error.userMessage,
-                onRetry: () => unawaited(_cubit.load()),
+                onRetry: () => unawaited(_load()),
               ),
             final ServantLibraryLoaded loaded => ServantLibraryLoadedView(
               key: ServantLibraryScreenKeys.content,
               state: loaded,
-              onRefresh: _cubit.load,
+              onRefresh: _load,
               onAddBook: () => unawaited(_addBook(context)),
               onDeleteBook: (book) => unawaited(_deleteBook(context, book)),
               onOpenBook: _openBook,
@@ -70,6 +69,15 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
         ),
       ),
     );
+  }
+
+  /// Loads the books; a library that is off for him hides itself
+  /// (church-admin.md §A15).
+  Future<void> _load() async {
+    await _cubit.load();
+    if (mounted && _cubit.state is ServantLibraryFeatureDisabled) {
+      widget.onFeatureDisabled?.call();
+    }
   }
 
   void _reportOutcome(BuildContext context, ServantLibraryState state) {

@@ -40,11 +40,13 @@ class _SpiritualNotebookTabHostState extends State<SpiritualNotebookTabHost> {
       child: switch (widget.tab) {
         HomeTab.servantClass => ServantClassScreen(
           onOpenRequests: () => _openTab(HomeTab.servantRequests),
-          onOpenLeaderboard: _openLeaderboard,
           onOpenNotifications: () => _openTab(HomeTab.servantAccount),
         ),
         HomeTab.servantRequests => const ServantRequestsScreen(),
-        HomeTab.servantLibrary => const ServantLibraryScreen(),
+        HomeTab.servantLibrary => ServantLibraryScreen(
+          onFeatureDisabled: () =>
+              _bootstrapCubit.hideTabOfDisabledFeature(HomeTab.servantLibrary),
+        ),
         HomeTab.servantNotebook => const ServantNotebookScreen(),
         HomeTab.servantAccount => const ServantAccountScreen(),
         _ => const SizedBox.shrink(),
@@ -55,14 +57,5 @@ class _SpiritualNotebookTabHostState extends State<SpiritualNotebookTabHost> {
   void _openTab(HomeTab targetTab) {
     final index = _homeCubit.state.tabs.indexOf(targetTab);
     if (index != -1) _homeCubit.selectTab(index);
-  }
-
-  void _openLeaderboard() {
-    final cohort = _bootstrapCubit.state.selectedCohort;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ServantLeaderboardScreen(cohort: cohort),
-      ),
-    );
   }
 }
