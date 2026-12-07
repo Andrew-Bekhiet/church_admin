@@ -65,13 +65,16 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     ),
   );
 
-  Future<void> approveEdit(EditRequest request) => _decide(
+  Future<void> approveEdit(EditRequest request) => _decide<EditRequest>(
     action: (#approveEdit, request.id),
     write: (opId) =>
         _supervisionApi.approveEditRequest(requestId: request.id, opId: opId),
-    apply: (loaded, _) => ServantRequestsActionDone.from(
+    apply: (loaded, approved) => ServantRequestsActionDone.from(
       loaded.withoutEdit(request.id),
-      EditRequestApproved(request.displayName),
+      EditRequestApproved(
+        request.displayName,
+        waitsForChurchAdmin: approved.waitsForChurchAdmin,
+      ),
     ),
   );
 

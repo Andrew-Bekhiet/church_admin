@@ -176,6 +176,102 @@ void main() {
     );
 
     blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'approving the edit of a Church Admin person says the change waits for '
+      'Church Admin',
+      build: () {
+        when(
+          () => supervisionApi.approveEditRequest(
+            requestId: firstEdit.id,
+            opId: any(named: 'opId'),
+          ),
+        ).thenAnswer(
+          (_) async => const EditRequest(
+            id: 'edit-1',
+            personRef: 'person-1',
+            displayName: 'كيرلس بولس',
+            state: 'approved',
+            changes: {EditRequestField.phone: '+201200000000'},
+            current: {EditRequestField.phone: null},
+            appliedIn: 'church_admin',
+          ),
+        );
+
+        return ServantRequestsCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
+      },
+      seed: () => const ServantRequestsLoaded(
+        cohortId: 'class-a',
+        linkRequests: [],
+        editRequests: [firstEdit, secondEdit],
+        directory: {},
+      ),
+      act: (cubit) => cubit.approveEdit(firstEdit),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantRequestsActionDone.from(
+          const ServantRequestsLoaded(
+            cohortId: 'class-a',
+            linkRequests: [],
+            editRequests: [secondEdit],
+            directory: {},
+          ),
+          EditRequestApproved(
+            firstEdit.displayName,
+            waitsForChurchAdmin: true,
+          ),
+        ),
+      ),
+    );
+
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'approving the edit of a person who joined from the app says it is done',
+      build: () {
+        when(
+          () => supervisionApi.approveEditRequest(
+            requestId: secondEdit.id,
+            opId: any(named: 'opId'),
+          ),
+        ).thenAnswer(
+          (_) async => const EditRequest(
+            id: 'edit-2',
+            personRef: 'person-2',
+            displayName: 'دميانة عادل',
+            state: 'approved',
+            changes: {EditRequestField.birthDate: '2012-05-01'},
+            current: {EditRequestField.birthDate: '2012-05-01'},
+            appliedIn: 'core',
+          ),
+        );
+
+        return ServantRequestsCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
+      },
+      seed: () => const ServantRequestsLoaded(
+        cohortId: 'class-a',
+        linkRequests: [],
+        editRequests: [secondEdit],
+        directory: {},
+      ),
+      act: (cubit) => cubit.approveEdit(secondEdit),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantRequestsActionDone.from(
+          const ServantRequestsLoaded(
+            cohortId: 'class-a',
+            linkRequests: [],
+            editRequests: [],
+            directory: {},
+          ),
+          EditRequestApproved(secondEdit.displayName),
+        ),
+      ),
+    );
+
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
       'a failed approval keeps the request on the list and reports the failure',
       build: () {
         when(

@@ -2,6 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class EditRequest extends Equatable {
+  /// `applied_in` of a Church Admin person's request (church-admin.md §A10).
+  static const String _appliedInChurchAdmin = 'church_admin';
+
   static Map<EditRequestField, Object?> _fieldsOf(Object? raw) => {
     if (raw is Map<String, dynamic>)
       for (final MapEntry(:key, :value) in raw.entries)
@@ -37,6 +40,10 @@ class EditRequest extends Equatable {
     reason,
     createdAt,
   ];
+
+  /// Approved for a Church Admin person: the Core leaves the record to
+  /// Church Admin's backend, which applies the change a little later.
+  bool get waitsForChurchAdmin => appliedIn == _appliedInChurchAdmin;
 
   const EditRequest({
     required this.id,

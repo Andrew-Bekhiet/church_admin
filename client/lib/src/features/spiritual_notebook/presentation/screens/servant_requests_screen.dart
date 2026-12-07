@@ -109,6 +109,9 @@ class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
         LinkRequestApproved(:final typedName) => 'تم قبول طلب $typedName',
         LinkRequestRejected(:final typedName) => 'تم رفض طلب $typedName',
         LinkRequestsApprovedAll(:final count) => 'تم تأكيد $count طلب',
+        EditRequestApproved(:final displayName, waitsForChurchAdmin: true) =>
+          'تمت الموافقة على تعديل $displayName، '
+              'وهيظهر في بياناته بعد شوية',
         EditRequestApproved(:final displayName) =>
           'تمت الموافقة على تعديل $displayName',
         EditRequestRejected(:final displayName) => 'تم رفض تعديل $displayName',

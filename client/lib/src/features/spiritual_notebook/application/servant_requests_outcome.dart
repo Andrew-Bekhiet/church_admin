@@ -36,10 +36,17 @@ final class LinkRequestsApprovedAll extends ServantRequestsOutcome {
 final class EditRequestApproved extends ServantRequestsOutcome {
   final String displayName;
 
-  @override
-  List<Object?> get props => [displayName];
+  /// The change reaches the person's record only once Church Admin's backend
+  /// applies it ([EditRequest.waitsForChurchAdmin]).
+  final bool waitsForChurchAdmin;
 
-  const EditRequestApproved(this.displayName);
+  @override
+  List<Object?> get props => [displayName, waitsForChurchAdmin];
+
+  const EditRequestApproved(
+    this.displayName, {
+    this.waitsForChurchAdmin = false,
+  });
 }
 
 final class EditRequestRejected extends ServantRequestsOutcome {
