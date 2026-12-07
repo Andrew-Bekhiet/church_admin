@@ -7,10 +7,16 @@ class ServantLeaderboardCubit extends Cubit<ServantLeaderboardState> {
   int _loadSeq = 0;
 
   ServantLeaderboardCubit({
-    required this._supervisionApi,
-    required this._personResolver,
+    CoreSupervisionApi? supervisionApi,
+    PersonDirectoryResolver? personResolver,
     int? studyYear,
-  }) : super(
+  }) : _supervisionApi =
+           supervisionApi ??
+           globalProviderContainer.read(coreSupervisionApiProvider),
+       _personResolver =
+           personResolver ??
+           globalProviderContainer.read(personDirectoryResolverProvider),
+       super(
          ServantLeaderboardLoading(
            period: LeaderboardPeriod.year,
            studyYear: studyYear,

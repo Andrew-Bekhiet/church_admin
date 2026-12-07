@@ -17,10 +17,7 @@ class ServantLibraryScreen extends StatefulWidget {
 }
 
 class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
-  late final ServantLibraryCubit _cubit = ServantLibraryCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    role: CoreUserRole.of(AuthBloc.I.currentUserData),
-  );
+  late final ServantLibraryCubit _cubit = ServantLibraryCubit();
 
   @override
   void initState() {

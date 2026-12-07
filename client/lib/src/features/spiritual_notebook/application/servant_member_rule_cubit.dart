@@ -26,14 +26,18 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   /// `cohort` is the one the servant follows the person through; `level`
   /// and `part` are the person's as last read.
   ServantMemberRuleCubit({
-    required this._supervisionApi,
     required this._personRef,
-    required this._role,
     required this._cohort,
     this.uuid = const Uuid(),
+    CoreSupervisionApi? supervisionApi,
+    CoreUserRole? role,
     this._level,
     this._part,
-  }) : super(const ServantMemberRuleLoading());
+  }) : _supervisionApi =
+           supervisionApi ??
+           globalProviderContainer.read(coreSupervisionApiProvider),
+       _role = role ?? CoreUserRole.of(AuthBloc.I.currentUserData),
+       super(const ServantMemberRuleLoading());
 
   Future<void> loadRule() async {
     emit(const ServantMemberRuleLoading());

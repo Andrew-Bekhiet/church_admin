@@ -27,10 +27,6 @@ class ServantLeaderboardScreen extends StatefulWidget {
 
 class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
   late final ServantLeaderboardCubit _cubit = ServantLeaderboardCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    personResolver: globalProviderContainer.read(
-      personDirectoryResolverProvider,
-    ),
     studyYear: widget.cohort?.studyYear,
   );
 

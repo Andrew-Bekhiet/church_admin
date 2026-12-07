@@ -30,9 +30,7 @@ class ServantMemberRuleScreen extends StatefulWidget {
 
 class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
   late final ServantMemberRuleCubit _cubit = ServantMemberRuleCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
     personRef: widget.person.personRef,
-    role: CoreUserRole.of(AuthBloc.I.currentUserData),
     cohort: widget.cohort,
     level: widget.level,
     part: widget.part,

@@ -14,9 +14,12 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   int _loadSeq = 0;
 
   ServantMemberCubit({
-    required this._supervisionApi,
     this.uuid = const Uuid(),
-  }) : super(const ServantMemberLoading());
+    CoreSupervisionApi? supervisionApi,
+  }) : _supervisionApi =
+           supervisionApi ??
+           globalProviderContainer.read(coreSupervisionApiProvider),
+       super(const ServantMemberLoading());
 
   Future<void> loadPerson(String personRef) async {
     final loadId = ++_loadSeq;

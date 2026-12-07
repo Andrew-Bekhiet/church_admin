@@ -22,9 +22,7 @@ class ServantMemberScreen extends StatefulWidget {
 }
 
 class _ServantMemberScreenState extends State<ServantMemberScreen> {
-  late final ServantMemberCubit _cubit = ServantMemberCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-  );
+  late final ServantMemberCubit _cubit = ServantMemberCubit();
   bool _isSheetOpen = false;
 
   @override

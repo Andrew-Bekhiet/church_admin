@@ -12,10 +12,14 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
   final Uuid uuid;
 
   ServantLibraryCubit({
-    required this._supervisionApi,
-    required this._role,
     this.uuid = const Uuid(),
-  }) : super(const ServantLibraryLoading());
+    CoreSupervisionApi? supervisionApi,
+    CoreUserRole? role,
+  }) : _supervisionApi =
+           supervisionApi ??
+           globalProviderContainer.read(coreSupervisionApiProvider),
+       _role = role ?? CoreUserRole.of(AuthBloc.I.currentUserData),
+       super(const ServantLibraryLoading());
 
   Future<void> load() async {
     final canManageBooks = switch (state) {
