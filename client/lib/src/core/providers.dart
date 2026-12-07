@@ -588,7 +588,7 @@ final coreSessionStorageProvider = Provider<CoreSessionStorage>(
 final coreSessionManagerProvider = Provider<CoreSessionManager>(
   (ref) {
     final firebaseAuth = ref.watch(firebaseAuthProvider);
-    final dio = Dio();
+    final dio = CoreDio.create();
     ref.onDispose(dio.close);
     dio.interceptors.add(
       CoreLoggingInterceptor(loggingService: ref.read(loggingServiceProvider)),
@@ -610,7 +610,7 @@ final coreSessionManagerProvider = Provider<CoreSessionManager>(
 final coreHttpClientProvider = Provider<CoreHttpClient>(
   (ref) {
     final version = ref.watch(packageInfoPluginProvider).value?.version ?? '';
-    final dio = Dio();
+    final dio = CoreDio.create();
     ref.onDispose(dio.close);
     dio.interceptors.addAll([
       CoreAuthInterceptor(
