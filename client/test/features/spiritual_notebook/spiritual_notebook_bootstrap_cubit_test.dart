@@ -56,6 +56,7 @@ void main() {
     late MockCoreSupervisionApi supervisionApi;
     late StreamController<CoreForbiddenException> forbiddenResponses;
     late SpiritualNotebookBootstrapCubit bootstrapCubit;
+    late Completer<List<CoreProfile>> profilesReply;
 
     setUp(() {
       notebookApi = MockCoreNotebookApi();
@@ -190,16 +191,16 @@ void main() {
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
       'a load that answers after sign-out does not show the previous user',
       setUp: () {
-        final profiles = Completer<List<CoreProfile>>();
+        profilesReply = Completer();
         when(
           () => notebookApi.getProfiles(),
-        ).thenAnswer((_) => profiles.future);
-        addTearDown(() => profiles.complete(const [profile]));
+        ).thenAnswer((_) => profilesReply.future);
       },
       build: () => bootstrapCubit,
       act: (cubit) async {
         unawaited(cubit.load());
         cubit.reset();
+        profilesReply.complete(const [profile]);
         await pumpEventQueue();
       },
       expect: () => const [
