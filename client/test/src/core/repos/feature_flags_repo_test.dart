@@ -96,6 +96,16 @@ void main() {
               FeatureFlagsRepository.releaseNotesURLKey,
             ),
           ).thenReturn('https://release.notes.url');
+          when(
+            mockFirebaseRemoteConfig.getBool(
+              FeatureFlagsRepository.spiritualNotebookSupervisionKey,
+            ),
+          ).thenReturn(true);
+          when(
+            mockFirebaseRemoteConfig.getBool(
+              FeatureFlagsRepository.spiritualNotebookBetaKey,
+            ),
+          ).thenReturn(false);
 
           final repo = FeatureFlagsRepository(
             remoteConfig: mockFirebaseRemoteConfig,
@@ -112,6 +122,8 @@ void main() {
           expect(repo.maintenanceMessage, 'maintenance message');
           expect(repo.disabledRoutes, {'disabledRoute1', 'disabledRoute2'});
           expect(repo.latestVersion, Version.parse('2.0.0'));
+          expect(repo.enableSpiritualNotebookSupervision, isTrue);
+          expect(repo.isSpiritualNotebookBeta, isFalse);
         },
       );
     },
