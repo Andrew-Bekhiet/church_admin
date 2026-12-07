@@ -5,13 +5,18 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+
+class MockPersonDirectoryResolver extends Mock
+    implements PersonDirectoryResolver {}
 
 void main() {
   group('ServantLeaderboardCubit', () {
-    late _MockCoreSupervisionApi supervisionApi;
+    late MockCoreSupervisionApi supervisionApi;
+    late MockPersonDirectoryResolver personResolver;
+    late Completer<LeaderboardData> pendingYearBoard;
 
-    const entry = LeaderboardEntry(
+    const followedEntry = LeaderboardEntry(
       rank: 1,
       name: 'ماركو مينا',
       points: 120,
@@ -26,108 +31,141 @@ void main() {
       ),
       personRef: 'person-1',
     );
-    const yearLeaderboard = LeaderboardData(
-      period: 'year',
-      studyYear: 2026,
-      studyYears: [2025, 2026],
-      items: [entry],
+    const yearBoard = LeaderboardData(
+      period: LeaderboardPeriod.year,
+      studyYear: 4,
+      studyYears: [3, 4],
+      items: [followedEntry],
     );
-    const monthLeaderboard = LeaderboardData(
-      period: 'month',
-      studyYear: 2026,
-      studyYears: [2025, 2026],
-      items: [entry],
-    );
-    const serverError = CoreServerException(
-      code: 'internal',
-      message: 'database stack trace',
-      statusCode: 500,
+    const monthBoard = LeaderboardData(
+      period: LeaderboardPeriod.month,
+      studyYear: 4,
+      studyYears: [3, 4],
+      items: [],
     );
 
+    setUpAll(() => registerFallbackValue(<String>[]));
+
     setUp(() {
-      supervisionApi = _MockCoreSupervisionApi();
+      supervisionApi = MockCoreSupervisionApi();
+      personResolver = MockPersonDirectoryResolver();
+      pendingYearBoard = Completer();
+      when(
+        () => personResolver.resolveAll(any()),
+      ).thenAnswer((_) async => const {});
     });
 
     blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(
-      'loading the leaderboard populates data and updates selectedStudyYear',
+      "a board shows its rows with Church Admin's record of the people he "
+      'follows',
       build: () {
         when(
-          () => supervisionApi.getLeaderboard(),
-        ).thenAnswer((_) async => yearLeaderboard);
+          () => supervisionApi.getLeaderboard(studyYear: 4),
+        ).thenAnswer((_) async => yearBoard);
+        when(() => personResolver.resolveAll(['person-1'])).thenAnswer(
+          (_) async => const {
+            'person-1': ResolvedPersonInfo(
+              personRef: 'person-1',
+              displayName: 'ماركو مينا جرجس',
+            ),
+          },
+        );
 
-        return ServantLeaderboardCubit(supervisionApi: supervisionApi);
+        return ServantLeaderboardCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+          studyYear: 4,
+        );
       },
       act: (cubit) => cubit.load(),
-      expect: () => const [
-        ServantLeaderboardState(isLoading: true),
-        ServantLeaderboardState(
-          selectedStudyYear: 2026,
-          data: yearLeaderboard,
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantLeaderboardLoaded(
+          data: yearBoard,
+          directory: const {
+            'person-1': ResolvedPersonInfo(
+              personRef: 'person-1',
+              displayName: 'ماركو مينا جرجس',
+            ),
+          },
+          period: LeaderboardPeriod.year,
+          studyYear: 4,
         ),
-      ],
+      ),
     );
 
     blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(
-      'loading the leaderboard marks featureDisabled true when the feature is disabled',
+      'the period picked last wins over an answer still on its way',
       build: () {
         when(
           () => supervisionApi.getLeaderboard(),
-        ).thenThrow(const CoreFeatureDisabledException(message: 'disabled'));
+        ).thenAnswer((_) => pendingYearBoard.future);
+        when(
+          () => supervisionApi.getLeaderboard(period: LeaderboardPeriod.month),
+        ).thenAnswer((_) async => monthBoard);
 
-        return ServantLeaderboardCubit(supervisionApi: supervisionApi);
+        return ServantLeaderboardCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
       },
-      act: (cubit) => cubit.load(),
-      expect: () => const [
-        ServantLeaderboardState(isLoading: true),
-        ServantLeaderboardState(featureDisabled: true),
-      ],
-    );
-
-    blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(
-      'loading the leaderboard emits a sanitized error message on API failure',
-      build: () {
-        when(() => supervisionApi.getLeaderboard()).thenThrow(serverError);
-
-        return ServantLeaderboardCubit(supervisionApi: supervisionApi);
-      },
-      act: (cubit) => cubit.load(),
-      expect: () => [
-        const ServantLeaderboardState(isLoading: true),
-        ServantLeaderboardState(errorMessage: serverError.userMessage),
-      ],
-    );
-
-    blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(
-      'switching from year to month ignores the slower year response',
-      build: () => ServantLeaderboardCubit(supervisionApi: supervisionApi),
       act: (cubit) async {
-        final yearCompleter = Completer<LeaderboardData>();
-        final monthCompleter = Completer<LeaderboardData>();
-
-        when(
-          () => supervisionApi.getLeaderboard(),
-        ).thenAnswer((_) => yearCompleter.future);
-        when(
-          () => supervisionApi.getLeaderboard(period: 'month'),
-        ).thenAnswer((_) => monthCompleter.future);
-
         final yearLoad = cubit.load();
-        final monthLoad = cubit.load(period: 'month');
-
-        monthCompleter.complete(monthLeaderboard);
-        await monthLoad;
-        yearCompleter.complete(yearLeaderboard);
+        await cubit.load(period: LeaderboardPeriod.month);
+        pendingYearBoard.complete(yearBoard);
         await yearLoad;
       },
-      expect: () => const [
-        ServantLeaderboardState(isLoading: true),
-        ServantLeaderboardState(isLoading: true, period: 'month'),
-        ServantLeaderboardState(
-          period: 'month',
-          selectedStudyYear: 2026,
-          data: monthLeaderboard,
+      verify: (cubit) => expect(
+        cubit.state,
+        isA<ServantLeaderboardLoaded>().having(
+          (loaded) => loaded.period,
+          'period',
+          LeaderboardPeriod.month,
         ),
-      ],
+      ),
+    );
+
+    blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(
+      'a board that is off shows as off',
+      build: () {
+        when(
+          () => supervisionApi.getLeaderboard(),
+        ).thenThrow(const CoreFeatureDisabledException(message: ''));
+
+        return ServantLeaderboardCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
+      },
+      act: (cubit) => cubit.load(),
+      verify: (cubit) => expect(
+        cubit.state,
+        const ServantLeaderboardFeatureDisabled(
+          period: LeaderboardPeriod.year,
+        ),
+      ),
+    );
+
+    blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(
+      'a failed load keeps the school years to pick from',
+      build: () {
+        when(
+          () => supervisionApi.getLeaderboard(studyYear: 3),
+        ).thenThrow(const CoreServerException(code: 'internal', message: ''));
+
+        return ServantLeaderboardCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
+      },
+      seed: () => ServantLeaderboardLoaded(
+        data: yearBoard,
+        directory: const {},
+        period: LeaderboardPeriod.year,
+        studyYear: 4,
+      ),
+      act: (cubit) => cubit.load(studyYear: 3),
+      verify: (cubit) => expect(cubit.state.studyYears, [3, 4]),
     );
   });
 }

@@ -5,25 +5,29 @@ import 'package:mocktail/mocktail.dart';
 
 class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
 
+class MockPersonDirectoryResolver extends Mock
+    implements PersonDirectoryResolver {}
+
 void main() {
   group('ServantRequestsCubit', () {
     late MockCoreSupervisionApi supervisionApi;
+    late MockPersonDirectoryResolver personResolver;
 
     const firstLink = LinkRequest(
       id: 'link-1',
-      state: 'provisional',
-      tier: 'high',
+      state: LinkRequestState.provisional,
+      tier: LinkRequestTier.high,
       twin: false,
-      source: 'join',
+      source: LinkRequestSource.join,
       typedName: 'ماركو مينا',
       held: [],
     );
     const secondLink = LinkRequest(
       id: 'link-2',
-      state: 'pending',
-      tier: 'medium',
+      state: LinkRequestState.pending,
+      tier: LinkRequestTier.medium,
       twin: false,
-      source: 'join',
+      source: LinkRequestSource.join,
       typedName: 'مريم جرجس',
       held: [],
     );
@@ -32,24 +36,72 @@ void main() {
       personRef: 'person-1',
       displayName: 'كيرلس بولس',
       state: 'pending',
-      changes: {'phone': '01200000000'},
-      current: {'phone': '01211111111'},
+      changes: {EditRequestField.phone: '+201200000000'},
+      current: {EditRequestField.phone: null},
     );
     const secondEdit = EditRequest(
       id: 'edit-2',
       personRef: 'person-2',
       displayName: 'دميانة عادل',
       state: 'pending',
-      changes: {'birth_date': '2012-05-01'},
-      current: {'birth_date': '2012-05-02'},
+      changes: {EditRequestField.birthDate: '2012-05-01'},
+      current: {EditRequestField.birthDate: '2012-05-02'},
     );
+
+    setUpAll(() => registerFallbackValue(<String>[]));
 
     setUp(() {
       supervisionApi = MockCoreSupervisionApi();
+      personResolver = MockPersonDirectoryResolver();
+      when(
+        () => personResolver.resolveAll(any()),
+      ).thenAnswer((_) async => const {});
     });
 
     blocTest<ServantRequestsCubit, ServantRequestsState>(
-      'approving a link request removes it from state and sets a toast message',
+      'loading a cohort lists its requests with Church Admin records of the '
+      'edit requesters',
+      build: () {
+        final requester = ResolvedPersonInfo(
+          personRef: firstEdit.personRef,
+          displayName: firstEdit.displayName,
+          phone: '+201211111111',
+        );
+        when(
+          () => supervisionApi.getLinkRequests('class-a'),
+        ).thenAnswer((_) async => const [firstLink]);
+        when(
+          () => supervisionApi.getEditRequests('class-a'),
+        ).thenAnswer((_) async => const [firstEdit]);
+        when(
+          () => personResolver.resolveAll(any()),
+        ).thenAnswer((_) async => {requester.personRef: requester});
+
+        return ServantRequestsCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
+      },
+      act: (cubit) => cubit.loadCohort('class-a'),
+      skip: 1,
+      expect: () => [
+        ServantRequestsLoaded(
+          cohortId: 'class-a',
+          linkRequests: const [firstLink],
+          editRequests: const [firstEdit],
+          directory: {
+            firstEdit.personRef: ResolvedPersonInfo(
+              personRef: firstEdit.personRef,
+              displayName: firstEdit.displayName,
+              phone: '+201211111111',
+            ),
+          },
+        ),
+      ],
+    );
+
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'approving a link request takes it off the list and reports it',
       build: () {
         when(
           () => supervisionApi.approveLinkRequest(
@@ -59,160 +111,188 @@ void main() {
           ),
         ).thenAnswer((_) async => firstLink);
 
-        return ServantRequestsCubit(supervisionApi: supervisionApi);
+        return ServantRequestsCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
       },
-      seed: () => const ServantRequestsState(
+      seed: () => const ServantRequestsLoaded(
+        cohortId: 'class-a',
         linkRequests: [firstLink, secondLink],
+        editRequests: [],
+        directory: {},
       ),
       act: (cubit) => cubit.approveLink(firstLink),
-      expect: () => [
-        const ServantRequestsState(
-          isSubmitting: true,
-          linkRequests: [firstLink, secondLink],
-        ),
-        ServantRequestsState(
-          linkRequests: const [secondLink],
-          toastMessage: 'تم قبول طلب ${firstLink.typedName}',
-        ),
-      ],
-    );
-
-    blocTest<ServantRequestsCubit, ServantRequestsState>(
-      'rejecting a link request removes it from state and sets a toast message',
-      build: () {
-        when(
-          () => supervisionApi.rejectLinkRequest(
-            requestId: secondLink.id,
-            opId: any(named: 'opId'),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantRequestsActionDone.from(
+          const ServantRequestsLoaded(
+            cohortId: 'class-a',
+            linkRequests: [secondLink],
+            editRequests: [],
+            directory: {},
           ),
-        ).thenAnswer((_) async => secondLink);
-
-        return ServantRequestsCubit(supervisionApi: supervisionApi);
-      },
-      seed: () => const ServantRequestsState(
-        linkRequests: [firstLink, secondLink],
+          LinkRequestApproved(firstLink.typedName),
+        ),
       ),
-      act: (cubit) => cubit.rejectLink(secondLink),
-      expect: () => [
-        const ServantRequestsState(
-          isSubmitting: true,
-          linkRequests: [firstLink, secondLink],
-        ),
-        ServantRequestsState(
-          linkRequests: const [firstLink],
-          toastMessage: 'تم رفض طلب ${secondLink.typedName}',
-        ),
-      ],
     );
 
     blocTest<ServantRequestsCubit, ServantRequestsState>(
-      'approving an edit request removes it from state and sets a toast message',
-      build: () {
-        when(
-          () => supervisionApi.approveEditRequest(
-            requestId: firstEdit.id,
-            opId: any(named: 'opId'),
-          ),
-        ).thenAnswer((_) async => firstEdit);
-
-        return ServantRequestsCubit(supervisionApi: supervisionApi);
-      },
-      seed: () => const ServantRequestsState(
-        editRequests: [firstEdit, secondEdit],
-      ),
-      act: (cubit) => cubit.approveEdit(firstEdit),
-      expect: () => [
-        const ServantRequestsState(
-          isSubmitting: true,
-          editRequests: [firstEdit, secondEdit],
-        ),
-        ServantRequestsState(
-          editRequests: const [secondEdit],
-          toastMessage: 'تمت الموافقة على تعديل ${firstEdit.displayName}',
-        ),
-      ],
-    );
-
-    blocTest<ServantRequestsCubit, ServantRequestsState>(
-      'rejecting an edit request removes it from state and sets a toast message',
+      'rejecting an edit request sends the reason, takes it off the list and '
+      'reports it',
       build: () {
         when(
           () => supervisionApi.rejectEditRequest(
             requestId: secondEdit.id,
             opId: any(named: 'opId'),
-            reason: any(named: 'reason'),
+            reason: 'كلمني الأول',
           ),
         ).thenAnswer((_) async => secondEdit);
 
-        return ServantRequestsCubit(supervisionApi: supervisionApi);
+        return ServantRequestsCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
       },
-      seed: () => const ServantRequestsState(
+      seed: () => const ServantRequestsLoaded(
+        cohortId: 'class-a',
+        linkRequests: [],
         editRequests: [firstEdit, secondEdit],
+        directory: {},
       ),
-      act: (cubit) => cubit.rejectEdit(secondEdit, reason: 'بيانات غير دقيقة'),
-      expect: () => [
-        const ServantRequestsState(
-          isSubmitting: true,
-          editRequests: [firstEdit, secondEdit],
+      act: (cubit) => cubit.rejectEdit(secondEdit, reason: 'كلمني الأول'),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantRequestsActionDone.from(
+          const ServantRequestsLoaded(
+            cohortId: 'class-a',
+            linkRequests: [],
+            editRequests: [firstEdit],
+            directory: {},
+          ),
+          EditRequestRejected(secondEdit.displayName),
         ),
-        ServantRequestsState(
-          editRequests: const [firstEdit],
-          toastMessage: 'تم رفض تعديل ${secondEdit.displayName}',
-        ),
-      ],
+      ),
     );
 
     blocTest<ServantRequestsCubit, ServantRequestsState>(
-      'approving all links calls the batch endpoint and refreshes cohort requests',
+      'a failed approval keeps the request on the list and reports the failure',
+      build: () {
+        when(
+          () => supervisionApi.approveLinkRequest(
+            requestId: firstLink.id,
+            opId: any(named: 'opId'),
+            personRef: any(named: 'personRef'),
+          ),
+        ).thenThrow(const CoreServerException(code: 'internal', message: ''));
+
+        return ServantRequestsCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
+      },
+      seed: () => const ServantRequestsLoaded(
+        cohortId: 'class-a',
+        linkRequests: [firstLink],
+        editRequests: [],
+        directory: {},
+      ),
+      act: (cubit) => cubit.approveLink(firstLink),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantRequestsActionFailed.from(
+          const ServantRequestsLoaded(
+            cohortId: 'class-a',
+            linkRequests: [firstLink],
+            editRequests: [],
+            directory: {},
+          ),
+          const CoreServerException(code: 'internal', message: ''),
+        ),
+      ),
+    );
+
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'approve-all reports how many it confirmed on the refreshed list',
       build: () {
         when(
           () => supervisionApi.approveAllLinkRequests(
-            cohortId: 'cohort-1',
+            cohortId: 'class-a',
             opId: any(named: 'opId'),
           ),
-        ).thenAnswer((_) async => 2);
+        ).thenAnswer((_) async => 1);
         when(
-          () => supervisionApi.getLinkRequests('cohort-1'),
+          () => supervisionApi.getLinkRequests('class-a'),
         ).thenAnswer((_) async => const [secondLink]);
         when(
-          () => supervisionApi.getEditRequests('cohort-1'),
-        ).thenAnswer((_) async => const [firstEdit]);
+          () => supervisionApi.getEditRequests('class-a'),
+        ).thenAnswer((_) async => const []);
 
-        return ServantRequestsCubit(supervisionApi: supervisionApi);
-      },
-      seed: () => const ServantRequestsState(
-        linkRequests: [firstLink, secondLink],
-      ),
-      act: (cubit) => cubit.approveAllLinks('cohort-1'),
-      expect: () => const [
-        ServantRequestsState(
-          isSubmitting: true,
-          linkRequests: [firstLink, secondLink],
-        ),
-        ServantRequestsState(
-          isLoading: true,
-          isSubmitting: true,
-          linkRequests: [firstLink, secondLink],
-        ),
-        ServantRequestsState(
-          isSubmitting: true,
-          linkRequests: [secondLink],
-          editRequests: [firstEdit],
-        ),
-        ServantRequestsState(
-          linkRequests: [secondLink],
-          editRequests: [firstEdit],
-          toastMessage: 'تم تأكيد 2 طلب تلقائياً',
-        ),
-      ],
-      verify: (_) {
-        verify(
-          () => supervisionApi.approveAllLinkRequests(
-            cohortId: 'cohort-1',
-            opId: any(named: 'opId'),
-          ),
+        return ServantRequestsCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
         );
       },
+      seed: () => const ServantRequestsLoaded(
+        cohortId: 'class-a',
+        linkRequests: [firstLink, secondLink],
+        editRequests: [],
+        directory: {},
+      ),
+      act: (cubit) => cubit.approveAllLinks(),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantRequestsActionDone.from(
+          const ServantRequestsLoaded(
+            cohortId: 'class-a',
+            linkRequests: [secondLink],
+            editRequests: [],
+            directory: {},
+          ),
+          const LinkRequestsApprovedAll(1),
+        ),
+      ),
+    );
+
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'a new class invite comes as an outcome to show',
+      build: () {
+        final invite = CohortInvite(
+          token: 'token-1',
+          expiresAt: DateTime.utc(2026, 12, 31),
+        );
+        when(
+          () => supervisionApi.createCohortInvite(
+            cohortId: 'class-a',
+            opId: any(named: 'opId'),
+          ),
+        ).thenAnswer((_) async => invite);
+
+        return ServantRequestsCubit(
+          supervisionApi: supervisionApi,
+          personResolver: personResolver,
+        );
+      },
+      seed: () => const ServantRequestsLoaded(
+        cohortId: 'class-a',
+        linkRequests: [],
+        editRequests: [],
+        directory: {},
+      ),
+      act: (cubit) => cubit.createInvite(),
+      verify: (cubit) => expect(
+        cubit.state,
+        isA<ServantRequestsActionDone>().having(
+          (done) => done.outcome,
+          'outcome',
+          CohortInviteCreated(
+            CohortInvite(
+              token: 'token-1',
+              expiresAt: DateTime.utc(2026, 12, 31),
+            ),
+          ),
+        ),
+      ),
     );
   });
 }

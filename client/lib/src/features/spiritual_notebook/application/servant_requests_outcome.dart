@@ -1,0 +1,62 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:equatable/equatable.dart';
+
+/// What a finished action did.
+sealed class ServantRequestsOutcome extends Equatable {
+  const ServantRequestsOutcome();
+}
+
+final class LinkRequestApproved extends ServantRequestsOutcome {
+  final String typedName;
+
+  @override
+  List<Object?> get props => [typedName];
+
+  const LinkRequestApproved(this.typedName);
+}
+
+final class LinkRequestRejected extends ServantRequestsOutcome {
+  final String typedName;
+
+  @override
+  List<Object?> get props => [typedName];
+
+  const LinkRequestRejected(this.typedName);
+}
+
+final class LinkRequestsApprovedAll extends ServantRequestsOutcome {
+  final int count;
+
+  @override
+  List<Object?> get props => [count];
+
+  const LinkRequestsApprovedAll(this.count);
+}
+
+final class EditRequestApproved extends ServantRequestsOutcome {
+  final String displayName;
+
+  @override
+  List<Object?> get props => [displayName];
+
+  const EditRequestApproved(this.displayName);
+}
+
+final class EditRequestRejected extends ServantRequestsOutcome {
+  final String displayName;
+
+  @override
+  List<Object?> get props => [displayName];
+
+  const EditRequestRejected(this.displayName);
+}
+
+/// A new class invite to show.
+final class CohortInviteCreated extends ServantRequestsOutcome {
+  final CohortInvite invite;
+
+  @override
+  List<Object?> get props => [invite];
+
+  const CohortInviteCreated(this.invite);
+}

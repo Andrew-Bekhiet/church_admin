@@ -1,4 +1,5 @@
-enum ServantClassFilter {
+/// Which members of a cohort the list shows.
+enum ServantCohortFilter {
   all('الكل'),
   needsFollowUp('محتاجين متابعة'),
   thirsty('شجرتهم عطشانة'),
@@ -6,5 +7,5 @@ enum ServantClassFilter {
 
   final String label;
 
-  const ServantClassFilter(this.label);
+  const ServantCohortFilter(this.label);
 }
