@@ -23,3 +23,8 @@ export function khenEtfiStudyYearOfSingleYearRange(
     ? khenEtfiStudyYearOf(fromOrder)
     : null;
 }
+
+export function canCoreHoldScopeStudyYear(studyYearOrder: number | null): boolean {
+  return studyYearOrder === null ||
+    (studyYearOrder >= FIRST_CORE_STUDY_YEAR && studyYearOrder <= LAST_CORE_STUDY_YEAR);
+}

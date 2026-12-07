@@ -149,3 +149,35 @@ delete_permissions:
                   - *person_by_person_id_editable
                   - isOutsideServiceStudyYears:
                       _eq: true
+event_triggers:
+  - name: sync_persons_services_to_khen_etfi
+    definition:
+      delete:
+        columns: '*'
+        payload:
+          - rel_id
+          - person_id
+          - service_id
+      enable_manual: true
+      insert:
+        columns: '*'
+        payload:
+          - rel_id
+          - person_id
+          - service_id
+      update:
+        columns:
+          - person_id
+          - service_id
+        payload:
+          - rel_id
+          - person_id
+          - service_id
+    retry_conf:
+      interval_sec: 60
+      num_retries: 10
+      timeout_sec: 540
+    webhook: '{{KHEN_ETFI_SYNC_URL}}'
+    headers:
+      - name: X-Khen-Etfi-Sync-Secret
+        value_from_env: KHEN_ETFI_SYNC_WEBHOOK_SECRET

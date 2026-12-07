@@ -1,16 +1,23 @@
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import { assertValidKhenEtfiRef } from "../domain/khen_etfi_ref";
+import { KhenEtfiSacramentDate } from "../domain/khen_etfi_sacrament";
 import { khenEtfiCoreUrl, khenEtfiIntegrationKey } from "../../secrets";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 const TOO_MANY_REQUESTS = 429;
 const FIRST_SERVER_ERROR = 500;
 
-export type KhenEtfiCoreCollection = "people" | "cohorts";
+export type KhenEtfiCoreCollection =
+  | "people"
+  | "cohorts"
+  | "users"
+  | "assignments";
 
 export const KHEN_ETFI_CORE_COLLECTION_OF_KIND: Record<KhenEtfiSyncKind, KhenEtfiCoreCollection> = {
   person: "people",
   cohort: "cohorts",
+  user: "users",
+  assignment: "assignments",
 };
 
 export interface KhenEtfiCoreConfig {
@@ -34,18 +41,40 @@ export class KhenEtfiCoreClient {
     ref: string,
     record: object,
   ): Promise<void> {
-    const recordUrl = `${this.config.baseUrl.replace(/\/+$/, "")}` +
-      `/v1/integration/${collection}/${assertValidKhenEtfiRef(ref)}`;
+    await this.put(`${collection}/${assertValidKhenEtfiRef(ref)}`, {
+      collection,
+      ref,
+    }, record);
+  }
+
+  async putSacraments(
+    personRef: string,
+    sacraments: KhenEtfiSacramentDate[],
+  ): Promise<void> {
+    await this.put(`people/${assertValidKhenEtfiRef(personRef)}/sacraments`, {
+      collection: "people/sacraments",
+      ref: personRef,
+    }, { sacraments });
+  }
+
+  private async put(
+    integrationPath: string,
+    target: { collection: string; ref: string },
+    body: object,
+  ): Promise<void> {
+    const { collection, ref } = target;
+    const url = `${this.config.baseUrl.replace(/\/+$/, "")}` +
+      `/v1/integration/${integrationPath}`;
     let response: Response;
 
     try {
-      response = await fetch(recordUrl, {
+      response = await fetch(url, {
         method: "PUT",
         headers: {
           "X-Integration-Key": this.config.integrationKey,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(record),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(this.config.timeoutMs ?? DEFAULT_TIMEOUT_MS),
       });
     } catch (e) {

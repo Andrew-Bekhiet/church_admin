@@ -36,6 +36,10 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
     environment.core.received.length = 0;
   });
 
+  function cohortRequestsReceived() {
+    return environment.core.received.filter((request) => request.path.startsWith(cohortPath("")));
+  }
+
   async function postInsertThenSoftDeletion(
     qualifiedTable: string,
     id: string,
@@ -54,7 +58,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
       createdAt: DELETED_AT,
     }));
 
-    return environment.core.received.map((request) => request.body);
+    return cohortRequestsReceived().map((request) => request.body);
   }
 
   async function postInsertThenHardDeletion(
@@ -75,7 +79,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
       createdAt: DELETED_AT,
     }));
 
-    return environment.core.received.map((request) => request.body);
+    return cohortRequestsReceived().map((request) => request.body);
   }
 
   it("sends a single-year service with its year, then its soft deletion", async () => {
@@ -83,7 +87,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
 
     const bodies = await postInsertThenSoftDeletion("public.services", serviceId);
 
-    assert.deepEqual(environment.core.received.map((request) => request.path), [
+    assert.deepEqual(cohortRequestsReceived().map((request) => request.path), [
       cohortPath(`svc:${serviceId}`),
       cohortPath(`svc:${serviceId}`),
     ]);
@@ -135,7 +139,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
 
     const bodies = await postInsertThenSoftDeletion("public.groups", groupId);
 
-    assert.deepEqual(environment.core.received.map((request) => request.path), [
+    assert.deepEqual(cohortRequestsReceived().map((request) => request.path), [
       cohortPath(`grp:${groupId}`),
       cohortPath(`grp:${groupId}`),
     ]);
@@ -164,7 +168,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
 
     const bodies = await postInsertThenHardDeletion("public.classes", classId);
 
-    assert.deepEqual(environment.core.received.map((request) => request.path), [
+    assert.deepEqual(cohortRequestsReceived().map((request) => request.path), [
       cohortPath(`cls:${classId}`),
       cohortPath(`cls:${classId}`),
     ]);

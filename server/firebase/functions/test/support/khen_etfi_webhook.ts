@@ -72,10 +72,11 @@ export interface RecordedHasuraEventQuery {
   qualifiedTable: string;
   op: "INSERT" | "UPDATE" | "DELETE";
   rowId: string;
+  rowIdColumn?: string;
 }
 
 export async function hasuraEventsRecordedFor(
-  { qualifiedTable, op, rowId }: RecordedHasuraEventQuery,
+  { qualifiedTable, op, rowId, rowIdColumn = "id" }: RecordedHasuraEventQuery,
 ): Promise<{ id: string; triggerName: string; event: HasuraRecordedEvent }[]> {
   const [schema, name] = qualifiedTable.split(".");
   const rowSide = op === "DELETE" ? "old" : "new";
@@ -83,7 +84,7 @@ export async function hasuraEventsRecordedFor(
     `select id::text, trigger_name, payload::text from hdb_catalog.event_log
      where schema_name = ${sqlText(schema)} and table_name = ${sqlText(name)}
        and payload->>'op' = ${sqlText(op)}
-       and payload->'data'->${sqlText(rowSide)}->>'id' = ${sqlText(rowId)}
+       and payload->'data'->${sqlText(rowSide)}->>${sqlText(rowIdColumn)} = ${sqlText(rowId)}
      order by created_at desc;`,
   );
 
