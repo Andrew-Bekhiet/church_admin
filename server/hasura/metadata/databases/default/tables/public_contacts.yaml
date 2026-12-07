@@ -164,3 +164,38 @@ delete_permissions:
   - role: user
     permission:
       filter: *can_edit_contact
+event_triggers:
+  - name: sync_contacts_to_khen_etfi
+    definition:
+      delete:
+        columns: '*'
+        payload:
+          - id
+          - person_id
+          - family_id
+      enable_manual: true
+      insert:
+        columns: '*'
+        payload:
+          - id
+          - person_id
+          - family_id
+      update:
+        columns:
+          - phone
+          - is_main_phone
+          - person_id
+          - family_id
+          - person_type_id
+        payload:
+          - id
+          - person_id
+          - family_id
+    retry_conf:
+      interval_sec: 60
+      num_retries: 10
+      timeout_sec: 540
+    webhook: '{{KHEN_ETFI_SYNC_URL}}'
+    headers:
+      - name: X-Khen-Etfi-Sync-Secret
+        value_from_env: KHEN_ETFI_SYNC_WEBHOOK_SECRET

@@ -1,7 +1,7 @@
 import { defineSecret } from "firebase-functions/params";
 import { https } from "firebase-functions/v2";
 import { DateTime } from "luxon";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { isSameSecret } from "../is_same_secret";
 import { hasuraAdminSecret } from "../secrets";
 import {
   FingerprintPunchesReport,
@@ -60,15 +60,3 @@ export const recordFingerprintPunches = https.onRequest(
     res.status(200).json(report);
   },
 );
-
-function isSameSecret(received: string | undefined, configured: string) {
-  return received !== undefined &&
-    timingSafeEqual(
-      fixedLengthDigestOf(received),
-      fixedLengthDigestOf(configured),
-    );
-}
-
-function fixedLengthDigestOf(secret: string): Buffer {
-  return createHash("sha256").update(secret).digest();
-}

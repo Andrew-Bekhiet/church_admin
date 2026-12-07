@@ -24,6 +24,7 @@
 - "!include history_meeting_roster.yaml"
 - "!include history_meetings.yaml"
 - "!include history_visit_history.yaml"
+- "!include integration_khen_etfi_sync_state.yaml"
 - "!include operations_fingerprint_sync_status.yaml"
 - "!include operations_screen_capture_attempts.yaml"
 - "!include operations_study_year_roll_runs.yaml"
