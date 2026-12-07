@@ -2,28 +2,33 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ServantClassContent extends StatelessWidget {
+/// «فصلي»: the members of the selected cohort and what needs the servant.
+class ServantCohortContent extends StatelessWidget {
   final CoreCohort cohort;
-  final List<CoreCohort> cohorts;
+  final bool canSwitchCohort;
   final int pendingRequestsCount;
-  final ServantClassState state;
+  final ServantCohortState state;
   final Future<void> Function() onRefresh;
   final VoidCallback onPickCohort;
-  final ValueChanged<ServantClassFilter> onFilterSelected;
+  final ValueChanged<ServantCohortFilter> onFilterSelected;
   final ValueChanged<ResolvedPersonInfo> onMemberTap;
+
+  /// Null hides «شجّع الكل».
+  final VoidCallback? onEncourageAll;
   final VoidCallback? onOpenRequests;
   final VoidCallback? onOpenLeaderboard;
   final VoidCallback? onOpenNotifications;
 
-  const ServantClassContent({
+  const ServantCohortContent({
     required this.cohort,
-    required this.cohorts,
+    required this.canSwitchCohort,
     required this.pendingRequestsCount,
     required this.state,
     required this.onRefresh,
     required this.onPickCohort,
     required this.onFilterSelected,
     required this.onMemberTap,
+    this.onEncourageAll,
     this.onOpenRequests,
     this.onOpenLeaderboard,
     this.onOpenNotifications,
@@ -38,8 +43,12 @@ class ServantClassContent extends StatelessWidget {
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
-    final summary = state.summary;
-    final members = state.filteredMembers;
+    final loaded = switch (state) {
+      final ServantCohortLoaded loaded => loaded,
+      _ => null,
+    };
+    final summary = loaded?.summary;
+    final filter = loaded?.filter ?? ServantCohortFilter.all;
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -74,18 +83,18 @@ class ServantClassContent extends StatelessWidget {
                   ],
                 ),
               ),
-              if (cohorts.length > 1)
+              if (canSwitchCohort)
                 FilledButton.tonalIcon(
-                  key: ServantClassScreenKeys.cohortSwitcher,
+                  key: ServantCohortContentKeys.cohortSwitcher,
                   onPressed: onPickCohort,
                   icon: const Icon(Symbols.swap_horiz, size: 18),
                   label: const Text('تغيير'),
                 ),
-              if (onOpenNotifications != null)
+              if (onOpenNotifications case final openNotifications?)
                 IconButton.filledTonal(
-                  key: ServantClassScreenKeys.notificationsButton,
+                  key: ServantCohortContentKeys.notificationsButton,
                   tooltip: 'الإشعارات',
-                  onPressed: onOpenNotifications,
+                  onPressed: openNotifications,
                   icon: const Icon(Symbols.notifications),
                 ),
             ],
@@ -96,7 +105,7 @@ class ServantClassContent extends StatelessWidget {
             children: [
               Expanded(
                 child: ServantStatCard(
-                  key: ServantClassScreenKeys.statMarkedToday,
+                  key: ServantCohortContentKeys.statMarkedToday,
                   value:
                       '${summary?.markedTodayCount ?? 0} من ${summary?.linkedCount ?? 0}',
                   label: 'علّموا النهارده',
@@ -104,18 +113,18 @@ class ServantClassContent extends StatelessWidget {
               ),
               Expanded(
                 child: ServantStatCard(
-                  key: ServantClassScreenKeys.statNeedsFollowUp,
+                  key: ServantCohortContentKeys.statNeedsFollowUp,
                   value: '${summary?.needsEncouragementCount ?? 0}',
                   label: 'محتاجين متابعة',
                   semanticHint: 'اضغط لعرض المحتاجين متابعة',
                   onTap: () =>
-                      onFilterSelected(ServantClassFilter.needsFollowUp),
+                      onFilterSelected(ServantCohortFilter.needsFollowUp),
                 ),
               ),
               if (!cohort.isServantsCohort)
                 Expanded(
                   child: ServantStatCard(
-                    key: ServantClassScreenKeys.statPendingRequests,
+                    key: ServantCohortContentKeys.statPendingRequests,
                     value: '$pendingRequestsCount',
                     label: 'طلبات مستنياك',
                     semanticHint: 'اضغط لفتح الطلبات',
@@ -124,10 +133,23 @@ class ServantClassContent extends StatelessWidget {
                 ),
             ],
           ),
+          if (onEncourageAll case final encourageAll?) ...[
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              key: ServantCohortContentKeys.encourageAllButton,
+              onPressed: state is ServantCohortEncouraging
+                  ? null
+                  : encourageAll,
+              icon: const Icon(Symbols.favorite),
+              label: Text(
+                'شجّع الكل (${summary?.needsEncouragementCount ?? 0})',
+              ),
+            ),
+          ],
           if (!cohort.isServantsCohort) ...[
             const SizedBox(height: 12),
             Card.outlined(
-              key: ServantClassScreenKeys.leaderboardCard,
+              key: ServantCohortContentKeys.leaderboardCard,
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 leading: CircleAvatar(
@@ -148,12 +170,12 @@ class ServantClassContent extends StatelessWidget {
             child: Row(
               spacing: 8,
               children: [
-                for (final filter in ServantClassFilter.values)
+                for (final option in ServantCohortFilter.values)
                   FilterChip(
-                    key: ServantClassScreenKeys.filterChipFor(filter),
-                    selected: state.filter == filter,
-                    label: Text(filter.label),
-                    onSelected: (_) => onFilterSelected(filter),
+                    key: ServantCohortContentKeys.filterChipFor(option),
+                    selected: filter == option,
+                    label: Text(option.label),
+                    onSelected: (_) => onFilterSelected(option),
                   ),
               ],
             ),
@@ -163,65 +185,72 @@ class ServantClassContent extends StatelessWidget {
             duration: switchDuration,
             switchInCurve: Easing.standard,
             switchOutCurve: Easing.standard,
-            child: state.isLoading && summary == null
-                ? const Padding(
-                    key: ValueKey('loading'),
-                    padding: EdgeInsetsDirectional.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : state.errorMessage != null && summary == null
-                ? CoreStatusView(
-                    key: const ValueKey('error'),
-                    icon: Symbols.error_outline,
-                    title: 'حصلت مشكلة في تحميل البيانات',
-                    subtitle: state.errorMessage ?? '',
-                    actionLabel: 'إعادة المحاولة',
-                    onAction: onRefresh,
-                  )
-                : members.isEmpty
-                ? CoreStatusView(
-                    key: ValueKey('empty_${state.filter.name}'),
-                    icon: Symbols.person_search,
-                    title: 'مفيش حد في القائمة دي',
-                    subtitle: 'جرّب تغيّر الفلتر أو تعمل تحديث.',
-                  )
-                : Card.outlined(
-                    key: ValueKey(
-                      'members_${state.filter.name}_${members.length}',
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      key: ServantClassScreenKeys.memberList,
-                      children: [
-                        for (int i = 0; i < members.length; i++) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ServantMemberTile(
-                            member: members[i],
-                            person: _resolvePerson(state.directory, members[i]),
-                            onTap: () => onMemberTap(
-                              _resolvePerson(state.directory, members[i]),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+            child: switch (state) {
+              ServantCohortLoading() => const Padding(
+                key: ServantCohortContentKeys.loading,
+                padding: EdgeInsetsDirectional.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              ServantCohortLoadFailed(:final error) =>
+                CoreStatusView.retryableError(
+                  key: ServantCohortContentKeys.loadFailed,
+                  title: 'حصلت مشكلة في تحميل البيانات',
+                  message: error.userMessage,
+                  onRetry: onRefresh,
+                ),
+              final ServantCohortLoaded loaded
+                  when loaded.filteredMembers.isEmpty =>
+                CoreStatusView(
+                  key: ServantCohortContentKeys.emptyFor(loaded.filter),
+                  icon: Symbols.person_search,
+                  title: 'مفيش حد في القائمة دي',
+                  subtitle: 'جرّب تغيّر الفلتر أو تعمل تحديث.',
+                ),
+              final ServantCohortLoaded loaded => ServantCohortMembersCard(
+                key: ServantCohortContentKeys.memberListFor(loaded.filter),
+                members: loaded.filteredMembers,
+                personOf: loaded.personOf,
+                onMemberTap: onMemberTap,
+              ),
+            },
           ),
         ],
       ),
     );
   }
+}
 
-  ResolvedPersonInfo _resolvePerson(
-    Map<String, ResolvedPersonInfo> directory,
-    CohortMemberSummary member,
-  ) =>
-      directory[member.personRef] ??
-      ResolvedPersonInfo(
-        personRef: member.personRef,
-        displayName: member.isCoreOnlyPerson
-            ? ResolvedPersonInfo.coreOnlyFallbackName
-            : member.personRef,
-        isCoreOnly: member.isCoreOnlyPerson,
-      );
+abstract final class ServantCohortContentKeys extends WidgetKeys {
+  static const Key cohortSwitcher = ValueKey(
+    (ServantCohortContentKeys, #cohortSwitcher),
+  );
+  static const Key notificationsButton = ValueKey(
+    (ServantCohortContentKeys, #notificationsButton),
+  );
+  static const Key statMarkedToday = ValueKey(
+    (ServantCohortContentKeys, #statMarkedToday),
+  );
+  static const Key statNeedsFollowUp = ValueKey(
+    (ServantCohortContentKeys, #statNeedsFollowUp),
+  );
+  static const Key statPendingRequests = ValueKey(
+    (ServantCohortContentKeys, #statPendingRequests),
+  );
+  static const Key encourageAllButton = ValueKey(
+    (ServantCohortContentKeys, #encourageAllButton),
+  );
+  static const Key leaderboardCard = ValueKey(
+    (ServantCohortContentKeys, #leaderboardCard),
+  );
+  static const Key loading = ValueKey((ServantCohortContentKeys, #loading));
+  static const Key loadFailed = ValueKey(
+    (ServantCohortContentKeys, #loadFailed),
+  );
+
+  static Key filterChipFor(ServantCohortFilter filter) =>
+      ValueKey((ServantCohortContentKeys, #filterChipFor, filter));
+  static Key emptyFor(ServantCohortFilter filter) =>
+      ValueKey((ServantCohortContentKeys, #emptyFor, filter));
+  static Key memberListFor(ServantCohortFilter filter) =>
+      ValueKey((ServantCohortContentKeys, #memberListFor, filter));
 }
