@@ -35,4 +35,9 @@ class RuleItem with _$RuleItem {
   });
 
   factory RuleItem.fromJson(Json json) => _$RuleItemFromJson(json);
+
+  Map<String, dynamic> toWriteJson() => {
+    'key': key,
+    'target': target,
+  };
 }

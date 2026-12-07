@@ -19,4 +19,9 @@ class RuleWeekday with _$RuleWeekday {
   });
 
   factory RuleWeekday.fromJson(Json json) => _$RuleWeekdayFromJson(json);
+
+  Map<String, dynamic> toWriteJson() => {
+    'weekday': weekday,
+    'items': [for (final item in items) item.toWriteJson()],
+  };
 }

@@ -68,6 +68,9 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
       Theme.of(context).extension<SpiritualNotebookColors>() ??
       SpiritualNotebookColors.from(ColorScheme.of(context));
 
+  Color statusDotColor(CohortMemberSummary member) =>
+      member.linked ? thirstColor(member.treeThirstState) : neutral;
+
   Color thirstColor(TreeThirstState state) => switch (state) {
     TreeThirstState.watered => success,
     TreeThirstState.thirsty => warning,

@@ -32,6 +32,14 @@ class CoreStatusView extends StatelessWidget {
     onAction: onRetry,
   );
 
+  /// A follow-up page while `spiritual_notebook_supervision` is off.
+  factory CoreStatusView.followUpComingSoon({Key? key}) => CoreStatusView(
+    key: key,
+    icon: Symbols.schedule,
+    title: 'متابعة المخدومين قريبا',
+    subtitle: 'هتقدر تتابع نوتة كل مخدوم وتشجّعه من هنا قريب.',
+  );
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../utils.dart';
 
 class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
@@ -89,11 +90,13 @@ void main() {
       notificationRouter = CoreNotificationRouter(
         bootstrapCubit: bootstrapCubit,
         appRouter: appRouter,
+        featureFlags: FakeFeatureFlagsRepo(),
       );
       initGlobalProviderContainer([
         spiritualNotebookBootstrapCubitProvider.overrideWithValue(
           bootstrapCubit,
         ),
+        featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
       ]);
     });
 
@@ -120,15 +123,18 @@ void main() {
       expect(handled, isFalse);
     });
 
-    test('a Core push that opens nothing here is left to the old dialog', () {
-      final handled = CoreNotificationRouter.maybeOpenFor(
-        pushNotification.copyWith(
-          additionalData: {'code': CorePushCode.followUp.wire},
-        ),
-      );
+    test(
+      'a follow-up push is left to the old dialog while follow-up is off',
+      () {
+        final handled = CoreNotificationRouter.maybeOpenFor(
+          pushNotification.copyWith(
+            additionalData: {'code': CorePushCode.followUp.wire},
+          ),
+        );
 
-      expect(handled, isFalse);
-    });
+        expect(handled, isFalse);
+      },
+    );
 
     for (final code in [CorePushCode.levelUp, CorePushCode.notification]) {
       test('a ${code.wire} push opens his notebook', () async {
@@ -165,6 +171,25 @@ void main() {
       );
     });
 
+    test(
+      'a push of his own notebook leaves the selected class as it was',
+      () async {
+        await notificationRouter.open(
+          CorePush.tryParse({
+                'code': CorePushCode.medal.wire,
+                'params': jsonEncode({
+                  'profile_id': ownProfile.id,
+                  'cohort_id': secondClass.id,
+                }),
+              }) ??
+              const CorePush(),
+        );
+        await pumpEventQueue();
+
+        expect(bootstrapCubit.state.selectedCohort, firstClass);
+      },
+    );
+
     test('a push for the previous account opens nothing of his', () async {
       await notificationRouter.open(
         const CorePush(
@@ -183,6 +208,62 @@ void main() {
           opId: any(named: 'opId'),
         ),
       );
+    });
+
+    test('a follow-up push opens «فصلي» on the class it names while '
+        'follow-up is on', () async {
+      final followUpRouter = CoreNotificationRouter(
+        bootstrapCubit: bootstrapCubit,
+        appRouter: appRouter,
+        featureFlags: FakeFeatureFlagsRepo(
+          enableSpiritualNotebookSupervision: true,
+        ),
+      );
+
+      await followUpRouter.open(
+        CorePush.tryParse({
+              'code': CorePushCode.followUp.wire,
+              'params': jsonEncode({'cohort_id': secondClass.id}),
+            }) ??
+            const CorePush(),
+      );
+      await pumpEventQueue();
+
+      expect(bootstrapCubit.state.selectedCohort, secondClass);
+      expect(appRouter.stack.last, const ServantClassRoute());
+    });
+
+    test('a second follow-up push does not open «فصلي» twice', () async {
+      final followUpRouter = CoreNotificationRouter(
+        bootstrapCubit: bootstrapCubit,
+        appRouter: appRouter,
+        featureFlags: FakeFeatureFlagsRepo(
+          enableSpiritualNotebookSupervision: true,
+        ),
+      );
+      final push =
+          CorePush.tryParse({'code': CorePushCode.followUp.wire}) ??
+          const CorePush();
+
+      await followUpRouter.open(push);
+      await followUpRouter.open(push);
+
+      expect(appRouter.stack, const [HomeScreenRoute(), ServantClassRoute()]);
+    });
+
+    test('a follow-up push is ignored while follow-up is off: nothing is '
+        'read and nothing opens', () async {
+      await notificationRouter.open(
+        CorePush.tryParse({
+              'code': CorePushCode.followUp.wire,
+              'params': jsonEncode({'cohort_id': secondClass.id}),
+            }) ??
+            const CorePush(),
+      );
+      await pumpEventQueue();
+
+      expect(bootstrapCubit.state, const SpiritualNotebookBootstrapInitial());
+      expect(appRouter.stack, [const HomeScreenRoute()]);
     });
 
     test('a link request selects the class it names', () async {

@@ -14,6 +14,102 @@ class CoreSupervisionApi {
     return response.data.itemsOf(CoreCohort.fromJson);
   }
 
+  Future<CohortSummary> getCohortSummary(String cohortId) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      CoreHttpClient.pathOf(['cohorts', cohortId, 'summary']),
+    );
+
+    return CohortSummary.fromJson(response.data ?? const {});
+  }
+
+  Future<PersonSummary> getPersonSummary(String personRef) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      CoreHttpClient.pathOf(['people', personRef, 'summary']),
+    );
+
+    return PersonSummary.fromJson(response.data ?? const {});
+  }
+
+  Future<List<DayRangeItem>> getPersonDayRange(
+    String personRef, {
+    required String from,
+    required String to,
+  }) => _http.getDayRangeOf(
+    ['people', personRef],
+    from: from,
+    to: to,
+  );
+
+  Future<DayView> getPersonDay(String personRef, String day) =>
+      _http.getDayOf(['people', personRef], day);
+
+  Future<MedalCollection> getPersonMedals(String personRef) =>
+      _http.getMedalsOf(['people', personRef]);
+
+  Future<RuleView> getPersonRule(String personRef) =>
+      _http.getRuleOf(['people', personRef]);
+
+  Future<RuleView> setPersonRule({
+    required String personRef,
+    required String opId,
+    required String effectiveDate,
+    required List<RuleWeekday> weekdays,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'PUT',
+      CoreHttpClient.pathOf(['people', personRef, 'rule']),
+      data: {
+        'op_id': opId,
+        'effective_date': effectiveDate,
+        'weekdays': [for (final day in weekdays) day.toWriteJson()],
+      },
+    );
+
+    return RuleView.fromJson(response.data ?? const {});
+  }
+
+  Future<LevelUpdateResult> setPersonLevel({
+    required String personRef,
+    required String opId,
+    required int level,
+    required int part,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'PUT',
+      CoreHttpClient.pathOf(['people', personRef, 'level']),
+      data: {
+        'op_id': opId,
+        'level': level,
+        'part': part,
+      },
+    );
+
+    return LevelUpdateResult.fromJson(response.data ?? const {});
+  }
+
+  Future<EncouragementResult> encourage({
+    required String cohortId,
+    required String opId,
+    bool allNeeding = false,
+    List<String>? personRefs,
+    String? text,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'POST',
+      CoreHttpClient.pathOf(['cohorts', cohortId, 'encourage']),
+      data: {
+        'op_id': opId,
+        if (allNeeding) 'all_needing': true,
+        if (!allNeeding && personRefs != null) 'person_refs': personRefs,
+        if (text != null && text.trim().isNotEmpty) 'text': text.trim(),
+      },
+    );
+
+    return EncouragementResult.fromJson(response.data ?? const {});
+  }
+
   Future<List<LinkRequest>> getLinkRequests(String cohortId) async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
@@ -171,5 +267,21 @@ class CoreSupervisionApi {
       'DELETE',
       CoreHttpClient.pathOf(['library', 'books', bookId]),
     );
+  }
+
+  Future<LeaderboardData> getLeaderboard({
+    LeaderboardPeriod period = LeaderboardPeriod.year,
+    int? studyYear,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      CoreHttpClient.pathOf(const ['leaderboard']),
+      queryParameters: {
+        'period': period.wireName,
+        if (studyYear != null) 'study_year': studyYear,
+      },
+    );
+
+    return LeaderboardData.fromJson(response.data ?? const {});
   }
 }
