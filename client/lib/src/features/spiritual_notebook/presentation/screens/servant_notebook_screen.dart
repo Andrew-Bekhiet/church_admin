@@ -64,6 +64,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
       await ServantProgressSheet.show(
         context,
         progress: progress,
+        treeStages: program?.treeStages ?? const [],
         levelName: program?.levels.nameForLevel(progress.level),
         streak: program?.streak,
       );
