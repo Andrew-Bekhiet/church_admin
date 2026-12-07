@@ -1,0 +1,155 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// An edit request: each field asked for, next to the value it has now.
+class ServantEditRequestCard extends StatelessWidget {
+  final EditRequest request;
+
+  /// The class the request waits in.
+  final String className;
+
+  /// Church Admin's own record of the person; null when it has none (a
+  /// `core:` person).
+  final ResolvedPersonInfo? churchAdminRecord;
+  final bool isSubmitting;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+
+  const ServantEditRequestCard({
+    required this.request,
+    required this.className,
+    required this.isSubmitting,
+    required this.onApprove,
+    required this.onReject,
+    this.churchAdminRecord,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
+    final textTheme = TextTheme.of(context);
+
+    return Card.outlined(
+      color: colorScheme.surfaceContainerLowest,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  request.displayName,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  className,
+                  key: ServantEditRequestCardKeys.classNameFor(request.id),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            for (final MapEntry(key: field, value: asked)
+                in request.changes.entries)
+              Row(
+                key: ServantEditRequestCardKeys.changeFor(request.id, field),
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: Card.filled(
+                      color: colorScheme.surfaceContainerHigh,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.all(8),
+                        child: Text(
+                          '${field.label} دلوقتي: ${_currentValueOf(field) ?? '—'}',
+                          key: ServantEditRequestCardKeys.currentFor(
+                            request.id,
+                            field,
+                          ),
+                          style: textTheme.bodySmall,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Card.filled(
+                      color: colorScheme.primaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.all(8),
+                        child: Text(
+                          'عايز يبقى: ${field.display(asked) ?? 'مسح'}',
+                          key: ServantEditRequestCardKeys.askedFor(
+                            request.id,
+                            field,
+                          ),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            if (request.note case final note? when note.isNotEmpty)
+              Text('ملاحظة: $note', style: textTheme.bodySmall),
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    key: ServantEditRequestCardKeys.approveFor(request.id),
+                    onPressed: isSubmitting ? null : onApprove,
+                    child: const Text('وافق'),
+                  ),
+                ),
+                Expanded(
+                  child: OutlinedButton(
+                    key: ServantEditRequestCardKeys.rejectFor(request.id),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colorScheme.onSurface,
+                    ),
+                    onPressed: isSubmitting ? null : onReject,
+                    child: const Text('ارفض'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Church Admin's value for a field the Core keeps none of, else the
+  /// Core's.
+  String? _currentValueOf(EditRequestField field) =>
+      switch (churchAdminRecord) {
+        final record? when field.isHeldOnlyByChurchAdmin =>
+          record.churchAdminValueOf(field),
+        _ => field.display(request.current[field]),
+      };
+}
+
+abstract final class ServantEditRequestCardKeys extends WidgetKeys {
+  static Key classNameFor(String requestId) =>
+      ValueKey((ServantEditRequestCardKeys, #classNameFor, requestId));
+  static Key changeFor(String requestId, EditRequestField field) =>
+      ValueKey((ServantEditRequestCardKeys, #changeFor, requestId, field));
+  static Key currentFor(String requestId, EditRequestField field) =>
+      ValueKey((ServantEditRequestCardKeys, #currentFor, requestId, field));
+  static Key askedFor(String requestId, EditRequestField field) =>
+      ValueKey((ServantEditRequestCardKeys, #askedFor, requestId, field));
+  static Key approveFor(String requestId) =>
+      ValueKey((ServantEditRequestCardKeys, #approveFor, requestId));
+  static Key rejectFor(String requestId) =>
+      ValueKey((ServantEditRequestCardKeys, #rejectFor, requestId));
+}

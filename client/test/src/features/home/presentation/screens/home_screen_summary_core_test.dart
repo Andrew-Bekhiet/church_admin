@@ -218,6 +218,27 @@ void main() {
     await harness.unmount(tester);
   });
 
+  group('the requests bell', () {
+    setUp(() => harness.core.cohorts = const [HomeCoreFixture.myClass]);
+
+    testWidgets('shows a servant with a class to review', (tester) async {
+      await harness.pump(tester);
+
+      expect(find.byKey(ServantRequestsBellKeys.self), findsOneWidget);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('is hidden from a user who is no servant', (tester) async {
+      harness.signInAs(const User(uid: 'uid-reader', name: 'قارئ'));
+      await harness.pump(tester);
+
+      expect(find.byKey(ServantRequestsBellKeys.self), findsNothing);
+
+      await harness.unmount(tester);
+    });
+  });
+
   group('a Core that fails', () {
     void expectTheRestOfTheHome() {
       for (final key in [

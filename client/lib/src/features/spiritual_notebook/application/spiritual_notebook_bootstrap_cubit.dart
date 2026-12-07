@@ -13,6 +13,7 @@ class SpiritualNotebookBootstrapCubit
 
   final CoreNotebookApi _notebookApi;
   final CoreSupervisionApi _supervisionApi;
+  final CoreUserRole Function() _currentRole;
   @override
   final Uuid uuid;
   late final StreamSubscription<CoreForbiddenException> _forbiddenSubscription;
@@ -23,10 +24,20 @@ class SpiritualNotebookBootstrapCubit
   /// same cohorts reloads nothing, so a refusal that lasts cannot loop.
   Set<String>? _cohortIdsReloadedOnForbidden;
 
+  /// The classes whose join and edit requests the servant reviews: every cohort
+  /// he may view, without the servants cohorts, which have none.
+  List<CoreCohort> get requestCohorts => [
+    for (final cohort in state.cohorts)
+      if (!cohort.isServantsCohort &&
+          _currentRole().can(CoreServantPermission.view, cohort))
+        cohort,
+  ];
+
   SpiritualNotebookBootstrapCubit({
     required this._notebookApi,
     required this._supervisionApi,
     required Stream<CoreForbiddenException> forbiddenResponses,
+    required this._currentRole,
     this.uuid = const Uuid(),
   }) : super(const SpiritualNotebookBootstrapInitial()) {
     _forbiddenSubscription = forbiddenResponses.listen(
@@ -52,6 +63,35 @@ class SpiritualNotebookBootstrapCubit
     _cohortIdsReloadedOnForbidden = null;
     if (isClosed) return;
     emit(const SpiritualNotebookBootstrapInitial());
+  }
+
+  void selectCohort(CoreCohort cohort) {
+    final current = state;
+    if (current is! SpiritualNotebookBootstrapLoaded) return;
+    if (current.selectedCohort?.id == cohort.id) return;
+
+    emit(current.copyWith(selectedCohort: cohort));
+  }
+
+  /// Selects the cohort a push names by its Core id, loading the cohorts
+  /// first, and loading them again when it is not among them.
+  Future<void> loadAndSelectCohortByCoreId(String coreCohortId) async {
+    await load();
+    if (_cohortWithCoreId(coreCohortId) == null) await load(force: true);
+
+    if (_cohortWithCoreId(coreCohortId) case final cohort?) {
+      selectCohort(cohort);
+    }
+  }
+
+  /// What the bell shows, for a screen that has just listed every waiting
+  /// request itself.
+  void setPendingRequestsCount(int count) {
+    final current = state;
+    if (current is! SpiritualNotebookBootstrapLoaded) return;
+    if (current.pendingRequestsCount == count) return;
+
+    emit(current.copyWith(pendingRequestsCount: count));
   }
 
   /// Marks the inbox item a push opened read; a failure is left for the
@@ -115,8 +155,10 @@ class SpiritualNotebookBootstrapCubit
           cohorts: cohorts,
           selectedCohort: _pickCohort(cohorts, latest.selectedCohort?.id),
           program: program,
+          pendingRequestsCount: latest.pendingRequestsCount,
         ),
       );
+      unawaited(_refreshPendingRequestsCount(generation));
     } on CoreApiException catch (exception) {
       _showFailure(exception, previous: previous, generation: generation);
     } on Object catch (error, stackTrace) {
@@ -168,6 +210,34 @@ class SpiritualNotebookBootstrapCubit
         live.firstWhereOrNull((c) => !c.isServantsCohort) ??
         live.firstOrNull;
   }
+
+  /// Counts the join and edit requests waiting in all his classes, for the
+  /// bell. A service lists its classes' requests too, so a class whose service
+  /// he reviews is read through it alone.
+  Future<void> _refreshPendingRequestsCount(int generation) async {
+    final cohorts = requestCohorts;
+    if (cohorts.isEmpty) {
+      setPendingRequestsCount(0);
+
+      return;
+    }
+
+    final refs = {for (final cohort in cohorts) cohort.ref};
+    try {
+      final waiting = await _supervisionApi.getRequestsIn([
+        for (final cohort in cohorts)
+          if (!refs.contains(cohort.parentRef)) cohort,
+      ]);
+      if (_isStale(generation)) return;
+
+      setPendingRequestsCount(waiting.count);
+    } on CoreApiException {
+      return;
+    }
+  }
+
+  CoreCohort? _cohortWithCoreId(String coreCohortId) =>
+      state.cohorts.firstWhereOrNull((cohort) => cohort.id == coreCohortId);
 
   @override
   Future<void> close() {

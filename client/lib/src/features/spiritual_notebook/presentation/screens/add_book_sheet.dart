@@ -1,0 +1,191 @@
+import 'dart:async';
+
+import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// «ضيف كتاب»: the priest fills in a Google Drive book; it gives back the
+/// book, or null when he goes back.
+class AddBookSheet extends StatefulWidget {
+  static Future<AddBookSheetResult?> show(BuildContext context) =>
+      showModalBottomSheet<AddBookSheetResult>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => const AddBookSheet(),
+      );
+
+  const AddBookSheet({super.key});
+
+  @override
+  State<AddBookSheet> createState() => _AddBookSheetState();
+}
+
+class _AddBookSheetState extends State<AddBookSheet> {
+  final _form = AddBookFormController();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    return SingleChildScrollView(
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        top: 4,
+        end: 20,
+        bottom: 24 + bottomInset,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text('ضيف كتاب للمكتبة', style: textTheme.titleLarge),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.driveUrlField,
+            field: _form.driveUrl,
+            translateError: AddBookError.messageOf,
+            labelText: 'لينك الكتاب من جوجل درايف',
+            hintText: 'https://drive.google.com/file/d/...',
+            keyboardType: TextInputType.url,
+          ),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.titleField,
+            field: _form.title,
+            translateError: AddBookError.messageOf,
+            labelText: 'اسم الكتاب',
+            maxLength: AddBookFormController.titleMaxLength,
+          ),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.authorField,
+            field: _form.author,
+            translateError: AddBookError.messageOf,
+            labelText: 'الكاتب (اختياري)',
+            maxLength: AddBookFormController.authorMaxLength,
+          ),
+          Row(
+            spacing: 10,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: AdvancedTextInput<AddBookError>(
+                  key: AddBookSheetKeys.categoryField,
+                  field: _form.category,
+                  translateError: AddBookError.messageOf,
+                  labelText: 'التصنيف (اختياري)',
+                  maxLength: AddBookFormController.categoryMaxLength,
+                ),
+              ),
+              Expanded(
+                child: AdvancedTextInput<AddBookError>(
+                  key: AddBookSheetKeys.pagesField,
+                  field: _form.pages,
+                  translateError: AddBookError.messageOf,
+                  labelText: 'عدد الصفحات',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+            ],
+          ),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.noteField,
+            field: _form.note,
+            translateError: AddBookError.messageOf,
+            labelText: 'كلمة للمخدومين (اختياري)',
+            maxLength: AddBookFormController.noteMaxLength,
+            maxLines: 2,
+          ),
+          AdvancedFieldBuilder<Set<LibraryStage>, AddBookError>(
+            field: _form.stages,
+            builder: (context, state, _) => Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final stage in LibraryStage.values)
+                  FilterChip(
+                    key: AddBookSheetKeys.stageFor(stage),
+                    label: Text(stage.label),
+                    selected: state.value.contains(stage),
+                    onSelected: (_) => _form.stages.toggleElement(stage),
+                  ),
+              ],
+            ),
+          ),
+          Text(
+            'من غير اختيار: الكنيسة كلها تشوفه',
+            style: textTheme.bodySmall,
+          ),
+          AdvancedFieldBuilder<bool, AddBookError>(
+            field: _form.notify,
+            builder: (context, state, _) => SwitchListTile(
+              key: AddBookSheetKeys.notifySwitch,
+              contentPadding: EdgeInsetsDirectional.zero,
+              title: const Text('ابعتلهم إشعار'),
+              subtitle: const Text('«في كتاب جديد في المكتبة»'),
+              value: state.value,
+              onChanged: _form.notify.getValueSetter(),
+            ),
+          ),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.notifyTextField,
+            field: _form.notifyText,
+            translateError: AddBookError.messageOf,
+            labelText: 'نص الإشعار (اختياري)',
+            hintText: 'في كتاب جديد في المكتبة',
+            maxLength: AddBookFormController.notifyTextMaxLength,
+          ),
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  key: AddBookSheetKeys.submitButton,
+                  onPressed: () => unawaited(_submit()),
+                  child: const Text('ضيف الكتاب'),
+                ),
+              ),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('رجوع'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _submit() async {
+    final book = await _form.validatedBook();
+    if (book == null || !mounted) return;
+    Navigator.of(context).pop(book);
+  }
+
+  @override
+  void dispose() {
+    _form.dispose();
+
+    super.dispose();
+  }
+}
+
+abstract final class AddBookSheetKeys extends WidgetKeys {
+  static const Key driveUrlField = ValueKey((AddBookSheetKeys, #driveUrlField));
+  static const Key titleField = ValueKey((AddBookSheetKeys, #titleField));
+  static const Key authorField = ValueKey((AddBookSheetKeys, #authorField));
+  static const Key categoryField = ValueKey((AddBookSheetKeys, #categoryField));
+  static const Key pagesField = ValueKey((AddBookSheetKeys, #pagesField));
+  static const Key noteField = ValueKey((AddBookSheetKeys, #noteField));
+  static const Key notifySwitch = ValueKey((AddBookSheetKeys, #notifySwitch));
+  static const Key notifyTextField = ValueKey(
+    (AddBookSheetKeys, #notifyTextField),
+  );
+  static const Key submitButton = ValueKey((AddBookSheetKeys, #submitButton));
+
+  static Key stageFor(LibraryStage stage) =>
+      ValueKey((AddBookSheetKeys, #stageFor, stage));
+}
