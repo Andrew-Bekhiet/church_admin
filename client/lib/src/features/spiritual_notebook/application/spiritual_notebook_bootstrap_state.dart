@@ -16,7 +16,8 @@ sealed class SpiritualNotebookBootstrapState extends Equatable {
 
   bool get isLoading => false;
 
-  String? get errorMessage => null;
+  /// Why the first load failed.
+  CoreApiException? get error => null;
 
   Set<HomeTab> get disabledTabs => const {};
 
@@ -42,12 +43,12 @@ final class SpiritualNotebookBootstrapLoading
 final class SpiritualNotebookBootstrapFailed
     extends SpiritualNotebookBootstrapState {
   @override
-  final String errorMessage;
+  final CoreApiException error;
 
   @override
-  List<Object?> get props => [errorMessage];
+  List<Object?> get props => [error];
 
-  const SpiritualNotebookBootstrapFailed({required this.errorMessage});
+  const SpiritualNotebookBootstrapFailed({required this.error});
 }
 
 final class SpiritualNotebookBootstrapLoaded

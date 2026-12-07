@@ -174,9 +174,7 @@ class SpiritualNotebookBootstrapCubit
       emit(
         previous is SpiritualNotebookBootstrapLoaded
             ? previous
-            : SpiritualNotebookBootstrapFailed(
-                errorMessage: exception.userMessage,
-              ),
+            : SpiritualNotebookBootstrapFailed(error: exception),
       );
     }
   }

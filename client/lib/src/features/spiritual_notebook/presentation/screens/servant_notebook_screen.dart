@@ -34,7 +34,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
               if (profile == null) {
                 return CoreStatusView.retryableError(
                   title: 'تعذر تحميل النوتة',
-                  message: bootstrap.errorMessage,
+                  message: bootstrap.error?.userMessage,
                   onRetry: _retryBootstrap,
                 );
               }

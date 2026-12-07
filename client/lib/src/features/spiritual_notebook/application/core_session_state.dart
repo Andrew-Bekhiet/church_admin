@@ -30,12 +30,12 @@ final class CoreSessionNotProvisioned extends CoreSessionState {
 }
 
 final class CoreSessionUnavailable extends CoreSessionState {
-  final String message;
+  final CoreApiException error;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [error];
 
-  const CoreSessionUnavailable({required this.message});
+  const CoreSessionUnavailable({required this.error});
 }
 
 final class CoreSessionSignedOut extends CoreSessionState {

@@ -98,7 +98,7 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
         CoreUserNotProvisionedException() => const CoreSessionNotProvisioned(),
         CoreUnauthenticatedException() ||
         CoreTokenExpiredException() => const CoreSessionSignedOut(),
-        _ => CoreSessionUnavailable(message: exception.userMessage),
+        _ => CoreSessionUnavailable(error: exception),
       };
 
   @override

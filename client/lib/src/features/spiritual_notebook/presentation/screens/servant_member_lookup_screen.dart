@@ -34,12 +34,12 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
             >(
               builder: (context, bootstrap) {
                 if (bootstrap case SpiritualNotebookBootstrapFailed(
-                  :final errorMessage,
+                  :final error,
                 )) {
                   return CoreStatusView.retryableError(
                     key: ServantMemberLookupScreenKeys.loadFailed,
                     title: 'تعذر تحميل الفصول',
-                    message: errorMessage,
+                    message: error.userMessage,
                     onRetry: () => unawaited(
                       context.read<SpiritualNotebookBootstrapCubit>().load(
                         force: true,

@@ -32,7 +32,7 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
               if (profile == null) {
                 return CoreStatusView.retryableError(
                   title: 'تعذر تحميل حسابك',
-                  message: bootstrap.errorMessage,
+                  message: bootstrap.error?.userMessage,
                   onRetry: _retryBootstrap,
                 );
               }

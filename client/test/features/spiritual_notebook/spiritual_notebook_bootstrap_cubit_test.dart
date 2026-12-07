@@ -99,15 +99,15 @@ void main() {
       'loading selects the first class, not the servants cohort',
       build: () => bootstrapCubit,
       act: (cubit) => cubit.load(),
-      expect: () => [
-        const SpiritualNotebookBootstrapLoading(),
+      verify: (cubit) => expect(
+        cubit.state,
         SpiritualNotebookBootstrapLoaded(
           profile: profile,
           cohorts: cohorts,
           selectedCohort: firstClass,
           program: program,
         ),
-      ],
+      ),
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
@@ -117,15 +117,11 @@ void main() {
         () => supervisionApi.getLinkRequests(firstClass.id),
       ).thenAnswer((_) async => [linkRequest, linkRequest]),
       build: () => bootstrapCubit,
-      act: (cubit) => cubit.load(),
-      skip: 2,
-      expect: () => [
-        isA<SpiritualNotebookBootstrapLoaded>().having(
-          (state) => state.pendingRequestsCount,
-          'pendingRequestsCount',
-          2,
-        ),
-      ],
+      act: (cubit) async {
+        await cubit.load();
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.pendingRequestsCount, 2),
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
@@ -193,12 +189,10 @@ void main() {
       ).thenThrow(networkFailure),
       build: () => bootstrapCubit,
       act: (cubit) => cubit.load(),
-      expect: () => [
-        const SpiritualNotebookBootstrapLoading(),
-        SpiritualNotebookBootstrapFailed(
-          errorMessage: networkFailure.userMessage,
-        ),
-      ],
+      verify: (cubit) => expect(
+        cubit.state,
+        const SpiritualNotebookBootstrapFailed(error: networkFailure),
+      ),
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(

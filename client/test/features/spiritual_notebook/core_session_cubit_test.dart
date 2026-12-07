@@ -102,7 +102,7 @@ void main() {
       act: (cubit) => cubit.ensureSession(),
       expect: () => [
         const CoreSessionLoading(),
-        CoreSessionUnavailable(message: networkFailure.userMessage),
+        const CoreSessionUnavailable(error: networkFailure),
       ],
     );
 
