@@ -19,14 +19,14 @@ void main() {
     const profile = CoreProfile(
       id: 'profile-1',
       displayName: 'مينا',
-      role: 'self',
+      role: CoreProfileRole.self,
       features: {},
       pinProtected: false,
     );
     const follower = FollowerView(
       name: 'أبونا مرقس',
-      role: 'priest',
-      permissions: ['view'],
+      role: FollowerRole.priest,
+      permissions: [CoreServantPermission.view],
     );
     final unreadItem = InboxItem(
       id: 'inbox-1',

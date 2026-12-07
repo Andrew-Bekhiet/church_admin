@@ -32,8 +32,8 @@ void main() {
     const ownProfile = CoreProfile(
       id: 'profile-1',
       displayName: 'خادم تجريبي',
-      role: 'servant',
-      features: {'notebook'},
+      role: CoreProfileRole.self,
+      features: {CoreFeature.notebook},
       pinProtected: false,
     );
     const otherProfileId = 'profile-of-previous-user';

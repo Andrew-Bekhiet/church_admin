@@ -11,7 +11,7 @@ void main() {
 
     const prayerItem = RuleItem(
       key: 'morning_prayer',
-      type: 'check',
+      type: CoreItemType.check,
       target: 1,
       core: true,
     );

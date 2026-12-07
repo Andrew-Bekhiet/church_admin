@@ -8,8 +8,8 @@ void main() {
   const profile = CoreProfile(
     id: 'profile-1',
     displayName: 'مينا جرجس',
-    role: 'servant',
-    features: {'notebook'},
+    role: CoreProfileRole.self,
+    features: {CoreFeature.notebook},
     pinProtected: false,
   );
   const selectedDay = '2026-12-01';
@@ -26,14 +26,14 @@ void main() {
     items: [
       DayItem(
         key: 'prayer_prime',
-        type: 'check',
+        type: CoreItemType.check,
         target: 1,
         value: 0,
         core: true,
       ),
       DayItem(
         key: 'bible_chapters',
-        type: 'count',
+        type: CoreItemType.count,
         target: 3,
         value: 1,
         core: true,
@@ -183,14 +183,14 @@ void main() {
       (tester) async {
         const check = DayItem(
           key: 'prayer_prime',
-          type: 'check',
+          type: CoreItemType.check,
           target: 1,
           value: 0,
           core: true,
         );
         const counted = DayItem(
           key: 'bible',
-          type: 'count',
+          type: CoreItemType.count,
           target: 3,
           value: 1,
           core: true,

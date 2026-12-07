@@ -2,8 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class SpiritualNotebookBootstrapState extends Equatable {
-  static const String _notebookFeature = 'notebook';
-
   CoreProfile? get profile => null;
 
   List<CoreCohort> get cohorts => const [];
@@ -69,9 +67,7 @@ final class SpiritualNotebookBootstrapLoaded
   Set<HomeTab> get disabledTabs => {
     ...tabsReportedDisabled,
     if (profile case final profile?
-        when !profile.hasFeature(
-          SpiritualNotebookBootstrapState._notebookFeature,
-        ))
+        when !profile.hasFeature(CoreFeature.notebook))
       HomeTab.servantNotebook,
   };
 

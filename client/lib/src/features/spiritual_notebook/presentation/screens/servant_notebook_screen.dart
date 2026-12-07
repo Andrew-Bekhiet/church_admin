@@ -40,10 +40,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
               ),
               // A feature that is off is hidden, not shown as an error
               // (church-admin.md §A15).
-              final profile
-                  when !profile.hasFeature(
-                    ServantNotebookCubit.notebookFeature,
-                  ) =>
+              final profile when !profile.hasFeature(CoreFeature.notebook) =>
                 const SizedBox.shrink(),
               final profile => ServantNotebookView(
                 profile: profile,

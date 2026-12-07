@@ -46,7 +46,7 @@ void main() {
     );
     const prayer = RuleItem(
       key: 'prayer_prime',
-      type: 'check',
+      type: CoreItemType.check,
       target: 1,
       core: true,
     );

@@ -4,25 +4,21 @@ import 'package:equatable/equatable.dart';
 /// Someone who follows the servant's notebook (`GET …/followers`).
 class FollowerView extends Equatable {
   final String name;
-  final String role;
-  final List<String> permissions;
+  final FollowerRole role;
+  final List<CoreServantPermission> permissions;
 
   /// When he last looked at the notebook; null when he never did.
   final DateTime? lastViewedAt;
 
-  String get roleLabel => switch (role) {
-    'priest' => 'الأب الكاهن',
-    'service_leader' => 'أمين الخدمة',
-    _ => 'خادم',
-  };
+  String get roleLabel => role.label;
 
   /// What he may do with the notebook, in words.
   String get permissionsLabel => [
     for (final permission in permissions)
       switch (permission) {
-        'view' => 'بيشوف نوتتك',
-        'set_rule' => 'بيحدد قانونك',
-        _ => 'صلاحية تانية',
+        CoreServantPermission.view => 'بيشوف نوتتك',
+        CoreServantPermission.setRule => 'بيحدد قانونك',
+        CoreServantPermission.followServants => 'بيتابع الخدام',
       },
   ].join(' · ');
 
@@ -48,9 +44,14 @@ class FollowerView extends Equatable {
 
     return FollowerView(
       name: json['name']?.toString() ?? '',
-      role: json['role']?.toString() ?? 'servant',
+      role: FollowerRole.fromWire(json['role']?.toString()),
       permissions: rawPermissions is List
-          ? rawPermissions.map((e) => e.toString()).toList()
+          ? [
+              for (final raw in rawPermissions)
+                if (CoreServantPermission.tryParse(raw?.toString())
+                    case final permission?)
+                  permission,
+            ]
           : const [],
       lastViewedAt: rawLastViewedAt != null
           ? DateTime.tryParse(rawLastViewedAt)

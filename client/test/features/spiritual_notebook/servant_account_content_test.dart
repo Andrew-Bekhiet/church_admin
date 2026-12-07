@@ -8,8 +8,8 @@ void main() {
   const profile = CoreProfile(
     id: 'profile-1',
     displayName: 'مينا جرجس',
-    role: 'self',
-    features: {'notebook'},
+    role: CoreProfileRole.self,
+    features: {CoreFeature.notebook},
     pinProtected: false,
   );
   const emptyInbox = InboxPage(items: [], unreadCount: 0);
@@ -156,8 +156,11 @@ void main() {
       (tester) async {
         final follower = FollowerView(
           name: 'أبونا يوحنا',
-          role: 'priest',
-          permissions: const ['view', 'set_rule'],
+          role: FollowerRole.priest,
+          permissions: const [
+            CoreServantPermission.view,
+            CoreServantPermission.setRule,
+          ],
           lastViewedAt: DateTime.utc(2026, 11, 30, 15, 24),
         );
 

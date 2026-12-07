@@ -34,7 +34,7 @@ void main() {
     id: 'profile-1',
     displayName: 'خادم',
     stage: 'servant',
-    role: 'self',
+    role: CoreProfileRole.self,
     programId: 'program-1',
     features: {},
     pinProtected: false,

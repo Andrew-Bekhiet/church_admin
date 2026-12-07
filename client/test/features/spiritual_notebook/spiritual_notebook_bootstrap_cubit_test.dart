@@ -14,8 +14,8 @@ void main() {
     const profile = CoreProfile(
       id: 'profile-1',
       displayName: 'خادم تجريبي',
-      role: 'servant',
-      features: {'library', 'notebook'},
+      role: CoreProfileRole.self,
+      features: {CoreFeature.library, CoreFeature.notebook},
       pinProtected: false,
       programId: 'program-servant',
     );
@@ -278,8 +278,8 @@ void main() {
         profile: CoreProfile(
           id: 'profile-1',
           displayName: 'خادم تجريبي',
-          role: 'servant',
-          features: {'library'},
+          role: CoreProfileRole.self,
+          features: {CoreFeature.library},
           pinProtected: false,
         ),
       );

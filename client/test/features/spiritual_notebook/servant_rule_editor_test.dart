@@ -7,7 +7,12 @@ import 'helpers/pump_spiritual_notebook.dart';
 
 void main() {
   group('ServantRuleEditor', () {
-    const bible = RuleItem(key: 'bible', type: 'count', target: 2, core: true);
+    const bible = RuleItem(
+      key: 'bible',
+      type: CoreItemType.count,
+      target: 2,
+      core: true,
+    );
 
     testWidgets("«اليوم» saves from today in Cairo, not the phone's date", (
       tester,
@@ -82,7 +87,12 @@ void main() {
           RuleWeekday(
             weekday: 1,
             items: [
-              RuleItem(key: 'bible', type: 'count', target: 5, core: true),
+              RuleItem(
+                key: 'bible',
+                type: CoreItemType.count,
+                target: 5,
+                core: true,
+              ),
             ],
           ),
         ],
@@ -116,7 +126,12 @@ void main() {
           RuleWeekday(
             weekday: 0,
             items: [
-              RuleItem(key: 'bible', type: 'count', target: 1, core: true),
+              RuleItem(
+                key: 'bible',
+                type: CoreItemType.count,
+                target: 1,
+                core: true,
+              ),
             ],
           ),
         ],

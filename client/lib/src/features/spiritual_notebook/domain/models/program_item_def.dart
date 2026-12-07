@@ -1,8 +1,9 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class ProgramItemDef extends Equatable {
   final String key;
-  final String type;
+  final CoreItemType type;
   final int target;
   final bool core;
   final String? reminderTime;
@@ -22,7 +23,7 @@ class ProgramItemDef extends Equatable {
 
   factory ProgramItemDef.fromJson(Map<String, dynamic> json) => ProgramItemDef(
     key: json['key']?.toString() ?? '',
-    type: json['type']?.toString() ?? 'check',
+    type: CoreItemType.fromWire(json['type']?.toString()),
     target: (json['target'] as num?)?.toInt() ?? 1,
     core: json['core'] == true,
     reminderTime: json['reminder_time']?.toString(),

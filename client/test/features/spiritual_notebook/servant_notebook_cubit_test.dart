@@ -34,13 +34,13 @@ void main() {
     const profile = CoreProfile(
       id: 'profile-1',
       displayName: 'مينا',
-      role: 'self',
-      features: {ServantNotebookCubit.notebookFeature},
+      role: CoreProfileRole.self,
+      features: {CoreFeature.notebook},
       pinProtected: false,
     );
     const prime = DayItem(
       key: 'prayer_prime',
-      type: 'check',
+      type: CoreItemType.check,
       target: 1,
       value: 0,
       core: true,
@@ -201,7 +201,7 @@ void main() {
           profile: CoreProfile(
             id: 'profile-1',
             displayName: 'مينا',
-            role: 'self',
+            role: CoreProfileRole.self,
             features: {},
             pinProtected: false,
           ),

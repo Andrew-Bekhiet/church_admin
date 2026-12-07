@@ -1,12 +1,13 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class CoreProfile extends Equatable {
   final String id;
   final String displayName;
   final String? stage;
-  final String role;
+  final CoreProfileRole role;
   final String? programId;
-  final Set<String> features;
+  final Set<CoreFeature> features;
   final bool pinProtected;
 
   @override
@@ -37,14 +38,18 @@ class CoreProfile extends Equatable {
       id: json['id']?.toString() ?? '',
       displayName: json['display_name']?.toString() ?? '',
       stage: json['stage']?.toString(),
-      role: json['role']?.toString() ?? 'self',
+      role: CoreProfileRole.fromWire(json['role']?.toString()),
       programId: json['program_id']?.toString(),
       features: rawFeatures is List
-          ? rawFeatures.map((e) => e.toString()).toSet()
+          ? {
+              for (final raw in rawFeatures)
+                if (CoreFeature.tryParse(raw?.toString()) case final feature?)
+                  feature,
+            }
           : const {},
       pinProtected: json['pin_protected'] == true,
     );
   }
 
-  bool hasFeature(String key) => features.contains(key);
+  bool hasFeature(CoreFeature feature) => features.contains(feature);
 }

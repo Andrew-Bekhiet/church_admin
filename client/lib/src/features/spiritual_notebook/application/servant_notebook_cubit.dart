@@ -15,7 +15,6 @@ typedef _ItemOfDay = ({String day, String item});
 /// loads and when the network comes back.
 class ServantNotebookCubit extends Cubit<ServantNotebookState>
     with CoreWriteRunner<ServantNotebookState> {
-  static const String notebookFeature = 'notebook';
   static const int _weekStripDays = 7;
 
   final CoreNotebookApi _notebookApi;
@@ -56,7 +55,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
         .startWith(_bootstrap.state)
         .map((bootstrapState) => bootstrapState.profile)
         .whereType<CoreProfile>()
-        .where((profile) => profile.hasFeature(notebookFeature))
+        .where((profile) => profile.hasFeature(CoreFeature.notebook))
         .distinct((previous, next) => previous.id == next.id)
         .listen((profile) {
           _profileId = profile.id;

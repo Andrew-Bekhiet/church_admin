@@ -1,13 +1,14 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class DayItem extends Equatable {
   final String key;
-  final String type;
+  final CoreItemType type;
   final int target;
   final int value;
   final bool core;
 
-  bool get isCheck => type == 'check';
+  bool get isCheck => type == CoreItemType.check;
 
   bool get isCompleted => value >= target && target > 0;
 
@@ -24,7 +25,7 @@ class DayItem extends Equatable {
 
   factory DayItem.fromJson(Map<String, dynamic> json) => DayItem(
     key: json['key']?.toString() ?? '',
-    type: json['type']?.toString() ?? 'check',
+    type: CoreItemType.fromWire(json['type']?.toString()),
     target: (json['target'] as num?)?.toInt() ?? 1,
     value: (json['value'] as num?)?.toInt() ?? 0,
     core: json['core'] == true,
