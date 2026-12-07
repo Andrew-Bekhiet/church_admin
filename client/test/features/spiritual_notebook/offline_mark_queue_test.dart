@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('OfflineMarkQueue', () {
-    const storageKey = 'spiritual_core.offline_marks.v1';
+    const storageKey = 'spiritualNotebook.offlineMarks.v1';
     late OfflineMarkQueue queue;
 
     final prime = QueuedMark(
@@ -212,6 +213,14 @@ void main() {
       SharedPreferences.setMockInitialValues({storageKey: '{not json'});
 
       expect(await OfflineMarkQueue().readAll(), isEmpty);
+    });
+
+    test('marks queued by an earlier build are still sent', () async {
+      SharedPreferences.setMockInitialValues({
+        'spiritual_core.offline_marks.v1': jsonEncode([prime.toJson()]),
+      });
+
+      expect(await OfflineMarkQueue().readAll(), [prime]);
     });
   });
 }

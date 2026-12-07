@@ -10,19 +10,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// one mark per profile, day and item (the latest), sends them oldest first,
 /// and each keeps the `op_id` of the tap that made it.
 class OfflineMarkQueue {
-  static const String _storageKey = 'spiritual_core.offline_marks.v1';
+  static const String _storageKey = 'spiritualNotebook.offlineMarks.v1';
+
+  /// Where earlier builds kept the queue; moved to [_storageKey] once.
+  static const String _legacyStorageKey = 'spiritual_core.offline_marks.v1';
   static const int _firstClientErrorStatus = 400;
   static const int _firstServerErrorStatus = 500;
 
   final Future<SharedPreferences> Function() _getPreferences;
   Future<void> _lastChange = Future.value();
   bool _isSending = false;
+  late final Future<void> _legacyMarksMoved = _moveLegacyMarks();
 
   OfflineMarkQueue({
     Future<SharedPreferences> Function()? getPreferences,
   }) : _getPreferences = getPreferences ?? SharedPreferences.getInstance;
 
   Future<List<QueuedMark>> readAll() async {
+    await _legacyMarksMoved;
     final preferences = await _getPreferences();
     final raw = preferences.getString(_storageKey);
     if (raw == null || raw.isEmpty) return const [];
@@ -104,6 +109,17 @@ class OfflineMarkQueue {
   }
 
   Future<void> clear() => _change((_) => const []);
+
+  Future<void> _moveLegacyMarks() async {
+    final preferences = await _getPreferences();
+    final legacy = preferences.getString(_legacyStorageKey);
+    if (legacy == null) return;
+
+    if (!preferences.containsKey(_storageKey)) {
+      await preferences.setString(_storageKey, legacy);
+    }
+    await preferences.remove(_legacyStorageKey);
+  }
 
   bool _isRefusedForGood(CoreApiException exception) => switch (exception) {
     CoreConflictException() ||
