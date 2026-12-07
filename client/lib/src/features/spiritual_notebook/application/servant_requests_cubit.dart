@@ -114,14 +114,13 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     final loadId = ++_loadSeq;
     ServantRequestsState next;
     try {
-      final results = await Future.wait([
+      final (linkRequests, editRequests) = await (
         _supervisionApi.getLinkRequests(cohortId),
         _supervisionApi.getEditRequests(cohortId),
-      ]);
-      final editRequests = results[1] as List<EditRequest>;
+      ).waitRethrowingFirstError();
       final loaded = ServantRequestsLoaded(
         cohortId: cohortId,
-        linkRequests: results.first as List<LinkRequest>,
+        linkRequests: linkRequests,
         editRequests: editRequests,
         directory: await _personResolver.resolveAll(
           editRequests.map((r) => r.personRef),

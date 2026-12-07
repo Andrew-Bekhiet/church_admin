@@ -88,19 +88,19 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     if (!summary.linked) return const ServantMemberUnlinked();
 
     final today = CairoDay.today();
-    final results = await Future.wait([
+    final (lastSevenDays, medals) = await (
       _supervisionApi.getPersonDayRange(
         personRef,
         from: today.plusDays(-_lastSevenDaysSpan).wire,
         to: today.wire,
       ),
       _supervisionApi.getPersonMedals(personRef),
-    ]);
+    ).waitRethrowingFirstError();
 
     return ServantMemberLoaded(
       summary: summary,
-      lastSevenDays: results.first as List<DayRangeItem>,
-      medals: results[1] as MedalCollection,
+      lastSevenDays: lastSevenDays,
+      medals: medals,
     );
   }
 }

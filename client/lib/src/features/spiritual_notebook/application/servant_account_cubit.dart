@@ -55,21 +55,21 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
     final loadId = ++_loadSeq;
     emit(state.copyWith(isLoading: true));
     try {
-      final results = await Future.wait([
+      final (followers, inbox, prefs, itemReminders) = await (
         _notebookApi.getFollowers(profileId),
         _notebookApi.getInbox(profileId),
         _notebookApi.getNotificationPrefs(profileId),
         _notebookApi.getItemReminders(profileId),
-      ]);
+      ).waitRethrowingFirstError();
       if (isClosed || loadId != _loadSeq) return;
 
       emit(
         state.copyWith(
           isLoading: false,
-          followers: results.first as List<FollowerView>,
-          inbox: () => results[1] as InboxPage,
-          prefs: results[2] as List<NotificationPref>,
-          itemReminders: results[3] as List<ItemReminder>,
+          followers: followers,
+          inbox: () => inbox,
+          prefs: prefs,
+          itemReminders: itemReminders,
         ),
       );
     } on CoreApiException catch (exception) {

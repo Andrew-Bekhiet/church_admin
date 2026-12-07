@@ -86,7 +86,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
 
     try {
       final today = CairoDay.today();
-      final results = await Future.wait([
+      final (dayView, weekDays, medals) = await (
         _notebookApi.getDay(profileId, day),
         _notebookApi.getDayRange(
           profileId,
@@ -94,16 +94,16 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
           to: today.wire,
         ),
         _notebookApi.getMedals(profileId),
-      ]);
+      ).waitRethrowingFirstError();
       final queued = await _offlineQueue.readAll();
       if (isClosed || loadId != _loadSeq) return;
 
       emit(
         state.copyWith(
           isLoading: false,
-          dayView: () => results.first as DayView,
-          weekDays: results[1] as List<DayRangeItem>,
-          medals: () => results[2] as MedalCollection,
+          dayView: () => dayView,
+          weekDays: weekDays,
+          medals: () => medals,
           queuedMarksCount: queued.length,
         ),
       );
