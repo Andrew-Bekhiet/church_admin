@@ -5,6 +5,7 @@ class ServantProgressSheet extends StatelessWidget {
   static Future<void> show(
     BuildContext context, {
     required ProgressSnapshot progress,
+    List<ProgramTreeStageDef> treeStages = const [],
     String? levelName,
     ProgramStreakDef? streak,
   }) => showModalBottomSheet<void>(
@@ -13,12 +14,16 @@ class ServantProgressSheet extends StatelessWidget {
     showDragHandle: true,
     builder: (context) => ServantProgressSheet(
       progress: progress,
+      treeStages: treeStages,
       levelName: levelName,
       streak: streak,
     ),
   );
 
   final ProgressSnapshot progress;
+
+  /// The program's tree stages (`tree.stages`).
+  final List<ProgramTreeStageDef> treeStages;
 
   /// The program's name for [ProgressSnapshot.level] (`levels.names`).
   final String? levelName;
@@ -28,6 +33,7 @@ class ServantProgressSheet extends StatelessWidget {
 
   const ServantProgressSheet({
     required this.progress,
+    this.treeStages = const [],
     this.levelName,
     this.streak,
     super.key,
@@ -59,6 +65,7 @@ class ServantProgressSheet extends StatelessWidget {
           ServantTreeStatusCard(
             key: ServantProgressSheetKeys.treeCard,
             tree: progress.tree,
+            stages: treeStages,
           ),
           Row(
             spacing: 8,

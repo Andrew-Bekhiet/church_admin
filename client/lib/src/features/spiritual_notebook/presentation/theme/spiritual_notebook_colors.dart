@@ -63,15 +63,6 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
     TreeThirstState.none => neutral,
   };
 
-  Color onThirstColor(TreeThirstState state) => switch (state) {
-    TreeThirstState.watered => onSuccess,
-    TreeThirstState.thirsty => onWarning,
-    TreeThirstState.wilting ||
-    TreeThirstState.lastDay ||
-    TreeThirstState.dead => onDanger,
-    TreeThirstState.none => onNeutral,
-  };
-
   Color thirstContainerColor(TreeThirstState state) => switch (state) {
     TreeThirstState.watered => successContainer,
     TreeThirstState.thirsty => warningContainer,

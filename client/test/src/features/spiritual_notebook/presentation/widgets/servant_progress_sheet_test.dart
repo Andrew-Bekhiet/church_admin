@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/pump_spiritual_notebook.dart';
@@ -59,6 +60,18 @@ void main() {
       expect(
         find.byKey(ServantProgressSheetKeys.longestStreakStat),
         findsOneWidget,
+      );
+    });
+
+    testWidgets("the tree card draws the Core's tree", (tester) async {
+      await pumpSheet(tester, progressOf(completeDays: 18, daysNeeded: 30));
+
+      final drawn = tester.widget<LivingTree>(
+        find.byKey(ServantTreeStatusCardKeys.tree),
+      );
+      expect(
+        (drawn.stage, drawn.thirst),
+        (TreeStage.young, Thirst.watered),
       );
     });
 
