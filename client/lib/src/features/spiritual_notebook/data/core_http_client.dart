@@ -45,52 +45,6 @@ class CoreHttpClient {
     }
   }
 
-  Future<DayView> getDayAt(String basePath, String day) async {
-    final response = await request<Map<String, dynamic>>(
-      'GET',
-      '$basePath/days/$day',
-    );
-
-    return DayView.fromJson(response.data ?? const {});
-  }
-
-  Future<List<DayRangeItem>> getDayRangeAt(
-    String basePath, {
-    required String from,
-    required String to,
-  }) async {
-    final response = await request<Map<String, dynamic>>(
-      'GET',
-      '$basePath/days',
-      queryParameters: {'from': from, 'to': to},
-    );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
-
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(DayRangeItem.fromJson)
-        .toList();
-  }
-
-  Future<MedalCollection> getMedalsAt(String basePath) async {
-    final response = await request<Map<String, dynamic>>(
-      'GET',
-      '$basePath/medals',
-    );
-
-    return MedalCollection.fromJson(response.data ?? const {});
-  }
-
-  Future<RuleView> getRuleAt(String basePath) async {
-    final response = await request<Map<String, dynamic>>(
-      'GET',
-      '$basePath/rule',
-    );
-
-    return RuleView.fromJson(response.data ?? const {});
-  }
-
   Uri _buildUri(String path, Map<String, dynamic>? queryParameters) {
     final resolved = _config.baseUri.resolve(path);
     if (queryParameters == null || queryParameters.isEmpty) return resolved;

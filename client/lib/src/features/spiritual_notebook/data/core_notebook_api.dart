@@ -55,13 +55,17 @@ class CoreNotebookApi {
   }
 
   Future<DayView> getDay(String profileId, String day) =>
-      _http.getDayAt(_profilePath(profileId), day);
+      _http.getDayOf(['profiles', profileId], day);
 
   Future<List<DayRangeItem>> getDayRange(
     String profileId, {
     required String from,
     required String to,
-  }) => _http.getDayRangeAt(_profilePath(profileId), from: from, to: to);
+  }) => _http.getDayRangeOf(
+    ['profiles', profileId],
+    from: from,
+    to: to,
+  );
 
   /// Sends a mark kept offline, with the `op_id` of the tap that made it.
   Future<DayView> sendQueuedMark(QueuedMark mark) => markItem(
@@ -93,10 +97,10 @@ class CoreNotebookApi {
   }
 
   Future<MedalCollection> getMedals(String profileId) =>
-      _http.getMedalsAt(_profilePath(profileId));
+      _http.getMedalsOf(['profiles', profileId]);
 
   Future<RuleView> getRule(String profileId) =>
-      _http.getRuleAt(_profilePath(profileId));
+      _http.getRuleOf(['profiles', profileId]);
 
   Future<SacramentResult> recordSacrament({
     required String profileId,

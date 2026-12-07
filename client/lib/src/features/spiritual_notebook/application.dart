@@ -25,6 +25,7 @@ export 'application/servant_requests_state.dart';
 export 'application/servant_rule_state.dart';
 export 'application/spiritual_notebook_bootstrap_cubit.dart';
 export 'application/spiritual_notebook_bootstrap_state.dart';
+export 'utils/core_notebook_reads.dart';
 export 'utils/future_pair_wait.dart';
 export 'utils/future_quadruple_wait.dart';
 export 'utils/future_triple_wait.dart';

@@ -41,16 +41,20 @@ class CoreSupervisionApi {
     String personRef, {
     required String from,
     required String to,
-  }) => _http.getDayRangeAt('/v1/people/$personRef', from: from, to: to);
+  }) => _http.getDayRangeOf(
+    ['people', personRef],
+    from: from,
+    to: to,
+  );
 
   Future<DayView> getPersonDay(String personRef, String day) =>
-      _http.getDayAt('/v1/people/$personRef', day);
+      _http.getDayOf(['people', personRef], day);
 
   Future<MedalCollection> getPersonMedals(String personRef) =>
-      _http.getMedalsAt('/v1/people/$personRef');
+      _http.getMedalsOf(['people', personRef]);
 
   Future<RuleView> getPersonRule(String personRef) =>
-      _http.getRuleAt('/v1/people/$personRef');
+      _http.getRuleOf(['people', personRef]);
 
   Future<RuleView> setPersonRule({
     required String personRef,
