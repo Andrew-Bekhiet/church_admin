@@ -155,16 +155,32 @@ void main() {
           return finishSend.future;
         });
         await pumpEventQueue();
-        final second = await queue.sendQueuedMarksUntilFirstFailure((
-          mark,
-        ) async {
+        final second = queue.sendQueuedMarksUntilFirstFailure((mark) async {
           sent.add(mark);
         });
         finishSend.complete();
-        await first;
+        await (first, second).wait;
 
-        expect(second, isEmpty);
         expect(sent, [prime]);
+      },
+    );
+
+    test(
+      'a second send while the first awaits ends once the queued marks are '
+      'sent',
+      () async {
+        await queue.enqueue(prime);
+        final finishSend = Completer<void>();
+        unawaited(
+          queue.sendQueuedMarksUntilFirstFailure((_) => finishSend.future),
+        );
+        await pumpEventQueue();
+
+        final second = queue.sendQueuedMarksUntilFirstFailure((_) async {});
+        Timer.run(finishSend.complete);
+        await second;
+
+        expect(await queue.readAll(), isEmpty);
       },
     );
 

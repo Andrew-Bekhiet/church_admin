@@ -181,7 +181,6 @@ void main() {
       ],
     );
 
-    int? lostMarks;
     blocTest<CoreSessionCubit, CoreSessionState>(
       'signing out sends the marks queued offline to the Core first',
       setUp: () async {
@@ -191,13 +190,9 @@ void main() {
         ).thenAnswer((_) async => DayView.fromJson(const {}));
       },
       build: buildCubit,
-      act: (cubit) async {
-        lostMarks = await cubit.sendQueuedMarksBeforeSignOut();
-      },
-      verify: (_) {
-        verify(() => notebookApi.sendQueuedMark(queuedMark));
-        expect(lostMarks, 0);
-      },
+      act: (cubit) async =>
+          expect(await cubit.sendQueuedMarksBeforeSignOut(), 0),
+      verify: (_) => verify(() => notebookApi.sendQueuedMark(queuedMark)),
     );
 
     blocTest<CoreSessionCubit, CoreSessionState>(
@@ -209,10 +204,25 @@ void main() {
         ).thenThrow(networkFailure);
       },
       build: buildCubit,
-      act: (cubit) async {
-        lostMarks = await cubit.sendQueuedMarksBeforeSignOut();
+      act: (cubit) async =>
+          expect(await cubit.sendQueuedMarksBeforeSignOut(), 1),
+    );
+
+    blocTest<CoreSessionCubit, CoreSessionState>(
+      'a mark a reconnect is still sending at sign-out is not counted as lost',
+      setUp: () async {
+        await offlineMarkQueue.enqueue(queuedMark);
+        final reconnectSend = Completer<void>();
+        unawaited(
+          offlineMarkQueue.sendQueuedMarksUntilFirstFailure(
+            (_) => reconnectSend.future,
+          ),
+        );
+        Timer.run(reconnectSend.complete);
       },
-      verify: (_) => expect(lostMarks, 1),
+      build: buildCubit,
+      act: (cubit) async =>
+          expect(await cubit.sendQueuedMarksBeforeSignOut(), 0),
     );
   });
 }

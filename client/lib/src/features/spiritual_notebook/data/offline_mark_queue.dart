@@ -19,7 +19,7 @@ class OfflineMarkQueue {
 
   final Future<SharedPreferences> Function() _getPreferences;
   Future<void> _lastChange = Future.value();
-  bool _isSending = false;
+  Future<List<QueuedMark>>? _runningSend;
   late final Future<void> _legacyMarksMoved = _moveLegacyMarks();
 
   OfflineMarkQueue({
@@ -62,35 +62,47 @@ class OfflineMarkQueue {
   /// rule, a feature turned off, …) is dropped so it never blocks the marks
   /// behind it; the dropped marks are returned so the servant can be told.
   /// A mark queued while this runs is sent in the same run. While a run is
-  /// going, another call returns at once with nothing refused.
+  /// going, another call waits for it to end and returns nothing refused:
+  /// the running one reports its refusals.
   Future<List<QueuedMark>> sendQueuedMarksUntilFirstFailure(
     Future<void> Function(QueuedMark mark) sendMark,
   ) async {
-    if (_isSending) return const [];
-    _isSending = true;
+    if (_runningSend case final running?) {
+      await running;
 
-    final refused = <QueuedMark>[];
+      return const [];
+    }
+
+    final run = _sendUntilFirstFailure(sendMark);
+    _runningSend = run;
     try {
-      while (true) {
-        final mark = (await readAll()).firstOrNull;
-        if (mark == null) break;
-
-        try {
-          await sendMark(mark);
-        } on CoreApiException catch (exception) {
-          final isRefusedForGood = _isRefusedForGood(exception);
-          if (!isRefusedForGood) break;
-          refused.add(mark);
-        }
-        await _change(
-          (marks) => [
-            for (final queued in marks)
-              if (queued.opId != mark.opId) queued,
-          ],
-        );
-      }
+      return await run;
     } finally {
-      _isSending = false;
+      if (identical(_runningSend, run)) _runningSend = null;
+    }
+  }
+
+  Future<List<QueuedMark>> _sendUntilFirstFailure(
+    Future<void> Function(QueuedMark mark) sendMark,
+  ) async {
+    final refused = <QueuedMark>[];
+    while (true) {
+      final mark = (await readAll()).firstOrNull;
+      if (mark == null) break;
+
+      try {
+        await sendMark(mark);
+      } on CoreApiException catch (exception) {
+        final isRefusedForGood = _isRefusedForGood(exception);
+        if (!isRefusedForGood) break;
+        refused.add(mark);
+      }
+      await _change(
+        (marks) => [
+          for (final queued in marks)
+            if (queued.opId != mark.opId) queued,
+        ],
+      );
     }
 
     return refused;
