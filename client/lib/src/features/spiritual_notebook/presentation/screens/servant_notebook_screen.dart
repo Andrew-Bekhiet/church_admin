@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantNotebookScreen extends StatefulWidget {
@@ -14,34 +12,19 @@ class ServantNotebookScreen extends StatefulWidget {
 }
 
 class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
-  late final ServantNotebookCubit _cubit = ServantNotebookCubit(
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
-    offlineQueue: globalProviderContainer.read(offlineMarkQueueProvider),
-  );
+  late final ServantNotebookCubit _cubit = ServantNotebookCubit();
 
-  String? _loadedProfileId;
-  int? _lastStreakMilestone;
-  String? _lastErrorMessage;
   bool _isSheetOpen = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _maybeLoadProfile(SpiritualNotebookBootstrapCubit.I.state.profile);
-  }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: _cubit,
       child:
-          BlocConsumer<
+          BlocBuilder<
             SpiritualNotebookBootstrapCubit,
             SpiritualNotebookBootstrapState
           >(
-            listener: (context, bootstrap) {
-              _maybeLoadProfile(bootstrap.profile);
-            },
             builder: (context, bootstrap) {
               final profile = bootstrap.profile;
               if (bootstrap.isLoading && profile == null) {
@@ -56,95 +39,67 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                 );
               }
 
-              if (!profile.hasFeature('notebook')) {
-                return const CoreStatusView(
-                  icon: Symbols.auto_stories,
-                  title: 'النوتة غير مفعّلة',
-                  subtitle: 'ميزة النوتة الروحية مقفولة حالياً لحسابك.',
-                );
+              // A feature that is off is hidden, not shown as an error
+              // (church-admin.md §A15).
+              if (!profile.hasFeature(ServantNotebookCubit.notebookFeature)) {
+                return const SizedBox.shrink();
               }
+
+              final levels = bootstrap.program?.levels;
 
               return BlocConsumer<ServantNotebookCubit, ServantNotebookState>(
                 listenWhen: (previous, current) =>
-                    previous.dayView?.streakMilestone !=
-                        current.dayView?.streakMilestone ||
-                    previous.errorMessage != current.errorMessage,
+                    previous.notice != current.notice,
                 listener: (context, state) {
-                  final milestone = state.dayView?.streakMilestone;
-                  if (milestone != _lastStreakMilestone) {
-                    _lastStreakMilestone = milestone;
-                    if (milestone != null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'مبروك! وصلت لسلسلة $milestone يوم متواصل',
-                          ),
-                        ),
-                      );
-                    }
-                  }
-
-                  final error = state.errorMessage;
-                  if (error != _lastErrorMessage) {
-                    _lastErrorMessage = error;
-                    if (error != null && state.dayView != null) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(error)));
-                    }
+                  if (state.notice case final notice?) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(notice.message)));
                   }
                 },
                 builder: (context, state) => ServantNotebookContent(
                   profile: profile,
                   state: state,
-                  onRefresh: () => _cubit.loadDay(profile.id),
-                  onOpenOwnRule: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ServantOwnRuleScreen(
-                          profileId: profile.id,
-                          displayName: profile.displayName,
-                        ),
-                      ),
-                    );
+                  levelName: switch (state.dayView?.progress.level) {
+                    final level? =>
+                      levels?.nameForLevel(level) ?? 'المستوى $level',
+                    null => null,
                   },
-                  onOpenMedals: (medals) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ServantChildMedalsScreen(
-                          firstName: profile.displayName,
-                          medals: medals,
-                        ),
+                  onRefresh: _cubit.refresh,
+                  onOpenOwnRule: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ServantOwnRuleScreen(
+                        profileId: profile.id,
+                        displayName: profile.displayName,
                       ),
-                    );
-                  },
-                  onDaySelected: (day) =>
-                      unawaited(_cubit.loadDay(profile.id, day: day)),
-                  onMarkItem: (itemKey, value) => unawaited(
-                    _cubit.markItem(
-                      profileId: profile.id,
-                      itemKey: itemKey,
-                      value: value,
                     ),
+                  ),
+                  onOpenMedals: (medals) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ServantChildMedalsScreen(
+                        firstName: profile.displayName,
+                        medals: medals,
+                      ),
+                    ),
+                  ),
+                  onDaySelected: (day) =>
+                      unawaited(_cubit.sendQueuedMarksThenLoadDay(day)),
+                  onMarkItem: (itemKey, value) => unawaited(
+                    _cubit.markItem(itemKey: itemKey, value: value),
                   ),
                   onRecordCommunion: () => unawaited(
-                    _recordSacrament(
-                      context,
-                      profileId: profile.id,
-                      kind: 'communion',
-                      label: 'تم تسجيل التناول',
-                    ),
+                    _cubit.recordSacrament(SacramentKind.communion),
                   ),
                   onRecordConfession: () => unawaited(
-                    _recordSacrament(
+                    _cubit.recordSacrament(SacramentKind.confession),
+                  ),
+                  onOpenProgress: (progress) => unawaited(
+                    _openProgress(
                       context,
-                      profileId: profile.id,
-                      kind: 'confession',
-                      label: 'تم تسجيل الاعتراف',
+                      progress,
+                      levelName: levels?.nameForLevel(progress.level),
                     ),
                   ),
-                  onOpenProgress: (progress) =>
-                      unawaited(_openProgress(context, progress)),
                 ),
               );
             },
@@ -156,45 +111,22 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
     unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
   }
 
-  void _maybeLoadProfile(CoreProfile? profile) {
-    if (profile == null ||
-        !profile.hasFeature('notebook') ||
-        _loadedProfileId == profile.id) {
-      return;
-    }
-    _loadedProfileId = profile.id;
-    unawaited(_cubit.loadDay(profile.id));
-  }
-
   Future<void> _openProgress(
     BuildContext context,
-    ProgressSnapshot progress,
-  ) async {
+    ProgressSnapshot progress, {
+    String? levelName,
+  }) async {
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     try {
-      await ServantProgressSheet.show(context, progress: progress);
+      await ServantProgressSheet.show(
+        context,
+        progress: progress,
+        levelName: levelName,
+      );
     } finally {
       _isSheetOpen = false;
     }
-  }
-
-  Future<void> _recordSacrament(
-    BuildContext context, {
-    required String profileId,
-    required String kind,
-    required String label,
-  }) async {
-    final today = NotebookItemCatalog.formatIsoDay(clock.now());
-    final error = await _cubit.recordSacrament(
-      profileId: profileId,
-      kind: kind,
-      date: today,
-    );
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error ?? label)));
   }
 
   @override
@@ -220,6 +152,9 @@ abstract final class ServantNotebookScreenKeys extends WidgetKeys {
   );
   static const Key confessionButton = ValueKey(
     (ServantNotebookScreenKeys, #confessionButton),
+  );
+  static const Key levelStat = ValueKey(
+    (ServantNotebookScreenKeys, #levelStat),
   );
 
   static Key itemTileFor(String itemKey) =>
