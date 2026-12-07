@@ -18,6 +18,8 @@ export 'application/servant_message_form_controller.dart';
 export 'application/servant_notebook_cubit.dart';
 export 'application/servant_notebook_state.dart';
 export 'application/servant_notice.dart';
+export 'application/servant_own_medals_cubit.dart';
+export 'application/servant_own_medals_state.dart';
 export 'application/servant_own_rule_cubit.dart';
 export 'application/servant_own_rule_state.dart';
 export 'application/servant_requests_cubit.dart';

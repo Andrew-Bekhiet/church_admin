@@ -66,14 +66,10 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                     null => null,
                   },
                   onRefresh: _cubit.refresh,
-                  onOpenOwnRule: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ServantOwnRuleScreen(
-                        profileId: profile.id,
-                        displayName: profile.displayName,
-                      ),
-                    ),
-                  ),
+                  onOpenOwnRule: () => ServantOwnRuleRoute(
+                    profileId: profile.id,
+                    displayName: profile.displayName,
+                  ).push(context),
                   onOpenMedals: (medals) => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => ServantMemberMedalsScreen(

@@ -11,6 +11,7 @@ export 'presentation/screens/servant_member_rule_screen.dart';
 export 'presentation/screens/servant_member_rule_view.dart';
 export 'presentation/screens/servant_member_screen.dart';
 export 'presentation/screens/servant_notebook_screen.dart';
+export 'presentation/screens/servant_own_medals_screen.dart';
 export 'presentation/screens/servant_own_rule_screen.dart';
 export 'presentation/screens/servant_requests_screen.dart';
 export 'presentation/screens/spiritual_notebook_tab_host.dart';
