@@ -40,6 +40,7 @@ class HomeCubit extends Cubit<HomeState> {
   final DatabaseService _databaseService;
   final Stream<User?> _userStream;
   final AnalyticsService _analyticsService;
+  final Future<int> Function() _sendQueuedNotebookMarks;
 
   late final HomeListControllers _listControllers = HomeListControllers(
     databaseService: _databaseService,
@@ -58,6 +59,7 @@ class HomeCubit extends Cubit<HomeState> {
     required this._localAuthService,
     required this._userPersistenceService,
     required this._analyticsService,
+    required this._sendQueuedNotebookMarks,
   }) : _userStream = userDataStream.shareReplay(maxSize: 1),
        super(
          _initialState(
@@ -192,10 +194,16 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(dailyData: newData));
   }
 
-  Future<void> signOut() async {
+  /// Signs out once the spiritual notebook's queued marks had their chance
+  /// to reach the Core; returns how many of them were lost.
+  Future<int> signOut() async {
     _analyticsService.track(const SignOutRequest(SignOutSource.homeDrawer));
-    _localAuthService.scheduleReauth();
-    await _authRepository.signOut();
+    try {
+      return await _sendQueuedNotebookMarks();
+    } finally {
+      _localAuthService.scheduleReauth();
+      await _authRepository.signOut();
+    }
   }
 
   void recordLifecycle(AppLifecycleState lifecycleState) {

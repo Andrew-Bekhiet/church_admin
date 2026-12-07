@@ -7,13 +7,20 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
   static CoreSessionCubit get I =>
       globalProviderContainer.read(coreSessionCubitProvider);
 
+  static const Duration _queuedMarksTimeout = Duration(seconds: 10);
+
   final CoreSessionManager _sessionManager;
+  final CoreNotebookApi _notebookApi;
+  final OfflineMarkQueue _offlineMarkQueue;
   late final StreamSubscription<CoreApiException> _sessionLostSubscription;
   Timer? _rateLimitWait;
   int _generation = 0;
 
-  CoreSessionCubit({required this._sessionManager})
-    : super(const CoreSessionInitial()) {
+  CoreSessionCubit({
+    required this._sessionManager,
+    required this._notebookApi,
+    required this._offlineMarkQueue,
+  }) : super(const CoreSessionInitial()) {
     _sessionLostSubscription = _sessionManager.sessionLost.listen(
       (exception) => emit(_stateAfter(exception)),
     );
@@ -40,6 +47,22 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
     if (_rateLimitWait?.isActive ?? false) return;
 
     await _exchange(forceRefresh: forceRefresh);
+  }
+
+  /// Sends the marks queued offline while the Core session still holds, then
+  /// forgets the rest; call it before the Firebase sign-out ends the session.
+  /// Returns how many marks were lost.
+  Future<int> sendQueuedMarksBeforeSignOut() async {
+    try {
+      return await _offlineMarkQueue
+          .sendQueuedMarksThenClear(_notebookApi.sendQueuedMark)
+          .timeout(_queuedMarksTimeout);
+    } on TimeoutException {
+      final unsent = await _offlineMarkQueue.readAll();
+      await _offlineMarkQueue.clear();
+
+      return unsent.length;
+    }
   }
 
   void reset() {

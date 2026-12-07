@@ -4,8 +4,11 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockCoreSessionManager extends Mock implements CoreSessionManager {}
+
+class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
 void main() {
   group('CoreSessionCubit', () {
@@ -17,11 +20,30 @@ void main() {
       firebaseUid: 'uid-servant-a',
     );
     const networkFailure = CoreNetworkException(message: 'Offline');
+    final queuedMark = QueuedMark(
+      opId: 'op-1',
+      profileId: 'profile-1',
+      day: '2026-12-01',
+      item: 'morning_prayer',
+      value: 1,
+      createdAt: DateTime.utc(2026, 12, 1, 8),
+    );
 
     late MockCoreSessionManager sessionManager;
+    late MockCoreNotebookApi notebookApi;
+    late OfflineMarkQueue offlineMarkQueue;
     late StreamController<CoreApiException> sessionLost;
 
+    CoreSessionCubit buildCubit() => CoreSessionCubit(
+      sessionManager: sessionManager,
+      notebookApi: notebookApi,
+      offlineMarkQueue: offlineMarkQueue,
+    );
+
     setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      notebookApi = MockCoreNotebookApi();
+      offlineMarkQueue = OfflineMarkQueue();
       sessionManager = MockCoreSessionManager();
       sessionLost = StreamController.broadcast();
       when(
@@ -36,7 +58,7 @@ void main() {
       setUp: () => when(
         () => sessionManager.restore(),
       ).thenAnswer((_) async => tokens),
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       act: (cubit) => cubit.ensureSession(),
       expect: () => [
         const CoreSessionLoading(),
@@ -52,7 +74,7 @@ void main() {
           const CoreUserNotProvisionedException(message: 'Not synced'),
         );
       },
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       act: (cubit) => cubit.ensureSession(),
       expect: () => const [CoreSessionLoading(), CoreSessionNotProvisioned()],
     );
@@ -65,7 +87,7 @@ void main() {
           const CoreUnauthenticatedException(message: 'Account disabled'),
         );
       },
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       act: (cubit) => cubit.ensureSession(),
       expect: () => const [CoreSessionLoading(), CoreSessionSignedOut()],
     );
@@ -76,7 +98,7 @@ void main() {
         when(() => sessionManager.restore()).thenAnswer((_) async => null);
         when(() => sessionManager.exchange()).thenThrow(networkFailure);
       },
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       act: (cubit) => cubit.ensureSession(),
       expect: () => [
         const CoreSessionLoading(),
@@ -89,7 +111,7 @@ void main() {
       setUp: () => when(
         () => sessionManager.restore(),
       ).thenAnswer((_) async => tokens),
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       act: (cubit) =>
           Future.wait([cubit.ensureSession(), cubit.ensureSession()]),
       expect: () => [
@@ -103,7 +125,7 @@ void main() {
       setUp: () => when(
         () => sessionManager.restore(),
       ).thenAnswer((_) async => tokens),
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       act: (cubit) {
         unawaited(cubit.ensureSession());
         cubit.reset();
@@ -113,7 +135,7 @@ void main() {
 
     blocTest<CoreSessionCubit, CoreSessionState>(
       'losing the session after it was up shows that the account is being prepared',
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       seed: () => CoreSessionReady(tokens: tokens),
       act: (cubit) => sessionLost.add(
         const CoreUserNotProvisionedException(message: 'Unprovisioned'),
@@ -123,7 +145,7 @@ void main() {
 
     blocTest<CoreSessionCubit, CoreSessionState>(
       'a disabled account loses the session after it was up',
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       seed: () => CoreSessionReady(tokens: tokens),
       act: (cubit) => sessionLost.add(
         const CoreUnauthenticatedException(message: 'Account disabled'),
@@ -145,7 +167,7 @@ void main() {
           () => sessionManager.exchange(),
         ).thenAnswer((_) => answers.removeAt(0)());
       },
-      build: () => CoreSessionCubit(sessionManager: sessionManager),
+      build: buildCubit,
       act: (cubit) async {
         await cubit.signedIn();
         await cubit.signedIn();
@@ -157,6 +179,40 @@ void main() {
         const CoreSessionLoading(),
         CoreSessionReady(tokens: tokens),
       ],
+    );
+
+    int? lostMarks;
+    blocTest<CoreSessionCubit, CoreSessionState>(
+      'signing out sends the marks queued offline to the Core first',
+      setUp: () async {
+        await offlineMarkQueue.enqueue(queuedMark);
+        when(
+          () => notebookApi.sendQueuedMark(queuedMark),
+        ).thenAnswer((_) async => DayView.fromJson(const {}));
+      },
+      build: buildCubit,
+      act: (cubit) async {
+        lostMarks = await cubit.sendQueuedMarksBeforeSignOut();
+      },
+      verify: (_) {
+        verify(() => notebookApi.sendQueuedMark(queuedMark));
+        expect(lostMarks, 0);
+      },
+    );
+
+    blocTest<CoreSessionCubit, CoreSessionState>(
+      'a queued mark the Core cannot take at sign-out is counted as lost',
+      setUp: () async {
+        await offlineMarkQueue.enqueue(queuedMark);
+        when(
+          () => notebookApi.sendQueuedMark(queuedMark),
+        ).thenThrow(networkFailure);
+      },
+      build: buildCubit,
+      act: (cubit) async {
+        lostMarks = await cubit.sendQueuedMarksBeforeSignOut();
+      },
+      verify: (_) => expect(lostMarks, 1),
     );
   });
 }

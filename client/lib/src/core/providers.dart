@@ -564,6 +564,9 @@ final homeCubitProvider = Provider<HomeCubit>(
       localAuthService: ref.watch(localAuthServiceProvider),
       userPersistenceService: ref.watch(userPersistenceServiceProvider),
       analyticsService: ref.watch(analyticsServiceProvider),
+      sendQueuedNotebookMarks: ref
+          .watch(coreSessionCubitProvider)
+          .sendQueuedMarksBeforeSignOut,
     );
     ref.onDispose(homeCubit.close);
 
@@ -645,6 +648,8 @@ final coreSessionCubitProvider = Provider<CoreSessionCubit>(
   (ref) {
     final cubit = CoreSessionCubit(
       sessionManager: ref.watch(coreSessionManagerProvider),
+      notebookApi: ref.watch(coreNotebookApiProvider),
+      offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
     );
     ref.read(userDataWiperProvider).register(cubit.reset);
     ref.onDispose(cubit.close);
