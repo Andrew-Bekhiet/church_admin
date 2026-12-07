@@ -12,30 +12,17 @@ class ServantAccountScreen extends StatefulWidget {
 }
 
 class _ServantAccountScreenState extends State<ServantAccountScreen> {
-  late final ServantAccountCubit _cubit = ServantAccountCubit(
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
-  );
-
-  String? _loadedProfileId;
-
-  @override
-  void initState() {
-    super.initState();
-    _maybeLoadProfile(SpiritualNotebookBootstrapCubit.I.state.profile);
-  }
+  late final ServantAccountCubit _cubit = ServantAccountCubit();
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: _cubit,
       child:
-          BlocConsumer<
+          BlocBuilder<
             SpiritualNotebookBootstrapCubit,
             SpiritualNotebookBootstrapState
           >(
-            listener: (context, bootstrap) {
-              _maybeLoadProfile(bootstrap.profile);
-            },
             builder: (context, bootstrap) {
               final profile = bootstrap.profile;
               if (bootstrap.isLoading && profile == null) {
@@ -52,30 +39,27 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
 
               return BlocConsumer<ServantAccountCubit, ServantAccountState>(
                 listenWhen: (previous, current) =>
-                    current.errorMessage != null &&
-                    current.errorMessage != previous.errorMessage,
+                    previous.notice != current.notice,
                 listener: (context, state) {
-                  final error = state.errorMessage;
-                  if (error != null) {
+                  if (state.notice case final notice?) {
                     ScaffoldMessenger.of(
                       context,
-                    ).showSnackBar(SnackBar(content: Text(error)));
+                    ).showSnackBar(SnackBar(content: Text(notice.message)));
                   }
                 },
                 builder: (context, state) => ServantAccountContent(
                   profile: profile,
                   state: state,
-                  onRefresh: () => _cubit.load(profile.id),
+                  onRefresh: _cubit.load,
                   onGenerateClaimCode: () =>
-                      unawaited(_cubit.generateClaimCode(profile.id)),
+                      unawaited(_cubit.generateClaimCode()),
                   onInboxItemTap: (item) =>
-                      unawaited(_cubit.markInboxRead(profile.id, item)),
-                  onLoadMoreInbox: () =>
-                      unawaited(_cubit.loadMoreInbox(profile.id)),
+                      unawaited(_cubit.markInboxRead(item)),
+                  onLoadMoreInbox: () => unawaited(_cubit.loadMoreInbox()),
                   onTogglePref: (pref, enabled) =>
-                      unawaited(_cubit.togglePref(profile.id, pref, enabled)),
+                      unawaited(_cubit.togglePref(pref, enabled)),
                   onToggleItemReminder: (reminder, enabled) => unawaited(
-                    _cubit.toggleItemReminder(profile.id, reminder, enabled),
+                    _cubit.toggleItemReminder(reminder, enabled),
                   ),
                 ),
               );
@@ -86,12 +70,6 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
 
   void _retryBootstrap() {
     unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
-  }
-
-  void _maybeLoadProfile(CoreProfile? profile) {
-    if (profile == null || _loadedProfileId == profile.id) return;
-    _loadedProfileId = profile.id;
-    unawaited(_cubit.load(profile.id));
   }
 
   @override
@@ -112,6 +90,12 @@ abstract final class ServantAccountScreenKeys extends WidgetKeys {
   static const Key copyClaimCodeButton = ValueKey(
     (ServantAccountScreenKeys, #copyClaimCodeButton),
   );
+  static const Key claimCodeExpiry = ValueKey(
+    (ServantAccountScreenKeys, #claimCodeExpiry),
+  );
+  static const Key newClaimCodeButton = ValueKey(
+    (ServantAccountScreenKeys, #newClaimCodeButton),
+  );
   static const Key followersSection = ValueKey(
     (ServantAccountScreenKeys, #followersSection),
   );
@@ -127,4 +111,13 @@ abstract final class ServantAccountScreenKeys extends WidgetKeys {
   static const Key itemRemindersSection = ValueKey(
     (ServantAccountScreenKeys, #itemRemindersSection),
   );
+
+  static Key followerFor(int index) =>
+      ValueKey((ServantAccountScreenKeys, #followerFor, index));
+
+  static Key prefFor(String kind) =>
+      ValueKey((ServantAccountScreenKeys, #prefFor, kind));
+
+  static Key itemReminderFor(String itemKey) =>
+      ValueKey((ServantAccountScreenKeys, #itemReminderFor, itemKey));
 }

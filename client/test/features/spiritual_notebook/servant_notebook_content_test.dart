@@ -177,9 +177,67 @@ void main() {
     );
 
     testWidgets(
-      'triggers mark, own rule, communion, and confession callbacks on user interactions',
+      'ticking a check item sends 1 and the plus button sends the count plus '
+      'one',
       (tester) async {
+        const check = DayItem(
+          key: 'prayer_prime',
+          type: 'check',
+          target: 1,
+          value: 0,
+          core: true,
+        );
+        const counted = DayItem(
+          key: 'bible',
+          type: 'count',
+          target: 3,
+          value: 1,
+          core: true,
+        );
         final markedCalls = <(String, int)>[];
+
+        await pumpSpiritualNotebookApp(
+          tester,
+          ServantNotebookContent(
+            profile: profile,
+            state: ServantNotebookState(
+              selectedDay: selectedDay,
+              dayView: DayView(
+                day: selectedDay,
+                editable: true,
+                complete: false,
+                items: const [check, counted],
+                progress: dayView.progress,
+              ),
+            ),
+            onRefresh: () async {},
+            onOpenOwnRule: () {},
+            onOpenMedals: (_) {},
+            onDaySelected: (_) {},
+            onMarkItem: (itemKey, value) => markedCalls.add((itemKey, value)),
+            onRecordCommunion: () {},
+            onRecordConfession: () {},
+          ),
+        );
+
+        await tester.tap(
+          find.byKey(ServantNotebookScreenKeys.itemTileFor(check.key)),
+        );
+        await tester.tap(
+          find.byKey(ServantNotebookDayCardKeys.incrementFor(counted.key)),
+        );
+        await tester.pump();
+
+        expect(markedCalls, [
+          (check.key, check.target),
+          (counted.key, counted.value + 1),
+        ]);
+      },
+    );
+
+    testWidgets(
+      'own rule, communion and confession buttons call their callbacks',
+      (tester) async {
         bool openedOwnRule = false;
         bool recordedCommunion = false;
         bool recordedConfession = false;
@@ -198,43 +256,61 @@ void main() {
             onOpenOwnRule: () => openedOwnRule = true,
             onOpenMedals: (_) {},
             onDaySelected: (_) {},
-            onMarkItem: (itemKey, value) => markedCalls.add((itemKey, value)),
+            onMarkItem: (_, _) {},
             onRecordCommunion: () => recordedCommunion = true,
             onRecordConfession: () => recordedConfession = true,
           ),
         );
 
-        await tester.tap(
-          find.byKey(ServantNotebookScreenKeys.itemTileFor('prayer_prime')),
-        );
-        await tester.pump();
-
-        await tester.tap(
-          find.byKey(ServantNotebookDayCardKeys.incrementFor('bible_chapters')),
-        );
-        await tester.pump();
-
         await tester.tap(find.byKey(ServantNotebookScreenKeys.ownRuleButton));
-        await tester.pump();
-
         await tester.scrollUntilVisible(
           find.byKey(ServantNotebookScreenKeys.communionButton),
           200,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.tap(find.byKey(ServantNotebookScreenKeys.communionButton));
-        await tester.pump();
-
         await tester.tap(
           find.byKey(ServantNotebookScreenKeys.confessionButton),
         );
         await tester.pump();
 
-        expect(markedCalls, [('prayer_prime', 1), ('bible_chapters', 2)]);
         expect(openedOwnRule, isTrue);
         expect(recordedCommunion, isTrue);
         expect(recordedConfession, isTrue);
       },
     );
+
+    testWidgets('the level card shows the program name of the level', (
+      tester,
+    ) async {
+      const levelName = 'المستوى التاني';
+
+      await pumpSpiritualNotebookApp(
+        tester,
+        ServantNotebookContent(
+          profile: profile,
+          state: const ServantNotebookState(
+            selectedDay: selectedDay,
+            dayView: dayView,
+          ),
+          levelName: levelName,
+          onRefresh: () async {},
+          onOpenOwnRule: () {},
+          onOpenMedals: (_) {},
+          onDaySelected: (_) {},
+          onMarkItem: (_, _) {},
+          onRecordCommunion: () {},
+          onRecordConfession: () {},
+        ),
+      );
+
+      final value = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(ServantNotebookScreenKeys.levelStat),
+          matching: find.byKey(ServantStatCardKeys.value),
+        ),
+      );
+      expect(value.data, levelName);
+    });
   });
 }

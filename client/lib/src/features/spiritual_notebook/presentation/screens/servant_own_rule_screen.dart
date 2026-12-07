@@ -20,9 +20,7 @@ class ServantOwnRuleScreen extends StatefulWidget {
 }
 
 class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
-  late final ServantOwnRuleCubit _cubit = ServantOwnRuleCubit(
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
-  );
+  late final ServantOwnRuleCubit _cubit = ServantOwnRuleCubit();
 
   @override
   void initState() {
@@ -96,19 +94,17 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                                       color: colorScheme.primary,
                                     ),
                                   ),
-                                  if (rule.setByName != null ||
-                                      rule.effectiveDate != null)
-                                    Text(
-                                      [
-                                        if (rule.setByName != null)
-                                          'حدده: ${rule.setByName}',
-                                        if (rule.effectiveDate != null)
-                                          'من يوم: ${rule.effectiveDate}',
-                                      ].join(' · '),
-                                      style: textTheme.bodySmall?.copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
+                                  Text(
+                                    [
+                                      _setByLabel(rule),
+                                      if (rule.effectiveDate case final date?)
+                                        'من يوم: $date',
+                                    ].join(' · '),
+                                    key: ServantOwnRuleScreenKeys.setBy,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -209,6 +205,14 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
     );
   }
 
+  /// Who set [rule]. The own-profile route names no one (`set_by` holds a
+  /// Core `account_id` only), so a personal rule shows as «شخصي».
+  String _setByLabel(RuleView rule) => switch (rule) {
+    RuleView(:final setByName?) => 'حدده: $setByName',
+    RuleView(setByKind: 'program') => 'من البرنامج',
+    _ => 'شخصي',
+  };
+
   @override
   void dispose() {
     unawaited(_cubit.close());
@@ -221,6 +225,7 @@ abstract final class ServantOwnRuleScreenKeys extends WidgetKeys {
   static const Key upcomingBanner = ValueKey(
     (ServantOwnRuleScreenKeys, #upcomingBanner),
   );
+  static const Key setBy = ValueKey((ServantOwnRuleScreenKeys, #setBy));
 
   static Key weekdayCardFor(int weekday) =>
       ValueKey((ServantOwnRuleScreenKeys, #weekdayCardFor, weekday));

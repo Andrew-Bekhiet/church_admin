@@ -17,67 +17,42 @@ class ServantNotebookDayCard extends StatelessWidget {
     return Card.outlined(
       child: Column(
         children: [
-          for (int i = 0; i < dayView.items.length; i++) ...[
+          for (final (i, item) in dayView.items.indexed) ...[
             if (i > 0) const Divider(height: 1),
-            if (dayView.items[i].isCheck)
+            if (item.isCheck)
               CheckboxListTile(
-                key: ServantNotebookScreenKeys.itemTileFor(
-                  dayView.items[i].key,
-                ),
-                secondary: Icon(
-                  NotebookItemCatalog.iconFor(dayView.items[i].key),
-                ),
-                title: Text(NotebookItemCatalog.labelFor(dayView.items[i].key)),
-                value: dayView.items[i].isCompleted,
+                key: ServantNotebookScreenKeys.itemTileFor(item.key),
+                secondary: Icon(NotebookItemCatalog.iconFor(item.key)),
+                title: Text(NotebookItemCatalog.labelFor(item.key)),
+                value: item.isCompleted,
                 onChanged: dayView.editable
-                    ? (checked) => onMarkItem(
-                        dayView.items[i].key,
-                        checked == true ? 1 : 0,
-                      )
+                    ? (checked) => onMarkItem(item.key, checked == true ? 1 : 0)
                     : null,
               )
             else
               ListTile(
-                key: ServantNotebookScreenKeys.itemTileFor(
-                  dayView.items[i].key,
-                ),
-                leading: Icon(
-                  NotebookItemCatalog.iconFor(dayView.items[i].key),
-                ),
-                title: Text(NotebookItemCatalog.labelFor(dayView.items[i].key)),
-                subtitle: Text(
-                  '${dayView.items[i].value} من ${dayView.items[i].target}',
-                ),
+                key: ServantNotebookScreenKeys.itemTileFor(item.key),
+                leading: Icon(NotebookItemCatalog.iconFor(item.key)),
+                title: Text(NotebookItemCatalog.labelFor(item.key)),
+                subtitle: Text('${item.value} من ${item.target}'),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      key: ServantNotebookDayCardKeys.decrementFor(
-                        dayView.items[i].key,
-                      ),
+                      key: ServantNotebookDayCardKeys.decrementFor(item.key),
                       tooltip: 'إنقاص',
                       icon: const Icon(Symbols.remove),
-                      onPressed: dayView.editable && dayView.items[i].value > 0
-                          ? () => onMarkItem(
-                              dayView.items[i].key,
-                              dayView.items[i].value - 1,
-                            )
+                      onPressed: dayView.editable && item.value > 0
+                          ? () => onMarkItem(item.key, item.value - 1)
                           : null,
                     ),
-                    Text('${dayView.items[i].value}'),
+                    Text('${item.value}'),
                     IconButton(
-                      key: ServantNotebookDayCardKeys.incrementFor(
-                        dayView.items[i].key,
-                      ),
+                      key: ServantNotebookDayCardKeys.incrementFor(item.key),
                       tooltip: 'زيادة',
                       icon: const Icon(Symbols.add),
-                      onPressed:
-                          dayView.editable &&
-                              dayView.items[i].value < dayView.items[i].target
-                          ? () => onMarkItem(
-                              dayView.items[i].key,
-                              dayView.items[i].value + 1,
-                            )
+                      onPressed: dayView.editable && item.value < item.target
+                          ? () => onMarkItem(item.key, item.value + 1)
                           : null,
                     ),
                   ],

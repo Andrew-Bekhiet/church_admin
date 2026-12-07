@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 class ServantNotebookContent extends StatelessWidget {
   final CoreProfile profile;
   final ServantNotebookState state;
+
+  /// The program's name for the current level (`levels.names`).
+  final String? levelName;
   final Future<void> Function() onRefresh;
   final VoidCallback onOpenOwnRule;
   final ValueChanged<MedalCollection> onOpenMedals;
@@ -24,6 +27,7 @@ class ServantNotebookContent extends StatelessWidget {
     required this.onMarkItem,
     required this.onRecordCommunion,
     required this.onRecordConfession,
+    this.levelName,
     this.onOpenProgress,
     super.key,
   });
@@ -127,9 +131,10 @@ class ServantNotebookContent extends StatelessWidget {
                 ),
                 Expanded(
                   child: ServantStatCard(
-                    value: 'م${progress.level} ج${progress.part}',
+                    key: ServantNotebookScreenKeys.levelStat,
+                    value: levelName ?? 'المستوى ${progress.level}',
                     label:
-                        '${progress.completeDays}/${progress.daysNeeded} يوم',
+                        'الجزء ${progress.part} · ${progress.completeDays}/${progress.daysNeeded} يوم',
                     semanticHint: 'اضغط لعرض تفاصيل شجرتك ومستواك',
                     onTap: onOpenProgress != null
                         ? () => onOpenProgress?.call(progress)
@@ -180,7 +185,7 @@ class ServantNotebookContent extends StatelessWidget {
                     key: const ValueKey('error'),
                     icon: Symbols.error_outline,
                     title: 'تعذر تحميل النوتة',
-                    subtitle: state.errorMessage ?? 'جرّب تاني.',
+                    subtitle: state.loadError ?? 'جرّب تاني.',
                     actionLabel: 'إعادة المحاولة',
                     onAction: onRefresh,
                   )

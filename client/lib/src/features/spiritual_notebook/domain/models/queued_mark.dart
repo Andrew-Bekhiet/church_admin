@@ -31,6 +31,11 @@ class QueuedMark extends Equatable {
         DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
   );
 
+  /// Whether [other] sets the same item of the same day: the Core keeps
+  /// only the value sent last, so the later of the two replaces the earlier.
+  bool isForSameItemAs(QueuedMark other) =>
+      profileId == other.profileId && day == other.day && item == other.item;
+
   Map<String, dynamic> toJson() => {
     'op_id': opId,
     'profile_id': profileId,

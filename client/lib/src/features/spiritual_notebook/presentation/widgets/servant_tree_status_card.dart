@@ -50,6 +50,17 @@ class ServantTreeStatusCard extends StatelessWidget {
                       'الحالة: ${thirstState.arabicLabel} · المرحلة ${tree?.stage ?? 0}',
                       style: textTheme.bodySmall?.copyWith(color: onContainer),
                     ),
+                    if (tree case TreeSnapshot(
+                      dead: false,
+                      thirst: TreeThirst(:final diesAt?),
+                    ))
+                      Text(
+                        'اسقيها قبل يوم ${CairoDay.of(diesAt).wire} عشان متدبلش',
+                        key: ServantTreeStatusCardKeys.diesOn,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: onContainer,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -59,4 +70,8 @@ class ServantTreeStatusCard extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantTreeStatusCardKeys extends WidgetKeys {
+  static const Key diesOn = ValueKey((ServantTreeStatusCardKeys, #diesOn));
 }

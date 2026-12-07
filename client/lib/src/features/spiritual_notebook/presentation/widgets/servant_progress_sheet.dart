@@ -5,16 +5,33 @@ class ServantProgressSheet extends StatelessWidget {
   static Future<void> show(
     BuildContext context, {
     required ProgressSnapshot progress,
+    String? levelName,
+    ProgramStreakDef? streak,
   }) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => ServantProgressSheet(progress: progress),
+    builder: (context) => ServantProgressSheet(
+      progress: progress,
+      levelName: levelName,
+      streak: streak,
+    ),
   );
 
   final ProgressSnapshot progress;
 
-  const ServantProgressSheet({required this.progress, super.key});
+  /// The program's name for [ProgressSnapshot.level] (`levels.names`).
+  final String? levelName;
+
+  /// The program's `streak`: the next milestone and the items it counts.
+  final ProgramStreakDef? streak;
+
+  const ServantProgressSheet({
+    required this.progress,
+    this.levelName,
+    this.streak,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +40,8 @@ class ServantProgressSheet extends StatelessWidget {
     final progressRatio = progress.daysNeeded > 0
         ? (progress.completeDays / progress.daysNeeded).clamp(0.0, 1.0)
         : 0.0;
+    final nextMilestone = streak?.nextMilestoneAfter(progress.streak);
+    final countedItems = streak?.countedItems ?? const <String>[];
 
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.only(
@@ -60,6 +79,20 @@ class ServantProgressSheet extends StatelessWidget {
               ),
             ],
           ),
+          if (nextMilestone != null)
+            Text(
+              'الهدف الجاي: سلسلة $nextMilestone يوم',
+              key: ServantProgressSheetKeys.nextMilestone,
+              style: textTheme.bodyMedium,
+            ),
+          if (countedItems.isNotEmpty)
+            Text(
+              'بيتحسب في السلسلة: ${countedItems.map(NotebookItemCatalog.labelFor).join('، ')}',
+              key: ServantProgressSheetKeys.countedItems,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
           Card.outlined(
             child: Padding(
               padding: const EdgeInsetsDirectional.all(16),
@@ -69,7 +102,8 @@ class ServantProgressSheet extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Text(
-                    'المستوى ${progress.level} · الجزء ${progress.part}',
+                    '${levelName ?? 'المستوى ${progress.level}'} · الجزء ${progress.part}',
+                    key: ServantProgressSheetKeys.levelTitle,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -108,5 +142,14 @@ abstract final class ServantProgressSheetKeys extends WidgetKeys {
   );
   static const Key longestStreakStat = ValueKey(
     (ServantProgressSheetKeys, #longestStreakStat),
+  );
+  static const Key levelTitle = ValueKey(
+    (ServantProgressSheetKeys, #levelTitle),
+  );
+  static const Key nextMilestone = ValueKey(
+    (ServantProgressSheetKeys, #nextMilestone),
+  );
+  static const Key countedItems = ValueKey(
+    (ServantProgressSheetKeys, #countedItems),
   );
 }

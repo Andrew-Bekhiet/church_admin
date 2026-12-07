@@ -8,7 +8,12 @@ class ServantNotebookState extends Equatable {
   final List<DayRangeItem> weekDays;
   final MedalCollection? medals;
   final int queuedMarksCount;
-  final String? errorMessage;
+
+  /// Why the day could not be loaded; shown in place of the day.
+  final String? loadError;
+
+  /// The latest thing to tell the servant once.
+  final ServantNotice? notice;
 
   @override
   List<Object?> get props => [
@@ -18,7 +23,8 @@ class ServantNotebookState extends Equatable {
     weekDays,
     medals,
     queuedMarksCount,
-    errorMessage,
+    loadError,
+    notice,
   ];
 
   const ServantNotebookState({
@@ -28,7 +34,8 @@ class ServantNotebookState extends Equatable {
     this.queuedMarksCount = 0,
     this.dayView,
     this.medals,
-    this.errorMessage,
+    this.loadError,
+    this.notice,
   });
 
   ServantNotebookState copyWith({
@@ -38,7 +45,8 @@ class ServantNotebookState extends Equatable {
     List<DayRangeItem>? weekDays,
     MedalCollection? Function()? medals,
     int? queuedMarksCount,
-    String? Function()? errorMessage,
+    String? Function()? loadError,
+    ServantNotice? notice,
   }) => ServantNotebookState(
     isLoading: isLoading ?? this.isLoading,
     selectedDay: selectedDay ?? this.selectedDay,
@@ -46,6 +54,7 @@ class ServantNotebookState extends Equatable {
     weekDays: weekDays ?? this.weekDays,
     medals: medals != null ? medals() : this.medals,
     queuedMarksCount: queuedMarksCount ?? this.queuedMarksCount,
-    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    loadError: loadError != null ? loadError() : this.loadError,
+    notice: notice ?? this.notice,
   );
 }

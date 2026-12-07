@@ -6,8 +6,10 @@ class DayView extends Equatable {
   final bool editable;
   final List<DayItem> items;
   final bool complete;
+
+  /// Progress after this day; `progress.streakMilestone` is set when the
+  /// mark that answered it made the streak reach a milestone.
   final ProgressSnapshot progress;
-  final int? streakMilestone;
 
   @override
   List<Object?> get props => [
@@ -16,7 +18,6 @@ class DayView extends Equatable {
     items,
     complete,
     progress,
-    streakMilestone,
   ];
 
   const DayView({
@@ -25,7 +26,6 @@ class DayView extends Equatable {
     required this.items,
     required this.complete,
     required this.progress,
-    this.streakMilestone,
   });
 
   factory DayView.fromJson(Map<String, dynamic> json) {
@@ -45,7 +45,6 @@ class DayView extends Equatable {
       progress: rawProgress is Map<String, dynamic>
           ? ProgressSnapshot.fromJson(rawProgress)
           : ProgressSnapshot.fromJson(const {}),
-      streakMilestone: (json['streak_milestone'] as num?)?.toInt(),
     );
   }
 
@@ -61,6 +60,5 @@ class DayView extends Equatable {
     ],
     complete: complete,
     progress: progress,
-    streakMilestone: streakMilestone,
   );
 }

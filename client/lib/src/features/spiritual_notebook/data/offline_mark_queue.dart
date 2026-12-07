@@ -1,13 +1,22 @@
 import 'dart:convert';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Marks made with no network, kept on the device until the Core takes them.
+///
+/// The Core sets an item's value; it does not add to it. So the queue keeps
+/// one mark per profile, day and item (the latest), sends them oldest first,
+/// and each keeps the `op_id` of the tap that made it.
 class OfflineMarkQueue {
   static const String _storageKey = 'spiritual_core.offline_marks.v1';
+  static const int _firstClientErrorStatus = 400;
+  static const int _firstServerErrorStatus = 500;
 
   final Future<SharedPreferences> Function() _getPreferences;
-  bool _isFlushing = false;
+  Future<void> _lastChange = Future.value();
+  bool _isSending = false;
 
   OfflineMarkQueue({
     Future<SharedPreferences> Function()? getPreferences,
@@ -31,60 +40,103 @@ class OfflineMarkQueue {
     }
   }
 
-  Future<void> enqueue(QueuedMark mark) async {
-    final current = await readAll();
-    await _save([...current, mark]);
-  }
+  /// Adds [mark] at the end and drops a queued mark for the same item of the
+  /// same day: only the latest value may reach the Core.
+  Future<void> enqueue(QueuedMark mark) => _change(
+    (marks) => [
+      for (final queued in marks)
+        if (!queued.isForSameItemAs(mark)) queued,
+      mark,
+    ],
+  );
 
-  Future<DayView?> flush(
-    Future<DayView> Function(QueuedMark mark) sendMark,
+  /// Sends the queued marks oldest first until one fails for a reason that
+  /// may pass (no network, a server error, a rate limit, the session).
+  ///
+  /// A mark the Core refuses for good (a closed day, an item no longer in the
+  /// rule, a feature turned off, …) is dropped so it never blocks the marks
+  /// behind it; the dropped marks are returned so the servant can be told.
+  /// A mark queued while this runs is sent in the same run. While a run is
+  /// going, another call returns at once with nothing refused.
+  Future<List<QueuedMark>> sendQueuedMarksUntilFirstFailure(
+    Future<void> Function(QueuedMark mark) sendMark,
   ) async {
-    if (_isFlushing) return null;
-    _isFlushing = true;
+    if (_isSending) return const [];
+    _isSending = true;
 
-    DayView? latestDay;
+    final refused = <QueuedMark>[];
     try {
-      final pending = await readAll();
-      final processedOpIds = <String>{};
+      while (true) {
+        final mark = (await readAll()).firstOrNull;
+        if (mark == null) break;
 
-      for (final mark in pending) {
         try {
-          latestDay = await sendMark(mark);
-          processedOpIds.add(mark.opId);
-        } on CoreConflictException {
-          processedOpIds.add(mark.opId);
-        } on CoreValidationException {
-          processedOpIds.add(mark.opId);
-        } on CoreApiException {
-          break;
+          await sendMark(mark);
+        } on CoreApiException catch (exception) {
+          final isRefusedForGood = _isRefusedForGood(exception);
+          if (!isRefusedForGood) break;
+          refused.add(mark);
         }
-      }
-
-      if (processedOpIds.isNotEmpty) {
-        final latestStored = await readAll();
-        final remaining = [
-          for (final mark in latestStored)
-            if (!processedOpIds.contains(mark.opId)) mark,
-        ];
-        await _save(remaining);
+        await _change(
+          (marks) => [
+            for (final queued in marks)
+              if (queued.opId != mark.opId) queued,
+          ],
+        );
       }
     } finally {
-      _isFlushing = false;
+      _isSending = false;
     }
 
-    return latestDay;
+    return refused;
   }
 
-  Future<void> clear() async {
-    final preferences = await _getPreferences();
-    await preferences.remove(_storageKey);
+  /// Sends what can be sent, then forgets every mark left, for a sign-out.
+  /// Returns how many marks were lost: refused by the Core or never sent.
+  Future<int> sendQueuedMarksThenClear(
+    Future<void> Function(QueuedMark mark) sendMark,
+  ) async {
+    final refused = await sendQueuedMarksUntilFirstFailure(sendMark);
+    final unsent = await readAll();
+    await clear();
+
+    return refused.length + unsent.length;
   }
 
-  Future<void> _save(List<QueuedMark> marks) async {
-    final preferences = await _getPreferences();
-    await preferences.setString(
-      _storageKey,
-      jsonEncode([for (final mark in marks) mark.toJson()]),
-    );
+  Future<void> clear() => _change((_) => const []);
+
+  bool _isRefusedForGood(CoreApiException exception) => switch (exception) {
+    CoreConflictException() ||
+    CoreValidationException() ||
+    CoreForbiddenException() ||
+    CoreFeatureDisabledException() ||
+    CoreNotFoundException() => true,
+    CoreServerException(:final statusCode?) =>
+      statusCode >= _firstClientErrorStatus &&
+          statusCode < _firstServerErrorStatus,
+    _ => false,
+  };
+
+  /// Applies [update] to the stored marks one change at a time, so a mark
+  /// queued while another is being removed is never lost.
+  Future<void> _change(
+    List<QueuedMark> Function(List<QueuedMark> marks) update,
+  ) {
+    final change = _lastChange.then((_) async {
+      final marks = update(await readAll());
+      final preferences = await _getPreferences();
+      if (marks.isEmpty) {
+        await preferences.remove(_storageKey);
+
+        return;
+      }
+      await preferences.setString(
+        _storageKey,
+        jsonEncode([for (final mark in marks) mark.toJson()]),
+      );
+    });
+    _lastChange = change.catchError((Object _) => null);
+
+    return change;
   }
 }

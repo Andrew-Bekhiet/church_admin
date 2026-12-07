@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class EarnedMedal extends Equatable {
@@ -5,6 +6,9 @@ class EarnedMedal extends Equatable {
   final String category;
   final String grade;
   final String awardedOn;
+
+  /// Its name and how it is earned, looked up by [key].
+  CoreMedal get definition => CoreMedal.of(key);
 
   @override
   List<Object?> get props => [key, category, grade, awardedOn];
