@@ -195,7 +195,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
   void _openMedals(BuildContext context, MedalCollection medals) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ServantChildMedalsScreen(
+        builder: (_) => ServantMemberMedalsScreen(
           firstName: widget.person.firstName,
           medals: medals,
         ),

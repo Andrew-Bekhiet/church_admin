@@ -31,7 +31,7 @@ class ServantLockedMedalTile extends StatelessWidget {
         ),
         title: Text(
           definition.name,
-          key: ServantChildMedalsScreenKeys.nameFor(medal.key),
+          key: ServantMemberMedalsScreenKeys.nameFor(medal.key),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

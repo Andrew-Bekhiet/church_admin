@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/pump_spiritual_notebook.dart';
 
 void main() {
-  group('ServantChildMedalsScreen', () {
+  group('ServantMemberMedalsScreen', () {
     const earned = EarnedMedal(
       key: 'streak_7',
       category: 'streak',
@@ -26,7 +26,7 @@ void main() {
 
     String? nameShownFor(WidgetTester tester, String medalKey) => tester
         .widget<Text>(
-          find.byKey(ServantChildMedalsScreenKeys.nameFor(medalKey)),
+          find.byKey(ServantMemberMedalsScreenKeys.nameFor(medalKey)),
         )
         .data;
 
@@ -35,7 +35,7 @@ void main() {
     ) async {
       await pumpSpiritualNotebookApp(
         tester,
-        const ServantChildMedalsScreen(
+        const ServantMemberMedalsScreen(
           firstName: 'مينا',
           medals: MedalCollection(earned: [earned], locked: [locked]),
         ),
@@ -50,7 +50,7 @@ void main() {
     ) async {
       await pumpSpiritualNotebookApp(
         tester,
-        const ServantChildMedalsScreen(
+        const ServantMemberMedalsScreen(
           firstName: 'مينا',
           medals: MedalCollection(earned: [], locked: [unknown]),
         ),

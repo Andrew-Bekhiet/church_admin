@@ -76,7 +76,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                   ),
                   onOpenMedals: (medals) => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => ServantChildMedalsScreen(
+                      builder: (_) => ServantMemberMedalsScreen(
                         firstName: profile.displayName,
                         medals: medals,
                       ),

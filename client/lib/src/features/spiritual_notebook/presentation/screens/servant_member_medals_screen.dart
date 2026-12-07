@@ -1,22 +1,22 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ServantChildMedalsScreen extends StatefulWidget {
+class ServantMemberMedalsScreen extends StatefulWidget {
   final String firstName;
   final MedalCollection medals;
 
-  const ServantChildMedalsScreen({
+  const ServantMemberMedalsScreen({
     required this.firstName,
     required this.medals,
     super.key,
   });
 
   @override
-  State<ServantChildMedalsScreen> createState() =>
-      _ServantChildMedalsScreenState();
+  State<ServantMemberMedalsScreen> createState() =>
+      _ServantMemberMedalsScreenState();
 }
 
-class _ServantChildMedalsScreenState extends State<ServantChildMedalsScreen> {
+class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
   String? _selectedCategory;
 
   @override
@@ -134,7 +134,7 @@ class _ServantChildMedalsScreenState extends State<ServantChildMedalsScreen> {
                         for (final (i, medal) in earned.indexed) ...[
                           if (i > 0) const Divider(height: 1),
                           ServantEarnedMedalTile(
-                            key: ServantChildMedalsScreenKeys.earnedFor(
+                            key: ServantMemberMedalsScreenKeys.earnedFor(
                               medal.key,
                             ),
                             medal: medal,
@@ -158,7 +158,7 @@ class _ServantChildMedalsScreenState extends State<ServantChildMedalsScreen> {
                         for (final (i, medal) in locked.indexed) ...[
                           if (i > 0) const Divider(height: 1),
                           ServantLockedMedalTile(
-                            key: ServantChildMedalsScreenKeys.lockedFor(
+                            key: ServantMemberMedalsScreenKeys.lockedFor(
                               medal.key,
                             ),
                             medal: medal,
@@ -176,13 +176,13 @@ class _ServantChildMedalsScreenState extends State<ServantChildMedalsScreen> {
   }
 }
 
-abstract final class ServantChildMedalsScreenKeys extends WidgetKeys {
+abstract final class ServantMemberMedalsScreenKeys extends WidgetKeys {
   static Key earnedFor(String medalKey) =>
-      ValueKey((ServantChildMedalsScreenKeys, #earnedFor, medalKey));
+      ValueKey((ServantMemberMedalsScreenKeys, #earnedFor, medalKey));
 
   static Key lockedFor(String medalKey) =>
-      ValueKey((ServantChildMedalsScreenKeys, #lockedFor, medalKey));
+      ValueKey((ServantMemberMedalsScreenKeys, #lockedFor, medalKey));
 
   static Key nameFor(String medalKey) =>
-      ValueKey((ServantChildMedalsScreenKeys, #nameFor, medalKey));
+      ValueKey((ServantMemberMedalsScreenKeys, #nameFor, medalKey));
 }

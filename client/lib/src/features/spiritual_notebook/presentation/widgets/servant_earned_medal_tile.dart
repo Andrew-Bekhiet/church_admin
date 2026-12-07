@@ -26,7 +26,7 @@ class ServantEarnedMedalTile extends StatelessWidget {
         ),
         title: Text(
           definition.name,
-          key: ServantChildMedalsScreenKeys.nameFor(medal.key),
+          key: ServantMemberMedalsScreenKeys.nameFor(medal.key),
         ),
         subtitle: Text(
           '${definition.description}\n$grade · ${medal.awardedOn}',

@@ -1,12 +1,12 @@
 export 'presentation/navigation/core_notification_router.dart';
 export 'presentation/screens/core_session_gate.dart';
 export 'presentation/screens/servant_account_screen.dart';
-export 'presentation/screens/servant_child_medals_screen.dart';
 export 'presentation/screens/servant_class_screen.dart';
 export 'presentation/screens/servant_leaderboard_screen.dart';
 export 'presentation/screens/servant_library_loaded_view.dart';
 export 'presentation/screens/servant_library_screen.dart';
 export 'presentation/screens/servant_member_lookup_screen.dart';
+export 'presentation/screens/servant_member_medals_screen.dart';
 export 'presentation/screens/servant_member_rule_screen.dart';
 export 'presentation/screens/servant_member_rule_view.dart';
 export 'presentation/screens/servant_member_screen.dart';
