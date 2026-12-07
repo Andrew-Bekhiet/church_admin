@@ -564,9 +564,8 @@ final homeCubitProvider = Provider<HomeCubit>(
       localAuthService: ref.watch(localAuthServiceProvider),
       userPersistenceService: ref.watch(userPersistenceServiceProvider),
       analyticsService: ref.watch(analyticsServiceProvider),
-      sendQueuedNotebookMarks: ref
-          .watch(coreSessionCubitProvider)
-          .sendQueuedMarksBeforeSignOut,
+      sendQueuedNotebookMarks: () =>
+          ref.read(coreSessionCubitProvider).sendQueuedMarksBeforeSignOut(),
     );
     ref.onDispose(homeCubit.close);
 
