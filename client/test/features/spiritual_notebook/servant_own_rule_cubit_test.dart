@@ -16,7 +16,7 @@ void main() {
       core: true,
     );
     const ownRule = RuleView(
-      source: 'program',
+      source: RuleSource.program,
       setByKind: 'program',
       weekdays: [
         RuleWeekday(weekday: 1, items: [prayerItem]),

@@ -33,11 +33,13 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
               SpiritualNotebookBootstrapState
             >(
               builder: (context, bootstrap) {
-                if (!bootstrap.hasLoaded && bootstrap.errorMessage != null) {
+                if (bootstrap case SpiritualNotebookBootstrapFailed(
+                  :final errorMessage,
+                )) {
                   return CoreStatusView.retryableError(
                     key: ServantMemberLookupScreenKeys.loadFailed,
                     title: 'تعذر تحميل الفصول',
-                    message: bootstrap.errorMessage,
+                    message: errorMessage,
                     onRetry: () => unawaited(
                       context.read<SpiritualNotebookBootstrapCubit>().load(
                         force: true,
@@ -45,10 +47,13 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
                     ),
                   );
                 }
-                final cohort = bootstrap.hasLoaded
-                    ? widget.person.cohortIn(bootstrap.cohorts)
-                    : null;
-                if (bootstrap.hasLoaded && cohort == null) {
+                final cohort = switch (bootstrap) {
+                  SpiritualNotebookBootstrapLoaded(:final cohorts) =>
+                    widget.person.cohortIn(cohorts),
+                  _ => null,
+                };
+                if (bootstrap is SpiritualNotebookBootstrapLoaded &&
+                    cohort == null) {
                   return const CoreStatusView(
                     key: ServantMemberLookupScreenKeys.notFollowed,
                     icon: Symbols.person_off,

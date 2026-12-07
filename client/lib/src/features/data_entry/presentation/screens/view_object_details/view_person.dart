@@ -105,9 +105,11 @@ class _ViewPersonState extends State<ViewPerson> {
   bool _followsInNotebook(
     ResolvedPersonInfo person,
     SpiritualNotebookBootstrapState bootstrap,
-  ) => bootstrap.hasLoaded
-      ? person.cohortIn(bootstrap.cohorts) != null
-      : person.mayBeFollowedBy(CoreUserRole.of(AuthBloc.I.currentUserData));
+  ) => switch (bootstrap) {
+    SpiritualNotebookBootstrapLoaded(:final cohorts) =>
+      person.cohortIn(cohorts) != null,
+    _ => person.mayBeFollowedBy(CoreUserRole.of(AuthBloc.I.currentUserData)),
+  };
 
   @override
   void dispose() {

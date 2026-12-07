@@ -87,9 +87,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                                     style: textTheme.titleMedium,
                                   ),
                                   Text(
-                                    rule.source == 'personal'
-                                        ? 'قانون شخصي'
-                                        : 'قانون المرحلة الافتراضي',
+                                    rule.source.label,
                                     style: textTheme.bodyMedium?.copyWith(
                                       color: colorScheme.primary,
                                     ),
@@ -179,7 +177,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                                               ),
                                             ),
                                             Text(
-                                              item.type == 'check'
+                                              item.isCheck
                                                   ? 'علامة'
                                                   : 'الهدف: ${item.target}',
                                               style: textTheme.labelMedium

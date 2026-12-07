@@ -132,7 +132,10 @@ void main() {
       whenListen(
         bootstrap,
         const Stream<SpiritualNotebookBootstrapState>.empty(),
-        initialState: const SpiritualNotebookBootstrapState(profile: profile),
+        initialState: const SpiritualNotebookBootstrapLoaded(
+          cohorts: [],
+          profile: profile,
+        ),
       );
       when(
         () => bootstrap.load(force: any(named: 'force')),
@@ -181,7 +184,8 @@ void main() {
       setUp: () => whenListen(
         bootstrap,
         const Stream<SpiritualNotebookBootstrapState>.empty(),
-        initialState: const SpiritualNotebookBootstrapState(
+        initialState: const SpiritualNotebookBootstrapLoaded(
+          cohorts: [],
           profile: CoreProfile(
             id: 'profile-1',
             displayName: 'مينا',

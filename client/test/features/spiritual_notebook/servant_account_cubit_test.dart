@@ -90,7 +90,10 @@ void main() {
       whenListen(
         bootstrap,
         const Stream<SpiritualNotebookBootstrapState>.empty(),
-        initialState: const SpiritualNotebookBootstrapState(profile: profile),
+        initialState: const SpiritualNotebookBootstrapLoaded(
+          cohorts: [],
+          profile: profile,
+        ),
       );
       when(
         () => notebookApi.getFollowers(profile.id),

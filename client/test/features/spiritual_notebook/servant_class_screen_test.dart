@@ -70,7 +70,7 @@ void main() {
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),
-      initialState: const SpiritualNotebookBootstrapState(
+      initialState: const SpiritualNotebookBootstrapLoaded(
         cohorts: [classCohort],
         selectedCohort: classCohort,
       ),

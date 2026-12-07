@@ -4,9 +4,6 @@ import 'dart:typed_data';
 import 'package:church_admin/church_admin.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
-
-class MockCoreSessionManager extends Mock implements CoreSessionManager {}
 
 /// Answers each request with the next canned response and keeps what was
 /// sent, so a test reads the request the Core would receive.
@@ -61,23 +58,12 @@ void main() {
       },
     };
 
-    late MockCoreSessionManager sessionManager;
-
     CoreNotebookApi apiAnswering(FakeCoreAdapter adapter) => CoreNotebookApi(
       http: CoreHttpClient(
         dio: Dio()..httpClientAdapter = adapter,
         config: CoreApiConfig(baseUri: baseUri),
-        sessionManager: sessionManager,
-        appVersion: '1.0.0',
       ),
     );
-
-    setUp(() {
-      sessionManager = MockCoreSessionManager();
-      when(
-        () => sessionManager.validAccessToken(),
-      ).thenAnswer((_) async => 'access-token');
-    });
 
     test(
       'a program asked again carries its ETag, and a 304 answers the cached '

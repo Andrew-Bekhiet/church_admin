@@ -114,7 +114,7 @@ void main() {
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),
-      initialState: const SpiritualNotebookBootstrapState(
+      initialState: const SpiritualNotebookBootstrapLoaded(
         profile: profile,
         cohorts: [
           CoreCohort(
@@ -138,7 +138,7 @@ void main() {
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),
-      initialState: const SpiritualNotebookBootstrapState(
+      initialState: const SpiritualNotebookBootstrapLoaded(
         profile: profile,
         cohorts: [
           CoreCohort(
@@ -162,7 +162,7 @@ void main() {
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),
-      initialState: const SpiritualNotebookBootstrapState(),
+      initialState: const SpiritualNotebookBootstrapInitial(),
     );
 
     await pumpPerson(tester);
