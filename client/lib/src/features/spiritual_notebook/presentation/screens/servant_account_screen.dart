@@ -23,53 +23,23 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
             SpiritualNotebookBootstrapCubit,
             SpiritualNotebookBootstrapState
           >(
-            builder: (context, bootstrap) {
-              final profile = bootstrap.profile;
-              if (bootstrap.isLoading && profile == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              if (profile == null) {
-                return CoreStatusView.retryableError(
-                  title: 'تعذر تحميل حسابك',
-                  message: bootstrap.error?.userMessage,
-                  onRetry: _retryBootstrap,
-                );
-              }
-
-              return BlocConsumer<ServantAccountCubit, ServantAccountState>(
-                listenWhen: (previous, current) =>
-                    previous.notice != current.notice,
-                listener: (context, state) {
-                  if (state.notice case final notice?) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(notice.message)));
-                  }
-                },
-                builder: (context, state) => ServantAccountContent(
-                  profile: profile,
-                  state: state,
-                  onRefresh: _cubit.load,
-                  onGenerateClaimCode: () =>
-                      unawaited(_cubit.generateClaimCode()),
-                  onInboxItemTap: (item) =>
-                      unawaited(_cubit.markInboxRead(item)),
-                  onLoadMoreInbox: () => unawaited(_cubit.loadMoreInbox()),
-                  onTogglePref: (pref, enabled) =>
-                      unawaited(_cubit.togglePref(pref, enabled)),
-                  onToggleItemReminder: (reminder, enabled) => unawaited(
-                    _cubit.toggleItemReminder(reminder, enabled),
+            builder: (context, bootstrap) => switch (bootstrap.profile) {
+              null when bootstrap.isLoading => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              null => CoreStatusView.retryableError(
+                title: 'تعذر تحميل حسابك',
+                message: bootstrap.error?.userMessage,
+                onRetry: () => unawaited(
+                  context.read<SpiritualNotebookBootstrapCubit>().load(
+                    force: true,
                   ),
                 ),
-              );
+              ),
+              final profile => ServantAccountView(profile: profile),
             },
           ),
     );
-  }
-
-  void _retryBootstrap() {
-    unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
   }
 
   @override
@@ -112,8 +82,22 @@ abstract final class ServantAccountScreenKeys extends WidgetKeys {
     (ServantAccountScreenKeys, #itemRemindersSection),
   );
 
+  static const Key loading = ValueKey((ServantAccountScreenKeys, #loading));
+  static const Key loadFailed = ValueKey(
+    (ServantAccountScreenKeys, #loadFailed),
+  );
+
   static Key followerFor(int index) =>
       ValueKey((ServantAccountScreenKeys, #followerFor, index));
+
+  static Key followerDetailsFor(int index) =>
+      ValueKey((ServantAccountScreenKeys, #followerDetailsFor, index));
+
+  static Key inboxItemFor(String id) =>
+      ValueKey((ServantAccountScreenKeys, #inboxItemFor, id));
+
+  static Key prefTitleFor(String kind) =>
+      ValueKey((ServantAccountScreenKeys, #prefTitleFor, kind));
 
   static Key prefFor(String kind) =>
       ValueKey((ServantAccountScreenKeys, #prefFor, kind));

@@ -1,60 +1,104 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
-class ServantNotebookState extends Equatable {
-  final bool isLoading;
+sealed class ServantNotebookState extends Equatable {
+  /// The day the servant picked: the one shown once it has loaded.
   final String selectedDay;
-  final DayView? dayView;
+
+  @override
+  List<Object?> get props => [selectedDay];
+
+  const ServantNotebookState({required this.selectedDay});
+}
+
+/// The first load of a day, with nothing to show yet.
+final class ServantNotebookLoading extends ServantNotebookState {
+  const ServantNotebookLoading({required super.selectedDay});
+}
+
+/// 403 `feature_disabled`: the notebook is off, so its tab is hidden
+/// (church-admin.md §A15).
+final class ServantNotebookFeatureDisabled extends ServantNotebookState {
+  const ServantNotebookFeatureDisabled({required super.selectedDay});
+}
+
+final class ServantNotebookLoadFailed extends ServantNotebookState {
+  final CoreApiException error;
+
+  @override
+  List<Object?> get props => [...super.props, error];
+
+  const ServantNotebookLoadFailed({
+    required this.error,
+    required super.selectedDay,
+  });
+}
+
+/// A day of the servant's own notebook, the week strip and his medals.
+class ServantNotebookLoaded extends ServantNotebookState {
+  final DayView dayView;
   final List<DayRangeItem> weekDays;
-  final MedalCollection? medals;
+  final MedalCollection medals;
+
+  /// Marks kept offline, waiting for the network.
   final int queuedMarksCount;
-
-  /// Why the day could not be loaded; shown in place of the day.
-  final String? loadError;
-
-  /// The latest thing to tell the servant once.
-  final ServantNotice? notice;
 
   @override
   List<Object?> get props => [
-    isLoading,
-    selectedDay,
+    ...super.props,
     dayView,
     weekDays,
     medals,
     queuedMarksCount,
-    loadError,
-    notice,
   ];
 
-  const ServantNotebookState({
-    required this.selectedDay,
-    this.isLoading = false,
-    this.weekDays = const [],
+  const ServantNotebookLoaded({
+    required this.dayView,
+    required this.weekDays,
+    required this.medals,
+    required super.selectedDay,
     this.queuedMarksCount = 0,
-    this.dayView,
-    this.medals,
-    this.loadError,
-    this.notice,
   });
 
-  ServantNotebookState copyWith({
-    bool? isLoading,
-    String? selectedDay,
-    DayView? Function()? dayView,
-    List<DayRangeItem>? weekDays,
-    MedalCollection? Function()? medals,
-    int? queuedMarksCount,
-    String? Function()? loadError,
-    ServantNotice? notice,
-  }) => ServantNotebookState(
-    isLoading: isLoading ?? this.isLoading,
-    selectedDay: selectedDay ?? this.selectedDay,
-    dayView: dayView != null ? dayView() : this.dayView,
-    weekDays: weekDays ?? this.weekDays,
-    medals: medals != null ? medals() : this.medals,
-    queuedMarksCount: queuedMarksCount ?? this.queuedMarksCount,
-    loadError: loadError != null ? loadError() : this.loadError,
-    notice: notice ?? this.notice,
-  );
+  ServantNotebookLoaded.from(ServantNotebookLoaded loaded)
+    : this(
+        selectedDay: loaded.selectedDay,
+        dayView: loaded.dayView,
+        weekDays: loaded.weekDays,
+        medals: loaded.medals,
+        queuedMarksCount: loaded.queuedMarksCount,
+      );
+
+  ServantNotebookLoaded copyWith({DayView? dayView, int? queuedMarksCount}) =>
+      ServantNotebookLoaded(
+        selectedDay: selectedDay,
+        dayView: dayView ?? this.dayView,
+        weekDays: weekDays,
+        medals: medals,
+        queuedMarksCount: queuedMarksCount ?? this.queuedMarksCount,
+      );
+}
+
+/// Another day, or the same one again, is loading: the shown day stays
+/// until it comes.
+final class ServantNotebookReloading extends ServantNotebookLoaded {
+  ServantNotebookReloading.of(
+    ServantNotebookLoaded loaded, {
+    required super.selectedDay,
+  }) : super(
+         dayView: loaded.dayView,
+         weekDays: loaded.weekDays,
+         medals: loaded.medals,
+         queuedMarksCount: loaded.queuedMarksCount,
+       );
+}
+
+/// Something to tell the servant once, over the shown day.
+final class ServantNotebookNotified extends ServantNotebookLoaded {
+  final ServantNotice notice;
+
+  @override
+  List<Object?> get props => [...super.props, notice];
+
+  ServantNotebookNotified.from(super.loaded, this.notice) : super.from();
 }

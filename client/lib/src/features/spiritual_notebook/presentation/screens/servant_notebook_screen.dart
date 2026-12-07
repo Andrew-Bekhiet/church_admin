@@ -25,103 +25,51 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
             SpiritualNotebookBootstrapCubit,
             SpiritualNotebookBootstrapState
           >(
-            builder: (context, bootstrap) {
-              final profile = bootstrap.profile;
-              if (bootstrap.isLoading && profile == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              if (profile == null) {
-                return CoreStatusView.retryableError(
-                  title: 'تعذر تحميل النوتة',
-                  message: bootstrap.error?.userMessage,
-                  onRetry: _retryBootstrap,
-                );
-              }
-
-              // A feature that is off is hidden, not shown as an error
-              // (church-admin.md §A15).
-              if (!profile.hasFeature(ServantNotebookCubit.notebookFeature)) {
-                return const SizedBox.shrink();
-              }
-
-              final levels = bootstrap.program?.levels;
-
-              return BlocConsumer<ServantNotebookCubit, ServantNotebookState>(
-                listenWhen: (previous, current) =>
-                    previous.notice != current.notice,
-                listener: (context, state) {
-                  if (state.notice case final notice?) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(notice.message)));
-                  }
-                },
-                builder: (context, state) => ServantNotebookContent(
-                  profile: profile,
-                  state: state,
-                  levelName: switch (state.dayView?.progress.level) {
-                    final level? =>
-                      levels?.nameForLevel(level) ?? 'المستوى $level',
-                    null => null,
-                  },
-                  onRefresh: _cubit.refresh,
-                  onOpenOwnRule: () => ServantOwnRuleRoute(
-                    profileId: profile.id,
-                    displayName: profile.displayName,
-                  ).push(context),
-                  onOpenMedals: (medals) => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ServantMemberMedalsScreen(
-                        firstName: profile.displayName,
-                        medals: medals,
-                      ),
-                    ),
-                  ),
-                  onDaySelected: (day) =>
-                      unawaited(_cubit.sendQueuedMarksThenLoadDay(day)),
-                  onMarkItem: (itemKey, value) => unawaited(
-                    _cubit.markItem(itemKey: itemKey, value: value),
-                  ),
-                  onRecordCommunion: () => unawaited(
-                    _cubit.recordSacrament(SacramentKind.communion),
-                  ),
-                  onRecordConfession: () => unawaited(
-                    _cubit.recordSacrament(SacramentKind.confession),
-                  ),
-                  onOpenProgress: (progress) => unawaited(
-                    _openProgress(
-                      context,
-                      progress,
-                      levelName: levels?.nameForLevel(progress.level),
-                      streak: bootstrap.program?.streak,
-                    ),
+            builder: (context, bootstrap) => switch (bootstrap.profile) {
+              null when bootstrap.isLoading => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              null => CoreStatusView.retryableError(
+                title: 'تعذر تحميل النوتة',
+                message: bootstrap.error?.userMessage,
+                onRetry: () => unawaited(
+                  context.read<SpiritualNotebookBootstrapCubit>().load(
+                    force: true,
                   ),
                 ),
-              );
+              ),
+              // A feature that is off is hidden, not shown as an error
+              // (church-admin.md §A15).
+              final profile
+                  when !profile.hasFeature(
+                    ServantNotebookCubit.notebookFeature,
+                  ) =>
+                const SizedBox.shrink(),
+              final profile => ServantNotebookView(
+                profile: profile,
+                program: bootstrap.program,
+                onOpenProgress: (progress) => unawaited(
+                  _openProgress(context, progress, bootstrap.program),
+                ),
+              ),
             },
           ),
     );
   }
 
-  void _retryBootstrap() {
-    unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
-  }
-
   Future<void> _openProgress(
     BuildContext context,
-    ProgressSnapshot progress, {
-    String? levelName,
-    ProgramStreakDef? streak,
-  }) async {
+    ProgressSnapshot progress,
+    ProgramCatalog? program,
+  ) async {
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     try {
       await ServantProgressSheet.show(
         context,
         progress: progress,
-        levelName: levelName,
-        streak: streak,
+        levelName: program?.levels.nameForLevel(progress.level),
+        streak: program?.streak,
       );
     } finally {
       _isSheetOpen = false;
@@ -152,8 +100,21 @@ abstract final class ServantNotebookScreenKeys extends WidgetKeys {
   static const Key confessionButton = ValueKey(
     (ServantNotebookScreenKeys, #confessionButton),
   );
+  static const Key streakStat = ValueKey(
+    (ServantNotebookScreenKeys, #streakStat),
+  );
   static const Key levelStat = ValueKey(
     (ServantNotebookScreenKeys, #levelStat),
+  );
+  static const Key treeStat = ValueKey(
+    (ServantNotebookScreenKeys, #treeStat),
+  );
+  static const Key weekStrip = ValueKey(
+    (ServantNotebookScreenKeys, #weekStrip),
+  );
+  static const Key loading = ValueKey((ServantNotebookScreenKeys, #loading));
+  static const Key loadFailed = ValueKey(
+    (ServantNotebookScreenKeys, #loadFailed),
   );
 
   static Key itemTileFor(String itemKey) =>

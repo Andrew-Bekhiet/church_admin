@@ -12,6 +12,7 @@ void main() {
     features: {'notebook'},
     pinProtected: false,
   );
+  const emptyInbox = InboxPage(items: [], unreadCount: 0);
   const inboxItem = InboxItem(
     id: 'inbox-1',
     kind: 'encouragement',
@@ -22,12 +23,13 @@ void main() {
 
   Future<void> pumpContent(
     WidgetTester tester,
-    ServantAccountState state, {
+    ServantAccountLoaded state, {
     VoidCallback? onGenerateClaimCode,
     ValueChanged<InboxItem>? onInboxItemTap,
     VoidCallback? onLoadMoreInbox,
-    void Function(NotificationPref pref, bool enabled)? onTogglePref,
-    void Function(ItemReminder reminder, bool enabled)? onToggleItemReminder,
+    void Function(NotificationPref pref, bool enabled)? onSetPrefEnabled,
+    void Function(ItemReminder reminder, bool enabled)?
+    onSetItemReminderEnabled,
   }) => pumpSpiritualNotebookApp(
     tester,
     ServantAccountContent(
@@ -37,8 +39,8 @@ void main() {
       onGenerateClaimCode: onGenerateClaimCode ?? () {},
       onInboxItemTap: onInboxItemTap ?? (_) {},
       onLoadMoreInbox: onLoadMoreInbox ?? () {},
-      onTogglePref: onTogglePref ?? (_, _) {},
-      onToggleItemReminder: onToggleItemReminder ?? (_, _) {},
+      onSetPrefEnabled: onSetPrefEnabled ?? (_, _) {},
+      onSetItemReminderEnabled: onSetItemReminderEnabled ?? (_, _) {},
     ),
   );
 
@@ -49,6 +51,24 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
 
+  ServantAccountLoaded account({
+    List<FollowerView> followers = const [],
+    InboxPage inbox = emptyInbox,
+    List<NotificationPref> prefs = const [],
+    List<ItemReminder> itemReminders = const [],
+    ClaimCodeResult? claimCode,
+    bool isLoadingMoreInbox = false,
+    bool isGeneratingClaimCode = false,
+  }) => ServantAccountLoaded(
+    followers: followers,
+    inbox: inbox,
+    prefs: prefs,
+    itemReminders: itemReminders,
+    claimCode: claimCode,
+    isLoadingMoreInbox: isLoadingMoreInbox,
+    isGeneratingClaimCode: isGeneratingClaimCode,
+  );
+
   group('ServantAccountContent', () {
     testWidgets(
       'with nothing loaded the generate button asks for a claim code and the '
@@ -57,7 +77,7 @@ void main() {
         bool generateCalled = false;
         await pumpContent(
           tester,
-          const ServantAccountState(),
+          account(),
           onGenerateClaimCode: () => generateCalled = true,
         );
 
@@ -80,15 +100,18 @@ void main() {
     testWidgets('the generate button waits while a code is on its way', (
       tester,
     ) async {
+      bool generateCalled = false;
       await pumpContent(
         tester,
-        const ServantAccountState(isGeneratingClaimCode: true),
+        account(isGeneratingClaimCode: true),
+        onGenerateClaimCode: () => generateCalled = true,
       );
 
-      final button = tester.widget<FilledButton>(
+      await tester.tap(
         find.byKey(ServantAccountScreenKeys.generateClaimCodeButton),
+        warnIfMissed: false,
       );
-      expect(button.onPressed, isNull);
+      expect(generateCalled, isFalse);
     });
 
     testWidgets(
@@ -104,7 +127,7 @@ void main() {
 
         await pumpContent(
           tester,
-          ServantAccountState(claimCode: claimCode),
+          account(claimCode: claimCode),
           onGenerateClaimCode: () => generateCalled = true,
         );
 
@@ -138,12 +161,13 @@ void main() {
           lastViewedAt: DateTime.utc(2026, 11, 30, 15, 24),
         );
 
-        await pumpContent(tester, ServantAccountState(followers: [follower]));
+        await pumpContent(tester, account(followers: [follower]));
 
-        final tile = tester.widget<ListTile>(
-          find.byKey(ServantAccountScreenKeys.followerFor(0)),
-        );
-        final subtitle = (tile.subtitle as Text?)?.data;
+        final subtitle = tester
+            .widget<Text>(
+              find.byKey(ServantAccountScreenKeys.followerDetailsFor(0)),
+            )
+            .data;
         expect(subtitle, contains(follower.roleLabel));
         expect(subtitle, contains(follower.permissionsLabel));
         expect(subtitle, contains(follower.lastViewedLabel));
@@ -158,8 +182,8 @@ void main() {
 
       await pumpContent(
         tester,
-        const ServantAccountState(
-          inbox: InboxPage(
+        account(
+          inbox: const InboxPage(
             items: [inboxItem],
             unreadCount: 1,
             nextCursor: 'cursor-2',
@@ -170,10 +194,7 @@ void main() {
       );
 
       await tester.tap(
-        find.descendant(
-          of: find.byKey(ServantAccountScreenKeys.inboxSection),
-          matching: find.byType(ListTile),
-        ),
+        find.byKey(ServantAccountScreenKeys.inboxItemFor(inboxItem.id)),
       );
       final loadMore = find.byKey(ServantAccountScreenKeys.loadMoreInboxButton);
       await scrollTo(tester, loadMore);
@@ -186,21 +207,24 @@ void main() {
     testWidgets('load more waits while the next page is loading', (
       tester,
     ) async {
+      bool loadMoreCalled = false;
       await pumpContent(
         tester,
-        const ServantAccountState(
+        account(
           isLoadingMoreInbox: true,
-          inbox: InboxPage(
+          inbox: const InboxPage(
             items: [inboxItem],
             unreadCount: 1,
             nextCursor: 'cursor-2',
           ),
         ),
+        onLoadMoreInbox: () => loadMoreCalled = true,
       );
 
       final loadMore = find.byKey(ServantAccountScreenKeys.loadMoreInboxButton);
       await scrollTo(tester, loadMore);
-      expect(tester.widget<TextButton>(loadMore).onPressed, isNull);
+      await tester.tap(loadMore);
+      expect(loadMoreCalled, isFalse);
     });
 
     testWidgets(
@@ -216,16 +240,18 @@ void main() {
 
         await pumpContent(
           tester,
-          const ServantAccountState(prefs: [pref]),
-          onTogglePref: (pref, enabled) => toggled = (pref, enabled),
+          account(prefs: const [pref]),
+          onSetPrefEnabled: (pref, enabled) => toggled = (pref, enabled),
         );
 
         final tileFinder = find.byKey(
           ServantAccountScreenKeys.prefFor(pref.kind),
         );
         await scrollTo(tester, tileFinder);
-        final title = tester.widget<SwitchListTile>(tileFinder).title as Text?;
-        expect(title?.data, pref.label);
+        final title = tester.widget<Text>(
+          find.byKey(ServantAccountScreenKeys.prefTitleFor(pref.kind)),
+        );
+        expect(title.data, pref.label);
 
         await tester.tap(tileFinder);
         expect(toggled, (pref, !pref.enabled));
@@ -244,8 +270,8 @@ void main() {
 
         await pumpContent(
           tester,
-          const ServantAccountState(itemReminders: [reminder]),
-          onToggleItemReminder: (reminder, enabled) =>
+          account(itemReminders: const [reminder]),
+          onSetItemReminderEnabled: (reminder, enabled) =>
               toggled = (reminder, enabled),
         );
 

@@ -131,9 +131,10 @@ void main() {
         ).thenAnswer((_) async => const [itemReminder]);
       },
       build: buildCubit,
-      expect: () => [
-        const ServantAccountState(isLoading: true),
-        ServantAccountState(
+      act: (_) => pumpEventQueue(),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantAccountLoaded(
           followers: const [follower],
           inbox: InboxPage(
             items: [unreadItem],
@@ -143,7 +144,18 @@ void main() {
           prefs: const [pref],
           itemReminders: const [itemReminder],
         ),
-      ],
+      ),
+    );
+
+    blocTest<ServantAccountCubit, ServantAccountState>(
+      'a first load that fails says why',
+      setUp: () => when(
+        () => notebookApi.getFollowers(profile.id),
+      ).thenThrow(networkFailure),
+      build: buildCubit,
+      act: (_) => pumpEventQueue(),
+      verify: (cubit) =>
+          expect(cubit.state, const ServantAccountLoadFailed(networkFailure)),
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
@@ -164,20 +176,15 @@ void main() {
       },
       build: buildCubit,
       act: (cubit) => afterLoad(cubit.loadMoreInbox),
-      skip: 2,
-      expect: () => [
-        isA<ServantAccountState>().having(
-          (s) => s.isLoadingMoreInbox,
-          'isLoadingMoreInbox',
-          isTrue,
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantAccountLoaded(
+          followers: const [],
+          inbox: InboxPage(items: [unreadItem, secondPageItem], unreadCount: 2),
+          prefs: const [],
+          itemReminders: const [],
         ),
-        ServantAccountState(
-          inbox: InboxPage(
-            items: [unreadItem, secondPageItem],
-            unreadCount: 2,
-          ),
-        ),
-      ],
+      ),
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
@@ -200,17 +207,14 @@ void main() {
         await cubit.markInboxRead(unreadItem);
         await first;
       }),
-      skip: 2,
-      expect: () => [
-        ServantAccountState(
-          inbox: InboxPage(items: [readItem], unreadCount: 0),
-        ),
-      ],
+      verify: (cubit) => expect(
+        (cubit.state as ServantAccountLoaded).inbox,
+        InboxPage(items: [readItem], unreadCount: 0),
+      ),
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
-      'a claim code waits for its answer, and a second tap meanwhile asks for '
-      'no second code',
+      'a second tap while a claim code is on its way asks for no second code',
       setUp: () => stubClaimCode(() async => claimCode),
       build: buildCubit,
       act: (cubit) => afterLoad(() async {
@@ -218,11 +222,6 @@ void main() {
         await cubit.generateClaimCode();
         await first;
       }),
-      skip: 2,
-      expect: () => const [
-        ServantAccountState(isGeneratingClaimCode: true, inbox: emptyInbox),
-        ServantAccountState(claimCode: claimCode, inbox: emptyInbox),
-      ],
       verify: (_) => verify(
         () => notebookApi.createClaimCode(
           profileId: profile.id,
@@ -232,36 +231,64 @@ void main() {
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
-      'a claim code asked again after a lost answer reuses its op_id',
-      setUp: () {
-        int calls = 0;
-        stubClaimCode(() async {
-          calls++;
-          if (calls == 1) throw networkFailure;
-
-          return claimCode;
-        });
-      },
+      'the claim code the Core makes is shown',
+      setUp: () => stubClaimCode(() async => claimCode),
       build: buildCubit,
-      act: (cubit) => afterLoad(() async {
-        await cubit.generateClaimCode();
-        await cubit.generateClaimCode();
-      }),
-      verify: (cubit) {
-        final opIds = verify(
-          () => notebookApi.createClaimCode(
-            profileId: profile.id,
-            opId: captureAny(named: 'opId'),
-          ),
-        ).captured;
-        expect(opIds, hasLength(2));
-        expect(opIds.toSet(), hasLength(1));
-        expect(cubit.state.claimCode, claimCode);
-      },
+      act: (cubit) => afterLoad(cubit.generateClaimCode),
+      verify: (cubit) => expect(
+        cubit.state,
+        isA<ServantAccountLoaded>()
+            .having((s) => s.claimCode, 'claimCode', claimCode)
+            .having(
+              (s) => s.isGeneratingClaimCode,
+              'isGeneratingClaimCode',
+              isFalse,
+            ),
+      ),
     );
 
+    for (final (name, lostAnswer) in const [
+      ('no network', CoreNetworkException(message: 'Offline')),
+      (
+        'a server error',
+        CoreServerException(
+          code: 'internal_error',
+          message: 'Down',
+          statusCode: 500,
+        ),
+      ),
+    ]) {
+      blocTest<ServantAccountCubit, ServantAccountState>(
+        'a claim code asked again after $name reuses its op_id',
+        setUp: () {
+          int calls = 0;
+          stubClaimCode(() async {
+            calls++;
+            if (calls == 1) throw lostAnswer;
+
+            return claimCode;
+          });
+        },
+        build: buildCubit,
+        act: (cubit) => afterLoad(() async {
+          await cubit.generateClaimCode();
+          await cubit.generateClaimCode();
+        }),
+        verify: (_) {
+          final opIds = verify(
+            () => notebookApi.createClaimCode(
+              profileId: profile.id,
+              opId: captureAny(named: 'opId'),
+            ),
+          ).captured;
+          expect(opIds, hasLength(2));
+          expect(opIds.toSet(), hasLength(1));
+        },
+      );
+    }
+
     blocTest<ServantAccountCubit, ServantAccountState>(
-      'toggling a notification preference shows the Core answer',
+      'switching a notification preference off shows the Core answer',
       setUp: () {
         when(
           () => notebookApi.getNotificationPrefs(profile.id),
@@ -284,8 +311,11 @@ void main() {
         );
       },
       build: buildCubit,
-      act: (cubit) => afterLoad(() => cubit.togglePref(pref, false)),
-      verify: (cubit) => expect(cubit.state.prefs.single.enabled, isFalse),
+      act: (cubit) => afterLoad(() => cubit.setPrefEnabled(pref, false)),
+      verify: (cubit) => expect(
+        (cubit.state as ServantAccountLoaded).prefs.single.enabled,
+        isFalse,
+      ),
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
@@ -299,21 +329,21 @@ void main() {
       ).thenThrow(networkFailure),
       build: buildCubit,
       act: (cubit) => afterLoad(() async {
-        await cubit.toggleItemReminder(itemReminder, false);
-        await cubit.toggleItemReminder(itemReminder, false);
+        await cubit.setItemReminderEnabled(itemReminder, false);
+        await cubit.setItemReminderEnabled(itemReminder, false);
       }),
-      skip: 2,
+      skip: 1,
       expect: () => [
-        isA<ServantAccountState>().having(
-          (s) => s.notice?.message,
-          'notice',
-          networkFailure.userMessage,
-        ),
-        isA<ServantAccountState>().having(
-          (s) => s.notice?.message,
-          'notice',
-          networkFailure.userMessage,
-        ),
+        for (int i = 0; i < 2; i++)
+          isA<ServantAccountNotified>().having(
+            (s) => s.notice,
+            'notice',
+            isA<ServantActionFailed>().having(
+              (n) => n.error,
+              'error',
+              networkFailure,
+            ),
+          ),
       ],
     );
   });

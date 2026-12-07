@@ -65,7 +65,7 @@ void main() {
           tester,
           ServantNotebookContent(
             profile: profile,
-            state: const ServantNotebookState(
+            state: const ServantNotebookLoaded(
               selectedDay: selectedDay,
               dayView: dayView,
               weekDays: weekDays,
@@ -81,8 +81,14 @@ void main() {
           ),
         );
 
-        expect(find.byType(ServantStatCard), findsNWidgets(3));
-        expect(find.byType(ServantWeekStrip), findsOneWidget);
+        for (final stat in [
+          ServantNotebookScreenKeys.streakStat,
+          ServantNotebookScreenKeys.levelStat,
+          ServantNotebookScreenKeys.treeStat,
+          ServantNotebookScreenKeys.weekStrip,
+        ]) {
+          expect(find.byKey(stat), findsOneWidget);
+        }
         expect(
           find.byKey(ServantNotebookScreenKeys.ownRuleButton),
           findsOneWidget,
@@ -94,12 +100,6 @@ void main() {
         expect(
           find.byKey(ServantNotebookScreenKeys.itemTileFor('prayer_prime')),
           findsOneWidget,
-        );
-        expect(
-          tester.widget(
-            find.byKey(ServantNotebookScreenKeys.itemTileFor('prayer_prime')),
-          ),
-          isA<CheckboxListTile>(),
         );
 
         expect(
@@ -140,10 +140,11 @@ void main() {
           tester,
           ServantNotebookContent(
             profile: profile,
-            state: const ServantNotebookState(
+            state: const ServantNotebookLoaded(
               selectedDay: selectedDay,
               dayView: dayView,
               weekDays: weekDays,
+              medals: medals,
               queuedMarksCount: 2,
             ),
             onRefresh: () async {},
@@ -200,7 +201,7 @@ void main() {
           tester,
           ServantNotebookContent(
             profile: profile,
-            state: ServantNotebookState(
+            state: ServantNotebookLoaded(
               selectedDay: selectedDay,
               dayView: DayView(
                 day: selectedDay,
@@ -209,6 +210,8 @@ void main() {
                 items: const [check, counted],
                 progress: dayView.progress,
               ),
+              weekDays: weekDays,
+              medals: medals,
             ),
             onRefresh: () async {},
             onOpenOwnRule: () {},
@@ -246,7 +249,7 @@ void main() {
           tester,
           ServantNotebookContent(
             profile: profile,
-            state: const ServantNotebookState(
+            state: const ServantNotebookLoaded(
               selectedDay: selectedDay,
               dayView: dayView,
               weekDays: weekDays,
@@ -289,9 +292,11 @@ void main() {
         tester,
         ServantNotebookContent(
           profile: profile,
-          state: const ServantNotebookState(
+          state: const ServantNotebookLoaded(
             selectedDay: selectedDay,
             dayView: dayView,
+            weekDays: weekDays,
+            medals: medals,
           ),
           levelName: levelName,
           onRefresh: () async {},

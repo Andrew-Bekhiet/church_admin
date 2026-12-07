@@ -6,27 +6,31 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:uuid/uuid.dart';
 
+typedef _ItemOfDay = ({String day, String item});
+
 /// The servant's own notebook: one day, the week strip and his medals.
 ///
 /// It loads for the profile [SpiritualNotebookBootstrapCubit] holds, and
 /// again whenever that profile changes. Marks kept offline go out when it
 /// loads and when the network comes back.
-class ServantNotebookCubit extends Cubit<ServantNotebookState> {
+class ServantNotebookCubit extends Cubit<ServantNotebookState>
+    with CoreWriteRunner<ServantNotebookState> {
   static const String notebookFeature = 'notebook';
   static const int _weekStripDays = 7;
 
   final CoreNotebookApi _notebookApi;
   final OfflineMarkQueue _offlineQueue;
   final SpiritualNotebookBootstrapCubit _bootstrap;
-  final Uuid _uuid;
+  @override
+  final Uuid uuid;
 
   /// The `op_id` of the latest tap on each item of a day: an older tap that
   /// fails for want of network must not be queued over it.
-  final Map<({String day, String item}), String> _latestOpIds = {};
+  final Map<_ItemOfDay, String> _latestOpIds = {};
 
-  /// One `op_id` per sacrament the servant is recording, kept until the Core
-  /// answers, so a retry after a lost answer is the same action.
-  final Map<({SacramentKind kind, String date}), String> _sacramentOpIds = {};
+  /// The mark being sent for each item of a day: the next tap on the same
+  /// item waits for it, so the Core gets the taps in order.
+  final Map<_ItemOfDay, Future<void>> _sendingMarks = {};
 
   StreamSubscription<CoreProfile>? _profileSubscription;
   StreamSubscription<bool>? _reconnectSubscription;
@@ -36,7 +40,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
   bool _isRecordingSacrament = false;
 
   ServantNotebookCubit({
-    this._uuid = const Uuid(),
+    this.uuid = const Uuid(),
     CoreNotebookApi? notebookApi,
     OfflineMarkQueue? offlineQueue,
     SpiritualNotebookBootstrapCubit? bootstrap,
@@ -47,7 +51,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
            offlineQueue ??
            globalProviderContainer.read(offlineMarkQueueProvider),
        _bootstrap = bootstrap ?? SpiritualNotebookBootstrapCubit.I,
-       super(ServantNotebookState(selectedDay: CairoDay.today().wire)) {
+       super(ServantNotebookLoading(selectedDay: CairoDay.today().wire)) {
     _profileSubscription = _bootstrap.stream
         .startWith(_bootstrap.state)
         .map((bootstrapState) => bootstrapState.profile)
@@ -77,11 +81,14 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
 
     final loadId = ++_loadSeq;
     _ignorePendingMarkAnswers();
+    final previous = state;
     emit(
-      state.copyWith(isLoading: true, selectedDay: day, loadError: () => null),
+      previous is ServantNotebookLoaded
+          ? ServantNotebookReloading.of(previous, selectedDay: day)
+          : ServantNotebookLoading(selectedDay: day),
     );
 
-    await _sendQueuedMarks();
+    final (:refusedCount, lastAnswer: _) = await _sendQueuedMarks();
     if (isClosed || loadId != _loadSeq) return;
 
     try {
@@ -98,57 +105,110 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
       final queued = await _offlineQueue.readAll();
       if (isClosed || loadId != _loadSeq) return;
 
-      emit(
-        state.copyWith(
-          isLoading: false,
-          dayView: () => dayView,
-          weekDays: weekDays,
-          medals: () => medals,
-          queuedMarksCount: queued.length,
-        ),
+      final loaded = ServantNotebookLoaded(
+        selectedDay: day,
+        dayView: dayView,
+        weekDays: weekDays,
+        medals: medals,
+        queuedMarksCount: queued.length,
       );
-    } on CoreFeatureDisabledException {
-      if (isClosed || loadId != _loadSeq) return;
-      emit(state.copyWith(isLoading: false));
-      _reloadFeatures();
-    } on CoreApiException catch (exception) {
-      if (isClosed || loadId != _loadSeq) return;
       emit(
-        state.copyWith(
-          isLoading: false,
-          loadError: () => exception.userMessage,
-        ),
+        refusedCount > 0
+            ? ServantNotebookNotified.from(
+                loaded,
+                QueuedMarksRefused(refusedCount),
+              )
+            : loaded,
       );
+    } on CoreApiException catch (error) {
+      if (isClosed || loadId != _loadSeq) return;
+      if (error is CoreFeatureDisabledException) _reloadFeatures();
+      emit(switch ((error, previous)) {
+        (CoreFeatureDisabledException(), _) => ServantNotebookFeatureDisabled(
+          selectedDay: day,
+        ),
+        (_, final ServantNotebookLoaded shown) => ServantNotebookNotified.from(
+          shown,
+          ServantActionFailed(error),
+        ),
+        _ => ServantNotebookLoadFailed(selectedDay: day, error: error),
+      });
     }
   }
 
   /// Sets [itemKey] of the shown day to [value], at once on screen.
   ///
-  /// While earlier marks wait in the offline queue, this one waits behind
-  /// them, so a mark kept offline never lands after it.
+  /// A tap waits for the previous tap on the same item, and while earlier
+  /// marks wait in the offline queue it waits behind them, so the Core never
+  /// takes an older value after a newer one.
   Future<void> markItem({required String itemKey, required int value}) async {
     final profileId = _profileId;
-    final currentDay = state.dayView;
-    if (profileId == null || currentDay == null || !currentDay.editable) {
+    final shown = state;
+    if (profileId == null ||
+        shown is! ServantNotebookLoaded ||
+        !shown.dayView.editable) {
       return;
     }
 
     final markId = ++_markSeq;
     final mark = QueuedMark(
-      opId: _uuid.v4(),
+      opId: uuid.v4(),
       profileId: profileId,
-      day: currentDay.day,
+      day: shown.dayView.day,
       item: itemKey,
       value: value,
       createdAt: clock.now().toUtc(),
     );
-    _latestOpIds[(day: mark.day, item: mark.item)] = mark.opId;
+    final itemOfDay = (day: mark.day, item: mark.item);
+    _latestOpIds[itemOfDay] = mark.opId;
     emit(
-      state.copyWith(
-        dayView: () => currentDay.withOptimisticMark(itemKey, value),
-      ),
+      shown.copyWith(dayView: shown.dayView.withOptimisticMark(itemKey, value)),
     );
 
+    final previousSend = _sendingMarks[itemOfDay];
+    final sending = Completer<void>();
+    _sendingMarks[itemOfDay] = sending.future;
+    try {
+      await previousSend;
+      await _sendMark(mark, markId, shownDay: shown.dayView);
+    } finally {
+      sending.complete();
+      if (identical(_sendingMarks[itemOfDay], sending.future)) {
+        unawaited(_sendingMarks.remove(itemOfDay));
+      }
+    }
+  }
+
+  /// Records [kind] for today in Cairo. A second tap while one is being
+  /// recorded does nothing.
+  Future<void> recordSacrament(SacramentKind kind) async {
+    final profileId = _profileId;
+    if (profileId == null || _isRecordingSacrament) return;
+    _isRecordingSacrament = true;
+
+    final date = CairoDay.today().wire;
+    try {
+      await runCoreWrite(
+        action: (#recordSacrament, kind, date),
+        write: (opId) => _notebookApi.recordSacrament(
+          profileId: profileId,
+          opId: opId,
+          kind: kind.wire,
+          date: date,
+        ),
+        onSuccess: (_) => _notified(SacramentRecorded(kind)),
+        onFailure: (error) => _notified(ServantActionFailed(error)),
+      );
+    } finally {
+      _isRecordingSacrament = false;
+    }
+  }
+
+  Future<void> _sendMark(
+    QueuedMark mark,
+    int markId, {
+    required DayView shownDay,
+  }) async {
     final hasQueuedMarks = (await _offlineQueue.readAll()).isNotEmpty;
     if (hasQueuedMarks) {
       await _queueBehindEarlierMarks(mark, markId);
@@ -158,7 +218,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
 
     try {
       final updated = await _notebookApi.markItem(
-        profileId: profileId,
+        profileId: mark.profileId,
         day: mark.day,
         opId: mark.opId,
         item: mark.item,
@@ -172,97 +232,100 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState> {
       if (!isLatestTapOnItem) return;
       await _offlineQueue.enqueue(mark);
       await _showQueuedCount();
-    } on CoreApiException catch (exception) {
+    } on CoreApiException catch (error) {
+      if (error is CoreFeatureDisabledException) _reloadFeatures();
       if (isClosed || markId != _markSeq) return;
-      emit(
-        state.copyWith(
-          dayView: () => currentDay,
-          notice: ServantActionFailed(exception.userMessage),
-        ),
-      );
-      if (exception is CoreFeatureDisabledException) _reloadFeatures();
-    }
-  }
-
-  /// Records [kind] for today in Cairo. A second tap while one is being
-  /// recorded does nothing.
-  Future<void> recordSacrament(SacramentKind kind) async {
-    final profileId = _profileId;
-    if (profileId == null || _isRecordingSacrament) return;
-    _isRecordingSacrament = true;
-
-    final action = (kind: kind, date: CairoDay.today().wire);
-    final opId = _sacramentOpIds[action] ??= _uuid.v4();
-    try {
-      await _notebookApi.recordSacrament(
-        profileId: profileId,
-        opId: opId,
-        kind: kind.wire,
-        date: action.date,
-      );
-      _sacramentOpIds.remove(action);
-      if (isClosed) return;
-      emit(state.copyWith(notice: SacramentRecorded(kind)));
-    } on CoreApiException catch (exception) {
-      if (exception is! CoreNetworkException) _sacramentOpIds.remove(action);
-      if (isClosed) return;
-      emit(state.copyWith(notice: ServantActionFailed(exception.userMessage)));
-    } finally {
-      _isRecordingSacrament = false;
+      if (state case final ServantNotebookLoaded loaded) {
+        emit(
+          ServantNotebookNotified.from(
+            loaded.copyWith(dayView: shownDay),
+            ServantActionFailed(error),
+          ),
+        );
+      }
     }
   }
 
   void _ignorePendingMarkAnswers() => _markSeq++;
 
-  /// Sends the offline queue and tells the servant about marks the Core
-  /// refused. Returns the Core's answer to the last mark that went through.
-  Future<DayView?> _sendQueuedMarks() async {
+  /// Sends the offline queue. Returns how many marks the Core refused for
+  /// good and its answer to the last mark that went through.
+  Future<({int refusedCount, DayView? lastAnswer})> _sendQueuedMarks() async {
     DayView? lastAnswer;
     final refused = await _offlineQueue.sendQueuedMarksUntilFirstFailure((
       mark,
     ) async {
       lastAnswer = await _notebookApi.sendQueuedMark(mark);
     });
-    if (!isClosed && refused.isNotEmpty) {
-      emit(state.copyWith(notice: QueuedMarksRefused(refused.length)));
-    }
 
-    return lastAnswer;
+    return (refusedCount: refused.length, lastAnswer: lastAnswer);
   }
 
   Future<void> _queueBehindEarlierMarks(QueuedMark mark, int markId) async {
     await _offlineQueue.enqueue(mark);
-    final lastAnswer = await _sendQueuedMarks();
+    final (:refusedCount, :lastAnswer) = await _sendQueuedMarks();
     final queued = await _offlineQueue.readAll();
     if (isClosed) return;
 
-    emit(state.copyWith(queuedMarksCount: queued.length));
+    _tellRefusedMarks(refusedCount);
+    if (state case final ServantNotebookLoaded loaded) {
+      emit(loaded.copyWith(queuedMarksCount: queued.length));
+    }
     if (queued.isNotEmpty || markId != _markSeq) return;
-    if (lastAnswer case final answer? when answer.day == state.dayView?.day) {
+    if ((lastAnswer, state)
+        case (
+          final answer?,
+          ServantNotebookLoaded(:final dayView),
+        )
+        when answer.day == dayView.day) {
       _showMarkAnswer(answer);
     }
   }
 
-  void _showMarkAnswer(DayView updated) => emit(
-    state.copyWith(
-      dayView: () => updated,
-      notice: switch (updated.progress.streakMilestone) {
-        final days? => StreakMilestoneReached(days),
-        null => null,
-      },
-    ),
-  );
+  void _showMarkAnswer(DayView updated) {
+    final shown = state;
+    if (shown is! ServantNotebookLoaded) return;
+
+    final loaded = shown.copyWith(dayView: updated);
+    emit(switch (updated.progress.streakMilestone) {
+      final days? => ServantNotebookNotified.from(
+        loaded,
+        StreakMilestoneReached(days),
+      ),
+      null => loaded,
+    });
+  }
 
   Future<void> _sendQueuedMarksAndShowCount() async {
-    await _sendQueuedMarks();
+    final (:refusedCount, lastAnswer: _) = await _sendQueuedMarks();
+    if (isClosed) return;
+    _tellRefusedMarks(refusedCount);
     await _showQueuedCount();
+  }
+
+  void _tellRefusedMarks(int refusedCount) {
+    if (refusedCount == 0) return;
+    if (_notified(QueuedMarksRefused(refusedCount)) case final notified?) {
+      emit(notified);
+    }
   }
 
   Future<void> _showQueuedCount() async {
     final queued = await _offlineQueue.readAll();
     if (isClosed) return;
-    emit(state.copyWith(queuedMarksCount: queued.length));
+    if (state case final ServantNotebookLoaded loaded) {
+      emit(loaded.copyWith(queuedMarksCount: queued.length));
+    }
   }
+
+  /// [notice] over the shown day; none while no day is shown.
+  ServantNotebookNotified? _notified(ServantNotice notice) => switch (state) {
+    final ServantNotebookLoaded loaded => ServantNotebookNotified.from(
+      loaded,
+      notice,
+    ),
+    _ => null,
+  };
 
   /// A feature turned off answers 403 `feature_disabled`: reload the profile
   /// so its `features` hide the notebook.

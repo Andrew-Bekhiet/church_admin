@@ -1,65 +1,100 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
-class ServantAccountState extends Equatable {
-  final bool isLoading;
-  final bool isLoadingMoreInbox;
-  final bool isGeneratingClaimCode;
+sealed class ServantAccountState extends Equatable {
+  @override
+  List<Object?> get props => const [];
+
+  const ServantAccountState();
+}
+
+final class ServantAccountLoading extends ServantAccountState {
+  const ServantAccountLoading();
+}
+
+final class ServantAccountLoadFailed extends ServantAccountState {
+  final CoreApiException error;
+
+  @override
+  List<Object?> get props => [error];
+
+  const ServantAccountLoadFailed(this.error);
+}
+
+/// Who follows the servant, his inbox, which notifications he gets, and his
+/// claim code once he asked for one.
+class ServantAccountLoaded extends ServantAccountState {
   final List<FollowerView> followers;
-  final InboxPage? inbox;
+  final InboxPage inbox;
   final List<NotificationPref> prefs;
   final List<ItemReminder> itemReminders;
   final ClaimCodeResult? claimCode;
 
-  /// The latest thing to tell the servant once.
-  final ServantNotice? notice;
+  /// The next inbox page is on its way; independent of [isGeneratingClaimCode].
+  final bool isLoadingMoreInbox;
 
-  bool get hasMoreInbox => inbox?.nextCursor?.isNotEmpty ?? false;
+  /// A claim code is on its way.
+  final bool isGeneratingClaimCode;
+
+  bool get hasMoreInbox => inbox.nextCursor?.isNotEmpty ?? false;
 
   @override
   List<Object?> get props => [
-    isLoading,
-    isLoadingMoreInbox,
-    isGeneratingClaimCode,
     followers,
     inbox,
     prefs,
     itemReminders,
     claimCode,
-    notice,
+    isLoadingMoreInbox,
+    isGeneratingClaimCode,
   ];
 
-  const ServantAccountState({
-    this.isLoading = false,
+  const ServantAccountLoaded({
+    required this.followers,
+    required this.inbox,
+    required this.prefs,
+    required this.itemReminders,
     this.isLoadingMoreInbox = false,
     this.isGeneratingClaimCode = false,
-    this.followers = const [],
-    this.prefs = const [],
-    this.itemReminders = const [],
-    this.inbox,
     this.claimCode,
-    this.notice,
   });
 
-  ServantAccountState copyWith({
-    bool? isLoading,
-    bool? isLoadingMoreInbox,
-    bool? isGeneratingClaimCode,
+  ServantAccountLoaded.from(ServantAccountLoaded loaded)
+    : this(
+        followers: loaded.followers,
+        inbox: loaded.inbox,
+        prefs: loaded.prefs,
+        itemReminders: loaded.itemReminders,
+        claimCode: loaded.claimCode,
+        isLoadingMoreInbox: loaded.isLoadingMoreInbox,
+        isGeneratingClaimCode: loaded.isGeneratingClaimCode,
+      );
+
+  ServantAccountLoaded copyWith({
     List<FollowerView>? followers,
-    InboxPage? Function()? inbox,
+    InboxPage? inbox,
     List<NotificationPref>? prefs,
     List<ItemReminder>? itemReminders,
-    ClaimCodeResult? Function()? claimCode,
-    ServantNotice? notice,
-  }) => ServantAccountState(
-    isLoading: isLoading ?? this.isLoading,
-    isLoadingMoreInbox: isLoadingMoreInbox ?? this.isLoadingMoreInbox,
-    isGeneratingClaimCode: isGeneratingClaimCode ?? this.isGeneratingClaimCode,
+    ClaimCodeResult? claimCode,
+    bool? isLoadingMoreInbox,
+    bool? isGeneratingClaimCode,
+  }) => ServantAccountLoaded(
     followers: followers ?? this.followers,
-    inbox: inbox != null ? inbox() : this.inbox,
+    inbox: inbox ?? this.inbox,
     prefs: prefs ?? this.prefs,
     itemReminders: itemReminders ?? this.itemReminders,
-    claimCode: claimCode != null ? claimCode() : this.claimCode,
-    notice: notice ?? this.notice,
+    claimCode: claimCode ?? this.claimCode,
+    isLoadingMoreInbox: isLoadingMoreInbox ?? this.isLoadingMoreInbox,
+    isGeneratingClaimCode: isGeneratingClaimCode ?? this.isGeneratingClaimCode,
   );
+}
+
+/// Something to tell the servant once, over his account.
+final class ServantAccountNotified extends ServantAccountLoaded {
+  final ServantNotice notice;
+
+  @override
+  List<Object?> get props => [...super.props, notice];
+
+  ServantAccountNotified.from(super.loaded, this.notice) : super.from();
 }

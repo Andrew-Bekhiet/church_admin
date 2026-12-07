@@ -11,16 +11,12 @@ import 'package:uuid/uuid.dart';
 ///
 /// It loads for the profile [SpiritualNotebookBootstrapCubit] holds, and
 /// again whenever that profile changes.
-class ServantAccountCubit extends Cubit<ServantAccountState> {
-  static const Object _claimCodeAction = #claimCode;
-
+class ServantAccountCubit extends Cubit<ServantAccountState>
+    with CoreWriteRunner<ServantAccountState> {
   final CoreNotebookApi _notebookApi;
   final SpiritualNotebookBootstrapCubit _bootstrap;
-  final Uuid _uuid;
-
-  /// One `op_id` per action until the Core answers it, so a retry after a
-  /// lost answer is the same action, not a second one.
-  final Map<Object, String> _pendingOpIds = {};
+  @override
+  final Uuid uuid;
 
   /// Inbox items being marked read: a second tap must not count twice.
   final Set<String> _markingReadIds = {};
@@ -29,14 +25,19 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
   String? _profileId;
   int _loadSeq = 0;
 
+  ServantAccountLoaded? get _loaded => switch (state) {
+    final ServantAccountLoaded loaded => loaded,
+    _ => null,
+  };
+
   ServantAccountCubit({
-    this._uuid = const Uuid(),
+    this.uuid = const Uuid(),
     CoreNotebookApi? notebookApi,
     SpiritualNotebookBootstrapCubit? bootstrap,
   }) : _notebookApi =
            notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
        _bootstrap = bootstrap ?? SpiritualNotebookBootstrapCubit.I,
-       super(const ServantAccountState()) {
+       super(const ServantAccountLoading()) {
     _profileSubscription = _bootstrap.stream
         .startWith(_bootstrap.state)
         .map((bootstrapState) => bootstrapState.profile)
@@ -48,12 +49,14 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
         });
   }
 
+  /// Loads the account; a reload keeps what is shown and tells the servant
+  /// when it fails.
   Future<void> load() async {
     final profileId = _profileId;
     if (profileId == null) return;
 
     final loadId = ++_loadSeq;
-    emit(state.copyWith(isLoading: true));
+    if (state is ServantAccountLoadFailed) emit(const ServantAccountLoading());
     try {
       final (followers, inbox, prefs, itemReminders) = await (
         _notebookApi.getFollowers(profileId),
@@ -64,21 +67,19 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
       if (isClosed || loadId != _loadSeq) return;
 
       emit(
-        state.copyWith(
-          isLoading: false,
+        ServantAccountLoaded(
           followers: followers,
-          inbox: () => inbox,
+          inbox: inbox,
           prefs: prefs,
           itemReminders: itemReminders,
+          claimCode: _loaded?.claimCode,
         ),
       );
-    } on CoreApiException catch (exception) {
+    } on CoreApiException catch (error) {
       if (isClosed || loadId != _loadSeq) return;
       emit(
-        state.copyWith(
-          isLoading: false,
-          notice: ServantActionFailed(exception.userMessage),
-        ),
+        _notified(ServantActionFailed(error)) ??
+            ServantAccountLoadFailed(error),
       );
     }
   }
@@ -86,108 +87,130 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
   /// Asks for a new claim code. A second tap while one is coming does
   /// nothing.
   Future<void> generateClaimCode() async {
-    if (state.isGeneratingClaimCode) return;
-    emit(state.copyWith(isGeneratingClaimCode: true));
+    final profileId = _profileId;
+    final loaded = _loaded;
+    if (profileId == null || loaded == null || loaded.isGeneratingClaimCode) {
+      return;
+    }
+    emit(loaded.copyWith(isGeneratingClaimCode: true));
 
-    final code = await _submit(
-      _claimCodeAction,
-      (profileId, opId) =>
+    await runCoreWrite(
+      action: #generateClaimCode,
+      write: (opId) =>
           _notebookApi.createClaimCode(profileId: profileId, opId: opId),
-    );
-    if (isClosed) return;
-    emit(
-      state.copyWith(
-        isGeneratingClaimCode: false,
-        claimCode: code != null ? () => code : null,
-      ),
+      onSuccess: (code) =>
+          _loaded?.copyWith(claimCode: code, isGeneratingClaimCode: false),
+      onFailure: (error) => switch (_loaded) {
+        final current? => ServantAccountNotified.from(
+          current.copyWith(isGeneratingClaimCode: false),
+          ServantActionFailed(error),
+        ),
+        null => null,
+      },
     );
   }
 
   Future<void> markInboxRead(InboxItem item) async {
-    if (item.isRead || !_markingReadIds.add(item.id)) return;
+    final profileId = _profileId;
+    if (profileId == null || item.isRead || !_markingReadIds.add(item.id)) {
+      return;
+    }
 
-    final updated = await _submit(
-      (#markInboxRead, item.id),
-      (profileId, opId) => _notebookApi.markInboxItemRead(
-        profileId: profileId,
-        itemId: item.id,
-        opId: opId,
-      ),
-    );
-    _markingReadIds.remove(item.id);
-    final current = state.inbox;
-    if (isClosed || updated == null || current == null) return;
-    emit(
-      state.copyWith(
-        inbox: () => InboxPage(
-          items: [
-            for (final existing in current.items)
-              if (existing.id == item.id) updated else existing,
-          ],
-          nextCursor: current.nextCursor,
-          unreadCount: math.max(0, current.unreadCount - 1),
+    try {
+      await runCoreWrite(
+        action: (#markInboxRead, item.id),
+        write: (opId) => _notebookApi.markInboxItemRead(
+          profileId: profileId,
+          itemId: item.id,
+          opId: opId,
         ),
-      ),
-    );
+        onSuccess: (updated) => switch (_loaded) {
+          final current? => current.copyWith(
+            inbox: InboxPage(
+              items: [
+                for (final existing in current.inbox.items)
+                  if (existing.id == item.id) updated else existing,
+              ],
+              nextCursor: current.inbox.nextCursor,
+              unreadCount: math.max(0, current.inbox.unreadCount - 1),
+            ),
+          ),
+          null => null,
+        },
+        onFailure: (error) => _notified(ServantActionFailed(error)),
+      );
+    } finally {
+      _markingReadIds.remove(item.id);
+    }
   }
 
   Future<void> loadMoreInbox() async {
     final profileId = _profileId;
-    final current = state.inbox;
-    final cursor = current?.nextCursor;
+    final loaded = _loaded;
+    final cursor = loaded?.inbox.nextCursor;
     if (profileId == null ||
-        state.isLoadingMoreInbox ||
-        current == null ||
+        loaded == null ||
+        loaded.isLoadingMoreInbox ||
         cursor == null ||
         cursor.isEmpty) {
       return;
     }
 
-    emit(state.copyWith(isLoadingMoreInbox: true));
+    emit(loaded.copyWith(isLoadingMoreInbox: true));
     try {
       final nextPage = await _notebookApi.getInbox(profileId, cursor: cursor);
-      if (isClosed) return;
-      final latest = state.inbox ?? current;
+      final current = _loaded;
+      if (isClosed || current == null) return;
       emit(
-        state.copyWith(
+        current.copyWith(
           isLoadingMoreInbox: false,
-          inbox: () => InboxPage(
-            items: [...latest.items, ...nextPage.items],
+          inbox: InboxPage(
+            items: [...current.inbox.items, ...nextPage.items],
             nextCursor: nextPage.nextCursor,
             unreadCount: nextPage.unreadCount,
           ),
         ),
       );
-    } on CoreApiException catch (exception) {
-      if (isClosed) return;
+    } on CoreApiException catch (error) {
+      final current = _loaded;
+      if (isClosed || current == null) return;
       emit(
-        state.copyWith(
-          isLoadingMoreInbox: false,
-          notice: ServantActionFailed(exception.userMessage),
+        ServantAccountNotified.from(
+          current.copyWith(isLoadingMoreInbox: false),
+          ServantActionFailed(error),
         ),
       );
     }
   }
 
-  Future<void> togglePref(NotificationPref pref, bool enabled) async {
-    final updated = await _submit(
-      (#togglePref, pref.kind, enabled),
-      (profileId, opId) => _notebookApi.updateNotificationPrefs(
+  Future<void> setPrefEnabled(NotificationPref pref, bool enabled) async {
+    final profileId = _profileId;
+    if (profileId == null) return;
+
+    await runCoreWrite(
+      action: (#setPrefEnabled, pref.kind, enabled),
+      write: (opId) => _notebookApi.updateNotificationPrefs(
         profileId: profileId,
         opId: opId,
         items: [
           NotificationPref(kind: pref.kind, enabled: enabled, time: pref.time),
         ],
       ),
+      onSuccess: (updated) => _loaded?.copyWith(prefs: updated),
+      onFailure: (error) => _notified(ServantActionFailed(error)),
     );
-    if (isClosed || updated == null) return;
-    emit(state.copyWith(prefs: updated));
   }
 
-  Future<void> toggleItemReminder(ItemReminder reminder, bool enabled) async {
-    final updated = await _submit(
-      (#toggleItemReminder, reminder.key, enabled),
-      (profileId, opId) => _notebookApi.updateItemReminders(
+  Future<void> setItemReminderEnabled(
+    ItemReminder reminder,
+    bool enabled,
+  ) async {
+    final profileId = _profileId;
+    if (profileId == null) return;
+
+    await runCoreWrite(
+      action: (#setItemReminderEnabled, reminder.key, enabled),
+      write: (opId) => _notebookApi.updateItemReminders(
         profileId: profileId,
         opId: opId,
         items: [
@@ -199,38 +222,16 @@ class ServantAccountCubit extends Cubit<ServantAccountState> {
           ),
         ],
       ),
+      onSuccess: (updated) => _loaded?.copyWith(itemReminders: updated),
+      onFailure: (error) => _notified(ServantActionFailed(error)),
     );
-    if (isClosed || updated == null) return;
-    emit(state.copyWith(itemReminders: updated));
   }
 
-  /// Sends one write for [action] with its own `op_id`, kept while the
-  /// network fails so the retry is the same action. Answers null after a
-  /// failure, which the servant is told about.
-  Future<T?> _submit<T>(
-    Object action,
-    Future<T> Function(String profileId, String opId) send,
-  ) async {
-    final profileId = _profileId;
-    if (profileId == null) return null;
-
-    final opId = _pendingOpIds[action] ??= _uuid.v4();
-    try {
-      final answer = await send(profileId, opId);
-      _pendingOpIds.remove(action);
-
-      return answer;
-    } on CoreApiException catch (exception) {
-      if (exception is! CoreNetworkException) _pendingOpIds.remove(action);
-      if (!isClosed) {
-        emit(
-          state.copyWith(notice: ServantActionFailed(exception.userMessage)),
-        );
-      }
-
-      return null;
-    }
-  }
+  /// [notice] over the shown account; none while nothing is shown.
+  ServantAccountNotified? _notified(ServantNotice notice) => switch (_loaded) {
+    final loaded? => ServantAccountNotified.from(loaded, notice),
+    null => null,
+  };
 
   @override
   Future<void> close() async {

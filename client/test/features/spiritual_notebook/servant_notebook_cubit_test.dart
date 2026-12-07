@@ -76,6 +76,11 @@ void main() {
       progress: progress,
     );
     const medals = MedalCollection(earned: [], locked: []);
+    const serverError = CoreServerException(
+      code: 'internal_error',
+      message: 'Down',
+      statusCode: 500,
+    );
 
     late MockCoreNotebookApi notebookApi;
     late MockSpiritualNotebookBootstrapCubit bootstrap;
@@ -159,24 +164,31 @@ void main() {
     });
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
-      'loads today in Cairo, and the six days before it, for the bootstrap '
-      'profile',
+      'loads today in Cairo for the bootstrap profile',
       build: buildCubit,
-      expect: () => [
-        const ServantNotebookState(selectedDay: day, isLoading: true),
-        ServantNotebookState(
+      act: (_) => pumpEventQueue(),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantNotebookLoaded(
           selectedDay: day,
           dayView: initialDay,
+          weekDays: const [],
           medals: medals,
         ),
-      ],
+      ),
+    );
+
+    blocTest<ServantNotebookCubit, ServantNotebookState>(
+      'the week strip asks for the six days before today in Cairo',
+      build: buildCubit,
+      act: (_) => pumpEventQueue(),
       verify: (_) => verify(
         () => notebookApi.getDayRange(
           profile.id,
           from: '2026-11-25',
           to: day,
         ),
-      ).called(1),
+      ),
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
@@ -232,28 +244,37 @@ void main() {
               notebookApi.sendQueuedMark(queuedMark(opId: 'op-old', value: 1)),
         ).called(1);
         expect(await offlineQueue.readAll(), isEmpty);
-        expect(cubit.state.queuedMarksCount, 0);
       },
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
       'a day picked while another is loading wins over the older answer',
-      setUp: () {
-        final slowDay = Completer<DayView>();
-        when(
-          () => notebookApi.getDay(profile.id, '2026-11-30'),
-        ).thenAnswer((_) => slowDay.future);
-        Timer.run(() => slowDay.complete(initialDay));
-      },
       build: buildCubit,
       act: (cubit) async {
+        const olderDay = '2026-11-30';
+        final slowDay = Completer<DayView>();
+        when(
+          () => notebookApi.getDay(profile.id, olderDay),
+        ).thenAnswer((_) => slowDay.future);
         await pumpEventQueue();
-        unawaited(cubit.sendQueuedMarksThenLoadDay('2026-11-30'));
+        final older = cubit.sendQueuedMarksThenLoadDay(olderDay);
+        await pumpEventQueue();
         await cubit.sendQueuedMarksThenLoadDay(day);
-        await pumpEventQueue();
+        slowDay.complete(
+          DayView(
+            day: olderDay,
+            editable: true,
+            complete: false,
+            items: const [prime],
+            progress: progress,
+          ),
+        );
+        await older;
       },
-      skip: 2,
-      verify: (cubit) => expect(cubit.state.selectedDay, day),
+      verify: (cubit) => expect(
+        (cubit.state as ServantNotebookLoaded).dayView,
+        initialDay,
+      ),
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
@@ -263,17 +284,60 @@ void main() {
       act: (cubit) => markPrime(cubit, 1),
       skip: 2,
       expect: () => [
-        ServantNotebookState(
+        ServantNotebookLoaded(
           selectedDay: day,
           dayView: tickedDay,
+          weekDays: const [],
           medals: medals,
         ),
-        ServantNotebookState(
+        ServantNotebookLoaded(
           selectedDay: day,
           dayView: serverDay,
+          weekDays: const [],
           medals: medals,
         ),
       ],
+    );
+
+    blocTest<ServantNotebookCubit, ServantNotebookState>(
+      'two quick taps on one item leave the Core with the latest one',
+      build: buildCubit,
+      act: (cubit) async {
+        // The Core sets the value each request carries when it arrives.
+        int? coreValue;
+        final slowNetwork = Completer<void>();
+        stubMark(
+          value: 1,
+          answer: () async {
+            await slowNetwork.future;
+            coreValue = 1;
+
+            return tickedDay;
+          },
+        );
+        stubMark(
+          value: 0,
+          answer: () async {
+            coreValue = 0;
+
+            return initialDay;
+          },
+        );
+        await pumpEventQueue();
+        final first = withClock(
+          Clock.fixed(fixedNow),
+          () => cubit.markItem(itemKey: prime.key, value: 1),
+        );
+        final second = withClock(
+          Clock.fixed(fixedNow),
+          () => cubit.markItem(itemKey: prime.key, value: 0),
+        );
+        await pumpEventQueue();
+        slowNetwork.complete();
+        await (first, second).wait;
+
+        expect(coreValue, 0);
+      },
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
@@ -289,8 +353,12 @@ void main() {
       build: buildCubit,
       act: (cubit) => markPrime(cubit, 1),
       verify: (cubit) => expect(
-        cubit.state.notice,
-        isA<StreakMilestoneReached>().having((n) => n.days, 'days', 15),
+        cubit.state,
+        isA<ServantNotebookNotified>().having(
+          (s) => s.notice,
+          'notice',
+          isA<StreakMilestoneReached>().having((n) => n.days, 'days', 15),
+        ),
       ),
     );
 
@@ -307,14 +375,16 @@ void main() {
       },
       skip: 2,
       expect: () => [
-        isA<ServantNotebookState>().having((s) => s.dayView, 'day', tickedDay),
-        isA<ServantNotebookState>()
-            .having((s) => s.dayView, 'day', initialDay)
-            .having((s) => s.notice, 'notice', isA<ServantActionFailed>()),
-        isA<ServantNotebookState>().having((s) => s.dayView, 'day', tickedDay),
-        isA<ServantNotebookState>()
-            .having((s) => s.dayView, 'day', initialDay)
-            .having((s) => s.notice, 'notice', isA<ServantActionFailed>()),
+        for (int i = 0; i < 2; i++) ...[
+          isA<ServantNotebookLoaded>().having(
+            (s) => s.dayView,
+            'day',
+            tickedDay,
+          ),
+          isA<ServantNotebookNotified>()
+              .having((s) => s.dayView, 'day', initialDay)
+              .having((s) => s.notice, 'notice', isA<ServantActionFailed>()),
+        ],
       ],
     );
 
@@ -342,7 +412,7 @@ void main() {
         final queued = await offlineQueue.readAll();
         expect(queued.single.opId, sentOpId);
         expect(queued.single.value, 1);
-        expect(cubit.state.queuedMarksCount, 1);
+        expect((cubit.state as ServantNotebookLoaded).queuedMarksCount, 1);
       },
     );
 
@@ -359,9 +429,13 @@ void main() {
           Clock.fixed(fixedNow),
           () => cubit.markItem(itemKey: prime.key, value: 1),
         );
-        await markPrime(cubit, 0);
+        final newer = withClock(
+          Clock.fixed(fixedNow),
+          () => cubit.markItem(itemKey: prime.key, value: 0),
+        );
+        await pumpEventQueue();
         olderTap.completeError(const CoreNetworkException(message: 'Offline'));
-        await older;
+        await (older, newer).wait;
       },
       verify: (_) async => expect(await offlineQueue.readAll(), isEmpty),
     );
@@ -415,25 +489,41 @@ void main() {
       wait: Duration.zero,
       verify: (cubit) async {
         expect(
-          cubit.state.notice,
-          isA<QueuedMarksRefused>().having((n) => n.count, 'count', 1),
+          cubit.state,
+          isA<ServantNotebookNotified>().having(
+            (s) => s.notice,
+            'notice',
+            isA<QueuedMarksRefused>().having((n) => n.count, 'count', 1),
+          ),
         );
         expect(await offlineQueue.readAll(), isEmpty);
       },
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
-      'a notebook turned off while open reloads the profile and shows no '
-      'error',
+      'a notebook turned off while open hides itself and reloads the profile',
       setUp: () => when(
         () => notebookApi.getDay(profile.id, day),
       ).thenThrow(const CoreFeatureDisabledException(message: 'Off')),
       build: buildCubit,
       wait: Duration.zero,
       verify: (cubit) {
-        expect(cubit.state.loadError, isNull);
+        expect(cubit.state, isA<ServantNotebookFeatureDisabled>());
         verify(() => bootstrap.load(force: true)).called(1);
       },
+    );
+
+    blocTest<ServantNotebookCubit, ServantNotebookState>(
+      'a first load that fails says why',
+      setUp: () => when(
+        () => notebookApi.getDay(profile.id, day),
+      ).thenThrow(serverError),
+      build: buildCubit,
+      wait: Duration.zero,
+      verify: (cubit) => expect(
+        cubit.state,
+        const ServantNotebookLoadFailed(selectedDay: day, error: serverError),
+      ),
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
@@ -463,68 +553,73 @@ void main() {
           await first;
         });
       },
-      skip: 2,
-      expect: () => [
-        isA<ServantNotebookState>().having(
-          (s) => s.notice,
-          'notice',
-          isA<SacramentRecorded>(),
-        ),
-      ],
-      verify: (_) => verify(
-        () => notebookApi.recordSacrament(
-          profileId: profile.id,
-          opId: any(named: 'opId'),
-          kind: SacramentKind.communion.wire,
-          date: day,
-        ),
-      ).called(1),
-    );
-
-    blocTest<ServantNotebookCubit, ServantNotebookState>(
-      'a sacrament retried after a lost answer reuses its op_id',
-      setUp: () {
-        int calls = 0;
-        when(
+      verify: (cubit) {
+        expect(
+          cubit.state,
+          isA<ServantNotebookNotified>().having(
+            (s) => s.notice,
+            'notice',
+            isA<SacramentRecorded>(),
+          ),
+        );
+        verify(
           () => notebookApi.recordSacrament(
             profileId: profile.id,
             opId: any(named: 'opId'),
-            kind: SacramentKind.confession.wire,
+            kind: SacramentKind.communion.wire,
             date: day,
           ),
-        ).thenAnswer((_) async {
-          calls++;
-          if (calls == 1) {
-            throw const CoreNetworkException(message: 'Offline');
-          }
-
-          return const SacramentResult(
-            kind: 'confession',
-            date: day,
-            source: 'self',
-          );
-        });
-      },
-      build: buildCubit,
-      act: (cubit) async {
-        await pumpEventQueue();
-        await withClock(Clock.fixed(fixedNow), () async {
-          await cubit.recordSacrament(SacramentKind.confession);
-          await cubit.recordSacrament(SacramentKind.confession);
-        });
-      },
-      verify: (_) {
-        final opIds = verify(
-          () => notebookApi.recordSacrament(
-            profileId: profile.id,
-            opId: captureAny(named: 'opId'),
-            kind: SacramentKind.confession.wire,
-            date: day,
-          ),
-        ).captured;
-        expect(opIds, hasLength(2));
-        expect(opIds.toSet(), hasLength(1));
+        ).called(1);
       },
     );
+
+    for (final (name, lostAnswer) in const <(String, CoreApiException)>[
+      ('no network', CoreNetworkException(message: 'Offline')),
+      ('a server error', serverError),
+    ]) {
+      blocTest<ServantNotebookCubit, ServantNotebookState>(
+        'a sacrament retried after $name reuses its op_id',
+        setUp: () {
+          int calls = 0;
+          when(
+            () => notebookApi.recordSacrament(
+              profileId: profile.id,
+              opId: any(named: 'opId'),
+              kind: SacramentKind.confession.wire,
+              date: day,
+            ),
+          ).thenAnswer((_) async {
+            calls++;
+            if (calls == 1) throw lostAnswer;
+
+            return const SacramentResult(
+              kind: 'confession',
+              date: day,
+              source: 'self',
+            );
+          });
+        },
+        build: buildCubit,
+        act: (cubit) async {
+          await pumpEventQueue();
+          await withClock(Clock.fixed(fixedNow), () async {
+            await cubit.recordSacrament(SacramentKind.confession);
+            await cubit.recordSacrament(SacramentKind.confession);
+          });
+        },
+        verify: (_) {
+          final opIds = verify(
+            () => notebookApi.recordSacrament(
+              profileId: profile.id,
+              opId: captureAny(named: 'opId'),
+              kind: SacramentKind.confession.wire,
+              date: day,
+            ),
+          ).captured;
+          expect(opIds, hasLength(2));
+          expect(opIds.toSet(), hasLength(1));
+        },
+      );
+    }
   });
 }

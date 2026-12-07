@@ -1,16 +1,16 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantAccountContent extends StatelessWidget {
   final CoreProfile profile;
-  final ServantAccountState state;
+  final ServantAccountLoaded state;
   final Future<void> Function() onRefresh;
   final VoidCallback onGenerateClaimCode;
   final ValueChanged<InboxItem> onInboxItemTap;
   final VoidCallback onLoadMoreInbox;
-  final void Function(NotificationPref pref, bool enabled) onTogglePref;
-  final void Function(ItemReminder reminder, bool enabled) onToggleItemReminder;
+  final void Function(NotificationPref pref, bool enabled) onSetPrefEnabled;
+  final void Function(ItemReminder reminder, bool enabled)
+  onSetItemReminderEnabled;
 
   const ServantAccountContent({
     required this.profile,
@@ -19,22 +19,16 @@ class ServantAccountContent extends StatelessWidget {
     required this.onGenerateClaimCode,
     required this.onInboxItemTap,
     required this.onLoadMoreInbox,
-    required this.onTogglePref,
-    required this.onToggleItemReminder,
+    required this.onSetPrefEnabled,
+    required this.onSetItemReminderEnabled,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = TextTheme.of(context);
-    final colorScheme = ColorScheme.of(context);
-    final sectionTitleStyle = textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
-    final mutedStyle = textTheme.bodySmall?.copyWith(
-      color: colorScheme.onSurfaceVariant,
-    );
-    final inboxItems = state.inbox?.items ?? const <InboxItem>[];
+    final sectionTitleStyle = TextTheme.of(
+      context,
+    ).titleMedium?.copyWith(fontWeight: FontWeight.w700);
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -50,163 +44,31 @@ class ServantAccountContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            Row(
-              spacing: 12,
-              children: [
-                ExcludeSemantics(
-                  child: CircleAvatar(
-                    radius: 26,
-                    backgroundColor: colorScheme.primaryContainer,
-                    foregroundColor: colorScheme.onPrimaryContainer,
-                    child: Text(
-                      profile.displayName.isEmpty
-                          ? 'خ'
-                          : profile.displayName.substring(0, 1),
-                      style: textTheme.titleLarge,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        profile.displayName,
-                        style: textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text('حساب خادم في النوتة الروحية', style: mutedStyle),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            ServantAccountHeader(displayName: profile.displayName),
             ServantClaimCodeCard(
               claimCode: state.claimCode,
               isGenerating: state.isGeneratingClaimCode,
               onGenerate: onGenerateClaimCode,
             ),
             Text('مين بيتابعني', style: sectionTitleStyle),
-            Card.outlined(
-              key: ServantAccountScreenKeys.followersSection,
-              child: state.followers.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsetsDirectional.all(14),
-                      child: Text(
-                        'مفيش حد بيتابع نوتتك حالياً.',
-                        style: mutedStyle,
-                      ),
-                    )
-                  : Column(
-                      children: [
-                        for (final (i, follower)
-                            in state.followers.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ListTile(
-                            key: ServantAccountScreenKeys.followerFor(i),
-                            leading: const Icon(Symbols.visibility),
-                            isThreeLine: true,
-                            title: Text(follower.name),
-                            subtitle: Text(
-                              '${follower.roleLabel} · ${follower.permissionsLabel}\n${follower.lastViewedLabel}',
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-            ),
+            ServantFollowersCard(followers: state.followers),
             Text(
-              'الإشعارات (${state.inbox?.unreadCount ?? 0} غير مقروء)',
+              'الإشعارات (${state.inbox.unreadCount} غير مقروء)',
               style: sectionTitleStyle,
             ),
-            Card.outlined(
-              key: ServantAccountScreenKeys.inboxSection,
-              child: inboxItems.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsetsDirectional.all(14),
-                      child: Text('مفيش إشعارات دلوقتي.', style: mutedStyle),
-                    )
-                  : Column(
-                      children: [
-                        for (final (i, item) in inboxItems.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ListTile(
-                            leading: Icon(
-                              item.isRead
-                                  ? Symbols.notifications
-                                  : Symbols.notifications_active,
-                              color: item.isRead
-                                  ? colorScheme.onSurfaceVariant
-                                  : colorScheme.primary,
-                            ),
-                            title: Text(item.title),
-                            subtitle: Text(item.body),
-                            onTap: () => onInboxItemTap(item),
-                          ),
-                        ],
-                        if (state.hasMoreInbox) ...[
-                          const Divider(height: 1),
-                          TextButton(
-                            key: ServantAccountScreenKeys.loadMoreInboxButton,
-                            onPressed: state.isLoadingMoreInbox
-                                ? null
-                                : onLoadMoreInbox,
-                            child: const Text('عرض المزيد'),
-                          ),
-                        ],
-                      ],
-                    ),
+            ServantInboxCard(
+              items: state.inbox.items,
+              hasMore: state.hasMoreInbox,
+              isLoadingMore: state.isLoadingMoreInbox,
+              onItemTap: onInboxItemTap,
+              onLoadMore: onLoadMoreInbox,
             ),
-            if (state.prefs.isNotEmpty) ...[
-              Text('إعدادات التنبيهات', style: sectionTitleStyle),
-              Card.outlined(
-                key: ServantAccountScreenKeys.prefsSection,
-                child: Column(
-                  children: [
-                    for (final (i, pref) in state.prefs.indexed) ...[
-                      if (i > 0) const Divider(height: 1),
-                      SwitchListTile(
-                        key: ServantAccountScreenKeys.prefFor(pref.kind),
-                        title: Text(pref.label),
-                        subtitle: pref.time != null
-                            ? Text('الساعة ${pref.time}')
-                            : null,
-                        value: pref.enabled,
-                        onChanged: (enabled) => onTogglePref(pref, enabled),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-            if (state.itemReminders.isNotEmpty) ...[
-              Text('تذكيرات البنود', style: sectionTitleStyle),
-              Card.outlined(
-                key: ServantAccountScreenKeys.itemRemindersSection,
-                child: Column(
-                  children: [
-                    for (final (i, reminder)
-                        in state.itemReminders.indexed) ...[
-                      if (i > 0) const Divider(height: 1),
-                      SwitchListTile(
-                        key: ServantAccountScreenKeys.itemReminderFor(
-                          reminder.key,
-                        ),
-                        title: Text(NotebookItemCatalog.labelFor(reminder.key)),
-                        subtitle: switch (reminder.effectiveTime) {
-                          final time? => Text('الساعة $time'),
-                          null => null,
-                        },
-                        value: reminder.enabled,
-                        onChanged: (enabled) =>
-                            onToggleItemReminder(reminder, enabled),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+            ServantNotificationSettings(
+              prefs: state.prefs,
+              itemReminders: state.itemReminders,
+              onSetPrefEnabled: onSetPrefEnabled,
+              onSetItemReminderEnabled: onSetItemReminderEnabled,
+            ),
           ],
         ),
       ),
