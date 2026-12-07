@@ -9,44 +9,83 @@ class CoreNotificationRouter {
   /// Returns false for any other push, a Core one included.
   static bool maybeOpenFor(Notification notification) {
     final push = CorePush.tryParse(notification.additionalData);
-    if (push == null || !_opensSomething(push.code)) return false;
+    if (push == null) return false;
+
+    final featureFlags = FeatureFlagsRepository.I;
+    if (!_opensSomething(push.code, featureFlags: featureFlags)) return false;
 
     final router = CoreNotificationRouter(
       bootstrapCubit: SpiritualNotebookBootstrapCubit.I,
       appRouter: $appRouter.router,
+      featureFlags: featureFlags,
     );
     unawaited(router.open(push));
 
     return true;
   }
 
-  /// Whether a push of [code] opens something here.
-  static bool _opensSomething(CorePushCode? code) => switch (code) {
+  /// Whether a push of [code] opens something here. A follow-up push opens
+  /// «فصلي» only while follow-up is on; while it is off, the dialog shows it.
+  static bool _opensSomething(
+    CorePushCode? code, {
+    required FeatureFlagsRepository featureFlags,
+  }) => switch (code) {
     CorePushCode.medal ||
     CorePushCode.ruleChanged ||
     CorePushCode.levelUp ||
     CorePushCode.notification ||
     CorePushCode.linkRequest ||
     CorePushCode.editRequest => true,
-    CorePushCode.followUp || null => false,
+    CorePushCode.followUp => featureFlags.enableSpiritualNotebookSupervision,
+    null => false,
   };
 
   final SpiritualNotebookBootstrapCubit _bootstrapCubit;
   final KaiselRouter<AppRoute> _appRouter;
+  final FeatureFlagsRepository _featureFlags;
 
   const CoreNotificationRouter({
     required this._bootstrapCubit,
     required this._appRouter,
+    required this._featureFlags,
   });
 
   /// Opens what the push is about: the servant's own medals or rule, his
-  /// notebook, or «الطلبات».
+  /// notebook, the class it names, «الطلبات» or its follow-up.
   Future<void> open(CorePush push) async {
     if (push.profileId case final profileId?) {
       await _openOwnNotebookPush(push, profileId);
     }
-    if (push.code case CorePushCode.linkRequest || CorePushCode.editRequest) {
-      await _openRequestPush(push);
+    switch (push.code) {
+      case CorePushCode.followUp:
+        await _openFollowUpPush(push);
+
+      case CorePushCode.linkRequest || CorePushCode.editRequest:
+        await _selectCohortOf(push);
+        await _appRouter.pushOrReplaceTop(const ServantRequestsRoute());
+
+      // A push of his own notebook names no class, and opened above.
+      case CorePushCode.levelUp ||
+          CorePushCode.medal ||
+          CorePushCode.ruleChanged ||
+          CorePushCode.notification ||
+          null:
+        break;
+    }
+  }
+
+  /// A follow-up push opens «فصلي» on the class it names; while follow-up is
+  /// off (`spiritual_notebook_supervision`) it is ignored.
+  Future<void> _openFollowUpPush(CorePush push) async {
+    if (!_featureFlags.enableSpiritualNotebookSupervision) return;
+
+    await _selectCohortOf(push);
+    await _appRouter.pushOrReplaceTop(const ServantClassRoute());
+  }
+
+  Future<void> _selectCohortOf(CorePush push) async {
+    if (push.coreCohortId case final coreCohortId?) {
+      await _bootstrapCubit.loadAndSelectCohortByCoreId(coreCohortId);
     }
   }
 
@@ -80,15 +119,5 @@ class CoreNotificationRouter {
       null => null,
     };
     if (route != null) await _appRouter.push(route);
-  }
-
-  /// A push about a new join or edit request: selects the class it names,
-  /// whose invite link «الطلبات» then offers, and opens «الطلبات», which
-  /// lists it with the rest and counts them again for the bell.
-  Future<void> _openRequestPush(CorePush push) async {
-    if (push.coreCohortId case final coreCohortId?) {
-      await _bootstrapCubit.loadAndSelectCohortByCoreId(coreCohortId);
-    }
-    await _appRouter.pushOrReplaceTop(const ServantRequestsRoute());
   }
 }

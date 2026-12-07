@@ -49,6 +49,80 @@ void main() {
         expect(resolved?.danger, customScheme.error);
       },
     );
+
+    test('an unlinked member is neutral and a wilting one is in danger', () {
+      final colors = SpiritualNotebookColors.forBrightness(Brightness.light);
+      const unlinked = CohortMemberSummary(
+        personRef: 'person-1',
+        linked: false,
+        markedToday: false,
+        completeDaysLast7: 0,
+        streak: 0,
+        level: 1,
+        part: 1,
+        needsEncouragement: false,
+        treeThirstState: TreeThirstState.watered,
+      );
+      const linkedWilting = CohortMemberSummary(
+        personRef: 'person-2',
+        linked: true,
+        markedToday: false,
+        completeDaysLast7: 1,
+        streak: 0,
+        level: 1,
+        part: 1,
+        needsEncouragement: true,
+        treeThirstState: TreeThirstState.wilting,
+      );
+
+      expect(colors.statusDotColor(unlinked), colors.neutral);
+      expect(colors.statusDotColor(linkedWilting), colors.danger);
+    });
+  });
+
+  group('ServantStatCard accessibility', () {
+    testWidgets(
+      'exposes semantic label, hint, button role, and 48dp minimum touch target '
+      'when tappable',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: ServantStatCard(
+                  value: '4',
+                  label: 'محتاجين متابعة',
+                  semanticHint: 'اضغط لعرض المحتاجين متابعة',
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final size = tester.getSize(find.byType(ServantStatCard));
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(size.height, greaterThanOrEqualTo(48));
+
+        final semantics = tester.getSemantics(find.byType(ServantStatCard));
+        expect(semantics.label, contains('محتاجين متابعة: 4'));
+        expect(semantics.hint, 'اضغط لعرض المحتاجين متابعة');
+        expect(semantics, isSemantics(isButton: true));
+        expect(
+          tester.getSemantics(
+            find.descendant(
+              of: find.byType(ServantStatCard),
+              matching: find.byType(InkWell),
+            ),
+          ),
+          isSemantics(hasTapAction: true),
+        );
+
+        handle.dispose();
+      },
+    );
   });
 
   group('ServantWeekStrip accessibility', () {
