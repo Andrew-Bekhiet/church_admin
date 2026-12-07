@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -89,5 +90,59 @@ void main() {
         expect(personNotSynced, isA<CorePersonNotSyncedException>());
       },
     );
+
+    final bodylessCases = [
+      (status: 401, expected: isA<CoreUnauthenticatedException>()),
+      (status: 403, expected: isA<CoreForbiddenException>()),
+      (status: 404, expected: isA<CoreNotFoundException>()),
+      (status: 409, expected: isA<CoreConflictException>()),
+      (status: 422, expected: isA<CoreValidationException>()),
+      (status: 429, expected: isA<CoreRateLimitedException>()),
+      (status: 500, expected: isA<CoreServerException>()),
+      (status: 502, expected: isA<CoreServerException>()),
+    ];
+    for (final (:status, :expected) in bodylessCases) {
+      test('a bare $status from a gateway keeps the meaning of its status', () {
+        final exception = CoreErrorMapper.fromResponse(
+          statusCode: status,
+          data: '<html>Bad gateway</html>',
+        );
+
+        expect(exception, expected);
+      });
+    }
+
+    test('the request id falls back to the X-Request-Id header', () {
+      final exception = CoreErrorMapper.fromResponse(
+        statusCode: 500,
+        data: null,
+        headerRequestId: 'req_from_header',
+      );
+
+      expect(exception.requestId, 'req_from_header');
+    });
+
+    test('the wait falls back to the Retry-After header', () {
+      final exception = CoreErrorMapper.fromResponse(
+        statusCode: 429,
+        data: {
+          'error': {'code': 'rate_limited', 'message': 'Too many attempts'},
+        },
+        headerRetryAfter: '45',
+      );
+
+      expect((exception as CoreRateLimitedException).retryAfterSeconds, 45);
+    });
+
+    test('a request that never reached the Core is a network error', () {
+      final exception = CoreErrorMapper.fromDioException(
+        DioException.connectionError(
+          requestOptions: RequestOptions(path: '/v1/profiles'),
+          reason: 'Offline',
+        ),
+      );
+
+      expect(exception, isA<CoreNetworkException>());
+    });
   });
 }

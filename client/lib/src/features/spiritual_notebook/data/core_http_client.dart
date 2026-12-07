@@ -1,18 +1,20 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:dio/dio.dart';
 
 class CoreHttpClient {
+  static const int _notModified = 304;
+
   final Dio _dio;
   final CoreApiConfig _config;
-  final CoreSessionManager _sessionManager;
-  final String _appVersion;
+  final StreamController<CoreForbiddenException> _forbiddenController =
+      StreamController.broadcast();
 
-  const CoreHttpClient({
-    required this._dio,
-    required this._config,
-    required this._sessionManager,
-    required this._appVersion,
-  });
+  Stream<CoreForbiddenException> get forbiddenResponses =>
+      _forbiddenController.stream;
+
+  CoreHttpClient({required this._dio, required this._config});
 
   Future<Response<T>> request<T>(
     String method,
@@ -22,41 +24,24 @@ class CoreHttpClient {
     Object? data,
     Map<String, String>? extraHeaders,
   }) async {
-    final uri = _buildUri(path, queryParameters);
-    final accessToken = await _sessionManager.validAccessToken();
-
     try {
-      return await _send<T>(
-        method: method,
-        uri: uri,
-        accessToken: accessToken,
+      return await _dio.requestUri<T>(
+        _buildUri(path, queryParameters),
         data: data,
-        extraHeaders: extraHeaders,
-        allowNotModified: allowNotModified,
+        options: Options(
+          method: method,
+          contentType: data != null ? Headers.jsonContentType : null,
+          headers: extraHeaders,
+          validateStatus: (status) =>
+              status != null &&
+              ((status >= 200 && status < 300) ||
+                  (allowNotModified && status == _notModified)),
+        ),
       );
     } on DioException catch (exception) {
       final mapped = CoreErrorMapper.fromDioException(exception);
-      if (mapped is! CoreTokenExpiredException &&
-          mapped is! CoreUnauthenticatedException) {
-        throw mapped;
-      }
-
-      final refreshed = await _sessionManager.refreshAfterUnauthorized(
-        accessToken,
-      );
-
-      try {
-        return await _send<T>(
-          method: method,
-          uri: uri,
-          accessToken: refreshed.accessToken,
-          data: data,
-          extraHeaders: extraHeaders,
-          allowNotModified: allowNotModified,
-        );
-      } on DioException catch (retryException) {
-        throw CoreErrorMapper.fromDioException(retryException);
-      }
+      if (mapped is CoreForbiddenException) _forbiddenController.add(mapped);
+      throw mapped;
     }
   }
 
@@ -118,28 +103,5 @@ class CoreHttpClient {
     );
   }
 
-  Future<Response<T>> _send<T>({
-    required String method,
-    required Uri uri,
-    required String accessToken,
-    required bool allowNotModified,
-    Object? data,
-    Map<String, String>? extraHeaders,
-  }) => _dio.requestUri<T>(
-    uri,
-    data: data,
-    options: Options(
-      method: method,
-      contentType: data != null ? Headers.jsonContentType : null,
-      headers: {
-        'Authorization': 'Bearer $accessToken',
-        if (_appVersion.isNotEmpty) 'X-App-Version': _appVersion,
-        ...?extraHeaders,
-      },
-      validateStatus: (status) =>
-          status != null &&
-          ((status >= 200 && status < 300) ||
-              (allowNotModified && status == 304)),
-    ),
-  );
+  void dispose() => unawaited(_forbiddenController.close());
 }

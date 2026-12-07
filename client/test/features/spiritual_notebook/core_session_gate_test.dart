@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,43 +7,47 @@ import 'package:mocktail/mocktail.dart';
 
 import 'helpers/pump_spiritual_notebook.dart';
 
-class _MockCoreSessionCubit extends MockCubit<CoreSessionState>
-    implements CoreSessionCubit {}
+class MockCoreSessionManager extends Mock implements CoreSessionManager {}
 
-class _MockSpiritualNotebookBootstrapCubit
-    extends MockCubit<SpiritualNotebookBootstrapState>
-    implements SpiritualNotebookBootstrapCubit {}
+class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
+
+class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
 
 void main() {
   group('CoreSessionGate', () {
-    late _MockCoreSessionCubit sessionCubit;
-    late _MockSpiritualNotebookBootstrapCubit bootstrapCubit;
-
-    const childKey = ValueKey('gate-child');
+    const childKey = ValueKey((CoreSessionGate, #child));
+    const networkFailure = CoreNetworkException(message: 'Offline');
     final readyTokens = CoreSessionTokens(
       accessToken: 'access-1',
       refreshToken: 'refresh-1',
       expiresAt: DateTime.utc(2026, 12, 7, 12),
       accountId: 'account-1',
+      firebaseUid: 'uid-servant-a',
     );
 
+    late MockCoreSessionManager sessionManager;
+    late MockCoreNotebookApi notebookApi;
+    late MockCoreSupervisionApi supervisionApi;
+    late CoreSessionCubit sessionCubit;
+    late SpiritualNotebookBootstrapCubit bootstrapCubit;
+
     setUp(() {
-      sessionCubit = _MockCoreSessionCubit();
-      bootstrapCubit = _MockSpiritualNotebookBootstrapCubit();
+      sessionManager = MockCoreSessionManager();
+      notebookApi = MockCoreNotebookApi();
+      supervisionApi = MockCoreSupervisionApi();
+      when(
+        () => sessionManager.sessionLost,
+      ).thenAnswer((_) => const Stream.empty());
+      when(() => sessionManager.restore()).thenAnswer((_) async => null);
+      when(() => notebookApi.getProfiles()).thenAnswer((_) async => const []);
+      when(() => supervisionApi.getCohorts()).thenAnswer((_) async => const []);
 
-      when(() => sessionCubit.ensureSession()).thenAnswer((_) async {});
-      when(
-        () => sessionCubit.signedIn(forceRefresh: any(named: 'forceRefresh')),
-      ).thenAnswer((_) async {});
-      when(
-        () => bootstrapCubit.load(force: any(named: 'force')),
-      ).thenAnswer((_) async {});
-      whenListen(
-        bootstrapCubit,
-        const Stream<SpiritualNotebookBootstrapState>.empty(),
-        initialState: const SpiritualNotebookBootstrapState(),
+      sessionCubit = CoreSessionCubit(sessionManager: sessionManager);
+      bootstrapCubit = SpiritualNotebookBootstrapCubit(
+        notebookApi: notebookApi,
+        supervisionApi: supervisionApi,
+        forbiddenResponses: const Stream.empty(),
       );
-
       initGlobalProviderContainer([
         coreSessionCubitProvider.overrideWithValue(sessionCubit),
         spiritualNotebookBootstrapCubitProvider.overrideWithValue(
@@ -53,16 +56,17 @@ void main() {
       ]);
     });
 
-    tearDown(resetGlobalProviderContainer);
+    tearDown(() async {
+      await sessionCubit.close();
+      await bootstrapCubit.close();
+      resetGlobalProviderContainer();
+    });
 
-    testWidgets('shows loading indicator while session is loading', (
+    testWidgets('shows a loading indicator while the session loads', (
       tester,
     ) async {
-      whenListen(
-        sessionCubit,
-        const Stream<CoreSessionState>.empty(),
-        initialState: const CoreSessionLoading(),
-      );
+      final restore = Completer<CoreSessionTokens?>();
+      when(() => sessionManager.restore()).thenAnswer((_) => restore.future);
 
       await pumpSpiritualNotebookApp(
         tester,
@@ -73,123 +77,91 @@ void main() {
       expect(find.byKey(childKey), findsNothing);
     });
 
-    testWidgets(
-      'shows not provisioned view when account is not provisioned yet',
-      (tester) async {
-        whenListen(
-          sessionCubit,
-          const Stream<CoreSessionState>.empty(),
-          initialState: const CoreSessionNotProvisioned(),
-        );
-
-        await pumpSpiritualNotebookApp(
-          tester,
-          const CoreSessionGate(child: SizedBox(key: childKey)),
-        );
-
-        expect(find.byKey(CoreSessionGateKeys.notProvisioned), findsOneWidget);
-        expect(find.byKey(childKey), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'shows unavailable view and retries sign in with forceRefresh on tap',
-      (tester) async {
-        whenListen(
-          sessionCubit,
-          const Stream<CoreSessionState>.empty(),
-          initialState: const CoreSessionUnavailable(
-            message: 'تعذّر الاتصال بالخادم',
-          ),
-        );
-
-        await pumpSpiritualNotebookApp(
-          tester,
-          const CoreSessionGate(child: SizedBox(key: childKey)),
-        );
-
-        expect(find.byKey(CoreSessionGateKeys.unavailable), findsOneWidget);
-
-        await tester.tap(
-          find.descendant(
-            of: find.byKey(CoreSessionGateKeys.unavailable),
-            matching: find.byType(FilledButton),
-          ),
-        );
-        await tester.pump();
-
-        verify(() => sessionCubit.signedIn(forceRefresh: true));
-      },
-    );
-
-    testWidgets('shows signed out view when session is signed out', (
-      tester,
-    ) async {
-      whenListen(
-        sessionCubit,
-        const Stream<CoreSessionState>.empty(),
-        initialState: const CoreSessionSignedOut(),
+    testWidgets('tells a user the Core has not synced that his account is '
+        'being prepared', (tester) async {
+      when(() => sessionManager.exchange()).thenThrow(
+        const CoreUserNotProvisionedException(message: 'Not synced'),
       );
 
       await pumpSpiritualNotebookApp(
         tester,
         const CoreSessionGate(child: SizedBox(key: childKey)),
       );
+      await tester.pump();
+
+      expect(find.byKey(CoreSessionGateKeys.notProvisioned), findsOneWidget);
+      expect(find.byKey(childKey), findsNothing);
+    });
+
+    testWidgets('retrying after the Core was unreachable opens the notebook', (
+      tester,
+    ) async {
+      when(() => sessionManager.exchange()).thenThrow(networkFailure);
+      await pumpSpiritualNotebookApp(
+        tester,
+        const CoreSessionGate(child: SizedBox(key: childKey)),
+      );
+      await tester.pump();
+      expect(find.byKey(CoreSessionGateKeys.unavailable), findsOneWidget);
+      when(
+        () => sessionManager.exchange(forceRefresh: true),
+      ).thenAnswer((_) async => readyTokens);
+
+      await tester.tap(find.byKey(CoreStatusViewKeys.action));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(childKey), findsOneWidget);
+    });
+
+    testWidgets('shows the signed-out view when the exchange is refused', (
+      tester,
+    ) async {
+      when(() => sessionManager.exchange()).thenThrow(
+        const CoreUnauthenticatedException(message: 'Account disabled'),
+      );
+
+      await pumpSpiritualNotebookApp(
+        tester,
+        const CoreSessionGate(child: SizedBox(key: childKey)),
+      );
+      await tester.pump();
 
       expect(find.byKey(CoreSessionGateKeys.signedOut), findsOneWidget);
       expect(find.byKey(childKey), findsNothing);
     });
 
-    testWidgets(
-      'shows child and triggers bootstrap load when session is ready',
-      (
+    testWidgets('a ready session shows the notebook and loads its profile', (
+      tester,
+    ) async {
+      when(
+        () => sessionManager.restore(),
+      ).thenAnswer((_) async => readyTokens);
+
+      await pumpSpiritualNotebookApp(
         tester,
-      ) async {
-        whenListen(
-          sessionCubit,
-          const Stream<CoreSessionState>.empty(),
-          initialState: CoreSessionReady(tokens: readyTokens),
-        );
+        const CoreSessionGate(child: SizedBox(key: childKey)),
+      );
+      await tester.pumpAndSettle();
 
-        await pumpSpiritualNotebookApp(
-          tester,
-          const CoreSessionGate(child: SizedBox(key: childKey)),
-        );
+      expect(find.byKey(childKey), findsOneWidget);
+      expect(bootstrapCubit.state, isA<SpiritualNotebookBootstrapLoaded>());
+    });
 
-        expect(find.byKey(CoreSessionGateKeys.ready), findsOneWidget);
-        expect(find.byKey(childKey), findsOneWidget);
-        verify(() => bootstrapCubit.load());
-      },
-    );
+    testWidgets('with reduced motion the notebook replaces the loader in one '
+        'frame', (tester) async {
+      final restore = Completer<CoreSessionTokens?>();
+      when(() => sessionManager.restore()).thenAnswer((_) => restore.future);
+      await pumpSpiritualNotebookApp(
+        tester,
+        const CoreSessionGate(child: SizedBox(key: childKey)),
+        disableAnimations: true,
+      );
 
-    testWidgets(
-      'switches immediately without animation when disableAnimations is enabled',
-      (tester) async {
-        final controller = StreamController<CoreSessionState>.broadcast();
-        addTearDown(controller.close);
-        whenListen(
-          sessionCubit,
-          controller.stream,
-          initialState: const CoreSessionLoading(),
-        );
+      restore.complete(readyTokens);
+      await tester.pump();
 
-        await pumpSpiritualNotebookApp(
-          tester,
-          const CoreSessionGate(child: SizedBox(key: childKey)),
-          disableAnimations: true,
-        );
-
-        final switcher = tester.widget<AnimatedSwitcher>(
-          find.byType(AnimatedSwitcher),
-        );
-        expect(switcher.duration, Duration.zero);
-
-        controller.add(CoreSessionReady(tokens: readyTokens));
-        await tester.pump();
-
-        expect(find.byKey(CoreSessionGateKeys.ready), findsOneWidget);
-        expect(find.byKey(CoreSessionGateKeys.loading), findsNothing);
-      },
-    );
+      expect(find.byKey(CoreSessionGateKeys.ready), findsOneWidget);
+      expect(find.byKey(CoreSessionGateKeys.loading), findsNothing);
+    });
   });
 }

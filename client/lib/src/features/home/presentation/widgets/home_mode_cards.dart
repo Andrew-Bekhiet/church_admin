@@ -1,7 +1,10 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeModeCards extends StatelessWidget {
+  static const int _cardsPerRow = 2;
+
   final HomeMode selectedMode;
   final ValueChanged<HomeMode> onModeSelected;
 
@@ -16,29 +19,21 @@ class HomeModeCards extends StatelessWidget {
     return Column(
       spacing: 4,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final mode in const [
-              HomeMode.sundaySchool,
-              HomeMode.churchData,
-            ])
-              Expanded(
-                child: HomeModeCard(
-                  key: HomeModeCardsKeys.modeKeyFor(mode),
-                  mode: mode,
-                  isSelected: mode == selectedMode,
-                  onTap: () => onModeSelected(mode),
+        for (final modesOfRow in HomeMode.values.slices(_cardsPerRow))
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final mode in modesOfRow)
+                Expanded(
+                  child: HomeModeCard(
+                    key: HomeModeCardsKeys.modeKeyFor(mode),
+                    mode: mode,
+                    isSelected: mode == selectedMode,
+                    onTap: () => onModeSelected(mode),
+                  ),
                 ),
-              ),
-          ],
-        ),
-        HomeModeCard(
-          key: HomeModeCardsKeys.modeKeyFor(HomeMode.spiritualNotebook),
-          mode: HomeMode.spiritualNotebook,
-          isSelected: selectedMode == HomeMode.spiritualNotebook,
-          onTap: () => onModeSelected(HomeMode.spiritualNotebook),
-        ),
+            ],
+          ),
       ],
     );
   }

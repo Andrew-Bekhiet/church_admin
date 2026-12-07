@@ -6,21 +6,7 @@ sealed class CoreApiException implements Exception {
   final String? requestId;
   final int? statusCode;
 
-  String get userMessage => switch (this) {
-    CoreNetworkException() => 'مفيش اتصال بالإنترنت، جرّب تاني بعد شوية.',
-    CoreUnauthenticatedException() ||
-    CoreTokenExpiredException() => 'الجلسة انتهت، جرّب تسجّل دخول تاني.',
-    CoreUserNotProvisionedException() => 'حسابك لسه بيتجهز في النوتة الروحية.',
-    CoreForbiddenException() => 'ليست لديك صلاحية لتنفيذ العملية دي.',
-    CoreFeatureDisabledException() => 'الميزة دي مش مفعّلة حالياً.',
-    CoreNotFoundException() => 'العنصر المطلوب مش موجود.',
-    CorePersonNotSyncedException() => 'بيانات المخدوم لسه بتتزامن، جرّب بعدين.',
-    CoreConflictException() => 'العملية اتنفذت قبل كده أو فيها تعارض.',
-    CoreValidationException() =>
-      'البيانات المدخلة غير صحيحة، راجعها وجرّب تاني.',
-    CoreRateLimitedException() => 'وصلت للحد المسموح، جرّب تاني بعد شوية.',
-    CoreServerException() => 'حصلت مشكلة في الخادم، جرّب تاني بعد شوية.',
-  };
+  bool get isTransient => false;
 
   const CoreApiException({
     required this.code,
@@ -37,73 +23,65 @@ sealed class CoreApiException implements Exception {
 final class CoreUnauthenticatedException extends CoreApiException {
   const CoreUnauthenticatedException({
     required super.message,
-    super.code = 'unauthenticated',
     super.requestId,
     super.statusCode = 401,
-  });
+  }) : super(code: 'unauthenticated');
 }
 
 final class CoreTokenExpiredException extends CoreApiException {
   const CoreTokenExpiredException({
     required super.message,
-    super.code = 'token_expired',
     super.requestId,
     super.statusCode = 401,
-  });
+  }) : super(code: 'token_expired');
 }
 
 final class CoreUserNotProvisionedException extends CoreApiException {
   const CoreUserNotProvisionedException({
     required super.message,
-    super.code = 'user_not_provisioned',
     super.requestId,
     super.statusCode = 403,
-  });
+  }) : super(code: 'user_not_provisioned');
 }
 
 final class CoreForbiddenException extends CoreApiException {
   const CoreForbiddenException({
     required super.message,
-    super.code = 'forbidden',
     super.requestId,
     super.statusCode = 403,
-  });
+  }) : super(code: 'forbidden');
 }
 
 final class CoreFeatureDisabledException extends CoreApiException {
   const CoreFeatureDisabledException({
     required super.message,
-    super.code = 'feature_disabled',
     super.requestId,
     super.statusCode = 403,
-  });
+  }) : super(code: 'feature_disabled');
 }
 
 final class CoreNotFoundException extends CoreApiException {
   const CoreNotFoundException({
     required super.message,
-    super.code = 'not_found',
     super.requestId,
     super.statusCode = 404,
-  });
+  }) : super(code: 'not_found');
 }
 
 final class CorePersonNotSyncedException extends CoreApiException {
   const CorePersonNotSyncedException({
     required super.message,
-    super.code = 'person_not_synced',
     super.requestId,
     super.statusCode = 404,
-  });
+  }) : super(code: 'person_not_synced');
 }
 
 final class CoreConflictException extends CoreApiException {
   const CoreConflictException({
     required super.message,
-    super.code = 'conflict',
     super.requestId,
     super.statusCode = 409,
-  });
+  }) : super(code: 'conflict');
 }
 
 final class CoreValidationException extends CoreApiException {
@@ -112,25 +90,29 @@ final class CoreValidationException extends CoreApiException {
   const CoreValidationException({
     required this.fields,
     required super.message,
-    super.code = 'validation_failed',
     super.requestId,
     super.statusCode = 422,
-  });
+  }) : super(code: 'validation_failed');
 }
 
 final class CoreRateLimitedException extends CoreApiException {
   final int retryAfterSeconds;
 
+  @override
+  bool get isTransient => true;
+
   const CoreRateLimitedException({
     required this.retryAfterSeconds,
     required super.message,
-    super.code = 'rate_limited',
     super.requestId,
     super.statusCode = 429,
-  });
+  }) : super(code: 'rate_limited');
 }
 
 final class CoreServerException extends CoreApiException {
+  @override
+  bool get isTransient => true;
+
   const CoreServerException({
     required super.code,
     required super.message,
@@ -140,10 +122,12 @@ final class CoreServerException extends CoreApiException {
 }
 
 final class CoreNetworkException extends CoreApiException {
+  @override
+  bool get isTransient => true;
+
   const CoreNetworkException({
     required super.message,
-    super.code = 'network_error',
     super.requestId,
     super.statusCode,
-  });
+  }) : super(code: 'network_error');
 }

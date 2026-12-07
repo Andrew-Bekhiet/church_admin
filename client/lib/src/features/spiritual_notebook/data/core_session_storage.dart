@@ -2,38 +2,53 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class CoreSessionStorage {
-  static const String _accessTokenKey = 'spiritual_core.session.access_token';
-  static const String _refreshTokenKey = 'spiritual_core.session.refresh_token';
-  static const String _expiresAtKey = 'spiritual_core.session.expires_at';
-  static const String _accountIdKey = 'spiritual_core.session.account_id';
+  static const String _accessTokenKey =
+      'spiritualNotebook.coreSession.accessToken';
+  static const String _refreshTokenKey =
+      'spiritualNotebook.coreSession.refreshToken';
+  static const String _expiresAtKey = 'spiritualNotebook.coreSession.expiresAt';
+  static const String _accountIdKey = 'spiritualNotebook.coreSession.accountId';
+  static const String _firebaseUidKey =
+      'spiritualNotebook.coreSession.firebaseUid';
+
+  static const List<String> _keys = [
+    _accessTokenKey,
+    _refreshTokenKey,
+    _expiresAtKey,
+    _accountIdKey,
+    _firebaseUidKey,
+  ];
 
   final FlutterSecureStorage _storage;
 
   const CoreSessionStorage({required this._storage});
 
   Future<CoreSessionTokens?> read() async {
-    final values = await Future.wait([
+    final (
+      accessToken,
+      refreshToken,
+      expiresAtRaw,
+      accountId,
+      firebaseUid,
+    ) = await (
       _storage.read(key: _accessTokenKey),
       _storage.read(key: _refreshTokenKey),
       _storage.read(key: _expiresAtKey),
       _storage.read(key: _accountIdKey),
-    ]);
-
-    final accessToken = values.first;
-    final refreshToken = values[1];
-    final expiresAtRaw = values[2];
-    final accountId = values[3];
+      _storage.read(key: _firebaseUidKey),
+    ).wait;
 
     if (accessToken == null ||
         accessToken.isEmpty ||
         refreshToken == null ||
         refreshToken.isEmpty ||
-        expiresAtRaw == null ||
-        accountId == null) {
+        accountId == null ||
+        firebaseUid == null ||
+        firebaseUid.isEmpty) {
       return null;
     }
 
-    final expiresAt = DateTime.tryParse(expiresAtRaw);
+    final expiresAt = DateTime.tryParse(expiresAtRaw ?? '');
     if (expiresAt == null) return null;
 
     return CoreSessionTokens(
@@ -41,6 +56,7 @@ class CoreSessionStorage {
       refreshToken: refreshToken,
       expiresAt: expiresAt,
       accountId: accountId,
+      firebaseUid: firebaseUid,
     );
   }
 
@@ -52,12 +68,9 @@ class CoreSessionStorage {
       value: tokens.expiresAt.toUtc().toIso8601String(),
     ),
     _storage.write(key: _accountIdKey, value: tokens.accountId),
+    _storage.write(key: _firebaseUidKey, value: tokens.firebaseUid),
   ]);
 
-  Future<void> clear() => Future.wait([
-    _storage.delete(key: _accessTokenKey),
-    _storage.delete(key: _refreshTokenKey),
-    _storage.delete(key: _expiresAtKey),
-    _storage.delete(key: _accountIdKey),
-  ]);
+  Future<void> clear() =>
+      Future.wait([for (final key in _keys) _storage.delete(key: key)]);
 }

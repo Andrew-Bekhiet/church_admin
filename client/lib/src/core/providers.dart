@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -505,9 +507,17 @@ final authStorageProvider = Provider<AuthStorage>(
 
 final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
   (ref) {
-    final wiper = UserDataWiper(
-      userChangesStream: ref.watch(authRepositoryProvider).userChanges,
-    )..register(SyncKVStore.clearAllLoaded);
+    final wiper =
+        UserDataWiper(
+            userChangesStream: ref.watch(authRepositoryProvider).userChanges,
+          )
+          ..register(SyncKVStore.clearAllLoaded)
+          ..register(
+            () => unawaited(ref.read(coreSessionManagerProvider).signOut()),
+          )
+          ..register(
+            () => unawaited(ref.read(offlineMarkQueueProvider).clear()),
+          );
 
     ref.onDispose(wiper.dispose);
 
@@ -580,14 +590,11 @@ final coreSessionManagerProvider = Provider<CoreSessionManager>(
       dio: ref.watch(dioProvider),
       config: ref.watch(coreApiConfigProvider),
       storage: ref.watch(coreSessionStorageProvider),
-      fetchIdToken: ({required forceRefresh}) async {
-        final user = firebaseAuth.currentUser;
-        if (user == null) return null;
-
-        return user.getIdToken(forceRefresh);
-      },
+      fetchIdToken: ({required forceRefresh}) async =>
+          firebaseAuth.currentUser?.getIdToken(forceRefresh),
+      currentFirebaseUid: () => firebaseAuth.currentUser?.uid,
     );
-    ref.read(userDataWiperProvider).register(manager.signOut);
+    ref.onDispose(manager.dispose);
 
     return manager;
   },
@@ -596,13 +603,24 @@ final coreSessionManagerProvider = Provider<CoreSessionManager>(
 final coreHttpClientProvider = Provider<CoreHttpClient>(
   (ref) {
     final version = ref.watch(packageInfoPluginProvider).value?.version ?? '';
+    final dio = Dio();
+    ref.onDispose(dio.close);
+    dio.interceptors.addAll([
+      CoreAuthInterceptor(
+        dio: dio,
+        sessionManager: ref.watch(coreSessionManagerProvider),
+        appVersion: version.split('+').first,
+      ),
+      ref.read(loggingServiceProvider).dioInterceptor,
+    ]);
 
-    return CoreHttpClient(
-      dio: ref.watch(dioProvider),
+    final client = CoreHttpClient(
+      dio: dio,
       config: ref.watch(coreApiConfigProvider),
-      sessionManager: ref.watch(coreSessionManagerProvider),
-      appVersion: version.split('+').first,
     );
+    ref.onDispose(client.dispose);
+
+    return client;
   },
 );
 
@@ -620,19 +638,13 @@ final coreSupervisionApiProvider = Provider<CoreSupervisionApi>(
 );
 
 final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
-  (ref) {
-    final queue = OfflineMarkQueue();
-    ref.read(userDataWiperProvider).register(queue.clear);
-
-    return queue;
-  },
+  (ref) => OfflineMarkQueue(),
 );
 
 final coreSessionCubitProvider = Provider<CoreSessionCubit>(
   (ref) {
     final cubit = CoreSessionCubit(
       sessionManager: ref.watch(coreSessionManagerProvider),
-      offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
     );
     ref.read(userDataWiperProvider).register(cubit.reset);
     ref.onDispose(cubit.close);
@@ -658,6 +670,9 @@ final spiritualNotebookBootstrapCubitProvider =
         final cubit = SpiritualNotebookBootstrapCubit(
           notebookApi: ref.watch(coreNotebookApiProvider),
           supervisionApi: ref.watch(coreSupervisionApiProvider),
+          forbiddenResponses: ref
+              .watch(coreHttpClientProvider)
+              .forbiddenResponses,
         );
         ref.read(userDataWiperProvider).register(cubit.reset);
         ref.onDispose(cubit.close);

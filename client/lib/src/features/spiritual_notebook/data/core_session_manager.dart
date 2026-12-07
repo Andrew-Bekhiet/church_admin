@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
@@ -5,31 +7,48 @@ import 'package:uuid/uuid.dart';
 
 class CoreSessionManager {
   static const Duration _proactiveRefreshWindow = Duration(seconds: 60);
+  static const Duration _signOutTimeout = Duration(seconds: 10);
 
   final Dio _dio;
   final CoreApiConfig _config;
   final CoreSessionStorage _storage;
   final Future<String?> Function({required bool forceRefresh}) _fetchIdToken;
+  final String? Function() _currentFirebaseUid;
   final Uuid _uuid;
+  final StreamController<CoreApiException> _sessionLostController =
+      StreamController.broadcast();
 
   CoreSessionTokens? _cachedTokens;
-  Future<CoreSessionTokens>? _inFlightRefresh;
+  Future<CoreSessionTokens>? _inFlightRenewal;
   int _sessionEpoch = 0;
 
   CoreSessionTokens? get currentTokens => _cachedTokens;
+
+  Stream<CoreApiException> get sessionLost => _sessionLostController.stream;
 
   CoreSessionManager({
     required this._dio,
     required this._config,
     required this._storage,
     required this._fetchIdToken,
+    required this._currentFirebaseUid,
     this._uuid = const Uuid(),
   });
 
   Future<CoreSessionTokens?> restore() async {
     final epoch = _sessionEpoch;
     final stored = await _storage.read();
-    if (epoch != _sessionEpoch) return null;
+    if (epoch != _sessionEpoch || stored == null) return null;
+
+    final currentUid = _currentFirebaseUid();
+    if (currentUid == null) return null;
+    if (!stored.isIssuedTo(currentUid)) {
+      await _storage.clear();
+      unawaited(_tryEndServerSession(stored));
+
+      return null;
+    }
+
     _cachedTokens = stored;
 
     return stored;
@@ -43,46 +62,34 @@ class CoreSessionManager {
     }
 
     final epoch = _sessionEpoch;
+    final firebaseUid = _currentFirebaseUid();
     final idToken = await _fetchIdToken(forceRefresh: forceRefresh);
-    if (idToken == null || idToken.isEmpty) {
+    if (firebaseUid == null || idToken == null || idToken.isEmpty) {
       throw const CoreUnauthenticatedException(
         message: 'No signed-in Firebase user',
       );
     }
 
-    final uri = _config.baseUri.resolve('/v1/auth/exchange');
-    try {
-      final response = await _dio.postUri<Map<String, dynamic>>(
-        uri,
-        data: {
-          'id_token': idToken,
-          'client_app': _config.clientApp,
-        },
-        options: Options(contentType: Headers.jsonContentType),
-      );
+    final response = await _post<Map<String, dynamic>>(
+      '/v1/auth/exchange',
+      data: {'id_token': idToken, 'client_app': _config.clientApp},
+    );
+    final tokens = CoreSessionTokens.fromJson(
+      response.data ?? const {},
+      now: clock.now().toUtc(),
+      firebaseUid: firebaseUid,
+    );
+    await _store(tokens, epoch: epoch);
 
-      final tokens = CoreSessionTokens.fromJson(
-        response.data ?? const {},
-        now: clock.now().toUtc(),
-      );
-      if (epoch != _sessionEpoch) {
-        throw const CoreUnauthenticatedException(
-          message: 'Session signed out during exchange',
-        );
-      }
-      _cachedTokens = tokens;
-      await _storage.write(tokens);
-
-      return tokens;
-    } on DioException catch (exception) {
-      throw CoreErrorMapper.fromDioException(exception);
-    }
+    return tokens;
   }
 
   Future<String> validAccessToken() async {
-    final existing = _cachedTokens ?? await restore();
+    final existing = _cachedTokensOfCurrentUser() ?? await restore();
     if (existing == null) {
-      final fresh = await _runSingleFlight(exchange);
+      final fresh = await _runSingleFlight(
+        () => _exchangeOrReportLostSession(forceRefresh: false),
+      );
 
       return fresh.accessToken;
     }
@@ -91,18 +98,20 @@ class CoreSessionManager {
       _proactiveRefreshWindow,
       now: clock.now().toUtc(),
     )) {
-      final refreshed = await refreshAfterUnauthorized(existing.accessToken);
+      final renewed = await refreshUnlessAlreadyReplaced(existing.accessToken);
 
-      return refreshed.accessToken;
+      return renewed.accessToken;
     }
 
     return existing.accessToken;
   }
 
-  Future<CoreSessionTokens> refreshAfterUnauthorized(String failedAccessToken) {
-    final cached = _cachedTokens;
+  Future<CoreSessionTokens> refreshUnlessAlreadyReplaced(
+    String staleAccessToken,
+  ) {
+    final cached = _cachedTokensOfCurrentUser();
     if (cached != null &&
-        cached.accessToken != failedAccessToken &&
+        cached.accessToken != staleAccessToken &&
         !cached.expiresWithin(
           _proactiveRefreshWindow,
           now: clock.now().toUtc(),
@@ -117,35 +126,28 @@ class CoreSessionManager {
     _sessionEpoch++;
     final tokens = _cachedTokens ?? await _storage.read();
     _cachedTokens = null;
-    if (tokens != null && _config.isConfigured) {
-      final uri = _config.baseUri.resolve('/v1/auth/sign-out');
-      try {
-        await _dio.postUri<void>(
-          uri,
-          data: {'op_id': _uuid.v4()},
-          options: Options(
-            contentType: Headers.jsonContentType,
-            headers: {'Authorization': 'Bearer ${tokens.accessToken}'},
-          ),
-        );
-      } on DioException {
-        _cachedTokens = null;
-      }
+    await _storage.clear();
+
+    if (tokens != null) await _tryEndServerSession(tokens);
+  }
+
+  CoreSessionTokens? _cachedTokensOfCurrentUser() {
+    final cached = _cachedTokens;
+    if (cached == null || !cached.isIssuedTo(_currentFirebaseUid())) {
+      return null;
     }
 
-    await _storage.clear();
+    return cached;
   }
 
   Future<CoreSessionTokens> _runSingleFlight(
-    Future<CoreSessionTokens> Function() action,
+    Future<CoreSessionTokens> Function() renew,
   ) {
-    final pending = _inFlightRefresh;
+    final pending = _inFlightRenewal;
     if (pending != null) return pending;
 
-    final future = action().whenComplete(() {
-      _inFlightRefresh = null;
-    });
-    _inFlightRefresh = future;
+    final future = renew().whenComplete(() => _inFlightRenewal = null);
+    _inFlightRenewal = future;
 
     return future;
   }
@@ -153,50 +155,111 @@ class CoreSessionManager {
   Future<CoreSessionTokens> _refreshOrReexchange(
     CoreSessionTokens? tokens,
   ) async {
-    if (tokens == null) {
-      return exchange(forceRefresh: true);
-    }
+    if (tokens == null) return _exchangeOrReportLostSession(forceRefresh: true);
 
     final epoch = _sessionEpoch;
-    final uri = _config.baseUri.resolve('/v1/auth/refresh');
     try {
-      final response = await _dio.postUri<Map<String, dynamic>>(
-        uri,
-        data: {'refresh_token': tokens.refreshToken},
-        options: Options(contentType: Headers.jsonContentType),
-      );
-
-      final next = CoreSessionTokens.fromJson(
-        response.data ?? const {},
-        now: clock.now().toUtc(),
-      );
-      if (epoch != _sessionEpoch) {
-        throw const CoreUnauthenticatedException(
-          message: 'Session signed out during refresh',
-        );
-      }
-      _cachedTokens = next;
-      await _storage.write(next);
+      final next = await _refresh(tokens);
+      await _store(next, epoch: epoch);
 
       return next;
-    } on DioException catch (exception) {
+    } on CoreApiException catch (exception) {
       if (epoch != _sessionEpoch) {
         throw const CoreUnauthenticatedException(
           message: 'Session signed out during refresh',
         );
       }
-      final mapped = CoreErrorMapper.fromDioException(exception);
-      if (mapped is CoreNetworkException || mapped is CoreServerException) {
-        throw mapped;
-      }
+      if (exception.isTransient) rethrow;
 
-      try {
-        return await exchange(forceRefresh: true);
-      } on CoreApiException {
-        _cachedTokens = null;
-        await _storage.clear();
-        rethrow;
-      }
+      return _exchangeOrReportLostSession(forceRefresh: true);
     }
   }
+
+  Future<CoreSessionTokens> _exchangeOrReportLostSession({
+    required bool forceRefresh,
+  }) async {
+    final epoch = _sessionEpoch;
+    try {
+      return await exchange(forceRefresh: forceRefresh);
+    } on CoreApiException catch (exception) {
+      if (epoch != _sessionEpoch) rethrow;
+
+      _cachedTokens = null;
+      await _storage.clear();
+      if (!exception.isTransient) _sessionLostController.add(exception);
+      rethrow;
+    }
+  }
+
+  Future<CoreSessionTokens> _refresh(CoreSessionTokens tokens) async {
+    final response = await _post<Map<String, dynamic>>(
+      '/v1/auth/refresh',
+      data: {'refresh_token': tokens.refreshToken},
+    );
+
+    return CoreSessionTokens.fromJson(
+      response.data ?? const {},
+      now: clock.now().toUtc(),
+      firebaseUid: tokens.firebaseUid,
+    );
+  }
+
+  Future<void> _store(CoreSessionTokens tokens, {required int epoch}) async {
+    if (epoch != _sessionEpoch) {
+      throw const CoreUnauthenticatedException(
+        message: 'Session signed out while it was being renewed',
+      );
+    }
+
+    _cachedTokens = tokens;
+    await _storage.write(tokens);
+  }
+
+  Future<void> _tryEndServerSession(CoreSessionTokens tokens) async {
+    if (!_config.isConfigured) return;
+
+    try {
+      final live =
+          tokens.expiresWithin(
+            _proactiveRefreshWindow,
+            now: clock.now().toUtc(),
+          )
+          ? await _refresh(tokens)
+          : tokens;
+      await _post<void>(
+        '/v1/auth/sign-out',
+        data: {'op_id': _uuid.v4()},
+        accessToken: live.accessToken,
+        timeout: _signOutTimeout,
+      );
+    } on CoreApiException {
+      return;
+    }
+  }
+
+  Future<Response<T>> _post<T>(
+    String path, {
+    required Map<String, Object?> data,
+    String? accessToken,
+    Duration? timeout,
+  }) async {
+    try {
+      return await _dio.postUri<T>(
+        _config.baseUri.resolve(path),
+        data: data,
+        options: Options(
+          contentType: Headers.jsonContentType,
+          sendTimeout: timeout,
+          receiveTimeout: timeout,
+          headers: {
+            if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+          },
+        ),
+      );
+    } on DioException catch (exception) {
+      throw CoreErrorMapper.fromDioException(exception);
+    }
+  }
+
+  void dispose() => unawaited(_sessionLostController.close());
 }

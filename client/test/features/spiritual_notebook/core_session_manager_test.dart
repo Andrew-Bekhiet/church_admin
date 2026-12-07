@@ -3,311 +3,325 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
-class MockDio extends Mock implements Dio {}
-
-class MockCoreSessionStorage extends Mock implements CoreSessionStorage {}
+import 'helpers/fake_core_server.dart';
 
 void main() {
-  setUpAll(() {
-    registerFallbackValue(Uri.parse('https://example.test'));
-    registerFallbackValue(Options());
-    registerFallbackValue(
-      CoreSessionTokens(
-        accessToken: 'fallback-access',
-        refreshToken: 'fallback-refresh',
-        expiresAt: DateTime.utc(2026, 12, 1, 12),
-        accountId: 'fallback-account',
-      ),
-    );
-  });
-
   group('CoreSessionManager', () {
+    const initialIdToken = 'firebase-id-initial';
+    const refreshedIdToken = 'firebase-id-refreshed';
+    const servantUid = 'uid-servant-a';
+    const otherServantUid = 'uid-servant-b';
+    const exchangePath = '/v1/auth/exchange';
+    const refreshPath = '/v1/auth/refresh';
+    const signOutPath = '/v1/auth/sign-out';
+    const exchangedBody = {
+      'access_token': 'access-exchanged',
+      'refresh_token': 'refresh-exchanged',
+      'expires_in': 900,
+      'account_id': 'account-1',
+    };
+    const refreshedBody = {
+      'access_token': 'access-refreshed',
+      'refresh_token': 'refresh-rotated',
+      'expires_in': 900,
+      'account_id': 'account-1',
+    };
     final baseUri = Uri.parse('https://core.example.test');
-    final config = CoreApiConfig(baseUri: baseUri);
     final fixedNow = DateTime.utc(2026, 12, 1, 12);
+    final activeTokens = CoreSessionTokens(
+      accessToken: 'access-active',
+      refreshToken: 'refresh-active',
+      expiresAt: fixedNow.add(const Duration(minutes: 10)),
+      accountId: 'account-1',
+      firebaseUid: servantUid,
+    );
+    final expiringTokens = CoreSessionTokens(
+      accessToken: 'access-expiring',
+      refreshToken: 'refresh-expiring',
+      expiresAt: fixedNow.add(const Duration(seconds: 30)),
+      accountId: 'account-1',
+      firebaseUid: servantUid,
+    );
 
-    late MockDio dio;
-    late MockCoreSessionStorage storage;
-    late CoreSessionTokens? storedTokens;
-    late List<bool> fetchForceRefreshCalls;
+    late FakeCoreServer server;
+    late CoreSessionStorage storage;
+    late String? signedInUid;
     late CoreSessionManager manager;
 
     setUp(() {
-      dio = MockDio();
-      storage = MockCoreSessionStorage();
-      storedTokens = null;
-      fetchForceRefreshCalls = [];
-
-      when(() => storage.read()).thenAnswer((_) async => storedTokens);
-      when(() => storage.write(any())).thenAnswer((invocation) async {
-        storedTokens =
-            invocation.positionalArguments.first as CoreSessionTokens;
-      });
-      when(() => storage.clear()).thenAnswer((_) async {
-        storedTokens = null;
-      });
-
+      FlutterSecureStorage.setMockInitialValues({});
+      server = FakeCoreServer();
+      storage = const CoreSessionStorage(storage: FlutterSecureStorage());
+      signedInUid = servantUid;
       manager = CoreSessionManager(
-        dio: dio,
-        config: config,
+        dio: Dio()..httpClientAdapter = server,
+        config: CoreApiConfig(baseUri: baseUri),
         storage: storage,
-        fetchIdToken: ({required forceRefresh}) async {
-          fetchForceRefreshCalls.add(forceRefresh);
-
-          return forceRefresh ? 'firebase-id-refreshed' : 'firebase-id-initial';
-        },
+        fetchIdToken: ({required forceRefresh}) async =>
+            forceRefresh ? refreshedIdToken : initialIdToken,
+        currentFirebaseUid: () => signedInUid,
       );
     });
 
+    tearDown(() => manager.dispose());
+
     test(
-      'exchanging a Firebase ID token stores tokens and sends id_token with church-admin client_app',
+      'exchanging sends the Firebase ID token with the church-admin client app',
       () async {
-        final exchangeUri = baseUri.resolve('/v1/auth/exchange');
-        when(
-          () => dio.postUri<Map<String, dynamic>>(
-            exchangeUri,
-            data: any(named: 'data'),
-            options: any(named: 'options'),
-          ),
-        ).thenAnswer(
-          (_) async => Response<Map<String, dynamic>>(
-            requestOptions: RequestOptions(path: exchangeUri.path),
-            statusCode: 200,
-            data: const {
-              'access_token': 'access-new',
-              'refresh_token': 'refresh-new',
-              'expires_in': 900,
-              'account_id': 'account-1',
-            },
-          ),
-        );
+        server.reply(exchangePath, [const FakeCoreReply(200, exchangedBody)]);
 
-        final tokens = await withClock(
-          Clock.fixed(fixedNow),
-          () => manager.exchange(),
-        );
+        await withClock(Clock.fixed(fixedNow), manager.exchange);
 
-        final expected = CoreSessionTokens(
-          accessToken: 'access-new',
-          refreshToken: 'refresh-new',
-          expiresAt: fixedNow.add(const Duration(seconds: 900)),
-          accountId: 'account-1',
-        );
-        expect(tokens, expected);
-        expect(storedTokens, expected);
-        expect(manager.currentTokens, expected);
-        verify(
-          () => dio.postUri<Map<String, dynamic>>(
-            exchangeUri,
-            data: const {
-              'id_token': 'firebase-id-initial',
-              'client_app': CoreApiConfig.churchAdminClientApp,
-            },
-            options: any(named: 'options'),
-          ),
-        );
+        expect(server.requestsTo(exchangePath).single.data, {
+          'id_token': initialIdToken,
+          'client_app': CoreApiConfig.churchAdminClientApp,
+        });
       },
     );
 
     test(
-      'requesting a valid access token refreshes proactively when the token expires within 60 seconds',
+      'exchanged tokens are stored for the Firebase user they were issued to',
       () async {
-        storedTokens = CoreSessionTokens(
-          accessToken: 'access-expiring',
-          refreshToken: 'refresh-expiring',
-          expiresAt: fixedNow.add(const Duration(seconds: 30)),
-          accountId: 'account-1',
-        );
-        final refreshUri = baseUri.resolve('/v1/auth/refresh');
-        when(
-          () => dio.postUri<Map<String, dynamic>>(
-            refreshUri,
-            data: const {'refresh_token': 'refresh-expiring'},
-            options: any(named: 'options'),
-          ),
-        ).thenAnswer(
-          (_) async => Response<Map<String, dynamic>>(
-            requestOptions: RequestOptions(path: refreshUri.path),
-            statusCode: 200,
-            data: const {
-              'access_token': 'access-refreshed',
-              'refresh_token': 'refresh-next',
-              'expires_in': 900,
-              'account_id': 'account-1',
-            },
-          ),
-        );
+        server.reply(exchangePath, [const FakeCoreReply(200, exchangedBody)]);
+
+        await withClock(Clock.fixed(fixedNow), manager.exchange);
+
+        expect(await storage.read(), manager.currentTokens);
+        expect(manager.currentTokens?.firebaseUid, servantUid);
+      },
+    );
+
+    test(
+      'another Firebase user never restores the tokens of the previous one',
+      () async {
+        await storage.write(activeTokens);
+        signedInUid = otherServantUid;
+        server.reply(signOutPath, [const FakeCoreReply(204)]);
+
+        final restored = await manager.restore();
+
+        expect(restored, isNull);
+        expect(await storage.read(), isNull);
+      },
+    );
+
+    test('the same Firebase user restores his stored tokens', () async {
+      await storage.write(activeTokens);
+
+      final restored = await manager.restore();
+
+      expect(restored, activeTokens);
+    });
+
+    test(
+      'a token with more than a minute left is used without any request',
+      () async {
+        await storage.write(activeTokens);
 
         final accessToken = await withClock(
           Clock.fixed(fixedNow),
-          () => manager.validAccessToken(),
+          manager.validAccessToken,
         );
 
-        expect(accessToken, 'access-refreshed');
-        expect(storedTokens?.accessToken, 'access-refreshed');
-        expect(storedTokens?.refreshToken, 'refresh-next');
+        expect(accessToken, activeTokens.accessToken);
+        expect(server.requests, isEmpty);
       },
     );
 
     test(
-      'two concurrent refreshAfterUnauthorized calls share a single refresh HTTP request',
+      'a token expiring within a minute is refreshed before it is used',
       () async {
-        storedTokens = CoreSessionTokens(
-          accessToken: 'access-stale',
-          refreshToken: 'refresh-stale',
-          expiresAt: fixedNow.add(const Duration(minutes: 10)),
-          accountId: 'account-1',
+        await storage.write(expiringTokens);
+        server.reply(refreshPath, [const FakeCoreReply(200, refreshedBody)]);
+
+        final accessToken = await withClock(
+          Clock.fixed(fixedNow),
+          manager.validAccessToken,
         );
+
+        expect(accessToken, refreshedBody['access_token']);
+        expect(
+          (await storage.read())?.refreshToken,
+          refreshedBody['refresh_token'],
+        );
+      },
+    );
+
+    test(
+      'two refreshes of the same stale token send the single-use refresh token once',
+      () async {
+        await storage.write(activeTokens);
         await manager.restore();
+        final refreshReply = Completer<FakeCoreReply>();
+        server.reply(refreshPath, [refreshReply.future]);
 
-        final refreshUri = baseUri.resolve('/v1/auth/refresh');
-        final responseCompleter = Completer<Response<Map<String, dynamic>>>();
-        when(
-          () => dio.postUri<Map<String, dynamic>>(
-            refreshUri,
-            data: const {'refresh_token': 'refresh-stale'},
-            options: any(named: 'options'),
-          ),
-        ).thenAnswer((_) => responseCompleter.future);
-
-        final results = await withClock(Clock.fixed(fixedNow), () async {
-          final first = manager.refreshAfterUnauthorized('access-stale');
-          final second = manager.refreshAfterUnauthorized('access-stale');
-
-          responseCompleter.complete(
-            Response<Map<String, dynamic>>(
-              requestOptions: RequestOptions(path: refreshUri.path),
-              statusCode: 200,
-              data: const {
-                'access_token': 'access-single-flight',
-                'refresh_token': 'refresh-single-flight',
-                'expires_in': 900,
-                'account_id': 'account-1',
-              },
-            ),
+        final renewed = await withClock(Clock.fixed(fixedNow), () {
+          final first = manager.refreshUnlessAlreadyReplaced(
+            activeTokens.accessToken,
           );
+          final second = manager.refreshUnlessAlreadyReplaced(
+            activeTokens.accessToken,
+          );
+          refreshReply.complete(const FakeCoreReply(200, refreshedBody));
 
           return Future.wait([first, second]);
         });
 
-        expect(results[0].accessToken, 'access-single-flight');
-        expect(results[1].accessToken, 'access-single-flight');
-        verify(
-          () => dio.postUri<Map<String, dynamic>>(
-            refreshUri,
-            data: const {'refresh_token': 'refresh-stale'},
-            options: any(named: 'options'),
-          ),
-        ).called(1);
+        expect(renewed.map((tokens) => tokens.accessToken).toSet(), {
+          refreshedBody['access_token'],
+        });
+        expect(server.requestsTo(refreshPath), hasLength(1));
       },
     );
 
     test(
-      'refused refresh falls back to re-exchanging with forceRefresh true',
+      'a refused refresh exchanges again with a fresh Firebase ID token',
       () async {
-        storedTokens = CoreSessionTokens(
-          accessToken: 'access-stale',
-          refreshToken: 'refresh-revoked',
-          expiresAt: fixedNow.add(const Duration(minutes: 10)),
-          accountId: 'account-1',
-        );
+        await storage.write(activeTokens);
         await manager.restore();
+        server
+          ..reply(refreshPath, [FakeCoreReply.error(401, 'unauthenticated')])
+          ..reply(exchangePath, [const FakeCoreReply(200, exchangedBody)]);
 
-        final refreshUri = baseUri.resolve('/v1/auth/refresh');
-        final exchangeUri = baseUri.resolve('/v1/auth/exchange');
-        when(
-          () => dio.postUri<Map<String, dynamic>>(
-            refreshUri,
-            data: const {'refresh_token': 'refresh-revoked'},
-            options: any(named: 'options'),
-          ),
-        ).thenThrow(
-          DioException.badResponse(
-            statusCode: 401,
-            requestOptions: RequestOptions(path: refreshUri.path),
-            response: Response<Map<String, dynamic>>(
-              requestOptions: RequestOptions(path: refreshUri.path),
-              statusCode: 401,
-              data: const {
-                'error': {
-                  'code': 'unauthenticated',
-                  'message': 'Refresh token revoked',
-                },
-              },
-            ),
-          ),
-        );
-        when(
-          () => dio.postUri<Map<String, dynamic>>(
-            exchangeUri,
-            data: const {
-              'id_token': 'firebase-id-refreshed',
-              'client_app': CoreApiConfig.churchAdminClientApp,
-            },
-            options: any(named: 'options'),
-          ),
-        ).thenAnswer(
-          (_) async => Response<Map<String, dynamic>>(
-            requestOptions: RequestOptions(path: exchangeUri.path),
-            statusCode: 200,
-            data: const {
-              'access_token': 'access-reexchanged',
-              'refresh_token': 'refresh-reexchanged',
-              'expires_in': 900,
-              'account_id': 'account-1',
-            },
-          ),
-        );
-
-        final tokens = await withClock(
+        final renewed = await withClock(
           Clock.fixed(fixedNow),
-          () => manager.refreshAfterUnauthorized('access-stale'),
+          () => manager.refreshUnlessAlreadyReplaced(activeTokens.accessToken),
         );
 
-        expect(fetchForceRefreshCalls, [true]);
-        expect(tokens.accessToken, 'access-reexchanged');
-        expect(storedTokens?.accessToken, 'access-reexchanged');
+        expect(renewed.accessToken, exchangedBody['access_token']);
+        expect(
+          (server.requestsTo(exchangePath).single.data as Map)['id_token'],
+          refreshedIdToken,
+        );
       },
     );
 
     test(
-      'signing out calls sign-out endpoint and clears storage even when network fails',
+      'a refresh that cannot reach the Core keeps the tokens and does not exchange',
       () async {
-        storedTokens = CoreSessionTokens(
-          accessToken: 'access-active',
-          refreshToken: 'refresh-active',
-          expiresAt: fixedNow.add(const Duration(minutes: 10)),
-          accountId: 'account-1',
-        );
+        await storage.write(activeTokens);
         await manager.restore();
+        server.reply(refreshPath, [const FakeCoreReply.offline()]);
 
-        final signOutUri = baseUri.resolve('/v1/auth/sign-out');
-        when(
-          () => dio.postUri<void>(
-            signOutUri,
-            data: any(named: 'data'),
-            options: any(named: 'options'),
-          ),
-        ).thenThrow(
-          DioException.connectionError(
-            requestOptions: RequestOptions(path: signOutUri.path),
-            reason: 'Offline',
-          ),
+        await expectLater(
+          manager.refreshUnlessAlreadyReplaced(activeTokens.accessToken),
+          throwsA(isA<CoreNetworkException>()),
         );
 
-        await manager.signOut();
+        expect(await storage.read(), activeTokens);
+        expect(server.requestsTo(exchangePath), isEmpty);
+      },
+    );
 
-        verify(
-          () => dio.postUri<void>(
-            signOutUri,
-            data: any(named: 'data'),
-            options: any(named: 'options'),
-          ),
+    test(
+      'a refused refresh whose exchange is refused too deletes the tokens',
+      () async {
+        await storage.write(activeTokens);
+        await manager.restore();
+        server
+          ..reply(refreshPath, [FakeCoreReply.error(401, 'unauthenticated')])
+          ..reply(exchangePath, [FakeCoreReply.error(401, 'unauthenticated')]);
+
+        await expectLater(
+          manager.refreshUnlessAlreadyReplaced(activeTokens.accessToken),
+          throwsA(isA<CoreUnauthenticatedException>()),
         );
-        expect(storedTokens, isNull);
+
+        expect(await storage.read(), isNull);
+      },
+    );
+
+    test(
+      'losing the session after it was up is reported to the session state',
+      () async {
+        await storage.write(activeTokens);
+        await manager.restore();
+        server
+          ..reply(refreshPath, [FakeCoreReply.error(401, 'unauthenticated')])
+          ..reply(exchangePath, [
+            FakeCoreReply.error(403, 'user_not_provisioned'),
+          ]);
+        final lost = manager.sessionLost.first;
+
+        await expectLater(
+          manager.refreshUnlessAlreadyReplaced(activeTokens.accessToken),
+          throwsA(isA<CoreUserNotProvisionedException>()),
+        );
+
+        expect(await lost, isA<CoreUserNotProvisionedException>());
+      },
+    );
+
+    test(
+      'a refresh that answers after sign-out does not sign the user back in',
+      () async {
+        await storage.write(activeTokens);
+        await manager.restore();
+        final refreshReply = Completer<FakeCoreReply>();
+        server
+          ..reply(refreshPath, [refreshReply.future])
+          ..reply(signOutPath, [const FakeCoreReply(204)]);
+
+        final refresh = manager.refreshUnlessAlreadyReplaced(
+          activeTokens.accessToken,
+        );
+        await withClock(Clock.fixed(fixedNow), manager.signOut);
+        refreshReply.complete(const FakeCoreReply(200, refreshedBody));
+
+        await expectLater(
+          refresh,
+          throwsA(isA<CoreUnauthenticatedException>()),
+        );
+        expect(manager.currentTokens, isNull);
+        expect(await storage.read(), isNull);
+      },
+    );
+
+    test(
+      'signing out deletes the stored tokens before the Core answers',
+      () async {
+        await storage.write(activeTokens);
+        final signOutReply = Completer<FakeCoreReply>();
+        server.reply(signOutPath, [signOutReply.future]);
+
+        final signingOut = withClock(Clock.fixed(fixedNow), manager.signOut);
+        await pumpEventQueue();
+
+        expect(await storage.read(), isNull);
+        signOutReply.complete(const FakeCoreReply(204));
+        await signingOut;
+      },
+    );
+
+    test(
+      'signing out with an expired access token ends the session with a refreshed one',
+      () async {
+        await storage.write(expiringTokens);
+        server
+          ..reply(refreshPath, [const FakeCoreReply(200, refreshedBody)])
+          ..reply(signOutPath, [const FakeCoreReply(204)]);
+
+        await withClock(Clock.fixed(fixedNow), manager.signOut);
+
+        expect(
+          server.requestsTo(signOutPath).single.headers['Authorization'],
+          'Bearer ${refreshedBody['access_token']}',
+        );
+      },
+    );
+
+    test(
+      'signing out without a connection still deletes the stored tokens',
+      () async {
+        await storage.write(activeTokens);
+        server.reply(signOutPath, [const FakeCoreReply.offline()]);
+
+        await withClock(Clock.fixed(fixedNow), manager.signOut);
+
+        expect(await storage.read(), isNull);
         expect(manager.currentTokens, isNull);
       },
     );

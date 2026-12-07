@@ -1,104 +1,164 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockHomeCubit extends Mock implements HomeCubit {}
+import '../../src/features/home/support/home_cubit_fixture.dart';
+import '../../src/utils.dart';
+
+class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
+
+class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
 
 void main() {
-  const coreNotificationCases = [
-    (code: 'coreFollowUp', expectedTab: HomeTab.servantClass),
-    (code: 'coreLinkRequest', expectedTab: HomeTab.servantRequests),
-    (code: 'coreEditRequest', expectedTab: HomeTab.servantRequests),
-    (code: 'coreLevelUp', expectedTab: HomeTab.servantNotebook),
-    (code: 'coreMedal', expectedTab: HomeTab.servantNotebook),
-    (code: 'coreRuleChanged', expectedTab: HomeTab.servantNotebook),
-    (code: 'coreNotification', expectedTab: HomeTab.servantAccount),
-  ];
-
   group('CoreNotificationRouter', () {
-    late _MockHomeCubit mockHomeCubit;
+    const firstClass = CoreCohort(
+      id: 'cohort-class-1',
+      ref: 'class-1',
+      name: 'فصل أولى إعدادي',
+      kind: CoreCohortKind.classCohort,
+      deleted: false,
+    );
+    const secondClass = CoreCohort(
+      id: 'cohort-class-2',
+      ref: 'class-2',
+      name: 'فصل تانية إعدادي',
+      kind: CoreCohortKind.classCohort,
+      deleted: false,
+    );
+    const profileId = 'profile-1';
+    const inboxItemId = 'inbox-item-1';
+
+    late HomeCubit homeCubit;
+    late MockCoreNotebookApi notebookApi;
+    late MockCoreSupervisionApi supervisionApi;
+    late SpiritualNotebookBootstrapCubit bootstrapCubit;
+
+    final pushNotification = Notification(
+      id: 'notification-1',
+      title: 'Title',
+      body: 'Body',
+      sentTime: DateTime.utc(2026, 12, 1, 10),
+      senderUID: 'sender-1',
+    );
 
     setUp(() {
-      mockHomeCubit = _MockHomeCubit();
-      when(() => mockHomeCubit.isClosed).thenReturn(false);
+      notebookApi = MockCoreNotebookApi();
+      supervisionApi = MockCoreSupervisionApi();
+      when(() => notebookApi.getProfiles()).thenAnswer((_) async => const []);
       when(
-        () => mockHomeCubit.changeMode(
-          HomeMode.spiritualNotebook,
-          HomeModeSwitchEntry.drawer,
+        () => supervisionApi.getCohorts(),
+      ).thenAnswer((_) async => const [firstClass, secondClass]);
+      when(
+        () => supervisionApi.getLinkRequests(any()),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => supervisionApi.getEditRequests(any()),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => notebookApi.markInboxItemRead(
+          profileId: any(named: 'profileId'),
+          itemId: any(named: 'itemId'),
+          opId: any(named: 'opId'),
         ),
-      ).thenAnswer((_) async {});
+      ).thenAnswer((_) async => InboxItem.fromJson(const {'id': inboxItemId}));
+
+      homeCubit = HomeCubitFixture().buildCubit();
+      bootstrapCubit = SpiritualNotebookBootstrapCubit(
+        notebookApi: notebookApi,
+        supervisionApi: supervisionApi,
+        forbiddenResponses: const Stream.empty(),
+      );
       initGlobalProviderContainer([
-        homeCubitProvider.overrideWithValue(mockHomeCubit),
+        homeCubitProvider.overrideWithValue(homeCubit),
+        spiritualNotebookBootstrapCubitProvider.overrideWithValue(
+          bootstrapCubit,
+        ),
       ]);
     });
 
-    tearDown(resetGlobalProviderContainer);
+    tearDown(() async {
+      await homeCubit.close();
+      await bootstrapCubit.close();
+      defaultTearDown();
+    });
 
-    test(
-      'returns false when notification additionalData is null',
-      () {
-        final notification = Notification(
-          id: 'notif-null',
-          title: 'Title',
-          body: 'Body',
-          sentTime: DateTime.utc(2026, 12, 1, 10),
-          senderUID: 'sender-1',
-        );
-
-        final handled = CoreNotificationRouter.maybeHandle(notification);
-
-        expect(handled, isFalse);
-      },
-    );
-
-    test(
-      'returns false when notification code does not start with core',
-      () {
-        final notification = Notification(
-          id: 'notif-attendance',
-          title: 'Title',
-          body: 'Body',
-          sentTime: DateTime.utc(2026, 12, 1, 10),
-          senderUID: 'sender-1',
-          additionalData: const {'code': 'attendance'},
-        );
-
-        final handled = CoreNotificationRouter.maybeHandle(notification);
-
-        expect(handled, isFalse);
-      },
-    );
-
-    for (final (:code, :expectedTab) in coreNotificationCases) {
-      test(
-        'switches to spiritual notebook mode and selects ${expectedTab.name} '
-        'tab for $code',
-        () async {
-          final notification = Notification(
-            id: 'notif-$code',
-            title: 'Title',
-            body: 'Body',
-            sentTime: DateTime.utc(2026, 12, 1, 10),
-            senderUID: 'sender-1',
-            additionalData: {'code': code},
-          );
-          final expectedTabIndex = HomeMode.spiritualNotebook.tabs.indexOf(
-            expectedTab,
-          );
-
-          final handled = CoreNotificationRouter.maybeHandle(notification);
-          await pumpEventQueue();
-
-          expect(handled, isTrue);
-          verify(
-            () => mockHomeCubit.changeMode(
-              HomeMode.spiritualNotebook,
-              HomeModeSwitchEntry.drawer,
-            ),
-          );
-          verify(() => mockHomeCubit.selectTab(expectedTabIndex));
-        },
+    test('a push of Church Admin itself is left to the old dialog', () {
+      final handled = CoreNotificationRouter.maybeOpenNotebookTabFor(
+        pushNotification.copyWith(additionalData: const {'code': 'attendance'}),
       );
+
+      expect(handled, isFalse);
+      expect(homeCubit.state.mode, HomeMode.sundaySchool);
+    });
+
+    for (final code in CorePushCode.values) {
+      test('${code.wire} opens ${code.tab.name} in the notebook', () async {
+        CoreNotificationRouter.maybeOpenNotebookTabFor(
+          pushNotification.copyWith(additionalData: {'code': code.wire}),
+        );
+        await pumpEventQueue();
+
+        expect(homeCubit.state.mode, HomeMode.spiritualNotebook);
+        expect(homeCubit.state.currentTab, code.tab);
+      });
     }
+
+    test(
+      'a Core code this version does not know opens the notifications',
+      () async {
+        CoreNotificationRouter.maybeOpenNotebookTabFor(
+          pushNotification.copyWith(
+            additionalData: const {'code': 'coreSomethingNew'},
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(homeCubit.state.currentTab, CorePushCode.notification.tab);
+      },
+    );
+
+    test('a link request opens the requests of the class it names', () async {
+      CoreNotificationRouter.maybeOpenNotebookTabFor(
+        pushNotification.copyWith(
+          additionalData: {
+            'code': CorePushCode.linkRequest.wire,
+            'params': jsonEncode({'cohort_id': secondClass.id}),
+          },
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(homeCubit.state.currentTab, HomeTab.servantRequests);
+      expect(bootstrapCubit.state.selectedCohort, secondClass);
+    });
+
+    test(
+      'opening a push of his own notebook marks its inbox item read',
+      () async {
+        CoreNotificationRouter.maybeOpenNotebookTabFor(
+          pushNotification.copyWith(
+            additionalData: {
+              'code': CorePushCode.medal.wire,
+              'params': jsonEncode({
+                'profile_id': profileId,
+                'inbox_item_id': inboxItemId,
+              }),
+            },
+          ),
+        );
+        await pumpEventQueue();
+
+        verify(
+          () => notebookApi.markInboxItemRead(
+            profileId: profileId,
+            itemId: inboxItemId,
+            opId: any(named: 'opId'),
+          ),
+        );
+      },
+    );
   });
 }

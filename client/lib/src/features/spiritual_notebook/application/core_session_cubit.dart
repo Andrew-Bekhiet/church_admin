@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,19 +8,24 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
       globalProviderContainer.read(coreSessionCubitProvider);
 
   final CoreSessionManager _sessionManager;
-  final OfflineMarkQueue _offlineMarkQueue;
+  late final StreamSubscription<CoreApiException> _sessionLostSubscription;
+  Timer? _rateLimitWait;
+  int _generation = 0;
 
-  CoreSessionCubit({
-    required this._sessionManager,
-    required this._offlineMarkQueue,
-  }) : super(const CoreSessionInitial());
+  CoreSessionCubit({required this._sessionManager})
+    : super(const CoreSessionInitial()) {
+    _sessionLostSubscription = _sessionManager.sessionLost.listen(
+      (exception) => emit(_stateAfter(exception)),
+    );
+  }
 
   Future<void> ensureSession() async {
     if (state is CoreSessionReady || state is CoreSessionLoading) return;
 
+    final generation = _generation;
     emit(const CoreSessionLoading());
     final stored = await _sessionManager.restore();
-    if (isClosed) return;
+    if (_isStale(generation)) return;
 
     if (stored != null) {
       emit(CoreSessionReady(tokens: stored));
@@ -26,36 +33,56 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
       return;
     }
 
-    await signedIn();
+    await _exchange(forceRefresh: false);
   }
 
   Future<void> signedIn({bool forceRefresh = false}) async {
+    if (_rateLimitWait?.isActive ?? false) return;
+
+    await _exchange(forceRefresh: forceRefresh);
+  }
+
+  void reset() {
+    _generation++;
+    _rateLimitWait?.cancel();
+    if (isClosed) return;
+    emit(const CoreSessionInitial());
+  }
+
+  Future<void> _exchange({required bool forceRefresh}) async {
+    final generation = _generation;
     emit(const CoreSessionLoading());
     try {
       final tokens = await _sessionManager.exchange(forceRefresh: forceRefresh);
-      if (isClosed) return;
+      if (_isStale(generation)) return;
       emit(CoreSessionReady(tokens: tokens));
-    } on CoreUserNotProvisionedException {
-      if (isClosed) return;
-      emit(const CoreSessionNotProvisioned());
-    } on CoreUnauthenticatedException {
-      if (isClosed) return;
-      emit(const CoreSessionSignedOut());
     } on CoreApiException catch (exception) {
-      if (isClosed) return;
-      emit(CoreSessionUnavailable(message: exception.userMessage));
+      if (_isStale(generation)) return;
+      emit(_stateAfter(exception));
+      if (exception case CoreRateLimitedException(:final retryAfterSeconds)) {
+        _rateLimitWait = Timer(
+          Duration(seconds: retryAfterSeconds),
+          () => unawaited(_exchange(forceRefresh: forceRefresh)),
+        );
+      }
     }
   }
 
-  Future<void> signOut() async {
-    await _sessionManager.signOut();
-    await _offlineMarkQueue.clear();
-    if (isClosed) return;
-    emit(const CoreSessionSignedOut());
-  }
+  bool _isStale(int generation) => isClosed || generation != _generation;
 
-  Future<void> reset() async {
-    if (isClosed) return;
-    emit(const CoreSessionInitial());
+  CoreSessionState _stateAfter(CoreApiException exception) =>
+      switch (exception) {
+        CoreUserNotProvisionedException() => const CoreSessionNotProvisioned(),
+        CoreUnauthenticatedException() ||
+        CoreTokenExpiredException() => const CoreSessionSignedOut(),
+        _ => CoreSessionUnavailable(message: exception.userMessage),
+      };
+
+  @override
+  Future<void> close() {
+    _rateLimitWait?.cancel();
+    unawaited(_sessionLostSubscription.cancel());
+
+    return super.close();
   }
 }

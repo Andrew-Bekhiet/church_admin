@@ -140,7 +140,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
   }
 
   void _onNotificationTapped(Notification notification) {
-    if (CoreNotificationRouter.maybeHandle(notification)) return;
+    if (CoreNotificationRouter.maybeOpenNotebookTabFor(notification)) return;
 
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => showDialog(

@@ -10,6 +10,8 @@ export 'domain/models/core_cohort.dart';
 export 'domain/models/core_cohort_kind.dart';
 export 'domain/models/core_field_error.dart';
 export 'domain/models/core_profile.dart';
+export 'domain/models/core_push.dart';
+export 'domain/models/core_push_code.dart';
 export 'domain/models/core_servant_permission.dart';
 export 'domain/models/core_session_tokens.dart';
 export 'domain/models/core_user_role.dart';

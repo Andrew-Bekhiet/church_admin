@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,6 +73,7 @@ class CoreStatusView extends StatelessWidget {
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: 8),
                 child: FilledButton(
+                  key: CoreStatusViewKeys.action,
                   onPressed: onAction,
                   child: Text(label),
                 ),
@@ -81,4 +83,8 @@ class CoreStatusView extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class CoreStatusViewKeys extends WidgetKeys {
+  static const Key action = ValueKey((CoreStatusViewKeys, #action));
 }

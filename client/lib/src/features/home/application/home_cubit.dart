@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:ui' show AppLifecycleState;
 
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -44,6 +47,7 @@ class HomeCubit extends Cubit<HomeState> {
   );
   late final StreamSubscription<User?> _userSubscription;
   StreamSubscription<int?>? _currentTabTotalSubscription;
+  Set<HomeTab> _hiddenTabs = const {};
 
   HomeCubit({
     required this._homeDailyDataRepository,
@@ -81,27 +85,49 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> changeMode(HomeMode mode, HomeModeSwitchEntry entry) {
-    final sameEntityIndex = mode.tabs.indexWhere(
+    final sameEntityIndex = _visibleTabsOf(mode).indexWhere(
       (tab) => tab.entity == state.currentTab.entity,
     );
 
     return _enterMode(
       mode,
       sameEntityIndex == -1 ? 1 : sameEntityIndex,
-      entry,
+      entry: entry,
     );
   }
 
   Future<void> openFirstTabOf(HomeMode mode) =>
-      _enterMode(mode, 1, HomeModeSwitchEntry.summaryCard);
+      _enterMode(mode, 1, entry: HomeModeSwitchEntry.summaryCard);
+
+  Future<void> openTabFromNotification(HomeMode mode, HomeTab tab) =>
+      _enterMode(mode, max(0, _visibleTabsOf(mode).indexOf(tab)));
+
+  void hideUnavailableTabs(Set<HomeTab> unavailableTabs) {
+    if (setEquals(unavailableTabs, _hiddenTabs)) return;
+
+    final currentTab = state.currentTab;
+    _hiddenTabs = unavailableTabs;
+    final tabs = _visibleTabsOf(state.mode);
+    final currentIndex = tabs.indexOf(currentTab);
+    emit(
+      state.copyWith(
+        tabs: tabs,
+        currentTabIndex: currentIndex == -1 ? 0 : currentIndex,
+      ),
+    );
+    _followCurrentTabTotal();
+  }
+
+  List<HomeTab> _visibleTabsOf(HomeMode mode) =>
+      mode.tabs.whereNot(_hiddenTabs.contains).toList();
 
   Future<void> _enterMode(
     HomeMode mode,
-    int tabIndex,
-    HomeModeSwitchEntry entry,
-  ) async {
+    int tabIndex, {
+    HomeModeSwitchEntry? entry,
+  }) async {
     final modeChanges = state.mode != mode;
-    if (modeChanges) {
+    if (modeChanges && entry != null) {
       _analyticsService.track(
         HomeModeSwitch(from: state.mode, to: mode, entry: entry),
       );
@@ -110,11 +136,12 @@ class HomeCubit extends Cubit<HomeState> {
 
     if (isClosed) return;
 
+    final tabs = _visibleTabsOf(mode);
     emit(
       state.copyWith(
         mode: mode,
-        tabs: mode.tabs,
-        currentTabIndex: tabIndex,
+        tabs: tabs,
+        currentTabIndex: tabIndex.clamp(0, tabs.length - 1),
         currentTabTotal: () => null,
       ),
     );
@@ -201,6 +228,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void _onUserChanged(User? user) {
+    if (user == null) hideUnavailableTabs(const {});
     emit(
       state.copyWith(
         canManageUsers: user?.canManageSomeUsers ?? false,

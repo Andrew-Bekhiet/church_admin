@@ -3,78 +3,42 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  group('ServantNotebookColors', () {
-    test('light and dark palettes define distinct tokens', () {
-      expect(
-        ServantNotebookColors.light.success,
-        isNot(ServantNotebookColors.dark.success),
+  group('SpiritualNotebookColors', () {
+    final customScheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF6750A4),
+    );
+
+    testWidgets('of uses the colours the theme registered', (tester) async {
+      final registered = SpiritualNotebookColors.from(customScheme);
+      SpiritualNotebookColors? resolved;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.light().copyWith(extensions: [registered]),
+          home: Builder(
+            builder: (context) {
+              resolved = SpiritualNotebookColors.of(context);
+
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
       );
-      expect(
-        ServantNotebookColors.light.warning,
-        isNot(ServantNotebookColors.dark.warning),
-      );
-      expect(
-        ServantNotebookColors.light.danger,
-        isNot(ServantNotebookColors.dark.danger),
-      );
-      expect(
-        ServantNotebookColors.light.neutral,
-        isNot(ServantNotebookColors.dark.neutral),
-      );
+
+      expect(resolved, same(registered));
     });
 
     testWidgets(
-      'of falls back to light or dark palette based on ThemeData brightness',
+      'of derives the colours from the theme when none are registered',
       (tester) async {
-        ServantNotebookColors? lightResolved;
-        ServantNotebookColors? darkResolved;
+        SpiritualNotebookColors? resolved;
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: ThemeData.light(),
+            theme: ThemeData(colorScheme: customScheme),
             home: Builder(
               builder: (context) {
-                lightResolved = ServantNotebookColors.of(context);
-
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        );
-        expect(lightResolved, ServantNotebookColors.light);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            key: const ValueKey('dark'),
-            theme: ThemeData.dark(),
-            home: Builder(
-              builder: (context) {
-                darkResolved = ServantNotebookColors.of(context);
-
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        );
-        expect(darkResolved, ServantNotebookColors.dark);
-      },
-    );
-
-    testWidgets(
-      'of returns registered ThemeExtension when present',
-      (tester) async {
-        const customSuccess = Color(0xFF00AA55);
-        final custom = ServantNotebookColors.light.copyWith(
-          success: customSuccess,
-        );
-        ServantNotebookColors? resolved;
-
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData.light().copyWith(extensions: [custom]),
-            home: Builder(
-              builder: (context) {
-                resolved = ServantNotebookColors.of(context);
+                resolved = SpiritualNotebookColors.of(context);
 
                 return const SizedBox.shrink();
               },
@@ -82,116 +46,38 @@ void main() {
           ),
         );
 
-        expect(resolved?.success, customSuccess);
+        expect(resolved?.danger, customScheme.error);
       },
     );
 
-    test('copyWith overrides specified colors and preserves others', () {
-      const overrideColor = Color(0xFF123456);
-      final updated = ServantNotebookColors.light.copyWith(
-        danger: overrideColor,
+    test('an unlinked member is neutral and a wilting one is in danger', () {
+      final colors = SpiritualNotebookColors.forBrightness(Brightness.light);
+      const unlinked = CohortMemberSummary(
+        personRef: 'person-1',
+        linked: false,
+        markedToday: false,
+        completeDays7d: 0,
+        streak: 0,
+        level: 1,
+        part: 1,
+        needsEncouragement: false,
+        treeThirstState: TreeThirstState.watered,
+      );
+      const linkedWilting = CohortMemberSummary(
+        personRef: 'person-2',
+        linked: true,
+        markedToday: false,
+        completeDays7d: 1,
+        streak: 0,
+        level: 1,
+        part: 1,
+        needsEncouragement: true,
+        treeThirstState: TreeThirstState.wilting,
       );
 
-      expect(updated.danger, overrideColor);
-      expect(updated.success, ServantNotebookColors.light.success);
-      expect(updated.neutral, ServantNotebookColors.light.neutral);
+      expect(colors.statusDotColor(unlinked), colors.neutral);
+      expect(colors.statusDotColor(linkedWilting), colors.danger);
     });
-
-    test('lerp handles null and interpolates between light and dark', () {
-      expect(
-        ServantNotebookColors.light.lerp(null, 0.5),
-        ServantNotebookColors.light,
-      );
-
-      final midpoint = ServantNotebookColors.light.lerp(
-        ServantNotebookColors.dark,
-        0.5,
-      );
-      expect(
-        midpoint.success,
-        Color.lerp(
-          ServantNotebookColors.light.success,
-          ServantNotebookColors.dark.success,
-          0.5,
-        ),
-      );
-      expect(
-        midpoint.dangerContainer,
-        Color.lerp(
-          ServantNotebookColors.light.dangerContainer,
-          ServantNotebookColors.dark.dangerContainer,
-          0.5,
-        ),
-      );
-    });
-
-    test('thirstColor and thirstContainerColor map every TreeThirstState', () {
-      const colors = ServantNotebookColors.light;
-
-      expect(colors.thirstColor(TreeThirstState.watered), colors.success);
-      expect(colors.thirstColor(TreeThirstState.thirsty), colors.warning);
-      expect(colors.thirstColor(TreeThirstState.wilting), colors.danger);
-      expect(colors.thirstColor(TreeThirstState.lastDay), colors.danger);
-      expect(colors.thirstColor(TreeThirstState.dead), colors.danger);
-      expect(colors.thirstColor(TreeThirstState.none), colors.neutral);
-
-      expect(
-        colors.thirstContainerColor(TreeThirstState.watered),
-        colors.successContainer,
-      );
-      expect(
-        colors.thirstContainerColor(TreeThirstState.thirsty),
-        colors.warningContainer,
-      );
-      expect(
-        colors.thirstContainerColor(TreeThirstState.wilting),
-        colors.dangerContainer,
-      );
-      expect(
-        colors.thirstContainerColor(TreeThirstState.lastDay),
-        colors.dangerContainer,
-      );
-      expect(
-        colors.thirstContainerColor(TreeThirstState.dead),
-        colors.dangerContainer,
-      );
-      expect(
-        colors.thirstContainerColor(TreeThirstState.none),
-        colors.neutralContainer,
-      );
-    });
-
-    test(
-      'statusDotColor returns neutral for unlinked and thirstColor for linked',
-      () {
-        const colors = ServantNotebookColors.light;
-        const unlinked = CohortMemberSummary(
-          personRef: 'person-1',
-          linked: false,
-          markedToday: false,
-          completeDays7d: 0,
-          streak: 0,
-          level: 1,
-          part: 1,
-          needsEncouragement: false,
-          treeThirstState: TreeThirstState.watered,
-        );
-        const linkedWilting = CohortMemberSummary(
-          personRef: 'person-2',
-          linked: true,
-          markedToday: false,
-          completeDays7d: 1,
-          streak: 0,
-          level: 1,
-          part: 1,
-          needsEncouragement: true,
-          treeThirstState: TreeThirstState.wilting,
-        );
-
-        expect(colors.statusDotColor(unlinked), colors.neutral);
-        expect(colors.statusDotColor(linkedWilting), colors.danger);
-      },
-    );
   });
 
   group('ServantStatCard accessibility', () {

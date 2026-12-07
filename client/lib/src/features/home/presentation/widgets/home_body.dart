@@ -43,7 +43,7 @@ class _HomeBodyState extends State<HomeBody> {
               final tab = tabs[i];
               final pageKey = PageStorageKey('Home => ${tab.entity} Page');
 
-              if (tab.isSpiritualNotebookTab) {
+              if (tab.requiresCoreSession) {
                 return SafeArea(
                   left: false,
                   right: false,
