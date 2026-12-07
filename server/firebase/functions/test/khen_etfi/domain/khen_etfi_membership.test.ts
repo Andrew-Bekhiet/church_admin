@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  idsWhoseClassMembershipToResend,
+  cohortIdOfRef,
   currentMembershipPayload,
+  idsWhoseClassMembershipToResend,
+  membershipOfRef,
 } from "../../../src/khen_etfi/domain/khen_etfi_membership";
 import { instant } from "../../support/instant";
 
@@ -63,5 +65,31 @@ describe("idsWhoseClassMembershipToResend", () => {
       }),
       ["deleted-by-this-event"],
     );
+  });
+});
+
+describe("cohortIdOfRef and membershipOfRef", () => {
+  it("reads the cohort back from each kind of cohort ref", () => {
+    assert.deepEqual(
+      ["svc", "grp", "cls"].map((prefix) => cohortIdOfRef(`${prefix}:${SERVICE_ID}`)),
+      [
+        { kind: "service", id: SERVICE_ID },
+        { kind: "group", id: SERVICE_ID },
+        { kind: "class", id: SERVICE_ID },
+      ],
+    );
+  });
+
+  it("reads the cohort and the person back from a membership ref", () => {
+    assert.deepEqual(membershipOfRef(`m:cls:${SERVICE_ID}:${PERSON_ID}`), {
+      cohort: { kind: "class", id: SERVICE_ID },
+      personId: PERSON_ID,
+    });
+  });
+
+  it("reads nothing from a ref of another kind", () => {
+    assert.equal(cohortIdOfRef(PERSON_ID), null);
+    assert.equal(membershipOfRef(`s:${SERVICE_ID}`), null);
+    assert.equal(membershipOfRef(`m:area:${SERVICE_ID}:${PERSON_ID}`), null);
   });
 });

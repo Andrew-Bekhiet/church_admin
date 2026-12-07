@@ -1,4 +1,3 @@
-import { DateTime } from "luxon";
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import {
   loadKhenEtfiClass,
@@ -23,12 +22,14 @@ import {
   groupCohortRef,
   serviceCohortRef,
 } from "../domain/khen_etfi_ref";
-import { recordAndSendCurrentRecordToKhenEtfi } from "./record_and_send_current_record_to_khen_etfi";
+import {
+  KhenEtfiSendOutcome,
+  KhenEtfiSendRequest,
+  recordAndSendCurrentRecordToKhenEtfi,
+} from "./record_and_send_current_record_to_khen_etfi";
 
-export interface CohortSyncRequest {
+export interface CohortSyncRequest extends KhenEtfiSendRequest {
   id: string;
-  eventTime: DateTime;
-  core: KhenEtfiCoreClient;
   rowIfGone?: unknown;
 }
 
@@ -43,13 +44,14 @@ function cohortSyncFor({
   ) => Promise<KhenEtfiCohortPayload | null>;
 }) {
   return async (
-    { id, eventTime, core, rowIfGone }: CohortSyncRequest,
-  ): Promise<void> => {
-    await recordAndSendCurrentRecordToKhenEtfi({
+    { id, eventTime, core, skipUnchanged, rowIfGone }: CohortSyncRequest,
+  ): Promise<KhenEtfiSendOutcome> => {
+    return recordAndSendCurrentRecordToKhenEtfi({
       kind: "cohort",
       ref: refOf(id),
       eventTime,
       core,
+      skipUnchanged,
       currentPayload: () => currentPayloadOf(id, rowIfGone),
     });
   };
@@ -86,7 +88,7 @@ export const syncClassToKhenEtfi = cohortSyncFor({
 });
 
 function eventHandlerFor(
-  syncCohort: (request: CohortSyncRequest) => Promise<void>,
+  syncCohort: (request: CohortSyncRequest) => Promise<KhenEtfiSendOutcome>,
 ) {
   return async (
     event: HasuraTableEvent,

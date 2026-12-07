@@ -29,3 +29,7 @@ export function updatedAtToRecord(
     updatedAt: eventTime > justAfterStored ? eventTime : justAfterStored,
   };
 }
+
+export function khenEtfiUpdatedAtText(updatedAt: DateTime): string {
+  return updatedAt.toUTC().toISO() as string;
+}

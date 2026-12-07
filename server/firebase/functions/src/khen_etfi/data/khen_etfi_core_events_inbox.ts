@@ -118,6 +118,24 @@ export async function recordCoreEventWithChangesUnlessRecorded(
   return "recorded";
 }
 
+export async function deleteCoreEventsReceivedBefore(receivedBefore: DateTime): Promise<number> {
+  const data = dataOrThrow(
+    await makeGraphqlRequest({
+      query: `
+        mutation deleteKhenEtfiCoreEventsReceivedBefore($receivedBefore: timestamptz!) {
+          deleteIntegrationKhenEtfiCoreEvents(where: { receivedAt: { _lt: $receivedBefore } }) {
+            affectedRows
+          }
+        }
+      `,
+      variables: { receivedBefore: receivedBefore.toUTC().toISO() },
+      operationName: "deleteKhenEtfiCoreEventsReceivedBefore",
+    }),
+  );
+
+  return data["deleteIntegrationKhenEtfiCoreEvents"].affectedRows;
+}
+
 function isInboxPrimaryKeyViolation(error: HasuraError): boolean {
   return error.extensions?.code === "constraint-violation" &&
     (error.message ?? "").includes(`"${INBOX_PRIMARY_KEY_CONSTRAINT}"`);

@@ -327,10 +327,12 @@ describe("syncToKhenEtfi for users", () => {
     ]);
   });
 
-  it("answers 200 and sends nothing for an auth_id that cannot be a ref", async () => {
+  it("answers 200 and sends nothing for an auth_id that cannot be a ref", async (t) => {
     mock.method(console, "error", () => undefined);
     const { uid } = await seedUserAccount({ approved: true, authId: `not a ref ${randomUUID()}` });
-    await linkPersonToUser(await seedPersonInFamily(), uid);
+    const personId = await seedPersonInFamily();
+    await linkPersonToUser(personId, uid);
+    t.after(() => linkPersonToUser(personId, null));
 
     const status = await post({
       qualifiedTable: "auth.users_data",

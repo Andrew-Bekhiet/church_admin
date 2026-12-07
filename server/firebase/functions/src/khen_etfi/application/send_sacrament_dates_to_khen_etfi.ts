@@ -1,4 +1,4 @@
-import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { KhenEtfiCoreClient, KhenEtfiPutOutcome } from "../core/khen_etfi_core_client";
 import { khenEtfiBotUid } from "../data/khen_etfi_bot";
 import { HasuraTableEvent } from "../domain/hasura_table_event";
 import { personRef } from "../domain/khen_etfi_ref";
@@ -17,10 +17,14 @@ export async function sendSacramentDatesToKhenEtfi({
   personId: string;
   sacraments: KhenEtfiSacramentDate[];
   core: KhenEtfiCoreClient;
-}): Promise<void> {
+}): Promise<KhenEtfiPutOutcome[]> {
+  const outcomes: KhenEtfiPutOutcome[] = [];
+
   for (const batch of sacramentDatesInCallSizedBatches(sacraments)) {
-    await core.putSacraments(personRef(personId), batch);
+    outcomes.push(await core.putSacraments(personRef(personId), batch));
   }
+
+  return outcomes;
 }
 
 function sendNewDateOfEventUnlessFromKhenEtfiAs(kind: KhenEtfiSacramentKind) {

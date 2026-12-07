@@ -224,3 +224,19 @@ export async function recordSacramentDay(
 
   return rowId;
 }
+
+export async function clearKhenEtfiSyncState(): Promise<void> {
+  await runSql("delete from integration.khen_etfi_sync_state;");
+}
+
+export async function revokeChurchWideGrantsOfEveryUser(): Promise<void> {
+  await runSql(
+    "delete from auth.users_permissions where permission in ('readAllData', 'writeAllData', 'manageAllUsers');",
+  );
+}
+
+export async function khenEtfiSyncStateRowCount(): Promise<number> {
+  const [[count]] = await runSql("select count(*) from integration.khen_etfi_sync_state;");
+
+  return Number(count);
+}

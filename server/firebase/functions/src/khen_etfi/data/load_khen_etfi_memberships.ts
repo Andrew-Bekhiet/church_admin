@@ -1,7 +1,7 @@
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
 import { KhenEtfiCohortId } from "../domain/khen_etfi_membership";
 
-const LIVE_CLASS_MEMBERSHIP_FILTER = `
+export const LIVE_CLASS_MEMBERSHIP_FILTER = `
   person: { deletedAt: { _isNull: true } }
   class: { deletedAt: { _isNull: true } }
 `;

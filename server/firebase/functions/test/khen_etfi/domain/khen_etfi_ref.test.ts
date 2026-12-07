@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   assertValidKhenEtfiRef,
+  churchWideAssignmentOfRef,
+  churchWideServantAssignmentRef,
   classCohortRef,
   groupCohortRef,
   isValidKhenEtfiRef,
   membershipRef,
+  permissionIdOfServantAssignmentRef,
   personRef,
+  priestAssignmentRef,
   servantAssignmentRef,
   serviceCohortRef,
   userRef,
@@ -45,6 +49,21 @@ describe("Khen Etfi refs", () => {
     assert.equal(servantAssignmentRef(PERSON_ID), `s:${PERSON_ID}`);
   });
 
+  it("reads the user and the cohort back from a church-wide assignment's ref", () => {
+    assert.deepEqual(
+      [
+        churchWideAssignmentOfRef(priestAssignmentRef(PERSON_ID)),
+        churchWideAssignmentOfRef(churchWideServantAssignmentRef(PERSON_ID, groupCohortRef(PERSON_ID))),
+        churchWideAssignmentOfRef(servantAssignmentRef(PERSON_ID)),
+      ],
+      [
+        { uid: PERSON_ID, cohortRef: null },
+        { uid: PERSON_ID, cohortRef: `grp:${PERSON_ID}` },
+        null,
+      ],
+    );
+  });
+
   it("tells a valid ref from an invalid one without throwing", () => {
     assert.deepEqual(
       [isValidKhenEtfiRef("k2Jd9sQx0aT1"), isValidKhenEtfiRef("has space")],
@@ -64,4 +83,14 @@ describe("Khen Etfi refs", () => {
       assert.throws(() => assertValidKhenEtfiRef(invalidRef), RangeError);
     });
   }
+});
+
+describe("permissionIdOfServantAssignmentRef", () => {
+  it("reads the permission id back from a servant assignment ref", () => {
+    assert.equal(permissionIdOfServantAssignmentRef(servantAssignmentRef("p-1")), "p-1");
+  });
+
+  it("reads nothing from a membership ref", () => {
+    assert.equal(permissionIdOfServantAssignmentRef(membershipRef("svc:1", "p-1")), null);
+  });
 });

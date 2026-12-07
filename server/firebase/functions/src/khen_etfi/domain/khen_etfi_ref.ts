@@ -60,3 +60,23 @@ export function churchWideServantAssignmentRefPrefixOf(uid: string): string {
 export function churchWideServantAssignmentRef(uid: string, cohortRef: string): string {
   return assertValidKhenEtfiRef(`${churchWideServantAssignmentRefPrefixOf(uid)}${cohortRef}`);
 }
+
+export function permissionIdOfServantAssignmentRef(ref: string): string | null {
+  return ref.startsWith(SERVANT_ASSIGNMENT_REF_PREFIX)
+    ? ref.slice(SERVANT_ASSIGNMENT_REF_PREFIX.length)
+    : null;
+}
+
+export function churchWideAssignmentOfRef(
+  ref: string,
+): { uid: string; cohortRef: string | null } | null {
+  if (ref.startsWith(PRIEST_ASSIGNMENT_REF_PREFIX)) {
+    return { uid: ref.slice(PRIEST_ASSIGNMENT_REF_PREFIX.length), cohortRef: null };
+  }
+
+  const [, uid, cohortRef] = ref.startsWith(CHURCH_WIDE_SERVANT_ASSIGNMENT_REF_PREFIX)
+    ? /^([^:]+):(.+)$/.exec(ref.slice(CHURCH_WIDE_SERVANT_ASSIGNMENT_REF_PREFIX.length)) ?? []
+    : [];
+
+  return uid === undefined ? null : { uid, cohortRef };
+}
