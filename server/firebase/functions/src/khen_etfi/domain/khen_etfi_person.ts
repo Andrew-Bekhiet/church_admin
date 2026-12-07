@@ -76,19 +76,6 @@ export function khenEtfiPersonOf(
   };
 }
 
-export function familyAdminContactIdsOfNeitherFatherNorMother(
-  person: KhenEtfiPersonRecord,
-): string[] {
-  if (person.isFamilyAdmin) return [];
-
-  return person.familyAdminContacts
-    .filter((contact) =>
-      contact.personTypeName !== FATHER_PERSON_TYPE_NAME &&
-      contact.personTypeName !== MOTHER_PERSON_TYPE_NAME
-    )
-    .map((contact) => contact.id);
-}
-
 function parentPhonesOf(
   person: KhenEtfiPersonRecord,
 ): { father: string[]; mother: string[] } {
