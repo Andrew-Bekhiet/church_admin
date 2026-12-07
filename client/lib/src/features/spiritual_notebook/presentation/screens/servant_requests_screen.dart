@@ -16,20 +16,19 @@ class ServantRequestsScreen extends StatefulWidget {
 }
 
 class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
-  late final ServantRequestsCubit _cubit = ServantRequestsCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    personResolver: globalProviderContainer.read(
-      personDirectoryResolverProvider,
-    ),
-  );
+  late final ServantRequestsCubit _cubit = ServantRequestsCubit();
 
-  String? _loadedCohortId;
   bool _isSheetOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _loadCohortIfShown();
+    _cubit.followCohorts(
+      context.read<SpiritualNotebookBootstrapCubit>().selectedCohortWhileShown(
+        context.read<HomeCubit>(),
+        HomeTab.servantRequests,
+      ),
+    );
   }
 
   @override
@@ -38,19 +37,6 @@ class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
       value: _cubit,
       child: MultiBlocListener(
         listeners: [
-          BlocListener<HomeCubit, HomeState>(
-            listenWhen: (previous, current) =>
-                previous.currentTab != current.currentTab,
-            listener: (context, _) => _loadCohortIfShown(),
-          ),
-          BlocListener<
-            SpiritualNotebookBootstrapCubit,
-            SpiritualNotebookBootstrapState
-          >(
-            listenWhen: (previous, current) =>
-                previous.selectedCohort != current.selectedCohort,
-            listener: (context, _) => _loadCohortIfShown(),
-          ),
           BlocListener<ServantRequestsCubit, ServantRequestsState>(
             listener: _reportOutcome,
           ),
@@ -95,25 +81,6 @@ class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
             ),
       ),
     );
-  }
-
-  /// Loads the selected cohort's requests once this tab is the one shown,
-  /// and again when another cohort is picked.
-  void _loadCohortIfShown() {
-    final cohort = context
-        .read<SpiritualNotebookBootstrapCubit>()
-        .state
-        .selectedCohort;
-    final isShown =
-        context.read<HomeCubit>().state.currentTab == HomeTab.servantRequests;
-    if (cohort == null ||
-        cohort.isServantsCohort ||
-        !isShown ||
-        _loadedCohortId == cohort.id) {
-      return;
-    }
-    _loadedCohortId = cohort.id;
-    unawaited(_cubit.loadCohort(cohort.id));
   }
 
   /// Keeps the pending-requests badge, says what an action did, opens a new

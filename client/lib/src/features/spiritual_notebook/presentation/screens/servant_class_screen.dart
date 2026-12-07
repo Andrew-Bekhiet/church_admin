@@ -23,14 +23,7 @@ class ServantClassScreen extends StatefulWidget {
 }
 
 class _ServantClassScreenState extends State<ServantClassScreen> {
-  late final ServantCohortCubit _cubit = ServantCohortCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    personResolver: globalProviderContainer.read(
-      personDirectoryResolverProvider,
-    ),
-  );
-
-  String? _loadedCohortId;
+  late final ServantCohortCubit _cubit = ServantCohortCubit();
 
   /// Cohorts whose points board answered 403 `feature_disabled`: their
   /// board card is hidden (church-admin.md §A15).
@@ -40,7 +33,12 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
   @override
   void initState() {
     super.initState();
-    _loadCohortIfShown();
+    _cubit.followCohorts(
+      context.read<SpiritualNotebookBootstrapCubit>().selectedCohortWhileShown(
+        context.read<HomeCubit>(),
+        HomeTab.servantClass,
+      ),
+    );
   }
 
   @override
@@ -49,19 +47,6 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
       value: _cubit,
       child: MultiBlocListener(
         listeners: [
-          BlocListener<HomeCubit, HomeState>(
-            listenWhen: (previous, current) =>
-                previous.currentTab != current.currentTab,
-            listener: (context, _) => _loadCohortIfShown(),
-          ),
-          BlocListener<
-            SpiritualNotebookBootstrapCubit,
-            SpiritualNotebookBootstrapState
-          >(
-            listenWhen: (previous, current) =>
-                previous.selectedCohort != current.selectedCohort,
-            listener: (context, _) => _loadCohortIfShown(),
-          ),
           BlocListener<ServantCohortCubit, ServantCohortState>(
             listener: _reportOutcome,
           ),
@@ -121,20 +106,6 @@ class _ServantClassScreenState extends State<ServantClassScreen> {
             ),
       ),
     );
-  }
-
-  /// Loads the selected cohort once this tab is the one shown, and again
-  /// when another cohort is picked.
-  void _loadCohortIfShown() {
-    final cohort = context
-        .read<SpiritualNotebookBootstrapCubit>()
-        .state
-        .selectedCohort;
-    final isShown =
-        context.read<HomeCubit>().state.currentTab == HomeTab.servantClass;
-    if (cohort == null || !isShown || _loadedCohortId == cohort.id) return;
-    _loadedCohortId = cohort.id;
-    unawaited(_cubit.loadCohort(cohort));
   }
 
   /// «شجّع الكل» is for a class or a service with someone who needs it

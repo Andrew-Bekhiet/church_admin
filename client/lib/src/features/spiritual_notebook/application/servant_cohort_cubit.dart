@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -11,12 +13,27 @@ class ServantCohortCubit extends Cubit<ServantCohortState>
   @override
   final Uuid uuid;
   int _loadSeq = 0;
+  StreamSubscription<CoreCohort>? _cohortsSubscription;
 
   ServantCohortCubit({
-    required this._supervisionApi,
-    required this._personResolver,
     this.uuid = const Uuid(),
-  }) : super(const ServantCohortLoading());
+    CoreSupervisionApi? supervisionApi,
+    PersonDirectoryResolver? personResolver,
+  }) : _supervisionApi =
+           supervisionApi ??
+           globalProviderContainer.read(coreSupervisionApiProvider),
+       _personResolver =
+           personResolver ??
+           globalProviderContainer.read(personDirectoryResolverProvider),
+       super(const ServantCohortLoading());
+
+  /// Loads each cohort [cohorts] gives, until closed.
+  void followCohorts(Stream<CoreCohort> cohorts) {
+    unawaited(_cohortsSubscription?.cancel());
+    _cohortsSubscription = cohorts.listen(
+      (cohort) => unawaited(loadCohort(cohort)),
+    );
+  }
 
   Future<void> loadCohort(CoreCohort cohort) async {
     final loadId = ++_loadSeq;
@@ -99,5 +116,12 @@ class ServantCohortCubit extends Cubit<ServantCohortState>
     } on CoreApiException {
       return null;
     }
+  }
+
+  @override
+  Future<void> close() {
+    unawaited(_cohortsSubscription?.cancel());
+
+    return super.close();
   }
 }

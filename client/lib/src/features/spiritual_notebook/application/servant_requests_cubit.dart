@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -11,12 +13,29 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   @override
   final Uuid uuid;
   int _loadSeq = 0;
+  StreamSubscription<CoreCohort>? _cohortsSubscription;
 
   ServantRequestsCubit({
-    required this._supervisionApi,
-    required this._personResolver,
     this.uuid = const Uuid(),
-  }) : super(const ServantRequestsLoading());
+    CoreSupervisionApi? supervisionApi,
+    PersonDirectoryResolver? personResolver,
+  }) : _supervisionApi =
+           supervisionApi ??
+           globalProviderContainer.read(coreSupervisionApiProvider),
+       _personResolver =
+           personResolver ??
+           globalProviderContainer.read(personDirectoryResolverProvider),
+       super(const ServantRequestsLoading());
+
+  /// Loads the requests of each cohort [cohorts] gives, until closed; a servants cohort has none.
+  void followCohorts(Stream<CoreCohort> cohorts) {
+    unawaited(_cohortsSubscription?.cancel());
+    _cohortsSubscription = cohorts
+        .where((cohort) => !cohort.isServantsCohort)
+        .listen(
+          (cohort) => unawaited(loadCohort(cohort.id)),
+        );
+  }
 
   Future<void> loadCohort(String cohortId) async {
     emit(const ServantRequestsLoading());
@@ -186,4 +205,11 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     ServantRequestsSubmitting(cohortId: final shown) => shown == cohortId,
     _ => false,
   };
+
+  @override
+  Future<void> close() {
+    unawaited(_cohortsSubscription?.cancel());
+
+    return super.close();
+  }
 }
