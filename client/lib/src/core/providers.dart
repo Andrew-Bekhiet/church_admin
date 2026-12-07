@@ -588,8 +588,13 @@ final coreSessionStorageProvider = Provider<CoreSessionStorage>(
 final coreSessionManagerProvider = Provider<CoreSessionManager>(
   (ref) {
     final firebaseAuth = ref.watch(firebaseAuthProvider);
+    final dio = Dio();
+    ref.onDispose(dio.close);
+    dio.interceptors.add(
+      CoreLoggingInterceptor(loggingService: ref.read(loggingServiceProvider)),
+    );
     final manager = CoreSessionManager(
-      dio: ref.watch(dioProvider),
+      dio: dio,
       config: ref.watch(coreApiConfigProvider),
       storage: ref.watch(coreSessionStorageProvider),
       fetchIdToken: ({required forceRefresh}) async =>
@@ -613,7 +618,7 @@ final coreHttpClientProvider = Provider<CoreHttpClient>(
         sessionManager: ref.watch(coreSessionManagerProvider),
         appVersion: version.split('+').first,
       ),
-      ref.read(loggingServiceProvider).dioInterceptor,
+      CoreLoggingInterceptor(loggingService: ref.read(loggingServiceProvider)),
     ]);
 
     final client = CoreHttpClient(
