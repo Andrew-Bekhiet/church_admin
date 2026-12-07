@@ -33,8 +33,8 @@ void main() {
       notebookApi = MockCoreNotebookApi();
     });
 
-    blocTest<ServantOwnRuleCubit, ServantRuleState>(
-      'loading the servant own rule populates rule while keeping editing disabled',
+    blocTest<ServantOwnRuleCubit, ServantOwnRuleState>(
+      "loading shows the servant's own rule",
       build: () {
         when(
           () => notebookApi.getRule('profile-1'),
@@ -43,24 +43,30 @@ void main() {
         return ServantOwnRuleCubit(notebookApi: notebookApi);
       },
       act: (cubit) => cubit.load('profile-1'),
-      expect: () => const [
-        ServantRuleState(isLoading: true, canEdit: false),
-        ServantRuleState(canEdit: false, rule: ownRule),
-      ],
+      expect: () => const [ServantOwnRuleLoaded(ownRule)],
     );
 
-    blocTest<ServantOwnRuleCubit, ServantRuleState>(
-      'loading the servant own rule emits a sanitized error message on API failure',
+    blocTest<ServantOwnRuleCubit, ServantOwnRuleState>(
+      'a rule that fails to load says why',
       build: () {
         when(() => notebookApi.getRule('profile-1')).thenThrow(serverError);
 
         return ServantOwnRuleCubit(notebookApi: notebookApi);
       },
       act: (cubit) => cubit.load('profile-1'),
-      expect: () => [
-        const ServantRuleState(isLoading: true, canEdit: false),
-        ServantRuleState(canEdit: false, errorMessage: serverError.userMessage),
-      ],
+      expect: () => const [ServantOwnRuleLoadFailed(serverError)],
+    );
+
+    blocTest<ServantOwnRuleCubit, ServantOwnRuleState>(
+      'a reload that fails keeps the rule shown',
+      build: () {
+        when(() => notebookApi.getRule('profile-1')).thenThrow(serverError);
+
+        return ServantOwnRuleCubit(notebookApi: notebookApi);
+      },
+      seed: () => const ServantOwnRuleLoaded(ownRule),
+      act: (cubit) => cubit.load('profile-1'),
+      expect: () => const <ServantOwnRuleState>[],
     );
   });
 }
