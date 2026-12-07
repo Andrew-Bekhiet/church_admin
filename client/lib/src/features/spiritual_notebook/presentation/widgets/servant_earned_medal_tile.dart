@@ -10,7 +10,7 @@ class ServantEarnedMedalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final notebookColors = ServantNotebookColors.of(context);
+    final notebookColors = SpiritualNotebookColors.of(context);
     final definition = medal.definition;
     final grade = NotebookItemCatalog.medalGradeLabel(medal.grade);
 

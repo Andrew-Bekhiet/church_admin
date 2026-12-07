@@ -20,7 +20,7 @@ class ServantWeekStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
-    final notebookColors = ServantNotebookColors.of(context);
+    final notebookColors = SpiritualNotebookColors.of(context);
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

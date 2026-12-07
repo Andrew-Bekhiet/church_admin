@@ -18,7 +18,7 @@ class ServantMemberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
-    final notebookColors = ServantNotebookColors.of(context);
+    final notebookColors = SpiritualNotebookColors.of(context);
     final dotColor = notebookColors.statusDotColor(member);
     final subtitle = _statusSubtitle();
 

@@ -10,7 +10,7 @@ class ServantTreeStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
-    final notebookColors = ServantNotebookColors.of(context);
+    final notebookColors = SpiritualNotebookColors.of(context);
     final thirstState = tree?.thirst.state ?? TreeThirstState.none;
     final shapeLabel = NotebookItemCatalog.treeShapeLabel(tree?.shape);
     final onContainer = notebookColors.onThirstContainerColor(thirstState);

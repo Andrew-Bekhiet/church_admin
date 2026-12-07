@@ -16,7 +16,7 @@ class ServantLeaderboardPodiumEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
-    final notebookColors = ServantNotebookColors.of(context);
+    final notebookColors = SpiritualNotebookColors.of(context);
     final isFirst = entry.rank == 1;
 
     return Semantics(

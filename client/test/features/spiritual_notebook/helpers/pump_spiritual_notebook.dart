@@ -11,7 +11,7 @@ Future<void> pumpSpiritualNotebookApp(
   MaterialApp(
     theme: ThemeData(
       brightness: brightness,
-      extensions: [ServantNotebookColors.forBrightness(brightness)],
+      extensions: [SpiritualNotebookColors.forBrightness(brightness)],
     ),
     builder: (context, appChild) => MediaQuery(
       data: MediaQuery.of(
