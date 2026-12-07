@@ -84,6 +84,7 @@ class ServantAccountContent extends StatelessWidget {
             ),
             ServantClaimCodeCard(
               claimCode: state.claimCode,
+              isGenerating: state.isGeneratingClaimCode,
               onGenerate: onGenerateClaimCode,
             ),
             Text('مين بيتابعني', style: sectionTitleStyle),
@@ -103,9 +104,13 @@ class ServantAccountContent extends StatelessWidget {
                             in state.followers.indexed) ...[
                           if (i > 0) const Divider(height: 1),
                           ListTile(
+                            key: ServantAccountScreenKeys.followerFor(i),
                             leading: const Icon(Symbols.visibility),
+                            isThreeLine: true,
                             title: Text(follower.name),
-                            subtitle: Text(_roleLabel(follower.role)),
+                            subtitle: Text(
+                              '${follower.roleLabel} · ${follower.permissionsLabel}\n${follower.lastViewedLabel}',
+                            ),
                           ),
                         ],
                       ],
@@ -162,7 +167,8 @@ class ServantAccountContent extends StatelessWidget {
                     for (final (i, pref) in state.prefs.indexed) ...[
                       if (i > 0) const Divider(height: 1),
                       SwitchListTile(
-                        title: Text(pref.kind),
+                        key: ServantAccountScreenKeys.prefFor(pref.kind),
+                        title: Text(pref.label),
                         subtitle: pref.time != null
                             ? Text('الساعة ${pref.time}')
                             : null,
@@ -184,9 +190,12 @@ class ServantAccountContent extends StatelessWidget {
                         in state.itemReminders.indexed) ...[
                       if (i > 0) const Divider(height: 1),
                       SwitchListTile(
+                        key: ServantAccountScreenKeys.itemReminderFor(
+                          reminder.key,
+                        ),
                         title: Text(NotebookItemCatalog.labelFor(reminder.key)),
-                        subtitle: switch (reminder.time) {
-                          final time? => Text(time),
+                        subtitle: switch (reminder.effectiveTime) {
+                          final time? => Text('الساعة $time'),
                           null => null,
                         },
                         value: reminder.enabled,
@@ -203,10 +212,4 @@ class ServantAccountContent extends StatelessWidget {
       ),
     );
   }
-
-  String _roleLabel(String role) => switch (role) {
-    'priest' => 'الأب الكاهن',
-    'service_leader' => 'أمين الخدمة',
-    _ => 'خادم',
-  };
 }

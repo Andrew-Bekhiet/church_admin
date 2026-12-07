@@ -7,8 +7,12 @@ class ServantClaimCodeCard extends StatelessWidget {
   final VoidCallback onGenerate;
   final ClaimCodeResult? claimCode;
 
+  /// A code is on its way: the buttons wait for it.
+  final bool isGenerating;
+
   const ServantClaimCodeCard({
     required this.onGenerate,
+    this.isGenerating = false,
     this.claimCode,
     super.key,
   });
@@ -48,31 +52,50 @@ class ServantClaimCodeCard extends StatelessWidget {
                 final code? => Semantics(
                   key: ServantAccountScreenKeys.claimCodeDisplay,
                   liveRegion: true,
-                  child: ListTile(
-                    contentPadding: EdgeInsetsDirectional.zero,
-                    title: SelectableText(
-                      code.code,
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsetsDirectional.zero,
+                        title: SelectableText(
+                          code.code,
+                          style: textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        subtitle: switch (code.expiresAt) {
+                          final expiresAt? => Text(
+                            'صالح لحد الساعة ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(expiresAt.toLocal()))}',
+                            key: ServantAccountScreenKeys.claimCodeExpiry,
+                          ),
+                          null => null,
+                        },
+                        trailing: IconButton(
+                          key: ServantAccountScreenKeys.copyClaimCodeButton,
+                          tooltip: 'نسخ الكود',
+                          icon: const Icon(Symbols.content_copy),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: code.code),
+                            );
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('تم نسخ الكود')),
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                    trailing: IconButton(
-                      key: ServantAccountScreenKeys.copyClaimCodeButton,
-                      tooltip: 'نسخ الكود',
-                      icon: const Icon(Symbols.content_copy),
-                      onPressed: () async {
-                        await Clipboard.setData(ClipboardData(text: code.code));
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('تم نسخ الكود')),
-                        );
-                      },
-                    ),
+                      TextButton(
+                        key: ServantAccountScreenKeys.newClaimCodeButton,
+                        onPressed: isGenerating ? null : onGenerate,
+                        child: const Text('اعرض كود جديد'),
+                      ),
+                    ],
                   ),
                 ),
                 null => FilledButton.tonal(
                   key: ServantAccountScreenKeys.generateClaimCodeButton,
-                  onPressed: onGenerate,
+                  onPressed: isGenerating ? null : onGenerate,
                   child: const Text('اعرض كود الربط'),
                 ),
               },

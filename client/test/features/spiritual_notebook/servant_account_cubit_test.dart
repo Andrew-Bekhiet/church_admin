@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,15 +7,26 @@ import 'package:mocktail/mocktail.dart';
 
 class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
+class MockSpiritualNotebookBootstrapCubit
+    extends MockCubit<SpiritualNotebookBootstrapState>
+    implements SpiritualNotebookBootstrapCubit {}
+
 void main() {
   group('ServantAccountCubit', () {
     late MockCoreNotebookApi notebookApi;
+    late MockSpiritualNotebookBootstrapCubit bootstrap;
 
-    const profileId = 'profile-1';
+    const profile = CoreProfile(
+      id: 'profile-1',
+      displayName: 'مينا',
+      role: 'self',
+      features: {},
+      pinProtected: false,
+    );
     const follower = FollowerView(
       name: 'أبونا مرقس',
       role: 'priest',
-      permissions: ['read'],
+      permissions: ['view'],
     );
     final unreadItem = InboxItem(
       id: 'inbox-1',
@@ -24,30 +37,25 @@ void main() {
       createdAt: DateTime.utc(2026, 12),
     );
     final readItem = InboxItem(
-      id: 'inbox-1',
-      kind: 'encouragement',
-      title: 'رسالة تشجيع',
-      body: 'ربنا يباركك',
-      data: const {},
-      createdAt: DateTime.utc(2026, 12),
+      id: unreadItem.id,
+      kind: unreadItem.kind,
+      title: unreadItem.title,
+      body: unreadItem.body,
+      data: unreadItem.data,
+      createdAt: unreadItem.createdAt,
       readAt: DateTime.utc(2026, 12, 1, 12),
     );
     final secondPageItem = InboxItem(
       id: 'inbox-2',
-      kind: 'reminder',
+      kind: 'item_reminder',
       title: 'تذكير يومي',
       body: 'وقت صلاة باكر',
       data: const {},
       createdAt: DateTime.utc(2026, 11, 30),
     );
     const pref = NotificationPref(
-      kind: 'daily_reminder',
+      kind: 'tree_reminder',
       enabled: true,
-      time: '08:00',
-    );
-    const toggledPref = NotificationPref(
-      kind: 'daily_reminder',
-      enabled: false,
       time: '08:00',
     );
     const itemReminder = ItemReminder(
@@ -56,38 +64,70 @@ void main() {
       time: '07:00',
       defaultTime: '07:00',
     );
-    const toggledItemReminder = ItemReminder(
-      key: 'prayer_prime',
-      enabled: false,
-      time: '07:00',
-      defaultTime: '07:00',
-    );
     const claimCode = ClaimCodeResult(code: 'AB12CD');
+    const emptyInbox = InboxPage(items: [], unreadCount: 0);
+    const networkFailure = CoreNetworkException(message: 'SocketException');
+
+    ServantAccountCubit buildCubit() =>
+        ServantAccountCubit(notebookApi: notebookApi, bootstrap: bootstrap);
+
+    /// Lets the load the profile starts finish before the action under test.
+    Future<void> afterLoad(Future<void> Function() action) async {
+      await pumpEventQueue();
+      await action();
+    }
+
+    void stubClaimCode(Future<ClaimCodeResult> Function() answer) => when(
+      () => notebookApi.createClaimCode(
+        profileId: profile.id,
+        opId: any(named: 'opId'),
+      ),
+    ).thenAnswer((_) => answer());
 
     setUp(() {
       notebookApi = MockCoreNotebookApi();
+      bootstrap = MockSpiritualNotebookBootstrapCubit();
+      whenListen(
+        bootstrap,
+        const Stream<SpiritualNotebookBootstrapState>.empty(),
+        initialState: const SpiritualNotebookBootstrapState(profile: profile),
+      );
+      when(
+        () => notebookApi.getFollowers(profile.id),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => notebookApi.getInbox(profile.id),
+      ).thenAnswer((_) async => emptyInbox);
+      when(
+        () => notebookApi.getNotificationPrefs(profile.id),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => notebookApi.getItemReminders(profile.id),
+      ).thenAnswer((_) async => const []);
     });
 
     blocTest<ServantAccountCubit, ServantAccountState>(
-      'loading populates followers, inbox, notification prefs, and item reminders',
-      build: () {
-        final page = InboxPage(
-          items: [unreadItem],
-          nextCursor: 'cursor-2',
-          unreadCount: 1,
+      'loads followers, inbox, notification prefs and item reminders for the '
+      'bootstrap profile',
+      setUp: () {
+        when(
+          () => notebookApi.getFollowers(profile.id),
+        ).thenAnswer((_) async => const [follower]);
+        when(() => notebookApi.getInbox(profile.id)).thenAnswer(
+          (_) async => InboxPage(
+            items: [unreadItem],
+            nextCursor: 'cursor-2',
+            unreadCount: 1,
+          ),
         );
-        when(() => notebookApi.getFollowers(profileId))
-            .thenAnswer((_) async => const [follower]);
-        when(() => notebookApi.getInbox(profileId))
-            .thenAnswer((_) async => page);
-        when(() => notebookApi.getNotificationPrefs(profileId))
-            .thenAnswer((_) async => const [pref]);
-        when(() => notebookApi.getItemReminders(profileId))
-            .thenAnswer((_) async => const [itemReminder]);
-
-        return ServantAccountCubit(notebookApi: notebookApi);
+        when(
+          () => notebookApi.getNotificationPrefs(profile.id),
+        ).thenAnswer((_) async => const [pref]);
+        when(
+          () => notebookApi.getItemReminders(profile.id),
+        ).thenAnswer((_) async => const [itemReminder]);
       },
-      act: (cubit) => cubit.load(profileId),
+      build: buildCubit,
       expect: () => [
         const ServantAccountState(isLoading: true),
         ServantAccountState(
@@ -104,35 +144,29 @@ void main() {
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
-      'loading more inbox appends the next page using the current cursor and clears loading',
-      build: () {
-        when(
-          () => notebookApi.getInbox(profileId, cursor: 'cursor-2'),
-        ).thenAnswer(
+      'loading more inbox appends the next page from the current cursor',
+      setUp: () {
+        when(() => notebookApi.getInbox(profile.id)).thenAnswer(
           (_) async => InboxPage(
-            items: [secondPageItem],
-            unreadCount: 2,
-          ),
-        );
-
-        return ServantAccountCubit(notebookApi: notebookApi);
-      },
-      seed: () => ServantAccountState(
-        inbox: InboxPage(
-          items: [unreadItem],
-          nextCursor: 'cursor-2',
-          unreadCount: 1,
-        ),
-      ),
-      act: (cubit) => cubit.loadMoreInbox(profileId),
-      expect: () => [
-        ServantAccountState(
-          isLoadingMoreInbox: true,
-          inbox: InboxPage(
             items: [unreadItem],
             nextCursor: 'cursor-2',
             unreadCount: 1,
           ),
+        );
+        when(
+          () => notebookApi.getInbox(profile.id, cursor: 'cursor-2'),
+        ).thenAnswer(
+          (_) async => InboxPage(items: [secondPageItem], unreadCount: 2),
+        );
+      },
+      build: buildCubit,
+      act: (cubit) => afterLoad(cubit.loadMoreInbox),
+      skip: 2,
+      expect: () => [
+        isA<ServantAccountState>().having(
+          (s) => s.isLoadingMoreInbox,
+          'isLoadingMoreInbox',
+          isTrue,
         ),
         ServantAccountState(
           inbox: InboxPage(
@@ -144,139 +178,138 @@ void main() {
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
-      'marking an unread inbox item as read updates the item and decrements unreadCount without going below zero',
-      build: () {
+      'reading an inbox item twice quickly counts it read once',
+      setUp: () {
+        when(() => notebookApi.getInbox(profile.id)).thenAnswer(
+          (_) async => InboxPage(items: [unreadItem], unreadCount: 1),
+        );
         when(
           () => notebookApi.markInboxItemRead(
-            profileId: profileId,
+            profileId: profile.id,
             itemId: unreadItem.id,
             opId: any(named: 'opId'),
           ),
         ).thenAnswer((_) async => readItem);
-
-        return ServantAccountCubit(notebookApi: notebookApi);
       },
-      seed: () => ServantAccountState(
-        inbox: InboxPage(
-          items: [unreadItem],
-          unreadCount: 0,
-        ),
-      ),
-      act: (cubit) => cubit.markInboxRead(profileId, unreadItem),
+      build: buildCubit,
+      act: (cubit) => afterLoad(() async {
+        final first = cubit.markInboxRead(unreadItem);
+        await cubit.markInboxRead(unreadItem);
+        await first;
+      }),
+      skip: 2,
       expect: () => [
         ServantAccountState(
-          inbox: InboxPage(
-            items: [readItem],
-            unreadCount: 0,
-          ),
+          inbox: InboxPage(items: [readItem], unreadCount: 0),
         ),
       ],
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
-      'generating a claim code stores the returned claim code in state',
-      build: () {
-        when(
+      'a claim code waits for its answer, and a second tap meanwhile asks for '
+      'no second code',
+      setUp: () => stubClaimCode(() async => claimCode),
+      build: buildCubit,
+      act: (cubit) => afterLoad(() async {
+        final first = cubit.generateClaimCode();
+        await cubit.generateClaimCode();
+        await first;
+      }),
+      skip: 2,
+      expect: () => const [
+        ServantAccountState(isGeneratingClaimCode: true, inbox: emptyInbox),
+        ServantAccountState(claimCode: claimCode, inbox: emptyInbox),
+      ],
+      verify: (_) => verify(
+        () => notebookApi.createClaimCode(
+          profileId: profile.id,
+          opId: any(named: 'opId'),
+        ),
+      ).called(1),
+    );
+
+    blocTest<ServantAccountCubit, ServantAccountState>(
+      'a claim code asked again after a lost answer reuses its op_id',
+      setUp: () {
+        int calls = 0;
+        stubClaimCode(() async {
+          calls++;
+          if (calls == 1) throw networkFailure;
+
+          return claimCode;
+        });
+      },
+      build: buildCubit,
+      act: (cubit) => afterLoad(() async {
+        await cubit.generateClaimCode();
+        await cubit.generateClaimCode();
+      }),
+      verify: (cubit) {
+        final opIds = verify(
           () => notebookApi.createClaimCode(
-            profileId: profileId,
-            opId: any(named: 'opId'),
+            profileId: profile.id,
+            opId: captureAny(named: 'opId'),
           ),
-        ).thenAnswer((_) async => claimCode);
-
-        return ServantAccountCubit(notebookApi: notebookApi);
+        ).captured;
+        expect(opIds, hasLength(2));
+        expect(opIds.toSet(), hasLength(1));
+        expect(cubit.state.claimCode, claimCode);
       },
-      act: (cubit) => cubit.generateClaimCode(profileId),
-      expect: () => const [ServantAccountState(claimCode: claimCode)],
     );
 
     blocTest<ServantAccountCubit, ServantAccountState>(
-      'toggling a notification preference updates prefs in state',
-      build: () {
+      'toggling a notification preference shows the Core answer',
+      setUp: () {
+        when(
+          () => notebookApi.getNotificationPrefs(profile.id),
+        ).thenAnswer((_) async => const [pref]);
         when(
           () => notebookApi.updateNotificationPrefs(
-            profileId: profileId,
+            profileId: profile.id,
             opId: any(named: 'opId'),
-            items: const [toggledPref],
+            items: [
+              NotificationPref(
+                kind: pref.kind,
+                enabled: false,
+                time: pref.time,
+              ),
+            ],
           ),
-        ).thenAnswer((_) async => const [toggledPref]);
-
-        return ServantAccountCubit(notebookApi: notebookApi);
-      },
-      seed: () => const ServantAccountState(prefs: [pref]),
-      act: (cubit) => cubit.togglePref(profileId, pref, false),
-      expect: () => const [
-        ServantAccountState(prefs: [toggledPref]),
-      ],
-    );
-
-    blocTest<ServantAccountCubit, ServantAccountState>(
-      'toggling a notification preference emits sanitized userMessage when the API fails',
-      build: () {
-        when(
-          () => notebookApi.updateNotificationPrefs(
-            profileId: profileId,
-            opId: any(named: 'opId'),
-            items: const [toggledPref],
-          ),
-        ).thenThrow(const CoreNetworkException(message: 'SocketException'));
-
-        return ServantAccountCubit(notebookApi: notebookApi);
-      },
-      seed: () => const ServantAccountState(prefs: [pref]),
-      act: (cubit) => cubit.togglePref(profileId, pref, false),
-      expect: () => [
-        ServantAccountState(
-          prefs: const [pref],
-          errorMessage: const CoreNetworkException(message: 'SocketException')
-              .userMessage,
-        ),
-      ],
-    );
-
-    blocTest<ServantAccountCubit, ServantAccountState>(
-      'toggling an item reminder updates itemReminders in state',
-      build: () {
-        when(
-          () => notebookApi.updateItemReminders(
-            profileId: profileId,
-            opId: any(named: 'opId'),
-            items: const [toggledItemReminder],
-          ),
-        ).thenAnswer((_) async => const [toggledItemReminder]);
-
-        return ServantAccountCubit(notebookApi: notebookApi);
-      },
-      seed: () => const ServantAccountState(itemReminders: [itemReminder]),
-      act: (cubit) => cubit.toggleItemReminder(profileId, itemReminder, false),
-      expect: () => const [
-        ServantAccountState(itemReminders: [toggledItemReminder]),
-      ],
-    );
-
-    blocTest<ServantAccountCubit, ServantAccountState>(
-      'toggling an item reminder emits sanitized userMessage when the API fails',
-      build: () {
-        when(
-          () => notebookApi.updateItemReminders(
-            profileId: profileId,
-            opId: any(named: 'opId'),
-            items: const [toggledItemReminder],
-          ),
-        ).thenThrow(
-          const CoreServerException(code: 'internal', message: 'db crashed'),
+        ).thenAnswer(
+          (invocation) async =>
+              invocation.namedArguments[#items] as List<NotificationPref>,
         );
-
-        return ServantAccountCubit(notebookApi: notebookApi);
       },
-      seed: () => const ServantAccountState(itemReminders: [itemReminder]),
-      act: (cubit) => cubit.toggleItemReminder(profileId, itemReminder, false),
+      build: buildCubit,
+      act: (cubit) => afterLoad(() => cubit.togglePref(pref, false)),
+      verify: (cubit) => expect(cubit.state.prefs.single.enabled, isFalse),
+    );
+
+    blocTest<ServantAccountCubit, ServantAccountState>(
+      'the same failure twice in a row is told twice',
+      setUp: () => when(
+        () => notebookApi.updateItemReminders(
+          profileId: profile.id,
+          opId: any(named: 'opId'),
+          items: any(named: 'items'),
+        ),
+      ).thenThrow(networkFailure),
+      build: buildCubit,
+      act: (cubit) => afterLoad(() async {
+        await cubit.toggleItemReminder(itemReminder, false);
+        await cubit.toggleItemReminder(itemReminder, false);
+      }),
+      skip: 2,
       expect: () => [
-        ServantAccountState(
-          itemReminders: const [itemReminder],
-          errorMessage: const CoreServerException(
-            code: 'internal',
-            message: 'db crashed',
-          ).userMessage,
+        isA<ServantAccountState>().having(
+          (s) => s.notice?.message,
+          'notice',
+          networkFailure.userMessage,
+        ),
+        isA<ServantAccountState>().having(
+          (s) => s.notice?.message,
+          'notice',
+          networkFailure.userMessage,
         ),
       ],
     );

@@ -6,6 +6,9 @@ class ItemReminder extends Equatable {
   final String? time;
   final String? defaultTime;
 
+  /// The hour it rings at: his own, or the program's default.
+  String? get effectiveTime => time ?? defaultTime;
+
   @override
   List<Object?> get props => [key, enabled, time, defaultTime];
 
