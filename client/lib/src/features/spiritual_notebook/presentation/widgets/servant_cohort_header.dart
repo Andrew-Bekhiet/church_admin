@@ -1,0 +1,76 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The cohort «فصلي» shows: its name, what kind it is and how many members
+/// it has, and the button to switch to another.
+class ServantCohortHeader extends StatelessWidget {
+  final CoreCohort cohort;
+
+  /// How many members the Core follows in [cohort]; null until known.
+  final int? memberCount;
+
+  /// Null when the servant follows one cohort only.
+  final VoidCallback? onPickCohort;
+
+  const ServantCohortHeader({
+    required this.cohort,
+    this.memberCount,
+    this.onPickCohort,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                cohort.name,
+                key: ServantCohortHeaderKeys.name,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                [
+                  cohort.kind.label,
+                  if (memberCount case final count?)
+                    '${count.inArabicDigits} مخدوم',
+                ].join('، '),
+                key: ServantCohortHeaderKeys.kindLine,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: ColorScheme.of(context).onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (onPickCohort case final pickCohort?)
+          FilledButton.tonalIcon(
+            key: ServantCohortHeaderKeys.cohortSwitcher,
+            onPressed: pickCohort,
+            icon: const Icon(Symbols.swap_horiz, size: 18),
+            label: const Text('تغيير'),
+          ),
+      ],
+    );
+  }
+}
+
+abstract final class ServantCohortHeaderKeys extends WidgetKeys {
+  static const Key name = ValueKey((ServantCohortHeaderKeys, #name));
+  static const Key kindLine = ValueKey((ServantCohortHeaderKeys, #kindLine));
+  static const Key cohortSwitcher = ValueKey(
+    (ServantCohortHeaderKeys, #cohortSwitcher),
+  );
+}

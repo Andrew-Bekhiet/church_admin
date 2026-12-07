@@ -1,0 +1,268 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/digit_dots.dart';
+import '../../support/latin_digits.dart';
+import '../../support/pump_spiritual_notebook.dart';
+
+void main() {
+  const classCohort = CoreCohort(
+    id: 'cohort-1',
+    ref: 'cls:class-1',
+    name: 'فصل رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+  );
+  const thirtyItem = RuleItem(
+    key: 'jesus_prayer',
+    type: CoreItemType.count,
+    target: 30,
+    core: false,
+  );
+  const rule = RuleView(
+    source: RuleSource.personal,
+    setByKind: 'servant',
+    setByName: 'أبونا مينا',
+    effectiveDate: '2026-11-21',
+    weekdays: [
+      RuleWeekday(weekday: 0, items: [thirtyItem]),
+    ],
+    offeredItems: [thirtyItem],
+    upcoming: RuleView(
+      source: RuleSource.personal,
+      setByKind: 'servant',
+      effectiveDate: '2026-12-14',
+      weekdays: [],
+      offeredItems: [],
+    ),
+  );
+
+  final followUpSummary = CohortSummary.fromJson(const {
+    'cohort_id': 'cohort-1',
+    'day': '2026-12-01',
+    'items': [
+      {
+        'person_ref': 'person-1',
+        'linked': true,
+        'marked_today': true,
+        'complete_days_7d': 6,
+        'days_7d': [true, true, true, false, true, true, true],
+        'streak': 25,
+        'level': 3,
+      },
+      {
+        'person_ref': 'person-2',
+        'linked': true,
+        'complete_days_7d': 3,
+        'needs_encouragement': true,
+      },
+      {
+        'person_ref': 'person-3',
+        'linked': true,
+        'streak': 12,
+        'tree': {
+          'stage': 3,
+          'shape': 'sprout',
+          'thirsty_since': '2026-11-27T22:00:00.000Z',
+        },
+        'tree_thirst_state': 'last_day',
+      },
+    ],
+  });
+
+  Future<void> pumpTall(WidgetTester tester, Widget child) {
+    tester.view
+      ..physicalSize = const Size(400, 2000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    return SpiritualNotebookTestApp.pump(tester, child);
+  }
+
+  Future<void> pumpFollowUp(WidgetTester tester) => pumpTall(
+    tester,
+    ServantCohortContent(
+      cohort: classCohort,
+      state: ServantCohortLoaded(
+        cohortId: classCohort.id,
+        summary: followUpSummary,
+        directory: {
+          for (final member in followUpSummary.items)
+            member.personRef: ResolvedPersonInfo(
+              personRef: member.personRef,
+              displayName: 'مينا عادل',
+            ),
+        },
+        filter: ServantCohortFilter.all,
+      ),
+      onRefresh: () async {},
+      onFilterSelected: (_) {},
+      onMemberTap: (_) {},
+      onEncourageAll: () {},
+      onOpenLeaderboard: () {},
+    ),
+  );
+
+  Future<void> pumpMemberPage(WidgetTester tester) => pumpTall(
+    tester,
+    ServantMemberContent(
+      person: const ResolvedPersonInfo(
+        personRef: 'person-1',
+        displayName: 'ماركو مينا',
+        phone: '01200000000',
+        birthDate: '2012-05-01',
+      ),
+      summary: const PersonSummary(
+        personRef: 'person-1',
+        linked: true,
+        needsEncouragement: false,
+        level: 3,
+        part: 2,
+        streak: 19,
+        medals: 14,
+        completeDaysLast7: 5,
+        lastCommunion: '2026-11-15',
+        lastConfession: '2026-10-30',
+      ),
+      lastSevenDays: const [
+        DayRangeItem(day: '2026-11-25', complete: true, marked: true),
+      ],
+      earnedMedals: 12,
+      isSendingEncouragement: false,
+      encouragementSent: false,
+      onRefresh: () async {},
+      onOpenMedals: () {},
+      onDaySelected: (_) {},
+      onCall: (_) {},
+    ),
+  );
+
+  group('The class follow-up writes every number in Arabic-Indic digits', () {
+    testWidgets('on «المتابعة»', (tester) async {
+      await pumpFollowUp(tester);
+
+      expect(
+        LatinDigits.textsUnder(tester, find.byType(ServantCohortContent)),
+        isEmpty,
+      );
+    });
+
+    testWidgets("on a member's page", (tester) async {
+      await pumpMemberPage(tester);
+
+      expect(
+        LatinDigits.textsUnder(tester, find.byType(ServantMemberContent)),
+        isEmpty,
+      );
+    });
+
+    for (final canSetRule in [true, false]) {
+      testWidgets("on a member's rule (${canSetRule ? 'editor' : 'read'})", (
+        tester,
+      ) async {
+        await pumpTall(
+          tester,
+          ServantMemberRuleView(
+            state: ServantMemberRuleLoaded(rule: rule, canSetRule: canSetRule),
+          ),
+        );
+
+        expect(
+          LatinDigits.textsUnder(tester, find.byType(ServantMemberRuleView)),
+          isEmpty,
+        );
+      });
+    }
+
+    testWidgets('on the points board', (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        SingleChildScrollView(
+          child: ServantLeaderboardBoard(
+            data: LeaderboardData(
+              period: LeaderboardPeriod.year,
+              studyYears: const [4],
+              items: [
+                for (int rank = 1; rank <= 4; rank++)
+                  LeaderboardEntry(
+                    rank: rank,
+                    name: 'مخدوم',
+                    points: 120 - rank,
+                    me: false,
+                    parts: LeaderboardParts.fromJson(const {}),
+                  ),
+              ],
+            ),
+            onEntryTap: (_) {},
+          ),
+        ),
+      );
+
+      expect(
+        LatinDigits.textsUnder(tester, find.byType(ServantLeaderboardBoard)),
+        isEmpty,
+      );
+    });
+
+    testWidgets('in the level dialog', (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        Builder(
+          builder: (context) => FilledButton(
+            onPressed: () => ServantLevelDialog.show(
+              context,
+              levels: const ProgramLevelsDef(
+                count: 4,
+                partsPerLevel: 2,
+                daysPerPart: 120,
+                names: [],
+              ),
+              current: const LevelChoice(level: 3, part: 2),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        LatinDigits.textsUnder(tester, find.byType(ServantLevelDialog)),
+        isEmpty,
+      );
+    });
+  });
+
+  group('The class follow-up keeps «·» away from every number', () {
+    testWidgets("on «فصلي»'s header", (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantCohortHeader(cohort: classCohort, memberCount: 4),
+      );
+
+      expect(
+        DigitDots.textsUnder(tester, find.byType(ServantCohortHeader)),
+        isEmpty,
+      );
+    });
+
+    testWidgets("on each member's row of «المتابعة»", (tester) async {
+      await pumpFollowUp(tester);
+
+      expect(
+        DigitDots.textsUnder(tester, find.byType(ServantMemberTile)),
+        isEmpty,
+      );
+    });
+
+    testWidgets("on a member's page", (tester) async {
+      await pumpMemberPage(tester);
+
+      expect(
+        DigitDots.textsUnder(tester, find.byType(ServantMemberContent)),
+        isEmpty,
+      );
+    });
+  });
+}

@@ -26,4 +26,9 @@ class RuleItem extends Equatable {
     target: (json['target'] as num?)?.toInt() ?? 1,
     core: json['core'] == true,
   );
+
+  Map<String, dynamic> toWriteJson() => {
+    'key': key,
+    'target': target,
+  };
 }

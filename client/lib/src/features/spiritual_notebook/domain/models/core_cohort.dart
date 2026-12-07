@@ -2,8 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class CoreCohort extends Equatable {
-  /// What the sync puts before a service's and a group's id in its cohort's
-  /// [ref].
+  /// What the sync puts before a class's, a service's and a group's id in
+  /// its cohort's [ref].
+  static const String classRefPrefix = 'cls:';
   static const String serviceRefPrefix = 'svc:';
   static const String groupRefPrefix = 'grp:';
 

@@ -64,6 +64,9 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       RecordAttendanceRoute() ||
       ServantNotebookRoute() ||
       ServantAccountRoute() ||
+      ServantClassRoute() ||
+      ServantMemberRoute() ||
+      ServantMemberLookupRoute() ||
       ServantOwnMedalsRoute() ||
       ServantOwnRuleRoute() ||
       ServantRequestsRoute() ||
@@ -117,6 +120,12 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
         const ServantNotebookRoute(),
       (ServantRequestsRoute.routePath, _) => const ServantRequestsRoute(),
       (ServantLibraryRoute.routePath, _) => const ServantLibraryRoute(),
+      // «فصلي» opens only from the home card, which is «قريبا» while the
+      // class follow-up is off.
+      (ServantClassRoute.routePath, _)
+          when FeatureFlagsRepository.I.enableSpiritualNotebookSupervision =>
+        const ServantClassRoute(),
+      (ServantClassRoute.routePath, _) => AppRoute.home,
       (UpdateUserSpiritDataRoute.routePath, _) =>
         const UpdateUserSpiritDataRoute(),
       (BiometricsAuthRoute.routePath, _) => BiometricsAuthRoute(
@@ -168,7 +177,9 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
         PersonAnalysisRoute.routePath ||
             UserAnalysisRoute.routePath ||
             MeetingsAnalysisRoute.routePath ||
-            RecordAttendanceRoute.routePath,
+            RecordAttendanceRoute.routePath ||
+            ServantMemberRoute.routePath ||
+            ServantMemberLookupRoute.routePath,
         _,
       ) =>
         AppRoute.home,

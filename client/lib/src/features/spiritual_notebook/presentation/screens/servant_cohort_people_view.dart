@@ -1,0 +1,87 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// «المخدومين»: Church Admin's own list of the people of [cohort]'s class,
+/// service or group, each opening his page (data, attendance, visits). It
+/// reads nothing from the Core.
+class ServantCohortPeopleView extends StatefulWidget {
+  final CoreCohort cohort;
+
+  const ServantCohortPeopleView({required this.cohort, super.key});
+
+  @override
+  State<ServantCohortPeopleView> createState() =>
+      _ServantCohortPeopleViewState();
+}
+
+class _ServantCohortPeopleViewState extends State<ServantCohortPeopleView> {
+  static const String _addedLater = 'أول ما يتضافوا هيظهروا هنا.';
+
+  late final ViewableObjectListController<Person>? _people =
+      switch (widget.cohort.churchAdminPeopleFilter) {
+        final filter? => ViewableObjectListController(
+          objectsPaginatableStream: DatabaseService.I.persons.streamAll(
+            where: Stream.value([filter]),
+            orderBy: Stream.value([
+              OrderBy(field: PersonFields().studyYear),
+              OrderBy(field: PersonFields().name),
+            ]),
+          ),
+        ),
+        null => null,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final people = _people;
+    if (people == null) {
+      final (title, subtitle) = switch (widget.cohort.kind) {
+        CoreCohortKind.servants => (
+          'مفيش قايمة مخدومين هنا',
+          'الخدام اللي بتتابعهم في «المتابعة».',
+        ),
+        CoreCohortKind.classCohort => (
+          'مفيش مخدومين في الفصل ده لسه',
+          _addedLater,
+        ),
+        CoreCohortKind.service => (
+          'مفيش مخدومين في الخدمة دي لسه',
+          _addedLater,
+        ),
+        CoreCohortKind.group => (
+          'مفيش مخدومين في المجموعة دي لسه',
+          _addedLater,
+        ),
+      };
+
+      return CoreStatusView(
+        key: ServantCohortPeopleViewKeys.noPeople,
+        icon: Symbols.groups,
+        title: title,
+        subtitle: subtitle,
+      );
+    }
+
+    return ViewableObjectList<Person>(
+      key: ServantCohortPeopleViewKeys.people,
+      objectsController: people,
+    );
+  }
+
+  @override
+  void dispose() {
+    if (_people case final people?) unawaited(people.dispose());
+
+    super.dispose();
+  }
+}
+
+abstract final class ServantCohortPeopleViewKeys extends WidgetKeys {
+  static const Key people = ValueKey((ServantCohortPeopleViewKeys, #people));
+  static const Key noPeople = ValueKey(
+    (ServantCohortPeopleViewKeys, #noPeople),
+  );
+}

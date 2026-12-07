@@ -26,4 +26,9 @@ class RuleWeekday extends Equatable {
           : const [],
     );
   }
+
+  Map<String, dynamic> toWriteJson() => {
+    'weekday': weekday,
+    'items': [for (final item in items) item.toWriteJson()],
+  };
 }

@@ -1,0 +1,289 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../fakes/fake_feature_flags_repo.dart';
+import '../support/fake_core_server.dart';
+
+class MockPersonDirectoryResolver extends Mock
+    implements PersonDirectoryResolver {}
+
+/// Follow-up («المتابعة») is behind `spiritual_notebook_supervision`: while it
+/// is off, no supervision call reaches the Core (split map §4's list).
+void main() {
+  const classCohort = CoreCohort(
+    id: 'cohort-1',
+    ref: 'cls:class-1',
+    name: 'فصل رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+  );
+  const personRef = 'person-1';
+  const summaryPath = '/v1/cohorts/cohort-1/summary';
+  const personSummaryPath = '/v1/people/person-1/summary';
+  const rulePath = '/v1/people/person-1/rule';
+  const leaderboardPath = '/v1/leaderboard';
+  final loadedCohort = ServantCohortLoaded(
+    cohortId: classCohort.id,
+    summary: CohortSummary(
+      cohortId: classCohort.id,
+      day: '2026-12-01',
+      items: const [],
+    ),
+    directory: const {},
+    filter: ServantCohortFilter.all,
+  );
+  const loadedMember = ServantMemberLoaded(
+    summary: PersonSummary(
+      personRef: personRef,
+      linked: true,
+      needsEncouragement: true,
+    ),
+    lastSevenDays: [],
+    medals: MedalCollection(earned: [], locked: []),
+  );
+  final loadedRule = ServantMemberRuleLoaded(
+    rule: RuleView.fromJson(const {}),
+    canSetRule: true,
+    level: 1,
+    part: 1,
+  );
+  const ruleSetter = CoreUserRole(
+    isPriest: true,
+    churchWide: {CoreServantPermission.setRule},
+    byCohortRef: {},
+  );
+
+  late FakeCoreServer server;
+  late CoreSupervisionApi supervisionApi;
+  late MockPersonDirectoryResolver personResolver;
+  late FakeFeatureFlagsRepo followUpOff;
+  late FakeFeatureFlagsRepo followUpOn;
+
+  setUpAll(() => registerFallbackValue(<String>[]));
+
+  setUp(() {
+    server = FakeCoreServer();
+    supervisionApi = CoreSupervisionApi(
+      http: CoreHttpClient(
+        dio: Dio()..httpClientAdapter = server,
+        config: CoreApiConfig(baseUri: Uri.parse('https://core.example.test')),
+      ),
+    );
+    personResolver = MockPersonDirectoryResolver();
+    when(
+      () => personResolver.resolveAll(any()),
+    ).thenAnswer((_) async => const {});
+    followUpOff = FakeFeatureFlagsRepo();
+    followUpOn = FakeFeatureFlagsRepo(enableSpiritualNotebookSupervision: true);
+  });
+
+  group('while follow-up is off', () {
+    blocTest<ServantCohortCubit, ServantCohortState>(
+      'opening a class says «قريبا» and reads nothing of it',
+      build: () => ServantCohortCubit(
+        supervisionApi: supervisionApi,
+        personResolver: personResolver,
+        featureFlags: followUpOff,
+      ),
+      act: (cubit) => cubit.loadCohort(classCohort),
+      verify: (cubit) {
+        expect(cubit.state, const ServantCohortComingSoon());
+        expect(server.requests, isEmpty);
+      },
+    );
+
+    blocTest<ServantCohortCubit, ServantCohortState>(
+      '«شجّع المحتاجين» sends nothing',
+      build: () => ServantCohortCubit(
+        supervisionApi: supervisionApi,
+        personResolver: personResolver,
+        featureFlags: followUpOff,
+      ),
+      seed: () => loadedCohort,
+      act: (cubit) => cubit.encourageAllNeeding(text: 'وحشتونا'),
+      verify: (_) => expect(server.requests, isEmpty),
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      "opening a member's page says «قريبا» and reads nothing of him",
+      build: () => ServantMemberCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: followUpOff,
+      ),
+      act: (cubit) => cubit.loadPerson(personRef),
+      verify: (cubit) {
+        expect(cubit.state, const ServantMemberComingSoon());
+        expect(server.requests, isEmpty);
+      },
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      "one of a member's days is not read",
+      build: () => ServantMemberCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: followUpOff,
+      ),
+      act: (cubit) async {
+        expect(await cubit.tryFetchPersonDay(personRef, '2026-12-01'), isNull);
+      },
+      verify: (_) => expect(server.requests, isEmpty),
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'encouraging a member sends nothing',
+      build: () => ServantMemberCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: followUpOff,
+      ),
+      seed: () => loadedMember,
+      act: (cubit) => cubit.sendEncouragement(
+        cohortId: classCohort.id,
+        personRef: personRef,
+      ),
+      verify: (_) => expect(server.requests, isEmpty),
+    );
+
+    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+      "a member's rule says «قريبا» and is not read",
+      build: () => ServantMemberRuleCubit(
+        personRef: personRef,
+        cohort: classCohort,
+        supervisionApi: supervisionApi,
+        role: ruleSetter,
+        featureFlags: followUpOff,
+      ),
+      act: (cubit) => cubit.loadRule(),
+      verify: (cubit) {
+        expect(cubit.state, const ServantMemberRuleComingSoon());
+        expect(server.requests, isEmpty);
+      },
+    );
+
+    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+      "a member's rule and level are not changed",
+      build: () => ServantMemberRuleCubit(
+        personRef: personRef,
+        cohort: classCohort,
+        supervisionApi: supervisionApi,
+        role: ruleSetter,
+        featureFlags: followUpOff,
+      ),
+      seed: () => loadedRule,
+      act: (cubit) async {
+        await cubit.saveRule(
+          effectiveDate: const CairoDay(year: 2026, month: 12, day: 2),
+          weekdays: const [],
+        );
+        await cubit.setLevel(level: 2, part: 1);
+      },
+      verify: (_) => expect(server.requests, isEmpty),
+    );
+
+    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+      "changing a member's level says «قريبا» and sends nothing",
+      build: () => ServantMemberRuleCubit(
+        personRef: personRef,
+        cohort: classCohort,
+        supervisionApi: supervisionApi,
+        role: ruleSetter,
+        featureFlags: followUpOff,
+      ),
+      seed: () => loadedRule,
+      act: (cubit) => cubit.setLevel(level: 2, part: 1),
+      verify: (cubit) {
+        expect(cubit.state, const ServantMemberRuleComingSoon());
+        expect(server.requests, isEmpty);
+      },
+    );
+
+    blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(
+      'the points board says «قريبا» and is not read',
+      build: () => ServantLeaderboardCubit(
+        supervisionApi: supervisionApi,
+        personResolver: personResolver,
+        featureFlags: followUpOff,
+      ),
+      act: (cubit) => cubit.load(),
+      verify: (cubit) {
+        expect(cubit.state, isA<ServantLeaderboardComingSoon>());
+        expect(server.requests, isEmpty);
+      },
+    );
+  });
+
+  group('while follow-up is on', () {
+    blocTest<ServantCohortCubit, ServantCohortState>(
+      'opening a class reads its members',
+      setUp: () => server
+        ..reply(summaryPath, [
+          const FakeCoreReply(200, {'cohort_id': 'cohort-1', 'items': []}),
+        ])
+        ..reply('/v1/cohorts/cohort-1/link-requests', [
+          const FakeCoreReply(200, {'items': []}),
+        ]),
+      build: () => ServantCohortCubit(
+        supervisionApi: supervisionApi,
+        personResolver: personResolver,
+        featureFlags: followUpOn,
+      ),
+      act: (cubit) => cubit.loadCohort(classCohort),
+      verify: (cubit) {
+        expect(cubit.state, isA<ServantCohortLoaded>());
+        expect(server.requestsTo(summaryPath), hasLength(1));
+      },
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      "opening a member's page reads him",
+      setUp: () => server.reply(personSummaryPath, [
+        const FakeCoreReply(200, {'person_ref': personRef, 'linked': false}),
+      ]),
+      build: () => ServantMemberCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: followUpOn,
+      ),
+      act: (cubit) => cubit.loadPerson(personRef),
+      verify: (cubit) {
+        expect(cubit.state, const ServantMemberUnlinked());
+        expect(server.requestsTo(personSummaryPath), hasLength(1));
+      },
+    );
+
+    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+      "a member's rule is read",
+      setUp: () => server.reply(rulePath, [const FakeCoreReply(200, {})]),
+      build: () => ServantMemberRuleCubit(
+        personRef: personRef,
+        cohort: classCohort,
+        supervisionApi: supervisionApi,
+        role: ruleSetter,
+        featureFlags: followUpOn,
+      ),
+      act: (cubit) => cubit.loadRule(),
+      verify: (cubit) {
+        expect(cubit.state, isA<ServantMemberRuleLoaded>());
+        expect(server.requestsTo(rulePath), hasLength(1));
+      },
+    );
+
+    blocTest<ServantLeaderboardCubit, ServantLeaderboardState>(
+      'the points board is read',
+      setUp: () => server.reply(leaderboardPath, [
+        const FakeCoreReply(200, {'items': []}),
+      ]),
+      build: () => ServantLeaderboardCubit(
+        supervisionApi: supervisionApi,
+        personResolver: personResolver,
+        featureFlags: followUpOn,
+      ),
+      act: (cubit) => cubit.load(),
+      verify: (cubit) {
+        expect(cubit.state, isA<ServantLeaderboardLoaded>());
+        expect(server.requestsTo(leaderboardPath), hasLength(1));
+      },
+    );
+  });
+}
