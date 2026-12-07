@@ -142,16 +142,14 @@ void main() {
         firstMilestones: [5, 15, 25],
         milestoneEvery: 10,
       );
-      final progress = progressOf(completeDays: 1, daysNeeded: 30);
+      // Past the first milestones (25), the next comes every 10 days: 35.
+      final progress = progressOf(streak: 27, completeDays: 1, daysNeeded: 30);
       await pumpSheet(tester, progress, streak: streak);
 
       final next = tester.widget<Text>(
         find.byKey(ServantProgressSheetKeys.nextMilestone),
       );
-      expect(
-        next.data,
-        contains('${streak.nextMilestoneAfter(progress.streak)}'),
-      );
+      expect(next.data, contains('35'));
       expect(find.byKey(ServantProgressSheetKeys.countedItems), findsOneWidget);
     });
   });
