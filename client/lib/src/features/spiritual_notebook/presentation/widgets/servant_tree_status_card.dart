@@ -1,11 +1,21 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantTreeStatusCard extends StatelessWidget {
+  static const double _treeSize = 72;
+
   final TreeSnapshot? tree;
 
-  const ServantTreeStatusCard({this.tree, super.key});
+  /// The program's tree stages, which name the shape of a tree the Core
+  /// sends without one.
+  final List<ProgramTreeStageDef> stages;
+
+  const ServantTreeStatusCard({
+    this.stages = const [],
+    this.tree,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -14,6 +24,14 @@ class ServantTreeStatusCard extends StatelessWidget {
     final thirstState = tree?.thirst.state ?? TreeThirstState.none;
     final shapeLabel = NotebookItemCatalog.treeShapeLabel(tree?.shape);
     final onContainer = notebookColors.onThirstContainerColor(thirstState);
+    final drawn = switch (tree) {
+      final tree? => CoreTreeMapping(stages: stages).inputOf(tree),
+      null => const TreeInput(
+        stage: TreeStage.seed,
+        thirst: Thirst.watered,
+        emptyGround: true,
+      ),
+    };
 
     return Semantics(
       container: true,
@@ -27,11 +45,16 @@ class ServantTreeStatusCard extends StatelessWidget {
             spacing: 12,
             children: [
               ExcludeSemantics(
-                child: CircleAvatar(
-                  radius: 26,
-                  backgroundColor: notebookColors.thirstColor(thirstState),
-                  foregroundColor: notebookColors.onThirstColor(thirstState),
-                  child: const Icon(Symbols.park, size: 28),
+                child: ClipOval(
+                  child: SizedBox.square(
+                    dimension: _treeSize,
+                    child: LivingTree.fromInput(
+                      key: ServantTreeStatusCardKeys.tree,
+                      input: drawn,
+                      frame: TreeFrame.card,
+                      labels: false,
+                    ),
+                  ),
                 ),
               ),
               Expanded(
@@ -73,5 +96,6 @@ class ServantTreeStatusCard extends StatelessWidget {
 }
 
 abstract final class ServantTreeStatusCardKeys extends WidgetKeys {
+  static const Key tree = ValueKey((ServantTreeStatusCardKeys, #tree));
   static const Key diesOn = ValueKey((ServantTreeStatusCardKeys, #diesOn));
 }
