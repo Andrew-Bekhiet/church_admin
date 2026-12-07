@@ -163,3 +163,13 @@ _Avoid_: Opened, delivered, done
 **Unreached**:
 A recipient of a run who is not sent, for any reason: no phone number, skipped, the app could not be opened, the servant marked them as not sent, or they cancelled the iOS message sheet.
 _Avoid_: Failed
+
+### Spiritual notebook
+
+**Cohort**:
+What a servant follows in the Khen Etfi Core: a class, a service, a group, or the servants of a service, each one synced there from Church Admin.
+_Avoid_: class (for a cohort that is not a class)
+
+**Cohort member**:
+A person in a cohort: a مخدوم in a class, service or group, or a servant in the servants of a service.
+_Avoid_: child, follower
