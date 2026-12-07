@@ -63,12 +63,16 @@ class ServantAccountContent extends StatelessWidget {
               onItemTap: onInboxItemTap,
               onLoadMore: onLoadMoreInbox,
             ),
-            ServantNotificationSettings(
-              prefs: state.prefs,
-              itemReminders: state.itemReminders,
-              onSetPrefEnabled: onSetPrefEnabled,
-              onSetItemReminderEnabled: onSetItemReminderEnabled,
-            ),
+            if (state.prefs.isNotEmpty)
+              ServantPrefsCard(
+                prefs: state.prefs,
+                onSetPrefEnabled: onSetPrefEnabled,
+              ),
+            if (state.itemReminders.isNotEmpty)
+              ServantItemRemindersCard(
+                itemReminders: state.itemReminders,
+                onSetItemReminderEnabled: onSetItemReminderEnabled,
+              ),
           ],
         ),
       ),

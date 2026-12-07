@@ -30,8 +30,6 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = TextTheme.of(context);
-    final colorScheme = ColorScheme.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
@@ -72,120 +70,23 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                       bottom: 24,
                     ),
                     children: [
-                      Card.outlined(
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 4,
-                            children: [
-                              Text(
-                                widget.displayName,
-                                style: textTheme.titleMedium,
-                              ),
-                              Text(
-                                rule.source.label,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-                              Text(
-                                [
-                                  _setByLabel(rule),
-                                  if (rule.effectiveDate case final date?)
-                                    'من يوم: $date',
-                                ].join(' · '),
-                                key: ServantOwnRuleScreenKeys.setBy,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      ServantOwnRuleHeader(
+                        displayName: widget.displayName,
+                        sourceLabel: rule.source.label,
+                        setByLine: _setByLine(rule),
+                        upcomingDate: switch (rule.upcoming) {
+                          final upcoming? => upcoming.effectiveDate ?? '',
+                          null => null,
+                        },
                       ),
-                      if (rule.upcoming case final upcoming?)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            top: 10,
-                          ),
-                          child: Card.filled(
-                            key: ServantOwnRuleScreenKeys.upcomingBanner,
-                            color: colorScheme.primaryContainer,
-                            child: ListTile(
-                              leading: Icon(
-                                Symbols.event,
-                                color: colorScheme.onPrimaryContainer,
-                              ),
-                              title: Text(
-                                'قانون جديد يبدأ من ${upcoming.effectiveDate ?? ''}',
-                                style: textTheme.titleSmall?.copyWith(
-                                  color: colorScheme.onPrimaryContainer,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
                       for (final weekday in rule.weekdays)
                         Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            top: 12,
-                          ),
-                          child: Card.outlined(
+                          padding: const EdgeInsetsDirectional.only(top: 12),
+                          child: ServantRuleWeekdayCard(
                             key: ServantOwnRuleScreenKeys.weekdayCardFor(
                               weekday.weekday,
                             ),
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 14,
-                                top: 12,
-                                end: 14,
-                                bottom: 8,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 6,
-                                children: [
-                                  Text(
-                                    NotebookItemCatalog.weekdayLabel(
-                                      weekday.weekday,
-                                    ),
-                                    style: textTheme.titleSmall,
-                                  ),
-                                  for (final item in weekday.items)
-                                    Row(
-                                      spacing: 10,
-                                      children: [
-                                        Icon(
-                                          NotebookItemCatalog.iconFor(
-                                            item.key,
-                                          ),
-                                          size: 20,
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            NotebookItemCatalog.labelFor(
-                                              item.key,
-                                            ),
-                                            style: textTheme.bodyMedium,
-                                          ),
-                                        ),
-                                        Text(
-                                          item.isCheck
-                                              ? 'علامة'
-                                              : 'الهدف: ${item.target}',
-                                          style: textTheme.labelMedium
-                                              ?.copyWith(
-                                                color: colorScheme
-                                                    .onSurfaceVariant,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                ],
-                              ),
-                            ),
+                            weekday: weekday,
                           ),
                         ),
                     ],
@@ -198,6 +99,12 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
       ),
     );
   }
+
+  /// Who set [rule], and from which day.
+  String _setByLine(RuleView rule) => [
+    _setByLabel(rule),
+    if (rule.effectiveDate case final date?) 'من يوم: $date',
+  ].join(' · ');
 
   /// Who set [rule]. The own-profile route names no one (`set_by` holds a
   /// Core `account_id` only), so a personal rule shows as «شخصي».

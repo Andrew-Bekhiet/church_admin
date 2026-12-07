@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 /// What a person wrote when joining from a class link
@@ -9,6 +10,16 @@ class LinkRequestWritten extends Equatable {
   final String? phone;
   final String? fatherPhone;
   final String? motherPhone;
+
+  /// What was written, in words, for the servant deciding the request.
+  String get summary => [
+    if (EditRequestField.gender.display(gender) case final genderLabel?)
+      genderLabel,
+    if (EditRequestField.studyYear.display(studyYear) case final year?) year,
+    if (phone case final phone?) 'موبايله: $phone',
+    if (fatherPhone case final phone?) 'الأب: $phone',
+    if (motherPhone case final phone?) 'الأم: $phone',
+  ].join(' · ');
 
   @override
   List<Object?> get props => [

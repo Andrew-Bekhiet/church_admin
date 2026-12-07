@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantNotebookDayCard extends StatelessWidget {
@@ -30,33 +29,11 @@ class ServantNotebookDayCard extends StatelessWidget {
                     : null,
               )
             else
-              ListTile(
+              ServantCountItemTile(
                 key: ServantNotebookScreenKeys.itemTileFor(item.key),
-                leading: Icon(NotebookItemCatalog.iconFor(item.key)),
-                title: Text(NotebookItemCatalog.labelFor(item.key)),
-                subtitle: Text('${item.value} من ${item.target}'),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      key: ServantNotebookDayCardKeys.decrementFor(item.key),
-                      tooltip: 'إنقاص',
-                      icon: const Icon(Symbols.remove),
-                      onPressed: dayView.editable && item.value > 0
-                          ? () => onMarkItem(item.key, item.value - 1)
-                          : null,
-                    ),
-                    Text('${item.value}'),
-                    IconButton(
-                      key: ServantNotebookDayCardKeys.incrementFor(item.key),
-                      tooltip: 'زيادة',
-                      icon: const Icon(Symbols.add),
-                      onPressed: dayView.editable && item.value < item.target
-                          ? () => onMarkItem(item.key, item.value + 1)
-                          : null,
-                    ),
-                  ],
-                ),
+                item: item,
+                editable: dayView.editable,
+                onMarkItem: (value) => onMarkItem(item.key, value),
               ),
           ],
         ],

@@ -22,7 +22,6 @@ class ServantLinkRequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
-    final written = request.written;
 
     return Card.outlined(
       child: Padding(
@@ -66,20 +65,10 @@ class ServantLinkRequestCard extends StatelessWidget {
                 'تاريخ الميلاد المكتوب: $birthDate',
                 style: textTheme.bodySmall,
               ),
-            if (written != null)
+            if (request.written case final written?)
               Text(
                 key: ServantLinkRequestCardKeys.writtenFor(request.id),
-                [
-                  if (EditRequestField.gender.display(written.gender)
-                      case final gender?)
-                    gender,
-                  if (EditRequestField.studyYear.display(written.studyYear)
-                      case final year?)
-                    year,
-                  if (written.phone case final phone?) 'موبايله: $phone',
-                  if (written.fatherPhone case final phone?) 'الأب: $phone',
-                  if (written.motherPhone case final phone?) 'الأم: $phone',
-                ].join(' · '),
+                written.summary,
                 style: textTheme.bodySmall,
               ),
             if (request.held.isNotEmpty)

@@ -37,8 +37,6 @@ class ServantCohortContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
@@ -60,44 +58,11 @@ class ServantCohortContent extends StatelessWidget {
           bottom: 24,
         ),
         children: [
-          Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      cohort.isServantsCohort ? 'متابعة الخدام' : 'فصلي',
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      '${cohort.name} · ${summary?.items.length ?? 0} ${cohort.isServantsCohort ? 'خادم' : 'مخدوم'}',
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (canSwitchCohort)
-                FilledButton.tonalIcon(
-                  key: ServantCohortContentKeys.cohortSwitcher,
-                  onPressed: onPickCohort,
-                  icon: const Icon(Symbols.swap_horiz, size: 18),
-                  label: const Text('تغيير'),
-                ),
-              if (onOpenNotifications case final openNotifications?)
-                IconButton.filledTonal(
-                  key: ServantCohortContentKeys.notificationsButton,
-                  tooltip: 'الإشعارات',
-                  onPressed: openNotifications,
-                  icon: const Icon(Symbols.notifications),
-                ),
-            ],
+          ServantCohortHeader(
+            cohort: cohort,
+            memberCount: summary?.items.length ?? 0,
+            onPickCohort: canSwitchCohort ? onPickCohort : null,
+            onOpenNotifications: onOpenNotifications,
           ),
           const SizedBox(height: 14),
           Row(

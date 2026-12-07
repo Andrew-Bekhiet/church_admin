@@ -21,28 +21,7 @@ class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    final textTheme = TextTheme.of(context);
-    final notebookColors = SpiritualNotebookColors.of(context);
-    final switchDuration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : Durations.medium2;
-    final earned = _selectedCategory == null
-        ? widget.medals.earned
-        : widget.medals.earned
-              .where((m) => m.category == _selectedCategory)
-              .toList();
-    final locked = _selectedCategory == null
-        ? widget.medals.locked
-        : widget.medals.locked
-              .where((m) => m.category == _selectedCategory)
-              .toList();
-    final total = widget.medals.totalCount;
-    final ratio = total > 0 ? widget.medals.earned.length / total : 0.0;
-    final categories = {
-      ...widget.medals.earned.map((m) => m.category),
-      ...widget.medals.locked.map((m) => m.category),
-    }.toList();
+    final medals = widget.medals;
 
     return Scaffold(
       appBar: AppBar(title: Text('أوسمة ${widget.firstName}')),
@@ -54,126 +33,46 @@ class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
           bottom: 24,
         ),
         children: [
-          Semantics(
-            container: true,
-            label: '${widget.medals.earned.length} من $total وسام مكتسب',
-            child: Card.outlined(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    Text(
-                      '${widget.medals.earned.length} من $total وسام',
-                      style: textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    LinearProgressIndicator(
-                      value: ratio,
-                      minHeight: 8,
-                      borderRadius: BorderRadius.circular(8),
-                      color: notebookColors.warning,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          ServantMedalsSummaryCard(
+            earnedCount: medals.earned.length,
+            totalCount: medals.totalCount,
           ),
           const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              spacing: 8,
-              children: [
-                FilterChip(
-                  selected: _selectedCategory == null,
-                  label: const Text('الكل'),
-                  onSelected: (_) => setState(() => _selectedCategory = null),
-                ),
-                for (final category in categories)
-                  FilterChip(
-                    selected: _selectedCategory == category,
-                    label: Text(
-                      NotebookItemCatalog.medalCategoryLabel(category),
-                    ),
-                    onSelected: (_) =>
-                        setState(() => _selectedCategory = category),
-                  ),
-              ],
-            ),
+          ServantMedalCategoryChips(
+            categories: {
+              ...medals.earned.map((medal) => medal.category),
+              ...medals.locked.map((medal) => medal.category),
+            }.toList(),
+            selected: _selectedCategory,
+            onSelected: (category) =>
+                setState(() => _selectedCategory = category),
           ),
           const SizedBox(height: 16),
           AnimatedSwitcher(
-            duration: switchDuration,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : Durations.medium2,
             switchInCurve: Easing.standard,
             switchOutCurve: Easing.standard,
-            child: Column(
-              key: ValueKey(_selectedCategory ?? 'all'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'الأوسمة المكتسبة (${earned.length})',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (earned.isEmpty)
-                  Text(
-                    'مفيش أوسمة مكتسبة في الفئة دي لسه.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  )
-                else
-                  Card.outlined(
-                    child: Column(
-                      children: [
-                        for (final (i, medal) in earned.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ServantEarnedMedalTile(
-                            key: ServantMemberMedalsScreenKeys.earnedFor(
-                              medal.key,
-                            ),
-                            medal: medal,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                Text(
-                  'الأوسمة القادمة (${locked.length})',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (locked.isNotEmpty)
-                  Card.outlined(
-                    child: Column(
-                      children: [
-                        for (final (i, medal) in locked.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ServantLockedMedalTile(
-                            key: ServantMemberMedalsScreenKeys.lockedFor(
-                              medal.key,
-                            ),
-                            medal: medal,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-              ],
+            child: ServantMedalsList(
+              key: ValueKey(_selectedCategory),
+              earned: medals.earned
+                  .where((medal) => _isShown(medal.category))
+                  .toList(),
+              locked: medals.locked
+                  .where((medal) => _isShown(medal.category))
+                  .toList(),
             ),
           ),
         ],
       ),
     );
   }
+
+  /// Whether a medal of [category] shows: every category does until one is
+  /// selected.
+  bool _isShown(String category) =>
+      _selectedCategory == null || category == _selectedCategory;
 }
 
 abstract final class ServantMemberMedalsScreenKeys extends WidgetKeys {
