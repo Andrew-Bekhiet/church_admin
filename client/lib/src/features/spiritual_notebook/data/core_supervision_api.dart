@@ -8,7 +8,7 @@ class CoreSupervisionApi {
   Future<List<CoreCohort>> getCohorts() async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
-      '/v1/cohorts',
+      _path(const ['cohorts']),
     );
     final rawItems = response.data?['items'];
     if (rawItems is! List) return const [];
@@ -22,7 +22,7 @@ class CoreSupervisionApi {
   Future<CohortSummary> getCohortSummary(String cohortId) async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
-      '/v1/cohorts/$cohortId/summary',
+      _path(['cohorts', cohortId, 'summary']),
     );
 
     return CohortSummary.fromJson(response.data ?? const {});
@@ -31,7 +31,7 @@ class CoreSupervisionApi {
   Future<PersonSummary> getPersonSummary(String personRef) async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
-      '/v1/people/$personRef/summary',
+      _path(['people', personRef, 'summary']),
     );
 
     return PersonSummary.fromJson(response.data ?? const {});
@@ -64,7 +64,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'PUT',
-      '/v1/people/$personRef/rule',
+      _path(['people', personRef, 'rule']),
       data: {
         'op_id': opId,
         'effective_date': effectiveDate,
@@ -83,7 +83,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'PUT',
-      '/v1/people/$personRef/level',
+      _path(['people', personRef, 'level']),
       data: {
         'op_id': opId,
         'level': level,
@@ -103,7 +103,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
-      '/v1/cohorts/$cohortId/encourage',
+      _path(['cohorts', cohortId, 'encourage']),
       data: {
         'op_id': opId,
         if (allNeeding) 'all_needing': true,
@@ -118,7 +118,7 @@ class CoreSupervisionApi {
   Future<List<LinkRequest>> getLinkRequests(String cohortId) async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
-      '/v1/cohorts/$cohortId/link-requests',
+      _path(['cohorts', cohortId, 'link-requests']),
     );
     final rawItems = response.data?['items'];
     if (rawItems is! List) return const [];
@@ -136,7 +136,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
-      '/v1/link-requests/$requestId/approve',
+      _path(['link-requests', requestId, 'approve']),
       data: {
         'op_id': opId,
         if (personRef != null) 'person_ref': personRef,
@@ -152,7 +152,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
-      '/v1/link-requests/$requestId/reject',
+      _path(['link-requests', requestId, 'reject']),
       data: {'op_id': opId},
     );
 
@@ -165,7 +165,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
-      '/v1/cohorts/$cohortId/link-requests/approve-all',
+      _path(['cohorts', cohortId, 'link-requests', 'approve-all']),
       data: {'op_id': opId},
     );
 
@@ -178,7 +178,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
-      '/v1/cohorts/$cohortId/invite',
+      _path(['cohorts', cohortId, 'invite']),
       data: {'op_id': opId},
     );
 
@@ -188,7 +188,7 @@ class CoreSupervisionApi {
   Future<List<EditRequest>> getEditRequests(String cohortId) async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
-      '/v1/cohorts/$cohortId/edit-requests',
+      _path(['cohorts', cohortId, 'edit-requests']),
     );
     final rawItems = response.data?['items'];
     if (rawItems is! List) return const [];
@@ -205,7 +205,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
-      '/v1/edit-requests/$requestId/approve',
+      _path(['edit-requests', requestId, 'approve']),
       data: {'op_id': opId},
     );
 
@@ -219,7 +219,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
-      '/v1/edit-requests/$requestId/reject',
+      _path(['edit-requests', requestId, 'reject']),
       data: {
         'op_id': opId,
         if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
@@ -232,7 +232,7 @@ class CoreSupervisionApi {
   Future<List<LibraryBook>> getLibraryBooks() async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
-      '/v1/library/books',
+      _path(const ['library', 'books']),
     );
     final rawItems = response.data?['items'];
     if (rawItems is! List) return const [];
@@ -257,7 +257,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
-      '/v1/library/books',
+      _path(const ['library', 'books']),
       data: {
         'op_id': opId,
         'title': title,
@@ -278,7 +278,7 @@ class CoreSupervisionApi {
   }
 
   Future<void> deleteLibraryBook(String bookId) async {
-    await _http.request<void>('DELETE', '/v1/library/books/$bookId');
+    await _http.request<void>('DELETE', _path(['library', 'books', bookId]));
   }
 
   Future<LeaderboardData> getLeaderboard({
@@ -287,7 +287,7 @@ class CoreSupervisionApi {
   }) async {
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
-      '/v1/leaderboard',
+      _path(const ['leaderboard']),
       queryParameters: {
         'period': period.wireName,
         if (studyYear != null) 'study_year': studyYear,
@@ -296,4 +296,7 @@ class CoreSupervisionApi {
 
     return LeaderboardData.fromJson(response.data ?? const {});
   }
+
+  String _path(List<String> segments) =>
+      Uri(pathSegments: ['', 'v1', ...segments]).path;
 }
