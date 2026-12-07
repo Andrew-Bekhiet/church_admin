@@ -1,7 +1,10 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A points board: the first three on a podium, then everyone in order.
 class ServantLeaderboardBoard extends StatelessWidget {
+  static const _podiumSize = 3;
+
   final LeaderboardData data;
   final ValueChanged<LeaderboardEntry> onEntryTap;
 
@@ -15,7 +18,6 @@ class ServantLeaderboardBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
-    final notebookColors = ServantNotebookColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -28,55 +30,13 @@ class ServantLeaderboardBoard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                for (final entry in data.items.take(3))
+                for (final (index, entry)
+                    in data.items.take(_podiumSize).indexed)
                   Expanded(
-                    child: Semantics(
-                      container: true,
-                      button: true,
-                      label:
-                          'المركز ${entry.rank}، ${entry.name}، ${entry.points} نقطة',
-                      hint: 'اضغط لعرض تفاصيل النقط',
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => onEntryTap(entry),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.all(4),
-                            child: Column(
-                              spacing: 6,
-                              children: [
-                                CircleAvatar(
-                                  radius: entry.rank == 1 ? 28 : 22,
-                                  backgroundColor: entry.rank == 1
-                                      ? notebookColors.warning
-                                      : colorScheme.primary,
-                                  foregroundColor: entry.rank == 1
-                                      ? notebookColors.onWarning
-                                      : colorScheme.onPrimary,
-                                  child: Text('${entry.rank}'),
-                                ),
-                                Text(
-                                  entry.name,
-                                  style: textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  '${entry.points} نقطة',
-                                  style: textTheme.labelMedium,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                    child: ServantLeaderboardPodiumEntry(
+                      key: ServantLeaderboardBoardKeys.podiumFor(index),
+                      entry: entry,
+                      onTap: () => onEntryTap(entry),
                     ),
                   ),
               ],
@@ -93,24 +53,25 @@ class ServantLeaderboardBoard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              for (int i = 0; i < data.items.length; i++) ...[
-                if (i > 0) const Divider(height: 1),
+              for (final (index, entry) in data.items.indexed) ...[
+                if (index > 0) const Divider(height: 1),
                 Semantics(
                   container: true,
                   button: true,
                   label:
-                      'المركز ${data.items[i].rank}، ${data.items[i].name}، ${data.items[i].points} نقطة',
+                      'المركز ${entry.rank}، ${entry.name}، ${entry.points} نقطة',
                   hint: 'اضغط لعرض تفاصيل النقط',
                   child: ListTile(
-                    leading: CircleAvatar(child: Text('${data.items[i].rank}')),
-                    title: Text(data.items[i].name),
+                    key: ServantLeaderboardBoardKeys.rowFor(index),
+                    leading: CircleAvatar(child: Text('${entry.rank}')),
+                    title: Text(entry.name),
                     trailing: Text(
-                      '${data.items[i].points}',
+                      '${entry.points}',
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    onTap: () => onEntryTap(data.items[i]),
+                    onTap: () => onEntryTap(entry),
                   ),
                 ),
               ],
@@ -120,4 +81,14 @@ class ServantLeaderboardBoard extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ServantLeaderboardBoardKeys extends WidgetKeys {
+  /// The [position]th entry on the podium (0 is first).
+  static Key podiumFor(int position) =>
+      ValueKey((ServantLeaderboardBoardKeys, #podiumFor, position));
+
+  /// The [position]th entry of the full list (0 is first).
+  static Key rowFor(int position) =>
+      ValueKey((ServantLeaderboardBoardKeys, #rowFor, position));
 }

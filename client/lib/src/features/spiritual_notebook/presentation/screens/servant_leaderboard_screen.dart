@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// «الترتيب»: the points board of a school year (church-admin.md §A12).
 class ServantLeaderboardScreen extends StatefulWidget {
+  /// The cohort it was opened from; its school year is shown first.
   final CoreCohort? cohort;
 
   const ServantLeaderboardScreen({this.cohort, super.key});
@@ -18,137 +20,105 @@ class ServantLeaderboardScreen extends StatefulWidget {
 class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
   late final ServantLeaderboardCubit _cubit = ServantLeaderboardCubit(
     supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    personResolver: globalProviderContainer.read(
+      personDirectoryResolverProvider,
+    ),
+    studyYear: widget.cohort?.studyYear,
   );
 
   @override
   void initState() {
     super.initState();
-    unawaited(_cubit.load(studyYear: widget.cohort?.studyYear));
+    unawaited(_cubit.load());
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = TextTheme.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
 
     return BlocProvider.value(
       value: _cubit,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('الترتيب'),
-          actions: [
-            IconButton(
-              tooltip: 'النقط بتتحسب إزاي؟',
-              icon: const Icon(Symbols.help_outline),
-              onPressed: () {
-                final rules = _cubit.state.data?.rules;
-                if (rules != null) _showRulesSheet(context, rules);
-              },
-            ),
-          ],
-        ),
-        body: BlocBuilder<ServantLeaderboardCubit, ServantLeaderboardState>(
-          builder: (context, state) {
-            if (state.featureDisabled) {
-              return const CoreStatusView(
-                icon: Symbols.trophy,
-                title: 'الترتيب غير مفعّل',
-                subtitle: 'ميزة النقط والترتيب مقفولة حالياً للسنة دي.',
-              );
-            }
-
-            final data = state.data;
-
-            return RefreshIndicator(
-              onRefresh: _cubit.load,
-              child: ListView(
-                padding: const EdgeInsetsDirectional.only(
-                  start: 16,
-                  top: 12,
-                  end: 16,
-                  bottom: 24,
+      child: BlocBuilder<ServantLeaderboardCubit, ServantLeaderboardState>(
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(
+            title: const Text('الترتيب'),
+            actions: [
+              if (state case ServantLeaderboardLoaded(
+                data: LeaderboardData(:final rules?),
+              ))
+                IconButton(
+                  key: ServantLeaderboardScreenKeys.rulesButton,
+                  tooltip: 'النقط بتتحسب إزاي؟',
+                  icon: const Icon(Symbols.help_outline),
+                  onPressed: () => _showRulesSheet(context, rules),
                 ),
-                children: [
-                  if (data != null && data.studyYears.isNotEmpty) ...[
-                    Text('السنة', style: textTheme.labelLarge),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final year in data.studyYears)
-                          ChoiceChip(
-                            selected: state.selectedStudyYear == year,
-                            label: Text(
-                              NotebookItemCatalog.studyYearLabel(year),
-                            ),
-                            onSelected: (_) =>
-                                unawaited(_cubit.load(studyYear: year)),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  Text('الفترة', style: textTheme.labelLarge),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ChoiceChip(
-                        selected: state.period == 'year',
-                        label: const Text('السنة (من النيروز)'),
-                        onSelected: (_) =>
-                            unawaited(_cubit.load(period: 'year')),
-                      ),
-                      ChoiceChip(
-                        selected: state.period == 'month',
-                        label: const Text('الشهر ده'),
-                        onSelected: (_) =>
-                            unawaited(_cubit.load(period: 'month')),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  AnimatedSwitcher(
-                    duration: switchDuration,
-                    switchInCurve: Easing.standard,
-                    switchOutCurve: Easing.standard,
-                    child: state.isLoading && data == null
-                        ? const Padding(
-                            key: ValueKey('loading'),
-                            padding: EdgeInsetsDirectional.all(32),
-                            child: Center(child: CircularProgressIndicator()),
-                          )
-                        : state.errorMessage != null && data == null
-                        ? CoreStatusView(
-                            key: const ValueKey('error'),
-                            icon: Symbols.error_outline,
-                            title: 'تعذر تحميل الترتيب',
-                            subtitle: state.errorMessage ?? 'جرّب تاني.',
-                            actionLabel: 'إعادة المحاولة',
-                            onAction: () => unawaited(_cubit.load()),
-                          )
-                        : data == null || data.items.isEmpty
-                        ? const CoreStatusView(
-                            key: ValueKey('empty'),
-                            icon: Symbols.trophy,
-                            title: 'مفيش نقط مسجلة دلوقتي',
-                            subtitle: 'أول ما المخدومين يعلّموا في نوتتهم هيظهر الترتيب هنا.',
-                          )
-                        : ServantLeaderboardBoard(
-                            key: ValueKey(
-                              'board_${state.period}_${state.selectedStudyYear}_${data.items.length}',
-                            ),
-                            data: data,
-                            onEntryTap: (entry) =>
-                                _showPartsSheet(context, entry),
-                          ),
-                  ),
-                ],
+            ],
+          ),
+          body: RefreshIndicator(
+            onRefresh: _cubit.load,
+            child: ListView(
+              padding: const EdgeInsetsDirectional.only(
+                start: 16,
+                top: 12,
+                end: 16,
+                bottom: 24,
               ),
-            );
-          },
+              children: [
+                ServantLeaderboardFilters(
+                  studyYears: state.studyYears,
+                  studyYear: state.studyYear,
+                  period: state.period,
+                  onStudyYearSelected: (year) =>
+                      unawaited(_cubit.load(studyYear: year)),
+                  onPeriodSelected: (period) =>
+                      unawaited(_cubit.load(period: period)),
+                ),
+                const SizedBox(height: 16),
+                AnimatedSwitcher(
+                  duration: switchDuration,
+                  switchInCurve: Easing.standard,
+                  switchOutCurve: Easing.standard,
+                  child: switch (state) {
+                    ServantLeaderboardLoading() => const Padding(
+                      key: ServantLeaderboardScreenKeys.loading,
+                      padding: EdgeInsetsDirectional.all(32),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                    ServantLeaderboardFeatureDisabled() => const CoreStatusView(
+                      key: ServantLeaderboardScreenKeys.featureDisabled,
+                      icon: Symbols.trophy,
+                      title: 'الترتيب غير مفعّل',
+                      subtitle: 'ميزة النقط والترتيب مقفولة حالياً للسنة دي.',
+                    ),
+                    ServantLeaderboardLoadFailed(:final error) =>
+                      CoreStatusView.retryableError(
+                        key: ServantLeaderboardScreenKeys.loadFailed,
+                        title: 'تعذر تحميل الترتيب',
+                        message: error.userMessage,
+                        onRetry: () => unawaited(_cubit.load()),
+                      ),
+                    ServantLeaderboardLoaded(:final data)
+                        when data.items.isEmpty =>
+                      const CoreStatusView(
+                        key: ServantLeaderboardScreenKeys.empty,
+                        icon: Symbols.trophy,
+                        title: 'مفيش نقط مسجلة دلوقتي',
+                        subtitle: 'أول ما المخدومين يعلّموا في نوتتهم هيظهر الترتيب هنا.',
+                      ),
+                    ServantLeaderboardLoaded(:final data, :final directory) =>
+                      ServantLeaderboardBoard(
+                        key: ServantLeaderboardScreenKeys.board,
+                        data: data,
+                        onEntryTap: (entry) =>
+                            _showPartsSheet(context, entry, directory),
+                      ),
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -195,12 +165,17 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
     );
   }
 
-  void _showPartsSheet(BuildContext context, LeaderboardEntry entry) {
-    final cohort = widget.cohort;
+  /// Where [entry]'s points come from, and «صفحة المخدوم» for a row he
+  /// follows (only those carry a `person_ref`).
+  void _showPartsSheet(
+    BuildContext context,
+    LeaderboardEntry entry,
+    Map<String, ResolvedPersonInfo> directory,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) => Padding(
+      builder: (sheetContext) => Padding(
         padding: const EdgeInsetsDirectional.only(
           start: 20,
           top: 4,
@@ -212,7 +187,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
-            Text(entry.name, style: TextTheme.of(context).titleLarge),
+            Text(entry.name, style: TextTheme.of(sheetContext).titleLarge),
             ListTile(
               title: Text('البنود (${entry.parts.itemsDone})'),
               trailing: Text('${entry.parts.itemsPoints} نقطة'),
@@ -225,24 +200,21 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
               title: Text('الكتب (${entry.parts.books})'),
               trailing: Text('${entry.parts.booksPoints} نقطة'),
             ),
-            if (entry.personRef case final ref? when cohort != null)
+            if (entry.personRef case final ref?)
               FilledButton(
+                key: ServantLeaderboardScreenKeys.openMemberButton,
                 onPressed: () {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ServantChildScreen(
-                        cohort: cohort,
-                        person: ResolvedPersonInfo(
-                          personRef: ref,
-                          displayName: entry.name,
-                          isCoreOnly: ref.startsWith(
-                            CohortMemberSummary.corePersonPrefix,
-                          ),
+                  Navigator.of(sheetContext)
+                    ..pop()
+                    ..push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ServantMemberLookupScreen(
+                          person:
+                              directory[ref] ??
+                              ResolvedPersonInfo.unresolved(ref),
                         ),
                       ),
-                    ),
-                  );
+                    );
                 },
                 child: const Text('صفحة المخدوم'),
               ),
@@ -258,4 +230,22 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
 
     super.dispose();
   }
+}
+
+abstract final class ServantLeaderboardScreenKeys extends WidgetKeys {
+  static const Key rulesButton = ValueKey(
+    (ServantLeaderboardScreenKeys, #rulesButton),
+  );
+  static const Key loading = ValueKey((ServantLeaderboardScreenKeys, #loading));
+  static const Key featureDisabled = ValueKey(
+    (ServantLeaderboardScreenKeys, #featureDisabled),
+  );
+  static const Key loadFailed = ValueKey(
+    (ServantLeaderboardScreenKeys, #loadFailed),
+  );
+  static const Key empty = ValueKey((ServantLeaderboardScreenKeys, #empty));
+  static const Key board = ValueKey((ServantLeaderboardScreenKeys, #board));
+  static const Key openMemberButton = ValueKey(
+    (ServantLeaderboardScreenKeys, #openMemberButton),
+  );
 }
