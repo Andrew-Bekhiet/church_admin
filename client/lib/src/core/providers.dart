@@ -678,6 +678,17 @@ final coreSessionCubitProvider = Provider<CoreSessionCubit>(
   },
 );
 
+final personDirectoryResolverProvider = Provider<PersonDirectoryResolver>(
+  (ref) {
+    final resolver = PersonDirectoryResolver(
+      databaseService: ref.watch(databaseServiceProvider),
+    );
+    ref.read(userDataWiperProvider).register(resolver.clear);
+
+    return resolver;
+  },
+);
+
 final spiritualNotebookBootstrapCubitProvider =
     Provider<SpiritualNotebookBootstrapCubit>(
       (ref) {
@@ -687,6 +698,8 @@ final spiritualNotebookBootstrapCubitProvider =
           forbiddenResponses: ref
               .watch(coreHttpClientProvider)
               .forbiddenResponses,
+          currentRole: () =>
+              CoreUserRole.of(ref.read(authBlocProvider).currentUserData),
         );
         ref.read(userDataWiperProvider).register(cubit.reset);
         ref.onDispose(cubit.close);

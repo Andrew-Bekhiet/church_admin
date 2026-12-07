@@ -16,7 +16,7 @@ class _MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
 /// The Khen Etfi Core as the home reaches it: the real session and bootstrap
 /// cubits over a Core that answers what a test sets before the harness
 /// pumps. By default the Core gives a session and holds nothing for the
-/// user: no notebook, no class.
+/// user: no notebook, no class, no request.
 ///
 /// A test that shows the home also overrides [connectivityServiceProvider]
 /// with [network], which the session and the notebook card follow.
@@ -133,6 +133,12 @@ class HomeCoreFixture {
     _stubSession();
     _stubNotebook();
     when(_supervisionApi.getCohorts).thenAnswer((_) async => cohorts);
+    when(
+      () => _supervisionApi.getLinkRequests(any()),
+    ).thenAnswer((_) async => const []);
+    when(
+      () => _supervisionApi.getEditRequests(any()),
+    ).thenAnswer((_) async => const []);
 
     final offlineMarkQueue = _offlineMarkQueue = OfflineMarkQueue();
     final session = CoreSessionCubit(
@@ -145,6 +151,7 @@ class HomeCoreFixture {
       notebookApi: _notebookApi,
       supervisionApi: _supervisionApi,
       forbiddenResponses: _forbidden.stream,
+      currentRole: () => CoreUserRole.of(servant),
     );
     addTearDown(() async {
       await session.close();

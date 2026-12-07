@@ -10,6 +10,8 @@ sealed class SpiritualNotebookBootstrapState extends Equatable {
 
   ProgramCatalog? get program => null;
 
+  int get pendingRequestsCount => 0;
+
   bool get isLoading => false;
 
   /// Why the first load failed.
@@ -55,6 +57,8 @@ final class SpiritualNotebookBootstrapLoaded
   final CoreCohort? selectedCohort;
   @override
   final ProgramCatalog? program;
+  @override
+  final int pendingRequestsCount;
 
   @override
   List<Object?> get props => [
@@ -62,14 +66,29 @@ final class SpiritualNotebookBootstrapLoaded
     cohorts,
     selectedCohort,
     program,
+    pendingRequestsCount,
   ];
 
   const SpiritualNotebookBootstrapLoaded({
     required this.cohorts,
+    this.pendingRequestsCount = 0,
     this.profile,
     this.selectedCohort,
     this.program,
   });
+
+  SpiritualNotebookBootstrapLoaded copyWith({
+    List<CoreCohort>? cohorts,
+    CoreCohort? selectedCohort,
+    ProgramCatalog? program,
+    int? pendingRequestsCount,
+  }) => SpiritualNotebookBootstrapLoaded(
+    profile: profile,
+    cohorts: cohorts ?? this.cohorts,
+    selectedCohort: selectedCohort ?? this.selectedCohort,
+    program: program ?? this.program,
+    pendingRequestsCount: pendingRequestsCount ?? this.pendingRequestsCount,
+  );
 }
 
 final class SpiritualNotebookBootstrapReloading
@@ -84,5 +103,6 @@ final class SpiritualNotebookBootstrapReloading
         cohorts: loaded.cohorts,
         selectedCohort: loaded.selectedCohort,
         program: loaded.program,
+        pendingRequestsCount: loaded.pendingRequestsCount,
       );
 }

@@ -62,6 +62,12 @@ void main() {
         () => supervisionApi.getCohorts(),
       ).thenAnswer((_) async => const [firstClass, secondClass]);
       when(
+        () => supervisionApi.getLinkRequests(any()),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => supervisionApi.getEditRequests(any()),
+      ).thenAnswer((_) async => const []);
+      when(
         () => notebookApi.markInboxItemRead(
           profileId: any(named: 'profileId'),
           itemId: any(named: 'itemId'),
@@ -73,6 +79,11 @@ void main() {
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
         forbiddenResponses: const Stream.empty(),
+        currentRole: () => const CoreUserRole(
+          isPriest: false,
+          churchWide: {CoreServantPermission.view},
+          byCohortRef: {},
+        ),
       );
       appRouter = KaiselRouter<AppRoute>(initial: const HomeScreenRoute());
       notificationRouter = CoreNotificationRouter(
@@ -172,6 +183,54 @@ void main() {
           opId: any(named: 'opId'),
         ),
       );
+    });
+
+    test('a link request selects the class it names', () async {
+      await notificationRouter.open(
+        CorePush.tryParse({
+              'code': CorePushCode.linkRequest.wire,
+              'params': jsonEncode({'cohort_id': secondClass.id}),
+            }) ??
+            const CorePush(),
+      );
+      await pumpEventQueue();
+
+      expect(bootstrapCubit.state.selectedCohort, secondClass);
+    });
+
+    test('a link request opens «الطلبات»', () async {
+      await notificationRouter.open(
+        CorePush.tryParse({
+              'code': CorePushCode.linkRequest.wire,
+              'params': jsonEncode({'cohort_id': firstClass.id}),
+            }) ??
+            const CorePush(),
+      );
+
+      expect(appRouter.stack.last, const ServantRequestsRoute());
+    });
+
+    test('an edit request opens «الطلبات»', () async {
+      await notificationRouter.open(
+        CorePush.tryParse({'code': CorePushCode.editRequest.wire}) ??
+            const CorePush(),
+      );
+
+      expect(appRouter.stack.last, const ServantRequestsRoute());
+    });
+
+    test('a second request push does not open «الطلبات» twice', () async {
+      final push =
+          CorePush.tryParse({'code': CorePushCode.linkRequest.wire}) ??
+          const CorePush();
+
+      await notificationRouter.open(push);
+      await notificationRouter.open(push);
+
+      expect(appRouter.stack, const [
+        HomeScreenRoute(),
+        ServantRequestsRoute(),
+      ]);
     });
 
     test(

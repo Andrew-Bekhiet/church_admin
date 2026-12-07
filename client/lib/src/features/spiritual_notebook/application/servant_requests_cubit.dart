@@ -1,0 +1,284 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
+
+/// The join and edit requests waiting in all the servant's classes, the class
+/// invite links he makes, and his decisions.
+class ServantRequestsCubit extends Cubit<ServantRequestsState>
+    with CoreWriteRunner<ServantRequestsState> {
+  final CoreSupervisionApi _supervisionApi;
+  final PersonDirectoryResolver _personResolver;
+  @override
+  final Uuid uuid;
+  List<CoreCohort> _cohorts = const [];
+
+  /// The invite links made on this screen, by class id: a new list of his
+  /// classes keeps them.
+  Map<String, CohortInvite> _invites = const {};
+  int _loadSeq = 0;
+  StreamSubscription<List<CoreCohort>>? _cohortsSubscription;
+
+  ServantRequestsCubit({
+    this.uuid = const Uuid(),
+    CoreSupervisionApi? supervisionApi,
+    PersonDirectoryResolver? personResolver,
+  }) : _supervisionApi =
+           supervisionApi ??
+           globalProviderContainer.read(coreSupervisionApiProvider),
+       _personResolver =
+           personResolver ??
+           globalProviderContainer.read(personDirectoryResolverProvider),
+       super(const ServantRequestsLoading());
+
+  /// Lists the requests of the classes [cohorts] gives, again each time it
+  /// gives others, until closed.
+  void followCohorts(Stream<List<CoreCohort>> cohorts) {
+    unawaited(_cohortsSubscription?.cancel());
+    _cohortsSubscription = cohorts.listen(
+      (classes) => unawaited(load(classes)),
+    );
+  }
+
+  Future<void> load(List<CoreCohort> cohorts) async {
+    _cohorts = cohorts;
+    emit(const ServantRequestsLoading());
+    await _reload();
+  }
+
+  /// Lists the same classes' requests again, keeping the list shown
+  /// meanwhile.
+  Future<void> refresh() async {
+    if (state is! ServantRequestsLoaded) emit(const ServantRequestsLoading());
+    await _reload();
+  }
+
+  Future<void> approveLink(LinkRequest request, {String? personRef}) => _decide(
+    action: (#approveLink, request.id, personRef),
+    write: (opId) => _supervisionApi.approveLinkRequest(
+      requestId: request.id,
+      opId: opId,
+      personRef: personRef,
+    ),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutLink(request.id),
+      LinkRequestApproved(request.typedName),
+    ),
+  );
+
+  Future<void> rejectLink(LinkRequest request) => _decide(
+    action: (#rejectLink, request.id),
+    write: (opId) =>
+        _supervisionApi.rejectLinkRequest(requestId: request.id, opId: opId),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutLink(request.id),
+      LinkRequestRejected(request.typedName),
+    ),
+  );
+
+  /// «تمام، سيبه»: keeps a person who joined from the class link
+  /// ([LinkRequest.joinedByLink]); the Core stops listing him.
+  Future<void> keepJoined(LinkRequest request) => _decide(
+    action: (#keepJoined, request.id),
+    write: (opId) =>
+        _supervisionApi.approveLinkRequest(requestId: request.id, opId: opId),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutLink(request.id),
+      JoinedByLinkKept(request.typedName),
+    ),
+  );
+
+  /// «شيله من الفصل»: takes a person who joined from the class link out of
+  /// the class, with the marks he made since.
+  Future<void> removeJoined(LinkRequest request) => _decide(
+    action: (#removeJoined, request.id),
+    write: (opId) =>
+        _supervisionApi.rejectLinkRequest(requestId: request.id, opId: opId),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutLink(request.id),
+      JoinedByLinkRemoved(request.typedName),
+    ),
+  );
+
+  Future<void> approveEdit(EditRequest request) => _decide<EditRequest>(
+    action: (#approveEdit, request.id),
+    write: (opId) =>
+        _supervisionApi.approveEditRequest(requestId: request.id, opId: opId),
+    apply: (loaded, approved) => ServantRequestsActionDone.from(
+      loaded.withoutEdit(request.id),
+      EditRequestApproved(
+        request.displayName,
+        waitsForChurchAdmin: approved.waitsForChurchAdmin,
+      ),
+    ),
+  );
+
+  Future<void> rejectEdit(EditRequest request, {String? reason}) => _decide(
+    action: (#rejectEdit, request.id, reason),
+    write: (opId) => _supervisionApi.rejectEditRequest(
+      requestId: request.id,
+      opId: opId,
+      reason: reason,
+    ),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutEdit(request.id),
+      EditRequestRejected(request.displayName),
+    ),
+  );
+
+  /// Confirms every provisional high-tier link in each class that has one,
+  /// then lists the requests again: only the Core knows which ones it
+  /// confirmed. Joins from the class link are never among them.
+  Future<void> approveAllLinks() async {
+    final current = state;
+    if (current is! ServantRequestsLoaded ||
+        current is ServantRequestsSubmitting) {
+      return;
+    }
+    final loaded = ServantRequestsLoaded.from(current);
+    final loadId = _loadSeq;
+    emit(ServantRequestsSubmitting.from(loaded));
+
+    final (:approved, :failure) = await _approveAllIn(
+      loaded.cohortsToApproveAll,
+    );
+    if (!_isSubmittingOn(loadId)) return;
+    if (failure != null && approved == 0) {
+      emit(ServantRequestsActionFailed.from(loaded, failure));
+
+      return;
+    }
+    await _reload(
+      report: (fresh) => failure == null
+          ? ServantRequestsActionDone.from(
+              fresh,
+              LinkRequestsApprovedAll(approved),
+            )
+          : ServantRequestsActionFailed.from(fresh, failure),
+    );
+  }
+
+  /// Makes a new invite link for [cohort]; it shows on the list's state.
+  Future<void> createInvite(CoreCohort cohort) => _decide<CohortInvite>(
+    action: (#createInvite, cohort.id),
+    write: (opId) =>
+        _supervisionApi.createCohortInvite(cohortId: cohort.id, opId: opId),
+    apply: (loaded, invite) {
+      _invites = {..._invites, cohort.id: invite};
+
+      return loaded.withInvite(cohort.id, invite);
+    },
+  );
+
+  /// Lists the requests of the classes shown, unless another load started
+  /// meanwhile; [report] then wraps the new list.
+  Future<void> _reload({
+    ServantRequestsLoaded Function(ServantRequestsLoaded fresh)? report,
+  }) async {
+    final loadId = ++_loadSeq;
+    ServantRequestsState next;
+    try {
+      final waiting = await _supervisionApi.getRequestsIn(_cohorts);
+      final loaded = ServantRequestsLoaded(
+        linkRequests: waiting.linkRequests,
+        editRequests: waiting.editRequests,
+        directory: await _personResolver.resolveAll(
+          waiting.editRequests.map((listed) => listed.request.personRef),
+        ),
+        invites: _invites,
+      );
+      next = report?.call(loaded) ?? loaded;
+    } on CoreApiException catch (error) {
+      next = ServantRequestsLoadFailed(error);
+    }
+    if (!isClosed && loadId == _loadSeq) emit(next);
+  }
+
+  /// Sends approve-all to each class, each with its own `op_id`, and adds
+  /// up what they confirmed; the first failure is kept.
+  Future<({int approved, CoreApiException? failure})> _approveAllIn(
+    Set<CoreCohort> cohorts,
+  ) async {
+    int approved = 0;
+    CoreApiException? failure;
+    for (final cohort in cohorts) {
+      await runCoreWrite<int>(
+        action: (#approveAllLinks, cohort.id),
+        write: (opId) => _supervisionApi.approveAllLinkRequests(
+          cohortId: cohort.id,
+          opId: opId,
+        ),
+        onSuccess: (count) {
+          approved += count;
+
+          return null;
+        },
+        onFailure: (error) {
+          failure ??= error;
+
+          return null;
+        },
+      );
+    }
+
+    return (approved: approved, failure: failure);
+  }
+
+  /// Runs one action on the shown list and gives back the Core's answer, or
+  /// null when it failed or the list was loaded again meanwhile. A second
+  /// action waits until the first is answered. A 409 (decided the other way
+  /// meanwhile) or a 404 lists the requests again.
+  Future<T?> _decide<T>({
+    required Object action,
+    required Future<T> Function(String opId) write,
+    required ServantRequestsLoaded? Function(
+      ServantRequestsLoaded loaded,
+      T result,
+    )
+    apply,
+  }) async {
+    final current = state;
+    if (current is! ServantRequestsLoaded ||
+        current is ServantRequestsSubmitting) {
+      return null;
+    }
+    final loaded = ServantRequestsLoaded.from(current);
+    final loadId = _loadSeq;
+    emit(ServantRequestsSubmitting.from(loaded));
+    T? answer;
+    bool shouldReload = false;
+    await runCoreWrite<T>(
+      action: action,
+      write: write,
+      onSuccess: (result) {
+        if (!_isSubmittingOn(loadId)) return null;
+        answer = result;
+
+        return apply(loaded, result);
+      },
+      onFailure: (error) {
+        if (!_isSubmittingOn(loadId)) return null;
+        shouldReload =
+            error is CoreConflictException || error is CoreNotFoundException;
+
+        return ServantRequestsActionFailed.from(loaded, error);
+      },
+    );
+    if (shouldReload) await _reload();
+
+    return answer;
+  }
+
+  /// Whether the action started on load [loadId] is still the one shown: a
+  /// list loaded meanwhile replaced it.
+  bool _isSubmittingOn(int loadId) =>
+      state is ServantRequestsSubmitting && loadId == _loadSeq;
+
+  @override
+  Future<void> close() {
+    unawaited(_cohortsSubscription?.cancel());
+
+    return super.close();
+  }
+}
