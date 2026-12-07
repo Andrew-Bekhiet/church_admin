@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantChildMedalsScreen extends StatefulWidget {
@@ -132,23 +131,13 @@ class _ServantChildMedalsScreenState extends State<ServantChildMedalsScreen> {
                   Card.outlined(
                     child: Column(
                       children: [
-                        for (int i = 0; i < earned.length; i++) ...[
+                        for (final (i, medal) in earned.indexed) ...[
                           if (i > 0) const Divider(height: 1),
-                          Semantics(
-                            container: true,
-                            label:
-                                'وسام مكتسب: ${earned[i].key}، ${NotebookItemCatalog.medalGradeLabel(earned[i].grade)}، بتاريخ ${earned[i].awardedOn}',
-                            child: ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: notebookColors.warning,
-                                foregroundColor: notebookColors.onWarning,
-                                child: const Icon(Symbols.workspace_premium),
-                              ),
-                              title: Text(earned[i].key),
-                              subtitle: Text(
-                                '${NotebookItemCatalog.medalGradeLabel(earned[i].grade)} · ${earned[i].awardedOn}',
-                              ),
+                          ServantEarnedMedalTile(
+                            key: ServantChildMedalsScreenKeys.earnedFor(
+                              medal.key,
                             ),
+                            medal: medal,
                           ),
                         ],
                       ],
@@ -166,39 +155,13 @@ class _ServantChildMedalsScreenState extends State<ServantChildMedalsScreen> {
                   Card.outlined(
                     child: Column(
                       children: [
-                        for (int i = 0; i < locked.length; i++) ...[
+                        for (final (i, medal) in locked.indexed) ...[
                           if (i > 0) const Divider(height: 1),
-                          Semantics(
-                            container: true,
-                            label: _lockedMedalLabel(locked[i]),
-                            child: ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor:
-                                    colorScheme.surfaceContainerHigh,
-                                foregroundColor: colorScheme.onSurfaceVariant,
-                                child: const Icon(Symbols.lock),
-                              ),
-                              title: Text(locked[i].key),
-                              subtitle: locked[i].progress != null
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      spacing: 4,
-                                      children: [
-                                        Text(
-                                          'لحد دلوقتي ${locked[i].progress?.value ?? 0} من ${locked[i].progress?.goal ?? 0}',
-                                        ),
-                                        LinearProgressIndicator(
-                                          value: locked[i].progress?.ratio ?? 0,
-                                        ),
-                                      ],
-                                    )
-                                  : Text(
-                                      NotebookItemCatalog.medalGradeLabel(
-                                        locked[i].grade,
-                                      ),
-                                    ),
+                          ServantLockedMedalTile(
+                            key: ServantChildMedalsScreenKeys.lockedFor(
+                              medal.key,
                             ),
+                            medal: medal,
                           ),
                         ],
                       ],
@@ -211,13 +174,15 @@ class _ServantChildMedalsScreenState extends State<ServantChildMedalsScreen> {
       ),
     );
   }
+}
 
-  String _lockedMedalLabel(LockedMedal medal) {
-    final progress = medal.progress;
-    if (progress != null) {
-      return 'وسام قادم: ${medal.key}، ${progress.value} من ${progress.goal}';
-    }
+abstract final class ServantChildMedalsScreenKeys extends WidgetKeys {
+  static Key earnedFor(String medalKey) =>
+      ValueKey((ServantChildMedalsScreenKeys, #earnedFor, medalKey));
 
-    return 'وسام قادم: ${medal.key}، ${NotebookItemCatalog.medalGradeLabel(medal.grade)}';
-  }
+  static Key lockedFor(String medalKey) =>
+      ValueKey((ServantChildMedalsScreenKeys, #lockedFor, medalKey));
+
+  static Key nameFor(String medalKey) =>
+      ValueKey((ServantChildMedalsScreenKeys, #nameFor, medalKey));
 }

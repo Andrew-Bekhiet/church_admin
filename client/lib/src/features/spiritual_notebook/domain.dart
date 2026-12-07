@@ -9,6 +9,7 @@ export 'domain/models/core_api_exception.dart';
 export 'domain/models/core_cohort.dart';
 export 'domain/models/core_cohort_kind.dart';
 export 'domain/models/core_field_error.dart';
+export 'domain/models/core_medal.dart';
 export 'domain/models/core_profile.dart';
 export 'domain/models/core_servant_permission.dart';
 export 'domain/models/core_session_tokens.dart';

@@ -9,6 +9,9 @@ class LockedMedal extends Equatable {
   final int? conditionAtLeast;
   final MedalProgress? progress;
 
+  /// Its name and how it is earned, looked up by [key].
+  CoreMedal get definition => CoreMedal.of(key);
+
   @override
   List<Object?> get props => [
     key,

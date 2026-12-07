@@ -14,7 +14,7 @@ class NotebookItemCatalog {
     'jesus_prayer' => 'صلاة يسوع',
     'metanoia' => 'الميطانيات',
     'fasting' => 'الصوم',
-    _ => key,
+    _ => 'بند في قانونك',
   };
 
   static IconData iconFor(String key) => switch (key) {
@@ -47,7 +47,7 @@ class NotebookItemCatalog {
     'tree' => 'الشجرة',
     'fruits' => 'الثمار',
     'level' => 'المستويات',
-    _ => category,
+    _ => 'أوسمة تانية',
   };
 
   static String medalGradeLabel(String grade) => switch (grade) {
@@ -55,7 +55,7 @@ class NotebookItemCatalog {
     'silver' => 'فضي',
     'gold' => 'ذهبي',
     'diamond' => 'ماسي',
-    _ => grade,
+    _ => 'وسام',
   };
 
   static String weekdayLabel(int weekday) => switch (weekday) {
