@@ -1,10 +1,31 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:dio/dio.dart';
 
+typedef _CoreExceptionFactory = CoreApiException Function({
+  required String message,
+  String? requestId,
+  int? statusCode,
+});
+
 class CoreErrorMapper {
   static const int defaultRetryAfterSeconds = 60;
 
+  static const Map<String, _CoreExceptionFactory> _exceptionByCode = {
+    'token_expired': CoreTokenExpiredException.new,
+    'unauthenticated': CoreUnauthenticatedException.new,
+    'user_not_provisioned': CoreUserNotProvisionedException.new,
+    'feature_disabled': CoreFeatureDisabledException.new,
+    'forbidden': CoreForbiddenException.new,
+    'person_not_synced': CorePersonNotSyncedException.new,
+    'not_found': CoreNotFoundException.new,
+    'conflict': CoreConflictException.new,
+  };
+
   static CoreApiException fromDioException(DioException exception) {
+    if (exception.error case final CoreApiException alreadyMapped) {
+      return alreadyMapped;
+    }
+
     final response = exception.response;
     if (response == null) {
       return CoreNetworkException(
@@ -40,47 +61,15 @@ class CoreErrorMapper {
     final message = error['message']?.toString() ?? 'Request failed';
     final requestId = body['request_id']?.toString() ?? headerRequestId;
 
+    if (_exceptionByCode[code] case final create?) {
+      return create(
+        message: message,
+        requestId: requestId,
+        statusCode: statusCode,
+      );
+    }
+
     return switch (code) {
-      'token_expired' => CoreTokenExpiredException(
-        message: message,
-        requestId: requestId,
-        statusCode: statusCode,
-      ),
-      'unauthenticated' => CoreUnauthenticatedException(
-        message: message,
-        requestId: requestId,
-        statusCode: statusCode,
-      ),
-      'user_not_provisioned' => CoreUserNotProvisionedException(
-        message: message,
-        requestId: requestId,
-        statusCode: statusCode,
-      ),
-      'feature_disabled' => CoreFeatureDisabledException(
-        message: message,
-        requestId: requestId,
-        statusCode: statusCode,
-      ),
-      'forbidden' => CoreForbiddenException(
-        message: message,
-        requestId: requestId,
-        statusCode: statusCode,
-      ),
-      'person_not_synced' => CorePersonNotSyncedException(
-        message: message,
-        requestId: requestId,
-        statusCode: statusCode,
-      ),
-      'not_found' => CoreNotFoundException(
-        message: message,
-        requestId: requestId,
-        statusCode: statusCode,
-      ),
-      'conflict' => CoreConflictException(
-        message: message,
-        requestId: requestId,
-        statusCode: statusCode,
-      ),
       'validation_failed' => CoreValidationException(
         message: message,
         fields: _parseFields(details['fields']),
@@ -128,9 +117,7 @@ class CoreErrorMapper {
     final fromDetails = (details['retry_after_seconds'] as num?)?.toInt();
     if (fromDetails != null && fromDetails > 0) return fromDetails;
 
-    final fromHeader = headerRetryAfter != null
-        ? int.tryParse(headerRetryAfter)
-        : null;
+    final fromHeader = int.tryParse(headerRetryAfter ?? '');
     if (fromHeader != null && fromHeader > 0) return fromHeader;
 
     return defaultRetryAfterSeconds;

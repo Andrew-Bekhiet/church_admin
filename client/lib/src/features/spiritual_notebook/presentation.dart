@@ -1,5 +1,6 @@
 export 'presentation/navigation/core_notification_router.dart';
 export 'presentation/screens/core_session_gate.dart';
+export 'presentation/screens/pending_requests_badge.dart';
 export 'presentation/screens/servant_account_screen.dart';
 export 'presentation/screens/servant_child_medals_screen.dart';
 export 'presentation/screens/servant_child_screen.dart';
@@ -12,6 +13,7 @@ export 'presentation/screens/servant_requests_screen.dart';
 export 'presentation/screens/servant_rule_screen.dart';
 export 'presentation/screens/spiritual_notebook_tab_host.dart';
 export 'presentation/theme/servant_notebook_colors.dart';
+export 'presentation/utils/core_api_exception_user_message.dart';
 export 'presentation/widgets/add_book_sheet.dart';
 export 'presentation/widgets/cohort_invite_sheet.dart';
 export 'presentation/widgets/core_status_view.dart';

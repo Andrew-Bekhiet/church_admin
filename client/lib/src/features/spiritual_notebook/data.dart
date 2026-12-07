@@ -1,3 +1,4 @@
+export 'data/core_auth_interceptor.dart';
 export 'data/core_error_mapper.dart';
 export 'data/core_http_client.dart';
 export 'data/core_notebook_api.dart';

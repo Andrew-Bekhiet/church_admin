@@ -23,8 +23,7 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
   void initState() {
     super.initState();
     unawaited(_sessionCubit.ensureSession());
-    if (_sessionCubit.state is CoreSessionReady &&
-        !_bootstrapCubit.state.hasLoaded) {
+    if (_sessionCubit.state is CoreSessionReady) {
       unawaited(_bootstrapCubit.load());
     }
   }

@@ -1,55 +1,127 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
-class SpiritualNotebookBootstrapState extends Equatable {
-  final bool isLoading;
-  final CoreProfile? profile;
-  final List<CoreCohort> cohorts;
-  final CoreCohort? selectedCohort;
-  final ProgramCatalog? program;
-  final int pendingRequestsCount;
-  final String? errorMessage;
+sealed class SpiritualNotebookBootstrapState extends Equatable {
+  static const String _notebookFeature = 'notebook';
 
-  bool get hasLoaded => profile != null || cohorts.isNotEmpty;
+  CoreProfile? get profile => null;
+
+  List<CoreCohort> get cohorts => const [];
+
+  CoreCohort? get selectedCohort => null;
+
+  ProgramCatalog? get program => null;
+
+  int get pendingRequestsCount => 0;
+
+  bool get isLoading => false;
+
+  String? get errorMessage => null;
+
+  Set<HomeTab> get disabledTabs => const {};
+
+  @override
+  List<Object?> get props => const [];
+
+  const SpiritualNotebookBootstrapState();
+}
+
+final class SpiritualNotebookBootstrapInitial
+    extends SpiritualNotebookBootstrapState {
+  const SpiritualNotebookBootstrapInitial();
+}
+
+final class SpiritualNotebookBootstrapLoading
+    extends SpiritualNotebookBootstrapState {
+  @override
+  bool get isLoading => true;
+
+  const SpiritualNotebookBootstrapLoading();
+}
+
+final class SpiritualNotebookBootstrapFailed
+    extends SpiritualNotebookBootstrapState {
+  @override
+  final String errorMessage;
+
+  @override
+  List<Object?> get props => [errorMessage];
+
+  const SpiritualNotebookBootstrapFailed({required this.errorMessage});
+}
+
+final class SpiritualNotebookBootstrapLoaded
+    extends SpiritualNotebookBootstrapState {
+  @override
+  final CoreProfile? profile;
+  @override
+  final List<CoreCohort> cohorts;
+  @override
+  final CoreCohort? selectedCohort;
+  @override
+  final ProgramCatalog? program;
+  @override
+  final int pendingRequestsCount;
+  final Set<HomeTab> tabsReportedDisabled;
+
+  @override
+  Set<HomeTab> get disabledTabs => {
+    ...tabsReportedDisabled,
+    if (profile case final profile?
+        when !profile.hasFeature(
+          SpiritualNotebookBootstrapState._notebookFeature,
+        ))
+      HomeTab.servantNotebook,
+  };
 
   @override
   List<Object?> get props => [
-    isLoading,
     profile,
     cohorts,
     selectedCohort,
     program,
     pendingRequestsCount,
-    errorMessage,
+    tabsReportedDisabled,
   ];
 
-  const SpiritualNotebookBootstrapState({
-    this.isLoading = false,
-    this.cohorts = const [],
+  const SpiritualNotebookBootstrapLoaded({
+    required this.cohorts,
     this.pendingRequestsCount = 0,
+    this.tabsReportedDisabled = const {},
     this.profile,
     this.selectedCohort,
     this.program,
-    this.errorMessage,
   });
 
-  SpiritualNotebookBootstrapState copyWith({
-    bool? isLoading,
-    CoreProfile? Function()? profile,
+  SpiritualNotebookBootstrapLoaded copyWith({
     List<CoreCohort>? cohorts,
-    CoreCohort? Function()? selectedCohort,
-    ProgramCatalog? Function()? program,
+    CoreCohort? selectedCohort,
+    ProgramCatalog? program,
     int? pendingRequestsCount,
-    String? Function()? errorMessage,
-  }) => SpiritualNotebookBootstrapState(
-    isLoading: isLoading ?? this.isLoading,
-    profile: profile != null ? profile() : this.profile,
+    Set<HomeTab>? tabsReportedDisabled,
+  }) => SpiritualNotebookBootstrapLoaded(
+    profile: profile,
     cohorts: cohorts ?? this.cohorts,
-    selectedCohort: selectedCohort != null
-        ? selectedCohort()
-        : this.selectedCohort,
-    program: program != null ? program() : this.program,
+    selectedCohort: selectedCohort ?? this.selectedCohort,
+    program: program ?? this.program,
     pendingRequestsCount: pendingRequestsCount ?? this.pendingRequestsCount,
-    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    tabsReportedDisabled: tabsReportedDisabled ?? this.tabsReportedDisabled,
   );
+}
+
+final class SpiritualNotebookBootstrapReloading
+    extends SpiritualNotebookBootstrapLoaded {
+  @override
+  bool get isLoading => true;
+
+  SpiritualNotebookBootstrapReloading.of(
+    SpiritualNotebookBootstrapLoaded loaded,
+  ) : super(
+        profile: loaded.profile,
+        cohorts: loaded.cohorts,
+        selectedCohort: loaded.selectedCohort,
+        program: loaded.program,
+        pendingRequestsCount: loaded.pendingRequestsCount,
+        tabsReportedDisabled: loaded.tabsReportedDisabled,
+      );
 }
