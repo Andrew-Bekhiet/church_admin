@@ -1,8 +1,20 @@
 import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { KhenEtfiAssignmentHolder } from "../domain/khen_etfi_assignment_holder";
 import { ServantAssignmentRecord } from "../domain/khen_etfi_servant_assignment";
 import { APPROVED_PERMISSION } from "../domain/khen_etfi_user_source_rows";
 
-interface AdminOnRow {
+export const ADMIN_ON_SCOPE_FIELDS = `
+  adminOnService
+  serviceGender
+  serviceStudyYear
+  serviceAllowEdit
+  serviceAdminOnUsers
+  adminOnGroup
+  groupAllowEdit
+  groupAdminOnUsers
+`;
+
+export interface AdminOnScopeRow {
   adminOnService: string | null;
   serviceGender: boolean | null;
   serviceStudyYear: number | null;
@@ -11,6 +23,9 @@ interface AdminOnRow {
   adminOnGroup: string | null;
   groupAllowEdit: boolean | null;
   groupAdminOnUsers: boolean | null;
+}
+
+interface AdminOnRow extends AdminOnScopeRow {
   user: { userType: string; person: { id: string } | null; permissions: unknown[] };
 }
 
@@ -22,14 +37,7 @@ export async function loadServantAssignment(
       query: `
         query khenEtfiServantAssignment($permissionId: uuid!, $approved: String!) {
           authUsersAdminOnByPk(permissionId: $permissionId) {
-            adminOnService
-            serviceGender
-            serviceStudyYear
-            serviceAllowEdit
-            serviceAdminOnUsers
-            adminOnGroup
-            groupAllowEdit
-            groupAdminOnUsers
+            ${ADMIN_ON_SCOPE_FIELDS}
             user {
               userType
               person {
@@ -48,16 +56,23 @@ export async function loadServantAssignment(
   );
   const row: AdminOnRow | null = data["authUsersAdminOnByPk"];
 
-  return row && servantAssignmentOf(row);
+  if (row === null) return null;
+
+  const servant = {
+    userType: row.user.userType,
+    personId: row.user.person?.id ?? null,
+    approved: row.user.permissions.length > 0,
+  };
+
+  return servantAssignmentOn(servant, row);
 }
 
-function servantAssignmentOf(row: AdminOnRow): ServantAssignmentRecord {
+export function servantAssignmentOn(
+  servant: KhenEtfiAssignmentHolder,
+  row: AdminOnScopeRow,
+): ServantAssignmentRecord {
   const common = {
-    servant: {
-      userType: row.user.userType,
-      personId: row.user.person?.id ?? null,
-      approved: row.user.permissions.length > 0,
-    },
+    servant,
     serviceGender: row.serviceGender,
     serviceStudyYear: row.serviceStudyYear,
   };

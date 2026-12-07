@@ -24,3 +24,7 @@ export const khenEtfiIntegrationKey = defineSecret("KHEN_ETFI_INTEGRATION_KEY", 
 export const khenEtfiSyncWebhookSecret = defineSecret("KHEN_ETFI_SYNC_WEBHOOK_SECRET", {
     description: "The secret Hasura's Khen Etfi sync event triggers send to syncToKhenEtfi",
 });
+
+export const khenEtfiCoreEventsSecret = defineSecret("KHEN_ETFI_CORE_EVENTS_SECRET", {
+    description: "The secret the Khen Etfi Core signs the messages it sends to coreEvents with",
+});

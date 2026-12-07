@@ -30,11 +30,18 @@ export async function graphqlAs(
   role: string,
   query: string,
   variables?: Record<string, unknown>,
+  userId?: string,
 ): Promise<{ data?: Record<string, unknown>; errors?: { message: string }[] }> {
   const response = await axios.post(
     process.env.HASURA_SERVER!,
     { query, variables },
-    { headers: { ...adminHeaders(), "x-hasura-role": role } },
+    {
+      headers: {
+        ...adminHeaders(),
+        "x-hasura-role": role,
+        ...(userId ? { "x-hasura-user-id": userId } : {}),
+      },
+    },
   );
 
   return response.data;

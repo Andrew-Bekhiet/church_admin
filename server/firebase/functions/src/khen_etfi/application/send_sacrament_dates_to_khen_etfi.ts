@@ -1,4 +1,5 @@
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { khenEtfiBotUid } from "../data/khen_etfi_bot";
 import { HasuraTableEvent } from "../domain/hasura_table_event";
 import { personRef } from "../domain/khen_etfi_ref";
 import {
@@ -22,13 +23,16 @@ export async function sendSacramentDatesToKhenEtfi({
   }
 }
 
-function sendNewDateOfEventAs(kind: KhenEtfiSacramentKind) {
+function sendNewDateOfEventUnlessFromKhenEtfiAs(kind: KhenEtfiSacramentKind) {
   return async (event: HasuraTableEvent, core: KhenEtfiCoreClient): Promise<void> => {
     const isNewlyRecorded = event.oldRow === null && event.newRow !== null;
 
     if (!isNewlyRecorded) return;
 
     const recorded = sacramentHistorySourceRow.parse(event.newRow);
+    const cameFromKhenEtfi = recorded.recorded_by === await khenEtfiBotUid();
+
+    if (cameFromKhenEtfi) return;
 
     await sendSacramentDatesToKhenEtfi({
       personId: recorded.person_id,
@@ -38,6 +42,6 @@ function sendNewDateOfEventAs(kind: KhenEtfiSacramentKind) {
   };
 }
 
-export const sendNewConfessionDateOfEvent = sendNewDateOfEventAs("confession");
+export const sendNewConfessionDateOfEventUnlessFromKhenEtfi = sendNewDateOfEventUnlessFromKhenEtfiAs("confession");
 
-export const sendNewCommunionDateOfEvent = sendNewDateOfEventAs("communion");
+export const sendNewCommunionDateOfEventUnlessFromKhenEtfi = sendNewDateOfEventUnlessFromKhenEtfiAs("communion");

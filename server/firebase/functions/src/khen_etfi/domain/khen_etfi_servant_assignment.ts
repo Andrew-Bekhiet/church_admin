@@ -5,7 +5,9 @@ import { KhenEtfiGender, khenEtfiGenderOf } from "./khen_etfi_person";
 import { personRef } from "./khen_etfi_ref";
 import { canCoreHoldScopeStudyYear } from "./khen_etfi_study_year";
 
-export type KhenEtfiServantPermission = "view" | "set_rule" | "follow_servants";
+export const KHEN_ETFI_SERVANT_PERMISSIONS = ["view", "set_rule", "follow_servants"] as const;
+
+export type KhenEtfiServantPermission = typeof KHEN_ETFI_SERVANT_PERMISSIONS[number];
 
 export interface ServantAssignmentRecord {
   servant: KhenEtfiAssignmentHolder;
@@ -33,7 +35,7 @@ export const servantAssignmentSentBefore = z.object({
     gender: z.enum(["male", "female"]).nullable(),
     study_year: z.number().nullable(),
   }),
-  permissions: z.array(z.enum(["view", "set_rule", "follow_servants"])),
+  permissions: z.array(z.enum(KHEN_ETFI_SERVANT_PERMISSIONS)),
 });
 
 export function currentServantAssignmentPayload(
@@ -64,6 +66,10 @@ export function currentServantAssignmentPayload(
   if (sentBefore === null) return null;
 
   return { ...servantAssignmentSentBefore.parse(sentBefore), deleted: true };
+}
+
+export function isKhenEtfiServantPermission(name: string): name is KhenEtfiServantPermission {
+  return (KHEN_ETFI_SERVANT_PERMISSIONS as readonly string[]).includes(name);
 }
 
 export function hasScopeStudyYearTheCoreCannotHold(

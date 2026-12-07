@@ -1,0 +1,19 @@
+table:
+  name: khen_etfi_pushes
+  schema: integration
+event_triggers:
+  - name: send_khen_etfi_pushes
+    definition:
+      enable_manual: true
+      insert:
+        columns: '*'
+        payload:
+          - id
+    retry_conf:
+      interval_sec: 60
+      num_retries: 10
+      timeout_sec: 60
+    webhook: '{{KHEN_ETFI_PUSHES_URL}}'
+    headers:
+      - name: X-Khen-Etfi-Sync-Secret
+        value_from_env: KHEN_ETFI_SYNC_WEBHOOK_SECRET

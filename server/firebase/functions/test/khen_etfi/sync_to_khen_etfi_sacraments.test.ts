@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { ensureStudyYearsAndPersonTypesExist, runSql } from "../support/local_hasura";
 import {
+  khenEtfiBot,
   recordSacramentDay,
   rowWhere,
   seedPersonInFamily,
@@ -44,8 +45,9 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
     qualifiedTable: SacramentTable,
     personId: string,
     day: string,
+    recordedByUid = recordedBy,
   ) {
-    const rowId = await recordSacramentDay(qualifiedTable, personId, day, recordedBy);
+    const rowId = await recordSacramentDay(qualifiedTable, personId, day, recordedByUid);
     const row = await rowWhere(qualifiedTable, `id = '${rowId}'`);
     const insertEvent = await latestHasuraEventRecordedFor({
       qualifiedTable,
@@ -104,6 +106,18 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
     }));
 
     assert.equal(status, 200);
+    assert.deepEqual(environment.core.received, []);
+  });
+
+  it("sends nothing back for a date the Khen Etfi bot recorded", async () => {
+    const personId = await seedPersonInFamily();
+    const { uid: botUid } = await khenEtfiBot();
+
+    for (const qualifiedTable of ["history.confession_history", "history.kodas_history"] as const) {
+      const { status } = await recordAndPostInsert(qualifiedTable, personId, "2026-11-20", botUid);
+
+      assert.equal(status, 200);
+    }
     assert.deepEqual(environment.core.received, []);
   });
 });
