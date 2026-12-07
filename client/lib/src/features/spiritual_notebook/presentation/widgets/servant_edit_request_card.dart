@@ -1,8 +1,14 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// An edit request: each field asked for, next to the value it has now
+/// (church-admin.md §A10).
 class ServantEditRequestCard extends StatelessWidget {
   final EditRequest request;
+
+  /// Church Admin's own record of the person; null when it has none (a
+  /// `core:` person).
+  final ResolvedPersonInfo? churchAdminRecord;
   final bool isSubmitting;
   final VoidCallback onApprove;
   final VoidCallback onReject;
@@ -12,6 +18,7 @@ class ServantEditRequestCard extends StatelessWidget {
     required this.isSubmitting,
     required this.onApprove,
     required this.onReject,
+    this.churchAdminRecord,
     super.key,
   });
 
@@ -33,8 +40,10 @@ class ServantEditRequestCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            for (final entry in request.changes.entries)
+            for (final MapEntry(key: field, value: asked)
+                in request.changes.entries)
               Row(
+                key: ServantEditRequestCardKeys.changeFor(request.id, field),
                 spacing: 8,
                 children: [
                   Expanded(
@@ -43,7 +52,11 @@ class ServantEditRequestCard extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsetsDirectional.all(8),
                         child: Text(
-                          'دلوقتي (${entry.key}): ${request.current[entry.key] ?? '—'}',
+                          '${field.label} دلوقتي: ${_currentValueOf(field) ?? '—'}',
+                          key: ServantEditRequestCardKeys.currentFor(
+                            request.id,
+                            field,
+                          ),
                           style: textTheme.bodySmall,
                         ),
                       ),
@@ -55,7 +68,7 @@ class ServantEditRequestCard extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsetsDirectional.all(8),
                         child: Text(
-                          'عايز يبقى: ${entry.value ?? 'مسح'}',
+                          'عايز يبقى: ${field.display(asked) ?? 'مسح'}',
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.onPrimaryContainer,
                           ),
@@ -72,12 +85,14 @@ class ServantEditRequestCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: FilledButton(
+                    key: ServantEditRequestCardKeys.approveFor(request.id),
                     onPressed: isSubmitting ? null : onApprove,
                     child: const Text('وافق'),
                   ),
                 ),
                 Expanded(
                   child: OutlinedButton(
+                    key: ServantEditRequestCardKeys.rejectFor(request.id),
                     onPressed: isSubmitting ? null : onReject,
                     child: const Text('ارفض'),
                   ),
@@ -89,4 +104,24 @@ class ServantEditRequestCard extends StatelessWidget {
       ),
     );
   }
+
+  /// Church Admin's value for a field the Core keeps none of, else the
+  /// Core's.
+  String? _currentValueOf(EditRequestField field) =>
+      switch (churchAdminRecord) {
+        final record? when field.isHeldOnlyByChurchAdmin =>
+          record.churchAdminValueOf(field),
+        _ => field.display(request.current[field]),
+      };
+}
+
+abstract final class ServantEditRequestCardKeys extends WidgetKeys {
+  static Key changeFor(String requestId, EditRequestField field) =>
+      ValueKey((ServantEditRequestCardKeys, #changeFor, requestId, field));
+  static Key currentFor(String requestId, EditRequestField field) =>
+      ValueKey((ServantEditRequestCardKeys, #currentFor, requestId, field));
+  static Key approveFor(String requestId) =>
+      ValueKey((ServantEditRequestCardKeys, #approveFor, requestId));
+  static Key rejectFor(String requestId) =>
+      ValueKey((ServantEditRequestCardKeys, #rejectFor, requestId));
 }

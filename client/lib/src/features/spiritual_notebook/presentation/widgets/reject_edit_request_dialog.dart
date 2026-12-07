@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// «ترفض تعديل …؟» with an optional reason the person reads; gives back the
+/// rejection, or null when the servant goes back.
 class RejectEditRequestDialog extends StatefulWidget {
-  static Future<String?> show(
+  static Future<EditRequestRejection?> show(
     BuildContext context, {
     required String displayName,
-  }) => showDialog<String>(
+  }) => showDialog<EditRequestRejection>(
     context: context,
     builder: (context) => RejectEditRequestDialog(displayName: displayName),
   );
@@ -20,24 +24,21 @@ class RejectEditRequestDialog extends StatefulWidget {
 }
 
 class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
-  final TextEditingController _controller = TextEditingController();
+  final _form = ServantMessageFormController(
+    maxLength: ServantMessageFormController.rejectionReasonMaxLength,
+  );
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(
-        'ترفض تعديل ${widget.displayName}؟',
-        key: RejectEditRequestDialogKeys.title,
-      ),
-      content: TextField(
-        key: ServantRequestsScreenKeys.rejectEditReasonField,
-        controller: _controller,
-        maxLength: 200,
+      title: Text('ترفض تعديل ${widget.displayName}؟'),
+      content: AdvancedTextInput<ServantMessageError>(
+        key: RejectEditRequestDialogKeys.reasonField,
+        field: _form.text,
+        translateError: ServantMessageError.messageOf,
+        labelText: 'سبب الرفض (اختياري)',
+        maxLength: ServantMessageFormController.rejectionReasonMaxLength,
         maxLines: 2,
-        decoration: const InputDecoration(
-          labelText: 'سبب الرفض (اختياري)',
-          border: OutlineInputBorder(),
-        ),
       ),
       actions: [
         TextButton(
@@ -47,23 +48,32 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
         ),
         FilledButton(
           key: RejectEditRequestDialogKeys.confirmButton,
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          onPressed: () => unawaited(_confirm()),
           child: const Text('ارفض التعديل'),
         ),
       ],
     );
   }
 
+  Future<void> _confirm() async {
+    if (!await _form.validate() || !mounted) return;
+    Navigator.of(
+      context,
+    ).pop(EditRequestRejection(reason: _form.trimmedText));
+  }
+
   @override
   void dispose() {
-    _controller.dispose();
+    _form.dispose();
 
     super.dispose();
   }
 }
 
 abstract final class RejectEditRequestDialogKeys extends WidgetKeys {
-  static const Key title = ValueKey((RejectEditRequestDialogKeys, #title));
+  static const Key reasonField = ValueKey(
+    (RejectEditRequestDialogKeys, #reasonField),
+  );
   static const Key cancelButton = ValueKey(
     (RejectEditRequestDialogKeys, #cancelButton),
   );
