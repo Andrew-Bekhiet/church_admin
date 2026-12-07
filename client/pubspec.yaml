@@ -120,6 +120,7 @@ dependencies:
   sqflite: ^2.4.6
   table_calendar: ^3.0.7
   timeago: ^3.3.0
+  timezone: ^0.11.2
   tinycolor2: ^3.0.1
   transparent_pointer: ^1.0.0
   universal_io: ^2.2.2

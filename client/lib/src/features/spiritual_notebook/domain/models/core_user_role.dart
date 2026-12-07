@@ -1,0 +1,112 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
+import 'package:equatable/equatable.dart';
+
+/// What the signed-in user may do in the Core, worked out from his Church
+/// Admin grants the same way the backend sync sends them
+/// (`server/firebase/functions/src/khen_etfi`, church-admin.md §A2 and §B5):
+///
+/// - `readAllData` + `writeAllData` + `manageAllUsers`: the priest's role,
+///   every permission on every cohort;
+/// - `readAllData` (+ `writeAllData`): `view` (+ `set_rule`) on every cohort;
+/// - each `adminOn` service or group: `view`, plus `set_rule` with
+///   `*AllowEdit` and `follow_servants` with `*AdminOnUsers`, also on the
+///   classes and the servants cohort under it.
+///
+/// The Core still has the last word (403 `forbidden`); this only hides what
+/// would be refused.
+class CoreUserRole extends Equatable {
+  static const _serviceRefPrefix = 'svc:';
+  static const _groupRefPrefix = 'grp:';
+
+  static const none = CoreUserRole(
+    isPriest: false,
+    churchWide: {},
+    byCohortRef: {},
+  );
+
+  /// Holds the priest's role: adds and removes library books, sets anyone's
+  /// rule and level, and follows every servant.
+  final bool isPriest;
+
+  /// Permissions on every cohort of the church.
+  final Set<CoreServantPermission> churchWide;
+
+  /// Permissions on one service or group, by its Core `ref`.
+  final Map<String, Set<CoreServantPermission>> byCohortRef;
+
+  @override
+  List<Object?> get props => [isPriest, churchWide, byCohortRef];
+
+  const CoreUserRole({
+    required this.isPriest,
+    required this.churchWide,
+    required this.byCohortRef,
+  });
+
+  /// The role [user] holds; [none] without an approved human user linked to
+  /// a person, as the sync sends nothing for him.
+  factory CoreUserRole.of(User? user) {
+    if (user == null ||
+        user.person == null ||
+        user.userType.isAutomated ||
+        !user.permissions.approved) {
+      return none;
+    }
+
+    final permissions = user.permissions;
+    final readsAll = permissions.readAllData;
+    final writesAll = readsAll && permissions.writeAllData;
+    final isPriest = writesAll && permissions.manageAllUsers;
+    final grants = [
+      for (final adminOn in user.adminOn ?? const <AdminOnData>[])
+        if (adminOn.service case final service?)
+          (
+            ref: '$_serviceRefPrefix${service.id}',
+            permissions: {
+              CoreServantPermission.view,
+              if (adminOn.serviceAllowEdit ?? false)
+                CoreServantPermission.setRule,
+              if (adminOn.serviceAdminOnUsers ?? false)
+                CoreServantPermission.followServants,
+            },
+          )
+        else if (adminOn.group case final group?)
+          (
+            ref: '$_groupRefPrefix${group.id}',
+            permissions: {
+              CoreServantPermission.view,
+              if (adminOn.groupAllowEdit ?? false)
+                CoreServantPermission.setRule,
+              if (adminOn.groupAdminOnUsers ?? false)
+                CoreServantPermission.followServants,
+            },
+          ),
+    ];
+
+    return CoreUserRole(
+      isPriest: isPriest,
+      churchWide: isPriest
+          ? CoreServantPermission.values.toSet()
+          : {
+              if (readsAll) CoreServantPermission.view,
+              if (writesAll) CoreServantPermission.setRule,
+            },
+      byCohortRef: grants.groupFoldBy(
+        (grant) => grant.ref,
+        (held, grant) => {...?held, ...grant.permissions},
+      ),
+    );
+  }
+
+  /// Permissions on [cohort]: the church-wide ones, its own, and its parent
+  /// service's (a class, or the servants of a service).
+  Set<CoreServantPermission> permissionsOn(CoreCohort cohort) => {
+    ...churchWide,
+    ...?byCohortRef[cohort.ref],
+    if (cohort.parentRef case final parentRef?) ...?byCohortRef[parentRef],
+  };
+
+  bool can(CoreServantPermission permission, CoreCohort cohort) =>
+      permissionsOn(cohort).contains(permission);
+}

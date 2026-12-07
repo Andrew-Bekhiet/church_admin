@@ -1,4 +1,5 @@
 export 'domain/models/add_book_sheet_result.dart';
+export 'domain/models/cairo_day.dart';
 export 'domain/models/claim_code_result.dart';
 export 'domain/models/cohort_invite.dart';
 export 'domain/models/cohort_member_summary.dart';
@@ -9,7 +10,9 @@ export 'domain/models/core_cohort.dart';
 export 'domain/models/core_cohort_kind.dart';
 export 'domain/models/core_field_error.dart';
 export 'domain/models/core_profile.dart';
+export 'domain/models/core_servant_permission.dart';
 export 'domain/models/core_session_tokens.dart';
+export 'domain/models/core_user_role.dart';
 export 'domain/models/day_item.dart';
 export 'domain/models/day_range_item.dart';
 export 'domain/models/day_view.dart';
