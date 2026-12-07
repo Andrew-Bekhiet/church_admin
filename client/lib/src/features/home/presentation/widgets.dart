@@ -3,6 +3,7 @@ export 'widgets/home_birthdays_card.dart';
 export 'widgets/home_birthdays_section.dart';
 export 'widgets/home_body.dart';
 export 'widgets/home_bottom_navbar.dart';
+export 'widgets/home_bottom_navbar_icon.dart';
 export 'widgets/home_daily_quoted_text_body.dart';
 export 'widgets/home_daily_sneksar_body.dart';
 export 'widgets/home_daily_text_cards.dart';

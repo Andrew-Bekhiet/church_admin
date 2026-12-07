@@ -53,8 +53,23 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             body: HomeBody(pageController: _pageController),
             floatingActionButton: HomeFAB(pageController: _pageController),
-            bottomNavigationBar: HomeBottomNavBar(
-              pageController: _pageController,
+            bottomNavigationBar: BlocSelector<HomeCubit, HomeState, bool>(
+              selector: (state) => state.tabs.contains(HomeTab.servantRequests),
+              builder: (context, showsRequestsTab) => showsRequestsTab
+                  ? BlocSelector<
+                      SpiritualNotebookBootstrapCubit,
+                      SpiritualNotebookBootstrapState,
+                      int
+                    >(
+                      bloc: SpiritualNotebookBootstrapCubit.I,
+                      selector: (state) => state.pendingRequestsCount,
+                      builder: (context, pendingRequestsCount) =>
+                          HomeBottomNavBar(
+                            pageController: _pageController,
+                            pendingRequestsCount: pendingRequestsCount,
+                          ),
+                    )
+                  : HomeBottomNavBar(pageController: _pageController),
             ),
           ),
         ),

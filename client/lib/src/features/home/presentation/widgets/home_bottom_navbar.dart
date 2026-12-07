@@ -6,7 +6,14 @@ import 'package:material_ui/material_ui.dart';
 class HomeBottomNavBar extends StatelessWidget {
   final PageController pageController;
 
-  const HomeBottomNavBar({required this.pageController, super.key});
+  /// Shown on the spiritual notebook's «الطلبات» tab.
+  final int pendingRequestsCount;
+
+  const HomeBottomNavBar({
+    required this.pageController,
+    this.pendingRequestsCount = 0,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +44,13 @@ class HomeBottomNavBar extends StatelessWidget {
               for (final tab in homeState.tabs)
                 NavigationDestination(
                   key: HomeBottomNavBarKeys.destinationFor(tab),
-                  icon: HomeBottomNavBarIcon(tab: tab),
+                  icon: HomeBottomNavBarIcon(
+                    tab: tab,
+                    badgeCount: _badgeCountOf(tab),
+                  ),
                   selectedIcon: HomeBottomNavBarIcon(
                     tab: tab,
+                    badgeCount: _badgeCountOf(tab),
                     isSelected: true,
                   ),
                   label: tab.label,
@@ -51,31 +62,15 @@ class HomeBottomNavBar extends StatelessWidget {
     );
   }
 
+  int _badgeCountOf(HomeTab tab) =>
+      tab == HomeTab.servantRequests ? pendingRequestsCount : 0;
+
   void _maybeTrackTabTap(HomeState homeState, int index) {
     if (index == homeState.currentTabIndex) return;
 
     AnalyticsService.I.track(
       HomeTabSelect(homeState.tabs[index], method: HomeTabSelectMethod.tap),
     );
-  }
-}
-
-class HomeBottomNavBarIcon extends StatelessWidget {
-  final HomeTab tab;
-  final bool isSelected;
-
-  const HomeBottomNavBarIcon({
-    required this.tab,
-    this.isSelected = false,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = Icon(tab.icon, fill: isSelected ? 1 : null);
-    final showsPendingRequestsBadge = tab == HomeTab.servantRequests;
-
-    return showsPendingRequestsBadge ? PendingRequestsBadge(child: icon) : icon;
   }
 }
 

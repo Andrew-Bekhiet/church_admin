@@ -1,6 +1,5 @@
 export 'presentation/navigation/core_notification_router.dart';
 export 'presentation/screens/core_session_gate.dart';
-export 'presentation/screens/pending_requests_badge.dart';
 export 'presentation/screens/servant_account_screen.dart';
 export 'presentation/screens/servant_child_medals_screen.dart';
 export 'presentation/screens/servant_class_screen.dart';
