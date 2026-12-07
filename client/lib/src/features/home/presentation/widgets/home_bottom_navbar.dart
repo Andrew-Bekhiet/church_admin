@@ -16,12 +16,8 @@ class HomeBottomNavBar extends StatelessWidget {
       child: BlocBuilder<HomeCubit, HomeState>(
         buildWhen: (previous, current) =>
             previous.currentTabIndex != current.currentTabIndex ||
-            previous.mode != current.mode ||
             !listEquals(previous.tabs, current.tabs),
         builder: (context, homeState) {
-          final isSpiritualNotebook =
-              homeState.mode == HomeMode.spiritualNotebook;
-
           return NavigationBar(
             labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
             selectedIndex: homeState.currentTabIndex,
@@ -41,37 +37,11 @@ class HomeBottomNavBar extends StatelessWidget {
               for (final tab in homeState.tabs)
                 NavigationDestination(
                   key: HomeBottomNavBarKeys.destinationFor(tab),
-                  icon: isSpiritualNotebook && tab == HomeTab.servantRequests
-                      ? BlocSelector<
-                          SpiritualNotebookBootstrapCubit,
-                          SpiritualNotebookBootstrapState,
-                          int
-                        >(
-                          bloc: _resolveBootstrapCubit(context),
-                          selector: (state) => state.pendingRequestsCount,
-                          builder: (context, count) => Badge.count(
-                            count: count,
-                            isLabelVisible: count > 0,
-                            child: Icon(tab.icon),
-                          ),
-                        )
-                      : Icon(tab.icon),
-                  selectedIcon:
-                      isSpiritualNotebook && tab == HomeTab.servantRequests
-                      ? BlocSelector<
-                          SpiritualNotebookBootstrapCubit,
-                          SpiritualNotebookBootstrapState,
-                          int
-                        >(
-                          bloc: _resolveBootstrapCubit(context),
-                          selector: (state) => state.pendingRequestsCount,
-                          builder: (context, count) => Badge.count(
-                            count: count,
-                            isLabelVisible: count > 0,
-                            child: Icon(tab.icon, fill: 1),
-                          ),
-                        )
-                      : Icon(tab.icon, fill: 1),
+                  icon: HomeBottomNavBarIcon(tab: tab),
+                  selectedIcon: HomeBottomNavBarIcon(
+                    tab: tab,
+                    isSelected: true,
+                  ),
                   label: tab.label,
                 ),
             ],
@@ -81,20 +51,31 @@ class HomeBottomNavBar extends StatelessWidget {
     );
   }
 
-  SpiritualNotebookBootstrapCubit _resolveBootstrapCubit(BuildContext context) {
-    try {
-      return context.read<SpiritualNotebookBootstrapCubit>();
-    } on ProviderNotFoundException {
-      return SpiritualNotebookBootstrapCubit.I;
-    }
-  }
-
   void _maybeTrackTabTap(HomeState homeState, int index) {
     if (index == homeState.currentTabIndex) return;
 
     AnalyticsService.I.track(
       HomeTabSelect(homeState.tabs[index], method: HomeTabSelectMethod.tap),
     );
+  }
+}
+
+class HomeBottomNavBarIcon extends StatelessWidget {
+  final HomeTab tab;
+  final bool isSelected;
+
+  const HomeBottomNavBarIcon({
+    required this.tab,
+    this.isSelected = false,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon(tab.icon, fill: isSelected ? 1 : null);
+    final showsPendingRequestsBadge = tab == HomeTab.servantRequests;
+
+    return showsPendingRequestsBadge ? PendingRequestsBadge(child: icon) : icon;
   }
 }
 
