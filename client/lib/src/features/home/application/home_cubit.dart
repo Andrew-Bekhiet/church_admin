@@ -151,7 +151,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> switchMode(HomeModeSwitchEntry entry) => changeMode(
-    state.mode.other,
+    state.mode.chipSwitchTarget,
     entry,
   );
 

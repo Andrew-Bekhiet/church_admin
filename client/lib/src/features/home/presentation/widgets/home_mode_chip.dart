@@ -33,7 +33,7 @@ class HomeModeChip extends StatelessWidget {
           ],
         ),
         labelStyle: TextTheme.of(context).titleSmall,
-        tooltip: 'تبديل إلى ${mode.other.label}',
+        tooltip: 'تبديل إلى ${mode.chipSwitchTarget.label}',
         onPressed: onPressed,
         color: WidgetStatePropertyAll(colorScheme.surfaceContainerHigh),
         side: BorderSide.none,

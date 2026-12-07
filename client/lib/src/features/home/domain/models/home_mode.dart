@@ -41,7 +41,8 @@ enum HomeMode {
   final IconData icon;
   final List<HomeTab> tabs;
 
-  HomeMode get other => switch (this) {
+  /// The mode the app bar chip switches to.
+  HomeMode get chipSwitchTarget => switch (this) {
     sundaySchool => churchData,
     churchData => sundaySchool,
     spiritualNotebook => sundaySchool,

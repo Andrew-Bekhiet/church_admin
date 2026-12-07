@@ -31,7 +31,7 @@ void main() {
         isButton: true,
         hasTapAction: true,
         label: mode.label,
-        tooltip: 'تبديل إلى ${mode.other.label}',
+        tooltip: 'تبديل إلى ${mode.chipSwitchTarget.label}',
       ),
     );
     handle.dispose();
