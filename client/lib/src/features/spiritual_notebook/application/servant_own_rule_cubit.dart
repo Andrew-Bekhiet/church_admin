@@ -5,8 +5,10 @@ class ServantOwnRuleCubit extends Cubit<ServantRuleState> {
   final CoreNotebookApi _notebookApi;
   int _loadSeq = 0;
 
-  ServantOwnRuleCubit({required this._notebookApi})
-    : super(const ServantRuleState(canEdit: false));
+  ServantOwnRuleCubit({CoreNotebookApi? notebookApi})
+    : _notebookApi =
+          notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
+      super(const ServantRuleState(canEdit: false));
 
   Future<void> load(String profileId) async {
     final requestId = ++_loadSeq;
