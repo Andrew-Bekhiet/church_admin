@@ -10,6 +10,7 @@ class ProgramCatalog extends Equatable {
   final List<ProgramItemDef> items;
   final ProgramLevelsDef levels;
   final List<ProgramTreeStageDef> treeStages;
+  final ProgramStreakDef streak;
 
   @override
   List<Object?> get props => [
@@ -21,6 +22,7 @@ class ProgramCatalog extends Equatable {
     items,
     levels,
     treeStages,
+    streak,
   ];
 
   const ProgramCatalog({
@@ -32,11 +34,13 @@ class ProgramCatalog extends Equatable {
     required this.items,
     required this.levels,
     required this.treeStages,
+    required this.streak,
   });
 
   factory ProgramCatalog.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'];
     final rawLevels = json['levels'];
+    final rawStreak = json['streak'];
     final rawTree = json['tree'];
     final rawStages = rawTree is Map<String, dynamic>
         ? rawTree['stages']
@@ -63,6 +67,9 @@ class ProgramCatalog extends Equatable {
                 .map(ProgramTreeStageDef.fromJson)
                 .toList()
           : const [],
+      streak: ProgramStreakDef.fromJson(
+        rawStreak is Map<String, dynamic> ? rawStreak : const {},
+      ),
     );
   }
 }

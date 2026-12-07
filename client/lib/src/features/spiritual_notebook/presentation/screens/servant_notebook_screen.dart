@@ -98,6 +98,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                       context,
                       progress,
                       levelName: levels?.nameForLevel(progress.level),
+                      streak: bootstrap.program?.streak,
                     ),
                   ),
                 ),
@@ -115,6 +116,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
     BuildContext context,
     ProgressSnapshot progress, {
     String? levelName,
+    ProgramStreakDef? streak,
   }) async {
     if (_isSheetOpen) return;
     _isSheetOpen = true;
@@ -123,6 +125,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
         context,
         progress: progress,
         levelName: levelName,
+        streak: streak,
       );
     } finally {
       _isSheetOpen = false;

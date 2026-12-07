@@ -38,4 +38,27 @@ void main() {
       expect(once.nextMilestoneAfter(7), isNull);
     });
   });
+
+  group('ProgramCatalog', () {
+    test("reads the program's streak milestones", () {
+      final program = ProgramCatalog.fromJson(const {
+        'id': 'servant-program',
+        'streak': {
+          'counted_items': ['bible'],
+          'milestones': {
+            'first': [7],
+            'every': 30,
+          },
+        },
+      });
+
+      expect(program.streak.nextMilestoneAfter(7), 37);
+    });
+
+    test('a program with no streak celebrates no milestone', () {
+      final program = ProgramCatalog.fromJson(const {'id': 'servant-program'});
+
+      expect(program.streak.nextMilestoneAfter(0), isNull);
+    });
+  });
 }
