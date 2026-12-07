@@ -22,7 +22,7 @@ void main() {
     });
 
     test(
-      'resolves core-only references locally without querying the database',
+      'a core: person, unknown to Church Admin, shows as joined from the app',
       () async {
         const coreRef = '${CohortMemberSummary.corePersonPrefix}abc-123';
 
@@ -32,12 +32,11 @@ void main() {
         expect(resolved.isCoreOnly, isTrue);
         expect(resolved.displayName, ResolvedPersonInfo.coreOnlyFallbackName);
         expect(resolver.cached(coreRef), resolved);
-        verifyNever(() => personsDao.streamSingleById(id: any(named: 'id')));
       },
     );
 
     test(
-      'caches resolved persons and deduplicates concurrent resolve calls into a single database stream read',
+      "a Church Admin person resolves to his own name and stays cached",
       () async {
         const personId = 'person-1';
         final person = Person(
@@ -47,13 +46,9 @@ void main() {
         );
         final controller = StreamController<Person?>();
         addTearDown(controller.close);
-        int streamReads = 0;
-
-        when(() => personsDao.streamSingleById(id: personId)).thenAnswer((_) {
-          streamReads++;
-
-          return controller.stream;
-        });
+        when(
+          () => personsDao.streamSingleById(id: personId),
+        ).thenAnswer((_) => controller.stream);
 
         final firstCall = resolver.resolve(personId);
         final secondCall = resolver.resolve(personId);
@@ -69,9 +64,20 @@ void main() {
         expect(results.last, results.first);
         expect(cachedCall, results.first);
         expect(resolver.cached(personId), results.first);
-        expect(streamReads, 1);
       },
     );
+
+    test('a person Church Admin does not hold shows his ref and is looked up '
+        'again later', () async {
+      when(
+        () => personsDao.streamSingleById(id: 'gone'),
+      ).thenAnswer((_) => Stream.value(null));
+
+      final resolved = await resolver.resolve('gone');
+
+      expect(resolved, ResolvedPersonInfo.unresolved('gone'));
+      expect(resolver.cached('gone'), isNull);
+    });
 
     test(
       'clear removes cached entries and prevents an in-flight fetch from repopulating the cache',

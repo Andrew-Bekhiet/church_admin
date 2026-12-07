@@ -1,13 +1,34 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
+/// A cohort member as Church Admin knows him, joined to the Core's rows on
+/// `person_ref` (church-admin.md §0 Ids).
 class ResolvedPersonInfo extends Equatable {
   static const String coreOnlyFallbackName = 'انضم من الأبلكيشن';
 
+  static const _classRefPrefix = 'cls:';
+  static const _serviceRefPrefix = 'svc:';
+  static const _groupRefPrefix = 'grp:';
+
   final String personRef;
   final String displayName;
-  final bool isCoreOnly;
   final String? phone;
+
+  /// Church Admin's family numbers, each labelled with whose it is.
+  final List<String> familyPhones;
+
+  /// `YYYY-MM-DD`.
   final String? birthDate;
+  final Gender? gender;
+  final String? studyYearName;
+
+  /// The Core `ref`s of the classes, services and groups he is in.
+  final Set<String> cohortRefs;
+
+  /// Joined from a class link and has no record in Church Admin.
+  bool get isCoreOnly =>
+      personRef.startsWith(CohortMemberSummary.corePersonPrefix);
 
   String get firstName {
     final trimmed = displayName.trim();
@@ -26,22 +47,95 @@ class ResolvedPersonInfo extends Equatable {
   List<Object?> get props => [
     personRef,
     displayName,
-    isCoreOnly,
     phone,
+    familyPhones,
     birthDate,
+    gender,
+    studyYearName,
+    cohortRefs,
   ];
 
   const ResolvedPersonInfo({
     required this.personRef,
     required this.displayName,
-    required this.isCoreOnly,
+    this.familyPhones = const [],
+    this.cohortRefs = const {},
     this.phone,
     this.birthDate,
+    this.gender,
+    this.studyYearName,
   });
 
-  factory ResolvedPersonInfo.coreOnly(String personRef) => ResolvedPersonInfo(
+  /// A `core:` person, or one Church Admin could not find: the Core sends no
+  /// names, so only a placeholder can be shown.
+  factory ResolvedPersonInfo.unresolved(String personRef) => ResolvedPersonInfo(
     personRef: personRef,
-    displayName: coreOnlyFallbackName,
-    isCoreOnly: true,
+    displayName: personRef.startsWith(CohortMemberSummary.corePersonPrefix)
+        ? coreOnlyFallbackName
+        : personRef,
   );
+
+  factory ResolvedPersonInfo.fromPerson(Person person) => ResolvedPersonInfo(
+    personRef: person.id,
+    displayName: person.name,
+    phone: person.contacts.firstOrNull?.phone,
+    familyPhones: [
+      for (final family in person.familyContacts)
+        '${family.role.name}: ${family.contact.phone}',
+    ],
+    birthDate: switch (person.birthdate) {
+      final date? => CairoDay(
+        year: date.year,
+        month: date.month,
+        day: date.day,
+      ).wire,
+      null => null,
+    },
+    gender: person.gender,
+    studyYearName: person.studyYear?.name,
+    cohortRefs: {
+      for (final cls in person.classes ?? const <Class>[]) ...[
+        '$_classRefPrefix${cls.id}',
+        if (cls.serviceId case final serviceId?) '$_serviceRefPrefix$serviceId',
+      ],
+      for (final service in person.services ?? const <Service>[])
+        '$_serviceRefPrefix${service.id}',
+      for (final group in person.groups ?? const <Group>[])
+        '$_groupRefPrefix${group.id}',
+    },
+  );
+
+  /// The cohort among [cohorts] that holds him, the most specific first (a
+  /// class before its service); null when he is in none of them.
+  CoreCohort? cohortIn(List<CoreCohort> cohorts) => cohorts
+      .where((c) => !c.isServantsCohort && cohortRefs.contains(c.ref))
+      .sortedBy<num>(
+        (c) => switch (c.kind) {
+          CoreCohortKind.classCohort => 0,
+          CoreCohortKind.group => 1,
+          CoreCohortKind.service || CoreCohortKind.servants => 2,
+        },
+      )
+      .firstOrNull;
+
+  /// Whether [role] gives `view` on one of his cohorts, worked out without
+  /// the Core's cohort list (church-admin.md §A2).
+  bool mayBeFollowedBy(CoreUserRole role) =>
+      role.churchWide.contains(CoreServantPermission.view) ||
+      cohortRefs.any(
+        (ref) =>
+            role.byCohortRef[ref]?.contains(CoreServantPermission.view) ??
+            false,
+      );
+
+  /// What Church Admin holds for [field], as the servant reads it.
+  String? churchAdminValueOf(EditRequestField field) => switch (field) {
+    EditRequestField.name => displayName,
+    EditRequestField.birthDate => birthDate,
+    EditRequestField.gender => gender?.label,
+    EditRequestField.studyYear => studyYearName,
+    EditRequestField.phone => phone,
+    EditRequestField.fatherPhone || EditRequestField.motherPhone =>
+      familyPhones.isEmpty ? null : familyPhones.join('، '),
+  };
 }

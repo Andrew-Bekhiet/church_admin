@@ -1,0 +1,153 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  const person = ResolvedPersonInfo(
+    personRef: 'person-1',
+    displayName: 'ماركو مينا',
+    phone: '01200000000',
+    birthDate: '2012-05-01',
+  );
+  const summary = PersonSummary(
+    personRef: 'person-1',
+    linked: true,
+    needsEncouragement: false,
+    level: 3,
+    part: 2,
+    streak: 9,
+    medals: 4,
+    completeDaysLast7: 5,
+  );
+  const days = [
+    DayRangeItem(day: '2026-11-25', complete: true, marked: true),
+  ];
+
+  group('ServantMemberContent', () {
+    testWidgets('a sent encouragement is announced to screen readers', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServantMemberContent(
+              person: person,
+              summary: summary,
+              lastSevenDays: days,
+              earnedMedals: 1,
+              isSendingEncouragement: false,
+              encouragementSent: true,
+              onRefresh: () async {},
+              onSendEncouragement: () {},
+              onOpenMedals: () {},
+              onDaySelected: (_) {},
+              onCall: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester.getSemantics(
+          find
+              .descendant(
+                of: find.byKey(
+                  ServantMemberContentKeys.encouragementSentBanner,
+                ),
+                matching: find.byType(Semantics),
+              )
+              .first,
+        ),
+        isSemantics(isLiveRegion: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('without a way to encourage him there is no «ابعتله تشجيع»', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServantMemberContent(
+              person: person,
+              summary: summary,
+              lastSevenDays: days,
+              earnedMedals: 1,
+              isSendingEncouragement: false,
+              encouragementSent: false,
+              onRefresh: () async {},
+              onOpenMedals: () {},
+              onDaySelected: (_) {},
+              onCall: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.byKey(ServantMemberContentKeys.encourageButton),
+        findsNothing,
+      );
+    });
+
+    testWidgets('while an encouragement is on its way, sending again does '
+        'nothing', (tester) async {
+      int sends = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServantMemberContent(
+              person: person,
+              summary: summary,
+              lastSevenDays: days,
+              earnedMedals: 1,
+              isSendingEncouragement: true,
+              encouragementSent: false,
+              onRefresh: () async {},
+              onSendEncouragement: () => sends++,
+              onOpenMedals: () {},
+              onDaySelected: (_) {},
+              onCall: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(ServantMemberContentKeys.encourageButton));
+
+      expect(sends, 0);
+    });
+
+    testWidgets("calling him dials Church Admin's number", (tester) async {
+      final dialled = <String>[];
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServantMemberContent(
+              person: person,
+              summary: summary,
+              lastSevenDays: days,
+              earnedMedals: 1,
+              isSendingEncouragement: false,
+              encouragementSent: false,
+              onRefresh: () async {},
+              onOpenMedals: () {},
+              onDaySelected: (_) {},
+              onCall: dialled.add,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(ServantMemberContactCardKeys.callButton));
+
+      expect(dialled, [person.phone]);
+    });
+  });
+}
