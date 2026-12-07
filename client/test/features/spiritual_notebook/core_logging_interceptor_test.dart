@@ -145,7 +145,7 @@ void main() {
       'exchanging, refreshing and signing out log no Core or Firebase token',
       () async {
         FlutterSecureStorage.setMockInitialValues({});
-        const storage = CoreSessionStorage(storage: FlutterSecureStorage());
+        final storage = CoreSessionStorage(storage: const FlutterSecureStorage());
         await storage.write(expiringTokens);
         server
           ..reply(refreshPath, [const FakeCoreReply(200, refreshedBody)])

@@ -54,7 +54,7 @@ void main() {
     setUp(() {
       FlutterSecureStorage.setMockInitialValues({});
       server = FakeCoreServer();
-      storage = const CoreSessionStorage(storage: FlutterSecureStorage());
+      storage = CoreSessionStorage(storage: const FlutterSecureStorage());
       signedInUid = servantUid;
       manager = CoreSessionManager(
         dio: Dio()..httpClientAdapter = server,

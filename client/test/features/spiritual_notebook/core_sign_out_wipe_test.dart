@@ -48,7 +48,7 @@ void main() {
       FlutterSecureStorage.setMockInitialValues({});
       SharedPreferences.setMockInitialValues({});
       userChanges = StreamController.broadcast();
-      storage = const CoreSessionStorage(storage: FlutterSecureStorage());
+      storage = CoreSessionStorage(storage: const FlutterSecureStorage());
       await storage.write(storedTokens);
       await OfflineMarkQueue().enqueue(queuedMark);
       final server = FakeCoreServer()

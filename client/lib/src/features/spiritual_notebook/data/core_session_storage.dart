@@ -19,11 +19,24 @@ class CoreSessionStorage {
     _firebaseUidKey,
   ];
 
-  final FlutterSecureStorage _storage;
+  /// Where earlier builds kept the session; deleted once, so no old refresh
+  /// token stays in the Keychain or Keystore.
+  static const List<String> _legacyKeys = [
+    'spiritual_core.session.access_token',
+    'spiritual_core.session.refresh_token',
+    'spiritual_core.session.expires_at',
+    'spiritual_core.session.account_id',
+  ];
 
-  const CoreSessionStorage({required this._storage});
+  final FlutterSecureStorage _storage;
+  late final Future<void> _legacyKeysDeleted = Future.wait([
+    for (final key in _legacyKeys) _storage.delete(key: key),
+  ]);
+
+  CoreSessionStorage({required this._storage});
 
   Future<CoreSessionTokens?> read() async {
+    await _legacyKeysDeleted;
     final (
       accessToken,
       refreshToken,
