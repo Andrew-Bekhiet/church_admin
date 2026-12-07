@@ -102,7 +102,11 @@ class HomeCubit extends Cubit<HomeState> {
       _enterMode(mode, 1, entry: HomeModeSwitchEntry.summaryCard);
 
   Future<void> openTabFromNotification(HomeMode mode, HomeTab tab) =>
-      _enterMode(mode, max(0, _visibleTabsOf(mode).indexOf(tab)));
+      _enterMode(
+        mode,
+        max(0, _visibleTabsOf(mode).indexOf(tab)),
+        entry: HomeModeSwitchEntry.notification,
+      );
 
   void hideUnavailableTabs(Set<HomeTab> unavailableTabs) {
     if (setEquals(unavailableTabs, _hiddenTabs)) return;
@@ -126,10 +130,10 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> _enterMode(
     HomeMode mode,
     int tabIndex, {
-    HomeModeSwitchEntry? entry,
+    required HomeModeSwitchEntry entry,
   }) async {
     final modeChanges = state.mode != mode;
-    if (modeChanges && entry != null) {
+    if (modeChanges) {
       _analyticsService.track(
         HomeModeSwitch(from: state.mode, to: mode, entry: entry),
       );

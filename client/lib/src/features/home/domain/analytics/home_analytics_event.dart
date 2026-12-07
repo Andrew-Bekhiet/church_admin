@@ -159,7 +159,7 @@ final class DrawerDestinationOpen extends HomeAnalyticsEvent {
 
 enum HomeTabSelectMethod { tap, swipe }
 
-enum HomeModeSwitchEntry { appBarChip, drawer, summaryCard }
+enum HomeModeSwitchEntry { appBarChip, drawer, summaryCard, notification }
 
 enum HomeDrawerDestination {
   manageUsers,

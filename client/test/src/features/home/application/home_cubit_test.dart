@@ -77,6 +77,23 @@ void main() {
     );
 
     blocTest<HomeCubit, HomeState>(
+      'a notification that opens another mode is tracked as such',
+      build: () => fixture.buildCubit(),
+      act: (cubit) => cubit.openTabFromNotification(
+        HomeMode.spiritualNotebook,
+        HomeTab.servantRequests,
+      ),
+      verify: (_) => expect(
+        fixture.analytics.trackedEvents.single,
+        isA<HomeModeSwitch>().having(
+          (event) => event.entry,
+          'entry',
+          HomeModeSwitchEntry.notification,
+        ),
+      ),
+    );
+
+    blocTest<HomeCubit, HomeState>(
       'selecting a tab past the last one lands on the last tab',
       build: () => fixture.buildCubit(),
       act: (cubit) => cubit.selectTab(cubit.state.tabs.length),
