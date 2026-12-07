@@ -119,10 +119,10 @@ class ServantMemberTile extends StatelessWidget {
       return 'النهارده آخر يوم لشجرته · سلسلة ${member.streak}';
     }
     if (member.needsEncouragement) {
-      return 'محتاج تشجيع · ${member.completeDays7d} من ٧ أيام';
+      return 'محتاج تشجيع · ${member.completeDaysLast7} من ٧ أيام';
     }
 
-    return '${member.completeDays7d} من ٧ أيام · المستوى ${member.level} · سلسلة ${member.streak}';
+    return '${member.completeDaysLast7} من ٧ أيام · المستوى ${member.level} · سلسلة ${member.streak}';
   }
 }
 

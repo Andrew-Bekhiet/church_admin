@@ -5,71 +5,70 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   const cohort = CoreCohort(
     id: 'cohort-1',
-    ref: 'ref-1',
+    ref: 'cls:class-1',
     name: 'فصل أولى إعدادي',
     kind: CoreCohortKind.classCohort,
     deleted: false,
   );
-  const provisionalHighLink = LinkRequest(
-    id: 'link-1',
-    state: 'provisional',
-    tier: 'high',
-    twin: false,
-    source: 'join',
-    typedName: 'ماركو مينا',
-    held: [],
-  );
-  const editRequest = EditRequest(
-    id: 'edit-1',
-    personRef: 'person-1',
-    displayName: 'كيرلس بولس',
-    state: 'pending',
-    changes: {'phone': '01200000000'},
-    current: {'phone': '01211111111'},
-    note: 'رقم جديد',
-  );
 
   group('ServantRequestsContent', () {
-    testWidgets(
-      'shows empty state when there are no link or edit requests',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ServantRequestsContent(
-                cohort: cohort,
-                state: const ServantRequestsState(),
-                onRefresh: () async {},
-                onOpenInvite: () {},
-                onApproveAllLinks: () {},
-                onApproveLink: (_) {},
-                onRejectLink: (_) {},
-                onApproveEdit: (_) {},
-                onRejectEdit: (_) {},
+    testWidgets('a cohort with no requests shows the empty state', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServantRequestsContent(
+              cohort: cohort,
+              state: const ServantRequestsLoaded(
+                cohortId: 'cohort-1',
+                linkRequests: [],
+                editRequests: [],
+                directory: {},
               ),
+              onRefresh: () async {},
+              onOpenInvite: () {},
+              onApproveAllLinks: () {},
+              onApproveLink: (_) {},
+              onRejectLink: (_) {},
+              onApproveEdit: (_) {},
+              onRejectEdit: (_) {},
             ),
           ),
-        );
+        ),
+      );
 
-        expect(
-          find.byKey(ServantRequestsScreenKeys.emptyState),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(
+        find.byKey(ServantRequestsContentKeys.emptyState),
+        findsOneWidget,
+      );
+    });
 
     testWidgets(
-      'shows link request cards, approve-all button for provisional high links, '
-      'and edit request comparison cards',
-      (tester) async {
+      'a pending link, however well it matches, offers no «قبول الكل»',
+      (
+        tester,
+      ) async {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
               body: ServantRequestsContent(
                 cohort: cohort,
-                state: const ServantRequestsState(
-                  linkRequests: [provisionalHighLink],
-                  editRequests: [editRequest],
+                state: const ServantRequestsLoaded(
+                  cohortId: 'cohort-1',
+                  linkRequests: [
+                    LinkRequest(
+                      id: 'link-1',
+                      state: LinkRequestState.pending,
+                      tier: LinkRequestTier.high,
+                      twin: false,
+                      source: LinkRequestSource.join,
+                      typedName: 'ماركو مينا',
+                      held: [],
+                    ),
+                  ],
+                  editRequests: [],
+                  directory: {},
                 ),
                 onRefresh: () async {},
                 onOpenInvite: () {},
@@ -84,85 +83,152 @@ void main() {
         );
 
         expect(
-          find.byKey(ServantRequestsScreenKeys.approveAllButton),
-          findsOneWidget,
+          find.byKey(ServantRequestsListKeys.approveAllButton),
+          findsNothing,
         );
-        expect(
-          find.byKey(
-            ServantRequestsScreenKeys.linkRequestFor(provisionalHighLink.id),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(ServantRequestsScreenKeys.editRequestFor(editRequest.id)),
-          findsOneWidget,
-        );
-        expect(find.textContaining('01211111111'), findsOneWidget);
-        expect(find.textContaining('01200000000'), findsOneWidget);
       },
     );
 
-    testWidgets(
-      'exposes toastBanner as a live region when toastMessage is set',
-      (tester) async {
-        final handle = tester.ensureSemantics();
-        const toast = 'تم قبول طلب ماركو مينا';
+    testWidgets('a link request shows how well it matches and whose phone '
+        'matched', (tester) async {
+      const request = LinkRequest(
+        id: 'link-1',
+        state: LinkRequestState.provisional,
+        tier: LinkRequestTier.high,
+        twin: false,
+        source: LinkRequestSource.join,
+        typedName: 'مينا عادل',
+        held: [
+          LinkRequestCandidate(
+            personRef: '5512',
+            name: 'مينا عادل فهيم',
+            phoneMatches: PhoneMatch.father,
+          ),
+        ],
+      );
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ServantRequestsContent(
-                cohort: cohort,
-                state: const ServantRequestsState(toastMessage: toast),
-                onRefresh: () async {},
-                onOpenInvite: () {},
-                onApproveAllLinks: () {},
-                onApproveLink: (_) {},
-                onRejectLink: (_) {},
-                onApproveEdit: (_) {},
-                onRejectEdit: (_) {},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServantRequestsContent(
+              cohort: cohort,
+              state: const ServantRequestsLoaded(
+                cohortId: 'cohort-1',
+                linkRequests: [request],
+                editRequests: [],
+                directory: {},
               ),
+              onRefresh: () async {},
+              onOpenInvite: () {},
+              onApproveAllLinks: () {},
+              onApproveLink: (_) {},
+              onRejectLink: (_) {},
+              onApproveEdit: (_) {},
+              onRejectEdit: (_) {},
             ),
           ),
-        );
+        ),
+      );
 
-        expect(
-          find.byKey(ServantRequestsScreenKeys.toastBanner),
-          findsOneWidget,
-        );
-        expect(find.text(toast), findsOneWidget);
-        expect(
-          tester.getSemantics(
-            find
-                .descendant(
-                  of: find.byKey(ServantRequestsScreenKeys.toastBanner),
-                  matching: find.byType(Semantics),
-                )
-                .first,
+      expect(
+        find.descendant(
+          of: find.byKey(ServantLinkRequestCardKeys.tierFor(request.id)),
+          matching: find.text(LinkRequestTier.high.label),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ServantLinkRequestCardKeys.phoneMatchFor(request.id)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a phone edit shows the number Church Admin holds as the '
+        "current one, as the Core keeps none of Church Admin's numbers", (
+      tester,
+    ) async {
+      const request = EditRequest(
+        id: 'edit-1',
+        personRef: 'person-1',
+        displayName: 'كيرلس بولس',
+        state: 'pending',
+        changes: {EditRequestField.phone: '+201200000000'},
+        current: {EditRequestField.phone: null},
+      );
+      const record = ResolvedPersonInfo(
+        personRef: 'person-1',
+        displayName: 'كيرلس بولس',
+        phone: '01211111111',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServantRequestsContent(
+              cohort: cohort,
+              state: const ServantRequestsLoaded(
+                cohortId: 'cohort-1',
+                linkRequests: [],
+                editRequests: [request],
+                directory: {'person-1': record},
+              ),
+              onRefresh: () async {},
+              onOpenInvite: () {},
+              onApproveAllLinks: () {},
+              onApproveLink: (_) {},
+              onRejectLink: (_) {},
+              onApproveEdit: (_) {},
+              onRejectEdit: (_) {},
+            ),
           ),
-          isSemantics(isLiveRegion: true),
-        );
-        handle.dispose();
-      },
-    );
+        ),
+      );
+
+      final current = tester.widget<Text>(
+        find.byKey(
+          ServantEditRequestCardKeys.currentFor(
+            request.id,
+            EditRequestField.phone,
+          ),
+        ),
+      );
+      expect(current.data, contains(record.phone));
+      expect(current.data, contains(EditRequestField.phone.label));
+    });
 
     testWidgets(
-      'disables approve-all, approve, and reject buttons while submitting',
-      (tester) async {
+      'while a decision is on its way, approving again does nothing',
+      (
+        tester,
+      ) async {
+        const request = LinkRequest(
+          id: 'link-1',
+          state: LinkRequestState.pending,
+          tier: LinkRequestTier.medium,
+          twin: false,
+          source: LinkRequestSource.join,
+          typedName: 'مريم',
+          held: [],
+        );
+        final approved = <LinkRequest>[];
+
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
               body: ServantRequestsContent(
                 cohort: cohort,
-                state: const ServantRequestsState(
-                  isSubmitting: true,
-                  linkRequests: [provisionalHighLink],
-                  editRequests: [editRequest],
+                state: ServantRequestsSubmitting.from(
+                  const ServantRequestsLoaded(
+                    cohortId: 'cohort-1',
+                    linkRequests: [request],
+                    editRequests: [],
+                    directory: {},
+                  ),
                 ),
                 onRefresh: () async {},
                 onOpenInvite: () {},
                 onApproveAllLinks: () {},
-                onApproveLink: (_) {},
+                onApproveLink: approved.add,
                 onRejectLink: (_) {},
                 onApproveEdit: (_) {},
                 onRejectEdit: (_) {},
@@ -170,47 +236,11 @@ void main() {
             ),
           ),
         );
+        await tester.tap(
+          find.byKey(ServantLinkRequestCardKeys.approveFor(request.id)),
+        );
 
-        final approveAll = tester.widget<TextButton>(
-          find.byKey(ServantRequestsScreenKeys.approveAllButton),
-        );
-        expect(approveAll.onPressed, isNull);
-
-        final linkCardFinder = find.byKey(
-          ServantRequestsScreenKeys.linkRequestFor(provisionalHighLink.id),
-        );
-        final linkApprove = tester.widget<FilledButton>(
-          find.descendant(
-            of: linkCardFinder,
-            matching: find.byType(FilledButton),
-          ),
-        );
-        final linkReject = tester.widget<OutlinedButton>(
-          find.descendant(
-            of: linkCardFinder,
-            matching: find.byType(OutlinedButton),
-          ),
-        );
-        expect(linkApprove.onPressed, isNull);
-        expect(linkReject.onPressed, isNull);
-
-        final editCardFinder = find.byKey(
-          ServantRequestsScreenKeys.editRequestFor(editRequest.id),
-        );
-        final editApprove = tester.widget<FilledButton>(
-          find.descendant(
-            of: editCardFinder,
-            matching: find.byType(FilledButton),
-          ),
-        );
-        final editReject = tester.widget<OutlinedButton>(
-          find.descendant(
-            of: editCardFinder,
-            matching: find.byType(OutlinedButton),
-          ),
-        );
-        expect(editApprove.onPressed, isNull);
-        expect(editReject.onPressed, isNull);
+        expect(approved, isEmpty);
       },
     );
   });

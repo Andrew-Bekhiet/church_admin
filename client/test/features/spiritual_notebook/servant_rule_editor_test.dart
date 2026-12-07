@@ -6,293 +6,186 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/pump_spiritual_notebook.dart';
 
 void main() {
-  const prayerPrime = RuleItem(
-    key: 'prayer_prime',
-    type: 'check',
-    target: 1,
-    core: true,
-  );
-  const bibleChapters = RuleItem(
-    key: 'bible_chapters',
-    type: 'count',
-    target: 2,
-    core: true,
-  );
-  const prayerVespers = RuleItem(
-    key: 'prayer_vespers',
-    type: 'check',
-    target: 1,
-    core: false,
-  );
-
-  const rule = RuleView(
-    source: 'servant',
-    setByKind: 'servant',
-    weekdays: [
-      RuleWeekday(weekday: 0, items: [prayerPrime, bibleChapters]),
-      RuleWeekday(
-        weekday: 1,
-        items: [
-          RuleItem(key: 'bible_chapters', type: 'count', target: 3, core: true),
-          prayerVespers,
-        ],
-      ),
-    ],
-    offeredItems: [prayerPrime, bibleChapters, prayerVespers],
-  );
-
   group('ServantRuleEditor', () {
-    testWidgets(
-      'renders effective date chips, 7 weekday chips, offered items, and save button',
-      (tester) async {
-        await pumpSpiritualNotebookApp(
-          tester,
-          SingleChildScrollView(
-            child: ServantRuleEditor(
-              rule: rule,
-              isSaving: false,
-              onSave: (_, _) {},
-            ),
-          ),
-        );
+    const bible = RuleItem(key: 'bible', type: 'count', target: 2, core: true);
 
-        expect(
-          find.byKey(ServantRuleEditorKeys.effectiveTodayChip),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(ServantRuleEditorKeys.effectiveTomorrowChip),
-          findsOneWidget,
-        );
-        expect(
-          tester
-              .widget<ChoiceChip>(
-                find.byKey(ServantRuleEditorKeys.effectiveTodayChip),
-              )
-              .selected,
-          isTrue,
-        );
-        expect(
-          tester
-              .widget<ChoiceChip>(
-                find.byKey(ServantRuleEditorKeys.effectiveTomorrowChip),
-              )
-              .selected,
-          isFalse,
-        );
+    testWidgets("«اليوم» saves from today in Cairo, not the phone's date", (
+      tester,
+    ) async {
+      CairoDay? savedFrom;
+      const rule = RuleView(
+        source: RuleSource.program,
+        setByKind: 'program',
+        weekdays: [],
+        offeredItems: [bible],
+      );
 
-        for (int day = 0; day < 7; day++) {
-          expect(
-            find.byKey(ServantRuleEditorKeys.weekdayChipFor(day)),
-            findsOneWidget,
-          );
-        }
-
-        for (final item in rule.offeredItems) {
-          expect(
-            find.byKey(ServantRuleEditorKeys.itemToggleFor(item.key)),
-            findsOneWidget,
-          );
-        }
-
-        expect(find.byKey(ServantRuleEditorKeys.saveButton), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'switching weekday chip displays that weekday items and target values',
-      (tester) async {
-        await pumpSpiritualNotebookApp(
-          tester,
-          SingleChildScrollView(
-            child: ServantRuleEditor(
-              rule: rule,
-              isSaving: false,
-              onSave: (_, _) {},
-            ),
-          ),
-        );
-
-        expect(
-          tester
-              .widget<SwitchListTile>(
-                find.byKey(
-                  ServantRuleEditorKeys.itemToggleFor(prayerPrime.key),
-                ),
-              )
-              .value,
-          isTrue,
-        );
-        expect(
-          tester
-              .widget<SwitchListTile>(
-                find.byKey(
-                  ServantRuleEditorKeys.itemToggleFor(prayerVespers.key),
-                ),
-              )
-              .value,
-          isFalse,
-        );
-        expect(find.text('الهدف: 2'), findsOneWidget);
-
-        await tester.tap(find.byKey(ServantRuleEditorKeys.weekdayChipFor(1)));
-        await tester.pumpAndSettle();
-
-        expect(
-          tester
-              .widget<SwitchListTile>(
-                find.byKey(
-                  ServantRuleEditorKeys.itemToggleFor(prayerPrime.key),
-                ),
-              )
-              .value,
-          isFalse,
-        );
-        expect(
-          tester
-              .widget<SwitchListTile>(
-                find.byKey(
-                  ServantRuleEditorKeys.itemToggleFor(prayerVespers.key),
-                ),
-              )
-              .value,
-          isTrue,
-        );
-        expect(find.text('الهدف: 3'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'toggling items and adjusting count target updates saved weekdays and enforces minimum target 1',
-      (tester) async {
-        final fixedNow = DateTime.utc(2026, 12, 1, 9);
-        String? savedEffectiveDate;
-        List<RuleWeekday>? savedWeekdays;
-
-        await pumpSpiritualNotebookApp(
-          tester,
-          SingleChildScrollView(
-            child: ServantRuleEditor(
-              rule: rule,
-              isSaving: false,
-              onSave: (effectiveDate, weekdays) {
-                savedEffectiveDate = effectiveDate;
-                savedWeekdays = weekdays;
-              },
-            ),
-          ),
-        );
-
-        await tester.tap(
-          find.byKey(ServantRuleEditorKeys.effectiveTomorrowChip),
-        );
-        await tester.pump();
-
-        await tester.tap(
-          find.byKey(ServantRuleEditorKeys.itemToggleFor(prayerPrime.key)),
-        );
-        await tester.pump();
-
-        await tester.tap(
-          find.byKey(ServantRuleEditorKeys.itemToggleFor(prayerVespers.key)),
-        );
-        await tester.pump();
-
-        final decrementFinder = find.byKey(
-          ServantRuleEditorKeys.decrementTargetFor(bibleChapters.key),
-        );
-        final incrementFinder = find.byKey(
-          ServantRuleEditorKeys.incrementTargetFor(bibleChapters.key),
-        );
-
-        await tester.tap(decrementFinder);
-        await tester.pump();
-        expect(find.text('الهدف: 1'), findsOneWidget);
-        expect(tester.widget<IconButton>(decrementFinder).onPressed, isNull);
-
-        await tester.tap(incrementFinder);
-        await tester.pump();
-        await tester.tap(incrementFinder);
-        await tester.pump();
-        expect(find.text('الهدف: 3'), findsOneWidget);
-
-        await withClock(Clock.fixed(fixedNow), () async {
-          await tester.tap(find.byKey(ServantRuleEditorKeys.saveButton));
-          await tester.pump();
-        });
-
-        expect(savedEffectiveDate, '2026-12-02');
-        expect(savedWeekdays, hasLength(7));
-
-        final dayZeroItems = savedWeekdays?.first.items ?? const <RuleItem>[];
-        expect(
-          dayZeroItems.map((i) => i.key),
-          isNot(contains(prayerPrime.key)),
-        );
-        expect(dayZeroItems.map((i) => i.key), contains(prayerVespers.key));
-        expect(
-          dayZeroItems.firstWhere((i) => i.key == bibleChapters.key).target,
-          3,
-        );
-      },
-    );
-
-    testWidgets(
-      'target stepper buttons meet 48dp minimum touch target and expose Arabic tooltips',
-      (tester) async {
-        await pumpSpiritualNotebookApp(
-          tester,
-          SingleChildScrollView(
-            child: ServantRuleEditor(
-              rule: rule,
-              isSaving: false,
-              onSave: (_, _) {},
-            ),
-          ),
-        );
-
-        final decrementFinder = find.byKey(
-          ServantRuleEditorKeys.decrementTargetFor(bibleChapters.key),
-        );
-        final incrementFinder = find.byKey(
-          ServantRuleEditorKeys.incrementTargetFor(bibleChapters.key),
-        );
-
-        final decrementSize = tester.getSize(decrementFinder);
-        final incrementSize = tester.getSize(incrementFinder);
-
-        expect(decrementSize.width, greaterThanOrEqualTo(48));
-        expect(decrementSize.height, greaterThanOrEqualTo(48));
-        expect(incrementSize.width, greaterThanOrEqualTo(48));
-        expect(incrementSize.height, greaterThanOrEqualTo(48));
-
-        expect(
-          tester.widget<IconButton>(decrementFinder).tooltip,
-          'تقليل الهدف',
-        );
-        expect(
-          tester.widget<IconButton>(incrementFinder).tooltip,
-          'زيادة الهدف',
-        );
-      },
-    );
-
-    testWidgets('disables save button while saving', (tester) async {
       await pumpSpiritualNotebookApp(
         tester,
-        SingleChildScrollView(
-          child: ServantRuleEditor(
-            rule: rule,
-            isSaving: true,
-            onSave: (_, _) {},
-          ),
+        ServantRuleEditor(
+          rule: rule,
+          isSaving: false,
+          onSave: (effectiveDate, _) => savedFrom = effectiveDate,
         ),
       );
-
-      final saveButton = tester.widget<FilledButton>(
-        find.byKey(ServantRuleEditorKeys.saveButton),
+      // 22:30 UTC on 30 November is already 1 December in Cairo.
+      withClock(
+        Clock.fixed(DateTime.utc(2026, 11, 30, 22, 30)),
+        () => tester
+            .widget<FilledButton>(find.byKey(ServantRuleEditorKeys.saveButton))
+            .onPressed
+            ?.call(),
       );
-      expect(saveButton.onPressed, isNull);
+
+      expect(savedFrom, const CairoDay(year: 2026, month: 12, day: 1));
+    });
+
+    testWidgets('«غداً» saves from the next Cairo day', (tester) async {
+      CairoDay? savedFrom;
+      const rule = RuleView(
+        source: RuleSource.program,
+        setByKind: 'program',
+        weekdays: [],
+        offeredItems: [bible],
+      );
+
+      await pumpSpiritualNotebookApp(
+        tester,
+        ServantRuleEditor(
+          rule: rule,
+          isSaving: false,
+          onSave: (effectiveDate, _) => savedFrom = effectiveDate,
+        ),
+      );
+      await tester.tap(find.byKey(ServantRuleEditorKeys.effectiveTomorrowChip));
+      await tester.pump();
+      withClock(
+        Clock.fixed(DateTime.utc(2026, 11, 30, 22, 30)),
+        () => tester
+            .widget<FilledButton>(find.byKey(ServantRuleEditorKeys.saveButton))
+            .onPressed
+            ?.call(),
+      );
+
+      expect(savedFrom, const CairoDay(year: 2026, month: 12, day: 2));
+    });
+
+    testWidgets("changing a day's target saves it on that day only", (
+      tester,
+    ) async {
+      List<RuleWeekday>? saved;
+      const rule = RuleView(
+        source: RuleSource.personal,
+        setByKind: 'account',
+        weekdays: [
+          RuleWeekday(weekday: 0, items: [bible]),
+          RuleWeekday(
+            weekday: 1,
+            items: [
+              RuleItem(key: 'bible', type: 'count', target: 5, core: true),
+            ],
+          ),
+        ],
+        offeredItems: [bible],
+      );
+
+      await pumpSpiritualNotebookApp(
+        tester,
+        ServantRuleEditor(
+          rule: rule,
+          isSaving: false,
+          onSave: (_, weekdays) => saved = weekdays,
+        ),
+      );
+      await tester.tap(
+        find.byKey(ServantRuleItemTileKeys.incrementTargetFor('bible')),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ServantRuleEditorKeys.saveButton));
+
+      expect(saved?[0].items.single.target, 3);
+      expect(saved?[1].items.single.target, 5);
+    });
+
+    testWidgets('a target never goes under 1', (tester) async {
+      List<RuleWeekday>? saved;
+      const rule = RuleView(
+        source: RuleSource.personal,
+        setByKind: 'account',
+        weekdays: [
+          RuleWeekday(
+            weekday: 0,
+            items: [
+              RuleItem(key: 'bible', type: 'count', target: 1, core: true),
+            ],
+          ),
+        ],
+        offeredItems: [bible],
+      );
+
+      await pumpSpiritualNotebookApp(
+        tester,
+        ServantRuleEditor(
+          rule: rule,
+          isSaving: false,
+          onSave: (_, weekdays) => saved = weekdays,
+        ),
+      );
+      await tester.tap(
+        find.byKey(ServantRuleItemTileKeys.decrementTargetFor('bible')),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ServantRuleEditorKeys.saveButton));
+
+      expect(saved?[0].items.single.target, 1);
+    });
+
+    testWidgets('an item switched off is left out of its day', (tester) async {
+      List<RuleWeekday>? saved;
+      const rule = RuleView(
+        source: RuleSource.personal,
+        setByKind: 'account',
+        weekdays: [
+          RuleWeekday(weekday: 0, items: [bible]),
+        ],
+        offeredItems: [bible],
+      );
+
+      await pumpSpiritualNotebookApp(
+        tester,
+        ServantRuleEditor(
+          rule: rule,
+          isSaving: false,
+          onSave: (_, weekdays) => saved = weekdays,
+        ),
+      );
+      await tester.tap(find.byKey(ServantRuleItemTileKeys.toggleFor('bible')));
+      await tester.pump();
+      await tester.tap(find.byKey(ServantRuleEditorKeys.saveButton));
+
+      expect(saved?[0].items, isEmpty);
+    });
+
+    testWidgets('while saving, saving again does nothing', (tester) async {
+      int saves = 0;
+      const rule = RuleView(
+        source: RuleSource.program,
+        setByKind: 'program',
+        weekdays: [],
+        offeredItems: [bible],
+      );
+
+      await pumpSpiritualNotebookApp(
+        tester,
+        ServantRuleEditor(
+          rule: rule,
+          isSaving: true,
+          onSave: (_, _) => saves++,
+        ),
+      );
+      await tester.tap(find.byKey(ServantRuleEditorKeys.saveButton));
+
+      expect(saves, 0);
     });
   });
 }

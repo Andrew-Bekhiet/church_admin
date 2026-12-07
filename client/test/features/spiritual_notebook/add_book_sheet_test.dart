@@ -5,83 +5,93 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/pump_spiritual_notebook.dart';
 
 void main() {
-  group('AddBookSheet', () {
-    testWidgets(
-      'rejects empty title and non-https URL with inline validation errors',
-      (tester) async {
-        AddBookSheetResult? submitted;
+  group('AddBookFormController', () {
+    test(
+      'a link that is not a Google Drive file over https is refused',
+      () async {
+        final form = AddBookFormController();
+        addTearDown(form.dispose);
+        form.title.setValue('حياة الصلاة');
+        form.driveUrl.setValue('http://drive.google.com/file/d/abc/view');
 
-        await pumpSpiritualNotebookApp(
-          tester,
-          Builder(
-            builder: (context) => FilledButton(
-              onPressed: () async {
-                submitted = await AddBookSheet.show(context);
-              },
-              child: const Text('open'),
-            ),
-          ),
-        );
-
-        await tester.tap(find.byType(FilledButton));
-        await tester.pumpAndSettle();
-
-        await tester.enterText(
-          find.byKey(AddBookSheetKeys.driveUrlField),
-          'http://insecure.example.com/book.pdf',
-        );
-        await tester.tap(find.byKey(AddBookSheetKeys.submitButton));
-        await tester.pump();
-
-        expect(find.text('اكتب عنوان الكتاب'), findsOneWidget);
-        expect(find.text('اكتب رابط https صحيح للكتاب'), findsOneWidget);
-        expect(submitted, isNull);
+        expect(await form.validatedBook(), isNull);
+        expect(form.driveUrl.value.error, AddBookError.driveUrlInvalid);
       },
     );
 
-    testWidgets(
-      'submits valid book details with https URL and optional pages',
-      (tester) async {
-        AddBookSheetResult? submitted;
+    test('a book without a title is refused', () async {
+      final form = AddBookFormController();
+      addTearDown(form.dispose);
+      form.driveUrl.setValue('https://drive.google.com/file/d/abc/view');
 
-        await pumpSpiritualNotebookApp(
-          tester,
-          Builder(
-            builder: (context) => FilledButton(
-              onPressed: () async {
-                submitted = await AddBookSheet.show(context);
-              },
-              child: const Text('open'),
-            ),
-          ),
-        );
+      expect(await form.validatedBook(), isNull);
+      expect(form.title.value.error, AddBookError.titleMissing);
+    });
 
-        await tester.tap(find.byType(FilledButton));
-        await tester.pumpAndSettle();
+    test('pages beyond what the Core takes are refused', () async {
+      final form = AddBookFormController();
+      addTearDown(form.dispose);
+      form.title.setValue('حياة الصلاة');
+      form.driveUrl.setValue('https://drive.google.com/file/d/abc/view');
+      form.pages.setValue('10001');
 
-        await tester.enterText(
-          find.byKey(AddBookSheetKeys.titleField),
-          'حياة الصلاة',
-        );
-        await tester.enterText(
-          find.byKey(AddBookSheetKeys.driveUrlField),
-          'https://drive.google.com/file/d/abc123/view',
-        );
-        await tester.enterText(
-          find.byKey(AddBookSheetKeys.pagesField),
-          '120',
-        );
-        await tester.tap(find.byKey(AddBookSheetKeys.submitButton));
-        await tester.pumpAndSettle();
+      expect(await form.validatedBook(), isNull);
+      expect(form.pages.value.error, AddBookError.pagesInvalid);
+    });
 
-        expect(submitted, isNotNull);
-        expect(submitted?.title, 'حياة الصلاة');
+    test(
+      'a filled-in book comes back trimmed, its empty fields left out',
+      () async {
+        final form = AddBookFormController();
+        addTearDown(form.dispose);
+        form.title.setValue('  حياة الصلاة ');
+        form.driveUrl.setValue('https://drive.google.com/file/d/abc/view');
+        form.pages.setValue('120');
+        form.author.setValue('   ');
+
         expect(
-          submitted?.driveUrl,
-          'https://drive.google.com/file/d/abc123/view',
+          await form.validatedBook(),
+          const AddBookSheetResult(
+            title: 'حياة الصلاة',
+            driveUrl: 'https://drive.google.com/file/d/abc/view',
+            pages: 120,
+            notify: true,
+          ),
         );
-        expect(submitted?.pages, 120);
       },
     );
+  });
+
+  group('AddBookSheet', () {
+    testWidgets('submitting a filled-in book gives it back', (tester) async {
+      AddBookSheetResult? submitted;
+      await pumpSpiritualNotebookApp(
+        tester,
+        Builder(
+          builder: (context) => FilledButton(
+            onPressed: () async {
+              submitted = await AddBookSheet.show(context);
+            },
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(AddBookSheetKeys.driveUrlField),
+        'https://drive.google.com/file/d/abc/view',
+      );
+      await tester.enterText(
+        find.byKey(AddBookSheetKeys.titleField),
+        'حياة الصلاة',
+      );
+      await tester.ensureVisible(find.byKey(AddBookSheetKeys.submitButton));
+      await tester.tap(find.byKey(AddBookSheetKeys.submitButton));
+      await tester.pumpAndSettle();
+
+      expect(submitted?.title, 'حياة الصلاة');
+    });
   });
 }

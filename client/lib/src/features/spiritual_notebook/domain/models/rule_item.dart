@@ -6,6 +6,9 @@ class RuleItem extends Equatable {
   final int target;
   final bool core;
 
+  /// Done or not done; any other type counts up to [target].
+  bool get isCheck => type == 'check';
+
   @override
   List<Object?> get props => [key, type, target, core];
 

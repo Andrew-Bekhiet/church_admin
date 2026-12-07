@@ -3,51 +3,64 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ServantLeaderboardCubit extends Cubit<ServantLeaderboardState> {
   final CoreSupervisionApi _supervisionApi;
-  int _requestSeq = 0;
+  final PersonDirectoryResolver _personResolver;
+  int _loadSeq = 0;
 
-  ServantLeaderboardCubit({required this._supervisionApi})
-    : super(const ServantLeaderboardState());
+  ServantLeaderboardCubit({
+    required this._supervisionApi,
+    required this._personResolver,
+    int? studyYear,
+  }) : super(
+         ServantLeaderboardLoading(
+           period: LeaderboardPeriod.year,
+           studyYear: studyYear,
+         ),
+       );
 
-  Future<void> load({String? period, int? studyYear}) async {
-    final requestId = ++_requestSeq;
+  /// Shows [period] and [studyYear], keeping the shown ones when not given.
+  /// The last choice wins over an answer still on its way.
+  Future<void> load({LeaderboardPeriod? period, int? studyYear}) async {
+    final loadId = ++_loadSeq;
     final targetPeriod = period ?? state.period;
-    final targetYear = studyYear ?? state.selectedStudyYear;
-
+    final targetYear = studyYear ?? state.studyYear;
+    final studyYears = state.studyYears;
     emit(
-      state.copyWith(
-        isLoading: true,
-        featureDisabled: false,
+      ServantLeaderboardLoading(
         period: targetPeriod,
-        selectedStudyYear: () => targetYear,
-        errorMessage: () => null,
+        studyYear: targetYear,
+        studyYears: studyYears,
       ),
     );
-
+    ServantLeaderboardState next;
     try {
       final data = await _supervisionApi.getLeaderboard(
         period: targetPeriod,
         studyYear: targetYear,
       );
-      if (isClosed || requestId != _requestSeq) return;
-
-      emit(
-        state.copyWith(
-          isLoading: false,
-          selectedStudyYear: () => data.studyYear,
-          data: () => data,
-        ),
+      final directory = await _personResolver.resolveAll([
+        for (final item in data.items)
+          if (item.personRef case final ref?) ref,
+      ]);
+      next = ServantLeaderboardLoaded(
+        data: data,
+        directory: directory,
+        period: targetPeriod,
+        studyYear: data.studyYear ?? targetYear,
       );
     } on CoreFeatureDisabledException {
-      if (isClosed || requestId != _requestSeq) return;
-      emit(state.copyWith(isLoading: false, featureDisabled: true));
-    } on CoreApiException catch (exception) {
-      if (isClosed || requestId != _requestSeq) return;
-      emit(
-        state.copyWith(
-          isLoading: false,
-          errorMessage: () => exception.userMessage,
-        ),
+      next = ServantLeaderboardFeatureDisabled(
+        period: targetPeriod,
+        studyYear: targetYear,
+        studyYears: studyYears,
+      );
+    } on CoreApiException catch (error) {
+      next = ServantLeaderboardLoadFailed(
+        error,
+        period: targetPeriod,
+        studyYear: targetYear,
+        studyYears: studyYears,
       );
     }
+    if (!isClosed && loadId == _loadSeq) emit(next);
   }
 }

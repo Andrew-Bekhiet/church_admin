@@ -1,16 +1,16 @@
-import 'dart:async';
-
+import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-class ServantChildContactCard extends StatelessWidget {
+class ServantMemberContactCard extends StatelessWidget {
   final String? lastCommunion;
   final String? lastConfession;
   final String? birthDate;
   final String? phone;
+  final ValueChanged<String> onCall;
 
-  const ServantChildContactCard({
+  const ServantMemberContactCard({
+    required this.onCall,
     this.lastCommunion,
     this.lastConfession,
     this.birthDate,
@@ -45,13 +45,10 @@ class ServantChildContactCard extends StatelessWidget {
               title: const Text('التليفون'),
               subtitle: Text(number),
               trailing: IconButton.filledTonal(
+                key: ServantMemberContactCardKeys.callButton,
                 tooltip: 'اتصال',
                 icon: const Icon(Symbols.call),
-                onPressed: () => unawaited(
-                  launchUrl(
-                    Uri(scheme: 'tel', path: number),
-                  ).catchError((Object _) => false),
-                ),
+                onPressed: () => onCall(number),
               ),
             ),
           ],
@@ -59,4 +56,10 @@ class ServantChildContactCard extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantMemberContactCardKeys extends WidgetKeys {
+  static const Key callButton = ValueKey(
+    (ServantMemberContactCardKeys, #callButton),
+  );
 }

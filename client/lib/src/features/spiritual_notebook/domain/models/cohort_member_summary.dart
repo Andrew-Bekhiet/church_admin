@@ -7,7 +7,7 @@ class CohortMemberSummary extends Equatable {
   final String personRef;
   final bool linked;
   final bool markedToday;
-  final int completeDays7d;
+  final int completeDaysLast7;
   final int streak;
   final int level;
   final int part;
@@ -22,7 +22,7 @@ class CohortMemberSummary extends Equatable {
     personRef,
     linked,
     markedToday,
-    completeDays7d,
+    completeDaysLast7,
     streak,
     level,
     part,
@@ -35,7 +35,7 @@ class CohortMemberSummary extends Equatable {
     required this.personRef,
     required this.linked,
     required this.markedToday,
-    required this.completeDays7d,
+    required this.completeDaysLast7,
     required this.streak,
     required this.level,
     required this.part,
@@ -49,7 +49,7 @@ class CohortMemberSummary extends Equatable {
         personRef: json['person_ref']?.toString() ?? '',
         linked: json['linked'] == true,
         markedToday: json['marked_today'] == true,
-        completeDays7d: (json['complete_days_7d'] as num?)?.toInt() ?? 0,
+        completeDaysLast7: (json['complete_days_7d'] as num?)?.toInt() ?? 0,
         streak: (json['streak'] as num?)?.toInt() ?? 0,
         level: (json['level'] as num?)?.toInt() ?? 1,
         part: (json['part'] as num?)?.toInt() ?? 1,

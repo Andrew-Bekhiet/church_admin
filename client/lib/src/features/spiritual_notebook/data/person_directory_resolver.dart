@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 
+/// Joins the Core's `person_ref`s to Church Admin's own people, caching each
+/// person found for the session.
 class PersonDirectoryResolver {
   final DatabaseService _databaseService;
   final Map<String, ResolvedPersonInfo> _cache = {};
@@ -22,7 +24,7 @@ class PersonDirectoryResolver {
     if (personRef.startsWith(CohortMemberSummary.corePersonPrefix)) {
       return _cache.putIfAbsent(
         personRef,
-        () => ResolvedPersonInfo.coreOnly(personRef),
+        () => ResolvedPersonInfo.unresolved(personRef),
       );
     }
 
@@ -32,7 +34,7 @@ class PersonDirectoryResolver {
     final pending = _inFlight[personRef];
     if (pending != null) return pending;
 
-    final future = _fetchAndCache(personRef);
+    final future = _fetchAndMaybeCache(personRef);
     _inFlight[personRef] = future;
 
     return future.whenComplete(() {
@@ -45,51 +47,30 @@ class PersonDirectoryResolver {
   Future<Map<String, ResolvedPersonInfo>> resolveAll(
     Iterable<String> personRefs,
   ) async {
-    final results = <String, ResolvedPersonInfo>{};
-    await Future.wait([
-      for (final ref in personRefs.toSet())
-        resolve(ref).then((info) {
-          results[ref] = info;
-        }),
-    ]);
+    final refs = personRefs.toSet().toList();
+    final resolved = await Future.wait(refs.map(resolve));
 
-    return results;
+    return Map.fromIterables(refs, resolved);
   }
 
-  Future<ResolvedPersonInfo> _fetchAndCache(String personRef) async {
+  /// Caches the person only when Church Admin has him and no [clear] ran
+  /// meanwhile; a missing person or a failed read gives an uncached
+  /// placeholder, so a later call looks again.
+  Future<ResolvedPersonInfo> _fetchAndMaybeCache(String personRef) async {
     final generation = _generation;
+    final Person? person;
     try {
-      final person = await _databaseService.persons
+      person = await _databaseService.persons
           .streamSingleById(id: personRef)
           .first;
-      if (person != null) {
-        final resolved = ResolvedPersonInfo(
-          personRef: personRef,
-          displayName: person.name,
-          isCoreOnly: false,
-          phone:
-              person.contacts.firstOrNull?.phone ??
-              person.familyContacts.firstOrNull?.contact.phone,
-          birthDate: person.birthdate?.toIso8601String().split('T').first,
-        );
-        if (generation == _generation) {
-          _cache[personRef] = resolved;
-        }
-
-        return resolved;
-      }
     } catch (_) {
-      return ResolvedPersonInfo(
-        personRef: personRef,
-        displayName: personRef,
-        isCoreOnly: false,
-      );
+      return ResolvedPersonInfo.unresolved(personRef);
     }
+    if (person == null) return ResolvedPersonInfo.unresolved(personRef);
 
-    return ResolvedPersonInfo(
-      personRef: personRef,
-      displayName: personRef,
-      isCoreOnly: false,
-    );
+    final resolved = ResolvedPersonInfo.fromPerson(person);
+    if (generation == _generation) _cache[personRef] = resolved;
+
+    return resolved;
   }
 }

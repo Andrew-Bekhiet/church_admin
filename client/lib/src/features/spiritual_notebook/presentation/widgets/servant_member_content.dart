@@ -2,25 +2,34 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ServantChildContent extends StatelessWidget {
-  final CoreCohort cohort;
+/// A cohort member's progress on his page.
+class ServantMemberContent extends StatelessWidget {
   final ResolvedPersonInfo person;
-  final ServantChildState state;
   final PersonSummary summary;
+  final List<DayRangeItem> lastSevenDays;
+  final int earnedMedals;
+  final bool isSendingEncouragement;
+  final bool encouragementSent;
   final Future<void> Function() onRefresh;
-  final VoidCallback onSendEncouragement;
+
+  /// Null hides «ابعتله تشجيع» (a servants cohort has no encouragement).
+  final VoidCallback? onSendEncouragement;
   final VoidCallback onOpenMedals;
   final ValueChanged<String> onDaySelected;
+  final ValueChanged<String> onCall;
 
-  const ServantChildContent({
-    required this.cohort,
+  const ServantMemberContent({
     required this.person,
-    required this.state,
     required this.summary,
+    required this.lastSevenDays,
+    required this.earnedMedals,
+    required this.isSendingEncouragement,
+    required this.encouragementSent,
     required this.onRefresh,
-    required this.onSendEncouragement,
     required this.onOpenMedals,
     required this.onDaySelected,
+    required this.onCall,
+    this.onSendEncouragement,
     super.key,
   });
 
@@ -32,12 +41,7 @@ class ServantChildContent extends StatelessWidget {
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
-    final phone =
-        person.phone ??
-        summary.contact?.phone ??
-        summary.contact?.fatherPhone ??
-        summary.contact?.motherPhone;
-    final birthDate = person.birthDate ?? summary.contact?.birthDate;
+    final contact = summary.contact;
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -76,26 +80,23 @@ class ServantChildContent extends StatelessWidget {
               ),
             ],
           ),
-          if (!cohort.isServantsCohort) ...[
+          if (onSendEncouragement case final send?) ...[
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: state.isSendingEncouragement
-                  ? null
-                  : onSendEncouragement,
+              key: ServantMemberContentKeys.encourageButton,
+              onPressed: isSendingEncouragement ? null : send,
               icon: const Icon(Symbols.favorite),
               label: Text(
-                state.isSendingEncouragement
-                    ? 'جاري الإرسال...'
-                    : 'ابعتله تشجيع',
+                isSendingEncouragement ? 'جاري الإرسال...' : 'ابعتله تشجيع',
               ),
             ),
             AnimatedSwitcher(
               duration: switchDuration,
               switchInCurve: Easing.standard,
               switchOutCurve: Easing.standard,
-              child: state.encouragementSent
+              child: encouragementSent
                   ? Padding(
-                      key: const ValueKey('sent'),
+                      key: ServantMemberContentKeys.encouragementSentBanner,
                       padding: const EdgeInsetsDirectional.only(top: 8),
                       child: Semantics(
                         liveRegion: true,
@@ -113,7 +114,7 @@ class ServantChildContent extends StatelessWidget {
                         ),
                       ),
                     )
-                  : const SizedBox.shrink(key: ValueKey('not_sent')),
+                  : const SizedBox.shrink(),
             ),
           ],
           const SizedBox(height: 14),
@@ -135,7 +136,7 @@ class ServantChildContent extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${summary.completeDaysLastWeek ?? 0} من ٧ كاملين',
+                        '${summary.completeDaysLast7 ?? 0} من ٧ كاملين',
                         style: textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -143,7 +144,7 @@ class ServantChildContent extends StatelessWidget {
                     ],
                   ),
                   ServantWeekStrip(
-                    days: state.last7Days,
+                    days: lastSevenDays,
                     daySemanticHint: 'اضغط لعرض علامات اليوم',
                     onDaySelected: onDaySelected,
                   ),
@@ -155,23 +156,27 @@ class ServantChildContent extends StatelessWidget {
           Card.outlined(
             clipBehavior: Clip.antiAlias,
             child: ListTile(
+              key: ServantMemberContentKeys.medalsTile,
               leading: const CircleAvatar(
                 child: Icon(Symbols.workspace_premium),
               ),
               title: Text('أوسمة ${person.firstName}'),
-              subtitle: Text(
-                '${state.medals?.earned.length ?? summary.medals ?? 0} وسام مكتسب',
-              ),
+              subtitle: Text('$earnedMedals وسام مكتسب'),
               trailing: const Icon(Symbols.chevron_left),
               onTap: onOpenMedals,
             ),
           ),
           const SizedBox(height: 12),
-          ServantChildContactCard(
+          ServantMemberContactCard(
             lastCommunion: summary.lastCommunion,
             lastConfession: summary.lastConfession,
-            birthDate: birthDate,
-            phone: phone,
+            birthDate: person.birthDate ?? contact?.birthDate,
+            phone:
+                person.phone ??
+                contact?.phone ??
+                contact?.fatherPhone ??
+                contact?.motherPhone,
+            onCall: onCall,
           ),
           const SizedBox(height: 12),
           Row(
@@ -192,4 +197,16 @@ class ServantChildContent extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantMemberContentKeys extends WidgetKeys {
+  static const Key encourageButton = ValueKey(
+    (ServantMemberContentKeys, #encourageButton),
+  );
+  static const Key encouragementSentBanner = ValueKey(
+    (ServantMemberContentKeys, #encouragementSentBanner),
+  );
+  static const Key medalsTile = ValueKey(
+    (ServantMemberContentKeys, #medalsTile),
+  );
 }

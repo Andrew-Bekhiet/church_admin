@@ -1,0 +1,78 @@
+import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/church_admin.dart';
+
+/// The «ضيف كتاب» form: the fields and the Core's rules for them
+/// (church-admin.md §A11).
+class AddBookFormController extends AdvancedFormController {
+  static const int titleMaxLength = 200;
+  static const int authorMaxLength = 200;
+  static const int categoryMaxLength = 100;
+  static const int noteMaxLength = 500;
+  static const int _maxPages = 10000;
+  static const Set<String> _driveHosts = {
+    'drive.google.com',
+    'docs.google.com',
+  };
+
+  late final AdvancedTextFieldController<AddBookError> driveUrl =
+      AdvancedTextFieldController(validator: _validateDriveUrl);
+  final title = AdvancedTextFieldController<AddBookError>(
+    validator: filled(AddBookError.titleMissing),
+  );
+  final author = AdvancedTextFieldController<AddBookError>();
+  final category = AdvancedTextFieldController<AddBookError>();
+  late final AdvancedTextFieldController<AddBookError> pages =
+      AdvancedTextFieldController(validator: _validatePages);
+  final note = AdvancedTextFieldController<AddBookError>();
+  final notify = AdvancedBooleanFieldController<AddBookError>(
+    initialValue: true,
+  );
+
+  AddBookFormController() : super(debugName: 'add library book') {
+    registerFields([driveUrl, title, author, category, pages, note, notify]);
+  }
+
+  /// The book as filled in, or null when a field is wrong.
+  Future<AddBookSheetResult?> validatedBook() async {
+    if (!await validate()) return null;
+
+    return AddBookSheetResult(
+      title: title.fieldValue.trim(),
+      driveUrl: driveUrl.fieldValue.trim(),
+      author: _textOrNull(author),
+      category: _textOrNull(category),
+      pages: int.tryParse(pages.fieldValue.trim()),
+      note: _textOrNull(note),
+      notify: notify.fieldValue,
+    );
+  }
+
+  /// A Google Drive file over https; the Core checks the exact shape.
+  AddBookError? _validateDriveUrl(String value) {
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null ||
+        !uri.isScheme('https') ||
+        !_driveHosts.contains(uri.host)) {
+      return AddBookError.driveUrlInvalid;
+    }
+
+    return null;
+  }
+
+  AddBookError? _validatePages(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return null;
+    final count = int.tryParse(trimmed);
+    if (count == null || count < 1 || count > _maxPages) {
+      return AddBookError.pagesInvalid;
+    }
+
+    return null;
+  }
+
+  String? _textOrNull(AdvancedTextFieldController<AddBookError> field) {
+    final trimmed = field.fieldValue.trim();
+
+    return trimmed.isEmpty ? null : trimmed;
+  }
+}

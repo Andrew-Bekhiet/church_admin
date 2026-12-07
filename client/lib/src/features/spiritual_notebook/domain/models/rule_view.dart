@@ -2,7 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class RuleView extends Equatable {
-  final String source;
+  final RuleSource source;
   final String setByKind;
   final String? setByName;
   final String? effectiveDate;
@@ -38,7 +38,7 @@ class RuleView extends Equatable {
     final rawUpcoming = json['upcoming'];
 
     return RuleView(
-      source: json['source']?.toString() ?? 'program',
+      source: RuleSource.fromWire(json['source']?.toString()),
       setByKind: rawSetBy is Map<String, dynamic>
           ? rawSetBy['kind']?.toString() ?? 'program'
           : 'program',

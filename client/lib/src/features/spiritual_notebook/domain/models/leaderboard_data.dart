@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 
 class LeaderboardData extends Equatable {
   final int? studyYear;
-  final String period;
+  final LeaderboardPeriod period;
   final String? from;
   final String? to;
   final List<int> studyYears;
@@ -38,7 +38,7 @@ class LeaderboardData extends Equatable {
 
     return LeaderboardData(
       studyYear: (json['study_year'] as num?)?.toInt(),
-      period: json['period']?.toString() ?? 'year',
+      period: LeaderboardPeriod.fromWire(json['period']?.toString()),
       from: json['from']?.toString(),
       to: json['to']?.toString(),
       studyYears: rawYears is List

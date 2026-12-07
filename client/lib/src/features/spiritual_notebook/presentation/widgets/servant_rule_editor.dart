@@ -1,13 +1,18 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Edits a person's rule for the seven weekdays, limited to the items the
+/// stage offers (church-admin.md §A7).
 class ServantRuleEditor extends StatefulWidget {
   final RuleView rule;
   final bool isSaving;
-  final void Function(String effectiveDate, List<RuleWeekday> weekdays) onSave;
+
+  /// Called with the first Cairo day the rule applies on and the seven
+  /// weekdays.
+  final void Function(CairoDay effectiveDate, List<RuleWeekday> weekdays)
+  onSave;
 
   const ServantRuleEditor({
     required this.rule,
@@ -25,19 +30,13 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
 
   int _selectedWeekday = 0;
   bool _applyTomorrow = false;
-  late Map<int, Map<String, RuleItem>> _draftByWeekday;
-
-  @override
-  void initState() {
-    super.initState();
-    _draftByWeekday = _buildDraft(widget.rule);
-  }
+  late Map<int, Map<String, RuleItem>> _draftByWeekday = _draftOf(widget.rule);
 
   @override
   void didUpdateWidget(covariant ServantRuleEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.rule != widget.rule) {
-      _draftByWeekday = _buildDraft(widget.rule);
+      _draftByWeekday = _draftOf(widget.rule);
     }
   }
 
@@ -45,7 +44,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
-    final availableItems = _availableItemsFor(_selectedWeekday);
+    final offeredItems = _offeredItemsFor(_selectedWeekday);
     final selectedItems = _draftByWeekday[_selectedWeekday] ?? const {};
 
     return Column(
@@ -97,7 +96,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
           ),
         ),
         Card.outlined(
-          child: availableItems.isEmpty
+          child: offeredItems.isEmpty
               ? Padding(
                   padding: const EdgeInsetsDirectional.all(16),
                   child: Text(
@@ -109,87 +108,16 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
                 )
               : Column(
                   children: [
-                    for (int i = 0; i < availableItems.length; i++) ...[
-                      if (i > 0) const Divider(height: 1),
-                      SwitchListTile(
-                        key: ServantRuleEditorKeys.itemToggleFor(
-                          availableItems[i].key,
-                        ),
-                        secondary: Icon(
-                          NotebookItemCatalog.iconFor(availableItems[i].key),
-                        ),
-                        title: Text(
-                          NotebookItemCatalog.labelFor(availableItems[i].key),
-                        ),
-                        subtitle:
-                            selectedItems[availableItems[i].key] != null &&
-                                availableItems[i].type != 'check'
-                            ? Text(
-                                'الهدف: ${selectedItems[availableItems[i].key]?.target ?? availableItems[i].target}',
-                              )
-                            : null,
-                        value: selectedItems.containsKey(availableItems[i].key),
-                        onChanged: widget.isSaving
-                            ? null
-                            : (enabled) =>
-                                  _toggleItem(availableItems[i], enabled),
+                    for (final (index, offered) in offeredItems.indexed) ...[
+                      if (index > 0) const Divider(height: 1),
+                      ServantRuleItemTile(
+                        offered: offered,
+                        selected: selectedItems[offered.key],
+                        isSaving: widget.isSaving,
+                        onToggled: (enabled) => _toggleItem(offered, enabled),
+                        onTargetChanged: (target) =>
+                            _setTarget(offered, target),
                       ),
-                      if (selectedItems[availableItems[i].key]
-                          case final activeItem?
-                          when availableItems[i].type != 'check')
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: 16,
-                            end: 8,
-                            bottom: 8,
-                          ),
-                          child: Row(
-                            spacing: 8,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  'الهدف اليومي',
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                key: ServantRuleEditorKeys.decrementTargetFor(
-                                  activeItem.key,
-                                ),
-                                tooltip: 'تقليل الهدف',
-                                constraints: const BoxConstraints(
-                                  minWidth: 48,
-                                  minHeight: 48,
-                                ),
-                                icon: const Icon(Symbols.remove),
-                                onPressed:
-                                    widget.isSaving || activeItem.target <= 1
-                                    ? null
-                                    : () => _adjustTarget(activeItem, -1),
-                              ),
-                              Text(
-                                '${activeItem.target}',
-                                style: textTheme.titleMedium,
-                              ),
-                              IconButton(
-                                key: ServantRuleEditorKeys.incrementTargetFor(
-                                  activeItem.key,
-                                ),
-                                tooltip: 'زيادة الهدف',
-                                constraints: const BoxConstraints(
-                                  minWidth: 48,
-                                  minHeight: 48,
-                                ),
-                                icon: const Icon(Symbols.add),
-                                onPressed: widget.isSaving
-                                    ? null
-                                    : () => _adjustTarget(activeItem, 1),
-                              ),
-                            ],
-                          ),
-                        ),
                     ],
                   ],
                 ),
@@ -206,20 +134,17 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
     );
   }
 
-  Map<int, Map<String, RuleItem>> _buildDraft(RuleView rule) {
-    final draft = <int, Map<String, RuleItem>>{};
-    for (int day = 0; day < _daysPerWeek; day++) {
-      final weekday = rule.weekdays.firstWhereOrNull((w) => w.weekday == day);
-      draft[day] = {
-        if (weekday != null)
-          for (final item in weekday.items) item.key: item,
-      };
-    }
+  Map<int, Map<String, RuleItem>> _draftOf(RuleView rule) => {
+    for (int day = 0; day < _daysPerWeek; day++)
+      day: {
+        for (final item
+            in rule.weekdays.firstWhereOrNull((w) => w.weekday == day)?.items ??
+                const <RuleItem>[])
+          item.key: item,
+      },
+  };
 
-    return draft;
-  }
-
-  List<RuleItem> _availableItemsFor(int weekday) {
+  List<RuleItem> _offeredItemsFor(int weekday) {
     if (widget.rule.offeredItems.isNotEmpty) {
       return widget.rule.offeredItems;
     }
@@ -230,51 +155,40 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
         const [];
   }
 
-  void _toggleItem(RuleItem template, bool enabled) {
+  void _toggleItem(RuleItem offered, bool enabled) {
     final dayItems = _draftByWeekday[_selectedWeekday];
     if (dayItems == null) return;
     setState(() {
       if (enabled) {
-        dayItems[template.key] = RuleItem(
-          key: template.key,
-          type: template.type,
-          target: template.target < 1 ? 1 : template.target,
-          core: template.core,
-        );
+        dayItems[offered.key] = _withTarget(offered, offered.target);
       } else {
-        dayItems.remove(template.key);
+        dayItems.remove(offered.key);
       }
     });
   }
 
-  void _adjustTarget(RuleItem item, int delta) {
+  void _setTarget(RuleItem offered, int target) {
     final dayItems = _draftByWeekday[_selectedWeekday];
-    final nextTarget = item.target + delta;
-    if (dayItems == null || nextTarget < 1) return;
-    setState(() {
-      dayItems[item.key] = RuleItem(
-        key: item.key,
-        type: item.type,
-        target: nextTarget,
-        core: item.core,
-      );
-    });
+    if (dayItems == null || target < 1) return;
+    setState(() => dayItems[offered.key] = _withTarget(offered, target));
   }
 
+  RuleItem _withTarget(RuleItem item, int target) => RuleItem(
+    key: item.key,
+    type: item.type,
+    target: target < 1 ? 1 : target,
+    core: item.core,
+  );
+
   void _submit() {
-    final today = clock.now();
-    final targetDate = _applyTomorrow
-        ? today.add(const Duration(days: 1))
-        : today;
-    final effectiveDate = NotebookItemCatalog.formatIsoDay(targetDate);
-    final weekdays = [
+    final today = CairoDay.today();
+    widget.onSave(_applyTomorrow ? today.plusDays(1) : today, [
       for (int day = 0; day < _daysPerWeek; day++)
         RuleWeekday(
           weekday: day,
           items: (_draftByWeekday[day] ?? const {}).values.toList(),
         ),
-    ];
-    widget.onSave(effectiveDate, weekdays);
+    ]);
   }
 }
 
@@ -291,10 +205,4 @@ abstract final class ServantRuleEditorKeys extends WidgetKeys {
 
   static Key weekdayChipFor(int weekday) =>
       ValueKey((ServantRuleEditorKeys, #weekdayChipFor, weekday));
-  static Key itemToggleFor(String itemKey) =>
-      ValueKey((ServantRuleEditorKeys, #itemToggleFor, itemKey));
-  static Key decrementTargetFor(String itemKey) =>
-      ValueKey((ServantRuleEditorKeys, #decrementTargetFor, itemKey));
-  static Key incrementTargetFor(String itemKey) =>
-      ValueKey((ServantRuleEditorKeys, #incrementTargetFor, itemKey));
 }

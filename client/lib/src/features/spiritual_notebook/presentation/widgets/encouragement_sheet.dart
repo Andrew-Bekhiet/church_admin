@@ -1,5 +1,10 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Writes an encouragement; gives back its text (empty: the stage's
+/// template), or null when the servant goes back.
 class EncouragementSheet extends StatefulWidget {
   static const List<String> presetIdeas = [
     'وحشتنا يا بطل، مستنيينك تكمّل يومك النهارده',
@@ -9,24 +14,27 @@ class EncouragementSheet extends StatefulWidget {
 
   static Future<String?> show(
     BuildContext context, {
-    required String firstName,
+    required String recipient,
   }) => showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => EncouragementSheet(firstName: firstName),
+    builder: (context) => EncouragementSheet(recipient: recipient),
   );
 
-  final String firstName;
+  /// Who it goes to, as the title names him (a first name, or a group).
+  final String recipient;
 
-  const EncouragementSheet({required this.firstName, super.key});
+  const EncouragementSheet({required this.recipient, super.key});
 
   @override
   State<EncouragementSheet> createState() => _EncouragementSheetState();
 }
 
 class _EncouragementSheetState extends State<EncouragementSheet> {
-  final TextEditingController _controller = TextEditingController();
+  final _form = ServantMessageFormController(
+    maxLength: ServantMessageFormController.encouragementMaxLength,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -46,18 +54,17 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text('تشجيع لـ ${widget.firstName}', style: textTheme.titleLarge),
+          Text('تشجيع لـ ${widget.recipient}', style: textTheme.titleLarge),
           Text(
             'هتوصله في الإشعارات، وأوّلها اسمه.',
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          for (final idea in EncouragementSheet.presetIdeas)
+          for (final (index, idea) in EncouragementSheet.presetIdeas.indexed)
             OutlinedButton(
-              onPressed: () {
-                setState(() => _controller.text = idea);
-              },
+              key: EncouragementSheetKeys.presetFor(index),
+              onPressed: () => _form.text.setValue(idea),
               style: OutlinedButton.styleFrom(
                 alignment: AlignmentDirectional.centerStart,
                 padding: const EdgeInsetsDirectional.symmetric(
@@ -67,14 +74,13 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
               ),
               child: Text(idea),
             ),
-          TextField(
-            controller: _controller,
-            maxLength: 200,
+          AdvancedTextInput<ServantMessageError>(
+            key: EncouragementSheetKeys.textField,
+            field: _form.text,
+            translateError: ServantMessageError.messageOf,
+            labelText: 'أو اكتب بكلامك',
+            maxLength: ServantMessageFormController.encouragementMaxLength,
             maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'أو اكتب بكلامك',
-              border: OutlineInputBorder(),
-            ),
           ),
           Row(
             spacing: 10,
@@ -82,8 +88,8 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
               Expanded(
                 flex: 2,
                 child: FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(_controller.text.trim()),
+                  key: EncouragementSheetKeys.sendButton,
+                  onPressed: () => unawaited(_send()),
                   child: const Text('ابعت'),
                 ),
               ),
@@ -100,10 +106,23 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
     );
   }
 
+  Future<void> _send() async {
+    if (!await _form.validate() || !mounted) return;
+    Navigator.of(context).pop(_form.trimmedText ?? '');
+  }
+
   @override
   void dispose() {
-    _controller.dispose();
+    _form.dispose();
 
     super.dispose();
   }
+}
+
+abstract final class EncouragementSheetKeys extends WidgetKeys {
+  static const Key textField = ValueKey((EncouragementSheetKeys, #textField));
+  static const Key sendButton = ValueKey((EncouragementSheetKeys, #sendButton));
+
+  static Key presetFor(int index) =>
+      ValueKey((EncouragementSheetKeys, #presetFor, index));
 }

@@ -12,19 +12,29 @@ class CohortInviteSheet extends StatelessWidget {
     BuildContext context, {
     required String cohortName,
     required CohortInvite invite,
+    required String link,
   }) => showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    builder: (context) =>
-        CohortInviteSheet(cohortName: cohortName, invite: invite),
+    builder: (context) => CohortInviteSheet(
+      cohortName: cohortName,
+      invite: invite,
+      link: link,
+    ),
   );
 
   final String cohortName;
   final CohortInvite invite;
 
+  /// What the QR code, the share and the copy carry: the link that opens
+  /// the makhdoum app's join form, or the bare token when no link host is
+  /// set.
+  final String link;
+
   const CohortInviteSheet({
     required this.cohortName,
     required this.invite,
+    required this.link,
     super.key,
   });
 
@@ -47,7 +57,12 @@ class CohortInviteSheet extends StatelessWidget {
         children: [
           Text('لينك دعوة $cohortName', style: textTheme.titleLarge),
           Text(
-            'اللينك ده صالح لمدة ٣٠ يوم. اللي يدخل منه بينضم لفصلك على طول، فشاركه مع فصلك بس.',
+            [
+              'اللي يدخل من اللينك ده بينضم لفصلك على طول، فشاركه مع فصلك بس.',
+              if (invite.expiresAt case final expiresAt?)
+                'صالح لحد ${CairoDay.of(expiresAt).wire}.',
+            ].join(' '),
+            key: CohortInviteSheetKeys.validity,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -63,7 +78,7 @@ class CohortInviteSheet extends StatelessWidget {
                   excludeSemantics: true,
                   child: QrImageView(
                     key: CohortInviteSheetKeys.qrCode,
-                    data: invite.token,
+                    data: link,
                     size: 200,
                     backgroundColor: const Color(0xFFFFFFFF),
                     eyeStyle: const QrEyeStyle(
@@ -83,8 +98,9 @@ class CohortInviteSheet extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.all(14),
               child: SelectableText(
-                invite.token,
-                key: CohortInviteSheetKeys.tokenDisplay,
+                link,
+                key: CohortInviteSheetKeys.linkDisplay,
+                textDirection: TextDirection.ltr,
                 style: textTheme.bodySmall,
                 maxLines: 3,
               ),
@@ -102,7 +118,7 @@ class CohortInviteSheet extends StatelessWidget {
                           .share(
                             ShareParams(
                               text:
-                                  'انضم لفصل $cohortName في تطبيق النوتة:\n${invite.token}',
+                                  'انضم لفصل $cohortName في تطبيق النوتة:\n$link',
                             ),
                           )
                           .catchError((Object _) => ShareResult.unavailable),
@@ -116,10 +132,10 @@ class CohortInviteSheet extends StatelessWidget {
                 child: OutlinedButton.icon(
                   key: CohortInviteSheetKeys.copyButton,
                   onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: invite.token));
+                    await Clipboard.setData(ClipboardData(text: link));
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('تم نسخ كود الدعوة')),
+                      const SnackBar(content: Text('تم نسخ لينك الدعوة')),
                     );
                   },
                   icon: const Icon(Symbols.content_copy),
@@ -136,9 +152,10 @@ class CohortInviteSheet extends StatelessWidget {
 
 abstract final class CohortInviteSheetKeys extends WidgetKeys {
   static const Key qrCode = ValueKey((CohortInviteSheetKeys, #qrCode));
-  static const Key tokenDisplay = ValueKey(
-    (CohortInviteSheetKeys, #tokenDisplay),
+  static const Key linkDisplay = ValueKey(
+    (CohortInviteSheetKeys, #linkDisplay),
   );
+  static const Key validity = ValueKey((CohortInviteSheetKeys, #validity));
   static const Key shareButton = ValueKey(
     (CohortInviteSheetKeys, #shareButton),
   );

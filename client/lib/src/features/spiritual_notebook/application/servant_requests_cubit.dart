@@ -2,215 +2,189 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-class ServantRequestsCubit extends Cubit<ServantRequestsState> {
+/// The link and edit requests of the shown cohort, and the servant's
+/// decisions on them (church-admin.md §A9, §A10).
+class ServantRequestsCubit extends Cubit<ServantRequestsState>
+    with CoreWriteRunner<ServantRequestsState> {
   final CoreSupervisionApi _supervisionApi;
-  final Uuid _uuid;
-  int _requestSeq = 0;
-  bool _isCreatingInvite = false;
+  final PersonDirectoryResolver _personResolver;
+  @override
+  final Uuid uuid;
+  int _loadSeq = 0;
 
   ServantRequestsCubit({
     required this._supervisionApi,
-    this._uuid = const Uuid(),
-  }) : super(const ServantRequestsState());
+    required this._personResolver,
+    this.uuid = const Uuid(),
+  }) : super(const ServantRequestsLoading());
 
   Future<void> loadCohort(String cohortId) async {
-    final requestId = ++_requestSeq;
-    emit(state.copyWith(isLoading: true, errorMessage: () => null));
+    emit(const ServantRequestsLoading());
+    await _reload(cohortId);
+  }
+
+  Future<void> approveLink(LinkRequest request, {String? personRef}) => _decide(
+    action: (#approveLink, request.id, personRef),
+    write: (opId) => _supervisionApi.approveLinkRequest(
+      requestId: request.id,
+      opId: opId,
+      personRef: personRef,
+    ),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutLink(request.id),
+      LinkRequestApproved(request.typedName),
+    ),
+  );
+
+  Future<void> rejectLink(LinkRequest request) => _decide(
+    action: (#rejectLink, request.id),
+    write: (opId) =>
+        _supervisionApi.rejectLinkRequest(requestId: request.id, opId: opId),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutLink(request.id),
+      LinkRequestRejected(request.typedName),
+    ),
+  );
+
+  Future<void> approveEdit(EditRequest request) => _decide(
+    action: (#approveEdit, request.id),
+    write: (opId) =>
+        _supervisionApi.approveEditRequest(requestId: request.id, opId: opId),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutEdit(request.id),
+      EditRequestApproved(request.displayName),
+    ),
+  );
+
+  Future<void> rejectEdit(EditRequest request, {String? reason}) => _decide(
+    action: (#rejectEdit, request.id, reason),
+    write: (opId) => _supervisionApi.rejectEditRequest(
+      requestId: request.id,
+      opId: opId,
+      reason: reason,
+    ),
+    apply: (loaded, _) => ServantRequestsActionDone.from(
+      loaded.withoutEdit(request.id),
+      EditRequestRejected(request.displayName),
+    ),
+  );
+
+  /// Confirms every provisional high-tier link, then lists the requests
+  /// again: only the Core knows which ones it confirmed.
+  Future<void> approveAllLinks() async {
+    final current = state;
+    if (current is! ServantRequestsLoaded) return;
+    final cohortId = current.cohortId;
+
+    final count = await _decide<int>(
+      action: (#approveAllLinks, cohortId),
+      write: (opId) => _supervisionApi.approveAllLinkRequests(
+        cohortId: cohortId,
+        opId: opId,
+      ),
+      apply: (_, _) => null,
+    );
+    if (count != null) {
+      await _reload(cohortId, outcome: LinkRequestsApprovedAll(count));
+    }
+  }
+
+  /// Makes a new class invite link; it comes as a [CohortInviteCreated]
+  /// outcome.
+  Future<void> createInvite() async {
+    final current = state;
+    if (current is! ServantRequestsLoaded) return;
+    final cohortId = current.cohortId;
+
+    await _decide(
+      action: (#createInvite, cohortId),
+      write: (opId) =>
+          _supervisionApi.createCohortInvite(cohortId: cohortId, opId: opId),
+      apply: (loaded, invite) =>
+          ServantRequestsActionDone.from(loaded, CohortInviteCreated(invite)),
+    );
+  }
+
+  /// Lists [cohortId]'s requests, unless another load started meanwhile;
+  /// [outcome] is then reported with the new list.
+  Future<void> _reload(
+    String cohortId, {
+    ServantRequestsOutcome? outcome,
+  }) async {
+    final loadId = ++_loadSeq;
+    ServantRequestsState next;
     try {
       final results = await Future.wait([
         _supervisionApi.getLinkRequests(cohortId),
         _supervisionApi.getEditRequests(cohortId),
       ]);
-      if (isClosed || requestId != _requestSeq) return;
-
-      emit(
-        state.copyWith(
-          isLoading: false,
-          linkRequests: results.first as List<LinkRequest>,
-          editRequests: results[1] as List<EditRequest>,
+      final editRequests = results[1] as List<EditRequest>;
+      final loaded = ServantRequestsLoaded(
+        cohortId: cohortId,
+        linkRequests: results.first as List<LinkRequest>,
+        editRequests: editRequests,
+        directory: await _personResolver.resolveAll(
+          editRequests.map((r) => r.personRef),
         ),
       );
-    } on CoreApiException catch (exception) {
-      if (isClosed || requestId != _requestSeq) return;
-      emit(
-        state.copyWith(
-          isLoading: false,
-          errorMessage: () => exception.userMessage,
-        ),
-      );
+      next = outcome == null
+          ? loaded
+          : ServantRequestsActionDone.from(loaded, outcome);
+    } on CoreApiException catch (error) {
+      next = ServantRequestsLoadFailed(error);
     }
+    if (!isClosed && loadId == _loadSeq) emit(next);
   }
 
-  Future<void> approveLink(
-    LinkRequest request, {
-    String? personRef,
+  /// Runs one action on the shown list and gives back the Core's answer, or
+  /// null when it failed or the servant moved to another cohort meanwhile.
+  /// A second action waits until the first is answered. A 409 (decided the
+  /// other way meanwhile) or a 404 lists the requests again
+  /// (church-admin.md §A17).
+  Future<T?> _decide<T>({
+    required Object action,
+    required Future<T> Function(String opId) write,
+    required ServantRequestsLoaded? Function(
+      ServantRequestsLoaded loaded,
+      T result,
+    )
+    apply,
   }) async {
-    if (state.isSubmitting) return;
-    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
-    try {
-      await _supervisionApi.approveLinkRequest(
-        requestId: request.id,
-        opId: _uuid.v4(),
-        personRef: personRef,
-      );
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          linkRequests: state.linkRequests
-              .where((r) => r.id != request.id)
-              .toList(),
-          toastMessage: () => 'تم قبول طلب ${request.typedName}',
-        ),
-      );
-    } on CoreApiException catch (exception) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          errorMessage: () => exception.userMessage,
-        ),
-      );
-    }
-  }
-
-  Future<void> rejectLink(LinkRequest request) async {
-    if (state.isSubmitting) return;
-    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
-    try {
-      await _supervisionApi.rejectLinkRequest(
-        requestId: request.id,
-        opId: _uuid.v4(),
-      );
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          linkRequests: state.linkRequests
-              .where((r) => r.id != request.id)
-              .toList(),
-          toastMessage: () => 'تم رفض طلب ${request.typedName}',
-        ),
-      );
-    } on CoreApiException catch (exception) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          errorMessage: () => exception.userMessage,
-        ),
-      );
-    }
-  }
-
-  Future<void> approveAllLinks(String cohortId) async {
-    if (state.isSubmitting) return;
-    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
-    try {
-      final count = await _supervisionApi.approveAllLinkRequests(
-        cohortId: cohortId,
-        opId: _uuid.v4(),
-      );
-      if (isClosed) return;
-
-      await loadCohort(cohortId);
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          toastMessage: () => 'تم تأكيد $count طلب تلقائياً',
-        ),
-      );
-    } on CoreApiException catch (exception) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          errorMessage: () => exception.userMessage,
-        ),
-      );
-    }
-  }
-
-  Future<void> approveEdit(EditRequest request) async {
-    if (state.isSubmitting) return;
-    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
-    try {
-      await _supervisionApi.approveEditRequest(
-        requestId: request.id,
-        opId: _uuid.v4(),
-      );
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          editRequests: state.editRequests
-              .where((r) => r.id != request.id)
-              .toList(),
-          toastMessage: () => 'تمت الموافقة على تعديل ${request.displayName}',
-        ),
-      );
-    } on CoreApiException catch (exception) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          errorMessage: () => exception.userMessage,
-        ),
-      );
-    }
-  }
-
-  Future<void> rejectEdit(EditRequest request, {String? reason}) async {
-    if (state.isSubmitting) return;
-    emit(state.copyWith(isSubmitting: true, toastMessage: () => null));
-    try {
-      await _supervisionApi.rejectEditRequest(
-        requestId: request.id,
-        opId: _uuid.v4(),
-        reason: reason,
-      );
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          editRequests: state.editRequests
-              .where((r) => r.id != request.id)
-              .toList(),
-          toastMessage: () => 'تم رفض تعديل ${request.displayName}',
-        ),
-      );
-    } on CoreApiException catch (exception) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          errorMessage: () => exception.userMessage,
-        ),
-      );
-    }
-  }
-
-  Future<CohortInvite?> createInvite(String cohortId) async {
-    if (_isCreatingInvite) return null;
-    _isCreatingInvite = true;
-    try {
-      return await _supervisionApi.createCohortInvite(
-        cohortId: cohortId,
-        opId: _uuid.v4(),
-      );
-    } on CoreApiException catch (exception) {
-      if (!isClosed) {
-        emit(state.copyWith(errorMessage: () => exception.userMessage));
-      }
-
+    final current = state;
+    if (current is! ServantRequestsLoaded ||
+        current is ServantRequestsSubmitting) {
       return null;
-    } finally {
-      _isCreatingInvite = false;
     }
+    final loaded = ServantRequestsLoaded.from(current);
+    emit(ServantRequestsSubmitting.from(loaded));
+    T? answer;
+    bool shouldReload = false;
+    await runCoreWrite<T>(
+      action: action,
+      write: write,
+      onSuccess: (result) {
+        if (!_isSubmittingOn(loaded.cohortId)) return null;
+        answer = result;
+
+        return apply(loaded, result);
+      },
+      onFailure: (error) {
+        if (!_isSubmittingOn(loaded.cohortId)) return null;
+        shouldReload =
+            error is CoreConflictException || error is CoreNotFoundException;
+
+        return ServantRequestsActionFailed.from(loaded, error);
+      },
+    );
+    if (shouldReload) await _reload(loaded.cohortId);
+
+    return answer;
   }
+
+  /// Whether the action started on [cohortId] is still the one shown: a
+  /// cohort picked meanwhile replaced it.
+  bool _isSubmittingOn(String cohortId) => switch (state) {
+    ServantRequestsSubmitting(cohortId: final shown) => shown == cohortId,
+    _ => false,
+  };
 }

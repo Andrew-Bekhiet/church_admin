@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
@@ -58,12 +59,32 @@ class _ViewPersonState extends State<ViewPerson> {
         icon: const Icon(Symbols.edit),
       ),
       appBarActionsBuilder: (context, person, baseActions) => [
-        IconButton(
-          key: ViewPersonKeys.spiritualNotebookButton,
-          tooltip: 'النوتة الروحية',
-          onPressed: () => _openSpiritualNotebook(context, person),
-          icon: const Icon(Symbols.auto_stories),
-        ),
+        // A build without CORE_API_BASE_URL has no notebook to open.
+        if (globalProviderContainer.read(coreApiConfigProvider).isConfigured)
+          BlocBuilder<
+            SpiritualNotebookBootstrapCubit,
+            SpiritualNotebookBootstrapState
+          >(
+            bloc: SpiritualNotebookBootstrapCubit.I,
+            builder: (context, bootstrap) {
+              final notebookPerson = ResolvedPersonInfo.fromPerson(person);
+              if (!_followsInNotebook(notebookPerson, bootstrap)) {
+                return const SizedBox.shrink();
+              }
+
+              return IconButton(
+                key: ViewPersonKeys.spiritualNotebookButton,
+                tooltip: 'النوتة الروحية',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        ServantMemberLookupScreen(person: notebookPerson),
+                  ),
+                ),
+                icon: const Icon(Symbols.auto_stories),
+              );
+            },
+          ),
         if (AuthBloc.I.currentUserData?.canManageFingerprintIdsOf(person) ??
             false)
           PersonFingerprintIdsButton(person: person),
@@ -78,33 +99,15 @@ class _ViewPersonState extends State<ViewPerson> {
     );
   }
 
-  void _openSpiritualNotebook(BuildContext context, Person person) {
-    final cohort =
-        SpiritualNotebookBootstrapCubit.I.state.selectedCohort ??
-        const CoreCohort(
-          id: '',
-          ref: '',
-          name: 'النوتة الروحية',
-          kind: CoreCohortKind.servants,
-          deleted: false,
-        );
-    final resolvedPerson = ResolvedPersonInfo(
-      personRef: person.id,
-      displayName: person.name,
-      isCoreOnly: false,
-      phone:
-          person.contacts.firstOrNull?.phone ??
-          person.familyContacts.firstOrNull?.contact.phone,
-      birthDate: person.birthdate?.toIso8601String().split('T').first,
-    );
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CoreSessionGate(
-          child: ServantChildScreen(cohort: cohort, person: resolvedPerson),
-        ),
-      ),
-    );
-  }
+  /// Whether the user follows [person] in the spiritual notebook
+  /// (church-admin.md §A3): by the Core's cohort list once it is loaded,
+  /// before that by his Church Admin grants (§A2).
+  bool _followsInNotebook(
+    ResolvedPersonInfo person,
+    SpiritualNotebookBootstrapState bootstrap,
+  ) => bootstrap.hasLoaded
+      ? person.cohortIn(bootstrap.cohorts) != null
+      : person.mayBeFollowedBy(CoreUserRole.of(AuthBloc.I.currentUserData));
 
   @override
   void dispose() {

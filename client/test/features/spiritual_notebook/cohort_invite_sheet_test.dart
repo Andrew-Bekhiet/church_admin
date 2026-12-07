@@ -1,7 +1,6 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import 'helpers/pump_spiritual_notebook.dart';
 
@@ -9,71 +8,75 @@ void main() {
   const cohortName = 'إعدادي بنين';
   const invite = CohortInvite(token: 'invite-token-2026-abc');
 
+  group('CohortInvite.shareableOn', () {
+    test('opens the makhdoum app join form on the link host', () {
+      final link = Uri.parse(invite.shareableOn('app.example.org'));
+
+      expect(link.scheme, 'https');
+      expect(link.host, 'app.example.org');
+      expect(link.pathSegments, ['c', invite.token]);
+    });
+
+    test('is the token alone when no link host is set', () {
+      expect(invite.shareableOn(''), invite.token);
+    });
+  });
+
   group('CohortInviteSheet', () {
-    testWidgets('renders QR code for invite token with image semantics', (
+    testWidgets('the QR code is an image named after the class', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
 
       await pumpSpiritualNotebookApp(
         tester,
-        const CohortInviteSheet(cohortName: cohortName, invite: invite),
+        const CohortInviteSheet(
+          cohortName: cohortName,
+          invite: invite,
+          link: 'https://app.example.org/c/invite-token-2026-abc',
+        ),
       );
 
-      final qrFinder = find.byKey(CohortInviteSheetKeys.qrCode);
-      expect(qrFinder, findsOneWidget);
-
-      final qrWidget = tester.widget<QrImageView>(qrFinder);
-      expect(qrWidget.backgroundColor, const Color(0xFFFFFFFF));
-
-      final semantics = tester.getSemantics(qrFinder);
+      final semantics = tester.getSemantics(
+        find.byKey(CohortInviteSheetKeys.qrCode),
+      );
       expect(semantics.label, 'رمز QR لدعوة $cohortName');
       expect(semantics, isSemantics(isImage: true));
-
       handle.dispose();
     });
 
-    testWidgets(
-      'displays token and action buttons cleanly in light theme',
-      (tester) async {
-        await pumpSpiritualNotebookApp(
-          tester,
-          const CohortInviteSheet(cohortName: cohortName, invite: invite),
-        );
+    testWidgets('copying puts the join link on the clipboard', (tester) async {
+      const link = 'https://app.example.org/c/invite-token-2026-abc';
+      final copied = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') copied.add(call.arguments);
 
-        final tokenWidget = tester.widget<SelectableText>(
-          find.byKey(CohortInviteSheetKeys.tokenDisplay),
-        );
-        expect(tokenWidget.data, invite.token);
-        expect(find.byKey(CohortInviteSheetKeys.shareButton), findsOneWidget);
-        expect(find.byKey(CohortInviteSheetKeys.copyButton), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
 
-    testWidgets(
-      'displays QR code, token, and action buttons cleanly in dark theme',
-      (tester) async {
-        await pumpSpiritualNotebookApp(
-          tester,
-          const CohortInviteSheet(cohortName: cohortName, invite: invite),
-          brightness: Brightness.dark,
-        );
+      await pumpSpiritualNotebookApp(
+        tester,
+        const CohortInviteSheet(
+          cohortName: cohortName,
+          invite: invite,
+          link: link,
+        ),
+      );
+      await tester.tap(find.byKey(CohortInviteSheetKeys.copyButton));
+      await tester.pump();
 
-        final qrFinder = find.byKey(CohortInviteSheetKeys.qrCode);
-        expect(qrFinder, findsOneWidget);
-
-        final qrWidget = tester.widget<QrImageView>(qrFinder);
-        expect(qrWidget.backgroundColor, const Color(0xFFFFFFFF));
-
-        final tokenWidget = tester.widget<SelectableText>(
-          find.byKey(CohortInviteSheetKeys.tokenDisplay),
-        );
-        expect(tokenWidget.data, invite.token);
-        expect(find.byKey(CohortInviteSheetKeys.shareButton), findsOneWidget);
-        expect(find.byKey(CohortInviteSheetKeys.copyButton), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
+      expect(copied, [
+        {'text': link},
+      ]);
+    });
   });
 }

@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// «ضيف كتاب»: the priest fills in a Google Drive book; it gives back the
+/// book, or null when he goes back.
 class AddBookSheet extends StatefulWidget {
   static Future<AddBookSheetResult?> show(BuildContext context) =>
       showModalBottomSheet<AddBookSheetResult>(
@@ -17,14 +22,7 @@ class AddBookSheet extends StatefulWidget {
 }
 
 class _AddBookSheetState extends State<AddBookSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _driveController = TextEditingController();
-  final _titleController = TextEditingController();
-  final _authorController = TextEditingController();
-  final _categoryController = TextEditingController();
-  final _pagesController = TextEditingController();
-  final _noteController = TextEditingController();
-  bool _notify = true;
+  final _form = AddBookFormController();
 
   @override
   Widget build(BuildContext context) {
@@ -38,171 +36,122 @@ class _AddBookSheetState extends State<AddBookSheet> {
         end: 20,
         bottom: 24 + bottomInset,
       ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            Text('ضيف كتاب للمكتبة', style: textTheme.titleLarge),
-            TextFormField(
-              key: AddBookSheetKeys.driveUrlField,
-              controller: _driveController,
-              textDirection: TextDirection.ltr,
-              validator: _validateDriveUrl,
-              decoration: const InputDecoration(
-                labelText: 'لينك الكتاب من جوجل درايف',
-                hintText: 'https://drive.google.com/file/d/...',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            TextFormField(
-              key: AddBookSheetKeys.titleField,
-              controller: _titleController,
-              validator: _validateTitle,
-              decoration: const InputDecoration(
-                labelText: 'اسم الكتاب',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            TextFormField(
-              controller: _authorController,
-              decoration: const InputDecoration(
-                labelText: 'الكاتب (اختياري)',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            Row(
-              spacing: 10,
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _categoryController,
-                    decoration: const InputDecoration(
-                      labelText: 'التصنيف (اختياري)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text('ضيف كتاب للمكتبة', style: textTheme.titleLarge),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.driveUrlField,
+            field: _form.driveUrl,
+            translateError: AddBookError.messageOf,
+            labelText: 'لينك الكتاب من جوجل درايف',
+            hintText: 'https://drive.google.com/file/d/...',
+            keyboardType: TextInputType.url,
+          ),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.titleField,
+            field: _form.title,
+            translateError: AddBookError.messageOf,
+            labelText: 'اسم الكتاب',
+            maxLength: AddBookFormController.titleMaxLength,
+          ),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.authorField,
+            field: _form.author,
+            translateError: AddBookError.messageOf,
+            labelText: 'الكاتب (اختياري)',
+            maxLength: AddBookFormController.authorMaxLength,
+          ),
+          Row(
+            spacing: 10,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: AdvancedTextInput<AddBookError>(
+                  key: AddBookSheetKeys.categoryField,
+                  field: _form.category,
+                  translateError: AddBookError.messageOf,
+                  labelText: 'التصنيف (اختياري)',
+                  maxLength: AddBookFormController.categoryMaxLength,
                 ),
-                Expanded(
-                  child: TextFormField(
-                    key: AddBookSheetKeys.pagesField,
-                    controller: _pagesController,
-                    keyboardType: TextInputType.number,
-                    validator: _validatePages,
-                    decoration: const InputDecoration(
-                      labelText: 'عدد الصفحات',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            TextFormField(
-              controller: _noteController,
-              maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'كلمة للمخدومين (اختياري)',
-                border: OutlineInputBorder(),
               ),
-            ),
-            SwitchListTile(
+              Expanded(
+                child: AdvancedTextInput<AddBookError>(
+                  key: AddBookSheetKeys.pagesField,
+                  field: _form.pages,
+                  translateError: AddBookError.messageOf,
+                  labelText: 'عدد الصفحات',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+            ],
+          ),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.noteField,
+            field: _form.note,
+            translateError: AddBookError.messageOf,
+            labelText: 'كلمة للمخدومين (اختياري)',
+            maxLength: AddBookFormController.noteMaxLength,
+            maxLines: 2,
+          ),
+          AdvancedFieldBuilder<bool, AddBookError>(
+            field: _form.notify,
+            builder: (context, state, _) => SwitchListTile(
+              key: AddBookSheetKeys.notifySwitch,
               contentPadding: EdgeInsetsDirectional.zero,
               title: const Text('ابعتلهم إشعار'),
               subtitle: const Text('«في كتاب جديد في المكتبة»'),
-              value: _notify,
-              onChanged: (value) => setState(() => _notify = value),
+              value: state.value,
+              onChanged: _form.notify.getValueSetter(),
             ),
-            Row(
-              spacing: 10,
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    key: AddBookSheetKeys.submitButton,
-                    onPressed: _submit,
-                    child: const Text('ضيف الكتاب'),
-                  ),
+          ),
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  key: AddBookSheetKeys.submitButton,
+                  onPressed: () => unawaited(_submit()),
+                  child: const Text('ضيف الكتاب'),
                 ),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('رجوع'),
-                  ),
+              ),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('رجوع'),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  String? _validateTitle(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'اكتب عنوان الكتاب';
-    }
-
-    return null;
-  }
-
-  String? _validateDriveUrl(String? value) {
-    final trimmed = value?.trim() ?? '';
-    final uri = Uri.tryParse(trimmed);
-    if (trimmed.isEmpty ||
-        uri == null ||
-        uri.scheme != 'https' ||
-        uri.host.isEmpty) {
-      return 'اكتب رابط https صحيح للكتاب';
-    }
-
-    return null;
-  }
-
-  String? _validatePages(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return null;
-    final parsed = int.tryParse(trimmed);
-    if (parsed == null || parsed <= 0) {
-      return 'اكتب رقم صفحات صحيح';
-    }
-
-    return null;
-  }
-
-  void _submit() {
-    if (_formKey.currentState?.validate() != true) return;
-
-    Navigator.of(context).pop(
-      AddBookSheetResult(
-        title: _titleController.text.trim(),
-        driveUrl: _driveController.text.trim(),
-        author: _authorController.text.trim(),
-        category: _categoryController.text.trim(),
-        pages: int.tryParse(_pagesController.text.trim()),
-        note: _noteController.text.trim(),
-        notify: _notify,
-      ),
-    );
+  Future<void> _submit() async {
+    final book = await _form.validatedBook();
+    if (book == null || !mounted) return;
+    Navigator.of(context).pop(book);
   }
 
   @override
   void dispose() {
-    _driveController.dispose();
-    _titleController.dispose();
-    _authorController.dispose();
-    _categoryController.dispose();
-    _pagesController.dispose();
-    _noteController.dispose();
+    _form.dispose();
 
     super.dispose();
   }
 }
 
 abstract final class AddBookSheetKeys extends WidgetKeys {
-  static const Key titleField = ValueKey((AddBookSheetKeys, #titleField));
   static const Key driveUrlField = ValueKey((AddBookSheetKeys, #driveUrlField));
+  static const Key titleField = ValueKey((AddBookSheetKeys, #titleField));
+  static const Key authorField = ValueKey((AddBookSheetKeys, #authorField));
+  static const Key categoryField = ValueKey((AddBookSheetKeys, #categoryField));
   static const Key pagesField = ValueKey((AddBookSheetKeys, #pagesField));
+  static const Key noteField = ValueKey((AddBookSheetKeys, #noteField));
+  static const Key notifySwitch = ValueKey((AddBookSheetKeys, #notifySwitch));
   static const Key submitButton = ValueKey((AddBookSheetKeys, #submitButton));
 }
