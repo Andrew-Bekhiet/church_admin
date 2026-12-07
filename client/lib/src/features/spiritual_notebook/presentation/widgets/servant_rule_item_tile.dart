@@ -10,13 +10,13 @@ class ServantRuleItemTile extends StatelessWidget {
   /// The item as the day holds it; null when the day does not have it.
   final RuleItem? selected;
   final bool isSaving;
-  final ValueChanged<bool> onToggled;
+  final ValueChanged<bool> onEnabledChanged;
   final ValueChanged<int> onTargetChanged;
 
   const ServantRuleItemTile({
     required this.offered,
     required this.isSaving,
-    required this.onToggled,
+    required this.onEnabledChanged,
     required this.onTargetChanged,
     this.selected,
     super.key,
@@ -35,7 +35,7 @@ class ServantRuleItemTile extends StatelessWidget {
           secondary: Icon(NotebookItemCatalog.iconFor(offered.key)),
           title: Text(NotebookItemCatalog.labelFor(offered.key)),
           value: active != null,
-          onChanged: isSaving ? null : onToggled,
+          onChanged: isSaving ? null : onEnabledChanged,
         ),
         if (active != null && !offered.isCheck)
           Padding(

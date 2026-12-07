@@ -114,7 +114,8 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
                         offered: offered,
                         selected: selectedItems[offered.key],
                         isSaving: widget.isSaving,
-                        onToggled: (enabled) => _toggleItem(offered, enabled),
+                        onEnabledChanged: (enabled) =>
+                            _setItemEnabled(offered, enabled),
                         onTargetChanged: (target) =>
                             _setTarget(offered, target),
                       ),
@@ -155,7 +156,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
         const [];
   }
 
-  void _toggleItem(RuleItem offered, bool enabled) {
+  void _setItemEnabled(RuleItem offered, bool enabled) {
     final dayItems = _draftByWeekday[_selectedWeekday];
     if (dayItems == null) return;
     setState(() {
