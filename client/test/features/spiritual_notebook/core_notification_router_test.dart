@@ -67,6 +67,11 @@ void main() {
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
         forbiddenResponses: const Stream.empty(),
+        currentRole: () => const CoreUserRole(
+          isPriest: false,
+          churchWide: {CoreServantPermission.view},
+          byCohortRef: {},
+        ),
       );
       initGlobalProviderContainer([
         homeCubitProvider.overrideWithValue(homeCubit),

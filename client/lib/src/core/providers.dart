@@ -682,6 +682,8 @@ final spiritualNotebookBootstrapCubitProvider =
           forbiddenResponses: ref
               .watch(coreHttpClientProvider)
               .forbiddenResponses,
+          currentRole: () =>
+              CoreUserRole.of(ref.read(authBlocProvider).currentUserData),
         );
         ref.read(userDataWiperProvider).register(cubit.reset);
         ref.onDispose(cubit.close);

@@ -50,17 +50,31 @@ void main() {
       'version_id': 'v1',
     });
     final linkRequest = LinkRequest.fromJson(const {'id': 'link-1'});
+    const viewerOfEveryClass = CoreUserRole(
+      isPriest: false,
+      churchWide: {CoreServantPermission.view},
+      byCohortRef: {},
+    );
+    const servantsLeader = CoreUserRole(
+      isPriest: false,
+      churchWide: {},
+      byCohortRef: {
+        'svc:service-1': {CoreServantPermission.followServants},
+      },
+    );
 
     late MockCoreNotebookApi notebookApi;
     late MockCoreSupervisionApi supervisionApi;
     late StreamController<CoreForbiddenException> forbiddenResponses;
     late SpiritualNotebookBootstrapCubit bootstrapCubit;
     late Completer<List<CoreProfile>> profilesReply;
+    late CoreUserRole currentRole;
 
     setUp(() {
       notebookApi = MockCoreNotebookApi();
       supervisionApi = MockCoreSupervisionApi();
       forbiddenResponses = StreamController.broadcast();
+      currentRole = viewerOfEveryClass;
       when(
         () => notebookApi.getProfiles(),
       ).thenAnswer((_) async => const [profile]);
@@ -75,6 +89,7 @@ void main() {
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
         forbiddenResponses: forbiddenResponses.stream,
+        currentRole: () => currentRole,
       );
     });
 
@@ -111,6 +126,39 @@ void main() {
           2,
         ),
       ],
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'the badge does not count requests of a class the user may not view',
+      setUp: () {
+        currentRole = servantsLeader;
+        when(
+          () => supervisionApi.getLinkRequests(firstClass.id),
+        ).thenAnswer((_) async => [linkRequest, linkRequest]);
+      },
+      build: () => bootstrapCubit,
+      act: (cubit) async {
+        await cubit.load();
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.pendingRequestsCount, 0),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'link requests that keep answering 403 reload the cohorts only once',
+      setUp: () => when(() => supervisionApi.getLinkRequests(any())).thenAnswer(
+        (_) async {
+          const forbidden = CoreForbiddenException(message: 'No view');
+          forbiddenResponses.add(forbidden);
+          throw forbidden;
+        },
+      ),
+      build: () => bootstrapCubit,
+      act: (cubit) async {
+        await cubit.load();
+        await pumpEventQueue();
+      },
+      verify: (_) => verify(() => supervisionApi.getCohorts()).called(2),
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(

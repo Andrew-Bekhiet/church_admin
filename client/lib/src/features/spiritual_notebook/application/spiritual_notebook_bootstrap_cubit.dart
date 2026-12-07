@@ -12,19 +12,25 @@ class SpiritualNotebookBootstrapCubit
 
   final CoreNotebookApi _notebookApi;
   final CoreSupervisionApi _supervisionApi;
+  final CoreUserRole Function() _currentRole;
   final Uuid _uuid;
   late final StreamSubscription<CoreForbiddenException> _forbiddenSubscription;
   Future<void>? _inFlightLoad;
   int _generation = 0;
 
+  /// The cohorts loaded when a 403 last forced a reload: another 403 on the
+  /// same cohorts reloads nothing, so a refusal that lasts cannot loop.
+  Set<String>? _cohortIdsReloadedOnForbidden;
+
   SpiritualNotebookBootstrapCubit({
     required this._notebookApi,
     required this._supervisionApi,
     required Stream<CoreForbiddenException> forbiddenResponses,
+    required this._currentRole,
     this._uuid = const Uuid(),
   }) : super(const SpiritualNotebookBootstrapInitial()) {
     _forbiddenSubscription = forbiddenResponses.listen(
-      (_) => unawaited(load(force: true)),
+      (_) => _reloadOnForbidden(),
     );
   }
 
@@ -48,6 +54,7 @@ class SpiritualNotebookBootstrapCubit
   void reset() {
     _generation++;
     _inFlightLoad = null;
+    _cohortIdsReloadedOnForbidden = null;
     if (isClosed) return;
     emit(const SpiritualNotebookBootstrapInitial());
   }
@@ -108,6 +115,23 @@ class SpiritualNotebookBootstrapCubit
     } on CoreApiException {
       return;
     }
+  }
+
+  /// A 403 `forbidden` may mean an assignment was removed: reload the cohorts
+  /// the user may follow, once per set of cohorts.
+  void _reloadOnForbidden() {
+    if (_inFlightLoad != null) return;
+
+    final cohortIds = {for (final cohort in state.cohorts) cohort.id};
+    if (const SetEquality<String>().equals(
+      cohortIds,
+      _cohortIdsReloadedOnForbidden,
+    )) {
+      return;
+    }
+
+    _cohortIdsReloadedOnForbidden = cohortIds;
+    unawaited(load(force: true));
   }
 
   Future<void> _load() async {
@@ -179,7 +203,11 @@ class SpiritualNotebookBootstrapCubit
   /// (church-admin.md §A16).
   Future<void> _refreshPendingRequestsCount(int generation) async {
     final cohort = state.selectedCohort;
-    if (cohort == null || cohort.isServantsCohort) return;
+    if (cohort == null ||
+        cohort.isServantsCohort ||
+        !_currentRole().can(CoreServantPermission.view, cohort)) {
+      return;
+    }
 
     try {
       final linkRequests = await _supervisionApi.getLinkRequests(cohort.id);
