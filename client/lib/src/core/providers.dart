@@ -529,6 +529,9 @@ final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
                         ),
                   ),
             ),
+          )
+          ..register(
+            () => unawaited(ref.read(offlineMarkQueueProvider).clear()),
           );
 
     ref.onDispose(wiper.dispose);
@@ -576,6 +579,8 @@ final homeCubitProvider = Provider<HomeCubit>(
       localAuthService: ref.watch(localAuthServiceProvider),
       userPersistenceService: ref.watch(userPersistenceServiceProvider),
       analyticsService: ref.watch(analyticsServiceProvider),
+      sendQueuedNotebookMarks: () =>
+          ref.read(coreSessionCubitProvider).sendQueuedMarksBeforeSignOut(),
     );
     ref.onDispose(homeCubit.close);
 
@@ -654,10 +659,16 @@ final coreSupervisionApiProvider = Provider<CoreSupervisionApi>(
   (ref) => CoreSupervisionApi(http: ref.watch(coreHttpClientProvider)),
 );
 
+final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
+  (ref) => OfflineMarkQueue(),
+);
+
 final coreSessionCubitProvider = Provider<CoreSessionCubit>(
   (ref) {
     final cubit = CoreSessionCubit(
       sessionManager: ref.watch(coreSessionManagerProvider),
+      notebookApi: ref.watch(coreNotebookApiProvider),
+      offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
     );
     ref.read(userDataWiperProvider).register(cubit.reset);
     ref.onDispose(cubit.close);

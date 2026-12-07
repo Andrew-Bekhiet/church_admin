@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +12,7 @@ abstract final class SpiritualNotebookTestApp {
     MaterialApp(
       theme: ThemeData(
         brightness: brightness,
+        extensions: [SpiritualNotebookColors.forBrightness(brightness)],
       ),
       builder: (context, appChild) => MediaQuery(
         data: MediaQuery.of(

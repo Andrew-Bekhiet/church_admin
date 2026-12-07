@@ -1,9 +1,83 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
+import 'package:kaisel/kaisel.dart';
 
 class CoreNotificationRouter {
-  /// Opens the screen a Core push is about (its `code` starts with `core`)
-  /// instead of Church Admin's notification dialog, and returns true. No
-  /// Core push has a screen yet, so every push stays with the dialog; each
-  /// screen claims the codes it opens when it is added.
-  static bool maybeOpenFor(Notification notification) => false;
+  /// Takes a Core push (its `code` starts with `core`) that opens something
+  /// here away from Church Admin's notification dialog, and opens it.
+  /// Returns false for any other push, a Core one included.
+  static bool maybeOpenFor(Notification notification) {
+    final push = CorePush.tryParse(notification.additionalData);
+    if (push == null || !_opensSomething(push.code)) return false;
+
+    final router = CoreNotificationRouter(
+      bootstrapCubit: SpiritualNotebookBootstrapCubit.I,
+      appRouter: $appRouter.router,
+    );
+    unawaited(router.open(push));
+
+    return true;
+  }
+
+  /// Whether a push of [code] opens something here.
+  static bool _opensSomething(CorePushCode? code) => switch (code) {
+    CorePushCode.medal || CorePushCode.ruleChanged => true,
+    CorePushCode.followUp ||
+    CorePushCode.linkRequest ||
+    CorePushCode.editRequest ||
+    CorePushCode.levelUp ||
+    CorePushCode.notification ||
+    null => false,
+  };
+
+  final SpiritualNotebookBootstrapCubit _bootstrapCubit;
+  final KaiselRouter<AppRoute> _appRouter;
+
+  const CoreNotificationRouter({
+    required this._bootstrapCubit,
+    required this._appRouter,
+  });
+
+  /// Opens what the push is about: the servant's own medals or rule.
+  Future<void> open(CorePush push) async {
+    if (push.profileId case final profileId?) {
+      await _openOwnNotebookPush(push, profileId);
+    }
+  }
+
+  /// A push about the servant's own notebook: only for the signed-in
+  /// servant's profile, so one left over from a previous account is ignored.
+  Future<void> _openOwnNotebookPush(CorePush push, String profileId) async {
+    await _bootstrapCubit.load();
+    final profile = _bootstrapCubit.state.profile;
+    if (profile == null || profile.id != profileId) return;
+
+    if (push.inboxItemId case final inboxItemId?) {
+      unawaited(
+        _bootstrapCubit.markInboxItemOpened(
+          profileId: profileId,
+          inboxItemId: inboxItemId,
+        ),
+      );
+    }
+
+    final route = switch (push.code) {
+      CorePushCode.medal => ServantOwnMedalsRoute(
+        profileId: profileId,
+        firstName: profile.displayName,
+      ),
+      CorePushCode.ruleChanged => ServantOwnRuleRoute(
+        profileId: profileId,
+        displayName: profile.displayName,
+      ),
+      CorePushCode.followUp ||
+      CorePushCode.linkRequest ||
+      CorePushCode.editRequest ||
+      CorePushCode.levelUp ||
+      CorePushCode.notification ||
+      null => null,
+    };
+    if (route != null) await _appRouter.push(route);
+  }
 }

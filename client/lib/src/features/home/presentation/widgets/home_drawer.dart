@@ -185,7 +185,7 @@ class HomeDrawer extends StatelessWidget {
                         onTap: () {
                           Scaffold.of(context).openEndDrawer();
 
-                          unawaited(homeCubit.signOut());
+                          unawaited(_signOut(homeCubit));
                         },
                       ),
                     ],
@@ -196,6 +196,20 @@ class HomeDrawer extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _signOut(HomeCubit homeCubit) async {
+    final lostNotebookMarks = await homeCubit.signOut();
+    if (lostNotebookMarks == 0) return;
+
+    scaffoldMessengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(
+          '$lostNotebookMarks علامة في النوتة الروحية متبعتتش قبل الخروج '
+          'واتمسحت',
+        ),
+      ),
     );
   }
 }
