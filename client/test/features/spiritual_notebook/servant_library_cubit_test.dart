@@ -159,6 +159,47 @@ void main() {
     );
 
     blocTest<ServantLibraryCubit, ServantLibraryState>(
+      'a book limited to stages reaches the Core with them and its push text',
+      build: () {
+        when(
+          () => supervisionApi.addLibraryBook(
+            opId: any(named: 'opId'),
+            title: any(named: 'title'),
+            driveUrl: any(named: 'driveUrl'),
+            notify: any(named: 'notify'),
+            stages: any(named: 'stages'),
+            notifyText: any(named: 'notifyText'),
+          ),
+        ).thenAnswer((_) async => newBook);
+
+        return ServantLibraryCubit(
+          supervisionApi: supervisionApi,
+          role: priest,
+        );
+      },
+      seed: () => const ServantLibraryLoaded(books: [], canManageBooks: true),
+      act: (cubit) => cubit.addBook(
+        AddBookSheetResult(
+          title: filledIn.title,
+          driveUrl: filledIn.driveUrl,
+          notify: true,
+          stages: const {LibraryStage.prep, LibraryStage.servant},
+          notifyText: 'كتاب جميل للصوم',
+        ),
+      ),
+      verify: (_) => verify(
+        () => supervisionApi.addLibraryBook(
+          opId: any(named: 'opId'),
+          title: filledIn.title,
+          driveUrl: filledIn.driveUrl,
+          notify: true,
+          stages: ['prep', 'servant'],
+          notifyText: 'كتاب جميل للصوم',
+        ),
+      ),
+    );
+
+    blocTest<ServantLibraryCubit, ServantLibraryState>(
       'a removed book leaves the list',
       build: () {
         when(

@@ -62,6 +62,40 @@ void main() {
     );
   });
 
+  group('AddBookFormController stages and push text', () {
+    late AddBookFormController form;
+
+    setUp(() {
+      form = AddBookFormController();
+      form.title.setValue('حياة الصلاة');
+      form.driveUrl.setValue('https://drive.google.com/file/d/abc/view');
+    });
+
+    tearDown(() => form.dispose());
+
+    test(
+      'the stages picked and the push text come back with the book',
+      () async {
+        form.stages.toggleElement(LibraryStage.prep);
+        form.notifyText.setValue(' كتاب جميل للصوم ');
+
+        final book = await form.validatedBook();
+
+        expect(book?.stages, {LibraryStage.prep});
+        expect(book?.notifyText, 'كتاب جميل للصوم');
+      },
+    );
+
+    test('a book sent with no push carries no push text', () async {
+      form.notify.setValue(false);
+      form.notifyText.setValue('كتاب جميل للصوم');
+
+      final book = await form.validatedBook();
+
+      expect(book?.notifyText, isNull);
+    });
+  });
+
   group('AddBookSheet', () {
     testWidgets('submitting a filled-in book gives it back', (tester) async {
       AddBookSheetResult? submitted;

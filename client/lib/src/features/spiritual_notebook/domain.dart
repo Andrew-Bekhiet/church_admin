@@ -41,6 +41,7 @@ export 'domain/models/leaderboard_rules.dart';
 export 'domain/models/level_choice.dart';
 export 'domain/models/level_update_result.dart';
 export 'domain/models/library_book.dart';
+export 'domain/models/library_stage.dart';
 export 'domain/models/link_request.dart';
 export 'domain/models/link_request_candidate.dart';
 export 'domain/models/link_request_source.dart';

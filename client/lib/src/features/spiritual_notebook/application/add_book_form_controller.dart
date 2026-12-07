@@ -8,6 +8,7 @@ class AddBookFormController extends AdvancedFormController {
   static const int authorMaxLength = 200;
   static const int categoryMaxLength = 100;
   static const int noteMaxLength = 500;
+  static const int notifyTextMaxLength = 200;
   static const int _maxPages = 10000;
   static const Set<String> _driveHosts = {
     'drive.google.com',
@@ -27,9 +28,24 @@ class AddBookFormController extends AdvancedFormController {
   final notify = AdvancedBooleanFieldController<AddBookError>(
     initialValue: true,
   );
+  final notifyText = AdvancedTextFieldController<AddBookError>();
+  final stages = AdvancedMultiSelectFieldController<LibraryStage, AddBookError>(
+    initialValue: const {},
+    options: LibraryStage.values,
+  );
 
   AddBookFormController() : super(debugName: 'add library book') {
-    registerFields([driveUrl, title, author, category, pages, note, notify]);
+    registerFields([
+      driveUrl,
+      title,
+      author,
+      category,
+      pages,
+      note,
+      notify,
+      notifyText,
+      stages,
+    ]);
   }
 
   /// The book as filled in, or null when a field is wrong.
@@ -44,6 +60,8 @@ class AddBookFormController extends AdvancedFormController {
       pages: int.tryParse(pages.fieldValue.trim()),
       note: _textOrNull(note),
       notify: notify.fieldValue,
+      stages: stages.fieldValue,
+      notifyText: notify.fieldValue ? _textOrNull(notifyText) : null,
     );
   }
 

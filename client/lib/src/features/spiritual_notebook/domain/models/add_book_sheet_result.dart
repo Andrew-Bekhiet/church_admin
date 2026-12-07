@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 /// A book the priest filled in to add to the library.
@@ -10,6 +11,12 @@ class AddBookSheetResult extends Equatable {
   final String? note;
   final bool notify;
 
+  /// The stages that see it; empty for the whole church.
+  final Set<LibraryStage> stages;
+
+  /// What the push says; null for the Core's own wording.
+  final String? notifyText;
+
   @override
   List<Object?> get props => [
     title,
@@ -19,15 +26,19 @@ class AddBookSheetResult extends Equatable {
     pages,
     note,
     notify,
+    stages,
+    notifyText,
   ];
 
   const AddBookSheetResult({
     required this.title,
     required this.driveUrl,
     required this.notify,
+    this.stages = const {},
     this.author,
     this.category,
     this.pages,
     this.note,
+    this.notifyText,
   });
 }

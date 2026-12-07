@@ -96,6 +96,26 @@ class _AddBookSheetState extends State<AddBookSheet> {
             maxLength: AddBookFormController.noteMaxLength,
             maxLines: 2,
           ),
+          AdvancedFieldBuilder<Set<LibraryStage>, AddBookError>(
+            field: _form.stages,
+            builder: (context, state, _) => Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final stage in LibraryStage.values)
+                  FilterChip(
+                    key: AddBookSheetKeys.stageFor(stage),
+                    label: Text(stage.label),
+                    selected: state.value.contains(stage),
+                    onSelected: (_) => _form.stages.toggleElement(stage),
+                  ),
+              ],
+            ),
+          ),
+          Text(
+            'من غير اختيار: الكنيسة كلها تشوفه',
+            style: textTheme.bodySmall,
+          ),
           AdvancedFieldBuilder<bool, AddBookError>(
             field: _form.notify,
             builder: (context, state, _) => SwitchListTile(
@@ -106,6 +126,14 @@ class _AddBookSheetState extends State<AddBookSheet> {
               value: state.value,
               onChanged: _form.notify.getValueSetter(),
             ),
+          ),
+          AdvancedTextInput<AddBookError>(
+            key: AddBookSheetKeys.notifyTextField,
+            field: _form.notifyText,
+            translateError: AddBookError.messageOf,
+            labelText: 'نص الإشعار (اختياري)',
+            hintText: 'في كتاب جديد في المكتبة',
+            maxLength: AddBookFormController.notifyTextMaxLength,
           ),
           Row(
             spacing: 10,
@@ -153,5 +181,11 @@ abstract final class AddBookSheetKeys extends WidgetKeys {
   static const Key pagesField = ValueKey((AddBookSheetKeys, #pagesField));
   static const Key noteField = ValueKey((AddBookSheetKeys, #noteField));
   static const Key notifySwitch = ValueKey((AddBookSheetKeys, #notifySwitch));
+  static const Key notifyTextField = ValueKey(
+    (AddBookSheetKeys, #notifyTextField),
+  );
   static const Key submitButton = ValueKey((AddBookSheetKeys, #submitButton));
+
+  static Key stageFor(LibraryStage stage) =>
+      ValueKey((AddBookSheetKeys, #stageFor, stage));
 }

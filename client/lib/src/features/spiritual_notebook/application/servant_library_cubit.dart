@@ -51,6 +51,8 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
       title: book.title,
       driveUrl: book.driveUrl,
       notify: book.notify,
+      stages: [for (final stage in book.stages) stage.wireName],
+      notifyText: book.notifyText,
       author: book.author,
       category: book.category,
       pages: book.pages,
