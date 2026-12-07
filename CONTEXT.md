@@ -148,3 +148,17 @@ _Avoid_: Opened, delivered, done
 **Unreached**:
 A recipient of a run who is not sent, for any reason: no phone number, skipped, the app could not be opened, the servant marked them as not sent, or they cancelled the iOS message sheet.
 _Avoid_: Failed
+
+### Spiritual notebook
+
+**Core**:
+Khen Efi's backend, the Khen Efi Core API, which the spiritual notebook talks to. It holds the spiritual data; Church Admin stays the source of people, classes and servants' assignments. It is unrelated to the app's `core/` folder.
+_Avoid_: Spiritual Core, Khen Efi (for the backend alone)
+
+**Cohort**:
+What a servant follows in the Core: a class, a service, a group, or the servants of a service. Church Admin syncs each one to the Core.
+_Avoid_: class (for a cohort that is not a class)
+
+**Cohort member**:
+A person in a cohort: a مخدوم in a class, service or group, or a servant in the servants of a service.
+_Avoid_: child, follower
