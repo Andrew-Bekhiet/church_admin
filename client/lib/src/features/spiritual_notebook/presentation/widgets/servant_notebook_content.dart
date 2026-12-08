@@ -34,6 +34,9 @@ class ServantNotebookContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final water = state.dayView.waterItems;
+    final dayName =
+        CairoDay.tryParseWire(state.dayView.day)?.nameFrom(state.today) ??
+        state.dayView.day;
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -49,6 +52,7 @@ class ServantNotebookContent extends StatelessWidget {
             tree: tree,
             progress: state.dayView.progress,
             levelName: levelName,
+            dayName: dayName,
             waterCount: water.length,
             waterDone: water.where((item) => item.isCompleted).length,
             watering: state.watering,
@@ -84,6 +88,7 @@ class ServantNotebookContent extends StatelessWidget {
             child: ServantNotebookDaySection(
               key: ValueKey(state.dayView.day),
               dayView: state.dayView,
+              dayName: dayName,
               onMarkItem: onMarkItem,
               onRecordCommunion: onRecordCommunion,
               onRecordConfession: onRecordConfession,

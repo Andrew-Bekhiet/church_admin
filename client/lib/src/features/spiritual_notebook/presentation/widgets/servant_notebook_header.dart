@@ -6,7 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's tree on top of his notebook, with its stage, his streak,
-/// what is left of today's water and his level.
+/// what is left of the shown day's water and his level.
 ///
 /// The tree drinks each time a new [watering] comes, unless the system asks
 /// for reduced motion.
@@ -23,6 +23,9 @@ class ServantNotebookHeader extends StatefulWidget {
   /// The program's name for the current level (`levels.names`).
   final String levelName;
 
+  /// What the notebook calls the shown day: «النهارده», «امبارح» …
+  final String dayName;
+
   /// The drops of the shown day's water, and how many of them are full.
   final int waterCount;
   final int waterDone;
@@ -33,6 +36,7 @@ class ServantNotebookHeader extends StatefulWidget {
     required this.tree,
     required this.progress,
     required this.levelName,
+    required this.dayName,
     required this.waterCount,
     required this.waterDone,
     this.watering,
@@ -69,9 +73,12 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
     final waterLeft = widget.waterCount - widget.waterDone;
     final (statusText, statusColor) = switch (widget.waterCount) {
       0 => (thirst.arabicLabel, notebookColors.thirstColor(thirst)),
-      _ when waterLeft <= 0 => ('شجرتك شربت النهارده', notebookColors.success),
+      _ when waterLeft <= 0 => (
+        'شجرتك شربت ${widget.dayName}',
+        notebookColors.success,
+      ),
       _ => (
-        'فاضل ${waterLeft.inArabicDigits} من مية النهارده',
+        'فاضل ${waterLeft.inArabicDigits} من مية ${widget.dayName}',
         thirst.needsAttention
             ? notebookColors.thirstColor(thirst)
             : colorScheme.primary,
