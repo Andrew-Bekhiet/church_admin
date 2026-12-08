@@ -32,6 +32,10 @@ class CoreUserRole extends Equatable {
   /// Permissions on one service or group, by its Core `ref`.
   final Map<String, Set<CoreServantPermission>> byCohortRef;
 
+  /// Holds a grant the sync sends, so the Core knows him as a servant: the
+  /// home reaches the Core for him alone.
+  bool get isServant => churchWide.isNotEmpty || byCohortRef.isNotEmpty;
+
   @override
   List<Object?> get props => [isPriest, churchWide, byCohortRef];
 
