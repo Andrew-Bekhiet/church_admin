@@ -95,15 +95,3 @@ abstract final class ServantPrayerButtonsKeys extends WidgetKeys {
   static Key checkFor(String id) =>
       ValueKey((ServantPrayerButtonsKeys, #checkFor, id));
 }
-
-class ServantPrayer {
-  final String id;
-  final String label;
-  final bool done;
-
-  const ServantPrayer({
-    required this.id,
-    required this.label,
-    required this.done,
-  });
-}

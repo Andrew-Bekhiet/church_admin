@@ -182,15 +182,3 @@ abstract final class ServantWaterTodayKeys extends WidgetKeys {
   static Key dropSublabelFor(int index) =>
       ValueKey((ServantWaterTodayKeys, #dropSublabelFor, index));
 }
-
-class ServantWaterDrop {
-  final String label;
-  final bool done;
-  final String? sublabel;
-
-  const ServantWaterDrop({
-    required this.label,
-    required this.done,
-    this.sublabel,
-  });
-}

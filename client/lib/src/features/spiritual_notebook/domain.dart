@@ -42,6 +42,8 @@ export 'domain/models/rule_view.dart';
 export 'domain/models/rule_weekday.dart';
 export 'domain/models/sacrament_kind.dart';
 export 'domain/models/sacrament_result.dart';
+export 'domain/models/servant_prayer.dart';
+export 'domain/models/servant_water_drop.dart';
 export 'domain/models/tree_snapshot.dart';
 export 'domain/models/tree_thirst.dart';
 export 'domain/models/tree_thirst_state.dart';
