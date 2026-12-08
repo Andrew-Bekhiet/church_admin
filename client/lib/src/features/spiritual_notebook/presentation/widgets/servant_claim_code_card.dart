@@ -26,6 +26,7 @@ class ServantClaimCodeCard extends StatelessWidget {
         : Durations.medium2;
 
     return Card.outlined(
+      color: colorScheme.surfaceContainerLowest,
       child: Padding(
         padding: const EdgeInsetsDirectional.all(14),
         child: Column(
