@@ -3,3 +3,4 @@ export 'utils/core_notebook_reads.dart';
 export 'utils/future_pair_wait.dart';
 export 'utils/future_quadruple_wait.dart';
 export 'utils/future_triple_wait.dart';
+export 'utils/notebook_entry_visibility.dart';
