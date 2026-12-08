@@ -6,68 +6,9 @@ import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
   group('ServantSacramentButtons', () {
-    testWidgets(
-      'renders communion and confession buttons without last-date subtitles when unknown',
-      (tester) async {
-        await SpiritualNotebookTestApp.pump(
-          tester,
-          Padding(
-            padding: const EdgeInsetsDirectional.all(16),
-            child: ServantSacramentButtons(
-              onCommunionTap: () {},
-              onConfessionTap: () {},
-            ),
-          ),
-        );
-
-        final communionFinder = find.byKey(
-          ServantSacramentButtonsKeys.communionButton,
-        );
-        final confessionFinder = find.byKey(
-          ServantSacramentButtonsKeys.confessionButton,
-        );
-
-        expect(communionFinder, findsOneWidget);
-        expect(confessionFinder, findsOneWidget);
-        expect(
-          tester
-              .widget<Text>(
-                find.descendant(
-                  of: communionFinder,
-                  matching: find.byType(Text),
-                ),
-              )
-              .data,
-          'التناول',
-        );
-        expect(
-          tester
-              .widget<Text>(
-                find.descendant(
-                  of: confessionFinder,
-                  matching: find.byType(Text),
-                ),
-              )
-              .data,
-          'الاعتراف',
-        );
-        expect(
-          find.byKey(ServantSacramentButtonsKeys.communionLastDate),
-          findsNothing,
-        );
-        expect(
-          find.byKey(ServantSacramentButtonsKeys.confessionLastDate),
-          findsNothing,
-        );
-      },
-    );
-
-    testWidgets('shows formatted last date under each button when provided', (
+    testWidgets('names communion and confession on their buttons', (
       tester,
     ) async {
-      const communionDate = '١٥ نوفمبر';
-      const confessionDate = '٣ نوفمبر';
-
       await SpiritualNotebookTestApp.pump(
         tester,
         Padding(
@@ -75,27 +16,40 @@ void main() {
           child: ServantSacramentButtons(
             onCommunionTap: () {},
             onConfessionTap: () {},
-            lastCommunionDate: communionDate,
-            lastConfessionDate: confessionDate,
           ),
         ),
       );
 
+      String? labelOf(Key button) => tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(button),
+              matching: find.byType(Text),
+            ),
+          )
+          .data;
+      expect(labelOf(ServantSacramentButtonsKeys.communionButton), 'التناول');
+      expect(labelOf(ServantSacramentButtonsKeys.confessionButton), 'الاعتراف');
+    });
+
+    testWidgets('confession is not offered without its callback', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        Padding(
+          padding: const EdgeInsetsDirectional.all(16),
+          child: ServantSacramentButtons(onCommunionTap: () {}),
+        ),
+      );
+
       expect(
-        tester
-            .widget<Text>(
-              find.byKey(ServantSacramentButtonsKeys.communionLastDate),
-            )
-            .data,
-        'آخر مرة: $communionDate',
+        find.byKey(ServantSacramentButtonsKeys.communionButton),
+        findsOneWidget,
       );
       expect(
-        tester
-            .widget<Text>(
-              find.byKey(ServantSacramentButtonsKeys.confessionLastDate),
-            )
-            .data,
-        'آخر مرة: $confessionDate',
+        find.byKey(ServantSacramentButtonsKeys.confessionButton),
+        findsNothing,
       );
     });
 
@@ -134,7 +88,6 @@ void main() {
           child: ServantSacramentButtons(
             onCommunionTap: () {},
             onConfessionTap: () {},
-            lastCommunionDate: 'الأحد الماضي',
           ),
         ),
       );

@@ -73,10 +73,7 @@ class ServantNotebookView extends StatelessWidget {
                 unawaited(cubit.sendQueuedMarksThenLoadDay(day)),
             onMarkItem: (itemKey, value) =>
                 unawaited(cubit.markItem(itemKey: itemKey, value: value)),
-            onRecordCommunion: () =>
-                unawaited(cubit.recordSacrament(SacramentKind.communion)),
-            onRecordConfession: () =>
-                unawaited(cubit.recordSacrament(SacramentKind.confession)),
+            onRecordSacrament: (kind) => unawaited(cubit.recordSacrament(kind)),
             onOpenProgress: onOpenProgress,
           ),
         },

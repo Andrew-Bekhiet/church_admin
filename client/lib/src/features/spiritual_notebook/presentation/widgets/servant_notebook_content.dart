@@ -14,8 +14,9 @@ class ServantNotebookContent extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final ValueChanged<String> onDaySelected;
   final void Function(String itemKey, int value) onMarkItem;
-  final VoidCallback onRecordCommunion;
-  final VoidCallback onRecordConfession;
+
+  /// Records a sacrament on the shown day.
+  final ValueChanged<SacramentKind> onRecordSacrament;
   final ValueChanged<ProgressSnapshot>? onOpenProgress;
 
   const ServantNotebookContent({
@@ -25,8 +26,7 @@ class ServantNotebookContent extends StatelessWidget {
     required this.onRefresh,
     required this.onDaySelected,
     required this.onMarkItem,
-    required this.onRecordCommunion,
-    required this.onRecordConfession,
+    required this.onRecordSacrament,
     this.onOpenProgress,
     super.key,
   });
@@ -34,9 +34,8 @@ class ServantNotebookContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final water = state.dayView.waterItems;
-    final dayName =
-        CairoDay.tryParseWire(state.dayView.day)?.nameFrom(state.today) ??
-        state.dayView.day;
+    final shownDay = CairoDay.tryParseWire(state.dayView.day);
+    final dayName = shownDay?.nameFrom(state.today) ?? state.dayView.day;
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -90,8 +89,12 @@ class ServantNotebookContent extends StatelessWidget {
               dayView: state.dayView,
               dayName: dayName,
               onMarkItem: onMarkItem,
-              onRecordCommunion: onRecordCommunion,
-              onRecordConfession: onRecordConfession,
+              onRecordCommunion: () =>
+                  onRecordSacrament(SacramentKind.communion),
+              // The Core takes a confession on its own day only.
+              onRecordConfession: shownDay == state.today
+                  ? () => onRecordSacrament(SacramentKind.confession)
+                  : null,
             ),
           ),
         ],
