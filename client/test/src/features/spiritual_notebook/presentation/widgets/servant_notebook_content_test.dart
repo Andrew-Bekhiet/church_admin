@@ -81,10 +81,12 @@ void main() {
     CairoDay shownOn = today,
     ValueChanged<SacramentKind>? onRecordSacrament,
     ValueChanged<String>? onLoadDay,
+    List<DayRangeItem> week = weekDays,
+    double width = 800,
   }) async {
     final marks = <(String, int)>[];
     tester.view
-      ..physicalSize = const Size(800, 2400)
+      ..physicalSize = Size(width, 2400)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -94,7 +96,7 @@ void main() {
         state: ServantNotebookLoaded(
           selectedDay: selectedDay,
           dayView: dayView ?? dayOf(),
-          weekDays: weekDays,
+          weekDays: week,
           today: shownOn,
           queuedMarksCount: queuedMarksCount,
         ),
@@ -258,6 +260,31 @@ void main() {
       expect(loaded, [weekDays[1].day]);
     });
 
+    testWidgets('at phone width the week shows all seven days whole, the '
+        'oldest too', (tester) async {
+      final sevenDays = [
+        for (int daysBack = 6; daysBack >= 0; daysBack--)
+          DayRangeItem(
+            day: today.plusDays(-daysBack).wire,
+            complete: daysBack.isOdd,
+            marked: true,
+          ),
+      ];
+      const phoneWidth = 360.0;
+      await pumpContent(tester, week: sevenDays, width: phoneWidth);
+
+      final screen = Offset.zero & tester.view.physicalSize;
+      expect(
+        [
+          for (final day in sevenDays)
+            if (tester.getRect(find.byKey(ServantWeekStripKeys.dayFor(day.day)))
+                case final shown when screen.intersect(shown) != shown)
+              day.day,
+        ],
+        isEmpty,
+      );
+    });
+
     testWidgets('communion and confession each record their sacrament', (
       tester,
     ) async {
@@ -289,7 +316,7 @@ void main() {
     });
 
     testWidgets(
-      'displays live-region offline queue banner when queuedMarksCount is positive',
+      'marks waiting for the network are announced as they change',
       (tester) async {
         final handle = tester.ensureSemantics();
 

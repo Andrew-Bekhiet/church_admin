@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,9 +66,27 @@ void main() {
         textOf(tester, ServantLockedMedalTileKeys.nameFor(unknown.key)),
         CoreMedal.unknown.name,
       );
-      expect(find.textContaining(unknown.key), findsNothing);
-      expect(find.textContaining(unknown.category), findsNothing);
-      expect(find.textContaining(unknown.grade), findsNothing);
+      final shownTexts = [
+        for (final paragraph in tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+            of: find.byType(ServantMemberMedalsScreen),
+            matching: find.byType(RichText),
+          ),
+        ))
+          paragraph.text.toPlainText(),
+      ];
+      expect(
+        shownTexts,
+        everyElement(
+          isNot(
+            anyOf(
+              contains(unknown.key),
+              contains(unknown.category),
+              contains(unknown.grade),
+            ),
+          ),
+        ),
+      );
     });
 
     for (final dark in [false, true]) {
