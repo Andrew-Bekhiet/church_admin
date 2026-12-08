@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../contrast_ratio.dart';
+import '../../support/medal_fixtures.dart';
 import '../../support/notebook_contrast.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
@@ -241,7 +242,7 @@ void main() {
           lastSevenDays: const [
             DayRangeItem(day: '2026-11-25', complete: true, marked: true),
           ],
-          earnedMedals: 12,
+          medals: MedalFixtures.some,
           isSendingEncouragement: false,
           encouragementSent: true,
           onRefresh: () async {},

@@ -118,7 +118,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                 summary: loaded.summary,
                 treeStages: treeStages,
                 lastSevenDays: loaded.lastSevenDays,
-                earnedMedals: loaded.medals.earned.length,
+                medals: loaded.medals,
                 isSendingEncouragement: loaded is ServantMemberEncouraging,
                 encouragementSent: loaded is ServantMemberEncouraged,
                 onRefresh: () => _cubit.loadPerson(widget.person.personRef),

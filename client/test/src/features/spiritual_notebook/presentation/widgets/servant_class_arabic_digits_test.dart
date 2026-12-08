@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/digit_dots.dart';
 import '../../support/latin_digits.dart';
+import '../../support/medal_fixtures.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -128,7 +129,7 @@ void main() {
       lastSevenDays: const [
         DayRangeItem(day: '2026-11-25', complete: true, marked: true),
       ],
-      earnedMedals: 12,
+      medals: MedalFixtures.some,
       isSendingEncouragement: false,
       encouragementSent: false,
       onRefresh: () async {},

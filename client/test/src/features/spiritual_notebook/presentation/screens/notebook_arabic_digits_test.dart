@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/digit_dots.dart';
 import '../../support/latin_digits.dart';
+import '../../support/medal_fixtures.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -57,24 +58,7 @@ void main() {
         tester,
         const ServantMemberMedalsScreen(
           title: 'أوسمتي',
-          medals: MedalCollection(
-            earned: [
-              EarnedMedal(
-                key: 'streak_7',
-                category: 'streak',
-                grade: 'bronze',
-                awardedOn: '2026-11-21',
-              ),
-            ],
-            locked: [
-              LockedMedal(
-                key: 'streak_30',
-                category: 'streak',
-                grade: 'silver',
-                progress: MedalProgress(value: 1, goal: 30),
-              ),
-            ],
-          ),
+          medals: MedalFixtures.some,
         ),
       );
 
