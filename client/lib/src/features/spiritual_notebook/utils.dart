@@ -3,6 +3,7 @@ export 'utils/core_cohort_people_filter.dart';
 export 'utils/core_notebook_reads.dart';
 export 'utils/future_pair_wait.dart';
 export 'utils/future_quadruple_wait.dart';
+export 'utils/my_class_while_shown.dart';
 export 'utils/notebook_entry_visibility.dart';
 export 'utils/request_cohorts_while_shown.dart';
 export 'utils/selected_cohort_while_shown.dart';

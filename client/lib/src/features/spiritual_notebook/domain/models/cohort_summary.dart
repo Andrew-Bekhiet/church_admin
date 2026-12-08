@@ -8,7 +8,7 @@ class CohortSummary extends Equatable {
 
   int get linkedCount => items.where((m) => m.linked).length;
 
-  int get markedTodayCount => items.where((m) => m.markedToday).length;
+  int get completedTodayCount => items.where((m) => m.completedToday).length;
 
   int get needsEncouragementCount =>
       items.where((m) => m.needsEncouragement).length;

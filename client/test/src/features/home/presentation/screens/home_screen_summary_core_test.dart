@@ -162,9 +162,8 @@ void main() {
   });
 
   group('«فصلي»', () {
-    testWidgets('shows a servant with a class his class, coming soon', (
-      tester,
-    ) async {
+    testWidgets('shows a servant with a class his class, coming soon, while '
+        'follow-up is off', (tester) async {
       harness.core.cohorts = const [HomeCoreFixture.myClass];
       await harness.pump(tester);
 
@@ -181,7 +180,7 @@ void main() {
       await harness.unmount(tester);
     });
 
-    testWidgets('opens nothing yet', (tester) async {
+    testWidgets('opens nothing while follow-up is off', (tester) async {
       harness.core.cohorts = const [HomeCoreFixture.myClass];
       await harness.pump(tester);
 
@@ -190,6 +189,94 @@ void main() {
       expect(harness.currentLocation, HomeScreenRoute.routePath);
 
       await harness.unmount(tester);
+    });
+
+    group('while follow-up is on', () {
+      setUp(() {
+        harness
+          ..featureFlags = FakeFeatureFlagsRepo(
+            enableSpiritualNotebookSupervision: true,
+          )
+          ..core.cohorts = const [HomeCoreFixture.myClass];
+      });
+
+      testWidgets('counts his members, who completed today and the thirsty '
+          'trees', (tester) async {
+        await harness.pump(tester);
+
+        final summary = harness.core.classSummary;
+        expect(
+          [
+            HomeMyClassCardKeys.membersValue,
+            HomeMyClassCardKeys.completeTodayValue,
+            HomeMyClassCardKeys.thirstyValue,
+          ].map((key) => textOf(tester, key)),
+          [
+            summary.items.length,
+            summary.completedTodayCount,
+            summary.thirstyCount,
+          ].map((count) => count.inArabicDigits),
+        );
+
+        await harness.unmount(tester);
+      });
+
+      testWidgets('opens «فصلي»', (tester) async {
+        await harness.pump(tester);
+
+        await harness.openSummarySection(
+          tester,
+          HomeMyClassCardKeys.className,
+        );
+
+        expect(harness.currentLocation, ServantClassRoute.routePath);
+
+        await harness.unmount(tester);
+      });
+
+      testWidgets('opens «فصلي» while its figures still load', (tester) async {
+        harness.core.classSummaryNeverAnswers = true;
+        await harness.pump(tester);
+
+        await harness.openSummarySection(
+          tester,
+          HomeMyClassCardKeys.className,
+        );
+
+        expect(harness.currentLocation, ServantClassRoute.routePath);
+
+        await harness.unmount(tester);
+      });
+
+      testWidgets('opens «فصلي» when its figures fail to load', (tester) async {
+        harness.core.classSummaryFailure = const CoreNetworkException(
+          message: 'Offline',
+        );
+        await harness.pump(tester);
+
+        await harness.openSummarySection(
+          tester,
+          HomeMyClassCardKeys.className,
+        );
+
+        expect(harness.currentLocation, ServantClassRoute.routePath);
+
+        await harness.unmount(tester);
+      });
+
+      testWidgets('shows his class without the figures it could not load', (
+        tester,
+      ) async {
+        harness.core.classSummaryFailure = const CoreNetworkException(
+          message: 'Offline',
+        );
+        await harness.pump(tester);
+
+        expect(find.byKey(HomeMyClassCardKeys.self), findsOneWidget);
+        expect(find.byKey(HomeMyClassCardKeys.members), findsNothing);
+
+        await harness.unmount(tester);
+      });
     });
 
     testWidgets('is hidden from a servant who only follows servants', (

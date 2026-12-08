@@ -109,6 +109,22 @@ class HomeCoreFixture {
   /// What the Core answers for today, read at each load.
   DayView today = twoDropsDay;
 
+  /// What the Core answers for a class's summary: two members, one done
+  /// today, the other's tree thirsty.
+  CohortSummary classSummary = CohortSummary.fromJson(const {
+    'cohort_id': 'cohort-1',
+    'day': '2026-07-01',
+    'items': [
+      {'person_ref': 'person-1', 'linked': true, 'marked_today': true},
+      {
+        'person_ref': 'person-2',
+        'linked': true,
+        'tree': {'stage': 2, 'thirst_level': 2},
+        'tree_thirst_state': 'thirsty',
+      },
+    ],
+  });
+
   /// Why the Core gives no session; null when it gives one.
   CoreApiException? sessionFailure;
 
@@ -117,6 +133,12 @@ class HomeCoreFixture {
 
   /// Whether the Core never answers the session at all.
   bool neverAnswers = false;
+
+  /// Why the class's summary does not load; null when it does.
+  CoreApiException? classSummaryFailure;
+
+  /// Whether the Core never answers the class's summary.
+  bool classSummaryNeverAnswers = false;
 
   /// Why the Core takes no mark sent from the offline queue; null when it
   /// takes them.
@@ -133,6 +155,12 @@ class HomeCoreFixture {
     _stubSession();
     _stubNotebook();
     when(_supervisionApi.getCohorts).thenAnswer((_) async => cohorts);
+    when(() => _supervisionApi.getCohortSummary(any())).thenAnswer((_) {
+      if (classSummaryNeverAnswers) return Completer<CohortSummary>().future;
+      if (classSummaryFailure case final failure?) return Future.error(failure);
+
+      return Future.value(classSummary);
+    });
     when(
       () => _supervisionApi.getLinkRequests(any()),
     ).thenAnswer((_) async => const []);
@@ -164,6 +192,7 @@ class HomeCoreFixture {
       coreSessionCubitProvider.overrideWithValue(session),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
       coreNotebookApiProvider.overrideWithValue(_notebookApi),
+      coreSupervisionApiProvider.overrideWithValue(_supervisionApi),
       offlineMarkQueueProvider.overrideWithValue(offlineMarkQueue),
     ];
   }

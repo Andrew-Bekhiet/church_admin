@@ -56,6 +56,49 @@ void main() {
       );
     });
 
+    testWidgets('«كمّلوا النهارده» counts who completed today, as the home '
+        'card does', (tester) async {
+      final markedNotComplete = CohortMemberSummary.fromJson(const {
+        'person_ref': 'person-2',
+        'linked': true,
+        'marked_today': true,
+        'days_7d': [true, true, true, true, true, true, false],
+      });
+      final state = _ContentFixtures.loaded(classCohort, [
+        member,
+        markedNotComplete,
+      ]);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: state,
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      String textIn(Key part) =>
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(ServantCohortContentKeys.statCompletedToday),
+                  matching: find.byKey(part),
+                ),
+              )
+              .data ??
+          '';
+      final summary = state.summary;
+      expect(
+        textIn(ServantStatCardKeys.value),
+        '${summary.completedTodayCount.inArabicDigits} من '
+        '${summary.linkedCount.inArabicDigits}',
+      );
+      expect(textIn(ServantStatCardKeys.label), 'كمّلوا النهارده');
+    });
+
     testWidgets('a servants cohort has no board', (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,
@@ -91,7 +134,7 @@ void main() {
       expect(find.byKey(ServantCohortContentKeys.comingSoon), findsOneWidget);
       expect(find.byKey(ServantComingSoonCardKeys.pill), findsOneWidget);
       expect(
-        find.byKey(ServantCohortContentKeys.statMarkedToday),
+        find.byKey(ServantCohortContentKeys.statCompletedToday),
         findsNothing,
       );
       expect(
