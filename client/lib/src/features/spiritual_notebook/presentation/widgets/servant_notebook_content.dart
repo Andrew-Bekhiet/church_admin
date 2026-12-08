@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,8 +13,10 @@ class ServantNotebookContent extends StatelessWidget {
 
   /// The program's name for the current level (`levels.names`).
   final String levelName;
-  final Future<void> Function() onRefresh;
-  final ValueChanged<String> onDaySelected;
+
+  /// Loads a day: the one picked in the week, or the shown one again on a
+  /// pull to refresh.
+  final Future<void> Function(String day) onLoadDay;
   final void Function(String itemKey, int value) onMarkItem;
 
   /// Records a sacrament on the shown day.
@@ -23,8 +27,7 @@ class ServantNotebookContent extends StatelessWidget {
     required this.state,
     required this.tree,
     required this.levelName,
-    required this.onRefresh,
-    required this.onDaySelected,
+    required this.onLoadDay,
     required this.onMarkItem,
     required this.onRecordSacrament,
     this.onOpenProgress,
@@ -33,12 +36,11 @@ class ServantNotebookContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final water = state.dayView.waterItems;
     final shownDay = CairoDay.tryParseWire(state.dayView.day);
     final dayName = shownDay?.nameFrom(state.today) ?? state.dayView.day;
 
     return RefreshIndicator(
-      onRefresh: onRefresh,
+      onRefresh: () => onLoadDay(state.selectedDay),
       child: ListView(
         padding: const EdgeInsetsDirectional.only(
           start: 16,
@@ -52,8 +54,7 @@ class ServantNotebookContent extends StatelessWidget {
             progress: state.dayView.progress,
             levelName: levelName,
             dayName: dayName,
-            waterCount: water.length,
-            waterDone: water.where((item) => item.isCompleted).length,
+            water: state.dayView.waterItems,
             watering: state.watering,
             onOpenProgress: onOpenProgress,
           ),
@@ -73,7 +74,7 @@ class ServantNotebookContent extends StatelessWidget {
                     days: state.weekDays,
                     selectedDay: state.selectedDay,
                     daySemanticHint: 'اضغط لاختيار اليوم',
-                    onDaySelected: onDaySelected,
+                    onDaySelected: (day) => unawaited(onLoadDay(day)),
                   ),
                 ),
               ),
