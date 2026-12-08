@@ -2,7 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «مية النهارده»: the drops that water the tree today, filled once done.
+/// «مية النهارده»: the drops that water the tree on a day, filled once done.
 class ServantWaterToday extends StatelessWidget {
   static const double _minDropHeight = 84;
   static const double _dropBorderRadius = 16;
@@ -15,7 +15,15 @@ class ServantWaterToday extends StatelessWidget {
   /// Called with the tapped drop's index; null shows the drops read-only.
   final ValueChanged<int>? onTap;
 
-  const ServantWaterToday({required this.drops, this.onTap, super.key});
+  /// Names the day the drops belong to: «مية امبارح» for yesterday's.
+  final String title;
+
+  const ServantWaterToday({
+    required this.drops,
+    this.title = 'مية النهارده',
+    this.onTap,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +46,7 @@ class ServantWaterToday extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              'مية النهارده',
+              title,
               key: ServantWaterTodayKeys.title,
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,

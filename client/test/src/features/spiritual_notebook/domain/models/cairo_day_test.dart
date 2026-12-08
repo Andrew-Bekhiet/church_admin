@@ -43,4 +43,24 @@ void main() {
       expect(CairoDay.tryParseWire('not a day'), isNull);
     });
   });
+
+  group('$CairoDay.nameFrom', () {
+    const monday = CairoDay(year: 2026, month: 12, day: 7);
+
+    test('calls today «النهارده»', () {
+      expect(monday.nameFrom(monday), 'النهارده');
+    });
+
+    test('calls the day before «امبارح»', () {
+      expect(monday.plusDays(-1).nameFrom(monday), 'امبارح');
+    });
+
+    test('names an earlier day of the past week by its weekday', () {
+      expect(monday.plusDays(-4).nameFrom(monday), 'يوم الخميس');
+    });
+
+    test('names a day older than a week by its date', () {
+      expect(monday.plusDays(-7).nameFrom(monday), 'يوم 2026-11-30');
+    });
+  });
 }

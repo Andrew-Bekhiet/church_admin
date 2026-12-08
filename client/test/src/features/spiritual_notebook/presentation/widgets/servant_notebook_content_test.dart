@@ -79,6 +79,7 @@ void main() {
     WidgetTester tester, {
     DayView? dayView,
     int queuedMarksCount = 0,
+    CairoDay shownOn = today,
     ValueChanged<SacramentKind>? onRecordSacrament,
   }) async {
     final marks = <(String, int)>[];
@@ -95,7 +96,7 @@ void main() {
           dayView: dayView ?? dayOf(),
           weekDays: weekDays,
           medals: medals,
-          today: today,
+          today: shownOn,
           queuedMarksCount: queuedMarksCount,
         ),
         tree: tree,
@@ -150,6 +151,23 @@ void main() {
             .widget<Text>(find.byKey(ServantWaterTodayKeys.dropSublabelFor(1)))
             .data,
         '١ من ٢',
+      );
+    });
+
+    testWidgets('a day before today names its water and its tree line by it', (
+      tester,
+    ) async {
+      final nextDay = today.plusDays(1);
+      await pumpContent(tester, shownOn: nextDay);
+
+      final dayName = today.nameFrom(nextDay);
+      expect(
+        tester.widget<Text>(find.byKey(ServantWaterTodayKeys.title)).data,
+        'مية $dayName',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(ServantNotebookHeaderKeys.status)).data,
+        contains(dayName),
       );
     });
 

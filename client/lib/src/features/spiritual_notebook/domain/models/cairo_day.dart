@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:timezone/data/latest_10y.dart' as tz_data;
@@ -42,10 +43,12 @@ class CairoDay extends Equatable {
       '${day.toString().padLeft(2, '0')}';
 
   /// The Core's rule weekday: 0 is Sunday, 6 is Saturday.
-  int get weekday => DateTime.utc(year, month, day).weekday % _daysPerWeek;
+  int get weekday => _utc.weekday % _daysPerWeek;
 
   @override
   List<Object?> get props => [year, month, day];
+
+  DateTime get _utc => DateTime.utc(year, month, day);
 
   const CairoDay({required this.year, required this.month, required this.day});
 
@@ -65,4 +68,16 @@ class CairoDay extends Equatable {
 
     return CairoDay(year: shifted.year, month: shifted.month, day: shifted.day);
   }
+
+  /// What the notebook calls this day seen from [today]: «النهارده»,
+  /// «امبارح», the weekday («يوم الخميس») within the past week, else the
+  /// date.
+  String nameFrom(CairoDay today) =>
+      switch (today._utc.difference(_utc).inDays) {
+        0 => 'النهارده',
+        1 => 'امبارح',
+        final daysAgo when daysAgo > 1 && daysAgo < _daysPerWeek =>
+          'يوم ${NotebookItemCatalog.weekdayLabel(weekday)}',
+        _ => 'يوم $wire',
+      };
 }
