@@ -189,6 +189,17 @@ void main() {
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
+      'a library that answered it is off for him stays hidden across a reload',
+      build: () => bootstrapCubit,
+      act: (cubit) async {
+        await cubit.load();
+        cubit.hideLibrary();
+        await cubit.load(force: true);
+      },
+      verify: (cubit) => expect(cubit.state.isLibraryReportedOff, isTrue),
+    );
+
+    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
       'the classes he reviews are those he may view, without the servants '
       'cohort',
       build: () => bootstrapCubit,

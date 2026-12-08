@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
+import '../../support/home_core_fixture.dart';
 import '../../support/home_screen_harness.dart';
 
 void main() {
@@ -85,5 +86,47 @@ void main() {
     );
 
     await harness.unmount(tester);
+  });
+
+  group('«المكتبة» entry', () {
+    const libraryProfile = CoreProfile(
+      id: 'profile-1',
+      displayName: 'مينا',
+      role: CoreProfileRole.self,
+      features: {CoreFeature.notebook, CoreFeature.library},
+      pinProtected: false,
+    );
+
+    setUp(() {
+      harness
+        ..reduceMotion = true
+        ..core.profile = libraryProfile;
+    });
+
+    testWidgets('is shown to a servant whose profile has the library', (
+      tester,
+    ) async {
+      harness.signInAs(HomeCoreFixture.servant);
+      await harness.pump(tester);
+
+      await harness.openDrawer(tester);
+
+      expect(find.byKey(ServantLibraryDrawerEntryKeys.self), findsOneWidget);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('is hidden from a user who is no servant, whatever his '
+        'profile', (tester) async {
+      harness.signInAs(const User(uid: 'uid-reader', name: 'قارئ'));
+      await harness.pump(tester);
+      await SpiritualNotebookBootstrapCubit.I.load();
+
+      await harness.openDrawer(tester);
+
+      expect(find.byKey(ServantLibraryDrawerEntryKeys.self), findsNothing);
+
+      await harness.unmount(tester);
+    });
   });
 }

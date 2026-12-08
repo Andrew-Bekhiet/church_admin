@@ -36,12 +36,6 @@ class ServantLibraryLoadedView extends StatelessWidget {
         ),
         children: [
           Text(
-            'المكتبة',
-            style: textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          Text(
             'اقرا، وشارك الكتب مع فصلك',
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
@@ -53,19 +47,19 @@ class ServantLibraryLoadedView extends StatelessWidget {
             children: [
               Expanded(
                 child: ServantStatCard(
-                  value: '${state.books.length}',
+                  value: state.books.length.inArabicDigits,
                   label: 'كتاب',
                 ),
               ),
               Expanded(
                 child: ServantStatCard(
-                  value: '${state.totalFinished}',
+                  value: state.totalFinished.inArabicDigits,
                   label: 'خلّصوا كتاب',
                 ),
               ),
               Expanded(
                 child: ServantStatCard(
-                  value: '${state.totalOpened}',
+                  value: state.totalOpened.inArabicDigits,
                   label: 'فتحوا كتب',
                 ),
               ),
