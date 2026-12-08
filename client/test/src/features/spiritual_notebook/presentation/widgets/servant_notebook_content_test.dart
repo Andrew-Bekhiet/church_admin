@@ -7,6 +7,7 @@ import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
   const selectedDay = '2026-12-01';
+  const today = CairoDay(year: 2026, month: 12, day: 1);
   const weekDays = [
     DayRangeItem(day: '2026-11-29', complete: true, marked: true),
     DayRangeItem(day: '2026-11-30', complete: false, marked: true),
@@ -94,6 +95,7 @@ void main() {
           dayView: dayView ?? dayOf(),
           weekDays: weekDays,
           medals: medals,
+          today: today,
           queuedMarksCount: queuedMarksCount,
         ),
         tree: tree,

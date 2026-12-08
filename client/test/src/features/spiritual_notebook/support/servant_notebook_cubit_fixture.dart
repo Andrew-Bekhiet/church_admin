@@ -13,6 +13,9 @@ import '../../../fakes/fake_feature_flags_repo.dart';
 /// mark: «صلاة باكر», a drop of the day's water.
 class ServantNotebookCubitFixture {
   static const String day = '2026-12-01';
+
+  /// [day], the Cairo day of [fixedNow].
+  static const CairoDay today = CairoDay(year: 2026, month: 12, day: 1);
   static const CoreProfile profile = CoreProfile(
     id: 'profile-1',
     displayName: 'مينا',

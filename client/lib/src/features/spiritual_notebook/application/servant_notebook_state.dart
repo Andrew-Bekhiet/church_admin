@@ -39,6 +39,9 @@ class ServantNotebookLoaded extends ServantNotebookState {
   final List<DayRangeItem> weekDays;
   final MedalCollection medals;
 
+  /// The Cairo day the week strip ends on, when this loaded.
+  final CairoDay today;
+
   /// Marks kept offline, waiting for the network.
   final int queuedMarksCount;
 
@@ -52,6 +55,7 @@ class ServantNotebookLoaded extends ServantNotebookState {
     dayView,
     weekDays,
     medals,
+    today,
     queuedMarksCount,
     watering,
   ];
@@ -60,6 +64,7 @@ class ServantNotebookLoaded extends ServantNotebookState {
     required this.dayView,
     required this.weekDays,
     required this.medals,
+    required this.today,
     required super.selectedDay,
     this.queuedMarksCount = 0,
     this.watering,
@@ -71,19 +76,23 @@ class ServantNotebookLoaded extends ServantNotebookState {
         dayView: loaded.dayView,
         weekDays: loaded.weekDays,
         medals: loaded.medals,
+        today: loaded.today,
         queuedMarksCount: loaded.queuedMarksCount,
         watering: loaded.watering,
       );
 
   ServantNotebookLoaded copyWith({
     DayView? dayView,
+    List<DayRangeItem>? weekDays,
+    MedalCollection? medals,
     int? queuedMarksCount,
     TreeWatering? watering,
   }) => ServantNotebookLoaded(
     selectedDay: selectedDay,
     dayView: dayView ?? this.dayView,
-    weekDays: weekDays,
-    medals: medals,
+    weekDays: weekDays ?? this.weekDays,
+    medals: medals ?? this.medals,
+    today: today,
     queuedMarksCount: queuedMarksCount ?? this.queuedMarksCount,
     watering: watering ?? this.watering,
   );
@@ -99,6 +108,7 @@ final class ServantNotebookReloading extends ServantNotebookLoaded {
          dayView: loaded.dayView,
          weekDays: loaded.weekDays,
          medals: loaded.medals,
+         today: loaded.today,
          queuedMarksCount: loaded.queuedMarksCount,
          watering: loaded.watering,
        );
