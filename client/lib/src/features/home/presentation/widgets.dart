@@ -14,6 +14,8 @@ export 'widgets/home_list_page.dart';
 export 'widgets/home_mode_card.dart';
 export 'widgets/home_mode_cards.dart';
 export 'widgets/home_mode_chip.dart';
+export 'widgets/home_my_class_card.dart';
+export 'widgets/home_notebook_today_card.dart';
 export 'widgets/home_search_bar.dart';
 export 'widgets/home_search_results_view.dart';
 export 'widgets/home_section_header.dart';

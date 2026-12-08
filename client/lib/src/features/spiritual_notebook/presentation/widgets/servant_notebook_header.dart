@@ -176,7 +176,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                                 color: notebookColors.warning,
                               ),
                               Text(
-                                _streakText(progress.streak),
+                                progress.streak.streakInWords,
                                 key: ServantNotebookHeaderKeys.streak,
                                 style: textTheme.labelLarge,
                               ),
@@ -240,14 +240,6 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
       ),
     );
   }
-
-  /// «٣ أيام ورا بعض»: the streak with Arabic's count words.
-  String _streakText(int days) => switch (days) {
-    1 => 'أول يوم',
-    2 => 'يومين ورا بعض',
-    <= 10 => '${days.inArabicDigits} أيام ورا بعض',
-    _ => '${days.inArabicDigits} يوم ورا بعض',
-  };
 
   @override
   void dispose() {

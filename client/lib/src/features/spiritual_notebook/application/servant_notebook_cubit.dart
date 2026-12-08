@@ -12,9 +12,10 @@ typedef _ItemOfDay = ({String day, String item});
 ///
 /// It loads for the profile [SpiritualNotebookBootstrapCubit] holds, and
 /// again whenever that profile changes. Marks kept offline go out when it
-/// loads and when the network comes back. A mark the Core takes that fills
-/// a drop of the day's water brings a new [TreeWatering]; its answer also
-/// updates the day in the week strip.
+/// loads and when the network comes back, which also loads again a day that
+/// failed to load. A mark the Core takes that fills a drop of the day's
+/// water brings a new [TreeWatering]; its answer also updates the day in the
+/// week strip.
 class ServantNotebookCubit extends Cubit<ServantNotebookState>
     with CoreWriteRunner<ServantNotebookState> {
   static const int _weekStripDays = 7;
@@ -77,7 +78,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
             .distinct()
             .skip(1)
             .where((isConnected) => isConnected)
-            .listen((_) => unawaited(_sendQueuedMarksAndShowCount()));
+            .listen((_) => unawaited(_catchUpAfterReconnect()));
   }
 
   Future<void> refresh() => sendQueuedMarksThenLoadDay(state.selectedDay);
@@ -331,6 +332,15 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       null => loaded,
     });
   }
+
+  /// Once the network is back, a day that failed to load loads again, after
+  /// the marks kept offline; any other state only sends those marks.
+  Future<void> _catchUpAfterReconnect() => switch (state) {
+    ServantNotebookLoadFailed(:final selectedDay) => sendQueuedMarksThenLoadDay(
+      selectedDay,
+    ),
+    _ => _sendQueuedMarksAndShowCount(),
+  };
 
   Future<void> _sendQueuedMarksAndShowCount() async {
     final refusedCount = await _sendQueuedMarks();
