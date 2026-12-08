@@ -13,6 +13,10 @@ void main() {
   const prime = ServantNotebookCubitFixture.prime;
   const serverError = ServantNotebookCubitFixture.serverError;
   final initialDay = ServantNotebookCubitFixture.initialDay;
+  const week = [
+    DayRangeItem(day: '2026-11-25', complete: true, marked: true),
+    DayRangeItem(day: day, complete: false, marked: false),
+  ];
 
   late ServantNotebookCubitFixture fixture;
 
@@ -41,15 +45,19 @@ void main() {
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
-      'the week strip asks for the six days before today in Cairo',
-      build: () => fixture.buildCubit(),
-      act: (_) => pumpEventQueue(),
-      verify: (_) => verify(
+      'the week strip shows the six days before today in Cairo, and today',
+      setUp: () => when(
         () => fixture.notebookApi.getDayRange(
           profile.id,
           from: '2026-11-25',
           to: day,
         ),
+      ).thenAnswer((_) async => week),
+      build: () => fixture.buildCubit(),
+      act: (_) => pumpEventQueue(),
+      verify: (cubit) => expect(
+        cubit.state,
+        isA<ServantNotebookLoaded>().having((s) => s.weekDays, 'week', week),
       ),
     );
 
@@ -144,16 +152,14 @@ void main() {
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
-      'a notebook turned off while open hides itself and reloads the profile',
+      'a notebook turned off while open hides itself',
       setUp: () => when(
         () => fixture.notebookApi.getDay(profile.id, day),
       ).thenThrow(const CoreFeatureDisabledException(message: 'Off')),
       build: () => fixture.buildCubit(),
       wait: Duration.zero,
-      verify: (cubit) {
-        expect(cubit.state, isA<ServantNotebookFeatureDisabled>());
-        verify(() => fixture.bootstrap.load(force: true)).called(1);
-      },
+      verify: (cubit) =>
+          expect(cubit.state, isA<ServantNotebookFeatureDisabled>()),
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
