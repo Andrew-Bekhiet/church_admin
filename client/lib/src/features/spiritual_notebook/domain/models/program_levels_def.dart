@@ -33,6 +33,6 @@ class ProgramLevelsDef with _$ProgramLevelsDef {
     final index = level - 1;
     if (index >= 0 && index < names.length) return names[index];
 
-    return 'المستوى $level';
+    return 'المستوى ${level.inArabicDigits}';
   }
 }

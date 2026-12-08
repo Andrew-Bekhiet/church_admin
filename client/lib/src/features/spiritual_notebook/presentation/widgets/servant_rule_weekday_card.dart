@@ -44,7 +44,9 @@ class ServantRuleWeekdayCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    item.isCheck ? 'علامة' : 'الهدف: ${item.target}',
+                    item.isCheck
+                        ? 'علامة'
+                        : 'الهدف: ${item.target.inArabicDigits}',
                     style: textTheme.labelMedium?.copyWith(color: mutedColor),
                   ),
                 ],

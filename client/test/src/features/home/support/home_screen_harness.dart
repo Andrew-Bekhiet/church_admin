@@ -64,6 +64,9 @@ class HomeScreenHarness {
 
   /// What it knows once asked to load; nothing new without it.
   SpiritualNotebookBootstrapState? notebookBootstrapOnLoad;
+
+  /// How many marks kept offline the Core would not take at sign-out.
+  int lostNotebookMarks = 0;
   bool isLocked = false;
   late KaiselRouterConfig<AppRoute> router;
 
@@ -140,6 +143,7 @@ class HomeScreenHarness {
       () => tester.pumpWidget(
         MaterialApp.router(
           routerConfig: router,
+          scaffoldMessengerKey: scaffoldMessengerKey,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: const [Locale('ar', 'EG')],
           theme: ThemingService.getDefault(
@@ -264,11 +268,15 @@ class HomeScreenHarness {
       ),
     );
     when(coreSession.ensureSession).thenAnswer((_) async {});
+    when(
+      coreSession.sendQueuedMarksBeforeSignOut,
+    ).thenAnswer((_) async => lostNotebookMarks);
 
     final authRepository = _MockAuthRepository();
     when(
       () => authRepository.userChanges,
     ).thenAnswer((_) => const Stream.empty());
+    when(authRepository.signOut).thenAnswer((_) async {});
 
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),

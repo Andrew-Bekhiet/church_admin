@@ -28,7 +28,7 @@ class ServantOfflineQueueBanner extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsetsDirectional.all(10),
                     child: Text(
-                      'فيه $queuedMarksCount علامة محفوظة وهتتبعت أول ما النت يرجع',
+                      'فيه ${queuedMarksCount.inArabicDigits} علامة محفوظة وهتتبعت أول ما النت يرجع',
                       style: TextTheme.of(context).bodySmall?.copyWith(
                         color: notebookColors.onWarningContainer,
                       ),

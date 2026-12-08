@@ -86,7 +86,7 @@ class ServantSacramentButtons extends StatelessWidget {
                   ),
                   if (entry.lastDate case final date? when date.isNotEmpty)
                     Text(
-                      'آخر مرة: $date',
+                      'آخر مرة: ${date.withArabicDigits}',
                       key: entry.lastDateKey,
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,

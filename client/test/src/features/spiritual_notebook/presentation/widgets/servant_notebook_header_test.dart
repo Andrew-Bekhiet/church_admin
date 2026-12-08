@@ -128,7 +128,7 @@ void main() {
 
       expect(
         textOf(tester, ServantNotebookHeaderKeys.level),
-        '$levelName · ج١',
+        '$levelName، ج١',
       );
     });
 

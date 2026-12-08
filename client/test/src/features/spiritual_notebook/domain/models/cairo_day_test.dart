@@ -59,8 +59,11 @@ void main() {
       expect(monday.plusDays(-4).nameFrom(monday), 'يوم الخميس');
     });
 
-    test('names a day older than a week by its date', () {
-      expect(monday.plusDays(-7).nameFrom(monday), 'يوم 2026-11-30');
+    test('names a day older than a week by its date, left to right', () {
+      expect(
+        monday.plusDays(-7).nameFrom(monday),
+        'يوم ${'2026-11-30'.leftToRightDate}',
+      );
     });
   });
 }

@@ -16,7 +16,8 @@ class ServantMedalsSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: '$earnedCount من $totalCount وسام مكتسب',
+      label:
+          '${earnedCount.inArabicDigits} من ${totalCount.inArabicDigits} وسام مكتسب',
       child: Card.outlined(
         child: Padding(
           padding: const EdgeInsetsDirectional.all(16),
@@ -25,7 +26,7 @@ class ServantMedalsSummaryCard extends StatelessWidget {
             spacing: 8,
             children: [
               Text(
-                '$earnedCount من $totalCount وسام',
+                '${earnedCount.inArabicDigits} من ${totalCount.inArabicDigits} وسام',
                 style: TextTheme.of(
                   context,
                 ).titleLarge?.copyWith(fontWeight: FontWeight.w700),

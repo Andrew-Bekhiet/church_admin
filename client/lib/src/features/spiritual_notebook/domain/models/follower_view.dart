@@ -24,7 +24,8 @@ class FollowerView extends Equatable {
 
   /// When he last looked, as a Cairo day.
   String get lastViewedLabel => switch (lastViewedAt) {
-    final viewedAt? => 'آخر مرة بص: ${CairoDay.of(viewedAt).wire}',
+    final viewedAt? =>
+      'آخر مرة بص: ${CairoDay.of(viewedAt).wire.leftToRightDate}',
     null => 'لسه مبصّش على نوتتك',
   };
 

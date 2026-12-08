@@ -103,7 +103,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
   /// Who set [rule], and from which day.
   String _setByLine(RuleView rule) => [
     _setByLabel(rule),
-    if (rule.effectiveDate case final date?) 'من يوم: $date',
+    if (rule.effectiveDate case final date?) 'من يوم: ${date.leftToRightDate}',
   ].join(' · ');
 
   /// Who set [rule]. The own-profile route names no one (`set_by` holds a

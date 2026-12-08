@@ -78,6 +78,6 @@ class CairoDay extends Equatable {
         1 => 'امبارح',
         final daysAgo when daysAgo > 1 && daysAgo < _daysPerWeek =>
           'يوم ${NotebookItemCatalog.weekdayLabel(weekday)}',
-        _ => 'يوم $wire',
+        _ => 'يوم ${wire.leftToRightDate}',
       };
 }
