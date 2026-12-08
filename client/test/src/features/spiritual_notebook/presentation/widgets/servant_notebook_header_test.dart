@@ -34,6 +34,7 @@ void main() {
     ProgressSnapshot? progress,
     int waterCount = 3,
     int waterDone = 1,
+    String dayName = 'النهارده',
     ValueChanged<ProgressSnapshot>? onOpenProgress,
   }) => SpiritualNotebookTestApp.pump(
     tester,
@@ -41,6 +42,7 @@ void main() {
       tree: tree,
       progress: progress ?? progressOf(),
       levelName: levelName,
+      dayName: dayName,
       waterCount: waterCount,
       waterDone: waterDone,
       onOpenProgress: onOpenProgress,
@@ -69,6 +71,17 @@ void main() {
       expect(
         textOf(tester, ServantNotebookHeaderKeys.status),
         'شجرتك شربت النهارده',
+      );
+    });
+
+    testWidgets('another day tells what is left of its own water', (
+      tester,
+    ) async {
+      await pumpHeader(tester, dayName: 'امبارح');
+
+      expect(
+        textOf(tester, ServantNotebookHeaderKeys.status),
+        'فاضل ٢ من مية امبارح',
       );
     });
 

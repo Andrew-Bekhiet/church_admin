@@ -8,12 +8,16 @@ class ServantNotebookDaySection extends StatelessWidget {
   static const int _countersPerRow = 2;
 
   final DayView dayView;
+
+  /// What the notebook calls [dayView]'s day: «النهارده», «امبارح» …
+  final String dayName;
   final void Function(String itemKey, int value) onMarkItem;
   final VoidCallback onRecordCommunion;
   final VoidCallback onRecordConfession;
 
   const ServantNotebookDaySection({
     required this.dayView,
+    required this.dayName,
     required this.onMarkItem,
     required this.onRecordCommunion,
     required this.onRecordConfession,
@@ -38,6 +42,7 @@ class ServantNotebookDaySection extends StatelessWidget {
         if (water.isNotEmpty)
           ServantWaterToday(
             key: ServantNotebookDaySectionKeys.water,
+            title: 'مية $dayName',
             drops: [
               for (final item in water)
                 ServantWaterDrop(
