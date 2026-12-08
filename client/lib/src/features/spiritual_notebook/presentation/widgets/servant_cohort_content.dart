@@ -58,11 +58,11 @@ class ServantCohortContent extends StatelessWidget {
               children: [
                 Expanded(
                   child: ServantStatCard(
-                    key: ServantCohortContentKeys.statMarkedToday,
+                    key: ServantCohortContentKeys.statCompletedToday,
                     value:
-                        '${(summary?.markedTodayCount ?? 0).inArabicDigits} '
+                        '${(summary?.completedTodayCount ?? 0).inArabicDigits} '
                         'من ${(summary?.linkedCount ?? 0).inArabicDigits}',
-                    label: 'علّموا النهارده',
+                    label: 'كمّلوا النهارده',
                   ),
                 ),
                 Expanded(
@@ -200,8 +200,8 @@ class ServantCohortContent extends StatelessWidget {
 }
 
 abstract final class ServantCohortContentKeys extends WidgetKeys {
-  static const Key statMarkedToday = ValueKey(
-    (ServantCohortContentKeys, #statMarkedToday),
+  static const Key statCompletedToday = ValueKey(
+    (ServantCohortContentKeys, #statCompletedToday),
   );
   static const Key statNeedsFollowUp = ValueKey(
     (ServantCohortContentKeys, #statNeedsFollowUp),

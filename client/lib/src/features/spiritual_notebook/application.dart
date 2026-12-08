@@ -5,6 +5,8 @@ export 'application/core_write_runner.dart';
 export 'application/optimistic_day.dart';
 export 'application/servant_account_cubit.dart';
 export 'application/servant_account_state.dart';
+export 'application/servant_class_figures_cubit.dart';
+export 'application/servant_class_figures_state.dart';
 export 'application/servant_cohort_cubit.dart';
 export 'application/servant_cohort_state.dart';
 export 'application/servant_leaderboard_cubit.dart';
