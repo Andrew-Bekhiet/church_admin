@@ -20,7 +20,7 @@ class ServantLockedMedalTile extends StatelessWidget {
       container: true,
       label: switch (progress) {
         final progress? =>
-          'وسام قادم: ${definition.name}، ${progress.value} من ${progress.goal}',
+          'وسام قادم: ${definition.name}، ${progress.value.inArabicDigits} من ${progress.goal.inArabicDigits}',
         null => 'وسام قادم: ${definition.name}، $grade',
       },
       child: ListTile(
@@ -39,7 +39,9 @@ class ServantLockedMedalTile extends StatelessWidget {
           children: [
             Text(definition.description),
             if (progress != null) ...[
-              Text('لحد دلوقتي ${progress.value} من ${progress.goal}'),
+              Text(
+                'لحد دلوقتي ${progress.value.inArabicDigits} من ${progress.goal.inArabicDigits}',
+              ),
               ServantCardProgressBar(value: progress.ratio),
             ] else
               Text(grade),

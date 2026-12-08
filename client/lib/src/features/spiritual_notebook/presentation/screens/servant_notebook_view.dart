@@ -77,7 +77,7 @@ class ServantNotebookView extends StatelessWidget {
             tree: treeMapping.inputOf(loaded.dayView.progress.tree),
             levelName:
                 program?.levels.nameForLevel(loaded.dayView.progress.level) ??
-                'المستوى ${loaded.dayView.progress.level}',
+                'المستوى ${loaded.dayView.progress.level.inArabicDigits}',
             onRefresh: cubit.refresh,
             onDaySelected: (day) =>
                 unawaited(cubit.sendQueuedMarksThenLoadDay(day)),

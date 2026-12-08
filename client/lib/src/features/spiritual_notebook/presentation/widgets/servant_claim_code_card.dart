@@ -65,7 +65,7 @@ class ServantClaimCodeCard extends StatelessWidget {
                         ),
                         subtitle: switch (code.expiresAt) {
                           final expiresAt? => Text(
-                            'صالح لحد الساعة ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(expiresAt.toLocal()))}',
+                            'صالح لحد الساعة ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(expiresAt.toLocal())).withArabicDigits}',
                             key: ServantAccountScreenKeys.claimCodeExpiry,
                           ),
                           null => null,

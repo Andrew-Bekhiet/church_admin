@@ -221,7 +221,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                               ),
                             ),
                             Text(
-                              '${widget.levelName} · ج${progress.part.inArabicDigits}',
+                              '${widget.levelName}، ج${progress.part.inArabicDigits}',
                               key: ServantNotebookHeaderKeys.level,
                               style: textTheme.labelLarge?.copyWith(
                                 color: colorScheme.onSurfaceVariant,

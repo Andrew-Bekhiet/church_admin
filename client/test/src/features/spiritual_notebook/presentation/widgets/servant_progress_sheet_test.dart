@@ -107,7 +107,7 @@ void main() {
       final diesOn = tester.widget<Text>(
         find.byKey(ServantTreeStatusCardKeys.diesOn),
       );
-      expect(diesOn.data, contains('2026-12-04'));
+      expect(diesOn.data, contains('2026-12-04'.leftToRightDate));
     });
 
     testWidgets('the level bar fills by complete days out of those needed', (
@@ -194,7 +194,7 @@ void main() {
       final next = tester.widget<Text>(
         find.byKey(ServantProgressSheetKeys.nextMilestone),
       );
-      expect(next.data, contains('35'));
+      expect(next.data, contains(35.inArabicDigits));
       expect(find.byKey(ServantProgressSheetKeys.countedItems), findsOneWidget);
     });
   });

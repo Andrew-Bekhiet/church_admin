@@ -73,14 +73,14 @@ class ServantProgressSheet extends StatelessWidget {
               Expanded(
                 child: ServantStatCard(
                   key: ServantProgressSheetKeys.streakStat,
-                  value: '${progress.streak}',
+                  value: progress.streak.inArabicDigits,
                   label: 'سلسلة الأيام',
                 ),
               ),
               Expanded(
                 child: ServantStatCard(
                   key: ServantProgressSheetKeys.longestStreakStat,
-                  value: '${progress.longestStreak}',
+                  value: progress.longestStreak.inArabicDigits,
                   label: 'أطول سلسلة',
                 ),
               ),
@@ -88,7 +88,7 @@ class ServantProgressSheet extends StatelessWidget {
           ),
           if (nextMilestone != null)
             Text(
-              'الهدف الجاي: سلسلة $nextMilestone يوم',
+              'الهدف الجاي: سلسلة ${nextMilestone.inArabicDigits} يوم',
               key: ServantProgressSheetKeys.nextMilestone,
               style: textTheme.bodyMedium,
             ),
@@ -109,21 +109,21 @@ class ServantProgressSheet extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Text(
-                    '${levelName ?? 'المستوى ${progress.level}'} · الجزء ${progress.part}',
+                    '${levelName ?? 'المستوى ${progress.level.inArabicDigits}'}، الجزء ${progress.part.inArabicDigits}',
                     key: ServantProgressSheetKeys.levelTitle,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
-                    '${progress.completeDays} من ${progress.daysNeeded} يوم مكتمل',
+                    '${progress.completeDays.inArabicDigits} من ${progress.daysNeeded.inArabicDigits} يوم مكتمل',
                     style: textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                   Semantics(
                     label:
-                        'تقدم المستوى: ${progress.completeDays} من ${progress.daysNeeded} يوم مكتمل',
+                        'تقدم المستوى: ${progress.completeDays.inArabicDigits} من ${progress.daysNeeded.inArabicDigits} يوم مكتمل',
                     child: ServantCardProgressBar(
                       key: ServantProgressSheetKeys.levelProgressBar,
                       value: progressRatio,

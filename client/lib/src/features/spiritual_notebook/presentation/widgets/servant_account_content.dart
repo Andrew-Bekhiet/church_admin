@@ -53,7 +53,7 @@ class ServantAccountContent extends StatelessWidget {
             Text('مين بيتابعني', style: sectionTitleStyle),
             ServantFollowersCard(followers: state.followers),
             Text(
-              'الإشعارات (${state.inbox.unreadCount} غير مقروء)',
+              'الإشعارات (${state.inbox.unreadCount.inArabicDigits} غير مقروء)',
               style: sectionTitleStyle,
             ),
             ServantInboxCard(

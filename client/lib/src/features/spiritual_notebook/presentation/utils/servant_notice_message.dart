@@ -6,9 +6,9 @@ extension ServantNoticeMessage on ServantNotice {
     QueuedMarksRefused(count: 1) =>
       'علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.',
     QueuedMarksRefused(:final count) =>
-      '$count علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.',
+      '${count.inArabicDigits} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.',
     StreakMilestoneReached(:final days) =>
-      'مبروك! وصلت لسلسلة $days يوم متواصل',
+      'مبروك! وصلت لسلسلة ${days.inArabicDigits} يوم متواصل',
     SacramentRecorded(:final kind) => kind.recordedMessage,
   };
 }
