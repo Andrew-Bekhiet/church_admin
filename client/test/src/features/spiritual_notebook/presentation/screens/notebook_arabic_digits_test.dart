@@ -166,7 +166,7 @@ void main() {
         ),
       );
       await tester.scrollUntilVisible(
-        find.byKey(ServantAccountScreenKeys.itemReminderFor('prayer_prime')),
+        find.byKey(ServantItemRemindersCardKeys.reminderFor('prayer_prime')),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -192,7 +192,7 @@ void main() {
           for (final day in days)
             tester
                 .widget<Text>(
-                  find.byKey(ServantWeekStripKeys.dayNumberFor(day.day)),
+                  find.byKey(ServantWeekStripDayKeys.numberFor(day.day)),
                 )
                 .data,
         ],

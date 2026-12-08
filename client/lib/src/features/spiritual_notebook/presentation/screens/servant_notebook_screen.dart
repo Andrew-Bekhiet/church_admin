@@ -101,12 +101,6 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
 }
 
 abstract final class ServantNotebookScreenKeys extends WidgetKeys {
-  static const Key offlineQueueBanner = ValueKey(
-    (ServantNotebookScreenKeys, #offlineQueueBanner),
-  );
-  static const Key weekStrip = ValueKey(
-    (ServantNotebookScreenKeys, #weekStrip),
-  );
   static const Key loading = ValueKey((ServantNotebookScreenKeys, #loading));
   static const Key loadFailed = ValueKey(
     (ServantNotebookScreenKeys, #loadFailed),

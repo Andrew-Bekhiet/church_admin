@@ -27,7 +27,7 @@ class ServantInboxCard extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     if (items.isEmpty) {
       return Card.outlined(
-        key: ServantAccountScreenKeys.inboxSection,
+        key: ServantInboxCardKeys.self,
         child: Padding(
           padding: const EdgeInsetsDirectional.all(14),
           child: Text(
@@ -41,13 +41,13 @@ class ServantInboxCard extends StatelessWidget {
     }
 
     return Card.outlined(
-      key: ServantAccountScreenKeys.inboxSection,
+      key: ServantInboxCardKeys.self,
       child: Column(
         children: [
           for (final (i, item) in items.indexed) ...[
             if (i > 0) const Divider(height: 1),
             ListTile(
-              key: ServantAccountScreenKeys.inboxItemFor(item.id),
+              key: ServantInboxCardKeys.itemFor(item.id),
               leading: Icon(
                 item.isRead
                     ? Symbols.notifications
@@ -64,7 +64,7 @@ class ServantInboxCard extends StatelessWidget {
           if (hasMore) ...[
             const Divider(height: 1),
             TextButton(
-              key: ServantAccountScreenKeys.loadMoreInboxButton,
+              key: ServantInboxCardKeys.loadMoreButton,
               onPressed: isLoadingMore ? null : onLoadMore,
               child: const Text('عرض المزيد'),
             ),
@@ -73,4 +73,14 @@ class ServantInboxCard extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantInboxCardKeys extends WidgetKeys {
+  static const Key self = ValueKey((ServantInboxCardKeys, #self));
+  static const Key loadMoreButton = ValueKey(
+    (ServantInboxCardKeys, #loadMoreButton),
+  );
+
+  static Key itemFor(String id) =>
+      ValueKey((ServantInboxCardKeys, #itemFor, id));
 }

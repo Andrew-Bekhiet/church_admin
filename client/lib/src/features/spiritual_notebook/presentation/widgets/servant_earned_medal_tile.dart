@@ -26,7 +26,7 @@ class ServantEarnedMedalTile extends StatelessWidget {
         ),
         title: Text(
           definition.name,
-          key: ServantMemberMedalsScreenKeys.nameFor(medal.key),
+          key: ServantEarnedMedalTileKeys.nameFor(medal.key),
         ),
         subtitle: Text(
           '${definition.description}\n$grade، ${medal.awardedOn.withArabicDigits}',
@@ -34,4 +34,9 @@ class ServantEarnedMedalTile extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantEarnedMedalTileKeys extends WidgetKeys {
+  static Key nameFor(String medalKey) =>
+      ValueKey((ServantEarnedMedalTileKeys, #nameFor, medalKey));
 }

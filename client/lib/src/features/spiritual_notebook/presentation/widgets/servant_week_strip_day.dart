@@ -86,7 +86,7 @@ class ServantWeekStripDay extends StatelessWidget {
                       final cairoDay? => cairoDay.day.inArabicDigits,
                       null => day.day.withArabicDigits,
                     },
-                    key: ServantWeekStripKeys.dayNumberFor(day.day),
+                    key: ServantWeekStripDayKeys.numberFor(day.day),
                     style: TextTheme.of(context).labelSmall,
                   ),
                 ],
@@ -97,4 +97,9 @@ class ServantWeekStripDay extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantWeekStripDayKeys extends WidgetKeys {
+  static Key numberFor(String day) =>
+      ValueKey((ServantWeekStripDayKeys, #numberFor, day));
 }

@@ -86,16 +86,16 @@ void main() {
         );
 
         expect(
-          find.byKey(ServantAccountScreenKeys.prefsSection),
+          find.byKey(ServantPrefsCardKeys.self),
           findsNothing,
         );
         expect(
-          find.byKey(ServantAccountScreenKeys.itemRemindersSection),
+          find.byKey(ServantItemRemindersCardKeys.self),
           findsNothing,
         );
 
         await tester.tap(
-          find.byKey(ServantAccountScreenKeys.generateClaimCodeButton),
+          find.byKey(ServantClaimCodeCardKeys.generateButton),
         );
         expect(generateCalled, isTrue);
       },
@@ -112,7 +112,7 @@ void main() {
       );
 
       await tester.tap(
-        find.byKey(ServantAccountScreenKeys.generateClaimCodeButton),
+        find.byKey(ServantClaimCodeCardKeys.generateButton),
         warnIfMissed: false,
       );
       expect(generateCalled, isFalse);
@@ -135,19 +135,19 @@ void main() {
           onGenerateClaimCode: () => generateCalled = true,
         );
 
-        final display = find.byKey(ServantAccountScreenKeys.claimCodeDisplay);
+        final display = find.byKey(ServantClaimCodeCardKeys.code);
         expect(tester.getSemantics(display), isSemantics(isLiveRegion: true));
         expect(
-          find.byKey(ServantAccountScreenKeys.copyClaimCodeButton),
+          find.byKey(ServantClaimCodeCardKeys.copyButton),
           findsOneWidget,
         );
         expect(
-          find.byKey(ServantAccountScreenKeys.claimCodeExpiry),
+          find.byKey(ServantClaimCodeCardKeys.expiry),
           findsOneWidget,
         );
 
         await tester.tap(
-          find.byKey(ServantAccountScreenKeys.newClaimCodeButton),
+          find.byKey(ServantClaimCodeCardKeys.newCodeButton),
         );
         expect(generateCalled, isTrue);
 
@@ -172,7 +172,7 @@ void main() {
 
         final subtitle = tester
             .widget<Text>(
-              find.byKey(ServantAccountScreenKeys.followerDetailsFor(0)),
+              find.byKey(ServantFollowersCardKeys.followerDetailsFor(0)),
             )
             .data;
         expect(subtitle, contains(follower.roleLabel));
@@ -201,9 +201,9 @@ void main() {
       );
 
       await tester.tap(
-        find.byKey(ServantAccountScreenKeys.inboxItemFor(inboxItem.id)),
+        find.byKey(ServantInboxCardKeys.itemFor(inboxItem.id)),
       );
-      final loadMore = find.byKey(ServantAccountScreenKeys.loadMoreInboxButton);
+      final loadMore = find.byKey(ServantInboxCardKeys.loadMoreButton);
       await scrollTo(tester, loadMore);
       await tester.tap(loadMore);
 
@@ -228,7 +228,7 @@ void main() {
         onLoadMoreInbox: () => loadMoreCalled = true,
       );
 
-      final loadMore = find.byKey(ServantAccountScreenKeys.loadMoreInboxButton);
+      final loadMore = find.byKey(ServantInboxCardKeys.loadMoreButton);
       await scrollTo(tester, loadMore);
       await tester.tap(loadMore);
       expect(loadMoreCalled, isFalse);
@@ -252,11 +252,11 @@ void main() {
         );
 
         final tileFinder = find.byKey(
-          ServantAccountScreenKeys.prefFor(pref.kind),
+          ServantPrefsCardKeys.prefFor(pref.kind),
         );
         await scrollTo(tester, tileFinder);
         final title = tester.widget<Text>(
-          find.byKey(ServantAccountScreenKeys.prefTitleFor(pref.kind)),
+          find.byKey(ServantPrefsCardKeys.titleFor(pref.kind)),
         );
         expect(title.data, pref.label);
 
@@ -283,7 +283,7 @@ void main() {
         );
 
         final tileFinder = find.byKey(
-          ServantAccountScreenKeys.itemReminderFor(reminder.key),
+          ServantItemRemindersCardKeys.reminderFor(reminder.key),
         );
         await scrollTo(tester, tileFinder);
         await tester.tap(tileFinder);
@@ -306,8 +306,8 @@ void main() {
           );
 
           for (final tile in [
-            find.byKey(ServantAccountScreenKeys.prefFor(pref.kind)),
-            find.byKey(ServantAccountScreenKeys.itemReminderFor(reminder.key)),
+            find.byKey(ServantPrefsCardKeys.prefFor(pref.kind)),
+            find.byKey(ServantItemRemindersCardKeys.reminderFor(reminder.key)),
           ]) {
             await scrollTo(tester, tile);
             final card = NotebookContrast.surfaceUnder(tester, tile);

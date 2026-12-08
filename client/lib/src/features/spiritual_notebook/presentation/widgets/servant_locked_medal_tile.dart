@@ -31,7 +31,7 @@ class ServantLockedMedalTile extends StatelessWidget {
         ),
         title: Text(
           definition.name,
-          key: ServantMemberMedalsScreenKeys.nameFor(medal.key),
+          key: ServantLockedMedalTileKeys.nameFor(medal.key),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,4 +50,9 @@ class ServantLockedMedalTile extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantLockedMedalTileKeys extends WidgetKeys {
+  static Key nameFor(String medalKey) =>
+      ValueKey((ServantLockedMedalTileKeys, #nameFor, medalKey));
 }
