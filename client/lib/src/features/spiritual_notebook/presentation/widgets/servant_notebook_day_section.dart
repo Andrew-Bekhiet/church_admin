@@ -3,7 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The marks of one day: its water, the counted items as rings, the other
-/// items as buttons, then communion and confession.
+/// items as buttons, then communion and, on today, confession.
 class ServantNotebookDaySection extends StatelessWidget {
   static const int _countersPerRow = 2;
 
@@ -13,14 +13,16 @@ class ServantNotebookDaySection extends StatelessWidget {
   final String dayName;
   final void Function(String itemKey, int value) onMarkItem;
   final VoidCallback onRecordCommunion;
-  final VoidCallback onRecordConfession;
+
+  /// Records confession; without it «الاعتراف» is not offered.
+  final VoidCallback? onRecordConfession;
 
   const ServantNotebookDaySection({
     required this.dayView,
     required this.dayName,
     required this.onMarkItem,
     required this.onRecordCommunion,
-    required this.onRecordConfession,
+    this.onRecordConfession,
     super.key,
   });
 

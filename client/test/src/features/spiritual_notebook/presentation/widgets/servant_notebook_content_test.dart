@@ -102,10 +102,7 @@ void main() {
         onRefresh: () async {},
         onDaySelected: (_) {},
         onMarkItem: (itemKey, value) => marks.add((itemKey, value)),
-        onRecordCommunion: () =>
-            onRecordSacrament?.call(SacramentKind.communion),
-        onRecordConfession: () =>
-            onRecordSacrament?.call(SacramentKind.confession),
+        onRecordSacrament: onRecordSacrament ?? (_) {},
       ),
       disableAnimations: true,
     );
@@ -262,6 +259,21 @@ void main() {
       await tester.pump();
 
       expect(recorded, [SacramentKind.communion, SacramentKind.confession]);
+    });
+
+    testWidgets('a day before today offers communion but not confession', (
+      tester,
+    ) async {
+      await pumpContent(tester, shownOn: today.plusDays(1));
+
+      expect(
+        find.byKey(ServantSacramentButtonsKeys.communionButton),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ServantSacramentButtonsKeys.confessionButton),
+        findsNothing,
+      );
     });
 
     testWidgets(

@@ -185,14 +185,19 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     }
   }
 
-  /// Records [kind] for today in Cairo. A second tap while one is being
+  /// Records [kind] on the day shown. A second tap while one is being
   /// recorded does nothing.
   Future<void> recordSacrament(SacramentKind kind) async {
     final profileId = _profileId;
-    if (profileId == null || _isRecordingSacrament) return;
+    final shown = state;
+    if (profileId == null ||
+        shown is! ServantNotebookLoaded ||
+        _isRecordingSacrament) {
+      return;
+    }
     _isRecordingSacrament = true;
 
-    final date = CairoDay.today().wire;
+    final date = shown.dayView.day;
     try {
       await runCoreWrite(
         action: (#recordSacrament, kind, date),

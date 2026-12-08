@@ -13,6 +13,7 @@ void main() {
   const profile = ServantNotebookCubitFixture.profile;
   const serverError = ServantNotebookCubitFixture.serverError;
   final fixedNow = ServantNotebookCubitFixture.fixedNow;
+  const yesterday = '2026-11-30';
 
   late ServantNotebookCubitFixture fixture;
 
@@ -26,7 +27,53 @@ void main() {
 
   group('ServantNotebookCubit sacraments', () {
     blocTest<ServantNotebookCubit, ServantNotebookState>(
-      'a sacrament records today in Cairo once, however often it is tapped',
+      'communion is recorded on the day shown, not on today',
+      setUp: () {
+        when(() => fixture.notebookApi.getDay(profile.id, yesterday))
+            .thenAnswer(
+              (_) async => DayView(
+                day: yesterday,
+                editable: true,
+                complete: false,
+                items: const [],
+                progress: ServantNotebookCubitFixture.progress,
+              ),
+            );
+        when(
+          () => fixture.notebookApi.recordSacrament(
+            profileId: profile.id,
+            opId: any(named: 'opId'),
+            kind: SacramentKind.communion.wire,
+            date: any(named: 'date'),
+          ),
+        ).thenAnswer(
+          (_) async => const SacramentResult(
+            kind: 'communion',
+            date: yesterday,
+            source: 'self',
+          ),
+        );
+      },
+      build: () => fixture.buildCubit(),
+      act: (cubit) async {
+        await pumpEventQueue();
+        await withClock(Clock.fixed(fixedNow), () async {
+          await cubit.sendQueuedMarksThenLoadDay(yesterday);
+          await cubit.recordSacrament(SacramentKind.communion);
+        });
+      },
+      verify: (_) => verify(
+        () => fixture.notebookApi.recordSacrament(
+          profileId: profile.id,
+          opId: any(named: 'opId'),
+          kind: SacramentKind.communion.wire,
+          date: yesterday,
+        ),
+      ),
+    );
+
+    blocTest<ServantNotebookCubit, ServantNotebookState>(
+      'a sacrament is recorded once, however often it is tapped',
       setUp: () {
         final recorded = Completer<SacramentResult>();
         when(
