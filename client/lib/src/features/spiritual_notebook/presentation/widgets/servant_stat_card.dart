@@ -1,6 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A figure and what it counts, on the light card: the theme paints cards
+/// in `primaryContainer`, where the label's `onSurfaceVariant` does not read.
 class ServantStatCard extends StatelessWidget {
   final String value;
   final String label;
@@ -20,6 +22,7 @@ class ServantStatCard extends StatelessWidget {
       container: true,
       label: '$label: $value',
       child: Card.outlined(
+        color: colorScheme.surfaceContainerLowest,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Padding(

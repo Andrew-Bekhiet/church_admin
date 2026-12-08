@@ -24,8 +24,11 @@ class ServantPrefsCard extends StatelessWidget {
             context,
           ).titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
+        // The theme paints cards in primary's tan, where a switch that is
+        // on loses its track: the light card shows the theme's switch.
         Card.outlined(
           key: ServantAccountScreenKeys.prefsSection,
+          color: ColorScheme.of(context).surfaceContainerLowest,
           child: Column(
             children: [
               for (final (i, pref) in prefs.indexed) ...[

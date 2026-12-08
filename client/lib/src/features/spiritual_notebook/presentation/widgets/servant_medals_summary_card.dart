@@ -30,11 +30,8 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                   context,
                 ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
-              LinearProgressIndicator(
+              ServantCardProgressBar(
                 value: totalCount > 0 ? earnedCount / totalCount : 0.0,
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(8),
-                color: SpiritualNotebookColors.of(context).warning,
               ),
             ],
           ),
