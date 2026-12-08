@@ -38,7 +38,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberMedalsScreen(
-          firstName: 'مينا',
+          title: 'أوسمة مينا',
           medals: MedalCollection(earned: [earned], locked: [locked]),
         ),
       );
@@ -53,7 +53,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberMedalsScreen(
-          firstName: 'مينا',
+          title: 'أوسمة مينا',
           medals: MedalCollection(earned: [], locked: [unknown]),
         ),
       );
@@ -72,7 +72,7 @@ void main() {
           await SpiritualNotebookTestApp.pump(
             tester,
             const ServantMemberMedalsScreen(
-              firstName: 'مينا',
+              title: 'أوسمة مينا',
               medals: MedalCollection(earned: [earned], locked: [locked]),
             ),
             theme: NotebookContrast.appTheme(dark: dark),

@@ -11,7 +11,6 @@ void main() {
   const day = ServantNotebookCubitFixture.day;
   const profile = ServantNotebookCubitFixture.profile;
   const prime = ServantNotebookCubitFixture.prime;
-  const medals = ServantNotebookCubitFixture.medals;
   const serverError = ServantNotebookCubitFixture.serverError;
   final initialDay = ServantNotebookCubitFixture.initialDay;
 
@@ -36,7 +35,6 @@ void main() {
           selectedDay: day,
           dayView: initialDay,
           weekDays: const [],
-          medals: medals,
           today: ServantNotebookCubitFixture.today,
         ),
       ),

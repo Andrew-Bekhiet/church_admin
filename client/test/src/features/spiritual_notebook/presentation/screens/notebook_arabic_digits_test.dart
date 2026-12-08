@@ -56,7 +56,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberMedalsScreen(
-          firstName: 'مينا',
+          title: 'أوسمتي',
           medals: MedalCollection(
             earned: [
               EarnedMedal(

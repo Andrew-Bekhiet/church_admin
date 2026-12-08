@@ -12,7 +12,6 @@ void main() {
   const day = ServantNotebookCubitFixture.day;
   const profile = ServantNotebookCubitFixture.profile;
   const prime = ServantNotebookCubitFixture.prime;
-  const medals = ServantNotebookCubitFixture.medals;
   final fixedNow = ServantNotebookCubitFixture.fixedNow;
   final initialDay = ServantNotebookCubitFixture.initialDay;
   final tickedDay = ServantNotebookCubitFixture.tickedDay;
@@ -40,7 +39,6 @@ void main() {
           selectedDay: day,
           dayView: tickedDay,
           weekDays: const [],
-          medals: medals,
           today: ServantNotebookCubitFixture.today,
         ),
         isA<ServantNotebookLoaded>().having(

@@ -30,7 +30,6 @@ class ServantNotebookCubitFixture {
     value: 0,
     core: true,
   );
-  static const MedalCollection medals = MedalCollection(earned: [], locked: []);
   static const CoreServerException serverError = CoreServerException(
     code: 'internal_error',
     message: 'Down',
@@ -113,9 +112,6 @@ class ServantNotebookCubitFixture {
         to: any(named: 'to'),
       ),
     ).thenAnswer((_) async => const []);
-    when(
-      () => notebookApi.getMedals(profile.id),
-    ).thenAnswer((_) async => medals);
     when(
       () => notebookApi.sendQueuedMark(any()),
     ).thenAnswer((_) async => serverDay);
