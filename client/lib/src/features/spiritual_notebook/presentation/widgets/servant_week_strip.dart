@@ -1,6 +1,9 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The days of a week, oldest first, each a share of the row: at phone width
+/// a day gets about 44 dp, under Material's 48, and all seven show whole
+/// rather than the row scrolling the oldest day away.
 class ServantWeekStrip extends StatelessWidget {
   final List<DayRangeItem> days;
   final ValueChanged<String> onDaySelected;
@@ -17,21 +20,19 @@ class ServantWeekStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        spacing: 4,
-        children: [
-          for (final dayItem in days)
-            ServantWeekStripDay(
+    return Row(
+      children: [
+        for (final dayItem in days)
+          Expanded(
+            child: ServantWeekStripDay(
               key: ServantWeekStripKeys.dayFor(dayItem.day),
               day: dayItem,
               isSelected: dayItem.day == selectedDay,
               semanticHint: daySemanticHint,
               onTap: () => onDaySelected(dayItem.day),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

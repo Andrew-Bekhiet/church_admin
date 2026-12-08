@@ -5,9 +5,13 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   static const Color _successSeed = Color(0xFF15803D);
   static const Color _warningSeed = Color(0xFFB45309);
 
+  /// The blue of the tree's water (`Notebook.dc.html`).
+  static const Color _waterSeed = Color(0xFF2F72B3);
+
   final ColorScheme _base;
   final ColorScheme _successRoles;
   final ColorScheme _warningRoles;
+  final ColorScheme _waterRoles;
 
   Color get success => _successRoles.primary;
   Color get onSuccess => _successRoles.onPrimary;
@@ -18,6 +22,11 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   Color get onWarning => _warningRoles.onPrimary;
   Color get warningContainer => _warningRoles.primaryContainer;
   Color get onWarningContainer => _warningRoles.onPrimaryContainer;
+
+  Color get water => _waterRoles.primary;
+  Color get onWater => _waterRoles.onPrimary;
+  Color get waterContainer => _waterRoles.primaryContainer;
+  Color get onWaterContainer => _waterRoles.onPrimaryContainer;
 
   Color get danger => _base.error;
   Color get onDanger => _base.onError;
@@ -37,12 +46,17 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
       _warningRoles = ColorScheme.fromSeed(
         seedColor: _warningSeed,
         brightness: _base.brightness,
+      ),
+      _waterRoles = ColorScheme.fromSeed(
+        seedColor: _waterSeed,
+        brightness: _base.brightness,
       );
 
   const SpiritualNotebookColors._({
     required this._base,
     required this._successRoles,
     required this._warningRoles,
+    required this._waterRoles,
   });
 
   factory SpiritualNotebookColors.forBrightness(Brightness brightness) =>
@@ -93,6 +107,7 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
       base: ColorScheme.lerp(_base, other._base, t),
       successRoles: ColorScheme.lerp(_successRoles, other._successRoles, t),
       warningRoles: ColorScheme.lerp(_warningRoles, other._warningRoles, t),
+      waterRoles: ColorScheme.lerp(_waterRoles, other._waterRoles, t),
     );
   }
 }
