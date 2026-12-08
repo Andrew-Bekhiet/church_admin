@@ -65,10 +65,7 @@ class CoreNotificationRouter {
     }
 
     final route = switch (push.code) {
-      CorePushCode.medal => ServantOwnMedalsRoute(
-        profileId: profileId,
-        firstName: profile.displayName,
-      ),
+      CorePushCode.medal => ServantOwnMedalsRoute(profileId: profileId),
       CorePushCode.ruleChanged => ServantOwnRuleRoute(
         profileId: profileId,
         displayName: profile.displayName,

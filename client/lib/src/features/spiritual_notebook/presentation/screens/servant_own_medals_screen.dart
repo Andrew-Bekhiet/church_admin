@@ -5,16 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The servant's own medals, «أوسمتي», opened from a medal push.
+/// The servant's own medals, «أوسمتي», opened from «نوتتي» or a medal push.
 class ServantOwnMedalsScreen extends StatefulWidget {
-  final String profileId;
-  final String firstName;
+  static const String title = 'أوسمتي';
 
-  const ServantOwnMedalsScreen({
-    required this.profileId,
-    required this.firstName,
-    super.key,
-  });
+  final String profileId;
+
+  const ServantOwnMedalsScreen({required this.profileId, super.key});
 
   @override
   State<ServantOwnMedalsScreen> createState() => _ServantOwnMedalsScreenState();
@@ -35,18 +32,28 @@ class _ServantOwnMedalsScreenState extends State<ServantOwnMedalsScreen> {
       bloc: _cubit,
       builder: (context, state) => switch (state) {
         ServantOwnMedalsLoaded(:final medals) => ServantMemberMedalsScreen(
-          firstName: widget.firstName,
+          title: ServantOwnMedalsScreen.title,
           medals: medals,
         ),
         ServantOwnMedalsLoading() => Scaffold(
-          appBar: AppBar(title: const Text('أوسمتي')),
+          appBar: AppBar(
+            title: const Text(
+              ServantOwnMedalsScreen.title,
+              key: ServantOwnMedalsScreenKeys.title,
+            ),
+          ),
           body: const Center(
             key: ServantOwnMedalsScreenKeys.loading,
             child: CircularProgressIndicator(),
           ),
         ),
         ServantOwnMedalsLoadFailed(:final error) => Scaffold(
-          appBar: AppBar(title: const Text('أوسمتي')),
+          appBar: AppBar(
+            title: const Text(
+              ServantOwnMedalsScreen.title,
+              key: ServantOwnMedalsScreenKeys.title,
+            ),
+          ),
           body: CoreStatusView(
             key: ServantOwnMedalsScreenKeys.loadFailed,
             icon: Symbols.error_outline,
@@ -69,6 +76,7 @@ class _ServantOwnMedalsScreenState extends State<ServantOwnMedalsScreen> {
 }
 
 abstract final class ServantOwnMedalsScreenKeys extends WidgetKeys {
+  static const Key title = ValueKey((ServantOwnMedalsScreenKeys, #title));
   static const Key loading = ValueKey((ServantOwnMedalsScreenKeys, #loading));
   static const Key loadFailed = ValueKey(
     (ServantOwnMedalsScreenKeys, #loadFailed),

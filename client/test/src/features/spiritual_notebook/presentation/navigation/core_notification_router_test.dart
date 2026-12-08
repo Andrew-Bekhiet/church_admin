@@ -136,10 +136,7 @@ void main() {
 
       expect(
         appRouter.stack.last,
-        ServantOwnMedalsRoute(
-          profileId: ownProfile.id,
-          firstName: ownProfile.displayName,
-        ),
+        ServantOwnMedalsRoute(profileId: ownProfile.id),
       );
     });
 

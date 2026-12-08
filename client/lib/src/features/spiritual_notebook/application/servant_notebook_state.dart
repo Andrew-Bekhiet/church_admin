@@ -33,11 +33,10 @@ final class ServantNotebookLoadFailed extends ServantNotebookState {
   });
 }
 
-/// A day of the servant's own notebook, the week strip and his medals.
+/// A day of the servant's own notebook and the week strip.
 class ServantNotebookLoaded extends ServantNotebookState {
   final DayView dayView;
   final List<DayRangeItem> weekDays;
-  final MedalCollection medals;
 
   /// The Cairo day the week strip ends on, when this loaded.
   final CairoDay today;
@@ -54,7 +53,6 @@ class ServantNotebookLoaded extends ServantNotebookState {
     ...super.props,
     dayView,
     weekDays,
-    medals,
     today,
     queuedMarksCount,
     watering,
@@ -63,7 +61,6 @@ class ServantNotebookLoaded extends ServantNotebookState {
   const ServantNotebookLoaded({
     required this.dayView,
     required this.weekDays,
-    required this.medals,
     required this.today,
     required super.selectedDay,
     this.queuedMarksCount = 0,
@@ -75,7 +72,6 @@ class ServantNotebookLoaded extends ServantNotebookState {
         selectedDay: loaded.selectedDay,
         dayView: loaded.dayView,
         weekDays: loaded.weekDays,
-        medals: loaded.medals,
         today: loaded.today,
         queuedMarksCount: loaded.queuedMarksCount,
         watering: loaded.watering,
@@ -84,14 +80,12 @@ class ServantNotebookLoaded extends ServantNotebookState {
   ServantNotebookLoaded copyWith({
     DayView? dayView,
     List<DayRangeItem>? weekDays,
-    MedalCollection? medals,
     int? queuedMarksCount,
     TreeWatering? watering,
   }) => ServantNotebookLoaded(
     selectedDay: selectedDay,
     dayView: dayView ?? this.dayView,
     weekDays: weekDays ?? this.weekDays,
-    medals: medals ?? this.medals,
     today: today,
     queuedMarksCount: queuedMarksCount ?? this.queuedMarksCount,
     watering: watering ?? this.watering,
@@ -107,7 +101,6 @@ final class ServantNotebookReloading extends ServantNotebookLoaded {
   }) : super(
          dayView: loaded.dayView,
          weekDays: loaded.weekDays,
-         medals: loaded.medals,
          today: loaded.today,
          queuedMarksCount: loaded.queuedMarksCount,
          watering: loaded.watering,

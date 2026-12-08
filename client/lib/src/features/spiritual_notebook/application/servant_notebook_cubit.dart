@@ -8,14 +8,13 @@ import 'package:uuid/uuid.dart';
 
 typedef _ItemOfDay = ({String day, String item});
 
-/// The servant's own notebook: one day, the week strip and his medals.
+/// The servant's own notebook: one day and the week strip.
 ///
 /// It loads for the profile [SpiritualNotebookBootstrapCubit] holds, and
 /// again whenever that profile changes. Marks kept offline go out when it
 /// loads and when the network comes back. A mark the Core takes that fills
 /// a drop of the day's water brings a new [TreeWatering]; its answer also
-/// updates the day in the week strip, and reads the medals again when it
-/// moved the servant's progress.
+/// updates the day in the week strip.
 class ServantNotebookCubit extends Cubit<ServantNotebookState>
     with CoreWriteRunner<ServantNotebookState> {
   static const int _weekStripDays = 7;
@@ -101,14 +100,13 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
 
     try {
       final today = CairoDay.today();
-      final (dayView, weekDays, medals) = await (
+      final (dayView, weekDays) = await (
         _notebookApi.getDay(profileId, day),
         _notebookApi.getDayRange(
           profileId,
           from: today.plusDays(1 - _weekStripDays).wire,
           to: today.wire,
         ),
-        _notebookApi.getMedals(profileId),
       ).waitRethrowingFirstError();
       final queued = await _offlineQueue.readAll();
       if (isClosed || loadId != _loadSeq) return;
@@ -117,7 +115,6 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
         selectedDay: day,
         dayView: dayView,
         weekDays: weekDays,
-        medals: medals,
         today: today,
         queuedMarksCount: queued.length,
       );
@@ -322,27 +319,6 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       ),
       null => loaded,
     });
-    if (updated.progress != shownDay.progress) unawaited(_reloadMedals());
-  }
-
-  /// Reads the medals again after a mark moved the servant's progress, so
-  /// «أوسمتي» counts the day he just marked. A load since then brought newer
-  /// ones; a failure keeps the medals shown until the next load.
-  Future<void> _reloadMedals() async {
-    final profileId = _profileId;
-    if (profileId == null) return;
-
-    final loadId = _loadSeq;
-    try {
-      final medals = await _notebookApi.getMedals(profileId);
-      if (isClosed || loadId != _loadSeq) return;
-      if (state case final ServantNotebookLoaded loaded
-          when loaded.medals != medals) {
-        emit(loaded.copyWith(medals: medals));
-      }
-    } on CoreApiException {
-      return;
-    }
   }
 
   Future<void> _sendQueuedMarksAndShowCount() async {

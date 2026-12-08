@@ -220,7 +220,7 @@ void main() {
     for (final route in const <AppRoute>[
       ServantNotebookRoute(),
       ServantAccountRoute(),
-      ServantOwnMedalsRoute(profileId: 'profile-1', firstName: 'مينا'),
+      ServantOwnMedalsRoute(profileId: 'profile-1'),
       ServantOwnRuleRoute(profileId: 'profile-1', displayName: 'مينا'),
     ]) {
       testWidgets('${route.path} opens behind the session gate', (

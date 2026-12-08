@@ -2,11 +2,12 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantMemberMedalsScreen extends StatefulWidget {
-  final String firstName;
+  /// «أوسمتي» for the servant's own, «أوسمة <name>» for a member's.
+  final String title;
   final MedalCollection medals;
 
   const ServantMemberMedalsScreen({
-    required this.firstName,
+    required this.title,
     required this.medals,
     super.key,
   });
@@ -24,7 +25,9 @@ class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
     final medals = widget.medals;
 
     return Scaffold(
-      appBar: AppBar(title: Text('أوسمة ${widget.firstName}')),
+      appBar: AppBar(
+        title: Text(widget.title, key: ServantMemberMedalsScreenKeys.title),
+      ),
       body: ListView(
         padding: const EdgeInsetsDirectional.only(
           start: 16,
@@ -76,6 +79,8 @@ class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
 }
 
 abstract final class ServantMemberMedalsScreenKeys extends WidgetKeys {
+  static const Key title = ValueKey((ServantMemberMedalsScreenKeys, #title));
+
   static Key earnedFor(String medalKey) =>
       ValueKey((ServantMemberMedalsScreenKeys, #earnedFor, medalKey));
 

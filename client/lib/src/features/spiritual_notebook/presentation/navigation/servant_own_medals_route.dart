@@ -1,29 +1,25 @@
 part of 'package:church_admin/src/core/services/router/app_route.dart';
 
-/// The servant's own medals (`coreMedal` opens «My medals»), behind the Core
-/// session.
+/// The servant's own medals (`coreMedal` opens «My medals»), from «نوتتي» or a
+/// push, behind the Core session.
 class ServantOwnMedalsRoute extends HomeChildRoute {
   static const String routePath = '/servant_own_medals';
 
   final String profileId;
-  final String firstName;
 
   @override
   String get path => routePath;
 
   @override
-  List<Object?> get props => [profileId, firstName];
+  List<Object?> get props => [profileId];
 
-  const ServantOwnMedalsRoute({
-    required this.profileId,
-    required this.firstName,
-  });
+  const ServantOwnMedalsRoute({required this.profileId});
 
   @override
   Widget build(BuildContext context) {
     return CoreSessionGate(
-      title: 'أوسمتي',
-      child: ServantOwnMedalsScreen(profileId: profileId, firstName: firstName),
+      title: ServantOwnMedalsScreen.title,
+      child: ServantOwnMedalsScreen(profileId: profileId),
     );
   }
 }
