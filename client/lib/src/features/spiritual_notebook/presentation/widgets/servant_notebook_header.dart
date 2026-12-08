@@ -1,60 +1,253 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
+import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «نوتتي» with the servant's name, and the buttons to his rule and medals.
-class ServantNotebookHeader extends StatelessWidget {
-  final String displayName;
-  final VoidCallback onOpenOwnRule;
-  final VoidCallback onOpenMedals;
+/// The servant's tree on top of his notebook, with its stage, his streak,
+/// what is left of today's water and his level.
+///
+/// The tree drinks each time a new [watering] comes, unless the system asks
+/// for reduced motion.
+class ServantNotebookHeader extends StatefulWidget {
+  static const double _height = 226;
+  static const double _radius = 24;
+  static const double _overlayOpacity = 0.92;
+  static const String _openProgressHint = 'اضغط لعرض تفاصيل شجرتك ومستواك';
+
+  /// The tree as Khen Etfi draws it.
+  final TreeInput tree;
+  final ProgressSnapshot progress;
+
+  /// The program's name for the current level (`levels.names`).
+  final String levelName;
+
+  /// The drops of the shown day's water, and how many of them are full.
+  final int waterCount;
+  final int waterDone;
+  final TreeWatering? watering;
+  final ValueChanged<ProgressSnapshot>? onOpenProgress;
 
   const ServantNotebookHeader({
-    required this.displayName,
-    required this.onOpenOwnRule,
-    required this.onOpenMedals,
+    required this.tree,
+    required this.progress,
+    required this.levelName,
+    required this.waterCount,
+    required this.waterDone,
+    this.watering,
+    this.onOpenProgress,
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = TextTheme.of(context);
+  State<ServantNotebookHeader> createState() => _ServantNotebookHeaderState();
+}
 
-    return Row(
-      spacing: 8,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Text(
-                'نوتتي',
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
+  final TreeController _treeController = TreeController();
+
+  @override
+  void didUpdateWidget(ServantNotebookHeader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final watering = widget.watering;
+    if (watering == null || identical(watering, oldWidget.watering)) return;
+    if (MediaQuery.disableAnimationsOf(context)) return;
+
+    unawaited(_treeController.water());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
+    final textTheme = TextTheme.of(context);
+    final notebookColors = SpiritualNotebookColors.of(context);
+    final progress = widget.progress;
+    final tree = progress.tree;
+    final shapeLabel = NotebookItemCatalog.treeShapeLabel(tree.shape);
+    final thirst = tree.thirst.state;
+    final waterLeft = widget.waterCount - widget.waterDone;
+    final (statusText, statusColor) = switch (widget.waterCount) {
+      0 => (thirst.arabicLabel, notebookColors.thirstColor(thirst)),
+      _ when waterLeft <= 0 => ('شجرتك شربت النهارده', notebookColors.success),
+      _ => (
+        'فاضل ${waterLeft.inArabicDigits} من مية النهارده',
+        thirst.needsAttention
+            ? notebookColors.thirstColor(thirst)
+            : colorScheme.primary,
+      ),
+    };
+    final overlayColor = colorScheme.surface.withValues(
+      alpha: ServantNotebookHeader._overlayOpacity,
+    );
+    final chipShape = ShapeDecoration(
+      color: overlayColor,
+      shape: const StadiumBorder(),
+    );
+    final openProgress = switch (widget.onOpenProgress) {
+      final open? => () => open(progress),
+      null => null,
+    };
+
+    return SizedBox(
+      height: ServantNotebookHeader._height,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(ServantNotebookHeader._radius),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Semantics(
+              image: true,
+              label: 'شجرتك $shapeLabel، ${thirst.arabicLabel}',
+              child: LivingTree.fromInput(
+                key: ServantNotebookHeaderKeys.tree,
+                input: widget.tree,
+                frame: TreeFrame.card,
+                controller: _treeController,
+                labelStyle:
+                    textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: notebookColors.success,
+                    ) ??
+                    LivingTree.defaultLabelStyle,
+              ),
+            ),
+            PositionedDirectional(
+              top: 12,
+              start: 12,
+              end: 12,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: 8,
+                children: [
+                  Flexible(
+                    child: DecoratedBox(
+                      decoration: chipShape,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          tree.stage > 0
+                              ? '$shapeLabel · المرحلة ${tree.stage.inArabicDigits}'
+                              : shapeLabel,
+                          key: ServantNotebookHeaderKeys.stage,
+                          style: textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (progress.streak > 0)
+                    DecoratedBox(
+                      decoration: chipShape,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 4,
+                          children: [
+                            Icon(
+                              Symbols.local_fire_department,
+                              size: 16,
+                              fill: 1,
+                              color: notebookColors.warning,
+                            ),
+                            Text(
+                              _streakText(progress.streak),
+                              key: ServantNotebookHeaderKeys.streak,
+                              style: textTheme.labelLarge,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            PositionedDirectional(
+              bottom: 12,
+              start: 12,
+              end: 12,
+              child: Material(
+                color: overlayColor,
+                borderRadius: BorderRadius.circular(14),
+                clipBehavior: Clip.antiAlias,
+                child: Semantics(
+                  hint: openProgress == null
+                      ? null
+                      : ServantNotebookHeader._openProgressHint,
+                  child: InkWell(
+                    key: ServantNotebookHeaderKeys.progressBar,
+                    onTap: openProgress,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        spacing: 8,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              statusText,
+                              key: ServantNotebookHeaderKeys.status,
+                              style: textTheme.labelLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: statusColor,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${widget.levelName} · ج${progress.part.inArabicDigits}',
+                            key: ServantNotebookHeaderKeys.level,
+                            style: textTheme.labelLarge?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              Text(
-                displayName,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: ColorScheme.of(context).onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-        IconButton.filledTonal(
-          key: ServantNotebookScreenKeys.ownRuleButton,
-          tooltip: 'قانوني الروحي',
-          icon: const Icon(Symbols.assignment),
-          onPressed: onOpenOwnRule,
-        ),
-        IconButton.filledTonal(
-          key: ServantNotebookScreenKeys.medalsButton,
-          tooltip: 'أوسمتي',
-          icon: const Icon(Symbols.workspace_premium),
-          onPressed: onOpenMedals,
-        ),
-      ],
+      ),
     );
   }
+
+  /// «٣ أيام ورا بعض»: the streak with Arabic's count words.
+  String _streakText(int days) => switch (days) {
+    1 => 'أول يوم',
+    2 => 'يومين ورا بعض',
+    <= 10 => '${days.inArabicDigits} أيام ورا بعض',
+    _ => '${days.inArabicDigits} يوم ورا بعض',
+  };
+
+  @override
+  void dispose() {
+    _treeController.dispose();
+
+    super.dispose();
+  }
+}
+
+abstract final class ServantNotebookHeaderKeys extends WidgetKeys {
+  static const Key tree = ValueKey((ServantNotebookHeaderKeys, #tree));
+  static const Key stage = ValueKey((ServantNotebookHeaderKeys, #stage));
+  static const Key streak = ValueKey((ServantNotebookHeaderKeys, #streak));
+  static const Key status = ValueKey((ServantNotebookHeaderKeys, #status));
+  static const Key level = ValueKey((ServantNotebookHeaderKeys, #level));
+  static const Key progressBar = ValueKey(
+    (ServantNotebookHeaderKeys, #progressBar),
+  );
 }

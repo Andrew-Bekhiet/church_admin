@@ -17,6 +17,17 @@ class NotebookItemCatalog {
     _ => 'بند في قانونك',
   };
 
+  /// The name on a water drop or a prayer button, where the full label is
+  /// too long (`Notebook.dc.html`).
+  static String shortLabelFor(String key) => switch (key) {
+    'prayer_prime' => 'باكر',
+    'prayer_compline' => 'النوم',
+    'bible' => 'الكتاب',
+    'prayer_vespers' => 'الغروب',
+    'prayer_midnight' => 'نصف الليل',
+    _ => labelFor(key),
+  };
+
   static IconData iconFor(String key) => switch (key) {
     'prayer_prime' => Symbols.wb_twilight,
     'prayer_terce' || 'prayer_sext' || 'prayer_none' => Symbols.wb_sunny,

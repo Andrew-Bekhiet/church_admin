@@ -12,7 +12,8 @@ typedef _ItemOfDay = ({String day, String item});
 ///
 /// It loads for the profile [SpiritualNotebookBootstrapCubit] holds, and
 /// again whenever that profile changes. Marks kept offline go out when it
-/// loads and when the network comes back.
+/// loads and when the network comes back. A mark the Core takes that fills
+/// a drop of the day's water brings a new [TreeWatering].
 class ServantNotebookCubit extends Cubit<ServantNotebookState>
     with CoreWriteRunner<ServantNotebookState> {
   static const int _weekStripDays = 7;
@@ -20,6 +21,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   final CoreNotebookApi _notebookApi;
   final OfflineMarkQueue _offlineQueue;
   final SpiritualNotebookBootstrapCubit _bootstrap;
+  final FeatureFlagsRepository _featureFlags;
   @override
   final Uuid uuid;
 
@@ -38,11 +40,15 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   int _markSeq = 0;
   bool _isRecordingSacrament = false;
 
+  /// Whether the notebook still shows its «بيتا» chip.
+  bool get isBeta => _featureFlags.isSpiritualNotebookBeta;
+
   ServantNotebookCubit({
     this.uuid = const Uuid(),
     CoreNotebookApi? notebookApi,
     OfflineMarkQueue? offlineQueue,
     SpiritualNotebookBootstrapCubit? bootstrap,
+    FeatureFlagsRepository? featureFlags,
     Stream<bool>? connectivity,
   }) : _notebookApi =
            notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
@@ -50,6 +56,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
            offlineQueue ??
            globalProviderContainer.read(offlineMarkQueueProvider),
        _bootstrap = bootstrap ?? SpiritualNotebookBootstrapCubit.I,
+       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
        super(ServantNotebookLoading(selectedDay: CairoDay.today().wire)) {
     _profileSubscription = _bootstrap.stream
         .startWith(_bootstrap.state)
@@ -210,7 +217,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   }) async {
     final hasQueuedMarks = (await _offlineQueue.readAll()).isNotEmpty;
     if (hasQueuedMarks) {
-      await _queueBehindEarlierMarks(mark, markId);
+      await _queueBehindEarlierMarks(mark, markId, shownDay: shownDay);
 
       return;
     }
@@ -224,7 +231,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
         value: mark.value,
       );
       if (isClosed || markId != _markSeq) return;
-      _showMarkAnswer(updated);
+      _showMarkAnswer(updated, mark: mark, shownDay: shownDay);
     } on CoreNetworkException {
       final isLatestTapOnItem =
           _latestOpIds[(day: mark.day, item: mark.item)] == mark.opId;
@@ -260,7 +267,11 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     return (refusedCount: refused.length, lastAnswer: lastAnswer);
   }
 
-  Future<void> _queueBehindEarlierMarks(QueuedMark mark, int markId) async {
+  Future<void> _queueBehindEarlierMarks(
+    QueuedMark mark,
+    int markId, {
+    required DayView shownDay,
+  }) async {
     await _offlineQueue.enqueue(mark);
     final (:refusedCount, :lastAnswer) = await _sendQueuedMarks();
     final queued = await _offlineQueue.readAll();
@@ -277,15 +288,26 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
           ServantNotebookLoaded(:final dayView),
         )
         when answer.day == dayView.day) {
-      _showMarkAnswer(answer);
+      _showMarkAnswer(answer, mark: mark, shownDay: shownDay);
     }
   }
 
-  void _showMarkAnswer(DayView updated) {
+  /// Shows the Core's [updated] day after [mark]; [shownDay] is the day as
+  /// it was shown before the mark.
+  void _showMarkAnswer(
+    DayView updated, {
+    required QueuedMark mark,
+    required DayView shownDay,
+  }) {
     final shown = state;
     if (shown is! ServantNotebookLoaded) return;
 
-    final loaded = shown.copyWith(dayView: updated);
+    final loaded = shown.copyWith(
+      dayView: updated,
+      watering: updated.fillsDrop(mark.item, before: shownDay)
+          ? TreeWatering(mark.item)
+          : null,
+    );
     emit(switch (updated.progress.streakMilestone) {
       final days? => ServantNotebookNotified.from(
         loaded,

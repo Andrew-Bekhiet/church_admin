@@ -16,7 +16,7 @@ final class ServantNotebookLoading extends ServantNotebookState {
   const ServantNotebookLoading({required super.selectedDay});
 }
 
-/// 403 `feature_disabled`: the notebook is off, so its tab is hidden.
+/// 403 `feature_disabled`: the notebook is off, so its way in is hidden.
 final class ServantNotebookFeatureDisabled extends ServantNotebookState {
   const ServantNotebookFeatureDisabled({required super.selectedDay});
 }
@@ -42,6 +42,10 @@ class ServantNotebookLoaded extends ServantNotebookState {
   /// Marks kept offline, waiting for the network.
   final int queuedMarksCount;
 
+  /// The latest drop a mark filled on this day; the tree drinks each time a
+  /// new one comes.
+  final TreeWatering? watering;
+
   @override
   List<Object?> get props => [
     ...super.props,
@@ -49,6 +53,7 @@ class ServantNotebookLoaded extends ServantNotebookState {
     weekDays,
     medals,
     queuedMarksCount,
+    watering,
   ];
 
   const ServantNotebookLoaded({
@@ -57,6 +62,7 @@ class ServantNotebookLoaded extends ServantNotebookState {
     required this.medals,
     required super.selectedDay,
     this.queuedMarksCount = 0,
+    this.watering,
   });
 
   ServantNotebookLoaded.from(ServantNotebookLoaded loaded)
@@ -66,16 +72,21 @@ class ServantNotebookLoaded extends ServantNotebookState {
         weekDays: loaded.weekDays,
         medals: loaded.medals,
         queuedMarksCount: loaded.queuedMarksCount,
+        watering: loaded.watering,
       );
 
-  ServantNotebookLoaded copyWith({DayView? dayView, int? queuedMarksCount}) =>
-      ServantNotebookLoaded(
-        selectedDay: selectedDay,
-        dayView: dayView ?? this.dayView,
-        weekDays: weekDays,
-        medals: medals,
-        queuedMarksCount: queuedMarksCount ?? this.queuedMarksCount,
-      );
+  ServantNotebookLoaded copyWith({
+    DayView? dayView,
+    int? queuedMarksCount,
+    TreeWatering? watering,
+  }) => ServantNotebookLoaded(
+    selectedDay: selectedDay,
+    dayView: dayView ?? this.dayView,
+    weekDays: weekDays,
+    medals: medals,
+    queuedMarksCount: queuedMarksCount ?? this.queuedMarksCount,
+    watering: watering ?? this.watering,
+  );
 }
 
 /// Another day, or the same one again, is loading: the shown day stays
@@ -89,6 +100,7 @@ final class ServantNotebookReloading extends ServantNotebookLoaded {
          weekDays: loaded.weekDays,
          medals: loaded.medals,
          queuedMarksCount: loaded.queuedMarksCount,
+         watering: loaded.watering,
        );
 }
 
