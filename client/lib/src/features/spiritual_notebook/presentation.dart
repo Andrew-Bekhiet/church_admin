@@ -4,6 +4,7 @@ export 'presentation/screens/core_session_gate.dart';
 export 'presentation/screens/reject_edit_request_dialog.dart';
 export 'presentation/screens/servant_account_screen.dart';
 export 'presentation/screens/servant_account_view.dart';
+export 'presentation/screens/servant_library_drawer_entry.dart';
 export 'presentation/screens/servant_library_loaded_view.dart';
 export 'presentation/screens/servant_library_screen.dart';
 export 'presentation/screens/servant_member_medals_screen.dart';

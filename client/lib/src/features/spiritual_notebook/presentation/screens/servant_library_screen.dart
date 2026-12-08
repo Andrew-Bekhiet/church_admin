@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// «المكتبة»: every servant reads the list; only the priest adds and removes
 /// books.
 class ServantLibraryScreen extends StatefulWidget {
-  /// Hides the library when it is off for him.
+  /// Leaves the library once it answers that it is off for him; the drawer
+  /// stops offering it by then.
   final VoidCallback? onFeatureDisabled;
 
   const ServantLibraryScreen({this.onFeatureDisabled, super.key});
@@ -68,12 +69,14 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
     );
   }
 
-  /// Loads the books; a library that is off for him hides itself.
+  /// Loads the books; a library that is off for him hides itself and its drawer
+  /// entry.
   Future<void> _load() async {
     await _cubit.load();
-    if (mounted && _cubit.state is ServantLibraryFeatureDisabled) {
-      widget.onFeatureDisabled?.call();
-    }
+    if (!mounted || _cubit.state is! ServantLibraryFeatureDisabled) return;
+
+    context.read<SpiritualNotebookBootstrapCubit>().hideLibrary();
+    widget.onFeatureDisabled?.call();
   }
 
   void _reportOutcome(BuildContext context, ServantLibraryState state) {
