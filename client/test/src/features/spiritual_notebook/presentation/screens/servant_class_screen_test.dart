@@ -295,7 +295,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(ServantCohortContentKeys.statMarkedToday),
+      find.byKey(ServantCohortContentKeys.statCompletedToday),
       findsOneWidget,
     );
     expect(

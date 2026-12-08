@@ -81,6 +81,19 @@ void main() {
   });
 
   group('while follow-up is off', () {
+    blocTest<ServantClassFiguresCubit, ServantClassFiguresState>(
+      '«فصلي» on the home says «قريبا» and reads nothing of the class',
+      build: () => ServantClassFiguresCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: followUpOff,
+      ),
+      act: (cubit) => cubit.load(classCohort),
+      verify: (cubit) {
+        expect(cubit.state, const ServantClassFiguresComingSoon());
+        expect(server.requests, isEmpty);
+      },
+    );
+
     blocTest<ServantCohortCubit, ServantCohortState>(
       'opening a class says «قريبا» and reads nothing of it',
       build: () => ServantCohortCubit(
@@ -215,15 +228,27 @@ void main() {
   });
 
   group('while follow-up is on', () {
+    blocTest<ServantClassFiguresCubit, ServantClassFiguresState>(
+      '«فصلي» on the home reads how the class did today',
+      setUp: () => server.reply(summaryPath, [
+        const FakeCoreReply(200, {'cohort_id': 'cohort-1', 'items': []}),
+      ]),
+      build: () => ServantClassFiguresCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: followUpOn,
+      ),
+      act: (cubit) => cubit.load(classCohort),
+      verify: (cubit) {
+        expect(cubit.state, isA<ServantClassFiguresLoaded>());
+        expect(server.requestsTo(summaryPath), hasLength(1));
+      },
+    );
+
     blocTest<ServantCohortCubit, ServantCohortState>(
       'opening a class reads its members',
-      setUp: () => server
-        ..reply(summaryPath, [
-          const FakeCoreReply(200, {'cohort_id': 'cohort-1', 'items': []}),
-        ])
-        ..reply('/v1/cohorts/cohort-1/link-requests', [
-          const FakeCoreReply(200, {'items': []}),
-        ]),
+      setUp: () => server.reply(summaryPath, [
+        const FakeCoreReply(200, {'cohort_id': 'cohort-1', 'items': []}),
+      ]),
       build: () => ServantCohortCubit(
         supervisionApi: supervisionApi,
         personResolver: personResolver,
