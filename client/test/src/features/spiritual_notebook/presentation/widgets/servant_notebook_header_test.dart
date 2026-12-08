@@ -43,8 +43,16 @@ void main() {
       progress: progress ?? progressOf(),
       levelName: levelName,
       dayName: dayName,
-      waterCount: waterCount,
-      waterDone: waterDone,
+      water: [
+        for (int i = 0; i < waterCount; i++)
+          DayItem(
+            key: 'item_$i',
+            type: CoreItemType.check,
+            target: 1,
+            value: i < waterDone ? 1 : 0,
+            core: true,
+          ),
+      ],
       onOpenProgress: onOpenProgress,
     ),
     disableAnimations: true,

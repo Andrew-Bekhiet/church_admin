@@ -80,6 +80,7 @@ void main() {
     int queuedMarksCount = 0,
     CairoDay shownOn = today,
     ValueChanged<SacramentKind>? onRecordSacrament,
+    ValueChanged<String>? onLoadDay,
   }) async {
     final marks = <(String, int)>[];
     tester.view
@@ -99,8 +100,7 @@ void main() {
         ),
         tree: tree,
         levelName: 'المستوى التاني',
-        onRefresh: () async {},
-        onDaySelected: (_) {},
+        onLoadDay: (day) async => onLoadDay?.call(day),
         onMarkItem: (itemKey, value) => marks.add((itemKey, value)),
         onRecordSacrament: onRecordSacrament ?? (_) {},
       ),
@@ -244,6 +244,18 @@ void main() {
       await tester.pump();
 
       expect(marks, isEmpty);
+    });
+
+    testWidgets('a day picked in the week loads', (tester) async {
+      final loaded = <String>[];
+      await pumpContent(tester, onLoadDay: loaded.add);
+
+      await tester.tap(
+        find.byKey(ServantWeekStripKeys.dayFor(weekDays[1].day)),
+      );
+      await tester.pump();
+
+      expect(loaded, [weekDays[1].day]);
     });
 
     testWidgets('communion and confession each record their sacrament', (

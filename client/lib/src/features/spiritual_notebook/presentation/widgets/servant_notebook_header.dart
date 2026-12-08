@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,9 +27,8 @@ class ServantNotebookHeader extends StatefulWidget {
   /// What the notebook calls the shown day: «النهارده», «امبارح» …
   final String dayName;
 
-  /// The drops of the shown day's water, and how many of them are full.
-  final int waterCount;
-  final int waterDone;
+  /// The drops of the shown day's water.
+  final List<DayItem> water;
   final TreeWatering? watering;
   final ValueChanged<ProgressSnapshot>? onOpenProgress;
 
@@ -37,8 +37,7 @@ class ServantNotebookHeader extends StatefulWidget {
     required this.progress,
     required this.levelName,
     required this.dayName,
-    required this.waterCount,
-    required this.waterDone,
+    required this.water,
     this.watering,
     this.onOpenProgress,
     super.key,
@@ -70,8 +69,9 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
     final tree = progress.tree;
     final shapeLabel = NotebookItemCatalog.treeShapeLabel(tree.shape);
     final thirst = tree.thirst.state;
-    final waterLeft = widget.waterCount - widget.waterDone;
-    final (statusText, statusColor) = switch (widget.waterCount) {
+    final water = widget.water;
+    final waterLeft = water.whereNot((item) => item.isCompleted).length;
+    final (statusText, statusColor) = switch (water.length) {
       0 => (thirst.arabicLabel, notebookColors.thirstColor(thirst)),
       _ when waterLeft <= 0 => (
         'شجرتك شربت ${widget.dayName}',

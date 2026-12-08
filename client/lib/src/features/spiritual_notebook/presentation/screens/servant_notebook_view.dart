@@ -68,9 +68,7 @@ class ServantNotebookView extends StatelessWidget {
             levelName:
                 program?.levels.nameForLevel(loaded.dayView.progress.level) ??
                 'المستوى ${loaded.dayView.progress.level.inArabicDigits}',
-            onRefresh: cubit.refresh,
-            onDaySelected: (day) =>
-                unawaited(cubit.sendQueuedMarksThenLoadDay(day)),
+            onLoadDay: cubit.sendQueuedMarksThenLoadDay,
             onMarkItem: (itemKey, value) =>
                 unawaited(cubit.markItem(itemKey: itemKey, value: value)),
             onRecordSacrament: (kind) => unawaited(cubit.recordSacrament(kind)),
