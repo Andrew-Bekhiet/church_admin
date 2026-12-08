@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
@@ -23,6 +26,13 @@ class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockLocalAuthService extends Mock implements LocalAuthService {}
 
+class _MockSpiritualNotebookBootstrapCubit
+    extends MockCubit<SpiritualNotebookBootstrapState>
+    implements SpiritualNotebookBootstrapCubit {}
+
+class _MockCoreSessionCubit extends MockCubit<CoreSessionState>
+    implements CoreSessionCubit {}
+
 class HomeScreenHarness {
   static const Map<String, List<String>> _appFonts = {
     AppTypography.cairo: ['assets/fonts/Cairo-VariableFont.ttf'],
@@ -47,6 +57,13 @@ class HomeScreenHarness {
   FakeHomeDailyDataRepository dailyData = FakeHomeDailyDataRepository();
   HomeDatabaseFixture database = HomeDatabaseFixture();
   AuthState authState = const AuthUnauthenticated();
+
+  /// What the spiritual notebook knows of the servant's profile.
+  SpiritualNotebookBootstrapState notebookBootstrap =
+      const SpiritualNotebookBootstrapInitial();
+
+  /// What it knows once asked to load; nothing new without it.
+  SpiritualNotebookBootstrapState? notebookBootstrapOnLoad;
   bool isLocked = false;
   late KaiselRouterConfig<AppRoute> router;
 
@@ -104,6 +121,7 @@ class HomeScreenHarness {
       builder: (context, route) => switch (route) {
         AdvancedSearchRoute() => const Scaffold(body: Text('advanced search')),
         EditAreaRoute() => const Scaffold(body: Text('edit area')),
+        ServantNotebookRoute() => const Scaffold(body: Text('notebook')),
         _ => route.build(context),
       },
       onTransition: (from, to) => advancedSearchExtras.addAll(
@@ -214,6 +232,39 @@ class HomeScreenHarness {
     ).thenAnswer((_) => const Stream.empty());
     when(localAuthService.canCheckBiometrics).thenAnswer((_) async => false);
 
+    final bootstrapStates = StreamController<SpiritualNotebookBootstrapState>();
+    // Closing waits for a listener the fake clock never lets finish.
+    addTearDown(() => unawaited(bootstrapStates.close()));
+    final bootstrap = _MockSpiritualNotebookBootstrapCubit();
+    whenListen(
+      bootstrap,
+      bootstrapStates.stream,
+      initialState: notebookBootstrap,
+    );
+    when(
+      () => bootstrap.load(force: any(named: 'force')),
+    ).thenAnswer((_) async {
+      if (notebookBootstrapOnLoad case final loaded?) {
+        bootstrapStates.add(loaded);
+      }
+    });
+
+    final coreSession = _MockCoreSessionCubit();
+    whenListen(
+      coreSession,
+      const Stream<CoreSessionState>.empty(),
+      initialState: CoreSessionReady(
+        tokens: CoreSessionTokens(
+          accessToken: 'access',
+          refreshToken: 'refresh',
+          expiresAt: outsideAnySeason,
+          accountId: 'account',
+          firebaseUid: 'uid',
+        ),
+      ),
+    );
+    when(coreSession.ensureSession).thenAnswer((_) async {});
+
     final authRepository = _MockAuthRepository();
     when(
       () => authRepository.userChanges,
@@ -235,6 +286,8 @@ class HomeScreenHarness {
         MockImageUrlCacheService(),
       ),
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+      coreSessionCubitProvider.overrideWithValue(coreSession),
       packageInfoPluginProvider.overrideWith(
         (_) => PackageInfo(
           appName: 'church_admin',
