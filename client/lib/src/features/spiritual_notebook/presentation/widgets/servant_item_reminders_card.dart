@@ -28,14 +28,14 @@ class ServantItemRemindersCard extends StatelessWidget {
         // The theme paints cards in primary's tan, where a switch that is
         // on loses its track: the light card shows the theme's switch.
         Card.outlined(
-          key: ServantAccountScreenKeys.itemRemindersSection,
+          key: ServantItemRemindersCardKeys.self,
           color: ColorScheme.of(context).surfaceContainerLowest,
           child: Column(
             children: [
               for (final (i, reminder) in itemReminders.indexed) ...[
                 if (i > 0) const Divider(height: 1),
                 SwitchListTile(
-                  key: ServantAccountScreenKeys.itemReminderFor(reminder.key),
+                  key: ServantItemRemindersCardKeys.reminderFor(reminder.key),
                   title: Text(NotebookItemCatalog.labelFor(reminder.key)),
                   subtitle: switch (reminder.effectiveTime) {
                     final time? => Text('الساعة ${time.withArabicDigits}'),
@@ -52,4 +52,11 @@ class ServantItemRemindersCard extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ServantItemRemindersCardKeys extends WidgetKeys {
+  static const Key self = ValueKey((ServantItemRemindersCardKeys, #self));
+
+  static Key reminderFor(String itemKey) =>
+      ValueKey((ServantItemRemindersCardKeys, #reminderFor, itemKey));
 }

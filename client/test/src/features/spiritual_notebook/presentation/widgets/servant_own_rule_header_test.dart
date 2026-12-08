@@ -22,9 +22,9 @@ void main() {
           );
 
           for (final line in [
-            ServantOwnRuleScreenKeys.name,
-            ServantOwnRuleScreenKeys.source,
-            ServantOwnRuleScreenKeys.setBy,
+            ServantOwnRuleHeaderKeys.name,
+            ServantOwnRuleHeaderKeys.source,
+            ServantOwnRuleHeaderKeys.setBy,
           ]) {
             final text = find.byKey(line);
             expect(

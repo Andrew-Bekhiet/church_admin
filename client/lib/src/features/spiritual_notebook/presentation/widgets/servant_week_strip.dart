@@ -40,6 +40,4 @@ class ServantWeekStrip extends StatelessWidget {
 abstract final class ServantWeekStripKeys extends WidgetKeys {
   static Key dayFor(String day) =>
       ValueKey((ServantWeekStripKeys, #dayFor, day));
-  static Key dayNumberFor(String day) =>
-      ValueKey((ServantWeekStripKeys, #dayNumberFor, day));
 }

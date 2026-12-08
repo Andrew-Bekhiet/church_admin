@@ -50,7 +50,7 @@ class ServantClaimCodeCard extends StatelessWidget {
               switchOutCurve: Easing.standard,
               child: switch (claimCode) {
                 final code? => Semantics(
-                  key: ServantAccountScreenKeys.claimCodeDisplay,
+                  key: ServantClaimCodeCardKeys.code,
                   liveRegion: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -66,12 +66,12 @@ class ServantClaimCodeCard extends StatelessWidget {
                         subtitle: switch (code.expiresAt) {
                           final expiresAt? => Text(
                             'صالح لحد الساعة ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(expiresAt.toLocal())).withArabicDigits}',
-                            key: ServantAccountScreenKeys.claimCodeExpiry,
+                            key: ServantClaimCodeCardKeys.expiry,
                           ),
                           null => null,
                         },
                         trailing: IconButton(
-                          key: ServantAccountScreenKeys.copyClaimCodeButton,
+                          key: ServantClaimCodeCardKeys.copyButton,
                           tooltip: 'نسخ الكود',
                           icon: const Icon(Symbols.content_copy),
                           onPressed: () async {
@@ -86,7 +86,7 @@ class ServantClaimCodeCard extends StatelessWidget {
                         ),
                       ),
                       TextButton(
-                        key: ServantAccountScreenKeys.newClaimCodeButton,
+                        key: ServantClaimCodeCardKeys.newCodeButton,
                         onPressed: isGenerating ? null : onGenerate,
                         child: const Text('اعرض كود جديد'),
                       ),
@@ -94,7 +94,7 @@ class ServantClaimCodeCard extends StatelessWidget {
                   ),
                 ),
                 null => FilledButton.tonal(
-                  key: ServantAccountScreenKeys.generateClaimCodeButton,
+                  key: ServantClaimCodeCardKeys.generateButton,
                   onPressed: isGenerating ? null : onGenerate,
                   child: const Text('اعرض كود الربط'),
                 ),
@@ -105,4 +105,18 @@ class ServantClaimCodeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantClaimCodeCardKeys extends WidgetKeys {
+  static const Key code = ValueKey((ServantClaimCodeCardKeys, #code));
+  static const Key expiry = ValueKey((ServantClaimCodeCardKeys, #expiry));
+  static const Key copyButton = ValueKey(
+    (ServantClaimCodeCardKeys, #copyButton),
+  );
+  static const Key newCodeButton = ValueKey(
+    (ServantClaimCodeCardKeys, #newCodeButton),
+  );
+  static const Key generateButton = ValueKey(
+    (ServantClaimCodeCardKeys, #generateButton),
+  );
 }
