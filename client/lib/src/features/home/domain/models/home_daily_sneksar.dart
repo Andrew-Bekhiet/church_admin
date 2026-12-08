@@ -7,6 +7,12 @@ class HomeDailySneksar extends Equatable {
   final String? date;
   final List<String> commemorations;
 
+  /// The date, then the commemorations, on one line.
+  String get preview => [
+    ?date,
+    if (commemorations.isNotEmpty) commemorations.join('، '),
+  ].join(': ');
+
   @override
   List<Object?> get props => [date, commemorations];
 

@@ -1,10 +1,9 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Today's sneksar: its date, then each commemoration numbered, in
+/// Arabic-Indic digits.
 class HomeDailySneksarBody extends StatelessWidget {
-  static final NumberFormat _numberFormat = NumberFormat('#', 'ar_EG');
-
   final HomeDailySneksar sneksar;
 
   const HomeDailySneksarBody({required this.sneksar, super.key});
@@ -26,7 +25,8 @@ class HomeDailySneksarBody extends StatelessWidget {
               top: 12,
             ),
             child: Text(
-              date,
+              date.withArabicDigits,
+              key: HomeDailySneksarBodyKeys.date,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -47,14 +47,18 @@ class HomeDailySneksarBody extends StatelessWidget {
               spacing: 12,
               children: [
                 Text(
-                  _numberFormat.format(index + 1),
+                  (index + 1).inArabicDigits,
+                  key: HomeDailySneksarBodyKeys.numberFor(index),
                   style: textTheme.bodyLarge?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Expanded(
-                  child: Text(commemoration, style: textTheme.bodyLarge),
+                  child: Text(
+                    commemoration.withArabicDigits,
+                    style: textTheme.bodyLarge,
+                  ),
                 ),
               ],
             ),
@@ -63,4 +67,11 @@ class HomeDailySneksarBody extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class HomeDailySneksarBodyKeys extends WidgetKeys {
+  static const Key date = ValueKey((HomeDailySneksarBodyKeys, #date));
+
+  static Key numberFor(int index) =>
+      ValueKey((HomeDailySneksarBodyKeys, #numberFor, index));
 }
