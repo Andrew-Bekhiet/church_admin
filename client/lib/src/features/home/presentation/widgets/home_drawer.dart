@@ -250,8 +250,10 @@ class _HomeDrawerState extends State<HomeDrawer> {
     scaffoldMessengerKey.currentState?.showSnackBar(
       SnackBar(
         content: Text(
-          '$lostNotebookMarks علامة في النوتة الروحية متبعتتش قبل الخروج '
+          '${lostNotebookMarks.inArabicDigits} علامة في النوتة الروحية '
+          'متبعتتش قبل الخروج '
           'واتمسحت',
+          key: HomeDrawerKeys.lostNotebookMarks,
         ),
       ),
     );
@@ -260,6 +262,9 @@ class _HomeDrawerState extends State<HomeDrawer> {
 
 abstract final class HomeDrawerKeys extends WidgetKeys {
   static const Key notebook = ValueKey((HomeDrawerKeys, #notebook));
+  static const Key lostNotebookMarks = ValueKey(
+    (HomeDrawerKeys, #lostNotebookMarks),
+  );
 
   static const Key manageUsers = ValueKey('Home Drawer Manage Users Key');
   static const Key exportData = ValueKey('Home Drawer Export Data Key');

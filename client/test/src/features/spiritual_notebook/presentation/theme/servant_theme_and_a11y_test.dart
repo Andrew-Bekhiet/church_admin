@@ -89,7 +89,7 @@ void main() {
         final firstDaySemantics = tester.getSemantics(
           find.byKey(ServantWeekStripKeys.dayFor('2026-11-29')),
         );
-        expect(firstDaySemantics.label, contains('يوم 2026-11-29: مكتمل'));
+        expect(firstDaySemantics.label, contains('يوم الأحد ٢٩: مكتمل'));
         expect(firstDaySemantics.hint, 'اضغط لعرض علامات اليوم');
         expect(
           firstDaySemantics,
@@ -106,13 +106,13 @@ void main() {
         );
         expect(
           secondDaySemantics.label,
-          contains('يوم 2026-11-30: معلّم جزئياً'),
+          contains('يوم الإثنين ٣٠: معلّم جزئياً'),
         );
 
         final thirdDaySemantics = tester.getSemantics(
           find.byKey(ServantWeekStripKeys.dayFor('2026-12-01')),
         );
-        expect(thirdDaySemantics.label, contains('يوم 2026-12-01: غير معلّم'));
+        expect(thirdDaySemantics.label, contains('يوم الثلاثاء ١: غير معلّم'));
 
         handle.dispose();
       },

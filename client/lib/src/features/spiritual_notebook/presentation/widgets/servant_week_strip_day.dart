@@ -4,9 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 /// One day of [ServantWeekStrip]: complete, marked in part or not marked.
 class ServantWeekStripDay extends StatelessWidget {
-  static const int _wireDayLength = 10;
-  static const int _dayOfMonthStart = 8;
-
   final DayRangeItem day;
   final bool isSelected;
   final String? semanticHint;
@@ -24,6 +21,7 @@ class ServantWeekStripDay extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
+    final cairoDay = CairoDay.tryParseWire(day.day);
     final (background, foreground, status) = switch (day) {
       DayRangeItem(complete: true) => (
         notebookColors.success,
@@ -46,7 +44,12 @@ class ServantWeekStripDay extends StatelessWidget {
       container: true,
       button: true,
       selected: isSelected,
-      label: 'يوم ${day.day}: $status',
+      label: switch (cairoDay) {
+        final cairoDay? =>
+          'يوم ${NotebookItemCatalog.weekdayLabel(cairoDay.weekday)} '
+              '${cairoDay.day.inArabicDigits}: $status',
+        null => 'يوم ${day.day.leftToRightDate}: $status',
+      },
       hint: semanticHint,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -79,9 +82,11 @@ class ServantWeekStripDay extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    day.day.length >= _wireDayLength
-                        ? day.day.substring(_dayOfMonthStart)
-                        : day.day,
+                    switch (cairoDay) {
+                      final cairoDay? => cairoDay.day.inArabicDigits,
+                      null => day.day.withArabicDigits,
+                    },
+                    key: ServantWeekStripKeys.dayNumberFor(day.day),
                     style: TextTheme.of(context).labelSmall,
                   ),
                 ],

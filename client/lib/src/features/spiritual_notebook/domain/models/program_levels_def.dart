@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class ProgramLevelsDef extends Equatable {
@@ -33,6 +34,6 @@ class ProgramLevelsDef extends Equatable {
     final index = level - 1;
     if (index >= 0 && index < names.length) return names[index];
 
-    return 'المستوى $level';
+    return 'المستوى ${level.inArabicDigits}';
   }
 }

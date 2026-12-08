@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
 import '../../support/home_screen_harness.dart';
@@ -189,5 +190,24 @@ void main() {
 
       await harness.unmount(tester);
     });
+  });
+
+  testWidgets('signing out tells in Arabic digits how many notebook marks '
+      'were lost', (tester) async {
+    harness
+      ..signInAs(const User(uid: 'servant', name: 'servant'))
+      ..lostNotebookMarks = 2;
+    await harness.pump(tester);
+    await harness.openDrawer(tester);
+
+    await tester.tap(find.byKey(HomeDrawerKeys.signOut));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(HomeDrawerKeys.lostNotebookMarks)).data,
+      contains(harness.lostNotebookMarks.inArabicDigits),
+    );
+
+    await harness.unmount(tester);
   });
 }

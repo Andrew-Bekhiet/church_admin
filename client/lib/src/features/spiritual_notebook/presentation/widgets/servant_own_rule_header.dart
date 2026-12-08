@@ -74,7 +74,7 @@ class ServantOwnRuleHeader extends StatelessWidget {
                 color: colorScheme.onPrimaryContainer,
               ),
               title: Text(
-                'قانون جديد يبدأ من $date',
+                'قانون جديد يبدأ من ${date.leftToRightDate}',
                 style: textTheme.titleSmall?.copyWith(
                   color: colorScheme.onPrimaryContainer,
                 ),

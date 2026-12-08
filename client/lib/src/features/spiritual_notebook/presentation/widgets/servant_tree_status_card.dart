@@ -36,7 +36,7 @@ class ServantTreeStatusCard extends StatelessWidget {
     return Semantics(
       container: true,
       label:
-          '$shapeLabel، الحالة: ${thirstState.arabicLabel}، المرحلة ${tree?.stage ?? 0}',
+          '$shapeLabel، الحالة: ${thirstState.arabicLabel}، المرحلة ${(tree?.stage ?? 0).inArabicDigits}',
       child: Card.filled(
         color: notebookColors.thirstContainerColor(thirstState),
         child: Padding(
@@ -70,7 +70,7 @@ class ServantTreeStatusCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'الحالة: ${thirstState.arabicLabel} · المرحلة ${tree?.stage ?? 0}',
+                      'الحالة: ${thirstState.arabicLabel} · المرحلة ${(tree?.stage ?? 0).inArabicDigits}',
                       style: textTheme.bodySmall?.copyWith(color: onContainer),
                     ),
                     if (tree case TreeSnapshot(
@@ -78,7 +78,7 @@ class ServantTreeStatusCard extends StatelessWidget {
                       thirst: TreeThirst(:final diesAt?),
                     ))
                       Text(
-                        'اسقيها قبل يوم ${CairoDay.of(diesAt).wire} عشان متدبلش',
+                        'اسقيها قبل يوم ${CairoDay.of(diesAt).wire.leftToRightDate} عشان متدبلش',
                         key: ServantTreeStatusCardKeys.diesOn,
                         style: textTheme.bodySmall?.copyWith(
                           color: onContainer,

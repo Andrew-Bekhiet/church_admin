@@ -14,7 +14,7 @@ extension CoreApiExceptionUserMessage on CoreApiException {
     CoreValidationException() =>
       'البيانات المدخلة غير صحيحة، راجعها وجرّب تاني.',
     CoreRateLimitedException(:final retryAfterSeconds) =>
-      'وصلت للحد المسموح، جرّب تاني بعد $retryAfterSeconds ثانية.',
+      'وصلت للحد المسموح، جرّب تاني بعد ${retryAfterSeconds.inArabicDigits} ثانية.',
     CoreServerException(requestId: final requestId?) =>
       'حصلت مشكلة، جرّب تاني بعد شوية. رقم الطلب: $requestId',
     CoreServerException() => 'حصلت مشكلة، جرّب تاني بعد شوية.',

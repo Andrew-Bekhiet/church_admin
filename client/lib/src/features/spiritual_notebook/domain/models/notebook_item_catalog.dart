@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,6 +78,6 @@ class NotebookItemCatalog {
     4 => 'الخميس',
     5 => 'الجمعة',
     6 => 'السبت',
-    _ => '$weekday',
+    _ => weekday.inArabicDigits,
   };
 }

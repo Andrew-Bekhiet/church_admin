@@ -22,7 +22,10 @@ class ServantMedalsList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('الأوسمة المكتسبة (${earned.length})', style: sectionTitleStyle),
+        Text(
+          'الأوسمة المكتسبة (${earned.length.inArabicDigits})',
+          style: sectionTitleStyle,
+        ),
         const SizedBox(height: 8),
         if (earned.isEmpty)
           Text(
@@ -46,7 +49,10 @@ class ServantMedalsList extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 16),
-        Text('الأوسمة القادمة (${locked.length})', style: sectionTitleStyle),
+        Text(
+          'الأوسمة القادمة (${locked.length.inArabicDigits})',
+          style: sectionTitleStyle,
+        ),
         const SizedBox(height: 8),
         if (locked.isNotEmpty)
           Card.outlined(
