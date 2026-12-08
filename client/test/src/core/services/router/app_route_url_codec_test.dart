@@ -113,7 +113,7 @@ void main() {
     });
 
     for (final ownPage in const <AppRoute>[
-      ServantOwnMedalsRoute(profileId: 'profile-1', firstName: 'مينا'),
+      ServantOwnMedalsRoute(profileId: 'profile-1'),
       ServantOwnRuleRoute(profileId: 'profile-1', displayName: 'مينا'),
     ]) {
       test("the servant's ${ownPage.path} opens his notebook", () {

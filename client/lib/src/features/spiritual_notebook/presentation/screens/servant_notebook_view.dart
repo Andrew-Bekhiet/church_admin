@@ -45,18 +45,8 @@ class ServantNotebookView extends StatelessWidget {
             profileId: profile.id,
             displayName: profile.displayName,
           ).push(context),
-          onOpenMedals: switch (state) {
-            ServantNotebookLoaded(:final medals) =>
-              () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => ServantMemberMedalsScreen(
-                    firstName: profile.displayName,
-                    medals: medals,
-                  ),
-                ),
-              ),
-            _ => null,
-          },
+          onOpenMedals: () =>
+              ServantOwnMedalsRoute(profileId: profile.id).push(context),
           onOpenAccount: () => const ServantAccountRoute().push(context),
         ),
         body: switch (state) {

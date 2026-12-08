@@ -13,7 +13,6 @@ void main() {
     DayRangeItem(day: '2026-11-30', complete: false, marked: true),
     DayRangeItem(day: selectedDay, complete: false, marked: false),
   ];
-  const medals = MedalCollection(earned: [], locked: []);
   const prime = DayItem(
     key: 'prayer_prime',
     type: CoreItemType.check,
@@ -95,7 +94,6 @@ void main() {
           selectedDay: selectedDay,
           dayView: dayView ?? dayOf(),
           weekDays: weekDays,
-          medals: medals,
           today: shownOn,
           queuedMarksCount: queuedMarksCount,
         ),
