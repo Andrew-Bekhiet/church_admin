@@ -40,7 +40,7 @@ class ServantLockedMedalTile extends StatelessWidget {
             Text(definition.description),
             if (progress != null) ...[
               Text('لحد دلوقتي ${progress.value} من ${progress.goal}'),
-              LinearProgressIndicator(value: progress.ratio),
+              ServantCardProgressBar(value: progress.ratio),
             ] else
               Text(grade),
           ],

@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Whose rule it is, where it comes from and who set it; and the next rule
 /// when one is coming.
+///
+/// The theme paints a card in `primaryContainer`, the same tan as `primary`,
+/// so the card's lines take its on-colour.
 class ServantOwnRuleHeader extends StatelessWidget {
   final String displayName;
   final String sourceLabel;
@@ -26,6 +29,7 @@ class ServantOwnRuleHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
+    final onCard = colorScheme.onPrimaryContainer;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,19 +42,23 @@ class ServantOwnRuleHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 4,
               children: [
-                Text(displayName, style: textTheme.titleMedium),
+                Text(
+                  displayName,
+                  key: ServantOwnRuleScreenKeys.name,
+                  style: textTheme.titleMedium?.copyWith(color: onCard),
+                ),
                 Text(
                   sourceLabel,
+                  key: ServantOwnRuleScreenKeys.source,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.primary,
+                    color: onCard,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   setByLine,
                   key: ServantOwnRuleScreenKeys.setBy,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: textTheme.bodySmall?.copyWith(color: onCard),
                 ),
               ],
             ),

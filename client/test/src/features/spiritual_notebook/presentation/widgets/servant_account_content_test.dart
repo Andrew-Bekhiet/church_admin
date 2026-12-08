@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../contrast_ratio.dart';
+import '../../support/notebook_contrast.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -30,6 +32,7 @@ void main() {
     void Function(NotificationPref pref, bool enabled)? onSetPrefEnabled,
     void Function(ItemReminder reminder, bool enabled)?
     onSetItemReminderEnabled,
+    ThemeData? theme,
   }) => SpiritualNotebookTestApp.pump(
     tester,
     ServantAccountContent(
@@ -42,6 +45,7 @@ void main() {
       onSetPrefEnabled: onSetPrefEnabled ?? (_, _) {},
       onSetItemReminderEnabled: onSetItemReminderEnabled ?? (_, _) {},
     ),
+    theme: theme,
   );
 
   Future<void> scrollTo(WidgetTester tester, Finder finder) =>
@@ -287,5 +291,41 @@ void main() {
         expect(toggled, (reminder, !reminder.enabled));
       },
     );
+
+    for (final dark in [false, true]) {
+      testWidgets(
+        'every switch shows on its card whether on or off '
+        '(${dark ? 'dark' : 'light'})',
+        (tester) async {
+          const pref = NotificationPref(kind: 'tree_reminder', enabled: true);
+          const reminder = ItemReminder(key: 'prayer_prime', enabled: false);
+          await pumpContent(
+            tester,
+            account(prefs: const [pref], itemReminders: const [reminder]),
+            theme: NotebookContrast.appTheme(dark: dark),
+          );
+
+          for (final tile in [
+            find.byKey(ServantAccountScreenKeys.prefFor(pref.kind)),
+            find.byKey(ServantAccountScreenKeys.itemReminderFor(reminder.key)),
+          ]) {
+            await scrollTo(tester, tile);
+            final card = NotebookContrast.surfaceUnder(tester, tile);
+            final (:onTrack, :offOutline) = NotebookContrast.switchColorsOf(
+              tester,
+              tile,
+            );
+            expect(
+              onTrack.contrastAgainst(card),
+              greaterThanOrEqualTo(NotebookContrast.forGraphics),
+            );
+            expect(
+              offOutline.contrastAgainst(card),
+              greaterThanOrEqualTo(NotebookContrast.forGraphics),
+            );
+          }
+        },
+      );
+    }
   });
 }
