@@ -37,6 +37,7 @@ void main() {
           dayView: initialDay,
           weekDays: const [],
           medals: medals,
+          today: ServantNotebookCubitFixture.today,
         ),
       ),
     );

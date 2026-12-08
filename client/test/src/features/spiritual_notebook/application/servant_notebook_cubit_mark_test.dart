@@ -41,6 +41,7 @@ void main() {
           dayView: tickedDay,
           weekDays: const [],
           medals: medals,
+          today: ServantNotebookCubitFixture.today,
         ),
         isA<ServantNotebookLoaded>().having(
           (s) => s.dayView,
