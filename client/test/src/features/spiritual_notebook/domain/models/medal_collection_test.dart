@@ -1,0 +1,183 @@
+import 'dart:convert';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/medal_fixtures.dart';
+
+void main() {
+  group('MedalCollection', () {
+    test('reads every field the Core sends for an earned and a locked '
+        'medal', () {
+      final medals = MedalCollection.fromJson(
+        jsonDecode('''
+          { "earned": [ { "key": "streak_7", "category": "streak",
+                          "grade": "bronze", "awarded_on": "2026-11-21" } ],
+            "locked": [ { "key": "streak_30", "category": "streak",
+                          "grade": "silver",
+                          "condition": { "type": "longest_streak", "at_least": 30 },
+                          "progress": { "value": 9, "goal": 30 } } ] }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect(
+        medals,
+        const MedalCollection(
+          earned: [MedalFixtures.streak7],
+          locked: [MedalFixtures.streak30],
+        ),
+      );
+    });
+
+    test('a locked medal the Core cannot measure has no progress', () {
+      final medals = MedalCollection.fromJson(
+        jsonDecode('''
+          { "earned": [],
+            "locked": [ { "key": "level_8", "category": "level",
+                          "grade": "diamond",
+                          "condition": { "type": "level", "at_least": 8 },
+                          "progress": null } ] }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect(medals.locked.single.progress, isNull);
+      expect(medals.locked.single.remainingInWords, isNull);
+    });
+
+    test('a key, category, grade and condition this app does not know still '
+        'read', () {
+      final medals = MedalCollection.fromJson(
+        jsonDecode('''
+          { "earned": [ { "key": "a_medal_added_later", "category": "prayers",
+                          "grade": "platinum", "awarded_on": "soon" } ],
+            "locked": [ { "key": "another_later", "category": "prayers",
+                          "grade": "platinum",
+                          "condition": { "type": "prayers", "at_least": 40 },
+                          "progress": { "value": 4, "goal": 40 } } ] }
+          ''') as Map<String, dynamic>,
+      );
+      final earned = medals.earned.single;
+      final locked = medals.locked.single;
+
+      expect(earned.definition, CoreMedal.unknown);
+      expect(earned.category, MedalCategory.other);
+      expect(earned.grade, isNull);
+      expect(earned.awardedOn, isNull);
+      expect(locked.condition?.type, isNull);
+      expect(locked.earnedBy, CoreMedal.unknown.description);
+    });
+
+    test('the last earned medal is the one earned on the latest day', () {
+      expect(MedalFixtures.some.lastEarned, MedalFixtures.complete10);
+    });
+
+    test('of two medals earned the same day, the later in the Core order is '
+        'the last earned', () {
+      const sameDay = EarnedMedal(
+        key: 'complete_10',
+        category: MedalCategory.completeDays,
+        grade: MedalGrade.bronze,
+        awardedOn: CairoDay(year: 2026, month: 11, day: 21),
+      );
+
+      expect(
+        const MedalCollection(
+          earned: [MedalFixtures.streak7, sameDay],
+          locked: [],
+        ).lastEarned,
+        sameDay,
+      );
+    });
+
+    test('the next medal is the locked one closest to its goal', () {
+      expect(MedalFixtures.some.next, MedalFixtures.complete50);
+    });
+
+    test('of two locked medals as close to their goals, the first in the '
+        'Core order is the next', () {
+      const asClose = LockedMedal(
+        key: 'level_2',
+        category: MedalCategory.level,
+        grade: MedalGrade.silver,
+        progress: MedalProgress(value: 3, goal: 10),
+      );
+
+      expect(
+        const MedalCollection(
+          earned: [],
+          locked: [MedalFixtures.streak30, asClose],
+        ).next,
+        MedalFixtures.streak30,
+      );
+    });
+
+    test('a locked medal with progress comes next before one without', () {
+      const unmeasured = LockedMedal(
+        key: 'tree_big',
+        category: MedalCategory.tree,
+        grade: MedalGrade.gold,
+      );
+
+      expect(
+        const MedalCollection(
+          earned: [],
+          locked: [unmeasured, MedalFixtures.level8],
+        ).next,
+        MedalFixtures.level8,
+      );
+    });
+
+    test('with nothing locked there is no next medal', () {
+      expect(
+        const MedalCollection(
+          earned: [MedalFixtures.streak7],
+          locked: [],
+        ).next,
+        isNull,
+      );
+    });
+
+    test('the summary line counts the earned of all and names the next', () {
+      expect(
+        MedalFixtures.some.summaryInWords,
+        '٢ من ٥ وسام · الجاي: ${MedalFixtures.complete50.definition.name}',
+      );
+    });
+
+    test('the categories come in their own order, the earned medals first', () {
+      expect(MedalFixtures.some.byCategory, {
+        MedalCategory.streak: [MedalFixtures.streak7, MedalFixtures.streak30],
+        MedalCategory.completeDays: [
+          MedalFixtures.complete10,
+          MedalFixtures.complete50,
+        ],
+        MedalCategory.level: [MedalFixtures.level8],
+      });
+    });
+  });
+
+  group('MedalConditionType', () {
+    test('what earns a known medal reads as the catalog words it', () {
+      for (final (key, condition) in [
+        ('streak_7', MedalConditionType.longestStreak.earnedBy(7)),
+        ('streak_365', MedalConditionType.longestStreak.earnedBy(365)),
+        ('complete_10', MedalConditionType.completeDays.earnedBy(10)),
+        ('complete_50', MedalConditionType.completeDays.earnedBy(50)),
+        ('fruit_1', MedalConditionType.fruits.earnedBy(1)),
+        ('level_2', MedalConditionType.level.earnedBy(2)),
+        ('level_8', MedalConditionType.level.earnedBy(8)),
+      ]) {
+        expect(condition, CoreMedal.of(key).description, reason: key);
+      }
+    });
+
+    test('what is left reads with Arabic count words', () {
+      expect(MedalConditionType.longestStreak.amountInWords(1), 'يوم');
+      expect(MedalConditionType.longestStreak.amountInWords(2), 'يومين');
+      expect(MedalConditionType.completeDays.amountInWords(3), '٣ أيام');
+      expect(MedalConditionType.completeDays.amountInWords(21), '٢١ يوم');
+      expect(MedalConditionType.fruits.amountInWords(9), '٩ ثمرات');
+      expect(MedalConditionType.level.amountInWords(6), '٦ مستويات');
+    });
+  });
+}

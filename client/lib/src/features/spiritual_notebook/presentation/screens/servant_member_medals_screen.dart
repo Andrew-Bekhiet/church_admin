@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A profile's medals: the summary, the category chips and a grid per
+/// category, each medal opening its details.
 class ServantMemberMedalsScreen extends StatefulWidget {
   /// «أوسمتي» for the servant's own, «أوسمة <name>» for a member's.
   final String title;
@@ -18,11 +22,12 @@ class ServantMemberMedalsScreen extends StatefulWidget {
 }
 
 class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
-  String? _selectedCategory;
+  MedalCategory? _selectedCategory;
 
   @override
   Widget build(BuildContext context) {
     final medals = widget.medals;
+    final sections = medals.byCategory;
 
     return Scaffold(
       appBar: AppBar(
@@ -36,38 +41,33 @@ class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
           bottom: 24,
         ),
         children: [
-          ServantMedalsSummaryCard(
-            earnedCount: medals.earned.length,
-            totalCount: medals.totalCount,
-          ),
+          ServantMedalsSummaryCard(medals: medals),
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 12),
             child: ServantMedalCategoryChips(
-              categories: {
-                ...medals.earned.map((medal) => medal.category),
-                ...medals.locked.map((medal) => medal.category),
-              }.toList(),
+              categories: sections.keys.toList(),
               selected: _selectedCategory,
               onSelected: (category) =>
                   setState(() => _selectedCategory = category),
             ),
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.only(top: 16),
+            padding: const EdgeInsetsDirectional.only(top: 12),
             child: AnimatedSwitcher(
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
                   : Durations.medium2,
               switchInCurve: Easing.standard,
               switchOutCurve: Easing.standard,
-              child: ServantMedalsList(
+              child: ServantMedalSections(
                 key: ValueKey(_selectedCategory),
-                earned: medals.earned
-                    .where((medal) => _isShown(medal.category))
-                    .toList(),
-                locked: medals.locked
-                    .where((medal) => _isShown(medal.category))
-                    .toList(),
+                sections: {
+                  for (final MapEntry(:key, :value) in sections.entries)
+                    if (_selectedCategory == null || key == _selectedCategory)
+                      key: value,
+                },
+                onOpen: (medal) =>
+                    unawaited(ServantMedalSheet.show(context, medal: medal)),
               ),
             ),
           ),
@@ -75,11 +75,6 @@ class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
       ),
     );
   }
-
-  /// Whether a medal of [category] shows: every category does until one is
-  /// selected.
-  bool _isShown(String category) =>
-      _selectedCategory == null || category == _selectedCategory;
 }
 
 abstract final class ServantMemberMedalsScreenKeys extends WidgetKeys {

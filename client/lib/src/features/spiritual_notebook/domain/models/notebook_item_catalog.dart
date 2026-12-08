@@ -53,23 +53,6 @@ class NotebookItemCatalog {
     _ => 'شجرة جديدة',
   };
 
-  static String medalCategoryLabel(String category) => switch (category) {
-    'streak' => 'الاستمرارية',
-    'complete_days' => 'الأيام الكاملة',
-    'tree' => 'الشجرة',
-    'fruits' => 'الثمار',
-    'level' => 'المستويات',
-    _ => 'أوسمة تانية',
-  };
-
-  static String medalGradeLabel(String grade) => switch (grade) {
-    'bronze' => 'برونزي',
-    'silver' => 'فضي',
-    'gold' => 'ذهبي',
-    'diamond' => 'ماسي',
-    _ => 'وسام',
-  };
-
   static String weekdayLabel(int weekday) => switch (weekday) {
     0 => 'الأحد',
     1 => 'الإثنين',

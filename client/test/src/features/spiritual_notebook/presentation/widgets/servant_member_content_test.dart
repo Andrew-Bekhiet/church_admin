@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/medal_fixtures.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -38,7 +39,7 @@ void main() {
               person: person,
               summary: summary,
               lastSevenDays: days,
-              earnedMedals: 1,
+              medals: MedalFixtures.some,
               isSendingEncouragement: false,
               encouragementSent: true,
               onRefresh: () async {},
@@ -77,7 +78,7 @@ void main() {
               person: person,
               summary: summary,
               lastSevenDays: days,
-              earnedMedals: 1,
+              medals: MedalFixtures.some,
               isSendingEncouragement: false,
               encouragementSent: false,
               onRefresh: () async {},
@@ -106,7 +107,7 @@ void main() {
               person: person,
               summary: summary,
               lastSevenDays: days,
-              earnedMedals: 1,
+              medals: MedalFixtures.some,
               isSendingEncouragement: true,
               encouragementSent: false,
               onRefresh: () async {},
@@ -136,7 +137,7 @@ void main() {
               person: person,
               summary: summary,
               lastSevenDays: days,
-              earnedMedals: 1,
+              medals: MedalFixtures.some,
               isSendingEncouragement: false,
               encouragementSent: false,
               onRefresh: () async {},
@@ -192,7 +193,7 @@ void main() {
           }),
           treeStages: const [seedStage],
           lastSevenDays: days,
-          earnedMedals: 1,
+          medals: MedalFixtures.some,
           isSendingEncouragement: false,
           encouragementSent: false,
           onRefresh: () async {},
@@ -235,7 +236,7 @@ void main() {
           person: person,
           summary: summary,
           lastSevenDays: lastSevenDays,
-          earnedMedals: 1,
+          medals: MedalFixtures.some,
           isSendingEncouragement: false,
           encouragementSent: false,
           onRefresh: () async {},
@@ -268,6 +269,39 @@ void main() {
         isEmpty,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('his medals card reads how many he earned of all and his '
+        'next medal', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServantMemberContent(
+              person: person,
+              summary: summary,
+              lastSevenDays: days,
+              medals: MedalFixtures.some,
+              isSendingEncouragement: false,
+              encouragementSent: false,
+              onRefresh: () async {},
+              onOpenMedals: () {},
+              onDaySelected: (_) {},
+              onCall: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester
+            .widget<Text>(find.byKey(ServantMemberContentKeys.medalsSummary))
+            .data,
+        MedalFixtures.some.summaryInWords,
+      );
     });
   });
 }

@@ -3,6 +3,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../support/medal_fixtures.dart';
+
 class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
 void main() {
@@ -10,17 +12,7 @@ void main() {
     late MockCoreNotebookApi notebookApi;
 
     const profileId = 'profile-1';
-    const ownMedals = MedalCollection(
-      earned: [
-        EarnedMedal(
-          key: 'streak_7',
-          category: 'streak',
-          grade: 'bronze',
-          awardedOn: '2026-11-30',
-        ),
-      ],
-      locked: [],
-    );
+    const ownMedals = MedalFixtures.some;
     const serverError = CoreServerException(
       code: 'internal',
       message: 'raw error',

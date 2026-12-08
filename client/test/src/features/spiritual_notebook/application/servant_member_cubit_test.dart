@@ -32,9 +32,9 @@ void main() {
       earned: [
         EarnedMedal(
           key: 'streak_7',
-          category: 'streak',
-          grade: 'bronze',
-          awardedOn: '2026-12-05',
+          category: MedalCategory.streak,
+          grade: MedalGrade.bronze,
+          awardedOn: CairoDay(year: 2026, month: 12, day: 5),
         ),
       ],
       locked: [],

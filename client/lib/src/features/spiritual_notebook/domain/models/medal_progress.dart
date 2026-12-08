@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 class MedalProgress extends Equatable {
@@ -5,6 +6,12 @@ class MedalProgress extends Equatable {
   final int goal;
 
   double get ratio => goal > 0 ? (value / goal).clamp(0.0, 1.0) : 0.0;
+
+  /// How much is left to the goal.
+  int get remaining => goal > value ? goal - value : 0;
+
+  /// «٩ من ٣٠».
+  String get inWords => '${value.inArabicDigits} من ${goal.inArabicDigits}';
 
   @override
   List<Object?> get props => [value, goal];
