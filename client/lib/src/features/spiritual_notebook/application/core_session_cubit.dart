@@ -13,6 +13,7 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
   final CoreNotebookApi _notebookApi;
   final OfflineMarkQueue _offlineMarkQueue;
   late final StreamSubscription<CoreApiException> _sessionLostSubscription;
+  late final StreamSubscription<bool> _reconnectSubscription;
   Timer? _rateLimitWait;
   int _generation = 0;
 
@@ -24,10 +25,16 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
     required this._sessionManager,
     required this._notebookApi,
     required this._offlineMarkQueue,
+    required Stream<bool> connectivity,
   }) : super(const CoreSessionInitial()) {
     _sessionLostSubscription = _sessionManager.sessionLost.listen(
       (exception) => emit(_stateAfter(exception)),
     );
+    _reconnectSubscription = connectivity
+        .distinct()
+        .skip(1)
+        .where((isConnected) => isConnected)
+        .listen((_) => unawaited(ensureSessionAfterOutage()));
   }
 
   /// Starts the session unless it is up or loading, or the Core asked to
@@ -44,6 +51,19 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
           await _sessionManager.restoreOrEndStoredSession() ??
           await _sessionManager.exchange(),
     );
+  }
+
+  /// Asks the Core again once it may be within reach: the network came back,
+  /// or the servant came back to the app. Only a session the Core was out of
+  /// reach for is asked again, and not while the Core asked to wait. The
+  /// home's quiet gates offer no retry of their own.
+  Future<void> ensureSessionAfterOutage() async {
+    if (state is! CoreSessionUnavailable ||
+        (_rateLimitWait?.isActive ?? false)) {
+      return;
+    }
+
+    await ensureSession();
   }
 
   /// Asks the Core for a new session with a fresh Firebase ID token, from the
@@ -130,6 +150,7 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
   Future<void> close() {
     _rateLimitWait?.cancel();
     unawaited(_sessionLostSubscription.cancel());
+    unawaited(_reconnectSubscription.cancel());
 
     return super.close();
   }

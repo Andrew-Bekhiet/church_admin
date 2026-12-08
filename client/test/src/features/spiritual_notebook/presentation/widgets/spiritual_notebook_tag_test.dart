@@ -28,5 +28,30 @@ void main() {
       expect(label.style?.color, colorScheme.onPrimaryContainer);
       expect(shape.side, BorderSide.none);
     });
+
+    testWidgets('comingSoon shows قريبا with neutral outlined tone', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const Center(child: SpiritualNotebookTag.comingSoon()),
+      );
+
+      final pill = tester.widget<DecoratedBox>(
+        find.byKey(SpiritualNotebookTagKeys.self),
+      );
+      final label = tester.widget<Text>(
+        find.byKey(SpiritualNotebookTagKeys.label),
+      );
+      final context = tester.element(find.byKey(SpiritualNotebookTagKeys.self));
+      final notebookColors = SpiritualNotebookColors.of(context);
+      final decoration = pill.decoration as ShapeDecoration;
+      final shape = decoration.shape as StadiumBorder;
+
+      expect(label.data, 'قريبا');
+      expect(decoration.color, notebookColors.neutralContainer);
+      expect(label.style?.color, notebookColors.onNeutralContainer);
+      expect(shape.side.color, notebookColors.neutral);
+    });
   });
 }

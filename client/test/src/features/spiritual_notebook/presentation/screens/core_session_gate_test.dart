@@ -50,6 +50,7 @@ void main() {
         sessionManager: sessionManager,
         notebookApi: notebookApi,
         offlineMarkQueue: OfflineMarkQueue(),
+        connectivity: const Stream.empty(),
       );
       bootstrapCubit = SpiritualNotebookBootstrapCubit(
         notebookApi: notebookApi,
@@ -117,6 +118,33 @@ void main() {
       ).thenAnswer((_) async => readyTokens);
 
       await tester.tap(find.byKey(CoreStatusViewKeys.action));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(childKey), findsOneWidget);
+    });
+
+    testWidgets('coming back to the app after the Core was unreachable opens '
+        'the notebook', (tester) async {
+      when(() => sessionManager.exchange()).thenThrow(networkFailure);
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const CoreSessionGate(child: SizedBox(key: childKey)),
+      );
+      await tester.pump();
+      expect(find.byKey(CoreSessionGateKeys.unavailable), findsOneWidget);
+      when(() => sessionManager.exchange())
+          .thenAnswer((_) async => readyTokens);
+
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
       await tester.pumpAndSettle();
 
       expect(find.byKey(childKey), findsOneWidget);
@@ -238,6 +266,53 @@ void main() {
         expect(find.byKey(CoreSessionGateKeys.loading), findsOneWidget);
       });
     }
+
+    testWidgets('a quiet gate shows nothing while the session loads', (
+      tester,
+    ) async {
+      final restore = Completer<CoreSessionTokens?>();
+      when(() => sessionManager.restoreOrEndStoredSession())
+          .thenAnswer((_) => restore.future);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const CoreSessionGate.quiet(child: SizedBox(key: childKey)),
+      );
+
+      expect(find.byKey(CoreSessionGateKeys.quiet), findsOneWidget);
+      expect(find.byKey(CoreSessionGateKeys.loading), findsNothing);
+    });
+
+    testWidgets('a quiet gate shows no error, and no retry, when the Core is '
+        'out of reach', (tester) async {
+      when(() => sessionManager.exchange()).thenThrow(networkFailure);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const CoreSessionGate.quiet(child: SizedBox(key: childKey)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(CoreSessionGateKeys.quiet), findsOneWidget);
+      expect(find.byKey(CoreSessionGateKeys.unavailable), findsNothing);
+      expect(find.byKey(CoreStatusViewKeys.action), findsNothing);
+    });
+
+    testWidgets('a quiet gate shows its child and loads the profile once the '
+        'session is ready', (tester) async {
+      when(
+        () => sessionManager.restoreOrEndStoredSession(),
+      ).thenAnswer((_) async => readyTokens);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const CoreSessionGate.quiet(child: SizedBox(key: childKey)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(childKey), findsOneWidget);
+      expect(bootstrapCubit.state, isA<SpiritualNotebookBootstrapLoaded>());
+    });
   });
 
   group('CoreSessionGate without a connection', () {
@@ -279,6 +354,7 @@ void main() {
         sessionManager: sessionManager,
         notebookApi: notebookApi,
         offlineMarkQueue: OfflineMarkQueue(),
+        connectivity: const Stream.empty(),
       );
       bootstrapCubit = SpiritualNotebookBootstrapCubit(
         notebookApi: notebookApi,

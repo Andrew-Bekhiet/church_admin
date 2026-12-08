@@ -11,6 +11,7 @@ export 'presentation/theme/spiritual_notebook_colors.dart';
 export 'presentation/utils/core_api_exception_user_message.dart';
 export 'presentation/utils/core_tree_mapping.dart';
 export 'presentation/utils/servant_notice_message.dart';
+export 'presentation/utils/streak_in_words.dart';
 export 'presentation/widgets/core_status_view.dart';
 export 'presentation/widgets/servant_account_content.dart';
 export 'presentation/widgets/servant_account_header.dart';

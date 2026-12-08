@@ -27,6 +27,7 @@ void main() {
       sessionManager: sessionManager,
       notebookApi: MockCoreNotebookApi(),
       offlineMarkQueue: OfflineMarkQueue(),
+      connectivity: const Stream.empty(),
     );
 
     setUp(() {

@@ -122,6 +122,34 @@ void main() {
     );
 
     blocTest<ServantNotebookCubit, ServantNotebookState>(
+      'a day that failed to load is loaded again once the network comes back',
+      setUp: () => when(
+        () => fixture.notebookApi.getDay(profile.id, day),
+      ).thenThrow(serverError),
+      build: () => fixture.buildCubit(),
+      act: (cubit) async {
+        await pumpEventQueue();
+        when(
+          () => fixture.notebookApi.getDay(profile.id, day),
+        ).thenAnswer((_) async => initialDay);
+        fixture.connectivity
+          ..add(false)
+          ..add(true);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const ServantNotebookLoading(selectedDay: day),
+        const ServantNotebookLoadFailed(selectedDay: day, error: serverError),
+        const ServantNotebookLoading(selectedDay: day),
+        isA<ServantNotebookLoaded>().having(
+          (loaded) => loaded.dayView,
+          'dayView',
+          initialDay,
+        ),
+      ],
+    );
+
+    blocTest<ServantNotebookCubit, ServantNotebookState>(
       'a day picked while another is loading wins over the older answer',
       build: () => fixture.buildCubit(),
       act: (cubit) async {

@@ -669,6 +669,7 @@ final coreSessionCubitProvider = Provider<CoreSessionCubit>(
       sessionManager: ref.watch(coreSessionManagerProvider),
       notebookApi: ref.watch(coreNotebookApiProvider),
       offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
+      connectivity: ref.watch(connectivityServiceProvider).connectivityStream,
     );
     ref.read(userDataWiperProvider).register(cubit.reset);
     ref.onDispose(cubit.close);

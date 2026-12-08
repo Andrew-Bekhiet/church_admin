@@ -1,0 +1,239 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockCoreSessionManager extends Mock implements CoreSessionManager {}
+
+class _MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
+
+class _MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+
+/// The Khen Etfi Core as the home reaches it: the real session and bootstrap
+/// cubits over a Core that answers what a test sets before the harness
+/// pumps. By default the Core gives a session and holds nothing for the
+/// user: no notebook, no class.
+///
+/// A test that shows the home also overrides [connectivityServiceProvider]
+/// with [network], which the session and the notebook card follow.
+class HomeCoreFixture {
+  static const CoreProfile notebookProfile = CoreProfile(
+    id: 'profile-1',
+    displayName: 'مينا',
+    role: CoreProfileRole.self,
+    features: {CoreFeature.notebook},
+    pinProtected: false,
+  );
+  static const CoreCohort myClass = CoreCohort(
+    id: 'cohort-1',
+    ref: 'grp:class-1',
+    name: 'ثالثة ثانوي بنين',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+  );
+  static const CoreCohort servantsCohort = CoreCohort(
+    id: 'cohort-servants',
+    ref: 'svc:service-1:servants',
+    name: 'خدام ثانوي',
+    kind: CoreCohortKind.servants,
+    deleted: false,
+  );
+
+  /// A Church Admin user the sync makes a servant in the Core (he reads all
+  /// data): the home reaches the Core for him.
+  static final User servant = User(
+    uid: 'uid-servant',
+    name: 'مينا',
+    person: Person(id: 'person-servant', name: 'مينا'),
+    permissions: const PermissionsSet.fromSet({
+      UserPermission.approved,
+      UserPermission.readAllData,
+    }),
+  );
+
+  /// باكر and الكتاب done, النوم not yet: two of three drops.
+  static final DayView twoDropsDay = dayWith(sleepDone: false);
+
+  static final CoreSessionTokens _tokens = CoreSessionTokens(
+    accessToken: 'access-1',
+    refreshToken: 'refresh-1',
+    expiresAt: DateTime.utc(2026, 12, 7, 12),
+    accountId: 'account-1',
+    firebaseUid: 'uid-servant',
+  );
+
+  /// A day of the servant program with its three drops, the last one done
+  /// or not, after a streak of [streak] days.
+  static DayView dayWith({required bool sleepDone, int streak = 3}) => DayView(
+    day: '2026-07-01',
+    editable: true,
+    complete: sleepDone,
+    items: [
+      for (final (key, done) in [
+        ('prayer_prime', true),
+        ('bible', true),
+        ('prayer_compline', sleepDone),
+      ])
+        DayItem(
+          key: key,
+          type: CoreItemType.check,
+          target: 1,
+          value: done ? 1 : 0,
+          core: true,
+        ),
+    ],
+    progress: ProgressSnapshot.fromJson({
+      'streak': streak,
+      'tree': const {
+        'stage': 1,
+        'shape': 'seed',
+        'thirst': {'level': 0, 'state': 'watered'},
+      },
+    }),
+  );
+
+  final _MockCoreSessionManager _sessionManager = _MockCoreSessionManager();
+  final _MockCoreNotebookApi _notebookApi = _MockCoreNotebookApi();
+  final _MockCoreSupervisionApi _supervisionApi = _MockCoreSupervisionApi();
+  final StreamController<CoreForbiddenException> _forbidden =
+      StreamController<CoreForbiddenException>.broadcast();
+
+  /// The servant's own profile in the Core; null when it has none for him.
+  CoreProfile? profile;
+  List<CoreCohort> cohorts = const [];
+
+  /// What the Core answers for today, read at each load.
+  DayView today = twoDropsDay;
+
+  /// Why the Core gives no session; null when it gives one.
+  CoreApiException? sessionFailure;
+
+  /// Why the servant's profile does not load; null when it does.
+  CoreApiException? profileFailure;
+
+  /// Whether the Core never answers the session at all.
+  bool neverAnswers = false;
+
+  /// Why the Core takes no mark sent from the offline queue; null when it
+  /// takes them.
+  CoreApiException? markFailure;
+
+  /// Whether the phone has a network.
+  final BehaviorSubject<bool> network = BehaviorSubject.seeded(true);
+
+  late final OfflineMarkQueue _offlineMarkQueue;
+
+  /// The overrides that put this Core behind the home.
+  List<Override> install() {
+    SharedPreferences.setMockInitialValues({});
+    _stubSession();
+    _stubNotebook();
+    when(_supervisionApi.getCohorts).thenAnswer((_) async => cohorts);
+
+    final offlineMarkQueue = _offlineMarkQueue = OfflineMarkQueue();
+    final session = CoreSessionCubit(
+      sessionManager: _sessionManager,
+      notebookApi: _notebookApi,
+      offlineMarkQueue: offlineMarkQueue,
+      connectivity: network.stream,
+    );
+    final bootstrap = SpiritualNotebookBootstrapCubit(
+      notebookApi: _notebookApi,
+      supervisionApi: _supervisionApi,
+      forbiddenResponses: _forbidden.stream,
+    );
+    addTearDown(() async {
+      await session.close();
+      await bootstrap.close();
+      await _forbidden.close();
+      await network.close();
+    });
+
+    return [
+      coreSessionCubitProvider.overrideWithValue(session),
+      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+      coreNotebookApiProvider.overrideWithValue(_notebookApi),
+      offlineMarkQueueProvider.overrideWithValue(offlineMarkQueue),
+    ];
+  }
+
+  /// The phone loses its network, then finds it again.
+  void reconnect() {
+    network
+      ..add(false)
+      ..add(true);
+  }
+
+  /// Keeps [count] marks of today waiting for the network, as marks made
+  /// offline wait.
+  Future<void> queueOfflineMarks(int count) async {
+    for (var index = 0; index < count; index++) {
+      await _offlineMarkQueue.enqueue(_markOfToday('item-$index'));
+    }
+  }
+
+  QueuedMark _markOfToday(String item) => QueuedMark(
+    opId: 'op-$item',
+    profileId: notebookProfile.id,
+    day: today.day,
+    item: item,
+    value: 1,
+    createdAt: DateTime.utc(2026, 7, 1, 8),
+  );
+
+  /// The Core refuses a request (403 `forbidden`), as it does once an
+  /// assignment or a feature is taken away: the servant's profile reloads.
+  void refuseARequest() =>
+      _forbidden.add(const CoreForbiddenException(message: 'Forbidden'));
+
+  void _stubSession() {
+    when(
+      () => _sessionManager.sessionLost,
+    ).thenAnswer((_) => const Stream.empty());
+    when(_sessionManager.restoreOrEndStoredSession).thenAnswer((_) {
+      if (neverAnswers) return Completer<CoreSessionTokens?>().future;
+
+      return Future.value(sessionFailure == null ? _tokens : null);
+    });
+    when(
+      () => _sessionManager.exchange(
+        forceRefresh: any(named: 'forceRefresh'),
+      ),
+    ).thenAnswer((_) async {
+      if (sessionFailure case final failure?) throw failure;
+
+      return _tokens;
+    });
+  }
+
+  void _stubNotebook() {
+    when(_notebookApi.getProfiles).thenAnswer((_) async {
+      if (profileFailure case final failure?) throw failure;
+
+      return [?profile];
+    });
+    when(
+      () => _notebookApi.getDay(any(), any()),
+    ).thenAnswer((_) async => today);
+    when(
+      () => _notebookApi.getDayRange(
+        any(),
+        from: any(named: 'from'),
+        to: any(named: 'to'),
+      ),
+    ).thenAnswer((_) async => const []);
+    registerFallbackValue(_markOfToday('any'));
+    when(() => _notebookApi.sendQueuedMark(any())).thenAnswer((_) async {
+      if (markFailure case final failure?) throw failure;
+
+      return today;
+    });
+    when(() => _notebookApi.getMedals(any())).thenAnswer(
+      (_) async => const MedalCollection(earned: [], locked: []),
+    );
+  }
+}

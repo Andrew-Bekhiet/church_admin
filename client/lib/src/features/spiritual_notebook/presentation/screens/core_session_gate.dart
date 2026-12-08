@@ -15,7 +15,19 @@ class CoreSessionGate extends StatefulWidget {
   /// with this title, and [child] brings its own once ready.
   final String? title;
 
-  const CoreSessionGate({required this.child, this.title, super.key});
+  /// Whether the states before ready show: a loader, or why the notebook is
+  /// out of reach and a way to retry.
+  final bool _showsStatus;
+
+  const CoreSessionGate({required this.child, this.title, super.key})
+    : _showsStatus = true;
+
+  /// Shows nothing until the session is ready, for a part of a page that is
+  /// not the notebook's own (the home's cards): the Core loading, or out of
+  /// reach, is not that page's business.
+  const CoreSessionGate.quiet({required this.child, super.key})
+    : title = null,
+      _showsStatus = false;
 
   @override
   State<CoreSessionGate> createState() => _CoreSessionGateState();
@@ -25,10 +37,14 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
   late final CoreSessionCubit _sessionCubit = CoreSessionCubit.I;
   late final SpiritualNotebookBootstrapCubit _bootstrapCubit =
       SpiritualNotebookBootstrapCubit.I;
+  late final AppLifecycleListener _lifecycleListener;
 
   @override
   void initState() {
     super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () => unawaited(_sessionCubit.ensureSessionAfterOutage()),
+    );
     unawaited(_sessionCubit.ensureSession());
     if (_sessionCubit.state is CoreSessionReady) {
       unawaited(_bootstrapCubit.load());
@@ -95,6 +111,9 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
                 key: CoreSessionGateKeys.ready,
                 child: widget.child,
               ),
+              _ when !widget._showsStatus => const SizedBox.shrink(
+                key: CoreSessionGateKeys.quiet,
+              ),
               (final status?, final title?) => Scaffold(
                 appBar: AppBar(
                   title: Text(title, key: CoreSessionGateKeys.title),
@@ -108,6 +127,13 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
       ),
     );
   }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+
+    super.dispose();
+  }
 }
 
 abstract final class CoreSessionGateKeys extends WidgetKeys {
@@ -119,4 +145,5 @@ abstract final class CoreSessionGateKeys extends WidgetKeys {
   static const Key signedOut = ValueKey((CoreSessionGateKeys, #signedOut));
   static const Key ready = ValueKey((CoreSessionGateKeys, #ready));
   static const Key title = ValueKey((CoreSessionGateKeys, #title));
+  static const Key quiet = ValueKey((CoreSessionGateKeys, #quiet));
 }
