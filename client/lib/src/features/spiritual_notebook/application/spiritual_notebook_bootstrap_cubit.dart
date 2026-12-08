@@ -94,6 +94,18 @@ class SpiritualNotebookBootstrapCubit
     emit(current.copyWith(pendingRequestsCount: count));
   }
 
+  /// The library answered that it is off for him: the drawer stops offering it,
+  /// across reloads, until he signs out.
+  void hideLibrary() {
+    final current = state;
+    if (current is! SpiritualNotebookBootstrapLoaded ||
+        current.isLibraryReportedOff) {
+      return;
+    }
+
+    emit(current.copyWith(isLibraryReportedOff: true));
+  }
+
   /// Marks the inbox item a push opened read; a failure is left for the
   /// inbox to show.
   Future<void> markInboxItemOpened({
@@ -156,6 +168,7 @@ class SpiritualNotebookBootstrapCubit
           selectedCohort: _pickCohort(cohorts, latest.selectedCohort?.id),
           program: program,
           pendingRequestsCount: latest.pendingRequestsCount,
+          isLibraryReportedOff: latest.isLibraryReportedOff,
         ),
       );
       unawaited(_refreshPendingRequestsCount(generation));
