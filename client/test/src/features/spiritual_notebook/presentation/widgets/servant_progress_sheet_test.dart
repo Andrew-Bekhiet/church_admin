@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../contrast_ratio.dart';
+import '../../support/notebook_contrast.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -35,6 +37,7 @@ void main() {
       ProgressSnapshot progress, {
       String? levelName,
       ProgramStreakDef? streak,
+      ThemeData? theme,
     }) => SpiritualNotebookTestApp.pump(
       tester,
       SingleChildScrollView(
@@ -44,10 +47,11 @@ void main() {
           streak: streak,
         ),
       ),
+      theme: theme,
     );
 
-    double? barValue(WidgetTester tester) => tester
-        .widget<LinearProgressIndicator>(
+    double barValue(WidgetTester tester) => tester
+        .widget<ServantCardProgressBar>(
           find.byKey(ServantProgressSheetKeys.levelProgressBar),
         )
         .value;
@@ -126,6 +130,34 @@ void main() {
 
       expect(barValue(tester), 1.0);
     });
+
+    for (final dark in [false, true]) {
+      testWidgets(
+        'the level bar fills in a colour that shows on its card and its '
+        'track (${dark ? 'dark' : 'light'})',
+        (tester) async {
+          await pumpSheet(
+            tester,
+            progressOf(completeDays: 18, daysNeeded: 30),
+            theme: NotebookContrast.appTheme(dark: dark),
+          );
+
+          final bar = find.descendant(
+            of: find.byKey(ServantProgressSheetKeys.levelProgressBar),
+            matching: find.byType(LinearProgressIndicator),
+          );
+          final (:fill, :track) = NotebookContrast.barColorsOf(tester, bar);
+          expect(
+            fill.contrastAgainst(NotebookContrast.surfaceUnder(tester, bar)),
+            greaterThanOrEqualTo(NotebookContrast.forGraphics),
+          );
+          expect(
+            fill.contrastAgainst(track),
+            greaterThanOrEqualTo(NotebookContrast.forGraphics),
+          );
+        },
+      );
+    }
 
     testWidgets('a part that needs no days shows an empty bar', (tester) async {
       await pumpSheet(tester, progressOf(completeDays: 5, daysNeeded: 0));

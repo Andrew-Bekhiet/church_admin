@@ -14,6 +14,7 @@ export 'presentation/utils/servant_notice_message.dart';
 export 'presentation/widgets/core_status_view.dart';
 export 'presentation/widgets/servant_account_content.dart';
 export 'presentation/widgets/servant_account_header.dart';
+export 'presentation/widgets/servant_card_progress_bar.dart';
 export 'presentation/widgets/servant_claim_code_card.dart';
 export 'presentation/widgets/servant_earned_medal_tile.dart';
 export 'presentation/widgets/servant_followers_card.dart';

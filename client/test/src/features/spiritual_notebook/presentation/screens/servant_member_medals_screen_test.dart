@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../contrast_ratio.dart';
+import '../../support/notebook_contrast.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -61,5 +63,37 @@ void main() {
       expect(find.textContaining(unknown.category), findsNothing);
       expect(find.textContaining(unknown.grade), findsNothing);
     });
+
+    for (final dark in [false, true]) {
+      testWidgets(
+        'every bar fills in a colour that shows on its card and its track '
+        '(${dark ? 'dark' : 'light'})',
+        (tester) async {
+          await SpiritualNotebookTestApp.pump(
+            tester,
+            const ServantMemberMedalsScreen(
+              firstName: 'مينا',
+              medals: MedalCollection(earned: [earned], locked: [locked]),
+            ),
+            theme: NotebookContrast.appTheme(dark: dark),
+          );
+
+          final bars = find.byType(LinearProgressIndicator);
+          expect(bars, findsNWidgets(2));
+          for (final index in [0, 1]) {
+            final bar = bars.at(index);
+            final (:fill, :track) = NotebookContrast.barColorsOf(tester, bar);
+            expect(
+              fill.contrastAgainst(NotebookContrast.surfaceUnder(tester, bar)),
+              greaterThanOrEqualTo(NotebookContrast.forGraphics),
+            );
+            expect(
+              fill.contrastAgainst(track),
+              greaterThanOrEqualTo(NotebookContrast.forGraphics),
+            );
+          }
+        },
+      );
+    }
   });
 }

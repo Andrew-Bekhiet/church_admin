@@ -124,7 +124,7 @@ class ServantProgressSheet extends StatelessWidget {
                   Semantics(
                     label:
                         'تقدم المستوى: ${progress.completeDays} من ${progress.daysNeeded} يوم مكتمل',
-                    child: LinearProgressIndicator(
+                    child: ServantCardProgressBar(
                       key: ServantProgressSheetKeys.levelProgressBar,
                       value: progressRatio,
                     ),
