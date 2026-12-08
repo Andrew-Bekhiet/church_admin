@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// «نوتتي»: the servant's own notebook, under [CoreSessionGate].
 class ServantNotebookScreen extends StatefulWidget {
   const ServantNotebookScreen({super.key});
 
@@ -25,28 +27,45 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
             SpiritualNotebookBootstrapCubit,
             SpiritualNotebookBootstrapState
           >(
-            builder: (context, bootstrap) => switch (bootstrap.profile) {
-              null when bootstrap.isLoading => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              null => CoreStatusView.retryableError(
-                title: 'تعذر تحميل النوتة',
-                message: bootstrap.error?.userMessage,
-                onRetry: () => unawaited(
-                  context.read<SpiritualNotebookBootstrapCubit>().load(
-                    force: true,
+            builder: (context, bootstrap) => switch (bootstrap) {
+              SpiritualNotebookBootstrapLoaded(:final profile?)
+                  when profile.hasFeature(CoreFeature.notebook) =>
+                ServantNotebookView(
+                  profile: profile,
+                  program: bootstrap.program,
+                  isBeta: _cubit.isBeta,
+                  onOpenProgress: (progress) => unawaited(
+                    _openProgress(context, progress, bootstrap.program),
                   ),
                 ),
-              ),
-              // A feature that is off is hidden, not shown as an error.
-              final profile when !profile.hasFeature(CoreFeature.notebook) =>
-                const SizedBox.shrink(),
-              final profile => ServantNotebookView(
-                profile: profile,
-                program: bootstrap.program,
-                onOpenProgress: (progress) => unawaited(
-                  _openProgress(context, progress, bootstrap.program),
-                ),
+              _ => Scaffold(
+                appBar: ServantNotebookAppBar(isBeta: _cubit.isBeta),
+                body: switch (bootstrap) {
+                  SpiritualNotebookBootstrapFailed(:final error) =>
+                    CoreStatusView.retryableError(
+                      key: ServantNotebookScreenKeys.loadFailed,
+                      title: 'تعذر تحميل النوتة',
+                      message: error.userMessage,
+                      onRetry: () => unawaited(
+                        context.read<SpiritualNotebookBootstrapCubit>().load(
+                          force: true,
+                        ),
+                      ),
+                    ),
+                  // A notebook that is off is not an error: its ways in are
+                  // hidden, so only a stale one lands here.
+                  SpiritualNotebookBootstrapLoaded() => const CoreStatusView(
+                    key: ServantNotebookScreenKeys.notebookOff,
+                    icon: Symbols.event_busy,
+                    title: 'النوتة مش متاحة لحسابك دلوقتي',
+                    subtitle: 'أول ما تتفتح لحسابك هتلاقيها هنا.',
+                  ),
+                  SpiritualNotebookBootstrapInitial() ||
+                  SpiritualNotebookBootstrapLoading() => const Center(
+                    key: ServantNotebookScreenKeys.loading,
+                    child: CircularProgressIndicator(),
+                  ),
+                },
               ),
             },
           ),
@@ -82,29 +101,8 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
 }
 
 abstract final class ServantNotebookScreenKeys extends WidgetKeys {
-  static const Key ownRuleButton = ValueKey(
-    (ServantNotebookScreenKeys, #ownRuleButton),
-  );
-  static const Key medalsButton = ValueKey(
-    (ServantNotebookScreenKeys, #medalsButton),
-  );
   static const Key offlineQueueBanner = ValueKey(
     (ServantNotebookScreenKeys, #offlineQueueBanner),
-  );
-  static const Key communionButton = ValueKey(
-    (ServantNotebookScreenKeys, #communionButton),
-  );
-  static const Key confessionButton = ValueKey(
-    (ServantNotebookScreenKeys, #confessionButton),
-  );
-  static const Key streakStat = ValueKey(
-    (ServantNotebookScreenKeys, #streakStat),
-  );
-  static const Key levelStat = ValueKey(
-    (ServantNotebookScreenKeys, #levelStat),
-  );
-  static const Key treeStat = ValueKey(
-    (ServantNotebookScreenKeys, #treeStat),
   );
   static const Key weekStrip = ValueKey(
     (ServantNotebookScreenKeys, #weekStrip),
@@ -113,7 +111,7 @@ abstract final class ServantNotebookScreenKeys extends WidgetKeys {
   static const Key loadFailed = ValueKey(
     (ServantNotebookScreenKeys, #loadFailed),
   );
-
-  static Key itemTileFor(String itemKey) =>
-      ValueKey((ServantNotebookScreenKeys, #itemTileFor, itemKey));
+  static const Key notebookOff = ValueKey(
+    (ServantNotebookScreenKeys, #notebookOff),
+  );
 }

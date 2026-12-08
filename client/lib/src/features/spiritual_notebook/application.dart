@@ -12,3 +12,4 @@ export 'application/servant_own_rule_cubit.dart';
 export 'application/servant_own_rule_state.dart';
 export 'application/spiritual_notebook_bootstrap_cubit.dart';
 export 'application/spiritual_notebook_bootstrap_state.dart';
+export 'application/tree_watering.dart';

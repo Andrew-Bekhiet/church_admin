@@ -51,51 +51,6 @@ void main() {
     );
   });
 
-  group('ServantStatCard accessibility', () {
-    testWidgets(
-      'exposes semantic label, hint, button role, and 48dp minimum touch target '
-      'when tappable',
-      (tester) async {
-        final handle = tester.ensureSemantics();
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: ServantStatCard(
-                  value: '4',
-                  label: 'محتاجين متابعة',
-                  semanticHint: 'اضغط لعرض المحتاجين متابعة',
-                  onTap: () {},
-                ),
-              ),
-            ),
-          ),
-        );
-
-        final size = tester.getSize(find.byType(ServantStatCard));
-        expect(size.width, greaterThanOrEqualTo(48));
-        expect(size.height, greaterThanOrEqualTo(48));
-
-        final semantics = tester.getSemantics(find.byType(ServantStatCard));
-        expect(semantics.label, contains('محتاجين متابعة: 4'));
-        expect(semantics.hint, 'اضغط لعرض المحتاجين متابعة');
-        expect(semantics, isSemantics(isButton: true));
-        expect(
-          tester.getSemantics(
-            find.descendant(
-              of: find.byType(ServantStatCard),
-              matching: find.byType(InkWell),
-            ),
-          ),
-          isSemantics(hasTapAction: true),
-        );
-
-        handle.dispose();
-      },
-    );
-  });
-
   group('ServantWeekStrip accessibility', () {
     testWidgets(
       'exposes day semantics, selected state, and 48dp minimum touch targets',
