@@ -14,6 +14,7 @@ class ServantFollowersCard extends StatelessWidget {
     if (followers.isEmpty) {
       return Card.outlined(
         key: ServantFollowersCardKeys.self,
+        color: ColorScheme.of(context).surfaceContainerLowest,
         child: Padding(
           padding: const EdgeInsetsDirectional.all(14),
           child: Text(
@@ -28,6 +29,7 @@ class ServantFollowersCard extends StatelessWidget {
 
     return Card.outlined(
       key: ServantFollowersCardKeys.self,
+      color: ColorScheme.of(context).surfaceContainerLowest,
       child: Column(
         children: [
           for (final (i, follower) in followers.indexed) ...[

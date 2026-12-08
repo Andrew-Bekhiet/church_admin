@@ -28,6 +28,7 @@ class ServantInboxCard extends StatelessWidget {
     if (items.isEmpty) {
       return Card.outlined(
         key: ServantInboxCardKeys.self,
+        color: colorScheme.surfaceContainerLowest,
         child: Padding(
           padding: const EdgeInsetsDirectional.all(14),
           child: Text(
@@ -42,6 +43,7 @@ class ServantInboxCard extends StatelessWidget {
 
     return Card.outlined(
       key: ServantInboxCardKeys.self,
+      color: colorScheme.surfaceContainerLowest,
       child: Column(
         children: [
           for (final (i, item) in items.indexed) ...[

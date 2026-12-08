@@ -292,6 +292,33 @@ void main() {
       },
     );
 
+    testWidgets('every card of «حسابي» is the same light card', (tester) async {
+      final theme = NotebookContrast.appTheme(dark: false);
+      await pumpContent(
+        tester,
+        account(
+          prefs: const [NotificationPref(kind: 'tree_reminder', enabled: true)],
+          itemReminders: const [
+            ItemReminder(key: 'prayer_prime', enabled: false),
+          ],
+        ),
+        theme: theme,
+      );
+
+      final cards = tester.widgetList<Card>(
+        find.descendant(
+          of: find.byType(ServantAccountContent),
+          matching: find.byType(Card),
+          skipOffstage: false,
+        ),
+      );
+      expect(cards, hasLength(5));
+      expect(
+        cards.map((card) => card.color),
+        everyElement(theme.colorScheme.surfaceContainerLowest),
+      );
+    });
+
     for (final dark in [false, true]) {
       testWidgets(
         'every switch shows on its card whether on or off '
