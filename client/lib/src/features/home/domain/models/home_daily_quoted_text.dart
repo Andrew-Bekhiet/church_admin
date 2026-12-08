@@ -1,8 +1,14 @@
 import 'package:equatable/equatable.dart';
 
 class HomeDailyQuotedText extends Equatable {
+  static final RegExp _whitespace = RegExp(r'\s+');
+
   final String text;
   final String? reference;
+
+  /// The text, then its reference, on one line.
+  String get preview =>
+      [text, ?reference].join(' ').replaceAll(_whitespace, ' ');
 
   @override
   List<Object?> get props => [text, reference];

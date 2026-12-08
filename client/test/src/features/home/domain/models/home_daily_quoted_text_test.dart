@@ -42,4 +42,23 @@ void main() {
       );
     });
   });
+
+  group('$HomeDailyQuotedText.preview', () {
+    const reference = '(١ تس ٥: ١٧)';
+
+    test('puts the reference after a text of many lines, on one line', () {
+      const quoted = HomeDailyQuotedText(
+        text: 'صَلُّوا\n  بِلاَ انْقِطَاعٍ.',
+        reference: reference,
+      );
+
+      expect(quoted.preview, 'صَلُّوا بِلاَ انْقِطَاعٍ. $reference');
+    });
+
+    test('is only the text when there is no reference', () {
+      const quoted = HomeDailyQuotedText(text: 'صَلُّوا بِلاَ انْقِطَاعٍ.');
+
+      expect(quoted.preview, 'صَلُّوا بِلاَ انْقِطَاعٍ.');
+    });
+  });
 }

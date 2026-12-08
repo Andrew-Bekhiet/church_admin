@@ -53,14 +53,21 @@ class HomeDailyTextSheet extends StatelessWidget {
                   Text(type.title, style: textTheme.titleLarge),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
-                child: Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: textTheme.displaySmall,
+              switch (type) {
+                HomeDailyDataType.sneksar => HomeDailySneksarBody(
+                  sneksar: HomeDailySneksar.parse(text),
                 ),
-              ),
+                HomeDailyDataType.verse || HomeDailyDataType.saying => Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 24,
+                  ),
+                  child: Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: textTheme.displaySmall,
+                  ),
+                ),
+              },
               Padding(
                 padding: const EdgeInsetsDirectional.only(bottom: 16),
                 child: Row(
