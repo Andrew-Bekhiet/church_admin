@@ -58,43 +58,46 @@ class ServantNotebookContent extends StatelessWidget {
             onOpenProgress: onOpenProgress,
           ),
           ServantOfflineQueueBanner(queuedMarksCount: state.queuedMarksCount),
-          if (state.weekDays.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Card.outlined(
-              color: ColorScheme.of(context).surfaceContainerLowest,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: 4,
-                  vertical: 8,
-                ),
-                child: ServantWeekStrip(
-                  key: ServantNotebookContentKeys.weekStrip,
-                  days: state.weekDays,
-                  selectedDay: state.selectedDay,
-                  daySemanticHint: 'اضغط لاختيار اليوم',
-                  onDaySelected: onDaySelected,
+          if (state.weekDays.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: 12),
+              child: Card.outlined(
+                color: ColorScheme.of(context).surfaceContainerLowest,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
+                  child: ServantWeekStrip(
+                    key: ServantNotebookContentKeys.weekStrip,
+                    days: state.weekDays,
+                    selectedDay: state.selectedDay,
+                    daySemanticHint: 'اضغط لاختيار اليوم',
+                    onDaySelected: onDaySelected,
+                  ),
                 ),
               ),
             ),
-          ],
-          const SizedBox(height: 14),
-          AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : Durations.medium2,
-            switchInCurve: Easing.standard,
-            switchOutCurve: Easing.standard,
-            child: ServantNotebookDaySection(
-              key: ValueKey(state.dayView.day),
-              dayView: state.dayView,
-              dayName: dayName,
-              onMarkItem: onMarkItem,
-              onRecordCommunion: () =>
-                  onRecordSacrament(SacramentKind.communion),
-              // The Core takes a confession on its own day only.
-              onRecordConfession: shownDay == state.today
-                  ? () => onRecordSacrament(SacramentKind.confession)
-                  : null,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 14),
+            child: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : Durations.medium2,
+              switchInCurve: Easing.standard,
+              switchOutCurve: Easing.standard,
+              child: ServantNotebookDaySection(
+                key: ValueKey(state.dayView.day),
+                dayView: state.dayView,
+                dayName: dayName,
+                onMarkItem: onMarkItem,
+                onRecordCommunion: () =>
+                    onRecordSacrament(SacramentKind.communion),
+                // The Core takes a confession on its own day only.
+                onRecordConfession: shownDay == state.today
+                    ? () => onRecordSacrament(SacramentKind.confession)
+                    : null,
+              ),
             ),
           ),
         ],
