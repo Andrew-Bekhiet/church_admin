@@ -60,7 +60,6 @@ class _HomeScreenSummaryState extends State<HomeScreenSummary> {
                       onModeSelected: context.read<HomeCubit>().openFirstTabOf,
                     ),
                   ),
-                  const HomeSectionHeader(title: 'اليوم'),
                   HomeBirthdaysSection(
                     birthdays: homeState.birthdays,
                     onTap: (birthdays) {
@@ -74,7 +73,7 @@ class _HomeScreenSummaryState extends State<HomeScreenSummary> {
                       );
                     },
                   ),
-                  HomeDailyTextCards(
+                  HomeDailyTextRows(
                     dailyData: homeState.dailyData,
                     onTap: (type) {
                       AnalyticsService.I.track(DailyTextOpen(type));

@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
 import '../../support/fake_home_daily_data_repository.dart';
@@ -55,59 +56,53 @@ void main() {
   });
 
   group('daily texts', () {
-    const verseText = 'a verse';
-    const verseReference = '(a book 1: 2)';
-    const sneksarDate = 'a coptic date';
-    const sneksarFirst = 'first commemoration';
-    const sneksarSecond = 'second commemoration';
-    const sayingText = 'a saying';
-    const sayingReference = '(a father)';
-
-    testWidgets('each section shows its title and its parsed text', (
+    testWidgets('each row shows its title and a line of its text', (
       tester,
     ) async {
       harness.dailyData = FakeHomeDailyDataRepository(
-        verse: '$verseText\n$verseReference',
-        sneksar: '$sneksarDate\n\n1-$sneksarFirst\n2-$sneksarSecond',
-        saying: '$sayingText\n$sayingReference',
+        verse: 'a verse\n(a book 1: 2)',
+        sneksar: 'a coptic date\n\n1-first commemoration\n2-second one',
+        saying: 'a saying\n(a father)',
       );
       await harness.pump(tester);
 
-      final expectedTexts = {
-        HomeDailyDataType.verse: [verseText, verseReference],
-        HomeDailyDataType.sneksar: [sneksarDate, sneksarFirst, sneksarSecond],
-        HomeDailyDataType.saying: [sayingText, sayingReference],
+      const previews = {
+        HomeDailyDataType.verse: 'a verse (a book 1: 2)',
+        HomeDailyDataType.sneksar:
+            'a coptic date: first commemoration، second one',
+        HomeDailyDataType.saying: 'a saying (a father)',
       };
-      for (final MapEntry(key: type, value: texts) in expectedTexts.entries) {
-        final section = find.byKey(
-          HomeDailyTextCardsKeys.dailyTextKeyFor(type),
+      for (final type in HomeDailyDataType.values) {
+        await tester.ensureVisible(
+          find.byKey(HomeDailyTextRowsKeys.rowFor(type)),
         );
-        await tester.ensureVisible(section);
 
         expect(
-          find.descendant(of: section, matching: find.text(type.title)),
-          findsOneWidget,
+          tester
+              .widget<Text>(find.byKey(HomeDailyTextRowsKeys.titleFor(type)))
+              .data,
+          type.title,
         );
-        for (final text in texts) {
-          expect(
-            find.descendant(of: section, matching: find.text(text)),
-            findsOneWidget,
-          );
-        }
+        expect(
+          tester
+              .widget<Text>(find.byKey(HomeDailyTextRowsKeys.previewFor(type)))
+              .data,
+          previews[type],
+        );
       }
 
       await harness.unmount(tester);
     });
 
-    testWidgets('tapping a card opens its sheet', (tester) async {
+    testWidgets('tapping a row opens its sheet', (tester) async {
       await harness.pump(tester);
 
       await harness.openSummarySection(
         tester,
-        HomeDailyTextCardsKeys.sneksarButtonKey,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.sneksar),
       );
 
-      expect(find.byType(HomeDailyTextSheet), findsOneWidget);
+      expect(find.byKey(HomeDailyTextSheetKeys.shareButtonKey), findsOneWidget);
 
       await harness.unmount(tester);
     });
