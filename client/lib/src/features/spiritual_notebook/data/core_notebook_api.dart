@@ -150,13 +150,8 @@ class CoreNotebookApi {
       'GET',
       _profilePath(profileId, ['notification-prefs']),
     );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
 
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(NotificationPref.fromJson)
-        .toList();
+    return response.data.itemsOf(NotificationPref.fromJson);
   }
 
   Future<List<NotificationPref>> updateNotificationPrefs({
@@ -172,13 +167,8 @@ class CoreNotebookApi {
         'items': [for (final item in items) item.toWriteJson()],
       },
     );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
 
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(NotificationPref.fromJson)
-        .toList();
+    return response.data.itemsOf(NotificationPref.fromJson);
   }
 
   Future<List<ItemReminder>> getItemReminders(String profileId) async {
@@ -186,13 +176,8 @@ class CoreNotebookApi {
       'GET',
       _profilePath(profileId, ['item-reminders']),
     );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
 
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(ItemReminder.fromJson)
-        .toList();
+    return response.data.itemsOf(ItemReminder.fromJson);
   }
 
   Future<List<ItemReminder>> updateItemReminders({
@@ -208,13 +193,8 @@ class CoreNotebookApi {
         'items': [for (final item in items) item.toWriteJson()],
       },
     );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
 
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(ItemReminder.fromJson)
-        .toList();
+    return response.data.itemsOf(ItemReminder.fromJson);
   }
 
   Future<List<FollowerView>> getFollowers(String profileId) async {
@@ -222,13 +202,8 @@ class CoreNotebookApi {
       'GET',
       _profilePath(profileId, ['followers']),
     );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
 
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(FollowerView.fromJson)
-        .toList();
+    return response.data.itemsOf(FollowerView.fromJson);
   }
 
   Future<ClaimCodeResult> createClaimCode({
