@@ -4,6 +4,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// «حسابي»: the servant's inbox, reminders, notification preferences,
+/// followers and claim code, under [CoreSessionGate].
 class ServantAccountScreen extends StatefulWidget {
   const ServantAccountScreen({super.key});
 
@@ -18,27 +20,30 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: _cubit,
-      child:
-          BlocBuilder<
-            SpiritualNotebookBootstrapCubit,
-            SpiritualNotebookBootstrapState
-          >(
-            builder: (context, bootstrap) => switch (bootstrap.profile) {
-              null when bootstrap.isLoading => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              null => CoreStatusView.retryableError(
-                title: 'تعذر تحميل حسابك',
-                message: bootstrap.error?.userMessage,
-                onRetry: () => unawaited(
-                  context.read<SpiritualNotebookBootstrapCubit>().load(
-                    force: true,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('حسابي')),
+        body:
+            BlocBuilder<
+              SpiritualNotebookBootstrapCubit,
+              SpiritualNotebookBootstrapState
+            >(
+              builder: (context, bootstrap) => switch (bootstrap.profile) {
+                null when bootstrap.isLoading => const Center(
+                  child: CircularProgressIndicator(),
+                ),
+                null => CoreStatusView.retryableError(
+                  title: 'تعذر تحميل حسابك',
+                  message: bootstrap.error?.userMessage,
+                  onRetry: () => unawaited(
+                    context.read<SpiritualNotebookBootstrapCubit>().load(
+                      force: true,
+                    ),
                   ),
                 ),
-              ),
-              final profile => ServantAccountView(profile: profile),
-            },
-          ),
+                final profile => ServantAccountView(profile: profile),
+              },
+            ),
+      ),
     );
   }
 

@@ -1,6 +1,7 @@
 part of 'package:church_admin/src/core/services/router/app_route.dart';
 
-/// The servant's own rule (`coreRuleChanged` opens «My rule»).
+/// The servant's own rule (`coreRuleChanged` opens «My rule»), behind the Core
+/// session.
 class ServantOwnRuleRoute extends HomeChildRoute {
   static const String routePath = '/servant_own_rule';
 
@@ -20,9 +21,12 @@ class ServantOwnRuleRoute extends HomeChildRoute {
 
   @override
   Widget build(BuildContext context) {
-    return ServantOwnRuleScreen(
-      profileId: profileId,
-      displayName: displayName,
+    return CoreSessionGate(
+      title: 'قانوني الروحي',
+      child: ServantOwnRuleScreen(
+        profileId: profileId,
+        displayName: displayName,
+      ),
     );
   }
 }

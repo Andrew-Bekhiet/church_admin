@@ -39,6 +39,8 @@ part 'package:church_admin/src/features/home/presentation/navigation/my_account_
 part 'package:church_admin/src/features/local_auth/presentation/navigation/biometrics_auth_route.dart';
 part 'package:church_admin/src/features/maps/presentation/navigation/visits_map_route.dart';
 part 'package:church_admin/src/features/settings/presentation/navigation/settings_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_account_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_notebook_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_medals_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_rule_route.dart';
 part 'package:church_admin/src/features/under_maintenance/presentation/navigation/under_maintenance_route.dart';
