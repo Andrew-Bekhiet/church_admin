@@ -1,10 +1,12 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
 import '../../support/fake_home_daily_data_repository.dart';
+import '../../support/home_core_fixture.dart';
 import '../../support/home_screen_harness.dart';
 
 void main() {
@@ -13,6 +15,29 @@ void main() {
   setUp(() => harness = HomeScreenHarness());
 
   tearDown(defaultTearDown);
+
+  testWidgets('shows the modes, «نوتتي النهارده», the birthdays, «فصلي» and '
+      '«اليوم», top to bottom', (tester) async {
+    harness
+      ..reduceMotion = true
+      ..signInAs(HomeCoreFixture.servant)
+      ..dailyData = FakeHomeDailyDataRepository(birthdays: ['ann'])
+      ..core.profile = HomeCoreFixture.notebookProfile
+      ..core.cohorts = const [HomeCoreFixture.myClass];
+    await harness.pump(tester);
+
+    final tops = [
+      HomeModeCardsKeys.sundaySchoolButtonKey,
+      HomeNotebookTodayCardKeys.self,
+      HomeBirthdaysSectionKeys.birthdaysButtonKey,
+      HomeMyClassCardKeys.self,
+      HomeDailyTextRowsKeys.self,
+    ].map((key) => tester.getTopLeft(find.byKey(key)).dy).toList();
+
+    expect(tops, tops.sorted((a, b) => a.compareTo(b)));
+
+    await harness.unmount(tester);
+  });
 
   group('birthdays', () {
     testWidgets('are listed on the summary', (tester) async {

@@ -679,6 +679,7 @@ final coreSessionCubitProvider = Provider<CoreSessionCubit>(
   (ref) {
     final cubit = CoreSessionCubit(
       sessionManager: ref.watch(coreSessionManagerProvider),
+      connectivity: ref.watch(connectivityServiceProvider).connectivityStream,
     );
     ref.read(userDataWiperProvider).register(cubit.reset);
     ref.onDispose(cubit.close);

@@ -10,6 +10,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../../../features/home/support/home_core_fixture.dart';
 import 'adjustable_feature_flags_repo.dart';
 import 'screen_dependency_stubs.dart';
 
@@ -219,6 +220,7 @@ class AppRoutingHarness {
         ScreenDependencyStubs.databaseService(),
       ),
       homeCubitProvider.overrideWithValue(ScreenDependencyStubs.homeCubit()),
+      ...HomeCoreFixture().install(),
       viewableObjectServiceProvider.overrideWith(
         (_) => ViewableObjectService(router: router.router),
       ),
