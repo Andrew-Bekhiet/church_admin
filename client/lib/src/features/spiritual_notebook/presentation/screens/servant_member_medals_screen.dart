@@ -40,31 +40,35 @@ class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
             earnedCount: medals.earned.length,
             totalCount: medals.totalCount,
           ),
-          const SizedBox(height: 12),
-          ServantMedalCategoryChips(
-            categories: {
-              ...medals.earned.map((medal) => medal.category),
-              ...medals.locked.map((medal) => medal.category),
-            }.toList(),
-            selected: _selectedCategory,
-            onSelected: (category) =>
-                setState(() => _selectedCategory = category),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 12),
+            child: ServantMedalCategoryChips(
+              categories: {
+                ...medals.earned.map((medal) => medal.category),
+                ...medals.locked.map((medal) => medal.category),
+              }.toList(),
+              selected: _selectedCategory,
+              onSelected: (category) =>
+                  setState(() => _selectedCategory = category),
+            ),
           ),
-          const SizedBox(height: 16),
-          AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : Durations.medium2,
-            switchInCurve: Easing.standard,
-            switchOutCurve: Easing.standard,
-            child: ServantMedalsList(
-              key: ValueKey(_selectedCategory),
-              earned: medals.earned
-                  .where((medal) => _isShown(medal.category))
-                  .toList(),
-              locked: medals.locked
-                  .where((medal) => _isShown(medal.category))
-                  .toList(),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 16),
+            child: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : Durations.medium2,
+              switchInCurve: Easing.standard,
+              switchOutCurve: Easing.standard,
+              child: ServantMedalsList(
+                key: ValueKey(_selectedCategory),
+                earned: medals.earned
+                    .where((medal) => _isShown(medal.category))
+                    .toList(),
+                locked: medals.locked
+                    .where((medal) => _isShown(medal.category))
+                    .toList(),
+              ),
             ),
           ),
         ],
