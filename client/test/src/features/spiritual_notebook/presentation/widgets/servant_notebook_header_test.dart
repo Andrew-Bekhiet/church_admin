@@ -143,6 +143,37 @@ void main() {
       expect(opened, [progress]);
     });
 
+    testWidgets('a tap on the tree or its stage opens the progress', (
+      tester,
+    ) async {
+      final opened = <ProgressSnapshot>[];
+      final progress = progressOf();
+      await pumpHeader(tester, progress: progress, onOpenProgress: opened.add);
+
+      await tester.tap(find.byKey(ServantNotebookHeaderKeys.tree));
+      await tester.tap(find.byKey(ServantNotebookHeaderKeys.stage));
+      await tester.pump();
+
+      expect(opened, [progress, progress]);
+    });
+
+    testWidgets('the tree tells a screen reader it opens the progress', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpHeader(tester, onOpenProgress: (_) {});
+
+      expect(
+        tester.getSemantics(find.byKey(ServantNotebookHeaderKeys.tree)),
+        isSemantics(
+          isButton: true,
+          hasTapAction: true,
+          hint: 'اضغط لعرض تفاصيل شجرتك ومستواك',
+        ),
+      );
+      handle.dispose();
+    });
+
     testWidgets("the tree writes its labels in the app's font", (
       tester,
     ) async {

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// what is left of the shown day's water and his level.
 ///
 /// The tree drinks each time a new [watering] comes, unless the system asks
-/// for reduced motion.
+/// for reduced motion. A tap anywhere on it opens the progress.
 class ServantNotebookHeader extends StatefulWidget {
   static const double _height = 226;
   static const double _radius = 24;
@@ -98,135 +98,144 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
 
     return SizedBox(
       height: ServantNotebookHeader._height,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(ServantNotebookHeader._radius),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Semantics(
-              image: true,
-              label: 'شجرتك $shapeLabel، ${thirst.arabicLabel}',
-              child: LivingTree.fromInput(
-                key: ServantNotebookHeaderKeys.tree,
-                input: widget.tree,
-                frame: TreeFrame.card,
-                controller: _treeController,
-                labelStyle:
-                    textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: notebookColors.success,
-                    ) ??
-                    LivingTree.defaultLabelStyle,
+      child: GestureDetector(
+        onTap: openProgress,
+        excludeFromSemantics: true,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(ServantNotebookHeader._radius),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Semantics(
+                image: openProgress == null,
+                button: openProgress != null,
+                label: 'شجرتك $shapeLabel، ${thirst.arabicLabel}',
+                hint: openProgress == null
+                    ? null
+                    : ServantNotebookHeader._openProgressHint,
+                onTap: openProgress,
+                child: LivingTree.fromInput(
+                  key: ServantNotebookHeaderKeys.tree,
+                  input: widget.tree,
+                  frame: TreeFrame.card,
+                  controller: _treeController,
+                  labelStyle:
+                      textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: notebookColors.success,
+                      ) ??
+                      LivingTree.defaultLabelStyle,
+                ),
               ),
-            ),
-            PositionedDirectional(
-              top: 12,
-              start: 12,
-              end: 12,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                spacing: 8,
-                children: [
-                  Flexible(
-                    child: DecoratedBox(
-                      decoration: chipShape,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          tree.stage > 0
-                              ? '$shapeLabel · المرحلة ${tree.stage.inArabicDigits}'
-                              : shapeLabel,
-                          key: ServantNotebookHeaderKeys.stage,
-                          style: textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
+              PositionedDirectional(
+                top: 12,
+                start: 12,
+                end: 12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  spacing: 8,
+                  children: [
+                    Flexible(
+                      child: DecoratedBox(
+                        decoration: chipShape,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          child: Text(
+                            tree.stage > 0
+                                ? '$shapeLabel · المرحلة ${tree.stage.inArabicDigits}'
+                                : shapeLabel,
+                            key: ServantNotebookHeaderKeys.stage,
+                            style: textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (progress.streak > 0)
-                    DecoratedBox(
-                      decoration: chipShape,
+                    if (progress.streak > 0)
+                      DecoratedBox(
+                        decoration: chipShape,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 4,
+                            children: [
+                              Icon(
+                                Symbols.local_fire_department,
+                                size: 16,
+                                fill: 1,
+                                color: notebookColors.warning,
+                              ),
+                              Text(
+                                _streakText(progress.streak),
+                                key: ServantNotebookHeaderKeys.streak,
+                                style: textTheme.labelLarge,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              PositionedDirectional(
+                bottom: 12,
+                start: 12,
+                end: 12,
+                child: Material(
+                  color: overlayColor,
+                  borderRadius: BorderRadius.circular(14),
+                  clipBehavior: Clip.antiAlias,
+                  child: Semantics(
+                    hint: openProgress == null
+                        ? null
+                        : ServantNotebookHeader._openProgressHint,
+                    child: InkWell(
+                      key: ServantNotebookHeaderKeys.progressBar,
+                      onTap: openProgress,
                       child: Padding(
                         padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
+                          horizontal: 12,
+                          vertical: 8,
                         ),
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 4,
+                          spacing: 8,
                           children: [
-                            Icon(
-                              Symbols.local_fire_department,
-                              size: 16,
-                              fill: 1,
-                              color: notebookColors.warning,
+                            Expanded(
+                              child: Text(
+                                statusText,
+                                key: ServantNotebookHeaderKeys.status,
+                                style: textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: statusColor,
+                                ),
+                              ),
                             ),
                             Text(
-                              _streakText(progress.streak),
-                              key: ServantNotebookHeaderKeys.streak,
-                              style: textTheme.labelLarge,
+                              '${widget.levelName} · ج${progress.part.inArabicDigits}',
+                              key: ServantNotebookHeaderKeys.level,
+                              style: textTheme.labelLarge?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                ],
-              ),
-            ),
-            PositionedDirectional(
-              bottom: 12,
-              start: 12,
-              end: 12,
-              child: Material(
-                color: overlayColor,
-                borderRadius: BorderRadius.circular(14),
-                clipBehavior: Clip.antiAlias,
-                child: Semantics(
-                  hint: openProgress == null
-                      ? null
-                      : ServantNotebookHeader._openProgressHint,
-                  child: InkWell(
-                    key: ServantNotebookHeaderKeys.progressBar,
-                    onTap: openProgress,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        spacing: 8,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              statusText,
-                              key: ServantNotebookHeaderKeys.status,
-                              style: textTheme.labelLarge?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: statusColor,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${widget.levelName} · ج${progress.part.inArabicDigits}',
-                            key: ServantNotebookHeaderKeys.level,
-                            style: textTheme.labelLarge?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
