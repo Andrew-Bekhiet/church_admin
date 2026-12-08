@@ -127,12 +127,6 @@ abstract final class ServantOwnRuleScreenKeys extends WidgetKeys {
   static const Key loadFailed = ValueKey(
     (ServantOwnRuleScreenKeys, #loadFailed),
   );
-  static const Key upcomingBanner = ValueKey(
-    (ServantOwnRuleScreenKeys, #upcomingBanner),
-  );
-  static const Key name = ValueKey((ServantOwnRuleScreenKeys, #name));
-  static const Key source = ValueKey((ServantOwnRuleScreenKeys, #source));
-  static const Key setBy = ValueKey((ServantOwnRuleScreenKeys, #setBy));
 
   static Key weekdayCardFor(int weekday) =>
       ValueKey((ServantOwnRuleScreenKeys, #weekdayCardFor, weekday));

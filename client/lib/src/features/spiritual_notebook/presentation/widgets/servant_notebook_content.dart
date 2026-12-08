@@ -68,7 +68,7 @@ class ServantNotebookContent extends StatelessWidget {
                   vertical: 8,
                 ),
                 child: ServantWeekStrip(
-                  key: ServantNotebookScreenKeys.weekStrip,
+                  key: ServantNotebookContentKeys.weekStrip,
                   days: state.weekDays,
                   selectedDay: state.selectedDay,
                   daySemanticHint: 'اضغط لاختيار اليوم',
@@ -101,4 +101,10 @@ class ServantNotebookContent extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantNotebookContentKeys extends WidgetKeys {
+  static const Key weekStrip = ValueKey(
+    (ServantNotebookContentKeys, #weekStrip),
+  );
 }

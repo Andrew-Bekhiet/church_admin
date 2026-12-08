@@ -80,13 +80,4 @@ class _ServantMemberMedalsScreenState extends State<ServantMemberMedalsScreen> {
 
 abstract final class ServantMemberMedalsScreenKeys extends WidgetKeys {
   static const Key title = ValueKey((ServantMemberMedalsScreenKeys, #title));
-
-  static Key earnedFor(String medalKey) =>
-      ValueKey((ServantMemberMedalsScreenKeys, #earnedFor, medalKey));
-
-  static Key lockedFor(String medalKey) =>
-      ValueKey((ServantMemberMedalsScreenKeys, #lockedFor, medalKey));
-
-  static Key nameFor(String medalKey) =>
-      ValueKey((ServantMemberMedalsScreenKeys, #nameFor, medalKey));
 }

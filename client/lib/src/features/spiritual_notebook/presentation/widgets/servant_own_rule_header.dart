@@ -44,12 +44,12 @@ class ServantOwnRuleHeader extends StatelessWidget {
               children: [
                 Text(
                   displayName,
-                  key: ServantOwnRuleScreenKeys.name,
+                  key: ServantOwnRuleHeaderKeys.name,
                   style: textTheme.titleMedium?.copyWith(color: onCard),
                 ),
                 Text(
                   sourceLabel,
-                  key: ServantOwnRuleScreenKeys.source,
+                  key: ServantOwnRuleHeaderKeys.source,
                   style: textTheme.bodyMedium?.copyWith(
                     color: onCard,
                     fontWeight: FontWeight.w600,
@@ -57,7 +57,7 @@ class ServantOwnRuleHeader extends StatelessWidget {
                 ),
                 Text(
                   setByLine,
-                  key: ServantOwnRuleScreenKeys.setBy,
+                  key: ServantOwnRuleHeaderKeys.setBy,
                   style: textTheme.bodySmall?.copyWith(color: onCard),
                 ),
               ],
@@ -66,7 +66,7 @@ class ServantOwnRuleHeader extends StatelessWidget {
         ),
         if (upcomingDate case final date?)
           Card.filled(
-            key: ServantOwnRuleScreenKeys.upcomingBanner,
+            key: ServantOwnRuleHeaderKeys.upcomingBanner,
             color: colorScheme.primaryContainer,
             child: ListTile(
               leading: Icon(
@@ -84,4 +84,13 @@ class ServantOwnRuleHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ServantOwnRuleHeaderKeys extends WidgetKeys {
+  static const Key name = ValueKey((ServantOwnRuleHeaderKeys, #name));
+  static const Key source = ValueKey((ServantOwnRuleHeaderKeys, #source));
+  static const Key setBy = ValueKey((ServantOwnRuleHeaderKeys, #setBy));
+  static const Key upcomingBanner = ValueKey(
+    (ServantOwnRuleHeaderKeys, #upcomingBanner),
+  );
 }

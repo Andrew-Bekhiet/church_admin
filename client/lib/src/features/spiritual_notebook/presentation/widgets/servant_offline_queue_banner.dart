@@ -19,7 +19,7 @@ class ServantOfflineQueueBanner extends StatelessWidget {
       switchOutCurve: Easing.standard,
       child: queuedMarksCount > 0
           ? Padding(
-              key: ServantNotebookScreenKeys.offlineQueueBanner,
+              key: ServantOfflineQueueBannerKeys.self,
               padding: const EdgeInsetsDirectional.only(top: 8),
               child: Semantics(
                 liveRegion: true,
@@ -40,4 +40,8 @@ class ServantOfflineQueueBanner extends StatelessWidget {
           : const SizedBox.shrink(),
     );
   }
+}
+
+abstract final class ServantOfflineQueueBannerKeys extends WidgetKeys {
+  static const Key self = ValueKey((ServantOfflineQueueBannerKeys, #self));
 }

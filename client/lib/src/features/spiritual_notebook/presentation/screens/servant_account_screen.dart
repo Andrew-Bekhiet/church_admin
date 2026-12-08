@@ -56,57 +56,8 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
 }
 
 abstract final class ServantAccountScreenKeys extends WidgetKeys {
-  static const Key generateClaimCodeButton = ValueKey(
-    (ServantAccountScreenKeys, #generateClaimCodeButton),
-  );
-  static const Key claimCodeDisplay = ValueKey(
-    (ServantAccountScreenKeys, #claimCodeDisplay),
-  );
-  static const Key copyClaimCodeButton = ValueKey(
-    (ServantAccountScreenKeys, #copyClaimCodeButton),
-  );
-  static const Key claimCodeExpiry = ValueKey(
-    (ServantAccountScreenKeys, #claimCodeExpiry),
-  );
-  static const Key newClaimCodeButton = ValueKey(
-    (ServantAccountScreenKeys, #newClaimCodeButton),
-  );
-  static const Key followersSection = ValueKey(
-    (ServantAccountScreenKeys, #followersSection),
-  );
-  static const Key inboxSection = ValueKey(
-    (ServantAccountScreenKeys, #inboxSection),
-  );
-  static const Key loadMoreInboxButton = ValueKey(
-    (ServantAccountScreenKeys, #loadMoreInboxButton),
-  );
-  static const Key prefsSection = ValueKey(
-    (ServantAccountScreenKeys, #prefsSection),
-  );
-  static const Key itemRemindersSection = ValueKey(
-    (ServantAccountScreenKeys, #itemRemindersSection),
-  );
-
   static const Key loading = ValueKey((ServantAccountScreenKeys, #loading));
   static const Key loadFailed = ValueKey(
     (ServantAccountScreenKeys, #loadFailed),
   );
-
-  static Key followerFor(int index) =>
-      ValueKey((ServantAccountScreenKeys, #followerFor, index));
-
-  static Key followerDetailsFor(int index) =>
-      ValueKey((ServantAccountScreenKeys, #followerDetailsFor, index));
-
-  static Key inboxItemFor(String id) =>
-      ValueKey((ServantAccountScreenKeys, #inboxItemFor, id));
-
-  static Key prefTitleFor(String kind) =>
-      ValueKey((ServantAccountScreenKeys, #prefTitleFor, kind));
-
-  static Key prefFor(String kind) =>
-      ValueKey((ServantAccountScreenKeys, #prefFor, kind));
-
-  static Key itemReminderFor(String itemKey) =>
-      ValueKey((ServantAccountScreenKeys, #itemReminderFor, itemKey));
 }

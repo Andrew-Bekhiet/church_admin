@@ -27,17 +27,17 @@ class ServantPrefsCard extends StatelessWidget {
         // The theme paints cards in primary's tan, where a switch that is
         // on loses its track: the light card shows the theme's switch.
         Card.outlined(
-          key: ServantAccountScreenKeys.prefsSection,
+          key: ServantPrefsCardKeys.self,
           color: ColorScheme.of(context).surfaceContainerLowest,
           child: Column(
             children: [
               for (final (i, pref) in prefs.indexed) ...[
                 if (i > 0) const Divider(height: 1),
                 SwitchListTile(
-                  key: ServantAccountScreenKeys.prefFor(pref.kind),
+                  key: ServantPrefsCardKeys.prefFor(pref.kind),
                   title: Text(
                     pref.label,
-                    key: ServantAccountScreenKeys.prefTitleFor(pref.kind),
+                    key: ServantPrefsCardKeys.titleFor(pref.kind),
                   ),
                   subtitle: switch (pref.time) {
                     final time? => Text('الساعة ${time.withArabicDigits}'),
@@ -53,4 +53,14 @@ class ServantPrefsCard extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ServantPrefsCardKeys extends WidgetKeys {
+  static const Key self = ValueKey((ServantPrefsCardKeys, #self));
+
+  static Key prefFor(String kind) =>
+      ValueKey((ServantPrefsCardKeys, #prefFor, kind));
+
+  static Key titleFor(String kind) =>
+      ValueKey((ServantPrefsCardKeys, #titleFor, kind));
 }

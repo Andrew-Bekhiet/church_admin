@@ -26,11 +26,8 @@ void main() {
       grade: 'platinum',
     );
 
-    String? nameShownFor(WidgetTester tester, String medalKey) => tester
-        .widget<Text>(
-          find.byKey(ServantMemberMedalsScreenKeys.nameFor(medalKey)),
-        )
-        .data;
+    String? textOf(WidgetTester tester, Key key) =>
+        tester.widget<Text>(find.byKey(key)).data;
 
     testWidgets('medals are named from the catalog by their Core key', (
       tester,
@@ -43,8 +40,14 @@ void main() {
         ),
       );
 
-      expect(nameShownFor(tester, earned.key), CoreMedal.of(earned.key).name);
-      expect(nameShownFor(tester, locked.key), CoreMedal.of(locked.key).name);
+      expect(
+        textOf(tester, ServantEarnedMedalTileKeys.nameFor(earned.key)),
+        CoreMedal.of(earned.key).name,
+      );
+      expect(
+        textOf(tester, ServantLockedMedalTileKeys.nameFor(locked.key)),
+        CoreMedal.of(locked.key).name,
+      );
     });
 
     testWidgets('a medal the app does not know never shows its raw key', (
@@ -58,7 +61,10 @@ void main() {
         ),
       );
 
-      expect(nameShownFor(tester, unknown.key), CoreMedal.unknown.name);
+      expect(
+        textOf(tester, ServantLockedMedalTileKeys.nameFor(unknown.key)),
+        CoreMedal.unknown.name,
+      );
       expect(find.textContaining(unknown.key), findsNothing);
       expect(find.textContaining(unknown.category), findsNothing);
       expect(find.textContaining(unknown.grade), findsNothing);

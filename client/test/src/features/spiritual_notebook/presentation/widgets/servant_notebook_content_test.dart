@@ -123,7 +123,7 @@ void main() {
         find.byKey(ServantNotebookHeaderKeys.tree),
       );
       expect((drawn.stage, drawn.thirst), (tree.stage, tree.thirst));
-      expect(find.byKey(ServantNotebookScreenKeys.weekStrip), findsOneWidget);
+      expect(find.byKey(ServantNotebookContentKeys.weekStrip), findsOneWidget);
     });
 
     testWidgets("the water holds the day's core items by their short names", (
@@ -284,7 +284,7 @@ void main() {
         await pumpContent(tester, queuedMarksCount: 2);
 
         final bannerFinder = find.byKey(
-          ServantNotebookScreenKeys.offlineQueueBanner,
+          ServantOfflineQueueBannerKeys.self,
         );
         expect(bannerFinder, findsOneWidget);
         expect(

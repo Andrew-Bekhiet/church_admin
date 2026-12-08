@@ -13,7 +13,7 @@ class ServantFollowersCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (followers.isEmpty) {
       return Card.outlined(
-        key: ServantAccountScreenKeys.followersSection,
+        key: ServantFollowersCardKeys.self,
         child: Padding(
           padding: const EdgeInsetsDirectional.all(14),
           child: Text(
@@ -27,19 +27,19 @@ class ServantFollowersCard extends StatelessWidget {
     }
 
     return Card.outlined(
-      key: ServantAccountScreenKeys.followersSection,
+      key: ServantFollowersCardKeys.self,
       child: Column(
         children: [
           for (final (i, follower) in followers.indexed) ...[
             if (i > 0) const Divider(height: 1),
             ListTile(
-              key: ServantAccountScreenKeys.followerFor(i),
+              key: ServantFollowersCardKeys.followerFor(i),
               leading: const Icon(Symbols.visibility),
               isThreeLine: true,
               title: Text(follower.name),
               subtitle: Text(
                 '${follower.roleLabel} · ${follower.permissionsLabel}\n${follower.lastViewedLabel}',
-                key: ServantAccountScreenKeys.followerDetailsFor(i),
+                key: ServantFollowersCardKeys.followerDetailsFor(i),
               ),
             ),
           ],
@@ -47,4 +47,14 @@ class ServantFollowersCard extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServantFollowersCardKeys extends WidgetKeys {
+  static const Key self = ValueKey((ServantFollowersCardKeys, #self));
+
+  static Key followerFor(int index) =>
+      ValueKey((ServantFollowersCardKeys, #followerFor, index));
+
+  static Key followerDetailsFor(int index) =>
+      ValueKey((ServantFollowersCardKeys, #followerDetailsFor, index));
 }

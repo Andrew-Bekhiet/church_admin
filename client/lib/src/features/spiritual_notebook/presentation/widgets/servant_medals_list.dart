@@ -41,7 +41,7 @@ class ServantMedalsList extends StatelessWidget {
                 for (final (i, medal) in earned.indexed) ...[
                   if (i > 0) const Divider(height: 1),
                   ServantEarnedMedalTile(
-                    key: ServantMemberMedalsScreenKeys.earnedFor(medal.key),
+                    key: ServantMedalsListKeys.earnedFor(medal.key),
                     medal: medal,
                   ),
                 ],
@@ -61,7 +61,7 @@ class ServantMedalsList extends StatelessWidget {
                 for (final (i, medal) in locked.indexed) ...[
                   if (i > 0) const Divider(height: 1),
                   ServantLockedMedalTile(
-                    key: ServantMemberMedalsScreenKeys.lockedFor(medal.key),
+                    key: ServantMedalsListKeys.lockedFor(medal.key),
                     medal: medal,
                   ),
                 ],
@@ -71,4 +71,12 @@ class ServantMedalsList extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ServantMedalsListKeys extends WidgetKeys {
+  static Key earnedFor(String medalKey) =>
+      ValueKey((ServantMedalsListKeys, #earnedFor, medalKey));
+
+  static Key lockedFor(String medalKey) =>
+      ValueKey((ServantMedalsListKeys, #lockedFor, medalKey));
 }
