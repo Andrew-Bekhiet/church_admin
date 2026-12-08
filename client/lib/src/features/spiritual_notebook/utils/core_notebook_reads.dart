@@ -22,13 +22,8 @@ extension CoreNotebookReads on CoreHttpClient {
       CoreHttpClient.pathOf([...owner, 'days']),
       queryParameters: {'from': from, 'to': to},
     );
-    final rawItems = response.data?['items'];
-    if (rawItems is! List) return const [];
 
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(DayRangeItem.fromJson)
-        .toList();
+    return response.data.itemsOf(DayRangeItem.fromJson);
   }
 
   Future<MedalCollection> getMedalsOf(List<String> owner) async {

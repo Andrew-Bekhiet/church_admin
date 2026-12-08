@@ -82,6 +82,30 @@ void main() {
       ]);
     });
 
+    test('a reminder entry that is not an object is skipped', () async {
+      const reminderJson = {'key': 'prayer_prime', 'enabled': true};
+      server.reply('/v1/profiles/profile-1/item-reminders', [
+        const FakeCoreReply(200, {
+          'items': [reminderJson, 'not a reminder'],
+        }),
+      ]);
+
+      final reminders = await api.getItemReminders('profile-1');
+
+      expect(reminders, [ItemReminder.fromJson(reminderJson)]);
+    });
+
+    test(
+      'followers the Core answers that are not a list read as none',
+      () async {
+        server.reply('/v1/profiles/profile-1/followers', [
+          const FakeCoreReply(200, {'items': 'none'}),
+        ]);
+
+        expect(await api.getFollowers('profile-1'), isEmpty);
+      },
+    );
+
     test(
       'a program asked again carries its ETag, and a 304 answers the cached '
       'program',
