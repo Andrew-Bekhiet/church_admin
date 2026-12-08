@@ -173,6 +173,71 @@ void main() {
       expect(find.byKey(CoreSessionGateKeys.ready), findsOneWidget);
       expect(find.byKey(CoreSessionGateKeys.loading), findsNothing);
     });
+
+    testWidgets('a titled gate shows its title while the session loads', (
+      tester,
+    ) async {
+      const title = 'نوتتي';
+      final restore = Completer<CoreSessionTokens?>();
+      when(() => sessionManager.restoreOrEndStoredSession())
+          .thenAnswer((_) => restore.future);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const CoreSessionGate(
+          title: title,
+          child: SizedBox(key: childKey),
+        ),
+      );
+
+      expect(find.byKey(CoreSessionGateKeys.loading), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(CoreSessionGateKeys.title)).data,
+        title,
+      );
+    });
+
+    testWidgets('a titled gate leaves the page to its child once ready', (
+      tester,
+    ) async {
+      when(
+        () => sessionManager.restoreOrEndStoredSession(),
+      ).thenAnswer((_) async => readyTokens);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const CoreSessionGate(
+          title: 'نوتتي',
+          child: SizedBox(key: childKey),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(childKey), findsOneWidget);
+      expect(find.byKey(CoreSessionGateKeys.title), findsNothing);
+    });
+
+    for (final route in const <AppRoute>[
+      ServantNotebookRoute(),
+      ServantAccountRoute(),
+      ServantOwnMedalsRoute(profileId: 'profile-1', firstName: 'مينا'),
+      ServantOwnRuleRoute(profileId: 'profile-1', displayName: 'مينا'),
+    ]) {
+      testWidgets('${route.path} opens behind the session gate', (
+        tester,
+      ) async {
+        final restore = Completer<CoreSessionTokens?>();
+        when(() => sessionManager.restoreOrEndStoredSession())
+            .thenAnswer((_) => restore.future);
+
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          Builder(builder: route.build),
+        );
+
+        expect(find.byKey(CoreSessionGateKeys.loading), findsOneWidget);
+      });
+    }
   });
 
   group('CoreSessionGate without a connection', () {

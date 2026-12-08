@@ -22,12 +22,13 @@ class CoreNotificationRouter {
 
   /// Whether a push of [code] opens something here.
   static bool _opensSomething(CorePushCode? code) => switch (code) {
-    CorePushCode.medal || CorePushCode.ruleChanged => true,
+    CorePushCode.medal ||
+    CorePushCode.ruleChanged ||
+    CorePushCode.levelUp ||
+    CorePushCode.notification => true,
     CorePushCode.followUp ||
     CorePushCode.linkRequest ||
     CorePushCode.editRequest ||
-    CorePushCode.levelUp ||
-    CorePushCode.notification ||
     null => false,
   };
 
@@ -39,7 +40,8 @@ class CoreNotificationRouter {
     required this._appRouter,
   });
 
-  /// Opens what the push is about: the servant's own medals or rule.
+  /// Opens what the push is about: the servant's own medals or rule, or his
+  /// notebook.
   Future<void> open(CorePush push) async {
     if (push.profileId case final profileId?) {
       await _openOwnNotebookPush(push, profileId);
@@ -71,11 +73,11 @@ class CoreNotificationRouter {
         profileId: profileId,
         displayName: profile.displayName,
       ),
+      CorePushCode.levelUp ||
+      CorePushCode.notification => const ServantNotebookRoute(),
       CorePushCode.followUp ||
       CorePushCode.linkRequest ||
       CorePushCode.editRequest ||
-      CorePushCode.levelUp ||
-      CorePushCode.notification ||
       null => null,
     };
     if (route != null) await _appRouter.push(route);
