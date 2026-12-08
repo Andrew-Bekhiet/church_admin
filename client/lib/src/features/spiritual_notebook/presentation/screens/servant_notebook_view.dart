@@ -57,6 +57,7 @@ class ServantNotebookView extends StatelessWidget {
               ),
             _ => null,
           },
+          onOpenAccount: () => const ServantAccountRoute().push(context),
         ),
         body: switch (state) {
           ServantNotebookLoading() => const Center(

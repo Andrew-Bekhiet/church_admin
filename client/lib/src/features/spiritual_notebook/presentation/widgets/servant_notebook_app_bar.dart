@@ -3,12 +3,14 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «نوتتي», with «بيتا» while the notebook is new, and the buttons to the
-/// servant's rule and medals. A button without its callback is disabled.
+/// servant's rule, medals and account. A button without its callback is
+/// disabled.
 class ServantNotebookAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   final bool isBeta;
   final VoidCallback? onOpenOwnRule;
   final VoidCallback? onOpenMedals;
+  final VoidCallback? onOpenAccount;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -17,6 +19,7 @@ class ServantNotebookAppBar extends StatelessWidget
     required this.isBeta,
     this.onOpenOwnRule,
     this.onOpenMedals,
+    this.onOpenAccount,
     super.key,
   });
 
@@ -47,6 +50,12 @@ class ServantNotebookAppBar extends StatelessWidget
           icon: const Icon(Symbols.workspace_premium),
           onPressed: onOpenMedals,
         ),
+        IconButton(
+          key: ServantNotebookAppBarKeys.accountButton,
+          tooltip: 'حسابي',
+          icon: const Icon(Symbols.account_circle),
+          onPressed: onOpenAccount,
+        ),
       ],
     );
   }
@@ -60,5 +69,8 @@ abstract final class ServantNotebookAppBarKeys extends WidgetKeys {
   );
   static const Key medalsButton = ValueKey(
     (ServantNotebookAppBarKeys, #medalsButton),
+  );
+  static const Key accountButton = ValueKey(
+    (ServantNotebookAppBarKeys, #accountButton),
   );
 }

@@ -62,6 +62,8 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       AdvancedSearchRoute() ||
       MeetingsAnalysisRoute() ||
       RecordAttendanceRoute() ||
+      ServantNotebookRoute() ||
+      ServantAccountRoute() ||
       ServantOwnMedalsRoute() ||
       ServantOwnRuleRoute() ||
       EditPersonRoute() ||
@@ -105,6 +107,12 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       (ExportEntitiesSelectionRoute.routePath, _) =>
         const ExportEntitiesSelectionRoute(),
       (AdvancedSearchRoute.routePath, _) => const AdvancedSearchRoute(),
+      (ServantNotebookRoute.routePath, _) => const ServantNotebookRoute(),
+      (ServantAccountRoute.routePath, _) => const ServantAccountRoute(),
+      // Their profile comes with the session, not the address: reopen the
+      // notebook they belong to.
+      (ServantOwnMedalsRoute.routePath || ServantOwnRuleRoute.routePath, _) =>
+        const ServantNotebookRoute(),
       (UpdateUserSpiritDataRoute.routePath, _) =>
         const UpdateUserSpiritDataRoute(),
       (BiometricsAuthRoute.routePath, _) => BiometricsAuthRoute(

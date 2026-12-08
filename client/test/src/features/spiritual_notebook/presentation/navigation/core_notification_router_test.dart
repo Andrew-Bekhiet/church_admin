@@ -108,6 +108,27 @@ void main() {
 
       expect(handled, isFalse);
     });
+
+    test('a Core push that opens nothing here is left to the old dialog', () {
+      final handled = CoreNotificationRouter.maybeOpenFor(
+        pushNotification.copyWith(
+          additionalData: {'code': CorePushCode.followUp.wire},
+        ),
+      );
+
+      expect(handled, isFalse);
+    });
+
+    for (final code in [CorePushCode.levelUp, CorePushCode.notification]) {
+      test('a ${code.wire} push opens his notebook', () async {
+        await notificationRouter.open(
+          CorePush(code: code, profileId: ownProfile.id),
+        );
+
+        expect(appRouter.stack.last, const ServantNotebookRoute());
+      });
+    }
+
     test('a medal push opens his own medals', () async {
       await notificationRouter.open(
         CorePush(code: CorePushCode.medal, profileId: ownProfile.id),

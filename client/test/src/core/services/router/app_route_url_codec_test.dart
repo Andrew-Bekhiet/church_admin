@@ -98,6 +98,29 @@ void main() {
       expect(reopen(const RecordAttendanceRoute(meeting: meeting)), [home]);
     });
 
+    test("the servant's notebook restores it above home", () {
+      expect(reopen(const ServantNotebookRoute()), [
+        home,
+        const ServantNotebookRoute(),
+      ]);
+    });
+
+    test("the servant's notebook account restores it above home", () {
+      expect(reopen(const ServantAccountRoute()), [
+        home,
+        const ServantAccountRoute(),
+      ]);
+    });
+
+    for (final ownPage in const <AppRoute>[
+      ServantOwnMedalsRoute(profileId: 'profile-1', firstName: 'مينا'),
+      ServantOwnRuleRoute(profileId: 'profile-1', displayName: 'مينا'),
+    ]) {
+      test("the servant's ${ownPage.path} opens his notebook", () {
+        expect(reopen(ownPage), [home, const ServantNotebookRoute()]);
+      });
+    }
+
     test('local authentication keeps the screen it unlocks', () {
       const unlocking = BiometricsAuthRoute(next: ManageUsersRoute());
 
