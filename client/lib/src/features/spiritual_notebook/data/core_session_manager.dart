@@ -13,6 +13,12 @@ class CoreSessionManager {
   static const Duration _proactiveRefreshWindow = Duration(seconds: 60);
   static const Duration _signOutTimeout = Duration(seconds: 10);
   static const String _firebaseNetworkFailure = 'network-request-failed';
+  static const int _firstClientErrorStatus = 400;
+  static const int _firstServerErrorStatus = 500;
+
+  /// The 4xx answers that mean "not now" rather than "never": a timeout and
+  /// a rate limit.
+  static const Set<int> _retryableClientErrorStatuses = {408, 429};
 
   final Dio _dio;
   final CoreApiConfig _config;
@@ -182,11 +188,22 @@ class CoreSessionManager {
           message: 'Session signed out during refresh',
         );
       }
-      if (exception.isTransient) rethrow;
+      if (_mayRefreshLater(exception)) rethrow;
 
       return _exchangeOrReportLostSession(forceRefresh: true);
     }
   }
+
+  /// Whether the same refresh may still work later: the Core was out of
+  /// reach, failed, timed out or asked to wait. A refresh token it refused
+  /// with any other 4xx never works again, whatever code came with it.
+  bool _mayRefreshLater(CoreApiException exception) => switch (exception) {
+    CoreServerException(:final statusCode?)
+        when statusCode >= _firstClientErrorStatus &&
+            statusCode < _firstServerErrorStatus =>
+      _retryableClientErrorStatuses.contains(statusCode),
+    _ => exception.isTransient,
+  };
 
   Future<CoreSessionTokens> _exchangeOrReportLostSession({
     required bool forceRefresh,
