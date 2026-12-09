@@ -62,6 +62,42 @@ void main() {
     );
   });
 
+  group('AddBookFormController page count', () {
+    late AddBookFormController form;
+
+    setUp(() {
+      form = AddBookFormController();
+      form.title.setValue('حياة الصلاة');
+      form.driveUrl.setValue('https://drive.google.com/file/d/abc/view');
+    });
+
+    tearDown(() => form.dispose());
+
+    for (final (digits, typed) in [
+      ('Arabic-Indic', '٣٢٠'),
+      ('Persian', '۳۲۰'),
+    ]) {
+      test('a page count typed in $digits digits comes back as its '
+          'number', () async {
+        form.pages.setValue(typed);
+
+        expect((await form.validatedBook())?.pages, 320);
+      });
+    }
+
+    for (final (kind, typed) in [
+      ('digits and letters', '٣٢٠ص'),
+      ('words', 'تلتمية'),
+    ]) {
+      test('a page count in $kind is refused', () async {
+        form.pages.setValue(typed);
+
+        expect(await form.validatedBook(), isNull);
+        expect(form.pages.value.error, AddBookError.pagesInvalid);
+      });
+    }
+  });
+
   group('AddBookFormController stages and push text', () {
     late AddBookFormController form;
 

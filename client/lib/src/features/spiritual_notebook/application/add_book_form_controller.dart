@@ -56,7 +56,7 @@ class AddBookFormController extends AdvancedFormController {
       driveUrl: driveUrl.fieldValue.trim(),
       author: _textOrNull(author),
       category: _textOrNull(category),
-      pages: int.tryParse(pages.fieldValue.trim()),
+      pages: _pageCountOf(pages.fieldValue),
       note: _textOrNull(note),
       notify: notify.fieldValue,
       stages: stages.fieldValue,
@@ -77,15 +77,18 @@ class AddBookFormController extends AdvancedFormController {
   }
 
   AddBookError? _validatePages(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) return null;
-    final count = int.tryParse(trimmed);
+    if (value.trim().isEmpty) return null;
+    final count = _pageCountOf(value);
     if (count == null || count < 1 || count > _maxPages) {
       return AddBookError.pagesInvalid;
     }
 
     return null;
   }
+
+  /// [value] as a count, typed in Latin digits or, on a phone set to
+  /// Arabic, in Arabic-Indic or Persian ones.
+  int? _pageCountOf(String value) => int.tryParse(value.trim().withLatinDigits);
 
   String? _textOrNull(AdvancedTextFieldController<AddBookError> field) {
     final trimmed = field.fieldValue.trim();
