@@ -35,6 +35,7 @@ void main() {
       day: '2026-12-01',
       items: const [],
     );
+    const offline = CoreNetworkException(message: 'Offline');
 
     late MockCoreSupervisionApi supervisionApi;
     late StreamController<CoreCohort> classes;
@@ -68,7 +69,93 @@ void main() {
         await pumpEventQueue();
       },
       expect: () => [
+        const ServantClassFiguresLoading(),
         ServantClassFiguresLoaded(firstSummary),
+        const ServantClassFiguresLoading(),
+        ServantClassFiguresLoaded(secondSummary),
+      ],
+    );
+
+    blocTest<ServantClassFiguresCubit, ServantClassFiguresState>(
+      "moving to another class drops the previous class's figures while the "
+      'new ones load',
+      setUp: () => when(
+        () => supervisionApi.getCohortSummary(secondClass.id),
+      ).thenAnswer((_) => Completer<CohortSummary>().future),
+      build: () => ServantClassFiguresCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: FakeFeatureFlagsRepo(
+          enableSpiritualNotebookSupervision: true,
+        ),
+      ),
+      act: (cubit) async {
+        cubit.followClasses(classes.stream);
+        classes.add(firstClass);
+        await pumpEventQueue();
+        classes.add(secondClass);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const ServantClassFiguresLoading(),
+        ServantClassFiguresLoaded(firstSummary),
+        const ServantClassFiguresLoading(),
+      ],
+    );
+
+    blocTest<ServantClassFiguresCubit, ServantClassFiguresState>(
+      "a class whose figures fail to load keeps none of the previous class's",
+      setUp: () => when(
+        () => supervisionApi.getCohortSummary(secondClass.id),
+      ).thenThrow(offline),
+      build: () => ServantClassFiguresCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: FakeFeatureFlagsRepo(
+          enableSpiritualNotebookSupervision: true,
+        ),
+      ),
+      act: (cubit) async {
+        cubit.followClasses(classes.stream);
+        classes.add(firstClass);
+        await pumpEventQueue();
+        classes.add(secondClass);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const ServantClassFiguresLoading(),
+        ServantClassFiguresLoaded(firstSummary),
+        const ServantClassFiguresLoading(),
+        const ServantClassFiguresLoadFailed(offline),
+      ],
+    );
+
+    late Completer<CohortSummary> slowFirstSummary;
+
+    blocTest<ServantClassFiguresCubit, ServantClassFiguresState>(
+      "the previous class's late answer never replaces the new class's "
+      'figures',
+      setUp: () {
+        slowFirstSummary = Completer();
+        when(
+          () => supervisionApi.getCohortSummary(firstClass.id),
+        ).thenAnswer((_) => slowFirstSummary.future);
+      },
+      build: () => ServantClassFiguresCubit(
+        supervisionApi: supervisionApi,
+        featureFlags: FakeFeatureFlagsRepo(
+          enableSpiritualNotebookSupervision: true,
+        ),
+      ),
+      act: (cubit) async {
+        cubit.followClasses(classes.stream);
+        classes.add(firstClass);
+        await pumpEventQueue();
+        classes.add(secondClass);
+        await pumpEventQueue();
+        slowFirstSummary.complete(firstSummary);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const ServantClassFiguresLoading(),
         ServantClassFiguresLoaded(secondSummary),
       ],
     );

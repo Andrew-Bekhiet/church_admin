@@ -142,6 +142,10 @@ class HomeCoreFixture {
   /// Whether the Core never answers the class's summary.
   bool classSummaryNeverAnswers = false;
 
+  /// The class summaries a test answers itself, by cohort id; any other
+  /// class's summary answers as set above.
+  final Map<String, Completer<CohortSummary>> classSummaryAnswers = {};
+
   /// Why the Core takes no mark sent from the offline queue; null when it
   /// takes them.
   CoreApiException? markFailure;
@@ -158,7 +162,13 @@ class HomeCoreFixture {
     _stubSession();
     _stubNotebook();
     when(_supervisionApi.getCohorts).thenAnswer((_) async => cohorts);
-    when(() => _supervisionApi.getCohortSummary(any())).thenAnswer((_) {
+    when(() => _supervisionApi.getCohortSummary(any())).thenAnswer((
+      invocation,
+    ) {
+      final cohortId = invocation.positionalArguments.single;
+      if (classSummaryAnswers[cohortId] case final answer?) {
+        return answer.future;
+      }
       if (classSummaryNeverAnswers) return Completer<CohortSummary>().future;
       if (classSummaryFailure case final failure?) return Future.error(failure);
 
