@@ -12,8 +12,8 @@ class ResolvedPersonInfo extends Equatable {
   final String displayName;
   final String? phone;
 
-  /// Church Admin's family numbers, each labelled with whose it is.
-  final List<String> familyPhones;
+  /// Church Admin's family numbers, each with whose it is.
+  final List<FamilyPhoneContact> familyPhones;
 
   /// `YYYY-MM-DD`.
   final String? birthDate;
@@ -57,10 +57,7 @@ class ResolvedPersonInfo extends Equatable {
     personRef: person.id,
     displayName: person.name,
     phone: person.contacts.firstOrNull?.phone,
-    familyPhones: [
-      for (final family in person.familyContacts)
-        '${family.role.name}: ${family.contact.phone}',
-    ],
+    familyPhones: person.familyContacts,
     birthDate: switch (person.birthdate) {
       final date? => CairoDay(
         year: date.year,
@@ -84,7 +81,11 @@ class ResolvedPersonInfo extends Equatable {
       familyPhones.isEmpty
           ? null
           : familyPhones
-                .map((familyPhone) => familyPhone.leftToRightWithArabicDigits)
+                .map(
+                  (family) =>
+                      '${family.role.name}: '
+                      '${family.contact.phone.leftToRightWithArabicDigits}',
+                )
                 .join('، '),
   };
 }
