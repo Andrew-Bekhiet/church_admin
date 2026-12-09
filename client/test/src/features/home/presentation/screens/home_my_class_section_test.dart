@@ -114,4 +114,29 @@ void main() {
       await harness.unmount(tester);
     });
   });
+
+  group('«فصلي» left on the servants he follows, while follow-up is on', () {
+    testWidgets('the card opens the class it names', (tester) async {
+      harness.core.cohorts = const [
+        firstClass,
+        HomeCoreFixture.servantsCohort,
+      ];
+      await harness.pump(tester);
+      SpiritualNotebookBootstrapCubit.I.selectCohort(
+        HomeCoreFixture.servantsCohort,
+      );
+      await tester.pumpAndSettle();
+      final named = textOf(tester, HomeMyClassCardKeys.className);
+
+      await harness.openSummarySection(tester, HomeMyClassCardKeys.className);
+
+      expect(harness.currentLocation, ServantClassRoute.routePath);
+      expect(
+        SpiritualNotebookBootstrapCubit.I.state.selectedCohort?.name,
+        named,
+      );
+
+      await harness.unmount(tester);
+    });
+  });
 }
