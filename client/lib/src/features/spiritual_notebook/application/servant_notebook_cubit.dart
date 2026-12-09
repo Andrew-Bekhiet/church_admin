@@ -246,7 +246,8 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     } on CoreApiException catch (error) {
       if (error is CoreFeatureDisabledException) _reloadFeatures();
       if (isClosed || markId != _markSeq) return;
-      if (state case final ServantNotebookLoaded loaded) {
+      if (state case final ServantNotebookLoaded loaded
+          when loaded.dayView.day == mark.day) {
         emit(
           ServantNotebookNotified.from(
             loaded.copyWith(dayView: shownDay),
@@ -298,14 +299,17 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   }
 
   /// Shows the Core's [updated] day after [mark]; [shownDay] is the day as
-  /// it was shown before the mark.
+  /// it was shown before the mark. Once another day is shown, the answer
+  /// changes nothing.
   void _showMarkAnswer(
     DayView updated, {
     required QueuedMark mark,
     required DayView shownDay,
   }) {
     final shown = state;
-    if (shown is! ServantNotebookLoaded) return;
+    if (shown is! ServantNotebookLoaded || shown.dayView.day != mark.day) {
+      return;
+    }
 
     final loaded = shown.copyWith(
       dayView: updated,
