@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:uuid/uuid.dart';
@@ -183,6 +184,9 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     }
   }
 
+  /// Switches [pref]. The Core answers with every preference; only [pref]
+  /// is taken from it, so an answer that comes after a later switch's
+  /// cannot put back that switch's old value.
   Future<void> setPrefEnabled(NotificationPref pref, bool enabled) async {
     final profileId = _profileId;
     if (profileId == null) return;
@@ -196,11 +200,24 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
           NotificationPref(kind: pref.kind, enabled: enabled, time: pref.time),
         ],
       ),
-      onSuccess: (updated) => _loaded?.copyWith(prefs: updated),
+      onSuccess: (answer) => switch ((
+        _loaded,
+        answer.firstWhereOrNull((saved) => saved.kind == pref.kind),
+      )) {
+        (final current?, final saved?) => current.copyWith(
+          prefs: [
+            for (final shown in current.prefs)
+              if (shown.kind == pref.kind) saved else shown,
+          ],
+        ),
+        _ => null,
+      },
       onFailure: (error) => _notified(ServantActionFailed(error)),
     );
   }
 
+  /// Switches [reminder], taking only [reminder] from the Core's answer as
+  /// [setPrefEnabled] does.
   Future<void> setItemReminderEnabled(
     ItemReminder reminder,
     bool enabled,
@@ -222,7 +239,18 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
           ),
         ],
       ),
-      onSuccess: (updated) => _loaded?.copyWith(itemReminders: updated),
+      onSuccess: (answer) => switch ((
+        _loaded,
+        answer.firstWhereOrNull((saved) => saved.key == reminder.key),
+      )) {
+        (final current?, final saved?) => current.copyWith(
+          itemReminders: [
+            for (final shown in current.itemReminders)
+              if (shown.key == reminder.key) saved else shown,
+          ],
+        ),
+        _ => null,
+      },
       onFailure: (error) => _notified(ServantActionFailed(error)),
     );
   }
