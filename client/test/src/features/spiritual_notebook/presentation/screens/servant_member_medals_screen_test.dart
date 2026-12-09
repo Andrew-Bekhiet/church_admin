@@ -284,6 +284,27 @@ void main() {
       expect(find.byKey(ServantMedalSheetKeys.awardedOn), findsNothing);
     });
 
+    testWidgets('a locked level medal whose condition names no level opens '
+        'what earns it', (tester) async {
+      final medal = LockedMedal.fromJson(const {
+        'key': 'level_8',
+        'category': 'level',
+        'grade': 'diamond',
+        'condition': {'type': 'level'},
+      });
+      await pumpMedals(
+        tester,
+        MedalCollection(earned: const [], locked: [medal]),
+      );
+
+      await openSheetOf(tester, medal);
+
+      expect(
+        textOf(tester, ServantMedalSheetKeys.earnedBy),
+        medal.condition?.description,
+      );
+    });
+
     testWidgets('a medal the app does not know shows as «وسام» in neutral '
         'colours, never by its raw values', (tester) async {
       const unknown = EarnedMedal(
