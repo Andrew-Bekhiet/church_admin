@@ -138,10 +138,15 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
-  CoreCohort? _pickCohort(List<CoreCohort> cohorts, String? previousId) =>
-      cohorts.firstWhereOrNull((c) => c.id == previousId) ??
-      cohorts.firstWhereOrNull((c) => !c.isServantsCohort) ??
-      cohorts.firstOrNull;
+  /// The cohort selected before, else the first class or service, else the
+  /// servants cohort. A cohort the Core has deleted is never picked.
+  CoreCohort? _pickCohort(List<CoreCohort> cohorts, String? previousId) {
+    final live = cohorts.whereNot((c) => c.deleted);
+
+    return live.firstWhereOrNull((c) => c.id == previousId) ??
+        live.firstWhereOrNull((c) => !c.isServantsCohort) ??
+        live.firstOrNull;
+  }
 
   @override
   Future<void> close() {
