@@ -29,6 +29,8 @@ class ServantClassFiguresCubit extends Cubit<ServantClassFiguresState> {
     );
   }
 
+  /// Drops the figures shown before [cohort]'s are asked for, so the card
+  /// never shows one class's name with another class's figures.
   Future<void> load(CoreCohort cohort) async {
     final loadId = ++_loadSeq;
     if (!_featureFlags.enableSpiritualNotebookSupervision) {
@@ -36,6 +38,7 @@ class ServantClassFiguresCubit extends Cubit<ServantClassFiguresState> {
 
       return;
     }
+    emit(const ServantClassFiguresLoading());
     try {
       final summary = await _supervisionApi.getCohortSummary(cohort.id);
       if (isClosed || loadId != _loadSeq) return;
