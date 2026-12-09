@@ -12,6 +12,10 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
   Timer? _rateLimitWait;
   int _generation = 0;
 
+  /// Whether the Core asked to wait before it is asked again; the cubit asks
+  /// again by itself once the wait is over.
+  bool get _isWaitingOutRateLimit => _rateLimitWait?.isActive ?? false;
+
   CoreSessionCubit({
     required this._sessionManager,
   }) : super(const CoreSessionInitial()) {
@@ -20,8 +24,14 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
     );
   }
 
+  /// Starts the session unless it is up or loading, or the Core asked to
+  /// wait.
   Future<void> ensureSession() async {
-    if (state is CoreSessionReady || state is CoreSessionLoading) return;
+    if (state is CoreSessionReady ||
+        state is CoreSessionLoading ||
+        _isWaitingOutRateLimit) {
+      return;
+    }
 
     await _startSession(
       () async =>
@@ -35,9 +45,7 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
   /// loading, or while the Core asked to wait, after which the cubit tries
   /// again by itself.
   Future<void> retry() async {
-    if (state is CoreSessionLoading || (_rateLimitWait?.isActive ?? false)) {
-      return;
-    }
+    if (state is CoreSessionLoading || _isWaitingOutRateLimit) return;
 
     await _startSession(() => _sessionManager.exchange(forceRefresh: true));
   }
@@ -57,11 +65,13 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
     try {
       final tokens = await session();
       if (_isStale(generation)) return;
+      _rateLimitWait?.cancel();
       emit(CoreSessionReady(tokens: tokens));
     } on CoreApiException catch (exception) {
       if (_isStale(generation)) return;
       emit(_stateAfter(exception));
       if (exception case CoreRateLimitedException(:final retryAfterSeconds)) {
+        _rateLimitWait?.cancel();
         _rateLimitWait = Timer(
           Duration(seconds: retryAfterSeconds),
           () => unawaited(_startSession(session)),
