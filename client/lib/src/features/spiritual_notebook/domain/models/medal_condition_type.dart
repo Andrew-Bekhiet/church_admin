@@ -42,9 +42,9 @@ enum MedalConditionType {
     treeStage => 'شجرتك توصل للمرحلة ${atLeast.inArabicDigits}.',
     fruits when atLeast == 1 => 'شجرتك تطرح أول ثمرها.',
     fruits => 'شجرتك تطرح ${amountInWords(atLeast)}.',
-    level =>
-      'توصل للمستوى '
-          '${_levelInWords.elementAtOrNull(atLeast - 1) ?? atLeast.inArabicDigits}.',
+    level when atLeast >= 1 && atLeast <= _levelInWords.length =>
+      'توصل للمستوى ${_levelInWords[atLeast - 1]}.',
+    level => 'توصل للمستوى ${atLeast.inArabicDigits}.',
   };
 
   /// [count] of what this type counts, with Arabic's count words: «يومين»,
