@@ -46,7 +46,7 @@ class _HomeMyClassSectionState extends State<HomeMyClassSection> {
                 members: summary.items.length,
                 completeToday: summary.completedTodayCount,
                 thirsty: summary.thirstyCount,
-                onOpen: () => _openClass(context),
+                onOpen: () => _openClass(context, myClass),
               ),
               ServantClassFiguresComingSoon() => HomeMyClassCard.comingSoon(
                 className: myClass.name,
@@ -55,7 +55,7 @@ class _HomeMyClassSectionState extends State<HomeMyClassSection> {
               ServantClassFiguresLoading() || ServantClassFiguresLoadFailed() =>
                 HomeMyClassCard.openWithoutFigures(
                   className: myClass.name,
-                  onOpen: () => _openClass(context),
+                  onOpen: () => _openClass(context, myClass),
                 ),
             },
           ),
@@ -64,8 +64,12 @@ class _HomeMyClassSectionState extends State<HomeMyClassSection> {
     );
   }
 
-  void _openClass(BuildContext context) =>
-      unawaited(const ServantClassRoute().push(context));
+  /// Opens «فصلي» on [myClass], the class the card names, even when «فصلي»
+  /// was left on another cohort.
+  void _openClass(BuildContext context, CoreCohort myClass) {
+    context.read<SpiritualNotebookBootstrapCubit>().selectCohort(myClass);
+    unawaited(const ServantClassRoute().push(context));
+  }
 
   @override
   void dispose() {
