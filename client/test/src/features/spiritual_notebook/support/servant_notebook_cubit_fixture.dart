@@ -30,6 +30,15 @@ class ServantNotebookCubitFixture {
     value: 0,
     core: true,
   );
+
+  /// «صلاة الساعة الثالثة», done or not, besides the water.
+  static const DayItem terce = DayItem(
+    key: 'prayer_terce',
+    type: CoreItemType.check,
+    target: 1,
+    value: 0,
+    core: false,
+  );
   static const CoreServerException serverError = CoreServerException(
     code: 'internal_error',
     message: 'Down',
@@ -64,6 +73,23 @@ class ServantNotebookCubitFixture {
     editable: true,
     complete: true,
     items: tickedDay.items,
+    progress: progress,
+  );
+
+  /// The day with «صلاة باكر» and «صلاة الساعة الثالثة», as the Core
+  /// holds it.
+  static DayView bothItemsDay({
+    int primeValue = 0,
+    int terceValue = 0,
+    bool complete = false,
+  }) => DayView(
+    day: day,
+    editable: true,
+    complete: complete,
+    items: [
+      prime.copyWith(value: primeValue),
+      terce.copyWith(value: terceValue),
+    ],
     progress: progress,
   );
 
