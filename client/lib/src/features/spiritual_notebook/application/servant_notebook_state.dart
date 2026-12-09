@@ -48,6 +48,10 @@ class ServantNotebookLoaded extends ServantNotebookState {
   /// new one comes.
   final TreeWatering? watering;
 
+  /// Whether the day shown is the one picked; not while another day picked
+  /// loads.
+  bool get showsPickedDay => dayView.day == selectedDay;
+
   @override
   List<Object?> get props => [
     ...super.props,
@@ -105,6 +109,23 @@ final class ServantNotebookReloading extends ServantNotebookLoaded {
          queuedMarksCount: loaded.queuedMarksCount,
          watering: loaded.watering,
        );
+
+  /// The shown day changed and still loading what was picked.
+  @override
+  ServantNotebookReloading copyWith({
+    DayView? dayView,
+    List<DayRangeItem>? weekDays,
+    int? queuedMarksCount,
+    TreeWatering? watering,
+  }) => ServantNotebookReloading.of(
+    super.copyWith(
+      dayView: dayView,
+      weekDays: weekDays,
+      queuedMarksCount: queuedMarksCount,
+      watering: watering,
+    ),
+    selectedDay: selectedDay,
+  );
 }
 
 /// Something to tell the servant once, over the shown day.

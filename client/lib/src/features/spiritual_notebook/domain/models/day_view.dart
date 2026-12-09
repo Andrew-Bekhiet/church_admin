@@ -70,6 +70,22 @@ class DayView extends Equatable {
         _ => false,
       };
 
+  /// Whether this day, the Core's answer to a mark of [itemKey], is older
+  /// than [kept]: [kept] already holds what that mark set, so the Core wrote
+  /// it after the mark, yet differs on another item. The Core takes a day's
+  /// marks one at a time and answers a mark sent again with the day it
+  /// first wrote, so this holds for such an answer too.
+  bool isOlderAnswerThan(DayView kept, {required String itemKey}) =>
+      !kept.lacksMarkOf(this, itemKey: itemKey) &&
+      !const ListEquality<DayItem>().equals(kept.items, items);
+
+  /// Whether this day lacks what a mark of [itemKey] set on [answer], the
+  /// Core's answer to it: it was read before the mark was written. A day
+  /// other than [answer]'s lacks nothing of it.
+  bool lacksMarkOf(DayView answer, {required String itemKey}) =>
+      day == answer.day &&
+      _itemWithKey(itemKey) != answer._itemWithKey(itemKey);
+
   DayView withOptimisticMark(String itemKey, int value) => DayView(
     day: day,
     editable: editable,
