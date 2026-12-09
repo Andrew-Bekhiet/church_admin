@@ -180,4 +180,26 @@ void main() {
       expect(MedalConditionType.level.amountInWords(6), '٦ مستويات');
     });
   });
+
+  group('MedalCondition', () {
+    test('a level condition below the first level names it in digits', () {
+      for (final atLeast in [0, -1]) {
+        expect(
+          MedalCondition.tryFromJson({
+            'type': 'level',
+            'at_least': atLeast,
+          })?.description,
+          'توصل للمستوى ${atLeast.inArabicDigits}.',
+          reason: '$atLeast',
+        );
+      }
+    });
+
+    test('a level condition with no at_least reads as level ٠', () {
+      expect(
+        MedalCondition.tryFromJson(const {'type': 'level'})?.description,
+        'توصل للمستوى ٠.',
+      );
+    });
+  });
 }
