@@ -30,6 +30,10 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   /// fails for want of network must not be queued over it.
   final Map<_ItemOfDay, String> _latestOpIds = {};
 
+  /// The shown day as the Core last sent it, with each tap still waiting
+  /// for its answer drawn over it.
+  final OptimisticDay _optimisticDay = OptimisticDay();
+
   /// The mark being sent for each item of a day: the next tap on the same
   /// item waits for it, so the Core gets the taps in order.
   final Map<_ItemOfDay, Future<void>> _sendingMarks = {};
@@ -38,7 +42,6 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   StreamSubscription<bool>? _reconnectSubscription;
   String? _profileId;
   int _loadSeq = 0;
-  int _markSeq = 0;
   bool _isRecordingSacrament = false;
 
   /// Whether the notebook still shows its «بيتا» chip.
@@ -87,7 +90,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     if (profileId == null) return;
 
     final loadId = ++_loadSeq;
-    _ignorePendingMarkAnswers();
+    _optimisticDay.reload();
     final previous = state;
     emit(
       previous is ServantNotebookLoaded
@@ -95,7 +98,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
           : ServantNotebookLoading(selectedDay: day),
     );
 
-    final (:refusedCount, lastAnswer: _) = await _sendQueuedMarks();
+    final refusedCount = await _sendQueuedMarks();
     if (isClosed || loadId != _loadSeq) return;
 
     try {
@@ -111,12 +114,15 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       final queued = await _offlineQueue.readAll();
       if (isClosed || loadId != _loadSeq) return;
 
-      final loaded = ServantNotebookLoaded(
-        selectedDay: day,
-        dayView: dayView,
-        weekDays: weekDays,
-        today: today,
-        queuedMarksCount: queued.length,
+      _optimisticDay.load(dayView);
+      final loaded = _optimisticDay.drawOver(
+        ServantNotebookLoaded(
+          selectedDay: day,
+          dayView: dayView,
+          weekDays: weekDays,
+          today: today,
+          queuedMarksCount: queued.length,
+        ),
       );
       emit(
         refusedCount > 0
@@ -156,7 +162,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       return;
     }
 
-    final markId = ++_markSeq;
+    final loadId = _loadSeq;
     final mark = QueuedMark(
       opId: uuid.v4(),
       profileId: profileId,
@@ -167,6 +173,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     );
     final itemOfDay = (day: mark.day, item: mark.item);
     _latestOpIds[itemOfDay] = mark.opId;
+    _optimisticDay.draw(mark, shownBefore: shown.dayView);
     emit(
       shown.copyWith(dayView: shown.dayView.withOptimisticMark(itemKey, value)),
     );
@@ -176,7 +183,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     _sendingMarks[itemOfDay] = sending.future;
     try {
       await previousSend;
-      await _sendMark(mark, markId, shownDay: shown.dayView);
+      await _sendMark(mark, loadId);
     } finally {
       sending.complete();
       if (identical(_sendingMarks[itemOfDay], sending.future)) {
@@ -215,14 +222,13 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     }
   }
 
-  Future<void> _sendMark(
-    QueuedMark mark,
-    int markId, {
-    required DayView shownDay,
-  }) async {
+  /// Sends [mark], tapped while load [loadId] was the latest; while
+  /// earlier marks wait offline, it goes out behind them.
+  Future<void> _sendMark(QueuedMark mark, int loadId) async {
     final hasQueuedMarks = (await _offlineQueue.readAll()).isNotEmpty;
     if (hasQueuedMarks) {
-      await _queueBehindEarlierMarks(mark, markId, shownDay: shownDay);
+      await _offlineQueue.enqueue(mark);
+      await _sendQueuedMarksAndShowCount();
 
       return;
     }
@@ -235,8 +241,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
         item: mark.item,
         value: mark.value,
       );
-      if (isClosed || markId != _markSeq) return;
-      _showMarkAnswer(updated, mark: mark, shownDay: shownDay);
+      _showMarkAnswer(updated, mark: mark, loadId: loadId);
     } on CoreNetworkException {
       final isLatestTapOnItem =
           _latestOpIds[(day: mark.day, item: mark.item)] == mark.opId;
@@ -245,12 +250,12 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       await _showQueuedCount();
     } on CoreApiException catch (error) {
       if (error is CoreFeatureDisabledException) _reloadFeatures();
-      if (isClosed || markId != _markSeq) return;
-      if (state case final ServantNotebookLoaded loaded
-          when loaded.dayView.day == mark.day) {
+      final wasDrawn = _optimisticDay.stopDrawing(mark) != null;
+      if (_shownDayOf(mark, loadId) case final shown?
+          when wasDrawn && shown.showsPickedDay) {
         emit(
           ServantNotebookNotified.from(
-            loaded.copyWith(dayView: shownDay),
+            _optimisticDay.drawOver(shown),
             ServantActionFailed(error),
           ),
         );
@@ -258,70 +263,67 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     }
   }
 
-  void _ignorePendingMarkAnswers() => _markSeq++;
+  /// The shown day, while an answer to [mark], sent while load [loadId] was
+  /// the latest, may still change it: the day has not loaded again since,
+  /// and it is [mark]'s day.
+  ServantNotebookLoaded? _shownDayOf(QueuedMark mark, int loadId) =>
+      switch (state) {
+        final ServantNotebookLoaded shown
+            when !isClosed &&
+                loadId == _loadSeq &&
+                shown.dayView.day == mark.day =>
+          shown,
+        _ => null,
+      };
 
-  /// Sends the offline queue. Returns how many marks the Core refused for
-  /// good and its answer to the last mark that went through.
-  Future<({int refusedCount, DayView? lastAnswer})> _sendQueuedMarks() async {
-    DayView? lastAnswer;
-    final refused = await _offlineQueue.sendQueuedMarksUntilFirstFailure((
-      mark,
-    ) async {
-      lastAnswer = await _notebookApi.sendQueuedMark(mark);
-    });
+  /// Sends the offline queue, showing each answer as its own mark's, and
+  /// returns how many marks the Core refused for good; those are no longer
+  /// drawn.
+  Future<int> _sendQueuedMarks() async {
+    final loadId = _loadSeq;
+    final refused = await _offlineQueue.sendQueuedMarksUntilFirstFailure(
+      (mark) async => _showMarkAnswer(
+        await _notebookApi.sendQueuedMark(mark),
+        mark: mark,
+        loadId: loadId,
+      ),
+    );
+    for (final mark in refused) {
+      _optimisticDay.stopDrawing(mark);
+    }
 
-    return (refusedCount: refused.length, lastAnswer: lastAnswer);
+    return refused.length;
   }
 
-  Future<void> _queueBehindEarlierMarks(
-    QueuedMark mark,
-    int markId, {
-    required DayView shownDay,
-  }) async {
-    await _offlineQueue.enqueue(mark);
-    final (:refusedCount, :lastAnswer) = await _sendQueuedMarks();
-    final queued = await _offlineQueue.readAll();
-    if (isClosed) return;
-
-    _tellRefusedMarks(refusedCount);
-    if (state case final ServantNotebookLoaded loaded) {
-      emit(loaded.copyWith(queuedMarksCount: queued.length));
-    }
-    if (queued.isNotEmpty || markId != _markSeq) return;
-    if ((lastAnswer, state)
-        case (
-          final answer?,
-          ServantNotebookLoaded(:final dayView),
-        )
-        when answer.day == dayView.day) {
-      _showMarkAnswer(answer, mark: mark, shownDay: shownDay);
-    }
-  }
-
-  /// Shows the Core's [updated] day after [mark]; [shownDay] is the day as
-  /// it was shown before the mark. Once another day is shown, the answer
-  /// changes nothing.
+  /// Shows the Core's [updated] day after [mark], sent while load [loadId]
+  /// was the latest, as [OptimisticDay] draws it. Once the day loaded again
+  /// or another day is shown, the answer changes nothing; while another day
+  /// picked loads, it is only kept. Only the latest tap on an item waters
+  /// the tree or celebrates a streak.
   void _showMarkAnswer(
     DayView updated, {
     required QueuedMark mark,
-    required DayView shownDay,
+    required int loadId,
   }) {
-    final shown = state;
-    if (shown is! ServantNotebookLoaded || shown.dayView.day != mark.day) {
-      return;
-    }
+    final shownBefore = _optimisticDay.stopDrawing(mark);
+    final shown = _shownDayOf(mark, loadId);
+    if (shown == null) return;
 
-    final loaded = shown.copyWith(
-      dayView: updated,
-      weekDays: [
-        for (final weekDay in shown.weekDays)
-          if (weekDay.day == updated.day) DayRangeItem.of(updated) else weekDay,
-      ],
-      watering: updated.fillsDrop(mark.item, before: shownDay)
-          ? TreeWatering(mark.item)
-          : null,
-    );
-    emit(switch (updated.progress.streakMilestone) {
+    _optimisticDay.keepIfNewer(updated, mark);
+    if (!shown.showsPickedDay) return;
+    final loaded = _optimisticDay
+        .drawOver(shown)
+        .copyWith(
+          watering:
+              shownBefore != null &&
+                  updated.fillsDrop(mark.item, before: shownBefore)
+              ? TreeWatering(mark.item)
+              : null,
+        );
+    final milestone = shownBefore == null
+        ? null
+        : updated.progress.streakMilestone;
+    emit(switch (milestone) {
       final days? => ServantNotebookNotified.from(
         loaded,
         StreakMilestoneReached(days),
@@ -331,7 +333,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   }
 
   Future<void> _sendQueuedMarksAndShowCount() async {
-    final (:refusedCount, lastAnswer: _) = await _sendQueuedMarks();
+    final refusedCount = await _sendQueuedMarks();
     if (isClosed) return;
     _tellRefusedMarks(refusedCount);
     await _showQueuedCount();
@@ -339,8 +341,14 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
 
   void _tellRefusedMarks(int refusedCount) {
     if (refusedCount == 0) return;
-    if (_notified(QueuedMarksRefused(refusedCount)) case final notified?) {
-      emit(notified);
+    if (state case final ServantNotebookLoaded loaded
+        when loaded.showsPickedDay) {
+      emit(
+        ServantNotebookNotified.from(
+          _optimisticDay.drawOver(loaded),
+          QueuedMarksRefused(refusedCount),
+        ),
+      );
     }
   }
 
@@ -348,7 +356,11 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     final queued = await _offlineQueue.readAll();
     if (isClosed) return;
     if (state case final ServantNotebookLoaded loaded) {
-      emit(loaded.copyWith(queuedMarksCount: queued.length));
+      emit(
+        _optimisticDay
+            .drawOver(loaded)
+            .copyWith(queuedMarksCount: queued.length),
+      );
     }
   }
 
