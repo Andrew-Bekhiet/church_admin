@@ -3,6 +3,7 @@ export 'utils/color_argb_value.dart';
 export 'utils/date_time_extensions.dart';
 export 'utils/globals.dart';
 export 'utils/json_non_null_pairs.dart';
+export 'utils/latin_digits_in_text.dart';
 export 'utils/left_to_right_text.dart';
 export 'utils/list_max_frequency_or_null.dart';
 export 'utils/liturgy_season.dart';
