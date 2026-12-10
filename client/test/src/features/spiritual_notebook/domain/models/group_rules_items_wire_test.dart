@@ -177,17 +177,45 @@ void main() {
       expect(rule.groupRules, isEmpty);
     });
 
-    test('a reading with a start date writes it', () {
-      final item = actsItem.copyWith(
-        reading: acts.copyWith(startDate: startsOn),
+    test('a reading read from a rule is written back with its start date', () {
+      final weekday = RuleWeekday.fromJson(
+        jsonDecode('''
+          { "weekday": 0, "items": [ { "key": "r_0000abcd", "type": "count",
+            "target": 1, "core": false,
+            "reading": { "book": "ACT", "book_name": "أعمال الرسل",
+                         "from_chapter": 1, "to_chapter": 28,
+                         "start_date": "2026-12-13" } } ] }
+          ''') as Map<String, dynamic>,
       );
 
-      expect(item.toWriteJson()['reading'], {
-        'book': 'ACT',
-        'from_chapter': 1,
-        'to_chapter': 28,
-        'start_date': startsOn,
+      expect(weekday.toWriteJson(), {
+        'weekday': 0,
+        'items': [
+          {
+            'key': 'r_0000abcd',
+            'target': 1,
+            'reading': {
+              'book': 'ACT',
+              'from_chapter': 1,
+              'to_chapter': 28,
+              'start_date': startsOn,
+            },
+          },
+        ],
       });
+    });
+
+    test('a reading of a day has no start date', () {
+      final item = DayItem.fromJson(
+        jsonDecode('''
+          { "key": "r_0000abcd", "type": "count", "target": 1, "value": 0,
+            "core": false,
+            "reading": { "book": "ACT", "book_name": "أعمال الرسل",
+                         "from_chapter": 3, "to_chapter": 3 } }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect(item.reading?.startDate, isNull);
     });
   });
 }

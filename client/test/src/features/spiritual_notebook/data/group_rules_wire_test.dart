@@ -210,7 +210,33 @@ void main() {
       });
     });
 
-    test('editing a rule puts its new version', () async {
+    test(
+      'editing a rule with a new end puts its version and the end',
+      () async {
+        server.reply('$rulesPath/$ruleId', [const FakeCoreReply(200, {})]);
+
+        await api.editCohortRule(
+          cohortId: cohortId,
+          ruleId: ruleId,
+          opId: opId,
+          effectiveDate: startsOn,
+          endsOn: const SetEndsOn(endsOn),
+          weekdays: weekdays,
+        );
+
+        final request = server.requests.single;
+
+        expect(request.method, 'PUT');
+        expect(request.data, {
+          'op_id': opId,
+          'effective_date': startsOn,
+          'ends_on': endsOn,
+          'weekdays': weekdaysOnWire,
+        });
+      },
+    );
+
+    test('editing a rule that keeps its end sends no ends_on', () async {
       server.reply('$rulesPath/$ruleId', [const FakeCoreReply(200, {})]);
 
       await api.editCohortRule(
@@ -218,17 +244,32 @@ void main() {
         ruleId: ruleId,
         opId: opId,
         effectiveDate: startsOn,
-        endsOn: endsOn,
         weekdays: weekdays,
       );
 
-      final request = server.requests.single;
-
-      expect(request.method, 'PUT');
-      expect(request.data, {
+      expect(server.requests.single.data, {
         'op_id': opId,
         'effective_date': startsOn,
-        'ends_on': endsOn,
+        'weekdays': weekdaysOnWire,
+      });
+    });
+
+    test('editing a dated rule to stay open sends a null ends_on', () async {
+      server.reply('$rulesPath/$ruleId', [const FakeCoreReply(200, {})]);
+
+      await api.editCohortRule(
+        cohortId: cohortId,
+        ruleId: ruleId,
+        opId: opId,
+        effectiveDate: startsOn,
+        endsOn: const ClearEndsOn(),
+        weekdays: weekdays,
+      );
+
+      expect(server.requests.single.data, {
+        'op_id': opId,
+        'effective_date': startsOn,
+        'ends_on': null,
         'weekdays': weekdaysOnWire,
       });
     });
