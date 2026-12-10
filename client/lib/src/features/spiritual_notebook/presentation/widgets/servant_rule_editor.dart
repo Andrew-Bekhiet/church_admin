@@ -3,11 +3,18 @@ import 'package:collection/collection.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Edits a person's rule for the seven weekdays, limited to the items the stage
-/// offers.
+/// Edits a person's rule for the seven weekdays: the items the stage
+/// offers, and his free items and readings.
 class ServantRuleEditor extends StatefulWidget {
   final RuleView rule;
   final bool isSaving;
+
+  /// The free items and readings «+ بند» added; each goes on every day of
+  /// the week when it arrives.
+  final List<RuleItem> addedItems;
+
+  /// Opens «+ بند»; null hides it (group rules off).
+  final VoidCallback? onAddItem;
 
   /// Called with the first Cairo day the rule applies on and the seven
   /// weekdays.
@@ -18,6 +25,8 @@ class ServantRuleEditor extends StatefulWidget {
     required this.rule,
     required this.isSaving,
     required this.onSave,
+    this.addedItems = const [],
+    this.onAddItem,
     super.key,
   });
 
@@ -37,6 +46,15 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.rule != widget.rule) {
       _draftByWeekday = _draftOf(widget.rule);
+
+      return;
+    }
+    for (final item in widget.addedItems.whereNot(
+      oldWidget.addedItems.contains,
+    )) {
+      for (final dayItems in _draftByWeekday.values) {
+        dayItems[item.key] = item;
+      }
     }
   }
 
@@ -44,7 +62,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
-    final offeredItems = _offeredItemsFor(_selectedWeekday);
+    final listedItems = _listedItemsFor(_selectedWeekday);
     final selectedItems = _draftByWeekday[_selectedWeekday] ?? const {};
 
     return Column(
@@ -64,7 +82,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
             ),
             ChoiceChip(
               key: ServantRuleEditorKeys.effectiveTodayChip,
-              label: const Text('اليوم'),
+              label: const Text('النهارده'),
               selected: !_applyTomorrow,
               onSelected: widget.isSaving
                   ? null
@@ -72,7 +90,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
             ),
             ChoiceChip(
               key: ServantRuleEditorKeys.effectiveTomorrowChip,
-              label: const Text('غداً'),
+              label: const Text('بكرة'),
               selected: _applyTomorrow,
               onSelected: widget.isSaving
                   ? null
@@ -80,52 +98,22 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
             ),
           ],
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            spacing: 8,
-            children: [
-              for (int day = 0; day < _daysPerWeek; day++)
-                ChoiceChip(
-                  key: ServantRuleEditorKeys.weekdayChipFor(day),
-                  label: Text(NotebookItemCatalog.weekdayLabel(day)),
-                  selected: _selectedWeekday == day,
-                  onSelected: (_) => setState(() => _selectedWeekday = day),
-                ),
-            ],
+        RuleWeekdaysEditor(
+          selectedWeekday: _selectedWeekday,
+          items: listedItems,
+          dayItems: selectedItems,
+          isSaving: widget.isSaving,
+          emptyText: 'لا توجد بنود متاحة لهذا اليوم',
+          onWeekdaySelected: (day) => setState(() => _selectedWeekday = day),
+          onItemEnabledChanged: _setItemEnabled,
+          onTargetChanged: _setTarget,
+        ),
+        if (widget.onAddItem case final addItem?)
+          OutlinedButton(
+            key: ServantRuleEditorKeys.addItem,
+            onPressed: widget.isSaving ? null : addItem,
+            child: const Text('+ بند'),
           ),
-        ),
-        // The light card: on the theme's tan card a switch that is on loses
-        // its track, and the target's label does not read.
-        Card.outlined(
-          color: colorScheme.surfaceContainerLowest,
-          child: offeredItems.isEmpty
-              ? Padding(
-                  padding: const EdgeInsetsDirectional.all(16),
-                  child: Text(
-                    'لا توجد بنود متاحة لهذا اليوم',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              : Column(
-                  children: [
-                    for (final (index, offered) in offeredItems.indexed) ...[
-                      if (index > 0) const Divider(height: 1),
-                      ServantRuleItemTile(
-                        offered: offered,
-                        selected: selectedItems[offered.key],
-                        isSaving: widget.isSaving,
-                        onEnabledChanged: (enabled) =>
-                            _setItemEnabled(offered, enabled),
-                        onTargetChanged: (target) =>
-                            _setTarget(offered, target),
-                      ),
-                    ],
-                  ],
-                ),
-        ),
         FilledButton.icon(
           key: ServantRuleEditorKeys.saveButton,
           onPressed: widget.isSaving ? null : _submit,
@@ -145,21 +133,32 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
             in rule.weekdays.firstWhereOrNull((w) => w.weekday == day)?.items ??
                 const <RuleItem>[])
           item.key: item,
+        for (final item in widget.addedItems) item.key: item,
       },
   };
 
-  List<RuleItem> _offeredItemsFor(int weekday) {
-    if (widget.rule.offeredItems.isNotEmpty) {
-      return widget.rule.offeredItems;
-    }
+  /// What [weekday] lists: the items the stage offers (else the day's own),
+  /// then his free items and readings and those «+ بند» added, each once.
+  List<RuleItem> _listedItemsFor(int weekday) {
+    final rule = widget.rule;
+    final offered = rule.offeredItems.isNotEmpty
+        ? rule.offeredItems
+        : rule.weekdays.firstWhereOrNull((w) => w.weekday == weekday)?.items ??
+              const <RuleItem>[];
 
-    return widget.rule.weekdays
-            .firstWhereOrNull((w) => w.weekday == weekday)
-            ?.items ??
-        const [];
+    return EqualitySet<RuleItem>.from(
+      EqualityBy<RuleItem, String>((item) => item.key),
+      [
+        ...offered,
+        ...rule.weekdays
+            .expand((day) => day.items)
+            .where((item) => item.title != null || item.reading != null),
+        ...widget.addedItems,
+      ],
+    ).toList();
   }
 
-  void _setItemEnabled(RuleItem offered, bool enabled) {
+  void _setItemEnabled(RuleItem offered, {required bool enabled}) {
     final dayItems = _draftByWeekday[_selectedWeekday];
     if (dayItems == null) return;
     setState(() {
@@ -177,11 +176,13 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
     setState(() => dayItems[offered.key] = _withTarget(offered, target));
   }
 
-  RuleItem _withTarget(RuleItem item, int target) => RuleItem(
-    key: item.key,
-    type: item.type,
-    target: target < 1 ? 1 : target,
-    core: item.core,
+  /// [item] with a daily target from 1 up to its highest.
+  RuleItem _withTarget(RuleItem item, int target) => item.copyWith(
+    target: switch (item.maxTarget) {
+      final max? when target > max => max,
+      _ when target < 1 => 1,
+      _ => target,
+    },
   );
 
   void _submit() {
@@ -206,7 +207,5 @@ abstract final class ServantRuleEditorKeys extends WidgetKeys {
   static const Key saveButton = ValueKey(
     (ServantRuleEditorKeys, #saveButton),
   );
-
-  static Key weekdayChipFor(int weekday) =>
-      ValueKey((ServantRuleEditorKeys, #weekdayChipFor, weekday));
+  static const Key addItem = ValueKey((ServantRuleEditorKeys, #addItem));
 }

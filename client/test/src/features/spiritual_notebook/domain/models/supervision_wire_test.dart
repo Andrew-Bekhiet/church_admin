@@ -123,6 +123,70 @@ void main() {
       expect(board.items.single.personRef, '5512');
     });
 
+    test("a member's day reads a free item's title, a reading's chapters, "
+        'where each comes from and a raised target', () {
+      final day = DayView.fromJson(
+        jsonDecode('''
+          { "day": "2026-12-13", "editable": false, "complete": false,
+            "items": [
+              { "key": "c_0a1b2c3d", "type": "check", "target": 1, "value": 1,
+                "core": false, "title": "زيارة مريض",
+                "source": { "kind": "cohort", "cohort_id": "cohort-1",
+                            "cohort_name": "رابعة", "rule_id": "rule-1" } },
+              { "key": "r_0000abcd", "type": "count", "target": 1, "value": 0,
+                "core": false,
+                "reading": { "book": "ACT", "book_name": "أعمال الرسل",
+                             "from_chapter": 3, "to_chapter": 3 } },
+              { "key": "bible", "type": "count", "target": 9, "value": 4,
+                "core": true, "source": { "kind": "personal" },
+                "own_target": 3,
+                "raised_by": { "kind": "cohort", "cohort_id": "cohort-1",
+                               "cohort_name": "رابعة", "rule_id": "rule-1" } } ] }
+          ''') as Map<String, dynamic>,
+      );
+      const classRule = ItemSource(
+        kind: RuleSource.cohort,
+        cohortId: 'cohort-1',
+        cohortName: 'رابعة',
+        ruleId: 'rule-1',
+      );
+
+      expect(
+        [
+          for (final item in day.items)
+            (
+              item.title,
+              item.reading,
+              item.source,
+              item.ownTarget,
+              item.raisedBy,
+            ),
+        ],
+        [
+          ('زيارة مريض', null, classRule, null, null),
+          (
+            null,
+            const ReadingSpec(
+              book: 'ACT',
+              bookName: 'أعمال الرسل',
+              fromChapter: 3,
+              toChapter: 3,
+            ),
+            null,
+            null,
+            null,
+          ),
+          (
+            null,
+            null,
+            const ItemSource(kind: RuleSource.personal),
+            3,
+            classRule,
+          ),
+        ],
+      );
+    });
+
     test("a member's rule reads who set it", () {
       final rule = RuleView.fromJson(
         jsonDecode('''

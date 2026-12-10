@@ -12,7 +12,6 @@ void main() {
   final followUpOn = FakeFeatureFlagsRepo(
     enableSpiritualNotebookSupervision: true,
   );
-
   group('ServantMemberCubit', () {
     late MockCoreSupervisionApi supervisionApi;
 
@@ -56,6 +55,9 @@ void main() {
 
     setUp(() {
       supervisionApi = MockCoreSupervisionApi();
+      when(
+        () => supervisionApi.getPersonRule(any()),
+      ).thenThrow(offline);
     });
 
     blocTest<ServantMemberCubit, ServantMemberState>(

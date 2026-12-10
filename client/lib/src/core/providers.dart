@@ -659,6 +659,10 @@ final coreSupervisionApiProvider = Provider<CoreSupervisionApi>(
   (ref) => CoreSupervisionApi(http: ref.watch(coreHttpClientProvider)),
 );
 
+final coreGroupRulesApiProvider = Provider<CoreGroupRulesApi>(
+  (ref) => CoreGroupRulesApi(http: ref.watch(coreHttpClientProvider)),
+);
+
 final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
   (ref) => OfflineMarkQueue(),
 );

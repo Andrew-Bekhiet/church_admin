@@ -45,6 +45,7 @@ void main() {
               onRefresh: () async {},
               onSendEncouragement: () {},
               onOpenMedals: () {},
+              onOpenRule: () {},
               onDaySelected: (_) {},
               onCall: (_) {},
             ),
@@ -83,6 +84,7 @@ void main() {
               encouragementSent: false,
               onRefresh: () async {},
               onOpenMedals: () {},
+              onOpenRule: () {},
               onDaySelected: (_) {},
               onCall: (_) {},
             ),
@@ -113,6 +115,7 @@ void main() {
               onRefresh: () async {},
               onSendEncouragement: () => sends++,
               onOpenMedals: () {},
+              onOpenRule: () {},
               onDaySelected: (_) {},
               onCall: (_) {},
             ),
@@ -142,6 +145,7 @@ void main() {
               encouragementSent: false,
               onRefresh: () async {},
               onOpenMedals: () {},
+              onOpenRule: () {},
               onDaySelected: (_) {},
               onCall: dialled.add,
             ),
@@ -198,6 +202,7 @@ void main() {
           encouragementSent: false,
           onRefresh: () async {},
           onOpenMedals: () {},
+          onOpenRule: () {},
           onDaySelected: (_) {},
           onCall: (_) {},
         ),
@@ -241,6 +246,7 @@ void main() {
           encouragementSent: false,
           onRefresh: () async {},
           onOpenMedals: () {},
+          onOpenRule: () {},
           onDaySelected: (_) {},
           onCall: (_) {},
         ),
@@ -289,6 +295,7 @@ void main() {
               encouragementSent: false,
               onRefresh: () async {},
               onOpenMedals: () {},
+              onOpenRule: () {},
               onDaySelected: (_) {},
               onCall: (_) {},
             ),
@@ -302,6 +309,65 @@ void main() {
             .data,
         MedalFixtures.some.summaryInWords,
       );
+    });
+
+    testWidgets('«قانونه الروحي» says where his rule comes from', (
+      tester,
+    ) async {
+      const ruleSummary = 'من قانون فصل رابعة، وبندين زيادة';
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantMemberContent(
+          person: person,
+          summary: summary,
+          lastSevenDays: days,
+          medals: MedalFixtures.some,
+          isSendingEncouragement: false,
+          encouragementSent: false,
+          ruleSummary: ruleSummary,
+          onRefresh: () async {},
+          onOpenMedals: () {},
+          onOpenRule: () {},
+          onDaySelected: (_) {},
+          onCall: (_) {},
+        ),
+      );
+
+      expect(
+        tester.widget<Text>(find.byKey(ServantMemberRuleCardKeys.summary)).data,
+        ruleSummary,
+      );
+    });
+
+    testWidgets('tapping «قانونه الروحي» opens his rule', (tester) async {
+      int opened = 0;
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantMemberContent(
+          person: person,
+          summary: summary,
+          lastSevenDays: days,
+          medals: MedalFixtures.some,
+          isSendingEncouragement: false,
+          encouragementSent: false,
+          onRefresh: () async {},
+          onOpenMedals: () {},
+          onOpenRule: () => opened++,
+          onDaySelected: (_) {},
+          onCall: (_) {},
+        ),
+      );
+      await tester.tap(find.byKey(ServantMemberRuleCardKeys.self));
+
+      expect(opened, 1);
     });
   });
 }

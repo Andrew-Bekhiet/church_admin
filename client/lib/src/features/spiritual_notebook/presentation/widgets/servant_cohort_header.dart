@@ -3,7 +3,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The cohort «فصلي» shows: its name, what kind it is and how many members
-/// it has, and the button to switch to another.
+/// it has, the button to its rules («قانون الفصل») and the button to switch
+/// to another.
 class ServantCohortHeader extends StatelessWidget {
   final CoreCohort cohort;
 
@@ -13,10 +14,15 @@ class ServantCohortHeader extends StatelessWidget {
   /// Null when the servant follows one cohort only.
   final VoidCallback? onPickCohort;
 
+  /// Opens the cohort's rules; null while group rules are off. A group has
+  /// no rule of its own and no button.
+  final VoidCallback? onOpenRules;
+
   const ServantCohortHeader({
     required this.cohort,
     this.memberCount,
     this.onPickCohort,
+    this.onOpenRules,
     super.key,
   });
 
@@ -55,6 +61,29 @@ class ServantCohortHeader extends StatelessWidget {
             ],
           ),
         ),
+        // Beside «تغيير» the label leaves the name no room on a phone: the
+        // button then keeps its icon and says its label as a tooltip.
+        if ((onOpenRules, cohort.kind.rulesLabel, onPickCohort) case (
+          final openRules?,
+          final rulesLabel?,
+          null,
+        ))
+          TextButton.icon(
+            key: ServantCohortHeaderKeys.rulesButton,
+            onPressed: openRules,
+            icon: const Icon(Symbols.rule, size: 18),
+            label: Text(rulesLabel),
+          )
+        else if ((onOpenRules, cohort.kind.rulesLabel) case (
+          final openRules?,
+          final rulesLabel?,
+        ))
+          IconButton(
+            key: ServantCohortHeaderKeys.rulesButton,
+            tooltip: rulesLabel,
+            onPressed: openRules,
+            icon: const Icon(Symbols.rule),
+          ),
         if (onPickCohort case final pickCohort?)
           FilledButton.tonalIcon(
             key: ServantCohortHeaderKeys.cohortSwitcher,
@@ -72,5 +101,8 @@ abstract final class ServantCohortHeaderKeys extends WidgetKeys {
   static const Key kindLine = ValueKey((ServantCohortHeaderKeys, #kindLine));
   static const Key cohortSwitcher = ValueKey(
     (ServantCohortHeaderKeys, #cohortSwitcher),
+  );
+  static const Key rulesButton = ValueKey(
+    (ServantCohortHeaderKeys, #rulesButton),
   );
 }

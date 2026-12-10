@@ -50,13 +50,17 @@ class ServantMemberLoaded extends ServantMemberState {
   final List<DayRangeItem> lastSevenDays;
   final MedalCollection medals;
 
+  /// His rule, for «قانونه الروحي»; none when it could not be read.
+  final RuleView? rule;
+
   @override
-  List<Object?> get props => [summary, lastSevenDays, medals];
+  List<Object?> get props => [summary, lastSevenDays, medals, rule];
 
   const ServantMemberLoaded({
     required this.summary,
     required this.lastSevenDays,
     required this.medals,
+    this.rule,
   });
 
   ServantMemberLoaded.from(ServantMemberLoaded loaded)
@@ -64,16 +68,34 @@ class ServantMemberLoaded extends ServantMemberState {
         summary: loaded.summary,
         lastSevenDays: loaded.lastSevenDays,
         medals: loaded.medals,
+        rule: loaded.rule,
       );
+
+  /// His page with [rule] read again, in the same state: an encouragement
+  /// shown as sent stays so.
+  ServantMemberLoaded withRule(RuleView rule) => ServantMemberLoaded(
+    summary: summary,
+    lastSevenDays: lastSevenDays,
+    medals: medals,
+    rule: rule,
+  );
 }
 
 /// An encouragement is on its way.
 final class ServantMemberEncouraging extends ServantMemberLoaded {
   ServantMemberEncouraging.from(super.loaded) : super.from();
+
+  @override
+  ServantMemberEncouraging withRule(RuleView rule) =>
+      ServantMemberEncouraging.from(super.withRule(rule));
 }
 
 final class ServantMemberEncouraged extends ServantMemberLoaded {
   ServantMemberEncouraged.from(super.loaded) : super.from();
+
+  @override
+  ServantMemberEncouraged withRule(RuleView rule) =>
+      ServantMemberEncouraged.from(super.withRule(rule));
 }
 
 /// The Core took the encouragement but did not send it: `skipped.reason` is
@@ -86,6 +108,10 @@ final class ServantMemberEncouragementSkipped extends ServantMemberLoaded {
 
   ServantMemberEncouragementSkipped.from(super.loaded, this.reason)
     : super.from();
+
+  @override
+  ServantMemberEncouragementSkipped withRule(RuleView rule) =>
+      ServantMemberEncouragementSkipped.from(super.withRule(rule), reason);
 }
 
 final class ServantMemberEncourageFailed extends ServantMemberLoaded {
@@ -95,4 +121,8 @@ final class ServantMemberEncourageFailed extends ServantMemberLoaded {
   List<Object?> get props => [...super.props, error];
 
   ServantMemberEncourageFailed.from(super.loaded, this.error) : super.from();
+
+  @override
+  ServantMemberEncourageFailed withRule(RuleView rule) =>
+      ServantMemberEncourageFailed.from(super.withRule(rule), error);
 }

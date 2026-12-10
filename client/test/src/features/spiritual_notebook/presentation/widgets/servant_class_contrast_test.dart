@@ -248,6 +248,7 @@ void main() {
           onRefresh: () async {},
           onSendEncouragement: () {},
           onOpenMedals: () {},
+          onOpenRule: () {},
           onDaySelected: (_) {},
           onCall: (_) {},
         ),

@@ -38,9 +38,15 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
+    final bootstrap = SpiritualNotebookBootstrapCubit.I.state;
     final treeStages =
-        SpiritualNotebookBootstrapCubit.I.state.program?.treeStages ??
-        const <ProgramTreeStageDef>[];
+        bootstrap.program?.treeStages ?? const <ProgramTreeStageDef>[];
+    // They say whether the class or service a rule comes from is which.
+    final knownCohorts = [widget.cohort, ...bootstrap.cohorts];
+    // With group rules on, «قانونه الروحي» in the page opens his rule; off,
+    // the app bar's button does, as before.
+    final groupRulesOn =
+        FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules;
 
     return BlocProvider.value(
       value: _cubit,
@@ -60,19 +66,35 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
           ),
           actions: [
             BlocBuilder<ServantMemberCubit, ServantMemberState>(
-              builder: (context, state) => IconButton(
-                key: ServantMemberScreenKeys.ruleButton,
-                tooltip: 'القانون والمستوى',
-                icon: const Icon(Symbols.tune),
-                onPressed: () => _openRule(
-                  context,
-                  state is ServantMemberLoaded ? state.summary : null,
-                ),
-              ),
+              builder: (context, state) {
+                // The page without his progress has no card: the button
+                // still opens his rule there.
+                final showsRuleButton =
+                    !groupRulesOn ||
+                    state is ServantMemberUnlinked ||
+                    state is ServantMemberLoadFailed;
+                if (!showsRuleButton) return const SizedBox.shrink();
+
+                return IconButton(
+                  key: ServantMemberScreenKeys.ruleButton,
+                  tooltip: 'القانون والمستوى',
+                  icon: const Icon(Symbols.tune),
+                  onPressed: () => unawaited(
+                    _openRule(
+                      context,
+                      state is ServantMemberLoaded ? state.summary : null,
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),
         body: BlocConsumer<ServantMemberCubit, ServantMemberState>(
+          // His rule read again keeps the state's kind: what it reports was
+          // already reported.
+          listenWhen: (previous, current) =>
+              previous.runtimeType != current.runtimeType,
           listener: _reportOutcome,
           builder: (context, state) => AnimatedSwitcher(
             duration: switchDuration,
@@ -121,13 +143,17 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                 medals: loaded.medals,
                 isSendingEncouragement: loaded is ServantMemberEncouraging,
                 encouragementSent: loaded is ServantMemberEncouraged,
+                ruleSummary: loaded.rule?.summaryInWords(known: knownCohorts),
                 onRefresh: () => _cubit.loadPerson(widget.person.personRef),
                 onSendEncouragement: widget.cohort.isServantsCohort
                     ? null
                     : () => unawaited(_sendEncouragement(context)),
                 onOpenMedals: () => _openMedals(context, loaded.medals),
+                onOpenRule: groupRulesOn
+                    ? () => unawaited(_openRule(context, loaded.summary))
+                    : null,
                 onDaySelected: (day) =>
-                    unawaited(_openDayDetails(context, day)),
+                    unawaited(_openDayDetails(context, day, knownCohorts)),
                 onCall: (phone) =>
                     unawaited(LauncherService.I.launchCall(phone)),
               ),
@@ -184,8 +210,11 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     );
   }
 
-  void _openRule(BuildContext context, PersonSummary? summary) {
-    Navigator.of(context).push(
+  /// Opens his rule and level, and reads his rule again when it closes, as
+  /// it may have changed there. [summary] is none while his page is not
+  /// read.
+  Future<void> _openRule(BuildContext context, PersonSummary? summary) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ServantMemberRuleScreen(
           person: widget.person,
@@ -195,6 +224,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
         ),
       ),
     );
+    await _cubit.reloadRule(widget.person.personRef);
   }
 
   void _openMedals(BuildContext context, MedalCollection medals) {
@@ -208,7 +238,13 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     );
   }
 
-  Future<void> _openDayDetails(BuildContext context, String day) async {
+  /// His marks on [day]; [knownCohorts] say whether a rule that raised a
+  /// target is a class's or a service's.
+  Future<void> _openDayDetails(
+    BuildContext context,
+    String day,
+    List<CoreCohort> knownCohorts,
+  ) async {
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     try {
@@ -244,8 +280,24 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
             const SizedBox(height: 12),
             for (final item in dayView.items)
               ListTile(
-                leading: Icon(NotebookItemCatalog.iconFor(item.key)),
-                title: Text(NotebookItemCatalog.labelFor(item.key)),
+                leading: Icon(
+                  item.reading == null
+                      ? NotebookItemCatalog.iconFor(item.key)
+                      : Symbols.menu_book,
+                ),
+                title: Text(
+                  item.name,
+                  key: ServantMemberScreenKeys.dayItemNameFor(item.key),
+                ),
+                subtitle: switch (item.raisedInWords(known: knownCohorts)) {
+                  final raised? => Text(
+                    raised,
+                    key: ServantMemberScreenKeys.dayItemRaisedFor(item.key),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  null => null,
+                },
                 trailing: Text(
                   '${item.value.inArabicDigits} / ${item.target.inArabicDigits}',
                 ),
@@ -287,4 +339,8 @@ abstract final class ServantMemberScreenKeys extends WidgetKeys {
   static const Key dayMarksTitle = ValueKey(
     (ServantMemberScreenKeys, #dayMarksTitle),
   );
+  static Key dayItemNameFor(String itemKey) =>
+      ValueKey((ServantMemberScreenKeys, #dayItemNameFor, itemKey));
+  static Key dayItemRaisedFor(String itemKey) =>
+      ValueKey((ServantMemberScreenKeys, #dayItemRaisedFor, itemKey));
 }
