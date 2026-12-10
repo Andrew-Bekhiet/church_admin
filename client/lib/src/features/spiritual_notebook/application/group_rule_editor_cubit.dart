@@ -41,40 +41,81 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
        );
 
   /// «زوّد بنود» or «قانون كامل». A new rule starts again from what that kind
-  /// starts with, keeping the free items and readings; an edit keeps its
-  /// items.
+  /// starts with, keeping the free items and readings. An edit keeps its
+  /// items; turned into «قانون كامل», it gains the program items each day
+  /// lacks, as a new rule has them.
   void chooseMode(GroupRuleMode mode) {
     if (state.isSaving || mode == state.mode) return;
-    if (!state.isNew) {
-      emit(state.copyWith(mode: mode));
-
-      return;
-    }
     final programKeys = {for (final item in state.programItems) item.key};
-    final start = switch (mode) {
-      GroupRuleMode.add => const <RuleItem>[],
-      GroupRuleMode.replace => state.programItems,
-    };
-    emit(
-      state.copyWith(
-        mode: mode,
-        items: [
-          ...start,
-          ...state.items.whereNot((item) => programKeys.contains(item.key)),
-        ],
-        weekdays: [
-          for (final day in state.weekdays)
-            RuleWeekday(
-              weekday: day.weekday,
-              items: [
-                ...start,
-                ...day.items.whereNot((item) => programKeys.contains(item.key)),
-              ],
-            ),
-        ],
-      ),
-    );
+    switch ((mode, state.isNew)) {
+      case (GroupRuleMode.add, false):
+        emit(state.copyWith(mode: mode));
+
+      case (GroupRuleMode.add, true):
+        emit(
+          state.copyWith(
+            mode: mode,
+            items: [
+              ...state.items.whereNot((item) => programKeys.contains(item.key)),
+            ],
+            weekdays: [
+              for (final day in state.weekdays)
+                RuleWeekday(
+                  weekday: day.weekday,
+                  items: [
+                    ...day.items.whereNot(
+                      (item) => programKeys.contains(item.key),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        );
+
+      case (GroupRuleMode.replace, true):
+        emit(
+          state.copyWith(
+            mode: mode,
+            items: [
+              ...state.programItems,
+              ...state.items.whereNot((item) => programKeys.contains(item.key)),
+            ],
+            weekdays: [
+              for (final day in state.weekdays)
+                RuleWeekday(
+                  weekday: day.weekday,
+                  items: [
+                    ...state.programItems,
+                    ...day.items.whereNot(
+                      (item) => programKeys.contains(item.key),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        );
+
+      case (GroupRuleMode.replace, false):
+        emit(
+          state.copyWith(
+            mode: mode,
+            items: [...state.items, ..._lacking(state.items)],
+            weekdays: [
+              for (final day in state.weekdays)
+                RuleWeekday(
+                  weekday: day.weekday,
+                  items: [...day.items, ..._lacking(day.items)],
+                ),
+            ],
+          ),
+        );
+    }
   }
+
+  /// The program items [items] lack.
+  List<RuleItem> _lacking(List<RuleItem> items) => state.programItems
+      .whereNot((offered) => items.any((item) => item.key == offered.key))
+      .toList();
 
   /// «لمين»: adds or takes off [audience]; one always stays.
   void toggleAudience(GroupAudience audience) {
@@ -92,9 +133,10 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     emit(state.copyWith(audiences: audiences));
   }
 
-  /// «يبدأ من»: today or a later day.
+  /// «يبدأ من»: today or a later day; an edit, not before the rule's first
+  /// day.
   void chooseStart(CairoDay day) {
-    if (state.isSaving || day.daysSince(state.today) < 0) return;
+    if (state.isSaving || day.daysSince(state.earliestStart) < 0) return;
     emit(state.copyWith(startsOn: day));
   }
 
@@ -209,8 +251,8 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
           effectiveDate: draft.startsOn.wire,
           weekdays: weekdays,
           endsOn: draft.endsOnChange,
-          // Leaving the kind out keeps the rule's latest kind.
-          mode: draft.mode == rule.mode ? null : draft.mode,
+          // Leaving the kind out keeps the kind of the version it opened.
+          mode: draft.mode == draft.openedMode ? null : draft.mode,
         ),
       },
       onSuccess: (saved) =>

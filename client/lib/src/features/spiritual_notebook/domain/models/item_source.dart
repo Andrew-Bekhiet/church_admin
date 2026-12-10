@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 /// person's full rule comes from (`full_rule_source`).
 class ItemSource extends Equatable {
   static const String _classWord = 'فصل';
+  static const String _serviceWord = 'خدمة';
 
   final RuleSource kind;
 
@@ -51,17 +52,31 @@ class ItemSource extends Equatable {
   /// Where it comes from: «من قانون فصل رابعة», «من قانون خدمة ثانوي», or
   /// «من قانون ثانوي» when [known], the cohorts the app holds, do not say
   /// whether it is a class or a service.
-  String origin({Iterable<CoreCohort> known = const []}) {
-    final name = cohortName ?? '';
-    if (kind != RuleSource.cohort || name.isEmpty) return kind.label;
-    final cohortKind = known.firstWhereOrNull((c) => c.id == cohortId)?.kind;
+  String origin({Iterable<CoreCohort> known = const []}) =>
+      switch (ruleName(known: known)) {
+        final rule? when (cohortName ?? '').isNotEmpty => 'من $rule',
+        _ => kind.label,
+      };
 
-    return switch (cohortKind) {
-      CoreCohortKind.classCohort when !name.startsWith(_classWord) =>
-        'من قانون $_classWord $name',
-      CoreCohortKind.service ||
-      CoreCohortKind.servants => 'من قانون خدمة $name',
-      _ => 'من قانون $name',
+  /// The class's or service's rule it names: «قانون فصل رابعة», «قانون خدمة
+  /// ثانوي», or «قانون ثانوي» when [known] do not say which it is. A name
+  /// that already starts with «فصل» or «خدمة» does not say it twice; with no
+  /// name it is «القانون الجماعي». None for the program's or his own.
+  String? ruleName({Iterable<CoreCohort> known = const []}) {
+    final name = cohortName ?? '';
+    if (kind != RuleSource.cohort) return null;
+    if (name.isEmpty) return 'القانون الجماعي';
+    final word = switch (known
+        .firstWhereOrNull((c) => c.id == cohortId)
+        ?.kind) {
+      CoreCohortKind.classCohort => _classWord,
+      CoreCohortKind.service || CoreCohortKind.servants => _serviceWord,
+      _ => null,
+    };
+
+    return switch (word) {
+      final word? when !name.startsWith(word) => 'قانون $word $name',
+      _ => 'قانون $name',
     };
   }
 

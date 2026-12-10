@@ -221,6 +221,9 @@ abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
   static const Key upcomingRuleStart = ValueKey(
     (ServantMemberRuleScreenKeys, #upcomingRuleStart),
   );
+  static const Key ownRuleTakesOver = ValueKey(
+    (ServantMemberRuleScreenKeys, #ownRuleTakesOver),
+  );
   static const Key editor = ValueKey((ServantMemberRuleScreenKeys, #editor));
   static const Key readOnlyRule = ValueKey(
     (ServantMemberRuleScreenKeys, #readOnlyRule),

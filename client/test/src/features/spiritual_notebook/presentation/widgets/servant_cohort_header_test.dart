@@ -89,5 +89,30 @@ void main() {
 
       expect(find.byKey(ServantCohortHeaderKeys.rulesButton), findsNothing);
     });
+    testWidgets('on a 360dp phone a long class name keeps room beside both '
+        'buttons', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortHeader(
+          cohort: const CoreCohort(
+            id: 'cohort-1',
+            ref: 'cls:class-1',
+            name: 'فصل رابعة ابتدائي بنين كنيسة مارمرقس',
+            kind: CoreCohortKind.classCohort,
+            deleted: false,
+          ),
+          onOpenRules: () {},
+          onPickCohort: () {},
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byKey(ServantCohortHeaderKeys.name)).width,
+        greaterThanOrEqualTo(360 / 3),
+      );
+    });
   });
 }

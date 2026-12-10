@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,19 @@ import 'package:mocktail/mocktail.dart';
 import '../../support/pump_spiritual_notebook.dart';
 import '../../support/servant_notebook_cubit_fixture.dart';
 
+class MockSpiritualNotebookBootstrapCubit
+    extends MockCubit<SpiritualNotebookBootstrapState>
+    implements SpiritualNotebookBootstrapCubit {}
+
 void main() {
+  // The service he serves in, which the app holds.
+  const service = CoreCohort(
+    id: 'service-1',
+    ref: 'svc:service-1',
+    name: 'ثانوي',
+    kind: CoreCohortKind.service,
+    deleted: false,
+  );
   const profile = ServantNotebookCubitFixture.profile;
   const effectiveDate = '2026-11-21';
   const upcomingDate = '2026-12-14';
@@ -30,8 +43,18 @@ void main() {
   setUp(() {
     notebookApi = MockCoreNotebookApi();
     when(() => notebookApi.getRule(profile.id)).thenAnswer((_) async => rule);
+    final bootstrap = MockSpiritualNotebookBootstrapCubit();
+    whenListen(
+      bootstrap,
+      const Stream<SpiritualNotebookBootstrapState>.empty(),
+      initialState: const SpiritualNotebookBootstrapLoaded(
+        cohorts: [service],
+        selectedCohort: service,
+      ),
+    );
     initGlobalProviderContainer([
       coreNotebookApiProvider.overrideWithValue(notebookApi),
+      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
     ]);
   });
 
@@ -79,19 +102,19 @@ void main() {
     });
 
     group('an item a service rule adds', () {
-      const priestSource = ItemSource(
+      final priestSource = ItemSource(
         kind: RuleSource.cohort,
-        cohortId: 'service-1',
-        cohortName: 'ثانوي',
+        cohortId: service.id,
+        cohortName: service.name,
         ruleId: 'rule-1',
         setByName: 'أبونا يوحنا',
       );
-      const reading = RuleItem(
+      final reading = RuleItem(
         key: 'r_0000abcd',
         type: CoreItemType.count,
         target: 2,
         core: false,
-        reading: ReadingSpec(
+        reading: const ReadingSpec(
           book: 'ACT',
           bookName: 'أعمال الرسل',
           fromChapter: 1,
@@ -100,11 +123,11 @@ void main() {
         source: priestSource,
       );
       // The service's rule is his whole rule.
-      const withReading = RuleView(
+      final withReading = RuleView(
         source: RuleSource.program,
         setByKind: 'program',
         fullRuleSource: priestSource,
-        offeredItems: [],
+        offeredItems: const [],
         weekdays: [
           RuleWeekday(weekday: 0, items: [reading]),
         ],
@@ -136,7 +159,7 @@ void main() {
 
         expect(
           tester.widget<Text>(find.byKey(ServantOwnRuleHeaderKeys.source)).data,
-          priestSource.origin(),
+          'من قانون خدمة ${service.name}',
         );
       });
 
@@ -149,7 +172,7 @@ void main() {
                 find.byKey(ServantRuleItemRowKeys.sourceFor(reading.key)),
               )
               .data,
-          priestSource.inWords(),
+          priestSource.inWords(known: const [service]),
         );
       });
     });

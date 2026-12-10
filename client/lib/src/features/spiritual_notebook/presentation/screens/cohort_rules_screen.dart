@@ -70,11 +70,11 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
               key: CohortRulesScreenKeys.loading,
               child: CircularProgressIndicator(),
             ),
-            CohortRulesFeatureDisabled() => const CoreStatusView(
+            CohortRulesFeatureDisabled() => CoreStatusView(
               key: CohortRulesScreenKeys.featureDisabled,
               icon: Symbols.schedule,
-              title: CohortRulesScreen.featureOffMessage,
-              subtitle: 'هتقدر تحط قانون للفصل كله من هنا قريب.',
+              title: widget.cohort.kind.rulesLabel ?? 'القوانين',
+              subtitle: CohortRulesScreen.featureOffMessage,
             ),
             CohortRulesLoadFailed(:final error) =>
               CoreStatusView.retryableError(

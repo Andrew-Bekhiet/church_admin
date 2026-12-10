@@ -129,7 +129,7 @@ void main() {
         textIn(
           tester,
           ServantPrayerButtonsKeys.buttonFor(visit.key),
-          ServantPrayerButtonsKeys.labelFor(visit.key),
+          ServantPrayerLabelKeys.labelFor(visit.key),
         ),
         visit.title,
       );
@@ -142,7 +142,7 @@ void main() {
         textIn(
           tester,
           ServantPrayerButtonsKeys.buttonFor(visit.key),
-          ServantPrayerButtonsKeys.noteFor(visit.key),
+          ServantPrayerLabelKeys.noteFor(visit.key),
         ),
         priestSource.briefInWords,
       );

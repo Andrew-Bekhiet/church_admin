@@ -33,6 +33,9 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
+    final bootstrap = SpiritualNotebookBootstrapCubit.I.state;
+    // They say whether the class or service a rule comes from is which.
+    final knownCohorts = [?bootstrap.selectedCohort, ...bootstrap.cohorts];
 
     return BlocProvider.value(
       value: _cubit,
@@ -73,7 +76,8 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                       ServantOwnRuleHeader(
                         displayName: widget.displayName,
                         sourceLabel:
-                            rule.fullRuleSource?.origin() ?? rule.source.label,
+                            rule.fullRuleSource?.origin(known: knownCohorts) ??
+                            rule.source.label,
                         setByLine: _setByLine(rule),
                         upcomingDate: switch (rule.upcoming) {
                           final upcoming? => upcoming.effectiveDate ?? '',
@@ -88,6 +92,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                               weekday.weekday,
                             ),
                             weekday: weekday,
+                            knownCohorts: knownCohorts,
                           ),
                         ),
                     ],
@@ -110,7 +115,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
   /// Who set [rule]. The own-profile route names no one (`set_by` holds a
   /// Core `account_id` only), so a personal rule shows as «شخصي».
   String _setByLabel(RuleView rule) => switch (rule) {
-    RuleView(:final setByName?) => 'حدده: $setByName',
+    RuleView(:final setByName?) => 'حطّه $setByName',
     RuleView(setByKind: 'program') => 'من البرنامج',
     _ => 'شخصي',
   };

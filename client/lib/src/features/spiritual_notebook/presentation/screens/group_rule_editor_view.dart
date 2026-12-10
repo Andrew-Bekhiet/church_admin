@@ -38,6 +38,8 @@ class GroupRuleEditorView extends StatelessWidget {
     final tomorrow = today.plusDays(1);
     final startsOn = state.startsOn;
     final startsOnOtherDay = startsOn != today && startsOn != tomorrow;
+    // An edit starts no earlier than the rule does.
+    final earliestStart = state.earliestStart;
     final endsOn = state.endsOn;
     final isSaving = state.isSaving;
 
@@ -93,13 +95,15 @@ class GroupRuleEditorView extends StatelessWidget {
                 key: GroupRuleEditorViewKeys.startToday,
                 label: const Text('اليوم'),
                 selected: startsOn == today,
-                onSelected: isSaving ? null : (_) => cubit.chooseStart(today),
+                onSelected: isSaving || earliestStart != today
+                    ? null
+                    : (_) => cubit.chooseStart(today),
               ),
               ChoiceChip(
                 key: GroupRuleEditorViewKeys.startTomorrow,
                 label: const Text('غداً'),
                 selected: startsOn == tomorrow,
-                onSelected: isSaving
+                onSelected: isSaving || earliestStart.daysSince(tomorrow) > 0
                     ? null
                     : (_) => cubit.chooseStart(tomorrow),
               ),

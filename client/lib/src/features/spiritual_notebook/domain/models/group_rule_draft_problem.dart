@@ -4,7 +4,7 @@ enum GroupRuleDraftProblem {
   noItems('ضيف بند واحد على الأقل'),
 
   /// The last day comes before the first.
-  endsBeforeStart('آخر يوم لازم ييجي بعد أول يوم');
+  endsBeforeStart('آخر يوم مينفعش يكون قبل أول يوم');
 
   final String message;
 

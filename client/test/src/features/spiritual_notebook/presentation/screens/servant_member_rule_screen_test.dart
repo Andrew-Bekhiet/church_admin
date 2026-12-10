@@ -214,6 +214,82 @@ void main() {
     });
   });
 
+  group('ServantMemberRuleView editor', () {
+    List<String> keysOnOf(WidgetTester tester) => [
+      for (final tile in tester.widgetList<ServantRuleItemTile>(
+        find.byType(ServantRuleItemTile),
+      ))
+        if (tile.selected case final selected?) selected.key,
+    ];
+
+    Future<void> pumpView(WidgetTester tester, RuleView rule) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantMemberRuleView(
+          state: ServantMemberRuleLoaded(rule: rule, canSetRule: true),
+          knownCohorts: const [classCohort],
+        ),
+      );
+    }
+
+    const classRule = RuleView(
+      source: RuleSource.program,
+      setByKind: 'program',
+      fullRuleSource: classSource,
+      offeredItems: [ownPrayer],
+      weekdays: [
+        RuleWeekday(weekday: 0, items: [classReading]),
+      ],
+    );
+    const programRule = RuleView(
+      source: RuleSource.program,
+      setByKind: 'program',
+      fullRuleSource: ItemSource(kind: RuleSource.program),
+      offeredItems: [ownPrayer],
+      weekdays: [
+        RuleWeekday(weekday: 0, items: [ownPrayer]),
+      ],
+    );
+
+    testWidgets("with his class's full rule, his editor starts from the "
+        "program's items", (tester) async {
+      await pumpView(tester, classRule);
+
+      expect(keysOnOf(tester), [ownPrayer.key]);
+    });
+
+    testWidgets("with his class's full rule, the editor says his own rule "
+        'would take over', (tester) async {
+      await pumpView(tester, classRule);
+
+      expect(
+        textOf(tester, ServantMemberRuleScreenKeys.ownRuleTakesOver),
+        classRule.ownRuleTakesOverInWords(known: const [classCohort]),
+      );
+    });
+
+    testWidgets("with the default rule, his editor starts from the program's "
+        'items', (tester) async {
+      await pumpView(tester, programRule);
+
+      expect(keysOnOf(tester), [ownPrayer.key]);
+    });
+
+    testWidgets('with the default rule, the editor warns of nothing', (
+      tester,
+    ) async {
+      await pumpView(tester, programRule);
+
+      expect(
+        find.byKey(ServantMemberRuleScreenKeys.ownRuleTakesOver),
+        findsNothing,
+      );
+    });
+  });
+
   group('ServantMemberRuleScreen', () {
     testWidgets('a saved level says from which day it starts, left to right', (
       tester,

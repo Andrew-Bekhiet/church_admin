@@ -78,10 +78,12 @@ void main() {
   GroupRuleEditorCubit buildCubit({
     CoreCohort cohort = classCohort,
     Uuid uuid = const Uuid(),
+    GroupRule? rule,
   }) => withClock(
     noon,
     () => GroupRuleEditorCubit(
       cohort: cohort,
+      rule: rule,
       programItems: const [bibleDef, primeDef],
       supervisionApi: supervisionApi,
       uuid: uuid,
@@ -311,6 +313,36 @@ void main() {
       act: (cubit) => cubit.loadBooks(),
       verify: (cubit) =>
           expect(cubit.state.booksError, isA<CoreNetworkException>()),
+    );
+  });
+  group('GroupRuleEditorCubit, an edit', () {
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'turned into «قانون كامل», it gains the program items each day lacks',
+      build: () => buildCubit(
+        rule: GroupRule(
+          id: 'rule-1',
+          cohortId: classCohort.id,
+          cohortName: classCohort.name,
+          audiences: const [GroupAudience.members],
+          mode: GroupRuleMode.add,
+          startsOn: '2026-12-01',
+          canEdit: true,
+          reaches: 28,
+          current: GroupRuleVersion(
+            effectiveDate: '2026-12-01',
+            weekdays: [
+              RuleWeekday(
+                weekday: 0,
+                items: [bibleDef.ruleItem.copyWith(target: 3)],
+              ),
+            ],
+          ),
+        ),
+      ),
+      act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
+      verify: (cubit) => expect(keysByDay(cubit.state), [
+        for (final _ in weekdays) [bibleDef.key, primeDef.key],
+      ]),
     );
   });
 }

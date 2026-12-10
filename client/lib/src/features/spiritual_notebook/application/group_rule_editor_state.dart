@@ -42,6 +42,25 @@ class GroupRuleEditorState extends Equatable {
 
   bool get isNew => rule == null;
 
+  /// The kind of the version an edit opened: its own, else the rule's. None
+  /// for a new rule.
+  GroupRuleMode? get openedMode => switch (rule) {
+    final rule? => (rule.next ?? rule.current).mode ?? rule.mode,
+    null => null,
+  };
+
+  /// The first day it may start: today, or an edited rule's first day when
+  /// that is later.
+  CairoDay get earliestStart => switch (CairoDay.tryParseWire(rule?.startsOn)) {
+    final start? when start.daysSince(today) > 0 => start,
+    _ => today,
+  };
+
+  /// Whether an edit turns «زوّد بنود» into «قانون كامل»: it becomes each
+  /// person's whole rule.
+  bool get becomesFullRule =>
+      openedMode == GroupRuleMode.add && mode == GroupRuleMode.replace;
+
   /// The program items «بند من القانون» can still add.
   List<RuleItem> get programItemsToAdd => programItems
       .whereNot((offered) => items.any((item) => item.key == offered.key))

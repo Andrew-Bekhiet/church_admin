@@ -65,6 +65,39 @@ void main() {
       );
     });
 
+    test('a service whose name already says «خدمة» does not say it twice', () {
+      const named = CoreCohort(
+        id: 'service-2',
+        ref: 'svc:2',
+        name: 'خدمة ثانوي',
+        kind: CoreCohortKind.service,
+        deleted: false,
+      );
+
+      expect(
+        cohortSource(named.id, named.name).origin(known: const [named]),
+        'من قانون ${named.name}',
+      );
+    });
+
+    test("a class's or service's rule is named as the rule that runs", () {
+      expect(
+        [
+          cohortSource(classCohort.id, classCohort.name).ruleName(known: known),
+          cohortSource(
+            serviceCohort.id,
+            serviceCohort.name,
+          ).ruleName(known: known),
+          const ItemSource(kind: RuleSource.personal).ruleName(),
+        ],
+        [
+          'قانون فصل ${classCohort.name}',
+          'قانون خدمة ${serviceCohort.name}',
+          null,
+        ],
+      );
+    });
+
     test('a cohort with no name falls back to a neutral label', () {
       expect(
         cohortSource(classCohort.id, '').origin(known: known),
@@ -220,6 +253,51 @@ void main() {
           ['prayer_prime'],
         ],
       );
+    });
+    test("with a class's `replace` rule as his full rule, his own part starts "
+        "from the program's items on every day", () {
+      const offered = RuleItem(
+        key: 'prayer_prime',
+        type: CoreItemType.check,
+        target: 1,
+        core: true,
+      );
+      final replaced = RuleView(
+        source: rule.source,
+        setByKind: rule.setByKind,
+        fullRuleSource: replaceSource,
+        offeredItems: const [offered],
+        weekdays: rule.weekdays,
+      );
+
+      expect(
+        [
+          for (final day in replaced.ownPart.weekdays)
+            [for (final held in day.items) held.key],
+        ],
+        List.filled(7, [offered.key]),
+      );
+    });
+
+    test("with a class's `replace` rule as his full rule, saving his own "
+        'says it takes over', () {
+      expect(
+        rule.ownRuleTakesOverInWords(known: known),
+        'قانون فصل ${classCohort.name} هو اللي ماشي دلوقتي. لو حفظت قانون '
+        'شخصي، هيبقى هو اللي ماشي.',
+      );
+    });
+
+    test('with his own or the default rule, saving his own says nothing', () {
+      const plain = RuleView(
+        source: RuleSource.program,
+        setByKind: 'program',
+        fullRuleSource: ItemSource(kind: RuleSource.program),
+        weekdays: [],
+        offeredItems: [],
+      );
+
+      expect(plain.ownRuleTakesOverInWords(known: known), isNull);
     });
   });
 

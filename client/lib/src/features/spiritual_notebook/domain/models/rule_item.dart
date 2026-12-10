@@ -41,11 +41,11 @@ class RuleItem extends Equatable {
       reading?.book ??
       NotebookItemCatalog.labelFor(key);
 
-  /// Its name, and a reading's chapters per day («أعمال الرسل · إصحاح في
-  /// اليوم»).
+  /// Its name, and a reading's chapters per day («أعمال الرسل، إصحاح في
+  /// اليوم»). A comma parts them: a «·» next to «٣ إصحاحات» reads as «٠».
   String get summary => switch (reading) {
     null => name,
-    _ => '$name · $_chaptersPerDay',
+    _ => '$name، $_chaptersPerDay',
   };
 
   /// What its name leaves out: a reading's chapters and how many a day

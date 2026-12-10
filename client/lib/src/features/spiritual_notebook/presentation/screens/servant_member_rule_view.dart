@@ -52,7 +52,7 @@ class ServantMemberRuleView extends StatelessWidget {
             ),
             subtitle: Text(
               [
-                if (rule.setByName case final name?) 'حدده: $name',
+                if (rule.setByName case final name?) 'حطّه $name',
                 if (rule.effectiveDate case final date?)
                   'من يوم: ${date.leftToRightDate}',
               ].join(' · '),
@@ -109,6 +109,17 @@ class ServantMemberRuleView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+        ],
+        if (rule.ownRuleTakesOverInWords(known: knownCohorts)
+            case final takesOver? when state.canSetRule) ...[
+          Text(
+            takesOver,
+            key: ServantMemberRuleScreenKeys.ownRuleTakesOver,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 12),
         ],
         if (state.canSetRule)
           ServantRuleEditor(
