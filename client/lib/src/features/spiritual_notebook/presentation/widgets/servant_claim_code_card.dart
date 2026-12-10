@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,7 +67,7 @@ class ServantClaimCodeCard extends StatelessWidget {
                         ),
                         subtitle: switch (code.expiresAt) {
                           final expiresAt? => Text(
-                            'صالح لحد الساعة ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(expiresAt.toLocal())).withArabicDigits}',
+                            'صالح لحد الساعة ${DateFormat.jm('ar_EG').format(expiresAt.toLocal())}',
                             key: ServantClaimCodeCardKeys.expiry,
                           ),
                           null => null,

@@ -17,7 +17,7 @@ class ServantEarnedMedalTile extends StatelessWidget {
     return Semantics(
       container: true,
       label:
-          'وسام مكتسب: ${definition.name}، $grade، بتاريخ ${medal.awardedOn.withArabicDigits}',
+          'وسام مكتسب: ${definition.name}، $grade، بتاريخ ${medal.awardedOn.asArabicDay}',
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: notebookColors.warning,
@@ -29,7 +29,7 @@ class ServantEarnedMedalTile extends StatelessWidget {
           key: ServantEarnedMedalTileKeys.nameFor(medal.key),
         ),
         subtitle: Text(
-          '${definition.description}\n$grade، ${medal.awardedOn.withArabicDigits}',
+          '${definition.description}\n$grade، ${medal.awardedOn.asArabicDay}',
         ),
       ),
     );

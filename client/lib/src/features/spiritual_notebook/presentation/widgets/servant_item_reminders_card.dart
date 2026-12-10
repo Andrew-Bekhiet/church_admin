@@ -38,7 +38,7 @@ class ServantItemRemindersCard extends StatelessWidget {
                   key: ServantItemRemindersCardKeys.reminderFor(reminder.key),
                   title: Text(NotebookItemCatalog.labelFor(reminder.key)),
                   subtitle: switch (reminder.effectiveTime) {
-                    final time? => Text('الساعة ${time.withArabicDigits}'),
+                    final time? => Text('الساعة ${time.asArabicTime}'),
                     null => null,
                   },
                   value: reminder.enabled,

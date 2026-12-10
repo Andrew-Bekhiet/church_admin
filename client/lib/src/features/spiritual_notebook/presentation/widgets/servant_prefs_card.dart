@@ -40,7 +40,7 @@ class ServantPrefsCard extends StatelessWidget {
                     key: ServantPrefsCardKeys.titleFor(pref.kind),
                   ),
                   subtitle: switch (pref.time) {
-                    final time? => Text('الساعة ${time.withArabicDigits}'),
+                    final time? => Text('الساعة ${time.asArabicTime}'),
                     null => null,
                   },
                   value: pref.enabled,
