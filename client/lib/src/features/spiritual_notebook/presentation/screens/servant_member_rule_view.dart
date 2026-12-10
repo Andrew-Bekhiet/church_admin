@@ -16,9 +16,13 @@ class ServantMemberRuleView extends StatelessWidget {
   /// from is a class or a service.
   final List<CoreCohort> knownCohorts;
 
+  /// Opens «+ بند» for his own rule; null hides it (group rules off).
+  final VoidCallback? onAddItem;
+
   const ServantMemberRuleView({
     required this.state,
     this.knownCohorts = const [],
+    this.onAddItem,
     super.key,
   });
 
@@ -111,6 +115,8 @@ class ServantMemberRuleView extends StatelessWidget {
             key: ServantMemberRuleScreenKeys.editor,
             rule: rule.ownPart,
             isSaving: state is ServantMemberRuleSaving,
+            addedItems: state.addedItems,
+            onAddItem: onAddItem,
             onSave: (effectiveDate, weekdays) => unawaited(
               context.read<ServantMemberRuleCubit>().saveRule(
                 effectiveDate: effectiveDate,

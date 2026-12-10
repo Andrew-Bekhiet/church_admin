@@ -3,8 +3,11 @@ import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:uuid/uuid.dart';
 
 class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+
+class MockUuid extends Mock implements Uuid {}
 
 /// The draft of «قانون جديد»: its kind, who it is for, its dates and its
 /// items on each weekday.
@@ -72,15 +75,18 @@ void main() {
 
   late MockCoreSupervisionApi supervisionApi;
 
-  GroupRuleEditorCubit buildCubit({CoreCohort cohort = classCohort}) =>
-      withClock(
-        noon,
-        () => GroupRuleEditorCubit(
-          cohort: cohort,
-          programItems: const [bibleDef, primeDef],
-          supervisionApi: supervisionApi,
-        ),
-      );
+  GroupRuleEditorCubit buildCubit({
+    CoreCohort cohort = classCohort,
+    Uuid uuid = const Uuid(),
+  }) => withClock(
+    noon,
+    () => GroupRuleEditorCubit(
+      cohort: cohort,
+      programItems: const [bibleDef, primeDef],
+      supervisionApi: supervisionApi,
+      uuid: uuid,
+    ),
+  );
 
   List<List<String>> keysByDay(GroupRuleEditorState state) => [
     for (final day in state.weekdays) [for (final item in day.items) item.key],
@@ -221,6 +227,28 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit.chooseStart(today.plusDays(-1)),
       verify: (cubit) => expect(cubit.state.startsOn, today),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'two items that draw the same key both stay, each with its own',
+      build: () {
+        final uuid = MockUuid();
+        final drawn = [
+          'aaaaaaaa-0000-4000-8000-000000000000',
+          'aaaaaaaa-0000-4000-8000-000000000000',
+          'bbbbbbbb-0000-4000-8000-000000000000',
+        ].iterator;
+        when(uuid.v4).thenAnswer((_) => (drawn..moveNext()).current);
+
+        return buildCubit(uuid: uuid);
+      },
+      act: (cubit) => cubit
+        ..addItem(praying)
+        ..addItem(praying),
+      verify: (cubit) => expect(
+        {for (final item in cubit.state.items) item.key},
+        hasLength(2),
+      ),
     );
   });
 
