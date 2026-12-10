@@ -38,15 +38,9 @@ class ServantRuleReadOnlyView extends StatelessWidget {
               children: [
                 for (final (index, item) in weekday.items.indexed) ...[
                   if (index > 0) const Divider(height: 1),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: ServantRuleItemRow(
-                      item: item,
-                      source: item.cohortSourceInWords(known: knownCohorts),
-                    ),
+                  ServantRuleItemRow.listTile(
+                    item: item,
+                    source: item.cohortSourceInWords(known: knownCohorts),
                   ),
                 ],
               ],

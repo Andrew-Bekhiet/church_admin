@@ -43,6 +43,10 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
         bootstrap.program?.treeStages ?? const <ProgramTreeStageDef>[];
     // They say whether the class or service a rule comes from is which.
     final knownCohorts = [widget.cohort, ...bootstrap.cohorts];
+    // With group rules on, «قانونه الروحي» in the page opens his rule; off,
+    // the app bar's button does, as before.
+    final groupRulesOn =
+        FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules;
 
     return BlocProvider.value(
       value: _cubit,
@@ -60,8 +64,37 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
               ),
             ],
           ),
+          actions: [
+            BlocBuilder<ServantMemberCubit, ServantMemberState>(
+              builder: (context, state) {
+                // The page without his progress has no card: the button
+                // still opens his rule there.
+                final showsRuleButton =
+                    !groupRulesOn ||
+                    state is ServantMemberUnlinked ||
+                    state is ServantMemberLoadFailed;
+                if (!showsRuleButton) return const SizedBox.shrink();
+
+                return IconButton(
+                  key: ServantMemberScreenKeys.ruleButton,
+                  tooltip: 'القانون والمستوى',
+                  icon: const Icon(Symbols.tune),
+                  onPressed: () => unawaited(
+                    _openRule(
+                      context,
+                      state is ServantMemberLoaded ? state.summary : null,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
         body: BlocConsumer<ServantMemberCubit, ServantMemberState>(
+          // His rule read again keeps the state's kind: what it reports was
+          // already reported.
+          listenWhen: (previous, current) =>
+              previous.runtimeType != current.runtimeType,
           listener: _reportOutcome,
           builder: (context, state) => AnimatedSwitcher(
             duration: switchDuration,
@@ -116,7 +149,9 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                     ? null
                     : () => unawaited(_sendEncouragement(context)),
                 onOpenMedals: () => _openMedals(context, loaded.medals),
-                onOpenRule: () => unawaited(_openRule(context, loaded.summary)),
+                onOpenRule: groupRulesOn
+                    ? () => unawaited(_openRule(context, loaded.summary))
+                    : null,
                 onDaySelected: (day) =>
                     unawaited(_openDayDetails(context, day)),
                 onCall: (phone) =>
@@ -176,15 +211,16 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
   }
 
   /// Opens his rule and level, and reads his rule again when it closes, as
-  /// it may have changed there.
-  Future<void> _openRule(BuildContext context, PersonSummary summary) async {
+  /// it may have changed there. [summary] is none while his page is not
+  /// read.
+  Future<void> _openRule(BuildContext context, PersonSummary? summary) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ServantMemberRuleScreen(
           person: widget.person,
           cohort: widget.cohort,
-          level: summary.level,
-          part: summary.part,
+          level: summary?.level,
+          part: summary?.part,
         ),
       ),
     );
@@ -261,6 +297,10 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
 }
 
 abstract final class ServantMemberScreenKeys extends WidgetKeys {
+  static const Key ruleButton = ValueKey((
+    ServantMemberScreenKeys,
+    #ruleButton,
+  ));
   static const Key loading = ValueKey((ServantMemberScreenKeys, #loading));
   static const Key comingSoon = ValueKey(
     (ServantMemberScreenKeys, #comingSoon),

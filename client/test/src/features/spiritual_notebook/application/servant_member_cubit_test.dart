@@ -12,6 +12,10 @@ void main() {
   final followUpOn = FakeFeatureFlagsRepo(
     enableSpiritualNotebookSupervision: true,
   );
+  final groupRulesOn = FakeFeatureFlagsRepo(
+    enableSpiritualNotebookSupervision: true,
+    enableSpiritualNotebookGroupRules: true,
+  );
 
   group('ServantMemberCubit', () {
     late MockCoreSupervisionApi supervisionApi;
@@ -94,7 +98,7 @@ void main() {
 
         return ServantMemberCubit(
           supervisionApi: supervisionApi,
-          featureFlags: followUpOn,
+          featureFlags: groupRulesOn,
         );
       },
       act: (cubit) => cubit.loadPerson(linkedSummary.personRef),
@@ -111,7 +115,7 @@ void main() {
 
         return ServantMemberCubit(
           supervisionApi: supervisionApi,
-          featureFlags: followUpOn,
+          featureFlags: groupRulesOn,
         );
       },
       act: (cubit) => cubit.loadPerson(linkedSummary.personRef),
@@ -130,7 +134,7 @@ void main() {
 
         return ServantMemberCubit(
           supervisionApi: supervisionApi,
-          featureFlags: followUpOn,
+          featureFlags: groupRulesOn,
         );
       },
       seed: () => loaded,
@@ -139,10 +143,66 @@ void main() {
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
+      'with group rules off his page comes without his rule',
+      build: () {
+        answerHisPage();
+        when(
+          () => supervisionApi.getPersonRule(linkedSummary.personRef),
+        ).thenAnswer((_) async => rule);
+
+        return ServantMemberCubit(
+          supervisionApi: supervisionApi,
+          featureFlags: followUpOn,
+        );
+      },
+      act: (cubit) => cubit.loadPerson(linkedSummary.personRef),
+      verify: (cubit) => expect(
+        cubit.state,
+        isA<ServantMemberLoaded>().having((s) => s.rule, 'rule', isNull),
+      ),
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'with group rules off his rule is not read again',
+      build: () {
+        when(
+          () => supervisionApi.getPersonRule(linkedSummary.personRef),
+        ).thenAnswer((_) async => rule);
+
+        return ServantMemberCubit(
+          supervisionApi: supervisionApi,
+          featureFlags: followUpOn,
+        );
+      },
+      seed: () => loaded,
+      act: (cubit) => cubit.reloadRule(linkedSummary.personRef),
+      expect: () => const <ServantMemberState>[],
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'his rule read again keeps an encouragement shown as sent',
+      build: () {
+        when(
+          () => supervisionApi.getPersonRule(linkedSummary.personRef),
+        ).thenAnswer((_) async => rule);
+
+        return ServantMemberCubit(
+          supervisionApi: supervisionApi,
+          featureFlags: groupRulesOn,
+        );
+      },
+      seed: () => ServantMemberEncouraged.from(loaded),
+      act: (cubit) => cubit.reloadRule(linkedSummary.personRef),
+      expect: () => [
+        isA<ServantMemberEncouraged>().having((s) => s.rule, 'rule', rule),
+      ],
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
       'his rule that cannot be read again keeps the one shown',
       build: () => ServantMemberCubit(
         supervisionApi: supervisionApi,
-        featureFlags: followUpOn,
+        featureFlags: groupRulesOn,
       ),
       seed: () => loaded.withRule(rule),
       act: (cubit) => cubit.reloadRule(linkedSummary.personRef),
