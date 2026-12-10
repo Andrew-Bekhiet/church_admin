@@ -37,6 +37,7 @@ export 'domain/models/follower_view.dart';
 export 'domain/models/group_audience.dart';
 export 'domain/models/group_rule.dart';
 export 'domain/models/group_rule_mode.dart';
+export 'domain/models/group_rule_status.dart';
 export 'domain/models/group_rule_version.dart';
 export 'domain/models/inbox_item.dart';
 export 'domain/models/inbox_page.dart';

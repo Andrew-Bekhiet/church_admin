@@ -26,6 +26,11 @@ class CoreCohort extends Equatable {
 
   bool get isServantsCohort => kind == CoreCohortKind.servants;
 
+  /// Whether the caller may add a rule for the whole cohort: on a servants
+  /// cohort that is the servants' rule, the priest's alone.
+  bool get canSetGroupRule =>
+      isServantsCohort ? canSetServantsRule : canSetRule;
+
   @override
   List<Object?> get props => [
     id,

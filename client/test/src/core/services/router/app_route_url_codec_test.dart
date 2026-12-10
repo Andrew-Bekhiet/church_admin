@@ -143,6 +143,19 @@ void main() {
       expect(reopen(ServantMemberLookupRoute(person: member)), [home]);
     });
 
+    test("a class's rules return home, as the address does not name the "
+        'class', () {
+      const classCohort = CoreCohort(
+        id: 'cohort-1',
+        ref: 'cls:class-1',
+        name: 'فصل رابعة',
+        kind: CoreCohortKind.classCohort,
+        deleted: false,
+      );
+
+      expect(reopen(const CohortRulesRoute(cohort: classCohort)), [home]);
+    });
+
     group('«فصلي»', () {
       void installFollowUp({required bool isOn}) =>
           initGlobalProviderContainer([
