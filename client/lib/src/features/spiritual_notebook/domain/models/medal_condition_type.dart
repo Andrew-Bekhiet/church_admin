@@ -1,8 +1,9 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 /// What a medal's condition counts (medal_def's `condition.type`).
+@JsonEnum(valueField: 'wireName')
 enum MedalConditionType {
   longestStreak('longest_streak'),
   completeDays('complete_days'),
@@ -25,10 +26,6 @@ enum MedalConditionType {
     'التاسع',
     'العاشر',
   ];
-
-  /// The type of [raw]; null for one this app does not know.
-  static MedalConditionType? tryParse(String? raw) =>
-      values.firstWhereOrNull((type) => type.wireName == raw);
 
   final String wireName;
 
