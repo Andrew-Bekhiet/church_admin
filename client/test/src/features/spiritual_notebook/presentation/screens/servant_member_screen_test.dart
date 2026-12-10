@@ -157,6 +157,90 @@ void main() {
     );
   });
 
+  group("a day's marks", () {
+    const freeItem = {
+      'key': 'c_0a1b2c3d',
+      'type': 'check',
+      'target': 1,
+      'value': 1,
+      'title': 'زيارة مريض',
+    };
+    const reading = {
+      'key': 'r_0000abcd',
+      'type': 'count',
+      'target': 1,
+      'value': 0,
+      'reading': {
+        'book': 'ACT',
+        'book_name': 'أعمال الرسل',
+        'from_chapter': 3,
+        'to_chapter': 3,
+      },
+    };
+    final raised = {
+      'key': 'bible',
+      'type': 'count',
+      'target': 9,
+      'value': 4,
+      'core': true,
+      'own_target': 3,
+      'raised_by': {
+        'kind': 'cohort',
+        'cohort_id': classCohort.id,
+        'cohort_name': 'رابعة',
+        'rule_id': 'rule-1',
+      },
+    };
+
+    Future<void> openMarkedDay(WidgetTester tester) async {
+      server.reply('/v1/people/${person.personRef}/days/$markedDay', [
+        FakeCoreReply(200, {
+          'day': markedDay,
+          'items': [freeItem, reading, raised],
+        }),
+      ]);
+      await pumpPage(tester);
+      await tester.tap(
+        find.byKey(ServantWeekStripDayKeys.numberFor(markedDay)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    String? textOf(WidgetTester tester, Key key) =>
+        tester.widget<Text>(find.byKey(key)).data;
+
+    testWidgets('a free item shows its title, not its key', (tester) async {
+      await openMarkedDay(tester);
+
+      expect(
+        textOf(tester, ServantMemberScreenKeys.dayItemNameFor('c_0a1b2c3d')),
+        DayItem.fromJson(freeItem).title,
+      );
+    });
+
+    testWidgets("a reading shows its book and the day's chapters", (
+      tester,
+    ) async {
+      await openMarkedDay(tester);
+
+      expect(
+        textOf(tester, ServantMemberScreenKeys.dayItemNameFor('r_0000abcd')),
+        DayItem.fromJson(reading).reading?.dayInWords,
+      );
+    });
+
+    testWidgets('a raised item says which rule raised it and to what', (
+      tester,
+    ) async {
+      await openMarkedDay(tester);
+
+      expect(
+        textOf(tester, ServantMemberScreenKeys.dayItemRaisedFor('bible')),
+        DayItem.fromJson(raised).raisedInWords(known: const [classCohort]),
+      );
+    });
+  });
+
   testWidgets('«قانونه الروحي» says where his rule comes from, as the Core '
       'says it', (tester) async {
     await SpiritualNotebookTestApp.pump(

@@ -37,14 +37,15 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     };
     if (state is! CohortRulesLoaded) emit(const CohortRulesLoading());
     try {
-      final rules = await _supervisionApi.getCohortRules(
+      final read = await _supervisionApi.getCohortRules(
         _cohort.id,
         includeEnded: includeEnded,
       );
       if (isClosed) return;
       emit(
         CohortRulesLoaded(
-          rules: rules,
+          rules: read.rules,
+          offered: read.offered,
           today: CairoDay.today(),
           canSetRule: _cohort.canSetGroupRule,
           hasEnded: includeEnded,
@@ -67,14 +68,19 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     }
     emit(current.copyWith(isLoadingEnded: true));
     try {
-      final rules = await _supervisionApi.getCohortRules(
+      final read = await _supervisionApi.getCohortRules(
         _cohort.id,
         includeEnded: true,
       );
       if (isClosed) return;
       if (state case final CohortRulesLoaded latest) {
         emit(
-          latest.copyWith(rules: rules, hasEnded: true, isLoadingEnded: false),
+          latest.copyWith(
+            rules: read.rules,
+            offered: read.offered,
+            hasEnded: true,
+            isLoadingEnded: false,
+          ),
         );
       }
     } on CoreApiException catch (error) {

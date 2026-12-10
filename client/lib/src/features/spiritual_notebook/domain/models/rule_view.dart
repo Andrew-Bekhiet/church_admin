@@ -47,8 +47,8 @@ class RuleView extends Equatable {
   /// Whether a class's or service's `replace` rule is his full rule.
   bool get isGroupRuleFull => fullRuleSource?.kind == RuleSource.cohort;
 
-  /// The rule without what a class's or service's rule puts in it: what a
-  /// change to his own rule starts from. When a class's or service's
+  /// The rule without what a class's or service's rule puts in it, each
+  /// item at its own target: what a change to his own rule starts from. When a class's or service's
   /// `replace` rule is his full rule, he has none of his own: it starts from
   /// the program's items on every day.
   RuleView get ownPart => RuleView(
@@ -65,9 +65,10 @@ class RuleView extends Equatable {
             for (final day in weekdays)
               RuleWeekday(
                 weekday: day.weekday,
-                items: day.items
-                    .whereNot((item) => item.source?.kind == RuleSource.cohort)
-                    .toList(),
+                items: [
+                  for (final item in day.items)
+                    if (item.source?.kind != RuleSource.cohort) item.own,
+                ],
               ),
           ],
     offeredItems: offeredItems,

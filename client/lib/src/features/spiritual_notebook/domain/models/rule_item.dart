@@ -23,6 +23,14 @@ class RuleItem extends Equatable {
   /// Who put the item in the rule; none from a Core that does not say.
   final ItemSource? source;
 
+  /// The target his own or the default rule gives it, when a class's or
+  /// service's `add` rule raised it to [target]; none when not raised.
+  final int? ownTarget;
+
+  /// The class's or service's rule that raised [target]; none when not
+  /// raised.
+  final ItemSource? raisedBy;
+
   /// Done or not done; any other type counts up to [target].
   bool get isCheck => type == CoreItemType.check;
 
@@ -65,8 +73,30 @@ class RuleItem extends Equatable {
     locale: _locale,
   );
 
+  /// The item as his own or the default rule holds it: at its own target,
+  /// so a change to his rule never writes a class's raise into it.
+  RuleItem get own => RuleItem(
+    key: key,
+    type: type,
+    target: ownTarget ?? target,
+    core: core,
+    title: title,
+    reading: reading,
+    source: source,
+  );
+
   @override
-  List<Object?> get props => [key, type, target, core, title, reading, source];
+  List<Object?> get props => [
+    key,
+    type,
+    target,
+    core,
+    title,
+    reading,
+    source,
+    ownTarget,
+    raisedBy,
+  ];
 
   const RuleItem({
     required this.key,
@@ -76,11 +106,14 @@ class RuleItem extends Equatable {
     this.title,
     this.reading,
     this.source,
+    this.ownTarget,
+    this.raisedBy,
   });
 
   factory RuleItem.fromJson(Map<String, dynamic> json) {
     final rawReading = json['reading'];
     final rawSource = json['source'];
+    final rawRaisedBy = json['raised_by'];
 
     return RuleItem(
       key: json['key']?.toString() ?? '',
@@ -93,6 +126,10 @@ class RuleItem extends Equatable {
           : null,
       source: rawSource is Map<String, dynamic>
           ? ItemSource.fromJson(rawSource)
+          : null,
+      ownTarget: (json['own_target'] as num?)?.toInt(),
+      raisedBy: rawRaisedBy is Map<String, dynamic>
+          ? ItemSource.fromJson(rawRaisedBy)
           : null,
     );
   }
@@ -108,6 +145,12 @@ class RuleItem extends Equatable {
         ),
         _ => null,
       };
+
+  /// What a class's or service's rule did to its target («زوّده قانون فصل
+  /// رابعة لـ ٩»); none when no rule raised it. [known] are the cohorts the
+  /// app holds.
+  String? raisedInWords({Iterable<CoreCohort> known = const []}) =>
+      raisedBy?.raisedToInWords(target, known: known);
 
   /// The entry of a weekday the Core takes: a free item carries its title
   /// and type, a reading its range, as the Core keeps them only in the rule.
@@ -138,5 +181,7 @@ class RuleItem extends Equatable {
     title: title,
     reading: reading ?? this.reading,
     source: source,
+    ownTarget: ownTarget,
+    raisedBy: raisedBy,
   );
 }

@@ -10,6 +10,10 @@ class GroupRuleEditorRoute extends HomeChildRoute {
   /// The rule to edit; none for a new rule.
   final GroupRule? rule;
 
+  /// The program items a rule on the cohort may hold; none from an older
+  /// Core.
+  final List<RuleItem>? offered;
+
   @override
   String get path => routePath;
 
@@ -20,15 +24,16 @@ class GroupRuleEditorRoute extends HomeChildRoute {
   };
 
   @override
-  List<Object?> get props => [cohort, rule];
+  List<Object?> get props => [cohort, rule, offered];
 
-  const GroupRuleEditorRoute({required this.cohort, this.rule});
+  const GroupRuleEditorRoute({required this.cohort, this.rule, this.offered});
 
   @override
   Widget build(BuildContext context) {
     return GroupRuleEditorScreen(
       cohort: cohort,
       rule: rule,
+      offered: offered,
       onSaved: (saved) => unawaited(context.router<AppRoute>().pop(saved)),
     );
   }

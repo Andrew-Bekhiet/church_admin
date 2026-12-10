@@ -80,6 +80,17 @@ class ItemSource extends Equatable {
     };
   }
 
+  /// What this rule did to an item's target, raising it to [target]
+  /// («زوّده قانون فصل رابعة لـ ٩»); none when it is not a class's or
+  /// service's rule. [known] are the cohorts the app holds.
+  String? raisedToInWords(
+    int target, {
+    Iterable<CoreCohort> known = const [],
+  }) => switch (ruleName(known: known)) {
+    final rule? => 'زوّده $rule لـ ${target.inArabicDigits}',
+    null => null,
+  };
+
   /// Where it comes from and, when the Core names him, who set it. A comma
   /// parts them: a «·» next to a digit of a name reads as «٠».
   String inWords({Iterable<CoreCohort> known = const []}) => [

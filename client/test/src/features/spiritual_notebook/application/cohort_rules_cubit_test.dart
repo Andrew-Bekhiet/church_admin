@@ -99,10 +99,15 @@ void main() {
     supervisionApi = MockCoreSupervisionApi();
     when(
       () => supervisionApi.getCohortRules(classCohort.id),
-    ).thenAnswer((_) async => const [activeRule, upcomingRule]);
+    ).thenAnswer(
+      (_) async => const CohortRules(rules: [activeRule, upcomingRule]),
+    );
     when(
       () => supervisionApi.getCohortRules(classCohort.id, includeEnded: true),
-    ).thenAnswer((_) async => const [activeRule, upcomingRule, endedRule]);
+    ).thenAnswer(
+      (_) async =>
+          const CohortRules(rules: [activeRule, upcomingRule, endedRule]),
+    );
   });
 
   group('CohortRulesCubit', () {
@@ -136,7 +141,7 @@ void main() {
       build: () {
         when(
           () => supervisionApi.getCohortRules(servantsCohort.id),
-        ).thenAnswer((_) async => const []);
+        ).thenAnswer((_) async => const CohortRules(rules: []));
 
         return buildCubit(cohort: servantsCohort);
       },

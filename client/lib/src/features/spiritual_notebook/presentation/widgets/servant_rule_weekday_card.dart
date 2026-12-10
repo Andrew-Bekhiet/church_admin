@@ -37,6 +37,7 @@ class ServantRuleWeekdayCard extends StatelessWidget {
             ServantRuleItemRow(
               item: item,
               source: item.cohortSourceInWords(known: knownCohorts),
+              raised: item.raisedInWords(known: knownCohorts),
             ),
         ],
       ),

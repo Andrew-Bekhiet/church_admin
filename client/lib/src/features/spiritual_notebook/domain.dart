@@ -9,6 +9,7 @@ export 'domain/models/cohort_invite.dart';
 export 'domain/models/cohort_member_summary.dart';
 export 'domain/models/cohort_member_tree.dart';
 export 'domain/models/cohort_request.dart';
+export 'domain/models/cohort_rules.dart';
 export 'domain/models/cohort_summary.dart';
 export 'domain/models/core_api_config.dart';
 export 'domain/models/core_api_exception.dart';

@@ -17,6 +17,14 @@ class DayItem extends Equatable {
   /// Who put the item in the day's rule; none from a Core that does not say.
   final ItemSource? source;
 
+  /// The target his own or the default rule gives it, when a class's or
+  /// service's `add` rule raised it to [target]; none when not raised.
+  final int? ownTarget;
+
+  /// The class's or service's rule that raised [target]; none when not
+  /// raised.
+  final ItemSource? raisedBy;
+
   bool get isCheck => type == CoreItemType.check;
 
   bool get isCompleted => value >= target && target > 0;
@@ -47,6 +55,8 @@ class DayItem extends Equatable {
     title,
     reading,
     source,
+    ownTarget,
+    raisedBy,
   ];
 
   const DayItem({
@@ -58,11 +68,14 @@ class DayItem extends Equatable {
     this.title,
     this.reading,
     this.source,
+    this.ownTarget,
+    this.raisedBy,
   });
 
   factory DayItem.fromJson(Map<String, dynamic> json) {
     final rawReading = json['reading'];
     final rawSource = json['source'];
+    final rawRaisedBy = json['raised_by'];
 
     return DayItem(
       key: json['key']?.toString() ?? '',
@@ -77,8 +90,18 @@ class DayItem extends Equatable {
       source: rawSource is Map<String, dynamic>
           ? ItemSource.fromJson(rawSource)
           : null,
+      ownTarget: (json['own_target'] as num?)?.toInt(),
+      raisedBy: rawRaisedBy is Map<String, dynamic>
+          ? ItemSource.fromJson(rawRaisedBy)
+          : null,
     );
   }
+
+  /// What a class's or service's rule did to its target («زوّده قانون فصل
+  /// رابعة لـ ٩»); none when no rule raised it. [known] are the cohorts the
+  /// app holds.
+  String? raisedInWords({Iterable<CoreCohort> known = const []}) =>
+      raisedBy?.raisedToInWords(target, known: known);
 
   DayItem copyWith({int? value}) => DayItem(
     key: key,
@@ -89,5 +112,7 @@ class DayItem extends Equatable {
     title: title,
     reading: reading,
     source: source,
+    ownTarget: ownTarget,
+    raisedBy: raisedBy,
   );
 }

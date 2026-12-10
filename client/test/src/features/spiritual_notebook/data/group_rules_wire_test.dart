@@ -87,7 +87,7 @@ void main() {
         ),
       ]);
 
-      expect(await api.getCohortRules(cohortId), const [
+      expect((await api.getCohortRules(cohortId)).rules, const [
         GroupRule(
           id: ruleId,
           cohortId: cohortId,
@@ -108,6 +108,38 @@ void main() {
         ),
       ]);
     });
+
+    test(
+      'the items a rule on the cohort may hold are read with the rules',
+      () async {
+        server.reply(rulesPath, [
+          FakeCoreReply(
+            200,
+            jsonDecode('''
+            { "items": [], "offered": [
+              { "key": "bible", "type": "count", "target": 2, "core": true },
+              { "key": "prayer_prime", "type": "check", "target": 1,
+                "core": true } ] }
+            '''),
+          ),
+        ]);
+
+        expect((await api.getCohortRules(cohortId)).offered, const [
+          RuleItem(
+            key: 'bible',
+            type: CoreItemType.count,
+            target: 2,
+            core: true,
+          ),
+          RuleItem(
+            key: 'prayer_prime',
+            type: CoreItemType.check,
+            target: 1,
+            core: true,
+          ),
+        ]);
+      },
+    );
 
     test('asking for the ended rules too says so', () async {
       server.reply(rulesPath, [

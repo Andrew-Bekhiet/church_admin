@@ -14,13 +14,14 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   @override
   final Uuid uuid;
 
-  /// [programItems] are the stage's program items; by default those of the
-  /// servant's own program.
+  /// [offered] are the program items a rule on the cohort may hold, as the
+  /// Core lists them with its rules. An older Core does not send them; then
+  /// they are those of the servant's own program.
   GroupRuleEditorCubit({
     required this._cohort,
     this.uuid = const Uuid(),
     GroupRule? rule,
-    List<ProgramItemDef>? programItems,
+    List<RuleItem>? offered,
     CoreSupervisionApi? supervisionApi,
   }) : _supervisionApi =
            supervisionApi ??
@@ -30,13 +31,18 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
            cohort: _cohort,
            rule: rule,
            today: CairoDay.today(),
-           programItems: [
-             for (final def
-                 in programItems ??
-                     SpiritualNotebookBootstrapCubit.I.state.program?.items ??
-                     const <ProgramItemDef>[])
-               def.ruleItem,
-           ],
+           programItems:
+               offered ??
+               [
+                 for (final def
+                     in SpiritualNotebookBootstrapCubit
+                             .I
+                             .state
+                             .program
+                             ?.items ??
+                         const <ProgramItemDef>[])
+                   def.ruleItem,
+               ],
          ),
        );
 

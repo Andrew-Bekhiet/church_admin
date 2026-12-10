@@ -133,6 +133,45 @@ void main() {
       );
     });
 
+    test('an item of a rule a class raised reads its own target and the rule '
+        'that raised it', () {
+      final item = RuleItem.fromJson(
+        jsonDecode('''
+          { "key": "bible", "type": "count", "target": 9, "core": true,
+            "source": { "kind": "personal" }, "own_target": 3,
+            "raised_by": { "kind": "cohort", "cohort_id": "cohort-1",
+                           "cohort_name": "أولى إعدادي", "rule_id": "rule-1",
+                           "set_by_name": "أبونا بيشوي" } }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect((item.target, item.ownTarget, item.raisedBy), (9, 3, classSource));
+    });
+
+    test('an item of a day a class raised reads its own target and the rule '
+        'that raised it', () {
+      final item = DayItem.fromJson(
+        jsonDecode('''
+          { "key": "bible", "type": "count", "target": 9, "value": 0,
+            "core": true, "source": { "kind": "program" }, "own_target": 2,
+            "raised_by": { "kind": "cohort", "cohort_id": "cohort-1",
+                           "cohort_name": "أولى إعدادي", "rule_id": "rule-1",
+                           "set_by_name": "أبونا بيشوي" } }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect((item.target, item.ownTarget, item.raisedBy), (9, 2, classSource));
+    });
+
+    test("a cohort's rules from an older Core leave the items a rule on it "
+        'may hold unknown', () {
+      final read = CohortRules.fromJson(
+        jsonDecode('{ "items": [] }') as Map<String, dynamic>,
+      );
+
+      expect(read.offered, isNull);
+    });
+
     test("an item from today's Core has no title, reading or source", () {
       final item = RuleItem.fromJson(
         jsonDecode(
