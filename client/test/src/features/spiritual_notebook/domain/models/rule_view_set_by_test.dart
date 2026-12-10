@@ -19,17 +19,37 @@ void main() {
       const servant = 'أبونا مينا';
 
       expect(
-        ruleSetBy('servant', name: servant, since: effectiveDate).setByInWords,
+        ruleSetBy(
+          'account',
+          name: servant,
+          since: effectiveDate,
+        ).setByInWords(ownRule: false),
         'حطّه $servant · من يوم: ${effectiveDate.leftToRightDate}',
       );
     });
 
     test("a rule of the program says it is the program's", () {
-      expect(ruleSetBy('program').setByInWords, 'من البرنامج');
+      expect(
+        ruleSetBy('program').setByInWords(ownRule: false),
+        'من البرنامج',
+      );
     });
 
-    test('a rule that names no one reads as personal', () {
-      expect(ruleSetBy('account').setByInWords, 'شخصي');
+    test('his own rule that names no one reads as personal', () {
+      expect(ruleSetBy('account').setByInWords(ownRule: true), 'شخصي');
     });
+
+    test(
+      "a member's rule set by an account no one can name says only the day",
+      () {
+        expect(
+          ruleSetBy(
+            'account',
+            since: effectiveDate,
+          ).setByInWords(ownRule: false),
+          'من يوم: ${effectiveDate.leftToRightDate}',
+        );
+      },
+    );
   });
 }

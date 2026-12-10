@@ -16,9 +16,13 @@ class ServantRuleHeader extends StatelessWidget {
   /// from is a class or a service.
   final List<CoreCohort> knownCohorts;
 
+  /// Whether it is the servant's own rule, «قانوني», not a member's.
+  final bool ownRule;
+
   const ServantRuleHeader({
     required this.displayName,
     required this.rule,
+    required this.ownRule,
     this.knownCohorts = const [],
     super.key,
   });
@@ -55,7 +59,7 @@ class ServantRuleHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  rule.setByInWords,
+                  rule.setByInWords(ownRule: ownRule),
                   key: ServantRuleHeaderKeys.setBy,
                   style: textTheme.bodySmall?.copyWith(color: onCard),
                 ),

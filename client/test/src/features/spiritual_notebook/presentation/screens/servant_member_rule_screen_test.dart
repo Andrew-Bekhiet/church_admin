@@ -20,13 +20,13 @@ void main() {
   const upcomingDate = '2026-12-14';
   const rule = RuleView(
     source: RuleSource.personal,
-    setByKind: 'servant',
+    setByKind: 'account',
     effectiveDate: effectiveDate,
     weekdays: [],
     offeredItems: [],
     upcoming: RuleView(
       source: RuleSource.personal,
-      setByKind: 'servant',
+      setByKind: 'account',
       effectiveDate: upcomingDate,
       weekdays: [],
       offeredItems: [],
@@ -91,7 +91,7 @@ void main() {
 
       expect(
         textOf(tester, ServantRuleHeaderKeys.setBy),
-        endsWith('من يوم: ${effectiveDate.leftToRightDate}'),
+        'من يوم: ${effectiveDate.leftToRightDate}',
       );
     });
 

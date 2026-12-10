@@ -178,7 +178,7 @@ void main() {
             state: ServantMemberRuleLoaded(
               rule: RuleView(
                 source: RuleSource.personal,
-                setByKind: 'servant',
+                setByKind: 'account',
                 setByName: 'أبونا مينا',
                 effectiveDate: '2026-11-21',
                 weekdays: [
@@ -187,7 +187,7 @@ void main() {
                 offeredItems: const [item],
                 upcoming: const RuleView(
                   source: RuleSource.personal,
-                  setByKind: 'servant',
+                  setByKind: 'account',
                   effectiveDate: '2026-12-14',
                   weekdays: [],
                   offeredItems: [],
