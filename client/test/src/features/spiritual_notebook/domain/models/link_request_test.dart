@@ -77,5 +77,100 @@ void main() {
 
       expect(request.joinedAsChurchAdminPerson, isFalse);
     });
+
+    test('reads every field of the link request the Core answers', () {
+      final request = LinkRequest.fromJson(const {
+        'id': 'link-1',
+        'state': 'provisional',
+        'tier': 'medium',
+        'twin': true,
+        'source': 'sibling',
+        'typed': {'name': 'بيتر مينا عادل', 'birth_date': '2011-04-02'},
+        'held': [
+          {
+            'person_ref': '5512',
+            'name': 'بيتر مينا',
+            'birth_date': '2011-04-02',
+            'phone_matches': 'father',
+          },
+        ],
+        'written': {
+          'gender': 'male',
+          'study_year': 10,
+          'phone': '+201015555666',
+          'father_phone': '+201015555777',
+          'mother_phone': '+201015555888',
+        },
+        'created_at': '2026-12-07T18:02:11Z',
+      });
+
+      expect(
+        request,
+        LinkRequest(
+          id: 'link-1',
+          state: LinkRequestState.provisional,
+          tier: LinkRequestTier.medium,
+          twin: true,
+          source: LinkRequestSource.sibling,
+          typedName: 'بيتر مينا عادل',
+          typedBirthDate: '2011-04-02',
+          held: const [
+            LinkRequestCandidate(
+              personRef: '5512',
+              name: 'بيتر مينا',
+              birthDate: '2011-04-02',
+              phoneMatches: PhoneMatch.father,
+            ),
+          ],
+          written: const LinkRequestWritten(
+            gender: 'male',
+            studyYear: 10,
+            phone: '+201015555666',
+            fatherPhone: '+201015555777',
+            motherPhone: '+201015555888',
+          ),
+          createdAt: DateTime.utc(2026, 12, 7, 18, 2, 11),
+        ),
+      );
+    });
+
+    test('a link request with no fields, or values this version does not '
+        'know, is a pending weak join with no one suggested', () {
+      const nothing = LinkRequest(
+        id: '',
+        state: LinkRequestState.pending,
+        tier: LinkRequestTier.weak,
+        twin: false,
+        source: LinkRequestSource.join,
+        typedName: '',
+        held: [],
+      );
+
+      expect(LinkRequest.fromJson(const {}), nothing);
+      expect(
+        LinkRequest.fromJson(const {
+          'state': 'archived',
+          'tier': 'perfect',
+          'source': 'import',
+          'typed': 'بيتر',
+          'held': 'nobody',
+          'written': 'male',
+          'created_at': 'yesterday',
+        }),
+        nothing,
+      );
+    });
+
+    test('suggested people that are not objects are skipped, and a phone '
+        'match this version does not know is none', () {
+      final request = LinkRequest.fromJson(const {
+        'held': [
+          '5512',
+          {'phone_matches': 'uncle'},
+        ],
+      });
+
+      expect(request.held, const [LinkRequestCandidate(name: '')]);
+    });
   });
 }
