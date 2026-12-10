@@ -1,25 +1,44 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class CoreProfile extends Equatable {
+part 'core_profile.freezed.dart';
+part 'core_profile.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class CoreProfile with _$CoreProfile {
+  /// The features at [key] that this version knows.
+  static Object? _knownFeatures(Map<dynamic, dynamic> json, String key) =>
+      CoreJson.list(json, key)
+          ?.where(
+            (raw) =>
+                CoreFeature.values.any((feature) => feature.wireName == raw),
+          )
+          .toList();
+
+  @JsonKey(defaultValue: '')
   final String id;
-  final String displayName;
-  final String? stage;
-  final CoreProfileRole role;
-  final String? programId;
-  final Set<CoreFeature> features;
-  final bool pinProtected;
 
-  @override
-  List<Object?> get props => [
-    id,
-    displayName,
-    stage,
-    role,
-    programId,
-    features,
-    pinProtected,
-  ];
+  @JsonKey(defaultValue: '')
+  final String displayName;
+
+  final String? stage;
+
+  @JsonKey(
+    defaultValue: CoreProfileRole.self,
+    unknownEnumValue: CoreProfileRole.self,
+  )
+  final CoreProfileRole role;
+
+  final String? programId;
+
+  /// The features on for the profile; one this version does not know is
+  /// left out.
+  @JsonKey(readValue: _knownFeatures, defaultValue: <CoreFeature>{})
+  final Set<CoreFeature> features;
+
+  @JsonKey(defaultValue: false)
+  final bool pinProtected;
 
   const CoreProfile({
     required this.id,
@@ -31,23 +50,5 @@ class CoreProfile extends Equatable {
     this.programId,
   });
 
-  factory CoreProfile.fromJson(Map<String, dynamic> json) {
-    final rawFeatures = json['features'];
-
-    return CoreProfile(
-      id: json['id']?.toString() ?? '',
-      displayName: json['display_name']?.toString() ?? '',
-      stage: json['stage']?.toString(),
-      role: CoreProfileRole.fromWire(json['role']?.toString()),
-      programId: json['program_id']?.toString(),
-      features: rawFeatures is List
-          ? {
-              for (final raw in rawFeatures)
-                if (CoreFeature.tryParse(raw?.toString()) case final feature?)
-                  feature,
-            }
-          : const {},
-      pinProtected: json['pin_protected'] == true,
-    );
-  }
+  factory CoreProfile.fromJson(Json json) => _$CoreProfileFromJson(json);
 }

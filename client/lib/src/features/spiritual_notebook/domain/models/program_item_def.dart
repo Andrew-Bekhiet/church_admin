@@ -1,16 +1,32 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ProgramItemDef extends Equatable {
+part 'program_item_def.freezed.dart';
+part 'program_item_def.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class ProgramItemDef with _$ProgramItemDef {
+  @JsonKey(defaultValue: '')
   final String key;
-  final CoreItemType type;
-  final int target;
-  final bool core;
-  final String? reminderTime;
-  final String? calendar;
 
-  @override
-  List<Object?> get props => [key, type, target, core, reminderTime, calendar];
+  /// An absent type is a check; a type this version does not know counts,
+  /// as the Core may add types.
+  @JsonKey(
+    defaultValue: CoreItemType.check,
+    unknownEnumValue: CoreItemType.count,
+  )
+  final CoreItemType type;
+
+  @JsonKey(defaultValue: 1)
+  final int target;
+
+  @JsonKey(defaultValue: false)
+  final bool core;
+
+  final String? reminderTime;
+
+  final String? calendar;
 
   const ProgramItemDef({
     required this.key,
@@ -21,12 +37,5 @@ class ProgramItemDef extends Equatable {
     this.calendar,
   });
 
-  factory ProgramItemDef.fromJson(Map<String, dynamic> json) => ProgramItemDef(
-    key: json['key']?.toString() ?? '',
-    type: CoreItemType.fromWire(json['type']?.toString()),
-    target: (json['target'] as num?)?.toInt() ?? 1,
-    core: json['core'] == true,
-    reminderTime: json['reminder_time']?.toString(),
-    calendar: json['calendar']?.toString(),
-  );
+  factory ProgramItemDef.fromJson(Json json) => _$ProgramItemDefFromJson(json);
 }

@@ -1,29 +1,47 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ProgramCatalog extends Equatable {
+part 'program_catalog.freezed.dart';
+part 'program_catalog.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class ProgramCatalog with _$ProgramCatalog {
+  /// The objects in [key] of the program's `tree`.
+  static Object? _inTree(Map<dynamic, dynamic> json, String key) =>
+      CoreJson.objects(CoreJson.object(json, 'tree'), key);
+
+  @JsonKey(defaultValue: '')
   final String id;
-  final String stage;
-  final String skin;
-  final int version;
-  final String versionId;
-  final List<ProgramItemDef> items;
-  final ProgramLevelsDef levels;
-  final List<ProgramTreeStageDef> treeStages;
-  final ProgramStreakDef streak;
 
-  @override
-  List<Object?> get props => [
-    id,
-    stage,
-    skin,
-    version,
-    versionId,
-    items,
-    levels,
-    treeStages,
-    streak,
-  ];
+  @JsonKey(defaultValue: 'servant')
+  final String stage;
+
+  @JsonKey(defaultValue: 'skin_servant')
+  final String skin;
+
+  @JsonKey(defaultValue: 1)
+  final int version;
+
+  @JsonKey(defaultValue: '')
+  final String versionId;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <ProgramItemDef>[])
+  final List<ProgramItemDef> items;
+
+  @JsonKey(readValue: CoreJson.object)
+  final ProgramLevelsDef levels;
+
+  /// The `stages` of the program's `tree`.
+  @JsonKey(
+    name: 'stages',
+    readValue: _inTree,
+    defaultValue: <ProgramTreeStageDef>[],
+  )
+  final List<ProgramTreeStageDef> treeStages;
+
+  @JsonKey(readValue: CoreJson.object)
+  final ProgramStreakDef streak;
 
   const ProgramCatalog({
     required this.id,
@@ -37,39 +55,5 @@ class ProgramCatalog extends Equatable {
     required this.streak,
   });
 
-  factory ProgramCatalog.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'];
-    final rawLevels = json['levels'];
-    final rawStreak = json['streak'];
-    final rawTree = json['tree'];
-    final rawStages = rawTree is Map<String, dynamic>
-        ? rawTree['stages']
-        : null;
-
-    return ProgramCatalog(
-      id: json['id']?.toString() ?? '',
-      stage: json['stage']?.toString() ?? 'servant',
-      skin: json['skin']?.toString() ?? 'skin_servant',
-      version: (json['version'] as num?)?.toInt() ?? 1,
-      versionId: json['version_id']?.toString() ?? '',
-      items: rawItems is List
-          ? rawItems
-                .whereType<Map<String, dynamic>>()
-                .map(ProgramItemDef.fromJson)
-                .toList()
-          : const [],
-      levels: rawLevels is Map<String, dynamic>
-          ? ProgramLevelsDef.fromJson(rawLevels)
-          : ProgramLevelsDef.fromJson(const {}),
-      treeStages: rawStages is List
-          ? rawStages
-                .whereType<Map<String, dynamic>>()
-                .map(ProgramTreeStageDef.fromJson)
-                .toList()
-          : const [],
-      streak: ProgramStreakDef.fromJson(
-        rawStreak is Map<String, dynamic> ? rawStreak : const {},
-      ),
-    );
-  }
+  factory ProgramCatalog.fromJson(Json json) => _$ProgramCatalogFromJson(json);
 }

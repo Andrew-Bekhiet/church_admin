@@ -10,6 +10,7 @@ export 'domain/models/core_profile.dart';
 export 'domain/models/core_profile_role.dart';
 export 'domain/models/core_servant_permission.dart';
 export 'domain/models/core_session_tokens.dart';
+export 'domain/models/core_token_grant.dart';
 export 'domain/models/core_user_role.dart';
 export 'domain/models/program_catalog.dart';
 export 'domain/models/program_item_def.dart';

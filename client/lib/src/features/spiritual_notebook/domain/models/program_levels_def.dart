@@ -1,13 +1,23 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ProgramLevelsDef extends Equatable {
+part 'program_levels_def.freezed.dart';
+part 'program_levels_def.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class ProgramLevelsDef with _$ProgramLevelsDef {
+  @JsonKey(defaultValue: 8)
   final int count;
-  final int partsPerLevel;
-  final int daysPerPart;
-  final List<String> names;
 
-  @override
-  List<Object?> get props => [count, partsPerLevel, daysPerPart, names];
+  @JsonKey(defaultValue: 3)
+  final int partsPerLevel;
+
+  @JsonKey(defaultValue: 120)
+  final int daysPerPart;
+
+  @JsonKey(readValue: CoreJson.list, defaultValue: <String>[])
+  final List<String> names;
 
   const ProgramLevelsDef({
     required this.count,
@@ -16,16 +26,6 @@ class ProgramLevelsDef extends Equatable {
     required this.names,
   });
 
-  factory ProgramLevelsDef.fromJson(Map<String, dynamic> json) {
-    final rawNames = json['names'];
-
-    return ProgramLevelsDef(
-      count: (json['count'] as num?)?.toInt() ?? 8,
-      partsPerLevel: (json['parts_per_level'] as num?)?.toInt() ?? 3,
-      daysPerPart: (json['days_per_part'] as num?)?.toInt() ?? 120,
-      names: rawNames is List
-          ? rawNames.map((e) => e.toString()).toList()
-          : const [],
-    );
-  }
+  factory ProgramLevelsDef.fromJson(Json json) =>
+      _$ProgramLevelsDefFromJson(json);
 }

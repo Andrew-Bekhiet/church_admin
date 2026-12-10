@@ -1,34 +1,43 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class CoreCohort extends Equatable {
+part 'core_cohort.freezed.dart';
+part 'core_cohort.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class CoreCohort with _$CoreCohort {
   /// What the sync puts before a service's and a group's id in its cohort's
   /// [ref].
   static const String serviceRefPrefix = 'svc:';
   static const String groupRefPrefix = 'grp:';
 
+  @JsonKey(defaultValue: '')
   final String id;
+
+  @JsonKey(defaultValue: '')
   final String ref;
+
+  @JsonKey(defaultValue: '')
   final String name;
+
+  @JsonKey(
+    defaultValue: CoreCohortKind.classCohort,
+    unknownEnumValue: CoreCohortKind.classCohort,
+  )
   final CoreCohortKind kind;
+
   final String? parentRef;
+
   final int? studyYear;
+
+  @JsonKey(defaultValue: false)
   final bool deleted;
+
+  @JsonKey(fromJson: CoreJson.time)
   final DateTime? updatedAt;
 
   bool get isServantsCohort => kind == CoreCohortKind.servants;
-
-  @override
-  List<Object?> get props => [
-    id,
-    ref,
-    name,
-    kind,
-    parentRef,
-    studyYear,
-    deleted,
-    updatedAt,
-  ];
 
   const CoreCohort({
     required this.id,
@@ -41,18 +50,5 @@ class CoreCohort extends Equatable {
     this.updatedAt,
   });
 
-  factory CoreCohort.fromJson(Map<String, dynamic> json) {
-    final rawUpdatedAt = json['updated_at']?.toString();
-
-    return CoreCohort(
-      id: json['id']?.toString() ?? '',
-      ref: json['ref']?.toString() ?? '',
-      name: json['name']?.toString() ?? '',
-      kind: CoreCohortKind.fromWire(json['kind']?.toString()),
-      parentRef: json['parent_ref']?.toString(),
-      studyYear: (json['study_year'] as num?)?.toInt(),
-      deleted: json['deleted'] == true,
-      updatedAt: rawUpdatedAt != null ? DateTime.tryParse(rawUpdatedAt) : null,
-    );
-  }
+  factory CoreCohort.fromJson(Json json) => _$CoreCohortFromJson(json);
 }

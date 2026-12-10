@@ -237,11 +237,9 @@ class CoreSessionManager {
     required String firebaseUid,
   }) {
     try {
-      return CoreSessionTokens.fromJson(
+      return CoreTokenGrant.fromJson(
         answer ?? const {},
-        now: clock.now().toUtc(),
-        firebaseUid: firebaseUid,
-      );
+      ).sessionFor(firebaseUid, now: clock.now().toUtc());
     } on Object catch (error) {
       throw CoreServerException.unexpected(error);
     }

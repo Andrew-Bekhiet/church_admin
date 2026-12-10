@@ -1,14 +1,11 @@
-import 'package:collection/collection.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+@JsonEnum(valueField: 'wireName')
 enum CoreCohortKind {
   service('service'),
   classCohort('class'),
   group('group'),
   servants('servants');
-
-  static CoreCohortKind fromWire(String? raw) =>
-      values.firstWhereOrNull((v) => v.wireName == raw) ??
-      CoreCohortKind.classCohort;
 
   final String wireName;
 

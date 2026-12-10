@@ -1,25 +1,22 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class CoreFieldError extends Equatable {
+part 'core_field_error.freezed.dart';
+part 'core_field_error.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class CoreFieldError with _$CoreFieldError {
+  @JsonKey(defaultValue: '')
   final String field;
-  final List<String> problems;
 
-  @override
-  List<Object?> get props => [field, problems];
+  @JsonKey(readValue: CoreJson.list, defaultValue: <String>[])
+  final List<String> problems;
 
   const CoreFieldError({
     required this.field,
     required this.problems,
   });
 
-  factory CoreFieldError.fromJson(Map<String, dynamic> json) {
-    final rawProblems = json['problems'];
-
-    return CoreFieldError(
-      field: json['field']?.toString() ?? '',
-      problems: rawProblems is List
-          ? rawProblems.map((e) => e.toString()).toList()
-          : const [],
-    );
-  }
+  factory CoreFieldError.fromJson(Json json) => _$CoreFieldErrorFromJson(json);
 }

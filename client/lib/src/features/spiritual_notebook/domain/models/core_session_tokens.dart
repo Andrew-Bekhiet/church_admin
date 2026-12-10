@@ -1,22 +1,15 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class CoreSessionTokens extends Equatable {
-  static const int _defaultExpiresInSeconds = 900;
+part 'core_session_tokens.freezed.dart';
 
+/// No `toString` of its own, so the tokens never reach a log.
+@Freezed(copyWith: false, toStringOverride: false)
+class CoreSessionTokens with _$CoreSessionTokens {
   final String accessToken;
   final String refreshToken;
   final DateTime expiresAt;
   final String accountId;
   final String firebaseUid;
-
-  @override
-  List<Object?> get props => [
-    accessToken,
-    refreshToken,
-    expiresAt,
-    accountId,
-    firebaseUid,
-  ];
 
   const CoreSessionTokens({
     required this.accessToken,
@@ -25,23 +18,6 @@ class CoreSessionTokens extends Equatable {
     required this.accountId,
     required this.firebaseUid,
   });
-
-  factory CoreSessionTokens.fromJson(
-    Map<String, dynamic> json, {
-    required DateTime now,
-    required String firebaseUid,
-  }) {
-    final expiresIn =
-        (json['expires_in'] as num?)?.toInt() ?? _defaultExpiresInSeconds;
-
-    return CoreSessionTokens(
-      accessToken: json['access_token']?.toString() ?? '',
-      refreshToken: json['refresh_token']?.toString() ?? '',
-      expiresAt: now.add(Duration(seconds: expiresIn)),
-      accountId: json['account_id']?.toString() ?? '',
-      firebaseUid: firebaseUid,
-    );
-  }
 
   bool expiresWithin(Duration threshold, {required DateTime now}) =>
       now.add(threshold).isAfter(expiresAt);

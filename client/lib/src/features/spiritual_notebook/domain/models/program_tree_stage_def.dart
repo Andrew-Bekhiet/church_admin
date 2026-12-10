@@ -1,22 +1,29 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ProgramTreeStageDef extends Equatable {
+part 'program_tree_stage_def.freezed.dart';
+part 'program_tree_stage_def.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class ProgramTreeStageDef with _$ProgramTreeStageDef {
+  @JsonKey(defaultValue: 1)
   final int stage;
-  final String name;
-  final int part;
-  final int parts;
-  final int fromCompleteDays;
-  final int enduresDays;
 
-  @override
-  List<Object?> get props => [
-    stage,
-    name,
-    part,
-    parts,
-    fromCompleteDays,
-    enduresDays,
-  ];
+  @JsonKey(defaultValue: 'seed')
+  final String name;
+
+  @JsonKey(defaultValue: 1)
+  final int part;
+
+  @JsonKey(defaultValue: 1)
+  final int parts;
+
+  @JsonKey(defaultValue: 1)
+  final int fromCompleteDays;
+
+  @JsonKey(defaultValue: 7)
+  final int enduresDays;
 
   const ProgramTreeStageDef({
     required this.stage,
@@ -27,13 +34,6 @@ class ProgramTreeStageDef extends Equatable {
     required this.enduresDays,
   });
 
-  factory ProgramTreeStageDef.fromJson(Map<String, dynamic> json) =>
-      ProgramTreeStageDef(
-        stage: (json['stage'] as num?)?.toInt() ?? 1,
-        name: json['name']?.toString() ?? 'seed',
-        part: (json['part'] as num?)?.toInt() ?? 1,
-        parts: (json['parts'] as num?)?.toInt() ?? 1,
-        fromCompleteDays: (json['from_complete_days'] as num?)?.toInt() ?? 1,
-        enduresDays: (json['endures_days'] as num?)?.toInt() ?? 7,
-      );
+  factory ProgramTreeStageDef.fromJson(Json json) =>
+      _$ProgramTreeStageDefFromJson(json);
 }
