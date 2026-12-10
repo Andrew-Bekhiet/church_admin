@@ -1,36 +1,39 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class EncouragementResult extends Equatable {
+part 'encouragement_result.freezed.dart';
+part 'encouragement_result.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class EncouragementResult with _$EncouragementResult {
+  /// The reason for each person at [key] that was skipped; one sent without
+  /// a person or a reason is left out.
+  static Object? _skippedReasons(Map<dynamic, dynamic> json, String key) => {
+    for (final skipped in CoreJson.objects(json, key) ?? const [])
+      if (skipped case {
+        'person_ref': final String personRef,
+        'reason': final String reason,
+      })
+        personRef: reason,
+  };
+
+  /// The people who were encouraged.
+  @JsonKey(readValue: CoreJson.list, defaultValue: <String>[])
   final List<String> sent;
-  final Map<String, String> skippedReasons;
 
-  @override
-  List<Object?> get props => [sent, skippedReasons];
+  @JsonKey(
+    name: 'skipped',
+    readValue: _skippedReasons,
+    defaultValue: <String, String>{},
+  )
+  final Map<String, String> skippedReasons;
 
   const EncouragementResult({
     required this.sent,
     required this.skippedReasons,
   });
 
-  factory EncouragementResult.fromJson(Map<String, dynamic> json) {
-    final rawSent = json['sent'];
-    final rawSkipped = json['skipped'];
-    final skippedMap = <String, String>{};
-    if (rawSkipped is List) {
-      for (final entry in rawSkipped.whereType<Map<String, dynamic>>()) {
-        final ref = entry['person_ref']?.toString();
-        final reason = entry['reason']?.toString();
-        if (ref != null && reason != null) {
-          skippedMap[ref] = reason;
-        }
-      }
-    }
-
-    return EncouragementResult(
-      sent: rawSent is List
-          ? rawSent.map((e) => e.toString()).toList()
-          : const [],
-      skippedReasons: skippedMap,
-    );
-  }
+  factory EncouragementResult.fromJson(Json json) =>
+      _$EncouragementResultFromJson(json);
 }

@@ -22,6 +22,11 @@ RuleItem _$RuleItemFromJson(Map json) => RuleItem(
   core: json['core'] as bool? ?? false,
 );
 
+Map<String, dynamic> _$RuleItemToJson(RuleItem instance) => <String, dynamic>{
+  'key': instance.key,
+  'target': instance.target,
+};
+
 const _$CoreItemTypeEnumMap = {
   CoreItemType.check: 'check',
   CoreItemType.count: 'count',

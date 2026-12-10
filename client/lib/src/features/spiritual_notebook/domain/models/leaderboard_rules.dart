@@ -1,12 +1,20 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class LeaderboardRules extends Equatable {
+part 'leaderboard_rules.freezed.dart';
+part 'leaderboard_rules.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class LeaderboardRules with _$LeaderboardRules {
+  @JsonKey(defaultValue: 1)
   final int mark;
-  final int completeDay;
-  final int finishedBook;
 
-  @override
-  List<Object?> get props => [mark, completeDay, finishedBook];
+  @JsonKey(defaultValue: 2)
+  final int completeDay;
+
+  @JsonKey(defaultValue: 10)
+  final int finishedBook;
 
   const LeaderboardRules({
     required this.mark,
@@ -14,10 +22,6 @@ class LeaderboardRules extends Equatable {
     required this.finishedBook,
   });
 
-  factory LeaderboardRules.fromJson(Map<String, dynamic> json) =>
-      LeaderboardRules(
-        mark: (json['mark'] as num?)?.toInt() ?? 1,
-        completeDay: (json['complete_day'] as num?)?.toInt() ?? 2,
-        finishedBook: (json['finished_book'] as num?)?.toInt() ?? 10,
-      );
+  factory LeaderboardRules.fromJson(Json json) =>
+      _$LeaderboardRulesFromJson(json);
 }

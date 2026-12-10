@@ -1,9 +1,19 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class CohortSummary extends Equatable {
+part 'cohort_summary.freezed.dart';
+part 'cohort_summary.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class CohortSummary with _$CohortSummary {
+  @JsonKey(defaultValue: '')
   final String cohortId;
+
+  @JsonKey(defaultValue: '')
   final String day;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <CohortMemberSummary>[])
   final List<CohortMemberSummary> items;
 
   int get linkedCount => items.where((m) => m.linked).length;
@@ -15,29 +25,13 @@ class CohortSummary extends Equatable {
 
   int get thirstyCount => items.where((m) => m.isThirsty).length;
 
-  @override
-  List<Object?> get props => [cohortId, day, items];
-
   const CohortSummary({
     required this.cohortId,
     required this.day,
     required this.items,
   });
 
-  factory CohortSummary.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'];
-
-    return CohortSummary(
-      cohortId: json['cohort_id']?.toString() ?? '',
-      day: json['day']?.toString() ?? '',
-      items: rawItems is List
-          ? rawItems
-                .whereType<Map<String, dynamic>>()
-                .map(CohortMemberSummary.fromJson)
-                .toList()
-          : const [],
-    );
-  }
+  factory CohortSummary.fromJson(Json json) => _$CohortSummaryFromJson(json);
 
   /// How long [member]'s tree has been thirsty on this summary's [day], in
   /// words; null while watered or when either is unknown.

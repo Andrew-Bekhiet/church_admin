@@ -1,13 +1,11 @@
-import 'package:collection/collection.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 /// The span a points board counts.
+@JsonEnum(valueField: 'wireName')
 enum LeaderboardPeriod {
   /// Since the last Nayrouz.
   year('year', 'السنة (من النيروز)'),
   month('month', 'الشهر ده');
-
-  static LeaderboardPeriod fromWire(String? raw) =>
-      values.firstWhereOrNull((v) => v.wireName == raw) ?? year;
 
   final String wireName;
   final String label;
