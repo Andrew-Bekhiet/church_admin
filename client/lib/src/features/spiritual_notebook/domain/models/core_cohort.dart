@@ -7,8 +7,9 @@ part 'core_cohort.g.dart';
 @Freezed(copyWith: false)
 @JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
 class CoreCohort with _$CoreCohort {
-  /// What the sync puts before a service's and a group's id in its cohort's
-  /// [ref].
+  /// What the sync puts before a class's, a service's and a group's id in
+  /// its cohort's [ref].
+  static const String classRefPrefix = 'cls:';
   static const String serviceRefPrefix = 'svc:';
   static const String groupRefPrefix = 'grp:';
 

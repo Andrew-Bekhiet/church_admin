@@ -1,0 +1,48 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/pump_spiritual_notebook.dart';
+
+void main() {
+  const groupCohort = CoreCohort(
+    id: 'cohort-2',
+    ref: 'grp:group-1',
+    name: 'أسرة مارمرقس',
+    kind: CoreCohortKind.group,
+    deleted: false,
+  );
+  const classCohort = CoreCohort(
+    id: 'cohort-1',
+    ref: 'cls:class-1',
+    name: 'فصل رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+  );
+
+  String kindLineOf(WidgetTester tester) =>
+      tester.widget<Text>(find.byKey(ServantCohortHeaderKeys.kindLine)).data ??
+      '';
+
+  group('ServantCohortHeader', () {
+    testWidgets('names a group a group, not a class or a service', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantCohortHeader(cohort: groupCohort),
+      );
+
+      expect(kindLineOf(tester), 'مجموعة');
+    });
+
+    testWidgets('counts the members once they are known', (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantCohortHeader(cohort: classCohort, memberCount: 12),
+      );
+
+      expect(kindLineOf(tester), 'فصل، ١٢ مخدوم');
+    });
+  });
+}

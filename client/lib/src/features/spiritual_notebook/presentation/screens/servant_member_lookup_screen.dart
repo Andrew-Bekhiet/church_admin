@@ -1,0 +1,101 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Opens a person's page from outside a cohort list (his Church Admin page,
+/// the points board): once the servant's cohorts are loaded, it finds the
+/// one that holds him and replaces itself with [ServantMemberScreen] opened
+/// through that cohort.
+class ServantMemberLookupScreen extends StatefulWidget {
+  final ResolvedPersonInfo person;
+
+  const ServantMemberLookupScreen({required this.person, super.key});
+
+  @override
+  State<ServantMemberLookupScreen> createState() =>
+      _ServantMemberLookupScreenState();
+}
+
+class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
+  bool _isOpeningMember = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.person.displayName)),
+      body: CoreSessionGate(
+        child:
+            BlocBuilder<
+              SpiritualNotebookBootstrapCubit,
+              SpiritualNotebookBootstrapState
+            >(
+              builder: (context, bootstrap) {
+                if (bootstrap case SpiritualNotebookBootstrapFailed(
+                  :final error,
+                )) {
+                  return CoreStatusView.retryableError(
+                    key: ServantMemberLookupScreenKeys.loadFailed,
+                    title: 'تعذر تحميل الفصول',
+                    message: error.userMessage,
+                    onRetry: () => unawaited(
+                      context.read<SpiritualNotebookBootstrapCubit>().load(
+                        force: true,
+                      ),
+                    ),
+                  );
+                }
+                final cohort = switch (bootstrap) {
+                  SpiritualNotebookBootstrapLoaded(:final cohorts) =>
+                    widget.person.cohortIn(cohorts),
+                  _ => null,
+                };
+                if (bootstrap is SpiritualNotebookBootstrapLoaded &&
+                    cohort == null) {
+                  return const CoreStatusView(
+                    key: ServantMemberLookupScreenKeys.notFollowed,
+                    icon: Symbols.person_off,
+                    title: 'مش من المخدومين اللي بتتابعهم',
+                    subtitle: 'النوتة الروحية بتظهر للمخدومين اللي في فصولك وخدماتك بس.',
+                  );
+                }
+                if (cohort != null) _openMemberAfterThisFrame(cohort);
+
+                return const Center(
+                  key: ServantMemberLookupScreenKeys.loading,
+                  child: CircularProgressIndicator(),
+                );
+              },
+            ),
+      ),
+    );
+  }
+
+  void _openMemberAfterThisFrame(CoreCohort cohort) {
+    if (_isOpeningMember) return;
+    _isOpeningMember = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ServantMemberRoute(
+          cohort: cohort,
+          person: widget.person,
+        ).pushReplacement(context),
+      );
+    });
+  }
+}
+
+abstract final class ServantMemberLookupScreenKeys extends WidgetKeys {
+  static const Key loading = ValueKey(
+    (ServantMemberLookupScreenKeys, #loading),
+  );
+  static const Key notFollowed = ValueKey(
+    (ServantMemberLookupScreenKeys, #notFollowed),
+  );
+  static const Key loadFailed = ValueKey(
+    (ServantMemberLookupScreenKeys, #loadFailed),
+  );
+}

@@ -1,0 +1,98 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:equatable/equatable.dart';
+
+sealed class ServantMemberState extends Equatable {
+  @override
+  List<Object?> get props => [];
+
+  const ServantMemberState();
+}
+
+final class ServantMemberLoading extends ServantMemberState {
+  const ServantMemberLoading();
+}
+
+/// Follow-up is off (`spiritual_notebook_supervision`): «قريبا», and nothing
+/// was asked of the Core.
+final class ServantMemberComingSoon extends ServantMemberState {
+  const ServantMemberComingSoon();
+}
+
+/// 404 `person_not_synced`: he has not reached the Core yet.
+final class ServantMemberNotSynced extends ServantMemberState {
+  const ServantMemberNotSynced();
+}
+
+/// 403 `feature_disabled`: his notebook is off.
+final class ServantMemberFeatureDisabled extends ServantMemberState {
+  const ServantMemberFeatureDisabled();
+}
+
+final class ServantMemberLoadFailed extends ServantMemberState {
+  final CoreApiException error;
+
+  @override
+  List<Object?> get props => [error];
+
+  const ServantMemberLoadFailed(this.error);
+}
+
+/// `linked: false`: he has not activated the app, so there is no progress.
+final class ServantMemberUnlinked extends ServantMemberState {
+  const ServantMemberUnlinked();
+}
+
+/// His progress.
+class ServantMemberLoaded extends ServantMemberState {
+  final PersonSummary summary;
+
+  /// The last seven Cairo days, oldest first.
+  final List<DayRangeItem> lastSevenDays;
+  final MedalCollection medals;
+
+  @override
+  List<Object?> get props => [summary, lastSevenDays, medals];
+
+  const ServantMemberLoaded({
+    required this.summary,
+    required this.lastSevenDays,
+    required this.medals,
+  });
+
+  ServantMemberLoaded.from(ServantMemberLoaded loaded)
+    : this(
+        summary: loaded.summary,
+        lastSevenDays: loaded.lastSevenDays,
+        medals: loaded.medals,
+      );
+}
+
+/// An encouragement is on its way.
+final class ServantMemberEncouraging extends ServantMemberLoaded {
+  ServantMemberEncouraging.from(super.loaded) : super.from();
+}
+
+final class ServantMemberEncouraged extends ServantMemberLoaded {
+  ServantMemberEncouraged.from(super.loaded) : super.from();
+}
+
+/// The Core took the encouragement but did not send it: `skipped.reason` is
+/// `not_linked` or `outside_assignment`.
+final class ServantMemberEncouragementSkipped extends ServantMemberLoaded {
+  final String reason;
+
+  @override
+  List<Object?> get props => [...super.props, reason];
+
+  ServantMemberEncouragementSkipped.from(super.loaded, this.reason)
+    : super.from();
+}
+
+final class ServantMemberEncourageFailed extends ServantMemberLoaded {
+  final CoreApiException error;
+
+  @override
+  List<Object?> get props => [...super.props, error];
+
+  ServantMemberEncourageFailed.from(super.loaded, this.error) : super.from();
+}

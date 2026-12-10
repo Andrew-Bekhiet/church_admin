@@ -6,7 +6,10 @@ import '../support/fake_core_server.dart';
 
 void main() {
   group('CoreSupervisionApi', () {
+    const cohortId = 'cohort/1?x#y';
+    const personRef = 'core:a b/c';
     const opId = 'op-1';
+    const encouragePath = '/v1/cohorts/cohort%2F1%3Fx%23y/encourage';
 
     late FakeCoreServer server;
     late CoreSupervisionApi api;
@@ -53,6 +56,60 @@ void main() {
 
       expect(await api.getCohorts(), isEmpty);
     });
+
+    test('an id holding /, ? or # stays one path segment', () async {
+      server.reply('/v1/people/core:a%20b%2Fc/summary', [
+        const FakeCoreReply(200, {}),
+      ]);
+
+      await api.getPersonSummary(personRef);
+
+      expect(server.requests.single.uri.pathSegments, [
+        'v1',
+        'people',
+        personRef,
+        'summary',
+      ]);
+    });
+
+    test(
+      'encouraging chosen people sends their refs and no all_needing',
+      () async {
+        server.reply(encouragePath, [const FakeCoreReply(200, {})]);
+
+        await api.encourage(
+          cohortId: cohortId,
+          opId: opId,
+          personRefs: const [personRef],
+          text: ' ربنا معاك ',
+        );
+
+        expect(server.requests.single.data, {
+          'op_id': opId,
+          'person_refs': [personRef],
+          'text': 'ربنا معاك',
+        });
+      },
+    );
+
+    test(
+      'encouraging everyone who needs it sends all_needing and no refs',
+      () async {
+        server.reply(encouragePath, [const FakeCoreReply(200, {})]);
+
+        await api.encourage(
+          cohortId: cohortId,
+          opId: opId,
+          allNeeding: true,
+          personRefs: const [personRef],
+        );
+
+        expect(server.requests.single.data, {
+          'op_id': opId,
+          'all_needing': true,
+        });
+      },
+    );
 
     test('rejecting an edit request sends the trimmed reason', () async {
       server.reply('/v1/edit-requests/er-1/reject', [
@@ -109,6 +166,17 @@ void main() {
         await api.approveAllLinkRequests(cohortId: 'cohort-1', opId: opId),
         0,
       );
+    });
+
+    test('the points board asks for the period and the study year', () async {
+      server.reply('/v1/leaderboard', [const FakeCoreReply(200, {})]);
+
+      await api.getLeaderboard(period: LeaderboardPeriod.month, studyYear: 8);
+
+      expect(server.requests.single.uri.queryParameters, {
+        'period': 'month',
+        'study_year': '8',
+      });
     });
   });
 }

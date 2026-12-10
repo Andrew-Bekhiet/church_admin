@@ -116,6 +116,7 @@ class HomeScreenHarness {
         AdvancedSearchRoute() => const Scaffold(body: Text('advanced search')),
         EditAreaRoute() => const Scaffold(body: Text('edit area')),
         ServantNotebookRoute() => const Scaffold(body: Text('notebook')),
+        ServantClassRoute() => const Scaffold(body: Text('class')),
         _ => route.build(context),
       },
       onTransition: (from, to) => advancedSearchExtras.addAll(
