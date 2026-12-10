@@ -48,6 +48,7 @@ class ServantMemberRuleView extends StatelessWidget {
           key: ServantMemberRuleScreenKeys.header,
           displayName: displayName,
           rule: rule,
+          ownRule: false,
           knownCohorts: knownCohorts,
         ),
         const SizedBox(height: 12),

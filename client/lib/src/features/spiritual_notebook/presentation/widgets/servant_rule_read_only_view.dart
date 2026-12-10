@@ -1,9 +1,9 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A rule's seven weekdays, for a servant who may not change it, drawn as
-/// «قانوني» draws them. An item a class's or service's rule put there says
-/// where it comes from.
+/// A rule's seven weekdays, read only: on «قانوني», and on a member's rule
+/// for a servant who may not change it. An item a class's or service's rule
+/// put there says where it comes from.
 class ServantRuleReadOnlyView extends StatelessWidget {
   final RuleView rule;
 

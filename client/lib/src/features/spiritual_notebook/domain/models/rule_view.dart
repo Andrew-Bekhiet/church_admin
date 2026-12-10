@@ -47,19 +47,6 @@ class RuleView extends Equatable {
   /// Whether a class's or service's `replace` rule is his full rule.
   bool get isGroupRuleFull => fullRuleSource?.kind == RuleSource.cohort;
 
-  /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule
-  /// that names no one reads «من البرنامج» when the program set it, else
-  /// «شخصي»: the own-profile route names no one, as `set_by` holds a Core
-  /// `account_id` only.
-  String get setByInWords => [
-    switch (this) {
-      RuleView(:final setByName?) => 'حطّه $setByName',
-      RuleView(setByKind: 'program') => 'من البرنامج',
-      _ => 'شخصي',
-    },
-    if (effectiveDate case final date?) 'من يوم: ${date.leftToRightDate}',
-  ].join(' · ');
-
   /// The rule without what a class's or service's rule puts in it, each
   /// item at its own target: what a change to his own rule starts from. When a class's or service's
   /// `replace` rule is his full rule, he has none of his own: it starts from
@@ -173,6 +160,21 @@ class RuleView extends Equatable {
           : const [],
     );
   }
+
+  /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule of
+  /// the program reads «من البرنامج». An account the Core cannot name names
+  /// no one: his own rule ([ownRule]) then reads «شخصي», as the own-profile
+  /// route never names the account in `set_by`; a member's rule shows only
+  /// the day.
+  String setByInWords({required bool ownRule}) => [
+    ?switch (this) {
+      RuleView(:final setByName?) => 'حطّه $setByName',
+      RuleView(setByKind: 'program') => 'من البرنامج',
+      _ when ownRule => 'شخصي',
+      _ => null,
+    },
+    if (effectiveDate case final date?) 'من يوم: ${date.leftToRightDate}',
+  ].join(' · ');
 
   /// What saving a rule of his own does while a class's or service's
   /// `replace` rule is his full rule («قانون فصل رابعة هو اللي ماشي

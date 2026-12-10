@@ -47,7 +47,7 @@ void main() {
   const tuesday = RuleWeekday(weekday: 3, items: [ownPrayer]);
   final rule = RuleView(
     source: RuleSource.personal,
-    setByKind: 'servant',
+    setByKind: 'account',
     setByName: 'أبونا مينا',
     effectiveDate: '2026-11-21',
     fullRuleSource: const ItemSource(kind: RuleSource.personal),

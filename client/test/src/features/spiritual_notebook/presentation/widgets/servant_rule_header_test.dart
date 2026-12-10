@@ -21,6 +21,7 @@ void main() {
                 weekdays: [],
                 offeredItems: [],
               ),
+              ownRule: true,
             ),
             theme: NotebookContrast.appTheme(dark: dark),
           );

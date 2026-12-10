@@ -94,6 +94,7 @@ void main() {
                     offeredItems: [],
                   ),
                 ),
+                ownRule: true,
               ),
               ServantRuleWeekdayCard(
                 weekday: RuleWeekday(

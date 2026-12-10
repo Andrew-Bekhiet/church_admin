@@ -76,19 +76,16 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                       ServantRuleHeader(
                         displayName: widget.displayName,
                         rule: rule,
+                        ownRule: true,
                         knownCohorts: knownCohorts,
                       ),
-                      for (final weekday in rule.weekdays)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(top: 12),
-                          child: ServantRuleWeekdayCard(
-                            key: ServantOwnRuleScreenKeys.weekdayCardFor(
-                              weekday.weekday,
-                            ),
-                            weekday: weekday,
-                            knownCohorts: knownCohorts,
-                          ),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: 12),
+                        child: ServantRuleReadOnlyView(
+                          rule: rule,
+                          knownCohorts: knownCohorts,
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -113,7 +110,4 @@ abstract final class ServantOwnRuleScreenKeys extends WidgetKeys {
   static const Key loadFailed = ValueKey(
     (ServantOwnRuleScreenKeys, #loadFailed),
   );
-
-  static Key weekdayCardFor(int weekday) =>
-      ValueKey((ServantOwnRuleScreenKeys, #weekdayCardFor, weekday));
 }
