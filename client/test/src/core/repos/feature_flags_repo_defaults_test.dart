@@ -28,6 +28,7 @@ void main() {
       expect(repo.enableSentry, isTrue);
       expect(repo.enableAnalytics, isFalse);
       expect(repo.enableSpiritualNotebookSupervision, isFalse);
+      expect(repo.enableSpiritualNotebookGroupRules, isFalse);
       expect(repo.isSpiritualNotebookBeta, isTrue);
       expect(repo.latestVersion, Version.parse(packageInfo.version));
       expect(
@@ -45,6 +46,7 @@ void main() {
             FeatureFlagsRepository.enableAnalyticsKey: true,
             FeatureFlagsRepository.spiritualNotebookSupervisionKey: true,
             FeatureFlagsRepository.spiritualNotebookBetaKey: false,
+            FeatureFlagsRepository.spiritualNotebookGroupRulesKey: true,
           },
         ),
         packageInfo: packageInfo,
@@ -57,6 +59,7 @@ void main() {
       expect(repo.enableAnalytics, isTrue);
       expect(repo.enableSpiritualNotebookSupervision, isTrue);
       expect(repo.isSpiritualNotebookBeta, isFalse);
+      expect(repo.enableSpiritualNotebookGroupRules, isTrue);
       expect(repo.enableDataChecks, isTrue);
     });
   });

@@ -1,0 +1,193 @@
+import 'dart:convert';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Pins the shapes the group rules add to items, rules and cohorts (spec 4
+/// of the group rules design): what the app reads, and what it writes back.
+void main() {
+  const cohortId = 'cohort-1';
+  const ruleId = 'rule-1';
+  const startsOn = '2026-12-13';
+  const acts = ReadingSpec(
+    book: 'ACT',
+    bookName: 'أعمال الرسل',
+    fromChapter: 1,
+    toChapter: 28,
+  );
+  const classSource = ItemSource(
+    kind: RuleSource.cohort,
+    cohortId: cohortId,
+    cohortName: 'أولى إعدادي',
+    ruleId: ruleId,
+    setByName: 'أبونا بيشوي',
+  );
+  const actsItem = RuleItem(
+    key: 'r_0000abcd',
+    type: CoreItemType.count,
+    target: 1,
+    core: false,
+    reading: acts,
+    source: classSource,
+  );
+  const freeItem = RuleItem(
+    key: 'c_0a1b2c3d',
+    type: CoreItemType.check,
+    target: 1,
+    core: false,
+    title: 'زيارة مريض',
+  );
+  const bibleItem = RuleItem(
+    key: 'bible',
+    type: CoreItemType.count,
+    target: 3,
+    core: true,
+  );
+
+  group('Group rules in items, rules and cohorts', () {
+    test('a cohort reads whether the caller may set its rules', () {
+      final cohort = CoreCohort.fromJson(
+        jsonDecode('''
+          { "id": "s-1", "ref": "svc:1", "name": "خدمة إعدادي", "kind": "service",
+            "can_set_rule": true, "can_set_servants_rule": true }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect((cohort.canSetRule, cohort.canSetServantsRule), (true, true));
+    });
+
+    test("a cohort from today's Core may set no rule", () {
+      final cohort = CoreCohort.fromJson(
+        jsonDecode(
+          '{ "id": "c-1", "ref": "cls:1", "name": "أولى", "kind": "class" }',
+        ) as Map<String, dynamic>,
+      );
+
+      expect((cohort.canSetRule, cohort.canSetServantsRule), (false, false));
+    });
+
+    test('an item of a rule reads its reading and source', () {
+      final item = RuleItem.fromJson(
+        jsonDecode('''
+          { "key": "r_0000abcd", "type": "count", "target": 1, "core": false,
+            "reading": { "book": "ACT", "book_name": "أعمال الرسل",
+                         "from_chapter": 1, "to_chapter": 28 },
+            "source": { "kind": "cohort", "cohort_id": "cohort-1",
+                        "cohort_name": "أولى إعدادي", "rule_id": "rule-1",
+                        "set_by_name": "أبونا بيشوي" } }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect(item, actsItem);
+    });
+
+    test('an item of a rule reads the title of a free item', () {
+      final item = RuleItem.fromJson(
+        jsonDecode('''
+          { "key": "c_0a1b2c3d", "type": "check", "target": 1, "core": false,
+            "title": "زيارة مريض" }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect(item, freeItem);
+    });
+
+    test('an item of a day reads its title, reading and source', () {
+      final item = DayItem.fromJson(
+        jsonDecode('''
+          { "key": "r_0000abcd", "type": "count", "target": 1, "value": 0,
+            "core": false, "title": "قراية",
+            "reading": { "book": "ACT", "book_name": "أعمال الرسل",
+                         "from_chapter": 3, "to_chapter": 3 },
+            "source": { "kind": "personal", "set_by_name": "أبونا بيشوي" } }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect(
+        (item.title, item.reading, item.source),
+        (
+          'قراية',
+          acts.copyWith(fromChapter: 3, toChapter: 3),
+          const ItemSource(kind: RuleSource.personal, setByName: 'أبونا بيشوي'),
+        ),
+      );
+    });
+
+    test('marking an item of a day keeps its title, reading and source', () {
+      const item = DayItem(
+        key: 'r_0000abcd',
+        type: CoreItemType.count,
+        target: 1,
+        value: 0,
+        core: false,
+        title: 'قراية',
+        reading: acts,
+        source: classSource,
+      );
+
+      final marked = item.copyWith(value: 1);
+
+      expect(
+        (marked.title, marked.reading, marked.source),
+        (item.title, item.reading, item.source),
+      );
+    });
+
+    test("an item from today's Core has no title, reading or source", () {
+      final item = RuleItem.fromJson(
+        jsonDecode(
+          '{ "key": "bible", "type": "count", "target": 3, "core": true }',
+        ) as Map<String, dynamic>,
+      );
+
+      expect(item, bibleItem);
+    });
+
+    test("a member's rule reads where the full rule comes from and the group "
+        'rules that reach him', () {
+      final rule = RuleView.fromJson(
+        jsonDecode('''
+          { "source": "personal", "weekdays": [], "offered_items": [],
+            "full_rule_source": { "kind": "cohort", "cohort_id": "cohort-1",
+              "cohort_name": "أولى إعدادي", "rule_id": "rule-1",
+              "set_by_name": "أبونا بيشوي" },
+            "group_rules": [ { "id": "rule-1", "mode": "replace",
+              "cohort_name": "أولى إعدادي", "starts_on": "2026-12-13",
+              "ends_on": null } ] }
+          ''') as Map<String, dynamic>,
+      );
+
+      expect(rule.fullRuleSource, classSource);
+      expect(rule.groupRules, const [
+        ReachingGroupRule(
+          id: ruleId,
+          mode: GroupRuleMode.replace,
+          cohortName: 'أولى إعدادي',
+          startsOn: startsOn,
+        ),
+      ]);
+    });
+
+    test("a member's rule from today's Core names no group rule", () {
+      final rule = RuleView.fromJson(
+        jsonDecode('{ "source": "program" }') as Map<String, dynamic>,
+      );
+
+      expect(rule.fullRuleSource, isNull);
+      expect(rule.groupRules, isEmpty);
+    });
+
+    test('a reading with a start date writes it', () {
+      final item = actsItem.copyWith(
+        reading: acts.copyWith(startDate: startsOn),
+      );
+
+      expect(item.toWriteJson()['reading'], {
+        'book': 'ACT',
+        'from_chapter': 1,
+        'to_chapter': 28,
+        'start_date': startsOn,
+      });
+    });
+  });
+}

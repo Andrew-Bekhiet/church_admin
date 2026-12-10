@@ -1,0 +1,276 @@
+import 'dart:convert';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_core_server.dart';
+
+/// Pins the group rules' wire shapes (spec 4 of the group rules design):
+/// what the app reads, and what it writes back.
+void main() {
+  const cohortId = 'cohort-1';
+  const ruleId = 'rule-1';
+  const opId = 'op-1';
+  const rulesPath = '/v1/cohorts/$cohortId/rules';
+  const startsOn = '2026-12-13';
+  const endsOn = '2027-01-10';
+  const acts = ReadingSpec(
+    book: 'ACT',
+    bookName: 'أعمال الرسل',
+    fromChapter: 1,
+    toChapter: 28,
+  );
+  const classSource = ItemSource(
+    kind: RuleSource.cohort,
+    cohortId: cohortId,
+    cohortName: 'أولى إعدادي',
+    ruleId: ruleId,
+    setByName: 'أبونا بيشوي',
+  );
+  const actsItem = RuleItem(
+    key: 'r_0000abcd',
+    type: CoreItemType.count,
+    target: 1,
+    core: false,
+    reading: acts,
+    source: classSource,
+  );
+  const freeItem = RuleItem(
+    key: 'c_0a1b2c3d',
+    type: CoreItemType.check,
+    target: 1,
+    core: false,
+    title: 'زيارة مريض',
+  );
+  const bibleItem = RuleItem(
+    key: 'bible',
+    type: CoreItemType.count,
+    target: 3,
+    core: true,
+  );
+
+  late FakeCoreServer server;
+  late CoreSupervisionApi api;
+
+  setUp(() {
+    server = FakeCoreServer();
+    api = CoreSupervisionApi(
+      http: CoreHttpClient(
+        dio: Dio()..httpClientAdapter = server,
+        config: CoreApiConfig(baseUri: FakeCoreServer.baseUri),
+      ),
+    );
+  });
+
+  group('Reading group rules', () {
+    test('the rules of a cohort are read with their versions, skipping an '
+        'audience this version does not know', () async {
+      server.reply(rulesPath, [
+        FakeCoreReply(
+          200,
+          jsonDecode('''
+            { "items": [ { "id": "rule-1", "cohort_id": "cohort-1",
+              "cohort_name": "أولى إعدادي", "audiences": ["members", "guests"],
+              "mode": "add", "starts_on": "2026-12-13", "ends_on": "2027-01-10",
+              "can_edit": true, "set_by_name": "أبونا بيشوي", "reaches": 28,
+              "current": { "effective_date": "2026-12-13", "weekdays": [
+                { "weekday": 0, "items": [ { "key": "r_0000abcd", "type": "count",
+                  "target": 1, "core": false,
+                  "reading": { "book": "ACT", "book_name": "أعمال الرسل",
+                               "from_chapter": 1, "to_chapter": 28 },
+                  "source": { "kind": "cohort", "cohort_id": "cohort-1",
+                              "cohort_name": "أولى إعدادي", "rule_id": "rule-1",
+                              "set_by_name": "أبونا بيشوي" } } ] } ] },
+              "next": null } ] }
+            '''),
+        ),
+      ]);
+
+      expect(await api.getCohortRules(cohortId), const [
+        GroupRule(
+          id: ruleId,
+          cohortId: cohortId,
+          cohortName: 'أولى إعدادي',
+          audiences: [GroupAudience.members],
+          mode: GroupRuleMode.add,
+          startsOn: startsOn,
+          endsOn: endsOn,
+          canEdit: true,
+          setByName: 'أبونا بيشوي',
+          reaches: 28,
+          current: GroupRuleVersion(
+            effectiveDate: startsOn,
+            weekdays: [
+              RuleWeekday(weekday: 0, items: [actsItem]),
+            ],
+          ),
+        ),
+      ]);
+    });
+
+    test('asking for the ended rules too says so', () async {
+      server.reply(rulesPath, [
+        const FakeCoreReply(200, {'items': []}),
+      ]);
+
+      await api.getCohortRules(cohortId, includeEnded: true);
+
+      expect(server.requests.single.uri.queryParameters, {
+        'include_ended': 'true',
+      });
+    });
+
+    test('the books of the Bible are read with their testament', () async {
+      server.reply('/v1/bible/books', [
+        FakeCoreReply(
+          200,
+          jsonDecode('''
+            { "items": [ { "code": "ACT", "name": "أعمال الرسل",
+                           "chapters": 28, "testament": "new" } ] }
+            '''),
+        ),
+      ]);
+
+      expect(await api.getBibleBooks(), const [
+        BibleBook(
+          code: 'ACT',
+          name: 'أعمال الرسل',
+          chapters: 28,
+          testament: BibleTestament.newTestament,
+        ),
+      ]);
+    });
+  });
+
+  group('Writing group rules', () {
+    const weekdays = [
+      RuleWeekday(weekday: 0, items: [bibleItem, freeItem, actsItem]),
+    ];
+    const weekdaysOnWire = [
+      {
+        'weekday': 0,
+        'items': [
+          {'key': 'bible', 'target': 3},
+          {
+            'key': 'c_0a1b2c3d',
+            'target': 1,
+            'custom': {'title': 'زيارة مريض', 'type': 'check'},
+          },
+          {
+            'key': 'r_0000abcd',
+            'target': 1,
+            'reading': {'book': 'ACT', 'from_chapter': 1, 'to_chapter': 28},
+          },
+        ],
+      },
+    ];
+
+    test('a new rule sends who it is for, its dates and its items', () async {
+      server.reply(rulesPath, [const FakeCoreReply(200, {})]);
+
+      await api.createCohortRule(
+        cohortId: cohortId,
+        opId: opId,
+        audiences: const [GroupAudience.members, GroupAudience.servants],
+        mode: GroupRuleMode.replace,
+        startsOn: startsOn,
+        endsOn: endsOn,
+        weekdays: weekdays,
+      );
+
+      expect(server.requests.single.data, {
+        'op_id': opId,
+        'audiences': ['members', 'servants'],
+        'mode': 'replace',
+        'starts_on': startsOn,
+        'ends_on': endsOn,
+        'weekdays': weekdaysOnWire,
+      });
+    });
+
+    test('a new rule with no end sends no ends_on', () async {
+      server.reply(rulesPath, [const FakeCoreReply(200, {})]);
+
+      await api.createCohortRule(
+        cohortId: cohortId,
+        opId: opId,
+        audiences: const [GroupAudience.members],
+        mode: GroupRuleMode.add,
+        startsOn: startsOn,
+        weekdays: const [],
+      );
+
+      expect(server.requests.single.data, {
+        'op_id': opId,
+        'audiences': ['members'],
+        'mode': 'add',
+        'starts_on': startsOn,
+        'weekdays': <Object>[],
+      });
+    });
+
+    test('editing a rule puts its new version', () async {
+      server.reply('$rulesPath/$ruleId', [const FakeCoreReply(200, {})]);
+
+      await api.editCohortRule(
+        cohortId: cohortId,
+        ruleId: ruleId,
+        opId: opId,
+        effectiveDate: startsOn,
+        endsOn: endsOn,
+        weekdays: weekdays,
+      );
+
+      final request = server.requests.single;
+
+      expect(request.method, 'PUT');
+      expect(request.data, {
+        'op_id': opId,
+        'effective_date': startsOn,
+        'ends_on': endsOn,
+        'weekdays': weekdaysOnWire,
+      });
+    });
+
+    test('ending a rule sends its last day', () async {
+      server.reply('$rulesPath/$ruleId/end', [const FakeCoreReply(200, {})]);
+
+      await api.endCohortRule(
+        cohortId: cohortId,
+        ruleId: ruleId,
+        opId: opId,
+        endsOn: endsOn,
+      );
+
+      expect(server.requests.single.data, {'op_id': opId, 'ends_on': endsOn});
+    });
+
+    test('a written rule is read back from the answer', () async {
+      server.reply('$rulesPath/$ruleId/end', [
+        FakeCoreReply(
+          200,
+          jsonDecode('''
+            { "id": "rule-1", "cohort_id": "cohort-1", "cohort_name": "أولى إعدادي",
+              "audiences": ["servants"], "mode": "replace", "starts_on": "2026-12-13",
+              "ends_on": "2027-01-10", "can_edit": false, "reaches": 4,
+              "current": { "effective_date": "2026-12-13", "weekdays": [] },
+              "next": { "effective_date": "2026-12-15", "weekdays": [] } }
+            '''),
+        ),
+      ]);
+
+      final rule = await api.endCohortRule(
+        cohortId: cohortId,
+        ruleId: ruleId,
+        opId: opId,
+        endsOn: endsOn,
+      );
+
+      expect(
+        rule.next,
+        const GroupRuleVersion(effectiveDate: '2026-12-15', weekdays: []),
+      );
+    });
+  });
+}

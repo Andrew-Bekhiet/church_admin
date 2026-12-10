@@ -10,6 +10,13 @@ class RuleView extends Equatable {
   final List<RuleItem> offeredItems;
   final RuleView? upcoming;
 
+  /// Where the person's full rule comes from: the program, his own or a
+  /// class's or service's `replace` rule. None from a Core that does not say.
+  final ItemSource? fullRuleSource;
+
+  /// The classes' and services' rules that reach the person.
+  final List<ReachingGroupRule> groupRules;
+
   @override
   List<Object?> get props => [
     source,
@@ -19,6 +26,8 @@ class RuleView extends Equatable {
     weekdays,
     offeredItems,
     upcoming,
+    fullRuleSource,
+    groupRules,
   ];
 
   const RuleView({
@@ -26,9 +35,11 @@ class RuleView extends Equatable {
     required this.setByKind,
     required this.weekdays,
     required this.offeredItems,
+    this.groupRules = const [],
     this.setByName,
     this.effectiveDate,
     this.upcoming,
+    this.fullRuleSource,
   });
 
   factory RuleView.fromJson(Map<String, dynamic> json) {
@@ -36,6 +47,8 @@ class RuleView extends Equatable {
     final rawWeekdays = json['weekdays'];
     final rawOffered = json['offered_items'];
     final rawUpcoming = json['upcoming'];
+    final rawFullRuleSource = json['full_rule_source'];
+    final rawGroupRules = json['group_rules'];
 
     return RuleView(
       source: RuleSource.fromWire(json['source']?.toString()),
@@ -61,6 +74,15 @@ class RuleView extends Equatable {
       upcoming: rawUpcoming is Map<String, dynamic>
           ? RuleView.fromJson(rawUpcoming)
           : null,
+      fullRuleSource: rawFullRuleSource is Map<String, dynamic>
+          ? ItemSource.fromJson(rawFullRuleSource)
+          : null,
+      groupRules: rawGroupRules is List
+          ? rawGroupRules
+                .whereType<Map<String, dynamic>>()
+                .map(ReachingGroupRule.fromJson)
+                .toList()
+          : const [],
     );
   }
 }

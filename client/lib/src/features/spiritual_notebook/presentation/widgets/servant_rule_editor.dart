@@ -177,12 +177,8 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
     setState(() => dayItems[offered.key] = _withTarget(offered, target));
   }
 
-  RuleItem _withTarget(RuleItem item, int target) => RuleItem(
-    key: item.key,
-    type: item.type,
-    target: target < 1 ? 1 : target,
-    core: item.core,
-  );
+  RuleItem _withTarget(RuleItem item, int target) =>
+      item.copyWith(target: target < 1 ? 1 : target);
 
   void _submit() {
     final today = CairoDay.today();

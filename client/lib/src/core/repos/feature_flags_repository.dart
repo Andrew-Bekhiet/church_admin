@@ -30,6 +30,8 @@ class FeatureFlagsRepository {
   static const String spiritualNotebookSupervisionKey =
       'spiritual_notebook_supervision';
   static const String spiritualNotebookBetaKey = 'spiritual_notebook_beta';
+  static const String spiritualNotebookGroupRulesKey =
+      'spiritual_notebook_group_rules';
 
   final FirebaseRemoteConfig _remoteConfig;
   final PackageInfo _packageInfo;
@@ -65,6 +67,11 @@ class FeatureFlagsRepository {
   /// shows «قريبا» and asks the Core nothing.
   bool get enableSpiritualNotebookSupervision =>
       _remoteConfig.getBool(spiritualNotebookSupervisionKey);
+
+  /// Whether a servant sets a rule for his whole class and the priest for a
+  /// whole service. Off, no screen offers it.
+  bool get enableSpiritualNotebookGroupRules =>
+      _remoteConfig.getBool(spiritualNotebookGroupRulesKey);
 
   /// Whether the notebook still shows its «بيتا» chip.
   bool get isSpiritualNotebookBeta =>
@@ -146,6 +153,7 @@ class FeatureFlagsRepository {
       enableAnalyticsKey: false,
       spiritualNotebookSupervisionKey: false,
       spiritualNotebookBetaKey: true,
+      spiritualNotebookGroupRulesKey: false,
       allowAddingCustomObjectsKey: [
         advancedQueriesMetadata.district.name,
         advancedQueriesMetadata.college.name,

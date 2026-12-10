@@ -17,6 +17,13 @@ class CoreCohort extends Equatable {
   final bool deleted;
   final DateTime? updatedAt;
 
+  /// Whether the caller may set a rule for the whole cohort.
+  final bool canSetRule;
+
+  /// Whether the caller may set a rule for a service's servants; only a
+  /// service says so.
+  final bool canSetServantsRule;
+
   bool get isServantsCohort => kind == CoreCohortKind.servants;
 
   @override
@@ -29,6 +36,8 @@ class CoreCohort extends Equatable {
     studyYear,
     deleted,
     updatedAt,
+    canSetRule,
+    canSetServantsRule,
   ];
 
   const CoreCohort({
@@ -37,6 +46,8 @@ class CoreCohort extends Equatable {
     required this.name,
     required this.kind,
     required this.deleted,
+    this.canSetRule = false,
+    this.canSetServantsRule = false,
     this.parentRef,
     this.studyYear,
     this.updatedAt,
@@ -54,6 +65,8 @@ class CoreCohort extends Equatable {
       studyYear: (json['study_year'] as num?)?.toInt(),
       deleted: json['deleted'] == true,
       updatedAt: rawUpdatedAt != null ? DateTime.tryParse(rawUpdatedAt) : null,
+      canSetRule: json['can_set_rule'] == true,
+      canSetServantsRule: json['can_set_servants_rule'] == true,
     );
   }
 }
