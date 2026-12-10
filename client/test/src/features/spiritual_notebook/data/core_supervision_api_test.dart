@@ -92,5 +92,23 @@ void main() {
         'notify_text': 'كتاب جميل للصوم',
       });
     });
+
+    test('approving all says how many the Core approved, none when it does '
+        'not say', () async {
+      const path = '/v1/cohorts/cohort-1/link-requests/approve-all';
+      server.reply(path, [
+        const FakeCoreReply(200, {'approved': 3}),
+        const FakeCoreReply(200, {}),
+      ]);
+
+      expect(
+        await api.approveAllLinkRequests(cohortId: 'cohort-1', opId: opId),
+        3,
+      );
+      expect(
+        await api.approveAllLinkRequests(cohortId: 'cohort-1', opId: opId),
+        0,
+      );
+    });
   });
 }
