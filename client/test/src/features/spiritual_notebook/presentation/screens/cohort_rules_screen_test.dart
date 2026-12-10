@@ -1,7 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -98,13 +97,8 @@ void main() {
     Future<void> Function(GroupRule rule, List<RuleItem>? offered)? onEdit,
   }) async {
     initGlobalProviderContainer([
-      coreSupervisionApiProvider.overrideWithValue(
-        CoreSupervisionApi(
-          http: CoreHttpClient(
-            dio: Dio()..httpClientAdapter = server,
-            config: CoreApiConfig(baseUri: FakeCoreServer.baseUri),
-          ),
-        ),
+      coreGroupRulesApiProvider.overrideWithValue(
+        CoreGroupRulesApi(http: server.httpClient),
       ),
       featureFlagsRepoProvider.overrideWithValue(
         FakeFeatureFlagsRepo(enableSpiritualNotebookGroupRules: true),
@@ -215,14 +209,12 @@ void main() {
     server.reply(rulesPath, [
       FakeCoreReply(200, {
         'items': [
-          {
-            ...activeRule,
-            'mode': 'add',
-            'current': {
-              ...activeRule['current']! as Map<String, Object?>,
-              'mode': 'replace',
+          if (activeRule case {'current': final Map<String, Object?> current})
+            {
+              ...activeRule,
+              'mode': 'add',
+              'current': {...current, 'mode': 'replace'},
             },
-          },
         ],
       }),
     ]);

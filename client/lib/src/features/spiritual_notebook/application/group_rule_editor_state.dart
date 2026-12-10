@@ -71,6 +71,12 @@ class GroupRuleEditorState extends Equatable {
     if (weekdays.every((day) => day.items.isEmpty)) {
       return GroupRuleDraftProblem.noItems;
     }
+    if (mode == GroupRuleMode.replace &&
+        weekdays.any(
+          (day) => day.items.isNotEmpty && !day.items.any(_isCore),
+        )) {
+      return GroupRuleDraftProblem.dayWithoutCoreItem;
+    }
     if (endsOn case final end? when startsOn.daysSince(end) > 0) {
       return GroupRuleDraftProblem.endsBeforeStart;
     }
@@ -286,6 +292,12 @@ class GroupRuleEditorState extends Equatable {
     booksError: error,
     isSaving: isSaving,
   );
+
+  /// Whether [item] is a core item: a program item the program marks core.
+  /// Free items and readings never are.
+  bool _isCore(RuleItem item) =>
+      item.core ||
+      programItems.any((offered) => offered.key == item.key && offered.core);
 }
 
 /// Saved: the editor closes with the rule the Core answered.

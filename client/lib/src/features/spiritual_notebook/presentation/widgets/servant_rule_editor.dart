@@ -82,7 +82,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
             ),
             ChoiceChip(
               key: ServantRuleEditorKeys.effectiveTodayChip,
-              label: const Text('اليوم'),
+              label: const Text('النهارده'),
               selected: !_applyTomorrow,
               onSelected: widget.isSaving
                   ? null
@@ -90,7 +90,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
             ),
             ChoiceChip(
               key: ServantRuleEditorKeys.effectiveTomorrowChip,
-              label: const Text('غداً'),
+              label: const Text('بكرة'),
               selected: _applyTomorrow,
               onSelected: widget.isSaving
                   ? null

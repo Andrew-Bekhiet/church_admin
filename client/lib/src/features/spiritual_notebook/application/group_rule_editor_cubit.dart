@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 /// its rules («تعديل»), which updates the same rule.
 class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     with CoreWriteRunner<GroupRuleEditorState> {
-  final CoreSupervisionApi _supervisionApi;
+  final CoreGroupRulesApi _groupRulesApi;
   final CoreCohort _cohort;
   @override
   final Uuid uuid;
@@ -22,10 +22,10 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     this.uuid = const Uuid(),
     GroupRule? rule,
     List<RuleItem>? offered,
-    CoreSupervisionApi? supervisionApi,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
+    CoreGroupRulesApi? groupRulesApi,
+  }) : _groupRulesApi =
+           groupRulesApi ??
+           globalProviderContainer.read(coreGroupRulesApiProvider),
        super(
          GroupRuleEditorState.opening(
            cohort: _cohort,
@@ -48,14 +48,36 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
 
   /// «زوّد بنود» or «قانون كامل». A new rule starts again from what that kind
   /// starts with, keeping the free items and readings. An edit keeps its
-  /// items; turned into «قانون كامل», it gains the program items each day
-  /// lacks, as a new rule has them.
+  /// free items and readings: turned into «قانون كامل», it gains the program
+  /// items each day lacks, as a new rule has them; turned into «زوّد بنود»,
+  /// it drops the program items at no more than the program's target, which
+  /// add nothing, and keeps those it raised.
   void chooseMode(GroupRuleMode mode) {
     if (state.isSaving || mode == state.mode) return;
     final programKeys = {for (final item in state.programItems) item.key};
     switch ((mode, state.isNew)) {
       case (GroupRuleMode.add, false):
-        emit(state.copyWith(mode: mode));
+        final weekdays = [
+          for (final day in state.weekdays)
+            RuleWeekday(
+              weekday: day.weekday,
+              items: [...day.items.whereNot(_addsNothing)],
+            ),
+        ];
+        emit(
+          state.copyWith(
+            mode: mode,
+            items: [
+              for (final item in state.items)
+                if (!programKeys.contains(item.key) ||
+                    weekdays.any(
+                      (day) => day.items.any((held) => held.key == item.key),
+                    ))
+                  item,
+            ],
+            weekdays: weekdays,
+          ),
+        );
 
       case (GroupRuleMode.add, true):
         emit(
@@ -117,6 +139,12 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
         );
     }
   }
+
+  /// Whether [item] is a program item at no more than the program's target:
+  /// in «زوّد بنود» it adds nothing a member does not have already.
+  bool _addsNothing(RuleItem item) => state.programItems.any(
+    (offered) => offered.key == item.key && item.target <= offered.target,
+  );
 
   /// The program items [items] lack.
   List<RuleItem> _lacking(List<RuleItem> items) => state.programItems
@@ -205,7 +233,7 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     if (state.books != null || state.isLoadingBooks) return;
     emit(state.withBooks(isLoading: true));
     try {
-      final books = await _supervisionApi.getBibleBooks();
+      final books = await _groupRulesApi.getBibleBooks();
       if (!isClosed) emit(state.withBooks(books: books));
     } on CoreApiException catch (error) {
       if (!isClosed) emit(state.withBooks(error: error));
@@ -241,7 +269,7 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
         }),
       ),
       write: (opId) => switch (rule) {
-        null => _supervisionApi.createCohortRule(
+        null => _groupRulesApi.createCohortRule(
           cohortId: _cohort.id,
           opId: opId,
           audiences: draft.audiences,
@@ -250,15 +278,14 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
           endsOn: draft.endsOn?.wire,
           weekdays: weekdays,
         ),
-        final rule => _supervisionApi.editCohortRule(
+        final rule => _groupRulesApi.editCohortRule(
           cohortId: _cohort.id,
           ruleId: rule.id,
           opId: opId,
           effectiveDate: draft.startsOn.wire,
           weekdays: weekdays,
           endsOn: draft.endsOnChange,
-          // Leaving the kind out keeps the kind of the version it opened.
-          mode: draft.mode == draft.openedMode ? null : draft.mode,
+          mode: draft.mode,
         ),
       },
       onSuccess: (saved) =>

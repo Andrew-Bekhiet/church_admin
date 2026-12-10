@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/pump_spiritual_notebook.dart';
 
-/// «+ بند»: the three choices, and the item each one closes the sheet with.
+/// «+ بند»: the choices that apply, and the item each one closes the sheet
+/// with.
 void main() {
   const openSheet = ValueKey(#openSheet);
   const metanoia = RuleItem(
@@ -31,6 +32,7 @@ void main() {
 
   Future<void> openWith(
     WidgetTester tester, {
+    List<RuleItem> programItems = const [metanoia],
     List<BibleBook>? books = const [acts, genesis],
     bool booksFailed = false,
   }) async {
@@ -44,7 +46,7 @@ void main() {
               context: context,
               isScrollControlled: true,
               builder: (_) => AddRuleItemSheet(
-                programItems: const [metanoia],
+                programItems: programItems,
                 books: books,
                 booksFailed: booksFailed,
                 onLoadBooks: () => bookLoads++,
@@ -83,6 +85,16 @@ void main() {
           find.byKey(AddRuleItemSheetKeys.choiceFor(choice)),
       ],
       everyElement(findsOneWidget),
+    );
+  });
+
+  testWidgets('with every program item listed, «بند من القانون» is not '
+      'offered', (tester) async {
+    await openWith(tester, programItems: const []);
+
+    expect(
+      find.byKey(AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.program)),
+      findsNothing,
     );
   });
 

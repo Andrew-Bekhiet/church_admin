@@ -2,8 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «+ بند»: «بند من القانون», «بند حر» or «قراية من الكتاب». It closes with
-/// the item to add, or nothing when the servant goes back.
+/// «+ بند»: «بند من القانون» while a program item is left to add, «بند حر»
+/// or «قراية من الكتاب». It closes with the item to add, or nothing when the
+/// servant goes back.
 class AddRuleItemSheet extends StatefulWidget {
   /// The program items not in the rule yet.
   final List<RuleItem> programItems;
@@ -33,7 +34,6 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
-    final mutedColor = ColorScheme.of(context).onSurfaceVariant;
     final choice = _choice;
 
     return SingleChildScrollView(
@@ -66,22 +66,19 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final offered in AddRuleItemChoice.values)
-                  ListTile(
-                    key: AddRuleItemSheetKeys.choiceFor(offered),
-                    leading: Icon(switch (offered) {
-                      AddRuleItemChoice.program => Symbols.checklist,
-                      AddRuleItemChoice.custom => Symbols.edit_note,
-                      AddRuleItemChoice.reading => Symbols.menu_book,
-                    }),
-                    title: Text(offered.label),
-                    onTap: () => _choose(offered),
-                  ),
+                  if (offered != AddRuleItemChoice.program ||
+                      widget.programItems.isNotEmpty)
+                    ListTile(
+                      key: AddRuleItemSheetKeys.choiceFor(offered),
+                      leading: Icon(switch (offered) {
+                        AddRuleItemChoice.program => Symbols.checklist,
+                        AddRuleItemChoice.custom => Symbols.edit_note,
+                        AddRuleItemChoice.reading => Symbols.menu_book,
+                      }),
+                      title: Text(offered.label),
+                      onTap: () => _choose(offered),
+                    ),
               ],
-            ),
-            AddRuleItemChoice.program when widget.programItems.isEmpty => Text(
-              'كل بنود القانون موجودة في القايمة',
-              key: AddRuleItemSheetKeys.noProgramItems,
-              style: textTheme.bodyMedium?.copyWith(color: mutedColor),
             ),
             AddRuleItemChoice.program => Column(
               mainAxisSize: MainAxisSize.min,
@@ -118,9 +115,6 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
 
 abstract final class AddRuleItemSheetKeys extends WidgetKeys {
   static const Key back = ValueKey((AddRuleItemSheetKeys, #back));
-  static const Key noProgramItems = ValueKey(
-    (AddRuleItemSheetKeys, #noProgramItems),
-  );
 
   static Key choiceFor(AddRuleItemChoice choice) =>
       ValueKey((AddRuleItemSheetKeys, #choiceFor, choice));

@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -77,13 +76,8 @@ void main() {
     GroupRule? rule,
   }) async {
     initGlobalProviderContainer([
-      coreSupervisionApiProvider.overrideWithValue(
-        CoreSupervisionApi(
-          http: CoreHttpClient(
-            dio: Dio()..httpClientAdapter = server,
-            config: CoreApiConfig(baseUri: FakeCoreServer.baseUri),
-          ),
-        ),
+      coreGroupRulesApiProvider.overrideWithValue(
+        CoreGroupRulesApi(http: server.httpClient),
       ),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
     ]);
@@ -299,6 +293,26 @@ void main() {
           .widget<ConfirmationDialog>(find.byType(ConfirmationDialog))
           .explanation,
       'ده هيبقى قانونهم كله.',
+    );
+  });
+
+  testWidgets('an edit turned into «زوّد بنود» asks with no line of its own, '
+      'as a new rule does', (tester) async {
+    await withClock(
+      noon,
+      () => pumpEditor(
+        tester,
+        rule: GroupRule.fromJson({...ruleJson, 'mode': 'replace'}),
+      ),
+    );
+    await tapKey(tester, GroupRuleEditorViewKeys.modeFor(GroupRuleMode.add));
+    await tapKey(tester, GroupRuleEditorViewKeys.save);
+
+    expect(
+      tester
+          .widget<ConfirmationDialog>(find.byType(ConfirmationDialog))
+          .explanation,
+      isNull,
     );
   });
 
