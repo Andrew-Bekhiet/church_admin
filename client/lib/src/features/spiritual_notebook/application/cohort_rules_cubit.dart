@@ -7,7 +7,7 @@ import 'package:uuid/uuid.dart';
 /// (`spiritual_notebook_group_rules`).
 class CohortRulesCubit extends Cubit<CohortRulesState>
     with CoreWriteRunner<CohortRulesState> {
-  final CoreSupervisionApi _supervisionApi;
+  final CoreGroupRulesApi _groupRulesApi;
   final FeatureFlagsRepository _featureFlags;
   final CoreCohort _cohort;
   @override
@@ -16,11 +16,11 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
   CohortRulesCubit({
     required this._cohort,
     this.uuid = const Uuid(),
-    CoreSupervisionApi? supervisionApi,
+    CoreGroupRulesApi? groupRulesApi,
     FeatureFlagsRepository? featureFlags,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
+  }) : _groupRulesApi =
+           groupRulesApi ??
+           globalProviderContainer.read(coreGroupRulesApiProvider),
        _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
        super(const CohortRulesLoading());
 
@@ -37,7 +37,7 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     };
     if (state is! CohortRulesLoaded) emit(const CohortRulesLoading());
     try {
-      final read = await _supervisionApi.getCohortRules(
+      final read = await _groupRulesApi.getCohortRules(
         _cohort.id,
         includeEnded: includeEnded,
       );
@@ -68,7 +68,7 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     }
     emit(current.copyWith(isLoadingEnded: true));
     try {
-      final read = await _supervisionApi.getCohortRules(
+      final read = await _groupRulesApi.getCohortRules(
         _cohort.id,
         includeEnded: true,
       );
@@ -106,7 +106,7 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     emit(current.copyWith(isEnding: true));
     await runCoreWrite<GroupRule>(
       action: (#endRule, rule.id, endsOn),
-      write: (opId) => _supervisionApi.endCohortRule(
+      write: (opId) => _groupRulesApi.endCohortRule(
         cohortId: _cohort.id,
         ruleId: rule.id,
         opId: opId,

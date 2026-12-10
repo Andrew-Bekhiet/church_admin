@@ -4,7 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+class MockCoreGroupRulesApi extends Mock implements CoreGroupRulesApi {}
 
 class MockBootstrapCubit extends MockCubit<SpiritualNotebookBootstrapState>
     implements SpiritualNotebookBootstrapCubit {}
@@ -47,7 +47,7 @@ void main() {
     () => GroupRuleEditorCubit(
       cohort: classCohort,
       offered: offered,
-      supervisionApi: MockCoreSupervisionApi(),
+      groupRulesApi: MockCoreGroupRulesApi(),
     ),
   );
 

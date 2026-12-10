@@ -93,7 +93,7 @@ class GroupRuleEditorView extends StatelessWidget {
             children: [
               ChoiceChip(
                 key: GroupRuleEditorViewKeys.startToday,
-                label: const Text('اليوم'),
+                label: const Text('النهارده'),
                 selected: startsOn == today,
                 onSelected: isSaving || earliestStart != today
                     ? null
@@ -101,7 +101,7 @@ class GroupRuleEditorView extends StatelessWidget {
               ),
               ChoiceChip(
                 key: GroupRuleEditorViewKeys.startTomorrow,
-                label: const Text('غداً'),
+                label: const Text('بكرة'),
                 selected: startsOn == tomorrow,
                 onSelected: isSaving || earliestStart.daysSince(tomorrow) > 0
                     ? null

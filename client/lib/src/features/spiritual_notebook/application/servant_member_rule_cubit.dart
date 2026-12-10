@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     with CoreWriteRunner<ServantMemberRuleState> {
   final CoreSupervisionApi _supervisionApi;
+  final CoreGroupRulesApi _groupRulesApi;
   final FeatureFlagsRepository _featureFlags;
   final String _personRef;
   final CoreUserRole _role;
@@ -32,6 +33,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     required this._cohort,
     this.uuid = const Uuid(),
     CoreSupervisionApi? supervisionApi,
+    CoreGroupRulesApi? groupRulesApi,
     CoreUserRole? role,
     FeatureFlagsRepository? featureFlags,
     this._level,
@@ -39,6 +41,9 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   }) : _supervisionApi =
            supervisionApi ??
            globalProviderContainer.read(coreSupervisionApiProvider),
+       _groupRulesApi =
+           groupRulesApi ??
+           globalProviderContainer.read(coreGroupRulesApiProvider),
        _role = role ?? CoreUserRole.of(AuthBloc.I.currentUserData),
        _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
        super(const ServantMemberRuleLoading());
@@ -98,7 +103,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     }
     emit(current.withBooks(isLoading: true));
     try {
-      final books = await _supervisionApi.getBibleBooks();
+      final books = await _groupRulesApi.getBibleBooks();
       if (state case final ServantMemberRuleLoaded loaded when !isClosed) {
         emit(loaded.withBooks(books: books));
       }

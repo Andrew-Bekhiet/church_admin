@@ -6,7 +6,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
 
-class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+class MockCoreGroupRulesApi extends Mock implements CoreGroupRulesApi {}
 
 void main() {
   final groupRulesOn = FakeFeatureFlagsRepo(
@@ -75,19 +75,19 @@ void main() {
   );
   const offline = CoreNetworkException(message: 'offline');
 
-  late MockCoreSupervisionApi supervisionApi;
+  late MockCoreGroupRulesApi groupRulesApi;
 
   CohortRulesCubit buildCubit({
     CoreCohort cohort = classCohort,
     FeatureFlagsRepository? featureFlags,
   }) => CohortRulesCubit(
     cohort: cohort,
-    supervisionApi: supervisionApi,
+    groupRulesApi: groupRulesApi,
     featureFlags: featureFlags ?? groupRulesOn,
   );
 
   void answerEnd(Future<GroupRule> Function() answer) => when(
-    () => supervisionApi.endCohortRule(
+    () => groupRulesApi.endCohortRule(
       cohortId: any(named: 'cohortId'),
       ruleId: any(named: 'ruleId'),
       opId: any(named: 'opId'),
@@ -96,14 +96,14 @@ void main() {
   ).thenAnswer((_) => answer());
 
   setUp(() {
-    supervisionApi = MockCoreSupervisionApi();
+    groupRulesApi = MockCoreGroupRulesApi();
     when(
-      () => supervisionApi.getCohortRules(classCohort.id),
+      () => groupRulesApi.getCohortRules(classCohort.id),
     ).thenAnswer(
       (_) async => const CohortRules(rules: [activeRule, upcomingRule]),
     );
     when(
-      () => supervisionApi.getCohortRules(classCohort.id, includeEnded: true),
+      () => groupRulesApi.getCohortRules(classCohort.id, includeEnded: true),
     ).thenAnswer(
       (_) async =>
           const CohortRules(rules: [activeRule, upcomingRule, endedRule]),
@@ -140,7 +140,7 @@ void main() {
       'setter may add a rule',
       build: () {
         when(
-          () => supervisionApi.getCohortRules(servantsCohort.id),
+          () => groupRulesApi.getCohortRules(servantsCohort.id),
         ).thenAnswer((_) async => const CohortRules(rules: []));
 
         return buildCubit(cohort: servantsCohort);
@@ -163,7 +163,7 @@ void main() {
       verify: (cubit) {
         expect(cubit.state, const CohortRulesFeatureDisabled());
         verifyNever(
-          () => supervisionApi.getCohortRules(
+          () => groupRulesApi.getCohortRules(
             any(),
             includeEnded: any(named: 'includeEnded'),
           ),
@@ -175,7 +175,7 @@ void main() {
       'a Core that answers feature_disabled says the feature is not there yet',
       build: () {
         when(
-          () => supervisionApi.getCohortRules(classCohort.id),
+          () => groupRulesApi.getCohortRules(classCohort.id),
         ).thenThrow(const CoreFeatureDisabledException(message: ''));
 
         return buildCubit();
@@ -189,7 +189,7 @@ void main() {
       'rules that cannot be read say why',
       build: () {
         when(
-          () => supervisionApi.getCohortRules(classCohort.id),
+          () => groupRulesApi.getCohortRules(classCohort.id),
         ).thenThrow(offline);
 
         return buildCubit();
@@ -214,7 +214,7 @@ void main() {
       'ended rules that cannot be read leave the list as it was and say why',
       build: () {
         when(
-          () => supervisionApi.getCohortRules(
+          () => groupRulesApi.getCohortRules(
             classCohort.id,
             includeEnded: true,
           ),
@@ -310,7 +310,7 @@ void main() {
       },
       verify: (_) {
         final opIds = verify(
-          () => supervisionApi.endCohortRule(
+          () => groupRulesApi.endCohortRule(
             cohortId: classCohort.id,
             ruleId: activeRule.id,
             opId: captureAny(named: 'opId'),
@@ -335,7 +335,7 @@ void main() {
       },
       verify: (_) {
         final opIds = verify(
-          () => supervisionApi.endCohortRule(
+          () => groupRulesApi.endCohortRule(
             cohortId: classCohort.id,
             ruleId: activeRule.id,
             opId: captureAny(named: 'opId'),

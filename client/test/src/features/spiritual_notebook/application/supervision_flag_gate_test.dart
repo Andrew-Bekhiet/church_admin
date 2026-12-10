@@ -58,6 +58,7 @@ void main() {
 
   late FakeCoreServer server;
   late CoreSupervisionApi supervisionApi;
+  late CoreGroupRulesApi groupRulesApi;
   late MockPersonDirectoryResolver personResolver;
   late FakeFeatureFlagsRepo followUpOff;
   late FakeFeatureFlagsRepo followUpOn;
@@ -72,6 +73,7 @@ void main() {
         config: CoreApiConfig(baseUri: Uri.parse('https://core.example.test')),
       ),
     );
+    groupRulesApi = CoreGroupRulesApi(http: server.httpClient);
     personResolver = MockPersonDirectoryResolver();
     when(
       () => personResolver.resolveAll(any()),
@@ -165,6 +167,7 @@ void main() {
         personRef: personRef,
         cohort: classCohort,
         supervisionApi: supervisionApi,
+        groupRulesApi: groupRulesApi,
         role: ruleSetter,
         featureFlags: followUpOff,
       ),
@@ -181,6 +184,7 @@ void main() {
         personRef: personRef,
         cohort: classCohort,
         supervisionApi: supervisionApi,
+        groupRulesApi: groupRulesApi,
         role: ruleSetter,
         featureFlags: followUpOff,
       ),
@@ -201,6 +205,7 @@ void main() {
         personRef: personRef,
         cohort: classCohort,
         supervisionApi: supervisionApi,
+        groupRulesApi: groupRulesApi,
         role: ruleSetter,
         featureFlags: followUpOff,
       ),
@@ -284,6 +289,7 @@ void main() {
         personRef: personRef,
         cohort: classCohort,
         supervisionApi: supervisionApi,
+        groupRulesApi: groupRulesApi,
         role: ruleSetter,
         featureFlags: followUpOn,
       ),

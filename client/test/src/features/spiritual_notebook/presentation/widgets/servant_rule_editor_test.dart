@@ -45,7 +45,7 @@ void main() {
       expect(savedFrom, const CairoDay(year: 2026, month: 12, day: 1));
     });
 
-    testWidgets('«غداً» saves from the next Cairo day', (tester) async {
+    testWidgets('«بكرة» saves from the next Cairo day', (tester) async {
       CairoDay? savedFrom;
       const rule = RuleView(
         source: RuleSource.program,

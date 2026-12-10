@@ -51,6 +51,12 @@ class FakeCoreServer implements HttpClientAdapter {
   final List<RequestOptions> requests = [];
   final Map<String, List<FutureOr<FakeCoreReply>>> _repliesByPath = {};
 
+  /// A client that reaches this server as the app's reaches the Core.
+  CoreHttpClient get httpClient => CoreHttpClient(
+    dio: Dio()..httpClientAdapter = this,
+    config: CoreApiConfig(baseUri: baseUri),
+  );
+
   List<RequestOptions> requestsTo(String path) =>
       requests.where((request) => request.uri.path == path).toList();
 

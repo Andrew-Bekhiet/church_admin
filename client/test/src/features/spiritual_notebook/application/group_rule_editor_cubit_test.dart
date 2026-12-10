@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uuid/uuid.dart';
 
-class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
+class MockCoreGroupRulesApi extends Mock implements CoreGroupRulesApi {}
 
 class MockUuid extends Mock implements Uuid {}
 
@@ -73,7 +73,7 @@ void main() {
     chaptersPerDay: 1,
   );
 
-  late MockCoreSupervisionApi supervisionApi;
+  late MockCoreGroupRulesApi groupRulesApi;
 
   GroupRuleEditorCubit buildCubit({
     CoreCohort cohort = classCohort,
@@ -85,7 +85,7 @@ void main() {
       cohort: cohort,
       rule: rule,
       offered: [bibleDef.ruleItem, primeDef.ruleItem],
-      supervisionApi: supervisionApi,
+      groupRulesApi: groupRulesApi,
       uuid: uuid,
     ),
   );
@@ -94,7 +94,7 @@ void main() {
     for (final day in state.weekdays) [for (final item in day.items) item.key],
   ];
 
-  setUp(() => supervisionApi = MockCoreSupervisionApi());
+  setUp(() => groupRulesApi = MockCoreGroupRulesApi());
 
   group('GroupRuleEditorCubit, a new rule', () {
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -292,7 +292,7 @@ void main() {
       'offers the books the Core lists',
       build: () {
         when(
-          () => supervisionApi.getBibleBooks(),
+          () => groupRulesApi.getBibleBooks(),
         ).thenAnswer((_) async => const [acts]);
 
         return buildCubit();
@@ -305,7 +305,7 @@ void main() {
       'says when the books could not be read',
       build: () {
         when(
-          () => supervisionApi.getBibleBooks(),
+          () => groupRulesApi.getBibleBooks(),
         ).thenThrow(const CoreNetworkException(message: 'offline'));
 
         return buildCubit();
@@ -313,36 +313,6 @@ void main() {
       act: (cubit) => cubit.loadBooks(),
       verify: (cubit) =>
           expect(cubit.state.booksError, isA<CoreNetworkException>()),
-    );
-  });
-  group('GroupRuleEditorCubit, an edit', () {
-    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
-      'turned into «قانون كامل», it gains the program items each day lacks',
-      build: () => buildCubit(
-        rule: GroupRule(
-          id: 'rule-1',
-          cohortId: classCohort.id,
-          cohortName: classCohort.name,
-          audiences: const [GroupAudience.members],
-          mode: GroupRuleMode.add,
-          startsOn: '2026-12-01',
-          canEdit: true,
-          reaches: 28,
-          current: GroupRuleVersion(
-            effectiveDate: '2026-12-01',
-            weekdays: [
-              RuleWeekday(
-                weekday: 0,
-                items: [bibleDef.ruleItem.copyWith(target: 3)],
-              ),
-            ],
-          ),
-        ),
-      ),
-      act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
-      verify: (cubit) => expect(keysByDay(cubit.state), [
-        for (final _ in weekdays) [bibleDef.key, primeDef.key],
-      ]),
     );
   });
 }

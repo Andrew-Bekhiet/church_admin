@@ -1,6 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -138,12 +137,10 @@ void main() {
     );
     initGlobalProviderContainer([
       coreSupervisionApiProvider.overrideWithValue(
-        CoreSupervisionApi(
-          http: CoreHttpClient(
-            dio: Dio()..httpClientAdapter = server,
-            config: CoreApiConfig(baseUri: FakeCoreServer.baseUri),
-          ),
-        ),
+        CoreSupervisionApi(http: server.httpClient),
+      ),
+      coreGroupRulesApiProvider.overrideWithValue(
+        CoreGroupRulesApi(http: server.httpClient),
       ),
       authBlocProvider.overrideWithValue(authBloc),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
