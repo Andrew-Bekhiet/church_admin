@@ -38,6 +38,15 @@ class DayItem with _$DayItem {
   @JsonKey(readValue: CoreJson.objectOrNull)
   final ItemSource? source;
 
+  /// The target his own or the default rule gives it, when a class's or
+  /// service's `add` rule raised it to [target]; none when not raised.
+  final int? ownTarget;
+
+  /// The class's or service's rule that raised [target]; none when not
+  /// raised.
+  @JsonKey(readValue: CoreJson.objectOrNull)
+  final ItemSource? raisedBy;
+
   bool get isCheck => type == CoreItemType.check;
 
   bool get isCompleted => value >= target && target > 0;
@@ -67,7 +76,15 @@ class DayItem with _$DayItem {
     this.title,
     this.reading,
     this.source,
+    this.ownTarget,
+    this.raisedBy,
   });
 
   factory DayItem.fromJson(Json json) => _$DayItemFromJson(json);
+
+  /// What a class's or service's rule did to its target («زوّده قانون فصل
+  /// رابعة لـ ٩»); none when no rule raised it. [known] are the cohorts the
+  /// app holds.
+  String? raisedInWords({Iterable<CoreCohort> known = const []}) =>
+      raisedBy?.raisedToInWords(target, known: known);
 }

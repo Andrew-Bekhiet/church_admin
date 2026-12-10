@@ -13,6 +13,11 @@ class GroupRuleEditorScreen extends StatefulWidget {
   /// The rule to edit; none for a new rule.
   final GroupRule? rule;
 
+  /// The program items a rule on the cohort may hold, as the Core lists
+  /// them with its rules; none from an older Core, and then the servant's
+  /// own program gives them.
+  final List<RuleItem>? offered;
+
   /// Called with the rule the Core saved; the route closes the editor with
   /// it.
   final ValueChanged<GroupRule> onSaved;
@@ -21,6 +26,7 @@ class GroupRuleEditorScreen extends StatefulWidget {
     required this.cohort,
     required this.onSaved,
     this.rule,
+    this.offered,
     super.key,
   });
 
@@ -37,6 +43,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   late final GroupRuleEditorCubit _cubit = GroupRuleEditorCubit(
     cohort: widget.cohort,
     rule: widget.rule,
+    offered: widget.offered,
   );
   late int _selectedWeekday = _cubit.state.today.weekday;
 

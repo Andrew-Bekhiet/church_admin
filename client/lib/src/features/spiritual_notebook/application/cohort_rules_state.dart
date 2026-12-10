@@ -35,6 +35,10 @@ class CohortRulesLoaded extends CohortRulesState {
   /// The running and coming rules, and the ended ones once [hasEnded].
   final List<GroupRule> rules;
 
+  /// The program items a rule on the cohort may hold, which the editor
+  /// offers; none from an older Core that does not send them.
+  final List<RuleItem>? offered;
+
   /// The Cairo day the rules were read on, which sorts them.
   final CairoDay today;
 
@@ -51,6 +55,7 @@ class CohortRulesLoaded extends CohortRulesState {
   @override
   List<Object?> get props => [
     rules,
+    offered,
     today,
     canSetRule,
     hasEnded,
@@ -65,11 +70,13 @@ class CohortRulesLoaded extends CohortRulesState {
     this.hasEnded = false,
     this.isLoadingEnded = false,
     this.isEnding = false,
+    this.offered,
   });
 
   CohortRulesLoaded.from(CohortRulesLoaded loaded)
     : this(
         rules: loaded.rules,
+        offered: loaded.offered,
         today: loaded.today,
         canSetRule: loaded.canSetRule,
         hasEnded: loaded.hasEnded,
@@ -82,11 +89,13 @@ class CohortRulesLoaded extends CohortRulesState {
 
   CohortRulesLoaded copyWith({
     List<GroupRule>? rules,
+    List<RuleItem>? offered,
     bool? hasEnded,
     bool? isLoadingEnded,
     bool? isEnding,
   }) => CohortRulesLoaded(
     rules: rules ?? this.rules,
+    offered: offered ?? this.offered,
     today: today,
     canSetRule: canSetRule,
     hasEnded: hasEnded ?? this.hasEnded,

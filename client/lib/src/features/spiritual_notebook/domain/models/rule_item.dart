@@ -46,6 +46,16 @@ class RuleItem with _$RuleItem {
   @JsonKey(readValue: CoreJson.objectOrNull, includeToJson: false)
   final ItemSource? source;
 
+  /// The target his own or the default rule gives it, when a class's or
+  /// service's `add` rule raised it to [target]; none when not raised.
+  @JsonKey(includeToJson: false)
+  final int? ownTarget;
+
+  /// The class's or service's rule that raised [target]; none when not
+  /// raised.
+  @JsonKey(readValue: CoreJson.objectOrNull, includeToJson: false)
+  final ItemSource? raisedBy;
+
   /// Done or not done; any other type counts up to [target].
   bool get isCheck => type == CoreItemType.check;
 
@@ -88,6 +98,14 @@ class RuleItem with _$RuleItem {
     locale: _locale,
   );
 
+  /// The item as his own or the default rule holds it: at its own target,
+  /// so a change to his rule never writes a class's raise into it.
+  RuleItem get own => copyWith(
+    target: ownTarget ?? target,
+    ownTarget: null,
+    raisedBy: null,
+  );
+
   const RuleItem({
     required this.key,
     required this.type,
@@ -96,6 +114,8 @@ class RuleItem with _$RuleItem {
     this.title,
     this.reading,
     this.source,
+    this.ownTarget,
+    this.raisedBy,
   });
 
   factory RuleItem.fromJson(Json json) => _$RuleItemFromJson(json);
@@ -111,6 +131,12 @@ class RuleItem with _$RuleItem {
         ),
         _ => null,
       };
+
+  /// What a class's or service's rule did to its target («زوّده قانون فصل
+  /// رابعة لـ ٩»); none when no rule raised it. [known] are the cohorts the
+  /// app holds.
+  String? raisedInWords({Iterable<CoreCohort> known = const []}) =>
+      raisedBy?.raisedToInWords(target, known: known);
 
   /// The entry of a weekday the Core takes: a free item carries its title
   /// and type, a reading its range, as the Core keeps them only in the rule.

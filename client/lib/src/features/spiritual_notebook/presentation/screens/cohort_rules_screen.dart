@@ -9,18 +9,19 @@ import 'package:material_ui/material_ui.dart';
 /// service above it. A card's «إنهاء» asks for the last day.
 ///
 /// The rule editor is reached through [onCreate] and [onEdit], which the
-/// route wires; the list is read again when the editor returns. Without
-/// them there is no «قانون جديد» and no «تعديل».
+/// route wires, with the program items a rule on the cohort may hold (none
+/// from an older Core); the list is read again when the editor returns.
+/// Without them there is no «قانون جديد» and no «تعديل».
 class CohortRulesScreen extends StatefulWidget {
   static const String featureOffMessage = 'الميزة دي لسه مش متاحة';
 
   final CoreCohort cohort;
 
   /// Opens the editor on a new rule; completes when it closes.
-  final Future<void> Function()? onCreate;
+  final Future<void> Function(List<RuleItem>? offered)? onCreate;
 
   /// Opens the editor on a rule; completes when it closes.
-  final Future<void> Function(GroupRule rule)? onEdit;
+  final Future<void> Function(GroupRule rule, List<RuleItem>? offered)? onEdit;
 
   const CohortRulesScreen({
     required this.cohort,
@@ -56,10 +57,12 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
         builder: (context, state) => Scaffold(
           appBar: AppBar(title: Text('قانون ${widget.cohort.name}')),
           floatingActionButton: switch (state) {
-            CohortRulesLoaded(canSetRule: true) when onCreate != null =>
+            CohortRulesLoaded(canSetRule: true, :final offered)
+                when onCreate != null =>
               FloatingActionButton.extended(
                 key: CohortRulesScreenKeys.newRule,
-                onPressed: () => unawaited(_openEditor(onCreate)),
+                onPressed: () =>
+                    unawaited(_openEditor(() => onCreate(offered))),
                 icon: const Icon(Symbols.add),
                 label: const Text('قانون جديد'),
               ),
@@ -89,7 +92,9 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
               state: loaded,
               onEdit: onEdit == null
                   ? null
-                  : (rule) => unawaited(_openEditor(() => onEdit(rule))),
+                  : (rule) => unawaited(
+                      _openEditor(() => onEdit(rule, loaded.offered)),
+                    ),
               onEnd: (rule) => unawaited(_endRule(context, rule, loaded.today)),
             ),
           },

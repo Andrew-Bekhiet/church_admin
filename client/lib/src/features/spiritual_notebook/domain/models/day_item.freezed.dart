@@ -39,7 +39,11 @@ mixin _$DayItem {
             (identical(other.reading, _this.reading) ||
                 other.reading == _this.reading) &&
             (identical(other.source, _this.source) ||
-                other.source == _this.source));
+                other.source == _this.source) &&
+            (identical(other.ownTarget, _this.ownTarget) ||
+                other.ownTarget == _this.ownTarget) &&
+            (identical(other.raisedBy, _this.raisedBy) ||
+                other.raisedBy == _this.raisedBy));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -56,13 +60,15 @@ mixin _$DayItem {
       _this.title,
       _this.reading,
       _this.source,
+      _this.ownTarget,
+      _this.raisedBy,
     );
   }
 
   @override
   String toString() {
     final _this = this as DayItem;
-    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, source: ${_this.source})';
+    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
   }
 }
 
@@ -80,6 +86,8 @@ abstract mixin class $DayItemCopyWith<$Res> {
     String? title,
     ReadingSpec? reading,
     ItemSource? source,
+    int? ownTarget,
+    ItemSource? raisedBy,
   });
 }
 
@@ -103,6 +111,8 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
     Object? title = freezed,
     Object? reading = freezed,
     Object? source = freezed,
+    Object? ownTarget = freezed,
+    Object? raisedBy = freezed,
   }) {
     return _then(
       DayItem(
@@ -137,6 +147,14 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
         source: freezed == source
             ? _self.source
             : source // ignore: cast_nullable_to_non_nullable
+                  as ItemSource?,
+        ownTarget: freezed == ownTarget
+            ? _self.ownTarget
+            : ownTarget // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        raisedBy: freezed == raisedBy
+            ? _self.raisedBy
+            : raisedBy // ignore: cast_nullable_to_non_nullable
                   as ItemSource?,
       ),
     );

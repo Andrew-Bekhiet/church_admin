@@ -88,7 +88,7 @@ void main() {
     () => GroupRuleEditorCubit(
       cohort: classCohort,
       rule: rule,
-      programItems: const [],
+      offered: const [],
       supervisionApi: supervisionApi,
     ),
   );

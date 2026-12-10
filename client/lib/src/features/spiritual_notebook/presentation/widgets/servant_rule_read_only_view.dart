@@ -41,6 +41,7 @@ class ServantRuleReadOnlyView extends StatelessWidget {
                   ServantRuleItemRow.listTile(
                     item: item,
                     source: item.cohortSourceInWords(known: knownCohorts),
+                    raised: item.raisedInWords(known: knownCohorts),
                   ),
                 ],
               ],

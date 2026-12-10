@@ -153,7 +153,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                     ? () => unawaited(_openRule(context, loaded.summary))
                     : null,
                 onDaySelected: (day) =>
-                    unawaited(_openDayDetails(context, day)),
+                    unawaited(_openDayDetails(context, day, knownCohorts)),
                 onCall: (phone) =>
                     unawaited(LauncherService.I.launchCall(phone)),
               ),
@@ -238,7 +238,13 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     );
   }
 
-  Future<void> _openDayDetails(BuildContext context, String day) async {
+  /// His marks on [day]; [knownCohorts] say whether a rule that raised a
+  /// target is a class's or a service's.
+  Future<void> _openDayDetails(
+    BuildContext context,
+    String day,
+    List<CoreCohort> knownCohorts,
+  ) async {
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     try {
@@ -274,8 +280,24 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
             const SizedBox(height: 12),
             for (final item in dayView.items)
               ListTile(
-                leading: Icon(NotebookItemCatalog.iconFor(item.key)),
-                title: Text(item.name),
+                leading: Icon(
+                  item.reading == null
+                      ? NotebookItemCatalog.iconFor(item.key)
+                      : Symbols.menu_book,
+                ),
+                title: Text(
+                  item.name,
+                  key: ServantMemberScreenKeys.dayItemNameFor(item.key),
+                ),
+                subtitle: switch (item.raisedInWords(known: knownCohorts)) {
+                  final raised? => Text(
+                    raised,
+                    key: ServantMemberScreenKeys.dayItemRaisedFor(item.key),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  null => null,
+                },
                 trailing: Text(
                   '${item.value.inArabicDigits} / ${item.target.inArabicDigits}',
                 ),
@@ -317,4 +339,8 @@ abstract final class ServantMemberScreenKeys extends WidgetKeys {
   static const Key dayMarksTitle = ValueKey(
     (ServantMemberScreenKeys, #dayMarksTitle),
   );
+  static Key dayItemNameFor(String itemKey) =>
+      ValueKey((ServantMemberScreenKeys, #dayItemNameFor, itemKey));
+  static Key dayItemRaisedFor(String itemKey) =>
+      ValueKey((ServantMemberScreenKeys, #dayItemRaisedFor, itemKey));
 }

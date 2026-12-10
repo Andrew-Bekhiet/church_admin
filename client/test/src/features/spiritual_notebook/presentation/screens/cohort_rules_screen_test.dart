@@ -94,8 +94,8 @@ void main() {
   Future<void> pumpRules(
     WidgetTester tester, {
     CoreCohort cohort = classCohort,
-    Future<void> Function()? onCreate,
-    Future<void> Function(GroupRule rule)? onEdit,
+    Future<void> Function(List<RuleItem>? offered)? onCreate,
+    Future<void> Function(GroupRule rule, List<RuleItem>? offered)? onEdit,
   }) async {
     initGlobalProviderContainer([
       coreSupervisionApiProvider.overrideWithValue(
@@ -248,9 +248,27 @@ void main() {
   testWidgets('«قانون جديد» shows for a servant who may set the rule', (
     tester,
   ) async {
-    await pumpRules(tester, onCreate: () async {});
+    await pumpRules(tester, onCreate: (_) async {});
 
     expect(find.byKey(CohortRulesScreenKeys.newRule), findsOneWidget);
+  });
+
+  testWidgets('«قانون جديد» opens the editor with the items the cohort '
+      'offers', (tester) async {
+    const bible = {'key': 'bible', 'type': 'count', 'target': 2, 'core': true};
+    server.reply(rulesPath, [
+      FakeCoreReply(200, {
+        'items': [activeRule],
+        'offered': [bible],
+      }),
+    ]);
+    List<RuleItem>? opened;
+    await pumpRules(tester, onCreate: (offered) async => opened = offered);
+
+    await tester.tap(find.byKey(CohortRulesScreenKeys.newRule));
+    await tester.pumpAndSettle();
+
+    expect(opened, [RuleItem.fromJson(bible)]);
   });
 
   testWidgets('«قانون جديد» is hidden from a servant who may not set it', (
@@ -263,14 +281,14 @@ void main() {
       kind: CoreCohortKind.classCohort,
       deleted: false,
     );
-    await pumpRules(tester, cohort: readOnlyCohort, onCreate: () async {});
+    await pumpRules(tester, cohort: readOnlyCohort, onCreate: (_) async {});
 
     expect(find.byKey(CohortRulesScreenKeys.newRule), findsNothing);
   });
 
   testWidgets("«تعديل» opens the editor on the card's rule", (tester) async {
     GroupRule? edited;
-    await pumpRules(tester, onEdit: (rule) async => edited = rule);
+    await pumpRules(tester, onEdit: (rule, _) async => edited = rule);
 
     await tester.tap(find.byKey(GroupRuleCardKeys.menuFor(activeId)));
     await tester.pumpAndSettle();

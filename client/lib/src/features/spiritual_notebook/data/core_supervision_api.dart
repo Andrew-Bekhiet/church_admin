@@ -75,8 +75,8 @@ class CoreSupervisionApi {
   }
 
   /// The rules of the cohort and of the service above it, the ended ones
-  /// only when [includeEnded].
-  Future<List<GroupRule>> getCohortRules(
+  /// only when [includeEnded], with the program items a rule on it may hold.
+  Future<CohortRules> getCohortRules(
     String cohortId, {
     bool includeEnded = false,
   }) async {
@@ -86,7 +86,7 @@ class CoreSupervisionApi {
       queryParameters: {'include_ended': includeEnded},
     );
 
-    return response.data.itemsOf(GroupRule.fromJson);
+    return CohortRules.fromJson(response.data);
   }
 
   Future<GroupRule> createCohortRule({

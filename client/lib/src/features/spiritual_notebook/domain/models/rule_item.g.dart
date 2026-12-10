@@ -35,6 +35,14 @@ RuleItem _$RuleItemFromJson(Map json) => RuleItem(
             CoreJson.objectOrNull(json, 'source') as Map,
           ),
         ),
+  ownTarget: (json['own_target'] as num?)?.toInt(),
+  raisedBy: CoreJson.objectOrNull(json, 'raised_by') == null
+      ? null
+      : ItemSource.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'raised_by') as Map,
+          ),
+        ),
 );
 
 Map<String, dynamic> _$RuleItemToJson(RuleItem instance) => <String, dynamic>{
