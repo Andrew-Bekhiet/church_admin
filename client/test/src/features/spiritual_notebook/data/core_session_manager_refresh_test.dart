@@ -77,5 +77,21 @@ void main() {
         expect(server.requestsTo(exchangePath), isEmpty);
       },
     );
+
+    test(
+      'a session the Core grants without saying how long it lasts ends '
+      'fifteen minutes later',
+      () async {
+        final untimedBody = {...exchangedBody}..remove('expires_in');
+        server.reply(exchangePath, [FakeCoreReply(200, untimedBody)]);
+
+        final session = await withClock(
+          Clock.fixed(fixedNow),
+          manager.exchange,
+        );
+
+        expect(session.expiresAt, fixedNow.add(const Duration(minutes: 15)));
+      },
+    );
   });
 }

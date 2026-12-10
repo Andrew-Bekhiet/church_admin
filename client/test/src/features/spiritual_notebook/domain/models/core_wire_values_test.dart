@@ -14,5 +14,29 @@ void main() {
       expect(profile.role, CoreProfileRole.self);
       expect(profile.features, {CoreFeature.notebook});
     });
+
+    test("a profile with a role this version does not know is one's own", () {
+      final profile = CoreProfile.fromJson(const {'role': 'mentor'});
+
+      expect(profile.role, CoreProfileRole.self);
+    });
+
+    test('a cohort of a kind this version does not know reads as a class', () {
+      final cohort = CoreCohort.fromJson(const {'kind': 'family'});
+
+      expect(cohort.kind, CoreCohortKind.classCohort);
+    });
+
+    test('a program item without a type is a check', () {
+      final item = ProgramItemDef.fromJson(const {'key': 'bible'});
+
+      expect(item.type, CoreItemType.check);
+    });
+
+    test('a program item of a type this version does not know counts', () {
+      final item = ProgramItemDef.fromJson(const {'type': 'minutes'});
+
+      expect(item.type, CoreItemType.count);
+    });
   });
 }
