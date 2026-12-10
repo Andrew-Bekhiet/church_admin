@@ -88,7 +88,7 @@ class AddBookFormController extends AdvancedFormController {
 
   /// [value] as a count, typed in Latin digits or, on a phone set to
   /// Arabic, in Arabic-Indic or Persian ones.
-  int? _pageCountOf(String value) => int.tryParse(value.trim().withLatinDigits);
+  int? _pageCountOf(String value) => value.asTypedWholeNumber;
 
   String? _textOrNull(AdvancedTextFieldController<AddBookError> field) {
     final trimmed = field.fieldValue.trim();
