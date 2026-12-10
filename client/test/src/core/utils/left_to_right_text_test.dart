@@ -1,9 +1,12 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('ar_EG'));
+
   const birthDate = '2008-03-16';
   const phone = '+20 100 123 4567';
 

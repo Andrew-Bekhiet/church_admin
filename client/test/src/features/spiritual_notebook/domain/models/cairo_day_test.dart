@@ -1,8 +1,11 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('ar_EG'));
+
   group('$CairoDay', () {
     test('is already the next day in Cairo late in the UTC evening', () {
       final day = CairoDay.of(DateTime.utc(2026, 12, 6, 22, 30));

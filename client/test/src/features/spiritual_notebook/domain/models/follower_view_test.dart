@@ -1,7 +1,10 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('ar_EG'));
+
   group('FollowerView', () {
     test('says the Cairo day he last looked, as people write it, left to '
         'right', () {
