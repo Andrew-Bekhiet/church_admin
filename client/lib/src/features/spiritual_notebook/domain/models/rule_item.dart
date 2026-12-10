@@ -5,23 +5,25 @@ part 'rule_item.freezed.dart';
 part 'rule_item.g.dart';
 
 @Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake)
 class RuleItem with _$RuleItem {
   @JsonKey(defaultValue: '')
   final String key;
 
   /// An absent type is a check; a type this version does not know counts,
-  /// as the Core may add types.
+  /// as the Core may add types. A written rule leaves it to the program.
   @JsonKey(
     defaultValue: CoreItemType.check,
     unknownEnumValue: CoreItemType.count,
+    includeToJson: false,
   )
   final CoreItemType type;
 
   @JsonKey(defaultValue: 1)
   final int target;
 
-  @JsonKey(defaultValue: false)
+  /// A written rule leaves it to the program.
+  @JsonKey(defaultValue: false, includeToJson: false)
   final bool core;
 
   /// Done or not done; any other type counts up to [target].
@@ -36,8 +38,6 @@ class RuleItem with _$RuleItem {
 
   factory RuleItem.fromJson(Json json) => _$RuleItemFromJson(json);
 
-  Map<String, dynamic> toWriteJson() => {
-    'key': key,
-    'target': target,
-  };
+  /// The item as the Core takes it in a written rule: its key and target.
+  Json toWriteJson() => _$RuleItemToJson(this);
 }

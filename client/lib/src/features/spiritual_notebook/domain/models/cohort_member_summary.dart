@@ -1,31 +1,78 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class CohortMemberSummary extends Equatable {
+part 'cohort_member_summary.freezed.dart';
+part 'cohort_member_summary.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class CohortMemberSummary with _$CohortMemberSummary {
   /// How many days `days_7d` holds: the last seven, today last.
   static const int lastDaysCount = 7;
 
+  /// Each of the [lastDaysCount] days at [key], complete or not; null for
+  /// any other number of days, so they are left out rather than misread.
+  static Object? _lastDays(Map<dynamic, dynamic> json, String key) =>
+      switch (CoreJson.list(json, key)) {
+        final days? when days.length == lastDaysCount => [
+          for (final day in days) day == true,
+        ],
+        _ => null,
+      };
+
+  /// The name at [key], trimmed; null when it is blank.
+  static Object? _trimmedName(Map<dynamic, dynamic> json, String key) =>
+      switch (json[key]) {
+        final String name when name.trim().isNotEmpty => name.trim(),
+        _ => null,
+      };
+
+  @JsonKey(defaultValue: '')
   final String personRef;
+
+  @JsonKey(defaultValue: false)
   final bool linked;
+
+  @JsonKey(defaultValue: false)
   final bool markedToday;
+
+  @JsonKey(name: 'complete_days_7d', defaultValue: 0)
   final int completeDaysLast7;
+
+  @JsonKey(defaultValue: 0)
   final int streak;
+
+  @JsonKey(defaultValue: 1)
   final int level;
+
+  @JsonKey(defaultValue: 1)
   final int part;
+
+  @JsonKey(defaultValue: false)
   final bool needsEncouragement;
+
+  /// A state this version does not know reads as no tree.
+  @JsonKey(
+    defaultValue: TreeThirstState.none,
+    unknownEnumValue: TreeThirstState.none,
+  )
   final TreeThirstState treeThirstState;
+
   final String? lastCommunion;
 
   /// Whether each of the last seven Cairo days was complete, oldest first;
   /// empty from a Core older than `days_7d`.
+  @JsonKey(name: 'days_7d', readValue: _lastDays, defaultValue: <bool>[])
   final List<bool> lastDays;
 
   /// Null from a Core older than `tree`.
+  @JsonKey(fromJson: CohortMemberTree.tryFromJson)
   final CohortMemberTree? tree;
 
   /// The name a `core:` member wrote when he joined from a class link; null
   /// for everyone Church Admin knows.
+  @JsonKey(readValue: _trimmedName)
   final String? displayName;
 
   bool get isCoreOnlyPerson =>
@@ -37,23 +84,6 @@ class CohortMemberSummary extends Equatable {
   /// Whether today is complete; from a Core older than `days_7d`, whether he
   /// marked anything today.
   bool get completedToday => lastDays.lastOrNull ?? markedToday;
-
-  @override
-  List<Object?> get props => [
-    personRef,
-    linked,
-    markedToday,
-    completeDaysLast7,
-    streak,
-    level,
-    part,
-    needsEncouragement,
-    treeThirstState,
-    lastCommunion,
-    lastDays,
-    tree,
-    displayName,
-  ];
 
   const CohortMemberSummary({
     required this.personRef,
@@ -71,30 +101,6 @@ class CohortMemberSummary extends Equatable {
     this.displayName,
   });
 
-  factory CohortMemberSummary.fromJson(Map<String, dynamic> json) =>
-      CohortMemberSummary(
-        personRef: json['person_ref']?.toString() ?? '',
-        linked: json['linked'] == true,
-        markedToday: json['marked_today'] == true,
-        completeDaysLast7: (json['complete_days_7d'] as num?)?.toInt() ?? 0,
-        streak: (json['streak'] as num?)?.toInt() ?? 0,
-        level: (json['level'] as num?)?.toInt() ?? 1,
-        part: (json['part'] as num?)?.toInt() ?? 1,
-        needsEncouragement: json['needs_encouragement'] == true,
-        treeThirstState: TreeThirstState.fromWire(
-          json['tree_thirst_state']?.toString(),
-        ),
-        lastCommunion: json['last_communion']?.toString(),
-        lastDays: switch (json['days_7d']) {
-          final List<dynamic> days when days.length == lastDaysCount => [
-            for (final day in days) day == true,
-          ],
-          _ => const [],
-        },
-        tree: CohortMemberTree.tryFromJson(json['tree']),
-        displayName: switch (json['display_name']) {
-          final String name when name.trim().isNotEmpty => name.trim(),
-          _ => null,
-        },
-      );
+  factory CohortMemberSummary.fromJson(Json json) =>
+      _$CohortMemberSummaryFromJson(json);
 }

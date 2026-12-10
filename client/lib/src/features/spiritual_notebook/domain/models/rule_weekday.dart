@@ -5,12 +5,21 @@ part 'rule_weekday.freezed.dart';
 part 'rule_weekday.g.dart';
 
 @Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake)
 class RuleWeekday with _$RuleWeekday {
+  /// [items] as the Core takes them in a written rule.
+  static List<Json> _itemsToWrite(List<RuleItem> items) => [
+    for (final item in items) item.toWriteJson(),
+  ];
+
   @JsonKey(defaultValue: 0)
   final int weekday;
 
-  @JsonKey(readValue: CoreJson.objects, defaultValue: <RuleItem>[])
+  @JsonKey(
+    readValue: CoreJson.objects,
+    defaultValue: <RuleItem>[],
+    toJson: _itemsToWrite,
+  )
   final List<RuleItem> items;
 
   const RuleWeekday({
@@ -20,8 +29,6 @@ class RuleWeekday with _$RuleWeekday {
 
   factory RuleWeekday.fromJson(Json json) => _$RuleWeekdayFromJson(json);
 
-  Map<String, dynamic> toWriteJson() => {
-    'weekday': weekday,
-    'items': [for (final item in items) item.toWriteJson()],
-  };
+  /// The weekday as the Core takes it in a written rule.
+  Json toWriteJson() => _$RuleWeekdayToJson(this);
 }

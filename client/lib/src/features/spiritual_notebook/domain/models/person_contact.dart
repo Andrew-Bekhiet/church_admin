@@ -1,13 +1,16 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class PersonContact extends Equatable {
+part 'person_contact.freezed.dart';
+part 'person_contact.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class PersonContact with _$PersonContact {
   final String? birthDate;
   final String? phone;
   final String? fatherPhone;
   final String? motherPhone;
-
-  @override
-  List<Object?> get props => [birthDate, phone, fatherPhone, motherPhone];
 
   const PersonContact({
     this.birthDate,
@@ -16,10 +19,5 @@ class PersonContact extends Equatable {
     this.motherPhone,
   });
 
-  factory PersonContact.fromJson(Map<String, dynamic> json) => PersonContact(
-    birthDate: json['birth_date']?.toString(),
-    phone: json['phone']?.toString(),
-    fatherPhone: json['father_phone']?.toString(),
-    motherPhone: json['mother_phone']?.toString(),
-  );
+  factory PersonContact.fromJson(Json json) => _$PersonContactFromJson(json);
 }

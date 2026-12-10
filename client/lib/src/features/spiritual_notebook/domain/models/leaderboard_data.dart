@@ -1,25 +1,36 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class LeaderboardData extends Equatable {
+part 'leaderboard_data.freezed.dart';
+part 'leaderboard_data.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class LeaderboardData with _$LeaderboardData {
+  /// The numbers at [key], skipping anything else in it.
+  static Object? _numbers(Map<dynamic, dynamic> json, String key) =>
+      CoreJson.list(json, key)?.whereType<num>().toList();
+
   final int? studyYear;
+
+  /// A period this version does not know is the year.
+  @JsonKey(
+    defaultValue: LeaderboardPeriod.year,
+    unknownEnumValue: LeaderboardPeriod.year,
+  )
   final LeaderboardPeriod period;
+
   final String? from;
   final String? to;
-  final List<int> studyYears;
-  final LeaderboardRules? rules;
-  final List<LeaderboardEntry> items;
 
-  @override
-  List<Object?> get props => [
-    studyYear,
-    period,
-    from,
-    to,
-    studyYears,
-    rules,
-    items,
-  ];
+  @JsonKey(readValue: _numbers, defaultValue: <int>[])
+  final List<int> studyYears;
+
+  @JsonKey(readValue: CoreJson.objectOrNull)
+  final LeaderboardRules? rules;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <LeaderboardEntry>[])
+  final List<LeaderboardEntry> items;
 
   const LeaderboardData({
     required this.period,
@@ -31,28 +42,6 @@ class LeaderboardData extends Equatable {
     this.rules,
   });
 
-  factory LeaderboardData.fromJson(Map<String, dynamic> json) {
-    final rawYears = json['study_years'];
-    final rawRules = json['rules'];
-    final rawItems = json['items'];
-
-    return LeaderboardData(
-      studyYear: (json['study_year'] as num?)?.toInt(),
-      period: LeaderboardPeriod.fromWire(json['period']?.toString()),
-      from: json['from']?.toString(),
-      to: json['to']?.toString(),
-      studyYears: rawYears is List
-          ? rawYears.whereType<num>().map((n) => n.toInt()).toList()
-          : const [],
-      rules: rawRules is Map<String, dynamic>
-          ? LeaderboardRules.fromJson(rawRules)
-          : null,
-      items: rawItems is List
-          ? rawItems
-                .whereType<Map<String, dynamic>>()
-                .map(LeaderboardEntry.fromJson)
-                .toList()
-          : const [],
-    );
-  }
+  factory LeaderboardData.fromJson(Json json) =>
+      _$LeaderboardDataFromJson(json);
 }

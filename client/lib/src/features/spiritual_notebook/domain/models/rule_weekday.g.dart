@@ -17,3 +17,9 @@ RuleWeekday _$RuleWeekdayFromJson(Map json) => RuleWeekday(
           .toList() ??
       [],
 );
+
+Map<String, dynamic> _$RuleWeekdayToJson(RuleWeekday instance) =>
+    <String, dynamic>{
+      'weekday': instance.weekday,
+      'items': RuleWeekday._itemsToWrite(instance.items),
+    };

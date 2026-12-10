@@ -1,20 +1,26 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class LevelUpdateResult extends Equatable {
+part 'level_update_result.freezed.dart';
+part 'level_update_result.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class LevelUpdateResult with _$LevelUpdateResult {
+  @JsonKey(defaultValue: 1)
   final int level;
-  final int part;
-  final String levelSince;
-  final int completeDays;
-  final int daysNeeded;
 
-  @override
-  List<Object?> get props => [
-    level,
-    part,
-    levelSince,
-    completeDays,
-    daysNeeded,
-  ];
+  @JsonKey(defaultValue: 1)
+  final int part;
+
+  @JsonKey(defaultValue: '')
+  final String levelSince;
+
+  @JsonKey(defaultValue: 0)
+  final int completeDays;
+
+  @JsonKey(defaultValue: 120)
+  final int daysNeeded;
 
   const LevelUpdateResult({
     required this.level,
@@ -24,12 +30,6 @@ class LevelUpdateResult extends Equatable {
     required this.daysNeeded,
   });
 
-  factory LevelUpdateResult.fromJson(Map<String, dynamic> json) =>
-      LevelUpdateResult(
-        level: (json['level'] as num?)?.toInt() ?? 1,
-        part: (json['part'] as num?)?.toInt() ?? 1,
-        levelSince: json['level_since']?.toString() ?? '',
-        completeDays: (json['complete_days'] as num?)?.toInt() ?? 0,
-        daysNeeded: (json['days_needed'] as num?)?.toInt() ?? 120,
-      );
+  factory LevelUpdateResult.fromJson(Json json) =>
+      _$LevelUpdateResultFromJson(json);
 }

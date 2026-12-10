@@ -1,16 +1,28 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class LeaderboardEntry extends Equatable {
+part 'leaderboard_entry.freezed.dart';
+part 'leaderboard_entry.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class LeaderboardEntry with _$LeaderboardEntry {
+  @JsonKey(defaultValue: 0)
   final int rank;
-  final String name;
-  final int points;
-  final bool me;
-  final LeaderboardParts parts;
-  final String? personRef;
 
-  @override
-  List<Object?> get props => [rank, name, points, me, parts, personRef];
+  @JsonKey(defaultValue: '')
+  final String name;
+
+  @JsonKey(defaultValue: 0)
+  final int points;
+
+  @JsonKey(defaultValue: false)
+  final bool me;
+
+  @JsonKey(readValue: CoreJson.object)
+  final LeaderboardParts parts;
+
+  final String? personRef;
 
   const LeaderboardEntry({
     required this.rank,
@@ -21,18 +33,6 @@ class LeaderboardEntry extends Equatable {
     this.personRef,
   });
 
-  factory LeaderboardEntry.fromJson(Map<String, dynamic> json) {
-    final rawParts = json['parts'];
-
-    return LeaderboardEntry(
-      rank: (json['rank'] as num?)?.toInt() ?? 0,
-      name: json['name']?.toString() ?? '',
-      points: (json['points'] as num?)?.toInt() ?? 0,
-      me: json['me'] == true,
-      parts: rawParts is Map<String, dynamic>
-          ? LeaderboardParts.fromJson(rawParts)
-          : LeaderboardParts.fromJson(const {}),
-      personRef: json['person_ref']?.toString(),
-    );
-  }
+  factory LeaderboardEntry.fromJson(Json json) =>
+      _$LeaderboardEntryFromJson(json);
 }

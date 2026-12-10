@@ -1,41 +1,42 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class PersonSummary extends Equatable {
+part 'person_summary.freezed.dart';
+part 'person_summary.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class PersonSummary with _$PersonSummary {
+  @JsonKey(defaultValue: '')
   final String personRef;
+
+  @JsonKey(defaultValue: false)
   final bool linked;
+
   final String? stage;
   final int? level;
   final int? part;
   final int? streak;
   final int? longestStreak;
+
+  @JsonKey(readValue: CoreJson.objectOrNull)
   final TreeSnapshot? tree;
+
+  @JsonKey(name: 'complete_days_7d')
   final int? completeDaysLast7;
+
+  @JsonKey(name: 'complete_days_30d')
   final int? recentMonthCompleteDays;
+
   final int? medals;
   final String? lastConfession;
   final String? lastCommunion;
-  final bool needsEncouragement;
-  final PersonContact? contact;
 
-  @override
-  List<Object?> get props => [
-    personRef,
-    linked,
-    stage,
-    level,
-    part,
-    streak,
-    longestStreak,
-    tree,
-    completeDaysLast7,
-    recentMonthCompleteDays,
-    medals,
-    lastConfession,
-    lastCommunion,
-    needsEncouragement,
-    contact,
-  ];
+  @JsonKey(defaultValue: false)
+  final bool needsEncouragement;
+
+  @JsonKey(readValue: CoreJson.objectOrNull)
+  final PersonContact? contact;
 
   const PersonSummary({
     required this.personRef,
@@ -55,30 +56,5 @@ class PersonSummary extends Equatable {
     this.contact,
   });
 
-  factory PersonSummary.fromJson(Map<String, dynamic> json) {
-    final rawTree = json['tree'];
-    final rawContact = json['contact'];
-
-    return PersonSummary(
-      personRef: json['person_ref']?.toString() ?? '',
-      linked: json['linked'] == true,
-      stage: json['stage']?.toString(),
-      level: (json['level'] as num?)?.toInt(),
-      part: (json['part'] as num?)?.toInt(),
-      streak: (json['streak'] as num?)?.toInt(),
-      longestStreak: (json['longest_streak'] as num?)?.toInt(),
-      tree: rawTree is Map<String, dynamic>
-          ? TreeSnapshot.fromJson(rawTree)
-          : null,
-      completeDaysLast7: (json['complete_days_7d'] as num?)?.toInt(),
-      recentMonthCompleteDays: (json['complete_days_30d'] as num?)?.toInt(),
-      medals: (json['medals'] as num?)?.toInt(),
-      lastConfession: json['last_confession']?.toString(),
-      lastCommunion: json['last_communion']?.toString(),
-      needsEncouragement: json['needs_encouragement'] == true,
-      contact: rawContact is Map<String, dynamic>
-          ? PersonContact.fromJson(rawContact)
-          : null,
-    );
-  }
+  factory PersonSummary.fromJson(Json json) => _$PersonSummaryFromJson(json);
 }
