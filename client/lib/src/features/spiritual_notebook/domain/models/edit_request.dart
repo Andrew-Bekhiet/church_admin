@@ -1,45 +1,51 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class EditRequest extends Equatable {
+part 'edit_request.freezed.dart';
+part 'edit_request.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class EditRequest with _$EditRequest {
   /// `applied_in` of a Church Admin person's request.
   static const String _appliedInChurchAdmin = 'church_admin';
 
-  static Map<EditRequestField, Object?> _fieldsOf(Object? raw) => {
-    if (raw is Map<String, dynamic>)
-      for (final MapEntry(:key, :value) in raw.entries)
-        if (EditRequestField.fromWire(key) case final field?) field: value,
+  /// The fields at [key] that this version knows.
+  static Object? _knownFields(Map<dynamic, dynamic> json, String key) => {
+    for (final MapEntry(:key, :value)
+        in (CoreJson.objectOrNull(json, key) ?? const {}).entries)
+      if (EditRequestField.values.any((field) => field.wireName == key))
+        key: value,
   };
 
+  @JsonKey(defaultValue: '')
   final String id;
+
+  @JsonKey(defaultValue: '')
   final String personRef;
+
+  @JsonKey(defaultValue: '')
   final String displayName;
+
+  @JsonKey(defaultValue: 'pending')
   final String state;
 
-  /// Only the fields asked for; a null value clears the field.
+  /// Only the fields asked for; a null value clears the field. A field this
+  /// version does not know is left out.
+  @JsonKey(readValue: _knownFields)
   final Map<EditRequestField, Object?> changes;
 
   /// What the Core held when asked. Numbers that came from Church Admin are
   /// always null here.
+  @JsonKey(readValue: _knownFields)
   final Map<EditRequestField, Object?> current;
+
   final String? note;
   final String? appliedIn;
   final String? reason;
-  final DateTime? createdAt;
 
-  @override
-  List<Object?> get props => [
-    id,
-    personRef,
-    displayName,
-    state,
-    changes,
-    current,
-    note,
-    appliedIn,
-    reason,
-    createdAt,
-  ];
+  @JsonKey(fromJson: CoreJson.time)
+  final DateTime? createdAt;
 
   /// Approved for a Church Admin person: the Core leaves the record to
   /// Church Admin's backend, which applies the change a little later.
@@ -58,20 +64,5 @@ class EditRequest extends Equatable {
     this.createdAt,
   });
 
-  factory EditRequest.fromJson(Map<String, dynamic> json) {
-    final rawCreatedAt = json['created_at']?.toString();
-
-    return EditRequest(
-      id: json['id']?.toString() ?? '',
-      personRef: json['person_ref']?.toString() ?? '',
-      displayName: json['display_name']?.toString() ?? '',
-      state: json['state']?.toString() ?? 'pending',
-      changes: _fieldsOf(json['changes']),
-      current: _fieldsOf(json['current']),
-      note: json['note']?.toString(),
-      appliedIn: json['applied_in']?.toString(),
-      reason: json['reason']?.toString(),
-      createdAt: rawCreatedAt != null ? DateTime.tryParse(rawCreatedAt) : null,
-    );
-  }
+  factory EditRequest.fromJson(Json json) => _$EditRequestFromJson(json);
 }

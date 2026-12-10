@@ -1,6 +1,7 @@
-import 'package:collection/collection.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 /// Where a link request stands.
+@JsonEnum(valueField: 'wireName')
 enum LinkRequestState {
   /// Already linked: the servant confirms or rejects it.
   provisional('provisional', 'مربوط مؤقتاً'),
@@ -9,9 +10,6 @@ enum LinkRequestState {
   pending('pending', 'بانتظار الموافقة'),
   approved('approved', 'اتقبل'),
   rejected('rejected', 'اترفض');
-
-  static LinkRequestState fromWire(String? raw) =>
-      values.firstWhereOrNull((v) => v.wireName == raw) ?? pending;
 
   final String wireName;
   final String label;

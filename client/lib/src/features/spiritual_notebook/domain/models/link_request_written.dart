@@ -1,8 +1,13 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'link_request_written.freezed.dart';
+part 'link_request_written.g.dart';
 
 /// What a person wrote when joining from a class link (`source: written`).
-class LinkRequestWritten extends Equatable {
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class LinkRequestWritten with _$LinkRequestWritten {
   /// `male` or `female`.
   final String? gender;
   final int? studyYear;
@@ -23,15 +28,6 @@ class LinkRequestWritten extends Equatable {
       'الأم: ${phone.leftToRightWithArabicDigits}',
   ].join('، ');
 
-  @override
-  List<Object?> get props => [
-    gender,
-    studyYear,
-    phone,
-    fatherPhone,
-    motherPhone,
-  ];
-
   const LinkRequestWritten({
     this.gender,
     this.studyYear,
@@ -40,12 +36,6 @@ class LinkRequestWritten extends Equatable {
     this.motherPhone,
   });
 
-  factory LinkRequestWritten.fromJson(Map<String, dynamic> json) =>
-      LinkRequestWritten(
-        gender: json['gender']?.toString(),
-        studyYear: (json['study_year'] as num?)?.toInt(),
-        phone: json['phone']?.toString(),
-        fatherPhone: json['father_phone']?.toString(),
-        motherPhone: json['mother_phone']?.toString(),
-      );
+  factory LinkRequestWritten.fromJson(Json json) =>
+      _$LinkRequestWrittenFromJson(json);
 }

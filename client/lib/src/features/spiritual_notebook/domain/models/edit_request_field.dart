@@ -1,7 +1,8 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 /// A field a person may ask to change from the makhdoum app.
+@JsonEnum(valueField: 'wireName')
 enum EditRequestField {
   name('name', 'الاسم'),
   birthDate('birth_date', 'تاريخ الميلاد'),
@@ -10,9 +11,6 @@ enum EditRequestField {
   phone('phone', 'رقم الموبايل'),
   fatherPhone('father_phone', 'رقم الأب'),
   motherPhone('mother_phone', 'رقم الأم');
-
-  static EditRequestField? fromWire(String raw) =>
-      values.firstWhereOrNull((v) => v.wireName == raw);
 
   final String wireName;
   final String label;
