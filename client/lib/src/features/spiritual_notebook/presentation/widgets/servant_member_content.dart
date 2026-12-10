@@ -26,7 +26,10 @@ class ServantMemberContent extends StatelessWidget {
   /// Null hides «ابعتله تشجيع» (a servants cohort has no encouragement).
   final VoidCallback? onSendEncouragement;
   final VoidCallback onOpenMedals;
-  final VoidCallback onOpenRule;
+
+  /// Opens his rule from «قانونه الروحي»; null hides the card (group rules
+  /// off).
+  final VoidCallback? onOpenRule;
   final ValueChanged<String> onDaySelected;
   final ValueChanged<String> onCall;
 
@@ -39,11 +42,11 @@ class ServantMemberContent extends StatelessWidget {
     required this.encouragementSent,
     required this.onRefresh,
     required this.onOpenMedals,
-    required this.onOpenRule,
     required this.onDaySelected,
     required this.onCall,
     this.treeStages = const [],
     this.ruleSummary,
+    this.onOpenRule,
     this.onSendEncouragement,
     super.key,
   });
@@ -136,9 +139,12 @@ class ServantMemberContent extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
           ],
-          const SizedBox(height: 12),
-          ServantMemberRuleCard(summary: ruleSummary, onTap: onOpenRule),
-          const SizedBox(height: 12),
+          if (onOpenRule case final openRule?) ...[
+            const SizedBox(height: 12),
+            ServantMemberRuleCard(summary: ruleSummary, onTap: openRule),
+            const SizedBox(height: 12),
+          ] else
+            const SizedBox(height: 14),
           Card.outlined(
             color: colorScheme.surfaceContainerLowest,
             child: Padding(

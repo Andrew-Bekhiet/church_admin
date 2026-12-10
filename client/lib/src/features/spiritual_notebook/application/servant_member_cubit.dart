@@ -55,9 +55,13 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   }
 
   /// Reads his rule again, as after its screen changed it; the shown rule
-  /// stays when it cannot be read.
+  /// stays when it cannot be read. Nothing is read while group rules are
+  /// off: the page then shows no rule.
   Future<void> reloadRule(String personRef) async {
-    if (state is! ServantMemberLoaded) return;
+    if (state is! ServantMemberLoaded ||
+        !_featureFlags.enableSpiritualNotebookGroupRules) {
+      return;
+    }
     final rule = await _tryReadRule(personRef);
     if (isClosed || rule == null) return;
     if (state case final ServantMemberLoaded loaded) {
@@ -117,8 +121,11 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     final summary = await _supervisionApi.getPersonSummary(personRef);
     if (!summary.linked) return const ServantMemberUnlinked();
 
-    // His rule only words «قانونه الروحي»: the page shows without it.
-    final ruleRead = _tryReadRule(personRef);
+    // His rule only words «قانونه الروحي», which shows with group rules on;
+    // the page shows without it.
+    final ruleRead = _featureFlags.enableSpiritualNotebookGroupRules
+        ? _tryReadRule(personRef)
+        : Future<RuleView?>.value();
     final today = CairoDay.today();
     final (lastSevenDays, medals) = await (
       _supervisionApi.getPersonDayRange(

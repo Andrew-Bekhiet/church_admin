@@ -64,6 +64,37 @@ void main() {
     ],
   };
   late FakeCoreServer server;
+  late MockAuthBloc authBloc;
+  late MockSpiritualNotebookBootstrapCubit bootstrap;
+  final rulePath = '/v1/people/${person.personRef}/rule';
+
+  void useFlags({required bool groupRulesOn}) => initGlobalProviderContainer([
+    coreSupervisionApiProvider.overrideWithValue(
+      CoreSupervisionApi(
+        http: CoreHttpClient(
+          dio: Dio()..httpClientAdapter = server,
+          config: CoreApiConfig(baseUri: FakeCoreServer.baseUri),
+        ),
+      ),
+    ),
+    spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+    authBlocProvider.overrideWithValue(authBloc),
+    featureFlagsRepoProvider.overrideWithValue(
+      FakeFeatureFlagsRepo(
+        enableSpiritualNotebookSupervision: true,
+        enableSpiritualNotebookGroupRules: groupRulesOn,
+      ),
+    ),
+  ]);
+
+  Future<void> pumpPage(WidgetTester tester) async {
+    await SpiritualNotebookTestApp.pump(
+      tester,
+      const ServantMemberScreen(cohort: classCohort, person: person),
+      disableAnimations: true,
+    );
+    await tester.pumpAndSettle();
+  }
 
   setUp(() {
     server = FakeCoreServer()
@@ -83,10 +114,8 @@ void main() {
       ..reply('/v1/people/${person.personRef}/days/$markedDay', [
         const FakeCoreReply(200, {'day': markedDay, 'items': []}),
       ])
-      ..reply('/v1/people/${person.personRef}/rule', [
-        FakeCoreReply(200, ruleJson),
-      ]);
-    final authBloc = MockAuthBloc();
+      ..reply(rulePath, [FakeCoreReply(200, ruleJson)]);
+    authBloc = MockAuthBloc();
     when(() => authBloc.currentUserData).thenReturn(
       User(
         uid: 'servant-1',
@@ -95,7 +124,7 @@ void main() {
         permissions: const PermissionsSet.fromSet({UserPermission.approved}),
       ),
     );
-    final bootstrap = MockSpiritualNotebookBootstrapCubit();
+    bootstrap = MockSpiritualNotebookBootstrapCubit();
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),
@@ -104,21 +133,7 @@ void main() {
         selectedCohort: classCohort,
       ),
     );
-    initGlobalProviderContainer([
-      coreSupervisionApiProvider.overrideWithValue(
-        CoreSupervisionApi(
-          http: CoreHttpClient(
-            dio: Dio()..httpClientAdapter = server,
-            config: CoreApiConfig(baseUri: FakeCoreServer.baseUri),
-          ),
-        ),
-      ),
-      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
-      authBlocProvider.overrideWithValue(authBloc),
-      featureFlagsRepoProvider.overrideWithValue(
-        FakeFeatureFlagsRepo(enableSpiritualNotebookSupervision: true),
-      ),
-    ]);
+    useFlags(groupRulesOn: true);
   });
   tearDown(defaultTearDown);
 
@@ -166,6 +181,61 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(ServantMemberRuleCardKeys.self));
     await tester.tap(find.byKey(ServantMemberRuleCardKeys.self));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ServantMemberRuleScreen), findsOneWidget);
+  });
+
+  group('with group rules off', () {
+    setUp(() => useFlags(groupRulesOn: false));
+
+    testWidgets('his page does not read his rule', (tester) async {
+      await pumpPage(tester);
+
+      expect(server.requestsTo(rulePath), isEmpty);
+    });
+
+    testWidgets('his page shows no «قانونه الروحي»', (tester) async {
+      await pumpPage(tester);
+
+      expect(find.byKey(ServantMemberRuleCardKeys.self), findsNothing);
+    });
+
+    testWidgets("the app bar's button opens his rule", (tester) async {
+      await pumpPage(tester);
+      await tester.tap(find.byKey(ServantMemberScreenKeys.ruleButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ServantMemberRuleScreen), findsOneWidget);
+    });
+  });
+
+  testWidgets('with group rules on, his page has no rule button in the app '
+      'bar', (tester) async {
+    await pumpPage(tester);
+
+    expect(find.byKey(ServantMemberScreenKeys.ruleButton), findsNothing);
+  });
+
+  testWidgets('with group rules on, the page of someone who has not '
+      'activated the app still opens his rule', (tester) async {
+    server.reply('/v1/people/${person.personRef}/summary', [
+      FakeCoreReply(200, {'person_ref': person.personRef, 'linked': false}),
+    ]);
+    await pumpPage(tester);
+    await tester.tap(find.byKey(ServantMemberScreenKeys.ruleButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ServantMemberRuleScreen), findsOneWidget);
+  });
+
+  testWidgets('with group rules on, a page that failed to load still opens '
+      'his rule', (tester) async {
+    server.reply('/v1/people/${person.personRef}/summary', [
+      const FakeCoreReply(500, {'error': 'internal'}),
+    ]);
+    await pumpPage(tester);
+    await tester.tap(find.byKey(ServantMemberScreenKeys.ruleButton));
     await tester.pumpAndSettle();
 
     expect(find.byType(ServantMemberRuleScreen), findsOneWidget);
