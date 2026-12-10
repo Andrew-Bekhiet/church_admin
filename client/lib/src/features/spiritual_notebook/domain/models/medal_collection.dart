@@ -1,37 +1,25 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class MedalCollection extends Equatable {
+part 'medal_collection.freezed.dart';
+part 'medal_collection.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class MedalCollection with _$MedalCollection {
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <EarnedMedal>[])
   final List<EarnedMedal> earned;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <LockedMedal>[])
   final List<LockedMedal> locked;
 
   int get totalCount => earned.length + locked.length;
-
-  @override
-  List<Object?> get props => [earned, locked];
 
   const MedalCollection({
     required this.earned,
     required this.locked,
   });
 
-  factory MedalCollection.fromJson(Map<String, dynamic> json) {
-    final rawEarned = json['earned'];
-    final rawLocked = json['locked'];
-
-    return MedalCollection(
-      earned: rawEarned is List
-          ? rawEarned
-                .whereType<Map<String, dynamic>>()
-                .map(EarnedMedal.fromJson)
-                .toList()
-          : const [],
-      locked: rawLocked is List
-          ? rawLocked
-                .whereType<Map<String, dynamic>>()
-                .map(LockedMedal.fromJson)
-                .toList()
-          : const [],
-    );
-  }
+  factory MedalCollection.fromJson(Json json) =>
+      _$MedalCollectionFromJson(json);
 }

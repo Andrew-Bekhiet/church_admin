@@ -1,29 +1,22 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class RuleWeekday extends Equatable {
+part 'rule_weekday.freezed.dart';
+part 'rule_weekday.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class RuleWeekday with _$RuleWeekday {
+  @JsonKey(defaultValue: 0)
   final int weekday;
-  final List<RuleItem> items;
 
-  @override
-  List<Object?> get props => [weekday, items];
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <RuleItem>[])
+  final List<RuleItem> items;
 
   const RuleWeekday({
     required this.weekday,
     required this.items,
   });
 
-  factory RuleWeekday.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'];
-
-    return RuleWeekday(
-      weekday: (json['weekday'] as num?)?.toInt() ?? 0,
-      items: rawItems is List
-          ? rawItems
-                .whereType<Map<String, dynamic>>()
-                .map(RuleItem.fromJson)
-                .toList()
-          : const [],
-    );
-  }
+  factory RuleWeekday.fromJson(Json json) => _$RuleWeekdayFromJson(json);
 }

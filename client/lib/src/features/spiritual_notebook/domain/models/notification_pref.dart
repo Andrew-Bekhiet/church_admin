@@ -1,8 +1,20 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class NotificationPref extends Equatable {
+part 'notification_pref.freezed.dart';
+part 'notification_pref.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(fieldRename: FieldRename.snake)
+class NotificationPref with _$NotificationPref {
+  @JsonKey(defaultValue: '')
   final String kind;
+
+  @JsonKey(defaultValue: false)
   final bool enabled;
+
+  /// Written only when it has one.
+  @JsonKey(includeIfNull: false)
   final String? time;
 
   /// What the servant reads for [kind]; the Core sends the kind only.
@@ -23,25 +35,15 @@ class NotificationPref extends Equatable {
     _ => 'تنبيهات تانية',
   };
 
-  @override
-  List<Object?> get props => [kind, enabled, time];
-
   const NotificationPref({
     required this.kind,
     required this.enabled,
     this.time,
   });
 
-  factory NotificationPref.fromJson(Map<String, dynamic> json) =>
-      NotificationPref(
-        kind: json['kind']?.toString() ?? '',
-        enabled: json['enabled'] == true,
-        time: json['time']?.toString(),
-      );
+  factory NotificationPref.fromJson(Json json) =>
+      _$NotificationPrefFromJson(json);
 
-  Map<String, dynamic> toWriteJson() => {
-    'kind': kind,
-    'enabled': enabled,
-    if (time case final value?) 'time': value,
-  };
+  /// The switch as the Core takes it in `PUT …/notification-prefs`.
+  Json toWriteJson() => _$NotificationPrefToJson(this);
 }

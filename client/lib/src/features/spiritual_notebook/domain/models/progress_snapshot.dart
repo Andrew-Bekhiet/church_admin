@@ -1,27 +1,35 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ProgressSnapshot extends Equatable {
+part 'progress_snapshot.freezed.dart';
+part 'progress_snapshot.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class ProgressSnapshot with _$ProgressSnapshot {
+  @JsonKey(defaultValue: 0)
   final int streak;
-  final int longestStreak;
-  final int level;
-  final int part;
-  final int completeDays;
-  final int daysNeeded;
-  final int? streakMilestone;
-  final TreeSnapshot tree;
 
-  @override
-  List<Object?> get props => [
-    streak,
-    longestStreak,
-    level,
-    part,
-    completeDays,
-    daysNeeded,
-    streakMilestone,
-    tree,
-  ];
+  @JsonKey(defaultValue: 0)
+  final int longestStreak;
+
+  @JsonKey(defaultValue: 1)
+  final int level;
+
+  @JsonKey(defaultValue: 1)
+  final int part;
+
+  @JsonKey(defaultValue: 0)
+  final int completeDays;
+
+  @JsonKey(defaultValue: 120)
+  final int daysNeeded;
+
+  final int? streakMilestone;
+
+  /// A tree that is not an object reads as no tree.
+  @JsonKey(readValue: CoreJson.object)
+  final TreeSnapshot tree;
 
   const ProgressSnapshot({
     required this.streak,
@@ -34,26 +42,6 @@ class ProgressSnapshot extends Equatable {
     this.streakMilestone,
   });
 
-  factory ProgressSnapshot.fromJson(Map<String, dynamic> json) {
-    final rawTree = json['tree'];
-
-    return ProgressSnapshot(
-      streak: (json['streak'] as num?)?.toInt() ?? 0,
-      longestStreak: (json['longest_streak'] as num?)?.toInt() ?? 0,
-      level: (json['level'] as num?)?.toInt() ?? 1,
-      part: (json['part'] as num?)?.toInt() ?? 1,
-      completeDays: (json['complete_days'] as num?)?.toInt() ?? 0,
-      daysNeeded: (json['days_needed'] as num?)?.toInt() ?? 120,
-      streakMilestone: (json['streak_milestone'] as num?)?.toInt(),
-      tree: rawTree is Map<String, dynamic>
-          ? TreeSnapshot.fromJson(rawTree)
-          : const TreeSnapshot(
-              stage: 0,
-              daysOnTree: 0,
-              thirst: TreeThirst(level: 0, state: TreeThirstState.none),
-              thirsty: false,
-              dead: false,
-            ),
-    );
-  }
+  factory ProgressSnapshot.fromJson(Json json) =>
+      _$ProgressSnapshotFromJson(json);
 }

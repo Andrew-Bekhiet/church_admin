@@ -1,17 +1,26 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class EarnedMedal extends Equatable {
+part 'earned_medal.freezed.dart';
+part 'earned_medal.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class EarnedMedal with _$EarnedMedal {
+  @JsonKey(defaultValue: '')
   final String key;
+
+  @JsonKey(defaultValue: '')
   final String category;
+
+  @JsonKey(defaultValue: 'bronze')
   final String grade;
+
+  @JsonKey(defaultValue: '')
   final String awardedOn;
 
   /// Its name and how it is earned, looked up by [key].
   CoreMedal get definition => CoreMedal.of(key);
-
-  @override
-  List<Object?> get props => [key, category, grade, awardedOn];
 
   const EarnedMedal({
     required this.key,
@@ -20,10 +29,5 @@ class EarnedMedal extends Equatable {
     required this.awardedOn,
   });
 
-  factory EarnedMedal.fromJson(Map<String, dynamic> json) => EarnedMedal(
-    key: json['key']?.toString() ?? '',
-    category: json['category']?.toString() ?? '',
-    grade: json['grade']?.toString() ?? 'bronze',
-    awardedOn: json['awarded_on']?.toString() ?? '',
-  );
+  factory EarnedMedal.fromJson(Json json) => _$EarnedMedalFromJson(json);
 }

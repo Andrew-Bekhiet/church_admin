@@ -1,18 +1,34 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class InboxItem extends Equatable {
+part 'inbox_item.freezed.dart';
+part 'inbox_item.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class InboxItem with _$InboxItem {
+  @JsonKey(defaultValue: '')
   final String id;
+
+  @JsonKey(defaultValue: '')
   final String kind;
+
+  @JsonKey(defaultValue: '')
   final String title;
+
+  @JsonKey(defaultValue: '')
   final String body;
+
+  @JsonKey(readValue: CoreJson.object)
   final Map<String, dynamic> data;
+
+  @JsonKey(fromJson: CoreJson.time)
   final DateTime? createdAt;
+
+  @JsonKey(fromJson: CoreJson.time)
   final DateTime? readAt;
 
   bool get isRead => readAt != null;
-
-  @override
-  List<Object?> get props => [id, kind, title, body, data, createdAt, readAt];
 
   const InboxItem({
     required this.id,
@@ -24,19 +40,5 @@ class InboxItem extends Equatable {
     this.readAt,
   });
 
-  factory InboxItem.fromJson(Map<String, dynamic> json) {
-    final rawData = json['data'];
-    final rawCreatedAt = json['created_at']?.toString();
-    final rawReadAt = json['read_at']?.toString();
-
-    return InboxItem(
-      id: json['id']?.toString() ?? '',
-      kind: json['kind']?.toString() ?? '',
-      title: json['title']?.toString() ?? '',
-      body: json['body']?.toString() ?? '',
-      data: rawData is Map<String, dynamic> ? rawData : const {},
-      createdAt: rawCreatedAt != null ? DateTime.tryParse(rawCreatedAt) : null,
-      readAt: rawReadAt != null ? DateTime.tryParse(rawReadAt) : null,
-    );
-  }
+  factory InboxItem.fromJson(Json json) => _$InboxItemFromJson(json);
 }
