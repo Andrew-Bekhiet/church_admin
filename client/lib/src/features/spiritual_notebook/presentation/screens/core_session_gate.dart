@@ -1,0 +1,149 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Shows [child] once the servant has a Core session, and provides
+/// [SpiritualNotebookBootstrapCubit] to it.
+class CoreSessionGate extends StatefulWidget {
+  final Widget child;
+
+  /// The page's title while the session is not ready. With one, a route can
+  /// open on the gate itself: every state but ready shows under an app bar
+  /// with this title, and [child] brings its own once ready.
+  final String? title;
+
+  /// Whether the states before ready show: a loader, or why the notebook is
+  /// out of reach and a way to retry.
+  final bool _showsStatus;
+
+  const CoreSessionGate({required this.child, this.title, super.key})
+    : _showsStatus = true;
+
+  /// Shows nothing until the session is ready, for a part of a page that is
+  /// not the notebook's own (the home's cards): the Core loading, or out of
+  /// reach, is not that page's business.
+  const CoreSessionGate.quiet({required this.child, super.key})
+    : title = null,
+      _showsStatus = false;
+
+  @override
+  State<CoreSessionGate> createState() => _CoreSessionGateState();
+}
+
+class _CoreSessionGateState extends State<CoreSessionGate> {
+  late final CoreSessionCubit _sessionCubit = CoreSessionCubit.I;
+  late final SpiritualNotebookBootstrapCubit _bootstrapCubit =
+      SpiritualNotebookBootstrapCubit.I;
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () => unawaited(_sessionCubit.ensureSessionAfterOutage()),
+    );
+    unawaited(_sessionCubit.ensureSession());
+    if (_sessionCubit.state is CoreSessionReady) {
+      unawaited(_bootstrapCubit.load());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final switchDuration = disableAnimations
+        ? Duration.zero
+        : Durations.medium2;
+
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _sessionCubit),
+        BlocProvider.value(value: _bootstrapCubit),
+      ],
+      child: BlocConsumer<CoreSessionCubit, CoreSessionState>(
+        listener: (context, sessionState) {
+          if (sessionState is CoreSessionReady) {
+            unawaited(_bootstrapCubit.load());
+          }
+        },
+        builder: (context, sessionState) {
+          final status = switch (sessionState) {
+            CoreSessionInitial() || CoreSessionLoading() => const Center(
+              key: CoreSessionGateKeys.loading,
+              child: CircularProgressIndicator(),
+            ),
+            CoreSessionNotProvisioned() => CoreStatusView(
+              key: CoreSessionGateKeys.notProvisioned,
+              icon: Symbols.hourglass_top,
+              title: 'حسابك لسه بيتجهز',
+              subtitle: 'أول ما بياناتك تتزامن مع النوتة الروحية هتقدر تستخدمها هنا. باقي التطبيق شغال طبيعي.',
+              actionLabel: 'جرّب تاني',
+              onAction: () => unawaited(_sessionCubit.retry()),
+            ),
+            CoreSessionUnavailable() => CoreStatusView(
+              key: CoreSessionGateKeys.unavailable,
+              icon: Symbols.cloud_off,
+              title: 'مش قادرين نوصل للنوتة دلوقتي',
+              subtitle: 'تأكد من الاتصال بالإنترنت وجرّب تاني. باقي التطبيق شغال طبيعي.',
+              actionLabel: 'إعادة المحاولة',
+              onAction: () => unawaited(_sessionCubit.retry()),
+            ),
+            CoreSessionSignedOut() => CoreStatusView(
+              key: CoreSessionGateKeys.signedOut,
+              icon: Symbols.lock,
+              title: 'محتاجين نجدد الجلسة',
+              subtitle: 'اضغط إعادة المحاولة لتسجيل الدخول في النوتة الروحية.',
+              actionLabel: 'إعادة المحاولة',
+              onAction: () => unawaited(_sessionCubit.retry()),
+            ),
+            CoreSessionReady() => null,
+          };
+
+          return AnimatedSwitcher(
+            duration: switchDuration,
+            switchInCurve: Easing.standard,
+            switchOutCurve: Easing.standard,
+            child: switch ((status, widget.title)) {
+              (null, _) => KeyedSubtree(
+                key: CoreSessionGateKeys.ready,
+                child: widget.child,
+              ),
+              _ when !widget._showsStatus => const SizedBox.shrink(
+                key: CoreSessionGateKeys.quiet,
+              ),
+              (final status?, final title?) => Scaffold(
+                appBar: AppBar(
+                  title: Text(title, key: CoreSessionGateKeys.title),
+                ),
+                body: status,
+              ),
+              (final status?, null) => status,
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+
+    super.dispose();
+  }
+}
+
+abstract final class CoreSessionGateKeys extends WidgetKeys {
+  static const Key loading = ValueKey((CoreSessionGateKeys, #loading));
+  static const Key notProvisioned = ValueKey(
+    (CoreSessionGateKeys, #notProvisioned),
+  );
+  static const Key unavailable = ValueKey((CoreSessionGateKeys, #unavailable));
+  static const Key signedOut = ValueKey((CoreSessionGateKeys, #signedOut));
+  static const Key ready = ValueKey((CoreSessionGateKeys, #ready));
+  static const Key title = ValueKey((CoreSessionGateKeys, #title));
+  static const Key quiet = ValueKey((CoreSessionGateKeys, #quiet));
+}

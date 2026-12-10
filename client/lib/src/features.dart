@@ -20,6 +20,7 @@ export 'features/message_templates.dart';
 export 'features/notifications.dart';
 export 'features/screen_capture.dart';
 export 'features/settings.dart';
+export 'features/spiritual_notebook.dart';
 export 'features/under_maintenance.dart';
 export 'features/update_user_data.dart';
 export 'features/updates.dart';

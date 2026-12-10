@@ -62,6 +62,17 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       AdvancedSearchRoute() ||
       MeetingsAnalysisRoute() ||
       RecordAttendanceRoute() ||
+      ServantNotebookRoute() ||
+      ServantAccountRoute() ||
+      ServantClassRoute() ||
+      ServantMemberRoute() ||
+      ServantMemberLookupRoute() ||
+      ServantOwnMedalsRoute() ||
+      ServantOwnRuleRoute() ||
+      ServantRequestsRoute() ||
+      ServantLibraryRoute() ||
+      CohortRulesRoute() ||
+      GroupRuleEditorRoute() ||
       EditPersonRoute() ||
       EditAreaRoute() ||
       EditServiceRoute() ||
@@ -103,6 +114,20 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       (ExportEntitiesSelectionRoute.routePath, _) =>
         const ExportEntitiesSelectionRoute(),
       (AdvancedSearchRoute.routePath, _) => const AdvancedSearchRoute(),
+      (ServantNotebookRoute.routePath, _) => const ServantNotebookRoute(),
+      (ServantAccountRoute.routePath, _) => const ServantAccountRoute(),
+      // Their profile comes with the session, not the address: reopen the
+      // notebook they belong to.
+      (ServantOwnMedalsRoute.routePath || ServantOwnRuleRoute.routePath, _) =>
+        const ServantNotebookRoute(),
+      (ServantRequestsRoute.routePath, _) => const ServantRequestsRoute(),
+      (ServantLibraryRoute.routePath, _) => const ServantLibraryRoute(),
+      // «فصلي» opens only from the home card, which is «قريبا» while the
+      // class follow-up is off.
+      (ServantClassRoute.routePath, _)
+          when FeatureFlagsRepository.I.enableSpiritualNotebookSupervision =>
+        const ServantClassRoute(),
+      (ServantClassRoute.routePath, _) => AppRoute.home,
       (UpdateUserSpiritDataRoute.routePath, _) =>
         const UpdateUserSpiritDataRoute(),
       (BiometricsAuthRoute.routePath, _) => BiometricsAuthRoute(
@@ -154,7 +179,11 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
         PersonAnalysisRoute.routePath ||
             UserAnalysisRoute.routePath ||
             MeetingsAnalysisRoute.routePath ||
-            RecordAttendanceRoute.routePath,
+            RecordAttendanceRoute.routePath ||
+            ServantMemberRoute.routePath ||
+            ServantMemberLookupRoute.routePath ||
+            CohortRulesRoute.routePath ||
+            GroupRuleEditorRoute.routePath,
         _,
       ) =>
         AppRoute.home,

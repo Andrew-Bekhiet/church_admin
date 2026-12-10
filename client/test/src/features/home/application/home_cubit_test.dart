@@ -548,6 +548,19 @@ void main() {
       verify: (_) => expect(fixture.authRepository.isSignedIn, isFalse),
     );
 
+    int? lostNotebookMarks;
+    blocTest<HomeCubit, HomeState>(
+      'signing out tells how many queued notebook marks were lost',
+      setUp: () {
+        fixture.lostNotebookMarks = 2;
+      },
+      build: () => fixture.buildCubit(),
+      act: (cubit) async {
+        lostNotebookMarks = await cubit.signOut();
+      },
+      verify: (_) => expect(lostNotebookMarks, fixture.lostNotebookMarks),
+    );
+
     blocTest<HomeCubit, HomeState>(
       'signing out requires local authentication before the next use',
       build: () => fixture.buildCubit(),

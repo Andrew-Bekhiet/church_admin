@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
@@ -58,6 +59,33 @@ class _ViewPersonState extends State<ViewPerson> {
         icon: const Icon(Symbols.edit),
       ),
       appBarActionsBuilder: (context, person, baseActions) => [
+        // A build without CORE_API_BASE_URL has no notebook to open, and
+        // while follow-up is off nothing of the notebook is read here.
+        if (globalProviderContainer.read(coreApiConfigProvider).isConfigured &&
+            FeatureFlagsRepository.I.enableSpiritualNotebookSupervision)
+          BlocBuilder<
+            SpiritualNotebookBootstrapCubit,
+            SpiritualNotebookBootstrapState
+          >(
+            bloc: SpiritualNotebookBootstrapCubit.I,
+            builder: (context, bootstrap) {
+              final notebookPerson = ResolvedPersonInfo.fromPerson(person);
+              if (!_followsInNotebook(notebookPerson, bootstrap)) {
+                return const SizedBox.shrink();
+              }
+
+              return IconButton(
+                key: ViewPersonKeys.spiritualNotebookButton,
+                tooltip: 'النوتة الروحية',
+                onPressed: () => unawaited(
+                  ServantMemberLookupRoute(
+                    person: notebookPerson,
+                  ).push(context),
+                ),
+                icon: const Icon(Symbols.auto_stories),
+              );
+            },
+          ),
         if (AuthBloc.I.currentUserData?.canManageFingerprintIdsOf(person) ??
             false)
           PersonFingerprintIdsButton(person: person),
@@ -71,6 +99,17 @@ class _ViewPersonState extends State<ViewPerson> {
       ),
     );
   }
+
+  /// Whether the user follows [person] in the spiritual notebook: by the Core's
+  /// cohort list once it is loaded, before that by his Church Admin grants.
+  bool _followsInNotebook(
+    ResolvedPersonInfo person,
+    SpiritualNotebookBootstrapState bootstrap,
+  ) => switch (bootstrap) {
+    SpiritualNotebookBootstrapLoaded(:final cohorts) =>
+      person.cohortIn(cohorts) != null,
+    _ => person.mayBeFollowedBy(CoreUserRole.of(AuthBloc.I.currentUserData)),
+  };
 
   @override
   void dispose() {
@@ -86,4 +125,7 @@ class _ViewPersonState extends State<ViewPerson> {
 
 abstract final class ViewPersonKeys {
   static const Key editButton = ValueKey('View Person Edit Button Key');
+  static const Key spiritualNotebookButton = ValueKey(
+    (ViewPersonKeys, #spiritualNotebookButton),
+  );
 }

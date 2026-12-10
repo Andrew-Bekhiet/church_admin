@@ -14,6 +14,7 @@ import '../../../fakes/mock_auth_bloc.dart';
 import '../../../fakes/mock_image_url_cache_service.dart';
 import '../../../fakes/recording_analytics_provider.dart';
 import 'fake_home_daily_data_repository.dart';
+import 'home_core_fixture.dart';
 import 'home_database_fixture.dart';
 import 'in_memory_user_preferences_service.dart';
 import 'recording_share_service.dart';
@@ -22,6 +23,8 @@ import 'recording_user_persistence_service.dart';
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockLocalAuthService extends Mock implements LocalAuthService {}
+
+class _MockConnectivityService extends Mock implements ConnectivityService {}
 
 class HomeScreenHarness {
   static const Map<String, List<String>> _appFonts = {
@@ -44,10 +47,18 @@ class HomeScreenHarness {
   final RecordingAnalyticsProvider analytics = RecordingAnalyticsProvider();
   final List<Object?> advancedSearchExtras = [];
 
+  /// The Khen Etfi Core behind the home's notebook and class cards.
+  final HomeCoreFixture core = HomeCoreFixture();
+
   FakeHomeDailyDataRepository dailyData = FakeHomeDailyDataRepository();
   HomeDatabaseFixture database = HomeDatabaseFixture();
   AuthState authState = const AuthUnauthenticated();
+  FakeFeatureFlagsRepo featureFlags = FakeFeatureFlagsRepo();
   bool isLocked = false;
+
+  /// Asks for reduced motion, which keeps the notebook card's tree still so
+  /// the home can settle.
+  bool reduceMotion = false;
   late KaiselRouterConfig<AppRoute> router;
 
   String get currentLocation => router.router.stack.last.routeName;
@@ -104,6 +115,8 @@ class HomeScreenHarness {
       builder: (context, route) => switch (route) {
         AdvancedSearchRoute() => const Scaffold(body: Text('advanced search')),
         EditAreaRoute() => const Scaffold(body: Text('edit area')),
+        ServantNotebookRoute() => const Scaffold(body: Text('notebook')),
+        ServantClassRoute() => const Scaffold(body: Text('class')),
         _ => route.build(context),
       },
       onTransition: (from, to) => advancedSearchExtras.addAll(
@@ -122,6 +135,7 @@ class HomeScreenHarness {
       () => tester.pumpWidget(
         MaterialApp.router(
           routerConfig: router,
+          scaffoldMessengerKey: scaffoldMessengerKey,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: const [Locale('ar', 'EG')],
           theme: ThemingService.getDefault(
@@ -129,6 +143,12 @@ class HomeScreenHarness {
             greatFeastThemeOverride: false,
           ).copyWith(platform: TargetPlatform.android),
           debugShowCheckedModeBanner: false,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(disableAnimations: reduceMotion),
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );
@@ -214,10 +234,16 @@ class HomeScreenHarness {
     ).thenAnswer((_) => const Stream.empty());
     when(localAuthService.canCheckBiometrics).thenAnswer((_) async => false);
 
+    final connectivity = _MockConnectivityService();
+    when(
+      () => connectivity.connectivityStream,
+    ).thenAnswer((_) => core.network.stream);
+
     final authRepository = _MockAuthRepository();
     when(
       () => authRepository.userChanges,
     ).thenAnswer((_) => const Stream.empty());
+    when(authRepository.signOut).thenAnswer((_) async {});
 
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
@@ -234,7 +260,9 @@ class HomeScreenHarness {
       imageUrlCacheServiceProvider.overrideWithValue(
         MockImageUrlCacheService(),
       ),
-      featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+      featureFlagsRepoProvider.overrideWithValue(featureFlags),
+      connectivityServiceProvider.overrideWithValue(connectivity),
+      ...core.install(),
       packageInfoPluginProvider.overrideWith(
         (_) => PackageInfo(
           appName: 'church_admin',

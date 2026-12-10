@@ -1,0 +1,67 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The school year and the period a points board shows.
+class ServantLeaderboardFilters extends StatelessWidget {
+  final List<int> studyYears;
+  final int? studyYear;
+  final LeaderboardPeriod period;
+  final ValueChanged<int> onStudyYearSelected;
+  final ValueChanged<LeaderboardPeriod> onPeriodSelected;
+
+  const ServantLeaderboardFilters({
+    required this.studyYears,
+    required this.period,
+    required this.onStudyYearSelected,
+    required this.onPeriodSelected,
+    this.studyYear,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        if (studyYears.isNotEmpty) ...[
+          Text('السنة', style: textTheme.labelLarge),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final year in studyYears)
+                ChoiceChip(
+                  key: ServantLeaderboardFiltersKeys.studyYearFor(year),
+                  selected: studyYear == year,
+                  label: Text(NotebookItemCatalog.studyYearLabel(year)),
+                  onSelected: (_) => onStudyYearSelected(year),
+                ),
+            ],
+          ),
+        ],
+        Text('الفترة', style: textTheme.labelLarge),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final option in LeaderboardPeriod.values)
+              ChoiceChip(
+                key: ServantLeaderboardFiltersKeys.periodFor(option),
+                selected: period == option,
+                label: Text(option.label),
+                onSelected: (_) => onPeriodSelected(option),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+abstract final class ServantLeaderboardFiltersKeys extends WidgetKeys {
+  static Key studyYearFor(int year) =>
+      ValueKey((ServantLeaderboardFiltersKeys, #studyYearFor, year));
+  static Key periodFor(LeaderboardPeriod period) =>
+      ValueKey((ServantLeaderboardFiltersKeys, #periodFor, period));
+}

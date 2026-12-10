@@ -83,6 +83,10 @@ dependencies:
   intl: ^0.20.2
   json_annotation: ^4.9.0
   kaisel: ^1.3.1
+  khen_efi_tree:
+    git:
+      url: https://github.com/BBolaSamy/khen-efi-tree.git
+      ref: 417d38e
   latlong2: ^0.9.0
   local_auth: ^3.0.0
   map_launcher: ^7.0.0
@@ -105,6 +109,7 @@ dependencies:
   # MainActivity sets it app-wide, so newer versions record blank replays.
   posthog_flutter: ">=5.46.0 <5.58.1"
   pub_semver: ^2.2.0
+  qr_flutter: ^4.1.0
   riverpod: ^3.0.3
   rxdart: ^0.28.0
   sembast: ^3.10.1
@@ -119,6 +124,7 @@ dependencies:
   sqflite: ^2.4.6
   table_calendar: ^3.0.7
   timeago: ^3.3.0
+  timezone: ^0.11.2
   tinycolor2: ^3.0.1
   transparent_pointer: ^1.0.0
   universal_io: ^2.2.2

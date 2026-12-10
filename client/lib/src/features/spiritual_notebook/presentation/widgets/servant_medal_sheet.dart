@@ -1,0 +1,130 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A medal's details, from its tile: its art, name and grade, what earns
+/// it, and the day it was earned or how far along it is.
+class ServantMedalSheet extends StatelessWidget {
+  static const double _artSize = 96;
+
+  static Future<void> show(BuildContext context, {required Medal medal}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => ServantMedalSheet(medal: medal),
+      );
+
+  final Medal medal;
+
+  const ServantMedalSheet({required this.medal, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
+    final textTheme = TextTheme.of(context);
+    final medal = this.medal;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.only(
+          start: 20,
+          end: 20,
+          bottom: 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Center(
+              child: ServantMedalArt(
+                key: ServantMedalSheetKeys.art,
+                medal: medal,
+                size: _artSize,
+              ),
+            ),
+            Text(
+              medal.definition.name,
+              key: ServantMedalSheetKeys.name,
+              textAlign: TextAlign.center,
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (medal.grade case final grade?)
+              Text(
+                grade.label,
+                key: ServantMedalSheetKeys.grade,
+                textAlign: TextAlign.center,
+                style: textTheme.titleSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            Card.outlined(
+              color: colorScheme.surfaceContainerLowest,
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    Text(
+                      'إزاي يتاخد',
+                      style: textTheme.labelLarge?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      medal.earnedBy,
+                      key: ServantMedalSheetKeys.earnedBy,
+                      style: textTheme.bodyLarge,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            switch (medal) {
+              EarnedMedal(:final awardedOn?) => Text(
+                'اتاخد في ${awardedOn.dayAndMonth}',
+                key: ServantMedalSheetKeys.awardedOn,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium,
+              ),
+              LockedMedal(:final progress?) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  Text(
+                    [
+                      'لحد دلوقتي ${progress.inWords}',
+                      if (medal.remainingInWords case final left?) 'فاضل $left',
+                    ].join('، '),
+                    key: ServantMedalSheetKeys.progress,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium,
+                  ),
+                  ServantLightCardProgressBar(
+                    key: ServantMedalSheetKeys.bar,
+                    value: progress.ratio,
+                  ),
+                ],
+              ),
+              EarnedMedal() || LockedMedal() => const SizedBox.shrink(),
+            },
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+abstract final class ServantMedalSheetKeys extends WidgetKeys {
+  static const Key art = ValueKey((ServantMedalSheetKeys, #art));
+  static const Key name = ValueKey((ServantMedalSheetKeys, #name));
+  static const Key grade = ValueKey((ServantMedalSheetKeys, #grade));
+  static const Key earnedBy = ValueKey((ServantMedalSheetKeys, #earnedBy));
+  static const Key awardedOn = ValueKey((ServantMedalSheetKeys, #awardedOn));
+  static const Key progress = ValueKey((ServantMedalSheetKeys, #progress));
+  static const Key bar = ValueKey((ServantMedalSheetKeys, #bar));
+}

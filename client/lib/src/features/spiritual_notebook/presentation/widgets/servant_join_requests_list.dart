@@ -1,0 +1,92 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// «انضمام»: the join requests waiting in all the servant's classes, with the
+/// people who joined from a class link.
+class ServantJoinRequestsList extends StatelessWidget {
+  final List<CohortRequest<LinkRequest>> requests;
+  final bool isSubmitting;
+
+  /// The decision on its way for a person who joined from a class link, by
+  /// request id.
+  final Map<String, ServantJoinedByLinkAction> busyJoined;
+  final VoidCallback onApproveAll;
+  final ValueChanged<LinkRequest> onApprove;
+  final ValueChanged<LinkRequest> onReject;
+  final void Function(LinkRequest request, ServantJoinedByLinkAction action)
+  onDecideJoined;
+
+  const ServantJoinRequestsList({
+    required this.requests,
+    required this.isSubmitting,
+    required this.busyJoined,
+    required this.onApproveAll,
+    required this.onApprove,
+    required this.onReject,
+    required this.onDecideJoined,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (requests.isEmpty) {
+      return const CoreStatusView(
+        key: ServantJoinRequestsListKeys.empty,
+        icon: Symbols.check_circle,
+        title: 'مفيش طلبات انضمام دلوقتي',
+        subtitle: 'أول ما حد يطلب ينضم لفصل من فصولك أو يدخل من لينك الفصل، هيظهر هنا.',
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        if (requests.any((listed) => listed.request.isApprovedByApproveAll))
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              key: ServantJoinRequestsListKeys.approveAllButton,
+              onPressed: isSubmitting ? null : onApproveAll,
+              child: const Text('أكّد المطابقين'),
+            ),
+          ),
+        for (final CohortRequest(:cohort, :request) in requests)
+          if (request.joinedByLink)
+            ServantJoinedByLinkCard(
+              key: ServantJoinRequestsListKeys.requestFor(request.id),
+              request: request,
+              className: cohort.name,
+              when:
+                  request.createdAt?.toDurationString().withArabicDigits ?? '',
+              isSubmitting: isSubmitting,
+              busyAction: busyJoined[request.id],
+              onKeep: () =>
+                  onDecideJoined(request, ServantJoinedByLinkAction.keep),
+              onRemove: () =>
+                  onDecideJoined(request, ServantJoinedByLinkAction.remove),
+            )
+          else
+            ServantLinkRequestCard(
+              key: ServantJoinRequestsListKeys.requestFor(request.id),
+              request: request,
+              className: cohort.name,
+              isSubmitting: isSubmitting,
+              onApprove: () => onApprove(request),
+              onReject: () => onReject(request),
+            ),
+      ],
+    );
+  }
+}
+
+abstract final class ServantJoinRequestsListKeys extends WidgetKeys {
+  static const Key empty = ValueKey((ServantJoinRequestsListKeys, #empty));
+  static const Key approveAllButton = ValueKey(
+    (ServantJoinRequestsListKeys, #approveAllButton),
+  );
+
+  static Key requestFor(String requestId) =>
+      ValueKey((ServantJoinRequestsListKeys, #requestFor, requestId));
+}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -505,9 +507,32 @@ final authStorageProvider = Provider<AuthStorage>(
 
 final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
   (ref) {
-    final wiper = UserDataWiper(
-      userChangesStream: ref.watch(authRepositoryProvider).userChanges,
-    )..register(SyncKVStore.clearAllLoaded);
+    final wiper =
+        UserDataWiper(
+            userChangesStream: ref.watch(authRepositoryProvider).userChanges,
+          )
+          ..register(SyncKVStore.clearAllLoaded)
+          ..register(
+            () => unawaited(
+              ref
+                  .read(coreSessionManagerProvider)
+                  .signOut()
+                  .catchError(
+                    (Object error, StackTrace stackTrace) => ref
+                        .read(loggingServiceProvider)
+                        .exception(
+                          LogRecord(
+                            moduleName: '$CoreSessionManager',
+                            error: error,
+                            stackTrace: stackTrace,
+                          ),
+                        ),
+                  ),
+            ),
+          )
+          ..register(
+            () => unawaited(ref.read(offlineMarkQueueProvider).clear()),
+          );
 
     ref.onDispose(wiper.dispose);
 
@@ -554,6 +579,8 @@ final homeCubitProvider = Provider<HomeCubit>(
       localAuthService: ref.watch(localAuthServiceProvider),
       userPersistenceService: ref.watch(userPersistenceServiceProvider),
       analyticsService: ref.watch(analyticsServiceProvider),
+      sendQueuedNotebookMarks: () =>
+          ref.read(coreSessionCubitProvider).sendQueuedMarksBeforeSignOut(),
     );
     ref.onDispose(homeCubit.close);
 
@@ -564,3 +591,123 @@ final homeCubitProvider = Provider<HomeCubit>(
 final fileSystemProvider = Provider<FileSystem>(
   (ref) => const LocalFileSystem(),
 );
+
+final coreApiConfigProvider = Provider<CoreApiConfig>(
+  (ref) => CoreApiConfig.fromEnvironment(),
+);
+
+final coreSessionStorageProvider = Provider<CoreSessionStorage>(
+  (ref) => CoreSessionStorage(storage: ref.watch(secureStorageProvider)),
+);
+
+final coreSessionManagerProvider = Provider<CoreSessionManager>(
+  (ref) {
+    final firebaseAuth = ref.watch(firebaseAuthProvider);
+    final dio = CoreDio.create();
+    ref.onDispose(dio.close);
+    dio.interceptors.add(
+      CoreLoggingInterceptor(loggingService: ref.read(loggingServiceProvider)),
+    );
+    final manager = CoreSessionManager(
+      dio: dio,
+      config: ref.watch(coreApiConfigProvider),
+      storage: ref.watch(coreSessionStorageProvider),
+      fetchIdToken: ({required forceRefresh}) async =>
+          firebaseAuth.currentUser?.getIdToken(forceRefresh),
+      currentFirebaseUid: () => firebaseAuth.currentUser?.uid,
+    );
+    ref.onDispose(manager.dispose);
+
+    return manager;
+  },
+);
+
+final coreHttpClientProvider = Provider<CoreHttpClient>(
+  (ref) {
+    final version = ref.read(packageInfoPluginProvider).requireValue.version;
+    final dio = CoreDio.create();
+    ref.onDispose(dio.close);
+    dio.interceptors.addAll([
+      CoreAuthInterceptor(
+        dio: dio,
+        sessionManager: ref.watch(coreSessionManagerProvider),
+        appVersion: version.split('+').first,
+      ),
+      CoreLoggingInterceptor(loggingService: ref.read(loggingServiceProvider)),
+    ]);
+
+    final client = CoreHttpClient(
+      dio: dio,
+      config: ref.watch(coreApiConfigProvider),
+    );
+    ref.onDispose(client.dispose);
+
+    return client;
+  },
+);
+
+final coreNotebookApiProvider = Provider<CoreNotebookApi>(
+  (ref) {
+    final api = CoreNotebookApi(http: ref.watch(coreHttpClientProvider));
+    ref.read(userDataWiperProvider).register(api.clearCache);
+
+    return api;
+  },
+);
+
+final coreSupervisionApiProvider = Provider<CoreSupervisionApi>(
+  (ref) => CoreSupervisionApi(http: ref.watch(coreHttpClientProvider)),
+);
+
+final coreGroupRulesApiProvider = Provider<CoreGroupRulesApi>(
+  (ref) => CoreGroupRulesApi(http: ref.watch(coreHttpClientProvider)),
+);
+
+final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
+  (ref) => OfflineMarkQueue(),
+);
+
+final coreSessionCubitProvider = Provider<CoreSessionCubit>(
+  (ref) {
+    final cubit = CoreSessionCubit(
+      sessionManager: ref.watch(coreSessionManagerProvider),
+      notebookApi: ref.watch(coreNotebookApiProvider),
+      offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
+      connectivity: ref.watch(connectivityServiceProvider).connectivityStream,
+    );
+    ref.read(userDataWiperProvider).register(cubit.reset);
+    ref.onDispose(cubit.close);
+
+    return cubit;
+  },
+);
+
+final personDirectoryResolverProvider = Provider<PersonDirectoryResolver>(
+  (ref) {
+    final resolver = PersonDirectoryResolver(
+      databaseService: ref.watch(databaseServiceProvider),
+    );
+    ref.read(userDataWiperProvider).register(resolver.clear);
+
+    return resolver;
+  },
+);
+
+final spiritualNotebookBootstrapCubitProvider =
+    Provider<SpiritualNotebookBootstrapCubit>(
+      (ref) {
+        final cubit = SpiritualNotebookBootstrapCubit(
+          notebookApi: ref.watch(coreNotebookApiProvider),
+          supervisionApi: ref.watch(coreSupervisionApiProvider),
+          forbiddenResponses: ref
+              .watch(coreHttpClientProvider)
+              .forbiddenResponses,
+          currentRole: () =>
+              CoreUserRole.of(ref.read(authBlocProvider).currentUserData),
+        );
+        ref.read(userDataWiperProvider).register(cubit.reset);
+        ref.onDispose(cubit.close);
+
+        return cubit;
+      },
+    );

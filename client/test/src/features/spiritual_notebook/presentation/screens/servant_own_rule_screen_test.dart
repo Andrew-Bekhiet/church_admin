@@ -1,0 +1,180 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../support/pump_spiritual_notebook.dart';
+import '../../support/servant_notebook_cubit_fixture.dart';
+
+class MockSpiritualNotebookBootstrapCubit
+    extends MockCubit<SpiritualNotebookBootstrapState>
+    implements SpiritualNotebookBootstrapCubit {}
+
+void main() {
+  // The service he serves in, which the app holds.
+  const service = CoreCohort(
+    id: 'service-1',
+    ref: 'svc:service-1',
+    name: 'ثانوي',
+    kind: CoreCohortKind.service,
+    deleted: false,
+  );
+  const profile = ServantNotebookCubitFixture.profile;
+  const effectiveDate = '2026-11-21';
+  const upcomingDate = '2026-12-14';
+  const rule = RuleView(
+    source: RuleSource.program,
+    setByKind: 'program',
+    effectiveDate: effectiveDate,
+    weekdays: [],
+    offeredItems: [],
+    upcoming: RuleView(
+      source: RuleSource.personal,
+      setByKind: 'servant',
+      effectiveDate: upcomingDate,
+      weekdays: [],
+      offeredItems: [],
+    ),
+  );
+
+  late MockCoreNotebookApi notebookApi;
+
+  setUp(() {
+    notebookApi = MockCoreNotebookApi();
+    when(() => notebookApi.getRule(profile.id)).thenAnswer((_) async => rule);
+    final bootstrap = MockSpiritualNotebookBootstrapCubit();
+    whenListen(
+      bootstrap,
+      const Stream<SpiritualNotebookBootstrapState>.empty(),
+      initialState: const SpiritualNotebookBootstrapLoaded(
+        cohorts: [service],
+        selectedCohort: service,
+      ),
+    );
+    initGlobalProviderContainer([
+      coreNotebookApiProvider.overrideWithValue(notebookApi),
+      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+    ]);
+  });
+
+  tearDown(resetGlobalProviderContainer);
+
+  Future<void> pumpScreen(WidgetTester tester) async {
+    await SpiritualNotebookTestApp.pump(
+      tester,
+      ServantOwnRuleScreen(
+        profileId: profile.id,
+        displayName: profile.displayName,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  group('ServantOwnRuleScreen', () {
+    testWidgets('his rule says from which day it applies, left to right', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+
+      expect(
+        tester.widget<Text>(find.byKey(ServantRuleHeaderKeys.setBy)).data,
+        endsWith('من يوم: ${effectiveDate.leftToRightDate}'),
+      );
+    });
+
+    testWidgets('his next rule says from which day it starts, left to right', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+
+      expect(
+        tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(ServantRuleHeaderKeys.upcomingBanner),
+                matching: find.byType(Text),
+              ),
+            )
+            .data,
+        'قانون جديد يبدأ من ${upcomingDate.leftToRightDate}',
+      );
+    });
+
+    group('an item a service rule adds', () {
+      final priestSource = ItemSource(
+        kind: RuleSource.cohort,
+        cohortId: service.id,
+        cohortName: service.name,
+        ruleId: 'rule-1',
+        setByName: 'أبونا يوحنا',
+      );
+      final reading = RuleItem(
+        key: 'r_0000abcd',
+        type: CoreItemType.count,
+        target: 2,
+        core: false,
+        reading: const ReadingSpec(
+          book: 'ACT',
+          bookName: 'أعمال الرسل',
+          fromChapter: 1,
+          toChapter: 28,
+        ),
+        source: priestSource,
+      );
+      // The service's rule is his whole rule.
+      final withReading = RuleView(
+        source: RuleSource.program,
+        setByKind: 'program',
+        fullRuleSource: priestSource,
+        offeredItems: const [],
+        weekdays: [
+          RuleWeekday(weekday: 0, items: [reading]),
+        ],
+      );
+
+      setUp(() {
+        when(
+          () => notebookApi.getRule(profile.id),
+        ).thenAnswer((_) async => withReading);
+      });
+
+      testWidgets('is called by its book', (tester) async {
+        await pumpScreen(tester);
+
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(ServantRuleItemRowKeys.nameFor(reading.key)),
+              )
+              .data,
+          reading.name,
+        );
+      });
+
+      testWidgets('his rule says the service rule is his whole rule', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+
+        expect(
+          tester.widget<Text>(find.byKey(ServantRuleHeaderKeys.source)).data,
+          'من قانون خدمة ${service.name}',
+        );
+      });
+
+      testWidgets('says where it comes from and who set it', (tester) async {
+        await pumpScreen(tester);
+
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(ServantRuleItemRowKeys.sourceFor(reading.key)),
+              )
+              .data,
+          priestSource.inWords(known: const [service]),
+        );
+      });
+    });
+  });
+}

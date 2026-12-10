@@ -49,4 +49,25 @@ void main() {
       },
     );
   });
+
+  group('$HomeDailySneksar.preview', () {
+    const date = '٢٨ هاتور';
+    const first = 'استشهاد القديس صرابامون';
+    const second = 'نياحة القديس أكاكيوس';
+
+    test('puts the date before the commemorations, on one line', () {
+      const sneksar = HomeDailySneksar(
+        date: date,
+        commemorations: [first, second],
+      );
+
+      expect(sneksar.preview, '$date: $first، $second');
+    });
+
+    test('is only the commemorations when there is no date', () {
+      const sneksar = HomeDailySneksar(commemorations: [first, second]);
+
+      expect(sneksar.preview, '$first، $second');
+    });
+  });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
+import '../../../spiritual_notebook/support/latin_digits.dart';
 import '../../support/fake_home_daily_data_repository.dart';
 import '../../support/home_screen_harness.dart';
 
@@ -17,7 +18,10 @@ void main() {
 
   group('verse', () {
     testWidgets('shows the verse', (tester) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.verseButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.verse),
+      );
 
       expect(
         find.descendant(
@@ -31,7 +35,10 @@ void main() {
     });
 
     testWidgets('shows the verse title', (tester) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.verseButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.verse),
+      );
 
       expect(
         find.descendant(
@@ -45,7 +52,10 @@ void main() {
     });
 
     testWidgets('offers sharing and another verse', (tester) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.verseButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.verse),
+      );
 
       expect(find.byKey(HomeDailyTextSheetKeys.shareButtonKey), findsOneWidget);
       expect(
@@ -59,7 +69,10 @@ void main() {
     testWidgets('asking for another verse shows the new verse', (
       tester,
     ) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.verseButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.verse),
+      );
 
       await tester.tap(find.byKey(HomeDailyTextSheetKeys.newItemButtonKey));
       await tester.pumpAndSettle();
@@ -78,7 +91,10 @@ void main() {
     testWidgets('sharing hands the shown verse to the share sheet', (
       tester,
     ) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.verseButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.verse),
+      );
 
       await tester.tap(find.byKey(HomeDailyTextSheetKeys.shareButtonKey));
 
@@ -90,7 +106,10 @@ void main() {
     testWidgets('sharing after asking for another verse shares the new one', (
       tester,
     ) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.verseButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.verse),
+      );
       await tester.tap(find.byKey(HomeDailyTextSheetKeys.newItemButtonKey));
       await tester.pumpAndSettle();
 
@@ -106,7 +125,10 @@ void main() {
     testWidgets('asking for another saying shows the new saying', (
       tester,
     ) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.sayingButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.saying),
+      );
 
       await tester.tap(find.byKey(HomeDailyTextSheetKeys.newItemButtonKey));
       await tester.pumpAndSettle();
@@ -125,7 +147,10 @@ void main() {
 
   group('sneksar', () {
     testWidgets('shows the sneksar', (tester) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.sneksarButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.sneksar),
+      );
 
       expect(
         find.descendant(
@@ -138,8 +163,39 @@ void main() {
       await harness.unmount(tester);
     });
 
+    testWidgets('numbers each commemoration in Arabic digits, with no Latin '
+        'digit left', (tester) async {
+      harness.dailyData = FakeHomeDailyDataRepository(
+        sneksar: '15 هاتور\n\n1- نياحة الأنبا مرقس\n\n2- استشهاد مار مينا',
+      );
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.sneksar),
+      );
+
+      for (final (index, number) in ['١', '٢'].indexed) {
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(HomeDailySneksarBodyKeys.numberFor(index)),
+              )
+              .data,
+          number,
+        );
+      }
+      expect(
+        LatinDigits.textsUnder(tester, find.byType(HomeDailyTextSheet)),
+        isEmpty,
+      );
+
+      await harness.unmount(tester);
+    });
+
     testWidgets('has no button for another sneksar', (tester) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.sneksarButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.sneksar),
+      );
 
       expect(
         find.byKey(HomeDailyTextSheetKeys.newItemButtonKey),
@@ -160,7 +216,7 @@ void main() {
       tester.view.physicalSize = smallScreen;
       await harness.openSummarySection(
         tester,
-        HomeDailyTextCardsKeys.verseButtonKey,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.verse),
       );
 
       await tester.ensureVisible(
@@ -177,7 +233,10 @@ void main() {
 
   group('dismissing', () {
     testWidgets('tapping the scrim closes the sheet', (tester) async {
-      await harness.openSheet(tester, HomeDailyTextCardsKeys.verseButtonKey);
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.verse),
+      );
 
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
