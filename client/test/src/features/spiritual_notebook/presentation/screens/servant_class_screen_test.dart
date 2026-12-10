@@ -251,6 +251,37 @@ void main() {
     );
   });
 
+  testWidgets("while group rules are on, the header offers the class's rules", (
+    tester,
+  ) async {
+    _ClassScreenFixtures.overrideProviders(
+      server: server,
+      bootstrap: bootstrap,
+      followUpOn: true,
+      groupRulesOn: true,
+    );
+
+    await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ServantCohortHeaderKeys.rulesButton), findsOneWidget);
+  });
+
+  testWidgets('while group rules are off, the header has no rules button', (
+    tester,
+  ) async {
+    _ClassScreenFixtures.overrideProviders(
+      server: server,
+      bootstrap: bootstrap,
+      followUpOn: true,
+    );
+
+    await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ServantCohortHeaderKeys.rulesButton), findsNothing);
+  });
+
   testWidgets('classes that fail to load offer to retry, not «no classes»', (
     tester,
   ) async {
@@ -310,6 +341,7 @@ abstract final class _ClassScreenFixtures {
     required FakeCoreServer server,
     required SpiritualNotebookBootstrapCubit bootstrap,
     required bool followUpOn,
+    bool groupRulesOn = false,
   }) {
     final resolver = MockPersonDirectoryResolver();
     when(() => resolver.resolveAll(any())).thenAnswer((_) async => const {});
@@ -362,7 +394,10 @@ abstract final class _ClassScreenFixtures {
       coreSessionCubitProvider.overrideWithValue(session),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
       featureFlagsRepoProvider.overrideWithValue(
-        FakeFeatureFlagsRepo(enableSpiritualNotebookSupervision: followUpOn),
+        FakeFeatureFlagsRepo(
+          enableSpiritualNotebookSupervision: followUpOn,
+          enableSpiritualNotebookGroupRules: groupRulesOn,
+        ),
       ),
       databaseServiceProvider.overrideWithValue(database),
       viewableObjectServiceProvider.overrideWithValue(viewableObjects),

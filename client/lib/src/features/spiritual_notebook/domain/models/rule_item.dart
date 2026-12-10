@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:intl/intl.dart';
 
 part 'rule_item.freezed.dart';
 part 'rule_item.g.dart';
@@ -12,6 +13,8 @@ class RuleItem with _$RuleItem {
 
   /// What a reading's key starts with; the rest is 8 lowercase hex.
   static const String readingKeyPrefix = 'r_';
+
+  static const String _locale = 'ar_EG';
 
   @JsonKey(defaultValue: '')
   final String key;
@@ -45,6 +48,30 @@ class RuleItem with _$RuleItem {
 
   /// Done or not done; any other type counts up to [target].
   bool get isCheck => type == CoreItemType.check;
+
+  /// What it is called: a free item's title, a reading's book, else the
+  /// program's name for it.
+  String get name =>
+      title ??
+      reading?.bookName ??
+      reading?.book ??
+      NotebookItemCatalog.labelFor(key);
+
+  /// Its name, and a reading's chapters per day («أعمال الرسل · إصحاح في
+  /// اليوم»).
+  String get summary => switch (reading) {
+    null => name,
+    _ => '$name · $_chaptersPerDay',
+  };
+
+  String get _chaptersPerDay => Intl.plural(
+    target,
+    one: 'إصحاح في اليوم',
+    two: 'إصحاحين في اليوم',
+    few: '${target.inArabicDigits} إصحاحات في اليوم',
+    other: '${target.inArabicDigits} إصحاح في اليوم',
+    locale: _locale,
+  );
 
   const RuleItem({
     required this.key,

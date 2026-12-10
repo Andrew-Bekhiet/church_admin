@@ -26,6 +26,12 @@ class GroupRule extends Equatable {
   /// The version that takes over on a later day, if one was saved.
   final GroupRuleVersion? next;
 
+  /// Its first day and, when it has one, its last («من ٢٠٢٦/١٢/١ لحد …»).
+  String get datesInWords => [
+    'من ${startsOn.leftToRightDate}',
+    if (endsOn case final endsOn?) 'لحد ${endsOn.leftToRightDate}',
+  ].join(' ');
+
   @override
   List<Object?> get props => [
     id,
@@ -85,5 +91,20 @@ class GroupRule extends Equatable {
           ? GroupRuleVersion.fromJson(rawNext)
           : null,
     );
+  }
+
+  /// Whether it runs on [today], starts later or is over; its last day still
+  /// runs.
+  GroupRuleStatus statusOn(CairoDay today) {
+    if (CairoDay.tryParseWire(startsOn) case final start?
+        when start.daysSince(today) > 0) {
+      return GroupRuleStatus.upcoming;
+    }
+    if (CairoDay.tryParseWire(endsOn) case final end?
+        when today.daysSince(end) > 0) {
+      return GroupRuleStatus.ended;
+    }
+
+    return GroupRuleStatus.active;
   }
 }
