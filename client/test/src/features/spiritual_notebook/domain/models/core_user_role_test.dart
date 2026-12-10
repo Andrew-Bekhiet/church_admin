@@ -1,0 +1,228 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('$CoreUserRole', () {
+    const service = Service(id: 'service-1', name: 'ابتدائي');
+    const otherService = Service(id: 'service-2', name: 'إعدادي');
+    const group = Group(id: 'group-1', name: 'كورال');
+
+    final serviceCohort = _RoleFixtures.cohort('svc:${service.id}');
+    final classUnderService = _RoleFixtures.cohort(
+      'cls:class-1',
+      parentRef: serviceCohort.ref,
+    );
+    final servantsOfService = _RoleFixtures.cohort(
+      '${serviceCohort.ref}:servants',
+      parentRef: serviceCohort.ref,
+      kind: CoreCohortKind.servants,
+    );
+    final otherServiceCohort = _RoleFixtures.cohort('svc:${otherService.id}');
+    final groupCohort = _RoleFixtures.cohort('grp:${group.id}');
+
+    test('holds the priest role with all three church-wide grants', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          grants: {
+            UserPermission.readAllData,
+            UserPermission.writeAllData,
+            UserPermission.manageAllUsers,
+          },
+        ),
+      );
+
+      expect(role.isPriest, isTrue);
+    });
+
+    test('lets the priest follow the servants of every service', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          grants: {
+            UserPermission.readAllData,
+            UserPermission.writeAllData,
+            UserPermission.manageAllUsers,
+          },
+        ),
+      );
+
+      expect(
+        role.can(CoreServantPermission.followServants, servantsOfService),
+        isTrue,
+      );
+    });
+
+    test('lets a reader of all data view any cohort but not set rules', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(grants: {UserPermission.readAllData}),
+      );
+
+      expect(role.permissionsOn(otherServiceCohort), {
+        CoreServantPermission.view,
+      });
+    });
+
+    test('lets a reader and writer of all data set rules on any cohort', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          grants: {UserPermission.readAllData, UserPermission.writeAllData},
+        ),
+      );
+
+      expect(role.permissionsOn(otherServiceCohort), {
+        CoreServantPermission.view,
+        CoreServantPermission.setRule,
+      });
+    });
+
+    test('ignores writeAllData without readAllData, as the sync does', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(grants: {UserPermission.writeAllData}),
+      );
+
+      expect(role.permissionsOn(otherServiceCohort), isEmpty);
+    });
+
+    test('gives a class the permissions of its service', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          adminOn: [
+            const AdminOnData(
+              permissionId: 'permission-1',
+              service: service,
+              serviceAllowEdit: true,
+            ),
+          ],
+        ),
+      );
+
+      expect(role.permissionsOn(classUnderService), {
+        CoreServantPermission.view,
+        CoreServantPermission.setRule,
+      });
+    });
+
+    test('gives a servant nothing on a service he is not on', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          adminOn: [
+            const AdminOnData(permissionId: 'permission-1', service: service),
+          ],
+        ),
+      );
+
+      expect(role.permissionsOn(otherServiceCohort), isEmpty);
+    });
+
+    test('lets a service leader follow the servants under his service', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          adminOn: [
+            const AdminOnData(
+              permissionId: 'permission-1',
+              service: service,
+              serviceAdminOnUsers: true,
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        role.can(CoreServantPermission.followServants, servantsOfService),
+        isTrue,
+      );
+    });
+
+    test('joins the permissions of two grants on the same group', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          adminOn: [
+            const AdminOnData(
+              permissionId: 'permission-1',
+              group: group,
+              groupAllowEdit: true,
+            ),
+            const AdminOnData(
+              permissionId: 'permission-2',
+              group: group,
+              groupAdminOnUsers: true,
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        role.permissionsOn(groupCohort),
+        CoreServantPermission.values.toSet(),
+      );
+    });
+
+    test('gives an automated account nothing', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          grants: {UserPermission.readAllData},
+          userType: UserType.values.firstWhere((type) => type.isAutomated),
+        ),
+      );
+
+      expect(role, CoreUserRole.none);
+    });
+
+    test('gives a user who is not approved nothing', () {
+      final role = CoreUserRole.of(
+        User(
+          uid: 'user-1',
+          name: 'خادم',
+          person: Person(id: 'person-1', name: 'مينا عادل'),
+          permissions: const PermissionsSet.fromSet({
+            UserPermission.readAllData,
+          }),
+        ),
+      );
+
+      expect(role, CoreUserRole.none);
+    });
+
+    test('gives a user without a person nothing', () {
+      final role = CoreUserRole.of(
+        const User(
+          uid: 'user-1',
+          name: 'خادم',
+          permissions: PermissionsSet.fromSet({
+            UserPermission.approved,
+            UserPermission.readAllData,
+          }),
+        ),
+      );
+
+      expect(role, CoreUserRole.none);
+    });
+  });
+}
+
+abstract final class _RoleFixtures {
+  static CoreCohort cohort(
+    String ref, {
+    String? parentRef,
+    CoreCohortKind? kind,
+  }) => CoreCohort(
+    id: 'core-$ref',
+    ref: ref,
+    name: ref,
+    kind: kind ?? CoreCohortKind.classCohort,
+    parentRef: parentRef,
+    deleted: false,
+  );
+
+  static User servant({
+    Set<UserPermission> grants = const {},
+    List<AdminOnData> adminOn = const [],
+    UserType userType = UserType.human,
+  }) => User(
+    uid: 'user-1',
+    name: 'خادم',
+    person: Person(id: 'person-1', name: 'مينا عادل'),
+    userType: userType,
+    adminOn: adminOn,
+    permissions: PermissionsSet.fromSet({UserPermission.approved, ...grants}),
+  );
+}

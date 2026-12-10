@@ -1,0 +1,115 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:riverpod/riverpod.dart';
+
+import '../../../fakes/fake_logging_service.dart';
+import '../support/fake_core_server.dart';
+
+class FakeUserChangesAuthRepository extends Fake implements AuthRepository {
+  @override
+  final Stream<AuthUser?> userChanges;
+
+  FakeUserChangesAuthRepository({required this.userChanges});
+}
+
+class MockCoreSessionStorage extends Mock implements CoreSessionStorage {}
+
+void main() {
+  group('Signing out of Church Admin', () {
+    const servant = AuthUser(
+      uid: 'uid-servant-a',
+      email: 'servant@example.test',
+      emailVerified: true,
+      idToken: 'firebase-id',
+    );
+    final storedTokens = CoreSessionTokens(
+      accessToken: 'access-active',
+      refreshToken: 'refresh-active',
+      expiresAt: DateTime.utc(2099),
+      accountId: 'account-1',
+      firebaseUid: servant.uid,
+    );
+
+    late StreamController<AuthUser?> userChanges;
+    late FakeLoggingService loggingService;
+    late FakeCoreServer server;
+    late ProviderContainer container;
+
+    void signInAndOutKeepingSessionIn(CoreSessionStorage storage) {
+      container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(
+            FakeUserChangesAuthRepository(userChanges: userChanges.stream),
+          ),
+          loggingServiceProvider.overrideWithValue(loggingService),
+          coreSessionManagerProvider.overrideWithValue(
+            server.sessionManager(
+              storage: storage,
+              fetchIdToken: ({required forceRefresh}) async => null,
+              currentFirebaseUid: () => null,
+            ),
+          ),
+        ],
+      )..read(userDataWiperProvider);
+
+      userChanges
+        ..add(servant)
+        ..add(null);
+    }
+
+    setUp(() {
+      FlutterSecureStorage.setMockInitialValues({});
+      userChanges = StreamController.broadcast();
+      loggingService = FakeLoggingService();
+      server = FakeCoreServer()
+        ..reply('/v1/auth/sign-out', [const FakeCoreReply(204)]);
+    });
+
+    tearDown(() async {
+      container.dispose();
+      await userChanges.close();
+    });
+
+    test(
+      'deletes the Core session even when the notebook was never opened',
+      () async {
+        final storage = CoreSessionStorage(
+          storage: const FlutterSecureStorage(),
+        );
+        await storage.write(storedTokens);
+
+        signInAndOutKeepingSessionIn(storage);
+        await pumpEventQueue();
+
+        expect(await storage.read(), isNull);
+      },
+    );
+
+    test(
+      'a Core session the device cannot delete is reported to the log',
+      () async {
+        final storage = MockCoreSessionStorage();
+        when(storage.read).thenAnswer((_) async => storedTokens);
+        when(storage.clear).thenAnswer(
+          (_) async => throw PlatformException(code: 'KEYSTORE_LOCKED'),
+        );
+
+        signInAndOutKeepingSessionIn(storage);
+        await pumpEventQueue();
+
+        expect(loggingService.reportedExceptions, [
+          isA<LogRecord>().having(
+            (record) => record.error,
+            'error',
+            isA<CoreApiException>(),
+          ),
+        ]);
+      },
+    );
+  });
+}
