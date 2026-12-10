@@ -20,6 +20,15 @@ class CohortRulesRoute extends HomeChildRoute {
 
   @override
   Widget build(BuildContext context) {
-    return CohortRulesScreen(cohort: cohort);
+    return CohortRulesScreen(
+      cohort: cohort,
+      onCreate: () =>
+          GroupRuleEditorRoute(cohort: cohort)
+              .pushForResult<GroupRule>(context),
+      onEdit: (rule) => GroupRuleEditorRoute(
+        cohort: cohort,
+        rule: rule,
+      ).pushForResult<GroupRule>(context),
+    );
   }
 }

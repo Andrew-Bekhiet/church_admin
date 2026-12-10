@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 /// A reading from the Bible in a rule (an item whose key starts with `r_`).
@@ -5,6 +6,9 @@ import 'package:equatable/equatable.dart';
 /// On a day it holds that day's chapters; in a rule, the whole range and
 /// the day it starts, which a save sends back unchanged.
 class ReadingSpec extends Equatable {
+  /// The most chapters a day a reading may ask.
+  static const int maxChaptersPerDay = 10;
+
   /// The book's code, such as `ACT`.
   final String book;
 
@@ -16,6 +20,10 @@ class ReadingSpec extends Equatable {
   /// The first day of the reading (`YYYY-MM-DD`). A day's reading has none,
   /// and a new reading sent without it starts on the rule's first day.
   final String? startDate;
+
+  /// Its chapters in words («من إصحاح ١ لحد ٢٨»).
+  String get chaptersInWords =>
+      'من إصحاح ${fromChapter.inArabicDigits} لحد ${toChapter.inArabicDigits}';
 
   @override
   List<Object?> get props => [

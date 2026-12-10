@@ -26,6 +26,13 @@ class RuleItem extends Equatable {
   /// Done or not done; any other type counts up to [target].
   bool get isCheck => type == CoreItemType.check;
 
+  /// The highest daily target the Core takes: a reading's chapters per day;
+  /// none for any other item.
+  int? get maxTarget => switch (reading) {
+    null => null,
+    _ => ReadingSpec.maxChaptersPerDay,
+  };
+
   /// What it is called: a free item's title, a reading's book, else the
   /// program's name for it.
   String get name =>
@@ -91,6 +98,16 @@ class RuleItem extends Equatable {
       'custom': {'title': title, 'type': type.wireName},
     if (reading case final reading? when key.startsWith(readingKeyPrefix))
       'reading': reading.toWriteJson(),
+  };
+
+  /// The item with a reading that starts on [day] (`YYYY-MM-DD`) unless it
+  /// already has a first day, so a new reading counts its chapters from the
+  /// day the rule or its new version starts.
+  RuleItem withReadingStart(String day) => switch (reading) {
+    final reading? when reading.startDate == null => copyWith(
+      reading: reading.copyWith(startDate: day),
+    ),
+    _ => this,
   };
 
   RuleItem copyWith({int? target, ReadingSpec? reading}) => RuleItem(

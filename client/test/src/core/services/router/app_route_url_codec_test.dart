@@ -156,6 +156,19 @@ void main() {
       expect(reopen(const CohortRulesRoute(cohort: classCohort)), [home]);
     });
 
+    test("a class's rule editor returns home, as the address does not name "
+        'the class', () {
+      const classCohort = CoreCohort(
+        id: 'cohort-1',
+        ref: 'cls:class-1',
+        name: 'فصل رابعة',
+        kind: CoreCohortKind.classCohort,
+        deleted: false,
+      );
+
+      expect(reopen(const GroupRuleEditorRoute(cohort: classCohort)), [home]);
+    });
+
     group('«فصلي»', () {
       void installFollowUp({required bool isOn}) =>
           initGlobalProviderContainer([

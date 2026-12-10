@@ -1,0 +1,132 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// «بند حر»: a title the servant writes, done («علامة») or counted
+/// («عدد») up to a daily target.
+class CustomItemForm extends StatefulWidget {
+  final ValueChanged<NewCustomItem> onSubmit;
+
+  const CustomItemForm({required this.onSubmit, super.key});
+
+  @override
+  State<CustomItemForm> createState() => _CustomItemFormState();
+}
+
+class _CustomItemFormState extends State<CustomItemForm> {
+  final _title = TextEditingController();
+
+  CoreItemType _type = CoreItemType.check;
+  int _target = 1;
+  bool _showsTitleError = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        TextField(
+          key: CustomItemFormKeys.title,
+          controller: _title,
+          maxLength: NewCustomItem.maxTitleLength,
+          decoration: InputDecoration(
+            labelText: 'اسم البند',
+            errorText: _showsTitleError ? 'اكتب اسم البند' : null,
+          ),
+          onChanged: (_) {
+            if (_showsTitleError) setState(() => _showsTitleError = false);
+          },
+        ),
+        SegmentedButton<CoreItemType>(
+          segments: [
+            ButtonSegment(
+              value: CoreItemType.check,
+              label: Text(
+                'علامة',
+                key: CustomItemFormKeys.typeFor(CoreItemType.check),
+              ),
+            ),
+            ButtonSegment(
+              value: CoreItemType.count,
+              label: Text(
+                'عدد',
+                key: CustomItemFormKeys.typeFor(CoreItemType.count),
+              ),
+            ),
+          ],
+          selected: {_type},
+          onSelectionChanged: (types) => setState(() => _type = types.first),
+        ),
+        if (_type == CoreItemType.count)
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text('الهدف اليومي', style: textTheme.bodyMedium),
+              ),
+              IconButton(
+                key: CustomItemFormKeys.decrementTarget,
+                tooltip: 'تقليل الهدف',
+                icon: const Icon(Symbols.remove),
+                onPressed: _target <= 1
+                    ? null
+                    : () => setState(() => _target--),
+              ),
+              Text(
+                _target.inArabicDigits,
+                key: CustomItemFormKeys.target,
+                style: textTheme.titleMedium,
+              ),
+              IconButton(
+                key: CustomItemFormKeys.incrementTarget,
+                tooltip: 'زيادة الهدف',
+                icon: const Icon(Symbols.add),
+                onPressed: () => setState(() => _target++),
+              ),
+            ],
+          ),
+        FilledButton(
+          key: CustomItemFormKeys.submit,
+          onPressed: _submit,
+          child: const Text('ضيف البند'),
+        ),
+      ],
+    );
+  }
+
+  void _submit() {
+    final title = _title.text.trim();
+    if (title.isEmpty) {
+      setState(() => _showsTitleError = true);
+
+      return;
+    }
+    widget.onSubmit(NewCustomItem(title: title, type: _type, target: _target));
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+
+    super.dispose();
+  }
+}
+
+abstract final class CustomItemFormKeys extends WidgetKeys {
+  static const Key title = ValueKey((CustomItemFormKeys, #title));
+  static const Key target = ValueKey((CustomItemFormKeys, #target));
+  static const Key decrementTarget = ValueKey(
+    (CustomItemFormKeys, #decrementTarget),
+  );
+  static const Key incrementTarget = ValueKey(
+    (CustomItemFormKeys, #incrementTarget),
+  );
+  static const Key submit = ValueKey((CustomItemFormKeys, #submit));
+
+  static Key typeFor(CoreItemType type) =>
+      ValueKey((CustomItemFormKeys, #typeFor, type));
+}

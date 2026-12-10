@@ -9,6 +9,10 @@ class ProgramItemDef extends Equatable {
   final String? reminderTime;
   final String? calendar;
 
+  /// The item as a rule holds it, at the program's target.
+  RuleItem get ruleItem =>
+      RuleItem(key: key, type: type, target: target, core: core);
+
   @override
   List<Object?> get props => [key, type, target, core, reminderTime, calendar];
 
