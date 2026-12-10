@@ -105,6 +105,41 @@ void main() {
     ),
   );
 
+  // A class's full rule, named with a digit, and three items another rule
+  // adds on top.
+  final ruleWithAddedItems = RuleView(
+    source: RuleSource.program,
+    setByKind: 'program',
+    fullRuleSource: const ItemSource(
+      kind: RuleSource.cohort,
+      cohortId: 'cohort-4',
+      cohortName: 'فصل ٤',
+      ruleId: 'rule-0',
+      setByName: 'مينا عادل',
+    ),
+    offeredItems: const [],
+    weekdays: [
+      RuleWeekday(
+        weekday: 0,
+        items: [
+          for (final key in ['c_00000001', 'c_00000002', 'c_00000003'])
+            RuleItem(
+              key: key,
+              type: CoreItemType.check,
+              target: 1,
+              core: false,
+              source: const ItemSource(
+                kind: RuleSource.cohort,
+                cohortId: 'cohort-4',
+                cohortName: 'فصل ٤',
+                ruleId: 'rule-1',
+              ),
+            ),
+        ],
+      ),
+    ],
+  );
+
   Future<void> pumpMemberPage(WidgetTester tester) => pumpTall(
     tester,
     ServantMemberContent(
@@ -132,8 +167,10 @@ void main() {
       medals: MedalFixtures.some,
       isSendingEncouragement: false,
       encouragementSent: false,
+      ruleSummary: ruleWithAddedItems.summaryInWords(),
       onRefresh: () async {},
       onOpenMedals: () {},
+      onOpenRule: () {},
       onDaySelected: (_) {},
       onCall: (_) {},
     ),

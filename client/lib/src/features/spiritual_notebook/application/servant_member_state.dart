@@ -50,13 +50,17 @@ class ServantMemberLoaded extends ServantMemberState {
   final List<DayRangeItem> lastSevenDays;
   final MedalCollection medals;
 
+  /// His rule, for «قانونه الروحي»; none when it could not be read.
+  final RuleView? rule;
+
   @override
-  List<Object?> get props => [summary, lastSevenDays, medals];
+  List<Object?> get props => [summary, lastSevenDays, medals, rule];
 
   const ServantMemberLoaded({
     required this.summary,
     required this.lastSevenDays,
     required this.medals,
+    this.rule,
   });
 
   ServantMemberLoaded.from(ServantMemberLoaded loaded)
@@ -64,7 +68,16 @@ class ServantMemberLoaded extends ServantMemberState {
         summary: loaded.summary,
         lastSevenDays: loaded.lastSevenDays,
         medals: loaded.medals,
+        rule: loaded.rule,
       );
+
+  /// His page with [rule] read again.
+  ServantMemberLoaded withRule(RuleView rule) => ServantMemberLoaded(
+    summary: summary,
+    lastSevenDays: lastSevenDays,
+    medals: medals,
+    rule: rule,
+  );
 }
 
 /// An encouragement is on its way.

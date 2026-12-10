@@ -47,6 +47,45 @@ void main() {
     ),
   );
 
+  const classSource = ItemSource(
+    kind: RuleSource.cohort,
+    cohortId: 'cohort-1',
+    cohortName: 'رابعة',
+    ruleId: 'rule-1',
+    setByName: 'بيشوي سمير',
+  );
+  const ownPrayer = RuleItem(
+    key: 'prayer_prime',
+    type: CoreItemType.check,
+    target: 1,
+    core: true,
+    source: ItemSource(kind: RuleSource.personal),
+  );
+  const classReading = RuleItem(
+    key: 'r_0000abcd',
+    type: CoreItemType.count,
+    target: 1,
+    core: false,
+    reading: ReadingSpec(
+      book: 'ACT',
+      bookName: 'أعمال الرسل',
+      fromChapter: 1,
+      toChapter: 28,
+    ),
+    source: classSource,
+  );
+  // His own rule with a reading his class adds on top.
+  const mixedRule = RuleView(
+    source: RuleSource.personal,
+    setByKind: 'account',
+    effectiveDate: effectiveDate,
+    fullRuleSource: ItemSource(kind: RuleSource.personal),
+    offeredItems: [ownPrayer],
+    weekdays: [
+      RuleWeekday(weekday: 0, items: [ownPrayer, classReading]),
+    ],
+  );
+
   String? textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data;
 
@@ -82,6 +121,95 @@ void main() {
       expect(
         textOf(tester, ServantMemberRuleScreenKeys.upcomingRuleStart),
         'قانون جديد يبدأ من ${upcomingDate.leftToRightDate}',
+      );
+    });
+  });
+
+  group('ServantMemberRuleView sources', () {
+    testWidgets('an item his class adds says where it comes from and who set '
+        'it', (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantMemberRuleView(
+          state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: false),
+          knownCohorts: [classCohort],
+        ),
+      );
+
+      expect(
+        textOf(tester, ServantRuleItemRowKeys.sourceFor(classReading.key)),
+        classSource.inWords(known: const [classCohort]),
+      );
+    });
+
+    testWidgets('an item of his own rule names no source of its own', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantMemberRuleView(
+          state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: false),
+          knownCohorts: [classCohort],
+        ),
+      );
+
+      expect(
+        find.byKey(ServantRuleItemRowKeys.sourceFor(ownPrayer.key)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('beside the editor, what his class adds shows apart with '
+        'where it comes from', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantMemberRuleView(
+          state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: true),
+          knownCohorts: [classCohort],
+        ),
+      );
+
+      expect(
+        tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(ServantMemberRuleScreenKeys.groupItems),
+                matching: find.byKey(
+                  ServantRuleItemRowKeys.sourceFor(classReading.key),
+                ),
+              ),
+            )
+            .data,
+        classSource.inWords(known: const [classCohort]),
+      );
+    });
+
+    testWidgets('the rule says where his full rule comes from', (
+      tester,
+    ) async {
+      const classRule = RuleView(
+        source: RuleSource.program,
+        setByKind: 'program',
+        fullRuleSource: classSource,
+        offeredItems: [],
+        weekdays: [],
+      );
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantMemberRuleView(
+          state: ServantMemberRuleLoaded(rule: classRule, canSetRule: false),
+          knownCohorts: [classCohort],
+        ),
+      );
+
+      expect(
+        textOf(tester, ServantMemberRuleScreenKeys.ruleSource),
+        classSource.origin(known: const [classCohort]),
       );
     });
   });
@@ -160,6 +288,117 @@ void main() {
       expect(
         textOf(tester, ServantMemberRuleScreenKeys.outcome),
         'تم تحديث المستوى ويبدأ من ${levelSince.leftToRightDate}',
+      );
+    });
+
+    testWidgets('saving his rule keeps out what his class adds on top', (
+      tester,
+    ) async {
+      final server = FakeCoreServer()
+        ..reply('/v1/people/${person.personRef}/rule', [
+          FakeCoreReply(200, {
+            'source': 'personal',
+            'effective_date': effectiveDate,
+            'full_rule_source': {'kind': 'personal'},
+            'offered_items': [
+              {'key': ownPrayer.key, 'type': 'check', 'target': 1},
+            ],
+            'weekdays': [
+              {
+                'weekday': 0,
+                'items': [
+                  {
+                    'key': ownPrayer.key,
+                    'type': 'check',
+                    'target': 1,
+                    'source': {'kind': 'personal'},
+                  },
+                  {
+                    'key': classReading.key,
+                    'type': 'count',
+                    'target': 1,
+                    'reading': {
+                      'book': 'ACT',
+                      'from_chapter': 1,
+                      'to_chapter': 28,
+                      'start_date': effectiveDate,
+                    },
+                    'source': {
+                      'kind': 'cohort',
+                      'cohort_id': classCohort.id,
+                      'cohort_name': 'رابعة',
+                      'rule_id': 'rule-1',
+                    },
+                  },
+                ],
+              },
+            ],
+          }),
+        ]);
+      final authBloc = MockAuthBloc();
+      when(() => authBloc.currentUserData).thenReturn(
+        User(
+          uid: 'servant-1',
+          name: 'خادم',
+          person: Person(id: 'servant-person-1', name: 'مينا عادل'),
+          permissions: const PermissionsSet.fromSet({
+            UserPermission.approved,
+            UserPermission.readAllData,
+            UserPermission.writeAllData,
+          }),
+        ),
+      );
+      final bootstrap = MockSpiritualNotebookBootstrapCubit();
+      whenListen(
+        bootstrap,
+        const Stream<SpiritualNotebookBootstrapState>.empty(),
+        initialState: const SpiritualNotebookBootstrapLoaded(
+          cohorts: [classCohort],
+          selectedCohort: classCohort,
+        ),
+      );
+      initGlobalProviderContainer([
+        coreSupervisionApiProvider.overrideWithValue(
+          CoreSupervisionApi(
+            http: CoreHttpClient(
+              dio: Dio()..httpClientAdapter = server,
+              config: CoreApiConfig(baseUri: FakeCoreServer.baseUri),
+            ),
+          ),
+        ),
+        authBlocProvider.overrideWithValue(authBloc),
+        spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+        featureFlagsRepoProvider.overrideWithValue(
+          FakeFeatureFlagsRepo(enableSpiritualNotebookSupervision: true),
+        ),
+      ]);
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantMemberRuleScreen(person: person, cohort: classCohort),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(ServantRuleEditorKeys.saveButton));
+      await tester.tap(find.byKey(ServantRuleEditorKeys.saveButton));
+      await tester.pumpAndSettle();
+
+      final sent = server
+          .requestsTo('/v1/people/${person.personRef}/rule')
+          .where((request) => request.method == 'PUT')
+          .single
+          .data;
+      expect(
+        [
+          if (sent case {'weekdays': final List<Object?> days})
+            for (final day in days)
+              if (day case {'items': final List<Object?> items})
+                for (final item in items)
+                  if (item case {'key': final Object key}) key,
+        ],
+        [ownPrayer.key],
       );
     });
   });

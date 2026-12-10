@@ -38,9 +38,11 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
+    final bootstrap = SpiritualNotebookBootstrapCubit.I.state;
     final treeStages =
-        SpiritualNotebookBootstrapCubit.I.state.program?.treeStages ??
-        const <ProgramTreeStageDef>[];
+        bootstrap.program?.treeStages ?? const <ProgramTreeStageDef>[];
+    // They say whether the class or service a rule comes from is which.
+    final knownCohorts = [widget.cohort, ...bootstrap.cohorts];
 
     return BlocProvider.value(
       value: _cubit,
@@ -58,19 +60,6 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
               ),
             ],
           ),
-          actions: [
-            BlocBuilder<ServantMemberCubit, ServantMemberState>(
-              builder: (context, state) => IconButton(
-                key: ServantMemberScreenKeys.ruleButton,
-                tooltip: 'القانون والمستوى',
-                icon: const Icon(Symbols.tune),
-                onPressed: () => _openRule(
-                  context,
-                  state is ServantMemberLoaded ? state.summary : null,
-                ),
-              ),
-            ),
-          ],
         ),
         body: BlocConsumer<ServantMemberCubit, ServantMemberState>(
           listener: _reportOutcome,
@@ -121,11 +110,13 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                 medals: loaded.medals,
                 isSendingEncouragement: loaded is ServantMemberEncouraging,
                 encouragementSent: loaded is ServantMemberEncouraged,
+                ruleSummary: loaded.rule?.summaryInWords(known: knownCohorts),
                 onRefresh: () => _cubit.loadPerson(widget.person.personRef),
                 onSendEncouragement: widget.cohort.isServantsCohort
                     ? null
                     : () => unawaited(_sendEncouragement(context)),
                 onOpenMedals: () => _openMedals(context, loaded.medals),
+                onOpenRule: () => unawaited(_openRule(context, loaded.summary)),
                 onDaySelected: (day) =>
                     unawaited(_openDayDetails(context, day)),
                 onCall: (phone) =>
@@ -184,17 +175,20 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     );
   }
 
-  void _openRule(BuildContext context, PersonSummary? summary) {
-    Navigator.of(context).push(
+  /// Opens his rule and level, and reads his rule again when it closes, as
+  /// it may have changed there.
+  Future<void> _openRule(BuildContext context, PersonSummary summary) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ServantMemberRuleScreen(
           person: widget.person,
           cohort: widget.cohort,
-          level: summary?.level,
-          part: summary?.part,
+          level: summary.level,
+          part: summary.part,
         ),
       ),
     );
+    await _cubit.reloadRule(widget.person.personRef);
   }
 
   void _openMedals(BuildContext context, MedalCollection medals) {
@@ -245,7 +239,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
             for (final item in dayView.items)
               ListTile(
                 leading: Icon(NotebookItemCatalog.iconFor(item.key)),
-                title: Text(NotebookItemCatalog.labelFor(item.key)),
+                title: Text(item.name),
                 trailing: Text(
                   '${item.value.inArabicDigits} / ${item.target.inArabicDigits}',
                 ),
@@ -267,10 +261,6 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
 }
 
 abstract final class ServantMemberScreenKeys extends WidgetKeys {
-  static const Key ruleButton = ValueKey((
-    ServantMemberScreenKeys,
-    #ruleButton,
-  ));
   static const Key loading = ValueKey((ServantMemberScreenKeys, #loading));
   static const Key comingSoon = ValueKey(
     (ServantMemberScreenKeys, #comingSoon),

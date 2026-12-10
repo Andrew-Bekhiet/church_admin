@@ -48,6 +48,14 @@ class RuleItem extends Equatable {
     _ => '$name · $_chaptersPerDay',
   };
 
+  /// What its name leaves out: a reading's chapters and how many a day
+  /// («من إصحاح ١ لحد ٢٨، إصحاح في اليوم»), or «بند حر» for a free item.
+  String? get detailInWords => switch ((reading, title)) {
+    (final reading?, _) => '${reading.chaptersInWords}، $_chaptersPerDay',
+    (null, final String _) => 'بند حر',
+    _ => null,
+  };
+
   String get _chaptersPerDay => Intl.plural(
     target,
     one: 'إصحاح في اليوم',
@@ -88,6 +96,18 @@ class RuleItem extends Equatable {
           : null,
     );
   }
+
+  /// Where it comes from when a class's or service's rule put it there
+  /// («من قانون فصل رابعة، حطّه بيشوي»); none for an item of his own or the
+  /// default rule, which the rule's header names. [known] are the cohorts
+  /// the app holds.
+  String? cohortSourceInWords({Iterable<CoreCohort> known = const []}) =>
+      switch (source) {
+        final source? when source.kind == RuleSource.cohort => source.inWords(
+          known: known,
+        ),
+        _ => null,
+      };
 
   /// The entry of a weekday the Core takes: a free item carries its title
   /// and type, a reading its range, as the Core keeps them only in the rule.

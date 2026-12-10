@@ -93,6 +93,10 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
               final ServantMemberRuleLoaded loaded => ServantMemberRuleView(
                 key: ServantMemberRuleScreenKeys.content,
                 state: loaded,
+                knownCohorts: [
+                  widget.cohort,
+                  ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
+                ],
               ),
             },
           ),
@@ -169,6 +173,12 @@ abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
     (ServantMemberRuleScreenKeys, #loadFailed),
   );
   static const Key content = ValueKey((ServantMemberRuleScreenKeys, #content));
+  static const Key ruleSource = ValueKey(
+    (ServantMemberRuleScreenKeys, #ruleSource),
+  );
+  static const Key groupItems = ValueKey(
+    (ServantMemberRuleScreenKeys, #groupItems),
+  );
   static const Key ruleSince = ValueKey(
     (ServantMemberRuleScreenKeys, #ruleSince),
   );

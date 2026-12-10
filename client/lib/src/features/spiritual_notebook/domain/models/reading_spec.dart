@@ -25,6 +25,16 @@ class ReadingSpec extends Equatable {
   String get chaptersInWords =>
       'من إصحاح ${fromChapter.inArabicDigits} لحد ${toChapter.inArabicDigits}';
 
+  /// A day's reading: its book and chapters («أعمال الرسل ٣», «أعمال الرسل ٣
+  /// لحد ٤»).
+  String get dayInWords {
+    final chapters = fromChapter == toChapter
+        ? fromChapter.inArabicDigits
+        : '${fromChapter.inArabicDigits} لحد ${toChapter.inArabicDigits}';
+
+    return '${bookName ?? book} $chapters';
+  }
+
   @override
   List<Object?> get props => [
     book,
