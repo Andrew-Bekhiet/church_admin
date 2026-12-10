@@ -15,6 +15,12 @@ class MedalProgress with _$MedalProgress {
 
   double get ratio => goal > 0 ? (value / goal).clamp(0.0, 1.0) : 0.0;
 
+  /// How much is left to the goal.
+  int get remaining => goal > value ? goal - value : 0;
+
+  /// «٩ من ٣٠».
+  String get inWords => '${value.inArabicDigits} من ${goal.inArabicDigits}';
+
   const MedalProgress({
     required this.value,
     required this.goal,
