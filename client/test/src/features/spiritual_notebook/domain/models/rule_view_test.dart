@@ -101,5 +101,26 @@ void main() {
         CoreItemType.count,
       );
     });
+
+    test("a weekday is written with each item's key and target alone", () {
+      const weekday = RuleWeekday(
+        weekday: 3,
+        items: [
+          RuleItem(
+            key: 'bible',
+            type: CoreItemType.count,
+            target: 3,
+            core: true,
+          ),
+        ],
+      );
+
+      expect(weekday.toWriteJson(), {
+        'weekday': 3,
+        'items': [
+          {'key': 'bible', 'target': 3},
+        ],
+      });
+    });
   });
 }
