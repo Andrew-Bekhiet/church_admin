@@ -5,10 +5,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Shows [child] once the servant has a Core session, and provides
+/// [SpiritualNotebookBootstrapCubit] to it.
 class CoreSessionGate extends StatefulWidget {
   final Widget child;
 
-  const CoreSessionGate({required this.child, super.key});
+  /// The page's title while the session is not ready. With one, a route can
+  /// open on the gate itself: every state but ready shows under an app bar
+  /// with this title, and [child] brings its own once ready.
+  final String? title;
+
+  const CoreSessionGate({required this.child, this.title, super.key});
 
   @override
   State<CoreSessionGate> createState() => _CoreSessionGateState();
@@ -46,11 +53,8 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
             unawaited(_bootstrapCubit.load());
           }
         },
-        builder: (context, sessionState) => AnimatedSwitcher(
-          duration: switchDuration,
-          switchInCurve: Easing.standard,
-          switchOutCurve: Easing.standard,
-          child: switch (sessionState) {
+        builder: (context, sessionState) {
+          final status = switch (sessionState) {
             CoreSessionInitial() || CoreSessionLoading() => const Center(
               key: CoreSessionGateKeys.loading,
               child: CircularProgressIndicator(),
@@ -79,12 +83,28 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
               actionLabel: 'إعادة المحاولة',
               onAction: () => unawaited(_sessionCubit.retry()),
             ),
-            CoreSessionReady() => KeyedSubtree(
-              key: CoreSessionGateKeys.ready,
-              child: widget.child,
-            ),
-          },
-        ),
+            CoreSessionReady() => null,
+          };
+
+          return AnimatedSwitcher(
+            duration: switchDuration,
+            switchInCurve: Easing.standard,
+            switchOutCurve: Easing.standard,
+            child: switch ((status, widget.title)) {
+              (null, _) => KeyedSubtree(
+                key: CoreSessionGateKeys.ready,
+                child: widget.child,
+              ),
+              (final status?, final title?) => Scaffold(
+                appBar: AppBar(
+                  title: Text(title, key: CoreSessionGateKeys.title),
+                ),
+                body: status,
+              ),
+              (final status?, null) => status,
+            },
+          );
+        },
       ),
     );
   }
@@ -98,4 +118,5 @@ abstract final class CoreSessionGateKeys extends WidgetKeys {
   static const Key unavailable = ValueKey((CoreSessionGateKeys, #unavailable));
   static const Key signedOut = ValueKey((CoreSessionGateKeys, #signedOut));
   static const Key ready = ValueKey((CoreSessionGateKeys, #ready));
+  static const Key title = ValueKey((CoreSessionGateKeys, #title));
 }

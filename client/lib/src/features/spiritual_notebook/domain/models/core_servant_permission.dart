@@ -1,7 +1,8 @@
-import 'package:collection/collection.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 /// What a servant may do on a cohort in the Core, as the backend sync grants
 /// it from his Church Admin permissions.
+@JsonEnum(valueField: 'wireName')
 enum CoreServantPermission {
   /// Follow the progress of the cohort's members.
   view('view'),
@@ -11,10 +12,6 @@ enum CoreServantPermission {
 
   /// Follow the servants of the cohorts under a service.
   followServants('follow_servants');
-
-  /// Null for a permission this version does not know.
-  static CoreServantPermission? tryParse(String? raw) =>
-      values.firstWhereOrNull((permission) => permission.wireName == raw);
 
   final String wireName;
 

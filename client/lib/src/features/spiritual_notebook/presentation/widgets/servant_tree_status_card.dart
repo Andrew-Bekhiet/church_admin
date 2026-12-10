@@ -1,0 +1,101 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:khen_efi_tree/khen_efi_tree.dart';
+import 'package:material_ui/material_ui.dart';
+
+class ServantTreeStatusCard extends StatelessWidget {
+  static const double _treeSize = 72;
+
+  final TreeSnapshot? tree;
+
+  /// The program's tree stages, which name the shape of a tree the Core
+  /// sends without one.
+  final List<ProgramTreeStageDef> stages;
+
+  const ServantTreeStatusCard({
+    this.stages = const [],
+    this.tree,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final notebookColors = SpiritualNotebookColors.of(context);
+    final thirstState = tree?.thirst.state ?? TreeThirstState.none;
+    final shapeLabel = NotebookItemCatalog.treeShapeLabel(tree?.shape);
+    final onContainer = notebookColors.onThirstContainerColor(thirstState);
+    final drawn = switch (tree) {
+      final tree? => CoreTreeMapping(stages: stages).inputOf(tree),
+      null => const TreeInput(
+        stage: TreeStage.seed,
+        thirst: Thirst.watered,
+        emptyGround: true,
+      ),
+    };
+
+    return Semantics(
+      container: true,
+      label:
+          '$shapeLabel، الحالة: ${thirstState.arabicLabel}، المرحلة ${(tree?.stage ?? 0).inArabicDigits}',
+      child: Card.filled(
+        color: notebookColors.thirstContainerColor(thirstState),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(16),
+          child: Row(
+            spacing: 12,
+            children: [
+              ExcludeSemantics(
+                child: ClipOval(
+                  child: SizedBox.square(
+                    dimension: _treeSize,
+                    child: LivingTree.fromInput(
+                      key: ServantTreeStatusCardKeys.tree,
+                      input: drawn,
+                      frame: TreeFrame.card,
+                      labels: false,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      shapeLabel,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: onContainer,
+                      ),
+                    ),
+                    Text(
+                      'الحالة: ${thirstState.arabicLabel} · المرحلة ${(tree?.stage ?? 0).inArabicDigits}',
+                      style: textTheme.bodySmall?.copyWith(color: onContainer),
+                    ),
+                    if (tree case TreeSnapshot(
+                      dead: false,
+                      thirst: TreeThirst(:final diesAt?),
+                    ))
+                      Text(
+                        'اسقيها قبل يوم ${CairoDay.of(diesAt).wire.leftToRightDate} عشان متدبلش',
+                        key: ServantTreeStatusCardKeys.diesOn,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: onContainer,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+abstract final class ServantTreeStatusCardKeys extends WidgetKeys {
+  static const Key tree = ValueKey((ServantTreeStatusCardKeys, #tree));
+  static const Key diesOn = ValueKey((ServantTreeStatusCardKeys, #diesOn));
+}

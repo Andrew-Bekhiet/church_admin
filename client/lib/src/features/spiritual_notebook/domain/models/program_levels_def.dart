@@ -28,4 +28,11 @@ class ProgramLevelsDef with _$ProgramLevelsDef {
 
   factory ProgramLevelsDef.fromJson(Json json) =>
       _$ProgramLevelsDefFromJson(json);
+
+  String nameForLevel(int level) {
+    final index = level - 1;
+    if (index >= 0 && index < names.length) return names[index];
+
+    return 'المستوى ${level.inArabicDigits}';
+  }
 }

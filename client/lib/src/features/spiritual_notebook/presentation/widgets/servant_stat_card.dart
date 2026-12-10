@@ -1,0 +1,66 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A figure and what it counts, on the light card: the theme paints cards
+/// in `primaryContainer`, where the label's `onSurfaceVariant` does not read.
+class ServantStatCard extends StatelessWidget {
+  final String value;
+  final String label;
+
+  const ServantStatCard({
+    required this.value,
+    required this.label,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
+    final textTheme = TextTheme.of(context);
+
+    return Semantics(
+      container: true,
+      label: '$label: $value',
+      child: Card.outlined(
+        color: colorScheme.surfaceContainerLowest,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(12),
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Text(
+                    value,
+                    key: ServantStatCardKeys.value,
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    label,
+                    key: ServantStatCardKeys.label,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+abstract final class ServantStatCardKeys extends WidgetKeys {
+  static const Key value = ValueKey((ServantStatCardKeys, #value));
+  static const Key label = ValueKey((ServantStatCardKeys, #label));
+}

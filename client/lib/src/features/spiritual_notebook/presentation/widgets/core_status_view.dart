@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CoreStatusView extends StatelessWidget {
@@ -16,6 +17,20 @@ class CoreStatusView extends StatelessWidget {
     this.onAction,
     super.key,
   });
+
+  factory CoreStatusView.retryableError({
+    required String title,
+    required VoidCallback onRetry,
+    String? message,
+    Key? key,
+  }) => CoreStatusView(
+    key: key,
+    icon: Symbols.error_outline,
+    title: title,
+    subtitle: message ?? 'جرّب تاني بعد شوية.',
+    actionLabel: 'إعادة المحاولة',
+    onAction: onRetry,
+  );
 
   @override
   Widget build(BuildContext context) {
