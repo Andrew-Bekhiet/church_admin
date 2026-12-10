@@ -94,8 +94,4 @@ abstract final class ServantPrayerButtonsKeys extends WidgetKeys {
       ValueKey((ServantPrayerButtonsKeys, #buttonFor, id));
   static Key checkFor(String id) =>
       ValueKey((ServantPrayerButtonsKeys, #checkFor, id));
-  static Key labelFor(String id) =>
-      ValueKey((ServantPrayerButtonsKeys, #labelFor, id));
-  static Key noteFor(String id) =>
-      ValueKey((ServantPrayerButtonsKeys, #noteFor, id));
 }

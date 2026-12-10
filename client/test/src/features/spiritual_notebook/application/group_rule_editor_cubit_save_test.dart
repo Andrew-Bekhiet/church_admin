@@ -355,5 +355,110 @@ void main() {
       },
       verify: (_) => expect(capturedEdit().$2, const ClearEndsOn()),
     );
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'an edit that keeps the kind of the version it opened sends no kind',
+      build: () {
+        answerEdit();
+
+        return buildCubit(
+          rule: GroupRule(
+            id: datedRule.id,
+            cohortId: datedRule.cohortId,
+            cohortName: datedRule.cohortName,
+            audiences: datedRule.audiences,
+            mode: GroupRuleMode.add,
+            startsOn: datedRule.startsOn,
+            canEdit: true,
+            reaches: datedRule.reaches,
+            current: GroupRuleVersion(
+              effectiveDate: datedRule.current.effectiveDate,
+              weekdays: datedRule.current.weekdays,
+              mode: GroupRuleMode.replace,
+            ),
+          ),
+        );
+      },
+      act: (cubit) => cubit.save(),
+      verify: (_) => expect(capturedEdit().$3, isNull),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'an edit sends a reading it already had back with its own first day',
+      build: () {
+        answerEdit();
+        final reading = readingActs
+            .toRuleItem(newKeyHex: () => '0000abcd')
+            .withReadingStart(datedRule.startsOn);
+
+        return buildCubit(
+          rule: GroupRule(
+            id: datedRule.id,
+            cohortId: datedRule.cohortId,
+            cohortName: datedRule.cohortName,
+            audiences: datedRule.audiences,
+            mode: GroupRuleMode.add,
+            startsOn: datedRule.startsOn,
+            canEdit: true,
+            reaches: datedRule.reaches,
+            current: GroupRuleVersion(
+              effectiveDate: datedRule.startsOn,
+              weekdays: [
+                RuleWeekday(weekday: 0, items: [reading]),
+              ],
+            ),
+          ),
+        );
+      },
+      act: (cubit) => cubit.save(),
+      verify: (_) {
+        final weekdays =
+            verify(
+                  () => supervisionApi.editCohortRule(
+                    cohortId: classCohort.id,
+                    ruleId: datedRule.id,
+                    opId: any(named: 'opId'),
+                    effectiveDate: today.wire,
+                    weekdays: captureAny(named: 'weekdays'),
+                    endsOn: any(named: 'endsOn'),
+                    mode: any(named: 'mode'),
+                  ),
+                ).captured.single
+                as List<RuleWeekday>;
+
+        expect(
+          weekdays
+              .expand((day) => day.items)
+              .map((item) => item.reading?.startDate),
+          everyElement(datedRule.startsOn),
+        );
+      },
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'an edit of a rule that starts later cannot start before it',
+      build: () => buildCubit(
+        rule: GroupRule(
+          id: datedRule.id,
+          cohortId: datedRule.cohortId,
+          cohortName: datedRule.cohortName,
+          audiences: datedRule.audiences,
+          mode: GroupRuleMode.add,
+          startsOn: '2026-12-20',
+          canEdit: true,
+          reaches: 0,
+          current: const GroupRuleVersion(
+            effectiveDate: '2026-12-20',
+            weekdays: [
+              RuleWeekday(weekday: 0, items: [prime]),
+            ],
+          ),
+        ),
+      ),
+      act: (cubit) => cubit.chooseStart(today),
+      verify: (cubit) => expect(
+        cubit.state.startsOn,
+        const CairoDay(year: 2026, month: 12, day: 20),
+      ),
+    );
   });
 }

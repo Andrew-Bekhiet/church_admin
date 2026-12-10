@@ -61,15 +61,28 @@ class ServantCohortHeader extends StatelessWidget {
             ],
           ),
         ),
-        if ((onOpenRules, cohort.kind.rulesLabel) case (
+        // Beside «تغيير» the label leaves the name no room on a phone: the
+        // button then keeps its icon and says its label as a tooltip.
+        if ((onOpenRules, cohort.kind.rulesLabel, onPickCohort) case (
           final openRules?,
           final rulesLabel?,
+          null,
         ))
           TextButton.icon(
             key: ServantCohortHeaderKeys.rulesButton,
             onPressed: openRules,
             icon: const Icon(Symbols.rule, size: 18),
             label: Text(rulesLabel),
+          )
+        else if ((onOpenRules, cohort.kind.rulesLabel) case (
+          final openRules?,
+          final rulesLabel?,
+        ))
+          IconButton(
+            key: ServantCohortHeaderKeys.rulesButton,
+            tooltip: rulesLabel,
+            onPressed: openRules,
+            icon: const Icon(Symbols.rule),
           ),
         if (onPickCohort case final pickCohort?)
           FilledButton.tonalIcon(

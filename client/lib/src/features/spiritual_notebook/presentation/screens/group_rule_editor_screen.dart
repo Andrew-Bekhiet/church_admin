@@ -94,7 +94,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   ) async {
     final picked = await _pickDay(
       context,
-      first: state.today,
+      first: state.earliestStart,
       initial: state.startsOn,
     );
     if (picked != null) _cubit.chooseStart(picked);
@@ -165,6 +165,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
       context: context,
       builder: (context) => ConfirmationDialog(
         title: _reachInWords(state),
+        explanation: state.becomesFullRule ? 'ده هيبقى قانونهم كله.' : null,
         confirmLabel: 'حفظ',
         cancelLabel: 'رجوع',
       ),

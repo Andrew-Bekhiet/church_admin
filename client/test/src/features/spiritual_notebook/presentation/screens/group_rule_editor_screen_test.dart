@@ -282,4 +282,45 @@ void main() {
       hasLength(1),
     );
   });
+  testWidgets('an edit turned into «قانون كامل» says it becomes their whole '
+      'rule', (tester) async {
+    await withClock(
+      noon,
+      () => pumpEditor(tester, rule: GroupRule.fromJson(ruleJson)),
+    );
+    await tapKey(
+      tester,
+      GroupRuleEditorViewKeys.modeFor(GroupRuleMode.replace),
+    );
+    await tapKey(tester, GroupRuleEditorViewKeys.save);
+
+    expect(
+      tester
+          .widget<ConfirmationDialog>(find.byType(ConfirmationDialog))
+          .explanation,
+      'ده هيبقى قانونهم كله.',
+    );
+  });
+
+  testWidgets('an edit picks its first day no earlier than the rule starts', (
+    tester,
+  ) async {
+    await withClock(
+      noon,
+      () => pumpEditor(
+        tester,
+        rule: GroupRule.fromJson({
+          ...ruleJson,
+          'starts_on': '2026-12-20',
+          'current': const {'effective_date': '2026-12-20', 'weekdays': []},
+        }),
+      ),
+    );
+    await tapKey(tester, GroupRuleEditorViewKeys.startOtherDay);
+
+    expect(
+      tester.widget<DatePickerDialog>(find.byType(DatePickerDialog)).firstDate,
+      DateTime(2026, 12, 20),
+    );
+  });
 }

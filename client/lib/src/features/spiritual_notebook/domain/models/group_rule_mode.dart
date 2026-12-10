@@ -7,7 +7,7 @@ enum GroupRuleMode {
     'add',
     'بنود زيادة',
     choiceLabel: 'زوّد بنود',
-    effectInWords: 'يتضاف على قانونه',
+    effectInWords: 'بيتضاف على قانون كل واحد',
   ),
 
   /// Is the person's whole rule.
@@ -15,7 +15,7 @@ enum GroupRuleMode {
     'replace',
     'قانون كامل',
     choiceLabel: 'قانون كامل',
-    effectInWords: 'بدل قانونه',
+    effectInWords: 'بياخد مكان قانون كل واحد',
   );
 
   static GroupRuleMode fromWire(String? raw) =>

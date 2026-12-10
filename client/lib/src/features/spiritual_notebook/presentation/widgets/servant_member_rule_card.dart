@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// «قانونه الروحي» on a member's page: where his rule comes from and how many
 /// items are added on top. It opens his rule and level.
 class ServantMemberRuleCard extends StatelessWidget {
-  /// Where his rule comes from («من قانون فصل رابعة · بندين زيادة»); none
+  /// Where his rule comes from («من قانون فصل رابعة، وبندين زيادة»); none
   /// while his rule is not read.
   final String? summary;
   final VoidCallback onTap;

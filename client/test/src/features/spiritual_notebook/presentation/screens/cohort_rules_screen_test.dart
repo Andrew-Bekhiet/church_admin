@@ -163,7 +163,7 @@ void main() {
 
     expect(
       textOf(tester, GroupRuleCardKeys.itemsFor(activeId)),
-      'أعمال الرسل · إصحاح في اليوم',
+      'أعمال الرسل، إصحاح في اليوم',
     );
   });
 
@@ -172,7 +172,7 @@ void main() {
 
     expect(
       textOf(tester, GroupRuleCardKeys.setByFor(activeId)),
-      'حطّه $setByName',
+      'اللي حطّه $setByName',
     );
   });
 
@@ -189,6 +189,48 @@ void main() {
     expect(
       textOf(tester, GroupRuleCardKeys.inheritedFor(serviceRuleId)),
       'من خدمة $serviceName',
+    );
+  });
+
+  testWidgets('a rule of a service the Core does not name says it comes '
+      'from the service', (tester) async {
+    server.reply(rulesPath, [
+      FakeCoreReply(200, {
+        'items': [
+          {...serviceRule, 'cohort_name': ''},
+        ],
+      }),
+    ]);
+    await pumpRules(tester);
+
+    expect(
+      textOf(tester, GroupRuleCardKeys.inheritedFor(serviceRuleId)),
+      'من الخدمة',
+    );
+  });
+
+  testWidgets('a card names the kind in force today, not a later one', (
+    tester,
+  ) async {
+    server.reply(rulesPath, [
+      FakeCoreReply(200, {
+        'items': [
+          {
+            ...activeRule,
+            'mode': 'add',
+            'current': {
+              ...activeRule['current']! as Map<String, Object?>,
+              'mode': 'replace',
+            },
+          },
+        ],
+      }),
+    ]);
+    await pumpRules(tester);
+
+    expect(
+      textOf(tester, GroupRuleCardKeys.modeFor(activeId)),
+      GroupRuleMode.replace.label,
     );
   });
 

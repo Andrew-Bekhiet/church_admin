@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 /// who set it and its items in one line, with «تعديل» and «إنهاء» in its
 /// menu when the caller may change it.
 class GroupRuleCard extends StatelessWidget {
+  static const String _serviceWord = 'خدمة';
+
   final GroupRule rule;
 
   /// The service the rule comes from when it is not the cohort's own; such
@@ -47,7 +49,8 @@ class GroupRuleCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    rule.mode.label,
+                    // The kind in force today: a later version's may differ.
+                    (rule.current.mode ?? rule.mode).label,
                     key: GroupRuleCardKeys.modeFor(rule.id),
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -86,7 +89,7 @@ class GroupRuleCard extends StatelessWidget {
             ),
             if (rule.setByName case final setBy?)
               Text(
-                'حطّه $setBy',
+                'اللي حطّه $setBy',
                 key: GroupRuleCardKeys.setByFor(rule.id),
                 style: secondaryStyle,
               ),
@@ -103,7 +106,11 @@ class GroupRuleCard extends StatelessWidget {
               ),
             if (inheritedFrom case final service?)
               Text(
-                'من خدمة $service',
+                switch (service) {
+                  '' => 'من الخدمة',
+                  _ when service.startsWith(_serviceWord) => 'من $service',
+                  _ => 'من $_serviceWord $service',
+                },
                 key: GroupRuleCardKeys.inheritedFor(rule.id),
                 style: textTheme.labelMedium?.copyWith(
                   color: ColorScheme.of(context).primary,

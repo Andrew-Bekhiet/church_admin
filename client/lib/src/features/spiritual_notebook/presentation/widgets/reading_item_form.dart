@@ -45,7 +45,7 @@ class _ReadingItemFormState extends State<ReadingItemForm> {
             TextButton(
               key: ReadingItemFormKeys.retryBooks,
               onPressed: widget.onRetryBooks,
-              child: const Text('حاول تاني'),
+              child: const Text('إعادة المحاولة'),
             ),
           ],
         ),

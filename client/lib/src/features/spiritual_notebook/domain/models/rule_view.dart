@@ -10,6 +10,7 @@ part 'rule_view.g.dart';
 @coreFromJson
 class RuleView with _$RuleView {
   static const String _locale = 'ar_EG';
+  static const int _daysPerWeek = 7;
 
   /// [key] of the rule's `set_by`.
   static Object? _inSetBy(Map<dynamic, dynamic> json, String key) =>
@@ -70,22 +71,32 @@ class RuleView with _$RuleView {
         .where((item) => item.source?.kind == RuleSource.cohort),
   ).toList();
 
+  /// Whether a class's or service's `replace` rule is his full rule.
+  bool get isGroupRuleFull => fullRuleSource?.kind == RuleSource.cohort;
+
   /// The rule without what a class's or service's rule puts in it: what a
-  /// change to his own rule starts from.
+  /// change to his own rule starts from. When a class's or service's
+  /// `replace` rule is his full rule, he has none of his own: it starts from
+  /// the program's items on every day.
   RuleView get ownPart => RuleView(
     source: source,
     setByKind: setByKind,
     setByName: setByName,
     effectiveDate: effectiveDate,
-    weekdays: [
-      for (final day in weekdays)
-        RuleWeekday(
-          weekday: day.weekday,
-          items: day.items
-              .whereNot((item) => item.source?.kind == RuleSource.cohort)
-              .toList(),
-        ),
-    ],
+    weekdays: isGroupRuleFull
+        ? [
+            for (int day = 0; day < _daysPerWeek; day++)
+              RuleWeekday(weekday: day, items: offeredItems),
+          ]
+        : [
+            for (final day in weekdays)
+              RuleWeekday(
+                weekday: day.weekday,
+                items: day.items
+                    .whereNot((item) => item.source?.kind == RuleSource.cohort)
+                    .toList(),
+              ),
+          ],
     offeredItems: offeredItems,
     upcoming: upcoming,
     fullRuleSource: fullRuleSource,
@@ -120,6 +131,16 @@ class RuleView with _$RuleView {
   });
 
   factory RuleView.fromJson(Json json) => _$RuleViewFromJson(json);
+
+  /// What saving a rule of his own does while a class's or service's
+  /// `replace` rule is his full rule («قانون فصل رابعة هو اللي ماشي
+  /// دلوقتي. …»); none otherwise. [known] are the cohorts the app holds.
+  String? ownRuleTakesOverInWords({Iterable<CoreCohort> known = const []}) =>
+      switch (fullRuleSource?.ruleName(known: known)) {
+        final rule? =>
+          '$rule هو اللي ماشي دلوقتي. لو حفظت قانون شخصي، هيبقى هو اللي ماشي.',
+        null => null,
+      };
 
   /// Where his full rule comes from, who set it, and how many items are
   /// added on top («من قانون فصل رابعة، و٣ بنود زيادة»). [known] are the
