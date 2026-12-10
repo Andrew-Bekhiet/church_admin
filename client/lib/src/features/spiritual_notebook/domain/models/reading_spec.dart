@@ -2,8 +2,8 @@ import 'package:equatable/equatable.dart';
 
 /// A reading from the Bible in a rule (an item whose key starts with `r_`).
 ///
-/// Read, it holds that day's chapters on a day and the whole range in a
-/// rule; written, the whole range and, when set, the day it starts.
+/// On a day it holds that day's chapters; in a rule, the whole range and
+/// the day it starts, which a save sends back unchanged.
 class ReadingSpec extends Equatable {
   /// The book's code, such as `ACT`.
   final String book;
@@ -13,8 +13,8 @@ class ReadingSpec extends Equatable {
   final int fromChapter;
   final int toChapter;
 
-  /// The first day of the reading (`YYYY-MM-DD`); without it the Core starts
-  /// it on the rule's first day.
+  /// The first day of the reading (`YYYY-MM-DD`). A day's reading has none,
+  /// and a new reading sent without it starts on the rule's first day.
   final String? startDate;
 
   @override

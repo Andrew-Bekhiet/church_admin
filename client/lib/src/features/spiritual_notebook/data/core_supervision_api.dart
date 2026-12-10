@@ -106,22 +106,22 @@ class CoreSupervisionApi {
     },
   );
 
-  /// A new version of the rule from [effectiveDate]; [endsOn], when given,
-  /// moves its last day.
+  /// A new version of the rule from [effectiveDate]; [endsOn] keeps, clears
+  /// or moves its last day.
   Future<GroupRule> editCohortRule({
     required String cohortId,
     required String ruleId,
     required String opId,
     required String effectiveDate,
     required List<RuleWeekday> weekdays,
-    String? endsOn,
+    EndsOnChange endsOn = const KeepEndsOn(),
   }) => _writeCohortRule(
     'PUT',
     ['cohorts', cohortId, 'rules', ruleId],
     {
       'op_id': opId,
       'effective_date': effectiveDate,
-      'ends_on': ?endsOn,
+      ...endsOn.toWriteJson(),
       'weekdays': [for (final day in weekdays) day.toWriteJson()],
     },
   );

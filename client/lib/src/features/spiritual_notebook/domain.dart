@@ -31,6 +31,7 @@ export 'domain/models/edit_request.dart';
 export 'domain/models/edit_request_field.dart';
 export 'domain/models/edit_request_rejection.dart';
 export 'domain/models/encouragement_result.dart';
+export 'domain/models/ends_on_change.dart';
 export 'domain/models/follower_role.dart';
 export 'domain/models/follower_view.dart';
 export 'domain/models/group_audience.dart';
