@@ -33,7 +33,13 @@ mixin _$DayItem {
                 other.target == _this.target) &&
             (identical(other.value, _this.value) ||
                 other.value == _this.value) &&
-            (identical(other.core, _this.core) || other.core == _this.core));
+            (identical(other.core, _this.core) || other.core == _this.core) &&
+            (identical(other.title, _this.title) ||
+                other.title == _this.title) &&
+            (identical(other.reading, _this.reading) ||
+                other.reading == _this.reading) &&
+            (identical(other.source, _this.source) ||
+                other.source == _this.source));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -47,13 +53,16 @@ mixin _$DayItem {
       _this.target,
       _this.value,
       _this.core,
+      _this.title,
+      _this.reading,
+      _this.source,
     );
   }
 
   @override
   String toString() {
     final _this = this as DayItem;
-    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core})';
+    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, source: ${_this.source})';
   }
 }
 
@@ -62,7 +71,16 @@ abstract mixin class $DayItemCopyWith<$Res> {
   factory $DayItemCopyWith(DayItem value, $Res Function(DayItem) _then) =
       _$DayItemCopyWithImpl;
   @useResult
-  $Res call({String key, CoreItemType type, int target, int value, bool core});
+  $Res call({
+    String key,
+    CoreItemType type,
+    int target,
+    int value,
+    bool core,
+    String? title,
+    ReadingSpec? reading,
+    ItemSource? source,
+  });
 }
 
 /// @nodoc
@@ -82,6 +100,9 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
     Object? target = null,
     Object? value = null,
     Object? core = null,
+    Object? title = freezed,
+    Object? reading = freezed,
+    Object? source = freezed,
   }) {
     return _then(
       DayItem(
@@ -105,6 +126,18 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
             ? _self.core
             : core // ignore: cast_nullable_to_non_nullable
                   as bool,
+        title: freezed == title
+            ? _self.title
+            : title // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        reading: freezed == reading
+            ? _self.reading
+            : reading // ignore: cast_nullable_to_non_nullable
+                  as ReadingSpec?,
+        source: freezed == source
+            ? _self.source
+            : source // ignore: cast_nullable_to_non_nullable
+                  as ItemSource?,
       ),
     );
   }

@@ -21,6 +21,21 @@ DayItem _$DayItemFromJson(Map json) => DayItem(
   target: (json['target'] as num?)?.toInt() ?? 1,
   value: (json['value'] as num?)?.toInt() ?? 0,
   core: json['core'] as bool? ?? false,
+  title: json['title'] as String?,
+  reading: CoreJson.objectOrNull(json, 'reading') == null
+      ? null
+      : ReadingSpec.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'reading') as Map,
+          ),
+        ),
+  source: CoreJson.objectOrNull(json, 'source') == null
+      ? null
+      : ItemSource.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'source') as Map,
+          ),
+        ),
 );
 
 const _$CoreItemTypeEnumMap = {

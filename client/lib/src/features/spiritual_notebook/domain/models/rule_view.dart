@@ -35,14 +35,25 @@ class RuleView with _$RuleView {
   @JsonKey(readValue: CoreJson.objectOrNull)
   final RuleView? upcoming;
 
+  /// Where the person's full rule comes from: the program, his own or a
+  /// class's or service's `replace` rule. None from a Core that does not say.
+  @JsonKey(readValue: CoreJson.objectOrNull)
+  final ItemSource? fullRuleSource;
+
+  /// The classes' and services' rules that reach the person.
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <ReachingGroupRule>[])
+  final List<ReachingGroupRule> groupRules;
+
   const RuleView({
     required this.source,
     required this.setByKind,
     required this.weekdays,
     required this.offeredItems,
+    this.groupRules = const [],
     this.setByName,
     this.effectiveDate,
     this.upcoming,
+    this.fullRuleSource,
   });
 
   factory RuleView.fromJson(Json json) => _$RuleViewFromJson(json);

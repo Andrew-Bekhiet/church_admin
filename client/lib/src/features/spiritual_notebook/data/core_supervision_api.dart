@@ -70,6 +70,82 @@ class CoreSupervisionApi {
     return RuleView.fromJson(response.data ?? const {});
   }
 
+  /// The rules of the cohort and of the service above it, the ended ones
+  /// only when [includeEnded].
+  Future<List<GroupRule>> getCohortRules(
+    String cohortId, {
+    bool includeEnded = false,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      CoreHttpClient.pathOf(['cohorts', cohortId, 'rules']),
+      queryParameters: {'include_ended': includeEnded},
+    );
+
+    return response.data.itemsOf(GroupRule.fromJson);
+  }
+
+  Future<GroupRule> createCohortRule({
+    required String cohortId,
+    required String opId,
+    required List<GroupAudience> audiences,
+    required GroupRuleMode mode,
+    required String startsOn,
+    required List<RuleWeekday> weekdays,
+    String? endsOn,
+  }) => _writeCohortRule(
+    'POST',
+    ['cohorts', cohortId, 'rules'],
+    {
+      'op_id': opId,
+      'audiences': [for (final audience in audiences) audience.wireName],
+      'mode': mode.wireName,
+      'starts_on': startsOn,
+      'ends_on': ?endsOn,
+      'weekdays': [for (final day in weekdays) day.toWriteJson()],
+    },
+  );
+
+  /// A new version of the rule from [effectiveDate]; [endsOn], when given,
+  /// moves its last day.
+  Future<GroupRule> editCohortRule({
+    required String cohortId,
+    required String ruleId,
+    required String opId,
+    required String effectiveDate,
+    required List<RuleWeekday> weekdays,
+    String? endsOn,
+  }) => _writeCohortRule(
+    'PUT',
+    ['cohorts', cohortId, 'rules', ruleId],
+    {
+      'op_id': opId,
+      'effective_date': effectiveDate,
+      'ends_on': ?endsOn,
+      'weekdays': [for (final day in weekdays) day.toWriteJson()],
+    },
+  );
+
+  Future<GroupRule> endCohortRule({
+    required String cohortId,
+    required String ruleId,
+    required String opId,
+    required String endsOn,
+  }) => _writeCohortRule(
+    'POST',
+    ['cohorts', cohortId, 'rules', ruleId, 'end'],
+    {'op_id': opId, 'ends_on': endsOn},
+  );
+
+  Future<List<BibleBook>> getBibleBooks() async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      CoreHttpClient.pathOf(const ['bible', 'books']),
+    );
+
+    return response.data.itemsOf(BibleBook.fromJson);
+  }
+
   Future<LevelUpdateResult> setPersonLevel({
     required String personRef,
     required String opId,
@@ -283,5 +359,19 @@ class CoreSupervisionApi {
     );
 
     return LeaderboardData.fromJson(response.data ?? const {});
+  }
+
+  Future<GroupRule> _writeCohortRule(
+    String method,
+    List<String> segments,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      method,
+      CoreHttpClient.pathOf(segments),
+      data: body,
+    );
+
+    return GroupRule.fromJson(response.data ?? const {});
   }
 }

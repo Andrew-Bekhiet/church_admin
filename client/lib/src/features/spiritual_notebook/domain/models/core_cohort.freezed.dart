@@ -31,7 +31,11 @@ mixin _$CoreCohort {
             (identical(other.deleted, _this.deleted) ||
                 other.deleted == _this.deleted) &&
             (identical(other.updatedAt, _this.updatedAt) ||
-                other.updatedAt == _this.updatedAt));
+                other.updatedAt == _this.updatedAt) &&
+            (identical(other.canSetRule, _this.canSetRule) ||
+                other.canSetRule == _this.canSetRule) &&
+            (identical(other.canSetServantsRule, _this.canSetServantsRule) ||
+                other.canSetServantsRule == _this.canSetServantsRule));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,12 +52,14 @@ mixin _$CoreCohort {
       _this.studyYear,
       _this.deleted,
       _this.updatedAt,
+      _this.canSetRule,
+      _this.canSetServantsRule,
     );
   }
 
   @override
   String toString() {
     final _this = this as CoreCohort;
-    return 'CoreCohort(id: ${_this.id}, ref: ${_this.ref}, name: ${_this.name}, kind: ${_this.kind}, parentRef: ${_this.parentRef}, studyYear: ${_this.studyYear}, deleted: ${_this.deleted}, updatedAt: ${_this.updatedAt})';
+    return 'CoreCohort(id: ${_this.id}, ref: ${_this.ref}, name: ${_this.name}, kind: ${_this.kind}, parentRef: ${_this.parentRef}, studyYear: ${_this.studyYear}, deleted: ${_this.deleted}, updatedAt: ${_this.updatedAt}, canSetRule: ${_this.canSetRule}, canSetServantsRule: ${_this.canSetServantsRule})';
   }
 }
