@@ -25,8 +25,10 @@ void main() {
     ),
   );
 
+  late MockCoreNotebookApi notebookApi;
+
   setUp(() {
-    final notebookApi = MockCoreNotebookApi();
+    notebookApi = MockCoreNotebookApi();
     when(() => notebookApi.getRule(profile.id)).thenAnswer((_) async => rule);
     initGlobalProviderContainer([
       coreNotebookApiProvider.overrideWithValue(notebookApi),
@@ -74,6 +76,82 @@ void main() {
             .data,
         'قانون جديد يبدأ من ${upcomingDate.leftToRightDate}',
       );
+    });
+
+    group('an item a service rule adds', () {
+      const priestSource = ItemSource(
+        kind: RuleSource.cohort,
+        cohortId: 'service-1',
+        cohortName: 'ثانوي',
+        ruleId: 'rule-1',
+        setByName: 'أبونا يوحنا',
+      );
+      const reading = RuleItem(
+        key: 'r_0000abcd',
+        type: CoreItemType.count,
+        target: 2,
+        core: false,
+        reading: ReadingSpec(
+          book: 'ACT',
+          bookName: 'أعمال الرسل',
+          fromChapter: 1,
+          toChapter: 28,
+        ),
+        source: priestSource,
+      );
+      // The service's rule is his whole rule.
+      const withReading = RuleView(
+        source: RuleSource.program,
+        setByKind: 'program',
+        fullRuleSource: priestSource,
+        offeredItems: [],
+        weekdays: [
+          RuleWeekday(weekday: 0, items: [reading]),
+        ],
+      );
+
+      setUp(() {
+        when(
+          () => notebookApi.getRule(profile.id),
+        ).thenAnswer((_) async => withReading);
+      });
+
+      testWidgets('is called by its book', (tester) async {
+        await pumpScreen(tester);
+
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(ServantRuleItemRowKeys.nameFor(reading.key)),
+              )
+              .data,
+          reading.name,
+        );
+      });
+
+      testWidgets('his rule says the service rule is his whole rule', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+
+        expect(
+          tester.widget<Text>(find.byKey(ServantOwnRuleHeaderKeys.source)).data,
+          priestSource.origin(),
+        );
+      });
+
+      testWidgets('says where it comes from and who set it', (tester) async {
+        await pumpScreen(tester);
+
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(ServantRuleItemRowKeys.sourceFor(reading.key)),
+              )
+              .data,
+          priestSource.inWords(),
+        );
+      });
     });
   });
 }

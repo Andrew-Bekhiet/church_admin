@@ -72,7 +72,8 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                     children: [
                       ServantOwnRuleHeader(
                         displayName: widget.displayName,
-                        sourceLabel: rule.source.label,
+                        sourceLabel:
+                            rule.fullRuleSource?.origin() ?? rule.source.label,
                         setByLine: _setByLine(rule),
                         upcomingDate: switch (rule.upcoming) {
                           final upcoming? => upcoming.effectiveDate ?? '',

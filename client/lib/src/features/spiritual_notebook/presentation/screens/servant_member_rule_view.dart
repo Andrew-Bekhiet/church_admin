@@ -5,18 +5,29 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The loaded rule: who set it, the next one, and the editor for a servant
-/// who may change it.
+/// The loaded rule: where it comes from, who set it, the next one, and the
+/// editor for a servant who may change it. The editor changes his own rule
+/// only: what classes' and services' rules add shows apart, each item with
+/// where it comes from.
 class ServantMemberRuleView extends StatelessWidget {
   final ServantMemberRuleLoaded state;
 
-  const ServantMemberRuleView({required this.state, super.key});
+  /// The cohorts the app holds: they say whether the cohort a rule comes
+  /// from is a class or a service.
+  final List<CoreCohort> knownCohorts;
+
+  const ServantMemberRuleView({
+    required this.state,
+    this.knownCohorts = const [],
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final rule = state.rule;
+    final groupItems = rule.groupItems;
 
     return ListView(
       padding: const EdgeInsetsDirectional.only(
@@ -30,7 +41,11 @@ class ServantMemberRuleView extends StatelessWidget {
           color: colorScheme.surfaceContainerLowest,
           child: ListTile(
             leading: const Icon(Symbols.assignment),
-            title: Text(rule.source.label),
+            title: Text(
+              rule.fullRuleSource?.origin(known: knownCohorts) ??
+                  rule.source.label,
+              key: ServantMemberRuleScreenKeys.ruleSource,
+            ),
             subtitle: Text(
               [
                 if (rule.setByName case final name?) 'حدده: $name',
@@ -63,10 +78,38 @@ class ServantMemberRuleView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 16),
+        if (state.canSetRule && groupItems.isNotEmpty) ...[
+          Card.outlined(
+            key: ServantMemberRuleScreenKeys.groupItems,
+            color: colorScheme.surfaceContainerLowest,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  Text('من قوانين جماعية', style: textTheme.titleSmall),
+                  Text(
+                    'بتتغير من قانون الفصل أو الخدمة، مش من هنا.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  for (final item in groupItems)
+                    ServantRuleItemRow(
+                      item: item,
+                      source: item.cohortSourceInWords(known: knownCohorts),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (state.canSetRule)
           ServantRuleEditor(
             key: ServantMemberRuleScreenKeys.editor,
-            rule: rule,
+            rule: rule.ownPart,
             isSaving: state is ServantMemberRuleSaving,
             onSave: (effectiveDate, weekdays) => unawaited(
               context.read<ServantMemberRuleCubit>().saveRule(
@@ -79,6 +122,7 @@ class ServantMemberRuleView extends StatelessWidget {
           ServantRuleReadOnlyView(
             key: ServantMemberRuleScreenKeys.readOnlyRule,
             rule: rule,
+            knownCohorts: knownCohorts,
           ),
       ],
     );

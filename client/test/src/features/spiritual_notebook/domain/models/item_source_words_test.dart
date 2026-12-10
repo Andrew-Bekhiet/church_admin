@@ -1,0 +1,282 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// How a rule, an item of it or an item of a day says where it comes from.
+void main() {
+  const classCohort = CoreCohort(
+    id: 'class-1',
+    ref: 'cls:1',
+    name: 'رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+  );
+  const serviceCohort = CoreCohort(
+    id: 'service-1',
+    ref: 'svc:1',
+    name: 'ثانوي',
+    kind: CoreCohortKind.service,
+    deleted: false,
+  );
+  const known = [classCohort, serviceCohort];
+
+  ItemSource cohortSource(String id, String name, {String? setByName}) =>
+      ItemSource(
+        kind: RuleSource.cohort,
+        cohortId: id,
+        cohortName: name,
+        ruleId: 'rule-$id',
+        setByName: setByName,
+      );
+
+  group('ItemSource', () {
+    test("a class's rule names the class", () {
+      expect(
+        cohortSource(classCohort.id, classCohort.name).origin(known: known),
+        'من قانون فصل ${classCohort.name}',
+      );
+    });
+
+    test("a service's rule names the service, never «قانون الفصل»", () {
+      expect(
+        cohortSource(serviceCohort.id, serviceCohort.name).origin(known: known),
+        'من قانون خدمة ${serviceCohort.name}',
+      );
+    });
+
+    test('a cohort the app does not know is named without its kind', () {
+      expect(
+        cohortSource('elsewhere', 'إعدادي').origin(known: known),
+        'من قانون إعدادي',
+      );
+    });
+
+    test('a class whose name already says «فصل» does not say it twice', () {
+      const named = CoreCohort(
+        id: 'class-2',
+        ref: 'cls:2',
+        name: 'فصل خامسة',
+        kind: CoreCohortKind.classCohort,
+        deleted: false,
+      );
+
+      expect(
+        cohortSource(named.id, named.name).origin(known: const [named]),
+        'من قانون ${named.name}',
+      );
+    });
+
+    test('a cohort with no name falls back to a neutral label', () {
+      expect(
+        cohortSource(classCohort.id, '').origin(known: known),
+        RuleSource.cohort.label,
+      );
+    });
+
+    test('a personal or a default rule takes its own label', () {
+      expect(
+        [
+          const ItemSource(kind: RuleSource.personal).origin(),
+          const ItemSource(kind: RuleSource.program).origin(),
+        ],
+        [RuleSource.personal.label, RuleSource.program.label],
+      );
+    });
+
+    test('who set it shows only when the Core names him', () {
+      expect(
+        [
+          cohortSource(classCohort.id, classCohort.name).setByInWords,
+          cohortSource(
+            classCohort.id,
+            classCohort.name,
+            setByName: '',
+          ).setByInWords,
+          cohortSource(
+            classCohort.id,
+            classCohort.name,
+            setByName: 'أبونا بيشوي',
+          ).setByInWords,
+        ],
+        [null, null, 'حطّه أبونا بيشوي'],
+      );
+    });
+
+    test('its line puts where it comes from before who set it', () {
+      expect(
+        cohortSource(
+          classCohort.id,
+          classCohort.name,
+          setByName: 'أبونا بيشوي',
+        ).inWords(known: known),
+        'من قانون فصل ${classCohort.name}، حطّه أبونا بيشوي',
+      );
+    });
+
+    test('in the notebook it names who set it, else where it comes from', () {
+      expect(
+        [
+          cohortSource(
+            serviceCohort.id,
+            serviceCohort.name,
+            setByName: 'أبونا',
+          ).briefInWords,
+          cohortSource(serviceCohort.id, serviceCohort.name).briefInWords,
+        ],
+        ['من أبونا', 'من قانون ${serviceCohort.name}'],
+      );
+    });
+  });
+
+  group('RuleView', () {
+    const replaceSource = ItemSource(
+      kind: RuleSource.cohort,
+      cohortId: 'class-1',
+      cohortName: 'رابعة',
+      ruleId: 'replace-1',
+    );
+    const addSource = ItemSource(
+      kind: RuleSource.cohort,
+      cohortId: 'service-1',
+      cohortName: 'ثانوي',
+      ruleId: 'add-1',
+    );
+    RuleItem item(String key, ItemSource? source) => RuleItem(
+      key: key,
+      type: CoreItemType.check,
+      target: 1,
+      core: false,
+      source: source,
+    );
+    final rule = RuleView(
+      source: RuleSource.program,
+      setByKind: 'program',
+      fullRuleSource: replaceSource,
+      offeredItems: const [],
+      weekdays: [
+        RuleWeekday(
+          weekday: 0,
+          items: [
+            item('prayer_prime', replaceSource),
+            item('c_00000001', addSource),
+            item('c_00000002', addSource),
+          ],
+        ),
+        RuleWeekday(
+          weekday: 1,
+          items: [
+            item('prayer_prime', replaceSource),
+            item('c_00000001', addSource),
+          ],
+        ),
+      ],
+    );
+
+    test(
+      'the added items are those of the rules on top, each counted once',
+      () {
+        expect(rule.addedItemsCount, 2);
+      },
+    );
+
+    test('its line says where the full rule comes from and what is added', () {
+      expect(
+        rule.summaryInWords(known: known),
+        'من قانون فصل ${classCohort.name}، وبندين زيادة',
+      );
+    });
+
+    test('a rule from a Core that does not say where it comes from takes '
+        'its own source', () {
+      const plain = RuleView(
+        source: RuleSource.personal,
+        setByKind: 'account',
+        weekdays: [],
+        offeredItems: [],
+      );
+
+      expect(plain.summaryInWords(), RuleSource.personal.label);
+    });
+
+    test("a person's own part leaves out what a class or service puts in", () {
+      const own = ItemSource(kind: RuleSource.personal);
+      final mixed = RuleView(
+        source: RuleSource.personal,
+        setByKind: 'account',
+        offeredItems: const [],
+        weekdays: [
+          RuleWeekday(
+            weekday: 0,
+            items: [item('prayer_prime', own), item('c_00000001', addSource)],
+          ),
+        ],
+      );
+
+      expect(
+        [
+          for (final day in mixed.ownPart.weekdays)
+            [for (final held in day.items) held.key],
+        ],
+        [
+          ['prayer_prime'],
+        ],
+      );
+    });
+  });
+
+  group('DayItem', () {
+    DayItem dayItem({
+      String key = 'bible',
+      String? title,
+      ReadingSpec? reading,
+    }) => DayItem(
+      key: key,
+      type: CoreItemType.count,
+      target: 1,
+      value: 0,
+      core: false,
+      title: title,
+      reading: reading,
+    );
+
+    test('a free item is called by its title', () {
+      expect(
+        dayItem(key: 'c_00000001', title: 'زيارة مريض').name,
+        'زيارة مريض',
+      );
+    });
+
+    test("a reading is called by its book and the day's chapter", () {
+      expect(
+        dayItem(
+          key: 'r_00000001',
+          reading: const ReadingSpec(
+            book: 'ACT',
+            bookName: 'أعمال الرسل',
+            fromChapter: 3,
+            toChapter: 3,
+          ),
+        ).name,
+        'أعمال الرسل ٣',
+      );
+    });
+
+    test("a reading of several chapters says the day's first and last", () {
+      expect(
+        dayItem(
+          key: 'r_00000001',
+          reading: const ReadingSpec(
+            book: 'ACT',
+            bookName: 'أعمال الرسل',
+            fromChapter: 3,
+            toChapter: 4,
+          ),
+        ).name,
+        'أعمال الرسل ٣ لحد ٤',
+      );
+    });
+
+    test("a program item is called by the program's name for it", () {
+      expect(dayItem().name, NotebookItemCatalog.labelFor('bible'));
+    });
+  });
+}

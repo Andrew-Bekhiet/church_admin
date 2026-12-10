@@ -42,6 +42,22 @@ class DayItem with _$DayItem {
 
   bool get isCompleted => value >= target && target > 0;
 
+  /// What it is called: a free item's title, a reading's book and the day's
+  /// chapters («أعمال الرسل ٣»), else the program's name for it.
+  String get name =>
+      title ?? reading?.dayInWords ?? NotebookItemCatalog.labelFor(key);
+
+  /// Who put it in the day when a class's or service's rule did («من
+  /// أبونا»); none for an item of his own or the default rule.
+  String? get cohortSourceBrief => switch (source) {
+    final source? when source.kind == RuleSource.cohort => source.briefInWords,
+    _ => null,
+  };
+
+  /// [name], with the program's short name where a button is narrow.
+  String get shortName =>
+      title ?? reading?.dayInWords ?? NotebookItemCatalog.shortLabelFor(key);
+
   const DayItem({
     required this.key,
     required this.type,

@@ -3,7 +3,9 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The marks of one day: its water, the counted items as rings, the other
-/// items as buttons, then communion and, on today, confession.
+/// items as buttons, then communion and, on today, confession. A free item
+/// shows its title, a reading the day's chapters, and an item a rule from
+/// above put in the day who put it there.
 class ServantNotebookDaySection extends StatelessWidget {
   static const int _countersPerRow = 2;
 
@@ -48,7 +50,7 @@ class ServantNotebookDaySection extends StatelessWidget {
             drops: [
               for (final item in water)
                 ServantWaterDrop(
-                  label: NotebookItemCatalog.shortLabelFor(item.key),
+                  label: item.shortName,
                   done: item.isCompleted,
                   sublabel: _dropSublabel(item),
                 ),
@@ -67,7 +69,8 @@ class ServantNotebookDaySection extends StatelessWidget {
                 Expanded(
                   child: ServantRingCounter(
                     key: ServantNotebookDaySectionKeys.counterFor(item.key),
-                    label: NotebookItemCatalog.labelFor(item.key),
+                    label: item.name,
+                    note: item.cohortSourceBrief,
                     count: item.value,
                     target: item.target,
                     onIncrement: editable
@@ -91,8 +94,9 @@ class ServantNotebookDaySection extends StatelessWidget {
               for (final item in checks)
                 ServantPrayer(
                   id: item.key,
-                  label: NotebookItemCatalog.shortLabelFor(item.key),
+                  label: item.shortName,
                   done: item.isCompleted,
+                  note: item.cohortSourceBrief,
                 ),
             ],
             onToggle: editable

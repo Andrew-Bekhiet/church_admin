@@ -37,6 +37,9 @@ void main() {
           to: any(named: 'to'),
         ),
       ).thenAnswer((_) async => const []);
+      when(
+        () => supervisionApi.getPersonRule(summary.personRef),
+      ).thenThrow(offline);
     });
 
     blocTest<ServantMemberCubit, ServantMemberState>(

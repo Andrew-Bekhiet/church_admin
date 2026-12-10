@@ -15,6 +15,9 @@ class ServantRingCounter extends StatelessWidget {
   final int count;
   final int target;
 
+  /// Who put it in the day («من أبونا»), when a rule from above did.
+  final String? note;
+
   /// Null leaves «+» disabled, as on a day that can no longer be marked.
   final VoidCallback? onIncrement;
 
@@ -27,6 +30,7 @@ class ServantRingCounter extends StatelessWidget {
     required this.target,
     required this.onIncrement,
     required this.onDecrement,
+    this.note,
     super.key,
   });
 
@@ -109,6 +113,17 @@ class ServantRingCounter extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
+            if (note case final note?)
+              Text(
+                note,
+                key: ServantRingCounterKeys.note,
+                style: textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             Text(
               '$countArabic من $targetArabic',
               key: ServantRingCounterKeys.progressText,
@@ -162,6 +177,7 @@ abstract final class ServantRingCounterKeys extends WidgetKeys {
     (ServantRingCounterKeys, #completeCheck),
   );
   static const Key label = ValueKey((ServantRingCounterKeys, #label));
+  static const Key note = ValueKey((ServantRingCounterKeys, #note));
   static const Key progressText = ValueKey(
     (ServantRingCounterKeys, #progressText),
   );
