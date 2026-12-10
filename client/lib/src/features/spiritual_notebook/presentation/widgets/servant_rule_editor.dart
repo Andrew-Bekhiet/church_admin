@@ -80,51 +80,15 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
             ),
           ],
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            spacing: 8,
-            children: [
-              for (int day = 0; day < _daysPerWeek; day++)
-                ChoiceChip(
-                  key: ServantRuleEditorKeys.weekdayChipFor(day),
-                  label: Text(NotebookItemCatalog.weekdayLabel(day)),
-                  selected: _selectedWeekday == day,
-                  onSelected: (_) => setState(() => _selectedWeekday = day),
-                ),
-            ],
-          ),
-        ),
-        // The light card: on the theme's tan card a switch that is on loses
-        // its track, and the target's label does not read.
-        Card.outlined(
-          color: colorScheme.surfaceContainerLowest,
-          child: offeredItems.isEmpty
-              ? Padding(
-                  padding: const EdgeInsetsDirectional.all(16),
-                  child: Text(
-                    'لا توجد بنود متاحة لهذا اليوم',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              : Column(
-                  children: [
-                    for (final (index, offered) in offeredItems.indexed) ...[
-                      if (index > 0) const Divider(height: 1),
-                      ServantRuleItemTile(
-                        offered: offered,
-                        selected: selectedItems[offered.key],
-                        isSaving: widget.isSaving,
-                        onEnabledChanged: (enabled) =>
-                            _setItemEnabled(offered, enabled),
-                        onTargetChanged: (target) =>
-                            _setTarget(offered, target),
-                      ),
-                    ],
-                  ],
-                ),
+        RuleWeekdaysEditor(
+          selectedWeekday: _selectedWeekday,
+          items: offeredItems,
+          dayItems: selectedItems,
+          isSaving: widget.isSaving,
+          emptyText: 'لا توجد بنود متاحة لهذا اليوم',
+          onWeekdaySelected: (day) => setState(() => _selectedWeekday = day),
+          onItemEnabledChanged: _setItemEnabled,
+          onTargetChanged: _setTarget,
         ),
         FilledButton.icon(
           key: ServantRuleEditorKeys.saveButton,
@@ -159,7 +123,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
         const [];
   }
 
-  void _setItemEnabled(RuleItem offered, bool enabled) {
+  void _setItemEnabled(RuleItem offered, {required bool enabled}) {
     final dayItems = _draftByWeekday[_selectedWeekday];
     if (dayItems == null) return;
     setState(() {
@@ -202,7 +166,4 @@ abstract final class ServantRuleEditorKeys extends WidgetKeys {
   static const Key saveButton = ValueKey(
     (ServantRuleEditorKeys, #saveButton),
   );
-
-  static Key weekdayChipFor(int weekday) =>
-      ValueKey((ServantRuleEditorKeys, #weekdayChipFor, weekday));
 }

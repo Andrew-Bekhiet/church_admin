@@ -28,6 +28,10 @@ class ProgramItemDef with _$ProgramItemDef {
 
   final String? calendar;
 
+  /// The item as a rule holds it, at the program's target.
+  RuleItem get ruleItem =>
+      RuleItem(key: key, type: type, target: target, core: core);
+
   const ProgramItemDef({
     required this.key,
     required this.type,

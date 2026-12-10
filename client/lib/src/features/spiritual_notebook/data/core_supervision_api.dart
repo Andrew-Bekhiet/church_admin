@@ -3,7 +3,11 @@ import 'package:church_admin/church_admin.dart';
 class CoreSupervisionApi {
   final CoreHttpClient _http;
 
-  const CoreSupervisionApi({required this._http});
+  /// The book list, read once a session: it is the same for everyone and
+  /// changes only with a Core release.
+  List<BibleBook>? _bibleBooks;
+
+  CoreSupervisionApi({required this._http});
 
   Future<List<CoreCohort>> getCohorts() async {
     final response = await _http.request<Map<String, dynamic>>(
@@ -106,8 +110,9 @@ class CoreSupervisionApi {
     },
   );
 
-  /// A new version of the rule from [effectiveDate]; [endsOn] keeps, clears
-  /// or moves its last day.
+  /// A new version of the same rule from [effectiveDate]; [endsOn] keeps,
+  /// clears or moves its last day, and [mode], when given, changes its kind
+  /// (none keeps it).
   Future<GroupRule> editCohortRule({
     required String cohortId,
     required String ruleId,
@@ -115,6 +120,7 @@ class CoreSupervisionApi {
     required String effectiveDate,
     required List<RuleWeekday> weekdays,
     EndsOnChange endsOn = const KeepEndsOn(),
+    GroupRuleMode? mode,
   }) => _writeCohortRule(
     'PUT',
     ['cohorts', cohortId, 'rules', ruleId],
@@ -122,6 +128,7 @@ class CoreSupervisionApi {
       'op_id': opId,
       'effective_date': effectiveDate,
       ...endsOn.toWriteJson(),
+      'mode': ?mode?.wireName,
       'weekdays': [for (final day in weekdays) day.toWriteJson()],
     },
   );
@@ -137,13 +144,17 @@ class CoreSupervisionApi {
     {'op_id': opId, 'ends_on': endsOn},
   );
 
+  /// The books a reading can take, asked of the Core once a session.
   Future<List<BibleBook>> getBibleBooks() async {
+    if (_bibleBooks case final books?) return books;
     final response = await _http.request<Map<String, dynamic>>(
       'GET',
       CoreHttpClient.pathOf(const ['bible', 'books']),
     );
+    final books = response.data.itemsOf(BibleBook.fromJson);
+    if (books.isNotEmpty) _bibleBooks = books;
 
-    return response.data.itemsOf(BibleBook.fromJson);
+    return books;
   }
 
   Future<LevelUpdateResult> setPersonLevel({

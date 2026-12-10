@@ -3,7 +3,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One offered item in the rule editor: on or off for the day, and its daily
-/// target when it counts.
+/// target when it counts. A free item shows its title and a reading its book
+/// and chapters.
 class ServantRuleItemTile extends StatelessWidget {
   final RuleItem offered;
 
@@ -27,14 +28,31 @@ class ServantRuleItemTile extends StatelessWidget {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final active = selected;
+    final reading = offered.reading;
+    final maxTarget = offered.maxTarget;
 
     return Column(
       children: [
+        // The theme's switch keeps the same thumb on and off; these colours
+        // tell them apart.
         SwitchListTile(
           key: ServantRuleItemTileKeys.toggleFor(offered.key),
-          secondary: Icon(NotebookItemCatalog.iconFor(offered.key)),
-          title: Text(NotebookItemCatalog.labelFor(offered.key)),
+          secondary: Icon(
+            reading == null
+                ? NotebookItemCatalog.iconFor(offered.key)
+                : Symbols.menu_book,
+          ),
+          title: Text(offered.name),
+          subtitle: switch ((reading, offered.title)) {
+            (final reading?, _) => Text(reading.chaptersInWords),
+            (null, final String _) => const Text('بند حر'),
+            _ => null,
+          },
           value: active != null,
+          activeThumbColor: colorScheme.onPrimary,
+          activeTrackColor: colorScheme.primary,
+          inactiveThumbColor: colorScheme.outline,
+          inactiveTrackColor: colorScheme.surfaceContainerHighest,
           onChanged: isSaving ? null : onEnabledChanged,
         ),
         if (active != null && !offered.isCheck)
@@ -49,7 +67,7 @@ class ServantRuleItemTile extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'الهدف اليومي',
+                    reading == null ? 'الهدف اليومي' : 'إصحاحات في اليوم',
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -80,7 +98,9 @@ class ServantRuleItemTile extends StatelessWidget {
                     minHeight: 48,
                   ),
                   icon: const Icon(Symbols.add),
-                  onPressed: isSaving
+                  onPressed:
+                      isSaving ||
+                          (maxTarget != null && active.target >= maxTarget)
                       ? null
                       : () => onTargetChanged(active.target + 1),
                 ),

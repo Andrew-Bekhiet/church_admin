@@ -141,6 +141,21 @@ void main() {
         ),
       ]);
     });
+
+    test('the books of the Bible are asked of the Core once', () async {
+      server.reply('/v1/bible/books', [
+        const FakeCoreReply(200, {
+          'items': [
+            {'code': 'ACT', 'name': 'أعمال الرسل', 'chapters': 28},
+          ],
+        }),
+      ]);
+
+      await api.getBibleBooks();
+      await api.getBibleBooks();
+
+      expect(server.requestsTo('/v1/bible/books'), hasLength(1));
+    });
   });
 
   group('Writing group rules', () {
@@ -236,7 +251,28 @@ void main() {
       },
     );
 
-    test('editing a rule that keeps its end sends no ends_on', () async {
+    test('editing a rule with another kind sends its mode', () async {
+      server.reply('$rulesPath/$ruleId', [const FakeCoreReply(200, {})]);
+
+      await api.editCohortRule(
+        cohortId: cohortId,
+        ruleId: ruleId,
+        opId: opId,
+        effectiveDate: startsOn,
+        weekdays: weekdays,
+        mode: GroupRuleMode.replace,
+      );
+
+      expect(server.requests.single.data, {
+        'op_id': opId,
+        'effective_date': startsOn,
+        'mode': 'replace',
+        'weekdays': weekdaysOnWire,
+      });
+    });
+
+    test('editing a rule that keeps its end and its kind sends neither '
+        'ends_on nor mode', () async {
       server.reply('$rulesPath/$ruleId', [const FakeCoreReply(200, {})]);
 
       await api.editCohortRule(
@@ -311,6 +347,38 @@ void main() {
       expect(
         rule.next,
         const GroupRuleVersion(effectiveDate: '2026-12-15', weekdays: []),
+      );
+    });
+
+    test('each version is read with its own kind and who set it', () async {
+      server.reply('$rulesPath/$ruleId/end', [
+        FakeCoreReply(
+          200,
+          jsonDecode('''
+            { "id": "rule-1", "mode": "replace",
+              "current": { "effective_date": "2026-12-13", "weekdays": [],
+                           "mode": "add", "set_by_name": "أبونا بيشوي" },
+              "next": { "effective_date": "2026-12-15", "weekdays": [],
+                        "mode": "replace", "set_by_name": "أستاذ مينا" } }
+            '''),
+        ),
+      ]);
+
+      final rule = await api.endCohortRule(
+        cohortId: cohortId,
+        ruleId: ruleId,
+        opId: opId,
+        endsOn: endsOn,
+      );
+
+      expect(
+        rule.current,
+        const GroupRuleVersion(
+          effectiveDate: '2026-12-13',
+          weekdays: [],
+          mode: GroupRuleMode.add,
+          setByName: 'أبونا بيشوي',
+        ),
       );
     });
   });
