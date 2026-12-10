@@ -18,5 +18,41 @@ void main() {
         'آخر مرة بص: ${'2026-12-07'.leftToRightDate}',
       );
     });
+
+    test('reads every field of a follower the Core answers', () {
+      expect(
+        FollowerView.fromJson(const {
+          'name': 'أبونا بولس',
+          'role': 'priest',
+          'permissions': ['view'],
+          'last_viewed_at': '2026-12-06T23:00:00Z',
+        }),
+        FollowerView(
+          name: 'أبونا بولس',
+          role: FollowerRole.priest,
+          permissions: const [CoreServantPermission.view],
+          lastViewedAt: DateTime.utc(2026, 12, 6, 23),
+        ),
+      );
+    });
+
+    test('a follower with no fields, or a role this version does not know, '
+        'is a servant who may do nothing and never looked', () {
+      const nobody = FollowerView(
+        name: '',
+        role: FollowerRole.servant,
+        permissions: [],
+      );
+
+      expect(FollowerView.fromJson(const {}), nobody);
+      expect(
+        FollowerView.fromJson(const {
+          'role': 'bishop',
+          'permissions': 'view',
+          'last_viewed_at': 'yesterday',
+        }),
+        nobody,
+      );
+    });
   });
 }
