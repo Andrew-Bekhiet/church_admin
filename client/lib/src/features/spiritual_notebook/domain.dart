@@ -1,5 +1,6 @@
 export 'domain/models/add_book_error.dart';
 export 'domain/models/add_book_sheet_result.dart';
+export 'domain/models/approved_link_requests.dart';
 export 'domain/models/cairo_day.dart';
 export 'domain/models/claim_code_result.dart';
 export 'domain/models/cohort_invite.dart';

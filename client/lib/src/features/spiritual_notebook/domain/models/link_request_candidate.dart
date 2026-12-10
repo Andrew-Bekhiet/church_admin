@@ -1,12 +1,23 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'link_request_candidate.freezed.dart';
+part 'link_request_candidate.g.dart';
 
 /// A person Church Admin holds that a link request may be for.
-class LinkRequestCandidate extends Equatable {
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class LinkRequestCandidate with _$LinkRequestCandidate {
   /// Null when the Core has no Church Admin person for this row.
   final String? personRef;
+  @JsonKey(defaultValue: '')
   final String name;
+
   final String? birthDate;
+
+  /// Null when the typed phone matches no one, or someone this version does
+  /// not know.
+  @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
   final PhoneMatch? phoneMatches;
 
   /// A person Church Admin holds, not a profile the Core made from a class
@@ -16,9 +27,6 @@ class LinkRequestCandidate extends Equatable {
     null => false,
   };
 
-  @override
-  List<Object?> get props => [personRef, name, birthDate, phoneMatches];
-
   const LinkRequestCandidate({
     required this.name,
     this.personRef,
@@ -26,11 +34,6 @@ class LinkRequestCandidate extends Equatable {
     this.phoneMatches,
   });
 
-  factory LinkRequestCandidate.fromJson(Map<String, dynamic> json) =>
-      LinkRequestCandidate(
-        personRef: json['person_ref']?.toString(),
-        name: json['name']?.toString() ?? '',
-        birthDate: json['birth_date']?.toString(),
-        phoneMatches: PhoneMatch.fromWire(json['phone_matches']?.toString()),
-      );
+  factory LinkRequestCandidate.fromJson(Json json) =>
+      _$LinkRequestCandidateFromJson(json);
 }

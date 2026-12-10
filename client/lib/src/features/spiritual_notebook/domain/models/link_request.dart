@@ -1,17 +1,57 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class LinkRequest extends Equatable {
+part 'link_request.freezed.dart';
+part 'link_request.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class LinkRequest with _$LinkRequest {
+  /// [key] of what the guardian `typed`.
+  static Object? _inTyped(Map<dynamic, dynamic> json, String key) =>
+      CoreJson.object(json, 'typed')[key];
+
+  @JsonKey(defaultValue: '')
   final String id;
+
+  /// A state this version does not know is pending.
+  @JsonKey(
+    defaultValue: LinkRequestState.pending,
+    unknownEnumValue: LinkRequestState.pending,
+  )
   final LinkRequestState state;
+
+  /// A tier this version does not know is weak.
+  @JsonKey(
+    defaultValue: LinkRequestTier.weak,
+    unknownEnumValue: LinkRequestTier.weak,
+  )
   final LinkRequestTier tier;
+
+  @JsonKey(defaultValue: false)
   final bool twin;
+
+  /// A source this version does not know is a join.
+  @JsonKey(
+    defaultValue: LinkRequestSource.join,
+    unknownEnumValue: LinkRequestSource.join,
+  )
   final LinkRequestSource source;
+
+  @JsonKey(name: 'name', readValue: _inTyped, defaultValue: '')
   final String typedName;
+
+  @JsonKey(name: 'birth_date', readValue: _inTyped)
   final String? typedBirthDate;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <LinkRequestCandidate>[])
   final List<LinkRequestCandidate> held;
+
+  @JsonKey(readValue: CoreJson.objectOrNull)
   final LinkRequestWritten? written;
+
+  @JsonKey(fromJson: CoreJson.time)
   final DateTime? createdAt;
 
   bool get isProvisional => state == LinkRequestState.provisional;
@@ -47,20 +87,6 @@ class LinkRequest extends Equatable {
   PhoneMatch? get phoneMatches =>
       held.length == 1 ? held.firstOrNull?.phoneMatches : null;
 
-  @override
-  List<Object?> get props => [
-    id,
-    state,
-    tier,
-    twin,
-    source,
-    typedName,
-    typedBirthDate,
-    held,
-    written,
-    createdAt,
-  ];
-
   const LinkRequest({
     required this.id,
     required this.state,
@@ -74,31 +100,5 @@ class LinkRequest extends Equatable {
     this.createdAt,
   });
 
-  factory LinkRequest.fromJson(Map<String, dynamic> json) {
-    final rawTyped = json['typed'];
-    final typed = rawTyped is Map<String, dynamic> ? rawTyped : const {};
-    final rawHeld = json['held'];
-    final rawWritten = json['written'];
-    final rawCreatedAt = json['created_at']?.toString();
-
-    return LinkRequest(
-      id: json['id']?.toString() ?? '',
-      state: LinkRequestState.fromWire(json['state']?.toString()),
-      tier: LinkRequestTier.fromWire(json['tier']?.toString()),
-      twin: json['twin'] == true,
-      source: LinkRequestSource.fromWire(json['source']?.toString()),
-      typedName: typed['name']?.toString() ?? '',
-      typedBirthDate: typed['birth_date']?.toString(),
-      held: rawHeld is List
-          ? rawHeld
-                .whereType<Map<String, dynamic>>()
-                .map(LinkRequestCandidate.fromJson)
-                .toList()
-          : const [],
-      written: rawWritten is Map<String, dynamic>
-          ? LinkRequestWritten.fromJson(rawWritten)
-          : null,
-      createdAt: rawCreatedAt != null ? DateTime.tryParse(rawCreatedAt) : null,
-    );
-  }
+  factory LinkRequest.fromJson(Json json) => _$LinkRequestFromJson(json);
 }

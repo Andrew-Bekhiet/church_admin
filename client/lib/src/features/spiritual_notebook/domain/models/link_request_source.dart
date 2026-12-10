@@ -1,6 +1,7 @@
-import 'package:collection/collection.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 /// Where a link request came from.
+@JsonEnum(valueField: 'wireName')
 enum LinkRequestSource {
   /// What the guardian typed.
   join('join', 'بيانات مكتوبة'),
@@ -10,9 +11,6 @@ enum LinkRequestSource {
 
   /// A profile the person wrote from the class link.
   written('written', 'سجّل من لينك الفصل');
-
-  static LinkRequestSource fromWire(String? raw) =>
-      values.firstWhereOrNull((v) => v.wireName == raw) ?? join;
 
   final String wireName;
   final String label;

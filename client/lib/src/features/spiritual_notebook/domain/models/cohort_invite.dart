@@ -1,8 +1,14 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'cohort_invite.freezed.dart';
+part 'cohort_invite.g.dart';
 
 /// A class invite: a person who fills the makhdoum app's join form from it
 /// joins the class at once.
-class CohortInvite extends Equatable {
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class CohortInvite with _$CohortInvite {
   /// The makhdoum app's link host, from `--dart-define=APP_LINK_DOMAIN`.
   static const String appLinkDomain = String.fromEnvironment(
     'APP_LINK_DOMAIN',
@@ -10,25 +16,18 @@ class CohortInvite extends Equatable {
 
   static const _invitePathSegment = 'c';
 
+  @JsonKey(defaultValue: '')
   final String token;
-  final DateTime? expiresAt;
 
-  @override
-  List<Object?> get props => [token, expiresAt];
+  @JsonKey(fromJson: CoreJson.time)
+  final DateTime? expiresAt;
 
   const CohortInvite({
     required this.token,
     this.expiresAt,
   });
 
-  factory CohortInvite.fromJson(Map<String, dynamic> json) {
-    final rawExpiresAt = json['expires_at']?.toString();
-
-    return CohortInvite(
-      token: json['token']?.toString() ?? '',
-      expiresAt: rawExpiresAt != null ? DateTime.tryParse(rawExpiresAt) : null,
-    );
-  }
+  factory CohortInvite.fromJson(Json json) => _$CohortInviteFromJson(json);
 
   /// What to put in the QR code and to share: the link that opens the
   /// makhdoum app's join form, `https://<domain>/c/<token>`, or the token

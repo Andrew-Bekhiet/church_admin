@@ -68,7 +68,7 @@ class CoreSupervisionApi {
       data: {'op_id': opId},
     );
 
-    return (response.data?['approved'] as num?)?.toInt() ?? 0;
+    return ApprovedLinkRequests.fromJson(response.data ?? const {}).count;
   }
 
   Future<CohortInvite> createCohortInvite({
