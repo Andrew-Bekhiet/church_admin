@@ -1,21 +1,24 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class MedalProgress extends Equatable {
+part 'medal_progress.freezed.dart';
+part 'medal_progress.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class MedalProgress with _$MedalProgress {
+  @JsonKey(defaultValue: 0)
   final int value;
+
+  @JsonKey(defaultValue: 0)
   final int goal;
 
   double get ratio => goal > 0 ? (value / goal).clamp(0.0, 1.0) : 0.0;
-
-  @override
-  List<Object?> get props => [value, goal];
 
   const MedalProgress({
     required this.value,
     required this.goal,
   });
 
-  factory MedalProgress.fromJson(Map<String, dynamic> json) => MedalProgress(
-    value: (json['value'] as num?)?.toInt() ?? 0,
-    goal: (json['goal'] as num?)?.toInt() ?? 0,
-  );
+  factory MedalProgress.fromJson(Json json) => _$MedalProgressFromJson(json);
 }

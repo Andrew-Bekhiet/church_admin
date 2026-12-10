@@ -1,16 +1,27 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ItemReminder extends Equatable {
+part 'item_reminder.freezed.dart';
+part 'item_reminder.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(fieldRename: FieldRename.snake)
+class ItemReminder with _$ItemReminder {
+  @JsonKey(defaultValue: '')
   final String key;
+
+  @JsonKey(defaultValue: false)
   final bool enabled;
+
+  /// His own hour; written even when he has none.
   final String? time;
+
+  /// The program's hour; the Core keeps it, so it is never written.
+  @JsonKey(includeToJson: false)
   final String? defaultTime;
 
   /// The hour it rings at: his own, or the program's default.
   String? get effectiveTime => time ?? defaultTime;
-
-  @override
-  List<Object?> get props => [key, enabled, time, defaultTime];
 
   const ItemReminder({
     required this.key,
@@ -19,16 +30,8 @@ class ItemReminder extends Equatable {
     this.defaultTime,
   });
 
-  factory ItemReminder.fromJson(Map<String, dynamic> json) => ItemReminder(
-    key: json['key']?.toString() ?? '',
-    enabled: json['enabled'] == true,
-    time: json['time']?.toString(),
-    defaultTime: json['default_time']?.toString(),
-  );
+  factory ItemReminder.fromJson(Json json) => _$ItemReminderFromJson(json);
 
-  Map<String, dynamic> toWriteJson() => {
-    'key': key,
-    'enabled': enabled,
-    'time': time,
-  };
+  /// The reminder as the Core takes it in `PUT …/item-reminders`.
+  Json toWriteJson() => _$ItemReminderToJson(this);
 }

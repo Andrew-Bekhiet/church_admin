@@ -1,15 +1,35 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class QueuedMark extends Equatable {
+part 'queued_mark.freezed.dart';
+part 'queued_mark.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(fieldRename: FieldRename.snake)
+class QueuedMark with _$QueuedMark {
+  /// A kept time that is not a time reads as the epoch.
+  static DateTime _timeOrEpoch(Object? raw) =>
+      CoreJson.time(raw) ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+
+  static String _utcTime(DateTime time) => time.toUtc().toIso8601String();
+
+  @JsonKey(defaultValue: '')
   final String opId;
-  final String profileId;
-  final String day;
-  final String item;
-  final int value;
-  final DateTime createdAt;
 
-  @override
-  List<Object?> get props => [opId, profileId, day, item, value, createdAt];
+  @JsonKey(defaultValue: '')
+  final String profileId;
+
+  @JsonKey(defaultValue: '')
+  final String day;
+
+  @JsonKey(defaultValue: '')
+  final String item;
+
+  @JsonKey(defaultValue: 0)
+  final int value;
+
+  @JsonKey(fromJson: _timeOrEpoch, toJson: _utcTime)
+  final DateTime createdAt;
 
   const QueuedMark({
     required this.opId,
@@ -20,28 +40,12 @@ class QueuedMark extends Equatable {
     required this.createdAt,
   });
 
-  factory QueuedMark.fromJson(Map<String, dynamic> json) => QueuedMark(
-    opId: json['op_id']?.toString() ?? '',
-    profileId: json['profile_id']?.toString() ?? '',
-    day: json['day']?.toString() ?? '',
-    item: json['item']?.toString() ?? '',
-    value: (json['value'] as num?)?.toInt() ?? 0,
-    createdAt:
-        DateTime.tryParse(json['created_at']?.toString() ?? '') ??
-        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-  );
+  factory QueuedMark.fromJson(Json json) => _$QueuedMarkFromJson(json);
 
   /// Whether [other] sets the same item of the same day: the Core keeps
   /// only the value sent last, so the later of the two replaces the earlier.
   bool isForSameItemAs(QueuedMark other) =>
       profileId == other.profileId && day == other.day && item == other.item;
 
-  Map<String, dynamic> toJson() => {
-    'op_id': opId,
-    'profile_id': profileId,
-    'day': day,
-    'item': item,
-    'value': value,
-    'created_at': createdAt.toUtc().toIso8601String(),
-  };
+  Json toJson() => _$QueuedMarkToJson(this);
 }

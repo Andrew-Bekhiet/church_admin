@@ -1,0 +1,29 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+// coverage:ignore-file
+// ignore_for_file: type=lint
+
+part of 'day_item.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+DayItem _$DayItemFromJson(Map json) => DayItem(
+  key: json['key'] as String? ?? '',
+  type:
+      $enumDecodeNullable(
+        _$CoreItemTypeEnumMap,
+        json['type'],
+        unknownValue: CoreItemType.count,
+      ) ??
+      CoreItemType.check,
+  target: (json['target'] as num?)?.toInt() ?? 1,
+  value: (json['value'] as num?)?.toInt() ?? 0,
+  core: json['core'] as bool? ?? false,
+);
+
+const _$CoreItemTypeEnumMap = {
+  CoreItemType.check: 'check',
+  CoreItemType.count: 'count',
+};

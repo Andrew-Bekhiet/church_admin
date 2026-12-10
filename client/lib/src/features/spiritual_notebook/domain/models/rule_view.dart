@@ -1,25 +1,39 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class RuleView extends Equatable {
+part 'rule_view.freezed.dart';
+part 'rule_view.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class RuleView with _$RuleView {
+  /// [key] of the rule's `set_by`.
+  static Object? _inSetBy(Map<dynamic, dynamic> json, String key) =>
+      CoreJson.object(json, 'set_by')[key];
+
+  /// A source this version does not know is the stage's.
+  @JsonKey(
+    defaultValue: RuleSource.program,
+    unknownEnumValue: RuleSource.program,
+  )
   final RuleSource source;
-  final String setByKind;
-  final String? setByName;
-  final String? effectiveDate;
-  final List<RuleWeekday> weekdays;
-  final List<RuleItem> offeredItems;
-  final RuleView? upcoming;
 
-  @override
-  List<Object?> get props => [
-    source,
-    setByKind,
-    setByName,
-    effectiveDate,
-    weekdays,
-    offeredItems,
-    upcoming,
-  ];
+  @JsonKey(name: 'kind', readValue: _inSetBy, defaultValue: 'program')
+  final String setByKind;
+
+  @JsonKey(name: 'name', readValue: _inSetBy)
+  final String? setByName;
+
+  final String? effectiveDate;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <RuleWeekday>[])
+  final List<RuleWeekday> weekdays;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <RuleItem>[])
+  final List<RuleItem> offeredItems;
+
+  @JsonKey(readValue: CoreJson.objectOrNull)
+  final RuleView? upcoming;
 
   const RuleView({
     required this.source,
@@ -31,36 +45,5 @@ class RuleView extends Equatable {
     this.upcoming,
   });
 
-  factory RuleView.fromJson(Map<String, dynamic> json) {
-    final rawSetBy = json['set_by'];
-    final rawWeekdays = json['weekdays'];
-    final rawOffered = json['offered_items'];
-    final rawUpcoming = json['upcoming'];
-
-    return RuleView(
-      source: RuleSource.fromWire(json['source']?.toString()),
-      setByKind: rawSetBy is Map<String, dynamic>
-          ? rawSetBy['kind']?.toString() ?? 'program'
-          : 'program',
-      setByName: rawSetBy is Map<String, dynamic>
-          ? rawSetBy['name']?.toString()
-          : null,
-      effectiveDate: json['effective_date']?.toString(),
-      weekdays: rawWeekdays is List
-          ? rawWeekdays
-                .whereType<Map<String, dynamic>>()
-                .map(RuleWeekday.fromJson)
-                .toList()
-          : const [],
-      offeredItems: rawOffered is List
-          ? rawOffered
-                .whereType<Map<String, dynamic>>()
-                .map(RuleItem.fromJson)
-                .toList()
-          : const [],
-      upcoming: rawUpcoming is Map<String, dynamic>
-          ? RuleView.fromJson(rawUpcoming)
-          : null,
-    );
-  }
+  factory RuleView.fromJson(Json json) => _$RuleViewFromJson(json);
 }

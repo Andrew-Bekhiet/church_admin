@@ -1,13 +1,20 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class DayRangeItem extends Equatable {
+part 'day_range_item.freezed.dart';
+part 'day_range_item.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class DayRangeItem with _$DayRangeItem {
+  @JsonKey(defaultValue: '')
   final String day;
-  final bool complete;
-  final bool marked;
 
-  @override
-  List<Object?> get props => [day, complete, marked];
+  @JsonKey(defaultValue: false)
+  final bool complete;
+
+  @JsonKey(defaultValue: false)
+  final bool marked;
 
   const DayRangeItem({
     required this.day,
@@ -24,9 +31,5 @@ class DayRangeItem extends Equatable {
         marked: view.items.any((item) => item.value > 0),
       );
 
-  factory DayRangeItem.fromJson(Map<String, dynamic> json) => DayRangeItem(
-    day: json['day']?.toString() ?? '',
-    complete: json['complete'] == true,
-    marked: json['marked'] == true,
-  );
+  factory DayRangeItem.fromJson(Json json) => _$DayRangeItemFromJson(json);
 }

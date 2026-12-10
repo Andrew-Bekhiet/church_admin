@@ -1,23 +1,23 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ClaimCodeResult extends Equatable {
+part 'claim_code_result.freezed.dart';
+part 'claim_code_result.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class ClaimCodeResult with _$ClaimCodeResult {
+  @JsonKey(defaultValue: '')
   final String code;
-  final DateTime? expiresAt;
 
-  @override
-  List<Object?> get props => [code, expiresAt];
+  @JsonKey(fromJson: CoreJson.time)
+  final DateTime? expiresAt;
 
   const ClaimCodeResult({
     required this.code,
     this.expiresAt,
   });
 
-  factory ClaimCodeResult.fromJson(Map<String, dynamic> json) {
-    final rawExpiresAt = json['expires_at']?.toString();
-
-    return ClaimCodeResult(
-      code: json['code']?.toString() ?? '',
-      expiresAt: rawExpiresAt != null ? DateTime.tryParse(rawExpiresAt) : null,
-    );
-  }
+  factory ClaimCodeResult.fromJson(Json json) =>
+      _$ClaimCodeResultFromJson(json);
 }

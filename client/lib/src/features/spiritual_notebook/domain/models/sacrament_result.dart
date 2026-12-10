@@ -1,20 +1,23 @@
-import 'package:equatable/equatable.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class SacramentResult extends Equatable {
+part 'sacrament_result.freezed.dart';
+part 'sacrament_result.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class SacramentResult with _$SacramentResult {
+  @JsonKey(defaultValue: '')
   final String kind;
+
+  @JsonKey(defaultValue: '')
   final String date;
+
+  @JsonKey(defaultValue: 'self')
   final String source;
+
   final String? lastConfession;
   final String? lastCommunion;
-
-  @override
-  List<Object?> get props => [
-    kind,
-    date,
-    source,
-    lastConfession,
-    lastCommunion,
-  ];
 
   const SacramentResult({
     required this.kind,
@@ -24,12 +27,6 @@ class SacramentResult extends Equatable {
     this.lastCommunion,
   });
 
-  factory SacramentResult.fromJson(Map<String, dynamic> json) =>
-      SacramentResult(
-        kind: json['kind']?.toString() ?? '',
-        date: json['date']?.toString() ?? '',
-        source: json['source']?.toString() ?? 'self',
-        lastConfession: json['last_confession']?.toString(),
-        lastCommunion: json['last_communion']?.toString(),
-      );
+  factory SacramentResult.fromJson(Json json) =>
+      _$SacramentResultFromJson(json);
 }

@@ -1,13 +1,19 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class InboxPage extends Equatable {
+part 'inbox_page.freezed.dart';
+part 'inbox_page.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class InboxPage with _$InboxPage {
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <InboxItem>[])
   final List<InboxItem> items;
-  final String? nextCursor;
-  final int unreadCount;
 
-  @override
-  List<Object?> get props => [items, nextCursor, unreadCount];
+  final String? nextCursor;
+
+  @JsonKey(defaultValue: 0)
+  final int unreadCount;
 
   const InboxPage({
     required this.items,
@@ -15,18 +21,5 @@ class InboxPage extends Equatable {
     this.nextCursor,
   });
 
-  factory InboxPage.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'];
-
-    return InboxPage(
-      items: rawItems is List
-          ? rawItems
-                .whereType<Map<String, dynamic>>()
-                .map(InboxItem.fromJson)
-                .toList()
-          : const [],
-      nextCursor: json['next_cursor']?.toString(),
-      unreadCount: (json['unread_count'] as num?)?.toInt() ?? 0,
-    );
-  }
+  factory InboxPage.fromJson(Json json) => _$InboxPageFromJson(json);
 }

@@ -1,3 +1,6 @@
+import 'package:json_annotation/json_annotation.dart';
+
+@JsonEnum(valueField: 'wire')
 enum CorePushCode {
   followUp('coreFollowUp'),
   linkRequest('coreLinkRequest'),

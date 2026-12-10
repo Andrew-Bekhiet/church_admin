@@ -1,19 +1,35 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class DayItem extends Equatable {
+part 'day_item.freezed.dart';
+part 'day_item.g.dart';
+
+@freezed
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class DayItem with _$DayItem {
+  @JsonKey(defaultValue: '')
   final String key;
+
+  /// An absent type is a check; a type this version does not know counts,
+  /// as the Core may add types.
+  @JsonKey(
+    defaultValue: CoreItemType.check,
+    unknownEnumValue: CoreItemType.count,
+  )
   final CoreItemType type;
+
+  @JsonKey(defaultValue: 1)
   final int target;
+
+  @JsonKey(defaultValue: 0)
   final int value;
+
+  @JsonKey(defaultValue: false)
   final bool core;
 
   bool get isCheck => type == CoreItemType.check;
 
   bool get isCompleted => value >= target && target > 0;
-
-  @override
-  List<Object?> get props => [key, type, target, value, core];
 
   const DayItem({
     required this.key,
@@ -23,19 +39,5 @@ class DayItem extends Equatable {
     required this.core,
   });
 
-  factory DayItem.fromJson(Map<String, dynamic> json) => DayItem(
-    key: json['key']?.toString() ?? '',
-    type: CoreItemType.fromWire(json['type']?.toString()),
-    target: (json['target'] as num?)?.toInt() ?? 1,
-    value: (json['value'] as num?)?.toInt() ?? 0,
-    core: json['core'] == true,
-  );
-
-  DayItem copyWith({int? value}) => DayItem(
-    key: key,
-    type: type,
-    target: target,
-    value: value ?? this.value,
-    core: core,
-  );
+  factory DayItem.fromJson(Json json) => _$DayItemFromJson(json);
 }

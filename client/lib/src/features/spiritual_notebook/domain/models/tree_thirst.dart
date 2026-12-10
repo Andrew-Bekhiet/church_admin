@@ -1,15 +1,29 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class TreeThirst extends Equatable {
+part 'tree_thirst.freezed.dart';
+part 'tree_thirst.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class TreeThirst with _$TreeThirst {
+  @JsonKey(defaultValue: 0)
   final int level;
-  final TreeThirstState state;
-  final int? hours;
-  final DateTime? since;
-  final DateTime? diesAt;
 
-  @override
-  List<Object?> get props => [level, state, hours, since, diesAt];
+  /// A state this version does not know reads as no tree.
+  @JsonKey(
+    defaultValue: TreeThirstState.none,
+    unknownEnumValue: TreeThirstState.none,
+  )
+  final TreeThirstState state;
+
+  final int? hours;
+
+  @JsonKey(fromJson: CoreJson.time)
+  final DateTime? since;
+
+  @JsonKey(fromJson: CoreJson.time)
+  final DateTime? diesAt;
 
   const TreeThirst({
     required this.level,
@@ -19,16 +33,5 @@ class TreeThirst extends Equatable {
     this.diesAt,
   });
 
-  factory TreeThirst.fromJson(Map<String, dynamic> json) {
-    final rawSince = json['since']?.toString();
-    final rawDiesAt = json['dies_at']?.toString();
-
-    return TreeThirst(
-      level: (json['level'] as num?)?.toInt() ?? 0,
-      state: TreeThirstState.fromWire(json['state']?.toString()),
-      hours: (json['hours'] as num?)?.toInt(),
-      since: rawSince != null ? DateTime.tryParse(rawSince) : null,
-      diesAt: rawDiesAt != null ? DateTime.tryParse(rawDiesAt) : null,
-    );
-  }
+  factory TreeThirst.fromJson(Json json) => _$TreeThirstFromJson(json);
 }

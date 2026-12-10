@@ -1,5 +1,7 @@
 import 'package:collection/collection.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+@JsonEnum(valueField: 'wireName')
 enum TreeThirstState {
   none('none', 'لسه مفيش شجرة'),
   watered('watered', 'مروية'),

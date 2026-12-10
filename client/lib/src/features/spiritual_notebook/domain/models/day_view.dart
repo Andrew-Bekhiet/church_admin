@@ -1,15 +1,28 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class DayView extends Equatable {
+part 'day_view.freezed.dart';
+part 'day_view.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class DayView with _$DayView {
+  @JsonKey(defaultValue: '')
   final String day;
+
+  @JsonKey(defaultValue: false)
   final bool editable;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <DayItem>[])
   final List<DayItem> items;
+
+  @JsonKey(defaultValue: false)
   final bool complete;
 
   /// Progress after this day; `progress.streakMilestone` is set when the
   /// mark that answered it made the streak reach a milestone.
+  @JsonKey(readValue: CoreJson.object)
   final ProgressSnapshot progress;
 
   /// The day's water: the items the program marks `core`, which keep the
@@ -24,15 +37,6 @@ class DayView extends Equatable {
   List<DayItem> get checkItems =>
       items.where((item) => !item.core && item.isCheck).toList();
 
-  @override
-  List<Object?> get props => [
-    day,
-    editable,
-    items,
-    complete,
-    progress,
-  ];
-
   const DayView({
     required this.day,
     required this.editable,
@@ -41,25 +45,7 @@ class DayView extends Equatable {
     required this.progress,
   });
 
-  factory DayView.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'];
-    final rawProgress = json['progress'];
-
-    return DayView(
-      day: json['day']?.toString() ?? '',
-      editable: json['editable'] == true,
-      items: rawItems is List
-          ? rawItems
-                .whereType<Map<String, dynamic>>()
-                .map(DayItem.fromJson)
-                .toList()
-          : const [],
-      complete: json['complete'] == true,
-      progress: rawProgress is Map<String, dynamic>
-          ? ProgressSnapshot.fromJson(rawProgress)
-          : ProgressSnapshot.fromJson(const {}),
-    );
-  }
+  factory DayView.fromJson(Json json) => _$DayViewFromJson(json);
 
   /// Whether [itemKey] is a drop of the water that is full here and was not
   /// in [before]: the mark between them filled it.

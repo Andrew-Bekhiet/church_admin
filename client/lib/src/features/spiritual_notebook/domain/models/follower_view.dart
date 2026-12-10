@@ -1,13 +1,42 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'follower_view.freezed.dart';
+part 'follower_view.g.dart';
 
 /// Someone who follows the servant's notebook (`GET …/followers`).
-class FollowerView extends Equatable {
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class FollowerView with _$FollowerView {
+  /// The permissions at [key] that this version knows.
+  static Object? _knownPermissions(Map<dynamic, dynamic> json, String key) =>
+      CoreJson.list(json, key)
+          ?.where(
+            (raw) => CoreServantPermission.values.any(
+              (permission) => permission.wireName == raw,
+            ),
+          )
+          .toList();
+
+  @JsonKey(defaultValue: '')
   final String name;
+
+  /// A role this version does not know is a servant's.
+  @JsonKey(
+    defaultValue: FollowerRole.servant,
+    unknownEnumValue: FollowerRole.servant,
+  )
   final FollowerRole role;
+
+  /// What he may do; one this version does not know is left out.
+  @JsonKey(
+    readValue: _knownPermissions,
+    defaultValue: <CoreServantPermission>[],
+  )
   final List<CoreServantPermission> permissions;
 
   /// When he last looked at the notebook; null when he never did.
+  @JsonKey(fromJson: CoreJson.time)
   final DateTime? lastViewedAt;
 
   String get roleLabel => role.label;
@@ -29,9 +58,6 @@ class FollowerView extends Equatable {
     null => 'لسه مبصّش على نوتتك',
   };
 
-  @override
-  List<Object?> get props => [name, role, permissions, lastViewedAt];
-
   const FollowerView({
     required this.name,
     required this.role,
@@ -39,24 +65,5 @@ class FollowerView extends Equatable {
     this.lastViewedAt,
   });
 
-  factory FollowerView.fromJson(Map<String, dynamic> json) {
-    final rawPermissions = json['permissions'];
-    final rawLastViewedAt = json['last_viewed_at']?.toString();
-
-    return FollowerView(
-      name: json['name']?.toString() ?? '',
-      role: FollowerRole.fromWire(json['role']?.toString()),
-      permissions: rawPermissions is List
-          ? [
-              for (final raw in rawPermissions)
-                if (CoreServantPermission.tryParse(raw?.toString())
-                    case final permission?)
-                  permission,
-            ]
-          : const [],
-      lastViewedAt: rawLastViewedAt != null
-          ? DateTime.tryParse(rawLastViewedAt)
-          : null,
-    );
-  }
+  factory FollowerView.fromJson(Json json) => _$FollowerViewFromJson(json);
 }

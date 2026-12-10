@@ -1,26 +1,36 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class LockedMedal extends Equatable {
+part 'locked_medal.freezed.dart';
+part 'locked_medal.g.dart';
+
+@Freezed(copyWith: false)
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class LockedMedal with _$LockedMedal {
+  /// [key] of the medal's `condition`.
+  static Object? _inCondition(Map<dynamic, dynamic> json, String key) =>
+      CoreJson.object(json, 'condition')[key];
+
+  @JsonKey(defaultValue: '')
   final String key;
+
+  @JsonKey(defaultValue: '')
   final String category;
+
+  @JsonKey(defaultValue: 'bronze')
   final String grade;
+
+  @JsonKey(name: 'type', readValue: _inCondition)
   final String? conditionType;
+
+  @JsonKey(name: 'at_least', readValue: _inCondition)
   final int? conditionAtLeast;
+
+  @JsonKey(readValue: CoreJson.objectOrNull)
   final MedalProgress? progress;
 
   /// Its name and how it is earned, looked up by [key].
   CoreMedal get definition => CoreMedal.of(key);
-
-  @override
-  List<Object?> get props => [
-    key,
-    category,
-    grade,
-    conditionType,
-    conditionAtLeast,
-    progress,
-  ];
 
   const LockedMedal({
     required this.key,
@@ -31,23 +41,5 @@ class LockedMedal extends Equatable {
     this.progress,
   });
 
-  factory LockedMedal.fromJson(Map<String, dynamic> json) {
-    final rawCondition = json['condition'];
-    final rawProgress = json['progress'];
-
-    return LockedMedal(
-      key: json['key']?.toString() ?? '',
-      category: json['category']?.toString() ?? '',
-      grade: json['grade']?.toString() ?? 'bronze',
-      conditionType: rawCondition is Map<String, dynamic>
-          ? rawCondition['type']?.toString()
-          : null,
-      conditionAtLeast: rawCondition is Map<String, dynamic>
-          ? (rawCondition['at_least'] as num?)?.toInt()
-          : null,
-      progress: rawProgress is Map<String, dynamic>
-          ? MedalProgress.fromJson(rawProgress)
-          : null,
-    );
-  }
+  factory LockedMedal.fromJson(Json json) => _$LockedMedalFromJson(json);
 }
