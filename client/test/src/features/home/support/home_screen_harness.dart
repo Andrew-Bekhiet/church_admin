@@ -33,6 +33,9 @@ class _MockSpiritualNotebookBootstrapCubit
 class _MockCoreSessionCubit extends MockCubit<CoreSessionState>
     implements CoreSessionCubit {}
 
+class _MockOfflineMarksAtSignOut extends Mock
+    implements OfflineMarksAtSignOut {}
+
 class HomeScreenHarness {
   static const Map<String, List<String>> _appFonts = {
     AppTypography.cairo: ['assets/fonts/Cairo-VariableFont.ttf'],
@@ -268,15 +271,20 @@ class HomeScreenHarness {
       ),
     );
     when(coreSession.ensureSession).thenAnswer((_) async {});
-    when(
-      coreSession.sendQueuedMarksBeforeSignOut,
-    ).thenAnswer((_) async => lostNotebookMarks);
+
+    // The sign-out tells how many marks it lost only once it is done.
+    int lostAtSignOut = 0;
+    final marksAtSignOut = _MockOfflineMarksAtSignOut();
+    when(() => marksAtSignOut.lostAtLastSignOut)
+        .thenAnswer((_) => lostAtSignOut);
 
     final authRepository = _MockAuthRepository();
     when(
       () => authRepository.userChanges,
     ).thenAnswer((_) => const Stream.empty());
-    when(authRepository.signOut).thenAnswer((_) async {});
+    when(
+      authRepository.signOut,
+    ).thenAnswer((_) async => lostAtSignOut = lostNotebookMarks);
 
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
@@ -296,6 +304,7 @@ class HomeScreenHarness {
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
       coreSessionCubitProvider.overrideWithValue(coreSession),
+      offlineMarksAtSignOutProvider.overrideWithValue(marksAtSignOut),
       packageInfoPluginProvider.overrideWith(
         (_) => PackageInfo(
           appName: 'church_admin',

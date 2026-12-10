@@ -43,6 +43,6 @@ class HomeCubitFixture {
     localAuthService: localAuthService,
     userPersistenceService: RecordingUserPersistenceService(),
     analyticsService: AnalyticsService([analytics], FakeLoggingService()),
-    sendQueuedNotebookMarks: () async => lostNotebookMarks,
+    notebookMarksLostAtSignOut: () => lostNotebookMarks,
   );
 }
