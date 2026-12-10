@@ -1,4 +1,5 @@
 export 'utils/arabic_digits.dart';
+export 'utils/arabic_digits_in_text.dart';
 export 'utils/color_argb_value.dart';
 export 'utils/date_time_extensions.dart';
 export 'utils/globals.dart';
