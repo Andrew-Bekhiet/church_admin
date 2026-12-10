@@ -78,7 +78,7 @@ void main() {
       await pumpScreen(tester);
 
       expect(
-        tester.widget<Text>(find.byKey(ServantOwnRuleHeaderKeys.setBy)).data,
+        tester.widget<Text>(find.byKey(ServantRuleHeaderKeys.setBy)).data,
         endsWith('من يوم: ${effectiveDate.leftToRightDate}'),
       );
     });
@@ -92,7 +92,7 @@ void main() {
         tester
             .widget<Text>(
               find.descendant(
-                of: find.byKey(ServantOwnRuleHeaderKeys.upcomingBanner),
+                of: find.byKey(ServantRuleHeaderKeys.upcomingBanner),
                 matching: find.byType(Text),
               ),
             )
@@ -158,7 +158,7 @@ void main() {
         await pumpScreen(tester);
 
         expect(
-          tester.widget<Text>(find.byKey(ServantOwnRuleHeaderKeys.source)).data,
+          tester.widget<Text>(find.byKey(ServantRuleHeaderKeys.source)).data,
           'من قانون خدمة ${service.name}',
         );
       });

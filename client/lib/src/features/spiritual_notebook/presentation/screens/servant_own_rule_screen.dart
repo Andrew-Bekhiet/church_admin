@@ -73,16 +73,10 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                       bottom: 24,
                     ),
                     children: [
-                      ServantOwnRuleHeader(
+                      ServantRuleHeader(
                         displayName: widget.displayName,
-                        sourceLabel:
-                            rule.fullRuleSource?.origin(known: knownCohorts) ??
-                            rule.source.label,
-                        setByLine: _setByLine(rule),
-                        upcomingDate: switch (rule.upcoming) {
-                          final upcoming? => upcoming.effectiveDate ?? '',
-                          null => null,
-                        },
+                        rule: rule,
+                        knownCohorts: knownCohorts,
                       ),
                       for (final weekday in rule.weekdays)
                         Padding(
@@ -105,20 +99,6 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
       ),
     );
   }
-
-  /// Who set [rule], and from which day.
-  String _setByLine(RuleView rule) => [
-    _setByLabel(rule),
-    if (rule.effectiveDate case final date?) 'من يوم: ${date.leftToRightDate}',
-  ].join(' · ');
-
-  /// Who set [rule]. The own-profile route names no one (`set_by` holds a
-  /// Core `account_id` only), so a personal rule shows as «شخصي».
-  String _setByLabel(RuleView rule) => switch (rule) {
-    RuleView(:final setByName?) => 'حطّه $setByName',
-    RuleView(setByKind: 'program') => 'من البرنامج',
-    _ => 'شخصي',
-  };
 
   @override
   void dispose() {

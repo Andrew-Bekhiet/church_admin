@@ -17,30 +17,15 @@ class ServantRuleWeekdayCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Card.outlined(
-    child: Padding(
-      padding: const EdgeInsetsDirectional.only(
-        start: 14,
-        top: 12,
-        end: 14,
-        bottom: 8,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
-        children: [
-          Text(
-            NotebookItemCatalog.weekdayLabel(weekday.weekday),
-            style: TextTheme.of(context).titleSmall,
-          ),
-          for (final item in weekday.items)
-            ServantRuleItemRow(
-              item: item,
-              source: item.cohortSourceInWords(known: knownCohorts),
-              raised: item.raisedInWords(known: knownCohorts),
-            ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => ServantRuleItemsCard(
+    title: NotebookItemCatalog.weekdayLabel(weekday.weekday),
+    rows: [
+      for (final item in weekday.items)
+        ServantRuleItemRow(
+          item: item,
+          source: item.cohortSourceInWords(known: knownCohorts),
+          raised: item.raisedInWords(known: knownCohorts),
+        ),
+    ],
   );
 }

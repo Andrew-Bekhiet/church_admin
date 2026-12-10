@@ -15,6 +15,7 @@ void main() {
     kind: CoreCohortKind.classCohort,
     deleted: false,
   );
+  const memberName = 'ماركو مينا';
   const effectiveDate = '2026-11-21';
   const upcomingDate = '2026-12-14';
   const rule = RuleView(
@@ -84,12 +85,13 @@ void main() {
         tester,
         const ServantMemberRuleView(
           state: ServantMemberRuleLoaded(rule: rule, canSetRule: false),
+          displayName: memberName,
         ),
       );
 
       expect(
-        textOf(tester, ServantMemberRuleScreenKeys.ruleSince),
-        'من يوم: ${effectiveDate.leftToRightDate}',
+        textOf(tester, ServantRuleHeaderKeys.setBy),
+        endsWith('من يوم: ${effectiveDate.leftToRightDate}'),
       );
     });
 
@@ -100,11 +102,12 @@ void main() {
         tester,
         const ServantMemberRuleView(
           state: ServantMemberRuleLoaded(rule: rule, canSetRule: false),
+          displayName: memberName,
         ),
       );
 
       expect(
-        textOf(tester, ServantMemberRuleScreenKeys.upcomingRuleStart),
+        textOf(tester, ServantRuleHeaderKeys.upcomingStart),
         'قانون جديد يبدأ من ${upcomingDate.leftToRightDate}',
       );
     });
@@ -117,6 +120,7 @@ void main() {
         tester,
         const ServantMemberRuleView(
           state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: false),
+          displayName: memberName,
           knownCohorts: [classCohort],
         ),
       );
@@ -134,6 +138,7 @@ void main() {
         tester,
         const ServantMemberRuleView(
           state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: false),
+          displayName: memberName,
           knownCohorts: [classCohort],
         ),
       );
@@ -154,6 +159,7 @@ void main() {
         tester,
         const ServantMemberRuleView(
           state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: true),
+          displayName: memberName,
           knownCohorts: [classCohort],
         ),
       );
@@ -188,12 +194,13 @@ void main() {
         tester,
         const ServantMemberRuleView(
           state: ServantMemberRuleLoaded(rule: classRule, canSetRule: false),
+          displayName: memberName,
           knownCohorts: [classCohort],
         ),
       );
 
       expect(
-        textOf(tester, ServantMemberRuleScreenKeys.ruleSource),
+        textOf(tester, ServantRuleHeaderKeys.source),
         classSource.origin(known: const [classCohort]),
       );
     });
@@ -215,6 +222,7 @@ void main() {
         tester,
         ServantMemberRuleView(
           state: ServantMemberRuleLoaded(rule: rule, canSetRule: true),
+          displayName: memberName,
           knownCohorts: const [classCohort],
         ),
       );
