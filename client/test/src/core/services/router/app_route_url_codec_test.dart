@@ -69,6 +69,20 @@ void main() {
       expect(reopen(const SettingsRoute()), [home, const SettingsRoute()]);
     });
 
+    test('«الطلبات» restores it above home', () {
+      expect(reopen(const ServantRequestsRoute()), [
+        home,
+        const ServantRequestsRoute(),
+      ]);
+    });
+
+    test('«المكتبة» restores it above home', () {
+      expect(reopen(const ServantLibraryRoute()), [
+        home,
+        const ServantLibraryRoute(),
+      ]);
+    });
+
     test("a record's page restores that page above home", () {
       expect(reopen(ViewPersonRoute(id: person.id, person: person)), [
         home,

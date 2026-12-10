@@ -12,5 +12,6 @@ export 'utils/operation_definition_node_first_selection_node.dart';
 export 'utils/snackbar_icons.dart';
 export 'utils/stream_extensions.dart';
 export 'utils/to_coptic_date.dart';
+export 'utils/typed_whole_number.dart';
 export 'utils/typedefs.dart';
 export 'utils/value_listenable_as_stream.dart';

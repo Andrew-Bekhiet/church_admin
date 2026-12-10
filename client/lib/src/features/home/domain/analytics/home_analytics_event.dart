@@ -169,4 +169,5 @@ enum HomeDrawerDestination {
   visitsMap,
   settings,
   about,
+  library,
 }

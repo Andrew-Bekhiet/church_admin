@@ -1,0 +1,90 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The invite link of one of the servant's classes, on top of «الطلبات»: a
+/// class picker when he has several, then the link once he makes it. A person
+/// who joins from it is in the class at once.
+class ServantRequestsInvite extends StatelessWidget {
+  final List<CoreCohort> classes;
+  final CoreCohort selected;
+
+  /// The link made for [selected] on this screen, if any.
+  final CohortInvite? invite;
+  final ValueChanged<CoreCohort> onSelectClass;
+
+  /// Null while another action is on its way.
+  final VoidCallback? onCreate;
+  final ValueChanged<String> onCopy;
+  final ValueChanged<String> onShare;
+
+  const ServantRequestsInvite({
+    required this.classes,
+    required this.selected,
+    required this.invite,
+    required this.onSelectClass,
+    required this.onCreate,
+    required this.onCopy,
+    required this.onShare,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = MaterialLocalizations.of(context);
+    final link = invite?.shareableOn(CohortInvite.appLinkDomain);
+    final lastDay = switch (invite?.expiresAt) {
+      final expiresAt? => CairoDay.of(expiresAt),
+      null => null,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        if (classes.length > 1)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final cohort in classes)
+                ChoiceChip(
+                  key: ServantRequestsInviteKeys.classFor(cohort.id),
+                  label: Text(cohort.name),
+                  selected: cohort.id == selected.id,
+                  onSelected: (_) => onSelectClass(cohort),
+                ),
+            ],
+          ),
+        if (link != null)
+          ServantInviteLinkCard(
+            className: selected.name,
+            link: link,
+            expiresText: [
+              'اللي يدخل منه بينضم للفصل على طول، فشاركه مع فصلك بس',
+              if (lastDay case CairoDay(:final year, :final month, :final day))
+                'صالح لحد ${localizations.formatShortMonthDay(DateTime.utc(year, month, day))}',
+            ].join(' · '),
+            onCopy: () => onCopy(link),
+            onShare: () => onShare(link),
+          )
+        else
+          FilledButton.tonalIcon(
+            key: ServantRequestsInviteKeys.createButton,
+            onPressed: onCreate,
+            icon: const Icon(Symbols.qr_code_2),
+            label: Text('اعمل لينك دعوة لـ${selected.name}'),
+          ),
+      ],
+    );
+  }
+}
+
+abstract final class ServantRequestsInviteKeys extends WidgetKeys {
+  static const Key createButton = ValueKey(
+    (ServantRequestsInviteKeys, #createButton),
+  );
+
+  static Key classFor(String cohortId) =>
+      ValueKey((ServantRequestsInviteKeys, #classFor, cohortId));
+}

@@ -54,6 +54,7 @@ void main() {
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
         forbiddenResponses: const Stream.empty(),
+        currentRole: () => CoreUserRole.none,
       );
       initGlobalProviderContainer([
         coreSessionCubitProvider.overrideWithValue(sessionCubit),
@@ -356,6 +357,7 @@ void main() {
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
         forbiddenResponses: const Stream.empty(),
+        currentRole: () => CoreUserRole.none,
       );
       initGlobalProviderContainer([
         coreSessionCubitProvider.overrideWithValue(sessionCubit),

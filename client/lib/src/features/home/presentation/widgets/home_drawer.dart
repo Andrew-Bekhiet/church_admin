@@ -140,6 +140,20 @@ class HomeDrawer extends StatelessWidget {
                       unawaited(const MyAccountRoute().push(context));
                     },
                   ),
+                if (CoreUserRole.of(state.account).isServant)
+                  SessionReplayUnmask(
+                    child: ServantLibraryDrawerEntry(
+                      onOpen: () {
+                        Scaffold.of(context).openEndDrawer();
+                        AnalyticsService.I.track(
+                          const DrawerDestinationOpen(
+                            HomeDrawerDestination.library,
+                          ),
+                        );
+                        unawaited(const ServantLibraryRoute().push(context));
+                      },
+                    ),
+                  ),
                 Expanded(
                   child: SessionReplayUnmask(
                     child: NavigationDrawer(

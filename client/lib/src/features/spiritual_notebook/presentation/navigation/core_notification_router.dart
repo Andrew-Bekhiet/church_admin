@@ -25,11 +25,10 @@ class CoreNotificationRouter {
     CorePushCode.medal ||
     CorePushCode.ruleChanged ||
     CorePushCode.levelUp ||
-    CorePushCode.notification => true,
-    CorePushCode.followUp ||
+    CorePushCode.notification ||
     CorePushCode.linkRequest ||
-    CorePushCode.editRequest ||
-    null => false,
+    CorePushCode.editRequest => true,
+    CorePushCode.followUp || null => false,
   };
 
   final SpiritualNotebookBootstrapCubit _bootstrapCubit;
@@ -40,11 +39,14 @@ class CoreNotificationRouter {
     required this._appRouter,
   });
 
-  /// Opens what the push is about: the servant's own medals or rule, or his
-  /// notebook.
+  /// Opens what the push is about: the servant's own medals or rule, his
+  /// notebook, or «الطلبات».
   Future<void> open(CorePush push) async {
     if (push.profileId case final profileId?) {
       await _openOwnNotebookPush(push, profileId);
+    }
+    if (push.code case CorePushCode.linkRequest || CorePushCode.editRequest) {
+      await _openRequestPush(push);
     }
   }
 
@@ -78,5 +80,15 @@ class CoreNotificationRouter {
       null => null,
     };
     if (route != null) await _appRouter.push(route);
+  }
+
+  /// A push about a new join or edit request: selects the class it names,
+  /// whose invite link «الطلبات» then offers, and opens «الطلبات», which
+  /// lists it with the rest and counts them again for the bell.
+  Future<void> _openRequestPush(CorePush push) async {
+    if (push.coreCohortId case final coreCohortId?) {
+      await _bootstrapCubit.loadAndSelectCohortByCoreId(coreCohortId);
+    }
+    await _appRouter.pushOrReplaceTop(const ServantRequestsRoute());
   }
 }

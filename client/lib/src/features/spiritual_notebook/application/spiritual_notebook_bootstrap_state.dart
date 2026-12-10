@@ -10,6 +10,11 @@ sealed class SpiritualNotebookBootstrapState extends Equatable {
 
   ProgramCatalog? get program => null;
 
+  int get pendingRequestsCount => 0;
+
+  /// The library answered that it is off for him, though [profile] lists it.
+  bool get isLibraryReportedOff => false;
+
   bool get isLoading => false;
 
   /// Why the first load failed.
@@ -55,6 +60,10 @@ final class SpiritualNotebookBootstrapLoaded
   final CoreCohort? selectedCohort;
   @override
   final ProgramCatalog? program;
+  @override
+  final int pendingRequestsCount;
+  @override
+  final bool isLibraryReportedOff;
 
   @override
   List<Object?> get props => [
@@ -62,14 +71,33 @@ final class SpiritualNotebookBootstrapLoaded
     cohorts,
     selectedCohort,
     program,
+    pendingRequestsCount,
+    isLibraryReportedOff,
   ];
 
   const SpiritualNotebookBootstrapLoaded({
     required this.cohorts,
+    this.pendingRequestsCount = 0,
+    this.isLibraryReportedOff = false,
     this.profile,
     this.selectedCohort,
     this.program,
   });
+
+  SpiritualNotebookBootstrapLoaded copyWith({
+    List<CoreCohort>? cohorts,
+    CoreCohort? selectedCohort,
+    ProgramCatalog? program,
+    int? pendingRequestsCount,
+    bool? isLibraryReportedOff,
+  }) => SpiritualNotebookBootstrapLoaded(
+    profile: profile,
+    cohorts: cohorts ?? this.cohorts,
+    selectedCohort: selectedCohort ?? this.selectedCohort,
+    program: program ?? this.program,
+    pendingRequestsCount: pendingRequestsCount ?? this.pendingRequestsCount,
+    isLibraryReportedOff: isLibraryReportedOff ?? this.isLibraryReportedOff,
+  );
 }
 
 final class SpiritualNotebookBootstrapReloading
@@ -84,5 +112,7 @@ final class SpiritualNotebookBootstrapReloading
         cohorts: loaded.cohorts,
         selectedCohort: loaded.selectedCohort,
         program: loaded.program,
+        pendingRequestsCount: loaded.pendingRequestsCount,
+        isLibraryReportedOff: loaded.isLibraryReportedOff,
       );
 }

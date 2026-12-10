@@ -66,6 +66,8 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       ServantAccountRoute() ||
       ServantOwnMedalsRoute() ||
       ServantOwnRuleRoute() ||
+      ServantRequestsRoute() ||
+      ServantLibraryRoute() ||
       EditPersonRoute() ||
       EditAreaRoute() ||
       EditServiceRoute() ||
@@ -113,6 +115,8 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       // notebook they belong to.
       (ServantOwnMedalsRoute.routePath || ServantOwnRuleRoute.routePath, _) =>
         const ServantNotebookRoute(),
+      (ServantRequestsRoute.routePath, _) => const ServantRequestsRoute(),
+      (ServantLibraryRoute.routePath, _) => const ServantLibraryRoute(),
       (UpdateUserSpiritDataRoute.routePath, _) =>
         const UpdateUserSpiritDataRoute(),
       (BiometricsAuthRoute.routePath, _) => BiometricsAuthRoute(
