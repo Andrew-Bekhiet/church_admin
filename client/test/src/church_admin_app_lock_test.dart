@@ -10,6 +10,7 @@ import 'package:rxdart/rxdart.dart';
 
 import 'fakes/fake_feature_flags_repo.dart';
 import 'features/home/support/fake_home_dao.dart';
+import 'features/home/support/home_core_fixture.dart';
 import 'features/home/support/recording_user_persistence_service.dart';
 
 void main() {
@@ -56,6 +57,7 @@ void main() {
         RouterRefreshStream(reauthChanges.stream),
       ),
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+      ...HomeCoreFixture().install(),
       packageInfoPluginProvider.overrideWith(
         (_) => PackageInfo(
           appName: 'church_admin',

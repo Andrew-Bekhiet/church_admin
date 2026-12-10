@@ -12,6 +12,7 @@ import 'package:rxdart_ext/not_replay_value_stream.dart';
 
 import 'church_admin_app_test.mocks.dart';
 import 'fakes/fake_feature_flags_repo.dart';
+import 'features/home/support/home_core_fixture.dart';
 
 @GenerateNiceMocks([
   MockSpec<LoggingService>(),
@@ -108,6 +109,7 @@ List<Override> _setUp() {
     _setUpHomeCubit(),
     packageInfoPluginProvider.overrideWith((_) => MockPackageInfo()),
     featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+    ...HomeCoreFixture().install(),
   ];
 
   initGlobalProviderContainer(overrides);
