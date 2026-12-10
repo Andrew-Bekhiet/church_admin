@@ -1,8 +1,9 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A rule's seven weekdays, for a servant who may not change it. An item a
-/// class's or service's rule put there says where it comes from.
+/// A rule's seven weekdays, for a servant who may not change it, drawn as
+/// «قانوني» draws them. An item a class's or service's rule put there says
+/// where it comes from.
 class ServantRuleReadOnlyView extends StatelessWidget {
   final RuleView rule;
 
@@ -17,40 +18,18 @@ class ServantRuleReadOnlyView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = TextTheme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final weekday in rule.weekdays) ...[
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: 8, bottom: 4),
-            child: Text(
-              NotebookItemCatalog.weekdayLabel(weekday.weekday),
-              style: textTheme.titleSmall,
-            ),
-          ),
-          Card.outlined(
-            key: ServantRuleReadOnlyViewKeys.weekdayFor(weekday.weekday),
-            color: ColorScheme.of(context).surfaceContainerLowest,
-            child: Column(
-              children: [
-                for (final (index, item) in weekday.items.indexed) ...[
-                  if (index > 0) const Divider(height: 1),
-                  ServantRuleItemRow.listTile(
-                    item: item,
-                    source: item.cohortSourceInWords(known: knownCohorts),
-                    raised: item.raisedInWords(known: knownCohorts),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      for (final weekday in rule.weekdays)
+        ServantRuleWeekdayCard(
+          key: ServantRuleReadOnlyViewKeys.weekdayFor(weekday.weekday),
+          weekday: weekday,
+          knownCohorts: knownCohorts,
+        ),
+    ],
+  );
 }
 
 abstract final class ServantRuleReadOnlyViewKeys extends WidgetKeys {

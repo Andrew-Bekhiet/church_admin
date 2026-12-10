@@ -203,6 +203,7 @@ void main() {
           tester,
           ServantMemberRuleView(
             state: ServantMemberRuleLoaded(rule: rule, canSetRule: canSetRule),
+            displayName: 'ماركو مينا',
           ),
         );
 

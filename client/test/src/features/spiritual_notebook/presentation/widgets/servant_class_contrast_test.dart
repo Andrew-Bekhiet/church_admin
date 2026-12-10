@@ -106,23 +106,53 @@ void main() {
           target: 30,
           core: false,
         );
+        // His class's rule adds it: beside the editor it shows apart, read
+        // only it shows in its weekday, with where it comes from.
+        final classItem = RuleItem(
+          key: 'r_0000abcd',
+          type: CoreItemType.count,
+          target: 1,
+          core: false,
+          reading: const ReadingSpec(
+            book: 'ACT',
+            bookName: 'أعمال الرسل',
+            fromChapter: 1,
+            toChapter: 28,
+          ),
+          source: ItemSource(
+            kind: RuleSource.cohort,
+            cohortId: classCohort.id,
+            cohortName: classCohort.name,
+            ruleId: 'rule-1',
+            setByName: 'بيشوي سمير',
+          ),
+        );
 
         await SpiritualNotebookTestApp.pump(
           tester,
           ServantMemberRuleView(
             state: ServantMemberRuleLoaded(
-              rule: const RuleView(
+              rule: RuleView(
                 source: RuleSource.personal,
                 setByKind: 'servant',
                 setByName: 'أبونا مينا',
                 effectiveDate: '2026-11-21',
                 weekdays: [
-                  RuleWeekday(weekday: 0, items: [item]),
+                  RuleWeekday(weekday: 0, items: [item, classItem]),
                 ],
-                offeredItems: [item],
+                offeredItems: const [item],
+                upcoming: const RuleView(
+                  source: RuleSource.personal,
+                  setByKind: 'servant',
+                  effectiveDate: '2026-12-14',
+                  weekdays: [],
+                  offeredItems: [],
+                ),
               ),
               canSetRule: canSetRule,
             ),
+            displayName: 'ماركو مينا',
+            knownCohorts: const [classCohort],
           ),
           theme: NotebookContrast.appTheme(dark: dark),
         );

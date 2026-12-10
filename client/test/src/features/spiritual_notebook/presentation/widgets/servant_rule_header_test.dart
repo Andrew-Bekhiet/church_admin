@@ -6,25 +6,29 @@ import '../../support/notebook_contrast.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
-  group('ServantOwnRuleHeader', () {
+  group('ServantRuleHeader', () {
     for (final dark in [false, true]) {
       testWidgets(
         'every line of the card reads on it (${dark ? 'dark' : 'light'})',
         (tester) async {
           await SpiritualNotebookTestApp.pump(
             tester,
-            ServantOwnRuleHeader(
+            const ServantRuleHeader(
               displayName: 'مينا فوزي',
-              sourceLabel: RuleSource.program.label,
-              setByLine: 'من البرنامج',
+              rule: RuleView(
+                source: RuleSource.program,
+                setByKind: 'program',
+                weekdays: [],
+                offeredItems: [],
+              ),
             ),
             theme: NotebookContrast.appTheme(dark: dark),
           );
 
           for (final line in [
-            ServantOwnRuleHeaderKeys.name,
-            ServantOwnRuleHeaderKeys.source,
-            ServantOwnRuleHeaderKeys.setBy,
+            ServantRuleHeaderKeys.name,
+            ServantRuleHeaderKeys.source,
+            ServantRuleHeaderKeys.setBy,
           ]) {
             final text = find.byKey(line);
             expect(

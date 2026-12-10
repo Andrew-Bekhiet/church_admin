@@ -47,6 +47,19 @@ class RuleView extends Equatable {
   /// Whether a class's or service's `replace` rule is his full rule.
   bool get isGroupRuleFull => fullRuleSource?.kind == RuleSource.cohort;
 
+  /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule
+  /// that names no one reads «من البرنامج» when the program set it, else
+  /// «شخصي»: the own-profile route names no one, as `set_by` holds a Core
+  /// `account_id` only.
+  String get setByInWords => [
+    switch (this) {
+      RuleView(:final setByName?) => 'حطّه $setByName',
+      RuleView(setByKind: 'program') => 'من البرنامج',
+      _ => 'شخصي',
+    },
+    if (effectiveDate case final date?) 'من يوم: ${date.leftToRightDate}',
+  ].join(' · ');
+
   /// The rule without what a class's or service's rule puts in it, each
   /// item at its own target: what a change to his own rule starts from. When a class's or service's
   /// `replace` rule is his full rule, he has none of his own: it starts from

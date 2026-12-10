@@ -3,25 +3,23 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Whose rule it is, where it comes from and who set it; and the next rule
-/// when one is coming.
+/// when one is coming. «قانوني» and a member's rule share it.
 ///
 /// The theme paints a card in `primaryContainer`, the same tan as `primary`,
 /// so the card's lines take its on-colour.
-class ServantOwnRuleHeader extends StatelessWidget {
+class ServantRuleHeader extends StatelessWidget {
+  /// Whose rule it is.
   final String displayName;
-  final String sourceLabel;
+  final RuleView rule;
 
-  /// Who set it, and from which day.
-  final String setByLine;
+  /// The cohorts the app holds: they say whether the cohort a rule comes
+  /// from is a class or a service.
+  final List<CoreCohort> knownCohorts;
 
-  /// The day the next rule starts on; null when none is coming.
-  final String? upcomingDate;
-
-  const ServantOwnRuleHeader({
+  const ServantRuleHeader({
     required this.displayName,
-    required this.sourceLabel,
-    required this.setByLine,
-    this.upcomingDate,
+    required this.rule,
+    this.knownCohorts = const [],
     super.key,
   });
 
@@ -44,29 +42,30 @@ class ServantOwnRuleHeader extends StatelessWidget {
               children: [
                 Text(
                   displayName,
-                  key: ServantOwnRuleHeaderKeys.name,
+                  key: ServantRuleHeaderKeys.name,
                   style: textTheme.titleMedium?.copyWith(color: onCard),
                 ),
                 Text(
-                  sourceLabel,
-                  key: ServantOwnRuleHeaderKeys.source,
+                  rule.fullRuleSource?.origin(known: knownCohorts) ??
+                      rule.source.label,
+                  key: ServantRuleHeaderKeys.source,
                   style: textTheme.bodyMedium?.copyWith(
                     color: onCard,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
-                  setByLine,
-                  key: ServantOwnRuleHeaderKeys.setBy,
+                  rule.setByInWords,
+                  key: ServantRuleHeaderKeys.setBy,
                   style: textTheme.bodySmall?.copyWith(color: onCard),
                 ),
               ],
             ),
           ),
         ),
-        if (upcomingDate case final date?)
+        if (rule.upcoming case final upcoming?)
           Card.filled(
-            key: ServantOwnRuleHeaderKeys.upcomingBanner,
+            key: ServantRuleHeaderKeys.upcomingBanner,
             color: colorScheme.primaryContainer,
             child: ListTile(
               leading: Icon(
@@ -74,7 +73,9 @@ class ServantOwnRuleHeader extends StatelessWidget {
                 color: colorScheme.onPrimaryContainer,
               ),
               title: Text(
-                'قانون جديد يبدأ من ${date.leftToRightDate}',
+                'قانون جديد يبدأ من '
+                '${upcoming.effectiveDate?.leftToRightDate ?? ''}',
+                key: ServantRuleHeaderKeys.upcomingStart,
                 style: textTheme.titleSmall?.copyWith(
                   color: colorScheme.onPrimaryContainer,
                 ),
@@ -86,11 +87,14 @@ class ServantOwnRuleHeader extends StatelessWidget {
   }
 }
 
-abstract final class ServantOwnRuleHeaderKeys extends WidgetKeys {
-  static const Key name = ValueKey((ServantOwnRuleHeaderKeys, #name));
-  static const Key source = ValueKey((ServantOwnRuleHeaderKeys, #source));
-  static const Key setBy = ValueKey((ServantOwnRuleHeaderKeys, #setBy));
+abstract final class ServantRuleHeaderKeys extends WidgetKeys {
+  static const Key name = ValueKey((ServantRuleHeaderKeys, #name));
+  static const Key source = ValueKey((ServantRuleHeaderKeys, #source));
+  static const Key setBy = ValueKey((ServantRuleHeaderKeys, #setBy));
   static const Key upcomingBanner = ValueKey(
-    (ServantOwnRuleHeaderKeys, #upcomingBanner),
+    (ServantRuleHeaderKeys, #upcomingBanner),
+  );
+  static const Key upcomingStart = ValueKey(
+    (ServantRuleHeaderKeys, #upcomingStart),
   );
 }

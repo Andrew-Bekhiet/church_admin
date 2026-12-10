@@ -78,11 +78,22 @@ void main() {
         const SingleChildScrollView(
           child: Column(
             children: [
-              ServantOwnRuleHeader(
+              ServantRuleHeader(
                 displayName: 'مينا',
-                sourceLabel: 'قانون شخصي',
-                setByLine: 'شخصي',
-                upcomingDate: '2026-12-14',
+                rule: RuleView(
+                  source: RuleSource.personal,
+                  setByKind: 'account',
+                  effectiveDate: '2026-11-21',
+                  weekdays: [],
+                  offeredItems: [],
+                  upcoming: RuleView(
+                    source: RuleSource.personal,
+                    setByKind: 'account',
+                    effectiveDate: '2026-12-14',
+                    weekdays: [],
+                    offeredItems: [],
+                  ),
+                ),
               ),
               ServantRuleWeekdayCard(
                 weekday: RuleWeekday(

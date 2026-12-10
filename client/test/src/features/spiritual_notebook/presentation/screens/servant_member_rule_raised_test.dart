@@ -62,9 +62,10 @@ void main() {
   ) async {
     await SpiritualNotebookTestApp.pump(
       tester,
-      const ServantMemberRuleView(
-        state: ServantMemberRuleLoaded(rule: rule, canSetRule: false),
-        knownCohorts: [classCohort],
+      ServantMemberRuleView(
+        state: const ServantMemberRuleLoaded(rule: rule, canSetRule: false),
+        displayName: person.displayName,
+        knownCohorts: const [classCohort],
       ),
     );
 
