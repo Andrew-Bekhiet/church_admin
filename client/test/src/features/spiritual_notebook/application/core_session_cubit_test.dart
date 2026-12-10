@@ -7,14 +7,10 @@ import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../fakes/fake_logging_service.dart';
 import '../support/fake_core_server.dart';
 
 class MockCoreSessionManager extends Mock implements CoreSessionManager {}
-
-class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
 void main() {
   group('CoreSessionCubit', () {
@@ -26,34 +22,17 @@ void main() {
       firebaseUid: 'uid-servant-a',
     );
     const networkFailure = CoreNetworkException(message: 'Offline');
-    final queuedMark = QueuedMark(
-      opId: 'op-1',
-      profileId: 'profile-1',
-      day: '2026-12-01',
-      item: 'morning_prayer',
-      value: 1,
-      createdAt: DateTime.utc(2026, 12, 1, 8),
-    );
 
     late MockCoreSessionManager sessionManager;
-    late MockCoreNotebookApi notebookApi;
-    late OfflineMarkQueue offlineMarkQueue;
     late StreamController<CoreApiException> sessionLost;
-    late FakeAsync fakeTime;
 
     CoreSessionCubit buildCubit() => CoreSessionCubit(
       sessionManager: sessionManager,
-      notebookApi: notebookApi,
-      offlineMarkQueue: offlineMarkQueue,
     );
 
     setUp(() {
-      SharedPreferences.setMockInitialValues({});
-      notebookApi = MockCoreNotebookApi();
-      offlineMarkQueue = OfflineMarkQueue();
       sessionManager = MockCoreSessionManager();
       sessionLost = StreamController.broadcast();
-      fakeTime = FakeAsync();
       when(
         () => sessionManager.sessionLost,
       ).thenAnswer((_) => sessionLost.stream);
@@ -232,92 +211,6 @@ void main() {
         CoreSessionReady(tokens: tokens),
       ],
     );
-
-    blocTest<CoreSessionCubit, CoreSessionState>(
-      'signing out sends the marks queued offline to the Core first',
-      setUp: () async {
-        await offlineMarkQueue.enqueue(queuedMark);
-        when(
-          () => notebookApi.sendQueuedMark(queuedMark),
-        ).thenAnswer((_) async => DayView.fromJson(const {}));
-      },
-      build: buildCubit,
-      act: (cubit) async =>
-          expect(await cubit.sendQueuedMarksBeforeSignOut(), 0),
-      verify: (_) => verify(() => notebookApi.sendQueuedMark(queuedMark)),
-    );
-
-    blocTest<CoreSessionCubit, CoreSessionState>(
-      'a queued mark the Core cannot take at sign-out is counted as lost',
-      setUp: () async {
-        await offlineMarkQueue.enqueue(queuedMark);
-        when(
-          () => notebookApi.sendQueuedMark(queuedMark),
-        ).thenThrow(networkFailure);
-      },
-      build: buildCubit,
-      act: (cubit) async =>
-          expect(await cubit.sendQueuedMarksBeforeSignOut(), 1),
-    );
-
-    blocTest<CoreSessionCubit, CoreSessionState>(
-      'marks the Core is too slow to take at sign-out are counted as lost',
-      setUp: () => when(
-        () => notebookApi.sendQueuedMark(queuedMark),
-      ).thenAnswer((_) => Completer<DayView>().future),
-      // The queue is made on the fake clock, so the sign-out waits on it.
-      build: () => fakeTime.run((_) {
-        offlineMarkQueue = OfflineMarkQueue();
-
-        return buildCubit();
-      }),
-      act: (cubit) => fakeTime.run((async) {
-        int? lost;
-        unawaited(
-          offlineMarkQueue
-              .enqueue(queuedMark)
-              .then((_) => cubit.sendQueuedMarksBeforeSignOut())
-              .then((count) => lost = count),
-        );
-        async.elapse(const Duration(minutes: 1));
-
-        expect(lost, 1);
-      }),
-    );
-
-    blocTest<CoreSessionCubit, CoreSessionState>(
-      'a mark that breaks the send at sign-out is counted as lost',
-      setUp: () async {
-        initGlobalProviderContainer([
-          loggingServiceProvider.overrideWithValue(FakeLoggingService()),
-        ]);
-        await offlineMarkQueue.enqueue(queuedMark);
-        when(
-          () => notebookApi.sendQueuedMark(queuedMark),
-        ).thenThrow(const FormatException('Not a day'));
-      },
-      build: buildCubit,
-      act: (cubit) async =>
-          expect(await cubit.sendQueuedMarksBeforeSignOut(), 1),
-      tearDown: resetGlobalProviderContainer,
-    );
-
-    blocTest<CoreSessionCubit, CoreSessionState>(
-      'a mark a reconnect is still sending at sign-out is not counted as lost',
-      setUp: () async {
-        await offlineMarkQueue.enqueue(queuedMark);
-        final reconnectSend = Completer<void>();
-        unawaited(
-          offlineMarkQueue.sendQueuedMarksUntilFirstFailure(
-            (_) => reconnectSend.future,
-          ),
-        );
-        Timer.run(reconnectSend.complete);
-      },
-      build: buildCubit,
-      act: (cubit) async =>
-          expect(await cubit.sendQueuedMarksBeforeSignOut(), 0),
-    );
   });
 
   group('CoreSessionCubit with the Core', () {
@@ -352,18 +245,12 @@ void main() {
 
     tearDown(() => sessionManager.dispose());
 
-    CoreSessionCubit buildCubit() => CoreSessionCubit(
-      sessionManager: sessionManager,
-      notebookApi: MockCoreNotebookApi(),
-      offlineMarkQueue: OfflineMarkQueue(),
-    );
-
     blocTest<CoreSessionCubit, CoreSessionState>(
       'retrying while Firebase cannot fetch an ID token offers the retry again',
       setUp: () => idTokenFailure = FirebaseAuthException(
         code: 'network-request-failed',
       ),
-      build: buildCubit,
+      build: () => CoreSessionCubit(sessionManager: sessionManager),
       seed: () => const CoreSessionUnavailable(error: networkFailure),
       act: (cubit) => cubit.retry(),
       expect: () => [
@@ -374,7 +261,7 @@ void main() {
 
     blocTest<CoreSessionCubit, CoreSessionState>(
       'a double tap on retry starts one Core session',
-      build: buildCubit,
+      build: () => CoreSessionCubit(sessionManager: sessionManager),
       seed: () => const CoreSessionUnavailable(error: networkFailure),
       act: (cubit) => Future.wait([
         cubit.retry(),
@@ -390,7 +277,7 @@ void main() {
         final unreadableBody = {...exchangedBody}..['expires_in'] = 'soon';
         server.reply(exchangePath, [FakeCoreReply(200, unreadableBody)]);
       },
-      build: buildCubit,
+      build: () => CoreSessionCubit(sessionManager: sessionManager),
       act: (cubit) => cubit.ensureSession(),
       expect: () => [
         const CoreSessionLoading(),

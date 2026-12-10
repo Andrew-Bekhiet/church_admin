@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,12 @@ class FakeUserChangesAuthRepository extends Fake implements AuthRepository {
 }
 
 class MockCoreSessionStorage extends Mock implements CoreSessionStorage {}
+
+class MockFirebaseAuth extends Mock implements firebase_auth.FirebaseAuth {}
+
+class MockFirebaseUser extends Mock implements firebase_auth.User {}
+
+class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
 void main() {
   group('Signing out of Church Admin', () {
@@ -135,5 +142,36 @@ void main() {
         expect(await OfflineMarkQueue().readAll(), isEmpty);
       },
     );
+
+    test('from any screen sends the marks queued offline to the Core while '
+        'the user is still signed in', () async {
+      final firebaseAuth = MockFirebaseAuth();
+      final notebookApi = MockCoreNotebookApi();
+      bool isSignedIn = true;
+      bool? signedInWhenTheCoreGotTheMark;
+      when(
+        () => firebaseAuth.currentUser,
+      ).thenAnswer((_) => isSignedIn ? MockFirebaseUser() : null);
+      when(firebaseAuth.signOut).thenAnswer((_) async => isSignedIn = false);
+      when(() => notebookApi.sendQueuedMark(queuedMark)).thenAnswer((_) async {
+        signedInWhenTheCoreGotTheMark = isSignedIn;
+
+        return DayView.fromJson(const {});
+      });
+      container = ProviderContainer(
+        overrides: [
+          firebaseAuthProvider.overrideWithValue(firebaseAuth),
+          coreNotebookApiProvider.overrideWithValue(notebookApi),
+          loggingServiceProvider.overrideWithValue(loggingService),
+        ],
+      );
+      await container.read(offlineMarkQueueProvider).enqueue(queuedMark);
+
+      // The sign-out button, the lock screen, an account deletion and a
+      // revoked session all sign out through the auth repository.
+      await container.read(authRepositoryProvider).signOut();
+
+      expect(signedInWhenTheCoreGotTheMark, isTrue);
+    });
   });
 }

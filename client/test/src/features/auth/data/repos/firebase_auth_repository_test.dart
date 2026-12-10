@@ -10,6 +10,8 @@ class _MockFirebaseUser extends Mock implements firebase_auth.User {}
 void main() {
   late _MockFirebaseAuth firebaseAuth;
   late FirebaseAuthRepository repository;
+  late Future<void> Function() workBeforeSignOut;
+  late bool isSignedIn;
 
   void signUpFailsWith(String code) {
     when(
@@ -41,7 +43,34 @@ void main() {
 
   setUp(() {
     firebaseAuth = _MockFirebaseAuth();
-    repository = FirebaseAuthRepository(auth: firebaseAuth);
+    workBeforeSignOut = () async {};
+    repository = FirebaseAuthRepository(
+      auth: firebaseAuth,
+      beforeSignOut: () => workBeforeSignOut(),
+    );
+    isSignedIn = true;
+    when(
+      () => firebaseAuth.currentUser,
+    ).thenAnswer((_) => isSignedIn ? _MockFirebaseUser() : null);
+    when(firebaseAuth.signOut).thenAnswer((_) async => isSignedIn = false);
+  });
+
+  test('signing out lets the work before it finish while the user is still '
+      'signed in', () async {
+    bool? signedInDuringTheWork;
+    workBeforeSignOut = () async =>
+        signedInDuringTheWork = repository.isSignedIn;
+
+    await repository.signOut();
+
+    expect((signedInDuringTheWork, repository.isSignedIn), (true, false));
+  });
+
+  test('signing out still signs out when the work before it fails', () async {
+    workBeforeSignOut = () async => throw StateError('Core out of reach');
+
+    await expectLater(repository.signOut(), throwsStateError);
+    expect(repository.isSignedIn, isFalse);
   });
 
   test(

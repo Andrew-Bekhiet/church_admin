@@ -8,8 +8,6 @@ import 'package:mocktail/mocktail.dart';
 
 class MockCoreSessionManager extends Mock implements CoreSessionManager {}
 
-class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
-
 void main() {
   group('CoreSessionCubit', () {
     final tokens = CoreSessionTokens(
@@ -25,8 +23,6 @@ void main() {
 
     CoreSessionCubit buildCubit() => CoreSessionCubit(
       sessionManager: sessionManager,
-      notebookApi: MockCoreNotebookApi(),
-      offlineMarkQueue: OfflineMarkQueue(),
     );
 
     setUp(() {
