@@ -15,7 +15,8 @@ class GroupRuleVersion extends Equatable {
   final String? setByName;
 
   /// Its items in one line, each once, in the order the week first has them
-  /// («أعمال الرسل، إصحاح في اليوم»); empty when it has none.
+  /// («صلاة قبل الأكل، أعمال الرسل (إصحاح في اليوم)»); empty when it has
+  /// none.
   String get itemsInOneLine => EqualitySet<RuleItem>.from(
     EqualityBy<RuleItem, String>((item) => item.key),
     weekdays.expand((day) => day.items),

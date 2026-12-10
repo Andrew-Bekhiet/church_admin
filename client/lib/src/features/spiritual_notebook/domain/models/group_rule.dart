@@ -32,6 +32,18 @@ class GroupRule extends Equatable {
     if (endsOn case final endsOn?) 'لحد ${endsOn.leftToRightDate}',
   ].join(' ');
 
+  /// What its next version changes from that version's first day: its kind
+  /// («من ٢٠٢٦/١٢/١١: قانون كامل»), or «بنود جديدة» when it keeps the kind;
+  /// none without a next version.
+  String? get nextInWords {
+    final next = this.next;
+    if (next == null) return null;
+    final nextMode = next.mode ?? mode;
+
+    return 'من ${next.effectiveDate.leftToRightDate}: '
+        '${nextMode == (current.mode ?? mode) ? 'بنود جديدة' : nextMode.label}';
+  }
+
   @override
   List<Object?> get props => [
     id,

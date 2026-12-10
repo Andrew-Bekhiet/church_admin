@@ -3,8 +3,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One rule of a class or a service in «قانون <الفصل>»: its kind, its dates,
-/// who set it and its items in one line, with «تعديل» and «إنهاء» in its
-/// menu when the caller may change it.
+/// what its next version changes, who set it and its items in one line,
+/// with «تعديل» and «إنهاء» in its menu when the caller may change it.
 class GroupRuleCard extends StatelessWidget {
   static const String _serviceWord = 'خدمة';
 
@@ -87,6 +87,12 @@ class GroupRuleCard extends StatelessWidget {
               key: GroupRuleCardKeys.datesFor(rule.id),
               style: secondaryStyle,
             ),
+            if (rule.nextInWords case final next?)
+              Text(
+                next,
+                key: GroupRuleCardKeys.nextFor(rule.id),
+                style: secondaryStyle,
+              ),
             if (rule.setByName case final setBy?)
               Text(
                 'اللي حطّه $setBy',
@@ -133,6 +139,8 @@ abstract final class GroupRuleCardKeys extends WidgetKeys {
       ValueKey((GroupRuleCardKeys, #modeFor, ruleId));
   static Key datesFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #datesFor, ruleId));
+  static Key nextFor(String ruleId) =>
+      ValueKey((GroupRuleCardKeys, #nextFor, ruleId));
   static Key setByFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #setByFor, ruleId));
   static Key itemsFor(String ruleId) =>

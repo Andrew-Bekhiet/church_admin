@@ -157,7 +157,7 @@ void main() {
 
     expect(
       textOf(tester, GroupRuleCardKeys.itemsFor(activeId)),
-      'أعمال الرسل، إصحاح في اليوم',
+      'أعمال الرسل (إصحاح في اليوم)',
     );
   });
 
