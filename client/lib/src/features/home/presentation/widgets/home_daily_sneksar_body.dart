@@ -1,9 +1,22 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Today's sneksar: its date, then each commemoration numbered, in
 /// Arabic-Indic digits.
 class HomeDailySneksarBody extends StatelessWidget {
+  static final NumberFormat _numberFormat = NumberFormat('#', 'ar_EG');
+  static final RegExp _digit = RegExp(r'\d');
+
+  /// Writes each digit of [text] through [_numberFormat], one by one, so a
+  /// leading zero stays.
+  static String _formatDigits(String text) => text.replaceAllMapped(
+    _digit,
+    (match) => _numberFormat.format(
+      int.parse(match.input.substring(match.start, match.end)),
+    ),
+  );
+
   final HomeDailySneksar sneksar;
 
   const HomeDailySneksarBody({required this.sneksar, super.key});
@@ -25,7 +38,7 @@ class HomeDailySneksarBody extends StatelessWidget {
               top: 12,
             ),
             child: Text(
-              date.withArabicDigits,
+              _formatDigits(date),
               key: HomeDailySneksarBodyKeys.date,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -47,7 +60,7 @@ class HomeDailySneksarBody extends StatelessWidget {
               spacing: 12,
               children: [
                 Text(
-                  (index + 1).inArabicDigits,
+                  _numberFormat.format(index + 1),
                   key: HomeDailySneksarBodyKeys.numberFor(index),
                   style: textTheme.bodyLarge?.copyWith(
                     color: colorScheme.primary,
@@ -56,7 +69,7 @@ class HomeDailySneksarBody extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    commemoration.withArabicDigits,
+                    _formatDigits(commemoration),
                     style: textTheme.bodyLarge,
                   ),
                 ),

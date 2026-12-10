@@ -191,6 +191,31 @@ void main() {
       await harness.unmount(tester);
     });
 
+    testWidgets('writes every digit of the date and of a commemoration in '
+        'Arabic digits, keeping a leading zero', (tester) async {
+      harness.dailyData = FakeHomeDailyDataRepository(
+        sneksar: '05 هاتور 1743\n\n1- نياحة الأنبا مرقس سنة 303',
+      );
+      await harness.openSheet(
+        tester,
+        HomeDailyTextRowsKeys.rowFor(HomeDailyDataType.sneksar),
+      );
+
+      expect(
+        tester.widget<Text>(find.byKey(HomeDailySneksarBodyKeys.date)).data,
+        '٠٥ هاتور ١٧٤٣',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(HomeDailyTextSheet),
+          matching: find.text('نياحة الأنبا مرقس سنة ٣٠٣'),
+        ),
+        findsOneWidget,
+      );
+
+      await harness.unmount(tester);
+    });
+
     testWidgets('has no button for another sneksar', (tester) async {
       await harness.openSheet(
         tester,
