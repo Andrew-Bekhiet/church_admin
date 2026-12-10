@@ -402,4 +402,132 @@ void main() {
       );
     });
   });
+  group('ServantMemberRuleScreen «+ بند»', () {
+    final rulePath = '/v1/people/${person.personRef}/rule';
+    late FakeCoreServer server;
+
+    Future<void> pumpScreen(
+      WidgetTester tester, {
+      required bool groupRulesOn,
+    }) async {
+      final authBloc = MockAuthBloc();
+      when(() => authBloc.currentUserData).thenReturn(
+        User(
+          uid: 'servant-1',
+          name: 'خادم',
+          person: Person(id: 'servant-person-1', name: 'مينا عادل'),
+          permissions: const PermissionsSet.fromSet({
+            UserPermission.approved,
+            UserPermission.readAllData,
+            UserPermission.writeAllData,
+          }),
+        ),
+      );
+      final bootstrap = MockSpiritualNotebookBootstrapCubit();
+      whenListen(
+        bootstrap,
+        const Stream<SpiritualNotebookBootstrapState>.empty(),
+        initialState: const SpiritualNotebookBootstrapLoaded(
+          cohorts: [classCohort],
+          selectedCohort: classCohort,
+        ),
+      );
+      initGlobalProviderContainer([
+        coreSupervisionApiProvider.overrideWithValue(
+          CoreSupervisionApi(
+            http: CoreHttpClient(
+              dio: Dio()..httpClientAdapter = server,
+              config: CoreApiConfig(baseUri: FakeCoreServer.baseUri),
+            ),
+          ),
+        ),
+        authBlocProvider.overrideWithValue(authBloc),
+        spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+        featureFlagsRepoProvider.overrideWithValue(
+          FakeFeatureFlagsRepo(
+            enableSpiritualNotebookSupervision: true,
+            enableSpiritualNotebookGroupRules: groupRulesOn,
+          ),
+        ),
+      ]);
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantMemberRuleScreen(person: person, cohort: classCohort),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapKey(WidgetTester tester, Key key) async {
+      await tester.ensureVisible(find.byKey(key));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    setUp(() {
+      server = FakeCoreServer()
+        ..reply(rulePath, [
+          FakeCoreReply(200, {
+            'source': 'personal',
+            'effective_date': effectiveDate,
+            'full_rule_source': {'kind': 'personal'},
+            'offered_items': [
+              {'key': ownPrayer.key, 'type': 'check', 'target': 1},
+            ],
+            'weekdays': [
+              for (int day = 0; day < 7; day++)
+                {
+                  'weekday': day,
+                  'items': [
+                    {'key': ownPrayer.key, 'type': 'check', 'target': 1},
+                  ],
+                },
+            ],
+          }),
+        ]);
+    });
+
+    testWidgets('a free item added with «+ بند» is sent on every day of his '
+        'rule', (tester) async {
+      const title = 'زيارة';
+      await pumpScreen(tester, groupRulesOn: true);
+      await tapKey(tester, ServantRuleEditorKeys.addItem);
+      await tapKey(
+        tester,
+        AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.custom),
+      );
+      await tester.enterText(find.byKey(CustomItemFormKeys.title), title);
+      await tapKey(tester, CustomItemFormKeys.submit);
+      await tapKey(tester, ServantRuleEditorKeys.saveButton);
+
+      final sent = server
+          .requestsTo(rulePath)
+          .where((request) => request.method == 'PUT')
+          .single
+          .data;
+      expect(
+        [
+          if (sent case {'weekdays': final List<Object?> days})
+            for (final day in days)
+              if (day case {'items': final List<Object?> items})
+                for (final item in items)
+                  if (item case {'custom': {'title': final Object title}})
+                    title,
+        ],
+        List.filled(7, title),
+      );
+    });
+
+    testWidgets('with group rules off his editor offers no «+ بند»', (
+      tester,
+    ) async {
+      await pumpScreen(tester, groupRulesOn: false);
+
+      expect(find.byKey(ServantRuleEditorKeys.addItem), findsNothing);
+    });
+  });
 }

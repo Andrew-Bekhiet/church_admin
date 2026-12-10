@@ -66,24 +66,84 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     }
   }
 
+  /// «+ بند»: lists [newItem] for the editor, which puts it on every day of
+  /// the week. A free item or a reading takes its key now, one no item of
+  /// his rule has, and keeps it.
+  void addItem(NewRuleItem newItem) {
+    final current = state;
+    if (current is! ServantMemberRuleLoaded ||
+        current is ServantMemberRuleSaving) {
+      return;
+    }
+    final listed = [
+      ...current.rule.offeredItems,
+      ...current.rule.weekdays.expand((day) => day.items),
+      ...current.addedItems,
+    ];
+    final item = newItem.toRuleItemAmong(
+      listed,
+      newKeyHex: uuid.ruleItemKeyHex,
+    );
+    if (listed.any((held) => held.key == item.key)) return;
+    emit(current.copyWith(addedItems: [...current.addedItems, item]));
+  }
+
+  /// Reads the books «قراية من الكتاب» picks from, once.
+  Future<void> loadBooks() async {
+    final current = state;
+    if (current is! ServantMemberRuleLoaded ||
+        current.books != null ||
+        current.isLoadingBooks) {
+      return;
+    }
+    emit(current.withBooks(isLoading: true));
+    try {
+      final books = await _supervisionApi.getBibleBooks();
+      if (state case final ServantMemberRuleLoaded loaded when !isClosed) {
+        emit(loaded.withBooks(books: books));
+      }
+    } on CoreApiException catch (error) {
+      if (state case final ServantMemberRuleLoaded loaded when !isClosed) {
+        emit(loaded.withBooks(error: error));
+      }
+    }
+  }
+
+  /// Sends his rule from [effectiveDate] on. A reading new to it counts its
+  /// chapters from that day; one already in it keeps its first day.
   Future<void> saveRule({
     required CairoDay effectiveDate,
     required List<RuleWeekday> weekdays,
-  }) => _save(
-    action: (
-      #saveRule,
-      effectiveDate,
-      jsonEncode([for (final day in weekdays) day.toWriteJson()]),
-    ),
-    write: (opId) => _supervisionApi.setPersonRule(
-      personRef: _personRef,
-      opId: opId,
-      effectiveDate: effectiveDate.wire,
-      weekdays: weekdays,
-    ),
-    apply: (loaded, rule) =>
-        ServantMemberRuleSaved.from(loaded.copyWith(rule: rule)),
-  );
+  }) {
+    final sent = [
+      for (final day in weekdays)
+        RuleWeekday(
+          weekday: day.weekday,
+          items: [
+            for (final item in day.items)
+              item.withReadingStart(effectiveDate.wire),
+          ],
+        ),
+    ];
+
+    return _save(
+      action: (
+        #saveRule,
+        effectiveDate,
+        jsonEncode([for (final day in sent) day.toWriteJson()]),
+      ),
+      write: (opId) => _supervisionApi.setPersonRule(
+        personRef: _personRef,
+        opId: opId,
+        effectiveDate: effectiveDate.wire,
+        weekdays: sent,
+      ),
+      // What «+ بند» added is in the saved rule now.
+      apply: (loaded, rule) => ServantMemberRuleSaved.from(
+        loaded.copyWith(rule: rule, addedItems: const []),
+      ),
+    );
+  }
 
   Future<void> setLevel({required int level, required int part}) => _save(
     action: (#setLevel, level, part),
@@ -121,18 +181,31 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
 
       return;
     }
-    final loaded = ServantMemberRuleLoaded.from(current);
-    emit(ServantMemberRuleSaving.from(loaded));
+    emit(ServantMemberRuleSaving.from(current));
     await runCoreWrite<T>(
       action: action,
       write: write,
-      onSuccess: (result) => apply(loaded, result),
-      onFailure: (error) => ServantMemberRuleSaveFailed.from(
-        error is CoreForbiddenException
-            ? loaded.copyWith(canSetRule: false)
-            : loaded,
-        error,
-      ),
+      onSuccess: (result) => apply(_loadedNow(current), result),
+      onFailure: (error) {
+        final loaded = _loadedNow(current);
+
+        return ServantMemberRuleSaveFailed.from(
+          error is CoreForbiddenException
+              ? loaded.copyWith(canSetRule: false)
+              : loaded,
+          error,
+        );
+      },
     );
   }
+
+  /// The rule as it stands now, books read meanwhile included; [before]
+  /// when the screen has moved on.
+  ServantMemberRuleLoaded _loadedNow(ServantMemberRuleLoaded before) =>
+      switch (state) {
+        final ServantMemberRuleLoaded loaded => ServantMemberRuleLoaded.from(
+          loaded,
+        ),
+        _ => ServantMemberRuleLoaded.from(before),
+      };
 }

@@ -9,8 +9,6 @@ import 'package:uuid/uuid.dart';
 /// its rules («تعديل»), which updates the same rule.
 class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     with CoreWriteRunner<GroupRuleEditorState> {
-  static const int _keyHexLength = 8;
-
   final CoreSupervisionApi _supervisionApi;
   final CoreCohort _cohort;
   @override
@@ -133,9 +131,13 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   }
 
   /// «+ بند»: lists the item and puts it on every day of the week. A free
-  /// item or a reading takes its key now and keeps it.
+  /// item or a reading takes its key now, one no listed item has, and keeps
+  /// it; a program item already listed stays once.
   void addItem(NewRuleItem newItem) {
-    final item = newItem.toRuleItem(newKeyHex: _newKeyHex);
+    final item = newItem.toRuleItemAmong(
+      state.items,
+      newKeyHex: uuid.ruleItemKeyHex,
+    );
     if (state.isSaving || state.items.any((held) => held.key == item.key)) {
       return;
     }
@@ -219,9 +221,6 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
       ),
     );
   }
-
-  String _newKeyHex() =>
-      uuid.v4().replaceAll('-', '').substring(0, _keyHexLength);
 
   void _changeDay(
     int weekday,
