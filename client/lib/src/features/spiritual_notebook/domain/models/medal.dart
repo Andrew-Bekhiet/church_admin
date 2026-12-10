@@ -1,13 +1,27 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'medal.g.dart';
 
 /// One of the Core's medals (`/medals`), earned or still locked. Its name
 /// and art live in the app, by [key].
+///
+/// Equality stays with Equatable, whose props both kinds share through this
+/// base.
 sealed class Medal extends Equatable {
+  @JsonKey(defaultValue: '')
   final String key;
+
+  /// A category this version does not know is another category.
+  @JsonKey(
+    defaultValue: MedalCategory.other,
+    unknownEnumValue: MedalCategory.other,
+  )
   final MedalCategory category;
 
   /// Null for a grade this app does not know: its art draws neutral.
+  @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
   final MedalGrade? grade;
 
   /// Its name and description, looked up by [key].
@@ -22,8 +36,10 @@ sealed class Medal extends Equatable {
   const Medal({required this.key, required this.category, required this.grade});
 }
 
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
 final class EarnedMedal extends Medal {
   /// Null when the Core's `awarded_on` is not a day.
+  @JsonKey(fromJson: CairoDay.tryParseWire)
   final CairoDay? awardedOn;
 
   /// An earned medal comes without its condition: the catalog says what
@@ -41,19 +57,17 @@ final class EarnedMedal extends Medal {
     required super.grade,
   });
 
-  factory EarnedMedal.fromJson(Map<String, dynamic> json) => EarnedMedal(
-    key: json['key']?.toString() ?? '',
-    category: MedalCategory.fromWire(json['category']?.toString()),
-    grade: MedalGrade.tryParse(json['grade']?.toString()),
-    awardedOn: CairoDay.tryParseWire(json['awarded_on']?.toString()),
-  );
+  factory EarnedMedal.fromJson(Json json) => _$EarnedMedalFromJson(json);
 }
 
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
 final class LockedMedal extends Medal {
   /// Null when the Core sends none.
+  @JsonKey(fromJson: MedalCondition.tryFromJson)
   final MedalCondition? condition;
 
   /// How far along it is; null when the Core cannot tell.
+  @JsonKey(readValue: CoreJson.objectOrNull)
   final MedalProgress? progress;
 
   /// From its condition, else from the catalog.
@@ -79,17 +93,5 @@ final class LockedMedal extends Medal {
     this.progress,
   });
 
-  factory LockedMedal.fromJson(Map<String, dynamic> json) {
-    final rawProgress = json['progress'];
-
-    return LockedMedal(
-      key: json['key']?.toString() ?? '',
-      category: MedalCategory.fromWire(json['category']?.toString()),
-      grade: MedalGrade.tryParse(json['grade']?.toString()),
-      condition: MedalCondition.tryFromJson(json['condition']),
-      progress: rawProgress is Map<String, dynamic>
-          ? MedalProgress.fromJson(rawProgress)
-          : null,
-    );
-  }
+  factory LockedMedal.fromJson(Json json) => _$LockedMedalFromJson(json);
 }
