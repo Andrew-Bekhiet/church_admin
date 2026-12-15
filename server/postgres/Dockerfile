@@ -1,20 +1,14 @@
-# postgis/postgis publishes amd64 only; the official image is multi-arch and ships the PGDG apt repo.
-# 18-trixie floats minor releases but holds Debian 13, whose glibc the collation versions are stored against.
-FROM postgres:18-trixie
+FROM timescale/timescaledb-ha:pg17
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        postgresql-18-postgis-3 \
-        postgresql-18-postgis-3-scripts \
-        postgresql-18-cron && \
-    rm -rf /var/lib/apt/lists/*
+USER root
+RUN rm /docker-entrypoint-initdb.d/000_install_timescaledb.sh /docker-entrypoint-initdb.d/001_timescaledb_tune.sh /docker-entrypoint-initdb.d/010_install_timescaledb_toolkit.sh
+USER postgres
 
 ENV POSTGRES_DB="church_admin"
-# Same C.UTF-8 ordering as the timescale-ha image, from the builtin provider so it carries no glibc collation version.
-ENV POSTGRES_INITDB_ARGS="--locale-provider=builtin --locale=C.UTF-8"
+ENV POSTGRES_USER=${POSTGRES_USER:-"postgres"}
+ENV PGDATA=${PGDATA:-"/var/lib/postgresql/data/pgdata"}
 
 COPY ./initdb.d/ /docker-entrypoint-initdb.d/
-COPY ./scripts/ /opt/church-admin-db/
 COPY --chown=postgres:postgres ./postgresql.conf /etc/postgresql/postgresql.conf
 
 CMD [ "-c", "config_file=/etc/postgresql/postgresql.conf" ]

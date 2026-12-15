@@ -76,7 +76,7 @@ service. Everything else is bookkeeping around it.
 
 The Postgres image installs `pg_cron` from PGDG and preloads it
 (`shared_preload_libraries` and `cron.database_name = 'church_admin'` in
-`server/postgres/postgresql.conf`). The migration runs
+`server/postgres-18/postgresql.conf`). The migration runs
 `create extension if not exists pg_cron` and registers the jobs. `cron.job`
 lives in `church_admin`, so a `pg_dump` of it carries the jobs to a restored
 database.

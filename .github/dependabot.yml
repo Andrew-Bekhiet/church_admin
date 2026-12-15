@@ -113,7 +113,7 @@ updates:
   - package-ecosystem: docker
     directories:
       - /server/hasura
-      - /server/postgres
+      - /server/postgres-18
       - /server/firebase
     patterns:
       - "*"
