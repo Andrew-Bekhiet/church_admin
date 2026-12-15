@@ -1,4 +1,4 @@
-name: Scheduled · E2E journeys on master
+name: E2E journeys on master
 
 on:
   schedule:

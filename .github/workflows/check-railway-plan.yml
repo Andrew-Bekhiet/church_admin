@@ -1,4 +1,4 @@
-name: PR check · Railway plan
+name: Railway plan
 
 on:
   workflow_call:

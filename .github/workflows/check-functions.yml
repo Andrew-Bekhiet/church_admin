@@ -1,4 +1,4 @@
-name: PR check · Cloud Functions
+name: Cloud Functions
 
 on:
   workflow_call:

@@ -1,4 +1,4 @@
-name: PR check · Client
+name: Client
 
 on:
   workflow_call:

@@ -1,4 +1,4 @@
-name: PR checks · merge gate
+name: PR checks
 
 on:
   pull_request:

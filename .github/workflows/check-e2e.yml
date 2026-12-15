@@ -1,4 +1,4 @@
-name: PR check · E2E journeys
+name: E2E journeys
 
 on:
   workflow_call:

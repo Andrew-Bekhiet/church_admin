@@ -1,4 +1,4 @@
-name: Deploy · Mobile store release or Shorebird patch
+name: Mobile store release or Shorebird patch
 
 on:
   push:
