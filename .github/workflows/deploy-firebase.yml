@@ -1,4 +1,4 @@
-name: Deploy · Firebase functions, rules and hosting
+name: Firebase functions, rules and hosting
 
 on:
   push:

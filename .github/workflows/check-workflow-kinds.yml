@@ -1,4 +1,4 @@
-name: PR check · Workflow kinds
+name: Workflow kinds
 
 on:
   workflow_call:
