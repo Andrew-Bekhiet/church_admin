@@ -1,63 +1,90 @@
-name: Release
+name: Mobile release or patch
 
 on:
   push:
     tags:
-      - "v*.*.*"
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+\\+*"
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Release tag (e.g., v1.0.0)"
+      mode:
+        description: "Store release, or Shorebird patch of a release"
+        required: true
+        type: choice
+        options:
+          - release
+          - patch
+      version:
+        description: "release: the tag (e.g., v1.0.0). patch: the release to patch (e.g., latest, 1.0.0+1)"
         required: true
         type: string
       android:
-        description: "Release for Android"
+        description: "Android"
         required: false
         default: true
         type: boolean
       ios:
-        description: "Release for iOS"
+        description: "iOS"
         required: false
         default: true
         type: boolean
+
+permissions: {}
 
 defaults:
   run:
     working-directory: client
 
 jobs:
-  validate-tag:
+  resolve:
+    name: Resolve mode and version
     runs-on: ubuntu-latest
+    permissions: {}
     outputs:
-      version: ${{ steps.get-version.outputs.version }}
+      mode: ${{ steps.resolve.outputs.mode }}
+      version: ${{ steps.resolve.outputs.version }}
 
     steps:
-      - name: 🏷️ Get version from tag
-        id: get-version
+      - name: 🏷️ Read the mode and version from the tag or the inputs
+        id: resolve
         working-directory: .
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            VERSION="${{ github.event.inputs.tag }}"
-          else
-            VERSION="${GITHUB_REF#refs/tags/}"
-          fi
-          # Remove 'v' prefix if present
-          VERSION=${VERSION#v}
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          release_pattern='^v?[0-9]+\.[0-9]+\.[0-9]+$'
+          patch_tag_pattern='^v[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$'
 
-      - name: ✅ Validate semantic version
-        working-directory: .
-        run: |
-          VERSION="${{ steps.get-version.outputs.version }}"
-          if [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "✅ Valid semantic version: $VERSION"
+          if [ "$EVENT_NAME" = "push" ]; then
+            if [[ "$GITHUB_REF_NAME" =~ $release_pattern ]]; then
+              mode="release"
+            elif [[ "$GITHUB_REF_NAME" =~ $patch_tag_pattern ]]; then
+              mode="patch"
+            else
+              echo "::error::Tag $GITHUB_REF_NAME is neither vX.Y.Z (release) nor vX.Y.Z+build (patch)"
+              exit 1
+            fi
+            version="${GITHUB_REF_NAME#v}"
           else
-            echo "❌ Invalid semantic version: $VERSION"
-            exit 1
+            mode="$INPUT_MODE"
+            version="$INPUT_VERSION"
+            if [ "$mode" = "release" ]; then
+              if ! [[ "$version" =~ $release_pattern ]]; then
+                echo "::error::A release needs a semantic version tag such as v1.0.0, got: $version"
+                exit 1
+              fi
+              version="${version#v}"
+            fi
           fi
 
-  release-android:
-    needs: [validate-tag]
+          echo "Mode: $mode, version: $version"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Android ${{ needs.resolve.outputs.mode }}
+    needs: resolve
     if: ${{ github.event_name == 'push' || inputs.android }}
     runs-on: ubuntu-latest
     environment: release
@@ -65,7 +92,8 @@ jobs:
       contents: write
       id-token: write
     env:
-      VERSION: ${{ needs.validate-tag.outputs.version }}
+      MODE: ${{ needs.resolve.outputs.mode }}
+      VERSION: ${{ needs.resolve.outputs.version }}
 
     steps:
       - name: 📥 Checkout repository
@@ -120,6 +148,7 @@ jobs:
         run: echo "$APP_PROD_ENV_FILE" | base64 -d > .env
 
       - name: 🚀 Shorebird Release
+        if: env.MODE == 'release'
         uses: shorebirdtech/shorebird-release@a1cf9110be72c8488ed82e4e16bbb07fc5940158 # main
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
@@ -130,12 +159,25 @@ jobs:
           args: --artifact=apk
             --dart-define-from-file=.env
 
+      - name: 🚀 Shorebird Patch Android
+        if: env.MODE == 'patch'
+        uses: shorebirdtech/shorebird-patch@5926a7550cbe6e024e6d6be074d2ab712aa62ba9 # main
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        with:
+          platform: android
+          working-directory: client
+          release-version: ${{ env.VERSION }}
+          args: --allow-asset-diffs
+            --dart-define-from-file=.env
+
       - name: 🗑️ Delete app production environment
         if: ${{ always() }}
         run: rm -f .env
 
       - name: 🔑 Authenticate with Google Play
         id: play-auth
+        if: env.MODE == 'release'
         uses: "google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093" # v3.0.0
         with:
           workload_identity_provider: ${{ secrets.GCP_RELEASE_WORKLOAD_IDENTITY_PROVIDER }}
@@ -146,6 +188,7 @@ jobs:
           export_environment_variables: false
 
       - name: 📤 Publish to Google Play
+        if: env.MODE == 'release'
         env:
           GOOGLE_PLAY_ACCESS_TOKEN: ${{ steps.play-auth.outputs.access_token }}
         run: |
@@ -155,29 +198,34 @@ jobs:
             production
 
       - name: 🏷️ Add version to APK filename
+        if: env.MODE == 'release'
         run: mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-release-v$VERSION.apk
 
       - name: 🔑 Authenticate with Google Cloud
+        if: env.MODE == 'release'
         uses: "google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093" # v3.0.0
         with:
           workload_identity_provider: ${{ secrets.GCP_RELEASE_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_APP_RELEASE_UPLOADER_SERVICE_ACCOUNT }}
 
       - name: ☁️ Upload APK to Google Cloud Storage
+        if: env.MODE == 'release'
         uses: "google-github-actions/upload-cloud-storage@6397bd7208e18d13ba2619ee21b9873edc94427a" # v3.0.0
         with:
           path: "client/build/app/outputs/flutter-apk/app-release-v${{ env.VERSION }}.apk"
           destination: "${{ secrets.APP_RELEASE_GCS_BUCKET }}"
 
       - name: 🎉 Create release
+        if: env.MODE == 'release'
         uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag: v${{ env.VERSION }}
           generateReleaseNotes: true
 
-  release-ios:
-    needs: [validate-tag]
+  ios:
+    name: iOS ${{ needs.resolve.outputs.mode }}
+    needs: resolve
     if: ${{ github.event_name == 'push' || inputs.ios }}
     runs-on: macos-latest
     environment: release
@@ -185,7 +233,8 @@ jobs:
       contents: write
       id-token: write
     env:
-      VERSION: ${{ needs.validate-tag.outputs.version }}
+      MODE: ${{ needs.resolve.outputs.mode }}
+      VERSION: ${{ needs.resolve.outputs.version }}
 
     steps:
       - name: 📥 Checkout repository
@@ -238,6 +287,7 @@ jobs:
         run: echo "$APP_PROD_ENV_FILE" | base64 -d > .env
 
       - name: 🚀 Shorebird Release
+        if: env.MODE == 'release'
         uses: shorebirdtech/shorebird-release@a1cf9110be72c8488ed82e4e16bbb07fc5940158 # main
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
@@ -249,11 +299,25 @@ jobs:
             --export-options-plist=${{ runner.temp }}/export_options.plist
             --dart-define-from-file=.env
 
+      - name: 🚀 Shorebird Patch iOS
+        if: env.MODE == 'patch'
+        uses: shorebirdtech/shorebird-patch@5926a7550cbe6e024e6d6be074d2ab712aa62ba9 # main
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        with:
+          platform: ios
+          working-directory: client
+          release-version: ${{ env.VERSION }}
+          args: --export-options-plist=${{ runner.temp }}/export_options.plist
+            --allow-asset-diffs
+            --dart-define-from-file=.env
+
       - name: 🗑️ Delete app production environment
         if: ${{ always() }}
         run: rm -f .env
 
       - name: 📤 Publish the app to App Store Connect
+        if: env.MODE == 'release'
         env:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
@@ -263,15 +327,18 @@ jobs:
         run: app-store-connect publish --path "$(find $(pwd) -name "*.ipa")"
 
       - name: 🏷️ Add version to ipa filename
+        if: env.MODE == 'release'
         run: mv build/ios/ipa/churchAdmin.ipa build/ios/ipa/app-release-v$VERSION.ipa
 
       - name: 🔑 Authenticate with Google Cloud
+        if: env.MODE == 'release'
         uses: "google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093" # v3.0.0
         with:
           workload_identity_provider: ${{ secrets.GCP_RELEASE_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_APP_RELEASE_UPLOADER_SERVICE_ACCOUNT }}
 
       - name: ☁️ Upload ipa to Google Cloud Storage
+        if: env.MODE == 'release'
         uses: "google-github-actions/upload-cloud-storage@6397bd7208e18d13ba2619ee21b9873edc94427a" # v3.0.0
         with:
           path: "client/build/ios/ipa/app-release-v${{ env.VERSION }}.ipa"
