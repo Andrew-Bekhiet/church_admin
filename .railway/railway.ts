@@ -28,6 +28,12 @@ export default defineRailway((ctx) => {
     region: "europe-west4-drams3a",
     sizeMB: 5900,
   });
+  const postgres18Volume = volume("postgres-18-volume", {
+    alerts: { usage: { "100": {}, "80": {}, "95": {} } },
+    allowOnlineResize: true,
+    region: "europe-west4-drams3a",
+    sizeMB: 5900,
+  });
 
   const hasura = service("burly-lunchroom", {
     source: github("Andrew-Bekhiet/church_admin", {
@@ -113,6 +119,35 @@ export default defineRailway((ctx) => {
     },
   });
 
+  const postgres18Db = service("church-admin-db-pg18", {
+    source: github("Andrew-Bekhiet/church_admin", {
+      branch: "master",
+      checkSuites: true,
+      rootDirectory: "/server/postgres-18",
+    }),
+    build: {
+      builder: "DOCKERFILE",
+      dockerfilePath: "/server/postgres-18/Dockerfile",
+      watchPatterns: ["/server/postgres-18/**"],
+    },
+    replicas: { "europe-west4-drams3a": 1 },
+    deploy: {
+      limitOverride: { containers: { cpu: 4 } },
+      sleepApplication: true,
+    },
+    volumeMounts: { "/var/lib/postgresql": postgres18Volume },
+    env: {
+      DATABASE_PRIVATE_URL:
+        "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:${{shared.POSTGRES_PORT}}/${{POSTGRES_DB}}",
+      PGPASSWORD: "${{POSTGRES_PASSWORD}}",
+      PGUSER: "${{POSTGRES_USER}}",
+      POSTGRES_DB: "${{shared.POSTGRES_DB}}",
+      POSTGRES_PASSWORD: "${{shared.POSTGRES_PASSWORD}}",
+      POSTGRES_USER: "${{shared.POSTGRES_USER}}",
+      RAILWAY_RUN_UID: "0",
+    },
+  });
+
   const tailscaleForwarder = service("Tailscale Forwarder", {
     source: image("ghcr.io/brody192/tailscale-forwarder:latest", {
       autoUpdates: {
@@ -174,11 +209,11 @@ export default defineRailway((ctx) => {
       BACKUP_OPTIONS:
         "-O -c --if-exists --quote-all-identifiers --lock-wait-timeout=30000",
       NODE_VERSION: "22",
-      PG_VERSION: "17",
+      PG_VERSION: "18",
       SINGLE_SHOT_MODE: "true",
     },
   });
-  const backend = group("backend", [hasura, postgresDb]);
+  const backend = group("backend", [hasura, postgresDb, postgres18Db]);
 
   return project("church-admin", {
     resources: [
@@ -186,6 +221,7 @@ export default defineRailway((ctx) => {
       backupCRON,
       tailscaleForwarderVolume,
       postgresVolume,
+      postgres18Volume,
       backend,
     ],
   });
