@@ -1,4 +1,4 @@
-name: Check toolchain ceilings
+name: Dependency update · Toolchain majors ready to lift
 
 on:
   schedule:

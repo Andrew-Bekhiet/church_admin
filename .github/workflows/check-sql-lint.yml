@@ -1,4 +1,4 @@
-name: SQL lint
+name: PR check · SQL lint
 
 on:
   workflow_call:
