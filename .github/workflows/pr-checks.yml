@@ -31,6 +31,7 @@ jobs:
       backend-images: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.backend-images == 'true') }}
       e2e: ${{ github.event_name == 'pull_request' && steps.filter.outputs.e2e == 'true' }}
       railway-plan: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.filter.outputs.railway-plan == 'true' }}
+      workflow-kinds: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.workflow-kinds == 'true' }}
 
     steps:
       - name: 📥 Checkout repository
@@ -152,6 +153,8 @@ jobs:
               - ".railway/**"
               - "package.json"
               - "package-lock.json"
+            workflow-kinds:
+              - ".github/workflows/**"
 
   client:
     name: Client
@@ -221,9 +224,17 @@ jobs:
     secrets:
       RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
+  workflow-kinds:
+    name: Workflow kinds
+    needs: changes
+    if: needs.changes.outputs.workflow-kinds == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-workflow-kinds.yml
+
   merge-gate:
     name: Merge gate
-    needs: [changes, client, functions, sql-lint, dependency-compatibility, railway-plan]
+    needs: [changes, client, functions, sql-lint, dependency-compatibility, railway-plan, workflow-kinds]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}

@@ -2,7 +2,7 @@
 
 ## Kinds of workflow
 
-Every workflow is one of four kinds. Its `name:` is written for the Actions sidebar, not copied from the filename.
+Every workflow is one of four kinds, and `check-workflow-kinds.yml` fails a PR whose workflow files break the naming and trigger rules below. A workflow's `name:` leads with its kind for the Actions sidebar; it is not a copy of the filename.
 
 - **PR check** (`check-*.yml`): a reusable workflow that helps decide whether a PR can merge: analysis, tests, generated code, builds, the Railway plan. The **merge gate**, `pr-checks.yml`, calls them on every PR, and calls the ones that also verify `master` on every push to it. Its `changes` job maps changed paths and the event to the checks that need to run, and its `Merge gate` job fails when any check that ran failed or was cancelled. The E2E journeys run beside the gate but stay out of its `needs`: they are flaky, so a red journey is a signal to read, not a merge block. `Merge gate` is the only check branch protection should require: a check skipped by a workflow-level `paths:` filter stays Pending forever, while a skipped job counts as passed.
 - **Deployment** (`deploy-*.yml`): ships what is on `master` or on a tag, and never runs on a PR. `deploy-mobile.yml` is both the store release and the Shorebird patch: a `vX.Y.Z` tag releases, a `vX.Y.Z+build` tag patches that release, and a dispatch picks the mode, so one tag never starts both. A pre-deploy check calls the same `check-*.yml` the merge gate does.
