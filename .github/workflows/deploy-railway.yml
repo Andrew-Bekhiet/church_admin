@@ -1,10 +1,10 @@
-name: Railway config
+name: Deploy · Railway config from the merged plan
 
 on:
   push:
     branches: [master]
     paths:
-      - ".github/workflows/railway-config.yml"
+      - ".github/workflows/deploy-railway.yml"
       - ".railway/**"
       - "package.json"
       - "package-lock.json"
@@ -12,7 +12,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: railway-config-${{ github.ref }}
+  group: deploy-railway-${{ github.ref }}
   cancel-in-progress: false
 
 env:

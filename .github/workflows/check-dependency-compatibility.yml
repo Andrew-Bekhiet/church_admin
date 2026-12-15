@@ -1,4 +1,4 @@
-name: Dependency compatibility
+name: PR check · Dependency compatibility
 
 on:
   workflow_call:
