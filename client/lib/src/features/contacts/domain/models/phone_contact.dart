@@ -29,7 +29,6 @@ class PhoneContact with Equatable {
   Json toJson() => _$PhoneContactToJson(this);
 
   Input_ContactsInsertInput toInsertInput() => Input_ContactsInsertInput(
-    id: id.toUuid(),
     phone: phone,
     label: label,
     isMainPhone: isMainPhone,
