@@ -62,7 +62,7 @@ export default defineRailway((ctx) => {
     env: {
       HASURA_GRAPHQL_ADMIN_SECRET: preserve(),
       HASURA_GRAPHQL_DATABASE_URL:
-        "${{church-admin-db-eu.DATABASE_PRIVATE_URL}}",
+        "${{church-admin-db-pg18.DATABASE_PRIVATE_URL}}",
       HASURA_GRAPHQL_DEFAULT_NAMING_CONVENTION: "graphql-default",
       HASURA_GRAPHQL_DEV_MODE: "false",
       HASURA_GRAPHQL_ENABLED_APIS: "metadata,graphql",
@@ -169,7 +169,7 @@ export default defineRailway((ctx) => {
     volumeMounts: { "/data": tailscaleForwarderVolume },
     env: {
       CONNECTION_MAPPING_01:
-        "${{shared.POSTGRES_PORT}}:${{church-admin-db-eu.RAILWAY_PRIVATE_DOMAIN}}:${{shared.POSTGRES_PORT}}",
+        "${{shared.POSTGRES_PORT}}:${{church-admin-db-pg18.RAILWAY_PRIVATE_DOMAIN}}:${{shared.POSTGRES_PORT}}",
       TS_AUTHKEY: preserve(),
       TS_EPHEMERAL: "false",
       TS_HOSTNAME: "${{RAILWAY_PROJECT_NAME}}-${{RAILWAY_ENVIRONMENT_NAME}}",
@@ -205,7 +205,7 @@ export default defineRailway((ctx) => {
       AWS_S3_REGION: preserve(),
       AWS_SECRET_ACCESS_KEY: preserve(),
       BACKUP_DATABASE_URL:
-        "postgresql://${{shared.POSTGRES_USER}}:${{shared.POSTGRES_PASSWORD_URL_ENCODED}}@[${{church-admin-db-eu.RAILWAY_SERVICE_NAME}}]:${{shared.POSTGRES_PORT}}/${{shared.POSTGRES_DB}}",
+        "postgresql://${{shared.POSTGRES_USER}}:${{shared.POSTGRES_PASSWORD_URL_ENCODED}}@[${{church-admin-db-pg18.RAILWAY_SERVICE_NAME}}]:${{shared.POSTGRES_PORT}}/${{shared.POSTGRES_DB}}",
       BACKUP_OPTIONS:
         "-O -c --if-exists --quote-all-identifiers --lock-wait-timeout=30000",
       NODE_VERSION: "22",
