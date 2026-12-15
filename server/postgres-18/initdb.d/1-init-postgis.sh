@@ -3,7 +3,7 @@
 set -e
 
 # Create the 'template_postgis' template db
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname=postgres <<-EOSQL
 	CREATE DATABASE template_postgis;
 	UPDATE pg_database SET datistemplate = TRUE WHERE datname = 'template_postgis';
 EOSQL

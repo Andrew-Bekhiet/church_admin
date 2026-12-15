@@ -17,6 +17,19 @@ if [ "$source_has_timescaledb" = t ]; then
   exit 1
 fi
 
+source_db=$(psql -X -At -d "$source_url" -c "select current_database()")
+if [ "$source_db" != "$target_db" ]; then
+  echo "The source database is $source_db but this server's is $target_db; the copied database settings name the source." >&2
+  exit 1
+fi
+
+source_system_id=$(psql -X -At -d "$source_url" -c "select system_identifier from pg_control_system()")
+target_system_id=$(psql -X -At -d postgres -c "select system_identifier from pg_control_system()")
+if [ "$source_system_id" = "$target_system_id" ]; then
+  echo "The source URL points at this server; it must point at the old database." >&2
+  exit 1
+fi
+
 target_client_sessions=$(psql -X -At -d postgres -v db="$target_db" <<'SQL'
 select count(*) from pg_stat_activity
 where datname = :'db' and backend_type = 'client backend';
@@ -34,7 +47,9 @@ pg_dump --dbname="$source_url" --format=custom --file="$work_dir/db.dump"
 step "Creating source roles missing here, leaving existing roles' attributes and passwords alone"
 psql -X -At -d postgres -c "select rolname from pg_roles" > "$work_dir/existing_roles.txt"
 awk 'NR == FNR { existing[$0] = 1; next }
-     /^(CREATE ROLE |ALTER ROLE [^ ]+ WITH )/ { name = $3; sub(/;$/, "", name); gsub(/"/, "", name); if (name in existing) next }
+     /^CREATE ROLE / { name = substr($0, 13); sub(/;$/, "", name) }
+     /^ALTER ROLE .* WITH / { name = substr($0, 12); sub(/ WITH .*$/, "", name) }
+     /^(CREATE ROLE |ALTER ROLE .* WITH )/ { if (name ~ /^".*"$/) { name = substr(name, 2, length(name) - 2); gsub(/""/, "\"", name) } if (name in existing) next }
      { print }' "$work_dir/existing_roles.txt" "$work_dir/roles.sql" > "$work_dir/missing_roles.sql"
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -f "$work_dir/missing_roles.sql" > /dev/null
 
@@ -51,8 +66,12 @@ step "Printing the catalog of $target_db"
 psql -X -q -d "$target_db" -f "$scripts_dir/catalog-summary.sql"
 
 step "Comparing per-table row counts"
-psql -X -q -At -F $'\t' -d "$source_url" -f "$scripts_dir/table-row-counts.sql" > "$work_dir/source_counts.tsv"
-psql -X -q -At -F $'\t' -d "$target_db" -f "$scripts_dir/table-row-counts.sql" > "$work_dir/target_counts.tsv"
+psql -X -q -At -F $'\t' -v ON_ERROR_STOP=1 -d "$source_url" -f "$scripts_dir/table-row-counts.sql" > "$work_dir/source_counts.tsv"
+psql -X -q -At -F $'\t' -v ON_ERROR_STOP=1 -d "$target_db" -f "$scripts_dir/table-row-counts.sql" > "$work_dir/target_counts.tsv"
+if [ ! -s "$work_dir/target_counts.tsv" ]; then
+  echo "The target has no tables to compare." >&2
+  exit 1
+fi
 if diff "$work_dir/source_counts.tsv" "$work_dir/target_counts.tsv" > "$work_dir/counts.diff"; then
   echo "Row counts match in all $(wc -l < "$work_dir/target_counts.tsv") tables." >&2
 else
