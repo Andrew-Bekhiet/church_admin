@@ -22,7 +22,7 @@ export default defineRailway((ctx) => {
     region: "europe-west4-drams3a",
     sizeMB: 5000,
   });
-  const postgresVolume = volume("power-volume", {
+  const postgres17Volume = volume("power-volume", {
     alerts: { usage: { "100": {}, "80": {}, "95": {} } },
     allowOnlineResize: true,
     region: "europe-west4-drams3a",
@@ -89,7 +89,7 @@ export default defineRailway((ctx) => {
     },
   });
 
-  const postgresDb = service("church-admin-db-eu", {
+  const postgres17Db = service("church-admin-db-eu", {
     source: github("Andrew-Bekhiet/church_admin", {
       branch: "master",
       checkSuites: true,
@@ -105,7 +105,7 @@ export default defineRailway((ctx) => {
       limitOverride: { containers: { cpu: 4 } },
       sleepApplication: true,
     },
-    volumeMounts: { "/var/lib": postgresVolume },
+    volumeMounts: { "/var/lib": postgres17Volume },
     env: {
       DATABASE_PRIVATE_URL:
         "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:${{shared.POSTGRES_PORT}}/${{POSTGRES_DB}}",
@@ -213,14 +213,14 @@ export default defineRailway((ctx) => {
       SINGLE_SHOT_MODE: "true",
     },
   });
-  const backend = group("backend", [hasura, postgresDb, postgres18Db]);
+  const backend = group("backend", [hasura, postgres17Db, postgres18Db]);
 
   return project("church-admin", {
     resources: [
       tailscaleForwarder,
       backupCRON,
       tailscaleForwarderVolume,
-      postgresVolume,
+      postgres17Volume,
       postgres18Volume,
       backend,
     ],

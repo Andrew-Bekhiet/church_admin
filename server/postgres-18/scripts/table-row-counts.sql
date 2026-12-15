@@ -1,6 +1,3 @@
-\pset tuples_only on
-\pset format unaligned
-\pset fieldsep '\t'
 select
     format('%I.%I', table_schema, table_name),
     (xpath(
