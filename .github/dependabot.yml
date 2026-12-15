@@ -49,7 +49,7 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
-    # Majors held back until the toolchain supports them; check-toolchain-ceilings.yml opens an issue when one can be lifted.
+    # Majors held back until the toolchain supports them; deps-toolchain-ceilings.yml opens an issue when one can be lifted.
     ignore:
       # Cloud Functions' newest GA runtime is Node 24.
       - dependency-name: "@types/node"
