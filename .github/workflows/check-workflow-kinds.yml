@@ -1,0 +1,54 @@
+name: PR check · Workflow kinds
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  kinds:
+    name: Every workflow is one of the four kinds
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/workflows
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml==6.0.3
+
+      - name: 🗂️ Check each workflow's filename and triggers against its kind
+        shell: python
+        run: |
+          import pathlib, re, sys
+          import yaml
+
+          kinds = re.compile(r"pr-checks\.yml|(check|deploy|deps|scheduled)-[a-z0-9-]+\.yml")
+          problems = []
+          for path in sorted(pathlib.Path(".github/workflows").iterdir()):
+              if path.suffix not in (".yml", ".yaml"):
+                  continue
+              if not kinds.fullmatch(path.name):
+                  problems.append(f"{path.name}: name it pr-checks.yml, check-*, deploy-*, deps-* or scheduled-*")
+                  continue
+              doc = yaml.safe_load(path.read_text())
+              on = doc.get("on", doc.get(True))
+              triggers = {on} if isinstance(on, str) else set(on)
+              if path.name.startswith("check-") and triggers != {"workflow_call"}:
+                  problems.append(f"{path.name}: a PR check runs only when pr-checks.yml calls it, but it also has {sorted(triggers - {'workflow_call'})}")
+              if path.name != "pr-checks.yml" and triggers & {"pull_request", "pull_request_target"}:
+                  problems.append(f"{path.name}: only pr-checks.yml runs on pull requests")
+
+          for problem in problems:
+              print(f"::error::{problem} (see .github/workflows/AGENTS.md)")
+          sys.exit(1 if problems else 0)
