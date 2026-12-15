@@ -1,0 +1,52 @@
+name: Scheduled E2E journeys
+
+on:
+  schedule:
+    - cron: "0 2 * * 6,3"
+
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  master-moved:
+    name: Check for commits since the last run
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      untested: ${{ steps.compare.outputs.untested }}
+      rerun-of-red: ${{ steps.compare.outputs.rerun-of-red }}
+
+    steps:
+      - name: 🔍 Compare master with the last commit the journeys ran on
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          workflow_file="$(basename "${GITHUB_WORKFLOW_REF%%@*}")"
+          runs="$(gh run list --workflow "$workflow_file" --branch master --limit 50 --json headSha,conclusion)"
+          last_run_sha="$(jq -r '[.[] | select(.conclusion == "success")][0].headSha // ""' <<<"$runs")"
+          red_runs_here="$(jq --arg sha "$GITHUB_SHA" '[.[] | select(.headSha == $sha and .conclusion == "failure")] | length' <<<"$runs")"
+          echo "Last green run on: ${last_run_sha:-none}, master is at: $GITHUB_SHA"
+          echo "rerun-of-red=$([ "$red_runs_here" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+          if [ "$last_run_sha" = "$GITHUB_SHA" ]; then
+            echo "untested=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "untested=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  journeys:
+    needs: master-moved
+    if: ${{ github.event_name != 'schedule' || needs.master-moved.outputs.untested == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-e2e.yml
+    with:
+      rerun-of-red: ${{ needs.master-moved.outputs.rerun-of-red == 'true' }}

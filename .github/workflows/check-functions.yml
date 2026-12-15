@@ -1,0 +1,73 @@
+name: Cloud Functions checks
+
+on:
+  workflow_call:
+    inputs:
+      build:
+        type: boolean
+        default: false
+      tests:
+        type: boolean
+        default: false
+
+permissions: {}
+
+defaults:
+  run:
+    working-directory: server/firebase/functions
+
+jobs:
+  build:
+    name: Lint and build
+    if: inputs.build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: server/firebase/functions/.nvmrc
+          cache: npm
+          cache-dependency-path: server/firebase/functions/package-lock.json
+
+      - name: Install Firebase Functions dependencies
+        run: npm ci
+
+      - name: Lint Firebase Functions
+        run: npm run lint
+
+      - name: Build Firebase Functions
+        run: npm run build
+
+  tests:
+    name: Tests against a fresh Hasura
+    if: inputs.tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: server/firebase/functions/.nvmrc
+          cache: npm
+          cache-dependency-path: server/firebase/functions/package-lock.json
+
+      - name: Install Firebase Functions dependencies
+        run: npm ci
+
+      - name: Run the tests against Hasura built from this commit's migrations and metadata
+        run: scripts/test_against_fresh_hasura.sh

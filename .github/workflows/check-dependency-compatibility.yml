@@ -1,0 +1,68 @@
+name: Dependency compatibility
+
+on:
+  workflow_call:
+    inputs:
+      android:
+        type: boolean
+        default: false
+      backend:
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  android:
+    name: Android debug build
+    if: inputs.android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: ☕ Set Up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          cache: "gradle"
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: 💙 Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: 📦 Install dependencies
+        run: flutter pub get --directory client
+
+      - name: 🤖 Build a debug APK with this commit's Gradle, AGP, Kotlin and plugin versions
+        env:
+          E2E_GOOGLE_SERVICES_JSON: ${{ github.workspace }}/client/android/app/google-services.e2e.json
+        run: cd client && flutter build apk --debug
+
+  backend:
+    name: Backend images build
+    if: inputs.backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: 🐳 Pull the prebuilt images
+        run: server/scripts/e2e-backend.sh compose pull --ignore-buildable
+
+      - name: 🐳 Build every image in docker-compose.yml from this commit's Dockerfiles
+        run: server/scripts/e2e-backend.sh compose build --pull
