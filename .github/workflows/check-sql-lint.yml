@@ -1,16 +1,9 @@
 name: SQL lint
 
 on:
-  pull_request:
-    paths:
-      - "server/hasura/migrations/**/*.sql"
-      - "server/hasura/.sqlfluff"
-      - "server/hasura/scripts/lint_changed_migrations.sh"
-      - ".github/workflows/sql-lint.yml"
+  workflow_call:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+permissions: {}
 
 jobs:
   sqlfluff:
