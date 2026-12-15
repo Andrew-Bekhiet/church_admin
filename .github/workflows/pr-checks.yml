@@ -1,0 +1,250 @@
+name: PR checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Find the checks this change needs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      client-analysis: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.client-analysis == 'true' }}
+      client-tests: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.client-tests == 'true' }}
+      generated-code: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.generated-code == 'true' }}
+      packages: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.packages == 'true' }}
+      functions-build: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.functions-build == 'true') }}
+      functions-tests: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.functions-tests == 'true' }}
+      sql-lint: ${{ github.event_name == 'pull_request' && steps.filter.outputs.sql-lint == 'true' }}
+      android-dependencies: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.android-dependencies == 'true') }}
+      backend-images: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.backend-images == 'true') }}
+      e2e: ${{ github.event_name == 'pull_request' && steps.filter.outputs.e2e == 'true' }}
+      railway-plan: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.filter.outputs.railway-plan == 'true' }}
+      workflow-kinds: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.workflow-kinds == 'true' }}
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🔍 Match the changed files against each check's inputs
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            routing: &routing
+              - ".github/workflows/pr-checks.yml"
+            flutter-setup: &flutter-setup
+              - ".github/actions/setup-flutter/**"
+
+            client-analysis:
+              - *routing
+              - *flutter-setup
+              - ".github/workflows/check-client.yml"
+              - "client/**/*.dart"
+              - "client/**/analysis_options.yaml"
+              - "client/pubspec.*"
+              - "client/.fvmrc"
+              - "packages/**/*.dart"
+              - "packages/**/analysis_options.yaml"
+              - "packages/*/pubspec.*"
+            client-tests:
+              - *routing
+              - *flutter-setup
+              - ".github/workflows/check-client.yml"
+              - "client/lib/**"
+              - "client/test/**"
+              - "client/assets/**"
+              - "client/dart_test.yaml"
+              - "client/pubspec.*"
+              - "client/.fvmrc"
+              - "client/scripts/generate_test_bundle.sh"
+              - "packages/*/lib/**"
+              - "packages/*/pubspec.*"
+            generated-code:
+              - *routing
+              - *flutter-setup
+              - ".github/workflows/check-client.yml"
+              - "client/lib/**"
+              - "client/test/**/*.dart"
+              - "client/build.yaml"
+              - "client/pubspec.*"
+              - "client/.fvmrc"
+              - "client/scripts/check_generated_code.sh"
+              - "client/scripts/check_graphql_schema.sh"
+              - "client/scripts/fetch_graphql_schema.sh"
+              - "client/scripts/graphql_schema.cjs"
+              - "client/scripts/split_schema_graphql_dart.sh"
+              - "client/scripts/regenerate_pigeon.sh"
+              - "client/scripts/check_pigeon_code.sh"
+              - "client/pigeons/**"
+              - "client/ios/Runner/*.g.swift"
+              - "packages/*/lib/**"
+              - "packages/*/build.yaml"
+              - "packages/*/pubspec.*"
+              - "server/hasura/**"
+              - "server/postgres/**"
+              - "server/docker-compose.yml"
+            packages:
+              - *routing
+              - *flutter-setup
+              - ".github/workflows/check-client.yml"
+              - "packages/**"
+              - "client/.fvmrc"
+            functions-build:
+              - *routing
+              - ".github/workflows/check-functions.yml"
+              - "server/firebase/**"
+            functions-tests:
+              - *routing
+              - ".github/workflows/check-functions.yml"
+              - "server/firebase/functions/**"
+              - "server/hasura/**"
+              - "server/postgres/**"
+              - "server/docker-compose.yml"
+            sql-lint:
+              - *routing
+              - ".github/workflows/check-sql-lint.yml"
+              - "server/hasura/migrations/**/*.sql"
+              - "server/hasura/.sqlfluff"
+              - "server/hasura/scripts/lint_changed_migrations.sh"
+            android-dependencies:
+              - *routing
+              - *flutter-setup
+              - ".github/workflows/check-dependency-compatibility.yml"
+              - "client/android/**"
+              - "client/pubspec.*"
+              - "client/.fvmrc"
+            backend-images:
+              - *routing
+              - ".github/workflows/check-dependency-compatibility.yml"
+              - "server/**/Dockerfile*"
+              - "server/docker-compose*.yml"
+            e2e:
+              - *routing
+              - ".github/workflows/check-e2e.yml"
+              - "client/scripts/e2e*.sh"
+              - "client/patrol_test/**"
+              - "client/android/app/src/androidTest/**"
+              - "client/android/app/google-services.e2e.json"
+              - "client/android/app/build.gradle.kts"
+              - "client/android/app/src/debug/**"
+              - "client/pubspec.yaml"
+              - "client/lib/src/features/initialization/data/repos/firebase_init.dart"
+              - "client/lib/src/features/initialization/application/initialization_service.dart"
+              - "client/e2e.env"
+              - "server/scripts/e2e-backend.sh"
+            railway-plan:
+              - *routing
+              - ".github/workflows/check-railway-plan.yml"
+              - ".railway/**"
+              - "package.json"
+              - "package-lock.json"
+            workflow-kinds:
+              - ".github/workflows/**"
+
+  client:
+    name: Client
+    needs: changes
+    if: needs.changes.outputs.client-analysis == 'true' || needs.changes.outputs.client-tests == 'true' || needs.changes.outputs.generated-code == 'true' || needs.changes.outputs.packages == 'true'
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    uses: ./.github/workflows/check-client.yml
+    with:
+      analysis: ${{ needs.changes.outputs.client-analysis == 'true' }}
+      tests: ${{ needs.changes.outputs.client-tests == 'true' }}
+      generated-code: ${{ needs.changes.outputs.generated-code == 'true' }}
+      packages: ${{ needs.changes.outputs.packages == 'true' }}
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  functions:
+    name: Cloud Functions
+    needs: changes
+    if: needs.changes.outputs.functions-build == 'true' || needs.changes.outputs.functions-tests == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-functions.yml
+    with:
+      build: ${{ needs.changes.outputs.functions-build == 'true' }}
+      tests: ${{ needs.changes.outputs.functions-tests == 'true' }}
+
+  sql-lint:
+    name: SQL lint
+    needs: changes
+    if: needs.changes.outputs.sql-lint == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-sql-lint.yml
+
+  dependency-compatibility:
+    name: Dependency compatibility
+    needs: changes
+    if: needs.changes.outputs.android-dependencies == 'true' || needs.changes.outputs.backend-images == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-dependency-compatibility.yml
+    with:
+      android: ${{ needs.changes.outputs.android-dependencies == 'true' }}
+      backend: ${{ needs.changes.outputs.backend-images == 'true' }}
+
+  e2e:
+    name: E2E journeys (advisory)
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-e2e.yml
+
+  railway-plan:
+    name: Railway plan
+    needs: changes
+    if: needs.changes.outputs.railway-plan == 'true'
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      id-token: write
+    uses: ./.github/workflows/check-railway-plan.yml
+    secrets:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+  workflow-kinds:
+    name: Workflow kinds
+    needs: changes
+    if: needs.changes.outputs.workflow-kinds == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-workflow-kinds.yml
+
+  merge-gate:
+    name: Merge gate
+    needs: [changes, client, functions, sql-lint, dependency-compatibility, railway-plan, workflow-kinds]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 🚦 Pass only when every check that ran passed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Check results: $RESULTS"
+          if jq -e 'any(.[]; . == "failure" or . == "cancelled")' <<<"$RESULTS" > /dev/null; then
+            echo "::error::A check failed or was cancelled."
+            exit 1
+          fi

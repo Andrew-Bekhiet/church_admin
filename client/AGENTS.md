@@ -110,11 +110,11 @@ cd client
 fvm dart analyze --fatal-infos
 ```
 
-No path argument: a directory argument such as `lib` silently drops every solid_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op. Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `static-analysis.yml`.
+No path argument: a directory argument such as `lib` silently drops every solid_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op. Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `check-client.yml`.
 
 In a fresh checkout or worktree, run `fvm flutter pub get` before the first `dart format`. Without resolved packages the formatter cannot read `analysis_options.yaml`, prints an easily missed "Failed to resolve package URI" warning, drops the repo's formatter settings and rewrites about 330 files. Stage explicit paths, never `git add -A`.
 
-**Run `fvm dart format lib test patrol_test pigeons` from `client/` before committing**, covering every tracked Dart directory, not only the directory you touched. `dart format .` also walks the untracked `build/` directory and reports about 68 files as changed while git stays clean. The repo has mixed line endings per file; formatting a single subdirectory is how mixed endings have survived review. CI fails on unformatted code (`dart format --set-exit-if-changed .` in `static-analysis.yml`, which prints the diff).
+**Run `fvm dart format lib test patrol_test pigeons` from `client/` before committing**, covering every tracked Dart directory, not only the directory you touched. `dart format .` also walks the untracked `build/` directory and reports about 68 files as changed while git stays clean. The repo has mixed line endings per file; formatting a single subdirectory is how mixed endings have survived review. CI fails on unformatted code (`dart format --set-exit-if-changed .` in `check-client.yml`, which prints the diff).
 
 **Tests**: run the suite through the test bundle, which compiles it once and is much faster than `fvm flutter test` on a list of files; see [flutter/flutter#90225](https://github.com/flutter/flutter/issues/90225). Two calls from `client/`, because the sandbox breaks `fvm` inside `$(…)`: `scripts/generate_test_bundle.sh` rewrites `test/test_bundle.dart` and prints the few files it could not bundle; then run `fvm flutter test --dart-define CI=true test/test_bundle.dart <printed files>`. Filter to a feature with `--plain-name` or `--name` on the bundle rather than listing test files.
 

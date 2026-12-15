@@ -1,0 +1,212 @@
+name: Client
+
+on:
+  workflow_call:
+    inputs:
+      analysis:
+        type: boolean
+        default: false
+      tests:
+        type: boolean
+        default: false
+      generated-code:
+        type: boolean
+        default: false
+      packages:
+        type: boolean
+        default: false
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  analysis:
+    name: Dart (${{ matrix.project }})
+    if: inputs.analysis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - client
+          - packages/church_admin_annotations
+          - packages/church_admin_generator
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 💙 Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: 📦 Install dependencies
+        run: flutter pub get
+
+      - name: 🎨 Check formatting
+        run: dart format --set-exit-if-changed . || { git diff; exit 1; }
+
+      - name: ♻️ Restore analyzer cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.dartServer
+          key: dart-server-${{ runner.os }}-${{ matrix.project }}-${{ hashFiles('client/.fvmrc', format('{0}/pubspec.*', matrix.project)) }}-${{ github.sha }}
+          restore-keys: |
+            dart-server-${{ runner.os }}-${{ matrix.project }}-${{ hashFiles('client/.fvmrc', format('{0}/pubspec.*', matrix.project)) }}-
+            dart-server-${{ runner.os }}-${{ matrix.project }}-
+
+      - name: 🔍 Analyze code
+        run: dart analyze --fatal-infos
+
+      - name: 💾 Save analyzer cache
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.dartServer
+          key: dart-server-${{ runner.os }}-${{ matrix.project }}-${{ hashFiles('client/.fvmrc', format('{0}/pubspec.*', matrix.project)) }}-${{ github.sha }}
+
+  tests:
+    name: Tests and coverage
+    if: inputs.tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: 💙 Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: 📦 Install dependencies
+        run: flutter pub get
+
+      - name: 🧪 Run tests with coverage
+        env:
+          TZ: Africa/Cairo
+        run: flutter test --coverage --reporter=expanded --file-reporter "json:test-results.json" --dart-define CI=true test/test_bundle.dart $(scripts/generate_test_bundle.sh)
+
+      - name: ☁️ Upload test results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          path: client/test-results.json
+          archive: false
+
+      - name: 📊 Report test results
+        uses: dorny/test-reporter@a49bbc60f4a8d81cf3800a2307b345f7b841c22a # v3.2.0
+        if: always()
+        with:
+          name: "Unit and Widget Tests"
+          path: client/test-results.json
+          reporter: flutter-json
+
+      - name: ☁️ Upload coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          directory: client
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+
+  generated-code:
+    name: Generated code matches committed files
+    if: inputs.generated-code
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: 🔍 Check client schema.graphql matches the Hasura schema built from this commit's migrations and metadata
+        run: client/scripts/check_graphql_schema.sh
+
+      - name: 💙 Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: 📦 Install client dependencies
+        run: flutter pub get --directory client
+
+      - name: 🔍 Check committed Pigeon outputs match a fresh generation
+        run: client/scripts/check_pigeon_code.sh
+
+      - name: 🔍 Check committed build_runner outputs match a fresh build (changed files on PRs, everything on master)
+        run: client/scripts/check_generated_code.sh ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+
+  find-tested-packages:
+    name: Find packages with tests
+    if: inputs.packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    outputs:
+      packages: ${{ steps.find.outputs.packages }}
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packages
+
+      - name: 📋 List packages that have a test directory
+        id: find
+        run: |
+          set -o pipefail
+          packages=$(find packages -mindepth 2 -maxdepth 2 -type d -name test | cut -d/ -f2 | sort | jq -Rnc '[inputs]')
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+
+  packages:
+    name: Package tests (${{ matrix.package }})
+    needs: find-tested-packages
+    if: needs.find-tested-packages.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.find-tested-packages.outputs.packages) }}
+
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 💙 Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: 📦 Install dependencies (standalone resolution, newest analyzer the constraints allow)
+        run: dart pub get
+
+      - name: 🧪 Run tests
+        run: dart test

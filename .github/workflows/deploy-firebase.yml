@@ -1,21 +1,18 @@
-name: Deploy Firebase
+name: Firebase functions, rules and hosting
 
 on:
   push:
     branches: [master]
     paths:
       - ".github/workflows/deploy-firebase.yml"
-      - "server/firebase/**"
-  pull_request:
-    paths:
-      - ".github/workflows/deploy-firebase.yml"
+      - ".github/workflows/check-functions.yml"
       - "server/firebase/**"
 
 permissions: {}
 
 concurrency:
   group: deploy-firebase-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 defaults:
   run:
@@ -23,34 +20,14 @@ defaults:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
     permissions:
       contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: server/firebase/functions/.nvmrc
-          cache: npm
-          cache-dependency-path: server/firebase/functions/package-lock.json
-
-      - name: Install Firebase Functions dependencies
-        run: npm ci
-
-      - name: Lint Firebase Functions
-        run: npm run lint
-
-      - name: Build Firebase Functions
-        run: npm run build
+    uses: ./.github/workflows/check-functions.yml
+    with:
+      build: true
 
   deploy:
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: read

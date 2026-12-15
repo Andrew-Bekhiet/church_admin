@@ -1,0 +1,39 @@
+name: Railway config from the merged plan
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/deploy-railway.yml"
+      - ".railway/**"
+      - "package.json"
+      - "package-lock.json"
+
+permissions: {}
+
+concurrency:
+  group: deploy-railway-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RAILWAY_CLI_VERSION: 5.71.0
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Apply the merged pull request's pinned plan
+        uses: railwayapp/config@71a26b7e0f7abd0a2c5700007f2dfe2722c1fb4e # v1.3.0
+        with:
+          command: apply
+          cli-version: ${{ env.RAILWAY_CLI_VERSION }}
+          railway-token: ${{ secrets.RAILWAY_TOKEN }}
