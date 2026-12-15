@@ -110,7 +110,7 @@ cd client
 fvm dart analyze --fatal-infos
 ```
 
-No path argument: a directory argument such as `lib` silently drops every solid_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op (identical diagnostics on Dart 3.12 and 3.13). Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `static-analysis.yml`.
+No path argument: a directory argument such as `lib` silently drops every solid_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op. Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `static-analysis.yml`.
 
 In a fresh checkout or worktree, run `fvm flutter pub get` before the first `dart format`. Without resolved packages the formatter cannot read `analysis_options.yaml`, prints an easily missed "Failed to resolve package URI" warning, drops the repo's formatter settings and rewrites about 330 files. Stage explicit paths, never `git add -A`.
 
