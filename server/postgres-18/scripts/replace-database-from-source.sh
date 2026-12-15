@@ -34,6 +34,9 @@ psql -X -q -v ON_ERROR_STOP=1 -d postgres -f "$work_dir/missing_roles.sql" > /de
 step "Recreating $target_db and restoring it"
 dropdb --force --if-exists "$target_db"
 createdb --template=template0 "$target_db"
+# The archive emits ALTER DATABASE/ROLE ... SET (search_path, jit) only under --create, which would also copy the source's locale.
+{ pg_restore --create --schema-only --file=- "$work_dir/db.dump" | grep -E '^ALTER (DATABASE|ROLE) .* SET ' || true; } > "$work_dir/database_settings.sql"
+psql -X -q -v ON_ERROR_STOP=1 -d "$target_db" -f "$work_dir/database_settings.sql"
 pg_restore --dbname="$target_db" --exit-on-error --single-transaction "$work_dir/db.dump"
 vacuumdb --analyze-only --quiet --dbname="$target_db"
 
