@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'program_tree_stage_def.freezed.dart';
 part 'program_tree_stage_def.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class ProgramTreeStageDef with _$ProgramTreeStageDef {
   @JsonKey(defaultValue: 1)
   final int stage;

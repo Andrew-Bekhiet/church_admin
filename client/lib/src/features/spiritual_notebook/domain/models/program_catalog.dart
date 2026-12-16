@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'program_catalog.freezed.dart';
 part 'program_catalog.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class ProgramCatalog with _$ProgramCatalog {
   /// The objects in [key] of the program's `tree`.
   static Object? _inTree(Map<dynamic, dynamic> json, String key) =>

@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'program_levels_def.freezed.dart';
 part 'program_levels_def.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class ProgramLevelsDef with _$ProgramLevelsDef {
   @JsonKey(defaultValue: 8)
   final int count;

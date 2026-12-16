@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'core_cohort.freezed.dart';
 part 'core_cohort.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class CoreCohort with _$CoreCohort {
   /// What the sync puts before a service's and a group's id in its cohort's
   /// [ref].

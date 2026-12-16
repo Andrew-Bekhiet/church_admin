@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'core_field_error.freezed.dart';
 part 'core_field_error.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class CoreFieldError with _$CoreFieldError {
   @JsonKey(defaultValue: '')
   final String field;

@@ -1,8 +1,8 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
-import 'package:json_annotation/json_annotation.dart';
 
 /// How a notebook item is marked (`type` of a day, rule or program item).
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum CoreItemType {
   /// Done or not done.
   check('check'),

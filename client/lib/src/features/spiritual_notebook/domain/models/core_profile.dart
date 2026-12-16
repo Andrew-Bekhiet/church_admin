@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'core_profile.freezed.dart';
 part 'core_profile.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class CoreProfile with _$CoreProfile {
   /// The features at [key] that this version knows.
   static Object? _knownFeatures(Map<dynamic, dynamic> json, String key) =>

@@ -7,8 +7,8 @@ part 'program_streak_def.g.dart';
 
 /// The program's `streak`: which items keep the streak alive, and the
 /// streak lengths that are celebrated.
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class ProgramStreakDef with _$ProgramStreakDef {
   /// [key] of the streak's `milestones`.
   static Object? _inMilestones(Map<dynamic, dynamic> json, String key) =>

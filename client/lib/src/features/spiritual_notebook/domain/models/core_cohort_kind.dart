@@ -1,6 +1,6 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum CoreCohortKind {
   service('service'),
   classCohort('class'),

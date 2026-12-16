@@ -5,7 +5,7 @@ part 'core_token_grant.g.dart';
 
 /// The Core's answer to an exchange or a refresh: the session it opened,
 /// before the app knows when it ends and whose it is.
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreFromJson
 class CoreTokenGrant {
   static const int _defaultExpiresInSeconds = 900;
 
