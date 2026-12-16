@@ -1,8 +1,8 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// What a servant may do on a cohort in the Core, as the backend sync grants
 /// it from his Church Admin permissions.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum CoreServantPermission {
   /// Follow the progress of the cohort's members.
   view('view'),

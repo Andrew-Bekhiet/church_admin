@@ -1,7 +1,7 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// Who a rule comes from.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum RuleSource {
   /// The stage's own rule.
   program('program', 'قانون المرحلة الافتراضي'),

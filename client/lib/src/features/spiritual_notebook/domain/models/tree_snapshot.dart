@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'tree_snapshot.freezed.dart';
 part 'tree_snapshot.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class TreeSnapshot with _$TreeSnapshot {
   /// The tree's `thirst`; with none, the thirst the tree itself carries in
   /// `thirst_level` and `thirst_state`.

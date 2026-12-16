@@ -6,8 +6,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'core_push.freezed.dart';
 part 'core_push.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class CorePush with _$CorePush {
   static const String _corePrefix = 'core';
 

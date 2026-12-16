@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'locked_medal.freezed.dart';
 part 'locked_medal.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LockedMedal with _$LockedMedal {
   /// [key] of the medal's `condition`.
   static Object? _inCondition(Map<dynamic, dynamic> json, String key) =>

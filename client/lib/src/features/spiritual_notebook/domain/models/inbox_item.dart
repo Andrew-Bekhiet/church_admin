@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'inbox_item.freezed.dart';
 part 'inbox_item.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class InboxItem with _$InboxItem {
   @JsonKey(defaultValue: '')
   final String id;

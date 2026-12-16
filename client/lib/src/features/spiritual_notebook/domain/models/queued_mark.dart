@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'queued_mark.freezed.dart';
 part 'queued_mark.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(fieldRename: FieldRename.snake)
+@coreModel
+@coreFromAndToJson
 class QueuedMark with _$QueuedMark {
   /// A kept time that is not a time reads as the epoch.
   static DateTime _timeOrEpoch(Object? raw) =>

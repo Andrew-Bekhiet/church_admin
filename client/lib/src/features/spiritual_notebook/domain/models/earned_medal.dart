@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'earned_medal.freezed.dart';
 part 'earned_medal.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class EarnedMedal with _$EarnedMedal {
   @JsonKey(defaultValue: '')
   final String key;

@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'rule_weekday.freezed.dart';
 part 'rule_weekday.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class RuleWeekday with _$RuleWeekday {
   @JsonKey(defaultValue: 0)
   final int weekday;

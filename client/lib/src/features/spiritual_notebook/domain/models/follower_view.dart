@@ -5,8 +5,8 @@ part 'follower_view.freezed.dart';
 part 'follower_view.g.dart';
 
 /// Someone who follows the servant's notebook (`GET …/followers`).
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class FollowerView with _$FollowerView {
   /// The permissions at [key] that this version knows.
   static Object? _knownPermissions(Map<dynamic, dynamic> json, String key) =>

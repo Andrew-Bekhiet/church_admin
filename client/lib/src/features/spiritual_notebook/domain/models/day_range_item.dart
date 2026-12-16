@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'day_range_item.freezed.dart';
 part 'day_range_item.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class DayRangeItem with _$DayRangeItem {
   @JsonKey(defaultValue: '')
   final String day;

@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'medal_progress.freezed.dart';
 part 'medal_progress.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class MedalProgress with _$MedalProgress {
   @JsonKey(defaultValue: 0)
   final int value;

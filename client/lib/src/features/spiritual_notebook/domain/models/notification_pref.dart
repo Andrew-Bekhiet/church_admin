@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'notification_pref.freezed.dart';
 part 'notification_pref.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(fieldRename: FieldRename.snake)
+@coreModel
+@coreFromAndToJson
 class NotificationPref with _$NotificationPref {
   @JsonKey(defaultValue: '')
   final String kind;

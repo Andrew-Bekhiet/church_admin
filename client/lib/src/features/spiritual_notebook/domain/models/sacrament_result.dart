@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'sacrament_result.freezed.dart';
 part 'sacrament_result.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class SacramentResult with _$SacramentResult {
   @JsonKey(defaultValue: '')
   final String kind;

@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'tree_thirst.freezed.dart';
 part 'tree_thirst.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class TreeThirst with _$TreeThirst {
   @JsonKey(defaultValue: 0)
   final int level;

@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'rule_view.freezed.dart';
 part 'rule_view.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class RuleView with _$RuleView {
   /// [key] of the rule's `set_by`.
   static Object? _inSetBy(Map<dynamic, dynamic> json, String key) =>

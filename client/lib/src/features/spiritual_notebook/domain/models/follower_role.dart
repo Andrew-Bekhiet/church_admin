@@ -1,7 +1,7 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// Why someone follows the servant's notebook (`role` of `…/followers`).
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum FollowerRole {
   priest('priest', 'الأب الكاهن'),
   serviceLeader('service_leader', 'أمين الخدمة'),

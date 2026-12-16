@@ -5,8 +5,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'day_view.freezed.dart';
 part 'day_view.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class DayView with _$DayView {
   @JsonKey(defaultValue: '')
   final String day;

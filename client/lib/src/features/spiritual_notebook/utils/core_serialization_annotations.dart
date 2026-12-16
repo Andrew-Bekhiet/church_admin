@@ -8,3 +8,5 @@ const coreFromJson = JsonSerializable(
   createToJson: false,
   fieldRename: FieldRename.snake,
 );
+
+const coreFromAndToJson = JsonSerializable(fieldRename: FieldRename.snake);

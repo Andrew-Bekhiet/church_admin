@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'rule_item.freezed.dart';
 part 'rule_item.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class RuleItem with _$RuleItem {
   @JsonKey(defaultValue: '')
   final String key;

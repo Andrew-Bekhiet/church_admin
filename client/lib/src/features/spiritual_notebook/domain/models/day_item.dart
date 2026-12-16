@@ -5,7 +5,7 @@ part 'day_item.freezed.dart';
 part 'day_item.g.dart';
 
 @freezed
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreFromJson
 class DayItem with _$DayItem {
   @JsonKey(defaultValue: '')
   final String key;

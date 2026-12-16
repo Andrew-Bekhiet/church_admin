@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'item_reminder.freezed.dart';
 part 'item_reminder.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(fieldRename: FieldRename.snake)
+@coreModel
+@coreFromAndToJson
 class ItemReminder with _$ItemReminder {
   @JsonKey(defaultValue: '')
   final String key;
