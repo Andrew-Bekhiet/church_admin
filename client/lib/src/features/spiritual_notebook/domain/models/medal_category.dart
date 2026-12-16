@@ -1,8 +1,8 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// What a medal rewards (medal_def's `category`), in the order «أوسمتي»
 /// lists them.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum MedalCategory {
   streak('streak', 'الثبات'),
   completeDays('complete_days', 'الأيام الكاملة'),

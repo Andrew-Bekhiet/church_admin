@@ -6,8 +6,8 @@ part 'medal_condition.g.dart';
 
 /// What earns a locked medal (`condition`): reaching [atLeast] of what its
 /// [type] counts.
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class MedalCondition with _$MedalCondition {
   /// Null when [json] is not an object.
   static MedalCondition? tryFromJson(Object? json) => switch (json) {

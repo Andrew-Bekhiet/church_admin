@@ -36,7 +36,7 @@ sealed class Medal extends Equatable {
   const Medal({required this.key, required this.category, required this.grade});
 }
 
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreFromJson
 final class EarnedMedal extends Medal {
   /// Null when the Core's `awarded_on` is not a day.
   @JsonKey(fromJson: CairoDay.tryParseWire)
@@ -60,7 +60,7 @@ final class EarnedMedal extends Medal {
   factory EarnedMedal.fromJson(Json json) => _$EarnedMedalFromJson(json);
 }
 
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreFromJson
 final class LockedMedal extends Medal {
   /// Null when the Core sends none.
   @JsonKey(fromJson: MedalCondition.tryFromJson)

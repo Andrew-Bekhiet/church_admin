@@ -1,9 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:intl/intl.dart';
-import 'package:json_annotation/json_annotation.dart';
 
 /// What a medal's condition counts (medal_def's `condition.type`).
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum MedalConditionType {
   longestStreak('longest_streak'),
   completeDays('complete_days'),

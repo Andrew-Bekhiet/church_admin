@@ -1,8 +1,8 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// How precious a medal is (medal_def's `grade`): its art takes the
 /// grade's colours.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum MedalGrade {
   bronze('bronze', 'برونز'),
   silver('silver', 'فضة'),
