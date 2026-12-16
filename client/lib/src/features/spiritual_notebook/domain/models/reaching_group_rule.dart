@@ -1,17 +1,28 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'reaching_group_rule.freezed.dart';
+part 'reaching_group_rule.g.dart';
 
 /// A class's or service's rule that reaches a person (`group_rules` of
 /// `GET /v1/people/{ref}/rule`).
-class ReachingGroupRule extends Equatable {
+@coreModel
+@coreFromJson
+class ReachingGroupRule with _$ReachingGroupRule {
+  @JsonKey(defaultValue: '')
   final String id;
-  final GroupRuleMode mode;
-  final String cohortName;
-  final String startsOn;
-  final String? endsOn;
 
-  @override
-  List<Object?> get props => [id, mode, cohortName, startsOn, endsOn];
+  /// A kind this version does not know adds its items.
+  @JsonKey(defaultValue: GroupRuleMode.add, unknownEnumValue: GroupRuleMode.add)
+  final GroupRuleMode mode;
+
+  @JsonKey(defaultValue: '')
+  final String cohortName;
+
+  @JsonKey(defaultValue: '')
+  final String startsOn;
+
+  final String? endsOn;
 
   const ReachingGroupRule({
     required this.id,
@@ -21,12 +32,6 @@ class ReachingGroupRule extends Equatable {
     this.endsOn,
   });
 
-  factory ReachingGroupRule.fromJson(Map<String, dynamic> json) =>
-      ReachingGroupRule(
-        id: json['id']?.toString() ?? '',
-        mode: GroupRuleMode.fromWire(json['mode']?.toString()),
-        cohortName: json['cohort_name']?.toString() ?? '',
-        startsOn: json['starts_on']?.toString() ?? '',
-        endsOn: json['ends_on']?.toString(),
-      );
+  factory ReachingGroupRule.fromJson(Json json) =>
+      _$ReachingGroupRuleFromJson(json);
 }

@@ -1,14 +1,37 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'group_rule.freezed.dart';
+part 'group_rule.g.dart';
 
 /// A rule a servant set for his whole class, or the priest for a whole
 /// service (`GET /v1/cohorts/{id}/rules`).
-class GroupRule extends Equatable {
+@coreModel
+@coreFromJson
+class GroupRule with _$GroupRule {
+  /// The audiences at [key], skipping any this version does not know.
+  static Object? _knownAudiences(Map<dynamic, dynamic> json, String key) =>
+      CoreJson.list(json, key)
+          ?.where((raw) => GroupAudience.values.any((v) => v.wireName == raw))
+          .toList();
+
+  @JsonKey(defaultValue: '')
   final String id;
+
+  @JsonKey(defaultValue: '')
   final String cohortId;
+
+  @JsonKey(defaultValue: '')
   final String cohortName;
+
+  @JsonKey(readValue: _knownAudiences, defaultValue: <GroupAudience>[])
   final List<GroupAudience> audiences;
+
+  /// A kind this version does not know adds its items.
+  @JsonKey(defaultValue: GroupRuleMode.add, unknownEnumValue: GroupRuleMode.add)
   final GroupRuleMode mode;
+
+  @JsonKey(defaultValue: '')
   final String startsOn;
 
   /// The rule's last day; none while it is open.
@@ -16,14 +39,20 @@ class GroupRule extends Equatable {
 
   /// Whether the caller may edit or end it; a rule of the service above a
   /// class is read-only there.
+  @JsonKey(defaultValue: false)
   final bool canEdit;
+
   final String? setByName;
 
   /// How many people it reaches today.
+  @JsonKey(defaultValue: 0)
   final int reaches;
+
+  @JsonKey(readValue: CoreJson.object)
   final GroupRuleVersion current;
 
   /// The version that takes over on a later day, if one was saved.
+  @JsonKey(readValue: CoreJson.objectOrNull)
   final GroupRuleVersion? next;
 
   /// Its first day and, when it has one, its last («من ٢٠٢٦/١٢/١ لحد …»).
@@ -44,22 +73,6 @@ class GroupRule extends Equatable {
         '${nextMode == (current.mode ?? mode) ? 'بنود جديدة' : nextMode.label}';
   }
 
-  @override
-  List<Object?> get props => [
-    id,
-    cohortId,
-    cohortName,
-    audiences,
-    mode,
-    startsOn,
-    endsOn,
-    canEdit,
-    setByName,
-    reaches,
-    current,
-    next,
-  ];
-
   const GroupRule({
     required this.id,
     required this.cohortId,
@@ -75,35 +88,7 @@ class GroupRule extends Equatable {
     this.next,
   });
 
-  factory GroupRule.fromJson(Map<String, dynamic> json) {
-    final rawAudiences = json['audiences'];
-    final rawCurrent = json['current'];
-    final rawNext = json['next'];
-
-    return GroupRule(
-      id: json['id']?.toString() ?? '',
-      cohortId: json['cohort_id']?.toString() ?? '',
-      cohortName: json['cohort_name']?.toString() ?? '',
-      audiences: rawAudiences is List
-          ? rawAudiences
-                .map((raw) => GroupAudience.fromWire(raw?.toString()))
-                .nonNulls
-                .toList()
-          : const [],
-      mode: GroupRuleMode.fromWire(json['mode']?.toString()),
-      startsOn: json['starts_on']?.toString() ?? '',
-      endsOn: json['ends_on']?.toString(),
-      canEdit: json['can_edit'] == true,
-      setByName: json['set_by_name']?.toString(),
-      reaches: (json['reaches'] as num?)?.toInt() ?? 0,
-      current: GroupRuleVersion.fromJson(
-        rawCurrent is Map<String, dynamic> ? rawCurrent : const {},
-      ),
-      next: rawNext is Map<String, dynamic>
-          ? GroupRuleVersion.fromJson(rawNext)
-          : null,
-    );
-  }
+  factory GroupRule.fromJson(Json json) => _$GroupRuleFromJson(json);
 
   /// Whether it runs on [today], starts later or is over; its last day still
   /// runs.

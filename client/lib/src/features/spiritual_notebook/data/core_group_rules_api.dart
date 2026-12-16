@@ -23,7 +23,7 @@ class CoreGroupRulesApi {
       queryParameters: {'include_ended': includeEnded},
     );
 
-    return CohortRules.fromJson(response.data);
+    return CohortRules.fromJson(response.data ?? const {});
   }
 
   Future<GroupRule> createCohortRule({

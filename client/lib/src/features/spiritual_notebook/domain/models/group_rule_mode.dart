@@ -1,6 +1,7 @@
-import 'package:collection/collection.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// How a class's or service's rule meets a person's own (`mode`).
+@coreEnum
 enum GroupRuleMode {
   /// Adds its items to the person's rule.
   add(
@@ -17,9 +18,6 @@ enum GroupRuleMode {
     choiceLabel: 'قانون كامل',
     effectInWords: 'بياخد مكان قانون كل واحد',
   );
-
-  static GroupRuleMode fromWire(String? raw) =>
-      values.firstWhereOrNull((v) => v.wireName == raw) ?? add;
 
   final String wireName;
   final String label;

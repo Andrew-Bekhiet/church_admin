@@ -1,14 +1,23 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'group_rule_version.freezed.dart';
+part 'group_rule_version.g.dart';
 
 /// The items of a class's or service's rule from [effectiveDate] on.
-class GroupRuleVersion extends Equatable {
+@coreModel
+@coreFromJson
+class GroupRuleVersion with _$GroupRuleVersion {
+  @JsonKey(defaultValue: '')
   final String effectiveDate;
+
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <RuleWeekday>[])
   final List<RuleWeekday> weekdays;
 
   /// Its own kind, which decides the days it is in force; none from a Core
   /// that does not say, where the rule's own kind stands.
+  @JsonKey(unknownEnumValue: GroupRuleMode.add)
   final GroupRuleMode? mode;
 
   /// Who wrote this version.
@@ -22,9 +31,6 @@ class GroupRuleVersion extends Equatable {
     weekdays.expand((day) => day.items),
   ).map((item) => item.summary).join('، ');
 
-  @override
-  List<Object?> get props => [effectiveDate, weekdays, mode, setByName];
-
   const GroupRuleVersion({
     required this.effectiveDate,
     required this.weekdays,
@@ -32,20 +38,6 @@ class GroupRuleVersion extends Equatable {
     this.setByName,
   });
 
-  factory GroupRuleVersion.fromJson(Map<String, dynamic> json) {
-    final rawWeekdays = json['weekdays'];
-    final rawMode = json['mode']?.toString();
-
-    return GroupRuleVersion(
-      effectiveDate: json['effective_date']?.toString() ?? '',
-      weekdays: rawWeekdays is List
-          ? rawWeekdays
-                .whereType<Map<String, dynamic>>()
-                .map(RuleWeekday.fromJson)
-                .toList()
-          : const [],
-      mode: rawMode == null ? null : GroupRuleMode.fromWire(rawMode),
-      setByName: json['set_by_name']?.toString(),
-    );
-  }
+  factory GroupRuleVersion.fromJson(Json json) =>
+      _$GroupRuleVersionFromJson(json);
 }

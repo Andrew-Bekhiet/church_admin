@@ -89,6 +89,8 @@ abstract mixin class $DayItemCopyWith<$Res> {
     int? ownTarget,
     ItemSource? raisedBy,
   });
+
+  $ReadingSpecCopyWith<$Res>? get reading;
 }
 
 /// @nodoc
@@ -158,5 +160,19 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
                   as ItemSource?,
       ),
     );
+  }
+
+  /// Create a copy of DayItem
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ReadingSpecCopyWith<$Res>? get reading {
+    if (_self.reading == null) {
+      return null;
+    }
+
+    return $ReadingSpecCopyWith<$Res>(_self.reading!, (value) {
+      return _then(_self.copyWith(reading: value));
+    });
   }
 }

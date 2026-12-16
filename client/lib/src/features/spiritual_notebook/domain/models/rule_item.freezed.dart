@@ -85,6 +85,8 @@ abstract mixin class $RuleItemCopyWith<$Res> {
     int? ownTarget,
     ItemSource? raisedBy,
   });
+
+  $ReadingSpecCopyWith<$Res>? get reading;
 }
 
 /// @nodoc
@@ -149,5 +151,19 @@ class _$RuleItemCopyWithImpl<$Res> implements $RuleItemCopyWith<$Res> {
                   as ItemSource?,
       ),
     );
+  }
+
+  /// Create a copy of RuleItem
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ReadingSpecCopyWith<$Res>? get reading {
+    if (_self.reading == null) {
+      return null;
+    }
+
+    return $ReadingSpecCopyWith<$Res>(_self.reading!, (value) {
+      return _then(_self.copyWith(reading: value));
+    });
   }
 }

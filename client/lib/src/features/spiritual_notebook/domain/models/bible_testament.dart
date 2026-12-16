@@ -1,11 +1,9 @@
-import 'package:collection/collection.dart';
+import 'package:church_admin/church_admin.dart';
 
+@coreEnum
 enum BibleTestament {
   oldTestament('old', 'العهد القديم'),
   newTestament('new', 'العهد الجديد');
-
-  static BibleTestament fromWire(String? raw) =>
-      values.firstWhereOrNull((v) => v.wireName == raw) ?? oldTestament;
 
   final String wireName;
   final String label;

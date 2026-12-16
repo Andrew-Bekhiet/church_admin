@@ -1,20 +1,33 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'item_source.freezed.dart';
+part 'item_source.g.dart';
 
 /// Where one item of a rule or a day comes from (`source`), or where a
 /// person's full rule comes from (`full_rule_source`).
-class ItemSource extends Equatable {
+@coreModel
+@coreFromJson
+class ItemSource with _$ItemSource {
   static const String _classWord = 'فصل';
   static const String _serviceWord = 'خدمة';
 
+  /// A source this version does not know is the program's.
+  @JsonKey(
+    defaultValue: RuleSource.program,
+    unknownEnumValue: RuleSource.program,
+  )
   final RuleSource kind;
 
   /// The class or service whose rule it is, when [kind] is
   /// [RuleSource.cohort].
   final String? cohortId;
+
   final String? cohortName;
+
   final String? ruleId;
+
   final String? setByName;
 
   /// «حطّه <الاسم>», when the Core names who set it.
@@ -30,9 +43,6 @@ class ItemSource extends Equatable {
     _ => origin(),
   };
 
-  @override
-  List<Object?> get props => [kind, cohortId, cohortName, ruleId, setByName];
-
   const ItemSource({
     required this.kind,
     this.cohortId,
@@ -41,15 +51,7 @@ class ItemSource extends Equatable {
     this.setByName,
   });
 
-  factory ItemSource.fromJson(Map<String, dynamic> json) => ItemSource(
-    kind:
-        RuleSource.values.firstWhereOrNull((v) => v.wireName == json['kind']) ??
-        RuleSource.program,
-    cohortId: json['cohort_id']?.toString(),
-    cohortName: json['cohort_name']?.toString(),
-    ruleId: json['rule_id']?.toString(),
-    setByName: json['set_by_name']?.toString(),
-  );
+  factory ItemSource.fromJson(Json json) => _$ItemSourceFromJson(json);
 
   /// Where it comes from: «من قانون فصل رابعة», «من قانون خدمة ثانوي», or
   /// «من قانون ثانوي» when [known], the cohorts the app holds, do not say

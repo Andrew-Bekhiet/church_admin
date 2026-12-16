@@ -1,16 +1,29 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'bible_book.freezed.dart';
+part 'bible_book.g.dart';
 
 /// A book of the Bible a reading can take (`GET /v1/bible/books`).
-class BibleBook extends Equatable {
+@coreModel
+@coreFromJson
+class BibleBook with _$BibleBook {
   /// The code a reading names it by, such as `ACT`.
+  @JsonKey(defaultValue: '')
   final String code;
-  final String name;
-  final int chapters;
-  final BibleTestament testament;
 
-  @override
-  List<Object?> get props => [code, name, chapters, testament];
+  @JsonKey(defaultValue: '')
+  final String name;
+
+  @JsonKey(defaultValue: 1)
+  final int chapters;
+
+  /// A testament this version does not know is the Old one.
+  @JsonKey(
+    defaultValue: BibleTestament.oldTestament,
+    unknownEnumValue: BibleTestament.oldTestament,
+  )
+  final BibleTestament testament;
 
   const BibleBook({
     required this.code,
@@ -19,10 +32,5 @@ class BibleBook extends Equatable {
     required this.testament,
   });
 
-  factory BibleBook.fromJson(Map<String, dynamic> json) => BibleBook(
-    code: json['code']?.toString() ?? '',
-    name: json['name']?.toString() ?? '',
-    chapters: (json['chapters'] as num?)?.toInt() ?? 1,
-    testament: BibleTestament.fromWire(json['testament']?.toString()),
-  );
+  factory BibleBook.fromJson(Json json) => _$BibleBookFromJson(json);
 }
