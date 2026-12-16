@@ -1,7 +1,7 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// Whose number in Church Admin the typed phone is.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum PhoneMatch {
   self('self', 'رقمه هو'),
   father('father', 'رقم الأب'),

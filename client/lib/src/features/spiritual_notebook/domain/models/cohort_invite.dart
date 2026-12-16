@@ -6,8 +6,8 @@ part 'cohort_invite.g.dart';
 
 /// A class invite: a person who fills the makhdoum app's join form from it
 /// joins the class at once.
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class CohortInvite with _$CohortInvite {
   /// The makhdoum app's link host, from `--dart-define=APP_LINK_DOMAIN`.
   static const String appLinkDomain = String.fromEnvironment(

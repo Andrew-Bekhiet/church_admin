@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'edit_request.freezed.dart';
 part 'edit_request.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class EditRequest with _$EditRequest {
   /// `applied_in` of a Church Admin person's request.
   static const String _appliedInChurchAdmin = 'church_admin';

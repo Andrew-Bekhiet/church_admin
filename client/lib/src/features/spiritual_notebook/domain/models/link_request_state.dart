@@ -1,7 +1,7 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// Where a link request stands.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum LinkRequestState {
   /// Already linked: the servant confirms or rejects it.
   provisional('provisional', 'مربوط مؤقتاً'),

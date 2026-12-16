@@ -1,7 +1,7 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// How well the suggested person matches what was typed.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum LinkRequestTier {
   high('high', 'تطابق قوي'),
   medium('medium', 'تطابق متوسط'),

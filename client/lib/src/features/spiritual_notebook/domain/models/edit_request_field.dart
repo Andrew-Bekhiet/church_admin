@@ -1,8 +1,7 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:json_annotation/json_annotation.dart';
 
 /// A field a person may ask to change from the makhdoum app.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum EditRequestField {
   name('name', 'الاسم'),
   birthDate('birth_date', 'تاريخ الميلاد'),

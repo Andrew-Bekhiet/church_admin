@@ -5,8 +5,8 @@ part 'link_request_written.freezed.dart';
 part 'link_request_written.g.dart';
 
 /// What a person wrote when joining from a class link (`source: written`).
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LinkRequestWritten with _$LinkRequestWritten {
   /// `male` or `female`.
   final String? gender;

@@ -5,8 +5,8 @@ part 'link_request_candidate.freezed.dart';
 part 'link_request_candidate.g.dart';
 
 /// A person Church Admin holds that a link request may be for.
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LinkRequestCandidate with _$LinkRequestCandidate {
   /// Null when the Core has no Church Admin person for this row.
   final String? personRef;

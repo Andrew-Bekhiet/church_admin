@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'library_book.freezed.dart';
 part 'library_book.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LibraryBook with _$LibraryBook {
   @JsonKey(defaultValue: '')
   final String id;

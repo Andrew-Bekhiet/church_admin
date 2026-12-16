@@ -1,7 +1,7 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// Where a link request came from.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum LinkRequestSource {
   /// What the guardian typed.
   join('join', 'بيانات مكتوبة'),

@@ -4,7 +4,7 @@ import 'package:json_annotation/json_annotation.dart';
 part 'approved_link_requests.g.dart';
 
 /// The Core's answer to approving all of a class's link requests.
-@JsonSerializable(createToJson: false)
+@coreFromJson
 class ApprovedLinkRequests {
   /// How many it approved; none when it does not say.
   @JsonKey(name: 'approved', defaultValue: 0)

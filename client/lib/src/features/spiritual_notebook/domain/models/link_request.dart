@@ -5,8 +5,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'link_request.freezed.dart';
 part 'link_request.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LinkRequest with _$LinkRequest {
   /// [key] of what the guardian `typed`.
   static Object? _inTyped(Map<dynamic, dynamic> json, String key) =>
