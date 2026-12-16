@@ -8,8 +8,8 @@ part 'cohort_member_tree.g.dart';
 /// A cohort member's tree as the class list shows it. How thirsty it is comes
 /// from the member's `tree_thirst_state`, the Core's own reading, not from
 /// `thirst_level`.
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class CohortMemberTree with _$CohortMemberTree {
   static const String _locale = 'ar_EG';
 

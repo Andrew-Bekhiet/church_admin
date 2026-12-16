@@ -5,8 +5,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'cohort_member_summary.freezed.dart';
 part 'cohort_member_summary.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class CohortMemberSummary with _$CohortMemberSummary {
   /// How many days `days_7d` holds: the last seven, today last.
   static const int lastDaysCount = 7;

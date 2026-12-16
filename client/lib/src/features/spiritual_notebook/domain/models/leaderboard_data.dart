@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'leaderboard_data.freezed.dart';
 part 'leaderboard_data.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LeaderboardData with _$LeaderboardData {
   /// The numbers at [key], skipping anything else in it.
   static Object? _numbers(Map<dynamic, dynamic> json, String key) =>

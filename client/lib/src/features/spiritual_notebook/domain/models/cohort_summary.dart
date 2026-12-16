@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'cohort_summary.freezed.dart';
 part 'cohort_summary.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class CohortSummary with _$CohortSummary {
   @JsonKey(defaultValue: '')
   final String cohortId;

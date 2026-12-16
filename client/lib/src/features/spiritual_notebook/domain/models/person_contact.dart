@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'person_contact.freezed.dart';
 part 'person_contact.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class PersonContact with _$PersonContact {
   final String? birthDate;
   final String? phone;

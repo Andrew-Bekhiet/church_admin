@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'level_update_result.freezed.dart';
 part 'level_update_result.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LevelUpdateResult with _$LevelUpdateResult {
   @JsonKey(defaultValue: 1)
   final int level;

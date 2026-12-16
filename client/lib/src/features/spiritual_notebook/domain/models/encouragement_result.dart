@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'encouragement_result.freezed.dart';
 part 'encouragement_result.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class EncouragementResult with _$EncouragementResult {
   /// The reason for each person at [key] that was skipped; one sent without
   /// a person or a reason is left out.

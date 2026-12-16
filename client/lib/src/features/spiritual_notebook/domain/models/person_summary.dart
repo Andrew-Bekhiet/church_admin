@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'person_summary.freezed.dart';
 part 'person_summary.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class PersonSummary with _$PersonSummary {
   @JsonKey(defaultValue: '')
   final String personRef;

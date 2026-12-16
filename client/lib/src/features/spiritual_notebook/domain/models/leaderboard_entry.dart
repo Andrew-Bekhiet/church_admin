@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'leaderboard_entry.freezed.dart';
 part 'leaderboard_entry.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LeaderboardEntry with _$LeaderboardEntry {
   @JsonKey(defaultValue: 0)
   final int rank;

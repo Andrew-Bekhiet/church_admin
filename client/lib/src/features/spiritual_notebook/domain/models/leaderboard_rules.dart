@@ -4,8 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'leaderboard_rules.freezed.dart';
 part 'leaderboard_rules.g.dart';
 
-@Freezed(copyWith: false)
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@coreModel
+@coreFromJson
 class LeaderboardRules with _$LeaderboardRules {
   @JsonKey(defaultValue: 1)
   final int mark;

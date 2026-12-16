@@ -1,7 +1,7 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:church_admin/church_admin.dart';
 
 /// The span a points board counts.
-@JsonEnum(valueField: 'wireName')
+@coreEnum
 enum LeaderboardPeriod {
   /// Since the last Nayrouz.
   year('year', 'السنة (من النيروز)'),
