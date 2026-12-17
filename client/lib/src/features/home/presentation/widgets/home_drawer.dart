@@ -140,6 +140,20 @@ class HomeDrawer extends StatelessWidget {
                       unawaited(const MyAccountRoute().push(context));
                     },
                   ),
+                if (CoreUserRole.of(state.account).isServant)
+                  SessionReplayUnmask(
+                    child: ServantLibraryDrawerEntry(
+                      onOpen: () {
+                        Scaffold.of(context).openEndDrawer();
+                        AnalyticsService.I.track(
+                          const DrawerDestinationOpen(
+                            HomeDrawerDestination.library,
+                          ),
+                        );
+                        unawaited(const ServantLibraryRoute().push(context));
+                      },
+                    ),
+                  ),
                 Expanded(
                   child: SessionReplayUnmask(
                     child: NavigationDrawer(
@@ -185,7 +199,7 @@ class HomeDrawer extends StatelessWidget {
                         onTap: () {
                           Scaffold.of(context).openEndDrawer();
 
-                          unawaited(homeCubit.signOut());
+                          unawaited(_signOut(homeCubit));
                         },
                       ),
                     ],
@@ -198,9 +212,29 @@ class HomeDrawer extends StatelessWidget {
       },
     );
   }
+
+  Future<void> _signOut(HomeCubit homeCubit) async {
+    final lostNotebookMarks = await homeCubit.signOut();
+    if (lostNotebookMarks == 0) return;
+
+    scaffoldMessengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(
+          '${lostNotebookMarks.inArabicDigits} علامة في النوتة الروحية '
+          'متبعتتش قبل الخروج '
+          'واتمسحت',
+          key: HomeDrawerKeys.lostNotebookMarks,
+        ),
+      ),
+    );
+  }
 }
 
-abstract final class HomeDrawerKeys {
+abstract final class HomeDrawerKeys extends WidgetKeys {
+  static const Key lostNotebookMarks = ValueKey(
+    (HomeDrawerKeys, #lostNotebookMarks),
+  );
+
   static const Key manageUsers = ValueKey('Home Drawer Manage Users Key');
   static const Key exportData = ValueKey('Home Drawer Export Data Key');
   static const Key signOut = ValueKey('Home Drawer Sign Out Key');

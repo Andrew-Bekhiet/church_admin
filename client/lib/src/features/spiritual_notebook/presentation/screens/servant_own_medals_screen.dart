@@ -1,0 +1,84 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The servant's own medals, «أوسمتي», opened from «نوتتي» or a medal push.
+class ServantOwnMedalsScreen extends StatefulWidget {
+  static const String title = 'أوسمتي';
+
+  final String profileId;
+
+  const ServantOwnMedalsScreen({required this.profileId, super.key});
+
+  @override
+  State<ServantOwnMedalsScreen> createState() => _ServantOwnMedalsScreenState();
+}
+
+class _ServantOwnMedalsScreenState extends State<ServantOwnMedalsScreen> {
+  late final ServantOwnMedalsCubit _cubit = ServantOwnMedalsCubit();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_cubit.load(widget.profileId));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ServantOwnMedalsCubit, ServantOwnMedalsState>(
+      bloc: _cubit,
+      builder: (context, state) => switch (state) {
+        ServantOwnMedalsLoaded(:final medals) => ServantMemberMedalsScreen(
+          title: ServantOwnMedalsScreen.title,
+          medals: medals,
+        ),
+        ServantOwnMedalsLoading() => Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              ServantOwnMedalsScreen.title,
+              key: ServantOwnMedalsScreenKeys.title,
+            ),
+          ),
+          body: const Center(
+            key: ServantOwnMedalsScreenKeys.loading,
+            child: CircularProgressIndicator(),
+          ),
+        ),
+        ServantOwnMedalsLoadFailed(:final error) => Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              ServantOwnMedalsScreen.title,
+              key: ServantOwnMedalsScreenKeys.title,
+            ),
+          ),
+          body: CoreStatusView(
+            key: ServantOwnMedalsScreenKeys.loadFailed,
+            icon: Symbols.error_outline,
+            title: 'تعذر تحميل الأوسمة',
+            subtitle: error.userMessage,
+            actionLabel: 'إعادة المحاولة',
+            onAction: () => unawaited(_cubit.load(widget.profileId)),
+          ),
+        ),
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+
+    super.dispose();
+  }
+}
+
+abstract final class ServantOwnMedalsScreenKeys extends WidgetKeys {
+  static const Key title = ValueKey((ServantOwnMedalsScreenKeys, #title));
+  static const Key loading = ValueKey((ServantOwnMedalsScreenKeys, #loading));
+  static const Key loadFailed = ValueKey(
+    (ServantOwnMedalsScreenKeys, #loadFailed),
+  );
+}

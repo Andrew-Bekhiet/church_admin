@@ -31,7 +31,8 @@ class _HomeAppBarState extends State<HomeAppBar> {
         buildWhen: (previous, current) =>
             previous.mode != current.mode ||
             previous.currentTab != current.currentTab ||
-            previous.hero != current.hero,
+            previous.hero != current.hero ||
+            previous.account != current.account,
         builder: (context, homeState) {
           final theme = Theme.of(context);
           final appbar = AppBar(
@@ -70,6 +71,8 @@ class _HomeAppBarState extends State<HomeAppBar> {
                   ),
                 ),
               ),
+              if (CoreUserRole.of(homeState.account).isServant)
+                const ServantRequestsBellAction(),
             ],
             titleSpacing: 0,
             title: const HomeSearchBar(),

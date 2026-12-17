@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -39,6 +41,17 @@ part 'package:church_admin/src/features/home/presentation/navigation/my_account_
 part 'package:church_admin/src/features/local_auth/presentation/navigation/biometrics_auth_route.dart';
 part 'package:church_admin/src/features/maps/presentation/navigation/visits_map_route.dart';
 part 'package:church_admin/src/features/settings/presentation/navigation/settings_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/cohort_rules_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/group_rule_editor_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_account_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_class_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_library_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_member_lookup_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_member_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_notebook_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_medals_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_rule_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_requests_route.dart';
 part 'package:church_admin/src/features/under_maintenance/presentation/navigation/under_maintenance_route.dart';
 part 'package:church_admin/src/features/update_user_data/presentation/navigation/update_user_spirit_data_route.dart';
 part 'package:church_admin/src/features/updates/presentation/navigation/force_update_route.dart';

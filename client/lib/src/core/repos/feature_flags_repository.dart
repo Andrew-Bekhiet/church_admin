@@ -27,6 +27,11 @@ class FeatureFlagsRepository {
       'enableAccountClaimingByEmail';
   static const String enableDataChecksKey = 'enableDataChecks';
   static const String enableAnalyticsKey = 'enableAnalytics';
+  static const String spiritualNotebookSupervisionKey =
+      'spiritual_notebook_supervision';
+  static const String spiritualNotebookBetaKey = 'spiritual_notebook_beta';
+  static const String spiritualNotebookGroupRulesKey =
+      'spiritual_notebook_group_rules';
 
   final FirebaseRemoteConfig _remoteConfig;
   final PackageInfo _packageInfo;
@@ -57,6 +62,20 @@ class FeatureFlagsRepository {
   bool get enableDataChecks => _remoteConfig.getBool(enableDataChecksKey);
 
   bool get enableAnalytics => _remoteConfig.getBool(enableAnalyticsKey);
+
+  /// Whether a servant follows his classes' notebooks. Off, the follow-up
+  /// shows «قريبا» and asks the Core nothing.
+  bool get enableSpiritualNotebookSupervision =>
+      _remoteConfig.getBool(spiritualNotebookSupervisionKey);
+
+  /// Whether a servant sets a rule for his whole class and the priest for a
+  /// whole service. Off, no screen offers it.
+  bool get enableSpiritualNotebookGroupRules =>
+      _remoteConfig.getBool(spiritualNotebookGroupRulesKey);
+
+  /// Whether the notebook still shows its «بيتا» chip.
+  bool get isSpiritualNotebookBeta =>
+      _remoteConfig.getBool(spiritualNotebookBetaKey);
 
   String? get forceUpdateMessage {
     final rawValue = _remoteConfig.getString(forceUpdateMessageKey);
@@ -132,6 +151,9 @@ class FeatureFlagsRepository {
       enableAccountClaimingByEmailKey: true,
       enableDataChecksKey: true,
       enableAnalyticsKey: false,
+      spiritualNotebookSupervisionKey: false,
+      spiritualNotebookBetaKey: true,
+      spiritualNotebookGroupRulesKey: false,
       allowAddingCustomObjectsKey: [
         advancedQueriesMetadata.district.name,
         advancedQueriesMetadata.college.name,
