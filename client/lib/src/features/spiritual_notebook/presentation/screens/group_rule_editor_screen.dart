@@ -51,8 +51,8 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     return BlocProvider.value(
       value: _cubit,
       child: BlocConsumer<GroupRuleEditorCubit, GroupRuleEditorState>(
-        listener: _reportOutcome,
-        builder: (context, state) => Scaffold(
+        listener: (_, state) => _reportOutcome(state),
+        builder: (_, state) => Scaffold(
           appBar: AppBar(
             title: Text(state.isNew ? 'قانون جديد' : 'تعديل القانون'),
           ),
@@ -61,65 +61,56 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
             state: state,
             selectedWeekday: _selectedWeekday,
             onWeekdaySelected: (day) => setState(() => _selectedWeekday = day),
-            onPickStart: () => unawaited(_pickStart(context, state)),
-            onPickEnd: () => unawaited(_pickEnd(context, state)),
-            onAddItem: () => unawaited(_addItem(context)),
-            onSave: () => unawaited(_save(context, state)),
+            onPickStart: () => unawaited(_pickStart(state)),
+            onPickEnd: () => unawaited(_pickEnd(state)),
+            onAddItem: () => unawaited(_addItem()),
+            onSave: () => unawaited(_save(state)),
           ),
         ),
       ),
     );
   }
 
-  void _reportOutcome(BuildContext context, GroupRuleEditorState state) {
+  void _reportOutcome(GroupRuleEditorState state) {
     switch (state) {
       case GroupRuleEditorSaved(:final saved):
         widget.onSaved(saved);
 
       case GroupRuleEditorSaveFailed(error: CoreFeatureDisabledException()):
-        _showMessage(context, CohortRulesScreen.featureOffMessage);
+        _showMessage(CohortRulesScreen.featureOffMessage);
 
       case GroupRuleEditorSaveFailed(:final error):
-        _showMessage(context, error.userMessage);
+        _showMessage(error.userMessage);
 
       case _:
         return;
     }
   }
 
-  void _showMessage(BuildContext context, String message) =>
+  void _showMessage(String message) =>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message, key: GroupRuleEditorScreenKeys.outcome),
         ),
       );
 
-  Future<void> _pickStart(
-    BuildContext context,
-    GroupRuleEditorState state,
-  ) async {
+  Future<void> _pickStart(GroupRuleEditorState state) async {
     final picked = await _pickDay(
-      context,
       first: state.earliestStart,
       initial: state.startsOn,
     );
     if (picked != null) _cubit.chooseStart(picked);
   }
 
-  Future<void> _pickEnd(
-    BuildContext context,
-    GroupRuleEditorState state,
-  ) async {
+  Future<void> _pickEnd(GroupRuleEditorState state) async {
     final picked = await _pickDay(
-      context,
       first: state.startsOn,
       initial: state.endsOn ?? state.startsOn,
     );
     if (picked != null) _cubit.chooseEnd(picked);
   }
 
-  Future<CairoDay?> _pickDay(
-    BuildContext context, {
+  Future<CairoDay?> _pickDay({
     required CairoDay first,
     required CairoDay initial,
   }) async {
@@ -142,41 +133,40 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     };
   }
 
-  Future<void> _addItem(BuildContext context) async {
+  Future<void> _addItem() async {
     final item = await showModalBottomSheet<NewRuleItem>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) =>
-          BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
-            bloc: _cubit,
-            builder: (context, state) => AddRuleItemSheet(
-              programItems: state.programItemsToAdd,
-              books: state.books,
-              booksFailed: state.booksError != null,
-              onLoadBooks: () => unawaited(_cubit.loadBooks()),
-            ),
-          ),
+      builder: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
+        bloc: _cubit,
+        builder: (_, state) => AddRuleItemSheet(
+          programItems: state.programItemsToAdd,
+          books: state.books,
+          booksFailed: state.booksError != null,
+          onLoadBooks: () => unawaited(_cubit.loadBooks()),
+        ),
+      ),
     );
     if (item != null) _cubit.addItem(item);
   }
 
-  Future<void> _save(BuildContext context, GroupRuleEditorState state) async {
+  Future<void> _save(GroupRuleEditorState state) async {
     if (state.problem case final problem?) {
-      _showMessage(context, problem.message);
+      _showMessage(problem.message);
 
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: _reachInWords(state),
         explanation: state.becomesFullRule ? 'ده هيبقى قانونهم كله.' : null,
         confirmLabel: 'حفظ',
         cancelLabel: 'رجوع',
       ),
     );
-    if (confirmed != true || !context.mounted) return;
+    if (confirmed != true || !mounted) return;
 
     await _cubit.save();
   }
