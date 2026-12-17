@@ -6,6 +6,8 @@ import '../support/fake_core_server.dart';
 
 void main() {
   group('CoreSupervisionApi', () {
+    const opId = 'op-1';
+
     late FakeCoreServer server;
     late CoreSupervisionApi api;
 
@@ -50,6 +52,63 @@ void main() {
       ]);
 
       expect(await api.getCohorts(), isEmpty);
+    });
+
+    test('rejecting an edit request sends the trimmed reason', () async {
+      server.reply('/v1/edit-requests/er-1/reject', [
+        const FakeCoreReply(200, {}),
+      ]);
+
+      await api.rejectEditRequest(
+        requestId: 'er-1',
+        opId: opId,
+        reason: '  الاسم مش مظبوط ',
+      );
+
+      expect(server.requests.single.data, {
+        'op_id': opId,
+        'reason': 'الاسم مش مظبوط',
+      });
+    });
+
+    test('a book is added with its stages and the push text', () async {
+      server.reply('/v1/library/books', [const FakeCoreReply(200, {})]);
+
+      await api.addLibraryBook(
+        opId: opId,
+        title: 'بستان الرهبان',
+        driveUrl: 'https://drive.google.com/file/d/1Ab/view',
+        stages: const ['prep', 'servant'],
+        notify: true,
+        notifyText: 'كتاب جميل للصوم',
+      );
+
+      expect(server.requests.single.data, {
+        'op_id': opId,
+        'title': 'بستان الرهبان',
+        'drive_url': 'https://drive.google.com/file/d/1Ab/view',
+        'stages': ['prep', 'servant'],
+        'notify': true,
+        'notify_text': 'كتاب جميل للصوم',
+      });
+    });
+
+    test('approving all says how many the Core approved, none when it does '
+        'not say', () async {
+      const path = '/v1/cohorts/cohort-1/link-requests/approve-all';
+      server.reply(path, [
+        const FakeCoreReply(200, {'approved': 3}),
+        const FakeCoreReply(200, {}),
+      ]);
+
+      expect(
+        await api.approveAllLinkRequests(cohortId: 'cohort-1', opId: opId),
+        3,
+      );
+      expect(
+        await api.approveAllLinkRequests(cohortId: 'cohort-1', opId: opId),
+        0,
+      );
     });
   });
 }

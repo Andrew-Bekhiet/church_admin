@@ -1,0 +1,28 @@
+import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/church_admin.dart';
+
+/// One message a servant writes to a person: the reason he rejects an edit
+/// request.
+class ServantMessageFormController extends AdvancedFormController {
+  /// A rejection's reason.
+  static const int rejectionReasonMaxLength = 300;
+
+  final int maxLength;
+
+  late final AdvancedTextFieldController<ServantMessageError> text =
+      AdvancedTextFieldController(
+        validator: notLongerThan(maxLength, ServantMessageError.tooLong),
+      );
+
+  /// The message without surrounding spaces; null when empty.
+  String? get trimmedText {
+    final trimmed = text.fieldValue.trim();
+
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  ServantMessageFormController({required this.maxLength})
+    : super(debugName: 'servant message') {
+    registerFields([text]);
+  }
+}

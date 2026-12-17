@@ -33,7 +33,8 @@ class CoreUserRole extends Equatable {
   final Map<String, Set<CoreServantPermission>> byCohortRef;
 
   /// Holds a grant the sync sends, so the Core knows him as a servant: the
-  /// home reaches the Core for him alone.
+  /// home reaches the Core for him alone, and he has classes to review
+  /// requests for, and the library.
   bool get isServant => churchWide.isNotEmpty || byCohortRef.isNotEmpty;
 
   @override

@@ -33,6 +33,11 @@ void main() {
       deleted: false,
     );
     const cohorts = [servantsCohort, firstClass, secondClass];
+    const viewerOfEveryClass = CoreUserRole(
+      isPriest: false,
+      churchWide: {CoreServantPermission.view},
+      byCohortRef: {},
+    );
 
     late MockCoreNotebookApi notebookApi;
     late MockCoreSupervisionApi supervisionApi;
@@ -44,10 +49,17 @@ void main() {
       supervisionApi = MockCoreSupervisionApi();
       forbiddenResponses = StreamController.broadcast();
       when(() => notebookApi.getProfiles()).thenAnswer((_) async => const []);
+      when(
+        () => supervisionApi.getLinkRequests(any()),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => supervisionApi.getEditRequests(any()),
+      ).thenAnswer((_) async => const []);
       bootstrapCubit = SpiritualNotebookBootstrapCubit(
         notebookApi: notebookApi,
         supervisionApi: supervisionApi,
         forbiddenResponses: forbiddenResponses.stream,
+        currentRole: () => viewerOfEveryClass,
       );
     });
 
