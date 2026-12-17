@@ -111,7 +111,7 @@ class ServantCohortContent extends StatelessWidget {
                   ),
                   title: const Text('ترتيب الفصل'),
                   subtitle: const Text('شوف نقط وترتيب السنة الدراسية'),
-                  trailing: const Icon(Symbols.chevron_left),
+                  trailing: const Icon(Symbols.chevron_forward),
                   onTap: onOpenLeaderboard,
                 ),
               ),

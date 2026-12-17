@@ -28,7 +28,7 @@ class ServantMemberRuleCard extends StatelessWidget {
         final summary? => Text(summary, key: ServantMemberRuleCardKeys.summary),
         null => null,
       },
-      trailing: const Icon(Symbols.chevron_left),
+      trailing: const Icon(Symbols.chevron_forward),
       onTap: onTap,
     ),
   );

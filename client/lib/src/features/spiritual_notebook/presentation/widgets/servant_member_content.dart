@@ -200,7 +200,7 @@ class ServantMemberContent extends StatelessWidget {
                 medals.summaryInWords,
                 key: ServantMemberContentKeys.medalsSummary,
               ),
-              trailing: const Icon(Symbols.chevron_left),
+              trailing: const Icon(Symbols.chevron_forward),
               onTap: onOpenMedals,
             ),
           ),

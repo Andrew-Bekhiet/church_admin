@@ -69,7 +69,7 @@ class HomeDailyTextRows extends StatelessWidget {
                                 ),
                               ),
                               Icon(
-                                Symbols.chevron_left,
+                                Symbols.chevron_forward,
                                 color: colorScheme.onSurfaceVariant,
                               ),
                             ],
