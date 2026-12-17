@@ -2,7 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../contrast_ratio.dart';
 import '../../support/latin_digits.dart';
+import '../../support/notebook_contrast.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 /// One class rule in «قانون <الفصل>»: the version that takes over on a later
@@ -45,6 +47,7 @@ void main() {
     mode: GroupRuleMode.add,
     startsOn: today.effectiveDate,
     canEdit: true,
+    setByName: 'مينا فوزي',
     reaches: 4,
     current: today,
     next: next,
@@ -122,4 +125,36 @@ void main() {
       'صلاة قبل الأكل، أعمال الرسل (إصحاحين في اليوم)',
     );
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('every line reads on the card (${dark ? 'dark' : 'light'})', (
+      tester,
+    ) async {
+      final rule = ruleWith(next: nextOfMode(GroupRuleMode.replace));
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        GroupRuleCard(rule: rule, inheritedFrom: 'خدمة ثانوي'),
+        theme: NotebookContrast.appTheme(dark: dark),
+      );
+
+      for (final line in [
+        GroupRuleCardKeys.modeFor(ruleId),
+        GroupRuleCardKeys.datesFor(ruleId),
+        GroupRuleCardKeys.nextFor(ruleId),
+        GroupRuleCardKeys.setByFor(ruleId),
+        GroupRuleCardKeys.itemsFor(ruleId),
+        GroupRuleCardKeys.inheritedFor(ruleId),
+      ]) {
+        final text = find.byKey(line);
+        expect(
+          NotebookContrast.textColorOf(
+            tester,
+            text,
+          ).contrastAgainst(NotebookContrast.surfaceUnder(tester, text)),
+          greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
+          reason: '$line',
+        );
+      }
+    });
+  }
 }

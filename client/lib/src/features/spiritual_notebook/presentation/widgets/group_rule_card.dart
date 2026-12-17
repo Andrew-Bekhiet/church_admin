@@ -26,14 +26,16 @@ class GroupRuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final secondaryStyle = textTheme.bodyMedium?.copyWith(
-      color: ColorScheme.of(context).onSurfaceVariant,
+      color: colorScheme.onSurfaceVariant,
     );
     final items = rule.current.itemsInOneLine;
 
-    return Card(
+    return Card.outlined(
       key: GroupRuleCardKeys.selfFor(rule.id),
+      color: colorScheme.surfaceContainerLowest,
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
           start: 16,
@@ -119,7 +121,7 @@ class GroupRuleCard extends StatelessWidget {
                 },
                 key: GroupRuleCardKeys.inheritedFor(rule.id),
                 style: textTheme.labelMedium?.copyWith(
-                  color: ColorScheme.of(context).primary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
           ],
