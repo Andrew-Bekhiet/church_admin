@@ -93,6 +93,14 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
               final ServantMemberRuleLoaded loaded => ServantMemberRuleView(
                 key: ServantMemberRuleScreenKeys.content,
                 state: loaded,
+                knownCohorts: [
+                  widget.cohort,
+                  ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
+                ],
+                onAddItem:
+                    FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules
+                    ? () => unawaited(_addItem(context))
+                    : null,
               ),
             },
           ),
@@ -124,6 +132,35 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
         content: Text(message, key: ServantMemberRuleScreenKeys.outcome),
       ),
     );
+  }
+
+  /// «+ بند» on his own rule: a free item or a reading. Every program item
+  /// already shows in his editor, on or off, so «بند من القانون» has none
+  /// to add.
+  Future<void> _addItem(BuildContext context) async {
+    final item = await showModalBottomSheet<NewRuleItem>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) =>
+          BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
+            bloc: _cubit,
+            builder: (context, state) => AddRuleItemSheet(
+              programItems: const [],
+              books: switch (state) {
+                ServantMemberRuleLoaded(:final books) => books,
+                _ => null,
+              },
+              booksFailed: switch (state) {
+                ServantMemberRuleLoaded(:final booksError) =>
+                  booksError != null,
+                _ => false,
+              },
+              onLoadBooks: () => unawaited(_cubit.loadBooks()),
+            ),
+          ),
+    );
+    if (item != null) _cubit.addItem(item);
   }
 
   Future<void> _openLevelDialog(
@@ -169,6 +206,12 @@ abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
     (ServantMemberRuleScreenKeys, #loadFailed),
   );
   static const Key content = ValueKey((ServantMemberRuleScreenKeys, #content));
+  static const Key ruleSource = ValueKey(
+    (ServantMemberRuleScreenKeys, #ruleSource),
+  );
+  static const Key groupItems = ValueKey(
+    (ServantMemberRuleScreenKeys, #groupItems),
+  );
   static const Key ruleSince = ValueKey(
     (ServantMemberRuleScreenKeys, #ruleSince),
   );
@@ -177,6 +220,9 @@ abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
   );
   static const Key upcomingRuleStart = ValueKey(
     (ServantMemberRuleScreenKeys, #upcomingRuleStart),
+  );
+  static const Key ownRuleTakesOver = ValueKey(
+    (ServantMemberRuleScreenKeys, #ownRuleTakesOver),
   );
   static const Key editor = ValueKey((ServantMemberRuleScreenKeys, #editor));
   static const Key readOnlyRule = ValueKey(

@@ -25,6 +25,8 @@ class _ServantClassScreenState extends State<ServantClassScreen>
 
   final bool _isFollowUpOn =
       FeatureFlagsRepository.I.enableSpiritualNotebookSupervision;
+  final bool _areGroupRulesOn =
+      FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules;
   late final TabController _tabs = TabController(
     length: _tabCount,
     vsync: this,
@@ -105,6 +107,11 @@ class _ServantClassScreenState extends State<ServantClassScreen>
                                   bootstrap.cohorts,
                                   cohort,
                                 ),
+                              )
+                            : null,
+                        onOpenRules: _areGroupRulesOn
+                            ? () => unawaited(
+                                CohortRulesRoute(cohort: cohort).push(context),
                               )
                             : null,
                       ),

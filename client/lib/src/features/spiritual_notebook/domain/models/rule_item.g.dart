@@ -20,6 +20,29 @@ RuleItem _$RuleItemFromJson(Map json) => RuleItem(
       CoreItemType.check,
   target: (json['target'] as num?)?.toInt() ?? 1,
   core: json['core'] as bool? ?? false,
+  title: json['title'] as String?,
+  reading: CoreJson.objectOrNull(json, 'reading') == null
+      ? null
+      : ReadingSpec.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'reading') as Map,
+          ),
+        ),
+  source: CoreJson.objectOrNull(json, 'source') == null
+      ? null
+      : ItemSource.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'source') as Map,
+          ),
+        ),
+  ownTarget: (json['own_target'] as num?)?.toInt(),
+  raisedBy: CoreJson.objectOrNull(json, 'raised_by') == null
+      ? null
+      : ItemSource.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'raised_by') as Map,
+          ),
+        ),
 );
 
 Map<String, dynamic> _$RuleItemToJson(RuleItem instance) => <String, dynamic>{

@@ -17,11 +17,19 @@ class ServantMemberContent extends StatelessWidget {
   final MedalCollection medals;
   final bool isSendingEncouragement;
   final bool encouragementSent;
+
+  /// Where his rule comes from, for «قانونه الروحي»; none while it is not
+  /// read.
+  final String? ruleSummary;
   final Future<void> Function() onRefresh;
 
   /// Null hides «ابعتله تشجيع» (a servants cohort has no encouragement).
   final VoidCallback? onSendEncouragement;
   final VoidCallback onOpenMedals;
+
+  /// Opens his rule from «قانونه الروحي»; null hides the card (group rules
+  /// off).
+  final VoidCallback? onOpenRule;
   final ValueChanged<String> onDaySelected;
   final ValueChanged<String> onCall;
 
@@ -37,6 +45,8 @@ class ServantMemberContent extends StatelessWidget {
     required this.onDaySelected,
     required this.onCall,
     this.treeStages = const [],
+    this.ruleSummary,
+    this.onOpenRule,
     this.onSendEncouragement,
     super.key,
   });
@@ -67,28 +77,21 @@ class ServantMemberContent extends StatelessWidget {
             stages: treeStages,
           ),
           const SizedBox(height: 12),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: ServantStatCard(
-                  value: (summary.streak ?? 0).inArabicDigits,
-                  label: 'سلسلة الأيام',
-                ),
+          ServantStatCardRow(
+            cards: [
+              ServantStatCard(
+                value: (summary.streak ?? 0).inArabicDigits,
+                label: 'سلسلة الأيام',
               ),
-              Expanded(
-                child: ServantStatCard(
-                  value: (summary.level ?? 1).inArabicDigits,
-                  label: 'المستوى (ج${(summary.part ?? 1).inArabicDigits})',
-                ),
+              ServantStatCard(
+                value: (summary.level ?? 1).inArabicDigits,
+                label: 'المستوى (ج${(summary.part ?? 1).inArabicDigits})',
               ),
-              Expanded(
-                child: ServantStatCard(
-                  value: (summary.medals ?? 0).inArabicDigits,
-                  label: 'وسام',
-                  semanticHint: 'اضغط لعرض الأوسمة',
-                  onTap: onOpenMedals,
-                ),
+              ServantStatCard(
+                value: (summary.medals ?? 0).inArabicDigits,
+                label: 'وسام',
+                semanticHint: 'اضغط لعرض الأوسمة',
+                onTap: onOpenMedals,
               ),
             ],
           ),
@@ -129,7 +132,12 @@ class ServantMemberContent extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
           ],
-          const SizedBox(height: 14),
+          if (onOpenRule case final openRule?) ...[
+            const SizedBox(height: 12),
+            ServantMemberRuleCard(summary: ruleSummary, onTap: openRule),
+            const SizedBox(height: 12),
+          ] else
+            const SizedBox(height: 14),
           Card.outlined(
             color: colorScheme.surfaceContainerLowest,
             child: Padding(
@@ -192,7 +200,7 @@ class ServantMemberContent extends StatelessWidget {
                 medals.summaryInWords,
                 key: ServantMemberContentKeys.medalsSummary,
               ),
-              trailing: const Icon(Symbols.chevron_left),
+              trailing: const Icon(Symbols.chevron_forward),
               onTap: onOpenMedals,
             ),
           ),

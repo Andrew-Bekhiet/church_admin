@@ -38,7 +38,21 @@ class CoreCohort with _$CoreCohort {
   @JsonKey(fromJson: CoreJson.time)
   final DateTime? updatedAt;
 
+  /// Whether the caller may set a rule for the whole cohort.
+  @JsonKey(defaultValue: false)
+  final bool canSetRule;
+
+  /// Whether the caller may set a rule for a service's servants; only a
+  /// service says so.
+  @JsonKey(defaultValue: false)
+  final bool canSetServantsRule;
+
   bool get isServantsCohort => kind == CoreCohortKind.servants;
+
+  /// Whether the caller may add a rule for the whole cohort: on a servants
+  /// cohort that is the servants' rule, the priest's alone.
+  bool get canSetGroupRule =>
+      isServantsCohort ? canSetServantsRule : canSetRule;
 
   const CoreCohort({
     required this.id,
@@ -46,6 +60,8 @@ class CoreCohort with _$CoreCohort {
     required this.name,
     required this.kind,
     required this.deleted,
+    this.canSetRule = false,
+    this.canSetServantsRule = false,
     this.parentRef,
     this.studyYear,
     this.updatedAt,

@@ -44,5 +44,75 @@ void main() {
 
       expect(kindLineOf(tester), 'فصل، ١٢ مخدوم');
     });
+
+    for (final (kind, label) in const [
+      (CoreCohortKind.classCohort, 'قانون الفصل'),
+      (CoreCohortKind.service, 'قانون الخدمة'),
+      (CoreCohortKind.servants, 'قانون الخدام'),
+    ]) {
+      testWidgets('a ${kind.wireName} cohort names its rules «$label»', (
+        tester,
+      ) async {
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          ServantCohortHeader(
+            cohort: CoreCohort(
+              id: 'cohort-1',
+              ref: 'ref-1',
+              name: 'فصل رابعة',
+              kind: kind,
+              deleted: false,
+            ),
+            onOpenRules: () {},
+          ),
+        );
+
+        expect(
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(ServantCohortHeaderKeys.rulesButton),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+          label,
+        );
+      });
+    }
+
+    testWidgets('a group has no rules of its own to open', (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortHeader(cohort: groupCohort, onOpenRules: () {}),
+      );
+
+      expect(find.byKey(ServantCohortHeaderKeys.rulesButton), findsNothing);
+    });
+    testWidgets('on a 360dp phone a long class name keeps room beside both '
+        'buttons', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortHeader(
+          cohort: const CoreCohort(
+            id: 'cohort-1',
+            ref: 'cls:class-1',
+            name: 'فصل رابعة ابتدائي بنين كنيسة مارمرقس',
+            kind: CoreCohortKind.classCohort,
+            deleted: false,
+          ),
+          onOpenRules: () {},
+          onPickCohort: () {},
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byKey(ServantCohortHeaderKeys.name)).width,
+        greaterThanOrEqualTo(360 / 3),
+      );
+    });
   });
 }

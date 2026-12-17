@@ -14,6 +14,13 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RuleItem {
+  /// Create a copy of RuleItem
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $RuleItemCopyWith<RuleItem> get copyWith =>
+      _$RuleItemCopyWithImpl<RuleItem>(this as RuleItem, _$identity);
+
   @override
   bool operator ==(Object other) {
     final _this = this as RuleItem;
@@ -24,7 +31,17 @@ mixin _$RuleItem {
             (identical(other.type, _this.type) || other.type == _this.type) &&
             (identical(other.target, _this.target) ||
                 other.target == _this.target) &&
-            (identical(other.core, _this.core) || other.core == _this.core));
+            (identical(other.core, _this.core) || other.core == _this.core) &&
+            (identical(other.title, _this.title) ||
+                other.title == _this.title) &&
+            (identical(other.reading, _this.reading) ||
+                other.reading == _this.reading) &&
+            (identical(other.source, _this.source) ||
+                other.source == _this.source) &&
+            (identical(other.ownTarget, _this.ownTarget) ||
+                other.ownTarget == _this.ownTarget) &&
+            (identical(other.raisedBy, _this.raisedBy) ||
+                other.raisedBy == _this.raisedBy));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -37,12 +54,116 @@ mixin _$RuleItem {
       _this.type,
       _this.target,
       _this.core,
+      _this.title,
+      _this.reading,
+      _this.source,
+      _this.ownTarget,
+      _this.raisedBy,
     );
   }
 
   @override
   String toString() {
     final _this = this as RuleItem;
-    return 'RuleItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, core: ${_this.core})';
+    return 'RuleItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $RuleItemCopyWith<$Res> {
+  factory $RuleItemCopyWith(RuleItem value, $Res Function(RuleItem) _then) =
+      _$RuleItemCopyWithImpl;
+  @useResult
+  $Res call({
+    String key,
+    CoreItemType type,
+    int target,
+    bool core,
+    String? title,
+    ReadingSpec? reading,
+    ItemSource? source,
+    int? ownTarget,
+    ItemSource? raisedBy,
+  });
+
+  $ReadingSpecCopyWith<$Res>? get reading;
+}
+
+/// @nodoc
+class _$RuleItemCopyWithImpl<$Res> implements $RuleItemCopyWith<$Res> {
+  _$RuleItemCopyWithImpl(this._self, this._then);
+
+  final RuleItem _self;
+  final $Res Function(RuleItem) _then;
+
+  /// Create a copy of RuleItem
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? key = null,
+    Object? type = null,
+    Object? target = null,
+    Object? core = null,
+    Object? title = freezed,
+    Object? reading = freezed,
+    Object? source = freezed,
+    Object? ownTarget = freezed,
+    Object? raisedBy = freezed,
+  }) {
+    return _then(
+      RuleItem(
+        key: null == key
+            ? _self.key
+            : key // ignore: cast_nullable_to_non_nullable
+                  as String,
+        type: null == type
+            ? _self.type
+            : type // ignore: cast_nullable_to_non_nullable
+                  as CoreItemType,
+        target: null == target
+            ? _self.target
+            : target // ignore: cast_nullable_to_non_nullable
+                  as int,
+        core: null == core
+            ? _self.core
+            : core // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        title: freezed == title
+            ? _self.title
+            : title // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        reading: freezed == reading
+            ? _self.reading
+            : reading // ignore: cast_nullable_to_non_nullable
+                  as ReadingSpec?,
+        source: freezed == source
+            ? _self.source
+            : source // ignore: cast_nullable_to_non_nullable
+                  as ItemSource?,
+        ownTarget: freezed == ownTarget
+            ? _self.ownTarget
+            : ownTarget // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        raisedBy: freezed == raisedBy
+            ? _self.raisedBy
+            : raisedBy // ignore: cast_nullable_to_non_nullable
+                  as ItemSource?,
+      ),
+    );
+  }
+
+  /// Create a copy of RuleItem
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ReadingSpecCopyWith<$Res>? get reading {
+    if (_self.reading == null) {
+      return null;
+    }
+
+    return $ReadingSpecCopyWith<$Res>(_self.reading!, (value) {
+      return _then(_self.copyWith(reading: value));
+    });
   }
 }

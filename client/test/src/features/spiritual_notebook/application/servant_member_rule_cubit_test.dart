@@ -9,6 +9,8 @@ import '../../../fakes/fake_feature_flags_repo.dart';
 
 class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}
 
+class MockCoreGroupRulesApi extends Mock implements CoreGroupRulesApi {}
+
 void main() {
   final followUpOn = FakeFeatureFlagsRepo(
     enableSpiritualNotebookSupervision: true,
@@ -16,6 +18,7 @@ void main() {
 
   group('ServantMemberRuleCubit', () {
     late MockCoreSupervisionApi supervisionApi;
+    late MockCoreGroupRulesApi groupRulesApi;
 
     const classCohort = CoreCohort(
       id: 'cohort-1',
@@ -76,6 +79,7 @@ void main() {
 
     setUp(() {
       supervisionApi = MockCoreSupervisionApi();
+      groupRulesApi = MockCoreGroupRulesApi();
       when(
         () => supervisionApi.getPersonRule('person-1'),
       ).thenAnswer((_) async => programRule);
@@ -85,6 +89,7 @@ void main() {
       'a servant with set_rule on the class may change the rule and the level',
       build: () => ServantMemberRuleCubit(
         supervisionApi: supervisionApi,
+        groupRulesApi: groupRulesApi,
         featureFlags: followUpOn,
         personRef: 'person-1',
         role: ruleSetter,
@@ -100,6 +105,7 @@ void main() {
       'a servant without set_rule only reads the rule',
       build: () => ServantMemberRuleCubit(
         supervisionApi: supervisionApi,
+        groupRulesApi: groupRulesApi,
         featureFlags: followUpOn,
         personRef: 'person-1',
         role: viewer,
@@ -117,6 +123,7 @@ void main() {
       "priest sets a servant's rule",
       build: () => ServantMemberRuleCubit(
         supervisionApi: supervisionApi,
+        groupRulesApi: groupRulesApi,
         featureFlags: followUpOn,
         personRef: 'person-1',
         role: ruleSetter,
@@ -138,6 +145,7 @@ void main() {
 
         return ServantMemberRuleCubit(
           supervisionApi: supervisionApi,
+          groupRulesApi: groupRulesApi,
           featureFlags: followUpOn,
           personRef: 'person-1',
           role: ruleSetter,
@@ -171,6 +179,7 @@ void main() {
 
         return ServantMemberRuleCubit(
           supervisionApi: supervisionApi,
+          groupRulesApi: groupRulesApi,
           featureFlags: followUpOn,
           personRef: 'person-1',
           role: ruleSetter,
@@ -206,6 +215,7 @@ void main() {
 
         return ServantMemberRuleCubit(
           supervisionApi: supervisionApi,
+          groupRulesApi: groupRulesApi,
           featureFlags: followUpOn,
           personRef: 'person-1',
           role: ruleSetter,
@@ -249,6 +259,7 @@ void main() {
 
         return ServantMemberRuleCubit(
           supervisionApi: supervisionApi,
+          groupRulesApi: groupRulesApi,
           featureFlags: followUpOn,
           personRef: 'person-1',
           role: ruleSetter,
@@ -285,6 +296,7 @@ void main() {
 
         return ServantMemberRuleCubit(
           supervisionApi: supervisionApi,
+          groupRulesApi: groupRulesApi,
           featureFlags: followUpOn,
           personRef: 'person-1',
           role: ruleSetter,

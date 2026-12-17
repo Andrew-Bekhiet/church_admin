@@ -33,7 +33,17 @@ mixin _$DayItem {
                 other.target == _this.target) &&
             (identical(other.value, _this.value) ||
                 other.value == _this.value) &&
-            (identical(other.core, _this.core) || other.core == _this.core));
+            (identical(other.core, _this.core) || other.core == _this.core) &&
+            (identical(other.title, _this.title) ||
+                other.title == _this.title) &&
+            (identical(other.reading, _this.reading) ||
+                other.reading == _this.reading) &&
+            (identical(other.source, _this.source) ||
+                other.source == _this.source) &&
+            (identical(other.ownTarget, _this.ownTarget) ||
+                other.ownTarget == _this.ownTarget) &&
+            (identical(other.raisedBy, _this.raisedBy) ||
+                other.raisedBy == _this.raisedBy));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -47,13 +57,18 @@ mixin _$DayItem {
       _this.target,
       _this.value,
       _this.core,
+      _this.title,
+      _this.reading,
+      _this.source,
+      _this.ownTarget,
+      _this.raisedBy,
     );
   }
 
   @override
   String toString() {
     final _this = this as DayItem;
-    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core})';
+    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
   }
 }
 
@@ -62,7 +77,20 @@ abstract mixin class $DayItemCopyWith<$Res> {
   factory $DayItemCopyWith(DayItem value, $Res Function(DayItem) _then) =
       _$DayItemCopyWithImpl;
   @useResult
-  $Res call({String key, CoreItemType type, int target, int value, bool core});
+  $Res call({
+    String key,
+    CoreItemType type,
+    int target,
+    int value,
+    bool core,
+    String? title,
+    ReadingSpec? reading,
+    ItemSource? source,
+    int? ownTarget,
+    ItemSource? raisedBy,
+  });
+
+  $ReadingSpecCopyWith<$Res>? get reading;
 }
 
 /// @nodoc
@@ -82,6 +110,11 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
     Object? target = null,
     Object? value = null,
     Object? core = null,
+    Object? title = freezed,
+    Object? reading = freezed,
+    Object? source = freezed,
+    Object? ownTarget = freezed,
+    Object? raisedBy = freezed,
   }) {
     return _then(
       DayItem(
@@ -105,7 +138,41 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
             ? _self.core
             : core // ignore: cast_nullable_to_non_nullable
                   as bool,
+        title: freezed == title
+            ? _self.title
+            : title // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        reading: freezed == reading
+            ? _self.reading
+            : reading // ignore: cast_nullable_to_non_nullable
+                  as ReadingSpec?,
+        source: freezed == source
+            ? _self.source
+            : source // ignore: cast_nullable_to_non_nullable
+                  as ItemSource?,
+        ownTarget: freezed == ownTarget
+            ? _self.ownTarget
+            : ownTarget // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        raisedBy: freezed == raisedBy
+            ? _self.raisedBy
+            : raisedBy // ignore: cast_nullable_to_non_nullable
+                  as ItemSource?,
       ),
     );
+  }
+
+  /// Create a copy of DayItem
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ReadingSpecCopyWith<$Res>? get reading {
+    if (_self.reading == null) {
+      return null;
+    }
+
+    return $ReadingSpecCopyWith<$Res>(_self.reading!, (value) {
+      return _then(_self.copyWith(reading: value));
+    });
   }
 }

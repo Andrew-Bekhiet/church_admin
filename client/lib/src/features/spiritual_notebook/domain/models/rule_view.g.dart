@@ -30,6 +30,14 @@ RuleView _$RuleViewFromJson(Map json) => RuleView(
           ?.map((e) => RuleItem.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList() ??
       [],
+  groupRules:
+      (CoreJson.objects(json, 'group_rules') as List<dynamic>?)
+          ?.map(
+            (e) =>
+                ReachingGroupRule.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
+          .toList() ??
+      [],
   setByName: RuleView._inSetBy(json, 'name') as String?,
   effectiveDate: json['effective_date'] as String?,
   upcoming: CoreJson.objectOrNull(json, 'upcoming') == null
@@ -39,9 +47,17 @@ RuleView _$RuleViewFromJson(Map json) => RuleView(
             CoreJson.objectOrNull(json, 'upcoming') as Map,
           ),
         ),
+  fullRuleSource: CoreJson.objectOrNull(json, 'full_rule_source') == null
+      ? null
+      : ItemSource.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'full_rule_source') as Map,
+          ),
+        ),
 );
 
 const _$RuleSourceEnumMap = {
   RuleSource.program: 'program',
   RuleSource.personal: 'personal',
+  RuleSource.cohort: 'cohort',
 };

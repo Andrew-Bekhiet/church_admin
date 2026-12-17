@@ -37,7 +37,13 @@ mixin _$RuleView {
               _this.offeredItems,
             ) &&
             (identical(other.upcoming, _this.upcoming) ||
-                other.upcoming == _this.upcoming));
+                other.upcoming == _this.upcoming) &&
+            (identical(other.fullRuleSource, _this.fullRuleSource) ||
+                other.fullRuleSource == _this.fullRuleSource) &&
+            const DeepCollectionEquality().equals(
+              other.groupRules,
+              _this.groupRules,
+            ));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -53,12 +59,14 @@ mixin _$RuleView {
       const DeepCollectionEquality().hash(_this.weekdays),
       const DeepCollectionEquality().hash(_this.offeredItems),
       _this.upcoming,
+      _this.fullRuleSource,
+      const DeepCollectionEquality().hash(_this.groupRules),
     );
   }
 
   @override
   String toString() {
     final _this = this as RuleView;
-    return 'RuleView(source: ${_this.source}, setByKind: ${_this.setByKind}, setByName: ${_this.setByName}, effectiveDate: ${_this.effectiveDate}, weekdays: ${_this.weekdays}, offeredItems: ${_this.offeredItems}, upcoming: ${_this.upcoming})';
+    return 'RuleView(source: ${_this.source}, setByKind: ${_this.setByKind}, setByName: ${_this.setByName}, effectiveDate: ${_this.effectiveDate}, weekdays: ${_this.weekdays}, offeredItems: ${_this.offeredItems}, upcoming: ${_this.upcoming}, fullRuleSource: ${_this.fullRuleSource}, groupRules: ${_this.groupRules})';
   }
 }

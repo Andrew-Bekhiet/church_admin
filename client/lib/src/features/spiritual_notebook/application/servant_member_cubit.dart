@@ -54,6 +54,21 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     if (!isClosed && loadId == _loadSeq) emit(next);
   }
 
+  /// Reads his rule again, as after its screen changed it; the shown rule
+  /// stays when it cannot be read. Nothing is read while group rules are
+  /// off: the page then shows no rule.
+  Future<void> reloadRule(String personRef) async {
+    if (state is! ServantMemberLoaded ||
+        !_featureFlags.enableSpiritualNotebookGroupRules) {
+      return;
+    }
+    final rule = await _tryReadRule(personRef);
+    if (isClosed || rule == null) return;
+    if (state case final ServantMemberLoaded loaded) {
+      emit(loaded.withRule(rule));
+    }
+  }
+
   /// One day of his notebook; null when it cannot be read or follow-up is
   /// off.
   Future<DayView?> tryFetchPersonDay(String personRef, String day) async {
@@ -106,6 +121,11 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     final summary = await _supervisionApi.getPersonSummary(personRef);
     if (!summary.linked) return const ServantMemberUnlinked();
 
+    // His rule only words «قانونه الروحي», which shows with group rules on;
+    // the page shows without it.
+    final ruleRead = _featureFlags.enableSpiritualNotebookGroupRules
+        ? _tryReadRule(personRef)
+        : Future<RuleView?>.value();
     final today = CairoDay.today();
     final (lastSevenDays, medals) = await (
       _supervisionApi.getPersonDayRange(
@@ -120,6 +140,15 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
       summary: summary,
       lastSevenDays: lastSevenDays,
       medals: medals,
+      rule: await ruleRead,
     );
+  }
+
+  Future<RuleView?> _tryReadRule(String personRef) async {
+    try {
+      return await _supervisionApi.getPersonRule(personRef);
+    } on CoreApiException {
+      return null;
+    }
   }
 }

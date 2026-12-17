@@ -1,13 +1,17 @@
 import 'package:church_admin/church_admin.dart';
 
-/// Who a rule comes from.
+/// Who a rule, or one item of it, comes from.
 @coreEnum
 enum RuleSource {
   /// The stage's own rule.
   program('program', 'قانون المرحلة الافتراضي'),
 
   /// Set by a servant or the priest.
-  personal('personal', 'قانون شخصي');
+  personal('personal', 'قانون شخصي'),
+
+  /// A rule set for a whole class or service; its label is the one used when
+  /// the Core does not name the class or service.
+  cohort('cohort', 'من قانون جماعي');
 
   final String wireName;
   final String label;

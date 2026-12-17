@@ -21,6 +21,8 @@ CoreCohort _$CoreCohortFromJson(Map json) => CoreCohort(
       ) ??
       CoreCohortKind.classCohort,
   deleted: json['deleted'] as bool? ?? false,
+  canSetRule: json['can_set_rule'] as bool? ?? false,
+  canSetServantsRule: json['can_set_servants_rule'] as bool? ?? false,
   parentRef: json['parent_ref'] as String?,
   studyYear: (json['study_year'] as num?)?.toInt(),
   updatedAt: CoreJson.time(json['updated_at']),

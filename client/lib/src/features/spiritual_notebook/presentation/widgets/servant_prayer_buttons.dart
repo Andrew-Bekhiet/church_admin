@@ -69,7 +69,7 @@ class ServantPrayerButtons extends StatelessWidget {
                             key: ServantPrayerButtonsKeys.checkFor(prayer.id),
                             size: _checkIconSize,
                           ),
-                          label: Text(prayer.label),
+                          label: ServantPrayerLabel(prayer: prayer),
                         )
                       : OutlinedButton(
                           key: ServantPrayerButtonsKeys.buttonFor(prayer.id),
@@ -77,7 +77,7 @@ class ServantPrayerButtons extends StatelessWidget {
                           onPressed: toggle == null
                               ? null
                               : () => toggle(prayer.id),
-                          child: Text(prayer.label),
+                          child: ServantPrayerLabel(prayer: prayer),
                         ),
                 ),
               ),
