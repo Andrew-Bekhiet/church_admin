@@ -96,6 +96,50 @@ void main() {
       );
     });
 
+    testWidgets(
+      '«شجّع المحتاجين» stands out from the page and reads ($theme)',
+      (
+        tester,
+      ) async {
+        useATallView(tester);
+        final appTheme = NotebookContrast.appTheme(dark: dark);
+
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          ServantCohortContent(
+            cohort: classCohort,
+            state: ServantCohortLoaded(
+              cohortId: classCohort.id,
+              summary: summary,
+              directory: const {},
+              filter: ServantCohortFilter.all,
+            ),
+            onRefresh: () async {},
+            onFilterSelected: (_) {},
+            onMemberTap: (_) {},
+            onEncourageAll: () {},
+          ),
+          theme: appTheme,
+        );
+
+        final label = find.descendant(
+          of: find.byKey(ServantCohortContentKeys.encourageAllButton),
+          matching: find.byType(Text),
+        );
+        final button = NotebookContrast.surfaceUnder(tester, label);
+        expect(
+          button.contrastAgainst(appTheme.scaffoldBackgroundColor),
+          greaterThanOrEqualTo(NotebookContrast.forGraphics),
+          reason: 'the button on the page',
+        );
+        expect(
+          NotebookContrast.textColorOf(tester, label).contrastAgainst(button),
+          greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
+          reason: 'its label',
+        );
+      },
+    );
+
     for (final canSetRule in [true, false]) {
       testWidgets("every line of a member's rule reads on its card ($theme, "
           "${canSetRule ? 'editor' : 'read'})", (tester) async {

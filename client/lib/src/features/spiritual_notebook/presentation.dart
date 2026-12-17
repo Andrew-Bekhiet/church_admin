@@ -100,6 +100,7 @@ export 'presentation/widgets/servant_rule_weekday_card.dart';
 export 'presentation/widgets/servant_sacrament_buttons.dart';
 export 'presentation/widgets/servant_seven_day_strip.dart';
 export 'presentation/widgets/servant_stat_card.dart';
+export 'presentation/widgets/servant_stat_card_row.dart';
 export 'presentation/widgets/servant_tree_status_card.dart';
 export 'presentation/widgets/servant_water_today.dart';
 export 'presentation/widgets/servant_week_strip.dart';

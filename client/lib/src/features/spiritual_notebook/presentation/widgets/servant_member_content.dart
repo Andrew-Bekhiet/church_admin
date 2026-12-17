@@ -77,28 +77,21 @@ class ServantMemberContent extends StatelessWidget {
             stages: treeStages,
           ),
           const SizedBox(height: 12),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: ServantStatCard(
-                  value: (summary.streak ?? 0).inArabicDigits,
-                  label: 'سلسلة الأيام',
-                ),
+          ServantStatCardRow(
+            cards: [
+              ServantStatCard(
+                value: (summary.streak ?? 0).inArabicDigits,
+                label: 'سلسلة الأيام',
               ),
-              Expanded(
-                child: ServantStatCard(
-                  value: (summary.level ?? 1).inArabicDigits,
-                  label: 'المستوى (ج${(summary.part ?? 1).inArabicDigits})',
-                ),
+              ServantStatCard(
+                value: (summary.level ?? 1).inArabicDigits,
+                label: 'المستوى (ج${(summary.part ?? 1).inArabicDigits})',
               ),
-              Expanded(
-                child: ServantStatCard(
-                  value: (summary.medals ?? 0).inArabicDigits,
-                  label: 'وسام',
-                  semanticHint: 'اضغط لعرض الأوسمة',
-                  onTap: onOpenMedals,
-                ),
+              ServantStatCard(
+                value: (summary.medals ?? 0).inArabicDigits,
+                label: 'وسام',
+                semanticHint: 'اضغط لعرض الأوسمة',
+                onTap: onOpenMedals,
               ),
             ],
           ),

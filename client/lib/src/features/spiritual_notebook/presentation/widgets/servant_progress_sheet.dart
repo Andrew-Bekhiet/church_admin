@@ -67,22 +67,17 @@ class ServantProgressSheet extends StatelessWidget {
             tree: progress.tree,
             stages: treeStages,
           ),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: ServantStatCard(
-                  key: ServantProgressSheetKeys.streakStat,
-                  value: progress.streak.inArabicDigits,
-                  label: 'سلسلة الأيام',
-                ),
+          ServantStatCardRow(
+            cards: [
+              ServantStatCard(
+                key: ServantProgressSheetKeys.streakStat,
+                value: progress.streak.inArabicDigits,
+                label: 'سلسلة الأيام',
               ),
-              Expanded(
-                child: ServantStatCard(
-                  key: ServantProgressSheetKeys.longestStreakStat,
-                  value: progress.longestStreak.inArabicDigits,
-                  label: 'أطول سلسلة',
-                ),
+              ServantStatCard(
+                key: ServantProgressSheetKeys.longestStreakStat,
+                value: progress.longestStreak.inArabicDigits,
+                label: 'أطول سلسلة',
               ),
             ],
           ),

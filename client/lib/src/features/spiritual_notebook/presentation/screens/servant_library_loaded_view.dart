@@ -42,26 +42,19 @@ class ServantLibraryLoadedView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: ServantStatCard(
-                  value: state.books.length.inArabicDigits,
-                  label: 'كتاب',
-                ),
+          ServantStatCardRow(
+            cards: [
+              ServantStatCard(
+                value: state.books.length.inArabicDigits,
+                label: 'كتاب',
               ),
-              Expanded(
-                child: ServantStatCard(
-                  value: state.totalFinished.inArabicDigits,
-                  label: 'خلّصوا كتاب',
-                ),
+              ServantStatCard(
+                value: state.totalFinished.inArabicDigits,
+                label: 'خلّصوا كتاب',
               ),
-              Expanded(
-                child: ServantStatCard(
-                  value: state.totalOpened.inArabicDigits,
-                  label: 'فتحوا كتب',
-                ),
+              ServantStatCard(
+                value: state.totalOpened.inArabicDigits,
+                label: 'فتحوا كتب',
               ),
             ],
           ),
