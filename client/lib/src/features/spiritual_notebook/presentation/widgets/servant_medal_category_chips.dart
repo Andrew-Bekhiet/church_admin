@@ -1,11 +1,11 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «الكل» and one chip per medal category; null selects all.
+/// «الكل» and one chip per category that has medals; null selects all.
 class ServantMedalCategoryChips extends StatelessWidget {
-  final List<String> categories;
-  final String? selected;
-  final ValueChanged<String?> onSelected;
+  final List<MedalCategory> categories;
+  final ValueChanged<MedalCategory?> onSelected;
+  final MedalCategory? selected;
 
   const ServantMedalCategoryChips({
     required this.categories,
@@ -22,18 +22,27 @@ class ServantMedalCategoryChips extends StatelessWidget {
         spacing: 8,
         children: [
           FilterChip(
+            key: ServantMedalCategoryChipsKeys.all,
             selected: selected == null,
             label: const Text('الكل'),
             onSelected: (_) => onSelected(null),
           ),
           for (final category in categories)
             FilterChip(
+              key: ServantMedalCategoryChipsKeys.categoryFor(category),
               selected: selected == category,
-              label: Text(NotebookItemCatalog.medalCategoryLabel(category)),
+              label: Text(category.label),
               onSelected: (_) => onSelected(category),
             ),
         ],
       ),
     );
   }
+}
+
+abstract final class ServantMedalCategoryChipsKeys extends WidgetKeys {
+  static const Key all = ValueKey((ServantMedalCategoryChipsKeys, #all));
+
+  static Key categoryFor(MedalCategory category) =>
+      ValueKey((ServantMedalCategoryChipsKeys, #categoryFor, category));
 }

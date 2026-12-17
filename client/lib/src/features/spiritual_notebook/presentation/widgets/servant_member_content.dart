@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 /// A cohort member's progress on his page. Its cards are the light card:
 /// the theme's tan card hides their secondary lines.
 class ServantMemberContent extends StatelessWidget {
+  static const double _medalArtSize = 40;
+
   final ResolvedPersonInfo person;
   final PersonSummary summary;
 
@@ -12,7 +14,7 @@ class ServantMemberContent extends StatelessWidget {
   /// sends without a shape, as his row in the class list names it.
   final List<ProgramTreeStageDef> treeStages;
   final List<DayRangeItem> lastSevenDays;
-  final int earnedMedals;
+  final MedalCollection medals;
   final bool isSendingEncouragement;
   final bool encouragementSent;
   final Future<void> Function() onRefresh;
@@ -27,7 +29,7 @@ class ServantMemberContent extends StatelessWidget {
     required this.person,
     required this.summary,
     required this.lastSevenDays,
-    required this.earnedMedals,
+    required this.medals,
     required this.isSendingEncouragement,
     required this.encouragementSent,
     required this.onRefresh,
@@ -178,11 +180,18 @@ class ServantMemberContent extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               key: ServantMemberContentKeys.medalsTile,
-              leading: const CircleAvatar(
-                child: Icon(Symbols.workspace_premium),
+              leading: ServantMedalArt(
+                medal: medals.lastEarned,
+                size: _medalArtSize,
               ),
-              title: Text('أوسمة ${person.firstName}'),
-              subtitle: Text('${earnedMedals.inArabicDigits} وسام مكتسب'),
+              title: Text(
+                medals.lastEarned?.definition.name ??
+                    'أوسمة ${person.firstName}',
+              ),
+              subtitle: Text(
+                medals.summaryInWords,
+                key: ServantMemberContentKeys.medalsSummary,
+              ),
               trailing: const Icon(Symbols.chevron_left),
               onTap: onOpenMedals,
             ),
@@ -230,5 +239,10 @@ abstract final class ServantMemberContentKeys extends WidgetKeys {
   );
   static const Key medalsTile = ValueKey(
     (ServantMemberContentKeys, #medalsTile),
+  );
+
+  /// «٢ من ١٤ وسام · الجاي: …».
+  static const Key medalsSummary = ValueKey(
+    (ServantMemberContentKeys, #medalsSummary),
   );
 }

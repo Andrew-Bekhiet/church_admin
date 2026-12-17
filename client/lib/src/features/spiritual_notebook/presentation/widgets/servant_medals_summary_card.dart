@@ -1,43 +1,99 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// How many medals are earned out of all of them, with a bar.
+/// The top of the medals page: the last medal earned, how many of all, and
+/// the next one with what is left to it.
 class ServantMedalsSummaryCard extends StatelessWidget {
-  final int earnedCount;
-  final int totalCount;
+  static const double _artSize = 64;
 
-  const ServantMedalsSummaryCard({
-    required this.earnedCount,
-    required this.totalCount,
-    super.key,
-  });
+  final MedalCollection medals;
+
+  const ServantMedalsSummaryCard({required this.medals, super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      label:
-          '${earnedCount.inArabicDigits} من ${totalCount.inArabicDigits} وسام مكتسب',
-      child: Card.outlined(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Text(
-                '${earnedCount.inArabicDigits} من ${totalCount.inArabicDigits} وسام',
-                style: TextTheme.of(
-                  context,
-                ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
+    final colorScheme = ColorScheme.of(context);
+    final textTheme = TextTheme.of(context);
+    final lastEarned = medals.lastEarned;
+    final next = medals.next;
+
+    return Card.outlined(
+      color: colorScheme.surfaceContainerLowest,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(16),
+        child: Row(
+          spacing: 14,
+          children: [
+            ServantMedalArt(
+              key: ServantMedalsSummaryCardKeys.art,
+              medal: lastEarned,
+              size: _artSize,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 6,
+                children: [
+                  Text(
+                    medals.countInWords,
+                    key: ServantMedalsSummaryCardKeys.count,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (lastEarned != null)
+                    Text(
+                      [
+                        'آخر وسام: ${lastEarned.definition.name}',
+                        ?lastEarned.awardedOn?.dayAndMonth,
+                      ].join('، '),
+                      key: ServantMedalsSummaryCardKeys.lastEarned,
+                      style: textTheme.bodyMedium,
+                    )
+                  else
+                    Text(
+                      'لسه مفيش أوسمة، وأول وسام قريب',
+                      key: ServantMedalsSummaryCardKeys.noneEarned,
+                      style: textTheme.bodyMedium,
+                    ),
+                  if (next != null) ...[
+                    Text(
+                      [
+                        'الجاي: ${next.definition.name}',
+                        if (next.remainingInWords case final left?)
+                          'فاضل $left',
+                      ].join(' · '),
+                      key: ServantMedalsSummaryCardKeys.next,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    if (next.progress case final progress?)
+                      ServantLightCardProgressBar(
+                        key: ServantMedalsSummaryCardKeys.nextBar,
+                        value: progress.ratio,
+                      ),
+                  ],
+                ],
               ),
-              ServantCardProgressBar(
-                value: totalCount > 0 ? earnedCount / totalCount : 0.0,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+abstract final class ServantMedalsSummaryCardKeys extends WidgetKeys {
+  static const Key art = ValueKey((ServantMedalsSummaryCardKeys, #art));
+  static const Key count = ValueKey((ServantMedalsSummaryCardKeys, #count));
+  static const Key lastEarned = ValueKey(
+    (ServantMedalsSummaryCardKeys, #lastEarned),
+  );
+  static const Key noneEarned = ValueKey(
+    (ServantMedalsSummaryCardKeys, #noneEarned),
+  );
+  static const Key next = ValueKey((ServantMedalsSummaryCardKeys, #next));
+  static const Key nextBar = ValueKey((ServantMedalsSummaryCardKeys, #nextBar));
 }
