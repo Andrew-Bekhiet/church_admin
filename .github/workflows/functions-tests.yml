@@ -5,7 +5,7 @@ on:
     paths:
       - "server/firebase/functions/**"
       - "server/hasura/**"
-      - "server/postgres/**"
+      - "server/postgres-18/**"
       - "server/docker-compose.yml"
       - ".github/workflows/functions-tests.yml"
 
@@ -14,7 +14,7 @@ on:
     paths:
       - "server/firebase/functions/**"
       - "server/hasura/**"
-      - "server/postgres/**"
+      - "server/postgres-18/**"
       - "server/docker-compose.yml"
       - ".github/workflows/functions-tests.yml"
 
