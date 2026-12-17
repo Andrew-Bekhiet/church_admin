@@ -31,4 +31,11 @@ class HomeDailyData extends Equatable {
     HomeDailyDataType.sneksar => sneksar,
     HomeDailyDataType.saying => saying,
   };
+
+  /// [type]'s text on one line, for a row that opens it.
+  String previewOf(HomeDailyDataType type) => switch (type) {
+    HomeDailyDataType.sneksar => HomeDailySneksar.parse(sneksar).preview,
+    HomeDailyDataType.verse ||
+    HomeDailyDataType.saying => HomeDailyQuotedText.parse(select(type)).preview,
+  };
 }

@@ -23,6 +23,7 @@ void main() {
 
     CoreSessionCubit buildCubit() => CoreSessionCubit(
       sessionManager: sessionManager,
+      connectivity: const Stream.empty(),
     );
 
     setUp(() {

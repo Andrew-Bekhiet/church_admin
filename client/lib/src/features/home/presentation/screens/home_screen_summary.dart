@@ -28,8 +28,13 @@ class _HomeScreenSummaryState extends State<HomeScreenSummary> {
           previous.mode != current.mode ||
           previous.dailyData != current.dailyData ||
           previous.birthdays != current.birthdays ||
-          previous.hero != current.hero,
+          previous.hero != current.hero ||
+          previous.account != current.account,
       builder: (context, homeState) {
+        // Only a servant has anything in the Core: anyone else never
+        // reaches it from the home.
+        final isServant = CoreUserRole.of(homeState.account).isServant;
+
         return CustomScrollView(
           controller: _scrollController,
           slivers: [
@@ -60,7 +65,10 @@ class _HomeScreenSummaryState extends State<HomeScreenSummary> {
                       onModeSelected: context.read<HomeCubit>().openFirstTabOf,
                     ),
                   ),
-                  const HomeSectionHeader(title: 'اليوم'),
+                  if (isServant)
+                    const CoreSessionGate.quiet(
+                      child: HomeNotebookTodaySection(),
+                    ),
                   HomeBirthdaysSection(
                     birthdays: homeState.birthdays,
                     onTap: (birthdays) {
@@ -74,7 +82,9 @@ class _HomeScreenSummaryState extends State<HomeScreenSummary> {
                       );
                     },
                   ),
-                  HomeDailyTextCards(
+                  if (isServant)
+                    const CoreSessionGate.quiet(child: HomeMyClassSection()),
+                  HomeDailyTextRows(
                     dailyData: homeState.dailyData,
                     onTap: (type) {
                       AnalyticsService.I.track(DailyTextOpen(type));
