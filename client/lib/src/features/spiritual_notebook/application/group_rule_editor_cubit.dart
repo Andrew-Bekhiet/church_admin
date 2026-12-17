@@ -26,122 +26,36 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
            groupRulesApi ??
            globalProviderContainer.read(coreGroupRulesApiProvider),
        super(
-         GroupRuleEditorState.opening(
-           cohort: _cohort,
-           rule: rule,
-           today: CairoDay.today(),
-           programItems: offered,
+         GroupRuleEditorState(
+           draft: switch (rule) {
+             null => NewGroupRuleDraft.forCohort(
+               _cohort,
+               today: CairoDay.today(),
+               programItems: offered,
+             ),
+             final rule => EditedGroupRuleDraft.of(
+               rule,
+               today: CairoDay.today(),
+               programItems: offered,
+             ),
+           },
          ),
        );
 
-  /// «زوّد بنود» or «قانون كامل». A new rule starts again from what that kind
-  /// starts with, keeping the free items and readings. An edit keeps its
-  /// free items and readings: turned into «قانون كامل», it gains the program
-  /// items each day lacks, as a new rule has them; turned into «زوّد بنود»,
-  /// it drops the program items at no more than the program's target, which
-  /// add nothing, and keeps those it raised.
   void chooseMode(GroupRuleMode mode) {
-    if (state.isSaving || mode == state.mode) return;
-    final programKeys = {for (final item in state.programItems) item.key};
-    switch ((mode, state.isNew)) {
-      case (GroupRuleMode.add, false):
-        final weekdays = [
-          for (final day in state.weekdays)
-            RuleWeekday(
-              weekday: day.weekday,
-              items: [...day.items.whereNot(_addsNothing)],
-            ),
-        ];
-        emit(
-          state.copyWith(
-            mode: mode,
-            items: [
-              for (final item in state.items)
-                if (!programKeys.contains(item.key) ||
-                    weekdays.any(
-                      (day) => day.items.any((held) => held.key == item.key),
-                    ))
-                  item,
-            ],
-            weekdays: weekdays,
-          ),
-        );
-
-      case (GroupRuleMode.add, true):
-        emit(
-          state.copyWith(
-            mode: mode,
-            items: [
-              ...state.items.whereNot((item) => programKeys.contains(item.key)),
-            ],
-            weekdays: [
-              for (final day in state.weekdays)
-                RuleWeekday(
-                  weekday: day.weekday,
-                  items: [
-                    ...day.items.whereNot(
-                      (item) => programKeys.contains(item.key),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        );
-
-      case (GroupRuleMode.replace, true):
-        emit(
-          state.copyWith(
-            mode: mode,
-            items: [
-              ...state.programItems,
-              ...state.items.whereNot((item) => programKeys.contains(item.key)),
-            ],
-            weekdays: [
-              for (final day in state.weekdays)
-                RuleWeekday(
-                  weekday: day.weekday,
-                  items: [
-                    ...state.programItems,
-                    ...day.items.whereNot(
-                      (item) => programKeys.contains(item.key),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        );
-
-      case (GroupRuleMode.replace, false):
-        emit(
-          state.copyWith(
-            mode: mode,
-            items: [...state.items, ..._lacking(state.items)],
-            weekdays: [
-              for (final day in state.weekdays)
-                RuleWeekday(
-                  weekday: day.weekday,
-                  items: [...day.items, ..._lacking(day.items)],
-                ),
-            ],
-          ),
-        );
-    }
+    if (state.isSaving || mode == state.draft.mode) return;
+    emit(state.copyWith(draft: state.draft.withMode(mode)));
   }
 
-  /// Whether [item] is a program item at no more than the program's target:
-  /// in «زوّد بنود» it adds nothing a member does not have already.
-  bool _addsNothing(RuleItem item) => state.programItems.any(
-    (offered) => offered.key == item.key && item.target <= offered.target,
-  );
-
-  /// The program items [items] lack.
-  List<RuleItem> _lacking(List<RuleItem> items) => state.programItems
-      .whereNot((offered) => items.any((item) => item.key == offered.key))
-      .toList();
-
-  /// «لمين»: adds or takes off [audience]; one always stays.
+  /// Adds or takes off [audience]; one always stays.
   void toggleAudience(GroupAudience audience) {
-    final current = state.audiences;
+    final draft = state.draft;
+    if (state.isSaving ||
+        draft is! NewGroupRuleDraft ||
+        !draft.canChooseAudience) {
+      return;
+    }
+    final current = draft.audiences;
     final audiences = GroupAudience.values
         .where(
           (shown) => shown == audience
@@ -149,23 +63,23 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
               : current.contains(shown),
         )
         .toList();
-    if (!state.canChooseAudience || state.isSaving || audiences.isEmpty) {
-      return;
-    }
-    emit(state.copyWith(audiences: audiences));
+    if (audiences.isEmpty) return;
+    emit(state.copyWith(draft: draft.copyWith(audiences: audiences)));
   }
 
-  /// «يبدأ من»: today or a later day; an edit, not before the rule's first
-  /// day.
+  /// The first day: today or later; an edit, not before the rule's first day.
   void chooseStart(CairoDay day) {
-    if (state.isSaving || day.daysSince(state.earliestStart) < 0) return;
-    emit(state.copyWith(startsOn: day));
+    final draft = state.draft;
+    if (state.isSaving || day.daysSince(draft.earliestStart) < 0) return;
+    emit(state.copyWith(draft: draft.copyWith(startsOn: day)));
   }
 
-  /// «لحد»: a last day, or open when [day] is null.
+  /// The last day, or open when [day] is null.
   void chooseEnd(CairoDay? day) {
     if (state.isSaving) return;
-    emit(state.withEndsOn(day));
+    emit(
+      state.copyWith(draft: state.draft.copyWith(endsOn: () => day)),
+    );
   }
 
   /// Puts [item] on [weekday], or takes it off that day only.
@@ -198,20 +112,23 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   /// item or a reading takes its key now, one no listed item has, and keeps
   /// it; a program item already listed stays once.
   void addItem(NewRuleItem newItem) {
+    final draft = state.draft;
     final item = newItem.toRuleItemAmong(
-      state.items,
+      draft.items,
       newKeyHex: uuid.ruleItemKeyHex,
     );
-    if (state.isSaving || state.items.any((held) => held.key == item.key)) {
+    if (state.isSaving || draft.items.any((held) => held.key == item.key)) {
       return;
     }
     emit(
       state.copyWith(
-        items: [...state.items, item],
-        weekdays: [
-          for (final day in state.weekdays)
-            RuleWeekday(weekday: day.weekday, items: [...day.items, item]),
-        ],
+        draft: draft.copyWith(
+          items: [...draft.items, item],
+          weekdays: [
+            for (final day in draft.weekdays)
+              RuleWeekday(weekday: day.weekday, items: [...day.items, item]),
+          ],
+        ),
       ),
     );
   }
@@ -231,9 +148,8 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   /// Sends the rule, or its new version. Saving the same draft again after
   /// a lost answer sends the same `op_id`; a changed draft gets a new one.
   Future<void> save() async {
-    final draft = state;
-    if (draft.isSaving || draft.problem != null) return;
-    final rule = draft.rule;
+    final draft = state.draft;
+    if (state.isSaving || draft.problem != null) return;
     final weekdays = [
       for (final day in draft.weekdays)
         RuleWeekday(
@@ -244,7 +160,7 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
           ],
         ),
     ];
-    emit(draft.copyWith(isSaving: true));
+    emit(state.copyWith(isSaving: true));
     await runCoreWrite<GroupRule>(
       action: (
         #save,
@@ -256,8 +172,8 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
           'weekdays': [for (final day in weekdays) day.toWriteJson()],
         }),
       ),
-      write: (opId) => switch (rule) {
-        null => _groupRulesApi.createCohortRule(
+      write: (opId) => switch (draft) {
+        NewGroupRuleDraft() => _groupRulesApi.createCohortRule(
           cohortId: _cohort.id,
           opId: opId,
           audiences: draft.audiences,
@@ -266,7 +182,7 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
           endsOn: draft.endsOn?.wire,
           weekdays: weekdays,
         ),
-        final rule => _groupRulesApi.editCohortRule(
+        EditedGroupRuleDraft(:final rule) => _groupRulesApi.editCohortRule(
           cohortId: _cohort.id,
           ruleId: rule.id,
           opId: opId,
@@ -292,13 +208,15 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     if (state.isSaving) return;
     emit(
       state.copyWith(
-        weekdays: [
-          for (final day in state.weekdays)
-            if (day.weekday == weekday)
-              RuleWeekday(weekday: weekday, items: change(day.items))
-            else
-              day,
-        ],
+        draft: state.draft.copyWith(
+          weekdays: [
+            for (final day in state.draft.weekdays)
+              if (day.weekday == weekday)
+                RuleWeekday(weekday: weekday, items: change(day.items))
+              else
+                day,
+          ],
+        ),
       ),
     );
   }

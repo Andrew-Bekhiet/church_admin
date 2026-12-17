@@ -90,8 +90,8 @@ void main() {
     ),
   );
 
-  List<List<String>> keysByDay(GroupRuleEditorState state) => [
-    for (final day in state.weekdays) [for (final item in day.items) item.key],
+  List<List<String>> keysByDay(GroupRuleDraft draft) => [
+    for (final day in draft.weekdays) [for (final item in day.items) item.key],
   ];
 
   setUp(() => groupRulesApi = MockCoreGroupRulesApi());
@@ -104,14 +104,14 @@ void main() {
       verify: (cubit) {
         expect(
           (
-            cubit.state.mode,
-            cubit.state.startsOn,
-            cubit.state.endsOn,
-            cubit.state.items.length,
+            cubit.state.draft.mode,
+            cubit.state.draft.startsOn,
+            cubit.state.draft.endsOn,
+            cubit.state.draft.items.length,
           ),
           (GroupRuleMode.add, today, null, 0),
         );
-        expect(cubit.state.audiences, [GroupAudience.members]);
+        expect(cubit.state.draft.audiences, [GroupAudience.members]);
       },
     );
 
@@ -120,7 +120,7 @@ void main() {
       'every day at its target',
       build: buildCubit,
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
-      verify: (cubit) => expect(cubit.state.weekdays, [
+      verify: (cubit) => expect(cubit.state.draft.weekdays, [
         for (final day in weekdays)
           RuleWeekday(
             weekday: day,
@@ -137,9 +137,10 @@ void main() {
         ..chooseMode(GroupRuleMode.replace)
         ..addItem(praying)
         ..chooseMode(GroupRuleMode.add),
-      verify: (cubit) => expect(cubit.state.items.map((item) => item.title), [
-        praying.title,
-      ]),
+      verify: (cubit) =>
+          expect(cubit.state.draft.items.map((item) => item.title), [
+            praying.title,
+          ]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -147,7 +148,7 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit.addItem(praying),
       verify: (cubit) =>
-          expect(cubit.state.items.single.key, matches(customKey)),
+          expect(cubit.state.draft.items.single.key, matches(customKey)),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -155,12 +156,16 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit.addItem(praying);
-        cubit.setTarget(3, cubit.state.items.single, 5);
+        cubit.setTarget(3, cubit.state.draft.items.single, 5);
       },
       verify: (cubit) => expect(
-        cubit.state.weekdays[3].items.single,
+        cubit.state.draft.weekdays[3].items.single,
         isA<RuleItem>()
-            .having((item) => item.key, 'key', cubit.state.items.single.key)
+            .having(
+              (item) => item.key,
+              'key',
+              cubit.state.draft.items.single.key,
+            )
             .having((item) => item.target, 'target', 5),
       ),
     );
@@ -169,7 +174,7 @@ void main() {
       'a reading gets an r_ key and is read on every day of the week',
       build: buildCubit,
       act: (cubit) => cubit.addItem(readingActs),
-      verify: (cubit) => expect(keysByDay(cubit.state), [
+      verify: (cubit) => expect(keysByDay(cubit.state.draft), [
         for (final _ in weekdays) [matches(readingKey)],
       ]),
     );
@@ -179,10 +184,10 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit.addItem(readingActs);
-        cubit.setTarget(0, cubit.state.items.single, 14);
+        cubit.setTarget(0, cubit.state.draft.items.single, 14);
       },
       verify: (cubit) => expect(
-        cubit.state.weekdays[0].items.single.target,
+        cubit.state.draft.weekdays[0].items.single.target,
         ReadingSpec.maxChaptersPerDay,
       ),
     );
@@ -191,7 +196,7 @@ void main() {
       '«بند من القانون» offers only the program items not in the list yet',
       build: buildCubit,
       act: (cubit) => cubit.addItem(const NewProgramItem(bible)),
-      verify: (cubit) => expect(cubit.state.programItemsToAdd, [prime]),
+      verify: (cubit) => expect(cubit.state.draft.programItemsToAdd, [prime]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -200,7 +205,7 @@ void main() {
       act: (cubit) => cubit
         ..addItem(const NewProgramItem(bible))
         ..setItemEnabled(5, bible, enabled: false),
-      verify: (cubit) => expect(keysByDay(cubit.state), [
+      verify: (cubit) => expect(keysByDay(cubit.state.draft), [
         for (final day in weekdays) [if (day != 5) bible.key],
       ]),
     );
@@ -209,7 +214,7 @@ void main() {
       'a draft with no item has nothing to save',
       build: buildCubit,
       verify: (cubit) =>
-          expect(cubit.state.problem, GroupRuleDraftProblem.noItems),
+          expect(cubit.state.draft.problem, GroupRuleDraftProblem.noItems),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -219,15 +224,17 @@ void main() {
         ..addItem(praying)
         ..chooseStart(today.plusDays(5))
         ..chooseEnd(today.plusDays(2)),
-      verify: (cubit) =>
-          expect(cubit.state.problem, GroupRuleDraftProblem.endsBeforeStart),
+      verify: (cubit) => expect(
+        cubit.state.draft.problem,
+        GroupRuleDraftProblem.endsBeforeStart,
+      ),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'a first day in the past is not taken',
       build: buildCubit,
       act: (cubit) => cubit.chooseStart(today.plusDays(-1)),
-      verify: (cubit) => expect(cubit.state.startsOn, today),
+      verify: (cubit) => expect(cubit.state.draft.startsOn, today),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -247,7 +254,7 @@ void main() {
         ..addItem(praying)
         ..addItem(praying),
       verify: (cubit) => expect(
-        {for (final item in cubit.state.items) item.key},
+        {for (final item in cubit.state.draft.items) item.key},
         hasLength(2),
       ),
     );
@@ -258,7 +265,7 @@ void main() {
       'the priest on a service may send it to the servants too',
       build: () => buildCubit(cohort: service),
       act: (cubit) => cubit.toggleAudience(GroupAudience.servants),
-      verify: (cubit) => expect(cubit.state.audiences, [
+      verify: (cubit) => expect(cubit.state.draft.audiences, [
         GroupAudience.members,
         GroupAudience.servants,
       ]),
@@ -268,21 +275,23 @@ void main() {
       'the last audience of a service rule cannot be taken off',
       build: () => buildCubit(cohort: service),
       act: (cubit) => cubit.toggleAudience(GroupAudience.members),
-      verify: (cubit) => expect(cubit.state.audiences, [GroupAudience.members]),
+      verify: (cubit) =>
+          expect(cubit.state.draft.audiences, [GroupAudience.members]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'a class rule is for its members only',
       build: buildCubit,
       act: (cubit) => cubit.toggleAudience(GroupAudience.servants),
-      verify: (cubit) => expect(cubit.state.audiences, [GroupAudience.members]),
+      verify: (cubit) =>
+          expect(cubit.state.draft.audiences, [GroupAudience.members]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       "a servants cohort's rule is for the servants",
       build: () => buildCubit(cohort: servantsCohort),
       verify: (cubit) =>
-          expect(cubit.state.audiences, [GroupAudience.servants]),
+          expect(cubit.state.draft.audiences, [GroupAudience.servants]),
     );
   });
 

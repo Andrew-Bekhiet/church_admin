@@ -40,6 +40,7 @@ export 'domain/models/follower_role.dart';
 export 'domain/models/follower_view.dart';
 export 'domain/models/group_audience.dart';
 export 'domain/models/group_rule.dart';
+export 'domain/models/group_rule_draft.dart';
 export 'domain/models/group_rule_draft_problem.dart';
 export 'domain/models/group_rule_mode.dart';
 export 'domain/models/group_rule_status.dart';

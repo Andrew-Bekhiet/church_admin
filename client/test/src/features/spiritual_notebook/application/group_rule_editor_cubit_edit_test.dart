@@ -138,9 +138,9 @@ void main() {
       'opens with its latest version, from the day that version starts',
       build: () => buildCubit(rule: datedRule),
       verify: (cubit) {
-        expect(cubit.state.items, [metanoia]);
+        expect(cubit.state.draft.items, [metanoia]);
         expect(
-          (cubit.state.startsOn, cubit.state.endsOn),
+          (cubit.state.draft.startsOn, cubit.state.draft.endsOn),
           (
             const CairoDay(year: 2026, month: 12, day: 20),
             const CairoDay(year: 2026, month: 12, day: 31),
@@ -188,7 +188,7 @@ void main() {
           ),
         ),
       ),
-      verify: (cubit) => expect(cubit.state.mode, GroupRuleMode.replace),
+      verify: (cubit) => expect(cubit.state.draft.mode, GroupRuleMode.replace),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -210,7 +210,7 @@ void main() {
       'changing the kind keeps the items of the version',
       build: () => buildCubit(rule: datedRule),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
-      verify: (cubit) => expect(cubit.state.items, [metanoia]),
+      verify: (cubit) => expect(cubit.state.draft.items, [metanoia]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -327,7 +327,7 @@ void main() {
       ),
       act: (cubit) => cubit.chooseStart(today),
       verify: (cubit) => expect(
-        cubit.state.startsOn,
+        cubit.state.draft.startsOn,
         const CairoDay(year: 2026, month: 12, day: 20),
       ),
     );

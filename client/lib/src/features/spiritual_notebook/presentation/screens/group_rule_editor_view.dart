@@ -34,13 +34,14 @@ class GroupRuleEditorView extends StatelessWidget {
     final cubit = context.read<GroupRuleEditorCubit>();
     final textTheme = TextTheme.of(context);
     final mutedColor = ColorScheme.of(context).onSurfaceVariant;
-    final today = state.today;
+    final draft = state.draft;
+    final today = draft.today;
     final tomorrow = today.plusDays(1);
-    final startsOn = state.startsOn;
+    final startsOn = draft.startsOn;
     final startsOnOtherDay = startsOn != today && startsOn != tomorrow;
     // An edit starts no earlier than the rule does.
-    final earliestStart = state.earliestStart;
-    final endsOn = state.endsOn;
+    final earliestStart = draft.earliestStart;
+    final endsOn = draft.endsOn;
     final isSaving = state.isSaving;
 
     return SingleChildScrollView(
@@ -61,16 +62,16 @@ class GroupRuleEditorView extends StatelessWidget {
                   ),
                 ),
             ],
-            selected: {state.mode},
+            selected: {draft.mode},
             onSelectionChanged: isSaving
                 ? null
                 : (modes) => cubit.chooseMode(modes.first),
           ),
           Text(
-            state.mode.effectInWords,
+            draft.mode.effectInWords,
             style: textTheme.bodySmall?.copyWith(color: mutedColor),
           ),
-          if (state.canChooseAudience) ...[
+          if (draft case NewGroupRuleDraft(canChooseAudience: true)) ...[
             Text('لمين؟', style: textTheme.titleSmall),
             Wrap(
               spacing: 8,
@@ -79,7 +80,7 @@ class GroupRuleEditorView extends StatelessWidget {
                   FilterChip(
                     key: GroupRuleEditorViewKeys.audienceFor(audience),
                     label: Text(audience.label),
-                    selected: state.audiences.contains(audience),
+                    selected: draft.audiences.contains(audience),
                     onSelected: isSaving
                         ? null
                         : (_) => cubit.toggleAudience(audience),
@@ -136,9 +137,9 @@ class GroupRuleEditorView extends StatelessWidget {
           Text('البنود', style: textTheme.titleSmall),
           RuleWeekdaysEditor(
             selectedWeekday: selectedWeekday,
-            items: state.items,
+            items: draft.items,
             dayItems: {
-              for (final item in state.weekdays[selectedWeekday].items)
+              for (final item in draft.weekdays[selectedWeekday].items)
                 item.key: item,
             },
             isSaving: isSaving,

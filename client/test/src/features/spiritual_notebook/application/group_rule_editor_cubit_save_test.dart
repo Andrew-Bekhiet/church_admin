@@ -105,7 +105,7 @@ void main() {
         await cubit.save();
       },
       verify: (cubit) {
-        final reading = cubit.state.items.single;
+        final reading = cubit.state.draft.items.single;
         verify(
           () => groupRulesApi.createCohortRule(
             cohortId: classCohort.id,
@@ -189,7 +189,7 @@ void main() {
         cubit.state,
         isA<GroupRuleEditorSaveFailed>()
             .having((s) => s.error, 'error', offline)
-            .having((s) => s.items, 'items', hasLength(1)),
+            .having((s) => s.draft.items, 'items', hasLength(1)),
       ),
     );
 

@@ -44,7 +44,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     rule: widget.rule,
     offered: widget.offered,
   );
-  late int _selectedWeekday = _cubit.state.today.weekday;
+  late int _selectedWeekday = _cubit.state.draft.today.weekday;
 
   @override
   Widget build(BuildContext context) {
@@ -54,17 +54,20 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
         listener: (_, state) => _reportOutcome(state),
         builder: (_, state) => Scaffold(
           appBar: AppBar(
-            title: Text(state.isNew ? 'قانون جديد' : 'تعديل القانون'),
+            title: Text(switch (state.draft) {
+              NewGroupRuleDraft() => 'قانون جديد',
+              EditedGroupRuleDraft() => 'تعديل القانون',
+            }),
           ),
           body: GroupRuleEditorView(
             key: GroupRuleEditorScreenKeys.content,
             state: state,
             selectedWeekday: _selectedWeekday,
             onWeekdaySelected: (day) => setState(() => _selectedWeekday = day),
-            onPickStart: () => unawaited(_pickStart(state)),
-            onPickEnd: () => unawaited(_pickEnd(state)),
+            onPickStart: () => unawaited(_pickStart(state.draft)),
+            onPickEnd: () => unawaited(_pickEnd(state.draft)),
             onAddItem: () => unawaited(_addItem()),
-            onSave: () => unawaited(_save(state)),
+            onSave: () => unawaited(_save(state.draft)),
           ),
         ),
       ),
@@ -94,18 +97,18 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
         ),
       );
 
-  Future<void> _pickStart(GroupRuleEditorState state) async {
+  Future<void> _pickStart(GroupRuleDraft draft) async {
     final picked = await _pickDay(
-      first: state.earliestStart,
-      initial: state.startsOn,
+      first: draft.earliestStart,
+      initial: draft.startsOn,
     );
     if (picked != null) _cubit.chooseStart(picked);
   }
 
-  Future<void> _pickEnd(GroupRuleEditorState state) async {
+  Future<void> _pickEnd(GroupRuleDraft draft) async {
     final picked = await _pickDay(
-      first: state.startsOn,
-      initial: state.endsOn ?? state.startsOn,
+      first: draft.startsOn,
+      initial: draft.endsOn ?? draft.startsOn,
     );
     if (picked != null) _cubit.chooseEnd(picked);
   }
@@ -141,7 +144,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
       builder: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
         bloc: _cubit,
         builder: (_, state) => AddRuleItemSheet(
-          programItems: state.programItemsToAdd,
+          programItems: state.draft.programItemsToAdd,
           books: state.books,
           booksFailed: state.booksError != null,
           onLoadBooks: () => unawaited(_cubit.loadBooks()),
@@ -151,8 +154,8 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     if (item != null) _cubit.addItem(item);
   }
 
-  Future<void> _save(GroupRuleEditorState state) async {
-    if (state.problem case final problem?) {
+  Future<void> _save(GroupRuleDraft draft) async {
+    if (draft.problem case final problem?) {
       _showMessage(problem.message);
 
       return;
@@ -160,8 +163,12 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: _reachInWords(state),
-        explanation: state.becomesFullRule ? 'ده هيبقى قانونهم كله.' : null,
+        title: _reachInWords(draft),
+        explanation: switch (draft) {
+          EditedGroupRuleDraft(becomesFullRule: true) =>
+            'ده هيبقى قانونهم كله.',
+          _ => null,
+        },
         confirmLabel: 'حفظ',
         cancelLabel: 'رجوع',
       ),
@@ -173,10 +180,13 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
 
   /// «هيوصل لـ ٢٨ مخدوم» from the rule's `reaches`; for a new rule, or one
   /// that reaches nobody today, the cohort as a whole («هيوصل للفصل كله»).
-  String _reachInWords(GroupRuleEditorState state) {
-    final servants = state.audiences.contains(GroupAudience.servants);
-    final members = state.audiences.contains(GroupAudience.members);
-    final reaches = state.rule?.reaches ?? 0;
+  String _reachInWords(GroupRuleDraft draft) {
+    final servants = draft.audiences.contains(GroupAudience.servants);
+    final members = draft.audiences.contains(GroupAudience.members);
+    final reaches = switch (draft) {
+      NewGroupRuleDraft() => 0,
+      EditedGroupRuleDraft(:final rule) => rule.reaches,
+    };
     if (reaches > 0) {
       final (one, few) = switch ((members, servants)) {
         (true, true) => ('شخص', 'أشخاص'),

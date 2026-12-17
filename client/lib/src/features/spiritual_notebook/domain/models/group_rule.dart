@@ -55,6 +55,12 @@ class GroupRule with _$GroupRule {
   @JsonKey(readValue: CoreJson.objectOrNull)
   final GroupRuleVersion? next;
 
+  /// The version an edit opens on: the coming one, else the running one.
+  GroupRuleVersion get latestVersion => next ?? current;
+
+  /// The kind of [latestVersion]: its own, else the rule's.
+  GroupRuleMode get latestMode => latestVersion.mode ?? mode;
+
   /// Its first day and, when it has one, its last («من ٢٠٢٦/١٢/١ لحد …»).
   String get datesInWords => [
     'من ${startsOn.leftToRightDate}',

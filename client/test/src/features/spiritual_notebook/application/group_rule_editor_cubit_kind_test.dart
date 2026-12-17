@@ -88,8 +88,8 @@ void main() {
     ),
   );
 
-  List<List<String>> keysByDay(GroupRuleEditorState state) => [
-    for (final day in state.weekdays) [for (final item in day.items) item.key],
+  List<List<String>> keysByDay(GroupRuleDraft draft) => [
+    for (final day in draft.weekdays) [for (final item in day.items) item.key],
   ];
 
   group('GroupRuleEditorCubit, an edit that changes its kind', () {
@@ -101,9 +101,20 @@ void main() {
         ]),
       ),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
-      verify: (cubit) => expect(keysByDay(cubit.state), [
+      verify: (cubit) => expect(keysByDay(cubit.state.draft), [
         for (final _ in weekdays) [bible.key, prime.key],
       ]),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'turned into «قانون كامل», it lists the program items it gained',
+      build: () => buildCubit(
+        rule: ruleOf(GroupRuleMode.add, [
+          RuleWeekday(weekday: 0, items: [raisedBible]),
+        ]),
+      ),
+      act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
+      verify: (cubit) => expect(cubit.state.draft.items, [raisedBible, prime]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -111,14 +122,14 @@ void main() {
       'target',
       build: () => buildCubit(rule: fullRule),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.add),
-      verify: (cubit) => expect(keysByDay(cubit.state).first, isEmpty),
+      verify: (cubit) => expect(keysByDay(cubit.state.draft).first, isEmpty),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'turned into «زوّد بنود», it offers again the program items it dropped',
       build: () => buildCubit(rule: fullRule),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.add),
-      verify: (cubit) => expect(cubit.state.programItemsToAdd, [prime]),
+      verify: (cubit) => expect(cubit.state.draft.programItemsToAdd, [prime]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -127,7 +138,7 @@ void main() {
       build: () => buildCubit(rule: fullRule),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.add),
       verify: (cubit) => expect(
-        cubit.state.weekdays[1].items.where(
+        cubit.state.draft.weekdays[1].items.where(
           (item) => item.key == bible.key,
         ),
         [raisedBible],
@@ -139,8 +150,28 @@ void main() {
       build: () => buildCubit(rule: fullRule),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.add),
       verify: (cubit) => expect(
-        cubit.state.weekdays[1].items.where((item) => !item.core),
+        cubit.state.draft.weekdays[1].items.where((item) => !item.core),
         [freeItem, reading],
+      ),
+    );
+  });
+
+  group('GroupRuleEditorCubit, a new rule that changes its kind', () {
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'turned back into «زوّد بنود», it keeps only its free items on each day',
+      build: buildCubit,
+      act: (cubit) => cubit
+        ..chooseMode(GroupRuleMode.replace)
+        ..addItem(praying)
+        ..chooseMode(GroupRuleMode.add),
+      verify: (cubit) => expect(
+        [
+          for (final day in cubit.state.draft.weekdays)
+            [for (final item in day.items) item.title],
+        ],
+        [
+          for (final _ in weekdays) [praying.title],
+        ],
       ),
     );
   });
@@ -155,7 +186,7 @@ void main() {
         ..setItemEnabled(3, prime, enabled: false)
         ..addItem(praying),
       verify: (cubit) => expect(
-        cubit.state.problem,
+        cubit.state.draft.problem,
         GroupRuleDraftProblem.dayWithoutCoreItem,
       ),
     );
@@ -164,7 +195,7 @@ void main() {
       '«زوّد بنود» with free items only can be saved',
       build: buildCubit,
       act: (cubit) => cubit.addItem(praying),
-      verify: (cubit) => expect(cubit.state.problem, isNull),
+      verify: (cubit) => expect(cubit.state.draft.problem, isNull),
     );
   });
 }
