@@ -27,6 +27,8 @@ void main() {
       expect(repo.enableDataChecks, isTrue);
       expect(repo.enableSentry, isTrue);
       expect(repo.enableAnalytics, isFalse);
+      expect(repo.enableSpiritualNotebookSupervision, isFalse);
+      expect(repo.isSpiritualNotebookBeta, isTrue);
       expect(repo.latestVersion, Version.parse(packageInfo.version));
       expect(
         repo.downloadUrl,
@@ -41,6 +43,8 @@ void main() {
             FeatureFlagsRepository.enableAccountClaimingByEmailKey: false,
             FeatureFlagsRepository.downloadPageURLKey: 'https://download.url',
             FeatureFlagsRepository.enableAnalyticsKey: true,
+            FeatureFlagsRepository.spiritualNotebookSupervisionKey: true,
+            FeatureFlagsRepository.spiritualNotebookBetaKey: false,
           },
         ),
         packageInfo: packageInfo,
@@ -51,6 +55,8 @@ void main() {
       expect(repo.enableAccountClaimingByEmail, isFalse);
       expect(repo.downloadUrl, Uri.parse('https://download.url'));
       expect(repo.enableAnalytics, isTrue);
+      expect(repo.enableSpiritualNotebookSupervision, isTrue);
+      expect(repo.isSpiritualNotebookBeta, isFalse);
       expect(repo.enableDataChecks, isTrue);
     });
   });
