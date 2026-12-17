@@ -69,15 +69,17 @@ class CairoDay extends Equatable {
     return CairoDay(year: shifted.year, month: shifted.month, day: shifted.day);
   }
 
+  /// How many days [earlier] is before this one (negative when after).
+  int daysSince(CairoDay earlier) => _utc.difference(earlier._utc).inDays;
+
   /// What the notebook calls this day seen from [today]: «النهارده»,
   /// «امبارح», the weekday («يوم الخميس») within the past week, else the
   /// date.
-  String nameFrom(CairoDay today) =>
-      switch (today._utc.difference(_utc).inDays) {
-        0 => 'النهارده',
-        1 => 'امبارح',
-        final daysAgo when daysAgo > 1 && daysAgo < _daysPerWeek =>
-          'يوم ${NotebookItemCatalog.weekdayLabel(weekday)}',
-        _ => 'يوم ${wire.leftToRightDate}',
-      };
+  String nameFrom(CairoDay today) => switch (today.daysSince(this)) {
+    0 => 'النهارده',
+    1 => 'امبارح',
+    final daysAgo when daysAgo > 1 && daysAgo < _daysPerWeek =>
+      'يوم ${NotebookItemCatalog.weekdayLabel(weekday)}',
+    _ => 'يوم ${wire.leftToRightDate}',
+  };
 }

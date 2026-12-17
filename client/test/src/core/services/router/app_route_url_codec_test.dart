@@ -1,6 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../fakes/fake_feature_flags_repo.dart';
+
 void main() {
   const codec = AppRouteUrlCodec();
   final person = Person(id: 'person-id', name: 'مينا');
@@ -134,6 +136,38 @@ void main() {
         expect(reopen(ownPage), [home, const ServantNotebookRoute()]);
       });
     }
+
+    test("a notebook member's page returns home", () {
+      final member = ResolvedPersonInfo.fromPerson(person);
+
+      expect(reopen(ServantMemberLookupRoute(person: member)), [home]);
+    });
+
+    group('«فصلي»', () {
+      void installFollowUp({required bool isOn}) =>
+          initGlobalProviderContainer([
+            featureFlagsRepoProvider.overrideWithValue(
+              FakeFeatureFlagsRepo(enableSpiritualNotebookSupervision: isOn),
+            ),
+          ]);
+
+      tearDown(resetGlobalProviderContainer);
+
+      test('restores it above home while follow-up is on', () {
+        installFollowUp(isOn: true);
+
+        expect(reopen(const ServantClassRoute()), [
+          home,
+          const ServantClassRoute(),
+        ]);
+      });
+
+      test('returns home while follow-up is off', () {
+        installFollowUp(isOn: false);
+
+        expect(reopen(const ServantClassRoute()), [home]);
+      });
+    });
 
     test('local authentication keeps the screen it unlocks', () {
       const unlocking = BiometricsAuthRoute(next: ManageUsersRoute());

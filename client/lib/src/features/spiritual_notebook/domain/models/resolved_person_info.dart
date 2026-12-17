@@ -20,8 +20,24 @@ class ResolvedPersonInfo extends Equatable {
   final Gender? gender;
   final String? studyYearName;
 
+  /// The Core `ref`s of the classes, services and groups he is in.
+  final Set<String> cohortRefs;
+
   /// Joined from a class link and has no record in Church Admin.
   bool get isCoreOnly => personRef.startsWith(corePersonPrefix);
+
+  String get firstName {
+    final trimmed = displayName.trim();
+    if (trimmed.isEmpty) return '';
+
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
+
+  String get initial {
+    final trimmed = displayName.trim();
+
+    return trimmed.isEmpty ? '؟' : trimmed.substring(0, 1);
+  }
 
   @override
   List<Object?> get props => [
@@ -32,12 +48,14 @@ class ResolvedPersonInfo extends Equatable {
     birthDate,
     gender,
     studyYearName,
+    cohortRefs,
   ];
 
   const ResolvedPersonInfo({
     required this.personRef,
     required this.displayName,
     this.familyPhones = const [],
+    this.cohortRefs = const {},
     this.phone,
     this.birthDate,
     this.gender,
@@ -68,7 +86,41 @@ class ResolvedPersonInfo extends Equatable {
     },
     gender: person.gender,
     studyYearName: person.studyYear?.name,
+    cohortRefs: {
+      for (final cls in person.classes ?? const <Class>[]) ...[
+        '${CoreCohort.classRefPrefix}${cls.id}',
+        if (cls.serviceId case final serviceId?)
+          '${CoreCohort.serviceRefPrefix}$serviceId',
+      ],
+      for (final service in person.services ?? const <Service>[])
+        '${CoreCohort.serviceRefPrefix}${service.id}',
+      for (final group in person.groups ?? const <Group>[])
+        '${CoreCohort.groupRefPrefix}${group.id}',
+    },
   );
+
+  /// The cohort among [cohorts] that holds him, the most specific first (a
+  /// class before its service); null when he is in none of them.
+  CoreCohort? cohortIn(List<CoreCohort> cohorts) => cohorts
+      .where((c) => !c.isServantsCohort && cohortRefs.contains(c.ref))
+      .sortedBy<num>(
+        (c) => switch (c.kind) {
+          CoreCohortKind.classCohort => 0,
+          CoreCohortKind.group => 1,
+          CoreCohortKind.service || CoreCohortKind.servants => 2,
+        },
+      )
+      .firstOrNull;
+
+  /// Whether [role] gives `view` on one of his cohorts, worked out without the
+  /// Core's cohort list.
+  bool mayBeFollowedBy(CoreUserRole role) =>
+      role.churchWide.contains(CoreServantPermission.view) ||
+      cohortRefs.any(
+        (ref) =>
+            role.byCohortRef[ref]?.contains(CoreServantPermission.view) ??
+            false,
+      );
 
   /// What Church Admin holds for [field], as the servant reads it.
   String? churchAdminValueOf(EditRequestField field) => switch (field) {

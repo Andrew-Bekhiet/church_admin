@@ -1,9 +1,12 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
 
-/// One message a servant writes to a person: the reason he rejects an edit
-/// request.
+/// One message a servant writes to a person: an encouragement or the reason
+/// he rejects an edit request.
 class ServantMessageFormController extends AdvancedFormController {
+  /// An encouragement's text.
+  static const int encouragementMaxLength = 200;
+
   /// A rejection's reason.
   static const int rejectionReasonMaxLength = 300;
 

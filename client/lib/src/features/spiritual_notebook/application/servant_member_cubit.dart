@@ -1,0 +1,125 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
+
+/// One cohort member's notebook as his servant sees it: progress only, read
+/// when the servant opens his page. Nothing reaches the Core while follow-up is
+/// off (`spiritual_notebook_supervision`).
+class ServantMemberCubit extends Cubit<ServantMemberState>
+    with CoreWriteRunner<ServantMemberState> {
+  static const _lastSevenDaysSpan = 6;
+
+  final CoreSupervisionApi _supervisionApi;
+  final FeatureFlagsRepository _featureFlags;
+  @override
+  final Uuid uuid;
+  int _loadSeq = 0;
+
+  ServantMemberCubit({
+    this.uuid = const Uuid(),
+    CoreSupervisionApi? supervisionApi,
+    FeatureFlagsRepository? featureFlags,
+  }) : _supervisionApi =
+           supervisionApi ??
+           globalProviderContainer.read(coreSupervisionApiProvider),
+       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
+       super(const ServantMemberLoading());
+
+  Future<void> loadPerson(String personRef) async {
+    final loadId = ++_loadSeq;
+    if (!_featureFlags.enableSpiritualNotebookSupervision) {
+      emit(const ServantMemberComingSoon());
+
+      return;
+    }
+    emit(const ServantMemberLoading());
+    final ServantMemberState next;
+    try {
+      next = await _fetch(personRef);
+    } on CorePersonNotSyncedException {
+      if (!isClosed && loadId == _loadSeq) emit(const ServantMemberNotSynced());
+
+      return;
+    } on CoreFeatureDisabledException {
+      if (!isClosed && loadId == _loadSeq) {
+        emit(const ServantMemberFeatureDisabled());
+      }
+
+      return;
+    } on CoreApiException catch (error) {
+      if (!isClosed && loadId == _loadSeq) emit(ServantMemberLoadFailed(error));
+
+      return;
+    }
+    if (!isClosed && loadId == _loadSeq) emit(next);
+  }
+
+  /// One day of his notebook; null when it cannot be read or follow-up is
+  /// off.
+  Future<DayView?> tryFetchPersonDay(String personRef, String day) async {
+    if (!_featureFlags.enableSpiritualNotebookSupervision) return null;
+    try {
+      return await _supervisionApi.getPersonDay(personRef, day);
+    } on CoreApiException {
+      return null;
+    }
+  }
+
+  /// Sends him an encouragement through [cohortId], with [text] or the stage's
+  /// template when [text] is empty.
+  Future<void> sendEncouragement({
+    required String cohortId,
+    required String personRef,
+    String? text,
+  }) async {
+    final current = state;
+    if (current is! ServantMemberLoaded ||
+        current is ServantMemberEncouraging) {
+      return;
+    }
+    if (!_featureFlags.enableSpiritualNotebookSupervision) {
+      emit(const ServantMemberComingSoon());
+
+      return;
+    }
+    final loaded = ServantMemberLoaded.from(current);
+    emit(ServantMemberEncouraging.from(loaded));
+    await runCoreWrite(
+      action: (#sendEncouragement, cohortId, personRef, text),
+      write: (opId) => _supervisionApi.encourage(
+        cohortId: cohortId,
+        opId: opId,
+        personRefs: [personRef],
+        text: text,
+      ),
+      onSuccess: (result) => result.sent.contains(personRef)
+          ? ServantMemberEncouraged.from(loaded)
+          : ServantMemberEncouragementSkipped.from(
+              loaded,
+              result.skippedReasons[personRef] ?? '',
+            ),
+      onFailure: (error) => ServantMemberEncourageFailed.from(loaded, error),
+    );
+  }
+
+  Future<ServantMemberState> _fetch(String personRef) async {
+    final summary = await _supervisionApi.getPersonSummary(personRef);
+    if (!summary.linked) return const ServantMemberUnlinked();
+
+    final today = CairoDay.today();
+    final (lastSevenDays, medals) = await (
+      _supervisionApi.getPersonDayRange(
+        personRef,
+        from: today.plusDays(-_lastSevenDaysSpan).wire,
+        to: today.wire,
+      ),
+      _supervisionApi.getPersonMedals(personRef),
+    ).waitRethrowingFirstError();
+
+    return ServantMemberLoaded(
+      summary: summary,
+      lastSevenDays: lastSevenDays,
+      medals: medals,
+    );
+  }
+}
