@@ -15,13 +15,12 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   final Uuid uuid;
 
   /// [offered] are the program items a rule on the cohort may hold, as the
-  /// Core lists them with its rules. An older Core does not send them; then
-  /// they are those of the servant's own program.
+  /// Core lists them with its rules.
   GroupRuleEditorCubit({
     required this._cohort,
+    required List<RuleItem> offered,
     this.uuid = const Uuid(),
     GroupRule? rule,
-    List<RuleItem>? offered,
     CoreGroupRulesApi? groupRulesApi,
   }) : _groupRulesApi =
            groupRulesApi ??
@@ -31,18 +30,7 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
            cohort: _cohort,
            rule: rule,
            today: CairoDay.today(),
-           programItems:
-               offered ??
-               [
-                 for (final def
-                     in SpiritualNotebookBootstrapCubit
-                             .I
-                             .state
-                             .program
-                             ?.items ??
-                         const <ProgramItemDef>[])
-                   def.ruleItem,
-               ],
+           programItems: offered,
          ),
        );
 

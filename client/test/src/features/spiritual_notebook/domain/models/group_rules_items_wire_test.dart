@@ -163,13 +163,12 @@ void main() {
       expect((item.target, item.ownTarget, item.raisedBy), (9, 2, classSource));
     });
 
-    test("a cohort's rules from an older Core leave the items a rule on it "
-        'may hold unknown', () {
+    test("a cohort's rules with no offered items read as offering none", () {
       final read = CohortRules.fromJson(
         jsonDecode('{ "items": [] }') as Map<String, dynamic>,
       );
 
-      expect(read.offered, isNull);
+      expect(read.offered, isEmpty);
     });
 
     test("an item from today's Core has no title, reading or source", () {

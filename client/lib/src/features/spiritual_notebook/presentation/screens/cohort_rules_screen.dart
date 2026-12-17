@@ -18,10 +18,10 @@ class CohortRulesScreen extends StatefulWidget {
   final CoreCohort cohort;
 
   /// Opens the editor on a new rule; completes when it closes.
-  final Future<void> Function(List<RuleItem>? offered)? onCreate;
+  final Future<void> Function(List<RuleItem> offered)? onCreate;
 
   /// Opens the editor on a rule; completes when it closes.
-  final Future<void> Function(GroupRule rule, List<RuleItem>? offered)? onEdit;
+  final Future<void> Function(GroupRule rule, List<RuleItem> offered)? onEdit;
 
   const CohortRulesScreen({
     required this.cohort,

@@ -100,14 +100,14 @@ void main() {
     });
 
     test("a cohort's rules and offered items of the wrong shape read as no "
-        'rules and unknown items', () {
+        'rules and no offered items', () {
       expect(
         CohortRules.fromJson(const {'items': 'rule-1', 'offered': 'bible'}),
-        const CohortRules(rules: []),
+        const CohortRules(rules: [], offered: []),
       );
       expect(
         CohortRules.fromJson(const {}),
-        const CohortRules(rules: []),
+        const CohortRules(rules: [], offered: []),
       );
     });
 

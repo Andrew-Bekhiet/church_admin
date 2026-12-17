@@ -19,13 +19,13 @@ void main() {
     deleted: false,
     canSetRule: true,
   );
-  const bibleDef = ProgramItemDef(
+  const bible = RuleItem(
     key: 'bible',
     type: CoreItemType.count,
     target: 2,
     core: true,
   );
-  const primeDef = ProgramItemDef(
+  const prime = RuleItem(
     key: 'prayer_prime',
     type: CoreItemType.check,
     target: 1,
@@ -48,7 +48,7 @@ void main() {
     toChapter: 28,
     chaptersPerDay: 1,
   ).toRuleItem(newKeyHex: () => '0000abcd');
-  final raisedBible = bibleDef.ruleItem.copyWith(target: 3);
+  final raisedBible = bible.copyWith(target: 3);
 
   GroupRule ruleOf(GroupRuleMode mode, List<RuleWeekday> weekdays) => GroupRule(
     id: 'rule-1',
@@ -68,13 +68,13 @@ void main() {
   // A full rule: Sunday at the program's targets; Monday with the Bible
   // raised, a free item and a reading.
   final fullRule = ruleOf(GroupRuleMode.replace, [
-    RuleWeekday(
+    const RuleWeekday(
       weekday: 0,
-      items: [bibleDef.ruleItem, primeDef.ruleItem],
+      items: [bible, prime],
     ),
     RuleWeekday(
       weekday: 1,
-      items: [raisedBible, primeDef.ruleItem, freeItem, reading],
+      items: [raisedBible, prime, freeItem, reading],
     ),
   ]);
 
@@ -83,7 +83,7 @@ void main() {
     () => GroupRuleEditorCubit(
       cohort: classCohort,
       rule: rule,
-      offered: [bibleDef.ruleItem, primeDef.ruleItem],
+      offered: [bible, prime],
       groupRulesApi: MockCoreGroupRulesApi(),
     ),
   );
@@ -102,7 +102,7 @@ void main() {
       ),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
       verify: (cubit) => expect(keysByDay(cubit.state), [
-        for (final _ in weekdays) [bibleDef.key, primeDef.key],
+        for (final _ in weekdays) [bible.key, prime.key],
       ]),
     );
 
@@ -118,8 +118,7 @@ void main() {
       'turned into «زوّد بنود», it offers again the program items it dropped',
       build: () => buildCubit(rule: fullRule),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.add),
-      verify: (cubit) =>
-          expect(cubit.state.programItemsToAdd, [primeDef.ruleItem]),
+      verify: (cubit) => expect(cubit.state.programItemsToAdd, [prime]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -129,7 +128,7 @@ void main() {
       act: (cubit) => cubit.chooseMode(GroupRuleMode.add),
       verify: (cubit) => expect(
         cubit.state.weekdays[1].items.where(
-          (item) => item.key == bibleDef.key,
+          (item) => item.key == bible.key,
         ),
         [raisedBible],
       ),
@@ -152,8 +151,8 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..chooseMode(GroupRuleMode.replace)
-        ..setItemEnabled(3, bibleDef.ruleItem, enabled: false)
-        ..setItemEnabled(3, primeDef.ruleItem, enabled: false)
+        ..setItemEnabled(3, bible, enabled: false)
+        ..setItemEnabled(3, prime, enabled: false)
         ..addItem(praying),
       verify: (cubit) => expect(
         cubit.state.problem,

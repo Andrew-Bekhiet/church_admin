@@ -16,13 +16,12 @@ class CohortRules with _$CohortRules {
   )
   final List<GroupRule> rules;
 
-  /// The program items a rule on the cohort may hold: what «قانون كامل»
-  /// starts from and «بند من القانون» offers. None from an older Core that
-  /// does not send them.
-  @JsonKey(readValue: CoreJson.objects)
-  final List<RuleItem>? offered;
+  /// The program items a rule on the cohort may hold: what a full rule
+  /// starts from.
+  @JsonKey(readValue: CoreJson.objects, defaultValue: <RuleItem>[])
+  final List<RuleItem> offered;
 
-  const CohortRules({required this.rules, this.offered});
+  const CohortRules({required this.rules, required this.offered});
 
   factory CohortRules.fromJson(Json json) => _$CohortRulesFromJson(json);
 }

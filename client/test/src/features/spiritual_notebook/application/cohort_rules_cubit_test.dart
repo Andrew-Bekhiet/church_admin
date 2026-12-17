@@ -70,6 +70,7 @@ void main() {
   );
   const loaded = CohortRulesLoaded(
     rules: [activeRule, upcomingRule],
+    offered: [],
     today: today,
     canSetRule: true,
   );
@@ -100,13 +101,16 @@ void main() {
     when(
       () => groupRulesApi.getCohortRules(classCohort.id),
     ).thenAnswer(
-      (_) async => const CohortRules(rules: [activeRule, upcomingRule]),
+      (_) async =>
+          const CohortRules(rules: [activeRule, upcomingRule], offered: []),
     );
     when(
       () => groupRulesApi.getCohortRules(classCohort.id, includeEnded: true),
     ).thenAnswer(
-      (_) async =>
-          const CohortRules(rules: [activeRule, upcomingRule, endedRule]),
+      (_) async => const CohortRules(
+        rules: [activeRule, upcomingRule, endedRule],
+        offered: [],
+      ),
     );
   });
 
@@ -141,7 +145,7 @@ void main() {
       build: () {
         when(
           () => groupRulesApi.getCohortRules(servantsCohort.id),
-        ).thenAnswer((_) async => const CohortRules(rules: []));
+        ).thenAnswer((_) async => const CohortRules(rules: [], offered: []));
 
         return buildCubit(cohort: servantsCohort);
       },

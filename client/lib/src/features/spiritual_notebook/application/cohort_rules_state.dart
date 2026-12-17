@@ -36,8 +36,8 @@ class CohortRulesLoaded extends CohortRulesState {
   final List<GroupRule> rules;
 
   /// The program items a rule on the cohort may hold, which the editor
-  /// offers; none from an older Core that does not send them.
-  final List<RuleItem>? offered;
+  /// offers.
+  final List<RuleItem> offered;
 
   /// The Cairo day the rules were read on, which sorts them.
   final CairoDay today;
@@ -65,12 +65,12 @@ class CohortRulesLoaded extends CohortRulesState {
 
   const CohortRulesLoaded({
     required this.rules,
+    required this.offered,
     required this.today,
     required this.canSetRule,
     this.hasEnded = false,
     this.isLoadingEnded = false,
     this.isEnding = false,
-    this.offered,
   });
 
   CohortRulesLoaded.from(CohortRulesLoaded loaded)

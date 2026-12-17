@@ -15,7 +15,9 @@ CohortRules _$CohortRulesFromJson(Map json) => CohortRules(
           ?.map((e) => GroupRule.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList() ??
       [],
-  offered: (CoreJson.objects(json, 'offered') as List<dynamic>?)
-      ?.map((e) => RuleItem.fromJson(Map<String, dynamic>.from(e as Map)))
-      .toList(),
+  offered:
+      (CoreJson.objects(json, 'offered') as List<dynamic>?)
+          ?.map((e) => RuleItem.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList() ??
+      [],
 );

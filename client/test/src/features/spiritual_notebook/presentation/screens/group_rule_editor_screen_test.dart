@@ -1,16 +1,11 @@
-import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
-
-class MockBootstrapCubit extends MockCubit<SpiritualNotebookBootstrapState>
-    implements SpiritualNotebookBootstrapCubit {}
 
 /// «قانون جديد» / «تعديل القانون» against a fake Core: the kind, «لمين؟»,
 /// «+ بند», and saving after «هيوصل لـ …». The clock is fixed on 10
@@ -36,12 +31,18 @@ void main() {
     canSetRule: true,
     canSetServantsRule: true,
   );
-  final program = ProgramCatalog.fromJson(const {
-    'items': [
-      {'key': 'bible', 'type': 'count', 'target': 2, 'core': true},
-      {'key': 'prayer_prime', 'type': 'check', 'target': 1, 'core': true},
-    ],
-  });
+  const bible = RuleItem(
+    key: 'bible',
+    type: CoreItemType.count,
+    target: 2,
+    core: true,
+  );
+  const prime = RuleItem(
+    key: 'prayer_prime',
+    type: CoreItemType.check,
+    target: 1,
+    core: true,
+  );
   final ruleJson = <String, Object?>{
     'id': 'rule-1',
     'cohort_id': 'cohort-1',
@@ -67,7 +68,6 @@ void main() {
   };
 
   late FakeCoreServer server;
-  late MockBootstrapCubit bootstrap;
   late List<GroupRule> saved;
 
   Future<void> pumpEditor(
@@ -79,11 +79,15 @@ void main() {
       coreGroupRulesApiProvider.overrideWithValue(
         CoreGroupRulesApi(http: server.httpClient),
       ),
-      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
     ]);
     await SpiritualNotebookTestApp.pump(
       tester,
-      GroupRuleEditorScreen(cohort: cohort, rule: rule, onSaved: saved.add),
+      GroupRuleEditorScreen(
+        cohort: cohort,
+        rule: rule,
+        offered: const [bible, prime],
+        onSaved: saved.add,
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -123,10 +127,6 @@ void main() {
   setUp(() {
     server = FakeCoreServer();
     saved = [];
-    bootstrap = MockBootstrapCubit();
-    when(() => bootstrap.state).thenReturn(
-      SpiritualNotebookBootstrapLoaded(cohorts: const [], program: program),
-    );
   });
   tearDown(defaultTearDown);
 
@@ -142,7 +142,7 @@ void main() {
     expect(
       tester
           .widget<SwitchListTile>(
-            find.byKey(ServantRuleItemTileKeys.toggleFor('bible')),
+            find.byKey(ServantRuleItemTileKeys.toggleFor(bible.key)),
           )
           .value,
       isTrue,

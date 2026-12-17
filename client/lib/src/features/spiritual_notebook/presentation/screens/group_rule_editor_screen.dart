@@ -14,9 +14,8 @@ class GroupRuleEditorScreen extends StatefulWidget {
   final GroupRule? rule;
 
   /// The program items a rule on the cohort may hold, as the Core lists
-  /// them with its rules; none from an older Core, and then the servant's
-  /// own program gives them.
-  final List<RuleItem>? offered;
+  /// them with its rules.
+  final List<RuleItem> offered;
 
   /// Called with the rule the Core saved; the route closes the editor with
   /// it.
@@ -24,9 +23,9 @@ class GroupRuleEditorScreen extends StatefulWidget {
 
   const GroupRuleEditorScreen({
     required this.cohort,
+    required this.offered,
     required this.onSaved,
     this.rule,
-    this.offered,
     super.key,
   });
 

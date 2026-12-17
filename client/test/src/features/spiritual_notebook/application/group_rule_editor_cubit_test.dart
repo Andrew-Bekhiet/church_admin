@@ -43,13 +43,13 @@ void main() {
     deleted: false,
     canSetServantsRule: true,
   );
-  const bibleDef = ProgramItemDef(
+  const bible = RuleItem(
     key: 'bible',
     type: CoreItemType.count,
     target: 2,
     core: true,
   );
-  const primeDef = ProgramItemDef(
+  const prime = RuleItem(
     key: 'prayer_prime',
     type: CoreItemType.check,
     target: 1,
@@ -84,7 +84,7 @@ void main() {
     () => GroupRuleEditorCubit(
       cohort: cohort,
       rule: rule,
-      offered: [bibleDef.ruleItem, primeDef.ruleItem],
+      offered: [bible, prime],
       groupRulesApi: groupRulesApi,
       uuid: uuid,
     ),
@@ -124,7 +124,7 @@ void main() {
         for (final day in weekdays)
           RuleWeekday(
             weekday: day,
-            items: [bibleDef.ruleItem, primeDef.ruleItem],
+            items: [bible, prime],
           ),
       ]),
     );
@@ -190,19 +190,18 @@ void main() {
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       '«بند من القانون» offers only the program items not in the list yet',
       build: buildCubit,
-      act: (cubit) => cubit.addItem(NewProgramItem(bibleDef.ruleItem)),
-      verify: (cubit) =>
-          expect(cubit.state.programItemsToAdd, [primeDef.ruleItem]),
+      act: (cubit) => cubit.addItem(const NewProgramItem(bible)),
+      verify: (cubit) => expect(cubit.state.programItemsToAdd, [prime]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'switching an item off on Friday takes it off that day only',
       build: buildCubit,
       act: (cubit) => cubit
-        ..addItem(NewProgramItem(bibleDef.ruleItem))
-        ..setItemEnabled(5, bibleDef.ruleItem, enabled: false),
+        ..addItem(const NewProgramItem(bible))
+        ..setItemEnabled(5, bible, enabled: false),
       verify: (cubit) => expect(keysByDay(cubit.state), [
-        for (final day in weekdays) [if (day != 5) bibleDef.key],
+        for (final day in weekdays) [if (day != 5) bible.key],
       ]),
     );
 

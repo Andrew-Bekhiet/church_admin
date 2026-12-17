@@ -166,7 +166,10 @@ void main() {
         deleted: false,
       );
 
-      expect(reopen(const GroupRuleEditorRoute(cohort: classCohort)), [home]);
+      expect(
+        reopen(const GroupRuleEditorRoute(cohort: classCohort, offered: [])),
+        [home],
+      );
     });
 
     group('«فصلي»', () {
