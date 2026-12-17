@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../fakes/fake_logging_service.dart';
 import '../support/fake_core_server.dart';
@@ -18,6 +20,12 @@ class FakeUserChangesAuthRepository extends Fake implements AuthRepository {
 }
 
 class MockCoreSessionStorage extends Mock implements CoreSessionStorage {}
+
+class MockFirebaseAuth extends Mock implements firebase_auth.FirebaseAuth {}
+
+class MockFirebaseUser extends Mock implements firebase_auth.User {}
+
+class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
 void main() {
   group('Signing out of Church Admin', () {
@@ -33,6 +41,14 @@ void main() {
       expiresAt: DateTime.utc(2099),
       accountId: 'account-1',
       firebaseUid: servant.uid,
+    );
+    final queuedMark = QueuedMark(
+      opId: 'op-1',
+      profileId: 'profile-1',
+      day: '2026-12-01',
+      item: 'prayer_prime',
+      value: 1,
+      createdAt: DateTime.utc(2026, 12, 1, 8),
     );
 
     late StreamController<AuthUser?> userChanges;
@@ -64,6 +80,7 @@ void main() {
 
     setUp(() {
       FlutterSecureStorage.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({});
       userChanges = StreamController.broadcast();
       loggingService = FakeLoggingService();
       server = FakeCoreServer()
@@ -111,5 +128,50 @@ void main() {
         ]);
       },
     );
+
+    test(
+      'discards the marks queued offline, which the next user cannot send',
+      () async {
+        await OfflineMarkQueue().enqueue(queuedMark);
+
+        signInAndOutKeepingSessionIn(
+          CoreSessionStorage(storage: const FlutterSecureStorage()),
+        );
+        await pumpEventQueue();
+
+        expect(await OfflineMarkQueue().readAll(), isEmpty);
+      },
+    );
+
+    test('from any screen sends the marks queued offline to the Core while '
+        'the user is still signed in', () async {
+      final firebaseAuth = MockFirebaseAuth();
+      final notebookApi = MockCoreNotebookApi();
+      bool isSignedIn = true;
+      bool? signedInWhenTheCoreGotTheMark;
+      when(
+        () => firebaseAuth.currentUser,
+      ).thenAnswer((_) => isSignedIn ? MockFirebaseUser() : null);
+      when(firebaseAuth.signOut).thenAnswer((_) async => isSignedIn = false);
+      when(() => notebookApi.sendQueuedMark(queuedMark)).thenAnswer((_) async {
+        signedInWhenTheCoreGotTheMark = isSignedIn;
+
+        return DayView.fromJson(const {});
+      });
+      container = ProviderContainer(
+        overrides: [
+          firebaseAuthProvider.overrideWithValue(firebaseAuth),
+          coreNotebookApiProvider.overrideWithValue(notebookApi),
+          loggingServiceProvider.overrideWithValue(loggingService),
+        ],
+      );
+      await container.read(offlineMarkQueueProvider).enqueue(queuedMark);
+
+      // The sign-out button, the lock screen, an account deletion and a
+      // revoked session all sign out through the auth repository.
+      await container.read(authRepositoryProvider).signOut();
+
+      expect(signedInWhenTheCoreGotTheMark, isTrue);
+    });
   });
 }

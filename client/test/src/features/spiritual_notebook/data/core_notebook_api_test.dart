@@ -8,6 +8,7 @@ void main() {
   group('CoreNotebookApi', () {
     const programId = 'program-1';
     const programPath = '/v1/programs/$programId';
+    const profileId = 'core:a b/c';
     const etag = 'W/"v5"';
     const programBody = {
       'id': programId,
@@ -81,6 +82,30 @@ void main() {
       ]);
     });
 
+    test('a reminder entry that is not an object is skipped', () async {
+      const reminderJson = {'key': 'prayer_prime', 'enabled': true};
+      server.reply('/v1/profiles/profile-1/item-reminders', [
+        const FakeCoreReply(200, {
+          'items': [reminderJson, 'not a reminder'],
+        }),
+      ]);
+
+      final reminders = await api.getItemReminders('profile-1');
+
+      expect(reminders, [ItemReminder.fromJson(reminderJson)]);
+    });
+
+    test(
+      'followers the Core answers that are not a list read as none',
+      () async {
+        server.reply('/v1/profiles/profile-1/followers', [
+          const FakeCoreReply(200, {'items': 'none'}),
+        ]);
+
+        expect(await api.getFollowers('profile-1'), isEmpty);
+      },
+    );
+
     test(
       'a program asked again carries its ETag, and a 304 answers the cached '
       'program',
@@ -109,6 +134,51 @@ void main() {
         await api.getProgram(programId);
 
         expect(server.requests.last.headers['If-None-Match'], isNull);
+      },
+    );
+
+    test('ids in a path are percent-encoded', () async {
+      server.reply('/v1/profiles/core:a%20b%2Fc/followers', [
+        const FakeCoreReply(200, {'items': []}),
+      ]);
+
+      await api.getFollowers(profileId);
+
+      expect(
+        server.requests.single.uri.pathSegments,
+        ['v1', 'profiles', profileId, 'followers'],
+      );
+      expect(server.requests.single.uri.path, contains('core:a%20b%2Fc'));
+    });
+
+    test(
+      'a queued mark is sent with the op_id of the tap that made it',
+      () async {
+        final mark = QueuedMark(
+          opId: 'op-tap',
+          profileId: 'profile-1',
+          day: '2026-12-01',
+          item: 'bible',
+          value: 2,
+          createdAt: DateTime.utc(2026, 12, 1, 9),
+        );
+
+        server.reply('/v1/profiles/profile-1/days/2026-12-01/marks', [
+          const FakeCoreReply(200, {'day': '2026-12-01'}),
+        ]);
+
+        await api.sendQueuedMark(mark);
+
+        final request = server.requests.single;
+        expect(
+          request.uri.pathSegments,
+          ['v1', 'profiles', mark.profileId, 'days', mark.day, 'marks'],
+        );
+        expect(request.data, {
+          'op_id': mark.opId,
+          'item': mark.item,
+          'value': mark.value,
+        });
       },
     );
   });

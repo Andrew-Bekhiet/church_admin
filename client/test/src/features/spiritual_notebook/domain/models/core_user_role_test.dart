@@ -196,6 +196,32 @@ void main() {
 
       expect(role, CoreUserRole.none);
     });
+
+    test('makes a servant of a user with a grant on one service', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(
+          adminOn: [
+            const AdminOnData(permissionId: 'scope-1', service: service),
+          ],
+        ),
+      );
+
+      expect(role.isServant, isTrue);
+    });
+
+    test('makes a servant of a reader of all data', () {
+      final role = CoreUserRole.of(
+        _RoleFixtures.servant(grants: {UserPermission.readAllData}),
+      );
+
+      expect(role.isServant, isTrue);
+    });
+
+    test('makes no servant of a user without any grant', () {
+      final role = CoreUserRole.of(_RoleFixtures.servant());
+
+      expect(role.isServant, isFalse);
+    });
   });
 }
 

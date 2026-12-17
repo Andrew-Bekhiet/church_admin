@@ -1524,6 +1524,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.1"
+  khen_efi_tree:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: "417d38e"
+      resolved-ref: "417d38e3d631086c15a1ad7725f8aef12139863d"
+      url: "https://github.com/BBolaSamy/khen-efi-tree.git"
+    source: git
+    version: "0.1.0"
   latlong2:
     dependency: "direct main"
     description:

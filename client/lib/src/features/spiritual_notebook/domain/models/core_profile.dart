@@ -51,4 +51,6 @@ class CoreProfile with _$CoreProfile {
   });
 
   factory CoreProfile.fromJson(Json json) => _$CoreProfileFromJson(json);
+
+  bool hasFeature(CoreFeature feature) => features.contains(feature);
 }

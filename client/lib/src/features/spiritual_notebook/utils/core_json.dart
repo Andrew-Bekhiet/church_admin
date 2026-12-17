@@ -24,6 +24,16 @@ abstract final class CoreJson {
         _ => const <String, dynamic>{},
       };
 
+  /// The object at [key]; null when it is not an object, so a nested model
+  /// that may be absent reads as none.
+  static Map<dynamic, dynamic>? objectOrNull(
+    Map<dynamic, dynamic> json,
+    String key,
+  ) => switch (json[key]) {
+    final Map<dynamic, dynamic> object => object,
+    _ => null,
+  };
+
   /// A time in ISO 8601; null when it is not one.
   static DateTime? time(Object? raw) => switch (raw) {
     final String text => DateTime.tryParse(text),

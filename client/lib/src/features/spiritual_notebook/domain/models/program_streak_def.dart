@@ -42,4 +42,17 @@ class ProgramStreakDef with _$ProgramStreakDef {
 
   factory ProgramStreakDef.fromJson(Json json) =>
       _$ProgramStreakDefFromJson(json);
+
+  /// The next streak length to celebrate after [streak] days, or null when
+  /// the program celebrates none.
+  int? nextMilestoneAfter(int streak) {
+    final next = firstMilestones.firstWhereOrNull((days) => days > streak);
+    if (next != null) return next;
+    if (milestoneEvery <= 0) return null;
+
+    final last = firstMilestones.lastOrNull ?? 0;
+    final stepsPast = (streak - last) ~/ milestoneEvery + 1;
+
+    return last + stepsPast * milestoneEvery;
+  }
 }

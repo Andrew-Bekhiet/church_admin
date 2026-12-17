@@ -491,6 +491,10 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) {
     final firebaseAuthRepository = FirebaseAuthRepository(
       auth: ref.watch(firebaseAuthProvider),
+      // Read at sign-out, not watched: the notebook's Core client registers
+      // with the user data wiper, which watches this repository.
+      beforeSignOut: () =>
+          ref.read(offlineMarksAtSignOutProvider).sendThenForget(),
     );
     ref.onDispose(firebaseAuthRepository.dispose);
 
@@ -529,6 +533,9 @@ final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
                         ),
                   ),
             ),
+          )
+          ..register(
+            () => unawaited(ref.read(offlineMarkQueueProvider).clear()),
           );
 
     ref.onDispose(wiper.dispose);
@@ -576,6 +583,8 @@ final homeCubitProvider = Provider<HomeCubit>(
       localAuthService: ref.watch(localAuthServiceProvider),
       userPersistenceService: ref.watch(userPersistenceServiceProvider),
       analyticsService: ref.watch(analyticsServiceProvider),
+      notebookMarksLostAtSignOut: () =>
+          ref.read(offlineMarksAtSignOutProvider).lostAtLastSignOut,
     );
     ref.onDispose(homeCubit.close);
 
@@ -652,6 +661,18 @@ final coreNotebookApiProvider = Provider<CoreNotebookApi>(
 
 final coreSupervisionApiProvider = Provider<CoreSupervisionApi>(
   (ref) => CoreSupervisionApi(http: ref.watch(coreHttpClientProvider)),
+);
+
+final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
+  (ref) => OfflineMarkQueue(),
+);
+
+final offlineMarksAtSignOutProvider = Provider<OfflineMarksAtSignOut>(
+  (ref) => OfflineMarksAtSignOut(
+    offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
+    notebookApi: ref.watch(coreNotebookApiProvider),
+    loggingService: ref.watch(loggingServiceProvider),
+  ),
 );
 
 final coreSessionCubitProvider = Provider<CoreSessionCubit>(

@@ -22,6 +22,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   final firebase_auth.FirebaseAuth _auth;
 
+  /// Work that needs the user still signed in, done before every sign-out.
+  final Future<void> Function() _beforeSignOut;
+
   @override
   bool get isSignedIn => _auth.currentUser != null;
 
@@ -45,7 +48,10 @@ class FirebaseAuthRepository implements AuthRepository {
     });
   }
 
-  FirebaseAuthRepository({required this._auth});
+  FirebaseAuthRepository({
+    required this._auth,
+    required this._beforeSignOut,
+  });
 
   @override
   Future<void> signUpWithEmailPassword({
@@ -136,7 +142,11 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
-    await _auth.signOut();
+    try {
+      await _beforeSignOut();
+    } finally {
+      await _auth.signOut();
+    }
   }
 
   @override

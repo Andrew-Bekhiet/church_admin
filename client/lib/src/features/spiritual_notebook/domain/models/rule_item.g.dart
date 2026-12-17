@@ -1,0 +1,28 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+// coverage:ignore-file
+// ignore_for_file: type=lint
+
+part of 'rule_item.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+RuleItem _$RuleItemFromJson(Map json) => RuleItem(
+  key: json['key'] as String? ?? '',
+  type:
+      $enumDecodeNullable(
+        _$CoreItemTypeEnumMap,
+        json['type'],
+        unknownValue: CoreItemType.count,
+      ) ??
+      CoreItemType.check,
+  target: (json['target'] as num?)?.toInt() ?? 1,
+  core: json['core'] as bool? ?? false,
+);
+
+const _$CoreItemTypeEnumMap = {
+  CoreItemType.check: 'check',
+  CoreItemType.count: 'count',
+};
