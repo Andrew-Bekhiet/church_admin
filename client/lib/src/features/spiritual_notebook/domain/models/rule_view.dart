@@ -133,6 +133,21 @@ class RuleView with _$RuleView {
 
   factory RuleView.fromJson(Json json) => _$RuleViewFromJson(json);
 
+  /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule of
+  /// the program reads «من البرنامج». An account the Core cannot name names
+  /// no one: his own rule ([ownRule]) then reads «شخصي», as the own-profile
+  /// route never names the account in `set_by`; a member's rule shows only
+  /// the day.
+  String setByInWords({required bool ownRule}) => [
+    ?switch (this) {
+      RuleView(:final setByName?) => 'حطّه $setByName',
+      RuleView(setByKind: 'program') => 'من البرنامج',
+      _ when ownRule => 'شخصي',
+      _ => null,
+    },
+    if (effectiveDate case final date?) 'من يوم: ${date.leftToRightDate}',
+  ].join(' · ');
+
   /// What saving a rule of his own does while a class's or service's
   /// `replace` rule is his full rule («قانون فصل رابعة هو اللي ماشي
   /// دلوقتي. …»); none otherwise. [known] are the cohorts the app holds.

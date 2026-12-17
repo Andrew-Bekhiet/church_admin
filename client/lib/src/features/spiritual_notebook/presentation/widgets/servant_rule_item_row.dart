@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 /// One item of a rule as it reads: its name (a free item's title, a
 /// reading's book), what its name leaves out, where it comes from when a
 /// class's or service's rule put it there or raised its target, and its
-/// daily target. An item
-/// of the program, with nothing under its name, lays out as it did before
-/// group rules.
+/// daily target. An item of the program, with nothing under its name, lays
+/// out as it did before group rules.
+///
+/// It sits on a [ServantRuleItemsCard], which the theme paints in
+/// `primaryContainer`, so its lines take that card's on-colour.
 class ServantRuleItemRow extends StatelessWidget {
   final RuleItem item;
 
@@ -18,32 +20,18 @@ class ServantRuleItemRow extends StatelessWidget {
   /// no rule did.
   final String? raised;
 
-  /// Whether it is a list tile, as in a rule's read-only weekdays, rather
-  /// than a row in a weekday's card.
-  final bool _isListTile;
-
   const ServantRuleItemRow({
     required this.item,
     this.source,
     this.raised,
     super.key,
-  }) : _isListTile = false;
-
-  /// The item as a list tile.
-  const ServantRuleItemRow.listTile({
-    required this.item,
-    this.source,
-    this.raised,
-    super.key,
-  }) : _isListTile = true;
+  });
 
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
-    // The secondary colour of the card: on the theme's tan card «primary»
-    // does not read.
-    final mutedColor = ColorScheme.of(context).onSurfaceVariant;
-    final secondaryStyle = textTheme.bodySmall?.copyWith(color: mutedColor);
+    final onCard = ColorScheme.of(context).onPrimaryContainer;
+    final secondaryStyle = textTheme.bodySmall?.copyWith(color: onCard);
     final icon = item.reading == null
         ? NotebookItemCatalog.iconFor(item.key)
         : Symbols.menu_book;
@@ -78,18 +66,10 @@ class ServantRuleItemRow extends StatelessWidget {
             children: lines,
           );
 
-    if (_isListTile) {
-      return ListTile(
-        leading: Icon(icon),
-        title: Text(item.name, key: ServantRuleItemRowKeys.nameFor(item.key)),
-        subtitle: linesUnderName,
-        trailing: target == null ? null : Text(target),
-      );
-    }
     final name = Text(
       item.name,
       key: ServantRuleItemRowKeys.nameFor(item.key),
-      style: textTheme.bodyMedium,
+      style: textTheme.bodyMedium?.copyWith(color: onCard),
     );
 
     return Row(
@@ -98,7 +78,7 @@ class ServantRuleItemRow extends StatelessWidget {
           : CrossAxisAlignment.start,
       spacing: 10,
       children: [
-        Icon(icon, size: 20, color: mutedColor),
+        Icon(icon, size: 20, color: onCard),
         Expanded(
           child: switch (linesUnderName) {
             final lines? => Column(
@@ -112,7 +92,7 @@ class ServantRuleItemRow extends StatelessWidget {
         if (target != null)
           Text(
             target,
-            style: textTheme.labelMedium?.copyWith(color: mutedColor),
+            style: textTheme.labelMedium?.copyWith(color: onCard),
           ),
       ],
     );
