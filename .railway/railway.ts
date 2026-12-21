@@ -32,7 +32,7 @@ export default defineRailway((ctx) => {
     alerts: { usage: { "100": {}, "80": {}, "95": {} } },
     allowOnlineResize: true,
     region: "europe-west4-drams3a",
-    sizeMB: 5900,
+    sizeMB: 5000,
   });
 
   const hasura = service("burly-lunchroom", {
