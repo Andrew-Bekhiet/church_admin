@@ -3,12 +3,11 @@ name: church-admin-local
 services:
   postgres:
     build:
-      context: ./postgres
+      context: ./postgres-18
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in server/.env}
       POSTGRES_DB: church_admin
-      PGDATA: /var/lib/postgresql/data/pgdata
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
