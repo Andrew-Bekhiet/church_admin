@@ -26,7 +26,7 @@ export default defineRailway((ctx) => {
     alerts: { usage: { "100": {}, "80": {}, "95": {} } },
     allowOnlineResize: true,
     region: "europe-west4-drams3a",
-    sizeMB: 5900,
+    sizeMB: 5000,
   });
   const postgres18Volume = volume("postgres-18-volume", {
     alerts: { usage: { "100": {}, "80": {}, "95": {} } },
