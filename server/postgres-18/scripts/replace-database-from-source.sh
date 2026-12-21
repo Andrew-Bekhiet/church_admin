@@ -59,7 +59,24 @@ createdb --template=template0 "$target_db"
 # The archive emits ALTER DATABASE/ROLE ... SET (search_path, jit) only under --create, which would also copy the source's locale.
 { pg_restore --create --schema-only --file=- "$work_dir/db.dump" | grep -E '^ALTER (DATABASE|ROLE) .* SET ' || true; } > "$work_dir/database_and_role_settings.sql"
 psql -X -q -v ON_ERROR_STOP=1 -d "$target_db" -f "$work_dir/database_and_role_settings.sql"
-pg_restore --dbname="$target_db" --exit-on-error --single-transaction "$work_dir/db.dump"
+pg_restore --dbname="$target_db" --exit-on-error --single-transaction --section=pre-data --section=data "$work_dir/db.dump"
+# Rows written on the source while its triggers were off can violate a foreign key, and ADD CONSTRAINT rejects them unless it is NOT VALID.
+pg_restore --section=post-data --file=- "$work_dir/db.dump" |
+  sed -E '/^    ADD CONSTRAINT .* FOREIGN KEY .*;$/{/ NOT VALID;$/!s/;$/ NOT VALID;/;}' > "$work_dir/post_data.sql"
+psql -X -q -v ON_ERROR_STOP=1 --single-transaction -d "$target_db" -f "$work_dir/post_data.sql" > /dev/null
+
+step "Validating foreign keys"
+psql -X -At -v ON_ERROR_STOP=1 -d "$target_db" > "$work_dir/validate_foreign_keys.sql" <<'SQL'
+select format('alter table %s validate constraint %I', conrelid::regclass, conname)
+from pg_constraint
+where contype = 'f' and not convalidated and conparentid = 0
+order by 1;
+SQL
+while IFS= read -r validate_foreign_key; do
+  psql -X -q -v VERBOSITY=terse -d "$target_db" -c "$validate_foreign_key" ||
+    echo "Left NOT VALID, because the source has rows that break it: $validate_foreign_key" >&2
+done < "$work_dir/validate_foreign_keys.sql"
+
 vacuumdb --analyze-only --quiet --dbname="$target_db"
 
 step "Printing the catalog of $target_db"
