@@ -6,7 +6,7 @@ on conflict (name) do nothing;
 insert into auth.users_data ("uid", name, auth_id, user_type)
 select
     '00000000-0000-0000-0000-000000000000' as "uid",
-    'ترحيل البيانات' as "name",
+    'بيانات سابقة' as "name",
     'non-human:migration_bot' as auth_id,
     'migration_bot' as user_type
 where not exists (
