@@ -80,7 +80,7 @@ done < "$work_dir/validate_foreign_keys.sql"
 vacuumdb --analyze-only --quiet --dbname="$target_db"
 
 step "Printing the catalog of $target_db"
-psql -X -q -d "$target_db" -f "$scripts_dir/catalog-summary.sql"
+psql -X -q -P pager=off -d "$target_db" -f "$scripts_dir/catalog-summary.sql"
 
 step "Comparing per-table row counts"
 psql -X -q -At -F $'\t' -v ON_ERROR_STOP=1 -d "$source_url" -f "$scripts_dir/table-row-counts.sql" > "$work_dir/source_counts.tsv"
