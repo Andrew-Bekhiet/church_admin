@@ -66,16 +66,25 @@ pg_restore --section=post-data --file=- "$work_dir/db.dump" |
 psql -X -q -v ON_ERROR_STOP=1 --single-transaction -d "$target_db" -f "$work_dir/post_data.sql" > /dev/null
 
 step "Validating foreign keys"
-psql -X -At -v ON_ERROR_STOP=1 -d "$target_db" > "$work_dir/validate_foreign_keys.sql" <<'SQL'
-select format('alter table %s validate constraint %I', conrelid::regclass, conname)
-from pg_constraint
-where contype = 'f' and not convalidated and conparentid = 0
-order by 1;
+psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -d "$target_db" <<'SQL'
+do $$
+declare
+  foreign_key record;
+begin
+  for foreign_key in
+    select conrelid::regclass as table_name, conname
+    from pg_constraint
+    where contype = 'f' and not convalidated and conparentid = 0
+    order by 1, 2
+  loop
+    begin
+      execute format('alter table %s validate constraint %I', foreign_key.table_name, foreign_key.conname);
+    exception when foreign_key_violation then
+      raise warning 'Left NOT VALID, because the source has rows that break it: % on %', foreign_key.conname, foreign_key.table_name;
+    end;
+  end loop;
+end $$;
 SQL
-while IFS= read -r validate_foreign_key; do
-  psql -X -q -v VERBOSITY=terse -d "$target_db" -c "$validate_foreign_key" ||
-    echo "Left NOT VALID, because the source has rows that break it: $validate_foreign_key" >&2
-done < "$work_dir/validate_foreign_keys.sql"
 
 vacuumdb --analyze-only --quiet --dbname="$target_db"
 
