@@ -10,7 +10,7 @@ reviews:
   profile: chill
   request_changes_workflow: true
   high_level_summary_instructions: |
-    First line: the risk label you applied and the one path or change that set it.
+    First line: the risk (high, medium or low, by the labeling instructions) and the one path or change that set it.
     Then what changes for users, in at most three bullets. No file-by-file list.
   poem: false
   in_progress_fortune: false
