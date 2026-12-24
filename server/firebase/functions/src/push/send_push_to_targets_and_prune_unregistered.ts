@@ -7,12 +7,13 @@ import {
 import { deletePushTargetsOfAnyOwner } from "../hasura_interface";
 import { PushTarget, PushTargetKind } from "./push_target";
 
-export type PushPayload = Pick<Message, "notification" | "data">;
+export type PushPayload = Pick<Message, "notification" | "data" | "android" | "apns">;
 
 export type SendPushMessages = (messages: Message[]) => Promise<BatchResponse>;
 
 export interface PushDelivery {
   targetCount: number;
+  messageIds: string[];
   deliveryErrors: unknown[];
 }
 
@@ -33,7 +34,7 @@ export async function sendPushToTargetsAndPruneUnregistered({
   deleteTargets?: (targets: PushTarget[]) => Promise<void>;
 }): Promise<PushDelivery> {
   if (targets.length === 0) {
-    return { targetCount: 0, deliveryErrors: [] };
+    return { targetCount: 0, messageIds: [], deliveryErrors: [] };
   }
 
   const payload = await buildPayload();
@@ -51,6 +52,7 @@ export async function sendPushToTargetsAndPruneUnregistered({
 
   return {
     targetCount: targets.length,
+    messageIds: response.responses.flatMap((r) => r.messageId ?? []),
     deliveryErrors: response.responses
       .filter((r) => !r.success)
       .map((r) => r.error),
