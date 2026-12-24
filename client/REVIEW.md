@@ -28,7 +28,7 @@ Automated review found most of its real bugs in this section. Keep looking here:
 
 - After each `await` in a `State`, controller, or cubit, check `mounted`, `isDisposed`, or `isClosed` before using `context`, a controller, or `emit`.
 - When the user makes a second choice while the first lookup is still running, the second choice must win. Check every debounce, `distinct`, and `switchMap` pipeline for that.
-- Every `unawaited` future has an error path.
+- Every `unawaited` future has an error path. A detached `LoggingService` log or exception call already has one: the service catches each provider's failure itself.
 - A second tap must not run a second save or open a second dialog while one is pending.
 - Every stream and subject is closed in `dispose`, and `dispose` stays synchronous.
 - Optimistic state and server records use the same key, for example person plus audience. An optimistic entry clears only when the server record that confirms it arrives, not on any later snapshot.
