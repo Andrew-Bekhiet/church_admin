@@ -30,7 +30,7 @@ jobs:
       android-dependencies: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.android-dependencies == 'true') }}
       backend-images: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.backend-images == 'true') }}
       e2e: ${{ github.event_name == 'pull_request' && steps.filter.outputs.e2e == 'true' }}
-      railway-plan: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.filter.outputs.railway-plan == 'true' }}
+      railway-plan: ${{ github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository && steps.filter.outputs.railway-plan == 'true' }}
       workflow-kinds: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.workflow-kinds == 'true' }}
 
     steps:

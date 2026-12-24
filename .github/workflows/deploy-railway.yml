@@ -4,7 +4,6 @@ on:
   push:
     branches: [master]
     paths:
-      - ".github/workflows/deploy-railway.yml"
       - ".railway/**"
       - "package.json"
       - "package-lock.json"
