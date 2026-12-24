@@ -62,7 +62,7 @@ jobs:
           fetch-depth: 1
 
       - name: 🐳 Pull the prebuilt images
-        run: server/scripts/e2e-backend.sh compose pull --ignore-buildable
+        run: server/scripts/e2e-backend.sh compose --profile plant_seeds pull --ignore-buildable
 
       - name: 🐳 Build every image in docker-compose.yml from this commit's Dockerfiles
         run: server/scripts/e2e-backend.sh compose build --pull
