@@ -3,7 +3,7 @@ name: Cloud Functions
 on:
   workflow_call:
     inputs:
-      build:
+      lint-and-build:
         type: boolean
         default: false
       tests:
@@ -17,9 +17,9 @@ defaults:
     working-directory: server/firebase/functions
 
 jobs:
-  build:
+  lint-and-build:
     name: Lint and build
-    if: inputs.build
+    if: inputs.lint-and-build
     runs-on: ubuntu-latest
     permissions:
       contents: read

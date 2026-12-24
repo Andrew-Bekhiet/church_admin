@@ -33,12 +33,12 @@ jobs:
           import pathlib, re, sys
           import yaml
 
-          kinds = re.compile(r"pr-checks\.yml|(check|deploy|deps|scheduled)-[a-z0-9-]+\.yml")
+          allowed_filename = re.compile(r"pr-checks\.yml|(check|deploy|deps|scheduled)-[a-z0-9-]+\.yml")
           problems = []
           for path in sorted(pathlib.Path(".github/workflows").iterdir()):
               if path.suffix not in (".yml", ".yaml"):
                   continue
-              if not kinds.fullmatch(path.name):
+              if not allowed_filename.fullmatch(path.name):
                   problems.append(f"{path.name}: name it pr-checks.yml, check-*, deploy-*, deps-* or scheduled-*")
                   continue
               doc = yaml.safe_load(path.read_text())

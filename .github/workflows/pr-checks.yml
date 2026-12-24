@@ -23,8 +23,8 @@ jobs:
       client-analysis: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.client-analysis == 'true' }}
       client-tests: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.client-tests == 'true' }}
       generated-code: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.generated-code == 'true' }}
-      packages: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.packages == 'true' }}
-      functions-build: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.functions-build == 'true') }}
+      package-tests: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.package-tests == 'true' }}
+      functions-lint-and-build: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.functions-lint-and-build == 'true') }}
       functions-tests: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.functions-tests == 'true' }}
       sql-lint: ${{ github.event_name == 'pull_request' && steps.filter.outputs.sql-lint == 'true' }}
       android-dependencies: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.android-dependencies == 'true') }}
@@ -98,13 +98,13 @@ jobs:
               - "server/hasura/**"
               - "server/postgres-18/**"
               - "server/docker-compose.yml"
-            packages:
+            package-tests:
               - *routing
               - *flutter-setup
               - ".github/workflows/check-client.yml"
               - "packages/**"
               - "client/.fvmrc"
-            functions-build:
+            functions-lint-and-build:
               - *routing
               - ".github/workflows/check-functions.yml"
               - "server/firebase/**"
@@ -159,7 +159,7 @@ jobs:
   client:
     name: Client
     needs: changes
-    if: needs.changes.outputs.client-analysis == 'true' || needs.changes.outputs.client-tests == 'true' || needs.changes.outputs.generated-code == 'true' || needs.changes.outputs.packages == 'true'
+    if: needs.changes.outputs.client-analysis == 'true' || needs.changes.outputs.client-tests == 'true' || needs.changes.outputs.generated-code == 'true' || needs.changes.outputs.package-tests == 'true'
     permissions:
       contents: read
       checks: write
@@ -169,19 +169,19 @@ jobs:
       analysis: ${{ needs.changes.outputs.client-analysis == 'true' }}
       tests: ${{ needs.changes.outputs.client-tests == 'true' }}
       generated-code: ${{ needs.changes.outputs.generated-code == 'true' }}
-      packages: ${{ needs.changes.outputs.packages == 'true' }}
+      package-tests: ${{ needs.changes.outputs.package-tests == 'true' }}
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   functions:
     name: Cloud Functions
     needs: changes
-    if: needs.changes.outputs.functions-build == 'true' || needs.changes.outputs.functions-tests == 'true'
+    if: needs.changes.outputs.functions-lint-and-build == 'true' || needs.changes.outputs.functions-tests == 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/check-functions.yml
     with:
-      build: ${{ needs.changes.outputs.functions-build == 'true' }}
+      lint-and-build: ${{ needs.changes.outputs.functions-lint-and-build == 'true' }}
       tests: ${{ needs.changes.outputs.functions-tests == 'true' }}
 
   sql-lint:

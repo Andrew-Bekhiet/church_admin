@@ -12,7 +12,7 @@ on:
       generated-code:
         type: boolean
         default: false
-      packages:
+      package-tests:
         type: boolean
         default: false
     secrets:
@@ -157,7 +157,7 @@ jobs:
 
   find-tested-packages:
     name: Find packages with tests
-    if: inputs.packages
+    if: inputs.package-tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -179,7 +179,7 @@ jobs:
           packages=$(find packages -mindepth 2 -maxdepth 2 -type d -name test | cut -d/ -f2 | sort | jq -Rnc '[inputs]')
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
 
-  packages:
+  package-tests:
     name: Package tests (${{ matrix.package }})
     needs: find-tested-packages
     if: needs.find-tested-packages.outputs.packages != '[]'

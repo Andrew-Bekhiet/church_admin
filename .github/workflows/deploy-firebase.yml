@@ -24,7 +24,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/check-functions.yml
     with:
-      build: true
+      lint-and-build: true
 
   deploy:
     needs: check
