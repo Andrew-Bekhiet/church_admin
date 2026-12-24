@@ -19,7 +19,7 @@
   ```
 
 - **Production holds real users' data.** Migrations are additive and preserve existing rows; never treat the schema as greenfield or propose dropping what is there.
-- SQL passes `sqlfluff` with the config in `server/hasura/.sqlfluff`. CI lints every changed migration (`sql-lint.yml`).
+- SQL passes `sqlfluff` with the config in `server/hasura/.sqlfluff`. CI lints every changed migration (`check-sql-lint.yml`).
 - Migrations deploy automatically on merge.
 
 ## Auth model

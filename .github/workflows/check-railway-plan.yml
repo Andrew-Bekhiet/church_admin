@@ -1,0 +1,34 @@
+name: Railway plan
+
+on:
+  workflow_call:
+    secrets:
+      RAILWAY_TOKEN:
+        required: true
+
+permissions: {}
+
+env:
+  RAILWAY_CLI_VERSION: 5.71.0
+
+jobs:
+  plan:
+    name: Plan Railway config
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Plan Railway config and pin the change set
+        uses: railwayapp/config@71a26b7e0f7abd0a2c5700007f2dfe2722c1fb4e # v1.3.0
+        with:
+          command: plan
+          cli-version: ${{ env.RAILWAY_CLI_VERSION }}
+          railway-token: ${{ secrets.RAILWAY_TOKEN }}
