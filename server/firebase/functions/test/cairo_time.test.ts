@@ -3,8 +3,8 @@ import { describe, it } from "node:test";
 import {
   cairoWallClockAt,
   earliestInstantAtCairoWallClock,
-} from "../../../src/fingerprint/domain/cairo_wall_clock";
-import { instant } from "../../support/instant";
+} from "../src/cairo_time";
+import { instant } from "./support/instant";
 
 describe("cairoWallClockAt", () => {
   it("reads winter time two hours ahead of UTC", () => {

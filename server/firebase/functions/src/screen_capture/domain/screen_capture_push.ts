@@ -1,17 +1,17 @@
+import { cairoTimeOf } from "../../cairo_time";
 import { PushPayload } from "../../push/send_push_to_targets_and_prune_unregistered";
-import { cairoDayOf } from "./cairo_day";
-import { ScreenCaptureAttemptRow, ScreenCaptureKind } from "./screen_capture_attempt";
+import {
+  ScreenCaptureAttemptRow,
+  ScreenCaptureAttemptsSummary,
+  ScreenCaptureKind,
+} from "./screen_capture_attempt";
 
 const arabicPluralRules = new Intl.PluralRules("ar");
 
-const BODY_BY_KIND: Record<
-  ScreenCaptureKind,
-  (userName: string, sameKindAttemptsThatDay: number) => string
-> = {
-  screenshot: (userName, sameKindAttemptsThatDay) =>
-    `قام ${userName} بأخذ ${screenshotsText(sameKindAttemptsThatDay)} من التطبيق اليوم`,
-  screen_recording: (userName, sameKindAttemptsThatDay) =>
-    `قام ${userName} بتسجيل أو عرض شاشة التطبيق${repetitionsSuffixUnlessOnce(sameKindAttemptsThatDay)} اليوم`,
+const ACTION_TEXT_BY_KIND: Record<ScreenCaptureKind, (count: number) => string> = {
+  screenshot: (count) => `بأخذ ${screenshotsText(count)} من التطبيق`,
+  screen_recording: (count) =>
+    `بتسجيل أو عرض شاشة التطبيق${repetitionsSuffixUnlessOnce(count)}`,
 };
 
 export function screenCapturePushPayloadOf({
@@ -21,14 +21,16 @@ export function screenCapturePushPayloadOf({
 }: {
   attempt: ScreenCaptureAttemptRow;
   userName: string;
-  sameKindAttemptsThatDay: number;
+  sameKindAttemptsThatDay: ScreenCaptureAttemptsSummary;
 }): PushPayload {
+  const { count, lastRecordedAt } = sameKindAttemptsThatDay;
+  const actionText = ACTION_TEXT_BY_KIND[attempt.capture_kind](count);
   const replacementKey = replacementKeyOf(attempt);
 
   return {
     notification: {
       title: "تنبيه أمان",
-      body: BODY_BY_KIND[attempt.capture_kind](userName, sameKindAttemptsThatDay),
+      body: `قام ${userName} ${actionText} ${dayAndLastTimeText(count, lastRecordedAt)}`,
     },
     data: {
       senderUID: attempt.uid,
@@ -42,9 +44,19 @@ export function screenCapturePushPayloadOf({
 }
 
 function replacementKeyOf({ uid, capture_kind, recorded_at }: ScreenCaptureAttemptRow): string {
-  const cairoDate = cairoDayOf(recorded_at).start.toFormat("yyyyMMdd");
+  const cairoDate = cairoTimeOf(recorded_at).toFormat("yyyyMMdd");
 
   return `${capture_kind}-${cairoDate}-${uid}`;
+}
+
+function dayAndLastTimeText(count: number, lastRecordedAt: string): string {
+  const lastTime = cairoTimeOf(lastRecordedAt).setLocale("ar");
+  const day = lastTime.toFormat("d MMMM");
+  const timeOfDay = lastTime.toFormat("h:mm a");
+
+  return count === 1
+    ? `يوم ${day} الساعة ${timeOfDay}`
+    : `يوم ${day}، آخر مرة الساعة ${timeOfDay}`;
 }
 
 function screenshotsText(count: number): string {

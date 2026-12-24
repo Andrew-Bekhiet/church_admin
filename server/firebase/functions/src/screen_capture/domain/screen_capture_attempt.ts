@@ -6,3 +6,8 @@ export interface ScreenCaptureAttemptRow {
   capture_kind: ScreenCaptureKind;
   recorded_at: string;
 }
+
+export interface ScreenCaptureAttemptsSummary {
+  count: number;
+  lastRecordedAt: string;
+}

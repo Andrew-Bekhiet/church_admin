@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cairoWallClockAt } from "../../../src/fingerprint/domain/cairo_wall_clock";
+import { cairoWallClockAt } from "../../../src/cairo_time";
 import { instant } from "../../support/instant";
 import {
   graphqlAs,

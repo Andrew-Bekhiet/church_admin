@@ -26,7 +26,7 @@ describe("notifyPermissionHoldersOfScreenCaptureAttempt", () => {
     await seedPushTarget(holder, { kind: "installation_id", token: holderInstallationId });
   });
 
-  it("tells the holder how many times the user captured the screen that Cairo day", async () => {
+  it("tells the holder how many times the user captured the screen that Cairo day and when last", async () => {
     const uid = await seedHumanUser();
     await seedAttempt(uid, "2026-12-23T21:59:59+00:00");
     await seedAttempt(uid, "2026-12-23T22:00:00+00:00");
@@ -35,7 +35,7 @@ describe("notifyPermissionHoldersOfScreenCaptureAttempt", () => {
     await seedAttempt(uid, "2026-12-24T23:00:00+00:00");
     const latest = await seedAttempt(uid, "2026-12-24T12:00:00+00:00");
 
-    assert.equal(await bodySentFor(latest), `قام user ${uid} بأخذ 3 لقطات شاشة من التطبيق اليوم`);
+    assert.equal(await bodySentFor(latest), `قام user ${uid} بأخذ 3 لقطات شاشة من التطبيق يوم 24 ديسمبر، آخر مرة الساعة 11:59 م`);
   });
 
   it("ends a day whose midnight daylight saving skipped at the next midnight", async () => {
@@ -43,7 +43,7 @@ describe("notifyPermissionHoldersOfScreenCaptureAttempt", () => {
     await seedAttempt(uid, "2026-04-24T21:30:00+00:00");
     const attempt = await seedAttempt(uid, "2026-04-24T12:00:00+00:00");
 
-    assert.equal(await bodySentFor(attempt), `قام user ${uid} بأخذ لقطة شاشة من التطبيق اليوم`);
+    assert.equal(await bodySentFor(attempt), `قام user ${uid} بأخذ لقطة شاشة من التطبيق يوم 24 أبريل الساعة 3:00 م`);
   });
 
   it("leaves out other users and other kinds of capture", async () => {
@@ -52,15 +52,15 @@ describe("notifyPermissionHoldersOfScreenCaptureAttempt", () => {
     await seedAttempt(uid, "2026-12-24T12:00:00+00:00", "screen_recording");
     const screenshot = await seedAttempt(uid, "2026-12-24T12:00:01+00:00");
 
-    assert.equal(await bodySentFor(screenshot), `قام user ${uid} بأخذ لقطة شاشة من التطبيق اليوم`);
+    assert.equal(await bodySentFor(screenshot), `قام user ${uid} بأخذ لقطة شاشة من التطبيق يوم 24 ديسمبر الساعة 2:00 م`);
   });
 
-  it("counts later attempts when an earlier attempt is delivered late", async () => {
+  it("counts later attempts and gives the last one's time when an earlier attempt is delivered late", async () => {
     const uid = await seedHumanUser();
     const delayed = await seedAttempt(uid, "2026-12-24T12:00:00+00:00");
-    await seedAttempt(uid, "2026-12-24T12:00:05+00:00");
+    await seedAttempt(uid, "2026-12-24T12:07:00+00:00");
 
-    assert.equal(await bodySentFor(delayed), `قام user ${uid} بأخذ لقطتي شاشة من التطبيق اليوم`);
+    assert.equal(await bodySentFor(delayed), `قام user ${uid} بأخذ لقطتي شاشة من التطبيق يوم 24 ديسمبر، آخر مرة الساعة 2:07 م`);
   });
 
   async function bodySentFor(attempt: ScreenCaptureAttemptRow): Promise<string | undefined> {

@@ -14,16 +14,16 @@ const attempt = {
 
 describe("screenCapturePushPayloadOf", () => {
   const bodyByKindAndCount: [ScreenCaptureKind, number, string][] = [
-    ["screenshot", 1, "قام مينا بأخذ لقطة شاشة من التطبيق اليوم"],
-    ["screenshot", 2, "قام مينا بأخذ لقطتي شاشة من التطبيق اليوم"],
-    ["screenshot", 3, "قام مينا بأخذ 3 لقطات شاشة من التطبيق اليوم"],
-    ["screenshot", 11, "قام مينا بأخذ 11 لقطة شاشة من التطبيق اليوم"],
-    ["screenshot", 24, "قام مينا بأخذ 24 لقطة شاشة من التطبيق اليوم"],
-    ["screenshot", 100, "قام مينا بأخذ 100 لقطة شاشة من التطبيق اليوم"],
-    ["screen_recording", 1, "قام مينا بتسجيل أو عرض شاشة التطبيق اليوم"],
-    ["screen_recording", 2, "قام مينا بتسجيل أو عرض شاشة التطبيق مرتين اليوم"],
-    ["screen_recording", 3, "قام مينا بتسجيل أو عرض شاشة التطبيق 3 مرات اليوم"],
-    ["screen_recording", 24, "قام مينا بتسجيل أو عرض شاشة التطبيق 24 مرة اليوم"],
+    ["screenshot", 1, "قام مينا بأخذ لقطة شاشة من التطبيق يوم 24 ديسمبر الساعة 9:55 م"],
+    ["screenshot", 2, "قام مينا بأخذ لقطتي شاشة من التطبيق يوم 24 ديسمبر، آخر مرة الساعة 9:55 م"],
+    ["screenshot", 3, "قام مينا بأخذ 3 لقطات شاشة من التطبيق يوم 24 ديسمبر، آخر مرة الساعة 9:55 م"],
+    ["screenshot", 11, "قام مينا بأخذ 11 لقطة شاشة من التطبيق يوم 24 ديسمبر، آخر مرة الساعة 9:55 م"],
+    ["screenshot", 24, "قام مينا بأخذ 24 لقطة شاشة من التطبيق يوم 24 ديسمبر، آخر مرة الساعة 9:55 م"],
+    ["screenshot", 100, "قام مينا بأخذ 100 لقطة شاشة من التطبيق يوم 24 ديسمبر، آخر مرة الساعة 9:55 م"],
+    ["screen_recording", 1, "قام مينا بتسجيل أو عرض شاشة التطبيق يوم 24 ديسمبر الساعة 9:55 م"],
+    ["screen_recording", 2, "قام مينا بتسجيل أو عرض شاشة التطبيق مرتين يوم 24 ديسمبر، آخر مرة الساعة 9:55 م"],
+    ["screen_recording", 3, "قام مينا بتسجيل أو عرض شاشة التطبيق 3 مرات يوم 24 ديسمبر، آخر مرة الساعة 9:55 م"],
+    ["screen_recording", 24, "قام مينا بتسجيل أو عرض شاشة التطبيق 24 مرة يوم 24 ديسمبر، آخر مرة الساعة 9:55 م"],
   ];
 
   for (const [kind, count, body] of bodyByKindAndCount) {
@@ -62,11 +62,11 @@ describe("screenCapturePushPayloadOf", () => {
   });
 });
 
-function pushOf(changes: Partial<typeof attempt>, sameKindAttemptsThatDay = 1) {
+function pushOf(changes: Partial<typeof attempt>, count = 1) {
   return screenCapturePushPayloadOf({
     attempt: { ...attempt, ...changes },
     userName: "مينا",
-    sameKindAttemptsThatDay,
+    sameKindAttemptsThatDay: { count, lastRecordedAt: "2026-12-24T19:55:54.616706+00:00" },
   });
 }
 

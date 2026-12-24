@@ -1,5 +1,5 @@
 import { Duration } from "luxon";
-import { cairoWallClockAt } from "../domain/cairo_wall_clock";
+import { cairoWallClockAt } from "../../cairo_time";
 import {
   PersonPresence,
   PresenceCandidate,

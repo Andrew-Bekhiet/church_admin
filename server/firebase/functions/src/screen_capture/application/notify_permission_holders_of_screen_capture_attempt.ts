@@ -1,7 +1,7 @@
 import { getUserName } from "../../hasura_interface";
 import { sendPushToHoldersOfAnyPermissionAndPruneUnregistered } from "../../push/send_push_to_holders_of_any_permission_and_prune_unregistered";
 import { SendPushMessages } from "../../push/send_push_to_targets_and_prune_unregistered";
-import { countScreenCaptureAttemptsOfSameUserKindAndCairoDay } from "../data/count_screen_capture_attempts_of_same_user_kind_and_cairo_day";
+import { summarizeScreenCaptureAttemptsOfSameUserKindAndCairoDay } from "../data/summarize_screen_capture_attempts_of_same_user_kind_and_cairo_day";
 import { ScreenCaptureAttemptRow } from "../domain/screen_capture_attempt";
 import { screenCapturePushPayloadOf } from "../domain/screen_capture_push";
 
@@ -17,7 +17,7 @@ export async function notifyPermissionHoldersOfScreenCaptureAttempt(
       buildPayload: async () => {
         const [userName, sameKindAttemptsThatDay] = await Promise.all([
           getUserName(attempt.uid),
-          countScreenCaptureAttemptsOfSameUserKindAndCairoDay(attempt),
+          summarizeScreenCaptureAttemptsOfSameUserKindAndCairoDay(attempt),
         ]);
 
         return screenCapturePushPayloadOf({

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { KhenEtfiCallPacer } from "../../src/khen_etfi/core/khen_etfi_call_pacer";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { runKhenEtfiSyncCommand } from "../../src/khen_etfi/khen_etfi_sync_command";
-import { CAIRO_TIME_ZONE } from "../../src/fingerprint/domain/cairo_wall_clock";
+import { CAIRO_TIME_ZONE } from "../../src/cairo_time";
 import {
   FakeKhenEtfiCore,
   coreErrorOf,

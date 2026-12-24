@@ -1,6 +1,6 @@
 import { DateTime } from "luxon";
 import { errorMessageOf } from "../../error_message_of";
-import { CAIRO_TIME_ZONE } from "../../fingerprint/domain/cairo_wall_clock";
+import { CAIRO_TIME_ZONE } from "../../cairo_time";
 import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
 import { deleteCoreEventsReceivedBefore } from "../data/khen_etfi_core_events_inbox";
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
