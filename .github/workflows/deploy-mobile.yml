@@ -44,10 +44,13 @@ jobs:
       mode: ${{ steps.resolve.outputs.mode }}
       version: ${{ steps.resolve.outputs.version }}
 
+    defaults:
+      run:
+        working-directory: .
+
     steps:
       - name: 🏷️ Read the mode and version from the tag or the inputs
         id: resolve
-        working-directory: .
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_MODE: ${{ inputs.mode }}
