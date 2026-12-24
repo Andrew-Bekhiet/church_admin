@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { earliestInstantAtCairoWallClock } from "./cairo_wall_clock";
+import { earliestInstantAtCairoWallClock } from "../../cairo_time";
 
 const MAX_PUNCHES_PER_REQUEST = 500;
 const BIOTIME_PUNCH_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";

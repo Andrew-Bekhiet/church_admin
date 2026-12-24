@@ -1,5 +1,5 @@
 import { DateTime, Duration } from "luxon";
-import { CAIRO_TIME_ZONE, cairoTimeAt } from "./cairo_wall_clock";
+import { CAIRO_TIME_ZONE, cairoTimeAt } from "../../cairo_time";
 
 const TOLERATED_BIOTIME_CLOCK_DRIFT = Duration.fromObject({ minutes: 5 });
 

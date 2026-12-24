@@ -286,6 +286,20 @@ export async function pushTargetsOf(uid: string): Promise<PushTarget[]> {
   );
 }
 
+export async function seedScreenCaptureAttempt(
+  uid: string,
+  captureKind: string,
+  recordedAt: string,
+): Promise<number> {
+  const [[id]] = await runSql(
+    `insert into operations.screen_capture_attempts (uid, capture_kind, recorded_at)
+     values ('${uid}', '${captureKind}', '${recordedAt}')
+     returning id;`,
+  );
+
+  return Number(id);
+}
+
 export function sortedByKindThenToken(targets: PushTarget[]): PushTarget[] {
   return [...targets].sort(
     (a, b) => a.kind.localeCompare(b.kind) || a.token.localeCompare(b.token),

@@ -8,6 +8,11 @@ export interface CairoWallClock {
   timeOfDay: string;
 }
 
+export interface CairoDay {
+  start: DateTime<true>;
+  nextDayStart: DateTime<true>;
+}
+
 export function cairoWallClockAt(instant: DateTime<true>): CairoWallClock {
   const cairoTime = cairoTimeAt(instant);
 
@@ -28,6 +33,22 @@ export function cairoTimeAt(instant: DateTime<true>): DateTime<true> {
   }
 
   return cairoTime;
+}
+
+export function cairoTimeOf(isoInstant: string): DateTime<true> {
+  const instant = DateTime.fromISO(isoInstant);
+
+  if (!instant.isValid) {
+    throw new RangeError(`Not an instant: ${instant.invalidExplanation}`);
+  }
+
+  return cairoTimeAt(instant);
+}
+
+export function cairoDayOf(isoInstant: string): CairoDay {
+  const start = cairoTimeOf(isoInstant).startOf("day");
+
+  return { start, nextDayStart: start.plus({ days: 1 }).startOf("day") };
 }
 
 export function earliestInstantAtCairoWallClock(

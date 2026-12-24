@@ -1,23 +1,12 @@
 import { defineSecret } from "firebase-functions/params";
 import { https } from "firebase-functions/v2";
-import { getUserName } from "./hasura_interface";
-import { sendPushToHoldersOfAnyPermissionAndPruneUnregistered } from "./push/send_push_to_holders_of_any_permission_and_prune_unregistered";
+import { notifyPermissionHoldersOfScreenCaptureAttempt } from "./screen_capture/application/notify_permission_holders_of_screen_capture_attempt";
+import { ScreenCaptureAttemptRow } from "./screen_capture/domain/screen_capture_attempt";
 import { hasuraAdminSecret } from "./secrets";
 
 const screenCaptureWebhookSecret = defineSecret(
   "SCREEN_CAPTURE_WEBHOOK_SECRET",
 );
-
-const SCREEN_CAPTURE_NOTIFICATIONS_PERMISSION = "screenCaptureNotifications";
-
-type ScreenCaptureKind = "screenshot" | "screen_recording";
-
-interface ScreenCaptureAttemptRow {
-  id: number;
-  uid: string;
-  capture_kind: ScreenCaptureKind;
-  recorded_at: string;
-}
 
 interface ScreenCaptureAttemptInsertEvent {
   event: {
@@ -29,16 +18,8 @@ interface ScreenCaptureAttemptInsertEvent {
   };
 }
 
-const NOTIFICATION_BODY_BY_KIND: Record<
-  ScreenCaptureKind,
-  (userName: string) => string
-> = {
-  screenshot: (userName) => `قام ${userName} بأخذ لقطة شاشة من التطبيق`,
-  screen_recording: (userName) => `قام ${userName} بتسجيل أو عرض شاشة التطبيق`,
-};
-
 export const notifyScreenCaptureAttempt = https.onRequest(
-  { secrets: [hasuraAdminSecret, screenCaptureWebhookSecret] },
+  { secrets: [hasuraAdminSecret, screenCaptureWebhookSecret], concurrency: 1 },
   async (req, res) => {
     const configuredSecret = screenCaptureWebhookSecret.value();
 
@@ -68,34 +49,7 @@ export const notifyScreenCaptureAttempt = https.onRequest(
     }
 
     try {
-      const { deliveryErrors } =
-        await sendPushToHoldersOfAnyPermissionAndPruneUnregistered({
-          permissions: [SCREEN_CAPTURE_NOTIFICATIONS_PERMISSION],
-          buildPayload: async () => {
-            const userName = (await getUserName(attempt.uid)) ??
-              "مستخدم غير معروف";
-
-            return {
-              notification: {
-                title: "تنبيه أمان",
-                body: NOTIFICATION_BODY_BY_KIND[attempt.capture_kind](userName),
-              },
-              data: {
-                senderUID: attempt.uid,
-                code: "screenCaptureAttempt",
-                captureKind: attempt.capture_kind,
-                recordedAt: attempt.recorded_at,
-              },
-            };
-          },
-        });
-
-      if (deliveryErrors.length > 0) {
-        console.error(
-          "Failed to deliver some screen capture notifications",
-          deliveryErrors,
-        );
-      }
+      await notifyPermissionHoldersOfScreenCaptureAttempt(attempt);
     } catch (e) {
       console.error("Failed to send screen capture attempt notification", e);
       res.status(500).send();

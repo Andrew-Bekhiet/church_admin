@@ -3,7 +3,7 @@ import { describe, it, mock } from "node:test";
 import axios from "axios";
 import { DateTime } from "luxon";
 import { recordFingerprintPunchesAndMarkSynced } from "../../../src/fingerprint/application/record_fingerprint_punches_and_mark_synced";
-import { cairoWallClockAt } from "../../../src/fingerprint/domain/cairo_wall_clock";
+import { cairoWallClockAt } from "../../../src/cairo_time";
 import { instant } from "../../support/instant";
 import {
   attendanceOf,

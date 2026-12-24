@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { cairoWallClockAt } from "./cairo_wall_clock";
+import { cairoWallClockAt } from "../../cairo_time";
 
 export interface PersonPresence {
   personId: string;
