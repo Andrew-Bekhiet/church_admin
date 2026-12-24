@@ -6,7 +6,7 @@ These rules add to the root `REVIEW.md`. The conventions themselves live in `cli
 
 Human review of #1–#312 raised layering more often than any other topic, and automated review rarely caught it. Check every dependency a PR adds or changes:
 
-- Presentation uses only cubits, blocs, and the `application/` advanced_forms controllers. It never touches repositories, DAOs, or services.
+- Presentation uses only cubits, blocs, and the `application/` advanced_forms controllers. It never touches repositories, DAOs, or services, except `AnalyticsService` and `LoggingService`, which presentation may call directly.
 - A cubit or bloc depends on services, repositories, and DAOs, never on another cubit or bloc. When it needs what another cubit knows, inject the stream that cubit reads.
 - Services hold no business logic. Logic goes in the cubit or the domain model; formatting goes on the model or in a utility class.
 - A lower-level module never imports a higher-level module's model. For example, a GraphQL link must not depend on an auth model.
