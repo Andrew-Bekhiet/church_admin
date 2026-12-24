@@ -6,7 +6,7 @@ These rules add to the root `REVIEW.md`. The conventions themselves live in `cli
 
 Human review of #1–#312 raised layering more often than any other topic, and automated review rarely caught it. Check every dependency a PR adds or changes:
 
-- Presentation uses only cubits, blocs, and the `application/` advanced_forms controllers. It never touches repositories, DAOs, or services.
+- Presentation uses only cubits, blocs, and the `application/` advanced_forms controllers. It never touches repositories, DAOs, or services, except `AnalyticsService` and `LoggingService`, which presentation may call directly.
 - A cubit or bloc depends on services, repositories, and DAOs, never on another cubit or bloc. When it needs what another cubit knows, inject the stream that cubit reads.
 - Services hold no business logic. Logic goes in the cubit or the domain model; formatting goes on the model or in a utility class.
 - A lower-level module never imports a higher-level module's model. For example, a GraphQL link must not depend on an auth model.
@@ -28,7 +28,7 @@ Automated review found most of its real bugs in this section. Keep looking here:
 
 - After each `await` in a `State`, controller, or cubit, check `mounted`, `isDisposed`, or `isClosed` before using `context`, a controller, or `emit`.
 - When the user makes a second choice while the first lookup is still running, the second choice must win. Check every debounce, `distinct`, and `switchMap` pipeline for that.
-- Every `unawaited` future has an error path.
+- Every `unawaited` future has an error path. A detached `LoggingService` log or exception call already has one: the service catches each provider's failure itself.
 - A second tap must not run a second save or open a second dialog while one is pending.
 - Every stream and subject is closed in `dispose`, and `dispose` stays synchronous.
 - Optimistic state and server records use the same key, for example person plus audience. An optimistic entry clears only when the server record that confirms it arrives, not on any later snapshot.

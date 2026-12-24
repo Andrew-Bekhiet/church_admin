@@ -23,7 +23,7 @@ church_admin is a mobile-only Arabic RTL app with about 45 weekly active users. 
 
 ## Evidence
 
-Every finding names the file and line, the input or sequence of events that triggers it, and what the user or the data ends up with. If you cannot build that trigger, do not post the finding. Read the function body rather than guessing from its name. Before you call something reachable, check its callers. If no production caller reaches it, tag it Trivial or drop it.
+Every finding names the file and line, the input or sequence of events that triggers it, and what the user or the data ends up with. If you cannot build that trigger, do not post the finding. Naming, structure and layering findings have no trigger; their evidence is the rule they break and, for a name, what the body does that the name hides, with a better name. Read the function body rather than guessing from its name. Before you call something reachable, check its callers. If no production caller reaches it, tag it Trivial or drop it.
 
 ## Intent and scope
 
@@ -32,7 +32,7 @@ Read the diff against the PR description.
 - Flag any claim in the description that the diff does not deliver.
 - Flag changes outside the stated purpose: unrelated refactors, formatter churn in code the PR does not otherwise touch, or a guide or config file landing alongside an unrelated feature.
 - Flag leftovers: commented-out code, debug `print`s, stray files (`.bak` copies, submodules, one-off scripts), and dependencies nothing imports.
-- Flag pre-release versions, dependencies pinned to a git branch, and floating image tags. All of these can change without a diff.
+- Flag pre-release versions, dependencies pinned to a git branch, and floating image tags. All of these can change without a diff. Two floating tags are deliberate and not findings: the Debian-pinned Postgres base (`postgres:18-trixie`), which picks up minor and security releases, and the Tailscale forwarder in `.railway/railway.ts`, which Railway updates.
 
 ## Do not flag
 

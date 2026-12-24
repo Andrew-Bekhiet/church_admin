@@ -3,14 +3,14 @@
 language: en-US
 inheritance: true
 tone_instructions: >-
-  Be brief and concrete. One finding per root cause, with file, line and the trigger.
+  Be brief and concrete. One finding per root cause, with file, line and the trigger, or for a name, what it hides.
   Never restate what the analyzer enforces. Accept a reasoned decline unless you have new evidence.
 
 reviews:
   profile: chill
   request_changes_workflow: true
   high_level_summary_instructions: |
-    First line: the risk label you applied and the one path or change that set it.
+    First line: the risk (high, medium or low, by the labeling instructions) and the one path or change that set it.
     Then what changes for users, in at most three bullets. No file-by-file list.
   poem: false
   in_progress_fortune: false
@@ -23,27 +23,41 @@ reviews:
     base_branches:
       - ".*"
 
-  # REVIEW.md caps findings in its own severity words. CodeRabbit labels inline comments Major or Minor only,
-  # so the caps are restated here in those labels.
+  # REVIEW.md uses its own severity words. CodeRabbit labels inline comments Major or Minor only, so what it calls
+  # Trivial has to be asked for as Minor here, or it is never posted.
   path_instructions:
     - path: "**"
       instructions: >-
-        What REVIEW.md calls Trivial (naming, structure, style, with no concrete failure) is a Minor finding with no
-        trigger in your labels. Post at most three of those per review. From your third review of a pull request
+        Report what REVIEW.md calls Trivial (naming, structure, style) as Minor; it needs no failure trigger.
+        Check every identifier the PR adds or renames against the Names section of the root AGENTS.md: read the body,
+        say what the name hides or gets wrong, and propose a replacement. Post at most three of these findings per
+        review, one per kind of mistake, each listing every location. From your third review of a pull request
         onwards, post Critical and Major findings only, and open no new Minor thread.
+        When the problem is already on the base branch and the PR does not rewrite that code, name it in the review
+        summary, starting with "Pre-existing:", instead of opening a thread.
+    - path: "client/lib/**"
+      instructions: >-
+        Check every dependency this PR adds against the Layering section of client/REVIEW.md. Report a breach as Minor
+        even when nothing fails today, name both types, and say which layer should own the call. Calls to
+        AnalyticsService and LoggingService are established in presentation and are not findings. Post one finding
+        per kind of breach, listing every location. It does not count towards the limit of three.
 
   path_filters:
     - "!**/*.g.dart"
     - "!**/*.freezed.dart"
     - "!**/*.gql.dart"
     - "!**/*.graphql.dart"
+    - "!**/*.mocks.dart"
+    - "!**/*.g.swift"
     - "!client/lib/src/core/graphql/schema.graphql"
 
+  suggested_labels: true
   labeling_instructions:
     - label: "risk: high"
       instructions: >-
         Apply when the PR changes anything under server/hasura/ (migrations or metadata permissions), server/firebase/functions/,
-        .github/workflows/, client/lib/src/features/auth/, or the release and signing setup (client/android/, client/ios/ build files).
+        server/postgres/, server/postgres-18/, .railway/, .github/workflows/, client/lib/src/features/auth/,
+        or the release and signing setup (client/android/, client/ios/ build files).
         These deploy on merge or guard access to real users' data.
     - label: "risk: medium"
       instructions: >-
@@ -78,7 +92,8 @@ reviews:
           explaining why), every down.sql raises an exception before destroying rows, the directory timestamp is a full
           millisecond Unix time, CHECK or foreign-key constraints on existing tables are added NOT VALID and validated in a
           later migration, nothing dropped or renamed is still referenced by a trigger, function, view or seed, and down.sql
-          drops triggers before their functions. Fail otherwise and name the file and line. Pass with "not applicable" when no migration changed.
+          drops triggers before their functions. Dropping data_check_overrides rows is the one accepted exception.
+          Fail otherwise and name the file and line. Pass with "not applicable" when no migration changed.
       - name: Permission parity
         mode: warning
         instructions: >-
@@ -86,6 +101,12 @@ reviews:
           loses select, insert, update or delete. Fail when a relationship lets a role read rows of the remote table that the
           role's own select permission on that table would hide, or when a permission keys on auth_id instead of uid.
           Pass with "not applicable" when no metadata changed.
+      - name: No infrastructure identifiers
+        mode: warning
+        instructions: >-
+          The repository is public. Fail when the PR title, description or diff contains a literal cloud project ID or number,
+          service-account email, key ID, workload-identity pool or provider name, or hosting project or service ID. References
+          through vars.* or secrets.* pass. Name the file and line, or the description section, but never repeat the value.
       - name: Testing evidence
         mode: warning
         instructions: >-
