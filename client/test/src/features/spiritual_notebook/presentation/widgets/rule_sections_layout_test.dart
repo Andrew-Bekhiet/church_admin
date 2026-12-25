@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,6 +83,53 @@ void main() {
         tileOf(tester, 'prayer_vespers').width,
         tileOf(tester, 'prayer_prime').width,
       );
+    });
+
+    testWidgets("a very long class name stops at the tag's last line", (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(360, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final week = RuleWeek.of(const [
+        RuleWeekday(
+          weekday: 0,
+          items: [
+            RuleItem(
+              key: 'prayer_prime',
+              type: CoreItemType.check,
+              target: 1,
+              core: false,
+              source: ItemSource(
+                kind: RuleSource.cohort,
+                cohortName:
+                    'رابعة بنين الشهيد العظيم مارجرجس والقديسة دميانة '
+                    'والأنبا أنطونيوس والأنبا بولا',
+              ),
+            ),
+          ],
+        ),
+      ]);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.all(16),
+          child: RuleSectionsView(entries: week.entries),
+        ),
+      );
+
+      final label = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.descendant(
+            of: find.byKey(RuleEntryTileKeys.tagFor('prayer_prime')),
+            matching: find.byKey(RuleTagKeys.label),
+          ),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(label.didExceedMaxLines, isTrue);
     });
 
     testWidgets('large text takes fewer tiles a row and overflows nothing', (

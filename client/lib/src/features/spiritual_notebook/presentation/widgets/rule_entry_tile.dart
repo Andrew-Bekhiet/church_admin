@@ -3,7 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RuleEntryTile extends StatelessWidget {
-  static const int _tagLines = 2;
+  static const int _tagLines = 3;
 
   final RuleEntry entry;
 
