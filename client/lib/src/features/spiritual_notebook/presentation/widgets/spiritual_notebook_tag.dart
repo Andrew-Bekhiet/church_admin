@@ -32,19 +32,27 @@ class SpiritualNotebookTag extends StatelessWidget {
       ),
     };
 
-    return SpiritualNotebookPill(
-      pillKey: SpiritualNotebookTagKeys.self,
-      color: background,
-      border: borderSide,
-      child: Text(
-        label,
-        key: SpiritualNotebookTagKeys.label,
-        style: textTheme.labelSmall?.copyWith(
-          color: foreground,
-          fontWeight: FontWeight.w700,
+    return DecoratedBox(
+      key: SpiritualNotebookTagKeys.self,
+      decoration: ShapeDecoration(
+        color: background,
+        shape: StadiumBorder(side: borderSide),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 10,
+          vertical: 2,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        child: Text(
+          label,
+          key: SpiritualNotebookTagKeys.label,
+          style: textTheme.labelSmall?.copyWith(
+            color: foreground,
+            fontWeight: FontWeight.w700,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
   }

@@ -43,7 +43,6 @@ void main() {
     type: CoreItemType.check,
     target: 1,
     core: false,
-    title: 'حاجة جديدة',
   );
   const question = RuleItem(
     key: 'q_00000001',
@@ -127,7 +126,7 @@ void main() {
 
       expect(
         textOf(tester, RuleEntryTileKeys.nameFor(unknown.key)),
-        'حاجة جديدة',
+        'بند في قانونك',
       );
     });
 
@@ -154,8 +153,35 @@ void main() {
     testWidgets('an item of a class rule is tagged with it', (tester) async {
       await pump(tester);
 
-      expect(tagsUnder(tester, RuleEntryTileKeys.tileFor(jesusPrayer.key)), [
+      expect(
+        tester
+            .widget<RuleTag>(
+              find.byKey(RuleEntryTileKeys.tagFor(jesusPrayer.key)),
+            )
+            .label,
         'من قانون الفصل',
+      );
+    });
+
+    testWidgets('a day is tagged with where the item of that day came from', (
+      tester,
+    ) async {
+      final week = RuleWeek.of([
+        const RuleWeekday(weekday: 0, items: [jesusPrayer]),
+        RuleWeekday(
+          weekday: 1,
+          items: [
+            jesusPrayer.copyWith(
+              source: const ItemSource(kind: RuleSource.program),
+            ),
+          ],
+        ),
+      ]);
+
+      await pump(tester, entries: week.entries, weekday: 1);
+
+      expect(tagsUnder(tester, RuleEntryTileKeys.tileFor(jesusPrayer.key)), [
+        'قانون المرحلة',
       ]);
     });
 
@@ -183,6 +209,28 @@ void main() {
 
     testWidgets('a raised target says which rule raised it', (tester) async {
       await pump(tester, weekday: 1);
+
+      expect(
+        textOf(tester, RuleEntryTileKeys.raisedFor(jesusPrayer.key)),
+        'زوّده قانون فصل رابعة لـ ١٠٠',
+      );
+    });
+
+    testWidgets('a day without the raise does not say there is one', (
+      tester,
+    ) async {
+      await pump(tester, weekday: 0);
+
+      expect(
+        find.byKey(RuleEntryTileKeys.raisedFor(jesusPrayer.key)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the week says the raise of the day that has one', (
+      tester,
+    ) async {
+      await pump(tester);
 
       expect(
         textOf(tester, RuleEntryTileKeys.raisedFor(jesusPrayer.key)),
@@ -276,6 +324,38 @@ void main() {
 
       expect(
         tester.getSemantics(find.byKey(RuleEntryTileKeys.tileFor(prime.key))),
+        isSemantics(isButton: false, hasTapAction: false),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a question card that can be tapped is heard as a button', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+
+      await pump(tester, onTap: (_) {});
+
+      expect(
+        tester.getSemantics(
+          find.byKey(RuleQuestionCardKeys.textFor(question.key)),
+        ),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a question card that is read is not heard as a button', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+
+      await pump(tester);
+
+      expect(
+        tester.getSemantics(
+          find.byKey(RuleQuestionCardKeys.textFor(question.key)),
+        ),
         isSemantics(isButton: false, hasTapAction: false),
       );
       semantics.dispose();

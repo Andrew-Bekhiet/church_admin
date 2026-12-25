@@ -77,6 +77,26 @@ void main() {
       );
     });
 
+    testWidgets('a failure is announced when it appears', (tester) async {
+      final semantics = tester.ensureSemantics();
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        RuleSaveBar(
+          label: 'حفظ القانون',
+          isSaving: false,
+          error: 'مفيش إنترنت',
+          onSave: () {},
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.byKey(RuleSaveBarKeys.error)),
+        isSemantics(isLiveRegion: true),
+      );
+      semantics.dispose();
+    });
+
     for (final dark in [false, true]) {
       for (final isSaving in [false, true]) {
         final when =

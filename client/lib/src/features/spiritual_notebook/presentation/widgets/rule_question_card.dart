@@ -24,31 +24,34 @@ class RuleQuestionCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: ColorScheme.of(context).surfaceContainerLowest,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: BorderDirectional(
-              start: BorderSide(
-                color: SpiritualNotebookColors.of(context).warning,
-                width: _edgeWidth,
+      child: Semantics(
+        button: onTap != null,
+        child: InkWell(
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: BorderDirectional(
+                start: BorderSide(
+                  color: SpiritualNotebookColors.of(context).warning,
+                  width: _edgeWidth,
+                ),
               ),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text(
-                  item.name,
-                  key: RuleQuestionCardKeys.textFor(item.key),
-                  style: TextTheme.of(context).bodyLarge,
-                ),
-                if (tags.isNotEmpty)
-                  Wrap(spacing: 6, runSpacing: 6, children: tags),
-              ],
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Text(
+                    item.name,
+                    key: RuleQuestionCardKeys.textFor(item.key),
+                    style: TextTheme.of(context).bodyLarge,
+                  ),
+                  if (tags.isNotEmpty)
+                    Wrap(spacing: 6, runSpacing: 6, children: tags),
+                ],
+              ),
             ),
           ),
         ),

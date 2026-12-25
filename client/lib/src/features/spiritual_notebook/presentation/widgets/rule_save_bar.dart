@@ -40,13 +40,16 @@ class RuleSaveBar extends StatelessWidget {
             spacing: 8,
             children: [
               if (error case final error?)
-                Text(
-                  error,
-                  key: RuleSaveBarKeys.error,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.error,
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    error,
+                    key: RuleSaveBarKeys.error,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.error,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               if (note case final note?)
                 Text(

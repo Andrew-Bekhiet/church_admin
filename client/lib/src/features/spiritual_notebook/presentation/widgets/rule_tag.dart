@@ -3,14 +3,20 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RuleTag extends StatelessWidget {
+  static const double _radius = 10;
+
   final String label;
   final bool isLocked;
   final RuleTagTone tone;
+
+  /// Null wraps as far as the label needs.
+  final int? maxLines;
 
   const RuleTag({
     required this.label,
     this.isLocked = false,
     this.tone = RuleTagTone.neutral,
+    this.maxLines,
     super.key,
   });
 
@@ -29,26 +35,39 @@ class RuleTag extends StatelessWidget {
       ),
     };
 
-    return SpiritualNotebookPill(
-      pillKey: RuleTagKeys.pill,
-      color: background,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          if (isLocked) Icon(Symbols.lock, size: 12, color: foreground),
-          Flexible(
-            child: Text(
-              label,
-              key: RuleTagKeys.label,
-              textAlign: TextAlign.center,
-              style: TextTheme.of(context).labelSmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w700,
+    return DecoratedBox(
+      key: RuleTagKeys.box,
+      decoration: ShapeDecoration(
+        color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_radius),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 4,
+          vertical: 2,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            if (isLocked) Icon(Symbols.lock, size: 12, color: foreground),
+            Flexible(
+              child: Text(
+                label,
+                key: RuleTagKeys.label,
+                style: TextTheme.of(context).labelSmall?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: maxLines,
+                overflow: maxLines == null ? null : TextOverflow.ellipsis,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -57,6 +76,6 @@ class RuleTag extends StatelessWidget {
 enum RuleTagTone { neutral, accent }
 
 abstract final class RuleTagKeys extends WidgetKeys {
-  static const Key pill = ValueKey((RuleTagKeys, #pill));
+  static const Key box = ValueKey((RuleTagKeys, #box));
   static const Key label = ValueKey((RuleTagKeys, #label));
 }

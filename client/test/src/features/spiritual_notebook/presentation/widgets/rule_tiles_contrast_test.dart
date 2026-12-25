@@ -138,16 +138,16 @@ void main() {
           ),
           theme: NotebookContrast.appTheme(dark: dark),
         );
-        final pill = tester.widget<DecoratedBox>(find.byKey(RuleTagKeys.pill));
+        final box = tester.widget<DecoratedBox>(find.byKey(RuleTagKeys.box));
         final fill =
-            (pill.decoration as ShapeDecoration).color ?? Colors.transparent;
+            (box.decoration as ShapeDecoration).color ?? Colors.transparent;
 
         expect(
           colorOf(tester, RuleTagKeys.label).contrastAgainst(fill),
           greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
         );
         expect(
-          iconColorUnder(tester, RuleTagKeys.pill).contrastAgainst(fill),
+          iconColorUnder(tester, RuleTagKeys.box).contrastAgainst(fill),
           greaterThanOrEqualTo(NotebookContrast.forGraphics),
         );
       });

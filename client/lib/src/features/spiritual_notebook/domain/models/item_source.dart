@@ -64,6 +64,7 @@ class ItemSource with _$ItemSource {
 
   String? tagInWords({Iterable<CoreCohort> known = const []}) => switch (kind) {
     RuleSource.program => 'قانون المرحلة',
+
     RuleSource.personal => switch (setByName) {
       final name? when name.isNotEmpty => 'من $name',
       _ => null,

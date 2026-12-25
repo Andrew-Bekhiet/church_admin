@@ -118,5 +118,4 @@ export 'presentation/widgets/servant_tree_status_card.dart';
 export 'presentation/widgets/servant_water_today.dart';
 export 'presentation/widgets/servant_week_strip.dart';
 export 'presentation/widgets/servant_week_strip_day.dart';
-export 'presentation/widgets/spiritual_notebook_pill.dart';
 export 'presentation/widgets/spiritual_notebook_tag.dart';

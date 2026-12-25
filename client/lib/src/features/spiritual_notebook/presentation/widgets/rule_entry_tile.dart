@@ -3,6 +3,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RuleEntryTile extends StatelessWidget {
+  static const int _tagLines = 2;
+
   final RuleEntry entry;
 
   /// Null is the whole week.
@@ -89,7 +91,11 @@ class RuleEntryTile extends StatelessWidget {
             ),
           if (entry.sourceInWords(weekday, known: knownCohorts)
               case final source?)
-            RuleTag(label: source),
+            RuleTag(
+              key: RuleEntryTileKeys.tagFor(item.key),
+              label: source,
+              maxLines: _tagLines,
+            ),
         ],
       ),
     );
@@ -107,4 +113,6 @@ abstract final class RuleEntryTileKeys extends WidgetKeys {
       ValueKey((RuleEntryTileKeys, #daysFor, itemKey));
   static Key raisedFor(String itemKey) =>
       ValueKey((RuleEntryTileKeys, #raisedFor, itemKey));
+  static Key tagFor(String itemKey) =>
+      ValueKey((RuleEntryTileKeys, #tagFor, itemKey));
 }

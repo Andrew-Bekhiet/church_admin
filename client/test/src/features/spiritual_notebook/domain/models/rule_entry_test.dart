@@ -143,5 +143,34 @@ void main() {
 
       expect(unknown.tileName, 'بند في قانونك');
     });
+
+    test('an item with an empty title and book name takes the next name it '
+        'has', () {
+      const reading = RuleItem(
+        key: 'r_0000abcd',
+        type: CoreItemType.count,
+        target: 1,
+        core: false,
+        title: '',
+        reading: ReadingSpec(
+          book: 'ACT',
+          bookName: '',
+          fromChapter: 1,
+          toChapter: 28,
+        ),
+      );
+      const untitled = RuleItem(
+        key: 'c_0000abcd',
+        type: CoreItemType.check,
+        target: 1,
+        core: false,
+        title: '',
+      );
+
+      expect(
+        [reading.name, reading.tileName, untitled.name, untitled.tileName],
+        ['ACT', 'ACT', 'بند في قانونك', 'بند في قانونك'],
+      );
+    });
   });
 }
