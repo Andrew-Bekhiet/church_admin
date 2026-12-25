@@ -159,9 +159,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester
-          .widget<Text>(find.byKey(ServantMemberScreenKeys.dayMarksTitle))
-          .data,
+      tester.widget<Text>(find.byKey(ServantMemberDayMarksViewKeys.title)).data,
       'علامات يوم ${markedDay.leftToRightDate}',
     );
   });
@@ -222,7 +220,7 @@ void main() {
       await openMarkedDay(tester);
 
       expect(
-        textOf(tester, ServantMemberScreenKeys.dayItemNameFor('c_0a1b2c3d')),
+        textOf(tester, ServantMemberDayMarksViewKeys.itemNameFor('c_0a1b2c3d')),
         DayItem.fromJson(freeItem).title,
       );
     });
@@ -233,7 +231,7 @@ void main() {
       await openMarkedDay(tester);
 
       expect(
-        textOf(tester, ServantMemberScreenKeys.dayItemNameFor('r_0000abcd')),
+        textOf(tester, ServantMemberDayMarksViewKeys.itemNameFor('r_0000abcd')),
         DayItem.fromJson(reading).reading?.dayInWords,
       );
     });
@@ -244,7 +242,7 @@ void main() {
       await openMarkedDay(tester);
 
       expect(
-        textOf(tester, ServantMemberScreenKeys.dayItemRaisedFor('bible')),
+        textOf(tester, ServantMemberDayMarksViewKeys.itemRaisedFor('bible')),
         DayItem.fromJson(raised).raisedInWords(known: const [classCohort]),
       );
     });

@@ -7,11 +7,10 @@ import 'package:mocktail/mocktail.dart';
 import '../../../fakes/fake_feature_flags_repo.dart';
 import '../../../fakes/mock_auth_bloc.dart';
 import 'fake_core_server.dart';
+import 'mock_spiritual_notebook_bootstrap_cubit.dart';
 import 'pump_spiritual_notebook.dart';
 
-class MockSpiritualNotebookBootstrapCubit
-    extends MockCubit<SpiritualNotebookBootstrapState>
-    implements SpiritualNotebookBootstrapCubit {}
+export 'mock_spiritual_notebook_bootstrap_cubit.dart';
 
 /// A member's page over a [FakeCoreServer].
 class MemberScreenHarness {

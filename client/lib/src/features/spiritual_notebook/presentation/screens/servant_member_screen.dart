@@ -281,11 +281,4 @@ abstract final class ServantMemberScreenKeys extends WidgetKeys {
   );
   static const Key unlinked = ValueKey((ServantMemberScreenKeys, #unlinked));
   static const Key content = ValueKey((ServantMemberScreenKeys, #content));
-  static const Key dayMarksTitle = ValueKey(
-    (ServantMemberScreenKeys, #dayMarksTitle),
-  );
-  static Key dayItemNameFor(String itemKey) =>
-      ValueKey((ServantMemberScreenKeys, #dayItemNameFor, itemKey));
-  static Key dayItemRaisedFor(String itemKey) =>
-      ValueKey((ServantMemberScreenKeys, #dayItemRaisedFor, itemKey));
 }

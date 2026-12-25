@@ -26,7 +26,7 @@ class ServantMemberDayMarksView extends StatelessWidget {
       children: [
         Text(
           'علامات يوم ${dayView.day.leftToRightDate}',
-          key: ServantMemberScreenKeys.dayMarksTitle,
+          key: ServantMemberDayMarksViewKeys.title,
           style: TextTheme.of(context).titleLarge,
         ),
         const SizedBox(height: 12),
@@ -39,12 +39,12 @@ class ServantMemberDayMarksView extends StatelessWidget {
             ),
             title: Text(
               item.name,
-              key: ServantMemberScreenKeys.dayItemNameFor(item.key),
+              key: ServantMemberDayMarksViewKeys.itemNameFor(item.key),
             ),
             subtitle: switch (item.raisedInWords(known: knownCohorts)) {
               final raised? => Text(
                 raised,
-                key: ServantMemberScreenKeys.dayItemRaisedFor(item.key),
+                key: ServantMemberDayMarksViewKeys.itemRaisedFor(item.key),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -57,4 +57,12 @@ class ServantMemberDayMarksView extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ServantMemberDayMarksViewKeys extends WidgetKeys {
+  static const Key title = ValueKey((ServantMemberDayMarksViewKeys, #title));
+  static Key itemNameFor(String itemKey) =>
+      ValueKey((ServantMemberDayMarksViewKeys, #itemNameFor, itemKey));
+  static Key itemRaisedFor(String itemKey) =>
+      ValueKey((ServantMemberDayMarksViewKeys, #itemRaisedFor, itemKey));
 }

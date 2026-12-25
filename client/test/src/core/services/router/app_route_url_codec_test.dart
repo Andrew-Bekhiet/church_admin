@@ -79,10 +79,11 @@ void main() {
       displayName: 'ماركو مينا',
     );
 
-    for (final (route, path) in <(AppRoute, String)>[
+    for (final (route, path, properties) in <(AppRoute, String, Json)>[
       (
         const ServantMemberRuleRoute(cohort: cohort, person: member),
         ServantMemberRuleRoute.routePath,
+        {'cohort_kind': 'classCohort'},
       ),
       (
         const ServantMemberMedalsRoute(
@@ -90,15 +91,18 @@ void main() {
           medals: MedalCollection(earned: [], locked: []),
         ),
         ServantMemberMedalsRoute.routePath,
+        {},
       ),
       (
         const ServantLeaderboardRoute(cohort: cohort),
         ServantLeaderboardRoute.routePath,
+        {'cohort_kind': 'classCohort'},
       ),
     ]) {
       test('$path names nobody, and reopens at home', () {
         expect(codec.encode([route]), Uri(path: path));
         expect(reopen(route), [home]);
+        expect(route.analyticsProperties, properties);
       });
     }
   });

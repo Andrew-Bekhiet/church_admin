@@ -162,6 +162,29 @@ void main() {
   });
 
   group("a member's medals opened from his page", () {
+    testWidgets('are the ones he earned', (tester) async {
+      server.reply('/v1/people/${person.personRef}/medals', [
+        const FakeCoreReply(200, {
+          'earned': [
+            {
+              'key': 'streak_7',
+              'category': 'streak',
+              'grade': 'bronze',
+              'awarded_on': '2026-11-21',
+            },
+          ],
+        }),
+      ]);
+      await pumpPage(tester);
+
+      await tester.tapKey(ServantMemberContentKeys.medalsTile);
+
+      expect(
+        find.byKey(ServantMedalTileKeys.selfFor('streak_7')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('are titled with his first name', (tester) async {
       await pumpPage(tester);
 
