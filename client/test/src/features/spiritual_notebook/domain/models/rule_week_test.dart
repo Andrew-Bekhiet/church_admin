@@ -99,41 +99,42 @@ void main() {
     });
 
     test('an item of a kind this version does not know is grouped too', () {
-      expect(RuleWeek.of(mixed).itemWith(unknown.key)?.days, RuleWeek.everyDay);
+      expect(
+        RuleWeek.of(mixed).itemWith(unknown.key)?.days,
+        {0, 1, 2, 3, 4, 5, 6},
+      );
     });
   });
 
   group('RuleWeek edits', () {
-    test('an edit leaves every other item as it was, day by day', () {
-      final edited = RuleWeek.of(
-        mixed,
-      ).withEdit(prime, const SetRuleItemDays({1, 2}));
-
-      List<List<RuleItem>> withoutPrime(List<RuleWeekday> weekdays) => [
-        for (final day in weekdays)
-          [
-            for (final item in day.items)
-              if (item.key != prime.key) item,
-          ],
-      ];
-      expect(withoutPrime(edited.weekdays), withoutPrime(mixed));
-    });
-
     for (final (name, edit) in <(String, RuleItemEdit)>[
-      ('a new target', const SetRuleItemDays({1, 2}, target: 3)),
+      ('new days', const SetRuleItemDays({1, 2})),
+      ('a new target', const SetRuleItemDays({0, 1}, target: 3)),
       ('a removal', const RemoveRuleItem()),
     ]) {
       test('$name of one item leaves every other as it was, day by day', () {
-        final edited = RuleWeek.of(mixed).withEdit(jesusPrayer, edit);
+        final week = RuleWeek.of([
+          const RuleWeekday(weekday: 0, items: [prime, jesusPrayer, unknown]),
+          RuleWeekday(
+            weekday: 1,
+            items: [visit, jesusPrayer, prime.copyWith(target: 2)],
+          ),
+          const RuleWeekday(weekday: 2, items: [reading]),
+        ]);
 
-        List<List<RuleItem>> others(List<RuleWeekday> weekdays) => [
-          for (final day in weekdays)
-            [
-              for (final item in day.items)
-                if (item.key != jesusPrayer.key) item,
-            ],
-        ];
-        expect(others(edited.weekdays), others(mixed));
+        final edited = week.withEdit(jesusPrayer, edit);
+
+        expect(
+          [
+            for (final day in edited.weekdays.take(3))
+              day.items.where((item) => item.key != jesusPrayer.key),
+          ],
+          [
+            [prime, unknown],
+            [visit, prime.copyWith(target: 2)],
+            [reading],
+          ],
+        );
       });
     }
 
@@ -151,7 +152,7 @@ void main() {
     test('choosing the days an item already has changes nothing', () {
       final edited = RuleWeek.of(
         mixed,
-      ).withEdit(jesusPrayer, const SetRuleItemDays(RuleWeek.everyDay));
+      ).withEdit(jesusPrayer, SetRuleItemDays(WeekdaySet.everyDay.days));
 
       expect(written(edited.weekdays), written(mixed));
     });
@@ -183,7 +184,7 @@ void main() {
     test('an item keeps its place in the days that have it', () {
       final edited = RuleWeek.of(mixed).withEdit(
         jesusPrayer,
-        const SetRuleItemDays(RuleWeek.everyDay, target: 30),
+        SetRuleItemDays(WeekdaySet.everyDay.days, target: 30),
       );
 
       expect(
@@ -257,10 +258,10 @@ void main() {
       );
       final sent = RuleWeek.of(const [
         RuleWeekday(weekday: 0, items: [reading, newReading]),
-      ]).startingOn(const CairoDay(year: 2026, month: 12, day: 22));
+      ]).withReadingsStartingOn(const CairoDay(year: 2026, month: 12, day: 22));
 
       expect(
-        [for (final item in sent.first.items) item.reading?.startDate],
+        [for (final item in sent.weekdays.first.items) item.reading?.startDate],
         ['2026-12-01', '2026-12-22'],
       );
     });

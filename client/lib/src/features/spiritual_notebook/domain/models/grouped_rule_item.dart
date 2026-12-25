@@ -23,14 +23,13 @@ class GroupedRuleItem extends Equatable {
     return targets.length == 1 ? targets.first : null;
   }
 
-  String get daysInWords => switch (days) {
-    final days when days.length == RuleWeek.daysPerWeek => 'كل يوم',
-    final days when const SetEquality<int>().equals(days, RuleWeek.workWeek) =>
-      'أيام الأسبوع',
-    final days when const SetEquality<int>().equals(days, RuleWeek.weekend) =>
-      'الويك إند',
-    final days => days.map(NotebookItemCatalog.shortWeekdayLabel).join('، '),
-  };
+  String get daysInWords =>
+      WeekdaySet.values
+          .firstWhereOrNull(
+            (set) => const SetEquality<int>().equals(days, set.days),
+          )
+          ?.label ??
+      days.map(NotebookItemCatalog.shortWeekdayLabel).join('، ');
 
   /// One number, or the least and the most when it differs by day.
   String get targetInWords => switch (target) {

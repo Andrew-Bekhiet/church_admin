@@ -105,3 +105,4 @@ export 'domain/models/tree_snapshot.dart';
 export 'domain/models/tree_thirst.dart';
 export 'domain/models/tree_thirst_state.dart';
 export 'domain/models/waiting_requests.dart';
+export 'domain/models/weekday_set.dart';

@@ -3,16 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('NotebookItemCatalog on a rule', () {
-    for (final (key, label) in [
-      ('prayer_terce', 'التالتة'),
-      ('prayer_sext', 'السادسة'),
-      ('prayer_none', 'التاسعة'),
-      ('bible', 'إصحاح'),
-      ('metanoia', 'ميطانية'),
-      ('prayer_prime', 'باكر'),
+    for (final (count, unit) in [
+      (1, 'إصحاح'),
+      (3, 'إصحاحات'),
+      (12, 'إصحاح'),
     ]) {
-      test('the tile of $key reads «$label»', () {
-        expect(NotebookItemCatalog.tileLabelFor(key), label);
+      test('$count beside the Bible counts «$unit»', () {
+        expect(NotebookItemCatalog.unitFor('bible', count: count), unit);
       });
     }
 

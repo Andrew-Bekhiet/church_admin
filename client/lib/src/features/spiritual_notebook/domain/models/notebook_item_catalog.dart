@@ -1,16 +1,18 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotebookItemCatalog {
-  static const Map<int, ({String full, String short})> _weekdayNames = {
-    0: (full: 'الأحد', short: 'أحد'),
-    1: (full: 'الإثنين', short: 'اتنين'),
-    2: (full: 'الثلاثاء', short: 'تلات'),
-    3: (full: 'الأربعاء', short: 'أربع'),
-    4: (full: 'الخميس', short: 'خميس'),
-    5: (full: 'الجمعة', short: 'جمعة'),
-    6: (full: 'السبت', short: 'سبت'),
+  static const String _locale = 'ar_EG';
+  static const Map<int, String> _shortWeekdayNames = {
+    0: 'أحد',
+    1: 'اتنين',
+    2: 'تلات',
+    3: 'أربع',
+    4: 'خميس',
+    5: 'جمعة',
+    6: 'سبت',
   };
 
   static String labelFor(String key) => switch (key) {
@@ -63,19 +65,44 @@ class NotebookItemCatalog {
     _ => 'شجرة جديدة',
   };
 
-  static String weekdayLabel(int weekday) =>
-      _weekdayNames[weekday]?.full ?? weekday.inArabicDigits;
+  static String weekdayLabel(int weekday) => switch (weekday) {
+    0 => 'الأحد',
+    1 => 'الإثنين',
+    2 => 'الثلاثاء',
+    3 => 'الأربعاء',
+    4 => 'الخميس',
+    5 => 'الجمعة',
+    6 => 'السبت',
+    _ => weekday.inArabicDigits,
+  };
 
   static String shortWeekdayLabel(int weekday) =>
-      _weekdayNames[weekday]?.short ?? weekday.inArabicDigits;
+      _shortWeekdayNames[weekday] ?? weekday.inArabicDigits;
 
+  /// The name on a rule's tile, narrower than a prayer button.
   static String tileLabelFor(String key) => switch (key) {
     'prayer_terce' => 'التالتة',
     'prayer_sext' => 'السادسة',
     'prayer_none' => 'التاسعة',
-    'bible' => 'إصحاح',
-    'metanoia' => 'ميطانية',
     _ => shortLabelFor(key),
+  };
+
+  /// What a target of [count] counts; none for an item that has no unit of
+  /// its own.
+  static String? unitFor(String key, {required int count}) => switch (key) {
+    'bible' => Intl.plural(
+      count,
+      few: 'إصحاحات',
+      other: 'إصحاح',
+      locale: _locale,
+    ),
+    'metanoia' => Intl.plural(
+      count,
+      few: 'ميطانيات',
+      other: 'ميطانية',
+      locale: _locale,
+    ),
+    _ => null,
   };
 
   static String studyYearLabel(int studyYear) => switch (studyYear) {

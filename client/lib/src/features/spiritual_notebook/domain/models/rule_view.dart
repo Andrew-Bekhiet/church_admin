@@ -10,7 +10,6 @@ part 'rule_view.g.dart';
 @coreFromJson
 class RuleView with _$RuleView {
   static const String _locale = 'ar_EG';
-  static const int _daysPerWeek = 7;
 
   /// [key] of the rule's `set_by`.
   static Object? _inSetBy(Map<dynamic, dynamic> json, String key) =>
@@ -85,7 +84,7 @@ class RuleView with _$RuleView {
     effectiveDate: effectiveDate,
     weekdays: isGroupRuleFull
         ? [
-            for (int day = 0; day < _daysPerWeek; day++)
+            for (int day = 0; day < RuleWeek.daysPerWeek; day++)
               RuleWeekday(weekday: day, items: offeredItems),
           ]
         : [

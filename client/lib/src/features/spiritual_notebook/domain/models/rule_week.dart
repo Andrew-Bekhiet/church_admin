@@ -6,13 +6,6 @@ import 'package:equatable/equatable.dart';
 /// edited item alone, so what nobody edited is written back as it was read.
 class RuleWeek extends Equatable {
   static const int daysPerWeek = 7;
-  static const Set<int> everyDay = {0, 1, 2, 3, 4, 5, 6};
-
-  /// Sunday to Thursday.
-  static const Set<int> workWeek = {0, 1, 2, 3, 4};
-
-  /// Friday and Saturday.
-  static const Set<int> weekend = {5, 6};
 
   /// Seven days, Sunday first.
   final List<RuleWeekday> weekdays;
@@ -50,27 +43,23 @@ class RuleWeek extends Equatable {
   GroupedRuleItem? itemWith(String key) =>
       items.firstWhereOrNull((grouped) => grouped.key == key);
 
-  RuleWeek withEdit(RuleItem item, RuleItemEdit edit) =>
-      edit.applyTo(this, item);
+  /// A day that has [item] keeps it in its place.
+  RuleWeek withEdit(RuleItem item, RuleItemEdit edit) => switch (edit) {
+    SetRuleItemDays(:final days, :final target) => _eachDay(
+      (day) => days.contains(day.weekday)
+          ? _withItem(day.items, item.own, target)
+          : _without(day.items, item.key),
+    ),
 
-  /// [item] on [days] and on no other day. A day that has it keeps it in its
-  /// place, at its own target unless [target] is given.
-  RuleWeek withItemOn(RuleItem item, Set<int> days, {int? target}) => _eachDay(
-    (day) => days.contains(day.weekday)
-        ? _withItem(day.items, item.own, target)
-        : _without(day.items, item.key),
-  );
+    RemoveRuleItem() => _eachDay((day) => _without(day.items, item.key)),
+  };
 
-  RuleWeek withoutItem(String key) =>
-      _eachDay((day) => _without(day.items, key));
-
-  /// The weekdays as a rule that starts on [day] sends them: a new reading
-  /// counts its chapters from that day.
-  List<RuleWeekday> startingOn(CairoDay day) => _eachDay(
+  /// A reading that has started keeps its first day.
+  RuleWeek withReadingsStartingOn(CairoDay day) => _eachDay(
     (weekday) => [
       for (final item in weekday.items) item.withReadingStart(day.wire),
     ],
-  ).weekdays;
+  );
 
   RuleWeek _eachDay(List<RuleItem> Function(RuleWeekday day) itemsOf) =>
       RuleWeek._([
