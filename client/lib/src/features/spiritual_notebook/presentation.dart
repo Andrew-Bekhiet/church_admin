@@ -32,6 +32,7 @@ export 'presentation/screens/servant_own_medals_screen.dart';
 export 'presentation/screens/servant_own_rule_screen.dart';
 export 'presentation/screens/servant_requests_bell_action.dart';
 export 'presentation/screens/servant_requests_screen.dart';
+export 'presentation/screens/servant_requests_view.dart';
 export 'presentation/theme/medal_art_colors.dart';
 export 'presentation/theme/spiritual_notebook_colors.dart';
 export 'presentation/utils/bring_into_view.dart';
