@@ -73,11 +73,12 @@ class RuleItem with _$RuleItem {
 
   /// What it is called: a free item's title, a reading's book, else the
   /// program's name for it.
-  String get name =>
-      title ??
-      reading?.bookName ??
-      reading?.book ??
-      NotebookItemCatalog.labelFor(key);
+  String get name => _nameOfItsOwn ?? NotebookItemCatalog.labelFor(key);
+
+  /// [name] as short as a tile takes it.
+  String get tileName => _nameOfItsOwn ?? NotebookItemCatalog.tileLabelFor(key);
+
+  String? get _nameOfItsOwn => title ?? reading?.bookName ?? reading?.book;
 
   /// Its name, and a reading's chapters per day in brackets («أعمال الرسل
   /// (إصحاح في اليوم)»), so a list of items parted by commas reads it as one

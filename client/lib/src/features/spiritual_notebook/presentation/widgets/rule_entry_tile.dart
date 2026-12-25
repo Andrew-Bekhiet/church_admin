@@ -1,0 +1,110 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+class RuleEntryTile extends StatelessWidget {
+  final RuleEntry entry;
+
+  /// Null is the whole week.
+  final int? weekday;
+  final List<CoreCohort> knownCohorts;
+  final VoidCallback? onTap;
+
+  const RuleEntryTile({
+    required this.entry,
+    this.knownCohorts = const [],
+    this.weekday,
+    this.onTap,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final colorScheme = ColorScheme.of(context);
+    final item = entry.shownOn(weekday);
+    final muted = textTheme.labelSmall?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
+    final accent = entry.isInRule
+        ? SpiritualNotebookColors.of(context).warning
+        : colorScheme.onSurfaceVariant;
+
+    return RuleTile(
+      key: RuleEntryTileKeys.tileFor(item.key),
+      isInRule: entry.isInRule,
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          if (entry.showsNumber)
+            Text(
+              entry.numberInWords(weekday),
+              key: RuleEntryTileKeys.numberFor(item.key),
+              style: textTheme.headlineSmall?.copyWith(
+                color: accent,
+                fontWeight: FontWeight.w700,
+              ),
+              textAlign: TextAlign.center,
+            )
+          else
+            Icon(
+              item.reading == null
+                  ? NotebookItemCatalog.iconFor(item.key)
+                  : Symbols.menu_book,
+              size: 20,
+              color: accent,
+            ),
+          Text(
+            item.tileName,
+            key: RuleEntryTileKeys.nameFor(item.key),
+            style: textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurface,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (item.reading case final reading?)
+            Text(
+              reading.chaptersInWords,
+              style: muted,
+              textAlign: TextAlign.center,
+            ),
+          if (entry.daysInWords(weekday) case final days?)
+            Text(
+              days,
+              key: RuleEntryTileKeys.daysFor(item.key),
+              style: muted,
+              textAlign: TextAlign.center,
+            ),
+          if (entry.raisedInWords(weekday, known: knownCohorts)
+              case final raised?)
+            Text(
+              raised,
+              key: RuleEntryTileKeys.raisedFor(item.key),
+              style: muted,
+              textAlign: TextAlign.center,
+            ),
+          if (entry.sourceInWords(weekday, known: knownCohorts)
+              case final source?)
+            RuleTag(label: source),
+        ],
+      ),
+    );
+  }
+}
+
+abstract final class RuleEntryTileKeys extends WidgetKeys {
+  static Key tileFor(String itemKey) =>
+      ValueKey((RuleEntryTileKeys, #tileFor, itemKey));
+  static Key numberFor(String itemKey) =>
+      ValueKey((RuleEntryTileKeys, #numberFor, itemKey));
+  static Key nameFor(String itemKey) =>
+      ValueKey((RuleEntryTileKeys, #nameFor, itemKey));
+  static Key daysFor(String itemKey) =>
+      ValueKey((RuleEntryTileKeys, #daysFor, itemKey));
+  static Key raisedFor(String itemKey) =>
+      ValueKey((RuleEntryTileKeys, #raisedFor, itemKey));
+}

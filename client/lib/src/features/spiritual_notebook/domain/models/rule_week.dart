@@ -28,6 +28,10 @@ class RuleWeek extends Equatable {
     ];
   }
 
+  List<RuleEntry> get entries => [
+    for (final grouped in items) RuleEntry.held(grouped),
+  ];
+
   @override
   List<Object?> get props => [weekdays];
 
@@ -42,6 +46,23 @@ class RuleWeek extends Equatable {
 
   GroupedRuleItem? itemWith(String key) =>
       items.firstWhereOrNull((grouped) => grouped.key == key);
+
+  /// What an editor shows: each of [offered], in the rule or not, then what
+  /// the rule holds besides.
+  List<RuleEntry> entriesWith(Iterable<RuleItem> offered) {
+    final held = {for (final grouped in items) grouped.key: grouped};
+    final offeredKeys = {for (final item in offered) item.key};
+
+    return [
+      for (final item in offered)
+        switch (held[item.key]) {
+          final grouped? => RuleEntry.held(grouped),
+          null => RuleEntry(item: item),
+        },
+      for (final grouped in held.values)
+        if (!offeredKeys.contains(grouped.key)) RuleEntry.held(grouped),
+    ];
+  }
 
   /// A day that has [item] keeps it in its place.
   RuleWeek withEdit(RuleItem item, RuleItemEdit edit) => switch (edit) {

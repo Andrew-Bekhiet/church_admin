@@ -1,0 +1,103 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/pump_spiritual_notebook.dart';
+
+void main() {
+  const prayers = [
+    'prayer_prime',
+    'prayer_terce',
+    'prayer_sext',
+    'prayer_none',
+    'prayer_vespers',
+  ];
+
+  /// The first prayer is on three days and the others on one, so its days
+  /// take more lines than theirs.
+  Future<void> pumpPrayers(WidgetTester tester, {required double textScale}) {
+    tester.view
+      ..physicalSize = const Size(360, 2400)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final week = RuleWeek.of([
+      for (int day = 0; day < 3; day++)
+        RuleWeekday(
+          weekday: day,
+          items: [
+            for (final key in day == 0 ? prayers : prayers.take(1))
+              RuleItem(
+                key: key,
+                type: CoreItemType.check,
+                target: 1,
+                core: false,
+              ),
+          ],
+        ),
+    ]);
+
+    return SpiritualNotebookTestApp.pump(
+      tester,
+      SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.all(16),
+        child: RuleSectionsView(entries: week.entries),
+      ),
+    );
+  }
+
+  Rect tileOf(WidgetTester tester, String key) =>
+      tester.getRect(find.byKey(RuleEntryTileKeys.tileFor(key)));
+
+  group('RuleSectionsView at 360 dp', () {
+    testWidgets('four prayers stand in a row', (tester) async {
+      await pumpPrayers(tester, textScale: 1);
+
+      expect(
+        tileOf(tester, 'prayer_none').top,
+        tileOf(tester, 'prayer_prime').top,
+      );
+      expect(
+        tileOf(tester, 'prayer_vespers').top,
+        greaterThan(tileOf(tester, 'prayer_prime').bottom),
+      );
+    });
+
+    testWidgets('tiles of a row are of one height', (tester) async {
+      await pumpPrayers(tester, textScale: 1);
+
+      expect(
+        tileOf(tester, 'prayer_terce').height,
+        tileOf(tester, 'prayer_prime').height,
+      );
+    });
+
+    testWidgets('a tile alone in the last row keeps the width of the others', (
+      tester,
+    ) async {
+      await pumpPrayers(tester, textScale: 1);
+
+      expect(
+        tileOf(tester, 'prayer_vespers').width,
+        tileOf(tester, 'prayer_prime').width,
+      );
+    });
+
+    testWidgets('large text takes fewer tiles a row and overflows nothing', (
+      tester,
+    ) async {
+      await pumpPrayers(tester, textScale: 2);
+
+      expect(
+        tileOf(tester, 'prayer_terce').top,
+        tileOf(tester, 'prayer_prime').top,
+      );
+      expect(
+        tileOf(tester, 'prayer_sext').top,
+        greaterThan(tileOf(tester, 'prayer_prime').bottom),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
