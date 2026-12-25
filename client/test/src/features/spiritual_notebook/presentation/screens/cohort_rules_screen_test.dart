@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,9 +11,8 @@ import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
 import '../../support/tap_key.dart';
 
-/// «قانون <الفصل>»: a class's rules in «شغال دلوقتي», «جاي» and «خلص», and
-/// ending one. Rule dates sit years away from any test run, so only the
-/// ending test fixes the clock.
+/// «قانون <الفصل>»: a class's rules in «شغال دلوقتي», «جاي» and «خلص». Rule
+/// dates sit years away from any test run.
 void main() {
   const classCohort = CoreCohort(
     id: 'cohort-1',
@@ -116,17 +114,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> endActiveRuleToday(WidgetTester tester) async {
-    await tester.tap(find.byKey(GroupRuleCardKeys.menuFor(activeId)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(GroupRuleCardKeys.end));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(EndGroupRuleDialogKeys.today));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(EndGroupRuleDialogKeys.confirm));
-    await tester.pumpAndSettle();
-  }
-
   String? textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data;
 
@@ -176,12 +163,6 @@ void main() {
     expect(tops, orderedEquals(tops.sorted((a, b) => a.compareTo(b))));
   });
 
-  testWidgets('an item on several days is counted once', (tester) async {
-    await pumpRules(tester);
-
-    expect(textOf(tester, GroupRuleCardKeys.countsFor(activeId)), 'بند واحد');
-  });
-
   testWidgets('a card says who set the rule', (tester) async {
     await pumpRules(tester);
 
@@ -202,7 +183,7 @@ void main() {
     await pumpRules(tester);
 
     expect(
-      tagOf(tester, GroupRuleCardKeys.inheritedFor(serviceRuleId)),
+      tagOf(tester, GroupRuleTagsKeys.inheritedFor(serviceRuleId)),
       'من خدمة $serviceName',
     );
   });
@@ -219,7 +200,7 @@ void main() {
     await pumpRules(tester);
 
     expect(
-      tagOf(tester, GroupRuleCardKeys.inheritedFor(serviceRuleId)),
+      tagOf(tester, GroupRuleTagsKeys.inheritedFor(serviceRuleId)),
       'من الخدمة',
     );
   });
@@ -242,7 +223,7 @@ void main() {
     await pumpRules(tester);
 
     expect(
-      tagOf(tester, GroupRuleCardKeys.modeFor(activeId)),
+      tagOf(tester, GroupRuleTagsKeys.modeFor(activeId)),
       GroupRuleMode.replace.label,
     );
   });
@@ -282,6 +263,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(opened, [RuleItem.fromJson(bible)]);
+  });
+
+  testWidgets('a second activation of «قانون جديد» opens one editor', (
+    tester,
+  ) async {
+    final editor = Completer<void>();
+    var opened = 0;
+    await pumpRules(
+      tester,
+      onCreate: (_) {
+        opened++;
+
+        return editor.future;
+      },
+    );
+    final create = tester
+        .widget<FloatingActionButton>(find.byKey(CohortRulesScreenKeys.newRule))
+        .onPressed;
+
+    create?.call();
+    create?.call();
+    await tester.pumpAndSettle();
+    editor.complete();
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+    expect(server.requestsTo(rulesPath), hasLength(2));
   });
 
   testWidgets('«قانون جديد» is hidden from a servant who may not set it', (
@@ -329,22 +337,6 @@ void main() {
     expect(find.byKey(GroupRuleCardKeys.selfFor(endedId)), findsOneWidget);
   });
 
-  testWidgets('ending a rule today asks first and says when it stops', (
-    tester,
-  ) async {
-    await pumpRules(tester);
-    await tester.tapKey(GroupRuleCardKeys.menuFor(activeId));
-    await tester.tapKey(GroupRuleCardKeys.end);
-
-    await tester.tapKey(EndGroupRuleDialogKeys.today);
-
-    expect(
-      textOf(tester, EndGroupRuleDialogKeys.whatHappens),
-      startsWith('القانون هيخلص النهارده بالليل، ومش هيوصل لحد من بكرة.'),
-    );
-    expect(server.requestsTo('$rulesPath/$activeId/end'), isEmpty);
-  });
-
   testWidgets('«خلص» counts the ended rules only once they are read', (
     tester,
   ) async {
@@ -363,40 +355,6 @@ void main() {
 
     expect(unread, 'خلص');
     expect(textOf(tester, CohortRulesViewKeys.endedTitle), 'خلص (١)');
-  });
-
-  testWidgets('ending a rule today sends today as its last day', (
-    tester,
-  ) async {
-    const today = CairoDay(year: 2026, month: 12, day: 10);
-    server.reply('$rulesPath/$activeId/end', [
-      FakeCoreReply(200, {...activeRule, 'ends_on': today.wire}),
-    ]);
-
-    await withClock(Clock.fixed(DateTime.utc(2026, 12, 10, 10)), () async {
-      await pumpRules(tester);
-      await endActiveRuleToday(tester);
-    });
-
-    expect(
-      server.requestsTo('$rulesPath/$activeId/end').single.data,
-      containsPair('ends_on', today.wire),
-    );
-  });
-
-  testWidgets('an end the Core refuses as off says the feature is not there '
-      'yet', (tester) async {
-    server.reply('$rulesPath/$activeId/end', [
-      FakeCoreReply.error(403, 'feature_disabled'),
-    ]);
-    await pumpRules(tester);
-
-    await endActiveRuleToday(tester);
-
-    expect(
-      textOf(tester, CohortRulesScreenKeys.outcome),
-      CohortRulesScreen.featureOffMessage,
-    );
   });
 
   testWidgets('rules the Core keeps off say the feature is not there yet', (

@@ -149,7 +149,7 @@ void main() {
     );
 
     expect(
-      tester.widget<Text>(tagWords(GroupRuleCardKeys.audienceFor(ruleId))).data,
+      tester.widget<Text>(tagWords(GroupRuleTagsKeys.audienceFor(ruleId))).data,
       'المخدومين',
     );
   });
@@ -182,7 +182,7 @@ void main() {
       GroupRuleCard(rule: ruleWith(audiences: const [])),
     );
 
-    expect(find.byKey(GroupRuleCardKeys.audienceFor(ruleId)), findsNothing);
+    expect(find.byKey(GroupRuleTagsKeys.audienceFor(ruleId)), findsNothing);
   });
 
   testWidgets('a screen reader hears the title, the kind, whom it reaches, '
@@ -284,7 +284,7 @@ void main() {
     );
     for (final part in [
       GroupRuleCardKeys.titleFor(ruleId),
-      GroupRuleCardKeys.inheritedFor(ruleId),
+      GroupRuleTagsKeys.inheritedFor(ruleId),
       GroupRuleCardKeys.datesFor(ruleId),
     ]) {
       final rect = tester.getRect(find.byKey(part));
@@ -306,9 +306,9 @@ void main() {
 
       for (final text in [
         find.byKey(GroupRuleCardKeys.titleFor(ruleId)),
-        tagWords(GroupRuleCardKeys.modeFor(ruleId)),
-        tagWords(GroupRuleCardKeys.audienceFor(ruleId)),
-        tagWords(GroupRuleCardKeys.inheritedFor(ruleId)),
+        tagWords(GroupRuleTagsKeys.modeFor(ruleId)),
+        tagWords(GroupRuleTagsKeys.audienceFor(ruleId)),
+        tagWords(GroupRuleTagsKeys.inheritedFor(ruleId)),
         find.byKey(GroupRuleCardKeys.datesFor(ruleId)),
         find.byKey(GroupRuleCardKeys.nextFor(ruleId)),
         find.byKey(GroupRuleCardKeys.setByFor(ruleId)),

@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,31 +8,48 @@ import '../../support/tap_key.dart';
 
 void main() {
   const today = CairoDay(year: 2026, month: 12, day: 10);
+  const tomorrow = CairoDay(year: 2026, month: 12, day: 11);
+  final beforeMidnight = DateTime.utc(2026, 12, 10, 21, 59);
+  final afterMidnight = DateTime.utc(2026, 12, 10, 22, 1);
   const open = Key('open');
-  const rule = GroupRule(
+  GroupRule ruleEnding(String? endsOn) => GroupRule(
     id: 'rule-1',
+    endsOn: endsOn,
     cohortId: 'cohort-1',
     cohortName: 'إعدادي وثانوي بنين وبنات مار مرقس',
-    audiences: [GroupAudience.members],
+    audiences: const [GroupAudience.members],
     mode: GroupRuleMode.add,
     startsOn: '2026-12-01',
     canEdit: true,
     reaches: 28,
-    current: GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
+    current: const GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
   );
 
   late List<CairoDay?> answers;
+  late DateTime now;
 
-  setUp(() => answers = []);
+  setUp(() {
+    answers = [];
+    now = beforeMidnight;
+  });
 
-  Future<void> openDialog(WidgetTester tester) async {
+  void testAtClock(String description, WidgetTesterCallback body) =>
+      testWidgets(
+        description,
+        (tester) => withClock(Clock(() => now), () => body(tester)),
+      );
+
+  Future<void> openDialog(WidgetTester tester, {String? endsOn}) async {
     await SpiritualNotebookTestApp.pump(
       tester,
       Builder(
         builder: (context) => TextButton(
           key: open,
           onPressed: () async => answers.add(
-            await EndGroupRuleDialog.show(context, rule: rule, today: today),
+            await EndGroupRuleDialog.show(
+              context,
+              rule: ruleEnding(endsOn),
+            ),
           ),
           child: const SizedBox.square(dimension: 48),
         ),
@@ -57,39 +75,32 @@ void main() {
   VoidCallback? tapOf(WidgetTester tester, Key row) =>
       tester.widget<ListTile>(find.byKey(row)).onTap;
 
-  testWidgets('a day picked in the calendar is asked about first', (
-    tester,
-  ) async {
-    await openDialog(tester);
+  Future<void> pickInCalendar(WidgetTester tester, DateTime day) async {
     await tester.tapKey(EndGroupRuleDialogKeys.otherDay);
-    Navigator.of(
-      tester.element(find.byType(DatePickerDialog)),
-    ).pop(DateTime(2026, 12, 15));
+    Navigator.of(tester.element(find.byType(DatePickerDialog))).pop(day);
     await tester.pumpAndSettle();
-    final beforeConfirm = [...answers];
+  }
 
-    await tester.tapKey(EndGroupRuleDialogKeys.confirm);
+  testAtClock('a day picked in the calendar is handed back', (tester) async {
+    await openDialog(tester);
 
-    expect(beforeConfirm, isEmpty);
+    await pickInCalendar(tester, DateTime(2026, 12, 15));
+
     expect(answers, [const CairoDay(year: 2026, month: 12, day: 15)]);
   });
 
-  testWidgets('a second tap on confirm closes the dialog alone', (
+  testAtClock('a second tap on «النهارده آخر يوم» closes the dialog alone', (
     tester,
   ) async {
     await openDialog(tester);
-    await tester.tapKey(EndGroupRuleDialogKeys.today);
 
-    await activateTwice(
-      tester,
-      pressOf(tester, EndGroupRuleDialogKeys.confirm),
-    );
+    await activateTwice(tester, tapOf(tester, EndGroupRuleDialogKeys.today));
 
     expect(find.byKey(open), findsOneWidget);
     expect(answers, [today]);
   });
 
-  testWidgets('a second tap on «إلغاء» closes the dialog alone', (
+  testAtClock('a second tap on «إلغاء» closes the dialog alone', (
     tester,
   ) async {
     await openDialog(tester);
@@ -103,31 +114,7 @@ void main() {
     expect(answers, [null]);
   });
 
-  testWidgets('«إلغاء» after a day is picked ends nothing', (tester) async {
-    await openDialog(tester);
-    await tester.tapKey(EndGroupRuleDialogKeys.today);
-
-    await tester.tapKey(EndGroupRuleDialogKeys.cancel);
-
-    expect(answers, [null]);
-    expect(find.byKey(EndGroupRuleDialogKeys.confirm), findsNothing);
-  });
-
-  testWidgets('a second tap on today asks once and ends nothing yet', (
-    tester,
-  ) async {
-    await openDialog(tester);
-
-    await activateTwice(
-      tester,
-      tapOf(tester, EndGroupRuleDialogKeys.today),
-    );
-
-    expect(find.byKey(EndGroupRuleDialogKeys.confirm), findsOneWidget);
-    expect(answers, isEmpty);
-  });
-
-  testWidgets('a second tap on another day opens one calendar', (
+  testAtClock('a second tap on another day opens one calendar', (
     tester,
   ) async {
     await openDialog(tester);
@@ -142,9 +129,31 @@ void main() {
     expect(find.byType(DatePickerDialog), findsNothing);
   });
 
-  testWidgets('both steps scroll on a narrow phone with large text', (
+  testAtClock('«النهارده آخر يوم» tapped after midnight means the new day', (
     tester,
   ) async {
+    await openDialog(tester);
+    now = afterMidnight;
+
+    await tester.tapKey(EndGroupRuleDialogKeys.today);
+
+    expect(answers, [tomorrow]);
+  });
+
+  testAtClock('the calendar offers no day after the one the rule ends on', (
+    tester,
+  ) async {
+    await openDialog(tester, endsOn: '2026-12-12');
+
+    await tester.tapKey(EndGroupRuleDialogKeys.otherDay);
+
+    expect(
+      tester.widget<DatePickerDialog>(find.byType(DatePickerDialog)).lastDate,
+      DateTime(2026, 12, 12),
+    );
+  });
+
+  testAtClock('it scrolls on a narrow phone with large text', (tester) async {
     tester.view
       ..physicalSize = const Size(320, 480)
       ..devicePixelRatio = 1;
@@ -152,9 +161,8 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await openDialog(tester);
-    await tester.tapKey(EndGroupRuleDialogKeys.today);
 
-    await tester.tapKey(EndGroupRuleDialogKeys.confirm);
+    await tester.tapKey(EndGroupRuleDialogKeys.today);
 
     expect(tester.takeException(), isNull);
     expect(answers, [today]);

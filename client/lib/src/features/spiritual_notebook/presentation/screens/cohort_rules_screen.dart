@@ -40,8 +40,7 @@ class CohortRulesScreen extends StatefulWidget {
 class _CohortRulesScreenState extends State<CohortRulesScreen> {
   late final CohortRulesCubit _cubit = CohortRulesCubit(cohort: widget.cohort);
 
-  bool _isDialogOpen = false;
-  bool _isRuleOpen = false;
+  bool _isPageOpen = false;
 
   @override
   void initState() {
@@ -100,11 +99,11 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
                   : (rule) => unawaited(
                       _openEditor(() => onEdit(rule, loaded.offered)),
                     ),
-              onEnd: (rule) => unawaited(_endRule(context, rule, loaded.today)),
+              onEnd: (rule) => unawaited(_endRule(rule)),
               onOpen: onOpen == null
                   ? null
                   : (rule, inheritedFrom) => unawaited(
-                      _openRuleOnce(() => onOpen(rule, inheritedFrom)),
+                      _openPageOnce(() => onOpen(rule, inheritedFrom)),
                     ),
             ),
           },
@@ -129,40 +128,47 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
   }
 
   Future<void> _openEditor(Future<void> Function() open) async {
-    await open();
-    if (mounted) await _cubit.load();
+    if (await _openPageOnce(open) && mounted) await _cubit.load();
   }
 
-  Future<void> _openRuleOnce(Future<void> Function() open) async {
-    if (_isRuleOpen) return;
-    _isRuleOpen = true;
+  /// Whether [open] ran: nothing is opened over a page on its way.
+  Future<bool> _openPageOnce(Future<void> Function() open) async {
+    if (_isPageOpen) return false;
+    _isPageOpen = true;
     try {
       await open();
     } finally {
-      _isRuleOpen = false;
+      _isPageOpen = false;
     }
+
+    return true;
   }
 
-  Future<void> _endRule(
-    BuildContext context,
-    GroupRule rule,
-    CairoDay today,
-  ) async {
-    if (_isDialogOpen) return;
-    _isDialogOpen = true;
-    final CairoDay? endsOn;
-    try {
-      endsOn = await EndGroupRuleDialog.show(
-        context,
-        rule: rule,
-        today: today,
+  Future<void> _endRule(GroupRule rule) async {
+    if (!context.isCurrentRoute) return;
+    var lastDay = await EndGroupRuleDialog.show(context, rule: rule);
+    var isDayChanged = false;
+    while (lastDay != null) {
+      if (!mounted) return;
+      final today = CairoDay.today();
+      // A day that has passed meanwhile gives way to today.
+      if (lastDay.daysSince(today) < 0) lastDay = today;
+      final words = rule.endInWords(lastDay, today: today);
+      final isConfirmed = await showDialog<bool>(
+        context: context,
+        builder: (_) => ConfirmationDialog(
+          title: 'تنهي ${rule.title}؟',
+          explanation: isDayChanged
+              ? 'اليوم اتغيّر، راجع وأكّد تاني.\n$words'
+              : words,
+          confirmLabel: 'أنهيه',
+        ),
       );
-    } finally {
-      _isDialogOpen = false;
+      if (isConfirmed != true || !mounted) return;
+      // The question said [today]: past midnight it is asked again.
+      if (CairoDay.today() == today) return _cubit.endRule(rule, lastDay);
+      isDayChanged = true;
     }
-    if (endsOn == null || !context.mounted) return;
-
-    await _cubit.endRule(rule, endsOn);
   }
 
   @override

@@ -25,6 +25,7 @@ void main() {
     'jesus_prayer',
     'prayer_prime',
     'prayer_terce',
+    'prayer_vespers',
     'q_00000001',
   ];
   const items = [
@@ -73,7 +74,10 @@ void main() {
         {'weekday': 0, 'items': items},
         {
           'weekday': 3,
-          'items': [items.last],
+          'items': [
+            items.last,
+            {'key': 'prayer_vespers', 'target': 1},
+          ],
         },
       ],
     },
@@ -144,11 +148,7 @@ void main() {
     await tester.tapKey(GroupRuleCardKeys.titleFor('rule-service'));
   }
 
-  testWidgets("a service's rule seen from a class opens with every item", (
-    tester,
-  ) async {
-    await openServiceRule(tester);
-
+  void expectEveryItemShown() {
     for (final key in keys) {
       expect(
         find.byKey(
@@ -160,6 +160,27 @@ void main() {
         reason: key,
       );
     }
+  }
+
+  testWidgets("a service's rule seen from a class opens with every item", (
+    tester,
+  ) async {
+    await openServiceRule(tester);
+
+    expectEveryItemShown();
+  });
+
+  testWidgets('an open rule says what a reading asks', (tester) async {
+    await openServiceRule(tester);
+
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(RuleEntryTileKeys.readingFor('r_0000abcd')),
+          )
+          .data,
+      'من إصحاح ١ لحد ٢٨، إصحاح في اليوم',
+    );
   });
 
   testWidgets('an open rule offers nothing to change', (tester) async {
@@ -192,22 +213,27 @@ void main() {
       'قانون ابتدائي',
     );
     expect(
-      find.byKey(GroupRuleCardKeys.inheritedFor('rule-service')),
+      find.byKey(GroupRuleTagsKeys.inheritedFor('rule-service')),
       findsOneWidget,
     );
   });
 
-  testWidgets('an ended rule opens with its items', (tester) async {
+  testWidgets('an ended rule opens with every item', (tester) async {
     await pumpRules(tester);
     await tester.tapKey(CohortRulesViewKeys.endedFold);
 
     await tester.tapKey(GroupRuleCardKeys.titleFor('rule-ended'));
 
-    expect(find.byKey(GroupRuleScreenKeys.content), findsOneWidget);
-    expect(
-      find.byKey(RuleEntryTileKeys.tileFor('r_0000abcd')),
-      findsOneWidget,
-    );
+    expectEveryItemShown();
+  });
+
+  testWidgets('an ended rule has no menu in the list', (tester) async {
+    await pumpRules(tester);
+
+    await tester.tapKey(CohortRulesViewKeys.endedFold);
+
+    expect(find.byKey(GroupRuleCardKeys.selfFor('rule-ended')), findsOneWidget);
+    expect(find.byKey(GroupRuleCardKeys.menuFor('rule-ended')), findsNothing);
   });
 
   testWidgets('a rule he can edit does not open', (tester) async {

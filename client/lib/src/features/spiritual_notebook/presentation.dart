@@ -52,6 +52,7 @@ export 'presentation/widgets/end_group_rule_dialog.dart';
 export 'presentation/widgets/group_rule_card.dart';
 export 'presentation/widgets/group_rule_settings_card.dart';
 export 'presentation/widgets/group_rule_settings_sheet.dart';
+export 'presentation/widgets/group_rule_tags.dart';
 export 'presentation/widgets/notebook_choice_chip.dart';
 export 'presentation/widgets/notebook_skeleton.dart';
 export 'presentation/widgets/reading_chapters_form.dart';

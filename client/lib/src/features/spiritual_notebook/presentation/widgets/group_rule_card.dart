@@ -3,8 +3,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GroupRuleCard extends StatelessWidget {
-  static const String _serviceWord = 'خدمة';
-
   final GroupRule rule;
 
   /// The service the rule comes from when it is not the cohort's own; such
@@ -96,37 +94,7 @@ class GroupRuleCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 12),
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      RuleTag(
-                        key: GroupRuleCardKeys.modeFor(rule.id),
-                        // The kind in force today: a later version's may
-                        // differ.
-                        label: (rule.current.mode ?? rule.mode).label,
-                      ),
-                      if (rule.reachesInWords case final reaches?)
-                        RuleTag(
-                          key: GroupRuleCardKeys.audienceFor(rule.id),
-                          label: reaches,
-                        ),
-                      if (inheritedFrom case final service?)
-                        RuleTag(
-                          key: GroupRuleCardKeys.inheritedFor(rule.id),
-                          isLocked: true,
-                          label: switch (service) {
-                            '' => 'من الخدمة',
-                            _ when service.startsWith(_serviceWord) =>
-                              'من $service',
-                            _ => 'من $_serviceWord $service',
-                          },
-                        ),
-                    ],
-                  ),
-                ),
+                GroupRuleTags(rule: rule, inheritedFrom: inheritedFrom),
                 Text(
                   rule.datesInWords,
                   key: GroupRuleCardKeys.datesFor(rule.id),
@@ -167,22 +135,16 @@ abstract final class GroupRuleCardKeys extends WidgetKeys {
       ValueKey((GroupRuleCardKeys, #selfFor, ruleId));
   static Key titleFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #titleFor, ruleId));
-  static Key audienceFor(String ruleId) =>
-      ValueKey((GroupRuleCardKeys, #audienceFor, ruleId));
   static Key countsFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #countsFor, ruleId));
   static Key openFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #openFor, ruleId));
-  static Key modeFor(String ruleId) =>
-      ValueKey((GroupRuleCardKeys, #modeFor, ruleId));
   static Key datesFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #datesFor, ruleId));
   static Key nextFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #nextFor, ruleId));
   static Key setByFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #setByFor, ruleId));
-  static Key inheritedFor(String ruleId) =>
-      ValueKey((GroupRuleCardKeys, #inheritedFor, ruleId));
   static Key menuFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #menuFor, ruleId));
 }

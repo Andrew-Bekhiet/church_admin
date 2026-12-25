@@ -36,26 +36,19 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
       _ => false,
     };
     if (state is! CohortRulesLoaded) emit(const CohortRulesLoading());
-    try {
-      final read = await _groupRulesApi.getCohortRules(
-        _cohort.id,
-        includeEnded: includeEnded,
-      );
-      if (isClosed) return;
-      emit(
-        CohortRulesLoaded(
-          rules: read.rules,
-          offered: read.offered,
-          today: CairoDay.today(),
-          canSetRule: _cohort.canSetGroupRule,
-          hasEnded: includeEnded,
-        ),
-      );
-    } on CoreFeatureDisabledException {
-      if (!isClosed) emit(const CohortRulesFeatureDisabled());
-    } on CoreApiException catch (error) {
-      if (!isClosed) emit(CohortRulesLoadFailed(error));
-    }
+    await _read(
+      includeEnded: includeEnded,
+      onRead: (read) => CohortRulesLoaded(
+        rules: read.rules,
+        offered: read.offered,
+        today: CairoDay.today(),
+        canSetRule: _cohort.canSetGroupRule,
+        hasEnded: includeEnded,
+      ),
+      onError: (error) => error is CoreFeatureDisabledException
+          ? const CohortRulesFeatureDisabled()
+          : CohortRulesLoadFailed(error),
+    );
   }
 
   /// Reads the ended rules too, when «خلص» opens.
@@ -67,33 +60,25 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
       return;
     }
     emit(current.copyWith(isLoadingEnded: true));
-    try {
-      final read = await _groupRulesApi.getCohortRules(
-        _cohort.id,
-        includeEnded: true,
-      );
-      if (isClosed) return;
-      if (state case final CohortRulesLoaded latest) {
-        emit(
-          latest.copyWith(
-            rules: read.rules,
-            offered: read.offered,
-            hasEnded: true,
-            isLoadingEnded: false,
-          ),
-        );
-      }
-    } on CoreApiException catch (error) {
-      if (isClosed) return;
-      if (state case final CohortRulesLoaded latest) {
-        emit(
-          CohortRulesEndedLoadFailed.from(
-            latest.copyWith(isLoadingEnded: false),
-            error,
-          ),
-        );
-      }
-    }
+    await _read(
+      includeEnded: true,
+      onRead: (read) => switch (state) {
+        final CohortRulesLoaded latest => latest.copyWith(
+          rules: read.rules,
+          offered: read.offered,
+          hasEnded: true,
+          isLoadingEnded: false,
+        ),
+        _ => null,
+      },
+      onError: (error) => switch (state) {
+        final CohortRulesLoaded latest => CohortRulesEndedLoadFailed.from(
+          latest.copyWith(isLoadingEnded: false),
+          error,
+        ),
+        _ => null,
+      },
+    );
   }
 
   /// Makes [endsOn] the last day of [rule]. Retrying the same end after a
@@ -132,5 +117,52 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
         _ => null,
       },
     );
+    if (state case CohortRuleEndFailed(:final error) when error.isRefusal) {
+      await _readAgainAfterRefusal();
+    }
+  }
+
+  /// The list on screen is out of date once the Core refuses an end. It stays
+  /// when it cannot be read, as the refusal is already said, and a newer read
+  /// wins over this one.
+  Future<void> _readAgainAfterRefusal() async {
+    final before = state;
+    if (isClosed || before is! CohortRulesLoaded) return;
+    await _read(
+      includeEnded: before.hasEnded,
+      onRead: (read) => switch (state) {
+        final CohortRulesLoaded latest
+            when identical(latest.rules, before.rules) =>
+          latest.copyWith(
+            rules: read.rules,
+            offered: read.offered,
+            today: CairoDay.today(),
+          ),
+        _ => null,
+      },
+      onError: (_) => null,
+    );
+  }
+
+  /// One read of the list; [onRead] and [onError] give the state it leaves,
+  /// or none to keep what is shown.
+  Future<void> _read({
+    required bool includeEnded,
+    required CohortRulesState? Function(CohortRules read) onRead,
+    required CohortRulesState? Function(CoreApiException error) onError,
+  }) async {
+    CohortRulesState? next;
+    try {
+      final read = await _groupRulesApi.getCohortRules(
+        _cohort.id,
+        includeEnded: includeEnded,
+      );
+      if (isClosed) return;
+      next = onRead(read);
+    } on CoreApiException catch (error) {
+      if (isClosed) return;
+      next = onError(error);
+    }
+    if (next != null) emit(next);
   }
 }

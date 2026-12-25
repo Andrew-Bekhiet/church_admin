@@ -63,7 +63,7 @@ class GroupRule with _$GroupRule {
 
   String get title => cohortName.isEmpty ? 'القانون' : 'قانون $cohortName';
 
-  String? get reachesInWords => switch (audiences) {
+  String? get audiencesInWords => switch (audiences) {
     [] => null,
     [final only] => only.label,
     _ => 'الاتنين',

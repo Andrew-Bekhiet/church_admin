@@ -28,7 +28,7 @@ void main() {
     (const <GroupAudience>[], null),
   ]) {
     test('a rule for $audiences reaches «$words»', () {
-      expect(ruleFor(audiences).reachesInWords, words);
+      expect(ruleFor(audiences).audiencesInWords, words);
     });
   }
 
@@ -73,6 +73,24 @@ void main() {
       expect(versionOf(keys).countsInWords, questions);
     });
   }
+
+  test('an item on several days is counted once', () {
+    const terce = RuleItem(
+      key: 'prayer_terce',
+      type: CoreItemType.check,
+      target: 1,
+      core: false,
+    );
+    const version = GroupRuleVersion(
+      effectiveDate: '2026-12-01',
+      weekdays: [
+        RuleWeekday(weekday: 0, items: [terce]),
+        RuleWeekday(weekday: 3, items: [terce]),
+      ],
+    );
+
+    expect(version.countsInWords, 'بند واحد');
+  });
 
   test('items and questions are counted apart, parted by a comma', () {
     const version = GroupRuleVersion(
