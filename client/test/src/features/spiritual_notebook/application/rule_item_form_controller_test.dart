@@ -1,0 +1,106 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const jesusPrayer = RuleItem(
+    key: 'jesus_prayer',
+    type: CoreItemType.count,
+    target: 50,
+    core: false,
+  );
+  const prime = RuleItem(
+    key: 'prayer_prime',
+    type: CoreItemType.check,
+    target: 1,
+    core: true,
+  );
+
+  RuleItemFormController formOn(RuleEntry entry) {
+    final form = RuleItemFormController(entry: entry);
+    addTearDown(form.dispose);
+
+    return form;
+  }
+
+  RuleEntry differingByDay() => HeldRuleEntry(
+    GroupedRuleItem({0: jesusPrayer, 5: jesusPrayer.copyWith(target: 9)}),
+  );
+
+  group('RuleItemFormController', () {
+    test('a target typed where the days differ is for all days', () async {
+      final form = formOn(differingByDay());
+
+      form.target.setValue('۲۰');
+
+      expect(
+        await form.validatedEdit(),
+        const SetRuleItemDays({0, 5}, target: 20),
+      );
+    });
+
+    test('a target erased where the days differ leaves each its own', () async {
+      final form = formOn(differingByDay());
+
+      form.target
+        ..setValue('20')
+        ..setValue('');
+
+      expect(await form.validatedEdit(), const SetRuleItemDays({0, 5}));
+    });
+
+    test('a done-or-not item never sends a target', () async {
+      final form = formOn(HeldRuleEntry(const GroupedRuleItem({0: prime})));
+
+      form.target.setValue('5');
+
+      expect(await form.validatedEdit(), const SetRuleItemDays({0}));
+    });
+
+    for (final typed in ['0', '1001', '2.5', '']) {
+      test('the target «$typed» gives no edit', () async {
+        final form = formOn(
+          HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        );
+
+        form.target.setValue(typed);
+
+        expect(await form.validatedEdit(), isNull);
+        expect(form.target.error, RuleItemError.targetOutOfRange);
+      });
+    }
+
+    test('no day picked gives no edit', () async {
+      final form = formOn(const OfferedRuleEntry(jesusPrayer));
+
+      form.days.setValue(const {});
+
+      expect(await form.validatedEdit(), isNull);
+      expect(form.days.error, RuleItemError.noDay);
+    });
+
+    test('a step from differing days starts from the first target', () async {
+      final form = formOn(differingByDay())..stepTarget(1);
+
+      expect(
+        await form.validatedEdit(),
+        const SetRuleItemDays({0, 5}, target: 51),
+      );
+    });
+
+    test('there is no step below one', () {
+      final form = formOn(const OfferedRuleEntry(jesusPrayer));
+
+      form.target.setValue('1');
+
+      expect((form.canStepTarget(-1), form.canStepTarget(1)), (false, true));
+    });
+
+    test('there is no step above the highest target', () {
+      final form = formOn(const OfferedRuleEntry(jesusPrayer));
+
+      form.target.setValue('1000');
+
+      expect((form.canStepTarget(-1), form.canStepTarget(1)), (true, false));
+    });
+  });
+}
