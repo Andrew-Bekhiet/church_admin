@@ -41,11 +41,15 @@ void main() {
       ])
       ..reply('/v1/cohorts/cohort-1/link-requests', [
         const FakeCoreReply(200, {'items': <Object>[]}),
+      ])
+      ..reply('/v1/cohorts/cohort-1/edit-requests', [
+        const FakeCoreReply(200, {'items': <Object>[]}),
       ]);
     bootstrap = MockSpiritualNotebookBootstrapCubit();
     when(
       () => bootstrap.load(force: any(named: 'force')),
     ).thenAnswer((_) async {});
+    when(() => bootstrap.requestCohorts).thenReturn(const [classCohort]);
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),

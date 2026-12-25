@@ -20,11 +20,12 @@ class MockPersonsDAO extends Mock implements PersonsDAO {}
 class MockCoreSessionCubit extends MockCubit<CoreSessionState>
     implements CoreSessionCubit {}
 
-/// What «فصلي» reads, over a [FakeCoreServer].
+/// What «فصلي» reads, over a [FakeCoreServer] or a given API.
 abstract final class ClassScreenFixtures {
   static void overrideProviders({
-    required FakeCoreServer server,
     required SpiritualNotebookBootstrapCubit bootstrap,
+    FakeCoreServer? server,
+    CoreSupervisionApi? supervisionApi,
     required bool followUpOn,
     bool groupRulesOn = false,
   }) {
@@ -66,14 +67,15 @@ abstract final class ClassScreenFixtures {
     );
     initGlobalProviderContainer([
       coreSupervisionApiProvider.overrideWithValue(
-        CoreSupervisionApi(
-          http: CoreHttpClient(
-            dio: Dio()..httpClientAdapter = server,
-            config: CoreApiConfig(
-              baseUri: Uri.parse('https://core.example.test'),
+        supervisionApi ??
+            CoreSupervisionApi(
+              http: CoreHttpClient(
+                dio: Dio()..httpClientAdapter = server ?? FakeCoreServer(),
+                config: CoreApiConfig(
+                  baseUri: Uri.parse('https://core.example.test'),
+                ),
+              ),
             ),
-          ),
-        ),
       ),
       personDirectoryResolverProvider.overrideWithValue(resolver),
       coreSessionCubitProvider.overrideWithValue(session),
