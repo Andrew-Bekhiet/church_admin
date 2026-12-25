@@ -7,12 +7,16 @@ class RuleStartChips extends StatelessWidget {
   final CairoDay today;
   final CairoDay startsOn;
 
+  /// The first day that may be chosen, where it is later than [today].
+  final CairoDay? earliest;
+
   final ValueChanged<CairoDay>? onChosen;
 
   const RuleStartChips({
     required this.today,
     required this.startsOn,
     required this.onChosen,
+    this.earliest,
     super.key,
   });
 
@@ -34,7 +38,9 @@ class RuleStartChips extends StatelessWidget {
             key: key,
             label: label,
             isSelected: startsOn == day,
-            onSelected: onChosen == null ? null : (_) => onChosen(day),
+            onSelected: onChosen == null || (earliest?.daysSince(day) ?? 0) > 0
+                ? null
+                : (_) => onChosen(day),
           ),
         NotebookChoiceChip(
           key: RuleStartChipsKeys.otherDay,
@@ -55,7 +61,7 @@ class RuleStartChips extends StatelessWidget {
     if (!context.isCurrentRoute) return;
     final day = await CairoDayPicker.show(
       context,
-      first: today,
+      first: earliest ?? today,
       initial: startsOn,
     );
     if (day != null) onChosen(day);

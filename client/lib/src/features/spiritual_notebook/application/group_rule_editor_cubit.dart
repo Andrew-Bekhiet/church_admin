@@ -1,12 +1,9 @@
 import 'dart:convert';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-/// Writes «قانون جديد» for a class or a service, or a new version of one of
-/// its rules («تعديل»), which updates the same rule.
 class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     with CoreWriteRunner<GroupRuleEditorState> {
   final CoreGroupRulesApi _groupRulesApi;
@@ -26,8 +23,8 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
            groupRulesApi ??
            globalProviderContainer.read(coreGroupRulesApiProvider),
        super(
-         GroupRuleEditorState(
-           draft: switch (rule) {
+         GroupRuleEditorEditing.opening(
+           switch (rule) {
              null => NewGroupRuleDraft.forCohort(
                _cohort,
                today: CairoDay.today(),
@@ -42,19 +39,12 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
          ),
        );
 
-  void chooseMode(GroupRuleMode mode) {
-    if (state.isSaving || mode == state.draft.mode) return;
-    emit(state.copyWith(draft: state.draft.withMode(mode)));
-  }
+  void chooseMode(GroupRuleMode mode) => _changeDraft(
+    (draft) => mode == draft.mode ? draft : draft.withMode(mode),
+  );
 
-  /// Adds or takes off [audience]; one always stays.
-  void toggleAudience(GroupAudience audience) {
-    final draft = state.draft;
-    if (state.isSaving ||
-        draft is! NewGroupRuleDraft ||
-        !draft.canChooseAudience) {
-      return;
-    }
+  void toggleAudience(GroupAudience audience) => _changeDraft((draft) {
+    if (draft is! NewGroupRuleDraft || !draft.canChooseAudience) return draft;
     final current = draft.audiences;
     final audiences = GroupAudience.values
         .where(
@@ -63,96 +53,56 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
               : current.contains(shown),
         )
         .toList();
-    if (audiences.isEmpty) return;
-    emit(state.copyWith(draft: draft.copyWith(audiences: audiences)));
-  }
 
-  /// The first day: today or later; an edit, not before the rule's first day.
-  void chooseStart(CairoDay day) {
-    final draft = state.draft;
-    if (state.isSaving || day.daysSince(draft.earliestStart) < 0) return;
-    emit(state.copyWith(draft: draft.copyWith(startsOn: day)));
-  }
+    return audiences.isEmpty ? draft : draft.copyWith(audiences: audiences);
+  });
 
-  /// The last day, or open when [day] is null.
-  void chooseEnd(CairoDay? day) {
-    if (state.isSaving) return;
-    emit(
-      state.copyWith(draft: state.draft.copyWith(endsOn: () => day)),
-    );
-  }
+  void chooseStart(CairoDay day) => _changeDraft(
+    (draft) => day.daysSince(draft.earliestStart) < 0
+        ? draft
+        : draft.copyWith(startsOn: day),
+  );
 
-  /// Puts [item] on [weekday], or takes it off that day only.
-  void setItemEnabled(int weekday, RuleItem item, {required bool enabled}) =>
-      _changeDay(
-        weekday,
-        (items) => [
-          ...items.whereNot((held) => held.key == item.key),
-          if (enabled) item,
-        ],
-      );
+  void chooseEnd(CairoDay? day) =>
+      _changeDraft((draft) => draft.copyWith(endsOn: () => day));
 
-  /// The daily target of [item] on [weekday], from 1 up to its highest.
-  void setTarget(int weekday, RuleItem item, int target) {
-    if (target < 1) return;
-    _changeDay(
-      weekday,
-      (items) => [
-        for (final held in items)
-          if (held.key == item.key)
-            held.withTargetWithinLimits(target)
-          else
-            held,
-      ],
-    );
-  }
+  void editItem(RuleItem item, RuleItemEdit edit) =>
+      _changeDraft((draft) => draft.withItemEdit(item, edit));
 
-  /// «+ بند»: lists the item and puts it on every day of the week. A free
-  /// item or a reading takes its key now, one no listed item has, and keeps
-  /// it; a program item already listed stays once.
-  void addItem(NewRuleItem newItem) {
-    final draft = state.draft;
-    final item = newItem.toRuleItemAmong(
-      draft.items,
-      newKeyHex: uuid.ruleItemKeyHex,
-    );
-    if (state.isSaving || draft.items.any((held) => held.key == item.key)) {
-      return;
-    }
-    emit(
-      state.copyWith(
-        draft: draft.copyWith(
-          items: [...draft.items, item],
-          weekdays: [
-            for (final day in draft.weekdays)
-              RuleWeekday(weekday: day.weekday, items: [...day.items, item]),
-          ],
-        ),
-      ),
-    );
-  }
+  void addItem(NewRuleItem newItem) => _changeDraft(
+    (draft) => draft.withItemAdded(
+      newItem.toRuleItemAmong(draft.items, newKeyHex: uuid.ruleItemKeyHex),
+    ),
+  );
 
-  /// Reads the books «قراية من الكتاب» picks from, once.
   Future<void> loadBooks() async {
-    if (state.books != null || state.isLoadingBooks) return;
-    emit(state.withBooks(isLoading: true));
+    if (!state.bibleBooks.needsLoading) return;
+    emit(state.withBooks(const BibleBooksLoading()));
+    BibleBooksState read;
     try {
-      final books = await _groupRulesApi.getBibleBooks();
-      if (!isClosed) emit(state.withBooks(books: books));
+      read = BibleBooksLoaded(await _groupRulesApi.getBibleBooks());
     } on CoreApiException catch (error) {
-      if (!isClosed) emit(state.withBooks(error: error));
+      read = BibleBooksFailed(error);
     }
+    if (!isClosed) emit(state.withBooks(read));
   }
 
-  /// Sends the rule, or its new version. Saving the same draft again after
-  /// a lost answer sends the same `op_id`; a changed draft gets a new one.
+  /// Before the save is asked about: the draft moves to today, and what stops
+  /// a save shows from now on.
+  void checkBeforeSaving() {
+    if (isClosed || !state.acceptsEdits) return;
+    _moveToToday();
+    emit(state.copyWith(showsProblem: true));
+  }
+
   Future<void> save() async {
+    if (!state.acceptsEdits) return;
+    // Midnight may have passed while the question stood.
+    _moveToToday();
     final draft = state.draft;
-    if (state.isSaving || draft.problem != null) return;
-    final weekdays = RuleWeek.of(
-      draft.weekdays,
-    ).withReadingsStartingOn(draft.startsOn).weekdays;
-    emit(state.copyWith(isSaving: true));
+    if (draft.problem != null) return;
+    final weekdays = draft.week.withReadingsStartingOn(draft.startsOn).weekdays;
+    emit(GroupRuleEditorSaving.from(state));
     await runCoreWrite<GroupRule>(
       action: #save,
       content: jsonEncode({
@@ -182,32 +132,20 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
           mode: draft.mode,
         ),
       },
-      onSuccess: (saved) =>
-          GroupRuleEditorSaved.from(state.copyWith(isSaving: false), saved),
-      onFailure: (error) => GroupRuleEditorSaveFailed.from(
-        state.copyWith(isSaving: false),
-        error,
-      ),
+      onSuccess: (saved) => GroupRuleEditorSaved.from(state, saved),
+      onFailure: (error) => GroupRuleEditorSaveFailed.from(state, error),
     );
   }
 
-  void _changeDay(
-    int weekday,
-    List<RuleItem> Function(List<RuleItem> items) change,
-  ) {
-    if (state.isSaving) return;
-    emit(
-      state.copyWith(
-        draft: state.draft.copyWith(
-          weekdays: [
-            for (final day in state.draft.weekdays)
-              if (day.weekday == weekday)
-                RuleWeekday(weekday: weekday, items: change(day.items))
-              else
-                day,
-          ],
-        ),
-      ),
-    );
+  void _moveToToday() {
+    final today = CairoDay.today();
+    if (state.draft.today != today) emit(state.onDay(today));
+  }
+
+  void _changeDraft(GroupRuleDraft Function(GroupRuleDraft draft) change) {
+    if (isClosed || !state.acceptsEdits) return;
+    final draft = change(state.draft);
+    if (draft == state.draft) return;
+    emit(state.copyWith(draft: draft));
   }
 }

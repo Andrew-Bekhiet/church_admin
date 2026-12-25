@@ -11,8 +11,10 @@ abstract final class CairoDayPicker {
     required CairoDay initial,
     CairoDay? last,
   }) async {
-    final end = last ?? first.plusDays(_horizonDays);
     final start = initial.daysSince(first) < 0 ? first : initial;
+    final horizon = first.plusDays(_horizonDays);
+    // A day already chosen may lie past it, and the calendar must hold it.
+    final end = last ?? (start.daysSince(horizon) > 0 ? start : horizon);
     final picked = await showDatePicker(
       context: context,
       initialDate: DateTime(start.year, start.month, start.day),

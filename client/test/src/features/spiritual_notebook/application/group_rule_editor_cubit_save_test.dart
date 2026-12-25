@@ -97,13 +97,13 @@ void main() {
 
         return buildCubit();
       },
-      act: (cubit) async {
+      act: (cubit) => withClock(noon, () async {
         cubit
           ..addItem(readingActs)
           ..chooseStart(today.plusDays(1))
           ..chooseEnd(today.plusDays(30));
         await cubit.save();
-      },
+      }),
       verify: (cubit) {
         final reading = cubit.state.draft.items.single;
         verify(
@@ -165,13 +165,36 @@ void main() {
 
         return buildCubit();
       },
-      act: (cubit) async {
+      act: (cubit) => withClock(noon, () async {
         cubit.addItem(readingActs);
         await cubit.save();
         cubit.chooseStart(today.plusDays(1));
         await cubit.save();
-      },
+      }),
       verify: (_) => expect(capturedOpIds().toSet(), hasLength(2)),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'the first draft sent again after another was refused gets a new op_id',
+      build: () {
+        final answers = <Future<GroupRule> Function()>[
+          () async => throw offline,
+          () async => throw const CoreForbiddenException(message: 'no'),
+          () async => savedRule,
+        ].iterator;
+        answerCreate(() => (answers..moveNext()).current());
+
+        return buildCubit();
+      },
+      act: (cubit) => withClock(noon, () async {
+        cubit.addItem(readingActs);
+        await cubit.save();
+        cubit.chooseEnd(today.plusDays(3));
+        await cubit.save();
+        cubit.chooseEnd(null);
+        await cubit.save();
+      }),
+      verify: (_) => expect(capturedOpIds().toSet(), hasLength(3)),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(

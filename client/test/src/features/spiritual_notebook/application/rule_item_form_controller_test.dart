@@ -136,6 +136,27 @@ void main() {
       expect((form.canStepTarget(-1), form.canStepTarget(1)), (false, true));
     });
 
+    test('there is no step above 10 chapters a day of a reading', () {
+      final form = formOn(
+        const OfferedRuleEntry(
+          RuleItem(
+            key: 'r_0000abcd',
+            type: CoreItemType.count,
+            target: 10,
+            core: false,
+            reading: ReadingSpec(
+              book: 'ACT',
+              bookName: 'أعمال الرسل',
+              fromChapter: 1,
+              toChapter: 28,
+            ),
+          ),
+        ),
+      );
+
+      expect((form.canStepTarget(-1), form.canStepTarget(1)), (true, false));
+    });
+
     test('there is no step above the highest target', () {
       final form = formOn(const OfferedRuleEntry(jesusPrayer));
 
