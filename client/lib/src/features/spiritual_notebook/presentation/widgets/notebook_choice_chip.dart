@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 class NotebookChoiceChip extends StatelessWidget {
   final String label;
   final bool isSelected;
-  final ValueChanged<bool> onSelected;
+
+  final ValueChanged<bool>? onSelected;
 
   const NotebookChoiceChip({
     required this.label,
