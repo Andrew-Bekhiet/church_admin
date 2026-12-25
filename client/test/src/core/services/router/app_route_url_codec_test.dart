@@ -66,6 +66,43 @@ void main() {
     });
   });
 
+  group('the address of a page of a member or a class', () {
+    const cohort = CoreCohort(
+      id: 'cohort-1',
+      ref: 'cls:class-1',
+      name: 'فصل رابعة',
+      kind: CoreCohortKind.classCohort,
+      deleted: false,
+    );
+    const member = ResolvedPersonInfo(
+      personRef: 'person-1',
+      displayName: 'ماركو مينا',
+    );
+
+    for (final (route, path) in <(AppRoute, String)>[
+      (
+        const ServantMemberRuleRoute(cohort: cohort, person: member),
+        ServantMemberRuleRoute.routePath,
+      ),
+      (
+        const ServantMemberMedalsRoute(
+          title: 'أوسمة ماركو',
+          medals: MedalCollection(earned: [], locked: []),
+        ),
+        ServantMemberMedalsRoute.routePath,
+      ),
+      (
+        const ServantLeaderboardRoute(cohort: cohort),
+        ServantLeaderboardRoute.routePath,
+      ),
+    ]) {
+      test('$path names nobody, and reopens at home', () {
+        expect(codec.encode([route]), Uri(path: path));
+        expect(reopen(route), [home]);
+      });
+    }
+  });
+
   group('reopening the address of', () {
     test('a screen that carries no data restores it above home', () {
       expect(reopen(const SettingsRoute()), [home, const SettingsRoute()]);

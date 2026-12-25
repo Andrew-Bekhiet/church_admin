@@ -86,9 +86,9 @@ void main() {
   ]);
 
   Future<void> pumpPage(WidgetTester tester) async {
-    await SpiritualNotebookTestApp.pump(
+    await SpiritualNotebookTestApp.pumpRoute(
       tester,
-      const ServantMemberScreen(cohort: classCohort, person: person),
+      const ServantMemberRoute(cohort: classCohort, person: person),
       disableAnimations: true,
     );
     await tester.pumpAndSettle();
@@ -266,9 +266,9 @@ void main() {
   });
 
   testWidgets('«قانونه الروحي» opens his rule', (tester) async {
-    await SpiritualNotebookTestApp.pump(
+    await SpiritualNotebookTestApp.pumpRoute(
       tester,
-      const ServantMemberScreen(cohort: classCohort, person: person),
+      const ServantMemberRoute(cohort: classCohort, person: person),
       disableAnimations: true,
     );
     await tester.pumpAndSettle();

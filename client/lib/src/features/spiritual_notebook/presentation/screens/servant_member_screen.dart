@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A cohort member's page, the «كراسة». [cohort] is the one the servant follows
@@ -26,6 +25,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     cohort: widget.cohort,
   );
   bool _isSheetOpen = false;
+  bool _isPageOpen = false;
 
   @override
   void initState() {
@@ -98,7 +98,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                 onSendEncouragement: widget.cohort.isServantsCohort
                     ? null
                     : () => unawaited(_sendEncouragement(context)),
-                onOpenMedals: () => _openMedals(context, loaded.medals),
+                onOpenMedals: () => unawaited(_openMedals(loaded.medals)),
                 onOpenRule: () => unawaited(_openRule()),
                 levelName: bootstrap.program?.levels.nameForLevel(
                   loaded.summary.levelChoice.level,
@@ -108,7 +108,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                     ? () => unawaited(_editLevel(loaded.summary.levelChoice))
                     : null,
                 onDaySelected: (day) =>
-                    unawaited(_openDayDetails(context, day, knownCohorts)),
+                    unawaited(_openDayDetails(day, knownCohorts)),
                 onCall: (phone) =>
                     unawaited(LauncherService.I.launchCall(phone)),
               ),
@@ -176,15 +176,19 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
 
   /// Reads his rule again when its screen closes, as it may have changed.
   Future<void> _openRule({bool isUnlinked = false}) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ServantMemberRuleScreen(
-          person: widget.person,
-          cohort: widget.cohort,
-          isUnlinked: isUnlinked,
-        ),
-      ),
-    );
+    if (_isPageOpen) return;
+    _isPageOpen = true;
+    try {
+      await ServantMemberRuleRoute(
+        cohort: widget.cohort,
+        person: widget.person,
+        isUnlinked: isUnlinked,
+      ).pushForResult<void>(context);
+    } finally {
+      _isPageOpen = false;
+    }
+    if (!mounted || _cubit.isClosed) return;
+
     await _cubit.reloadRule(widget.person.personRef);
   }
 
@@ -206,21 +210,22 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     await _cubit.setLevel(widget.person.personRef, choice);
   }
 
-  void _openMedals(BuildContext context, MedalCollection medals) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ServantMemberMedalsScreen(
-          title: 'أوسمة ${widget.person.firstName}',
-          medals: medals,
-        ),
-      ),
-    );
+  Future<void> _openMedals(MedalCollection medals) async {
+    if (_isPageOpen) return;
+    _isPageOpen = true;
+    try {
+      await ServantMemberMedalsRoute(
+        title: 'أوسمة ${widget.person.firstName}',
+        medals: medals,
+      ).pushForResult<void>(context);
+    } finally {
+      _isPageOpen = false;
+    }
   }
 
   /// His marks on [day]; [knownCohorts] say whether a rule that raised a
   /// target is a class's or a service's.
   Future<void> _openDayDetails(
-    BuildContext context,
     String day,
     List<CoreCohort> knownCohorts,
   ) async {
@@ -231,7 +236,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
         widget.person.personRef,
         day,
       );
-      if (!context.mounted) return;
+      if (!mounted) return;
       if (dayView == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تعذر تحميل علامات اليوم')),
@@ -243,45 +248,9 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
       await showModalBottomSheet<void>(
         context: context,
         showDragHandle: true,
-        builder: (context) => ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsetsDirectional.only(
-            start: 16,
-            end: 16,
-            bottom: 24,
-          ),
-          children: [
-            Text(
-              'علامات يوم ${dayView.day.leftToRightDate}',
-              key: ServantMemberScreenKeys.dayMarksTitle,
-              style: TextTheme.of(context).titleLarge,
-            ),
-            const SizedBox(height: 12),
-            for (final item in dayView.items)
-              ListTile(
-                leading: Icon(
-                  item.reading == null
-                      ? NotebookItemCatalog.iconFor(item.key)
-                      : Symbols.menu_book,
-                ),
-                title: Text(
-                  item.name,
-                  key: ServantMemberScreenKeys.dayItemNameFor(item.key),
-                ),
-                subtitle: switch (item.raisedInWords(known: knownCohorts)) {
-                  final raised? => Text(
-                    raised,
-                    key: ServantMemberScreenKeys.dayItemRaisedFor(item.key),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  null => null,
-                },
-                trailing: Text(
-                  '${item.value.inArabicDigits} / ${item.target.inArabicDigits}',
-                ),
-              ),
-          ],
+        builder: (context) => ServantMemberDayMarksView(
+          dayView: dayView,
+          knownCohorts: knownCohorts,
         ),
       );
     } finally {

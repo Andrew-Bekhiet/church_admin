@@ -10,8 +10,7 @@ class ServantLeaderboardScreen extends StatefulWidget {
   /// The cohort it was opened from; its school year is shown first.
   final CoreCohort? cohort;
 
-  /// Told when the board of [cohort]'s school year is off, before the screen
-  /// closes.
+  /// Told when the board of [cohort]'s school year is off.
   final VoidCallback? onFeatureDisabled;
 
   const ServantLeaderboardScreen({
@@ -131,8 +130,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
     );
   }
 
-  /// Loads the board; when the class's own school year has it off, hides its
-  /// card and leaves rather than show an error.
+  /// Also reports that the class's own school year has the board off.
   Future<void> _load({LeaderboardPeriod? period, int? studyYear}) async {
     await _cubit.load(period: period, studyYear: studyYear);
     final state = _cubit.state;
@@ -142,7 +140,6 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
       return;
     }
     widget.onFeatureDisabled?.call();
-    Navigator.of(context).pop();
   }
 
   void _showRulesSheet(BuildContext context, LeaderboardRules rules) {

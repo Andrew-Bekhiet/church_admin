@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
@@ -98,12 +99,14 @@ class MemberScreenHarness {
         ),
       ]);
 
-  Future<void> pumpPage(WidgetTester tester) async {
-    await SpiritualNotebookTestApp.pump(
+  Future<KaiselRouter<AppRoute>> pumpPage(WidgetTester tester) async {
+    final router = await SpiritualNotebookTestApp.pumpRoute(
       tester,
-      const ServantMemberScreen(cohort: classCohort, person: person),
+      const ServantMemberRoute(cohort: classCohort, person: person),
       disableAnimations: true,
     );
     await tester.pumpAndSettle();
+
+    return router;
   }
 }

@@ -20,6 +20,7 @@ export 'presentation/screens/servant_library_drawer_entry.dart';
 export 'presentation/screens/servant_library_loaded_view.dart';
 export 'presentation/screens/servant_library_screen.dart';
 export 'presentation/screens/servant_member_away_view.dart';
+export 'presentation/screens/servant_member_day_marks_view.dart';
 export 'presentation/screens/servant_member_lookup_screen.dart';
 export 'presentation/screens/servant_member_medals_screen.dart';
 export 'presentation/screens/servant_member_rule_editor.dart';
