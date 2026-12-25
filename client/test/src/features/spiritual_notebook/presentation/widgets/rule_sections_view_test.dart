@@ -205,6 +205,22 @@ void main() {
       });
     }
 
+    testWidgets('a reading says the chapters a day of the day picked', (
+      tester,
+    ) async {
+      final week = RuleWeek.of([
+        const RuleWeekday(weekday: 0, items: [reading]),
+        RuleWeekday(weekday: 1, items: [reading.copyWith(target: 3)]),
+      ]);
+
+      await pump(tester, entries: week.entries, weekday: 1);
+
+      expect(
+        textOf(tester, RuleEntryTileKeys.readingFor(reading.key)),
+        'من إصحاح ١ لحد ٢٨، ٣ إصحاحات في اليوم',
+      );
+    });
+
     testWidgets('a question of the week is tagged with its days and rule', (
       tester,
     ) async {
