@@ -172,6 +172,22 @@ void main() {
       );
     });
 
+    test("an open rule returns home, as the address does not name it", () {
+      const rule = GroupRule(
+        id: 'rule-1',
+        cohortId: 'cohort-1',
+        cohortName: 'فصل رابعة',
+        audiences: [GroupAudience.members],
+        mode: GroupRuleMode.add,
+        startsOn: '2026-12-01',
+        canEdit: false,
+        reaches: 28,
+        current: GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
+      );
+
+      expect(reopen(const GroupRuleRoute(rule: rule)), [home]);
+    });
+
     group('«فصلي»', () {
       void installFollowUp({required bool isOn}) =>
           initGlobalProviderContainer([

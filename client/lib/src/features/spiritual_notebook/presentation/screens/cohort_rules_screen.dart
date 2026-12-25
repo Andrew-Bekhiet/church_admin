@@ -23,10 +23,13 @@ class CohortRulesScreen extends StatefulWidget {
   /// Opens the editor on a rule; completes when it closes.
   final Future<void> Function(GroupRule rule, List<RuleItem> offered)? onEdit;
 
+  final Future<void> Function(GroupRule rule, String? inheritedFrom)? onOpen;
+
   const CohortRulesScreen({
     required this.cohort,
     this.onCreate,
     this.onEdit,
+    this.onOpen,
     super.key,
   });
 
@@ -38,6 +41,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
   late final CohortRulesCubit _cubit = CohortRulesCubit(cohort: widget.cohort);
 
   bool _isDialogOpen = false;
+  bool _isRuleOpen = false;
 
   @override
   void initState() {
@@ -49,6 +53,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
   Widget build(BuildContext context) {
     final onCreate = widget.onCreate;
     final onEdit = widget.onEdit;
+    final onOpen = widget.onOpen;
 
     return BlocProvider.value(
       value: _cubit,
@@ -96,6 +101,11 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
                       _openEditor(() => onEdit(rule, loaded.offered)),
                     ),
               onEnd: (rule) => unawaited(_endRule(context, rule, loaded.today)),
+              onOpen: onOpen == null
+                  ? null
+                  : (rule, inheritedFrom) => unawaited(
+                      _openRuleOnce(() => onOpen(rule, inheritedFrom)),
+                    ),
             ),
           },
         ),
@@ -121,6 +131,16 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
   Future<void> _openEditor(Future<void> Function() open) async {
     await open();
     if (mounted) await _cubit.load();
+  }
+
+  Future<void> _openRuleOnce(Future<void> Function() open) async {
+    if (_isRuleOpen) return;
+    _isRuleOpen = true;
+    try {
+      await open();
+    } finally {
+      _isRuleOpen = false;
+    }
   }
 
   Future<void> _endRule(

@@ -2,9 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Asks for the last day of a class's or service's rule: today, or a day
-/// picked from today on (from its first day when it has not started).
-class EndGroupRuleDialog extends StatelessWidget {
+class EndGroupRuleDialog extends StatefulWidget {
   static Future<CairoDay?> show(
     BuildContext context, {
     required GroupRule rule,
@@ -17,13 +15,6 @@ class EndGroupRuleDialog extends StatelessWidget {
   final GroupRule rule;
   final CairoDay today;
 
-  /// The earliest last day the Core takes: today, or the rule's first day
-  /// when it starts later.
-  CairoDay get _firstDay => switch (CairoDay.tryParseWire(rule.startsOn)) {
-    final start? when start.daysSince(today) > 0 => start,
-    _ => today,
-  };
-
   const EndGroupRuleDialog({
     required this.rule,
     required this.today,
@@ -31,10 +22,52 @@ class EndGroupRuleDialog extends StatelessWidget {
   });
 
   @override
+  State<EndGroupRuleDialog> createState() => _EndGroupRuleDialogState();
+}
+
+class _EndGroupRuleDialogState extends State<EndGroupRuleDialog> {
+  CairoDay? _lastDay;
+
+  /// The earliest last day the Core takes: today, or the rule's first day
+  /// when it starts later.
+  CairoDay get _firstDay =>
+      switch (CairoDay.tryParseWire(widget.rule.startsOn)) {
+        final start? when start.daysSince(widget.today) > 0 => start,
+        _ => widget.today,
+      };
+
+  @override
   Widget build(BuildContext context) {
-    final startsLater = rule.statusOn(today) == GroupRuleStatus.upcoming;
+    final lastDay = _lastDay;
+    final startsLater =
+        widget.rule.statusOn(widget.today) == GroupRuleStatus.upcoming;
+    final cancel = TextButton(
+      key: EndGroupRuleDialogKeys.cancel,
+      onPressed: () => context.popIfCurrent(null),
+      child: const Text('إلغاء'),
+    );
+
+    if (lastDay != null) {
+      return AlertDialog(
+        scrollable: true,
+        title: Text('تنهي ${widget.rule.title}؟'),
+        content: Text(
+          widget.rule.endInWords(lastDay, today: widget.today),
+          key: EndGroupRuleDialogKeys.whatHappens,
+        ),
+        actions: [
+          cancel,
+          FilledButton(
+            key: EndGroupRuleDialogKeys.confirm,
+            onPressed: () => context.popIfCurrent(lastDay),
+            child: const Text('أنهيه'),
+          ),
+        ],
+      );
+    }
 
     return AlertDialog(
+      scrollable: true,
       title: const Text('إنهاء القانون'),
       contentPadding: const EdgeInsetsDirectional.only(top: 16, bottom: 8),
       content: Column(
@@ -45,44 +78,42 @@ class EndGroupRuleDialog extends StatelessWidget {
               key: EndGroupRuleDialogKeys.today,
               leading: const Icon(Symbols.today),
               title: const Text('النهارده آخر يوم'),
-              onTap: () => Navigator.of(context).pop(today),
+              onTap: () => setState(() => _lastDay = widget.today),
             ),
           ListTile(
             key: EndGroupRuleDialogKeys.otherDay,
             leading: const Icon(Symbols.calendar_month),
             title: const Text('اختار آخر يوم'),
-            onTap: () => _pickDay(context),
+            onTap: _pickDay,
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          key: EndGroupRuleDialogKeys.cancel,
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
-        ),
-      ],
+      actions: [cancel],
     );
   }
 
-  Future<void> _pickDay(BuildContext context) async {
+  Future<void> _pickDay() async {
+    if (!(ModalRoute.isCurrentOf(context) ?? false)) return;
     final first = _firstDay;
     final picked = await CairoDayPicker.show(
       context,
       first: first,
       initial: first,
-      last: switch (CairoDay.tryParseWire(rule.endsOn)) {
+      last: switch (CairoDay.tryParseWire(widget.rule.endsOn)) {
         final end? when end.daysSince(first) >= 0 => end,
         _ => null,
       },
     );
-    if (picked == null || !context.mounted) return;
-    Navigator.of(context).pop(picked);
+    if (picked != null && mounted) setState(() => _lastDay = picked);
   }
 }
 
 abstract final class EndGroupRuleDialogKeys extends WidgetKeys {
   static const Key today = ValueKey((EndGroupRuleDialogKeys, #today));
   static const Key otherDay = ValueKey((EndGroupRuleDialogKeys, #otherDay));
+  static const Key whatHappens = ValueKey(
+    (EndGroupRuleDialogKeys, #whatHappens),
+  );
+  static const Key confirm = ValueKey((EndGroupRuleDialogKeys, #confirm));
   static const Key cancel = ValueKey((EndGroupRuleDialogKeys, #cancel));
 }

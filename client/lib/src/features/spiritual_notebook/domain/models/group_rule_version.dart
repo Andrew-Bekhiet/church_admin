@@ -1,6 +1,6 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:intl/intl.dart';
 
 part 'group_rule_version.freezed.dart';
 part 'group_rule_version.g.dart';
@@ -9,6 +9,8 @@ part 'group_rule_version.g.dart';
 @coreModel
 @coreFromJson
 class GroupRuleVersion with _$GroupRuleVersion {
+  static const String _locale = 'ar_EG';
+
   @JsonKey(defaultValue: '')
   final String effectiveDate;
 
@@ -23,13 +25,35 @@ class GroupRuleVersion with _$GroupRuleVersion {
   /// Who wrote this version.
   final String? setByName;
 
-  /// Its items in one line, each once, in the order the week first has them
-  /// («صلاة قبل الأكل، أعمال الرسل (إصحاح في اليوم)»); empty when it has
-  /// none.
-  String get itemsInOneLine => EqualitySet<RuleItem>.from(
-    EqualityBy<RuleItem, String>((item) => item.key),
-    weekdays.expand((day) => day.items),
-  ).map((item) => item.summary).join('، ');
+  String? get countsInWords {
+    final counted = RuleWeek.of(weekdays).items;
+    final questions = counted
+        .where((item) => item.first.section == RuleItemSection.questions)
+        .length;
+    final items = counted.length - questions;
+    final parts = [
+      if (items > 0)
+        Intl.plural(
+          items,
+          one: 'بند واحد',
+          two: 'بندين',
+          few: '${items.inArabicDigits} بنود',
+          other: '${items.inArabicDigits} بند',
+          locale: _locale,
+        ),
+      if (questions > 0)
+        Intl.plural(
+          questions,
+          one: 'سؤال واحد',
+          two: 'سؤالين',
+          few: '${questions.inArabicDigits} أسئلة',
+          other: '${questions.inArabicDigits} سؤال',
+          locale: _locale,
+        ),
+    ];
+
+    return parts.isEmpty ? null : parts.join('، ');
+  }
 
   const GroupRuleVersion({
     required this.effectiveDate,

@@ -1,15 +1,16 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantRuleReadOnlyView extends StatefulWidget {
-  final RuleView rule;
+  final List<RuleWeekday> weekdays;
 
   /// The cohorts the app holds: they say whether the cohort an item comes
   /// from is a class or a service.
   final List<CoreCohort> knownCohorts;
 
   const ServantRuleReadOnlyView({
-    required this.rule,
+    required this.weekdays,
     this.knownCohorts = const [],
     super.key,
   });
@@ -26,12 +27,12 @@ class _ServantRuleReadOnlyViewState extends State<ServantRuleReadOnlyView> {
   @override
   void didUpdateWidget(ServantRuleReadOnlyView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.rule != oldWidget.rule) _weekday = null;
+    if (!listEquals(widget.weekdays, oldWidget.weekdays)) _weekday = null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final entries = RuleWeek.of(widget.rule.weekdays).entriesOn(_weekday);
+    final entries = RuleWeek.of(widget.weekdays).entriesOn(_weekday);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

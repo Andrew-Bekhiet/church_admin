@@ -1,0 +1,34 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+class GroupRuleScreen extends StatelessWidget {
+  final GroupRule rule;
+  final String? inheritedFrom;
+
+  const GroupRuleScreen({required this.rule, this.inheritedFrom, super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    key: GroupRuleScreenKeys.content,
+    appBar: AppBar(title: const Text('القانون')),
+    body: ListView(
+      padding: const EdgeInsetsDirectional.only(
+        start: 16,
+        top: 12,
+        end: 16,
+        bottom: 24,
+      ),
+      children: [
+        GroupRuleCard(rule: rule, inheritedFrom: inheritedFrom),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: 12),
+          child: ServantRuleReadOnlyView(weekdays: rule.current.weekdays),
+        ),
+      ],
+    ),
+  );
+}
+
+abstract final class GroupRuleScreenKeys extends WidgetKeys {
+  static const Key content = ValueKey((GroupRuleScreenKeys, #content));
+}
