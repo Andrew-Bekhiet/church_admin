@@ -1,6 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 
 class ReadingFormController extends AdvancedFormController {
   final book = AdvancedFieldController<BibleBook?, ReadingRangeError>(
@@ -20,13 +19,7 @@ class ReadingFormController extends AdvancedFormController {
     initialValue: 1,
   );
 
-  ReadingRangeError? get rangeError {
-    final errors = [fromChapter.error, toChapter.error].nonNulls;
-
-    return errors.contains(ReadingRangeError.outsideBook)
-        ? ReadingRangeError.outsideBook
-        : errors.firstOrNull;
-  }
+  ReadingRangeError? get rangeError => fromChapter.error ?? toChapter.error;
 
   ({int from, int to})? get typedRange {
     if (book.fieldValue == null || rangeError != null) return null;
