@@ -2,11 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Whose rule it is, where it comes from and who set it; and the next rule
-/// when one is coming. «قانوني» and a member's rule share it.
-///
-/// The theme paints a card in `primaryContainer`, the same tan as `primary`,
-/// so the card's lines take its on-colour.
 class ServantRuleHeader extends StatelessWidget {
   /// Whose rule it is.
   final String displayName;
@@ -31,37 +26,70 @@ class ServantRuleHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
-    final onCard = colorScheme.onPrimaryContainer;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
         Card.outlined(
+          margin: EdgeInsets.zero,
+          color: colorScheme.surfaceContainerLowest,
           child: Padding(
             padding: const EdgeInsetsDirectional.all(14),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
+              spacing: 12,
               children: [
-                Text(
-                  displayName,
-                  key: ServantRuleHeaderKeys.name,
-                  style: textTheme.titleMedium?.copyWith(color: onCard),
-                ),
-                Text(
-                  rule.fullRuleSource?.origin(known: knownCohorts) ??
-                      rule.source.label,
-                  key: ServantRuleHeaderKeys.source,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: onCard,
-                    fontWeight: FontWeight.w600,
+                ExcludeSemantics(
+                  child: CircleAvatar(
+                    key: ServantRuleHeaderKeys.avatar,
+                    backgroundColor: colorScheme.primaryContainer,
+                    foregroundColor: colorScheme.onPrimaryContainer,
+                    child: Text(
+                      rule.headerLetter(
+                        displayName: displayName,
+                        ownRule: ownRule,
+                      ),
+                      key: ServantRuleHeaderKeys.letter,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
-                Text(
-                  rule.setByInWords(ownRule: ownRule),
-                  key: ServantRuleHeaderKeys.setBy,
-                  style: textTheme.bodySmall?.copyWith(color: onCard),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        rule.headerTitle(
+                          displayName: displayName,
+                          ownRule: ownRule,
+                        ),
+                        key: ServantRuleHeaderKeys.name,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (rule.headerDetailInWords(ownRule: ownRule)
+                          case final detail?)
+                        Text(
+                          detail,
+                          key: ServantRuleHeaderKeys.setBy,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      RuleTag(
+                        key: ServantRuleHeaderKeys.sourceTag,
+                        label:
+                            rule.fullRuleSource?.origin(known: knownCohorts) ??
+                            rule.source.label,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -70,6 +98,7 @@ class ServantRuleHeader extends StatelessWidget {
         if (rule.upcoming case final upcoming?)
           Card.filled(
             key: ServantRuleHeaderKeys.upcomingBanner,
+            margin: EdgeInsets.zero,
             color: colorScheme.primaryContainer,
             child: ListTile(
               leading: Icon(
@@ -93,7 +122,9 @@ class ServantRuleHeader extends StatelessWidget {
 
 abstract final class ServantRuleHeaderKeys extends WidgetKeys {
   static const Key name = ValueKey((ServantRuleHeaderKeys, #name));
-  static const Key source = ValueKey((ServantRuleHeaderKeys, #source));
+  static const Key avatar = ValueKey((ServantRuleHeaderKeys, #avatar));
+  static const Key letter = ValueKey((ServantRuleHeaderKeys, #letter));
+  static const Key sourceTag = ValueKey((ServantRuleHeaderKeys, #sourceTag));
   static const Key setBy = ValueKey((ServantRuleHeaderKeys, #setBy));
   static const Key upcomingBanner = ValueKey(
     (ServantRuleHeaderKeys, #upcomingBanner),

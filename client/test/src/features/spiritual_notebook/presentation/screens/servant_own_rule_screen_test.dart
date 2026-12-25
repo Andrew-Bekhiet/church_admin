@@ -163,7 +163,7 @@ void main() {
         expect(
           tester
               .widget<Text>(
-                find.byKey(ServantRuleItemRowKeys.nameFor(reading.key)),
+                find.byKey(RuleEntryTileKeys.nameFor(reading.key)),
               )
               .data,
           reading.name,
@@ -176,7 +176,9 @@ void main() {
         await pumpScreen(tester);
 
         expect(
-          tester.widget<Text>(find.byKey(ServantRuleHeaderKeys.source)).data,
+          tester
+              .widget<RuleTag>(find.byKey(ServantRuleHeaderKeys.sourceTag))
+              .label,
           'من قانون خدمة ${service.name}',
         );
       });
@@ -186,11 +188,15 @@ void main() {
 
         expect(
           tester
-              .widget<Text>(
-                find.byKey(ServantRuleItemRowKeys.sourceFor(reading.key)),
+              .widget<RuleTag>(
+                find.byKey(RuleEntryTileKeys.tagFor(reading.key)),
               )
-              .data,
-          priestSource.inWords(known: const [service]),
+              .label,
+          'من قانون الخدمة',
+        );
+        expect(
+          tester.widget<Text>(find.byKey(ServantRuleHeaderKeys.name)).data,
+          'قانونك من أبونا يوحنا',
         );
       });
     });

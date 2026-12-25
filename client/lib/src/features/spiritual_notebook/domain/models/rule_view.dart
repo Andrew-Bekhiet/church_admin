@@ -10,6 +10,7 @@ part 'rule_view.g.dart';
 @coreFromJson
 class RuleView with _$RuleView {
   static const String _locale = 'ar_EG';
+  static const String _nameless = '؟';
 
   /// [key] of the rule's `set_by`.
   static Object? _inSetBy(Map<dynamic, dynamic> json, String key) =>
@@ -118,6 +119,21 @@ class RuleView with _$RuleView {
     );
   }
 
+  String? get _namedSetter =>
+      [
+            setByName,
+            fullRuleSource?.setByName,
+          ].nonNulls
+          .map((name) => name.trim())
+          .firstWhereOrNull(
+            (name) => name.isNotEmpty,
+          );
+
+  String? get _sinceInWords => switch (effectiveDate) {
+    final date? => 'من يوم: ${date.leftToRightDate}',
+    null => null,
+  };
+
   const RuleView({
     required this.source,
     required this.setByKind,
@@ -132,6 +148,31 @@ class RuleView with _$RuleView {
 
   factory RuleView.fromJson(Json json) => _$RuleViewFromJson(json);
 
+  String headerTitle({required String displayName, required bool ownRule}) =>
+      switch (_namedSetter) {
+        final name? when ownRule => 'قانونك من $name',
+        _ => displayName,
+      };
+
+  String headerLetter({required String displayName, required bool ownRule}) {
+    final named = (ownRule ? _namedSetter : null) ?? displayName.trim();
+
+    return switch (named.runes.firstOrNull) {
+      final rune? => String.fromCharCode(rune),
+      null => _nameless,
+    };
+  }
+
+  /// The line under [headerTitle], which leaves out a setter the title has
+  /// already named; none when there is nothing left to say.
+  String? headerDetailInWords({required bool ownRule}) {
+    final detail = ownRule && _namedSetter != null
+        ? _sinceInWords ?? ''
+        : setByInWords(ownRule: ownRule);
+
+    return detail.isEmpty ? null : detail;
+  }
+
   /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule of
   /// the program reads «من البرنامج». An account the Core cannot name names
   /// no one: his own rule ([ownRule]) then reads «شخصي», as the own-profile
@@ -139,12 +180,13 @@ class RuleView with _$RuleView {
   /// the day.
   String setByInWords({required bool ownRule}) => [
     ?switch (this) {
-      RuleView(:final setByName?) => 'حطّه $setByName',
+      RuleView(setByName: final name?) when name.trim().isNotEmpty =>
+        'حطّه $name',
       RuleView(setByKind: 'program') => 'من البرنامج',
       _ when ownRule => 'شخصي',
       _ => null,
     },
-    if (effectiveDate case final date?) 'من يوم: ${date.leftToRightDate}',
+    ?_sinceInWords,
   ].join(' · ');
 
   /// What saving a rule of his own does while a class's or service's
