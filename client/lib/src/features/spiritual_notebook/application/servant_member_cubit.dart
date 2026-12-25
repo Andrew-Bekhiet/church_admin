@@ -100,7 +100,8 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     final loaded = ServantMemberLoaded.from(current);
     emit(ServantMemberEncouraging.from(loaded));
     await runCoreWrite(
-      action: (#sendEncouragement, cohortId, personRef, text),
+      action: (#sendEncouragement, cohortId, personRef),
+      content: text,
       write: (opId) => _supervisionApi.encourage(
         cohortId: cohortId,
         opId: opId,

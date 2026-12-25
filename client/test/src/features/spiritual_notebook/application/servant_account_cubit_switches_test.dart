@@ -45,6 +45,7 @@ void main() {
       defaultTime: '21:00',
     );
     const refusal = CoreForbiddenException(message: 'Not yours');
+    const offline = CoreNetworkException(message: 'offline');
 
     ServantAccountCubit buildCubit() =>
         ServantAccountCubit(notebookApi: notebookApi, bootstrap: bootstrap);
@@ -269,6 +270,62 @@ void main() {
           'itemReminders',
           [primeReminder, reminderOff(bibleReminder)],
         ),
+      ),
+    );
+
+    blocTest<ServantAccountCubit, ServantAccountState>(
+      'a preference switched off, on and off again with every answer lost '
+      'takes a new op_id each time',
+      build: buildCubit,
+      act: (cubit) => afterLoad(() async {
+        when(
+          () => notebookApi.updateNotificationPrefs(
+            profileId: profile.id,
+            opId: any(named: 'opId'),
+            items: any(named: 'items'),
+          ),
+        ).thenThrow(offline);
+        for (final enabled in [false, true, false]) {
+          await cubit.setPrefEnabled(treeReminder, enabled);
+        }
+      }),
+      verify: (_) => expect(
+        verify(
+          () => notebookApi.updateNotificationPrefs(
+            profileId: profile.id,
+            opId: captureAny(named: 'opId'),
+            items: any(named: 'items'),
+          ),
+        ).captured.toSet(),
+        hasLength(3),
+      ),
+    );
+
+    blocTest<ServantAccountCubit, ServantAccountState>(
+      'a reminder switched off, on and off again with every answer lost takes '
+      'a new op_id each time',
+      build: buildCubit,
+      act: (cubit) => afterLoad(() async {
+        when(
+          () => notebookApi.updateItemReminders(
+            profileId: profile.id,
+            opId: any(named: 'opId'),
+            items: any(named: 'items'),
+          ),
+        ).thenThrow(offline);
+        for (final enabled in [false, true, false]) {
+          await cubit.setItemReminderEnabled(primeReminder, enabled);
+        }
+      }),
+      verify: (_) => expect(
+        verify(
+          () => notebookApi.updateItemReminders(
+            profileId: profile.id,
+            opId: captureAny(named: 'opId'),
+            items: any(named: 'items'),
+          ),
+        ).captured.toSet(),
+        hasLength(3),
       ),
     );
   });

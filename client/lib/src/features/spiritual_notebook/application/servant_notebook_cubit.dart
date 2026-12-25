@@ -209,6 +209,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     try {
       await runCoreWrite(
         action: (#recordSacrament, kind, date),
+        content: null,
         write: (opId) => _notebookApi.recordSacrament(
           profileId: profileId,
           opId: opId,
