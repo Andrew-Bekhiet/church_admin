@@ -33,7 +33,7 @@ class RuleItemFormController extends AdvancedFormController {
   }
 
   bool canStepTarget(int by) => switch (target.fieldValue.asTypedWholeNumber) {
-    final typed? => by < 0 ? typed > 1 : typed < entry.item.highestTarget,
+    final typed? => by < 0 ? typed > 1 : typed < entry.item.maxTarget,
     null => true,
   };
 
@@ -41,7 +41,7 @@ class RuleItemFormController extends AdvancedFormController {
     final from = target.fieldValue.asTypedWholeNumber ?? entry.item.target;
 
     target.setValue(
-      (from + by).clamp(1, entry.item.highestTarget).inArabicDigits,
+      (from + by).clamp(1, entry.item.maxTarget).inArabicDigits,
     );
   }
 
@@ -63,8 +63,7 @@ class RuleItemFormController extends AdvancedFormController {
     if (_isAsOpened(typed)) return null;
 
     return switch (typed.asTypedWholeNumber) {
-      final number? when number >= 1 && number <= entry.item.highestTarget =>
-        null,
+      final number? when number >= 1 && number <= entry.item.maxTarget => null,
       _ => RuleItemError.targetOutOfRange,
     };
   }

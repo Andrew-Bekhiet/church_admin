@@ -35,7 +35,7 @@ void main() {
       final form = formOnActs();
 
       expect(
-        form.validatedReading(),
+        form.reading,
         const NewReadingItem(
           book: acts,
           fromChapter: 1,
@@ -62,7 +62,7 @@ void main() {
       form.pickBook(genesis);
 
       expect(
-        (form.typedRange, form.sliderRange, form.validatedReading()?.toChapter),
+        (form.typedRange, form.sliderRange, form.reading?.toChapter),
         ((from: 1, to: 50), (from: 1, to: 50), 50),
       );
     });
@@ -83,7 +83,7 @@ void main() {
 
       expect(await form.validate(), isFalse);
       expect(form.toChapter.error, ReadingRangeError.outsideBook);
-      expect((form.typedRange, form.validatedReading()), (null, null));
+      expect((form.typedRange, form.reading), (null, null));
     });
 
     test('the slider of a wrong range stays inside the book', () {
@@ -130,7 +130,7 @@ void main() {
       final form = ReadingFormController();
       addTearDown(form.dispose);
 
-      expect(form.validatedReading(), isNull);
+      expect(form.reading, isNull);
     });
 
     test('chapters a day stay from one to the most the Core takes', () {

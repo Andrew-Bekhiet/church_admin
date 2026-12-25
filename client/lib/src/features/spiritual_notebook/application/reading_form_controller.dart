@@ -1,6 +1,8 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
 
+typedef _Chapters = ({int from, int to});
+
 class ReadingFormController extends AdvancedFormController {
   final book = AdvancedFieldController<BibleBook?, ReadingRangeError>(
     initialValue: null,
@@ -21,7 +23,7 @@ class ReadingFormController extends AdvancedFormController {
 
   ReadingRangeError? get rangeError => fromChapter.error ?? toChapter.error;
 
-  ({int from, int to})? get typedRange {
+  _Chapters? get typedRange {
     if (book.fieldValue == null || rangeError != null) return null;
 
     return switch ((
@@ -34,7 +36,7 @@ class ReadingFormController extends AdvancedFormController {
   }
 
   /// What the fields say, kept inside the book for a slider to draw.
-  ({int from, int to}) get sliderRange {
+  _Chapters get sliderRange {
     final last = book.fieldValue?.chapters ?? 1;
     final from = (fromChapter.fieldValue.asTypedWholeNumber ?? 1).clamp(
       1,
@@ -46,6 +48,17 @@ class ReadingFormController extends AdvancedFormController {
       to: (toChapter.fieldValue.asTypedWholeNumber ?? last).clamp(from, last),
     );
   }
+
+  /// None while something is wrong.
+  NewReadingItem? get reading => switch ((book.fieldValue, typedRange)) {
+    (final picked?, final range?) => NewReadingItem(
+      book: picked,
+      fromChapter: range.from,
+      toChapter: range.to,
+      chaptersPerDay: perDay.fieldValue,
+    ),
+    _ => null,
+  };
 
   ReadingFormController()
     : super(
@@ -70,16 +83,6 @@ class ReadingFormController extends AdvancedFormController {
   void stepPerDay(int by) => perDay.setValue(
     (perDay.fieldValue + by).clamp(1, ReadingSpec.maxChaptersPerDay),
   );
-
-  NewReadingItem? validatedReading() => switch ((book.fieldValue, typedRange)) {
-    (final picked?, final range?) => NewReadingItem(
-      book: picked,
-      fromChapter: range.from,
-      toChapter: range.to,
-      chaptersPerDay: perDay.fieldValue,
-    ),
-    _ => null,
-  };
 
   ReadingRangeError? _errorOf(
     String own, {

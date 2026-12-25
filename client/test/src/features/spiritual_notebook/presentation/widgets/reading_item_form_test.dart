@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../contrast_ratio.dart';
+import '../../support/notebook_contrast.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -22,6 +24,7 @@ void main() {
   Future<List<NewReadingItem>> pumpOnActs(
     WidgetTester tester, {
     BibleBook picked = acts,
+    ThemeData? theme,
   }) async {
     final submitted = <NewReadingItem>[];
     await SpiritualNotebookTestApp.pump(
@@ -34,6 +37,7 @@ void main() {
           onSubmit: submitted.add,
         ),
       ),
+      theme: theme,
     );
     await tester.tap(find.byKey(BibleBookPickerKeys.bookFor(picked.code)));
     await tester.pumpAndSettle();
@@ -107,11 +111,54 @@ void main() {
 
       await type(tester, from: '9', to: '5');
 
-      expect(
-        tester.widget<Text>(find.byKey(ReadingItemFormKeys.chapters)).data,
-        isEmpty,
-      );
+      expect(find.byKey(ReadingItemFormKeys.chapters), findsNothing);
     });
+
+    testWidgets('a screen reader hears why a range is refused', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpOnActs(tester);
+
+      await type(tester, from: '1', to: '99');
+
+      expect(
+        tester.getSemantics(find.byKey(ReadingItemFormKeys.chaptersError)),
+        isSemantics(
+          label: 'أعمال الرسل فيه ٢٨ إصحاح: اكتب من ١ لـ ٢٨',
+          isLiveRegion: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    for (final dark in [false, true]) {
+      for (final (name, to) in [('ready', '5'), ('refused', '99')]) {
+        testWidgets(
+          'the add button reads (${dark ? 'dark' : 'light'}, $name)',
+          (tester) async {
+            await pumpOnActs(
+              tester,
+              theme: NotebookContrast.appTheme(dark: dark),
+            );
+            await type(tester, from: '1', to: to);
+            await tester.pumpAndSettle();
+
+            final label = find.descendant(
+              of: find.byKey(ReadingItemFormKeys.submit),
+              matching: find.byType(Text),
+            );
+            expect(
+              NotebookContrast.textColorOf(
+                tester,
+                label,
+              ).contrastAgainst(NotebookContrast.surfaceUnder(tester, label)),
+              greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
+            );
+          },
+        );
+      }
+    }
 
     testWidgets('the chapters a day picked are the ones read', (tester) async {
       final submitted = await pumpOnActs(tester);

@@ -29,7 +29,6 @@ class ServantRuleItemTile extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     final active = selected;
     final reading = offered.reading;
-    final maxTarget = offered.maxTarget;
 
     return Column(
       children: [
@@ -98,9 +97,7 @@ class ServantRuleItemTile extends StatelessWidget {
                     minHeight: 48,
                   ),
                   icon: const Icon(Symbols.add),
-                  onPressed:
-                      isSaving ||
-                          (maxTarget != null && active.target >= maxTarget)
+                  onPressed: isSaving || active.target >= offered.maxTarget
                       ? null
                       : () => onTargetChanged(active.target + 1),
                 ),

@@ -41,6 +41,32 @@ abstract final class NotebookContrast {
           ?.color ??
       ColorScheme.of(tester.element(finder)).onSurface;
 
+  /// The label of the chip under [finder], and its fill over the page.
+  static ({Color label, Color fill}) chipColorsOf(
+    WidgetTester tester,
+    Finder finder,
+  ) {
+    final label = find.descendant(
+      of: finder,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is RichText && widget.text.toPlainText().isNotEmpty,
+      ),
+    );
+    final decoration = tester
+        .widget<Ink>(find.descendant(of: finder, matching: find.byType(Ink)))
+        .decoration;
+
+    return (
+      label: textColorOf(tester, label.last),
+      fill: Color.alphaBlend(
+        decoration is ShapeDecoration
+            ? decoration.color ?? Colors.transparent
+            : Colors.transparent,
+        Theme.of(tester.element(finder)).scaffoldBackgroundColor,
+      ),
+    );
+  }
+
   /// The fill and track [finder] (a [LinearProgressIndicator]) draws: its
   /// own colours, else the theme's, else Material 3's defaults.
   static ({Color fill, Color track}) barColorsOf(

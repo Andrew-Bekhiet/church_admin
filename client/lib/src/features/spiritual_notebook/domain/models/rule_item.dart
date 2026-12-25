@@ -67,12 +67,9 @@ class RuleItem with _$RuleItem {
 
   RuleItemSection get section => RuleItemSection.of(key, isCheck: isCheck);
 
-  int? get maxTarget => switch (reading) {
-    null => null,
-    _ => ReadingSpec.maxChaptersPerDay,
-  };
-
-  int get highestTarget => maxTarget ?? _maxDailyTarget;
+  /// The most of it the Core takes for a day.
+  int get maxTarget =>
+      reading == null ? _maxDailyTarget : ReadingSpec.maxChaptersPerDay;
 
   /// What it is called: a free item's title, a reading's book, else the
   /// program's name for it.
@@ -173,5 +170,5 @@ class RuleItem with _$RuleItem {
   };
 
   RuleItem withTargetWithinLimits(int target) =>
-      copyWith(target: target.clamp(1, highestTarget));
+      copyWith(target: target.clamp(1, maxTarget));
 }

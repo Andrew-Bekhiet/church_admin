@@ -29,7 +29,7 @@ class RuleDayStrip extends StatelessWidget {
                 day,
               ),
           ])
-            DayChip(
+            NotebookChoiceChip(
               key: key,
               label: label,
               isSelected: selected == day,

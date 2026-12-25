@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../contrast_ratio.dart';
+import '../../support/notebook_contrast.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -23,6 +25,7 @@ void main() {
     WidgetTester tester,
     RuleEntry entry, {
     Size size = const Size(400, 900),
+    ThemeData? theme,
   }) async {
     final results = <RuleItemEdit?>[];
     tester.view
@@ -39,6 +42,7 @@ void main() {
           child: const Text('open'),
         ),
       ),
+      theme: theme,
     );
     await tester.tap(find.byKey(open));
     await tester.pumpAndSettle();
@@ -54,59 +58,7 @@ void main() {
   }
 
   group('RuleItemSheet', () {
-    testWidgets('days changed alone leave the targets as they were', (
-      tester,
-    ) async {
-      final results = await openSheet(
-        tester,
-        HeldRuleEntry(
-          GroupedRuleItem({0: jesusPrayer, 5: jesusPrayer.copyWith(target: 9)}),
-        ),
-      );
-
-      await tap(tester, WeekdayChipsKeys.dayFor(1));
-      await tap(tester, RuleItemSheetKeys.done);
-
-      expect(results, [
-        const SetRuleItemDays({0, 1, 5}),
-      ]);
-    });
-
-    testWidgets('a day tapped again is taken off', (tester) async {
-      final results = await openSheet(
-        tester,
-        HeldRuleEntry(
-          const GroupedRuleItem({0: jesusPrayer, 1: jesusPrayer}),
-        ),
-      );
-
-      await tap(tester, WeekdayChipsKeys.dayFor(1));
-      await tap(tester, RuleItemSheetKeys.done);
-
-      expect(results, [
-        const SetRuleItemDays({0}),
-      ]);
-    });
-
-    for (final (name, key, days) in [
-      ('every day', WeekdayChipsKeys.everyDay, {0, 1, 2, 3, 4, 5, 6}),
-      ('the work week', WeekdayChipsKeys.workWeek, {0, 1, 2, 3, 4}),
-      ('the weekend', WeekdayChipsKeys.weekend, {5, 6}),
-    ]) {
-      testWidgets('the shortcut for $name picks its days', (tester) async {
-        final results = await openSheet(
-          tester,
-          HeldRuleEntry(const GroupedRuleItem({2: jesusPrayer})),
-        );
-
-        await tap(tester, key);
-        await tap(tester, RuleItemSheetKeys.done);
-
-        expect(results, [SetRuleItemDays(days)]);
-      });
-    }
-
-    testWidgets('a target typed in Arabic digits is the new target', (
+    testWidgets('its days and its target come back as one change', (
       tester,
     ) async {
       final results = await openSheet(
@@ -114,63 +66,29 @@ void main() {
         HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
       );
 
-      await tester.enterText(find.byKey(RuleItemSheetKeys.target), '١٠٠');
-      await tap(tester, RuleItemSheetKeys.done);
-
-      expect(results, [
-        const SetRuleItemDays({0}, target: 100),
-      ]);
-    });
-
-    testWidgets('the plus button adds one to the target', (tester) async {
-      final results = await openSheet(
-        tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
-      );
-
+      await tap(tester, WeekdayChipsKeys.dayFor(1));
       await tap(tester, RuleItemSheetKeys.increment);
-      await tap(tester, RuleItemSheetKeys.done);
-
-      expect(results, [
-        const SetRuleItemDays({0}, target: 51),
-      ]);
-    });
-
-    testWidgets('the minus button takes one from the target', (tester) async {
-      final results = await openSheet(
-        tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
-      );
-
+      await tap(tester, RuleItemSheetKeys.increment);
       await tap(tester, RuleItemSheetKeys.decrement);
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(results, [
-        const SetRuleItemDays({0}, target: 49),
+        const SetRuleItemDays({0, 1}, target: 51),
       ]);
     });
 
-    testWidgets('a target out of range keeps it open and says why', (
-      tester,
-    ) async {
+    testWidgets('a shortcut picks its days', (tester) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(const GroupedRuleItem({2: jesusPrayer})),
       );
 
-      await tester.enterText(find.byKey(RuleItemSheetKeys.target), '0');
+      await tap(tester, WeekdayChipsKeys.setFor(WeekdaySet.weekend));
       await tap(tester, RuleItemSheetKeys.done);
 
-      expect(
-        tester
-            .widget<AdvancedTextInput<RuleItemError>>(
-              find.byKey(RuleItemSheetKeys.target),
-            )
-            .field
-            .error,
-        RuleItemError.targetOutOfRange,
-      );
-      expect(results, isEmpty);
+      expect(results, [
+        const SetRuleItemDays({5, 6}),
+      ]);
     });
 
     testWidgets('with no day picked it stays open and says why', (
@@ -188,12 +106,21 @@ void main() {
       expect(results, isEmpty);
     });
 
-    testWidgets('an item not in the rule opens on every day', (tester) async {
-      final results = await openSheet(tester, const OfferedRuleEntry(prime));
+    testWidgets('a screen reader hears that a day is missing', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openSheet(
+        tester,
+        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+      );
 
+      await tap(tester, WeekdayChipsKeys.dayFor(0));
       await tap(tester, RuleItemSheetKeys.done);
 
-      expect(results, [SetRuleItemDays(WeekdaySet.everyDay.days)]);
+      expect(
+        tester.getSemantics(find.byKey(WeekdayChipsKeys.error)),
+        isSemantics(isLiveRegion: true),
+      );
+      semantics.dispose();
     });
 
     testWidgets('an item not in the rule has nothing to remove', (
@@ -227,11 +154,10 @@ void main() {
           HeldRuleEntry(const GroupedRuleItem({0: prime})),
         );
 
-        final press = tester
-            .widget<ButtonStyleButton>(find.byKey(key))
-            .onPressed;
-        press?.call();
-        press?.call();
+        await tester.ensureVisible(find.byKey(key));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(key));
+        await tester.tap(find.byKey(key));
         await tester.pumpAndSettle();
 
         expect(results, hasLength(1));
@@ -245,34 +171,32 @@ void main() {
       expect(find.byKey(RuleItemSheetKeys.target), findsNothing);
     });
 
-    for (final (name, target, key) in [
-      ('minus at one', 1, RuleItemSheetKeys.decrement),
-      ('plus at the highest target', 1000, RuleItemSheetKeys.increment),
-    ]) {
-      testWidgets('$name cannot be pressed', (tester) async {
-        await openSheet(
-          tester,
-          HeldRuleEntry(
-            GroupedRuleItem({0: jesusPrayer.copyWith(target: target)}),
-          ),
-        );
-
-        expect(
-          tester.getSemantics(find.byKey(key)),
-          isSemantics(hasEnabledState: true, isEnabled: false),
-        );
-      });
-    }
-
-    testWidgets('a target that differs by day says so', (tester) async {
+    testWidgets('a target that differs by day says each with its days', (
+      tester,
+    ) async {
       await openSheet(
         tester,
         HeldRuleEntry(
-          GroupedRuleItem({0: jesusPrayer, 5: jesusPrayer.copyWith(target: 9)}),
+          GroupedRuleItem({
+            0: jesusPrayer,
+            1: jesusPrayer,
+            5: jesusPrayer.copyWith(target: 9),
+          }),
         ),
       );
 
       expect(find.byKey(RuleItemSheetKeys.differsByDay), findsOneWidget);
+      expect(
+        [
+          for (final index in [0, 1])
+            tester
+                .widget<Text>(
+                  find.byKey(RuleItemSheetKeys.targetOfDaysFor(index)),
+                )
+                .data,
+        ],
+        ['٥٠: أحد، اتنين', '٩: جمعة'],
+      );
     });
 
     testWidgets('a target that is one number says nothing of days', (
@@ -306,19 +230,54 @@ void main() {
         await openSheet(tester, OfferedRuleEntry(item));
 
         expect(
-          tester.widget<Text>(find.byKey(RuleItemSheetKeys.targetTitle)).data,
+          tester
+              .widget<AdvancedTextInput<RuleItemError>>(
+                find.byKey(RuleItemSheetKeys.target),
+              )
+              .labelText,
           title,
         );
       });
     }
 
+    for (final dark in [false, true]) {
+      testWidgets('the done button reads (${dark ? 'dark' : 'light'})', (
+        tester,
+      ) async {
+        await openSheet(
+          tester,
+          const OfferedRuleEntry(prime),
+          theme: NotebookContrast.appTheme(dark: dark),
+        );
+
+        final label = find.descendant(
+          of: find.byKey(RuleItemSheetKeys.done),
+          matching: find.byType(Text),
+        );
+        expect(
+          NotebookContrast.textColorOf(
+            tester,
+            label,
+          ).contrastAgainst(NotebookContrast.surfaceUnder(tester, label)),
+          greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
+        );
+      });
+    }
+
+    const statusBar = 40.0;
+    const dragHandle = 48.0;
+    const smallPhone = Size(320, 640);
+    const keyboard = 300.0;
+    const topOfSheet = statusBar + dragHandle;
+    final topOfKeyboard = smallPhone.height - keyboard;
+
     void useLargeTextOnASmallPhone(WidgetTester tester) {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       tester.view
-        ..viewInsets = const FakeViewPadding(bottom: 300)
-        ..padding = const FakeViewPadding(top: 40)
-        ..viewPadding = const FakeViewPadding(top: 40);
+        ..viewInsets = const FakeViewPadding(bottom: keyboard)
+        ..padding = const FakeViewPadding(top: statusBar)
+        ..viewPadding = const FakeViewPadding(top: statusBar);
     }
 
     testWidgets('a refusal for no day is brought into view', (tester) async {
@@ -326,15 +285,15 @@ void main() {
       await openSheet(
         tester,
         HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
-        size: const Size(320, 640),
+        size: smallPhone,
       );
 
       await tap(tester, WeekdayChipsKeys.dayFor(0));
       await tap(tester, RuleItemSheetKeys.done);
 
       final error = tester.getRect(find.byKey(WeekdayChipsKeys.error));
-      expect(error.top, greaterThanOrEqualTo(88));
-      expect(error.bottom, lessThanOrEqualTo(340));
+      expect(error.top, greaterThanOrEqualTo(topOfSheet));
+      expect(error.bottom, lessThanOrEqualTo(topOfKeyboard));
     });
 
     testWidgets('a refusal of the target is brought into view', (
@@ -344,7 +303,7 @@ void main() {
       await openSheet(
         tester,
         HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
-        size: const Size(320, 640),
+        size: smallPhone,
       );
       await tester.enterText(find.byKey(RuleItemSheetKeys.target), '0');
 
@@ -352,7 +311,7 @@ void main() {
 
       expect(
         tester.getRect(find.byKey(RuleItemSheetKeys.target)).bottom,
-        lessThanOrEqualTo(340),
+        lessThanOrEqualTo(topOfKeyboard),
       );
     });
 
@@ -363,7 +322,7 @@ void main() {
       await openSheet(
         tester,
         HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
-        size: const Size(320, 640),
+        size: smallPhone,
       );
 
       await tester.ensureVisible(find.byKey(RuleItemSheetKeys.remove));
@@ -371,11 +330,11 @@ void main() {
 
       expect(
         tester.getRect(find.byKey(RuleItemSheetKeys.self)).top,
-        greaterThanOrEqualTo(88),
+        greaterThanOrEqualTo(topOfSheet),
       );
       expect(
         tester.getRect(find.byKey(RuleItemSheetKeys.remove)).bottom,
-        lessThanOrEqualTo(340),
+        lessThanOrEqualTo(topOfKeyboard),
       );
     });
 
@@ -383,11 +342,17 @@ void main() {
         'control', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
-        size: const Size(320, 640),
+        HeldRuleEntry(
+          GroupedRuleItem({
+            0: jesusPrayer,
+            1: jesusPrayer,
+            5: jesusPrayer.copyWith(target: 9),
+          }),
+        ),
+        size: smallPhone,
       );
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

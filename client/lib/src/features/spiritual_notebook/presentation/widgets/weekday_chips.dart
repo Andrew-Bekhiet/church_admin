@@ -26,7 +26,7 @@ class WeekdayChips extends StatelessWidget {
           spacing: 6,
           children: [
             for (int day = 0; day < RuleWeek.daysPerWeek; day++)
-              DayChip(
+              NotebookChoiceChip(
                 key: WeekdayChipsKeys.dayFor(day),
                 label: NotebookItemCatalog.shortWeekdayLabel(day),
                 isSelected: days.contains(day),
@@ -40,22 +40,21 @@ class WeekdayChips extends StatelessWidget {
           children: [
             for (final set in WeekdaySet.values)
               ActionChip(
-                key: switch (set) {
-                  WeekdaySet.everyDay => WeekdayChipsKeys.everyDay,
-                  WeekdaySet.workWeek => WeekdayChipsKeys.workWeek,
-                  WeekdaySet.weekend => WeekdayChipsKeys.weekend,
-                },
+                key: WeekdayChipsKeys.setFor(set),
                 label: Text(set.label),
                 onPressed: () => onChanged(set.days),
               ),
           ],
         ),
         if (error case final error?)
-          Text(
-            error,
-            key: WeekdayChipsKeys.error,
-            style: textTheme.bodySmall?.copyWith(
-              color: ColorScheme.of(context).error,
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              error,
+              key: WeekdayChipsKeys.error,
+              style: textTheme.bodySmall?.copyWith(
+                color: ColorScheme.of(context).error,
+              ),
             ),
           ),
       ],
@@ -64,11 +63,10 @@ class WeekdayChips extends StatelessWidget {
 }
 
 abstract final class WeekdayChipsKeys extends WidgetKeys {
-  static const Key everyDay = ValueKey((WeekdayChipsKeys, #everyDay));
-  static const Key workWeek = ValueKey((WeekdayChipsKeys, #workWeek));
-  static const Key weekend = ValueKey((WeekdayChipsKeys, #weekend));
   static const Key error = ValueKey((WeekdayChipsKeys, #error));
 
   static Key dayFor(int weekday) =>
       ValueKey((WeekdayChipsKeys, #dayFor, weekday));
+  static Key setFor(WeekdaySet set) =>
+      ValueKey((WeekdayChipsKeys, #setFor, set));
 }
