@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -67,7 +68,10 @@ void main() {
       ],
       offeredItems: [prayer],
     );
+    const today = CairoDay(year: 2026, month: 12, day: 22);
+    final readOn = Clock.fixed(DateTime.utc(2026, 12, 22, 10));
     const loaded = ServantMemberRuleLoaded(
+      today: today,
       rule: programRule,
       level: 1,
       part: 2,
@@ -97,7 +101,7 @@ void main() {
         level: 1,
         part: 2,
       ),
-      act: (cubit) => cubit.loadRule(),
+      act: (cubit) => withClock(readOn, cubit.loadRule),
       verify: (cubit) => expect(cubit.state, loaded),
     );
 
@@ -111,10 +115,14 @@ void main() {
         role: viewer,
         cohort: classCohort,
       ),
-      act: (cubit) => cubit.loadRule(),
+      act: (cubit) => withClock(readOn, cubit.loadRule),
       verify: (cubit) => expect(
         cubit.state,
-        const ServantMemberRuleLoaded(rule: programRule, canSetRule: false),
+        const ServantMemberRuleLoaded(
+          today: today,
+          rule: programRule,
+          canSetRule: false,
+        ),
       ),
     );
 
@@ -129,10 +137,14 @@ void main() {
         role: ruleSetter,
         cohort: servantsCohort,
       ),
-      act: (cubit) => cubit.loadRule(),
+      act: (cubit) => withClock(readOn, cubit.loadRule),
       verify: (cubit) => expect(
         cubit.state,
-        const ServantMemberRuleLoaded(rule: programRule, canSetRule: false),
+        const ServantMemberRuleLoaded(
+          today: today,
+          rule: programRule,
+          canSetRule: false,
+        ),
       ),
     );
 
@@ -187,9 +199,13 @@ void main() {
         );
       },
       seed: () => loaded,
-      act: (cubit) => cubit.saveRule(
-        effectiveDate: const CairoDay(year: 2026, month: 12, day: 8),
-        weekdays: const [],
+      act: (cubit) => withClock(
+        Clock.fixed(DateTime.utc(2026, 12, 1, 10)),
+        () {
+          cubit.chooseStart(const CairoDay(year: 2026, month: 12, day: 8));
+
+          return cubit.saveRule();
+        },
       ),
       verify: (cubit) => expect(
         cubit.state,
@@ -223,10 +239,7 @@ void main() {
         );
       },
       seed: () => loaded,
-      act: (cubit) => cubit.saveRule(
-        effectiveDate: const CairoDay(year: 2026, month: 12, day: 8),
-        weekdays: const [],
-      ),
+      act: (cubit) => cubit.saveRule(),
       verify: (cubit) => expect(
         cubit.state,
         isA<ServantMemberRuleSaveFailed>().having(
@@ -270,8 +283,9 @@ void main() {
       act: (cubit) => cubit.setLevel(level: 2, part: 1),
       verify: (cubit) => expect(
         cubit.state,
-        ServantMemberLevelSaved.from(
+        ServantMemberRuleLevelSaved.from(
           const ServantMemberRuleLoaded(
+            today: today,
             rule: programRule,
             level: 2,
             part: 1,
@@ -305,12 +319,7 @@ void main() {
       },
       seed: () => loaded,
       act: (cubit) {
-        unawaited(
-          cubit.saveRule(
-            effectiveDate: const CairoDay(year: 2026, month: 12, day: 8),
-            weekdays: const [],
-          ),
-        );
+        unawaited(cubit.saveRule());
         unawaited(cubit.setLevel(level: 2, part: 1));
       },
       verify: (_) => verifyNever(

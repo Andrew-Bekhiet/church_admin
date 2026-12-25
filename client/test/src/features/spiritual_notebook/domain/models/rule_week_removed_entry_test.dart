@@ -1,0 +1,44 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+void main() {
+  const bible = RuleItem(
+    key: 'bible',
+    type: CoreItemType.count,
+    target: 3,
+    core: true,
+  );
+  // Sunday, Tuesday, Thursday and Friday, Friday at its own target.
+  final saved = RuleWeek.of([
+    for (final (day, target) in [(0, 3), (2, 3), (4, 3), (5, 7)])
+      RuleWeekday(
+        weekday: day,
+        items: [bible.copyWith(target: target)],
+      ),
+  ]);
+  final removed = saved.withEdit(bible, const RemoveRuleItem());
+
+  setUpAll(() => initializeDateFormatting('ar_EG'));
+
+  RuleItemFormController open() => RuleItemFormController(
+    entry: removed.entriesAsDraftOf(saved, offered: const [bible]).single,
+  );
+
+  group('A removed item', () {
+    test('opens on the days it had', () {
+      final form = open();
+
+      expect(form.days.fieldValue, {0, 2, 4, 5});
+      expect(form.target.fieldValue, isEmpty);
+    });
+
+    test('that was never in the rule opens on every day', () {
+      final form = RuleItemFormController(
+        entry: removed.entriesAsDraftOf(removed, offered: const [bible]).single,
+      );
+
+      expect(form.days.fieldValue, WeekdaySet.everyDay.days);
+    });
+  });
+}

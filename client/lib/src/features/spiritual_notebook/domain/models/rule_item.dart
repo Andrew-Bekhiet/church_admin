@@ -131,18 +131,6 @@ class RuleItem with _$RuleItem {
 
   factory RuleItem.fromJson(Json json) => _$RuleItemFromJson(json);
 
-  /// Where it comes from when a class's or service's rule put it there
-  /// («من قانون فصل رابعة، حطّه بيشوي»); none for an item of his own or the
-  /// default rule, which the rule's header names. [known] are the cohorts
-  /// the app holds.
-  String? cohortSourceInWords({Iterable<CoreCohort> known = const []}) =>
-      switch (source) {
-        final source? when source.kind == RuleSource.cohort => source.inWords(
-          known: known,
-        ),
-        _ => null,
-      };
-
   /// What a class's or service's rule did to its target («زوّده قانون فصل
   /// رابعة لـ ٩»); none when no rule raised it. [known] are the cohorts the
   /// app holds.

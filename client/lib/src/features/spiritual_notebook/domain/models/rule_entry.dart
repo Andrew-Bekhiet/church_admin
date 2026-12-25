@@ -11,6 +11,10 @@ sealed class RuleEntry extends Equatable {
   String? get readingInWords =>
       item.reading == null ? null : item.detailInWords;
 
+  /// The days and targets an editor starts from; none for an item that was
+  /// never in the rule.
+  GroupedRuleItem? get lastHeld;
+
   RuleItemSection get section => item.section;
 
   const RuleEntry();
@@ -26,6 +30,9 @@ final class HeldRuleEntry extends RuleEntry {
 
   @override
   RuleItem get item => held.first;
+
+  @override
+  GroupedRuleItem get lastHeld => held;
 
   /// None for an item that is only done or not done.
   String? get numberInWords => item.isCheck ? null : held.targetInWords;
@@ -105,7 +112,21 @@ final class OfferedRuleEntry extends RuleEntry {
   String get tileName => item.tileName;
 
   @override
+  GroupedRuleItem? get lastHeld => null;
+
+  @override
   List<Object?> get props => [item];
 
   const OfferedRuleEntry(this.item);
+}
+
+/// An item the rule that was read had, since removed.
+final class RemovedRuleEntry extends OfferedRuleEntry {
+  @override
+  final GroupedRuleItem lastHeld;
+
+  @override
+  List<Object?> get props => [lastHeld];
+
+  RemovedRuleEntry(this.lastHeld) : super(lastHeld.first);
 }

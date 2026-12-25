@@ -79,15 +79,9 @@ class ReadingChaptersForm extends StatelessWidget {
             ],
           ),
           if (form.rangeError case final error?)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error.messageFor(book),
-                key: ReadingItemFormKeys.chaptersError,
-                style: textTheme.bodySmall?.copyWith(
-                  color: ColorScheme.of(context).error,
-                ),
-              ),
+            AnnouncedErrorText(
+              error.messageFor(book),
+              textKey: ReadingItemFormKeys.chaptersError,
             ),
           if (book.chapters > 1)
             RangeSlider(

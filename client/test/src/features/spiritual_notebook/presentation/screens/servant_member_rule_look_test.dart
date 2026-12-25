@@ -14,6 +14,7 @@ void main() {
     deleted: false,
   );
   const memberName = 'ماركو مينا';
+  const today = CairoDay(year: 2026, month: 12, day: 1);
   final classSource = ItemSource(
     kind: RuleSource.cohort,
     cohortId: classCohort.id,
@@ -61,7 +62,11 @@ void main() {
     return SpiritualNotebookTestApp.pump(
       tester,
       ServantMemberRuleView(
-        state: ServantMemberRuleLoaded(rule: rule, canSetRule: canSetRule),
+        state: ServantMemberRuleLoaded(
+          today: today,
+          rule: rule,
+          canSetRule: canSetRule,
+        ),
         displayName: memberName,
         knownCohorts: const [classCohort],
       ),
@@ -137,31 +142,18 @@ void main() {
   });
 
   group('ServantMemberRuleView editor', () {
-    testWidgets('what his class adds shows in a card of items', (
-      tester,
-    ) async {
-      await pumpView(tester, canSetRule: true);
-
-      expect(
-        tester.widget(find.byKey(ServantMemberRuleScreenKeys.groupItems)),
-        isA<ServantRuleItemsCard>(),
-      );
-    });
-
-    testWidgets('what his class adds shows as rows of that card', (
-      tester,
-    ) async {
+    testWidgets('what his class adds is listed apart, locked', (tester) async {
       await pumpView(tester, canSetRule: true);
 
       expect(
         [
-          for (final row in tester.widgetList<ServantRuleItemRow>(
-            find.descendant(
-              of: find.byKey(ServantMemberRuleScreenKeys.groupItems),
-              matching: find.byType(ServantRuleItemRow),
-            ),
-          ))
-            row.item.key,
+          for (final entry
+              in tester
+                  .widget<RuleLockedItems>(
+                    find.byKey(ServantMemberRuleScreenKeys.groupItems),
+                  )
+                  .entries)
+            entry.item.key,
         ],
         [classReading.key],
       );

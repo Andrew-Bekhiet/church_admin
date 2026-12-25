@@ -55,13 +55,13 @@ class RuleItemTargetFields extends StatelessWidget {
             ],
           ),
         ),
-        if (entry case HeldRuleEntry(:final held) when held.target == null) ...[
+        if (entry.lastHeld case final from? when from.target == null) ...[
           Text(
             'مختلف حسب اليوم: لو غيّرت الرقم هنا، يبقى لكل الأيام',
             key: RuleItemSheetKeys.differsByDay,
             style: textTheme.bodySmall,
           ),
-          for (final (index, target) in held.targetsWithDaysInWords.indexed)
+          for (final (index, target) in from.targetsWithDaysInWords.indexed)
             Text(
               target,
               key: RuleItemSheetKeys.targetOfDaysFor(index),
