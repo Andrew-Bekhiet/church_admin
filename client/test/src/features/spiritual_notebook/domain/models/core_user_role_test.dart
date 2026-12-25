@@ -222,6 +222,63 @@ void main() {
 
       expect(role.isServant, isFalse);
     });
+
+    for (final (who, user, cohort, may) in [
+      (
+        'the priest, on a servants cohort',
+        _RoleFixtures.servant(
+          grants: {
+            UserPermission.readAllData,
+            UserPermission.writeAllData,
+            UserPermission.manageAllUsers,
+          },
+        ),
+        servantsOfService,
+        true,
+      ),
+      (
+        'a servant with set_rule on the class, on that class',
+        _RoleFixtures.servant(
+          adminOn: const [
+            AdminOnData(
+              permissionId: 'permission-1',
+              service: service,
+              serviceAllowEdit: true,
+            ),
+          ],
+        ),
+        classUnderService,
+        true,
+      ),
+      (
+        'a servant without set_rule, on the class',
+        _RoleFixtures.servant(
+          adminOn: const [
+            AdminOnData(permissionId: 'permission-1', service: service),
+          ],
+        ),
+        classUnderService,
+        false,
+      ),
+      (
+        'a servant with set_rule who is not the priest, on a servants cohort',
+        _RoleFixtures.servant(
+          adminOn: const [
+            AdminOnData(
+              permissionId: 'permission-1',
+              service: service,
+              serviceAllowEdit: true,
+            ),
+          ],
+        ),
+        servantsOfService,
+        false,
+      ),
+    ]) {
+      test('$who, may ${may ? '' : 'not '}set a rule and a level', () {
+        expect(CoreUserRole.of(user).canSetRuleOf(cohort), may);
+      });
+    }
   });
 }
 

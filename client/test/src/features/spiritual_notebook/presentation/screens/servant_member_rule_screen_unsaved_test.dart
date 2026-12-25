@@ -142,7 +142,7 @@ void main() {
         server.reply('/v1/people/${person.personRef}/level', [
           const FakeCoreReply.offline(),
         ]);
-        await harness.pumpScreen(tester, level: 1, part: 1);
+        await harness.pumpScreen(tester, hasNoPage: true);
         await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
 
         await tester.tapKey(ServantLevelDialogKeys.saveButton);

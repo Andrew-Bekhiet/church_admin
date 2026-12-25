@@ -126,3 +126,38 @@ final class ServantMemberEncourageFailed extends ServantMemberLoaded {
   ServantMemberEncourageFailed withRule(RuleView rule) =>
       ServantMemberEncourageFailed.from(super.withRule(rule), error);
 }
+
+final class ServantMemberLevelSaving extends ServantMemberLoaded {
+  ServantMemberLevelSaving.from(super.loaded) : super.from();
+
+  @override
+  ServantMemberLevelSaving withRule(RuleView rule) =>
+      ServantMemberLevelSaving.from(super.withRule(rule));
+}
+
+final class ServantMemberLevelSaved extends ServantMemberLoaded {
+  /// The day the level counts from (`YYYY-MM-DD`).
+  final String levelSince;
+
+  @override
+  List<Object?> get props => [...super.props, levelSince];
+
+  ServantMemberLevelSaved.from(super.loaded, this.levelSince) : super.from();
+
+  @override
+  ServantMemberLevelSaved withRule(RuleView rule) =>
+      ServantMemberLevelSaved.from(super.withRule(rule), levelSince);
+}
+
+final class ServantMemberLevelSaveFailed extends ServantMemberLoaded {
+  final CoreApiException error;
+
+  @override
+  List<Object?> get props => [...super.props, error];
+
+  ServantMemberLevelSaveFailed.from(super.loaded, this.error) : super.from();
+
+  @override
+  ServantMemberLevelSaveFailed withRule(RuleView rule) =>
+      ServantMemberLevelSaveFailed.from(super.withRule(rule), error);
+}

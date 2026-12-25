@@ -43,10 +43,15 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
         bootstrap.program?.treeStages ?? const <ProgramTreeStageDef>[];
     // They say whether the class or service a rule comes from is which.
     final knownCohorts = [widget.cohort, ...bootstrap.cohorts];
-    // With group rules on, «قانونه الروحي» in the page opens his rule; off,
-    // the app bar's button does, as before.
-    final groupRulesOn =
-        FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules;
+    // With group rules off these states still offer his rule; on, they never
+    // did.
+    final openRuleWhileRulesOff =
+        FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules
+        ? null
+        : () => unawaited(_openRule());
+    final canSetRule = CoreUserRole.of(
+      AuthBloc.I.currentUserData,
+    ).canSetRuleOf(widget.cohort);
 
     return BlocProvider.value(
       value: _cubit,
@@ -64,31 +69,6 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
               ),
             ],
           ),
-          actions: [
-            BlocBuilder<ServantMemberCubit, ServantMemberState>(
-              builder: (context, state) {
-                // The page without his progress has no card: the button
-                // still opens his rule there.
-                final showsRuleButton =
-                    !groupRulesOn ||
-                    state is ServantMemberUnlinked ||
-                    state is ServantMemberLoadFailed;
-                if (!showsRuleButton) return const SizedBox.shrink();
-
-                return IconButton(
-                  key: ServantMemberScreenKeys.ruleButton,
-                  tooltip: 'القانون والمستوى',
-                  icon: const Icon(Symbols.tune),
-                  onPressed: () => unawaited(
-                    _openRule(
-                      context,
-                      state is ServantMemberLoaded ? state.summary : null,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
         ),
         body: BlocConsumer<ServantMemberCubit, ServantMemberState>(
           // His rule read again keeps the state's kind: what it reports was
@@ -105,34 +85,47 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                 key: ServantMemberScreenKeys.loading,
                 shape: NotebookSkeletonShape.person,
               ),
-              ServantMemberComingSoon() => CoreStatusView.followUpComingSoon(
+              ServantMemberComingSoon() => ServantMemberStatus(
                 key: ServantMemberScreenKeys.comingSoon,
+                status: CoreStatusView.followUpComingSoon(),
+                onOpenRule: openRuleWhileRulesOff,
               ),
-              ServantMemberNotSynced() => const CoreStatusView(
+              ServantMemberNotSynced() => ServantMemberStatus(
                 key: ServantMemberScreenKeys.notSynced,
-                icon: Symbols.hourglass_top,
-                title: 'لسه بيتجهز، جرّب بعدين',
-                subtitle: 'بيانات المخدوم لسه موصلتش للنوتة الروحية.',
+                status: const CoreStatusView(
+                  icon: Symbols.hourglass_top,
+                  title: 'لسه بيتجهز، جرّب بعدين',
+                  subtitle: 'بيانات المخدوم لسه موصلتش للنوتة الروحية.',
+                ),
+                onOpenRule: openRuleWhileRulesOff,
               ),
-              ServantMemberFeatureDisabled() => const CoreStatusView(
+              ServantMemberFeatureDisabled() => ServantMemberStatus(
                 key: ServantMemberScreenKeys.featureDisabled,
-                icon: Symbols.visibility_off,
-                title: 'النوتة مقفولة للخدمة دي',
-                subtitle: 'ميزة النوتة الروحية مش مفعّلة حالياً للمخدوم ده.',
+                status: const CoreStatusView(
+                  icon: Symbols.visibility_off,
+                  title: 'النوتة مقفولة للخدمة دي',
+                  subtitle: 'ميزة النوتة الروحية مش مفعّلة حالياً للمخدوم ده.',
+                ),
+                onOpenRule: openRuleWhileRulesOff,
               ),
-              ServantMemberLoadFailed(:final error) =>
-                CoreStatusView.retryableError(
-                  key: ServantMemberScreenKeys.loadFailed,
+              ServantMemberLoadFailed(:final error) => ServantMemberStatus(
+                key: ServantMemberScreenKeys.loadFailed,
+                status: CoreStatusView.retryableError(
                   title: 'تعذر تحميل بيانات المخدوم',
                   message: error.userMessage,
                   onRetry: () =>
                       unawaited(_cubit.loadPerson(widget.person.personRef)),
                 ),
-              ServantMemberUnlinked() => const CoreStatusView(
+                onOpenRule: () => unawaited(_openRule()),
+              ),
+              ServantMemberUnlinked() => ServantMemberStatus(
                 key: ServantMemberScreenKeys.unlinked,
-                icon: Symbols.smartphone,
-                title: 'لسه مفعّلش الأبلكيشن',
-                subtitle: 'أول ما يسجّل ويدخل في فصلك هتظهر متابعته هنا.',
+                status: const CoreStatusView(
+                  icon: Symbols.smartphone,
+                  title: 'لسه مفعّلش الأبلكيشن',
+                  subtitle: 'أول ما يسجّل ويدخل في فصلك هتظهر متابعته هنا.',
+                ),
+                onOpenRule: () => unawaited(_openRule(hasNoPage: true)),
               ),
               final ServantMemberLoaded loaded => ServantMemberContent(
                 key: ServantMemberScreenKeys.content,
@@ -149,8 +142,13 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                     ? null
                     : () => unawaited(_sendEncouragement(context)),
                 onOpenMedals: () => _openMedals(context, loaded.medals),
-                onOpenRule: groupRulesOn
-                    ? () => unawaited(_openRule(context, loaded.summary))
+                onOpenRule: () => unawaited(_openRule()),
+                levelName: bootstrap.program?.levels.nameForLevel(
+                  loaded.summary.levelChoice.level,
+                ),
+                isSavingLevel: loaded is ServantMemberLevelSaving,
+                onEditLevel: canSetRule
+                    ? () => unawaited(_editLevel(loaded.summary.levelChoice))
                     : null,
                 onDaySelected: (day) =>
                     unawaited(_openDayDetails(context, day, knownCohorts)),
@@ -164,29 +162,22 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     );
   }
 
-  /// Says why an encouragement did not go, and reloads the cohorts when the
+  /// Says what became of an encouragement or a level, and reloads the cohorts when the
   /// Core no longer lets him follow this person.
   void _reportOutcome(BuildContext context, ServantMemberState state) {
     if (state
         case ServantMemberLoadFailed(
               error: CoreForbiddenException(),
             ) ||
-            ServantMemberEncourageFailed(error: CoreForbiddenException())) {
+            ServantMemberEncourageFailed(error: CoreForbiddenException()) ||
+            ServantMemberLevelSaveFailed(error: CoreForbiddenException())) {
       unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
     }
-    final message = switch (state) {
-      ServantMemberEncouragementSkipped(reason: 'not_linked') =>
-        'لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش',
-      ServantMemberEncouragementSkipped() => 'تعذر إرسال التشجيع',
-      ServantMemberEncourageFailed(error: CoreRateLimitedException()) =>
-        'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)',
-      ServantMemberEncourageFailed(:final error) => error.userMessage,
-      _ => null,
-    };
+    final message = state.outcomeInWords;
     if (message == null) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message, key: ServantMemberScreenKeys.outcome)),
+    );
   }
 
   Future<void> _sendEncouragement(BuildContext context) async {
@@ -210,21 +201,36 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     );
   }
 
-  /// Opens his rule and level, and reads his rule again when it closes, as
-  /// it may have changed there. [summary] is none while his page is not
-  /// read.
-  Future<void> _openRule(BuildContext context, PersonSummary? summary) async {
+  /// Reads his rule again when its screen closes, as it may have changed.
+  Future<void> _openRule({bool hasNoPage = false}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ServantMemberRuleScreen(
           person: widget.person,
           cohort: widget.cohort,
-          level: summary?.level,
-          part: summary?.part,
+          hasNoPage: hasNoPage,
         ),
       ),
     );
     await _cubit.reloadRule(widget.person.personRef);
+  }
+
+  Future<void> _editLevel(LevelChoice current) async {
+    if (_isSheetOpen) return;
+    _isSheetOpen = true;
+    final LevelChoice? choice;
+    try {
+      choice = await ServantLevelDialog.show(
+        context,
+        levels: SpiritualNotebookBootstrapCubit.I.state.program?.levels,
+        current: current,
+      );
+    } finally {
+      _isSheetOpen = false;
+    }
+    if (choice == null || !mounted) return;
+
+    await _cubit.setLevel(widget.person.personRef, choice);
   }
 
   void _openMedals(BuildContext context, MedalCollection medals) {
@@ -319,10 +325,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
 }
 
 abstract final class ServantMemberScreenKeys extends WidgetKeys {
-  static const Key ruleButton = ValueKey((
-    ServantMemberScreenKeys,
-    #ruleButton,
-  ));
+  static const Key outcome = ValueKey((ServantMemberScreenKeys, #outcome));
   static const Key loading = ValueKey((ServantMemberScreenKeys, #loading));
   static const Key comingSoon = ValueKey(
     (ServantMemberScreenKeys, #comingSoon),

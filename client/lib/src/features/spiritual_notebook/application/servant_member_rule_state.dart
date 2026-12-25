@@ -58,6 +58,8 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   /// Why the last save of the rule failed, until the next edit or try.
   final CoreApiException? ruleSaveError;
 
+  LevelChoice get levelChoice => LevelChoice.orFirst(level: level, part: part);
+
   /// The chosen first day, else today.
   CairoDay get firstDay => changes.firstDayFrom(today);
 

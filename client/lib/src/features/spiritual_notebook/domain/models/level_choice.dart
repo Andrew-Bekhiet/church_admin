@@ -9,4 +9,7 @@ class LevelChoice extends Equatable {
   List<Object?> get props => [level, part];
 
   const LevelChoice({required this.level, required this.part});
+
+  const LevelChoice.orFirst({int? level, int? part})
+    : this(level: level ?? 1, part: part ?? 1);
 }

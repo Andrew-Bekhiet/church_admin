@@ -169,7 +169,7 @@ void main() {
         'saved, and the rule shows no progress', (tester) async {
       final answer = Completer<FakeCoreReply>();
       server.reply(harness.levelPath, [answer.future]);
-      await harness.pumpScreen(tester, level: 1, part: 1);
+      await harness.pumpScreen(tester, hasNoPage: true);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
       await tester.pump(const Duration(seconds: 1));
@@ -223,7 +223,7 @@ void main() {
         'changes', (tester) async {
       final answer = Completer<FakeCoreReply>();
       server.reply('/v1/people/${person.personRef}/level', [answer.future]);
-      await harness.pumpScreen(tester, level: 1, part: 1);
+      await harness.pumpScreen(tester, hasNoPage: true);
       await removeItem(tester, readingKey);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
@@ -255,11 +255,60 @@ void main() {
       expect(find.byKey(ServantMemberRuleScreenKeys.outcome), findsNothing);
     });
 
+    testWidgets('a person with a page has no level button here', (
+      tester,
+    ) async {
+      await harness.pumpScreen(tester);
+
+      expect(
+        find.byKey(ServantMemberRuleScreenKeys.levelButton),
+        findsNothing,
+      );
+    });
+
+    testWidgets('while his level is saved the screen says so', (tester) async {
+      final answer = Completer<FakeCoreReply>();
+      server.reply('/v1/people/${person.personRef}/level', [answer.future]);
+      await harness.pumpScreen(tester, hasNoPage: true);
+      await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+
+      await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(
+        find.byKey(ServantMemberRuleScreenKeys.savingLevel),
+        findsOneWidget,
+      );
+      answer.complete(const FakeCoreReply.offline());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a level saved keeps the changes not yet saved', (
+      tester,
+    ) async {
+      server.reply('/v1/people/${person.personRef}/level', [
+        const FakeCoreReply(200, {
+          'level': 2,
+          'part': 1,
+          'level_since': '2026-12-09',
+        }),
+      ]);
+      await harness.pumpScreen(tester, hasNoPage: true);
+      await removeItem(tester, readingKey);
+      await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+      await tester.tapKey(ServantLevelDialogKeys.saveButton);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsOneWidget);
+    });
+
     testWidgets('a refused level says why', (tester) async {
       server.reply('/v1/people/${person.personRef}/level', [
         FakeCoreReply.error(403, 'forbidden'),
       ]);
-      await harness.pumpScreen(tester, level: 1, part: 1);
+      await harness.pumpScreen(tester, hasNoPage: true);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
 
       await tester.tapKey(ServantLevelDialogKeys.saveButton);

@@ -6,11 +6,14 @@ import 'package:material_ui/material_ui.dart';
 class ServantLevelDialog extends StatefulWidget {
   static Future<LevelChoice?> show(
     BuildContext context, {
-    required ProgramLevelsDef levels,
     required LevelChoice current,
+    ProgramLevelsDef? levels,
   }) => showDialog<LevelChoice>(
     context: context,
-    builder: (context) => ServantLevelDialog(levels: levels, current: current),
+    builder: (context) => ServantLevelDialog(
+      levels: levels ?? ProgramLevelsDef.fromJson(const {}),
+      current: current,
+    ),
   );
 
   final ProgramLevelsDef levels;

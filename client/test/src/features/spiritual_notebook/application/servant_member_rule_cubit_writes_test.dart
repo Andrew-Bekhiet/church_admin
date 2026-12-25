@@ -56,8 +56,6 @@ void main() {
     const loaded = ServantMemberRuleLoaded(
       today: CairoDay(year: 2026, month: 12, day: 22),
       rule: programRule,
-      level: 1,
-      part: 2,
       canSetRule: true,
     );
 

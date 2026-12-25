@@ -15,19 +15,12 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   final String _personRef;
   final CoreUserRole _role;
   final CoreCohort _cohort;
-  final int? _level;
-  final int? _part;
   @override
   final Uuid uuid;
 
-  /// A servants cohort's rules are the priest's alone; elsewhere `set_rule` on
-  /// the cohort is needed.
-  bool get _mayUserSetRule => _cohort.isServantsCohort
-      ? _role.isPriest
-      : _role.can(CoreServantPermission.setRule, _cohort);
+  bool get _mayUserSetRule => _role.canSetRuleOf(_cohort);
 
-  /// `cohort` is the one the servant follows the person through; `level`
-  /// and `part` are the person's as last read.
+  /// `cohort` is the one the servant follows the person through.
   ServantMemberRuleCubit({
     required this._personRef,
     required this._cohort,
@@ -36,8 +29,6 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     CoreGroupRulesApi? groupRulesApi,
     CoreUserRole? role,
     FeatureFlagsRepository? featureFlags,
-    this._level,
-    this._part,
   }) : _supervisionApi =
            supervisionApi ??
            globalProviderContainer.read(coreSupervisionApiProvider),
@@ -61,8 +52,6 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
       emit(
         ServantMemberRuleLoaded(
           rule: rule,
-          level: _level,
-          part: _part,
           canSetRule: _mayUserSetRule,
           today: CairoDay.today(),
         ),

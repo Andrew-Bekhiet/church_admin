@@ -5,21 +5,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A cohort member's rule and level, «القانون». Only a servant with `set_rule`
-/// on [cohort] sees the editor and the level button.
+/// A cohort member's rule, «القانون». Only a servant with `set_rule` on
+/// [cohort] sees the editor.
 class ServantMemberRuleScreen extends StatefulWidget {
   final ResolvedPersonInfo person;
   final CoreCohort cohort;
 
-  /// His level and part as last read; null when not known.
-  final int? level;
-  final int? part;
+  /// He has not activated the app, so his level is set here.
+  final bool hasNoPage;
 
   const ServantMemberRuleScreen({
     required this.person,
     required this.cohort,
-    this.level,
-    this.part,
+    this.hasNoPage = false,
     super.key,
   });
 
@@ -32,8 +30,6 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
   late final ServantMemberRuleCubit _cubit = ServantMemberRuleCubit(
     personRef: widget.person.personRef,
     cohort: widget.cohort,
-    level: widget.level,
-    part: widget.part,
   );
 
   @override
@@ -61,11 +57,19 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
               title: Text('قانون ${widget.person.firstName}'),
               actions: [
                 if (state case final ServantMemberRuleLoaded loaded
-                    when loaded.canSetRule)
+                    when widget.hasNoPage && loaded.canSetRule)
                   IconButton(
                     key: ServantMemberRuleScreenKeys.levelButton,
                     tooltip: 'تعديل المستوى',
-                    icon: const Icon(Symbols.stairs),
+                    icon: loaded is ServantMemberRuleLevelSaving
+                        ? const SizedBox.square(
+                            dimension: 24,
+                            child: CircularProgressIndicator(
+                              key: ServantMemberRuleScreenKeys.savingLevel,
+                              semanticsLabel: 'جاري حفظ المستوى',
+                            ),
+                          )
+                        : const Icon(Symbols.stairs),
                     onPressed: loaded is ServantMemberSaving
                         ? null
                         : () => unawaited(_openLevelDialog(loaded)),
@@ -128,10 +132,12 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     final message = switch (state) {
       ServantMemberRuleSaved() => 'تم حفظ القانون الروحي',
       ServantMemberRuleLevelSaved(:final levelSince) =>
-        'تم تحديث المستوى ويبدأ من ${levelSince.leftToRightDate}',
-      ServantMemberRuleLoadFailed() => null,
-      _ when state.isRefused => 'ليست لديك صلاحية تعديل القانون والمستوى',
-      ServantMemberRuleLevelSaveFailed(:final error) => error.userMessage,
+        levelSince.levelSavedInWords,
+      ServantMemberRuleSaveFailed(
+        ruleSaveError: final CoreForbiddenException error,
+      ) =>
+        error.levelSaveInWords,
+      ServantMemberRuleLevelSaveFailed(:final error) => error.levelSaveInWords,
       _ => null,
     };
     if (state.isRefused) {
@@ -149,10 +155,8 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     if (!context.isCurrentRoute) return;
     final choice = await ServantLevelDialog.show(
       context,
-      levels:
-          SpiritualNotebookBootstrapCubit.I.state.program?.levels ??
-          ProgramLevelsDef.fromJson(const {}),
-      current: LevelChoice(level: loaded.level ?? 1, part: loaded.part ?? 1),
+      levels: SpiritualNotebookBootstrapCubit.I.state.program?.levels,
+      current: loaded.levelChoice,
     );
     if (choice == null || !mounted) return;
 
@@ -170,6 +174,9 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
 abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
   static const Key levelButton = ValueKey(
     (ServantMemberRuleScreenKeys, #levelButton),
+  );
+  static const Key savingLevel = ValueKey(
+    (ServantMemberRuleScreenKeys, #savingLevel),
   );
   static const Key loading = ValueKey((ServantMemberRuleScreenKeys, #loading));
   static const Key comingSoon = ValueKey(

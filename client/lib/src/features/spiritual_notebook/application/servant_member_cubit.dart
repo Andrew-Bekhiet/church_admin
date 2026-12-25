@@ -14,6 +14,11 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   @override
   final Uuid uuid;
   int _loadSeq = 0;
+  bool _isSavingLevel = false;
+
+  /// What a level save does to a page that is read while it is on its way or
+  /// while it was answered.
+  ServantMemberLoaded Function(ServantMemberLoaded page)? _levelOnNextPage;
 
   ServantMemberCubit({
     this.uuid = const Uuid(),
@@ -27,6 +32,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
 
   Future<void> loadPerson(String personRef) async {
     final loadId = ++_loadSeq;
+    if (!_isSavingLevel) _levelOnNextPage = null;
     if (!_featureFlags.enableSpiritualNotebookSupervision) {
       emit(const ServantMemberComingSoon());
 
@@ -51,7 +57,11 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
 
       return;
     }
-    if (!isClosed && loadId == _loadSeq) emit(next);
+    if (isClosed || loadId != _loadSeq) return;
+    emit(switch (next) {
+      final ServantMemberLoaded page => _levelOnNextPage?.call(page) ?? page,
+      _ => next,
+    });
   }
 
   /// Reads his rule again, as after its screen changed it; the shown rule
@@ -89,7 +99,8 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   }) async {
     final current = state;
     if (current is! ServantMemberLoaded ||
-        current is ServantMemberEncouraging) {
+        current is ServantMemberEncouraging ||
+        _isSavingLevel) {
       return;
     }
     if (!_featureFlags.enableSpiritualNotebookSupervision) {
@@ -108,14 +119,81 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
         personRefs: [personRef],
         text: text,
       ),
-      onSuccess: (result) => result.sent.contains(personRef)
-          ? ServantMemberEncouraged.from(loaded)
-          : ServantMemberEncouragementSkipped.from(
-              loaded,
-              result.skippedReasons[personRef] ?? '',
-            ),
-      onFailure: (error) => ServantMemberEncourageFailed.from(loaded, error),
+      onSuccess: (result) => switch (state) {
+        final ServantMemberLoaded page when result.sent.contains(personRef) =>
+          ServantMemberEncouraged.from(page),
+        final ServantMemberLoaded page =>
+          ServantMemberEncouragementSkipped.from(
+            page,
+            result.skippedReasons[personRef] ?? '',
+          ),
+        _ => null,
+      },
+      onFailure: (error) => switch (state) {
+        final ServantMemberLoaded page => ServantMemberEncourageFailed.from(
+          page,
+          error,
+        ),
+        _ => null,
+      },
     );
+  }
+
+  Future<void> setLevel(String personRef, LevelChoice choice) async {
+    final current = state;
+    if (current is! ServantMemberLoaded ||
+        current is ServantMemberEncouraging ||
+        _isSavingLevel) {
+      return;
+    }
+    if (!_featureFlags.enableSpiritualNotebookSupervision) {
+      emit(const ServantMemberComingSoon());
+
+      return;
+    }
+    _isSavingLevel = true;
+    _levelOnNextPage = ServantMemberLevelSaving.from;
+    emit(ServantMemberLevelSaving.from(current));
+    await runCoreWrite(
+      action: (#setLevel, personRef),
+      content: (choice.level, choice.part),
+      write: (opId) => _supervisionApi.setPersonLevel(
+        personRef: personRef,
+        opId: opId,
+        level: choice.level,
+        part: choice.part,
+      ),
+      onSuccess: (result) => _answerLevel(
+        (page) => ServantMemberLevelSaved.from(
+          ServantMemberLoaded(
+            summary: page.summary.copyWith(
+              level: result.level,
+              part: result.part,
+            ),
+            lastSevenDays: page.lastSevenDays,
+            medals: page.medals,
+            rule: page.rule,
+          ),
+          result.levelSince,
+        ),
+      ),
+      onFailure: (error) => _answerLevel(
+        (page) => ServantMemberLevelSaveFailed.from(page, error),
+      ),
+    );
+  }
+
+  /// The page as it stands with [answer] on it; null while none is shown.
+  ServantMemberLoaded? _answerLevel(
+    ServantMemberLoaded Function(ServantMemberLoaded page) answer,
+  ) {
+    _isSavingLevel = false;
+    _levelOnNextPage = answer;
+
+    return switch (state) {
+      final ServantMemberLoaded page => answer(page),
+      _ => null,
+    };
   }
 
   Future<ServantMemberState> _fetch(String personRef) async {
