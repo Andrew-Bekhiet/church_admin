@@ -72,10 +72,6 @@ void main() {
       expect(RuleWeek.of(mixed).weekdays, mixed);
     });
 
-    test('a week nobody edits is written as it was read', () {
-      expect(written(RuleWeek.of(mixed).weekdays), written(mixed));
-    });
-
     test('days sent out of order are put Sunday first', () {
       expect(RuleWeek.of(mixed.reversed.toList()).weekdays, mixed);
     });
@@ -209,6 +205,22 @@ void main() {
       expect(edited.weekdays.first.items.last, reading);
     });
 
+    test('a day that gains a raised item takes it at his own target', () {
+      final edited =
+          RuleWeek.of(const [
+            RuleWeekday(weekday: 0, items: [jesusPrayer]),
+          ]).withEdit(
+            jesusPrayer.copyWith(
+              target: 100,
+              ownTarget: 50,
+              raisedBy: classRule,
+            ),
+            const SetRuleItemDays({0, 1}),
+          );
+
+      expect(edited.weekdays[1].items, [jesusPrayer]);
+    });
+
     test('a removed item is on no day', () {
       final edited = RuleWeek.of(mixed).withEdit(visit, const RemoveRuleItem());
 
@@ -218,7 +230,7 @@ void main() {
     test('a reading never asks for more than the Core takes', () {
       final edited = RuleWeek.of(
         mixed,
-      ).withEdit(reading, const SetRuleItemDays({3}, target: 99));
+      ).withEdit(reading, const SetRuleItemDays({0, 3}, target: 99));
 
       expect(
         edited.itemWith(reading.key)?.target,

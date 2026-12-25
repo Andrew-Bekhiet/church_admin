@@ -80,7 +80,7 @@ class RuleWeek extends Equatable {
 
   List<RuleItem> _withItem(List<RuleItem> items, RuleItem item, int? target) {
     if (items.none((held) => held.key == item.key)) {
-      return [...items, item.withTargetWithinLimits(target ?? item.target)];
+      return [...items, item.ownWithTargetWithinLimits(target)];
     }
     if (target == null) return items;
 

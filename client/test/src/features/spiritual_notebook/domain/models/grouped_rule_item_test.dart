@@ -14,9 +14,9 @@ void main() {
 
   group('GroupedRuleItem', () {
     for (final (days, words) in [
-      (RuleWeek.everyDay, 'كل يوم'),
-      (RuleWeek.workWeek, 'أيام الأسبوع'),
-      (RuleWeek.weekend, 'الويك إند'),
+      ({0, 1, 2, 3, 4, 5, 6}, 'كل يوم'),
+      ({0, 1, 2, 3, 4}, 'أيام الأسبوع'),
+      ({5, 6}, 'الويك إند'),
       ({0, 3}, 'أحد، أربع'),
     ]) {
       test('$days reads «$words»', () => expect(on(days).daysInWords, words));
