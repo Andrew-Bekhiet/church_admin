@@ -52,6 +52,18 @@ void main() {
     title: 'إيه أكتر آية أثّرت فيك النهارده؟',
     source: classRule,
   );
+  const reading = RuleItem(
+    key: 'r_0000abcd',
+    type: CoreItemType.count,
+    target: 1,
+    core: false,
+    reading: ReadingSpec(
+      book: 'ACT',
+      bookName: 'أعمال الرسل',
+      fromChapter: 1,
+      toChapter: 28,
+    ),
+  );
   final week = RuleWeek.of([
     const RuleWeekday(
       weekday: 0,
@@ -123,6 +135,75 @@ void main() {
         'أحد، اتنين',
       );
     });
+
+    testWidgets('a tile has a tag for each rule its item comes from', (
+      tester,
+    ) async {
+      final week = RuleWeek.of([
+        const RuleWeekday(weekday: 0, items: [jesusPrayer]),
+        RuleWeekday(
+          weekday: 5,
+          items: [
+            jesusPrayer.copyWith(
+              source: const ItemSource(
+                kind: RuleSource.cohort,
+                cohortId: 'cohort-2',
+                cohortName: 'ثانوي',
+                ruleId: 'rule-2',
+              ),
+            ),
+          ],
+        ),
+      ]);
+
+      await pump(tester, entries: week.entries);
+
+      expect(tagsUnder(tester, RuleEntryTileKeys.tileFor(jesusPrayer.key)), [
+        'من قانون الفصل: أحد',
+        'من قانون ثانوي: جمعة',
+      ]);
+    });
+
+    for (final (name, target, words) in const [
+      ('one chapter a day', 1, 'من إصحاح ١ لحد ٢٨، إصحاح في اليوم'),
+      ('3 chapters a day', 3, 'من إصحاح ١ لحد ٢٨، ٣ إصحاحات في اليوم'),
+    ]) {
+      testWidgets('a reading of $name says so beside its chapters', (
+        tester,
+      ) async {
+        final week = RuleWeek.of([
+          RuleWeekday(weekday: 0, items: [reading.copyWith(target: target)]),
+        ]);
+
+        await pump(tester, entries: week.entries);
+
+        expect(
+          textOf(tester, RuleEntryTileKeys.readingFor(reading.key)),
+          words,
+        );
+      });
+    }
+
+    for (final (name, day, words) in const [
+      ('names no one number over the week', null, 'إصحاحات في اليوم'),
+      ('names the number of the day picked', 1, '٣ إصحاحات في اليوم'),
+    ]) {
+      testWidgets('a reading whose chapters a day differ $name', (
+        tester,
+      ) async {
+        final week = RuleWeek.of([
+          const RuleWeekday(weekday: 0, items: [reading]),
+          RuleWeekday(weekday: 1, items: [reading.copyWith(target: 3)]),
+        ]);
+
+        await pump(tester, entries: week.entriesOn(day));
+
+        expect(
+          textOf(tester, RuleEntryTileKeys.readingFor(reading.key)),
+          'من إصحاح ١ لحد ٢٨، $words',
+        );
+      });
+    }
 
     testWidgets('a question of the week is tagged with its days and rule', (
       tester,

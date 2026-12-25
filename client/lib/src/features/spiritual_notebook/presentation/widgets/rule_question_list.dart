@@ -27,8 +27,8 @@ class RuleQuestionList extends StatelessWidget {
             tags: switch (entry) {
               HeldRuleEntry(:final daysInWords) => [
                 if (daysInWords != null) RuleTag(label: daysInWords),
-                if (entry.sourceInWords(known: knownCohorts) case final source?)
-                  RuleTag(label: source),
+                for (final source in entry.sources(known: knownCohorts))
+                  RuleTag(label: source.label),
               ],
 
               OfferedRuleEntry() => const [],

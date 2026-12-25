@@ -7,6 +7,10 @@ sealed class RuleEntry extends Equatable {
 
   String get tileName;
 
+  /// A reading's chapters and how many a day; none for any other item.
+  String? get readingInWords =>
+      item.reading == null ? null : item.detailInWords;
+
   RuleItemSection get section => item.section;
 
   const RuleEntry();
@@ -31,6 +35,14 @@ final class HeldRuleEntry extends RuleEntry {
   String get tileName =>
       (item.isCheck ? null : held.unitInWords) ?? item.tileName;
 
+  /// Where its days differ in it, no number of chapters a day.
+  @override
+  String? get readingInWords => switch (item.reading) {
+    final reading? when held.target == null =>
+      '${reading.chaptersInWords}، إصحاحات في اليوم',
+    _ => super.readingInWords,
+  };
+
   @override
   List<Object?> get props => [held, daysInWords];
 
@@ -40,8 +52,20 @@ final class HeldRuleEntry extends RuleEntry {
     : held = GroupedRuleItem({day: item}),
       daysInWords = null;
 
-  String? sourceInWords({Iterable<CoreCohort> known = const []}) =>
-      item.source?.tagInWords(known: known);
+  /// Each rule it comes from once. Where its days differ in it, only the
+  /// classes' and services' rules, each with its days.
+  List<({String label, bool namesDays})> sources({
+    Iterable<CoreCohort> known = const [],
+  }) => [
+    for (final part in held.splitBy((item) => item.source))
+      if (part.first.source case final source?)
+        if (source.tagInWords(known: known) case final words?)
+          if (_daysOf(part) case final days?) ...[
+            if (source.kind == RuleSource.cohort)
+              (label: '$words: $days', namesDays: true),
+          ] else
+            (label: words, namesDays: false),
+  ];
 
   /// Each raise once, with its days when others have none or another one.
   List<String> raisesInWords({Iterable<CoreCohort> known = const []}) => [

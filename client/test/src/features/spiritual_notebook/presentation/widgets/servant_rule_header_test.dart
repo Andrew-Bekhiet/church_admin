@@ -57,6 +57,23 @@ void main() {
       );
     });
 
+    testWidgets('a rule headed by who set it, with no day it applies from, '
+        'has no line under it', (tester) async {
+      await pump(
+        tester,
+        const RuleView(
+          source: RuleSource.personal,
+          setByKind: 'account',
+          setByName: 'أبونا أنطونيوس',
+          weekdays: [],
+          offeredItems: [],
+        ),
+        ownRule: true,
+      );
+
+      expect(find.byKey(ServantRuleHeaderKeys.setBy), findsNothing);
+    });
+
     testWidgets("a member's rule is headed by his name", (tester) async {
       await pump(tester, setByPriest, ownRule: false);
 
