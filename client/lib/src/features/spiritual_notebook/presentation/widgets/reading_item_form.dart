@@ -67,7 +67,8 @@ class _ReadingItemFormState extends State<ReadingItemForm> {
           ),
         };
       }
-      final (:from, :to) = _form.chapters;
+      final (:from, :to) = _form.sliderRange;
+      final typed = _form.typedRange;
       final perDay = _form.perDay.fieldValue;
       final rangeError = _form.rangeError;
       final reading = _form.validatedReading();
@@ -88,11 +89,13 @@ class _ReadingItemFormState extends State<ReadingItemForm> {
             ),
           ),
           Text(
-            ReadingSpec(
-              book: book.code,
-              fromChapter: from,
-              toChapter: to,
-            ).chaptersInWords,
+            typed == null
+                ? ''
+                : ReadingSpec(
+                    book: book.code,
+                    fromChapter: typed.from,
+                    toChapter: typed.to,
+                  ).chaptersInWords,
             key: ReadingItemFormKeys.chapters,
             style: textTheme.bodyLarge,
           ),
@@ -104,7 +107,7 @@ class _ReadingItemFormState extends State<ReadingItemForm> {
                 child: AdvancedTextInput<ReadingRangeError>(
                   key: ReadingItemFormKeys.fromChapter,
                   field: _form.fromChapter,
-                  translateError: (error) => error.messageFor(book),
+                  translateError: (_) => '',
                   labelText: 'من إصحاح',
                   keyboardType: TextInputType.number,
                 ),
@@ -113,7 +116,7 @@ class _ReadingItemFormState extends State<ReadingItemForm> {
                 child: AdvancedTextInput<ReadingRangeError>(
                   key: ReadingItemFormKeys.toChapter,
                   field: _form.toChapter,
-                  translateError: (error) => error.messageFor(book),
+                  translateError: (_) => '',
                   labelText: 'لحد إصحاح',
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,

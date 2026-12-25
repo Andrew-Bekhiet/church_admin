@@ -26,10 +26,10 @@ class WeekdayChips extends StatelessWidget {
           spacing: 6,
           children: [
             for (int day = 0; day < RuleWeek.daysPerWeek; day++)
-              FilterChip(
+              DayChip(
                 key: WeekdayChipsKeys.dayFor(day),
-                label: Text(NotebookItemCatalog.shortWeekdayLabel(day)),
-                selected: days.contains(day),
+                label: NotebookItemCatalog.shortWeekdayLabel(day),
+                isSelected: days.contains(day),
                 onSelected: (isOn) =>
                     onChanged(isOn ? {...days, day} : days.difference({day})),
               ),

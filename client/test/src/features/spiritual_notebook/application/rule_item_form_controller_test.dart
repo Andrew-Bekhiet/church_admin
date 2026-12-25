@@ -48,6 +48,47 @@ void main() {
       expect(await form.validatedEdit(), const SetRuleItemDays({0, 5}));
     });
 
+    test('the same number typed in Latin digits is no new target', () async {
+      final form = formOn(
+        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+      );
+
+      form.target.setValue('50');
+
+      expect(await form.validatedEdit(), const SetRuleItemDays({0}));
+    });
+
+    test('a word typed where the days differ gives no edit', () async {
+      final form = formOn(differingByDay());
+
+      form.target.setValue('كتير');
+
+      expect(await form.validatedEdit(), isNull);
+    });
+
+    test('the highest target itself may be typed', () async {
+      final form = formOn(const OfferedRuleEntry(jesusPrayer));
+
+      form.target.setValue('1000');
+
+      expect(
+        await form.validatedEdit(),
+        SetRuleItemDays(WeekdaySet.everyDay.days, target: 1000),
+      );
+    });
+
+    test('a counted item not in the rule opens on its own target', () {
+      final form = formOn(const OfferedRuleEntry(jesusPrayer));
+
+      expect(form.target.fieldValue, '٥٠');
+    });
+
+    test('a blank target can be stepped both ways', () {
+      final form = formOn(differingByDay());
+
+      expect((form.canStepTarget(-1), form.canStepTarget(1)), (true, true));
+    });
+
     test('a done-or-not item never sends a target', () async {
       final form = formOn(HeldRuleEntry(const GroupedRuleItem({0: prime})));
 

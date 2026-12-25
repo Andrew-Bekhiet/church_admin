@@ -15,6 +15,13 @@ void main() {
     testament: BibleTestament.newTestament,
   );
 
+  const genesis = BibleBook(
+    code: 'GEN',
+    name: 'التكوين',
+    chapters: 50,
+    testament: BibleTestament.oldTestament,
+  );
+
   ReadingFormController formOnActs() {
     final form = ReadingFormController();
     addTearDown(form.dispose);
@@ -43,7 +50,21 @@ void main() {
         ..showChapters(from: 9, to: 12)
         ..pickBook(jude);
 
-      expect(form.chapters, (from: 1, to: 1));
+      expect(form.typedRange, (from: 1, to: 1));
+    });
+
+    test('a book picked after a wrong range is shown and read whole', () {
+      final form = formOnActs();
+      form.toChapter.setValue('٥');
+      form.toChapter.setValue('٥٠');
+      form.book.setValue(null);
+
+      form.pickBook(genesis);
+
+      expect(
+        (form.typedRange, form.sliderRange, form.validatedReading()?.toChapter),
+        ((from: 1, to: 50), (from: 1, to: 50), 50),
+      );
     });
 
     test('chapters slid to are written in the two fields', () {
@@ -55,21 +76,54 @@ void main() {
       );
     });
 
-    test('a range outside the book gives no reading and says why', () {
+    test('a range outside the book is no valid form', () async {
       final form = formOnActs();
 
-      form.toChapter.setValue('29');
+      form.toChapter.setValue('99');
 
-      expect(form.validatedReading(), isNull);
-      expect(form.rangeError, ReadingRangeError.outsideBook);
+      expect(await form.validate(), isFalse);
+      expect(form.toChapter.error, ReadingRangeError.outsideBook);
+      expect((form.typedRange, form.validatedReading()), (null, null));
     });
 
-    test('a range outside the book leaves the last chapters shown', () {
+    test('the slider of a wrong range stays inside the book', () {
+      final form = formOnActs();
+
+      form.toChapter.setValue('99');
+
+      expect(form.sliderRange, (from: 1, to: 28));
+    });
+
+    test('a start after the end says so on both fields', () {
       final form = formOnActs()..showChapters(from: 3, to: 12);
 
       form.fromChapter.setValue('20');
 
-      expect(form.chapters, (from: 3, to: 12));
+      expect(
+        (form.fromChapter.error, form.toChapter.error, form.rangeError),
+        (
+          ReadingRangeError.startAfterEnd,
+          ReadingRangeError.startAfterEnd,
+          ReadingRangeError.startAfterEnd,
+        ),
+      );
+    });
+
+    test('a later end clears the error of the start', () {
+      final form = formOnActs()..showChapters(from: 3, to: 12);
+      form.fromChapter.setValue('20');
+
+      form.toChapter.setValue('25');
+
+      expect((form.fromChapter.error, form.rangeError), (null, null));
+    });
+
+    test('an earlier start clears the error of the end', () {
+      final form = formOnActs()..showChapters(from: 9, to: 5);
+
+      form.fromChapter.setValue('2');
+
+      expect((form.toChapter.error, form.rangeError), (null, null));
     });
 
     test('there is no reading before a book is picked', () {

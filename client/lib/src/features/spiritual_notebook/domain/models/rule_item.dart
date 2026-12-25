@@ -67,8 +67,6 @@ class RuleItem with _$RuleItem {
 
   RuleItemSection get section => RuleItemSection.of(key, isCheck: isCheck);
 
-  /// The highest daily target the Core takes: a reading's chapters per day;
-  /// none for any other item.
   int? get maxTarget => switch (reading) {
     null => null,
     _ => ReadingSpec.maxChaptersPerDay,

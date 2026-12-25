@@ -41,6 +41,7 @@ export 'presentation/widgets/add_rule_item_sheet.dart';
 export 'presentation/widgets/bible_book_picker.dart';
 export 'presentation/widgets/core_status_view.dart';
 export 'presentation/widgets/custom_item_form.dart';
+export 'presentation/widgets/day_chip.dart';
 export 'presentation/widgets/end_group_rule_dialog.dart';
 export 'presentation/widgets/group_rule_card.dart';
 export 'presentation/widgets/notebook_skeleton.dart';

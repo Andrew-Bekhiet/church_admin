@@ -53,14 +53,14 @@ class RuleItemFormController extends AdvancedFormController {
 
     return SetRuleItemDays(
       days.fieldValue,
-      target: entry.item.isCheck || target.fieldValue == _initialTarget
+      target: entry.item.isCheck || _isAsOpened(target.fieldValue)
           ? null
           : target.fieldValue.asTypedWholeNumber,
     );
   }
 
   RuleItemError? _validateTarget(String typed) {
-    if (typed == _initialTarget) return null;
+    if (_isAsOpened(typed)) return null;
 
     return switch (typed.asTypedWholeNumber) {
       final number? when number >= 1 && number <= entry.item.highestTarget =>
@@ -68,4 +68,9 @@ class RuleItemFormController extends AdvancedFormController {
       _ => RuleItemError.targetOutOfRange,
     };
   }
+
+  bool _isAsOpened(String typed) =>
+      typed == _initialTarget ||
+      typed.asTypedWholeNumber != null &&
+          typed.asTypedWholeNumber == _initialTarget.asTypedWholeNumber;
 }

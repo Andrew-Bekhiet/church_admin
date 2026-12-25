@@ -12,20 +12,30 @@ void main() {
     testament: BibleTestament.newTestament,
   );
 
-  Future<List<NewReadingItem>> pumpOnActs(WidgetTester tester) async {
+  const jude = BibleBook(
+    code: 'JUD',
+    name: 'يهوذا',
+    chapters: 1,
+    testament: BibleTestament.newTestament,
+  );
+
+  Future<List<NewReadingItem>> pumpOnActs(
+    WidgetTester tester, {
+    BibleBook picked = acts,
+  }) async {
     final submitted = <NewReadingItem>[];
     await SpiritualNotebookTestApp.pump(
       tester,
       SingleChildScrollView(
         child: ReadingItemForm(
-          books: const [acts],
+          books: const [acts, jude],
           booksFailed: false,
           onRetryBooks: () {},
           onSubmit: submitted.add,
         ),
       ),
     );
-    await tester.tap(find.byKey(BibleBookPickerKeys.bookFor(acts.code)));
+    await tester.tap(find.byKey(BibleBookPickerKeys.bookFor(picked.code)));
     await tester.pumpAndSettle();
 
     return submitted;
@@ -88,6 +98,35 @@ void main() {
       await type(tester, from: '2', to: '5');
 
       expect(find.byKey(ReadingItemFormKeys.chaptersError), findsNothing);
+    });
+
+    testWidgets('a wrong range leaves no chapters written above it', (
+      tester,
+    ) async {
+      await pumpOnActs(tester);
+
+      await type(tester, from: '9', to: '5');
+
+      expect(
+        tester.widget<Text>(find.byKey(ReadingItemFormKeys.chapters)).data,
+        isEmpty,
+      );
+    });
+
+    testWidgets('the chapters a day picked are the ones read', (tester) async {
+      final submitted = await pumpOnActs(tester);
+
+      await tester.tap(find.byKey(ReadingItemFormKeys.incrementPerDay));
+      await tester.pump();
+      await submit(tester);
+
+      expect(submitted.map((reading) => reading.chaptersPerDay), [2]);
+    });
+
+    testWidgets('a book of one chapter has no slider', (tester) async {
+      await pumpOnActs(tester, picked: jude);
+
+      expect(find.byKey(ReadingItemFormKeys.chapterRange), findsNothing);
     });
 
     testWidgets('the slider moves on from the chapters typed', (tester) async {
