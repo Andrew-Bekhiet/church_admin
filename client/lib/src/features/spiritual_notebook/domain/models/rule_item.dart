@@ -171,7 +171,4 @@ class RuleItem with _$RuleItem {
       _ => target,
     },
   );
-
-  RuleItem ownWithTargetWithinLimits(int? target) =>
-      own.withTargetWithinLimits(target ?? own.target);
 }

@@ -57,7 +57,7 @@ class RuleWeek extends Equatable {
   /// place, at its own target unless [target] is given.
   RuleWeek withItemOn(RuleItem item, Set<int> days, {int? target}) => _eachDay(
     (day) => days.contains(day.weekday)
-        ? _withItem(day.items, item, target)
+        ? _withItem(day.items, item.own, target)
         : _without(day.items, item.key),
   );
 
@@ -80,7 +80,7 @@ class RuleWeek extends Equatable {
 
   List<RuleItem> _withItem(List<RuleItem> items, RuleItem item, int? target) {
     if (items.none((held) => held.key == item.key)) {
-      return [...items, item.ownWithTargetWithinLimits(target)];
+      return [...items, item.withTargetWithinLimits(target ?? item.target)];
     }
     if (target == null) return items;
 
