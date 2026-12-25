@@ -43,9 +43,7 @@ enum NotebookSkeletonShape {
     (count: 3, height: 112),
     (count: 3, height: 112),
     (count: 3, height: 112),
-  ]),
-
-  section([(count: 1, height: 24), (count: 2, height: 84)]);
+  ]);
 
   final List<({int count, double height})> blockRows;
 

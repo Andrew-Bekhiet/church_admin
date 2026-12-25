@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +74,22 @@ void main() {
   }
 
   group('ServantOwnRuleScreen', () {
+    testWidgets('his rule holds its place while it is read', (tester) async {
+      when(
+        () => notebookApi.getRule(profile.id),
+      ).thenAnswer((_) => Completer<Never>().future);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantOwnRuleScreen(
+          profileId: profile.id,
+          displayName: profile.displayName,
+        ),
+      );
+
+      expect(find.byKey(ServantOwnRuleScreenKeys.loading), findsOneWidget);
+    });
+
     testWidgets('his rule says from which day it applies, left to right', (
       tester,
     ) async {

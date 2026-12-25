@@ -35,19 +35,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a part of a page is as tall as its blocks', (tester) async {
-      await SpiritualNotebookTestApp.pump(
-        tester,
-        ListView(
-          children: const [
-            NotebookSkeleton(key: key, shape: NotebookSkeletonShape.section),
-          ],
-        ),
-      );
-
-      expect(tester.getSize(find.byKey(key)).height, 24 + 12 + 84);
-    });
-
     testWidgets('a screen reader hears that it is loading', (tester) async {
       final semantics = tester.ensureSemantics();
 

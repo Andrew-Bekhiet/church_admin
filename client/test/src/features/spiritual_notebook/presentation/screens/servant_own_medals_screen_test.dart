@@ -33,6 +33,19 @@ void main() {
   tearDown(resetGlobalProviderContainer);
 
   group('ServantOwnMedalsScreen', () {
+    testWidgets('his medals hold their place while they are read', (
+      tester,
+    ) async {
+      answerMedals(Completer());
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantOwnMedalsScreen(profileId: profile.id),
+      );
+
+      expect(find.byKey(ServantOwnMedalsScreenKeys.loading), findsOneWidget);
+    });
+
     testWidgets('reads «أوسمتي» while his medals load', (tester) async {
       answerMedals(Completer());
       await SpiritualNotebookTestApp.pump(

@@ -61,6 +61,18 @@ void main() {
   });
   tearDown(defaultTearDown);
 
+  testWidgets('the points board holds its place while it is read', (
+    tester,
+  ) async {
+    await SpiritualNotebookTestApp.pump(
+      tester,
+      const ServantLeaderboardScreen(),
+    );
+
+    expect(find.byKey(ServantLeaderboardScreenKeys.loading), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
   group('The points board writes every number in Arabic-Indic digits', () {
     testWidgets('in how the points are counted', (tester) async {
       await SpiritualNotebookTestApp.pump(
