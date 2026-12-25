@@ -48,9 +48,9 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
               switchInCurve: Easing.standard,
               switchOutCurve: Easing.standard,
               child: switch (state) {
-                ServantOwnRuleLoading() => const Center(
+                ServantOwnRuleLoading() => const NotebookSkeleton.page(
                   key: ServantOwnRuleScreenKeys.loading,
-                  child: CircularProgressIndicator(),
+                  shape: NotebookSkeletonShape.rule,
                 ),
                 ServantOwnRuleLoadFailed(:final error) => CoreStatusView(
                   key: ServantOwnRuleScreenKeys.loadFailed,

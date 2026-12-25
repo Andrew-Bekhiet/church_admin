@@ -42,9 +42,9 @@ class _ServantOwnMedalsScreenState extends State<ServantOwnMedalsScreen> {
               key: ServantOwnMedalsScreenKeys.title,
             ),
           ),
-          body: const Center(
+          body: const NotebookSkeleton.page(
             key: ServantOwnMedalsScreenKeys.loading,
-            child: CircularProgressIndicator(),
+            shape: NotebookSkeletonShape.grid,
           ),
         ),
         ServantOwnMedalsLoadFailed(:final error) => Scaffold(

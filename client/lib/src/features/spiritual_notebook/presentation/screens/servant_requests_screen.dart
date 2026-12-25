@@ -147,9 +147,9 @@ class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
                         message: error.userMessage,
                         onRetry: () => unawaited(_cubit.refresh()),
                       ),
-                    ServantRequestsLoading() => const Center(
+                    ServantRequestsLoading() => const NotebookSkeleton.page(
                       key: ServantRequestsScreenKeys.loading,
-                      child: CircularProgressIndicator(),
+                      shape: NotebookSkeletonShape.cards,
                     ),
                   },
                 );

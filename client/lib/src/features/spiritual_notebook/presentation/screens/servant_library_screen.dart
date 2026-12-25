@@ -41,9 +41,9 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
           switchInCurve: Easing.standard,
           switchOutCurve: Easing.standard,
           child: switch (state) {
-            ServantLibraryLoading() => const Center(
+            ServantLibraryLoading() => const NotebookSkeleton.page(
               key: ServantLibraryScreenKeys.loading,
-              child: CircularProgressIndicator(),
+              shape: NotebookSkeletonShape.grid,
             ),
             ServantLibraryFeatureDisabled() => const SizedBox.shrink(
               key: ServantLibraryScreenKeys.featureDisabled,

@@ -85,10 +85,9 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                   switchInCurve: Easing.standard,
                   switchOutCurve: Easing.standard,
                   child: switch (state) {
-                    ServantLeaderboardLoading() => const Padding(
+                    ServantLeaderboardLoading() => const NotebookSkeleton(
                       key: ServantLeaderboardScreenKeys.loading,
-                      padding: EdgeInsetsDirectional.all(32),
-                      child: Center(child: CircularProgressIndicator()),
+                      shape: NotebookSkeletonShape.rows,
                     ),
                     ServantLeaderboardComingSoon() =>
                       CoreStatusView.followUpComingSoon(
