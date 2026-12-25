@@ -48,7 +48,7 @@ void main() {
     ) async {
       await SpiritualNotebookTestApp.pump(
         tester,
-        RuleEntryTile(entry: week.entries.first),
+        RuleEntryTile(entry: week.entries.first, isRead: false),
         theme: NotebookContrast.appTheme(dark: dark),
       );
       final surface = NotebookContrast.surfaceUnder(
@@ -75,7 +75,7 @@ void main() {
     ) async {
       await SpiritualNotebookTestApp.pump(
         tester,
-        RuleEntryTile(entry: week.entries.last),
+        RuleEntryTile(entry: week.entries.last, isRead: false),
         theme: NotebookContrast.appTheme(dark: dark),
       );
       final surface = NotebookContrast.surfaceUnder(
@@ -98,7 +98,7 @@ void main() {
       final appTheme = NotebookContrast.appTheme(dark: dark);
       await SpiritualNotebookTestApp.pump(
         tester,
-        const RuleEntryTile(entry: RuleEntry(item: metanoia)),
+        const RuleEntryTile(entry: OfferedRuleEntry(metanoia), isRead: false),
         theme: appTheme,
       );
       final border = tester.widget<CustomPaint>(
@@ -127,30 +127,22 @@ void main() {
       );
     });
 
-    for (final tone in RuleTagTone.values) {
-      testWidgets('the ${tone.name} tag and its lock read ($theme)', (
+    testWidgets('the tag of a tile reads ($theme)', (tester) async {
+      await SpiritualNotebookTestApp.pump(
         tester,
-      ) async {
-        await SpiritualNotebookTestApp.pump(
-          tester,
-          Center(
-            child: RuleTag(label: 'سري', isLocked: true, tone: tone),
-          ),
-          theme: NotebookContrast.appTheme(dark: dark),
-        );
-        final box = tester.widget<DecoratedBox>(find.byKey(RuleTagKeys.box));
-        final fill =
-            (box.decoration as ShapeDecoration).color ?? Colors.transparent;
+        const Center(child: RuleTag(label: 'قانون المرحلة')),
+        theme: NotebookContrast.appTheme(dark: dark),
+      );
+      final box = tester.widget<DecoratedBox>(
+        find.byKey(SpiritualNotebookTagKeys.self),
+      );
+      final fill =
+          (box.decoration as ShapeDecoration).color ?? Colors.transparent;
 
-        expect(
-          colorOf(tester, RuleTagKeys.label).contrastAgainst(fill),
-          greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
-        );
-        expect(
-          iconColorUnder(tester, RuleTagKeys.box).contrastAgainst(fill),
-          greaterThanOrEqualTo(NotebookContrast.forGraphics),
-        );
-      });
-    }
+      expect(
+        colorOf(tester, SpiritualNotebookTagKeys.label).contrastAgainst(fill),
+        greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
+      );
+    });
   }
 }

@@ -84,34 +84,130 @@ void main() {
     ]);
 
     test('over the week it says the least and the most of its target', () {
-      expect(week.entries.single.numberInWords(null), '١٢ لـ ٤٠');
+      expect(week.entries.single.numberInWords, '١٢ لـ ٤٠');
     });
 
-    test("on a day it says that day's target", () {
-      expect(week.entries.single.numberInWords(2), '٤٠');
-    });
-
-    test('an item the rule does not have says no source', () {
-      const offered = RuleEntry(
-        item: RuleItem(
-          key: 'fasting',
-          type: CoreItemType.check,
-          target: 1,
-          core: false,
-          source: ItemSource(kind: RuleSource.program),
-        ),
-      );
-
-      expect(offered.sourceInWords(null), isNull);
-    });
-
-    test('it is shown on a day that has it and on no other', () {
+    test('a day has its own items, each at the target of that day', () {
       expect(
         [
-          for (final day in [0, 1, 2, null]) week.entries.single.isShownOn(day),
+          for (final day in [0, 1, 2])
+            [for (final entry in week.entriesOn(day)) entry.numberInWords],
         ],
-        [true, false, true, true],
+        [
+          ['١٢'],
+          <String?>[],
+          ['٤٠'],
+        ],
       );
+    });
+
+    test('the week says the days of an item, and a picked day does not', () {
+      expect(
+        [
+          week.entriesOn(null).single.daysInWords,
+          week.entriesOn(2).single.daysInWords,
+        ],
+        ['أحد، تلات', null],
+      );
+    });
+
+    test('under a number it says what the number counts', () {
+      const chapters = RuleItem(
+        key: 'bible',
+        type: CoreItemType.count,
+        target: 3,
+        core: false,
+      );
+
+      expect(
+        [
+          HeldRuleEntry.onDay(0, chapters).tileName,
+          const OfferedRuleEntry(chapters).tileName,
+        ],
+        ['إصحاحات', 'الكتاب'],
+      );
+    });
+
+    test('a day is tagged with where the item of that day came from', () {
+      final week = RuleWeek.of([
+        RuleWeekday(
+          weekday: 0,
+          items: [
+            metanoia.copyWith(
+              source: const ItemSource(
+                kind: RuleSource.cohort,
+                cohortId: 'cohort-1',
+              ),
+            ),
+          ],
+        ),
+        RuleWeekday(
+          weekday: 1,
+          items: [
+            metanoia.copyWith(
+              source: const ItemSource(kind: RuleSource.program),
+            ),
+          ],
+        ),
+      ]);
+
+      expect(week.entriesOn(1).single.sourceInWords(), 'قانون المرحلة');
+    });
+
+    group('raised', () {
+      const classRule = ItemSource(
+        kind: RuleSource.cohort,
+        cohortId: 'cohort-1',
+        cohortName: 'رابعة',
+        ruleId: 'rule-1',
+      );
+      final raised = metanoia.copyWith(
+        target: 100,
+        ownTarget: 12,
+        raisedBy: classRule,
+      );
+
+      for (final (name, saturday, raises) in [
+        (
+          'on some of its days says which',
+          metanoia,
+          ['زوّده قانون فصل رابعة لـ ١٠٠: جمعة'],
+        ),
+        (
+          'on all its days names none',
+          raised,
+          ['زوّده قانون فصل رابعة لـ ١٠٠'],
+        ),
+        (
+          'to two numbers says both',
+          raised.copyWith(target: 150),
+          [
+            'زوّده قانون فصل رابعة لـ ١٠٠: جمعة',
+            'زوّده قانون فصل رابعة لـ ١٥٠: سبت',
+          ],
+        ),
+      ]) {
+        test('an item $name', () {
+          final week = RuleWeek.of([
+            RuleWeekday(weekday: 5, items: [raised]),
+            RuleWeekday(weekday: 6, items: [saturday]),
+          ]);
+
+          expect(
+            week.entries.single.raisesInWords(known: const [classCohort]),
+            raises,
+          );
+        });
+      }
+
+      test('says nothing on a picked day without the raise', () {
+        final week = RuleWeek.of([
+          RuleWeekday(weekday: 5, items: [raised]),
+          const RuleWeekday(weekday: 6, items: [metanoia]),
+        ]);
+
+        expect(week.entriesOn(6).single.raisesInWords(), isEmpty);
+      });
     });
 
     test('an editor lists what is offered, then what the rule holds '
@@ -126,7 +222,7 @@ void main() {
       expect(
         [
           for (final entry in week.entriesWith(const [fasting]))
-            (entry.item.key, entry.isInRule),
+            (entry.item.key, entry is HeldRuleEntry),
         ],
         [('fasting', false), ('metanoia', true)],
       );

@@ -2,35 +2,35 @@ import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A rule grouped by item, read or edited: [onTap] makes it an editor.
+/// A rule grouped by item, edited or only read.
 class RuleSectionsView extends StatelessWidget {
   static const int _prayersPerRow = 4;
   static const int _tilesPerRow = 3;
 
   final List<RuleEntry> entries;
-
-  /// Null is the whole week.
-  final int? weekday;
+  final bool isRead;
   final List<CoreCohort> knownCohorts;
-  final ValueChanged<RuleEntry>? onTap;
 
-  /// Keeps the questions part on screen even with no question.
-  final Widget? questionsAction;
+  /// None on a rule that is read, and while an edited one waits for a save.
+  final ValueChanged<RuleEntry>? onTap;
 
   const RuleSectionsView({
     required this.entries,
+    required this.onTap,
     this.knownCohorts = const [],
-    this.weekday,
-    this.onTap,
-    this.questionsAction,
     super.key,
-  });
+  }) : isRead = false;
+
+  const RuleSectionsView.read({
+    required this.entries,
+    this.knownCohorts = const [],
+    super.key,
+  }) : isRead = true,
+       onTap = null;
 
   @override
   Widget build(BuildContext context) {
-    final shown = entries
-        .where((entry) => entry.isShownOn(weekday))
-        .groupListsBy((entry) => entry.section);
+    final entriesBySection = entries.groupListsBy((entry) => entry.section);
 
     return Column(
       key: RuleSectionsViewKeys.self,
@@ -38,30 +38,26 @@ class RuleSectionsView extends StatelessWidget {
       spacing: 16,
       children: [
         for (final section in RuleItemSection.values)
-          if (shown.containsKey(section) || _staysWhenEmpty(section))
+          if (entriesBySection[section] case final entries?)
             Column(
               key: RuleSectionsViewKeys.sectionFor(section),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 8,
               children: [
-                RuleSectionTitle(
-                  title: section.label,
-                  trailing: section == RuleItemSection.questions
-                      ? questionsAction
-                      : null,
-                ),
+                RuleSectionTitle(title: section.label),
                 if (section == RuleItemSection.questions)
                   RuleQuestionList(
-                    entries: shown[section] ?? const [],
-                    weekday: weekday,
+                    entries: entries,
                     knownCohorts: knownCohorts,
                     onTap: onTap,
                   )
                 else
                   RuleEntryGrid(
-                    columns: _columnsOf(section),
-                    entries: shown[section] ?? const [],
-                    weekday: weekday,
+                    columns: section == RuleItemSection.prayers
+                        ? _prayersPerRow
+                        : _tilesPerRow,
+                    entries: entries,
+                    isRead: isRead,
                     knownCohorts: knownCohorts,
                     onTap: onTap,
                   ),
@@ -70,12 +66,6 @@ class RuleSectionsView extends StatelessWidget {
       ],
     );
   }
-
-  bool _staysWhenEmpty(RuleItemSection section) =>
-      section == RuleItemSection.questions && questionsAction != null;
-
-  int _columnsOf(RuleItemSection section) =>
-      section == RuleItemSection.prayers ? _prayersPerRow : _tilesPerRow;
 }
 
 abstract final class RuleSectionsViewKeys extends WidgetKeys {

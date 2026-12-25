@@ -43,7 +43,7 @@ void main() {
       tester,
       SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(16),
-        child: RuleSectionsView(entries: week.entries),
+        child: RuleSectionsView.read(entries: week.entries),
       ),
     );
   }
@@ -116,7 +116,7 @@ void main() {
         tester,
         SingleChildScrollView(
           padding: const EdgeInsetsDirectional.all(16),
-          child: RuleSectionsView(entries: week.entries),
+          child: RuleSectionsView.read(entries: week.entries),
         ),
       );
 
@@ -124,7 +124,7 @@ void main() {
         find.descendant(
           of: find.descendant(
             of: find.byKey(RuleEntryTileKeys.tagFor('prayer_prime')),
-            matching: find.byKey(RuleTagKeys.label),
+            matching: find.byKey(SpiritualNotebookTagKeys.label),
           ),
           matching: find.byType(RichText),
         ),

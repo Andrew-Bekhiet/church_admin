@@ -6,16 +6,14 @@ class RuleEntryTile extends StatelessWidget {
   static const int _tagLines = 3;
 
   final RuleEntry entry;
-
-  /// Null is the whole week.
-  final int? weekday;
+  final bool isRead;
   final List<CoreCohort> knownCohorts;
   final VoidCallback? onTap;
 
   const RuleEntryTile({
     required this.entry,
+    required this.isRead,
     this.knownCohorts = const [],
-    this.weekday,
     this.onTap,
     super.key,
   });
@@ -24,25 +22,31 @@ class RuleEntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
-    final item = entry.shownOn(weekday);
+    final entry = this.entry;
+    final item = entry.item;
+    final held = switch (entry) {
+      HeldRuleEntry() => entry,
+      OfferedRuleEntry() => null,
+    };
     final muted = textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurfaceVariant,
     );
-    final accent = entry.isInRule
-        ? SpiritualNotebookColors.of(context).warning
-        : colorScheme.onSurfaceVariant;
+    final accent = held == null
+        ? colorScheme.onSurfaceVariant
+        : SpiritualNotebookColors.of(context).warning;
 
     return RuleTile(
       key: RuleEntryTileKeys.tileFor(item.key),
-      isInRule: entry.isInRule,
+      isInRule: held != null,
+      isRead: isRead,
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 4,
         children: [
-          if (entry.showsNumber)
+          if (held?.numberInWords case final number?)
             Text(
-              entry.numberInWords(weekday),
+              number,
               key: RuleEntryTileKeys.numberFor(item.key),
               style: textTheme.headlineSmall?.copyWith(
                 color: accent,
@@ -59,7 +63,7 @@ class RuleEntryTile extends StatelessWidget {
               color: accent,
             ),
           Text(
-            item.tileName,
+            entry.tileName,
             key: RuleEntryTileKeys.nameFor(item.key),
             style: textTheme.labelMedium?.copyWith(
               color: colorScheme.onSurface,
@@ -74,23 +78,23 @@ class RuleEntryTile extends StatelessWidget {
               style: muted,
               textAlign: TextAlign.center,
             ),
-          if (entry.daysInWords(weekday) case final days?)
+          if (held?.daysInWords case final days?)
             Text(
               days,
               key: RuleEntryTileKeys.daysFor(item.key),
               style: muted,
               textAlign: TextAlign.center,
             ),
-          if (entry.raisedInWords(weekday, known: knownCohorts)
-              case final raised?)
+          for (final (index, raise) in [
+            ...?held?.raisesInWords(known: knownCohorts),
+          ].indexed)
             Text(
-              raised,
-              key: RuleEntryTileKeys.raisedFor(item.key),
+              raise,
+              key: RuleEntryTileKeys.raisedFor(item.key, index),
               style: muted,
               textAlign: TextAlign.center,
             ),
-          if (entry.sourceInWords(weekday, known: knownCohorts)
-              case final source?)
+          if (held?.sourceInWords(known: knownCohorts) case final source?)
             RuleTag(
               key: RuleEntryTileKeys.tagFor(item.key),
               label: source,
@@ -111,8 +115,8 @@ abstract final class RuleEntryTileKeys extends WidgetKeys {
       ValueKey((RuleEntryTileKeys, #nameFor, itemKey));
   static Key daysFor(String itemKey) =>
       ValueKey((RuleEntryTileKeys, #daysFor, itemKey));
-  static Key raisedFor(String itemKey) =>
-      ValueKey((RuleEntryTileKeys, #raisedFor, itemKey));
+  static Key raisedFor(String itemKey, [int index = 0]) =>
+      ValueKey((RuleEntryTileKeys, #raisedFor, itemKey, index));
   static Key tagFor(String itemKey) =>
       ValueKey((RuleEntryTileKeys, #tagFor, itemKey));
 }

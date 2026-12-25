@@ -39,10 +39,22 @@ class GroupedRuleItem extends Equatable {
           '${_targets.reduce(max).inArabicDigits}',
   };
 
+  /// What its target counts, said of the most when it differs by day.
+  String? get unitInWords =>
+      NotebookItemCatalog.unitFor(key, count: _targets.reduce(max));
+
   Set<int> get _targets => {for (final item in itemByDay.values) item.target};
 
   @override
   List<Object?> get props => [itemByDay];
 
   const GroupedRuleItem(this.itemByDay);
+
+  /// One part for each answer of [valueOf], leaving out the days it has none
+  /// for.
+  List<GroupedRuleItem> splitBy(Object? Function(RuleItem item) valueOf) => [
+    for (final MapEntry(key: value, value: days)
+        in itemByDay.entries.groupListsBy((day) => valueOf(day.value)).entries)
+      if (value != null) GroupedRuleItem(Map.fromEntries(days)),
+  ];
 }

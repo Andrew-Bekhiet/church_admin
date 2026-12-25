@@ -28,8 +28,8 @@ class RuleWeek extends Equatable {
     ];
   }
 
-  List<RuleEntry> get entries => [
-    for (final grouped in items) RuleEntry.held(grouped),
+  List<HeldRuleEntry> get entries => [
+    for (final grouped in items) HeldRuleEntry(grouped),
   ];
 
   @override
@@ -47,6 +47,15 @@ class RuleWeek extends Equatable {
   GroupedRuleItem? itemWith(String key) =>
       items.firstWhereOrNull((grouped) => grouped.key == key);
 
+  /// What [day] has; the whole week when no day is picked.
+  List<HeldRuleEntry> entriesOn(int? day) => day == null
+      ? entries
+      : [
+          for (final grouped in items)
+            if (grouped.itemByDay[day] case final item?)
+              HeldRuleEntry.onDay(day, item),
+        ];
+
   /// What an editor shows: each of [offered], in the rule or not, then what
   /// the rule holds besides.
   List<RuleEntry> entriesWith(Iterable<RuleItem> offered) {
@@ -56,11 +65,11 @@ class RuleWeek extends Equatable {
     return [
       for (final item in offered)
         switch (held[item.key]) {
-          final grouped? => RuleEntry.held(grouped),
-          null => RuleEntry(item: item),
+          final grouped? => HeldRuleEntry(grouped),
+          null => OfferedRuleEntry(item),
         },
       for (final grouped in held.values)
-        if (!offeredKeys.contains(grouped.key)) RuleEntry.held(grouped),
+        if (!offeredKeys.contains(grouped.key)) HeldRuleEntry(grouped),
     ];
   }
 

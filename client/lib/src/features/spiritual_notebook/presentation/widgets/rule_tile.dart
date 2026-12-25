@@ -6,11 +6,15 @@ class RuleTile extends StatelessWidget {
   static const double _radius = 16;
 
   final bool isInRule;
+
+  /// Whether every tile beside it is in the rule too, so none has to say so.
+  final bool isRead;
   final VoidCallback? onTap;
   final Widget child;
 
   const RuleTile({
     required this.isInRule,
+    required this.isRead,
     required this.child,
     this.onTap,
     super.key,
@@ -23,7 +27,11 @@ class RuleTile extends StatelessWidget {
     return Semantics(
       container: true,
       button: onTap != null,
-      value: isInRule ? 'في القانون' : 'مش في القانون',
+      value: switch ((isRead, isInRule)) {
+        (true, _) => null,
+        (false, true) => 'في القانون',
+        (false, false) => 'مش في القانون',
+      },
       child: CustomPaint(
         key: RuleTileKeys.border,
         foregroundPainter: isInRule

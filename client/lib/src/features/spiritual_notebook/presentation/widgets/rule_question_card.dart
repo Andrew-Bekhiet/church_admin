@@ -38,7 +38,12 @@ class RuleQuestionCard extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
+              padding: const EdgeInsetsDirectional.only(
+                start: 16,
+                top: 12,
+                end: 12,
+                bottom: 12,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 8,

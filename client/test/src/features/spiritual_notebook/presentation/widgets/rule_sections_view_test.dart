@@ -68,10 +68,8 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    int? weekday,
     List<RuleItem> offered = const [],
     ValueChanged<RuleEntry>? onTap,
-    Widget? questionsAction,
     List<RuleEntry>? entries,
   }) {
     tester.view
@@ -84,10 +82,8 @@ void main() {
       SingleChildScrollView(
         child: RuleSectionsView(
           entries: entries ?? week.entriesWith(offered),
-          weekday: weekday,
           knownCohorts: const [classCohort],
           onTap: onTap,
-          questionsAction: questionsAction,
         ),
       ),
     );
@@ -100,7 +96,7 @@ void main() {
     for (final label in tester.widgetList<Text>(
       find.descendant(
         of: find.byKey(key),
-        matching: find.byKey(RuleTagKeys.label),
+        matching: find.byKey(SpiritualNotebookTagKeys.label),
       ),
     ))
       label.data,
@@ -119,17 +115,6 @@ void main() {
       );
     });
 
-    testWidgets('an item of a kind the app does not know has a name', (
-      tester,
-    ) async {
-      await pump(tester);
-
-      expect(
-        textOf(tester, RuleEntryTileKeys.nameFor(unknown.key)),
-        'بند في قانونك',
-      );
-    });
-
     testWidgets('an item says the days it is on', (tester) async {
       await pump(tester);
 
@@ -137,52 +122,6 @@ void main() {
         textOf(tester, RuleEntryTileKeys.daysFor(prime.key)),
         'أحد، اتنين',
       );
-    });
-
-    testWidgets('one day shows that day alone, at its target', (tester) async {
-      await pump(tester, weekday: 1);
-
-      expect(find.byKey(RuleEntryTileKeys.tileFor(unknown.key)), findsNothing);
-      expect(find.byKey(RuleEntryTileKeys.daysFor(prime.key)), findsNothing);
-      expect(
-        textOf(tester, RuleEntryTileKeys.numberFor(jesusPrayer.key)),
-        '١٠٠',
-      );
-    });
-
-    testWidgets('an item of a class rule is tagged with it', (tester) async {
-      await pump(tester);
-
-      expect(
-        tester
-            .widget<RuleTag>(
-              find.byKey(RuleEntryTileKeys.tagFor(jesusPrayer.key)),
-            )
-            .label,
-        'من قانون الفصل',
-      );
-    });
-
-    testWidgets('a day is tagged with where the item of that day came from', (
-      tester,
-    ) async {
-      final week = RuleWeek.of([
-        const RuleWeekday(weekday: 0, items: [jesusPrayer]),
-        RuleWeekday(
-          weekday: 1,
-          items: [
-            jesusPrayer.copyWith(
-              source: const ItemSource(kind: RuleSource.program),
-            ),
-          ],
-        ),
-      ]);
-
-      await pump(tester, entries: week.entries, weekday: 1);
-
-      expect(tagsUnder(tester, RuleEntryTileKeys.tileFor(jesusPrayer.key)), [
-        'قانون المرحلة',
-      ]);
     });
 
     testWidgets('a question of the week is tagged with its days and rule', (
@@ -199,7 +138,7 @@ void main() {
     testWidgets('a question of one day is not tagged with its days', (
       tester,
     ) async {
-      await pump(tester, weekday: 0);
+      await pump(tester, entries: week.entriesOn(0));
 
       expect(
         tagsUnder(tester, RuleQuestionCardKeys.selfFor(question.key)),
@@ -207,34 +146,28 @@ void main() {
       );
     });
 
-    testWidgets('a raised target says which rule raised it', (tester) async {
-      await pump(tester, weekday: 1);
-
-      expect(
-        textOf(tester, RuleEntryTileKeys.raisedFor(jesusPrayer.key)),
-        'زوّده قانون فصل رابعة لـ ١٠٠',
+    testWidgets('a tile says each raise of its item', (tester) async {
+      final raised = jesusPrayer.copyWith(
+        target: 100,
+        ownTarget: 50,
+        raisedBy: classRule,
       );
-    });
+      final week = RuleWeek.of([
+        RuleWeekday(weekday: 5, items: [raised]),
+        RuleWeekday(weekday: 6, items: [raised.copyWith(target: 150)]),
+      ]);
 
-    testWidgets('a day without the raise does not say there is one', (
-      tester,
-    ) async {
-      await pump(tester, weekday: 0);
-
-      expect(
-        find.byKey(RuleEntryTileKeys.raisedFor(jesusPrayer.key)),
-        findsNothing,
-      );
-    });
-
-    testWidgets('the week says the raise of the day that has one', (
-      tester,
-    ) async {
-      await pump(tester);
+      await pump(tester, entries: week.entries);
 
       expect(
-        textOf(tester, RuleEntryTileKeys.raisedFor(jesusPrayer.key)),
-        'زوّده قانون فصل رابعة لـ ١٠٠',
+        [
+          for (final raise in [0, 1])
+            textOf(tester, RuleEntryTileKeys.raisedFor(jesusPrayer.key, raise)),
+        ],
+        [
+          'زوّده قانون فصل رابعة لـ ١٠٠: جمعة',
+          'زوّده قانون فصل رابعة لـ ١٥٠: سبت',
+        ],
       );
     });
 
@@ -250,7 +183,7 @@ void main() {
 
       await tester.tap(find.byKey(RuleEntryTileKeys.tileFor(terce.key)));
 
-      expect(tapped, const RuleEntry(item: terce));
+      expect(tapped, const OfferedRuleEntry(terce));
     });
 
     testWidgets('a tapped question card hands back its entry', (tester) async {
@@ -262,22 +195,8 @@ void main() {
       expect(tapped?.item, question);
     });
 
-    testWidgets('the questions action stays when there is no question', (
-      tester,
-    ) async {
-      const actionKey = Key('questions action');
-
-      await pump(
-        tester,
-        entries: const [],
-        questionsAction: const SizedBox(key: actionKey, width: 1, height: 1),
-      );
-
-      expect(find.byKey(actionKey), findsOneWidget);
-    });
-
     testWidgets('a part with nothing in it is left out', (tester) async {
-      await pump(tester, entries: const [RuleEntry(item: prime)]);
+      await pump(tester, entries: const [OfferedRuleEntry(prime)]);
 
       expect(
         find.byKey(
@@ -315,7 +234,26 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('a tile of a rule that is read cannot be tapped', (
+    testWidgets('a tile of a rule that is read is heard by its name alone', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        SingleChildScrollView(
+          child: RuleSectionsView.read(entries: week.entries),
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.byKey(RuleEntryTileKeys.tileFor(prime.key))),
+        isSemantics(value: '', isButton: false, hasTapAction: false),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a tile that waits for a save still says it is in the rule', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
@@ -324,7 +262,7 @@ void main() {
 
       expect(
         tester.getSemantics(find.byKey(RuleEntryTileKeys.tileFor(prime.key))),
-        isSemantics(isButton: false, hasTapAction: false),
+        isSemantics(value: 'في القانون', hasTapAction: false),
       );
       semantics.dispose();
     });

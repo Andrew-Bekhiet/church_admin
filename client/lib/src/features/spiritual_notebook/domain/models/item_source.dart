@@ -36,12 +36,14 @@ class ItemSource with _$ItemSource {
     _ => null,
   };
 
+  String? get _fromSetterInWords => switch (setByName) {
+    final name? when name.isNotEmpty => 'من $name',
+    _ => null,
+  };
+
   /// What a notebook item says beside it: who set it («من أبونا»), else
   /// where it comes from.
-  String get briefInWords => switch (setByName) {
-    final name? when name.isNotEmpty => 'من $name',
-    _ => origin(),
-  };
+  String get briefInWords => _fromSetterInWords ?? origin();
 
   const ItemSource({
     required this.kind,
@@ -62,13 +64,12 @@ class ItemSource with _$ItemSource {
         _ => kind.label,
       };
 
+  /// [origin] as short as a tag takes it: a class or a service is not named
+  /// where its kind is known. None for his own rule when nobody is named.
   String? tagInWords({Iterable<CoreCohort> known = const []}) => switch (kind) {
     RuleSource.program => 'قانون المرحلة',
 
-    RuleSource.personal => switch (setByName) {
-      final name? when name.isNotEmpty => 'من $name',
-      _ => null,
-    },
+    RuleSource.personal => _fromSetterInWords,
 
     RuleSource.cohort => switch (_cohortKindIn(known)) {
       CoreCohortKind.classCohort => 'من قانون الفصل',

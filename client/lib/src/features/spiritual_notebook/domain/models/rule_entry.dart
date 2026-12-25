@@ -1,57 +1,78 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
-/// One place on a rule screen: an item the rule [held], with its days, or one
-/// it may take.
-class RuleEntry extends Equatable {
-  final RuleItem item;
+/// One place on a rule's screen.
+sealed class RuleEntry extends Equatable {
+  RuleItem get item;
 
-  final GroupedRuleItem? held;
-
-  bool get isInRule => held != null;
-
-  bool get showsNumber => isInRule && !item.isCheck;
+  String get tileName;
 
   RuleItemSection get section => item.section;
 
+  const RuleEntry();
+}
+
+/// An item the rule has.
+final class HeldRuleEntry extends RuleEntry {
+  /// Of the whole week, or of the one day picked.
+  final GroupedRuleItem held;
+
+  /// None once a day is picked: every entry is of that day.
+  final String? daysInWords;
+
   @override
-  List<Object?> get props => [item, held];
+  RuleItem get item => held.first;
 
-  const RuleEntry({required this.item, this.held});
+  /// None for an item that is only done or not done.
+  String? get numberInWords => item.isCheck ? null : held.targetInWords;
 
-  RuleEntry.held(GroupedRuleItem held) : this(item: held.first, held: held);
+  /// Under a number, what the number counts.
+  @override
+  String get tileName =>
+      (item.isCheck ? null : held.unitInWords) ?? item.tileName;
 
-  /// Null is the whole week.
-  bool isShownOn(int? weekday) =>
-      weekday == null || (held?.itemByDay.containsKey(weekday) ?? false);
+  @override
+  List<Object?> get props => [held, daysInWords];
 
-  RuleItem shownOn(int? weekday) => held?.itemByDay[weekday] ?? item;
+  HeldRuleEntry(this.held) : daysInWords = held.daysInWords;
 
-  String numberInWords(int? weekday) => switch ((held, weekday)) {
-    (final held?, null) => held.targetInWords,
-    _ => shownOn(weekday).target.inArabicDigits,
-  };
+  HeldRuleEntry.onDay(int day, RuleItem item)
+    : held = GroupedRuleItem({day: item}),
+      daysInWords = null;
 
-  /// Its days, which only the whole week says.
-  String? daysInWords(int? weekday) =>
-      weekday == null ? held?.daysInWords : null;
+  String? sourceInWords({Iterable<CoreCohort> known = const []}) =>
+      item.source?.tagInWords(known: known);
 
-  /// None for an item the rule does not have.
-  String? sourceInWords(
-    int? weekday, {
-    Iterable<CoreCohort> known = const [],
-  }) => isInRule ? shownOn(weekday).source?.tagInWords(known: known) : null;
+  /// Each raise once, with its days when others have none or another one.
+  List<String> raisesInWords({Iterable<CoreCohort> known = const []}) => [
+    for (final raised in held.splitBy(
+      (item) => switch (item.raisedBy) {
+        final rule? => (rule, item.target),
+        null => null,
+      },
+    ))
+      if (raised.first.raisedInWords(known: known) case final words?)
+        switch (_daysOf(raised)) {
+          final days? => '$words: $days',
+          null => words,
+        },
+  ];
 
-  /// The raise of [weekday], or the week's first.
-  String? raisedInWords(
-    int? weekday, {
-    Iterable<CoreCohort> known = const [],
-  }) {
-    final shown = weekday == null ? held?.itemByDay.values : [shownOn(weekday)];
+  /// None when [part] is on all its days.
+  String? _daysOf(GroupedRuleItem part) =>
+      part.days.length == held.days.length ? null : part.daysInWords;
+}
 
-    return shown
-        ?.firstWhereOrNull((item) => item.raisedBy != null)
-        ?.raisedInWords(known: known);
-  }
+/// An item the rule does not have and may take.
+final class OfferedRuleEntry extends RuleEntry {
+  @override
+  final RuleItem item;
+
+  @override
+  String get tileName => item.tileName;
+
+  @override
+  List<Object?> get props => [item];
+
+  const OfferedRuleEntry(this.item);
 }
