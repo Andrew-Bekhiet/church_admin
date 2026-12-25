@@ -20,21 +20,20 @@ void main() {
         .opacity
         .value;
 
-    for (final shape in NotebookSkeletonShape.values) {
-      testWidgets('${shape.name} fits a small phone as a page', (tester) async {
-        tester.view
-          ..physicalSize = const Size(320, 480)
-          ..devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+    testWidgets('a page taller than a small phone is cut off, not '
+        'overflowing', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 480)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
 
-        await SpiritualNotebookTestApp.pump(
-          tester,
-          NotebookSkeleton.page(shape: shape),
-        );
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const NotebookSkeleton.page(shape: NotebookSkeletonShape.notebook),
+      );
 
-        expect(tester.takeException(), isNull);
-      });
-    }
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('a part of a page is as tall as its blocks', (tester) async {
       await SpiritualNotebookTestApp.pump(

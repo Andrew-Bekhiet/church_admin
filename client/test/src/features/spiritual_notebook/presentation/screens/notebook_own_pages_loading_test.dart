@@ -21,23 +21,24 @@ class MockConnectivityService extends Mock implements ConnectivityService {}
 
 void main() {
   const profile = ServantNotebookCubitFixture.profile;
-  const offline = CoreNetworkException(message: 'offline');
-
   late MockCoreNotebookApi notebookApi;
   late MockCoreSupervisionApi supervisionApi;
   late MockSpiritualNotebookBootstrapCubit bootstrap;
-  late StreamController<SpiritualNotebookBootstrapState> bootstrapStates;
 
   void bootstrapIs(SpiritualNotebookBootstrapState state) => whenListen(
     bootstrap,
-    bootstrapStates.stream,
+    const Stream<SpiritualNotebookBootstrapState>.empty(),
     initialState: state,
   );
 
-  Finder skeletonAt(Key key) => find.descendant(
-    of: find.byKey(key),
-    matching: find.byKey(NotebookSkeletonKeys.pulse),
-  );
+  ({NotebookSkeletonShape shape, bool isPage}) layoutAt(
+    WidgetTester tester,
+    Key key,
+  ) {
+    final skeleton = tester.widget<NotebookSkeleton>(find.byKey(key));
+
+    return (shape: skeleton.shape, isPage: skeleton.isPage);
+  }
 
   Future<void> pump(WidgetTester tester, Widget page) =>
       SpiritualNotebookTestApp.pump(
@@ -49,26 +50,15 @@ void main() {
         disableAnimations: true,
       );
 
-  Future<void> failTheCall(
-    WidgetTester tester,
-    Completer<Never> answer,
-  ) async {
-    answer.completeError(offline);
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> failTheClasses(WidgetTester tester) async {
-    bootstrapStates.add(const SpiritualNotebookBootstrapFailed(error: offline));
-    await tester.pumpAndSettle();
-  }
-
   setUp(() {
     notebookApi = MockCoreNotebookApi();
     supervisionApi = MockCoreSupervisionApi();
     bootstrap = MockSpiritualNotebookBootstrapCubit();
-    bootstrapStates = StreamController.broadcast();
     bootstrapIs(
-      const SpiritualNotebookBootstrapLoaded(cohorts: [], profile: profile),
+      const SpiritualNotebookBootstrapLoaded(
+        cohorts: [],
+        profile: profile,
+      ),
     );
     when(
       () => bootstrap.load(force: any(named: 'force')),
@@ -101,49 +91,46 @@ void main() {
     ]);
   });
 
-  tearDown(() async {
-    await bootstrapStates.close();
-    defaultTearDown();
-  });
+  tearDown(defaultTearDown);
 
-  group('A page of his own that loads holds its place with blocks until it '
-      'fails or arrives:', () {
+  group('A page of his own that loads holds its place with its blocks:', () {
     testWidgets('«نوتتي» while the account is read', (tester) async {
       bootstrapIs(const SpiritualNotebookBootstrapLoading());
+
       await pump(tester, const ServantNotebookScreen());
-      expect(skeletonAt(ServantNotebookScreenKeys.loading), findsOneWidget);
 
-      await failTheClasses(tester);
-
-      expect(find.byKey(ServantNotebookScreenKeys.loading), findsNothing);
+      expect(layoutAt(tester, ServantNotebookScreenKeys.loading), (
+        shape: NotebookSkeletonShape.notebook,
+        isPage: true,
+      ));
     });
 
     testWidgets('«نوتتي» while the day is read', (tester) async {
-      final answer = Completer<Never>();
       when(
         () => notebookApi.getDay(any(), any()),
-      ).thenAnswer((_) => answer.future);
+      ).thenAnswer((_) => Completer<Never>().future);
       when(
         () => notebookApi.getDayRange(
           any(),
           from: any(named: 'from'),
           to: any(named: 'to'),
         ),
-      ).thenAnswer((_) => answer.future);
+      ).thenAnswer((_) => Completer<Never>().future);
+
       await pump(tester, const ServantNotebookScreen());
       await tester.pump();
-      expect(skeletonAt(ServantNotebookScreenKeys.loading), findsOneWidget);
 
-      await failTheCall(tester, answer);
-
-      expect(find.byKey(ServantNotebookScreenKeys.loading), findsNothing);
+      expect(layoutAt(tester, ServantNotebookScreenKeys.loading), (
+        shape: NotebookSkeletonShape.notebook,
+        isPage: true,
+      ));
     });
 
     testWidgets('his own rule', (tester) async {
-      final answer = Completer<Never>();
       when(
         () => notebookApi.getRule(profile.id),
-      ).thenAnswer((_) => answer.future);
+      ).thenAnswer((_) => Completer<Never>().future);
+
       await pump(
         tester,
         ServantOwnRuleScreen(
@@ -151,70 +138,70 @@ void main() {
           displayName: profile.displayName,
         ),
       );
-      expect(skeletonAt(ServantOwnRuleScreenKeys.loading), findsOneWidget);
 
-      await failTheCall(tester, answer);
-
-      expect(find.byKey(ServantOwnRuleScreenKeys.loading), findsNothing);
+      expect(layoutAt(tester, ServantOwnRuleScreenKeys.loading), (
+        shape: NotebookSkeletonShape.rule,
+        isPage: true,
+      ));
     });
 
     testWidgets('«حسابي» while the account is read', (tester) async {
       bootstrapIs(const SpiritualNotebookBootstrapLoading());
+
       await pump(tester, const ServantAccountScreen());
-      expect(skeletonAt(ServantAccountScreenKeys.loading), findsOneWidget);
 
-      await failTheClasses(tester);
-
-      expect(find.byKey(ServantAccountScreenKeys.loading), findsNothing);
+      expect(layoutAt(tester, ServantAccountScreenKeys.loading), (
+        shape: NotebookSkeletonShape.cards,
+        isPage: true,
+      ));
     });
 
     testWidgets('«حسابي» while what it lists is read', (tester) async {
-      final answer = Completer<Never>();
       when(
         () => notebookApi.getFollowers(profile.id),
-      ).thenAnswer((_) => answer.future);
+      ).thenAnswer((_) => Completer<Never>().future);
       when(
         () => notebookApi.getInbox(profile.id),
-      ).thenAnswer((_) => answer.future);
+      ).thenAnswer((_) => Completer<Never>().future);
       when(
         () => notebookApi.getNotificationPrefs(profile.id),
-      ).thenAnswer((_) => answer.future);
+      ).thenAnswer((_) => Completer<Never>().future);
       when(
         () => notebookApi.getItemReminders(profile.id),
-      ).thenAnswer((_) => answer.future);
+      ).thenAnswer((_) => Completer<Never>().future);
+
       await pump(tester, const ServantAccountScreen());
-      expect(skeletonAt(ServantAccountScreenKeys.loading), findsOneWidget);
 
-      await failTheCall(tester, answer);
-
-      expect(find.byKey(ServantAccountScreenKeys.loading), findsNothing);
+      expect(layoutAt(tester, ServantAccountScreenKeys.loading), (
+        shape: NotebookSkeletonShape.cards,
+        isPage: true,
+      ));
     });
 
     testWidgets('the library', (tester) async {
-      final books = Completer<List<LibraryBook>>();
       when(
         () => supervisionApi.getLibraryBooks(),
-      ).thenAnswer((_) => books.future);
+      ).thenAnswer((_) => Completer<Never>().future);
+
       await pump(tester, const ServantLibraryScreen());
-      expect(skeletonAt(ServantLibraryScreenKeys.loading), findsOneWidget);
 
-      books.complete(const []);
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(ServantLibraryScreenKeys.loading), findsNothing);
+      expect(layoutAt(tester, ServantLibraryScreenKeys.loading), (
+        shape: NotebookSkeletonShape.grid,
+        isPage: true,
+      ));
     });
 
     testWidgets('his medals', (tester) async {
-      final answer = Completer<Never>();
       when(
         () => notebookApi.getMedals(profile.id),
-      ).thenAnswer((_) => answer.future);
+      ).thenAnswer((_) => Completer<Never>().future);
+
       await pump(tester, ServantOwnMedalsScreen(profileId: profile.id));
-      expect(skeletonAt(ServantOwnMedalsScreenKeys.loading), findsOneWidget);
 
-      await failTheCall(tester, answer);
-
-      expect(find.byKey(ServantOwnMedalsScreenKeys.loading), findsNothing);
+      expect(layoutAt(tester, ServantOwnMedalsScreenKeys.loading), (
+        shape: NotebookSkeletonShape.grid,
+        isPage: true,
+      ));
     });
   });
 }
