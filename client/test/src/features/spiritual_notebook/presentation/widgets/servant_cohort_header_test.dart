@@ -114,5 +114,83 @@ void main() {
         greaterThanOrEqualTo(360 / 3),
       );
     });
+
+    for (final (count, words) in const [
+      (1, 'فصل، ١ مخدوم'),
+      (2, 'فصل، ٢ مخدومين'),
+      (3, 'فصل، ٣ مخدومين'),
+      (11, 'فصل، ١١ مخدوم'),
+    ]) {
+      testWidgets('counts $count members as «$words»', (tester) async {
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          ServantCohortHeader(cohort: classCohort, memberCount: count),
+        );
+
+        expect(kindLineOf(tester), words);
+      });
+    }
+
+    testWidgets('on a 320dp phone with large text, both buttons keep their '
+        'words', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortHeader(
+          cohort: classCohort,
+          onOpenRules: () {},
+          onPickCohort: () {},
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      for (final (button, words) in const [
+        (ServantCohortHeaderKeys.rulesButton, 'قانون الفصل'),
+        (ServantCohortHeaderKeys.cohortSwitcher, 'تغيير'),
+      ]) {
+        expect(
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(button),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+          words,
+        );
+      }
+    });
+
+    testWidgets('on a wide phone the buttons stand beside a short name', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(640, 360)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortHeader(
+          cohort: classCohort,
+          onOpenRules: () {},
+          onPickCohort: () {},
+        ),
+      );
+
+      expect(
+        tester.getRect(find.byKey(ServantCohortHeaderKeys.cohortSwitcher)).top,
+        lessThan(
+          tester.getRect(find.byKey(ServantCohortHeaderKeys.kindLine)).bottom,
+        ),
+      );
+    });
   });
 }

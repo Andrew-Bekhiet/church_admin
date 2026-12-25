@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,11 +31,21 @@ class ServantCohortHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
 
-    return Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Column(
+    final rules = switch ((onOpenRules, cohort.kind.rulesLabel)) {
+      (final openRules?, final rulesLabel?) => (openRules, rulesLabel),
+      _ => null,
+    };
+
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 2,
             children: [
@@ -50,8 +61,7 @@ class ServantCohortHeader extends StatelessWidget {
               Text(
                 [
                   cohort.kind.label,
-                  if (memberCount case final count?)
-                    '${count.inArabicDigits} مخدوم',
+                  if (memberCount case final count?) _membersCounted(count),
                 ].join('، '),
                 key: ServantCohortHeaderKeys.kindLine,
                 style: textTheme.bodyMedium?.copyWith(
@@ -60,38 +70,41 @@ class ServantCohortHeader extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        // Beside «تغيير» the label leaves the name no room on a phone: the
-        // button then keeps its icon and says its label as a tooltip.
-        if ((onOpenRules, cohort.kind.rulesLabel, onPickCohort) case (
-          final openRules?,
-          final rulesLabel?,
-          null,
-        ))
-          TextButton.icon(
-            key: ServantCohortHeaderKeys.rulesButton,
-            onPressed: openRules,
-            icon: const Icon(Symbols.rule, size: 18),
-            label: Text(rulesLabel),
-          )
-        else if ((onOpenRules, cohort.kind.rulesLabel) case (
-          final openRules?,
-          final rulesLabel?,
-        ))
-          IconButton(
-            key: ServantCohortHeaderKeys.rulesButton,
-            tooltip: rulesLabel,
-            onPressed: openRules,
-            icon: const Icon(Symbols.rule),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (rules case (final openRules, final rulesLabel))
+                OutlinedButton.icon(
+                  key: ServantCohortHeaderKeys.rulesButton,
+                  onPressed: openRules,
+                  icon: const Icon(Symbols.rule, size: 18),
+                  label: Text(rulesLabel),
+                ),
+              if (onPickCohort case final pickCohort?)
+                FilledButton.tonalIcon(
+                  key: ServantCohortHeaderKeys.cohortSwitcher,
+                  onPressed: pickCohort,
+                  icon: const Icon(Symbols.swap_horiz, size: 18),
+                  label: const Text('تغيير'),
+                ),
+            ],
           ),
-        if (onPickCohort case final pickCohort?)
-          FilledButton.tonalIcon(
-            key: ServantCohortHeaderKeys.cohortSwitcher,
-            onPressed: pickCohort,
-            icon: const Icon(Symbols.swap_horiz, size: 18),
-            label: const Text('تغيير'),
-          ),
-      ],
+        ],
+      ),
+    );
+  }
+
+  String _membersCounted(int count) {
+    final digits = count.inArabicDigits;
+
+    return Intl.plural(
+      count,
+      one: '$digits مخدوم',
+      two: '$digits مخدومين',
+      few: '$digits مخدومين',
+      other: '$digits مخدوم',
+      locale: 'ar_EG',
     );
   }
 }

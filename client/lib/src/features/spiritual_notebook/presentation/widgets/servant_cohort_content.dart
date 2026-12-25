@@ -109,7 +109,7 @@ class ServantCohortContent extends StatelessWidget {
                     foregroundColor: notebookColors.onWarningContainer,
                     child: const Icon(Symbols.trophy),
                   ),
-                  title: const Text('ترتيب الفصل'),
+                  title: const Text('الترتيب'),
                   subtitle: const Text('شوف نقط وترتيب السنة الدراسية'),
                   trailing: const Icon(Symbols.chevron_forward),
                   onTap: onOpenLeaderboard,
