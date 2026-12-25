@@ -40,7 +40,7 @@ final class ServantMemberRuleLoadFailed extends ServantMemberRuleState {
 class ServantMemberRuleLoaded extends ServantMemberRuleState {
   final RuleView rule;
 
-  /// His level and part as last known; null when not known.
+  /// The level and part saved on this screen; reading the rule gives none.
   final int? level;
   final int? part;
 
@@ -58,7 +58,10 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   /// Why the last save of the rule failed, until the next edit or try.
   final CoreApiException? ruleSaveError;
 
-  LevelChoice get levelChoice => LevelChoice.orFirst(level: level, part: part);
+  LevelChoice? get levelChoice => switch ((level, part)) {
+    (final level?, final part?) => LevelChoice(level: level, part: part),
+    _ => null,
+  };
 
   /// The chosen first day, else today.
   CairoDay get firstDay => changes.firstDayFrom(today);
@@ -166,15 +169,15 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
 }
 
 /// A save is on its way: every change waits for it.
-sealed class ServantMemberSaving extends ServantMemberRuleLoaded {
-  ServantMemberSaving.from(super.loaded) : super.from();
+sealed class ServantMemberRuleWriting extends ServantMemberRuleLoaded {
+  ServantMemberRuleWriting.from(super.loaded) : super.from();
 
   /// Still on its way: books that arrive meanwhile do not end it.
   @override
-  ServantMemberSaving withBooks(BibleBooksState books);
+  ServantMemberRuleWriting withBooks(BibleBooksState books);
 }
 
-final class ServantMemberRuleSaving extends ServantMemberSaving {
+final class ServantMemberRuleSaving extends ServantMemberRuleWriting {
   ServantMemberRuleSaving.from(super.loaded) : super.from();
 
   @override
@@ -182,7 +185,7 @@ final class ServantMemberRuleSaving extends ServantMemberSaving {
       ServantMemberRuleSaving.from(copyWith(bibleBooks: books));
 }
 
-final class ServantMemberRuleLevelSaving extends ServantMemberSaving {
+final class ServantMemberRuleLevelSaving extends ServantMemberRuleWriting {
   ServantMemberRuleLevelSaving.from(super.loaded) : super.from();
 
   @override

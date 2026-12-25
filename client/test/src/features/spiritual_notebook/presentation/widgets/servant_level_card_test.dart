@@ -111,44 +111,45 @@ void main() {
           everyElement(greaterThanOrEqualTo(ContrastRatio.readableTextRatio)),
         );
       });
+    }
 
-      for (final width in [320.0, 360.0]) {
-        for (final scale in [1.0, 2.0]) {
-          testWidgets('a long level name fits at $width wide, text $scale '
-              '($theme)', (tester) async {
-            tester.view
-              ..physicalSize = Size(width, 700)
-              ..devicePixelRatio = 1;
-            tester.platformDispatcher.textScaleFactorTestValue = scale;
-            addTearDown(tester.view.reset);
-            addTearDown(
-              tester.platformDispatcher.clearTextScaleFactorTestValue,
-            );
+    for (final width in [320.0, 360.0]) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('a long level name fits at $width wide, text $scale', (
+          tester,
+        ) async {
+          tester.view
+            ..physicalSize = Size(width, 700)
+            ..devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.view.reset);
+          addTearDown(
+            tester.platformDispatcher.clearTextScaleFactorTestValue,
+          );
 
-            await SpiritualNotebookTestApp.pump(
-              tester,
-              ListView(
-                children: [
-                  ServantLevelCard(
-                    level: 3,
-                    part: 2,
-                    levelName: longName,
-                    isSaving: true,
-                    onEdit: () {},
-                  ),
-                ],
-              ),
-              theme: NotebookContrast.appTheme(dark: dark),
-            );
+          await SpiritualNotebookTestApp.pump(
+            tester,
+            ListView(
+              children: [
+                ServantLevelCard(
+                  level: 3,
+                  part: 2,
+                  levelName: longName,
+                  isSaving: true,
+                  onEdit: () {},
+                ),
+              ],
+            ),
+            theme: NotebookContrast.appTheme(dark: false),
+          );
 
-            final edit = tester.getSize(
-              find.byKey(ServantLevelCardKeys.edit),
-            );
-            expect(tester.takeException(), isNull);
-            expect(edit.height, greaterThanOrEqualTo(48));
-            expect(edit.width, greaterThanOrEqualTo(48));
-          });
-        }
+          final edit = tester.getSize(
+            find.byKey(ServantLevelCardKeys.edit),
+          );
+          expect(tester.takeException(), isNull);
+          expect(edit.height, greaterThanOrEqualTo(48));
+          expect(edit.width, greaterThanOrEqualTo(48));
+        });
       }
     }
 

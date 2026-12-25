@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// A level and part picked by hand for a person.
+/// A level and its part: picked by hand, or the one he has.
 class LevelChoice extends Equatable {
   final int level;
   final int part;

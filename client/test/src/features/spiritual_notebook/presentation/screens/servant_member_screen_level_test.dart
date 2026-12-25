@@ -235,5 +235,49 @@ void main() {
         'البداية، الجزء ١',
       );
     });
+
+    testWidgets('a refresh that fails keeps his page and says so', (
+      tester,
+    ) async {
+      await harness.pumpPage(tester);
+      harness.server.reply(harness.summaryPath, [
+        const FakeCoreReply.offline(),
+      ]);
+
+      unawaited(
+        tester
+            .widget<ServantMemberContent>(find.byType(ServantMemberContent))
+            .onRefresh(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ServantLevelCardKeys.self), findsOneWidget);
+      expect(snackBarText(tester), 'تعذر تحميل بيانات المخدوم');
+    });
+
+    testWidgets('a level refused after a refresh replaced the page is said', (
+      tester,
+    ) async {
+      final answer = Completer<FakeCoreReply>();
+      harness.server.reply(harness.levelPath, [answer.future]);
+      await openDialog(tester);
+      await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
+      await tester.pumpAndSettle();
+      harness.server.reply(harness.summaryPath, [
+        FakeCoreReply(200, {'person_ref': person.personRef, 'linked': false}),
+      ]);
+      unawaited(
+        tester
+            .widget<ServantMemberContent>(find.byType(ServantMemberContent))
+            .onRefresh(),
+      );
+      await tester.pumpAndSettle();
+
+      answer.complete(FakeCoreReply.error(403, 'forbidden'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ServantMemberScreenKeys.unlinked), findsOneWidget);
+      expect(snackBarText(tester), 'ليست لديك صلاحية تعديل القانون والمستوى');
+    });
   });
 }

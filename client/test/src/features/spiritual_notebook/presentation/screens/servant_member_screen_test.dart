@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,23 +68,22 @@ void main() {
   late MockSpiritualNotebookBootstrapCubit bootstrap;
   final rulePath = '/v1/people/${person.personRef}/rule';
 
-  void useFlags({required bool groupRulesOn, bool followUpOn = true}) =>
-      initGlobalProviderContainer([
-        coreSupervisionApiProvider.overrideWithValue(
-          CoreSupervisionApi(http: server.httpClient),
-        ),
-        coreGroupRulesApiProvider.overrideWithValue(
-          CoreGroupRulesApi(http: server.httpClient),
-        ),
-        spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
-        authBlocProvider.overrideWithValue(authBloc),
-        featureFlagsRepoProvider.overrideWithValue(
-          FakeFeatureFlagsRepo(
-            enableSpiritualNotebookSupervision: followUpOn,
-            enableSpiritualNotebookGroupRules: groupRulesOn,
-          ),
-        ),
-      ]);
+  void useFlags({required bool groupRulesOn}) => initGlobalProviderContainer([
+    coreSupervisionApiProvider.overrideWithValue(
+      CoreSupervisionApi(http: server.httpClient),
+    ),
+    coreGroupRulesApiProvider.overrideWithValue(
+      CoreGroupRulesApi(http: server.httpClient),
+    ),
+    spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+    authBlocProvider.overrideWithValue(authBloc),
+    featureFlagsRepoProvider.overrideWithValue(
+      FakeFeatureFlagsRepo(
+        enableSpiritualNotebookSupervision: true,
+        enableSpiritualNotebookGroupRules: groupRulesOn,
+      ),
+    ),
+  ]);
 
   Future<void> pumpPage(WidgetTester tester) async {
     await SpiritualNotebookTestApp.pump(

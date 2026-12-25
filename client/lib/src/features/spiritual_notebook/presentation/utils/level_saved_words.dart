@@ -1,11 +1,13 @@
 import 'package:church_admin/church_admin.dart';
 
 extension LevelSavedWords on String {
-  String get levelSavedInWords => 'تم تحديث المستوى ويبدأ من $leftToRightDate';
+  /// Says a level was saved; this is the first day of the new one.
+  String get levelSavedFromDayInWords =>
+      'تم تحديث المستوى ويبدأ من $leftToRightDate';
 }
 
-extension LevelSaveErrorWords on CoreApiException {
-  String get levelSaveInWords => this is CoreForbiddenException
+extension RuleOrLevelSaveErrorWords on CoreApiException {
+  String get ruleOrLevelSaveErrorInWords => this is CoreForbiddenException
       ? 'ليست لديك صلاحية تعديل القانون والمستوى'
       : userMessage;
 }

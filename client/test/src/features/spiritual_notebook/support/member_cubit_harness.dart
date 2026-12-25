@@ -49,8 +49,25 @@ class MemberCubitHarness {
   final Completer<LevelUpdateResult> answer = Completer<LevelUpdateResult>();
   final List<String> opIds = [];
 
-  ServantMemberCubit build() =>
-      ServantMemberCubit(supervisionApi: supervisionApi, featureFlags: flags);
+  static const cohort = CoreCohort(
+    id: 'cohort-1',
+    ref: 'cls:class-1',
+    name: 'فصل رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+  );
+  static const ruleSetter = CoreUserRole(
+    isPriest: true,
+    churchWide: {},
+    byCohortRef: {},
+  );
+
+  ServantMemberCubit build() => ServantMemberCubit(
+    cohort: cohort,
+    role: ruleSetter,
+    supervisionApi: supervisionApi,
+    featureFlags: flags,
+  );
 
   void answerLevel(Future<LevelUpdateResult> Function() reply) =>
       when(
@@ -112,14 +129,14 @@ class MemberCubitHarness {
     );
   }
 
-  ({bool encouragementSent, bool isLevelForbidden}) marksOn(
+  ({bool encouragementSent, bool canSetLevel}) marksOn(
     ServantMemberState state,
   ) {
     final page = state as ServantMemberLoaded;
 
     return (
       encouragementSent: page.encouragementSent,
-      isLevelForbidden: page.isLevelForbidden,
+      canSetLevel: page.canSetLevel,
     );
   }
 }

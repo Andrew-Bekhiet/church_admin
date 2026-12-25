@@ -21,7 +21,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rule = state.rule;
-    final isSaving = state is ServantMemberSaving;
+    final isSaving = state is ServantMemberRuleWriting;
     final mutedStyle = TextTheme.of(context).bodyMedium?.copyWith(
       color: ColorScheme.of(context).onSurfaceVariant,
     );

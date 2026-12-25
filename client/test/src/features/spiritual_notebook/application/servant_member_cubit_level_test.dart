@@ -241,28 +241,33 @@ void main() {
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
-      'a level refused during a load that then fails is said on the retry',
-      setUp: () => harness.answerLevel(() async {
-        await answer.future;
+      'a level refused after a refresh replaced the page is still said',
+      setUp: () {
+        harness.answerLevel(() async {
+          await answer.future;
 
-        throw forbidden;
-      }),
+          throw forbidden;
+        });
+        when(
+          () => supervisionApi.getPersonSummary('person-1'),
+        ).thenThrow(forbidden);
+      },
       build: build,
       seed: () => loaded,
       act: (cubit) async {
-        final read = Completer<void>();
-        harness.answerPage(after: read.future);
         final save = cubit.setLevel('person-1', choice);
-        final refresh = cubit.loadPerson('person-1');
+        await cubit.loadPerson('person-1');
         answer.complete(saved);
         await save;
-        read.completeError(offline);
-        await refresh;
-        harness.answerPage();
-        await cubit.loadPerson('person-1');
       },
-      verify: (cubit) =>
-          expect(cubit.state, isA<ServantMemberLevelSaveFailed>()),
+      verify: (cubit) => expect(
+        cubit.state,
+        isA<ServantMemberLoadFailed>().having(
+          (state) => state.answered,
+          'answered',
+          isA<ServantMemberLevelSaveFailed>(),
+        ),
+      ),
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
@@ -285,7 +290,7 @@ void main() {
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
-      'a level the Core forbids is remembered on the page',
+      'a level the Core forbids is not offered again, even after a refresh',
       setUp: () {
         harness
           ..answerLevel(() async => throw forbidden)
@@ -295,10 +300,54 @@ void main() {
       seed: () => loaded,
       act: (cubit) async {
         await cubit.setLevel('person-1', choice);
-        await cubit.reloadRule('person-1');
+        await cubit.loadPerson('person-1');
       },
       verify: (cubit) =>
-          expect(harness.marksOn(cubit.state).isLevelForbidden, isTrue),
+          expect(harness.marksOn(cubit.state).canSetLevel, isFalse),
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'a refresh keeps the page on screen while it reads',
+      setUp: () => harness.answerPage(),
+      build: build,
+      seed: () => loaded,
+      act: (cubit) => cubit.loadPerson('person-1'),
+      expect: () => [isA<ServantMemberLoaded>()],
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'a refresh that fails for the net keeps the page and says why each time',
+      setUp: () => when(
+        () => supervisionApi.getPersonSummary('person-1'),
+      ).thenThrow(offline),
+      build: build,
+      seed: () => loaded,
+      act: (cubit) async {
+        await cubit.loadPerson('person-1');
+        await cubit.loadPerson('person-1');
+      },
+      expect: () => [
+        ServantMemberLoaded.from(loaded, refreshError: offline),
+        loaded,
+        ServantMemberLoaded.from(loaded, refreshError: offline),
+      ],
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'a refresh that fails during a level save leaves the save on its way',
+      setUp: () {
+        harness.answerLevel(() => answer.future);
+        when(
+          () => supervisionApi.getPersonSummary('person-1'),
+        ).thenThrow(offline);
+      },
+      build: build,
+      seed: () => loaded,
+      act: (cubit) async {
+        unawaited(cubit.setLevel('person-1', choice));
+        await cubit.loadPerson('person-1');
+      },
+      expect: () => [ServantMemberLevelSaving.from(loaded)],
     );
   });
 }

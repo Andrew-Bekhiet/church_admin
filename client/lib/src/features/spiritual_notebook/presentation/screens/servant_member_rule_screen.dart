@@ -12,12 +12,12 @@ class ServantMemberRuleScreen extends StatefulWidget {
   final CoreCohort cohort;
 
   /// He has not activated the app, so his level is set here.
-  final bool hasNoPage;
+  final bool isUnlinked;
 
   const ServantMemberRuleScreen({
     required this.person,
     required this.cohort,
-    this.hasNoPage = false,
+    this.isUnlinked = false,
     super.key,
   });
 
@@ -57,7 +57,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
               title: Text('قانون ${widget.person.firstName}'),
               actions: [
                 if (state case final ServantMemberRuleLoaded loaded
-                    when widget.hasNoPage && loaded.canSetRule)
+                    when widget.isUnlinked && loaded.canSetRule)
                   IconButton(
                     key: ServantMemberRuleScreenKeys.levelButton,
                     tooltip: 'تعديل المستوى',
@@ -70,7 +70,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                             ),
                           )
                         : const Icon(Symbols.stairs),
-                    onPressed: loaded is ServantMemberSaving
+                    onPressed: loaded is ServantMemberRuleWriting
                         ? null
                         : () => unawaited(_openLevelDialog(loaded)),
                   ),
@@ -132,12 +132,13 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     final message = switch (state) {
       ServantMemberRuleSaved() => 'تم حفظ القانون الروحي',
       ServantMemberRuleLevelSaved(:final levelSince) =>
-        levelSince.levelSavedInWords,
+        levelSince.levelSavedFromDayInWords,
       ServantMemberRuleSaveFailed(
         ruleSaveError: final CoreForbiddenException error,
       ) =>
-        error.levelSaveInWords,
-      ServantMemberRuleLevelSaveFailed(:final error) => error.levelSaveInWords,
+        error.ruleOrLevelSaveErrorInWords,
+      ServantMemberRuleLevelSaveFailed(:final error) =>
+        error.ruleOrLevelSaveErrorInWords,
       _ => null,
     };
     if (state.isRefused) {

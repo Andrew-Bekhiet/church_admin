@@ -22,7 +22,9 @@ class ServantMemberScreen extends StatefulWidget {
 }
 
 class _ServantMemberScreenState extends State<ServantMemberScreen> {
-  late final ServantMemberCubit _cubit = ServantMemberCubit();
+  late final ServantMemberCubit _cubit = ServantMemberCubit(
+    cohort: widget.cohort,
+  );
   bool _isSheetOpen = false;
 
   @override
@@ -43,15 +45,6 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
         bootstrap.program?.treeStages ?? const <ProgramTreeStageDef>[];
     // They say whether the class or service a rule comes from is which.
     final knownCohorts = [widget.cohort, ...bootstrap.cohorts];
-    // With group rules off these states still offer his rule; on, they never
-    // did.
-    final openRuleWhileRulesOff =
-        FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules
-        ? null
-        : () => unawaited(_openRule());
-    final canSetRule = CoreUserRole.of(
-      AuthBloc.I.currentUserData,
-    ).canSetRuleOf(widget.cohort);
 
     return BlocProvider.value(
       value: _cubit,
@@ -74,69 +67,22 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
           // His rule read again keeps the state's kind: what it reports was
           // already reported.
           listenWhen: (previous, current) =>
-              previous.runtimeType != current.runtimeType,
+              previous.runtimeType != current.runtimeType ||
+              current.news != null && previous.news != current.news,
           listener: _reportOutcome,
           builder: (context, state) => AnimatedSwitcher(
             duration: switchDuration,
             switchInCurve: Easing.standard,
             switchOutCurve: Easing.standard,
             child: switch (state) {
-              ServantMemberLoading() => Column(
-                children: [
-                  const Expanded(
-                    child: NotebookSkeleton.page(
-                      key: ServantMemberScreenKeys.loading,
-                      shape: NotebookSkeletonShape.person,
-                    ),
-                  ),
-                  if (openRuleWhileRulesOff case final openRule?)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.all(16),
-                      child: ServantMemberRuleCard(onTap: openRule),
-                    ),
-                ],
-              ),
-              ServantMemberComingSoon() => ServantMemberStatus(
-                key: ServantMemberScreenKeys.comingSoon,
-                status: CoreStatusView.followUpComingSoon(),
-                onOpenRule: openRuleWhileRulesOff,
-              ),
-              ServantMemberNotSynced() => ServantMemberStatus(
-                key: ServantMemberScreenKeys.notSynced,
-                status: const CoreStatusView(
-                  icon: Symbols.hourglass_top,
-                  title: 'لسه بيتجهز، جرّب بعدين',
-                  subtitle: 'بيانات المخدوم لسه موصلتش للنوتة الروحية.',
-                ),
-                onOpenRule: openRuleWhileRulesOff,
-              ),
-              ServantMemberFeatureDisabled() => ServantMemberStatus(
-                key: ServantMemberScreenKeys.featureDisabled,
-                status: const CoreStatusView(
-                  icon: Symbols.visibility_off,
-                  title: 'النوتة مقفولة للخدمة دي',
-                  subtitle: 'ميزة النوتة الروحية مش مفعّلة حالياً للمخدوم ده.',
-                ),
-                onOpenRule: openRuleWhileRulesOff,
-              ),
-              ServantMemberLoadFailed(:final error) => ServantMemberStatus(
-                key: ServantMemberScreenKeys.loadFailed,
-                status: CoreStatusView.retryableError(
-                  title: 'تعذر تحميل بيانات المخدوم',
-                  message: error.userMessage,
-                  onRetry: () =>
-                      unawaited(_cubit.loadPerson(widget.person.personRef)),
-                ),
+              final ServantMemberAway away => ServantMemberAwayView(
+                key: ValueKey(away.runtimeType),
+                state: away,
+                onRetry: () =>
+                    unawaited(_cubit.loadPerson(widget.person.personRef)),
                 onOpenRule: () => unawaited(_openRule()),
-              ),
-              ServantMemberUnlinked() => ServantMemberStatus(
-                key: ServantMemberScreenKeys.unlinked,
-                status: const CoreStatusView(
-                  icon: Symbols.smartphone,
-                  title: 'لسه مفعّلش الأبلكيشن',
-                  subtitle: 'أول ما يسجّل ويدخل في فصلك هتظهر متابعته هنا.',
-                ),
-                onOpenRule: () => unawaited(_openRule(hasNoPage: true)),
+                onOpenUnlinkedRule: () =>
+                    unawaited(_openRule(isUnlinked: true)),
               ),
               final ServantMemberLoaded loaded => ServantMemberContent(
                 key: ServantMemberScreenKeys.content,
@@ -158,7 +104,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                   loaded.summary.levelChoice.level,
                 ),
                 isSavingLevel: loaded is ServantMemberLevelSaving,
-                onEditLevel: canSetRule && !loaded.isLevelForbidden
+                onEditLevel: loaded.canSetLevel
                     ? () => unawaited(_editLevel(loaded.summary.levelChoice))
                     : null,
                 onDaySelected: (day) =>
@@ -176,15 +122,31 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
   /// Says what became of an encouragement or a level, and reloads the cohorts
   /// when the Core no longer lets him follow this person.
   void _reportOutcome(BuildContext context, ServantMemberState state) {
-    if (state
-        case ServantMemberLoadFailed(
-              error: CoreForbiddenException(),
-            ) ||
+    // A write answered after its page was replaced is still said.
+    final said = switch (state) {
+      ServantMemberAway(:final answered?) => answered,
+      _ => state,
+    };
+    if (said
+        case ServantMemberLoadFailed(error: CoreForbiddenException()) ||
             ServantMemberEncourageFailed(error: CoreForbiddenException()) ||
             ServantMemberLevelSaveFailed(error: CoreForbiddenException())) {
       unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
     }
-    final message = state.outcomeInWords;
+    final message = switch (said) {
+      ServantMemberLoaded(refreshError: _?) => 'تعذر تحميل بيانات المخدوم',
+      ServantMemberEncouragementSkipped(reason: 'not_linked') =>
+        'لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش',
+      ServantMemberEncouragementSkipped() => 'تعذر إرسال التشجيع',
+      ServantMemberEncourageFailed(error: CoreRateLimitedException()) =>
+        'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)',
+      ServantMemberEncourageFailed(:final error) => error.userMessage,
+      ServantMemberLevelSaved(:final levelSince) =>
+        levelSince.levelSavedFromDayInWords,
+      ServantMemberLevelSaveFailed(:final error) =>
+        error.ruleOrLevelSaveErrorInWords,
+      _ => null,
+    };
     if (message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message, key: ServantMemberScreenKeys.outcome)),
@@ -213,13 +175,13 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
   }
 
   /// Reads his rule again when its screen closes, as it may have changed.
-  Future<void> _openRule({bool hasNoPage = false}) async {
+  Future<void> _openRule({bool isUnlinked = false}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ServantMemberRuleScreen(
           person: widget.person,
           cohort: widget.cohort,
-          hasNoPage: hasNoPage,
+          isUnlinked: isUnlinked,
         ),
       ),
     );

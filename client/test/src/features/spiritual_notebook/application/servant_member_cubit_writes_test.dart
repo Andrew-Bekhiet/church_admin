@@ -35,10 +35,21 @@ void main() {
 
     blocTest<ServantMemberCubit, ServantMemberState>(
       'a level is not saved while an encouragement is on its way',
-      setUp: () => harness.answerLevel(() async => saved),
+      setUp: () {
+        harness
+          ..answerEncouragement(() async {
+            await answer.future;
+
+            return sent;
+          })
+          ..answerLevel(() async => saved);
+      },
       build: build,
-      seed: () => ServantMemberEncouraging.from(loaded),
-      act: (cubit) => cubit.setLevel('person-1', choice),
+      seed: () => loaded,
+      act: (cubit) async {
+        unawaited(harness.encourage(cubit));
+        await cubit.setLevel('person-1', choice);
+      },
       verify: (cubit) => expect(opIds, isEmpty),
     );
 

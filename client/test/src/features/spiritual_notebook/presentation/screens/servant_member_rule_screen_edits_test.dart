@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../contrast_ratio.dart';
 import '../../../../utils.dart';
+import '../../support/choose_first_level.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/member_rule_screen_harness.dart';
 import '../../support/notebook_contrast.dart';
@@ -169,8 +170,9 @@ void main() {
         'saved, and the rule shows no progress', (tester) async {
       final answer = Completer<FakeCoreReply>();
       server.reply(harness.levelPath, [answer.future]);
-      await harness.pumpScreen(tester, hasNoPage: true);
+      await harness.pumpScreen(tester, isUnlinked: true);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+      await tester.chooseFirstLevel();
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
       await tester.pump(const Duration(seconds: 1));
 
@@ -219,13 +221,29 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('a person whose level is not known gets a level dialog with '
+        'nothing chosen', (tester) async {
+      await harness.pumpScreen(tester, isUnlinked: true);
+      await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+
+      expect(
+        tester
+            .widget<ButtonStyleButton>(
+              find.byKey(ServantLevelDialogKeys.saveButton),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+
     testWidgets('leaving while only the level is on its way asks about the '
         'changes', (tester) async {
       final answer = Completer<FakeCoreReply>();
       server.reply('/v1/people/${person.personRef}/level', [answer.future]);
-      await harness.pumpScreen(tester, hasNoPage: true);
+      await harness.pumpScreen(tester, isUnlinked: true);
       await removeItem(tester, readingKey);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+      await tester.chooseFirstLevel();
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
       await tester.pump(const Duration(seconds: 1));
 
@@ -269,8 +287,9 @@ void main() {
     testWidgets('while his level is saved the screen says so', (tester) async {
       final answer = Completer<FakeCoreReply>();
       server.reply('/v1/people/${person.personRef}/level', [answer.future]);
-      await harness.pumpScreen(tester, hasNoPage: true);
+      await harness.pumpScreen(tester, isUnlinked: true);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+      await tester.chooseFirstLevel();
 
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
       await tester.pump(const Duration(seconds: 1));
@@ -293,9 +312,10 @@ void main() {
           'level_since': '2026-12-09',
         }),
       ]);
-      await harness.pumpScreen(tester, hasNoPage: true);
+      await harness.pumpScreen(tester, isUnlinked: true);
       await removeItem(tester, readingKey);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+      await tester.chooseFirstLevel();
       await tester.tapKey(ServantLevelDialogKeys.saveButton);
 
       await tester.binding.handlePopRoute();
@@ -308,8 +328,9 @@ void main() {
       server.reply('/v1/people/${person.personRef}/level', [
         FakeCoreReply.error(403, 'forbidden'),
       ]);
-      await harness.pumpScreen(tester, hasNoPage: true);
+      await harness.pumpScreen(tester, isUnlinked: true);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+      await tester.chooseFirstLevel();
 
       await tester.tapKey(ServantLevelDialogKeys.saveButton);
 

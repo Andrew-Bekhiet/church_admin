@@ -170,7 +170,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     final current = state;
     if (isClosed ||
         current is! ServantMemberRuleLoaded ||
-        current is ServantMemberSaving ||
+        current is ServantMemberRuleWriting ||
         !current.canSetRule) {
       return;
     }
@@ -182,7 +182,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   Future<void> _save<T>({
     required Object action,
     required Object content,
-    required ServantMemberSaving Function(ServantMemberRuleLoaded loaded) start,
+    required ServantMemberRuleWriting Function(ServantMemberRuleLoaded loaded)
+    start,
     required Future<T> Function(String opId) write,
     required ServantMemberRuleState Function(
       ServantMemberRuleLoaded loaded,
@@ -197,7 +198,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   }) async {
     final current = state;
     if (current is! ServantMemberRuleLoaded ||
-        current is ServantMemberSaving ||
+        current is ServantMemberRuleWriting ||
         !current.canSetRule) {
       return;
     }
