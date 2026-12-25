@@ -213,7 +213,7 @@ void main() {
         RuleWeekday(weekday: 1, items: [reading.copyWith(target: 3)]),
       ]);
 
-      await pump(tester, entries: week.entries, weekday: 1);
+      await pump(tester, entries: week.entriesOn(1));
 
       expect(
         textOf(tester, RuleEntryTileKeys.readingFor(reading.key)),

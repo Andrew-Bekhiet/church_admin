@@ -40,8 +40,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
     final id = request.id;
     final isBusy = busyAction != null || isSubmitting;
     final isInClassData = request.joinedAsChurchAdminPerson;
-    final trimmedName = request.typedName.trim();
-    final initial = trimmedName.isEmpty ? '' : trimmedName.characters.first;
+    final initial = request.typedName.firstLetter ?? '';
     final detail = request.written?.summary ?? '';
 
     return Card.outlined(

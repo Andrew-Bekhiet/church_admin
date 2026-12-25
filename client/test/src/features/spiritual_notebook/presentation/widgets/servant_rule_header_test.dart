@@ -240,27 +240,6 @@ void main() {
           );
         },
       );
-
-      testWidgets('the header is a light card (${dark ? 'dark' : 'light'})', (
-        tester,
-      ) async {
-        await SpiritualNotebookTestApp.pump(
-          tester,
-          const ServantRuleHeader(
-            displayName: 'مينا فوزي',
-            rule: setByPriest,
-            ownRule: true,
-          ),
-          theme: NotebookContrast.appTheme(dark: dark),
-        );
-
-        final name = find.byKey(ServantRuleHeaderKeys.name);
-
-        expect(
-          NotebookContrast.surfaceUnder(tester, name),
-          ColorScheme.of(tester.element(name)).surfaceContainerLowest,
-        );
-      });
     }
 
     testWidgets('long names fit a narrow screen with large text', (

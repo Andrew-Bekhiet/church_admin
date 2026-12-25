@@ -3,6 +3,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantRuleHeader extends StatelessWidget {
+  static const String _nameless = '؟';
+
   /// Whose rule it is.
   final String displayName;
   final RuleView rule;
@@ -26,6 +28,10 @@ class ServantRuleHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
+    final setter = ownRule ? rule.namedSetter : null;
+    final detail = setter == null
+        ? rule.setByInWords(ownRule: ownRule)
+        : rule.sinceInWords;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,10 +52,7 @@ class ServantRuleHeader extends StatelessWidget {
                     backgroundColor: colorScheme.primaryContainer,
                     foregroundColor: colorScheme.onPrimaryContainer,
                     child: Text(
-                      rule.headerLetter(
-                        displayName: displayName,
-                        ownRule: ownRule,
-                      ),
+                      (setter ?? displayName).firstLetter ?? _nameless,
                       key: ServantRuleHeaderKeys.letter,
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onPrimaryContainer,
@@ -64,17 +67,13 @@ class ServantRuleHeader extends StatelessWidget {
                     spacing: 4,
                     children: [
                       Text(
-                        rule.headerTitle(
-                          displayName: displayName,
-                          ownRule: ownRule,
-                        ),
+                        setter == null ? displayName : 'قانونك من $setter',
                         key: ServantRuleHeaderKeys.name,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      if (rule.headerDetailInWords(ownRule: ownRule)
-                          case final detail?)
+                      if (detail != null && detail.isNotEmpty)
                         Text(
                           detail,
                           key: ServantRuleHeaderKeys.setBy,

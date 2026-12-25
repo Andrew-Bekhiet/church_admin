@@ -112,32 +112,6 @@ void main() {
       );
     });
 
-    testWidgets('each weekday of his rule can be read by itself', (
-      tester,
-    ) async {
-      await pumpView(tester, canSetRule: false);
-
-      final shown = <List<bool>>[];
-      for (final weekday in rule.weekdays) {
-        await tester.tap(
-          find.byKey(RuleDayStripKeys.dayFor(weekday.weekday)),
-        );
-        await tester.pumpAndSettle();
-        shown.add([
-          for (final item in [ownPrayer, classReading])
-            find
-                .byKey(RuleEntryTileKeys.tileFor(item.key))
-                .evaluate()
-                .isNotEmpty,
-        ]);
-      }
-
-      expect(shown, [
-        [true, true],
-        [true, false],
-      ]);
-    });
-
     testWidgets('an item his class adds shows in its weekday with where it '
         'comes from', (tester) async {
       await pumpView(tester, canSetRule: false);

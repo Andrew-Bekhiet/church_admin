@@ -3,6 +3,7 @@ export 'utils/core_cohort_people_filter.dart';
 export 'utils/core_json.dart';
 export 'utils/core_notebook_reads.dart';
 export 'utils/core_serialization_annotations.dart';
+export 'utils/first_letter.dart';
 export 'utils/future_pair_wait.dart';
 export 'utils/future_quadruple_wait.dart';
 export 'utils/my_class_while_shown.dart';
