@@ -14,6 +14,9 @@ class RuleItem with _$RuleItem {
   /// What a reading's key starts with; the rest is 8 lowercase hex.
   static const String readingKeyPrefix = 'r_';
 
+  /// What a question's key starts with; the rest is 8 lowercase hex.
+  static const String questionKeyPrefix = 'q_';
+
   static const String _locale = 'ar_EG';
 
   @JsonKey(defaultValue: '')
@@ -58,6 +61,8 @@ class RuleItem with _$RuleItem {
 
   /// Done or not done; any other type counts up to [target].
   bool get isCheck => type == CoreItemType.check;
+
+  RuleItemSection get section => RuleItemSection.of(key, isCheck: isCheck);
 
   /// The highest daily target the Core takes: a reading's chapters per day;
   /// none for any other item.
@@ -158,4 +163,12 @@ class RuleItem with _$RuleItem {
     ),
     _ => this,
   };
+
+  RuleItem withTargetWithinLimits(int target) => copyWith(
+    target: switch (maxTarget) {
+      final max? when target > max => max,
+      _ when target < 1 => 1,
+      _ => target,
+    },
+  );
 }
