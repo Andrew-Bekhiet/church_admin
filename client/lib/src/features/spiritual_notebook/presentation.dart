@@ -6,6 +6,7 @@ export 'presentation/screens/cohort_rules_screen.dart';
 export 'presentation/screens/cohort_rules_view.dart';
 export 'presentation/screens/core_session_gate.dart';
 export 'presentation/screens/encouragement_sheet.dart';
+export 'presentation/screens/follow_servants_drawer_entry.dart';
 export 'presentation/screens/group_rule_editor_screen.dart';
 export 'presentation/screens/group_rule_editor_view.dart';
 export 'presentation/screens/group_rule_screen.dart';
