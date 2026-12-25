@@ -93,10 +93,7 @@ void main() {
         );
 
         final labels = [
-          find.descendant(
-            of: find.byKey(ServantLevelCardKeys.edit),
-            matching: find.byType(Text),
-          ),
+          find.byKey(ServantLevelCardKeys.editLabel),
           find.byKey(ServantLevelCardKeys.title),
           find.byKey(ServantLevelCardKeys.value),
         ];
@@ -154,6 +151,33 @@ void main() {
         }
       }
     }
+
+    testWidgets('at 320 wide with text 2 its title stays on one line', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      Future<double> titleHeightAt(double width) async {
+        tester.view.physicalSize = Size(width, 700);
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          ListView(
+            children: [
+              ServantLevelCard(level: 3, part: 2, onEdit: () {}),
+            ],
+          ),
+          theme: NotebookContrast.appTheme(dark: false),
+        );
+
+        return tester.getSize(find.byKey(ServantLevelCardKeys.title)).height;
+      }
+
+      final onOneLine = await titleHeightAt(2000);
+
+      expect(await titleHeightAt(320), onOneLine);
+    });
 
     testWidgets('a screen reader hears «تعديل» as a button for the level', (
       tester,

@@ -65,17 +65,20 @@ class MemberScreenHarness {
         const FakeCoreReply(200, {'source': 'program'}),
       ]);
     signIn(permissions);
-    whenListen(
-      bootstrap,
-      const Stream<SpiritualNotebookBootstrapState>.empty(),
-      initialState: const SpiritualNotebookBootstrapLoaded(
-        cohorts: [classCohort],
-        selectedCohort: classCohort,
-      ),
-    );
+    useProgram(null);
     when(() => bootstrap.load(force: true)).thenAnswer((_) async {});
     useFlags(groupRulesOn: true);
   }
+
+  void useProgram(ProgramCatalog? program) => whenListen(
+    bootstrap,
+    const Stream<SpiritualNotebookBootstrapState>.empty(),
+    initialState: SpiritualNotebookBootstrapLoaded(
+      cohorts: const [classCohort],
+      selectedCohort: classCohort,
+      program: program,
+    ),
+  );
 
   void useFlags({required bool groupRulesOn, bool followUpOn = true}) =>
       initGlobalProviderContainer([

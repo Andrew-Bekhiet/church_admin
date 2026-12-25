@@ -75,22 +75,30 @@ void main() {
       });
     }
 
-    testWidgets('still loading, offers no way to his rule', (tester) async {
-      harness.useFlags(groupRulesOn: false);
-      final answer = Completer<FakeCoreReply>();
-      harness.server.reply(harness.summaryPath, [answer.future]);
+    for (final groupRulesOn in [false, true]) {
+      final rules = groupRulesOn ? 'on' : 'off';
 
-      await SpiritualNotebookTestApp.pump(
-        tester,
-        const ServantMemberScreen(cohort: classCohort, person: person),
-        disableAnimations: true,
-      );
-      await tester.pump();
+      testWidgets('still loading, offers the way to his rule only with group '
+          'rules off (they are $rules)', (tester) async {
+        harness.useFlags(groupRulesOn: groupRulesOn);
+        final answer = Completer<FakeCoreReply>();
+        harness.server.reply(harness.summaryPath, [answer.future]);
 
-      expect(find.byKey(ServantMemberRuleCardKeys.self), findsNothing);
-      answer.complete(const FakeCoreReply.offline());
-      await tester.pumpAndSettle();
-    });
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          const ServantMemberScreen(cohort: classCohort, person: person),
+          disableAnimations: true,
+        );
+        await tester.pump();
+
+        expect(
+          find.byKey(ServantMemberRuleCardKeys.self),
+          groupRulesOn ? findsNothing : findsOneWidget,
+        );
+        answer.complete(const FakeCoreReply.offline());
+        await tester.pumpAndSettle();
+      });
+    }
 
     testWidgets('fits a narrow screen with large text', (tester) async {
       tester.view

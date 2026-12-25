@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
@@ -167,6 +168,71 @@ void main() {
       expect(
         find.byKey(ServantMemberRuleScreenKeys.levelButton),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('after the Core forbids it the card offers no «تعديل»', (
+      tester,
+    ) async {
+      harness.server.reply(harness.levelPath, [
+        FakeCoreReply.error(403, 'forbidden'),
+      ]);
+      await openDialog(tester);
+      await tester.tapKey(ServantLevelDialogKeys.saveButton);
+
+      expect(find.byKey(ServantLevelCardKeys.edit), findsNothing);
+    });
+
+    testWidgets('a level the Core forbids reads his classes again', (
+      tester,
+    ) async {
+      harness.server.reply(harness.levelPath, [
+        FakeCoreReply.error(403, 'forbidden'),
+      ]);
+      await openDialog(tester);
+      await tester.tapKey(ServantLevelDialogKeys.saveButton);
+
+      verify(() => harness.bootstrap.load(force: true));
+    });
+
+    testWidgets('the dialog opens on his level and part', (tester) async {
+      harness.server
+        ..reply(harness.summaryPath, [
+          FakeCoreReply(200, {
+            'person_ref': person.personRef,
+            'linked': true,
+            'level': 2,
+            'part': 3,
+          }),
+        ])
+        ..reply(harness.levelPath, [savedLevel]);
+      await openDialog(tester);
+      await tester.tapKey(ServantLevelDialogKeys.saveButton);
+
+      expect(
+        harness.server.requestsTo(harness.levelPath).single.data,
+        allOf(containsPair('level', 2), containsPair('part', 3)),
+      );
+    });
+
+    testWidgets("the card reads the program's name for his level", (
+      tester,
+    ) async {
+      harness.useProgram(
+        ProgramCatalog.fromJson(const {
+          'levels': {
+            'count': 8,
+            'parts_per_level': 3,
+            'names': ['البداية'],
+          },
+        }),
+      );
+
+      await harness.pumpPage(tester);
+
+      expect(
+        tester.widget<Text>(find.byKey(ServantLevelCardKeys.value)).data,
+        'البداية، الجزء ١',
       );
     });
   });

@@ -53,23 +53,42 @@ class ServantMemberLoaded extends ServantMemberState {
   /// His rule, for «قانونه الروحي»; none when it could not be read.
   final RuleView? rule;
 
+  final bool encouragementSent;
+
+  /// The Core refused to let this servant set his level.
+  final bool isLevelForbidden;
+
   @override
-  List<Object?> get props => [summary, lastSevenDays, medals, rule];
+  List<Object?> get props => [
+    summary,
+    lastSevenDays,
+    medals,
+    rule,
+    encouragementSent,
+    isLevelForbidden,
+  ];
 
   const ServantMemberLoaded({
     required this.summary,
     required this.lastSevenDays,
     required this.medals,
+    this.encouragementSent = false,
+    this.isLevelForbidden = false,
     this.rule,
   });
 
-  ServantMemberLoaded.from(ServantMemberLoaded loaded)
-    : this(
-        summary: loaded.summary,
-        lastSevenDays: loaded.lastSevenDays,
-        medals: loaded.medals,
-        rule: loaded.rule,
-      );
+  ServantMemberLoaded.from(
+    ServantMemberLoaded loaded, {
+    bool? encouragementSent,
+    bool? isLevelForbidden,
+  }) : this(
+         summary: loaded.summary,
+         lastSevenDays: loaded.lastSevenDays,
+         medals: loaded.medals,
+         rule: loaded.rule,
+         encouragementSent: encouragementSent ?? loaded.encouragementSent,
+         isLevelForbidden: isLevelForbidden ?? loaded.isLevelForbidden,
+       );
 
   /// His page with [rule] read again, in the same state: an encouragement
   /// shown as sent stays so.
@@ -78,12 +97,15 @@ class ServantMemberLoaded extends ServantMemberState {
     lastSevenDays: lastSevenDays,
     medals: medals,
     rule: rule,
+    encouragementSent: encouragementSent,
+    isLevelForbidden: isLevelForbidden,
   );
 }
 
 /// An encouragement is on its way.
 final class ServantMemberEncouraging extends ServantMemberLoaded {
-  ServantMemberEncouraging.from(super.loaded) : super.from();
+  ServantMemberEncouraging.from(super.loaded)
+    : super.from(encouragementSent: false);
 
   @override
   ServantMemberEncouraging withRule(RuleView rule) =>
@@ -91,7 +113,8 @@ final class ServantMemberEncouraging extends ServantMemberLoaded {
 }
 
 final class ServantMemberEncouraged extends ServantMemberLoaded {
-  ServantMemberEncouraged.from(super.loaded) : super.from();
+  ServantMemberEncouraged.from(super.loaded)
+    : super.from(encouragementSent: true);
 
   @override
   ServantMemberEncouraged withRule(RuleView rule) =>
@@ -155,7 +178,10 @@ final class ServantMemberLevelSaveFailed extends ServantMemberLoaded {
   @override
   List<Object?> get props => [...super.props, error];
 
-  ServantMemberLevelSaveFailed.from(super.loaded, this.error) : super.from();
+  ServantMemberLevelSaveFailed.from(super.loaded, this.error)
+    : super.from(
+        isLevelForbidden: error is CoreForbiddenException ? true : null,
+      );
 
   @override
   ServantMemberLevelSaveFailed withRule(RuleView rule) =>

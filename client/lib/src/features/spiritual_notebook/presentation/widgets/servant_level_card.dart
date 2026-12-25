@@ -50,20 +50,25 @@ class ServantLevelCard extends StatelessWidget {
                 key: ServantLevelCardKeys.saving,
               ),
             ),
+          if (onEdit case final edit?)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                key: ServantLevelCardKeys.edit,
+                style: TextButton.styleFrom(
+                  foregroundColor: SpiritualNotebookColors.of(context).warning,
+                  minimumSize: const Size.square(48),
+                ),
+                onPressed: isSaving || isLocked ? null : edit,
+                child: const Text(
+                  'تعديل',
+                  key: ServantLevelCardKeys.editLabel,
+                  semanticsLabel: 'تعديل المستوى',
+                ),
+              ),
+            ),
         ],
       ),
-      trailing: switch (onEdit) {
-        final edit? => TextButton(
-          key: ServantLevelCardKeys.edit,
-          style: TextButton.styleFrom(
-            foregroundColor: SpiritualNotebookColors.of(context).warning,
-            minimumSize: const Size.square(48),
-          ),
-          onPressed: isSaving || isLocked ? null : edit,
-          child: const Text('تعديل', semanticsLabel: 'تعديل المستوى'),
-        ),
-        null => null,
-      },
     ),
   );
 }
@@ -74,4 +79,5 @@ abstract final class ServantLevelCardKeys extends WidgetKeys {
   static const Key value = ValueKey((ServantLevelCardKeys, #value));
   static const Key saving = ValueKey((ServantLevelCardKeys, #saving));
   static const Key edit = ValueKey((ServantLevelCardKeys, #edit));
+  static const Key editLabel = ValueKey((ServantLevelCardKeys, #editLabel));
 }

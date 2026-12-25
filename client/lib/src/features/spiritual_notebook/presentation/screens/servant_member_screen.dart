@@ -81,9 +81,20 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
             switchInCurve: Easing.standard,
             switchOutCurve: Easing.standard,
             child: switch (state) {
-              ServantMemberLoading() => const NotebookSkeleton.page(
-                key: ServantMemberScreenKeys.loading,
-                shape: NotebookSkeletonShape.person,
+              ServantMemberLoading() => Column(
+                children: [
+                  const Expanded(
+                    child: NotebookSkeleton.page(
+                      key: ServantMemberScreenKeys.loading,
+                      shape: NotebookSkeletonShape.person,
+                    ),
+                  ),
+                  if (openRuleWhileRulesOff case final openRule?)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.all(16),
+                      child: ServantMemberRuleCard(onTap: openRule),
+                    ),
+                ],
               ),
               ServantMemberComingSoon() => ServantMemberStatus(
                 key: ServantMemberScreenKeys.comingSoon,
@@ -135,7 +146,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                 lastSevenDays: loaded.lastSevenDays,
                 medals: loaded.medals,
                 isSendingEncouragement: loaded is ServantMemberEncouraging,
-                encouragementSent: loaded is ServantMemberEncouraged,
+                encouragementSent: loaded.encouragementSent,
                 ruleSummary: loaded.rule?.summaryInWords(known: knownCohorts),
                 onRefresh: () => _cubit.loadPerson(widget.person.personRef),
                 onSendEncouragement: widget.cohort.isServantsCohort
@@ -147,7 +158,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
                   loaded.summary.levelChoice.level,
                 ),
                 isSavingLevel: loaded is ServantMemberLevelSaving,
-                onEditLevel: canSetRule
+                onEditLevel: canSetRule && !loaded.isLevelForbidden
                     ? () => unawaited(_editLevel(loaded.summary.levelChoice))
                     : null,
                 onDaySelected: (day) =>
@@ -162,8 +173,8 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     );
   }
 
-  /// Says what became of an encouragement or a level, and reloads the cohorts when the
-  /// Core no longer lets him follow this person.
+  /// Says what became of an encouragement or a level, and reloads the cohorts
+  /// when the Core no longer lets him follow this person.
   void _reportOutcome(BuildContext context, ServantMemberState state) {
     if (state
         case ServantMemberLoadFailed(

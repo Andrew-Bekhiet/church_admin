@@ -14,11 +14,11 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   @override
   final Uuid uuid;
   int _loadSeq = 0;
-  bool _isSavingLevel = false;
+  bool _isWriting = false;
 
-  /// What a level save does to a page that is read while it is on its way or
-  /// while it was answered.
-  ServantMemberLoaded Function(ServantMemberLoaded page)? _levelOnNextPage;
+  /// What an encouragement or a level save does to a page that is read while
+  /// it is on its way or while it was answered.
+  ServantMemberLoaded Function(ServantMemberLoaded page)? _writeOnNextPage;
 
   ServantMemberCubit({
     this.uuid = const Uuid(),
@@ -32,7 +32,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
 
   Future<void> loadPerson(String personRef) async {
     final loadId = ++_loadSeq;
-    if (!_isSavingLevel) _levelOnNextPage = null;
+    if (!_isWriting && state is ServantMemberLoaded) _writeOnNextPage = null;
     if (!_featureFlags.enableSpiritualNotebookSupervision) {
       emit(const ServantMemberComingSoon());
 
@@ -59,7 +59,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     }
     if (isClosed || loadId != _loadSeq) return;
     emit(switch (next) {
-      final ServantMemberLoaded page => _levelOnNextPage?.call(page) ?? page,
+      final ServantMemberLoaded page => _writeOnNextPage?.call(page) ?? page,
       _ => next,
     });
   }
@@ -100,7 +100,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     final current = state;
     if (current is! ServantMemberLoaded ||
         current is ServantMemberEncouraging ||
-        _isSavingLevel) {
+        _isWriting) {
       return;
     }
     if (!_featureFlags.enableSpiritualNotebookSupervision) {
@@ -108,8 +108,9 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
 
       return;
     }
-    final loaded = ServantMemberLoaded.from(current);
-    emit(ServantMemberEncouraging.from(loaded));
+    _isWriting = true;
+    _writeOnNextPage = ServantMemberEncouraging.from;
+    emit(ServantMemberEncouraging.from(current));
     await runCoreWrite(
       action: (#sendEncouragement, cohortId, personRef),
       content: text,
@@ -119,23 +120,17 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
         personRefs: [personRef],
         text: text,
       ),
-      onSuccess: (result) => switch (state) {
-        final ServantMemberLoaded page when result.sent.contains(personRef) =>
-          ServantMemberEncouraged.from(page),
-        final ServantMemberLoaded page =>
-          ServantMemberEncouragementSkipped.from(
-            page,
-            result.skippedReasons[personRef] ?? '',
-          ),
-        _ => null,
-      },
-      onFailure: (error) => switch (state) {
-        final ServantMemberLoaded page => ServantMemberEncourageFailed.from(
-          page,
-          error,
-        ),
-        _ => null,
-      },
+      onSuccess: (result) => _answer(
+        (page) => result.sent.contains(personRef)
+            ? ServantMemberEncouraged.from(page)
+            : ServantMemberEncouragementSkipped.from(
+                page,
+                result.skippedReasons[personRef] ?? '',
+              ),
+      ),
+      onFailure: (error) => _answer(
+        (page) => ServantMemberEncourageFailed.from(page, error),
+      ),
     );
   }
 
@@ -143,7 +138,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     final current = state;
     if (current is! ServantMemberLoaded ||
         current is ServantMemberEncouraging ||
-        _isSavingLevel) {
+        _isWriting) {
       return;
     }
     if (!_featureFlags.enableSpiritualNotebookSupervision) {
@@ -151,8 +146,8 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
 
       return;
     }
-    _isSavingLevel = true;
-    _levelOnNextPage = ServantMemberLevelSaving.from;
+    _isWriting = true;
+    _writeOnNextPage = ServantMemberLevelSaving.from;
     emit(ServantMemberLevelSaving.from(current));
     await runCoreWrite(
       action: (#setLevel, personRef),
@@ -163,7 +158,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
         level: choice.level,
         part: choice.part,
       ),
-      onSuccess: (result) => _answerLevel(
+      onSuccess: (result) => _answer(
         (page) => ServantMemberLevelSaved.from(
           ServantMemberLoaded(
             summary: page.summary.copyWith(
@@ -173,22 +168,23 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
             lastSevenDays: page.lastSevenDays,
             medals: page.medals,
             rule: page.rule,
+            encouragementSent: page.encouragementSent,
           ),
           result.levelSince,
         ),
       ),
-      onFailure: (error) => _answerLevel(
+      onFailure: (error) => _answer(
         (page) => ServantMemberLevelSaveFailed.from(page, error),
       ),
     );
   }
 
   /// The page as it stands with [answer] on it; null while none is shown.
-  ServantMemberLoaded? _answerLevel(
+  ServantMemberLoaded? _answer(
     ServantMemberLoaded Function(ServantMemberLoaded page) answer,
   ) {
-    _isSavingLevel = false;
-    _levelOnNextPage = answer;
+    _isWriting = false;
+    _writeOnNextPage = answer;
 
     return switch (state) {
       final ServantMemberLoaded page => answer(page),
