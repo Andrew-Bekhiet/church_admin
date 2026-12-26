@@ -35,7 +35,7 @@ class OwnerMeetingsView extends StatelessWidget {
     final attendanceMeeting = _attendanceMeeting;
     final mayAddMeeting = MeetingEditRights.of(
       AuthBloc.I.currentUserData,
-    ).mayCreateSomeMeetingBeside(createIntent.blankMeeting);
+    ).mayCreateSomeMeetingFor(createIntent);
 
     return MeetingsBar(
       meetings: meetings,

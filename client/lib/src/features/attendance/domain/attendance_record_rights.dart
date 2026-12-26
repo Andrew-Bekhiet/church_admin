@@ -21,12 +21,8 @@ final class AttendanceRecordRights {
     required Meeting meeting,
   }) {
     final permissions = user?.permissions;
-    final canReadAll = permissions?.readAllData ?? false;
-
-    bool canRecordPersons =
-        canReadAll && (permissions?.recordAllAttendance ?? false);
-    bool canRecordServants =
-        canReadAll && (permissions?.recordAllServantsAttendance ?? false);
+    bool canRecordPersons = permissions?.canRecordAllPersons ?? false;
+    bool canRecordServants = permissions?.canRecordAllServants ?? false;
 
     for (final adminOn in user?.adminOn ?? const <AdminOnData>[]) {
       final scope = RecordAttendanceScope.fromAdminOnData(adminOn);
