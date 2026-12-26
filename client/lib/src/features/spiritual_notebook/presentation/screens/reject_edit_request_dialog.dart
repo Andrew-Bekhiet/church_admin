@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,13 +9,10 @@ class RejectEditRequestDialog extends StatefulWidget {
   static Future<EditRequestRejection?> show(
     BuildContext context, {
     required String displayName,
-  }) async => switch (await showDialog<Object>(
+  }) => showDialog<EditRequestRejection>(
     context: context,
     builder: (context) => RejectEditRequestDialog(displayName: displayName),
-  )) {
-    final EditRequestRejection rejection => rejection,
-    _ => null,
-  };
+  );
 
   final String displayName;
 
@@ -36,23 +35,22 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
       confirmLabel: 'ارفض التعديل',
       cancelLabel: 'رجوع',
       isDestructive: true,
-      form: (
-        AdvancedTextInput<ServantMessageError>(
-          key: RejectEditRequestDialogKeys.reasonField,
-          field: _form.text,
-          translateError: ServantMessageError.messageOf,
-          labelText: 'سبب الرفض (اختياري)',
-          maxLength: ServantMessageFormController.rejectionReasonMaxLength,
-          maxLines: 2,
-        ),
-        _rejection,
+      field: AdvancedTextInput<ServantMessageError>(
+        key: RejectEditRequestDialogKeys.reasonField,
+        field: _form.text,
+        translateError: ServantMessageError.messageOf,
+        labelText: 'سبب الرفض (اختياري)',
+        maxLength: ServantMessageFormController.rejectionReasonMaxLength,
+        maxLines: 2,
       ),
+      onConfirm: () => unawaited(_confirm()),
     );
   }
 
-  Future<EditRequestRejection?> _rejection() async => await _form.validate()
-      ? EditRequestRejection(reason: _form.trimmedText)
-      : null;
+  Future<void> _confirm() async {
+    if (!await _form.validate() || !mounted) return;
+    context.popIfCurrent(EditRequestRejection(reason: _form.trimmedText));
+  }
 
   @override
   void dispose() {
@@ -66,6 +64,4 @@ abstract final class RejectEditRequestDialogKeys extends WidgetKeys {
   static const Key reasonField = ValueKey(
     (RejectEditRequestDialogKeys, #reasonField),
   );
-  static const Key cancelButton = ConfirmationDialogKeys.cancelButton;
-  static const Key confirmButton = ConfirmationDialogKeys.confirmButton;
 }
