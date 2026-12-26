@@ -55,14 +55,41 @@ mixin _$Meeting {
                   other.autoAttendanceWeekday,
                   _this.autoAttendanceWeekday,
                 ) ||
-                other.autoAttendanceWeekday == _this.autoAttendanceWeekday));
+                other.autoAttendanceWeekday == _this.autoAttendanceWeekday) &&
+            (identical(
+                  other.autoAttendanceStartTime,
+                  _this.autoAttendanceStartTime,
+                ) ||
+                other.autoAttendanceStartTime ==
+                    _this.autoAttendanceStartTime) &&
+            (identical(
+                  other.autoAttendanceEndTime,
+                  _this.autoAttendanceEndTime,
+                ) ||
+                other.autoAttendanceEndTime == _this.autoAttendanceEndTime) &&
+            (identical(
+                  other.autoCommunionStartTime,
+                  _this.autoCommunionStartTime,
+                ) ||
+                other.autoCommunionStartTime == _this.autoCommunionStartTime) &&
+            (identical(
+                  other.autoCommunionEndTime,
+                  _this.autoCommunionEndTime,
+                ) ||
+                other.autoCommunionEndTime == _this.autoCommunionEndTime) &&
+            (identical(
+                  other.autoAttendanceRecordsServants,
+                  _this.autoAttendanceRecordsServants,
+                ) ||
+                other.autoAttendanceRecordsServants ==
+                    _this.autoAttendanceRecordsServants));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode {
     final _this = this as Meeting;
-    return Object.hash(
+    return Object.hashAll([
       runtimeType,
       _this.id,
       _this.name,
@@ -78,13 +105,18 @@ mixin _$Meeting {
       _this.groupId,
       _this.group,
       _this.autoAttendanceWeekday,
-    );
+      _this.autoAttendanceStartTime,
+      _this.autoAttendanceEndTime,
+      _this.autoCommunionStartTime,
+      _this.autoCommunionEndTime,
+      _this.autoAttendanceRecordsServants,
+    ]);
   }
 
   @override
   String toString() {
     final _this = this as Meeting;
-    return 'Meeting(id: ${_this.id}, name: ${_this.name}, audience: ${_this.audience}, isArchived: ${_this.isArchived}, showKodasCheckbox: ${_this.showKodasCheckbox}, color: ${_this.color}, serviceId: ${_this.serviceId}, service: ${_this.service}, serviceStudyYear: ${_this.serviceStudyYear}, studyYear: ${_this.studyYear}, serviceGender: ${_this.serviceGender}, groupId: ${_this.groupId}, group: ${_this.group}, autoAttendanceWeekday: ${_this.autoAttendanceWeekday})';
+    return 'Meeting(id: ${_this.id}, name: ${_this.name}, audience: ${_this.audience}, isArchived: ${_this.isArchived}, showKodasCheckbox: ${_this.showKodasCheckbox}, color: ${_this.color}, serviceId: ${_this.serviceId}, service: ${_this.service}, serviceStudyYear: ${_this.serviceStudyYear}, studyYear: ${_this.studyYear}, serviceGender: ${_this.serviceGender}, groupId: ${_this.groupId}, group: ${_this.group}, autoAttendanceWeekday: ${_this.autoAttendanceWeekday}, autoAttendanceStartTime: ${_this.autoAttendanceStartTime}, autoAttendanceEndTime: ${_this.autoAttendanceEndTime}, autoCommunionStartTime: ${_this.autoCommunionStartTime}, autoCommunionEndTime: ${_this.autoCommunionEndTime}, autoAttendanceRecordsServants: ${_this.autoAttendanceRecordsServants})';
   }
 }
 
@@ -100,6 +132,7 @@ abstract mixin class $MeetingCopyWith<$Res> {
     bool isArchived,
     bool showKodasCheckbox,
     Gender serviceGender,
+    bool autoAttendanceRecordsServants,
     Color? color,
     String? serviceId,
     Service? service,
@@ -108,6 +141,10 @@ abstract mixin class $MeetingCopyWith<$Res> {
     String? groupId,
     Group? group,
     int? autoAttendanceWeekday,
+    TimeOfDay? autoAttendanceStartTime,
+    TimeOfDay? autoAttendanceEndTime,
+    TimeOfDay? autoCommunionStartTime,
+    TimeOfDay? autoCommunionEndTime,
   });
 
   $ServiceCopyWith<$Res>? get service;
@@ -133,6 +170,7 @@ class _$MeetingCopyWithImpl<$Res> implements $MeetingCopyWith<$Res> {
     Object? isArchived = null,
     Object? showKodasCheckbox = null,
     Object? serviceGender = null,
+    Object? autoAttendanceRecordsServants = null,
     Object? color = freezed,
     Object? serviceId = freezed,
     Object? service = freezed,
@@ -141,6 +179,10 @@ class _$MeetingCopyWithImpl<$Res> implements $MeetingCopyWith<$Res> {
     Object? groupId = freezed,
     Object? group = freezed,
     Object? autoAttendanceWeekday = freezed,
+    Object? autoAttendanceStartTime = freezed,
+    Object? autoAttendanceEndTime = freezed,
+    Object? autoCommunionStartTime = freezed,
+    Object? autoCommunionEndTime = freezed,
   }) {
     return _then(
       Meeting(
@@ -168,6 +210,10 @@ class _$MeetingCopyWithImpl<$Res> implements $MeetingCopyWith<$Res> {
             ? _self.serviceGender
             : serviceGender // ignore: cast_nullable_to_non_nullable
                   as Gender,
+        autoAttendanceRecordsServants: null == autoAttendanceRecordsServants
+            ? _self.autoAttendanceRecordsServants
+            : autoAttendanceRecordsServants // ignore: cast_nullable_to_non_nullable
+                  as bool,
         color: freezed == color
             ? _self.color
             : color // ignore: cast_nullable_to_non_nullable
@@ -200,6 +246,22 @@ class _$MeetingCopyWithImpl<$Res> implements $MeetingCopyWith<$Res> {
             ? _self.autoAttendanceWeekday
             : autoAttendanceWeekday // ignore: cast_nullable_to_non_nullable
                   as int?,
+        autoAttendanceStartTime: freezed == autoAttendanceStartTime
+            ? _self.autoAttendanceStartTime
+            : autoAttendanceStartTime // ignore: cast_nullable_to_non_nullable
+                  as TimeOfDay?,
+        autoAttendanceEndTime: freezed == autoAttendanceEndTime
+            ? _self.autoAttendanceEndTime
+            : autoAttendanceEndTime // ignore: cast_nullable_to_non_nullable
+                  as TimeOfDay?,
+        autoCommunionStartTime: freezed == autoCommunionStartTime
+            ? _self.autoCommunionStartTime
+            : autoCommunionStartTime // ignore: cast_nullable_to_non_nullable
+                  as TimeOfDay?,
+        autoCommunionEndTime: freezed == autoCommunionEndTime
+            ? _self.autoCommunionEndTime
+            : autoCommunionEndTime // ignore: cast_nullable_to_non_nullable
+                  as TimeOfDay?,
       ),
     );
   }

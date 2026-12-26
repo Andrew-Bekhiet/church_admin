@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -127,48 +126,7 @@ class _ViewServiceState extends State<ViewService> {
                     .paginateEditHistory<Service>(id: service.id),
               ),
             ),
-            if ([
-                  ?service.defaultMeeting,
-                  ...?service.meetings,
-                ].firstWhereOrNull((m) => !m.isArchived)
-                case final defaultMeeting?)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: FilledButton.icon(
-                  key: ViewServiceKeys.recordAttendanceButton,
-                  style: Theme.of(context).largeFilledButtonStyle,
-                  icon: const Icon(Symbols.productivity),
-                  label: Text('تسجيل الحضور ل${defaultMeeting.name}'),
-                  onPressed: () {
-                    AnalyticsService.I.track(
-                      EntityAttendanceRecordOpen(service),
-                    );
-                    unawaited(
-                      RecordAttendanceRoute(
-                        meeting: defaultMeeting,
-                      ).push(context),
-                    );
-                  },
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: FilledButton.icon(
-                style: Theme.of(context).largeFilledButtonStyle,
-                icon: const Icon(Symbols.query_stats),
-                label: const Text('الاحصائيات'),
-                onPressed: () {
-                  AnalyticsService.I.track(EntityStatisticsOpen(service));
-                  unawaited(
-                    MeetingsAnalysisRoute(
-                      title: 'احصائيات ${service.name}',
-                      initialRangePreset: PastQuarterDateTimeRangePreset(),
-                      subject: ServiceAnalysisSubject(service),
-                    ).push(context),
-                  );
-                },
-              ),
-            ),
+            OwnerMeetingsView.ofService(service),
           ],
         ),
       ),
@@ -332,10 +290,4 @@ class _ViewServiceState extends State<ViewService> {
 
     super.dispose();
   }
-}
-
-abstract final class ViewServiceKeys {
-  static const Key recordAttendanceButton = ValueKey(
-    'View Service Record Attendance Button Key',
-  );
 }

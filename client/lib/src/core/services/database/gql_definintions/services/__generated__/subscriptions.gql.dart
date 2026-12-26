@@ -2240,8 +2240,13 @@ class _CopyWithStubImpl_Subscription_watchServicesCount_servicesAggregate_aggreg
 }
 
 class Variables_Subscription_watchService {
-  factory Variables_Subscription_watchService({required UuidValue id}) =>
-      Variables_Subscription_watchService._({r'id': id});
+  factory Variables_Subscription_watchService({
+    required UuidValue id,
+    required List<Input_HistoryMeetingsOrderBy> meetingsOrderBy,
+  }) => Variables_Subscription_watchService._({
+    r'id': id,
+    r'meetingsOrderBy': meetingsOrderBy,
+  });
 
   Variables_Subscription_watchService._(this._$data);
 
@@ -2251,6 +2256,14 @@ class Variables_Subscription_watchService {
     final result$data = <String, dynamic>{};
     final l$id = data['id'];
     result$data['id'] = stringToUuid(l$id);
+    final l$meetingsOrderBy = data['meetingsOrderBy'];
+    result$data['meetingsOrderBy'] = (l$meetingsOrderBy as List<dynamic>)
+        .map(
+          (e) => Input_HistoryMeetingsOrderBy.fromJson(
+            (e as Map<String, dynamic>),
+          ),
+        )
+        .toList();
     return Variables_Subscription_watchService._(result$data);
   }
 
@@ -2258,10 +2271,17 @@ class Variables_Subscription_watchService {
 
   UuidValue get id => (_$data['id'] as UuidValue);
 
+  List<Input_HistoryMeetingsOrderBy> get meetingsOrderBy =>
+      (_$data['meetingsOrderBy'] as List<Input_HistoryMeetingsOrderBy>);
+
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
     final l$id = id;
     result$data['id'] = uuidToString(l$id);
+    final l$meetingsOrderBy = meetingsOrderBy;
+    result$data['meetingsOrderBy'] = l$meetingsOrderBy
+        .map((e) => e.toJson())
+        .toList();
     return result$data;
   }
 
@@ -2284,13 +2304,29 @@ class Variables_Subscription_watchService {
     if (l$id != lOther$id) {
       return false;
     }
+    final l$meetingsOrderBy = meetingsOrderBy;
+    final lOther$meetingsOrderBy = other.meetingsOrderBy;
+    if (l$meetingsOrderBy.length != lOther$meetingsOrderBy.length) {
+      return false;
+    }
+    for (int i = 0; i < l$meetingsOrderBy.length; i++) {
+      final l$meetingsOrderBy$entry = l$meetingsOrderBy[i];
+      final lOther$meetingsOrderBy$entry = lOther$meetingsOrderBy[i];
+      if (l$meetingsOrderBy$entry != lOther$meetingsOrderBy$entry) {
+        return false;
+      }
+    }
     return true;
   }
 
   @override
   int get hashCode {
     final l$id = id;
-    return Object.hashAll([l$id]);
+    final l$meetingsOrderBy = meetingsOrderBy;
+    return Object.hashAll([
+      l$id,
+      Object.hashAll(l$meetingsOrderBy.map((v) => v)),
+    ]);
   }
 }
 
@@ -2303,7 +2339,10 @@ abstract class CopyWith_Variables_Subscription_watchService<TRes> {
   factory CopyWith_Variables_Subscription_watchService.stub(TRes res) =
       _CopyWithStubImpl_Variables_Subscription_watchService;
 
-  TRes call({UuidValue? id});
+  TRes call({
+    UuidValue? id,
+    List<Input_HistoryMeetingsOrderBy>? meetingsOrderBy,
+  });
 }
 
 class _CopyWithImpl_Variables_Subscription_watchService<TRes>
@@ -2316,12 +2355,16 @@ class _CopyWithImpl_Variables_Subscription_watchService<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? id = _undefined}) => _then(
-    Variables_Subscription_watchService._({
-      ..._instance._$data,
-      if (id != _undefined && id != null) 'id': (id as UuidValue),
-    }),
-  );
+  TRes call({Object? id = _undefined, Object? meetingsOrderBy = _undefined}) =>
+      _then(
+        Variables_Subscription_watchService._({
+          ..._instance._$data,
+          if (id != _undefined && id != null) 'id': (id as UuidValue),
+          if (meetingsOrderBy != _undefined && meetingsOrderBy != null)
+            'meetingsOrderBy':
+                (meetingsOrderBy as List<Input_HistoryMeetingsOrderBy>),
+        }),
+      );
 }
 
 class _CopyWithStubImpl_Variables_Subscription_watchService<TRes>
@@ -2330,7 +2373,8 @@ class _CopyWithStubImpl_Variables_Subscription_watchService<TRes>
 
   TRes _res;
 
-  call({UuidValue? id}) => _res;
+  call({UuidValue? id, List<Input_HistoryMeetingsOrderBy>? meetingsOrderBy}) =>
+      _res;
 }
 
 class Subscription_watchService {
@@ -2449,6 +2493,18 @@ const documentNodeSubscriptionwatchService = DocumentNode(
         VariableDefinitionNode(
           variable: VariableNode(name: NameNode(value: 'id')),
           type: NamedTypeNode(name: NameNode(value: 'uuid'), isNonNull: true),
+          defaultValue: DefaultValueNode(value: null),
+          directives: [],
+        ),
+        VariableDefinitionNode(
+          variable: VariableNode(name: NameNode(value: 'meetingsOrderBy')),
+          type: ListTypeNode(
+            type: NamedTypeNode(
+              name: NameNode(value: 'HistoryMeetingsOrderBy'),
+              isNonNull: true,
+            ),
+            isNonNull: true,
+          ),
           defaultValue: DefaultValueNode(value: null),
           directives: [],
         ),
@@ -2581,7 +2637,14 @@ const documentNodeSubscriptionwatchService = DocumentNode(
                 FieldNode(
                   name: NameNode(value: 'meetings'),
                   alias: null,
-                  arguments: [],
+                  arguments: [
+                    ArgumentNode(
+                      name: NameNode(value: 'orderBy'),
+                      value: VariableNode(
+                        name: NameNode(value: 'meetingsOrderBy'),
+                      ),
+                    ),
+                  ],
                   directives: [],
                   selectionSet: SelectionSetNode(
                     selections: [

@@ -11,15 +11,15 @@ abstract class CopyWith_Input_TimeComparisonExp<TRes> {
       _CopyWithStubImpl_Input_TimeComparisonExp;
 
   TRes call({
-    DateTime? $_eq,
-    DateTime? $_gt,
-    DateTime? $_gte,
-    List<DateTime>? $_in,
+    TimeOfDay? $_eq,
+    TimeOfDay? $_gt,
+    TimeOfDay? $_gte,
+    List<TimeOfDay>? $_in,
     bool? $_isNull,
-    DateTime? $_lt,
-    DateTime? $_lte,
-    DateTime? $_neq,
-    List<DateTime>? $_nin,
+    TimeOfDay? $_lt,
+    TimeOfDay? $_lte,
+    TimeOfDay? $_neq,
+    List<TimeOfDay>? $_nin,
   });
 }
 
@@ -46,15 +46,15 @@ class _CopyWithImpl_Input_TimeComparisonExp<TRes>
   }) => _then(
     Input_TimeComparisonExp._({
       ..._instance._$data,
-      if ($_eq != _undefined) '_eq': ($_eq as DateTime?),
-      if ($_gt != _undefined) '_gt': ($_gt as DateTime?),
-      if ($_gte != _undefined) '_gte': ($_gte as DateTime?),
-      if ($_in != _undefined) '_in': ($_in as List<DateTime>?),
+      if ($_eq != _undefined) '_eq': ($_eq as TimeOfDay?),
+      if ($_gt != _undefined) '_gt': ($_gt as TimeOfDay?),
+      if ($_gte != _undefined) '_gte': ($_gte as TimeOfDay?),
+      if ($_in != _undefined) '_in': ($_in as List<TimeOfDay>?),
       if ($_isNull != _undefined) '_isNull': ($_isNull as bool?),
-      if ($_lt != _undefined) '_lt': ($_lt as DateTime?),
-      if ($_lte != _undefined) '_lte': ($_lte as DateTime?),
-      if ($_neq != _undefined) '_neq': ($_neq as DateTime?),
-      if ($_nin != _undefined) '_nin': ($_nin as List<DateTime>?),
+      if ($_lt != _undefined) '_lt': ($_lt as TimeOfDay?),
+      if ($_lte != _undefined) '_lte': ($_lte as TimeOfDay?),
+      if ($_neq != _undefined) '_neq': ($_neq as TimeOfDay?),
+      if ($_nin != _undefined) '_nin': ($_nin as List<TimeOfDay>?),
     }),
   );
 }
@@ -66,15 +66,15 @@ class _CopyWithStubImpl_Input_TimeComparisonExp<TRes>
   TRes _res;
 
   call({
-    DateTime? $_eq,
-    DateTime? $_gt,
-    DateTime? $_gte,
-    List<DateTime>? $_in,
+    TimeOfDay? $_eq,
+    TimeOfDay? $_gt,
+    TimeOfDay? $_gte,
+    List<TimeOfDay>? $_in,
     bool? $_isNull,
-    DateTime? $_lt,
-    DateTime? $_lte,
-    DateTime? $_neq,
-    List<DateTime>? $_nin,
+    TimeOfDay? $_lt,
+    TimeOfDay? $_lte,
+    TimeOfDay? $_neq,
+    List<TimeOfDay>? $_nin,
   }) => _res;
 }
 

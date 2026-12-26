@@ -57,7 +57,10 @@ class GroupsDAO extends FullCRUDDAO<Group> {
   }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
-      Variables_Subscription_watchGroup(id: id).toJson();
+      Variables_Subscription_watchGroup(
+        id: id,
+        meetingsOrderBy: MeetingsDAO.byServiceStudyYearAndGenderThenGroups,
+      ).toJson();
 
   Json _createGroupVarsConstructor({required Group newObject}) =>
       Variables_Mutation_insertGroup(

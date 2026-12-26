@@ -108,7 +108,10 @@ class ServicesDAO extends FullCRUDDAO<Service> {
   }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
-      Variables_Subscription_watchService(id: id).toJson();
+      Variables_Subscription_watchService(
+        id: id,
+        meetingsOrderBy: MeetingsDAO.byServiceStudyYearAndGenderThenGroups,
+      ).toJson();
 
   Json _createServiceVarsConstructor({required Service newObject}) =>
       newObject.toInsertInput().toJson();

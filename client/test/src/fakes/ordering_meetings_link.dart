@@ -33,6 +33,20 @@ class OrderingMeetingsLink extends Link {
             ],
             variables['meetingsOrderBy'] ?? variables['orderBy'],
           ),
+          for (final (operationName, ownerByPk, owner) in [
+            ('watchService', 'servicesByPk', meetings.firstOrNull?.service),
+            ('watchGroup', 'groupsByPk', meetings.firstOrNull?.group),
+          ])
+            if (owner case final ToJson owner?
+                when request.operation.operationName == operationName)
+              ownerByPk: {
+                ...owner.toJson(),
+                'userCanEdit': false,
+                'meetings': _ordered([
+                  for (final meeting in meetings) _rowOf(meeting),
+                ], variables['meetingsOrderBy']),
+                'adminUsers': <Json>[],
+              },
           'historyMeetingRoster': _ordered(
             [
               for (final (:personId, :meeting, :asServant) in rosterRows)

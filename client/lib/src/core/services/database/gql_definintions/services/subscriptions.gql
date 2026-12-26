@@ -37,7 +37,10 @@ subscription watchServicesCount($where: [ServicesBoolExp!] = {}, $limit: Int) {
   }
 }
 
-subscription watchService($id: uuid!) {
+subscription watchService(
+  $id: uuid!
+  $meetingsOrderBy: [HistoryMeetingsOrderBy!]!
+) {
   servicesByPk(id: $id) {
     ...ServiceWithStudyYears
     defaultMeeting {
@@ -54,7 +57,7 @@ subscription watchService($id: uuid!) {
     nextService {
       ...Service
     }
-    meetings {
+    meetings(orderBy: $meetingsOrderBy) {
       ...Meeting
     }
   }

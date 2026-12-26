@@ -42,6 +42,10 @@ final class AttendanceRecordRights {
     );
   }
 
+  bool canRecordSomeoneAt(Meeting meeting) =>
+      meeting.audience.includesPersons && canRecordPersons ||
+      meeting.audience.includesServants && canRecordServants;
+
   AttendanceRosterAudienceView initialViewFor(Meeting meeting) {
     if (meeting.audience != MeetingAudience.personsAndServants) {
       return AttendanceRosterAudienceView.defaultFor(meeting.audience);

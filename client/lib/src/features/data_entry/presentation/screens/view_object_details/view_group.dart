@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,43 +99,7 @@ class _ViewGroupState extends State<ViewGroup> {
                     )
                   : const Text('لا يوجد'),
             ),
-            if ([
-                  ?group.defaultMeeting,
-                  ...?group.meetings,
-                ].firstWhereOrNull((m) => !m.isArchived)
-                case final defaultMeeting?)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: FilledButton.icon(
-                  style: Theme.of(context).largeFilledButtonStyle,
-                  icon: const Icon(Symbols.productivity),
-                  label: Text('تسجيل الحضور ل${defaultMeeting.name}'),
-                  onPressed: () {
-                    AnalyticsService.I.track(EntityAttendanceRecordOpen(group));
-                    unawaited(
-                      RecordAttendanceRoute(
-                        meeting: defaultMeeting,
-                      ).push(context),
-                    );
-                  },
-                ),
-              ),
-            ListTile(
-              title: FilledButton.icon(
-                icon: const Icon(Symbols.query_stats),
-                label: const Text('احصائيات'),
-                onPressed: () {
-                  AnalyticsService.I.track(EntityStatisticsOpen(group));
-                  unawaited(
-                    MeetingsAnalysisRoute(
-                      title: 'احصائيات ${group.name}',
-                      initialRangePreset: PastQuarterDateTimeRangePreset(),
-                      subject: GroupAnalysisSubject(group),
-                    ).push(context),
-                  );
-                },
-              ),
-            ),
+            OwnerMeetingsView.ofGroup(group),
             HistoryProperty(
               name: 'أخر تحديث للبيانات',
               trackedAs: TrackedHistory(HistoryKind.edit, group),
