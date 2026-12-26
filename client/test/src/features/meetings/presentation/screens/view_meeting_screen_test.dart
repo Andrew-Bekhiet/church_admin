@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/fake_groups_dao.dart';
 import '../../../../fakes/fake_logging_service.dart';
+import '../../../../fakes/fake_services_dao.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_meetings_dao.dart';
@@ -45,10 +47,15 @@ void main() {
     ).thenAnswer((_) => server.stream);
     final database = MockDatabaseService();
     when(() => database.meetings).thenReturn(meetings);
+    when(() => database.services).thenReturn(FakeServicesDAO());
+    when(() => database.groups).thenReturn(FakeGroupsDAO());
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       databaseServiceProvider.overrideWithValue(database),
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      analyticsServiceProvider.overrideWithValue(
+        AnalyticsService(const [], FakeLoggingService()),
+      ),
     ]);
   });
   tearDown(() async {

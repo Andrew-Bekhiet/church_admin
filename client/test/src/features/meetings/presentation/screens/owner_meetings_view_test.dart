@@ -149,7 +149,9 @@ void main() {
       await pump(tester, OwnerMeetingsView.ofService(service));
 
       expect(
-        tester.widget<Text>(find.byKey(MeetingsBarRecordButtonKeys.label)).data,
+        tester
+            .widget<Text>(find.byKey(MeetingsBarAttendanceButtonKeys.label))
+            .data,
         label,
       );
     });

@@ -5,6 +5,7 @@ class ConfirmationDialog extends StatelessWidget {
 
   final String title;
   final String? explanation;
+  final Widget? warning;
   final String confirmLabel;
   final String cancelLabel;
   final bool isDestructive;
@@ -15,6 +16,7 @@ class ConfirmationDialog extends StatelessWidget {
     this.cancelLabel = defaultCancelLabel,
     this.isDestructive = false,
     this.explanation,
+    this.warning,
     super.key,
   });
 
@@ -24,9 +26,18 @@ class ConfirmationDialog extends StatelessWidget {
 
     return AlertDialog(
       title: Text(title),
-      content: switch (explanation) {
-        final explanation? => Text(explanation),
-        null => null,
+      content: switch ((explanation, warning)) {
+        (null, null) => null,
+        (final explanation?, null) => Text(explanation),
+        (final explanation, final warning) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            if (explanation != null) Text(explanation),
+            ?warning,
+          ],
+        ),
       },
       actions: [
         TextButton(

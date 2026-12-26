@@ -1,0 +1,273 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../fakes/fake_groups_dao.dart';
+import '../../../../fakes/fake_logging_service.dart';
+import '../../../../fakes/fake_meetings_dao.dart';
+import '../../../../fakes/fake_services_dao.dart';
+import '../../../../fakes/mock_auth_bloc.dart';
+import '../../../../utils.dart';
+
+void main() {
+  const primary = Service(
+    id: 'primary',
+    name: 'خدمة ابتدائي',
+    defaultMeetingId: 'meeting-1',
+  );
+  const sundaySchool = Meeting(
+    id: 'meeting-1',
+    name: 'مدارس الأحد',
+    audience: MeetingAudience.personsAndServants,
+    isArchived: false,
+    service: primary,
+  );
+  final fridayMeeting = sundaySchool.copyWith(
+    id: 'meeting-2',
+    name: 'اجتماع الجمعة',
+  );
+  final archived = fridayMeeting.copyWith(isArchived: true);
+  const recorder = {
+    UserPermission.readAllData,
+    UserPermission.recordAllAttendance,
+  };
+  const recorderAndServiceEditor = {
+    UserPermission.readAllData,
+    UserPermission.recordAllAttendance,
+    UserPermission.writeAllData,
+  };
+
+  final archiveButton = find.byKey(ViewMeetingDetailsKeys.archiveButton);
+  final restoreButton = find.byKey(ViewMeetingDetailsKeys.restoreButton);
+  final setDefaultButton = find.byKey(ViewMeetingDetailsKeys.setDefaultButton);
+  final undoButton = find.byType(SnackBarAction);
+
+  late FakeMeetingsDAO meetings;
+  late FakeServicesDAO services;
+  late FakeLoggingService logging;
+
+  setUp(() {
+    meetings = FakeMeetingsDAO();
+    services = FakeServicesDAO();
+    logging = FakeLoggingService();
+  });
+  tearDown(defaultTearDown);
+
+  Future<void> pump(
+    WidgetTester tester,
+    Meeting meeting, {
+    required Set<UserPermission> permissions,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(1080, 4000)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final authBloc = MockAuthBloc();
+    when(() => authBloc.currentUserData).thenReturn(
+      User(
+        uid: 'user-1',
+        name: 'خادم',
+        permissions: PermissionsSet.fromSet(permissions),
+      ),
+    );
+    initGlobalProviderContainer([
+      authBlocProvider.overrideWithValue(authBloc),
+      loggingServiceProvider.overrideWithValue(logging),
+    ]);
+    await tester.pumpWidget(
+      MaterialApp(
+        scaffoldMessengerKey: scaffoldMessengerKey,
+        home: BlocProvider(
+          create: (_) => MeetingActionsCubit(
+            meetings: meetings,
+            services: services,
+            groups: FakeGroupsDAO(),
+            analyticsService: AnalyticsService(const [], logging),
+          ),
+          child: Scaffold(body: ViewMeetingView(meeting: meeting)),
+        ),
+      ),
+    );
+  }
+
+  Future<void> archiveAndConfirm(WidgetTester tester) async {
+    await tester.tap(archiveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a viewer who may not edit the meeting is offered no action', (
+    tester,
+  ) async {
+    await pump(tester, fridayMeeting, permissions: const {});
+
+    expect(find.byKey(ViewMeetingDetailsKeys.name), findsOneWidget);
+    expect(archiveButton, findsNothing);
+    expect(setDefaultButton, findsNothing);
+  });
+
+  testWidgets('someone who only records attendance may archive the meeting '
+      'but not choose the default', (tester) async {
+    await pump(tester, fridayMeeting, permissions: recorder);
+
+    expect(archiveButton, findsOneWidget);
+    expect(setDefaultButton, findsNothing);
+  });
+
+  testWidgets('the default meeting is not offered to become the default', (
+    tester,
+  ) async {
+    await pump(tester, sundaySchool, permissions: recorderAndServiceEditor);
+
+    expect(archiveButton, findsOneWidget);
+    expect(setDefaultButton, findsNothing);
+  });
+
+  testWidgets('an archived meeting can only be restored', (tester) async {
+    await pump(tester, archived, permissions: recorderAndServiceEditor);
+
+    expect(restoreButton, findsOneWidget);
+    expect(archiveButton, findsNothing);
+    expect(setDefaultButton, findsNothing);
+  });
+
+  testWidgets('a meeting is archived only once confirmed', (tester) async {
+    await pump(tester, fridayMeeting, permissions: recorder);
+
+    await tester.tap(archiveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
+    await tester.pumpAndSettle();
+    expect(meetings.isArchivedByMeetingId, isEmpty);
+
+    await archiveAndConfirm(tester);
+    expect(meetings.isArchivedByMeetingId, {fridayMeeting.id: true});
+  });
+
+  for (final (meeting, warns, matcher) in [
+    (sundaySchool, 'warns that no default is left', findsOneWidget),
+    (fridayMeeting, 'has no such warning', findsNothing),
+  ]) {
+    testWidgets('archiving ${meeting.name} $warns', (tester) async {
+      await pump(tester, meeting, permissions: recorder);
+
+      await tester.tap(archiveButton);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ArchiveMeetingDialogKeys.losesDefaultWarning), matcher);
+    });
+  }
+
+  testWidgets('the message offering an undo leaves on its own', (tester) async {
+    await pump(tester, fridayMeeting, permissions: recorder);
+    await archiveAndConfirm(tester);
+    expect(undoButton, findsOneWidget);
+
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsNothing);
+    expect(undoButton, findsNothing);
+  });
+
+  testWidgets('undoing an archive restores the meeting', (tester) async {
+    await pump(tester, fridayMeeting, permissions: recorder);
+    await archiveAndConfirm(tester);
+
+    await tester.tap(undoButton);
+    await tester.pumpAndSettle();
+
+    expect(meetings.isArchivedByMeetingId, {fridayMeeting.id: false});
+    expect(services.defaultMeetingIdByServiceId, isEmpty);
+  });
+
+  testWidgets('an undo tapped while another action runs says it did not '
+      'happen', (tester) async {
+    await pump(tester, fridayMeeting, permissions: recorderAndServiceEditor);
+    await archiveAndConfirm(tester);
+    services.saveGate = Completer();
+    await tester.tap(setDefaultButton);
+    await tester.pump();
+
+    await tester.tap(undoButton);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byKey(ViewMeetingViewKeys.undoFailedMessage), findsOneWidget);
+    services.saveGate?.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('undoing the archive of the default meeting makes it the '
+      'default again', (tester) async {
+    await pump(tester, sundaySchool, permissions: recorderAndServiceEditor);
+    await archiveAndConfirm(tester);
+
+    await tester.tap(undoButton);
+    await tester.pumpAndSettle();
+
+    expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false});
+    expect(services.defaultMeetingIdByServiceId, {
+      primary.id: sundaySchool.id,
+    });
+  });
+
+  testWidgets('archiving the default meeting cannot be undone by someone who '
+      'may not choose the default', (tester) async {
+    await pump(tester, sundaySchool, permissions: recorder);
+
+    await archiveAndConfirm(tester);
+
+    expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsOneWidget);
+    expect(undoButton, findsNothing);
+  });
+
+  testWidgets('a new default can be undone back to the previous one', (
+    tester,
+  ) async {
+    await pump(tester, fridayMeeting, permissions: recorderAndServiceEditor);
+
+    await tester.tap(setDefaultButton);
+    await tester.pumpAndSettle();
+    expect(services.defaultMeetingIdByServiceId, {
+      primary.id: fridayMeeting.id,
+    });
+
+    await tester.tap(undoButton);
+    await tester.pumpAndSettle();
+    expect(services.defaultMeetingIdByServiceId, {
+      primary.id: sundaySchool.id,
+    });
+  });
+
+  testWidgets('a first default has nothing to undo to', (tester) async {
+    await pump(
+      tester,
+      fridayMeeting.copyWith(service: primary.copyWith(defaultMeetingId: null)),
+      permissions: recorderAndServiceEditor,
+    );
+
+    await tester.tap(setDefaultButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsOneWidget);
+    expect(undoButton, findsNothing);
+  });
+
+  testWidgets('a failed archive is explained and reports no success', (
+    tester,
+  ) async {
+    meetings.updatesFindNothing = true;
+    await pump(tester, fridayMeeting, permissions: recorder);
+
+    await archiveAndConfirm(tester);
+
+    expect(find.byType(CAErrorDialog), findsOneWidget);
+    expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsNothing);
+  });
+}

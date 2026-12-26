@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 class ArchivedMeetingNotice extends StatelessWidget {
   static const double _minHeight = 40;
 
-  const ArchivedMeetingNotice({super.key});
+  final Widget? restoreButton;
+
+  const ArchivedMeetingNotice({this.restoreButton, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,7 @@ class ArchivedMeetingNotice extends StatelessWidget {
                 ],
               ),
             ),
+            ?restoreButton,
           ],
         ),
       ),

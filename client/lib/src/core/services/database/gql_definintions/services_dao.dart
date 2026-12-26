@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/services/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/services/__generated__/subscriptions.gql.dart';
+import 'package:graphql_flutter/graphql_flutter.dart' show MutationOptions;
 
 class ServicesDAO extends FullCRUDDAO<Service> {
   @override
@@ -105,6 +106,26 @@ class ServicesDAO extends FullCRUDDAO<Service> {
             ],
       ),
     };
+  }
+
+  Future<void> changeDefaultMeeting({
+    required String serviceId,
+    required String defaultMeetingId,
+  }) async {
+    final saved = await graphQLClient.mutateAndReturnParsedNullable(
+      MutationOptions(
+        document: documentNodeMutationupdateService,
+        operationName: 'updateService',
+        variables: Variables_Mutation_updateService(
+          serviceId: serviceId.toUuid(),
+          newService: Input_ServicesSetInput(
+            defaultMeetingId: defaultMeetingId.toUuid(),
+          ),
+        ).toJson(),
+        parserFn: db.parser.singleOrNullParser(fromJson),
+      ),
+    );
+    if (saved == null) throw ObjectUpdateNotSavedException(serviceId);
   }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
