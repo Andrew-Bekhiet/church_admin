@@ -205,7 +205,7 @@ export default defineRailway((ctx) => {
       AWS_S3_REGION: preserve(),
       AWS_SECRET_ACCESS_KEY: preserve(),
       BACKUP_DATABASE_URL:
-        "postgresql://${{shared.POSTGRES_USER}}:${{shared.POSTGRES_PASSWORD_URL_ENCODED}}@[${{church-admin-db-pg18.RAILWAY_SERVICE_NAME}}]:${{shared.POSTGRES_PORT}}/${{shared.POSTGRES_DB}}",
+        "postgresql://${{shared.POSTGRES_USER}}:${{shared.POSTGRES_PASSWORD_URL_ENCODED}}@[${{church-admin-db-pg18.RAILWAY_PRIVATE_DOMAIN}}]:${{shared.POSTGRES_PORT}}/${{shared.POSTGRES_DB}}",
       BACKUP_OPTIONS:
         "-O -c --if-exists --quote-all-identifiers --lock-wait-timeout=30000",
       NODE_VERSION: "22",
