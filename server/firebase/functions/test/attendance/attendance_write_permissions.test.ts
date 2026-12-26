@@ -10,7 +10,7 @@ import {
   seedRecorder,
   seedRoster,
 } from "../support/attendance_seeds";
-import { graphqlAs } from "../support/local_hasura";
+import { graphqlAs, runSql } from "../support/local_hasura";
 
 const EARLIER = "2026-01-02T10:00:00.000Z";
 const LATER = "2026-01-02T11:30:00.000Z";
@@ -91,6 +91,19 @@ const RECORDER_CASES: RecorderCase[] = [
     recordable: ["boy in year 5"],
   },
   {
+    recorder: "a recorder of boys in one study year and girls in another",
+    scopes: [
+      { on: "service", studyYear: 4, isMale: true, recordsPersons: true },
+      { on: "service", studyYear: 5, isMale: false, recordsPersons: true },
+    ],
+    recordable: ["boy in year 4"],
+  },
+  {
+    recorder: "a group's recorder whose scope also names a study year and gender",
+    scopes: [{ on: "group", studyYear: 5, isMale: false, recordsPersons: true }],
+    recordable: ["group member"],
+  },
+  {
     recorder: "a servant who sees the whole service and records one gender",
     scopes: [{ on: "service" }, { on: "service", isMale: false, recordsPersons: true }],
     recordable: ["girl in year 4"],
@@ -158,13 +171,13 @@ describe("which times a user may write", () => {
     "approved", "readAllData", "recordAllAttendance", "recordAllServantsAttendance",
   ];
 
-  for (const [minutesAhead, isAccepted] of [[10, false], [2, true]] as const) {
+  for (const [minutesAhead, isAccepted] of [[6, false], [4, true]] as const) {
     const verdict = isAccepted ? "can" : "cannot";
 
     it(`attendance ${verdict} be marked ${minutesAhead} minutes ahead of the server`, async () => {
       const roster = await seedRoster();
       const uid = await seedRecorder(roster, [], CHURCH_WIDE_RECORDER);
-      const time = minutesFromNow(minutesAhead);
+      const time = await minutesAheadOfServer(minutesAhead);
 
       for (const [, entry] of attendeesOf(roster)) await tryMarkPresent(uid, entry, time);
 
@@ -178,7 +191,7 @@ describe("which times a user may write", () => {
       const roster = await seedRoster();
       const uid = await seedRecorder(roster, [], CHURCH_WIDE_RECORDER);
       const attendanceIds = await seedAttendanceOfEveryone(roster, EARLIER);
-      const time = minutesFromNow(minutesAhead);
+      const time = await minutesAheadOfServer(minutesAhead);
 
       for (const id of Object.values(attendanceIds)) await tryChangeTime(uid, id, time);
 
@@ -192,7 +205,7 @@ describe("which times a user may write", () => {
   it("attendance already stored in the future can be corrected", async () => {
     const roster = await seedRoster();
     const uid = await seedRecorder(roster, [], CHURCH_WIDE_RECORDER);
-    const attendanceIds = await seedAttendanceOfEveryone(roster, minutesFromNow(60));
+    const attendanceIds = await seedAttendanceOfEveryone(roster, await minutesAheadOfServer(60));
 
     for (const id of Object.values(attendanceIds)) await tryChangeTime(uid, id, EARLIER);
 
@@ -205,7 +218,7 @@ describe("which times a user may write", () => {
   it("attendance already stored in the future can be deleted", async () => {
     const roster = await seedRoster();
     const uid = await seedRecorder(roster, [], CHURCH_WIDE_RECORDER);
-    const attendanceIds = await seedAttendanceOfEveryone(roster, minutesFromNow(60));
+    const attendanceIds = await seedAttendanceOfEveryone(roster, await minutesAheadOfServer(60));
 
     for (const id of Object.values(attendanceIds)) await tryDelete(uid, id);
 
@@ -248,6 +261,10 @@ function everyoneAt(time: string, attendees: Attendee[]): Partial<Record<Attende
   return Object.fromEntries(attendees.map((attendee) => [attendee, time]));
 }
 
-function minutesFromNow(minutes: number): string {
-  return new Date(Date.now() + minutes * 60_000).toISOString();
+async function minutesAheadOfServer(minutes: number): Promise<string> {
+  const [[serverMilliseconds]] = await runSql(
+    "select floor(extract(epoch from now()) * 1000)::bigint",
+  );
+
+  return new Date(Number(serverMilliseconds) + minutes * 60_000).toISOString();
 }

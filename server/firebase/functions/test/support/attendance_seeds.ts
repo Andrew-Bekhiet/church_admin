@@ -121,8 +121,10 @@ function adminOnInsertFor(uid: string, roster: SeededRoster, scope: RecordingSco
 
   if (scope.on === "group") {
     return `insert into auth.users_admin_on
-       (uid, admin_on_group, group_allow_record_attendance, group_allow_record_servants_attendance)
-     values ('${uid}', '${roster.groupId}', ${recordsPersons}, ${recordsServants});`;
+       (uid, admin_on_group, service_study_year, service_gender,
+        group_allow_record_attendance, group_allow_record_servants_attendance)
+     values ('${uid}', '${roster.groupId}', ${scope.studyYear ?? null}, ${scope.isMale ?? null},
+       ${recordsPersons}, ${recordsServants});`;
   }
 
   return `insert into auth.users_admin_on

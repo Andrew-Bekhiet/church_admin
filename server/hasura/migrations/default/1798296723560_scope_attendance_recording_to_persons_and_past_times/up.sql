@@ -23,12 +23,17 @@ where
         not roster.as_servant
         and recorder.allow_record_attendance
         and (
-            scope.service_study_year is null
-            or scope.service_study_year = roster.study_year_id
-        )
-        and (
-            scope.service_gender is null
-            or scope.service_gender = roster.gender
+            scope.admin_on_service is null
+            or (
+                (
+                    scope.service_study_year is null
+                    or scope.service_study_year = roster.study_year_id
+                )
+                and (
+                    scope.service_gender is null
+                    or scope.service_gender = roster.gender
+                )
+            )
         )
     );
 
