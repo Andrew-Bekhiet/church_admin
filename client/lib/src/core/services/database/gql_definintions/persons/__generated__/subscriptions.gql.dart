@@ -2177,6 +2177,37 @@ const documentNodeSubscriptionwatchPerson = DocumentNode(
                   ),
                 ),
                 FieldNode(
+                  name: NameNode(value: 'discipline'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: SelectionSetNode(
+                    selections: [
+                      FieldNode(
+                        name: NameNode(value: 'id'),
+                        alias: null,
+                        arguments: [],
+                        directives: [],
+                        selectionSet: null,
+                      ),
+                      FieldNode(
+                        name: NameNode(value: 'name'),
+                        alias: null,
+                        arguments: [],
+                        directives: [],
+                        selectionSet: null,
+                      ),
+                      FieldNode(
+                        name: NameNode(value: '__typename'),
+                        alias: null,
+                        arguments: [],
+                        directives: [],
+                        selectionSet: null,
+                      ),
+                    ],
+                  ),
+                ),
+                FieldNode(
                   name: NameNode(value: 'qualification'),
                   alias: null,
                   arguments: [],
@@ -2677,6 +2708,7 @@ class Subscription_watchPerson_personsByPk
     this.notes,
     required this.martialStatus,
     this.personType,
+    this.discipline,
     this.qualification,
     this.school,
     required this.services,
@@ -2727,6 +2759,7 @@ class Subscription_watchPerson_personsByPk
     final l$notes = json['notes'];
     final l$martialStatus = json['martialStatus'];
     final l$personType = json['personType'];
+    final l$discipline = json['discipline'];
     final l$qualification = json['qualification'];
     final l$school = json['school'];
     final l$services = json['services'];
@@ -2846,6 +2879,11 @@ class Subscription_watchPerson_personsByPk
           ? null
           : Subscription_watchPerson_personsByPk_personType.fromJson(
               (l$personType as Map<String, dynamic>),
+            ),
+      discipline: l$discipline == null
+          ? null
+          : Subscription_watchPerson_personsByPk_discipline.fromJson(
+              (l$discipline as Map<String, dynamic>),
             ),
       qualification: l$qualification == null
           ? null
@@ -2970,6 +3008,8 @@ class Subscription_watchPerson_personsByPk
 
   final Subscription_watchPerson_personsByPk_personType? personType;
 
+  final Subscription_watchPerson_personsByPk_discipline? discipline;
+
   final Subscription_watchPerson_personsByPk_qualification? qualification;
 
   final Subscription_watchPerson_personsByPk_school? school;
@@ -3068,6 +3108,8 @@ class Subscription_watchPerson_personsByPk
     _resultData['martialStatus'] = l$martialStatus;
     final l$personType = personType;
     _resultData['personType'] = l$personType?.toJson();
+    final l$discipline = discipline;
+    _resultData['discipline'] = l$discipline?.toJson();
     final l$qualification = qualification;
     _resultData['qualification'] = l$qualification?.toJson();
     final l$school = school;
@@ -3128,6 +3170,7 @@ class Subscription_watchPerson_personsByPk
     final l$notes = notes;
     final l$martialStatus = martialStatus;
     final l$personType = personType;
+    final l$discipline = discipline;
     final l$qualification = qualification;
     final l$school = school;
     final l$services = services;
@@ -3174,6 +3217,7 @@ class Subscription_watchPerson_personsByPk
       l$notes,
       l$martialStatus,
       l$personType,
+      l$discipline,
       l$qualification,
       l$school,
       Object.hashAll(l$services.map((v) => v)),
@@ -3399,6 +3443,11 @@ class Subscription_watchPerson_personsByPk
     if (l$personType != lOther$personType) {
       return false;
     }
+    final l$discipline = discipline;
+    final lOther$discipline = other.discipline;
+    if (l$discipline != lOther$discipline) {
+      return false;
+    }
     final l$qualification = qualification;
     final lOther$qualification = other.qualification;
     if (l$qualification != lOther$qualification) {
@@ -3527,6 +3576,7 @@ abstract class CopyWith_Subscription_watchPerson_personsByPk<TRes> {
     String? notes,
     String? martialStatus,
     Subscription_watchPerson_personsByPk_personType? personType,
+    Subscription_watchPerson_personsByPk_discipline? discipline,
     Subscription_watchPerson_personsByPk_qualification? qualification,
     Subscription_watchPerson_personsByPk_school? school,
     List<Subscription_watchPerson_personsByPk_services>? services,
@@ -3587,6 +3637,7 @@ abstract class CopyWith_Subscription_watchPerson_personsByPk<TRes> {
   CopyWith_Fragment_LatestKodasHistory<TRes> get lastKodas;
   CopyWith_Fragment_LatestVisitHistory<TRes> get lastVisit;
   CopyWith_Subscription_watchPerson_personsByPk_personType<TRes> get personType;
+  CopyWith_Subscription_watchPerson_personsByPk_discipline<TRes> get discipline;
   CopyWith_Subscription_watchPerson_personsByPk_qualification<TRes>
   get qualification;
   CopyWith_Subscription_watchPerson_personsByPk_school<TRes> get school;
@@ -3676,6 +3727,7 @@ class _CopyWithImpl_Subscription_watchPerson_personsByPk<TRes>
     Object? notes = _undefined,
     Object? martialStatus = _undefined,
     Object? personType = _undefined,
+    Object? discipline = _undefined,
     Object? qualification = _undefined,
     Object? school = _undefined,
     Object? services = _undefined,
@@ -3788,6 +3840,9 @@ class _CopyWithImpl_Subscription_watchPerson_personsByPk<TRes>
       personType: personType == _undefined
           ? _instance.personType
           : (personType as Subscription_watchPerson_personsByPk_personType?),
+      discipline: discipline == _undefined
+          ? _instance.discipline
+          : (discipline as Subscription_watchPerson_personsByPk_discipline?),
       qualification: qualification == _undefined
           ? _instance.qualification
           : (qualification
@@ -4033,6 +4088,19 @@ class _CopyWithImpl_Subscription_watchPerson_personsByPk<TRes>
           );
   }
 
+  CopyWith_Subscription_watchPerson_personsByPk_discipline<TRes>
+  get discipline {
+    final local$discipline = _instance.discipline;
+    return local$discipline == null
+        ? CopyWith_Subscription_watchPerson_personsByPk_discipline.stub(
+            _then(_instance),
+          )
+        : CopyWith_Subscription_watchPerson_personsByPk_discipline(
+            local$discipline,
+            (e) => call(discipline: e),
+          );
+  }
+
   CopyWith_Subscription_watchPerson_personsByPk_qualification<TRes>
   get qualification {
     final local$qualification = _instance.qualification;
@@ -4201,6 +4269,7 @@ class _CopyWithStubImpl_Subscription_watchPerson_personsByPk<TRes>
     String? notes,
     String? martialStatus,
     Subscription_watchPerson_personsByPk_personType? personType,
+    Subscription_watchPerson_personsByPk_discipline? discipline,
     Subscription_watchPerson_personsByPk_qualification? qualification,
     Subscription_watchPerson_personsByPk_school? school,
     List<Subscription_watchPerson_personsByPk_services>? services,
@@ -4264,6 +4333,10 @@ class _CopyWithStubImpl_Subscription_watchPerson_personsByPk<TRes>
   CopyWith_Subscription_watchPerson_personsByPk_personType<TRes>
   get personType =>
       CopyWith_Subscription_watchPerson_personsByPk_personType.stub(_res);
+
+  CopyWith_Subscription_watchPerson_personsByPk_discipline<TRes>
+  get discipline =>
+      CopyWith_Subscription_watchPerson_personsByPk_discipline.stub(_res);
 
   CopyWith_Subscription_watchPerson_personsByPk_qualification<TRes>
   get qualification =>
@@ -5568,6 +5641,140 @@ class _CopyWithStubImpl_Subscription_watchPerson_personsByPk_personType<TRes>
     bool? isFamilyAdmin,
     String? $__typename,
   }) => _res;
+}
+
+class Subscription_watchPerson_personsByPk_discipline {
+  Subscription_watchPerson_personsByPk_discipline({
+    required this.id,
+    required this.name,
+    this.$__typename = 'Disciplines',
+  });
+
+  factory Subscription_watchPerson_personsByPk_discipline.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    final l$id = json['id'];
+    final l$name = json['name'];
+    final l$$__typename = json['__typename'];
+    return Subscription_watchPerson_personsByPk_discipline(
+      id: stringToUuid(l$id),
+      name: (l$name as String),
+      $__typename: (l$$__typename as String),
+    );
+  }
+
+  final UuidValue id;
+
+  final String name;
+
+  final String $__typename;
+
+  Map<String, dynamic> toJson() {
+    final _resultData = <String, dynamic>{};
+    final l$id = id;
+    _resultData['id'] = uuidToString(l$id);
+    final l$name = name;
+    _resultData['name'] = l$name;
+    final l$$__typename = $__typename;
+    _resultData['__typename'] = l$$__typename;
+    return _resultData;
+  }
+
+  @override
+  int get hashCode {
+    final l$id = id;
+    final l$name = name;
+    final l$$__typename = $__typename;
+    return Object.hashAll([l$id, l$name, l$$__typename]);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Subscription_watchPerson_personsByPk_discipline ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (l$id != lOther$id) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$$__typename = $__typename;
+    final lOther$$__typename = other.$__typename;
+    if (l$$__typename != lOther$$__typename) {
+      return false;
+    }
+    return true;
+  }
+}
+
+extension UtilityExtension_Subscription_watchPerson_personsByPk_discipline
+    on Subscription_watchPerson_personsByPk_discipline {
+  CopyWith_Subscription_watchPerson_personsByPk_discipline<
+    Subscription_watchPerson_personsByPk_discipline
+  >
+  get copyWith =>
+      CopyWith_Subscription_watchPerson_personsByPk_discipline(this, (i) => i);
+}
+
+abstract class CopyWith_Subscription_watchPerson_personsByPk_discipline<TRes> {
+  factory CopyWith_Subscription_watchPerson_personsByPk_discipline(
+    Subscription_watchPerson_personsByPk_discipline instance,
+    TRes Function(Subscription_watchPerson_personsByPk_discipline) then,
+  ) = _CopyWithImpl_Subscription_watchPerson_personsByPk_discipline;
+
+  factory CopyWith_Subscription_watchPerson_personsByPk_discipline.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Subscription_watchPerson_personsByPk_discipline;
+
+  TRes call({UuidValue? id, String? name, String? $__typename});
+}
+
+class _CopyWithImpl_Subscription_watchPerson_personsByPk_discipline<TRes>
+    implements CopyWith_Subscription_watchPerson_personsByPk_discipline<TRes> {
+  _CopyWithImpl_Subscription_watchPerson_personsByPk_discipline(
+    this._instance,
+    this._then,
+  );
+
+  final Subscription_watchPerson_personsByPk_discipline _instance;
+
+  final TRes Function(Subscription_watchPerson_personsByPk_discipline) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? id = _undefined,
+    Object? name = _undefined,
+    Object? $__typename = _undefined,
+  }) => _then(
+    Subscription_watchPerson_personsByPk_discipline(
+      id: id == _undefined || id == null ? _instance.id : (id as UuidValue),
+      name: name == _undefined || name == null
+          ? _instance.name
+          : (name as String),
+      $__typename: $__typename == _undefined || $__typename == null
+          ? _instance.$__typename
+          : ($__typename as String),
+    ),
+  );
+}
+
+class _CopyWithStubImpl_Subscription_watchPerson_personsByPk_discipline<TRes>
+    implements CopyWith_Subscription_watchPerson_personsByPk_discipline<TRes> {
+  _CopyWithStubImpl_Subscription_watchPerson_personsByPk_discipline(this._res);
+
+  TRes _res;
+
+  call({UuidValue? id, String? name, String? $__typename}) => _res;
 }
 
 class Subscription_watchPerson_personsByPk_qualification {

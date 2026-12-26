@@ -33,6 +33,18 @@ _Avoid_: makhdoum app (outside code that talks to it), the Core (except in code 
 Khen Etfi's server. Church Admin sends it people, classes and servants; it sends Church Admin confessions, communions, approved edits and notifications.
 _Also_: the Core (in code and logs that talk to it)
 
+### Work and study
+
+**Qualification**:
+The degree or certificate a person holds («المؤهل»), such as a bachelor's. It never carries the field it was earned in; that is the discipline.
+
+**College**:
+The faculty a university student attends («الكلية»).
+
+**Discipline**:
+The field a person studied or is studying («التخصص»), recorded for everyone who is not a student and for university students. A school student has none.
+_Avoid_: major, specialization
+
 ### Access
 
 **Permission**:

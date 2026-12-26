@@ -2,8 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonEditWorkSection extends StatelessWidget {
-  static const int firstUniversityStudyYear = 13;
-
   final PersonWorkFormController form;
   final PersonMetadataCatalog metadata;
 
@@ -34,8 +32,7 @@ class PersonEditWorkSection extends StatelessWidget {
               listController: metadata.studyYears,
               previewBuilder: (studyYear) => Text(studyYear.name),
             ),
-            if ((form.studyYear.fieldValue?.order ?? 0) >=
-                firstUniversityStudyYear)
+            if (form.isUniversityStudent)
               AdvancedSingleObjectSelectionField<College, PersonEditError>(
                 field: form.college,
                 label: 'الكلية',
@@ -46,6 +43,7 @@ class PersonEditWorkSection extends StatelessWidget {
               )
             else
               AdvancedSingleObjectSelectionField<School, PersonEditError>(
+                key: PersonEditWorkSectionKeys.school,
                 field: form.school,
                 label: 'المدرسة',
                 translateError: PersonEditError.messageOf,
@@ -61,6 +59,16 @@ class PersonEditWorkSection extends StatelessWidget {
               listController: metadata.qualifications,
               onCreateCustom: metadata.createQualification,
               previewBuilder: (qualification) => Text(qualification.name),
+            ),
+          if (form.canHaveDiscipline)
+            AdvancedSingleObjectSelectionField<Discipline, PersonEditError>(
+              key: PersonEditWorkSectionKeys.discipline,
+              field: form.discipline,
+              label: 'التخصص',
+              translateError: PersonEditError.messageOf,
+              listController: metadata.disciplines,
+              onCreateCustom: metadata.createDiscipline,
+              previewBuilder: (discipline) => Text(discipline.name),
             ),
           if (form.workStatus.fieldValue
               case WorkStatus.employed || WorkStatus.retired) ...[
@@ -85,4 +93,11 @@ class PersonEditWorkSection extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class PersonEditWorkSectionKeys extends WidgetKeys {
+  static const Key school = ValueKey((PersonEditWorkSectionKeys, #school));
+  static const Key discipline = ValueKey(
+    (PersonEditWorkSectionKeys, #discipline),
+  );
 }

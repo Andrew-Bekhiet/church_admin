@@ -186,6 +186,7 @@ final class UpdatePerson extends PersonEditIntent {
     familyId: person.family?.id ?? person.familyId,
     churchId: person.church?.id ?? person.churchId,
     collegeId: person.college?.id ?? person.collegeId,
+    disciplineId: person.discipline?.id ?? person.disciplineId,
     fatherId: person.father?.id ?? person.fatherId,
     jobId: person.job?.id ?? person.jobId,
     personTypeId: person.personType?.id ?? person.personTypeId,

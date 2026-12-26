@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/churches_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/colleges_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/disciplines_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/fathers_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/hobbies_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/jobs_dao.dart';
@@ -17,6 +18,7 @@ class MetadataDAO {
 
   late final churches = ChurchesDAO(db: db);
   late final colleges = CollegesDAO(db: db);
+  late final disciplines = DisciplinesDAO(db: db);
   late final districts = DistrictsDAO(db: db);
   late final fathers = FathersDAO(db: db);
   late final jobs = JobsDAO(db: db);

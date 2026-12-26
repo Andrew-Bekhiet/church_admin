@@ -74,6 +74,37 @@ void main() {
     expect(find.text('المدرسة'), findsNothing);
   });
 
+  testWidgets('a working person is asked for the discipline', (tester) async {
+    await harness.open(tester, UpdatePerson(person: employed));
+
+    expect(find.byKey(PersonEditWorkSectionKeys.discipline), findsOneWidget);
+  });
+
+  testWidgets('a student in a university year is asked for the discipline', (
+    tester,
+  ) async {
+    final student = employed.copyWith(
+      workStatus: WorkStatus.student,
+      studyYear: StudyYear(order: 13, name: 'أولى جامعة'),
+    );
+    await harness.open(tester, UpdatePerson(person: student));
+
+    expect(find.byKey(PersonEditWorkSectionKeys.discipline), findsOneWidget);
+  });
+
+  testWidgets('a student in a school year is not asked for the discipline', (
+    tester,
+  ) async {
+    final student = employed.copyWith(
+      workStatus: WorkStatus.student,
+      studyYear: StudyYear(order: 12, name: 'ثالثة ثانوي'),
+    );
+    await harness.open(tester, UpdatePerson(person: student));
+
+    expect(find.byKey(PersonEditWorkSectionKeys.school), findsOneWidget);
+    expect(find.byKey(PersonEditWorkSectionKeys.discipline), findsNothing);
+  });
+
   testWidgets('the chosen work status is saved', (tester) async {
     await harness.open(tester, UpdatePerson(person: employed));
 

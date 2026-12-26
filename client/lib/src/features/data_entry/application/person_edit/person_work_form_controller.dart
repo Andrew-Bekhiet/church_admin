@@ -21,6 +21,9 @@ class PersonWorkFormController extends AdvancedFormController
       AdvancedFieldController<Qualification?, PersonEditError>(
         initialValue: _person.qualification,
       );
+  late final discipline = AdvancedFieldController<Discipline?, PersonEditError>(
+    initialValue: _person.discipline,
+  );
   late final job = AdvancedFieldController<Job?, PersonEditError>(
     initialValue: _person.job,
   );
@@ -30,6 +33,12 @@ class PersonWorkFormController extends AdvancedFormController
 
   bool get isStudent => workStatus.fieldValue == WorkStatus.student;
 
+  bool get isUniversityStudent => _editedPerson.isUniversityStudent;
+
+  bool get canHaveDiscipline => _editedPerson.canHaveDiscipline;
+
+  Person get _editedPerson => editedVersionOf(_person);
+
   PersonWorkFormController({required this._person}) : super(debugName: 'work') {
     registerFields([
       workStatus,
@@ -37,6 +46,7 @@ class PersonWorkFormController extends AdvancedFormController
       college,
       school,
       qualification,
+      discipline,
       job,
       jobDescription,
     ]);
@@ -53,6 +63,8 @@ class PersonWorkFormController extends AdvancedFormController
     schoolId: school.fieldValue?.id,
     qualification: qualification.fieldValue,
     qualificationId: qualification.fieldValue?.id,
+    discipline: discipline.fieldValue,
+    disciplineId: discipline.fieldValue?.id,
     job: job.fieldValue,
     jobId: job.fieldValue?.id,
     jobDescription: PersonFormValues.optionalText(

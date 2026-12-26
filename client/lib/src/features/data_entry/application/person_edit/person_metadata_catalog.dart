@@ -20,6 +20,9 @@ class PersonMetadataCatalog {
   MetadataListController<Qualification> get qualifications =>
       SearchableDaoListController.over(_metadata.qualifications);
 
+  MetadataListController<Discipline> get disciplines =>
+      SearchableDaoListController.over(_metadata.disciplines);
+
   MetadataListController<Job> get jobs =>
       SearchableDaoListController.over(_metadata.jobs);
 
@@ -64,6 +67,13 @@ class PersonMetadataCatalog {
     PickerObjectType.qualification,
     _metadata.qualifications.createObject(
       newObject: Qualification(id: const Uuid().v4(), name: name),
+    ),
+  );
+
+  Future<Discipline> createDiscipline(String name) => _trackOnceCreated(
+    PickerObjectType.discipline,
+    _metadata.disciplines.createObject(
+      newObject: Discipline(id: const Uuid().v4(), name: name),
     ),
   );
 

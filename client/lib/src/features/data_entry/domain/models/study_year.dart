@@ -11,6 +11,8 @@ part 'study_year.g.dart';
 class StudyYear extends ViewableWithID
     with _$StudyYear
     implements SerializableExtra {
+  static const int firstUniversityOrder = 13;
+
   @JsonKey(defaultValue: 0)
   @QueryableField(label: 'الترتيب')
   final int order;

@@ -91,6 +91,11 @@ class Person extends ViewableWithIDAndImage
 
   final String? qualificationId;
 
+  @QueryableField(label: 'التخصص')
+  final Discipline? discipline;
+
+  final String? disciplineId;
+
   @QueryableField(label: 'الحالة الاجتماعية')
   final MartialStatus? martialStatus;
 
@@ -235,6 +240,14 @@ class Person extends ViewableWithIDAndImage
 
   bool get isStudent => workStatus == WorkStatus.student;
 
+  bool get isUniversityStudent =>
+      isStudent &&
+      (studyYear?.order ?? studyYearId ?? 0) >= StudyYear.firstUniversityOrder;
+
+  bool get canHaveDiscipline => !isStudent || isUniversityStudent;
+
+  Discipline? get _disciplineIfAllowed => canHaveDiscipline ? discipline : null;
+
   List<FamilyPhoneContact> get visibleFamilyContacts => switch (personType) {
     PersonType(isFamilyAdmin: true) => const [],
     _ => familyContacts,
@@ -276,6 +289,8 @@ class Person extends ViewableWithIDAndImage
     this.jobDescription,
     this.qualification,
     this.qualificationId,
+    this.discipline,
+    this.disciplineId,
     this.personType,
     this.personTypeId,
     this.state,
@@ -375,6 +390,7 @@ class Person extends ViewableWithIDAndImage
     jobId: job?.id.toUuid(),
     jobDescription: jobDescription,
     qualificationId: qualification?.id.toUuid(),
+    disciplineId: _disciplineIfAllowed?.id.toUuid(),
     martialStatus: martialStatus?.name,
     personTypeId: personType?.id.toUuid(),
     stateId: state?.id.toUuid(),
@@ -588,6 +604,12 @@ class Person extends ViewableWithIDAndImage
       result = result.copyWith(qualificationId: qualification?.id.toUuid());
     }
 
+    if (_disciplineIfAllowed?.id != oldPerson.discipline?.id) {
+      result = result.copyWith(
+        disciplineId: _disciplineIfAllowed?.id.toUuid(),
+      );
+    }
+
     if (martialStatus != oldPerson.martialStatus) {
       result = result.copyWith(martialStatus: martialStatus?.name);
     }
@@ -719,6 +741,7 @@ class PersonFields extends _PersonFields {
     school,
     college,
     qualification,
+    discipline,
     job,
     jobDescription,
     martialStatus,

@@ -201,6 +201,19 @@ class _PersonFields {
         },
       );
 
+  final FieldMetadata<Discipline> discipline = FieldMetadata<Discipline>(
+    getValue: (obj) => obj is Person ? obj.discipline : null,
+    parentType: Person,
+    name: 'discipline',
+    label: 'التخصص',
+    isCodeOnly: false,
+    operators: {
+      ...MultiSelectOperator.values,
+      PrimitiveOperator.isNull,
+      PrimitiveOperator.isNotNull,
+    },
+  );
+
   final FieldMetadata<MartialStatus> martialStatus =
       FieldMetadata<MartialStatus>(
         getValue: (obj) => obj is Person ? obj.martialStatus : null,
@@ -695,6 +708,7 @@ class _PersonFields {
     job,
     jobDescription,
     qualification,
+    discipline,
     martialStatus,
     personType,
     state,
@@ -752,6 +766,7 @@ class _PersonFields {
     'job': job,
     'jobDescription': jobDescription,
     'qualification': qualification,
+    'discipline': discipline,
     'martialStatus': martialStatus,
     'personType': personType,
     'state': state,
@@ -870,6 +885,12 @@ Person _$PersonFromJson(Map json) => Person(
           Map<String, Object?>.from(json['qualification'] as Map),
         ),
   qualificationId: json['qualificationId'] as String?,
+  discipline: json['discipline'] == null
+      ? null
+      : Discipline.fromJson(
+          Map<String, Object?>.from(json['discipline'] as Map),
+        ),
+  disciplineId: json['disciplineId'] as String?,
   personType: json['personType'] == null
       ? null
       : PersonType.fromJson(
@@ -1039,6 +1060,8 @@ Map<String, dynamic> _$PersonToJson(Person instance) => <String, dynamic>{
   'jobDescription': instance.jobDescription,
   'qualification': instance.qualification?.toJson(),
   'qualificationId': instance.qualificationId,
+  'discipline': instance.discipline?.toJson(),
+  'disciplineId': instance.disciplineId,
   'martialStatus': _$MartialStatusEnumMap[instance.martialStatus],
   'personType': instance.personType?.toJson(),
   'personTypeId': instance.personTypeId,

@@ -19,14 +19,14 @@ class PersonWorkAndStudySection extends StatelessWidget {
             title: const Text('السنة الدراسية'),
             subtitle: Text(person.studyYear?.name ?? ''),
           ),
-          if ((person.studyYearId ?? person.studyYear?.order) != null &&
-              (person.studyYearId ?? person.studyYear?.order)! > 12)
+          if (person.isUniversityStudent)
             ListTile(
               title: const Text('الكلية'),
               subtitle: Text(person.college?.name ?? ''),
             )
           else
             ListTile(
+              key: PersonWorkAndStudySectionKeys.school,
               title: const Text('المدرسة'),
               subtitle: Text(person.school?.name ?? ''),
             ),
@@ -34,6 +34,12 @@ class PersonWorkAndStudySection extends StatelessWidget {
           ListTile(
             title: const Text('المؤهل'),
             subtitle: Text(person.qualification?.name ?? ''),
+          ),
+        if (person.canHaveDiscipline)
+          ListTile(
+            key: PersonWorkAndStudySectionKeys.discipline,
+            title: const Text('التخصص'),
+            subtitle: Text(person.discipline?.name ?? ''),
           ),
         if (person.workStatus == WorkStatus.employed ||
             person.workStatus == WorkStatus.retired) ...[
@@ -49,4 +55,11 @@ class PersonWorkAndStudySection extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class PersonWorkAndStudySectionKeys extends WidgetKeys {
+  static const Key school = ValueKey((PersonWorkAndStudySectionKeys, #school));
+  static const Key discipline = ValueKey(
+    (PersonWorkAndStudySectionKeys, #discipline),
+  );
 }
