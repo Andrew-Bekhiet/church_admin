@@ -48,14 +48,17 @@ insert_permissions:
         - recorded_by
   - role: user
     permission:
-      check: &check_record_attendance_permission
+      check:
         _and:
-          - _exists:
+          - &within_recordable_roster
+            _exists:
               _table:
-                name: meeting_roster
-                schema: history
+                name: users_recordable_roster
+                schema: auth
               _where:
                 _and:
+                  - uid:
+                      _eq: X-Hasura-User-Id
                   - meeting_id:
                       _ceq:
                         - $
@@ -68,41 +71,16 @@ insert_permissions:
                       _ceq:
                         - $
                         - as_servant
-          - _or:
-              - _and:
-                  - as_servant:
-                      _eq: false
-                  - _exists:
-                      _table:
-                        name: users_admin_on_meetings
-                        schema: auth
-                      _where:
-                        _and:
-                          - uid:
-                              _eq: X-Hasura-User-Id
-                          - allow_record_attendance:
-                              _eq: true
-                          - meeting_id:
-                              _ceq:
-                                - $
-                                - meeting_id
-              - _and:
-                  - as_servant:
-                      _eq: true
-                  - _exists:
-                      _table:
-                        name: users_admin_on_meetings
-                        schema: auth
-                      _where:
-                        _and:
-                          - uid:
-                              _eq: X-Hasura-User-Id
-                          - allow_record_servants_attendance:
-                              _eq: true
-                          - meeting_id:
-                              _ceq:
-                                - $
-                                - meeting_id
+          - &not_after_datetime_limit
+            _exists:
+              _table:
+                name: attendance_datetime_limit
+                schema: history
+              _where:
+                latest_recordable_datetime:
+                  _cgte:
+                    - $
+                    - datetime
       set:
         recorded_by: x-hasura-user-id
       columns:
@@ -195,11 +173,11 @@ update_permissions:
     permission:
       columns:
         - datetime
-      filter: *check_record_attendance_permission
-      check: *check_record_attendance_permission
+      filter: *within_recordable_roster
+      check: *not_after_datetime_limit
       set:
         recorded_by: x-hasura-user-id
 delete_permissions:
   - role: user
     permission:
-      filter: *check_record_attendance_permission
+      filter: *within_recordable_roster
