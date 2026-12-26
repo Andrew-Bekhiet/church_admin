@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-class MeetingSetting extends StatelessWidget {
+class MeetingFactRow extends StatelessWidget {
   final String label;
   final String value;
   final Widget? icon;
 
-  const MeetingSetting({
+  const MeetingFactRow({
     required this.label,
     required this.value,
     this.icon,

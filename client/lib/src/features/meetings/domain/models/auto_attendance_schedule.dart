@@ -2,13 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intl/intl.dart';
 
-typedef PunchRecording = ({
-  bool ofServants,
-  bool ofCommunion,
-  int weekday,
-  PunchWindow window,
-});
-
 class AutoAttendanceSchedule extends Equatable {
   static const List<int> weekdaysFromSunday = [
     DateTime.sunday,
@@ -32,6 +25,12 @@ class AutoAttendanceSchedule extends Equatable {
   final bool recordsServants;
 
   String get weekdayName => nameOfWeekday(weekday);
+
+  AutoAttendanceSchedule get withoutCommunion => AutoAttendanceSchedule(
+    weekday: weekday,
+    attendanceWindow: attendanceWindow,
+    recordsServants: recordsServants,
+  );
 
   @override
   List<Object?> get props => [
@@ -66,14 +65,14 @@ class AutoAttendanceSchedule extends Equatable {
       if (audience.includesServants) true,
     ]) ...{
       if (!ofServants || recordsServants)
-        (
+        PunchRecording(
           ofServants: ofServants,
           ofCommunion: false,
           weekday: weekday,
           window: attendanceWindow,
         ),
       if (communionWindow case final communionWindow?)
-        (
+        PunchRecording(
           ofServants: ofServants,
           ofCommunion: true,
           weekday: weekday,

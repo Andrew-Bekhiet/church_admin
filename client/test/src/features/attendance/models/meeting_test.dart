@@ -27,6 +27,19 @@ Meeting _meeting({
 );
 
 void main() {
+  const fridayMorning = AutoAttendanceSchedule(
+    weekday: DateTime.friday,
+    attendanceWindow: PunchWindow(
+      start: TimeOfDay(hour: 9, minute: 0),
+      end: TimeOfDay(hour: 11, minute: 0),
+    ),
+    communionWindow: PunchWindow(
+      start: TimeOfDay(hour: 7, minute: 0),
+      end: TimeOfDay(hour: 8, minute: 0),
+    ),
+    recordsServants: true,
+  );
+
   group('MeetingAudience', () {
     test('enum names match expected JSON string values', () {
       expect(MeetingAudience.onlyPersons.name, 'onlyPersons');
@@ -140,6 +153,31 @@ void main() {
       expect(input.serviceId, isNull);
       expect(input.color, isNull);
     });
+
+    test('includes the whole schedule of a new meeting', () {
+      final input = _meeting()
+          .withAutoAttendanceSchedule(fridayMorning)
+          .toInsertInput();
+
+      expect(
+        (
+          input.autoAttendanceWeekday,
+          input.autoAttendanceStartTime,
+          input.autoAttendanceEndTime,
+          input.autoCommunionStartTime,
+          input.autoCommunionEndTime,
+          input.autoAttendanceRecordsServants,
+        ),
+        (
+          fridayMorning.weekday,
+          fridayMorning.attendanceWindow.start,
+          fridayMorning.attendanceWindow.end,
+          fridayMorning.communionWindow?.start,
+          fridayMorning.communionWindow?.end,
+          true,
+        ),
+      );
+    });
   });
 
   group('Meeting.toUpdateInput', () {
@@ -175,15 +213,6 @@ void main() {
       expect(input.showKodasCheckbox, isFalse);
     });
 
-    const fridayMorning = AutoAttendanceSchedule(
-      weekday: DateTime.friday,
-      attendanceWindow: PunchWindow(
-        start: TimeOfDay(hour: 9, minute: 0),
-        end: TimeOfDay(hour: 11, minute: 0),
-      ),
-      recordsServants: true,
-    );
-
     test('includes the whole schedule when one is set', () {
       final input = original
           .withAutoAttendanceSchedule(fridayMorning)
@@ -194,12 +223,16 @@ void main() {
           input.autoAttendanceWeekday,
           input.autoAttendanceStartTime,
           input.autoAttendanceEndTime,
+          input.autoCommunionStartTime,
+          input.autoCommunionEndTime,
           input.autoAttendanceRecordsServants,
         ),
         (
           fridayMorning.weekday,
           fridayMorning.attendanceWindow.start,
           fridayMorning.attendanceWindow.end,
+          fridayMorning.communionWindow?.start,
+          fridayMorning.communionWindow?.end,
           true,
         ),
       );

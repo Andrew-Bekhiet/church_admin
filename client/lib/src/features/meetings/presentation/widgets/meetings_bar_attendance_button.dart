@@ -6,12 +6,12 @@ class MeetingsBarAttendanceButton extends StatelessWidget {
   static const double _minHeight = 64;
 
   final Meeting meeting;
-  final bool mayRecord;
+  final bool canRecord;
   final VoidCallback onTap;
 
   const MeetingsBarAttendanceButton({
     required this.meeting,
-    required this.mayRecord,
+    required this.canRecord,
     required this.onTap,
     super.key,
   });
@@ -42,7 +42,7 @@ class MeetingsBarAttendanceButton extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          mayRecord ? 'تسجيل الحضور' : 'عرض الحضور',
+                          canRecord ? 'تسجيل الحضور' : 'عرض الحضور',
                           key: MeetingsBarAttendanceButtonKeys.label,
                           style: textTheme.titleMedium?.copyWith(
                             color: foreground,

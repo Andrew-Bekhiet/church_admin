@@ -54,16 +54,28 @@ insert_permissions:
                             - personsAndServants
                       - &may_record_persons
                         _or:
-                          - _exists:
-                              _table:
-                                name: users_permissions
-                                schema: auth
-                              _where:
-                                _and:
-                                  - uid:
-                                      _eq: X-Hasura-User-Id
-                                  - permission:
-                                      _eq: recordAllAttendance
+                          - _and:
+                              - &reads_all_data
+                                _exists:
+                                  _table:
+                                    name: users_permissions
+                                    schema: auth
+                                  _where:
+                                    _and:
+                                      - uid:
+                                          _eq: X-Hasura-User-Id
+                                      - permission:
+                                          _eq: readAllData
+                              - _exists:
+                                  _table:
+                                    name: users_permissions
+                                    schema: auth
+                                  _where:
+                                    _and:
+                                      - uid:
+                                          _eq: X-Hasura-User-Id
+                                      - permission:
+                                          _eq: recordAllAttendance
                           - _exists:
                               _table:
                                 name: users_admin_on
@@ -116,16 +128,18 @@ insert_permissions:
                             - personsAndServants
                       - &may_record_servants
                         _or:
-                          - _exists:
-                              _table:
-                                name: users_permissions
-                                schema: auth
-                              _where:
-                                _and:
-                                  - uid:
-                                      _eq: X-Hasura-User-Id
-                                  - permission:
-                                      _eq: recordAllServantsAttendance
+                          - _and:
+                              - *reads_all_data
+                              - _exists:
+                                  _table:
+                                    name: users_permissions
+                                    schema: auth
+                                  _where:
+                                    _and:
+                                      - uid:
+                                          _eq: X-Hasura-User-Id
+                                      - permission:
+                                          _eq: recordAllServantsAttendance
                           - _exists:
                               _table:
                                 name: users_admin_on
@@ -274,16 +288,7 @@ select_permissions:
         _and:
           - *approved_user
           - _or:
-              - _exists:
-                  _table:
-                    name: users_permissions
-                    schema: auth
-                  _where:
-                    _and:
-                      - uid:
-                          _eq: X-Hasura-User-Id
-                      - permission:
-                          _eq: readAllData
+              - *reads_all_data
               - _exists:
                   _table:
                     name: users_admin_on_meetings

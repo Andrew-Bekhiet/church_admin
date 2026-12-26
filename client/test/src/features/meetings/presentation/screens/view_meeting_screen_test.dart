@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -27,10 +28,28 @@ void main() {
     isArchived: false,
     service: primary,
   );
+  const choir = Group(id: 'group-1', name: 'كورال');
+  const rehearsal = Meeting(
+    id: 'meeting-1',
+    name: 'تدريب الكورال',
+    audience: MeetingAudience.onlyPersons,
+    isArchived: false,
+    groupId: 'group-1',
+    group: choir,
+  );
   final onFridayMorning = sundaySchool.copyWith(
     autoAttendanceWeekday: DateTime.friday,
     autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
     autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 30),
+  );
+
+  const editor = User(
+    uid: 'user-1',
+    name: 'خادم',
+    permissions: PermissionsSet.fromSet({
+      UserPermission.readAllData,
+      UserPermission.recordAllAttendance,
+    }),
   );
 
   late StreamController<Meeting?> server;
@@ -84,11 +103,8 @@ void main() {
   String factOf(WidgetTester tester, Key key) =>
       tester.widget<MeetingFact>(find.byKey(key)).value;
 
-  String autoAttendanceOf(WidgetTester tester) => tester
-      .widget<MeetingSetting>(
-        find.byKey(MeetingRecordingCardKeys.autoAttendance),
-      )
-      .value;
+  String rowOf(WidgetTester tester, Key key) =>
+      tester.widget<MeetingFactRow>(find.byKey(key)).value;
 
   testWidgets('a meeting renamed on the server is renamed on its open page', (
     tester,
@@ -118,7 +134,7 @@ void main() {
     server.addError(StateError('offline'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(ViewMeetingScreenKeys.retryButton));
+    await tester.tap(find.byKey(LoadFailedViewKeys.retryButton));
     server.add(sundaySchool);
     await tester.pumpAndSettle();
 
@@ -138,20 +154,33 @@ void main() {
     tester,
   ) async {
     final editButton = find.byKey(ViewMeetingScreenKeys.editButton);
-    currentUser = const User(
-      uid: 'user-1',
-      name: 'خادم',
-      permissions: PermissionsSet.fromSet({
-        UserPermission.readAllData,
-        UserPermission.recordAllAttendance,
-      }),
-    );
+    currentUser = editor;
     await pump(tester, openedFrom: sundaySchool);
     expect(editButton, findsOneWidget);
 
     server.add(sundaySchool.copyWith(isArchived: true));
     await tester.pumpAndSettle();
     expect(editButton, findsNothing);
+  });
+
+  testWidgets('editing opens the form of the meeting shown', (tester) async {
+    currentUser = editor;
+    final router = KaiselRouterConfig<AppRoute>(
+      initial: const HomeScreenRoute(),
+      builder: (_, route) => route is HomeScreenRoute
+          ? ViewMeetingScreen(meetingId: sundaySchool.id, meeting: sundaySchool)
+          : const SizedBox(),
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    await tester.tap(find.byKey(ViewMeetingScreenKeys.editButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.router.stack.last,
+      const EditMeetingRoute(intent: UpdateMeeting(meeting: sundaySchool)),
+    );
   });
 
   testWidgets('a page says the meeting is archived once it is', (tester) async {
@@ -182,6 +211,20 @@ void main() {
     expect(badge, findsNothing);
   });
 
+  testWidgets("a service's meeting shows its service and who attends it", (
+    tester,
+  ) async {
+    await pump(tester, openedFrom: sundaySchool);
+
+    expect(
+      (
+        factOf(tester, MeetingFactsCardKeys.owner),
+        factOf(tester, MeetingFactsCardKeys.audience),
+      ),
+      (primary.name, sundaySchool.audience.label),
+    );
+  });
+
   testWidgets("a service's meeting shows the year and gender it is for", (
     tester,
   ) async {
@@ -200,23 +243,67 @@ void main() {
     );
   });
 
-  testWidgets("a group's meeting has no year or gender to show", (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      openedFrom: const Meeting(
-        id: 'meeting-1',
-        name: 'تدريب الكورال',
-        audience: MeetingAudience.onlyPersons,
-        isArchived: false,
-        group: Group(id: 'group-1', name: 'كورال'),
-      ),
-    );
+  testWidgets("a group's meeting shows its group and who attends it, and has "
+      'no year or gender to show', (tester) async {
+    await pump(tester, openedFrom: rehearsal);
 
-    expect(find.byKey(MeetingFactsCardKeys.audience), findsOneWidget);
+    expect(
+      (
+        factOf(tester, MeetingFactsCardKeys.owner),
+        factOf(tester, MeetingFactsCardKeys.audience),
+      ),
+      (choir.name, rehearsal.audience.label),
+    );
     expect(find.byKey(MeetingFactsCardKeys.studyYear), findsNothing);
     expect(find.byKey(MeetingFactsCardKeys.gender), findsNothing);
+  });
+
+  testWidgets("a meeting whose group was deleted is still a group's meeting", (
+    tester,
+  ) async {
+    await pump(tester, openedFrom: rehearsal);
+
+    server.add(
+      Meeting(
+        id: rehearsal.id,
+        name: rehearsal.name,
+        audience: rehearsal.audience,
+        isArchived: false,
+        groupId: choir.id,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(factOf(tester, MeetingFactsCardKeys.owner), 'لا يوجد');
+    expect(find.byKey(MeetingFactsCardKeys.studyYear), findsNothing);
+    expect(find.byKey(MeetingFactsCardKeys.gender), findsNothing);
+  });
+
+  testWidgets('the page says whether communion and servants are recorded', (
+    tester,
+  ) async {
+    (String, String) communionAndServants() => (
+      rowOf(tester, MeetingRecordingCardKeys.showsCommunionCheckbox),
+      rowOf(tester, MeetingRecordingCardKeys.recordsServants),
+    );
+    await pump(
+      tester,
+      openedFrom: onFridayMorning.copyWith(
+        showKodasCheckbox: true,
+        autoAttendanceRecordsServants: false,
+      ),
+    );
+    expect(communionAndServants(), ('نعم', 'لا'));
+
+    server.add(
+      onFridayMorning.copyWith(
+        showKodasCheckbox: false,
+        autoAttendanceRecordsServants: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(communionAndServants(), ('لا', 'نعم'));
   });
 
   testWidgets('a meeting without a schedule shows no punch windows', (
@@ -240,7 +327,10 @@ void main() {
     );
     await pump(tester, openedFrom: scheduled);
 
-    expect(autoAttendanceOf(tester), contains('الجمعة'));
+    expect(
+      rowOf(tester, MeetingRecordingCardKeys.autoAttendance),
+      contains('الجمعة'),
+    );
     expect(
       (
         factOf(tester, MeetingRecordingCardKeys.attendanceWindow),

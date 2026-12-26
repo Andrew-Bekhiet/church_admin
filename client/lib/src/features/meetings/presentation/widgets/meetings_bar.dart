@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 class MeetingsBar extends StatefulWidget {
   final List<Meeting>? meetings;
-  final Meeting? defaultMeeting;
-  final bool Function(Meeting meeting) mayRecordAttendanceOf;
+  final Meeting? attendanceMeeting;
+  final bool canRecordAttendance;
   final ValueChanged<Meeting> onOpenAttendance;
   final VoidCallback onOpenStatistics;
   final ValueChanged<Meeting> onMeetingTap;
@@ -13,8 +13,8 @@ class MeetingsBar extends StatefulWidget {
 
   const MeetingsBar({
     required this.meetings,
-    required this.defaultMeeting,
-    required this.mayRecordAttendanceOf,
+    required this.attendanceMeeting,
+    required this.canRecordAttendance,
     required this.onOpenAttendance,
     required this.onOpenStatistics,
     required this.onMeetingTap,
@@ -63,16 +63,19 @@ class _MeetingsBarState extends State<MeetingsBar> {
           controller: _expansion,
           maintainState: false,
           headerBuilder: (context, expansion) => MeetingsBarHeader(
-            attendanceMeeting: [
-              ?widget.defaultMeeting,
-              ...active,
-            ].firstWhereOrNull((meeting) => !meeting.isArchived),
+            attendanceButton: switch (widget.attendanceMeeting) {
+              final meeting? => MeetingsBarAttendanceButton(
+                key: MeetingsBarHeaderKeys.recordAttendance,
+                meeting: meeting,
+                canRecord: widget.canRecordAttendance,
+                onTap: () => widget.onOpenAttendance(meeting),
+              ),
+              null => null,
+            },
             activeCount: active.length,
             showsMeetings: widget.meetings == null || hasSomethingToList,
             isExpanded: _expansion.isExpanded,
             expansion: expansion,
-            mayRecordAttendanceOf: widget.mayRecordAttendanceOf,
-            onOpenAttendance: widget.onOpenAttendance,
             onOpenStatistics: widget.onOpenStatistics,
             onToggleMeetings: widget.meetings == null ? null : _toggle,
           ),

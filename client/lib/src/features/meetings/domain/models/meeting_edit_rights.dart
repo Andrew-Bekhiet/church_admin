@@ -2,9 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 
 class MeetingEditRights {
-  static bool _readsAllData(User? user) =>
-      user?.permissions.readAllData ?? false;
-
   final bool _recordsAllPersons;
   final bool _recordsAllServants;
   final List<RecordAttendanceScope> _scopes;
@@ -12,12 +9,8 @@ class MeetingEditRights {
   bool get _recordsChurchWide => _recordsAllPersons || _recordsAllServants;
 
   MeetingEditRights.of(User? user)
-    : _recordsAllPersons =
-          _readsAllData(user) &&
-          (user?.permissions.recordAllAttendance ?? false),
-      _recordsAllServants =
-          _readsAllData(user) &&
-          (user?.permissions.recordAllServantsAttendance ?? false),
+    : _recordsAllPersons = user?.permissions.canRecordAllPersons ?? false,
+      _recordsAllServants = user?.permissions.canRecordAllServants ?? false,
       _scopes = [
         for (final adminOn in user?.adminOn ?? const <AdminOnData>[])
           if (RecordAttendanceScope.fromAdminOnData(adminOn) case final scope?
@@ -25,21 +18,21 @@ class MeetingEditRights {
             scope,
       ];
 
-  bool mayRecordPersonsOf(Meeting meeting) =>
+  bool mayRecordAllPersonsOf(Meeting meeting) =>
       _recordsAllPersons ||
       _scopes.any(
         (scope) => scope.canRecordPersons && scope.coversEveryoneIn(meeting),
       );
 
-  bool mayRecordServantsOf(Meeting meeting) =>
+  bool mayRecordAllServantsOf(Meeting meeting) =>
       _recordsAllServants ||
       _scopes.any(
         (scope) => scope.canRecordServants && scope.coversEveryoneIn(meeting),
       );
 
   bool mayEdit(Meeting meeting) =>
-      meeting.audience.includesPersons && mayRecordPersonsOf(meeting) ||
-      meeting.audience.includesServants && mayRecordServantsOf(meeting);
+      meeting.audience.includesPersons && mayRecordAllPersonsOf(meeting) ||
+      meeting.audience.includesServants && mayRecordAllServantsOf(meeting);
 
   bool maySave(Meeting edited, {required Meeting? saved}) =>
       mayEdit(edited) &&
@@ -47,12 +40,13 @@ class MeetingEditRights {
           .difference(_recordingsFromPunchesIn(saved))
           .every(
             (newRecording) => newRecording.ofServants
-                ? mayRecordServantsOf(edited)
-                : mayRecordPersonsOf(edited),
+                ? mayRecordAllServantsOf(edited)
+                : mayRecordAllPersonsOf(edited),
           );
 
-  bool mayCreateSomeMeetingBeside(Meeting blank) =>
-      _recordsChurchWide || _scopes.any((scope) => scope.coversMeeting(blank));
+  bool mayCreateSomeMeetingFor(CreateMeeting intent) =>
+      _recordsChurchWide ||
+      _scopes.any((scope) => scope.coversMeeting(intent.blankMeeting));
 
   List<StudyYear>? onlyStudyYearsToCreateIn(Service service) {
     final studyYears = [

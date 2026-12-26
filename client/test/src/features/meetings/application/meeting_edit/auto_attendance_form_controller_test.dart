@@ -25,34 +25,17 @@ void main() {
     return form;
   }
 
-  AutoAttendanceFormController enabledForm({
+  AutoAttendanceFormController filledForm({
     PunchWindowDraft attendance = const PunchWindowDraft(
       start: nine,
       end: eleven,
     ),
   }) => formOf()
-    ..isEnabled.setValue(true)
     ..weekday.setValue(DateTime.friday)
     ..attendanceWindow.setValue(attendance);
 
   test('a saved schedule nobody edited is kept as it is', () {
     expect(formOf(fridayMorning).toScheduleFor(everyone), fridayMorning);
-  });
-
-  test('turning automatic attendance off drops the schedule', () async {
-    final form = formOf(fridayMorning)..isEnabled.setValue(false);
-
-    expect(await form.validate(), isTrue);
-    expect(form.toScheduleFor(everyone), isNull);
-    expect(form.removesSavedSchedule, isTrue);
-  });
-
-  test('turning it back on brings the schedule back', () {
-    final form = formOf(fridayMorning)
-      ..isEnabled.setValue(false)
-      ..isEnabled.setValue(true);
-
-    expect(form.toScheduleFor(everyone), fridayMorning);
   });
 
   test('turning communion off drops its window only', () {
@@ -69,7 +52,7 @@ void main() {
   });
 
   test('an automatic schedule needs a weekday and both times', () async {
-    final form = formOf()..isEnabled.setValue(true);
+    final form = formOf();
 
     expect(await form.validate(), isFalse);
     expect(
@@ -81,23 +64,19 @@ void main() {
     );
   });
 
-  test('a meeting without automatic attendance needs neither', () async {
-    expect(await formOf().validate(), isTrue);
-  });
-
   for (final (description, end) in const [
     ('before it starts', seven),
     ('when it starts', nine),
   ]) {
     test('a window may not end $description', () async {
-      final form = enabledForm(
+      final form = filledForm(
         attendance: PunchWindowDraft(start: nine, end: end),
       );
 
       expect(await form.validate(), isFalse);
       expect(
         form.attendanceWindow.value.error,
-        MeetingEditError.windowEndsBeforeItStarts,
+        MeetingEditError.windowMustEndAfterItStarts,
       );
     });
   }
@@ -118,7 +97,7 @@ void main() {
   ]) {
     test('a communion window $description is '
         '${error ? 'rejected' : 'accepted'}', () async {
-      final form = enabledForm()
+      final form = filledForm()
         ..recordsCommunion.setValue(true)
         ..communionWindow.setValue(communion);
 
@@ -153,7 +132,7 @@ void main() {
     test('with the servants switch ${chosen ? 'on' : 'off'}, a meeting for '
         '${audience.name} ${saved ? 'records' : 'does not record'} servants '
         'from fingerprints', () {
-      final form = enabledForm()..recordsServants.setValue(chosen);
+      final form = filledForm()..recordsServants.setValue(chosen);
 
       expect(form.toScheduleFor(audience)?.recordsServants, saved);
     });

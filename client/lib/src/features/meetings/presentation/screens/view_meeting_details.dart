@@ -76,7 +76,7 @@ class ViewMeetingDetails extends StatelessWidget {
               MeetingFactsCard(meeting: meeting),
               MeetingRecordingCard(meeting: meeting),
               if (onSetDefault != null || onArchive != null)
-                HalfWidthWrap(
+                AtLeastHalfWidthWrap(
                   children: [
                     if (onSetDefault case final onSetDefault?)
                       MeetingActionButton(

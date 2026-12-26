@@ -8,8 +8,6 @@ class AutoAttendanceFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final schedule = form.autoAttendance;
-
     return ListenableBuilder(
       listenable: form.onValuesChanged,
       builder: (context, _) => Column(
@@ -19,15 +17,29 @@ class AutoAttendanceFields extends StatelessWidget {
         children: [
           AdvancedCheckboxTile<MeetingEditError>(
             key: AutoAttendanceFieldsKeys.isEnabled,
-            field: schedule.isEnabled,
+            field: form.isAutoAttendanceEnabled,
             title: 'تفعيل التسجيل التلقائي بالبصمة',
-            subtitle: schedule.removesSavedSchedule
-                ? 'سيُحذف الموعد عند الحفظ'
+            subtitle: form.removesSavedSchedule
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'سيُحذف الموعد عند الحفظ',
+                        key: AutoAttendanceFieldsKeys.scheduleRemoval,
+                      ),
+                      if (form.losesScheduleForGood)
+                        const LostForGoodWarning(
+                          key: AutoAttendanceFieldsKeys.scheduleLostForGood,
+                        ),
+                    ],
+                  )
                 : null,
             enabled:
-                schedule.isEnabled.fieldValue || form.mayTurnOnAutoAttendance,
+                form.isAutoAttendanceEnabled.fieldValue ||
+                form.mayTurnOnAutoAttendance,
           ),
-          if (schedule.isEnabled.fieldValue)
+          if (form.isAutoAttendanceEnabled.fieldValue)
             Card.outlined(
               margin: EdgeInsets.zero,
               color: ColorScheme.of(context).surfaceContainerLow,
@@ -46,5 +58,13 @@ abstract final class AutoAttendanceFieldsKeys extends WidgetKeys {
   static const Key isEnabled = ValueKey((
     AutoAttendanceFieldsKeys,
     #isEnabled,
+  ));
+  static const Key scheduleRemoval = ValueKey((
+    AutoAttendanceFieldsKeys,
+    #scheduleRemoval,
+  ));
+  static const Key scheduleLostForGood = ValueKey((
+    AutoAttendanceFieldsKeys,
+    #scheduleLostForGood,
   ));
 }

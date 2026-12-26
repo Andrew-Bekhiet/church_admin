@@ -15,6 +15,24 @@ void main() {
     audience: MeetingAudience.onlyPersons,
     isArchived: false,
   );
+  const secondMeeting = Meeting(
+    id: 'meeting-2',
+    name: 'اجتماع رابعة ابتدائي',
+    audience: MeetingAudience.onlyPersons,
+    isArchived: false,
+  );
+  const archivedMeeting = Meeting(
+    id: 'meeting-3',
+    name: 'النادي الصيفي',
+    audience: MeetingAudience.onlyPersons,
+    isArchived: true,
+  );
+  const servantsMeeting = Meeting(
+    id: 'meeting-4',
+    name: 'اجتماع الخدام',
+    audience: MeetingAudience.onlyServants,
+    isArchived: false,
+  );
   const service = Service(
     id: 'service-1',
     name: 'خدمة ابتدائي',
@@ -64,16 +82,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final (owner, view, statisticsSubject) in [
+  for (final (owner, view, statisticsSubject, createIntent) in [
     (
       'service',
       OwnerMeetingsView.ofService(service),
       const ServiceAnalysisSubject(service),
+      const CreateMeetingInService(service: service),
     ),
     (
       'group',
       OwnerMeetingsView.ofGroup(group),
       const GroupAnalysisSubject(group),
+      const CreateMeetingInGroup(group: group),
     ),
   ]) {
     testWidgets("recording attendance opens the $owner's meeting", (
@@ -106,6 +126,36 @@ void main() {
       );
     });
 
+    testWidgets('adding a meeting opens the form of a new one in the $owner', (
+      tester,
+    ) async {
+      await pump(tester, view);
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.meetings));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(MeetingsBarListKeys.addButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.router.stack.last,
+        EditMeetingRoute(intent: createIntent),
+      );
+    });
+
+    testWidgets('a servant without a recording right may not add a meeting to '
+        'the $owner', (tester) async {
+      signInWith(const {UserPermission.readAllData});
+      await pump(tester, view);
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.meetings));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(MeetingSummaryTileKeys.selfFor(meeting.id)),
+        findsOneWidget,
+      );
+      expect(find.byKey(MeetingsBarListKeys.addButton), findsNothing);
+    });
+
     testWidgets('the statistics opened are those of the $owner', (
       tester,
     ) async {
@@ -125,28 +175,106 @@ void main() {
     });
   }
 
-  for (final (description, permissions, label) in [
+  for (final (description, defaultMeeting, target) in [
+    ('the default meeting', secondMeeting, secondMeeting),
+    ('the first active meeting when there is no default', null, meeting),
+    (
+      'the first active meeting when the default is archived',
+      archivedMeeting,
+      meeting,
+    ),
+  ]) {
+    testWidgets('recording attendance goes to $description', (tester) async {
+      await pump(
+        tester,
+        OwnerMeetingsView.ofService(
+          Service(
+            id: service.id,
+            name: service.name,
+            defaultMeeting: defaultMeeting,
+            meetings: const [archivedMeeting, meeting, secondMeeting],
+          ),
+        ),
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(MeetingsBarAttendanceButtonKeys.meetingName),
+            )
+            .data,
+        target.name,
+      );
+
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.router.stack.last,
+        RecordAttendanceRoute(meeting: target),
+      );
+    });
+  }
+
+  testWidgets('without an active meeting there is no attendance to record', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      OwnerMeetingsView.ofService(
+        const Service(
+          id: 'service-1',
+          name: 'خدمة ابتدائي',
+          defaultMeeting: archivedMeeting,
+          meetings: [archivedMeeting],
+        ),
+      ),
+    );
+
+    expect(find.byKey(MeetingsBarHeaderKeys.meetings), findsOneWidget);
+    expect(find.byKey(MeetingsBarHeaderKeys.recordAttendance), findsNothing);
+  });
+
+  for (final (description, permissions, attendedMeeting, label) in [
     (
       'who may record persons is offered to record attendance',
       {UserPermission.readAllData, UserPermission.recordAllAttendance},
+      meeting,
       'تسجيل الحضور',
     ),
     (
       'who may record servants only is offered to view the attendance of '
           'persons',
       {UserPermission.readAllData, UserPermission.recordAllServantsAttendance},
+      meeting,
       'عرض الحضور',
+    ),
+    (
+      'who may record servants only is offered to record the attendance of '
+          'servants',
+      {UserPermission.readAllData, UserPermission.recordAllServantsAttendance},
+      servantsMeeting,
+      'تسجيل الحضور',
     ),
     (
       'without a recording right is offered to view attendance',
       {UserPermission.readAllData},
+      meeting,
       'عرض الحضور',
     ),
   ]) {
     testWidgets('a servant $description', (tester) async {
       signInWith(permissions);
 
-      await pump(tester, OwnerMeetingsView.ofService(service));
+      await pump(
+        tester,
+        OwnerMeetingsView.ofService(
+          Service(
+            id: service.id,
+            name: service.name,
+            meetings: [attendedMeeting],
+          ),
+        ),
+      );
 
       expect(
         tester

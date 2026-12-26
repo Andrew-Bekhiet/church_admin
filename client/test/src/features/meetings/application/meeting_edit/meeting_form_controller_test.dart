@@ -30,6 +30,15 @@ void main() {
         serviceAllowRecordAttendance: true,
       );
 
+  AdminOnData recordsServantsOf(StudyYear studyYear, Gender gender) =>
+      AdminOnData(
+        permissionId: 'servants-assignment-${studyYear.order}',
+        service: primary,
+        serviceStudyYearData: studyYear,
+        serviceGender: gender,
+        serviceAllowRecordServantsAttendance: true,
+      );
+
   late FakeStudyYearsDAO studyYears;
 
   setUp(() => studyYears = FakeStudyYearsDAO());
@@ -200,6 +209,61 @@ void main() {
     });
   });
 
+  group('a new meeting by a servant of everyone in one study year and only '
+      'boys in another', () {
+    MeetingFormController form() => formFor(
+      createInPrimary,
+      adminOn: [
+        recordsPersonsOf(fourthGrade, Gender.any),
+        recordsPersonsOf(fifthGrade, Gender.male),
+      ],
+    );
+
+    test('is for everyone again after the year of the boys was chosen by '
+        'mistake', () {
+      final corrected = form();
+      corrected.studyYear.setValue(fourthGrade);
+
+      corrected.studyYear.setValue(fifthGrade);
+      expect(corrected.toMeeting().serviceGender, Gender.male);
+      corrected.studyYear.setValue(fourthGrade);
+
+      expect(corrected.toMeeting().serviceGender, Gender.any);
+    });
+
+    test('keeps the gender the servant chose when the year changes', () {
+      final decided = form();
+      decided.studyYear.setValue(fifthGrade);
+      decided.studyYear.setValue(fourthGrade);
+      decided.gender.setValue(Gender.male);
+
+      decided.studyYear.setValue(fifthGrade);
+      decided.studyYear.setValue(fourthGrade);
+
+      expect(decided.toMeeting().serviceGender, Gender.male);
+    });
+  });
+
+  test('a new meeting takes an audience its servant records among the gender '
+      'they choose', () {
+    final form = formFor(
+      createInPrimary,
+      adminOn: [
+        recordsPersonsOf(fourthGrade, Gender.male),
+        recordsServantsOf(fourthGrade, Gender.female),
+      ],
+    );
+    form.gender.setValue(Gender.male);
+    form.audience.setValue(MeetingAudience.onlyPersons);
+
+    form.gender.setValue(Gender.female);
+
+    expect(
+      form.toMeeting().audience,
+      isNot(MeetingAudience.onlyPersons),
+    );
+  });
+
   group('an existing meeting', () {
     const editing = UpdateMeeting(meeting: sundaySchool);
 
@@ -288,161 +352,10 @@ void main() {
       expect(form.mayChooseAudience(MeetingAudience.onlyServants), isFalse);
     });
 
-    test('may be scheduled only by someone who records its persons', () {
-      bool mayTurnOnAutoAttendance(UserPermission permission) => formFor(
-        editing,
-        permissions: {UserPermission.readAllData, permission},
-      ).mayTurnOnAutoAttendance;
-
-      expect(
-        [
-          mayTurnOnAutoAttendance(UserPermission.recordAllAttendance),
-          mayTurnOnAutoAttendance(UserPermission.recordAllServantsAttendance),
-        ],
-        [true, false],
-      );
-    });
-
-    test('may record servants from fingerprints only by someone who records '
-        'them', () {
-      final form = formFor(
-        editing,
-        permissions: {
-          UserPermission.readAllData,
-          UserPermission.recordAllAttendance,
-        },
-      );
-
-      expect(form.mayRecordServantsFromPunches, isFalse);
-    });
-
-    group('whose schedule records everyone, for a recorder of persons', () {
-      MeetingFormController formForRecorderOfPersons() => formFor(
-        UpdateMeeting(
-          meeting: sundaySchool.copyWith(
-            autoAttendanceWeekday: DateTime.friday,
-            autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
-            autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
-            autoCommunionStartTime: const TimeOfDay(hour: 7, minute: 0),
-            autoCommunionEndTime: const TimeOfDay(hour: 8, minute: 0),
-            autoAttendanceRecordsServants: true,
-          ),
-        ),
-        permissions: {
-          UserPermission.readAllData,
-          UserPermission.recordAllAttendance,
-        },
-      );
-
-      (bool weekday, bool attendance, bool communion) movable(
-        MeetingFormController form,
-      ) => (
-        form.mayMoveWeekday,
-        form.mayMoveAttendanceWindow,
-        form.mayMoveCommunionWindow,
-      );
-
-      test('keeps its times where they are', () {
-        expect(movable(formForRecorderOfPersons()), (false, false, false));
-      });
-
-      test('lets its attendance window move once servants are left out', () {
-        final form = formForRecorderOfPersons();
-        form.autoAttendance.recordsServants.setValue(false);
-
-        expect(movable(form), (false, true, false));
-      });
-
-      test('lets its day move once servants and communion are left out', () {
-        final form = formForRecorderOfPersons();
-        form.autoAttendance
-          ..recordsServants.setValue(false)
-          ..recordsCommunion.setValue(false);
-
-        expect(movable(form).$1, isTrue);
-      });
-
-      test('may record servants and communion again until something moves', () {
-        final form = formForRecorderOfPersons();
-        form.autoAttendance
-          ..recordsServants.setValue(false)
-          ..recordsCommunion.setValue(false);
-        (bool, bool) mayRecordAgain() => (
-          form.mayRecordServantsFromPunches,
-          form.mayRecordCommunionFromPunches,
-        );
-        expect(mayRecordAgain(), (true, true));
-
-        form.autoAttendance.weekday.setValue(DateTime.monday);
-
-        expect(mayRecordAgain(), (false, false));
-      });
-
-      test('may be turned on again after being turned off unsaved', () {
-        final form = formForRecorderOfPersons();
-        form.autoAttendance.isEnabled.setValue(false);
-
-        expect(form.mayTurnOnAutoAttendance, isTrue);
-      });
-
-      test('warns that servants cannot be recorded again once saved without '
-          'them', () {
-        expect(
-          formForRecorderOfPersons().mayNotRecordServantsAgainOnceOff,
-          isTrue,
-        );
-      });
-    });
-
-    test('may record communion from fingerprints only by someone who records '
-        'all who attend', () {
-      bool mayRecordCommunion(MeetingAudience audience) => formFor(
-        UpdateMeeting(meeting: sundaySchool.copyWith(audience: audience)),
-        permissions: {
-          UserPermission.readAllData,
-          UserPermission.recordAllAttendance,
-        },
-      ).mayRecordCommunionFromPunches;
-
-      expect(
-        [
-          mayRecordCommunion(MeetingAudience.onlyPersons),
-          mayRecordCommunion(MeetingAudience.personsAndServants),
-        ],
-        [true, false],
-      );
-    });
-
-    test('may not be opened to persons by someone who records only servants '
-        'once it is scheduled', () {
-      final form = formFor(
-        UpdateMeeting(
-          meeting: sundaySchool.copyWith(
-            audience: MeetingAudience.onlyServants,
-          ),
-        ),
-        permissions: {
-          UserPermission.readAllData,
-          UserPermission.recordAllServantsAttendance,
-        },
-      );
-      expect(
-        form.mayChooseAudience(MeetingAudience.personsAndServants),
-        isTrue,
-      );
-
-      form.autoAttendance.isEnabled.setValue(true);
-
-      expect(
-        form.mayChooseAudience(MeetingAudience.personsAndServants),
-        isFalse,
-      );
-    });
-
     test('has no study year or gender to choose', () {
       final form = formFor(editing, permissions: recordsEveryone);
 
-      expect(form.serviceToNarrow, isNull);
+      expect(form.serviceOfNewMeeting, isNull);
     });
   });
 }

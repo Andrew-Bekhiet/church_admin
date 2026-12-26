@@ -3,7 +3,7 @@ enum MeetingEditError {
   studyYearRequired('اختر السنة الدراسية'),
   weekdayRequired('اختر يوم الاجتماع'),
   windowTimesRequired('أدخل وقت البداية ووقت النهاية'),
-  windowEndsBeforeItStarts(
+  windowMustEndAfterItStarts(
     'وقت النهاية يجب أن يكون بعد وقت البداية في نفس اليوم',
   ),
   communionOverlapsAttendance('وقت التناول لا يمكن أن يتداخل مع وقت الحضور');

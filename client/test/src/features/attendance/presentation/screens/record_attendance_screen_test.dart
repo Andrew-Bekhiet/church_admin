@@ -27,6 +27,7 @@ void main() {
     name: 'اجتماع',
     audience: MeetingAudience.onlyPersons,
     isArchived: false,
+    serviceId: 'service-1',
   );
   final mina = Person(id: 'mina', name: 'مينا');
   const query = 'مين';
@@ -40,6 +41,17 @@ void main() {
       tester.widget<TextField>(searchField()).controller?.selection;
 
   late _MockFingerprintSyncStatusDAO fingerprintSyncStatus;
+  late MockAuthBloc authBloc;
+
+  void signInWith(Set<UserPermission> permissions, {AdminOnData? adminOn}) =>
+      when(() => authBloc.currentUserData).thenReturn(
+        User(
+          uid: 'uid',
+          name: 'مستخدم',
+          permissions: PermissionsSet.fromSet(permissions),
+          adminOn: [?adminOn],
+        ),
+      );
 
   Future<void> openScreenOf(WidgetTester tester, Meeting meeting) async {
     await tester.pumpWidget(
@@ -158,17 +170,11 @@ void main() {
       () => database.fingerprintSyncStatus,
     ).thenReturn(fingerprintSyncStatus);
 
-    final authBloc = MockAuthBloc();
-    when(() => authBloc.currentUserData).thenReturn(
-      const User(
-        uid: 'uid',
-        name: 'مستخدم',
-        permissions: PermissionsSet.fromSet({
-          UserPermission.readAllData,
-          UserPermission.recordAllAttendance,
-        }),
-      ),
-    );
+    authBloc = MockAuthBloc();
+    signInWith(const {
+      UserPermission.readAllData,
+      UserPermission.recordAllAttendance,
+    });
 
     final viewableObjects = MockViewableObjectService();
     when(
@@ -225,6 +231,53 @@ void main() {
     },
   );
 
+  for (final (description, permissions, adminOn, expectation) in [
+    (
+      'may record the persons of a meeting is offered to change',
+      {UserPermission.readAllData, UserPermission.recordAllAttendance},
+      null,
+      findsOneWidget,
+    ),
+    (
+      'may only view a meeting is not offered to change',
+      {UserPermission.readAllData},
+      null,
+      findsNothing,
+    ),
+    (
+      'records one study year of the meeting is not offered to change',
+      <UserPermission>{},
+      AdminOnData(
+        permissionId: 'assignment-1',
+        service: const Service(id: 'service-1', name: 'خدمة ابتدائي'),
+        serviceStudyYearData: StudyYear(order: 4, name: 'رابعة ابتدائي'),
+        serviceAllowRecordAttendance: true,
+      ),
+      findsNothing,
+    ),
+  ]) {
+    testWidgets(
+      'a servant who $description whether communion is recorded beside '
+      'attendance',
+      (tester) async {
+        signInWith(permissions, adminOn: adminOn);
+        await openScreenOf(tester, meeting);
+
+        await tester.tap(find.byKey(AttendanceAppBarKeys.overflowMenu));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byType(AttendanceSortingMenuItem<AttendanceSortingByName>),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AttendanceOverflowMenuKeys.communionSetting),
+          expectation,
+        );
+      },
+    );
+  }
+
   testWidgets(
     'a meeting that records attendance from fingerprint punches shows how '
     'long ago the fingerprint sync last reached the app',
@@ -244,6 +297,8 @@ void main() {
             audience: MeetingAudience.onlyPersons,
             isArchived: false,
             autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: TimeOfDay(hour: 11, minute: 0),
           ),
         );
 
@@ -284,6 +339,8 @@ void main() {
             audience: MeetingAudience.onlyPersons,
             isArchived: false,
             autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: TimeOfDay(hour: 11, minute: 0),
           ),
         );
 
@@ -348,6 +405,8 @@ void main() {
           audience: MeetingAudience.onlyPersons,
           isArchived: false,
           autoAttendanceWeekday: DateTime.friday,
+          autoAttendanceStartTime: TimeOfDay(hour: 9, minute: 0),
+          autoAttendanceEndTime: TimeOfDay(hour: 11, minute: 0),
         ),
       );
 
