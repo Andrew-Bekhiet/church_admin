@@ -17,6 +17,7 @@ class MeetingListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final selectedForeground = theme.colorScheme.onSurfaceVariant;
     final subtitle = [
       meeting.service?.name,
       meeting.studyYear?.name,
@@ -28,11 +29,18 @@ class MeetingListTile extends StatelessWidget {
       color: selected
           ? theme.colorScheme.secondaryContainer
           : theme.colorScheme.surfaceContainerHigh,
+      shape: selected
+          ? RoundedRectangleBorder(
+              borderRadius: const BorderRadius.all(Radius.circular(10)),
+              side: BorderSide(color: selectedForeground, width: 2),
+            )
+          : null,
       child: ListTile(
         onTap: onTap,
         selected: selected,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+        selectedColor: selectedForeground,
+        leading: ExcludeSemantics(
+          child: MeetingAvatar(meeting: meeting, radius: 18),
         ),
         title: Text(
           meeting.name,
@@ -40,11 +48,11 @@ class MeetingListTile extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        subtitle: Text(subtitle),
+        subtitle: Text(subtitle, key: MeetingListTileKeys.secondLine),
         trailing: selected
-            ? Icon(
+            ? const Icon(
                 Symbols.check_circle,
-                color: theme.colorScheme.primary,
+                key: MeetingListTileKeys.selectedCheck,
                 size: 30,
                 fill: 1,
                 opticalSize: 40,
@@ -53,4 +61,11 @@ class MeetingListTile extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class MeetingListTileKeys extends WidgetKeys {
+  static const Key secondLine = ValueKey((MeetingListTileKeys, #secondLine));
+  static const Key selectedCheck = ValueKey(
+    (MeetingListTileKeys, #selectedCheck),
+  );
 }

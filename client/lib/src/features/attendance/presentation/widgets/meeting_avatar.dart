@@ -22,16 +22,27 @@ class MeetingAvatar extends StatelessWidget {
         ? Colors.white
         : Colors.black87;
 
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: background,
-      child: Text(
-        _initial,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: foreground,
-          fontWeight: FontWeight.bold,
+    return DecoratedBox(
+      key: MeetingAvatarKeys.ring,
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(
+        shape: CircleBorder(side: BorderSide(color: theme.colorScheme.outline)),
+      ),
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: background,
+        child: Text(
+          _initial,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: foreground,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );
   }
+}
+
+abstract final class MeetingAvatarKeys extends WidgetKeys {
+  static const Key ring = ValueKey((MeetingAvatarKeys, #ring));
 }
