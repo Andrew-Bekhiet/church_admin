@@ -210,6 +210,54 @@ void main() {
       expect(form.wasModified, isFalse);
     });
 
+    for (final (description, audience, recordsServants) in const [
+      (
+        'for servants alone that does not record them',
+        MeetingAudience.onlyServants,
+        false,
+      ),
+      (
+        'for persons alone whose servants setting was left on',
+        MeetingAudience.onlyPersons,
+        true,
+      ),
+    ]) {
+      test('keeps a schedule $description when only its name is edited', () {
+        final scheduled = sundaySchool.copyWith(
+          audience: audience,
+          autoAttendanceWeekday: DateTime.friday,
+          autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+          autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+          autoAttendanceRecordsServants: recordsServants,
+        );
+        final form = formFor(
+          UpdateMeeting(meeting: scheduled),
+          permissions: recordsEveryone,
+        );
+
+        form.name.setValue('اجتماع الجمعة');
+
+        expect(form.toMeeting(), scheduled.copyWith(name: 'اجتماع الجمعة'));
+      });
+    }
+
+    test('changed to servants alone records them from fingerprints', () {
+      final form = formFor(
+        UpdateMeeting(
+          meeting: sundaySchool.copyWith(
+            autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+          ),
+        ),
+        permissions: recordsEveryone,
+      );
+
+      form.audience.setValue(MeetingAudience.onlyServants);
+
+      expect(form.toMeeting().autoAttendanceRecordsServants, isTrue);
+    });
+
     test('takes the edited name, audience, colour and communion setting', () {
       final form = formFor(editing, permissions: recordsEveryone);
       form.name.setValue(' اجتماع الجمعة ');
@@ -238,6 +286,157 @@ void main() {
       );
 
       expect(form.mayChooseAudience(MeetingAudience.onlyServants), isFalse);
+    });
+
+    test('may be scheduled only by someone who records its persons', () {
+      bool mayTurnOnAutoAttendance(UserPermission permission) => formFor(
+        editing,
+        permissions: {UserPermission.readAllData, permission},
+      ).mayTurnOnAutoAttendance;
+
+      expect(
+        [
+          mayTurnOnAutoAttendance(UserPermission.recordAllAttendance),
+          mayTurnOnAutoAttendance(UserPermission.recordAllServantsAttendance),
+        ],
+        [true, false],
+      );
+    });
+
+    test('may record servants from fingerprints only by someone who records '
+        'them', () {
+      final form = formFor(
+        editing,
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        },
+      );
+
+      expect(form.mayRecordServantsFromPunches, isFalse);
+    });
+
+    group('whose schedule records everyone, for a recorder of persons', () {
+      MeetingFormController formForRecorderOfPersons() => formFor(
+        UpdateMeeting(
+          meeting: sundaySchool.copyWith(
+            autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+            autoCommunionStartTime: const TimeOfDay(hour: 7, minute: 0),
+            autoCommunionEndTime: const TimeOfDay(hour: 8, minute: 0),
+            autoAttendanceRecordsServants: true,
+          ),
+        ),
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        },
+      );
+
+      (bool weekday, bool attendance, bool communion) movable(
+        MeetingFormController form,
+      ) => (
+        form.mayMoveWeekday,
+        form.mayMoveAttendanceWindow,
+        form.mayMoveCommunionWindow,
+      );
+
+      test('keeps its times where they are', () {
+        expect(movable(formForRecorderOfPersons()), (false, false, false));
+      });
+
+      test('lets its attendance window move once servants are left out', () {
+        final form = formForRecorderOfPersons();
+        form.autoAttendance.recordsServants.setValue(false);
+
+        expect(movable(form), (false, true, false));
+      });
+
+      test('lets its day move once servants and communion are left out', () {
+        final form = formForRecorderOfPersons();
+        form.autoAttendance
+          ..recordsServants.setValue(false)
+          ..recordsCommunion.setValue(false);
+
+        expect(movable(form).$1, isTrue);
+      });
+
+      test('may record servants and communion again until something moves', () {
+        final form = formForRecorderOfPersons();
+        form.autoAttendance
+          ..recordsServants.setValue(false)
+          ..recordsCommunion.setValue(false);
+        (bool, bool) mayRecordAgain() => (
+          form.mayRecordServantsFromPunches,
+          form.mayRecordCommunionFromPunches,
+        );
+        expect(mayRecordAgain(), (true, true));
+
+        form.autoAttendance.weekday.setValue(DateTime.monday);
+
+        expect(mayRecordAgain(), (false, false));
+      });
+
+      test('may be turned on again after being turned off unsaved', () {
+        final form = formForRecorderOfPersons();
+        form.autoAttendance.isEnabled.setValue(false);
+
+        expect(form.mayTurnOnAutoAttendance, isTrue);
+      });
+
+      test('warns that servants cannot be recorded again once saved without '
+          'them', () {
+        expect(
+          formForRecorderOfPersons().mayNotRecordServantsAgainOnceOff,
+          isTrue,
+        );
+      });
+    });
+
+    test('may record communion from fingerprints only by someone who records '
+        'all who attend', () {
+      bool mayRecordCommunion(MeetingAudience audience) => formFor(
+        UpdateMeeting(meeting: sundaySchool.copyWith(audience: audience)),
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        },
+      ).mayRecordCommunionFromPunches;
+
+      expect(
+        [
+          mayRecordCommunion(MeetingAudience.onlyPersons),
+          mayRecordCommunion(MeetingAudience.personsAndServants),
+        ],
+        [true, false],
+      );
+    });
+
+    test('may not be opened to persons by someone who records only servants '
+        'once it is scheduled', () {
+      final form = formFor(
+        UpdateMeeting(
+          meeting: sundaySchool.copyWith(
+            audience: MeetingAudience.onlyServants,
+          ),
+        ),
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllServantsAttendance,
+        },
+      );
+      expect(
+        form.mayChooseAudience(MeetingAudience.personsAndServants),
+        isTrue,
+      );
+
+      form.autoAttendance.isEnabled.setValue(true);
+
+      expect(
+        form.mayChooseAudience(MeetingAudience.personsAndServants),
+        isFalse,
+      );
     });
 
     test('has no study year or gender to choose', () {

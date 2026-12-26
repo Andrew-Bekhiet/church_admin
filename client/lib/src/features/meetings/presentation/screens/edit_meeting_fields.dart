@@ -24,7 +24,7 @@ class EditMeetingFields extends StatelessWidget {
           ),
         ),
         ListenableBuilder(
-          listenable: Listenable.merge([form.studyYear, form.gender]),
+          listenable: form.onValuesChanged,
           builder: (context, _) =>
               AdvancedDropdownField<MeetingAudience, MeetingEditError>(
                 key: EditMeetingFieldsKeys.audience,
@@ -70,6 +70,7 @@ class EditMeetingFields extends StatelessWidget {
           field: form.showsCommunionCheckbox,
           title: 'تسجيل التناول بجانب الحضور',
         ),
+        AutoAttendanceFields(form: form),
       ],
     );
   }

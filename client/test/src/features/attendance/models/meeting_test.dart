@@ -175,6 +175,51 @@ void main() {
       expect(input.showKodasCheckbox, isFalse);
     });
 
+    const fridayMorning = AutoAttendanceSchedule(
+      weekday: DateTime.friday,
+      attendanceWindow: PunchWindow(
+        start: TimeOfDay(hour: 9, minute: 0),
+        end: TimeOfDay(hour: 11, minute: 0),
+      ),
+      recordsServants: true,
+    );
+
+    test('includes the whole schedule when one is set', () {
+      final input = original
+          .withAutoAttendanceSchedule(fridayMorning)
+          .toUpdateInput(oldMeeting: original);
+
+      expect(
+        (
+          input.autoAttendanceWeekday,
+          input.autoAttendanceStartTime,
+          input.autoAttendanceEndTime,
+          input.autoAttendanceRecordsServants,
+        ),
+        (
+          fridayMorning.weekday,
+          fridayMorning.attendanceWindow.start,
+          fridayMorning.attendanceWindow.end,
+          true,
+        ),
+      );
+    });
+
+    test('clears every schedule column when the schedule is removed', () {
+      final input = original.toUpdateInput(
+        oldMeeting: original.withAutoAttendanceSchedule(fridayMorning),
+      );
+
+      expect(input.toJson(), {
+        'autoAttendanceWeekday': null,
+        'autoAttendanceStartTime': null,
+        'autoAttendanceEndTime': null,
+        'autoCommunionStartTime': null,
+        'autoCommunionEndTime': null,
+        'autoAttendanceRecordsServants': false,
+      });
+    });
+
     test('returns empty input when nothing changed', () {
       final input = original.toUpdateInput(oldMeeting: original);
       expect(input.name, isNull);
