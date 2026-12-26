@@ -207,6 +207,10 @@ export async function makeServantOfGroup(
   return uid;
 }
 
+export async function removeEveryScopeOf(uid: string): Promise<void> {
+  await runSql(`delete from auth.users_admin_on where uid = '${uid}';`);
+}
+
 export async function seedServantOnlyOn(
   serviceId: string,
   servedParts?: PartOfService[],
@@ -228,12 +232,13 @@ export async function softDeletePerson(personId: string): Promise<void> {
 export async function recordAttendanceByHand(record: {
   meetingId: string;
   personId: string;
+  asServant?: boolean;
   at: string;
   recordedBy: string;
 }): Promise<void> {
   await runSql(
-    `insert into history.attendance_history (meeting_id, person_id, datetime, recorded_by)
-     values ('${record.meetingId}', '${record.personId}', '${record.at}', '${record.recordedBy}');`,
+    `insert into history.attendance_history (meeting_id, person_id, as_servant, datetime, recorded_by)
+     values ('${record.meetingId}', '${record.personId}', ${record.asServant ?? false}, '${record.at}', '${record.recordedBy}');`,
   );
 }
 
