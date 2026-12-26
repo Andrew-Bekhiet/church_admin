@@ -25,12 +25,16 @@ class AdminOnDataIndicator extends StatelessWidget {
               (adminOnData.groupAdminOnUsers ?? false) ||
               (adminOnData.areaAdminOnUsers ?? false))
             Tooltip(
+              key: AdminOnDataIndicatorKeys.permission(
+                UserPermission.manageAllUsers,
+              ),
               message: 'ادارة وتعديل المستخدمين',
               child: Icon(UserPermission.manageAllUsers.icon),
             ),
           if ((adminOnData.serviceWriteRelatedFamilies ?? false) ||
               (adminOnData.groupWriteRelatedFamilies ?? false))
             Tooltip(
+              key: AdminOnDataIndicatorKeys.relatedFamilies,
               message: 'رؤية وتعديل عائلات المخدومين',
               child: Icon(ViewableObjectService.I.getDefaultIconFor<Family>()),
             ),
@@ -38,6 +42,9 @@ class AdminOnDataIndicator extends StatelessWidget {
               (adminOnData.groupAllowEdit ?? false) ||
               (adminOnData.areaAllowEdit ?? false))
             Tooltip(
+              key: AdminOnDataIndicatorKeys.permission(
+                UserPermission.writeAllData,
+              ),
               message: 'تعديل البيانات',
               child: Icon(UserPermission.writeAllData.icon),
             ),
@@ -45,28 +52,43 @@ class AdminOnDataIndicator extends StatelessWidget {
               (adminOnData.groupAllowExport ?? false) ||
               (adminOnData.areaAllowExport ?? false))
             Tooltip(
+              key: AdminOnDataIndicatorKeys.permission(
+                UserPermission.exportAllData,
+              ),
               message: 'تصدير البيانات',
               child: Icon(UserPermission.exportAllData.icon),
             ),
           if ((adminOnData.serviceAllowExportAttendance ?? false) ||
               (adminOnData.groupAllowExportAttendance ?? false))
             Tooltip(
+              key: AdminOnDataIndicatorKeys.permission(
+                UserPermission.exportAllAttendance,
+              ),
               message: 'تصدير الحضور',
               child: Icon(UserPermission.exportAllAttendance.icon),
             ),
           if ((adminOnData.serviceAllowRecordAttendance ?? false) ||
               (adminOnData.groupAllowRecordAttendance ?? false))
             Tooltip(
+              key: AdminOnDataIndicatorKeys.permission(
+                UserPermission.recordAllAttendance,
+              ),
               message: 'تسجيل الحضور لجميع المخدومين',
               child: Icon(UserPermission.recordAllAttendance.icon),
             ),
           if ((adminOnData.serviceAllowRecordServantsAttendance ?? false) ||
               (adminOnData.groupAllowRecordServantsAttendance ?? false))
             Tooltip(
+              key: AdminOnDataIndicatorKeys.permission(
+                UserPermission.recordAllServantsAttendance,
+              ),
               message: 'تسجيل الحضور لجميع الخدام',
               child: Icon(UserPermission.recordAllServantsAttendance.icon),
             ),
           Tooltip(
+            key: AdminOnDataIndicatorKeys.permission(
+              UserPermission.readAllData,
+            ),
             message: 'رؤية البيانات',
             child: Icon(UserPermission.readAllData.icon),
           ),
@@ -74,4 +96,14 @@ class AdminOnDataIndicator extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AdminOnDataIndicatorKeys extends WidgetKeys {
+  static const Key relatedFamilies = ValueKey((
+    AdminOnDataIndicatorKeys,
+    #relatedFamilies,
+  ));
+
+  static Key permission(UserPermission permission) =>
+      ValueKey((AdminOnDataIndicatorKeys, #permission, permission));
 }
