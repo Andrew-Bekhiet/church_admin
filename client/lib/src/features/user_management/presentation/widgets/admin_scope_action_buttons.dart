@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +24,7 @@ class AdminScopeActionButtons extends StatelessWidget {
             label: const Text('نسخ الأمانة'),
           ),
         FilledButton.tonalIcon(
+          key: AdminScopeActionButtonsKeys.deleteButton,
           style: FilledButton.styleFrom(
             backgroundColor: ColorScheme.of(context).errorContainer,
             foregroundColor: ColorScheme.of(context).onErrorContainer,
@@ -34,4 +36,11 @@ class AdminScopeActionButtons extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class AdminScopeActionButtonsKeys extends WidgetKeys {
+  static const Key deleteButton = ValueKey((
+    AdminScopeActionButtonsKeys,
+    #deleteButton,
+  ));
 }

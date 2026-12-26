@@ -27,6 +27,7 @@ class ServiceAdminScopeFields extends StatelessWidget {
         Expanded(
           flex: 3,
           child: ObjectSelectionField(
+            key: ValueKey(userAdminScope.studyYear?.order),
             listController: (searchQuery) => ViewableObjectListController(
               objectsPaginatableStream: DatabaseService.I.metadata.studyYears
                   .streamAll(

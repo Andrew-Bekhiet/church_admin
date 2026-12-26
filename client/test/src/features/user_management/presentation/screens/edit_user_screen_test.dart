@@ -37,6 +37,9 @@ void main() {
     when(
       () => viewableObjects.getDefaultIconFor<IImage>(any()),
     ).thenReturn(Symbols.groups);
+    when(
+      viewableObjects.getDefaultIconFor<Family>,
+    ).thenReturn(Symbols.diversity_1);
 
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
@@ -54,42 +57,45 @@ void main() {
   });
   tearDown(defaultTearDown);
 
+  const sundaySchool = Service(id: 's1', name: 'مدارس الأحد');
+  final thirdPrimary = StudyYear(order: 3, name: 'ثالثة ابتدائي');
+  final servantOfAMix = User(
+    uid: 'u1',
+    name: 'مينا',
+    authId: 'auth-1',
+    person: Person(id: 'p1', name: 'مينا'),
+    adminOn: [
+      const AdminOnData(permissionId: 'whole', service: sundaySchool),
+      AdminOnData(
+        permissionId: 'third',
+        service: sundaySchool,
+        serviceStudyYearData: thirdPrimary,
+      ),
+    ],
+  );
+  final scopeCards = find.byKey(
+    EditUserAdminScopeWidgetKeys.scope(sundaySchool.id),
+    skipOffstage: false,
+  );
+
+  Future<void> openFormOf(WidgetTester tester, User servant) =>
+      tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: ThemingService.getDefault(
+            isDarkOverride: false,
+            greatFeastThemeOverride: false,
+          ),
+          home: EditUserScreen(intent: UpdateUser(user: servant)),
+        ),
+      );
+
   testWidgets('a servant who has a service both as a whole and by study year '
       'opens, and saving names the service to correct', (tester) async {
-    const sundaySchool = Service(id: 's1', name: 'مدارس الأحد');
-    final servant = User(
-      uid: 'u1',
-      name: 'مينا',
-      authId: 'auth-1',
-      person: Person(id: 'p1', name: 'مينا'),
-      adminOn: [
-        const AdminOnData(permissionId: 'whole', service: sundaySchool),
-        AdminOnData(
-          permissionId: 'third',
-          service: sundaySchool,
-          serviceStudyYearData: StudyYear(order: 3, name: 'ثالثة ابتدائي'),
-        ),
-      ],
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemingService.getDefault(
-          isDarkOverride: false,
-          greatFeastThemeOverride: false,
-        ),
-        home: EditUserScreen(intent: UpdateUser(user: servant)),
-      ),
-    );
-    expect(
-      find.byKey(
-        EditUserAdminScopeWidgetKeys.scope(sundaySchool.id),
-        skipOffstage: false,
-      ),
-      findsNWidgets(2),
-    );
+    await openFormOf(tester, servantOfAMix);
+    expect(scopeCards, findsNWidgets(2));
 
     await tester.tap(find.byKey(EditUserScreenKeys.saveButton));
     await tester.pump();
@@ -97,6 +103,28 @@ void main() {
     expect(
       tester.widget<Text>(find.byKey(EditUserScreenKeys.errorMessage)).data,
       contains(sundaySchool.name),
+    );
+  });
+
+  testWidgets('removing the scope of a whole service leaves the card of the '
+      'study year showing that study year', (tester) async {
+    await openFormOf(tester, servantOfAMix);
+    await tester.ensureVisible(scopeCards.first);
+    await tester.tap(scopeCards.first);
+    await tester.pumpAndSettle();
+
+    final deleteButton = find.byKey(AdminScopeActionButtonsKeys.deleteButton);
+    await tester.ensureVisible(deleteButton);
+    await tester.tap(deleteButton);
+    await tester.pumpAndSettle();
+
+    expect(scopeCards, findsOne);
+    expect(
+      find.descendant(
+        of: find.byType(ServiceAdminScopeFields),
+        matching: find.text(thirdPrimary.name),
+      ),
+      findsOne,
     );
   });
 }
