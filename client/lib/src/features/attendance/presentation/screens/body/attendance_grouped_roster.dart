@@ -1,16 +1,15 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class AttendanceGroupedRoster extends StatefulWidget {
-  final List<MeetingRosterEntry> entries;
+  final List<AttendanceRosterSection> sections;
   final ValueChanged<MeetingRosterEntry> onToggle;
   final void Function(MeetingRosterEntry, TimeOfDay) onChangeAttendanceTime;
 
   const AttendanceGroupedRoster({
-    required this.entries,
+    required this.sections,
     required this.onToggle,
     required this.onChangeAttendanceTime,
     super.key,
@@ -21,61 +20,70 @@ class AttendanceGroupedRoster extends StatefulWidget {
       _AttendanceGroupedRosterState();
 }
 
+abstract final class AttendanceGroupedRosterKeys extends WidgetKeys {
+  static Key sectionFor(AttendanceRosterSectionKey section) =>
+      ValueKey((AttendanceGroupedRosterKeys, #sectionFor, section));
+  static Key headerFor(AttendanceRosterSectionKey section) =>
+      ValueKey((AttendanceGroupedRosterKeys, #headerFor, section));
+}
+
 class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
-  final Set<int> _collapsedKeys = {};
+  final Set<AttendanceRosterSectionKey> _collapsedKeys = {};
 
   @override
   Widget build(BuildContext context) {
-    final sections = widget.entries.groupListsBy((e) => e.person.studyYear);
-
     return SliverMainAxisGroup(
-      slivers: sections.entries.map((e) {
-        final MapEntry(key: studyYear, value: entries) = e;
-
-        final key = studyYear?.order;
-        final collapsed = _collapsedKeys.contains(key);
-        final presentCount = entries.where((e) => e.attended).length;
-
-        return MultiSliver(
-          pushPinnedChildren: true,
-          children: [
-            SliverPinnedHeader(
-              child: AttendanceGroupHeader(
-                groupName: studyYear?.name ?? 'بدون سنة دراسية',
-                presentCount: presentCount,
-                absentCount: entries.length - presentCount,
-                totalCount: entries.length,
-                collapsed: collapsed,
-                onTap: () => _toggleSection(key, entries.length),
+      slivers: [
+        for (final AttendanceRosterSection(
+              :key,
+              :title,
+              :studyYear,
+              :entries,
+              :presentCount,
+            )
+            in widget.sections)
+          MultiSliver(
+            key: AttendanceGroupedRosterKeys.sectionFor(key),
+            pushPinnedChildren: true,
+            children: [
+              SliverPinnedHeader(
+                child: AttendanceGroupHeader(
+                  key: AttendanceGroupedRosterKeys.headerFor(key),
+                  groupName: title,
+                  presentCount: presentCount,
+                  absentCount: entries.length - presentCount,
+                  totalCount: entries.length,
+                  collapsed: _collapsedKeys.contains(key),
+                  onTap: () => _toggleSection(key, entries.length),
+                ),
               ),
-            ),
-            SliverFixedExtentList.builder(
-              itemExtent: AttendancePersonCard.kCardExtent,
-              itemCount: collapsed ? 0 : entries.length,
-              itemBuilder: (context, index) {
-                final entry = entries[index];
+              SliverFixedExtentList.builder(
+                itemExtent: AttendancePersonCard.kCardExtent,
+                itemCount: _collapsedKeys.contains(key) ? 0 : entries.length,
+                itemBuilder: (context, index) {
+                  final entry = entries[index];
 
-                return AttendancePersonCard(
-                  key: AttendancePersonCardKeys.entry(
-                    entry.person.id,
-                    asServant: entry.asServant,
-                  ),
-                  entry: entry,
-                  onToggle: widget.onToggle,
-                  onChangeAttendanceTime: (time) =>
-                      widget.onChangeAttendanceTime(entry, time),
-                );
-              },
-            ),
-          ],
-        );
-      }).toList(),
+                  return AttendancePersonCard(
+                    key: AttendancePersonCardKeys.entry(
+                      entry.person.id,
+                      asServant: entry.asServant,
+                    ),
+                    entry: entry,
+                    otherServedStudyYearsLabel: entry
+                        .otherServedStudyYearsLabel(listedUnder: studyYear),
+                    onToggle: widget.onToggle,
+                    onChangeAttendanceTime: (time) =>
+                        widget.onChangeAttendanceTime(entry, time),
+                  );
+                },
+              ),
+            ],
+          ),
+      ],
     );
   }
 
-  void _toggleSection(int? key, int sectionPersonCount) {
-    if (key == null) return;
-
+  void _toggleSection(AttendanceRosterSectionKey key, int sectionPersonCount) {
     final isCollapsed = !_collapsedKeys.contains(key);
     context.read<RecordAttendanceCubit>().trackForCurrentMeeting(
       (meeting) => AttendanceSectionToggle(
