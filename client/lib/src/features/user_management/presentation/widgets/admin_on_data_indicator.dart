@@ -41,6 +41,12 @@ class AdminOnDataIndicator extends StatelessWidget {
             message: 'تصدير البيانات',
             child: Icon(UserPermission.exportAllData.icon),
           ),
+        if ((adminOnData.serviceAllowExportAttendance ?? false) ||
+            (adminOnData.groupAllowExportAttendance ?? false))
+          Tooltip(
+            message: 'تصدير الحضور',
+            child: Icon(UserPermission.exportAllAttendance.icon),
+          ),
         if ((adminOnData.serviceAllowRecordAttendance ?? false) ||
             (adminOnData.groupAllowRecordAttendance ?? false))
           Tooltip(

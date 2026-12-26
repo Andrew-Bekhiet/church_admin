@@ -98,6 +98,7 @@ fragment UserAdminOn on AuthUsersData {
     }
     serviceGender
     serviceAllowExport
+    serviceAllowExportAttendance
     serviceAllowEdit
     serviceAllowRecordAttendance
     serviceAllowRecordServantsAttendance
@@ -110,6 +111,7 @@ fragment UserAdminOn on AuthUsersData {
       ...Group
     }
     groupAllowExport
+    groupAllowExportAttendance
     groupAllowEdit
     groupAllowRecordAttendance
     groupAllowRecordServantsAttendance

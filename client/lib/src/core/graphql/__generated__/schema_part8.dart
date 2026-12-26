@@ -23,6 +23,7 @@ abstract class CopyWith_Input_AuthUsersAdminOnOrderBy<TRes> {
     Enum_OrderBy? groupAdminOnUsers,
     Enum_OrderBy? groupAllowEdit,
     Enum_OrderBy? groupAllowExport,
+    Enum_OrderBy? groupAllowExportAttendance,
     Enum_OrderBy? groupAllowRecordAttendance,
     Enum_OrderBy? groupAllowRecordServantsAttendance,
     Enum_OrderBy? groupWriteRelatedFamilies,
@@ -31,6 +32,7 @@ abstract class CopyWith_Input_AuthUsersAdminOnOrderBy<TRes> {
     Enum_OrderBy? serviceAdminOnUsers,
     Enum_OrderBy? serviceAllowEdit,
     Enum_OrderBy? serviceAllowExport,
+    Enum_OrderBy? serviceAllowExportAttendance,
     Enum_OrderBy? serviceAllowRecordAttendance,
     Enum_OrderBy? serviceAllowRecordServantsAttendance,
     Enum_OrderBy? serviceGender,
@@ -71,6 +73,7 @@ class _CopyWithImpl_Input_AuthUsersAdminOnOrderBy<TRes>
     Object? groupAdminOnUsers = _undefined,
     Object? groupAllowEdit = _undefined,
     Object? groupAllowExport = _undefined,
+    Object? groupAllowExportAttendance = _undefined,
     Object? groupAllowRecordAttendance = _undefined,
     Object? groupAllowRecordServantsAttendance = _undefined,
     Object? groupWriteRelatedFamilies = _undefined,
@@ -79,6 +82,7 @@ class _CopyWithImpl_Input_AuthUsersAdminOnOrderBy<TRes>
     Object? serviceAdminOnUsers = _undefined,
     Object? serviceAllowEdit = _undefined,
     Object? serviceAllowExport = _undefined,
+    Object? serviceAllowExportAttendance = _undefined,
     Object? serviceAllowRecordAttendance = _undefined,
     Object? serviceAllowRecordServantsAttendance = _undefined,
     Object? serviceGender = _undefined,
@@ -113,6 +117,9 @@ class _CopyWithImpl_Input_AuthUsersAdminOnOrderBy<TRes>
         'groupAllowEdit': (groupAllowEdit as Enum_OrderBy?),
       if (groupAllowExport != _undefined)
         'groupAllowExport': (groupAllowExport as Enum_OrderBy?),
+      if (groupAllowExportAttendance != _undefined)
+        'groupAllowExportAttendance':
+            (groupAllowExportAttendance as Enum_OrderBy?),
       if (groupAllowRecordAttendance != _undefined)
         'groupAllowRecordAttendance':
             (groupAllowRecordAttendance as Enum_OrderBy?),
@@ -131,6 +138,9 @@ class _CopyWithImpl_Input_AuthUsersAdminOnOrderBy<TRes>
         'serviceAllowEdit': (serviceAllowEdit as Enum_OrderBy?),
       if (serviceAllowExport != _undefined)
         'serviceAllowExport': (serviceAllowExport as Enum_OrderBy?),
+      if (serviceAllowExportAttendance != _undefined)
+        'serviceAllowExportAttendance':
+            (serviceAllowExportAttendance as Enum_OrderBy?),
       if (serviceAllowRecordAttendance != _undefined)
         'serviceAllowRecordAttendance':
             (serviceAllowRecordAttendance as Enum_OrderBy?),
@@ -223,6 +233,7 @@ class _CopyWithStubImpl_Input_AuthUsersAdminOnOrderBy<TRes>
     Enum_OrderBy? groupAdminOnUsers,
     Enum_OrderBy? groupAllowEdit,
     Enum_OrderBy? groupAllowExport,
+    Enum_OrderBy? groupAllowExportAttendance,
     Enum_OrderBy? groupAllowRecordAttendance,
     Enum_OrderBy? groupAllowRecordServantsAttendance,
     Enum_OrderBy? groupWriteRelatedFamilies,
@@ -231,6 +242,7 @@ class _CopyWithStubImpl_Input_AuthUsersAdminOnOrderBy<TRes>
     Enum_OrderBy? serviceAdminOnUsers,
     Enum_OrderBy? serviceAllowEdit,
     Enum_OrderBy? serviceAllowExport,
+    Enum_OrderBy? serviceAllowExportAttendance,
     Enum_OrderBy? serviceAllowRecordAttendance,
     Enum_OrderBy? serviceAllowRecordServantsAttendance,
     Enum_OrderBy? serviceGender,
@@ -779,6 +791,7 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
     bool? groupAdminOnUsers,
     bool? groupAllowEdit,
     bool? groupAllowExport,
+    bool? groupAllowExportAttendance,
     bool? groupAllowRecordAttendance,
     bool? groupAllowRecordServantsAttendance,
     bool? groupWriteRelatedFamilies,
@@ -786,6 +799,7 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
     bool? serviceAdminOnUsers,
     bool? serviceAllowEdit,
     bool? serviceAllowExport,
+    bool? serviceAllowExportAttendance,
     bool? serviceAllowRecordAttendance,
     bool? serviceAllowRecordServantsAttendance,
     bool? serviceGender,
@@ -802,6 +816,8 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
     if (groupAdminOnUsers != null) r'groupAdminOnUsers': groupAdminOnUsers,
     if (groupAllowEdit != null) r'groupAllowEdit': groupAllowEdit,
     if (groupAllowExport != null) r'groupAllowExport': groupAllowExport,
+    if (groupAllowExportAttendance != null)
+      r'groupAllowExportAttendance': groupAllowExportAttendance,
     if (groupAllowRecordAttendance != null)
       r'groupAllowRecordAttendance': groupAllowRecordAttendance,
     if (groupAllowRecordServantsAttendance != null)
@@ -813,6 +829,8 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
       r'serviceAdminOnUsers': serviceAdminOnUsers,
     if (serviceAllowEdit != null) r'serviceAllowEdit': serviceAllowEdit,
     if (serviceAllowExport != null) r'serviceAllowExport': serviceAllowExport,
+    if (serviceAllowExportAttendance != null)
+      r'serviceAllowExportAttendance': serviceAllowExportAttendance,
     if (serviceAllowRecordAttendance != null)
       r'serviceAllowRecordAttendance': serviceAllowRecordAttendance,
     if (serviceAllowRecordServantsAttendance != null)
@@ -873,6 +891,11 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
       final l$groupAllowExport = data['groupAllowExport'];
       result$data['groupAllowExport'] = (l$groupAllowExport as bool?);
     }
+    if (data.containsKey('groupAllowExportAttendance')) {
+      final l$groupAllowExportAttendance = data['groupAllowExportAttendance'];
+      result$data['groupAllowExportAttendance'] =
+          (l$groupAllowExportAttendance as bool?);
+    }
     if (data.containsKey('groupAllowRecordAttendance')) {
       final l$groupAllowRecordAttendance = data['groupAllowRecordAttendance'];
       result$data['groupAllowRecordAttendance'] =
@@ -906,6 +929,12 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
     if (data.containsKey('serviceAllowExport')) {
       final l$serviceAllowExport = data['serviceAllowExport'];
       result$data['serviceAllowExport'] = (l$serviceAllowExport as bool?);
+    }
+    if (data.containsKey('serviceAllowExportAttendance')) {
+      final l$serviceAllowExportAttendance =
+          data['serviceAllowExportAttendance'];
+      result$data['serviceAllowExportAttendance'] =
+          (l$serviceAllowExportAttendance as bool?);
     }
     if (data.containsKey('serviceAllowRecordAttendance')) {
       final l$serviceAllowRecordAttendance =
@@ -959,6 +988,9 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
 
   bool? get groupAllowExport => (_$data['groupAllowExport'] as bool?);
 
+  bool? get groupAllowExportAttendance =>
+      (_$data['groupAllowExportAttendance'] as bool?);
+
   bool? get groupAllowRecordAttendance =>
       (_$data['groupAllowRecordAttendance'] as bool?);
 
@@ -975,6 +1007,9 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
   bool? get serviceAllowEdit => (_$data['serviceAllowEdit'] as bool?);
 
   bool? get serviceAllowExport => (_$data['serviceAllowExport'] as bool?);
+
+  bool? get serviceAllowExportAttendance =>
+      (_$data['serviceAllowExportAttendance'] as bool?);
 
   bool? get serviceAllowRecordAttendance =>
       (_$data['serviceAllowRecordAttendance'] as bool?);
@@ -1035,6 +1070,10 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
       final l$groupAllowExport = groupAllowExport;
       result$data['groupAllowExport'] = l$groupAllowExport;
     }
+    if (_$data.containsKey('groupAllowExportAttendance')) {
+      final l$groupAllowExportAttendance = groupAllowExportAttendance;
+      result$data['groupAllowExportAttendance'] = l$groupAllowExportAttendance;
+    }
     if (_$data.containsKey('groupAllowRecordAttendance')) {
       final l$groupAllowRecordAttendance = groupAllowRecordAttendance;
       result$data['groupAllowRecordAttendance'] = l$groupAllowRecordAttendance;
@@ -1066,6 +1105,11 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
     if (_$data.containsKey('serviceAllowExport')) {
       final l$serviceAllowExport = serviceAllowExport;
       result$data['serviceAllowExport'] = l$serviceAllowExport;
+    }
+    if (_$data.containsKey('serviceAllowExportAttendance')) {
+      final l$serviceAllowExportAttendance = serviceAllowExportAttendance;
+      result$data['serviceAllowExportAttendance'] =
+          l$serviceAllowExportAttendance;
     }
     if (_$data.containsKey('serviceAllowRecordAttendance')) {
       final l$serviceAllowRecordAttendance = serviceAllowRecordAttendance;
@@ -1194,6 +1238,15 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
     if (l$groupAllowExport != lOther$groupAllowExport) {
       return false;
     }
+    final l$groupAllowExportAttendance = groupAllowExportAttendance;
+    final lOther$groupAllowExportAttendance = other.groupAllowExportAttendance;
+    if (_$data.containsKey('groupAllowExportAttendance') !=
+        other._$data.containsKey('groupAllowExportAttendance')) {
+      return false;
+    }
+    if (l$groupAllowExportAttendance != lOther$groupAllowExportAttendance) {
+      return false;
+    }
     final l$groupAllowRecordAttendance = groupAllowRecordAttendance;
     final lOther$groupAllowRecordAttendance = other.groupAllowRecordAttendance;
     if (_$data.containsKey('groupAllowRecordAttendance') !=
@@ -1258,6 +1311,16 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
       return false;
     }
     if (l$serviceAllowExport != lOther$serviceAllowExport) {
+      return false;
+    }
+    final l$serviceAllowExportAttendance = serviceAllowExportAttendance;
+    final lOther$serviceAllowExportAttendance =
+        other.serviceAllowExportAttendance;
+    if (_$data.containsKey('serviceAllowExportAttendance') !=
+        other._$data.containsKey('serviceAllowExportAttendance')) {
+      return false;
+    }
+    if (l$serviceAllowExportAttendance != lOther$serviceAllowExportAttendance) {
       return false;
     }
     final l$serviceAllowRecordAttendance = serviceAllowRecordAttendance;
@@ -1332,6 +1395,7 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
     final l$groupAdminOnUsers = groupAdminOnUsers;
     final l$groupAllowEdit = groupAllowEdit;
     final l$groupAllowExport = groupAllowExport;
+    final l$groupAllowExportAttendance = groupAllowExportAttendance;
     final l$groupAllowRecordAttendance = groupAllowRecordAttendance;
     final l$groupAllowRecordServantsAttendance =
         groupAllowRecordServantsAttendance;
@@ -1340,6 +1404,7 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
     final l$serviceAdminOnUsers = serviceAdminOnUsers;
     final l$serviceAllowEdit = serviceAllowEdit;
     final l$serviceAllowExport = serviceAllowExport;
+    final l$serviceAllowExportAttendance = serviceAllowExportAttendance;
     final l$serviceAllowRecordAttendance = serviceAllowRecordAttendance;
     final l$serviceAllowRecordServantsAttendance =
         serviceAllowRecordServantsAttendance;
@@ -1357,6 +1422,9 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
       _$data.containsKey('groupAdminOnUsers') ? l$groupAdminOnUsers : const {},
       _$data.containsKey('groupAllowEdit') ? l$groupAllowEdit : const {},
       _$data.containsKey('groupAllowExport') ? l$groupAllowExport : const {},
+      _$data.containsKey('groupAllowExportAttendance')
+          ? l$groupAllowExportAttendance
+          : const {},
       _$data.containsKey('groupAllowRecordAttendance')
           ? l$groupAllowRecordAttendance
           : const {},
@@ -1373,6 +1441,9 @@ class Input_AuthUsersAdminOnStreamCursorValueInput {
       _$data.containsKey('serviceAllowEdit') ? l$serviceAllowEdit : const {},
       _$data.containsKey('serviceAllowExport')
           ? l$serviceAllowExport
+          : const {},
+      _$data.containsKey('serviceAllowExportAttendance')
+          ? l$serviceAllowExportAttendance
           : const {},
       _$data.containsKey('serviceAllowRecordAttendance')
           ? l$serviceAllowRecordAttendance
@@ -1409,6 +1480,7 @@ abstract class CopyWith_Input_AuthUsersAdminOnStreamCursorValueInput<TRes> {
     bool? groupAdminOnUsers,
     bool? groupAllowEdit,
     bool? groupAllowExport,
+    bool? groupAllowExportAttendance,
     bool? groupAllowRecordAttendance,
     bool? groupAllowRecordServantsAttendance,
     bool? groupWriteRelatedFamilies,
@@ -1416,6 +1488,7 @@ abstract class CopyWith_Input_AuthUsersAdminOnStreamCursorValueInput<TRes> {
     bool? serviceAdminOnUsers,
     bool? serviceAllowEdit,
     bool? serviceAllowExport,
+    bool? serviceAllowExportAttendance,
     bool? serviceAllowRecordAttendance,
     bool? serviceAllowRecordServantsAttendance,
     bool? serviceGender,
@@ -1448,6 +1521,7 @@ class _CopyWithImpl_Input_AuthUsersAdminOnStreamCursorValueInput<TRes>
     Object? groupAdminOnUsers = _undefined,
     Object? groupAllowEdit = _undefined,
     Object? groupAllowExport = _undefined,
+    Object? groupAllowExportAttendance = _undefined,
     Object? groupAllowRecordAttendance = _undefined,
     Object? groupAllowRecordServantsAttendance = _undefined,
     Object? groupWriteRelatedFamilies = _undefined,
@@ -1455,6 +1529,7 @@ class _CopyWithImpl_Input_AuthUsersAdminOnStreamCursorValueInput<TRes>
     Object? serviceAdminOnUsers = _undefined,
     Object? serviceAllowEdit = _undefined,
     Object? serviceAllowExport = _undefined,
+    Object? serviceAllowExportAttendance = _undefined,
     Object? serviceAllowRecordAttendance = _undefined,
     Object? serviceAllowRecordServantsAttendance = _undefined,
     Object? serviceGender = _undefined,
@@ -1481,6 +1556,8 @@ class _CopyWithImpl_Input_AuthUsersAdminOnStreamCursorValueInput<TRes>
         'groupAllowEdit': (groupAllowEdit as bool?),
       if (groupAllowExport != _undefined)
         'groupAllowExport': (groupAllowExport as bool?),
+      if (groupAllowExportAttendance != _undefined)
+        'groupAllowExportAttendance': (groupAllowExportAttendance as bool?),
       if (groupAllowRecordAttendance != _undefined)
         'groupAllowRecordAttendance': (groupAllowRecordAttendance as bool?),
       if (groupAllowRecordServantsAttendance != _undefined)
@@ -1496,6 +1573,8 @@ class _CopyWithImpl_Input_AuthUsersAdminOnStreamCursorValueInput<TRes>
         'serviceAllowEdit': (serviceAllowEdit as bool?),
       if (serviceAllowExport != _undefined)
         'serviceAllowExport': (serviceAllowExport as bool?),
+      if (serviceAllowExportAttendance != _undefined)
+        'serviceAllowExportAttendance': (serviceAllowExportAttendance as bool?),
       if (serviceAllowRecordAttendance != _undefined)
         'serviceAllowRecordAttendance': (serviceAllowRecordAttendance as bool?),
       if (serviceAllowRecordServantsAttendance != _undefined)
@@ -1528,6 +1607,7 @@ class _CopyWithStubImpl_Input_AuthUsersAdminOnStreamCursorValueInput<TRes>
     bool? groupAdminOnUsers,
     bool? groupAllowEdit,
     bool? groupAllowExport,
+    bool? groupAllowExportAttendance,
     bool? groupAllowRecordAttendance,
     bool? groupAllowRecordServantsAttendance,
     bool? groupWriteRelatedFamilies,
@@ -1535,6 +1615,7 @@ class _CopyWithStubImpl_Input_AuthUsersAdminOnStreamCursorValueInput<TRes>
     bool? serviceAdminOnUsers,
     bool? serviceAllowEdit,
     bool? serviceAllowExport,
+    bool? serviceAllowExportAttendance,
     bool? serviceAllowRecordAttendance,
     bool? serviceAllowRecordServantsAttendance,
     bool? serviceGender,

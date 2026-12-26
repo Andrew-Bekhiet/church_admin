@@ -43,5 +43,29 @@ void main() {
         [UserPermission.deleteData.name],
       );
     });
+
+    test('changing a scope saves its permission to export attendance', () {
+      const saved = AdminOnData(
+        permissionId: '00000000-0000-0000-0000-0000000000a1',
+        service: Service(
+          id: '00000000-0000-0000-0000-0000000000a2',
+          name: 'خدمة',
+        ),
+        serviceAllowExportAttendance: true,
+      );
+
+      final helper = UserPermissionsUpdateHelper(
+        userId: userId,
+        oldPermissions: const PermissionsSet.empty(),
+        newPermissions: const PermissionsSet.empty(),
+        oldAdminOn: const [saved],
+        newAdminOn: [saved.copyWith(serviceAllowEdit: true)],
+      );
+
+      expect(
+        helper.variables.newAdminOn.single.serviceAllowExportAttendance,
+        isTrue,
+      );
+    });
   });
 }

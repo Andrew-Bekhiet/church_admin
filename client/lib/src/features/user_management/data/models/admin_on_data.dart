@@ -36,6 +36,9 @@ class AdminOnData with _$AdminOnData implements ToJson {
   @QueryableField(label: 'يمكنه تصدير بيانات الخدمة')
   final bool? serviceAllowExport;
 
+  @QueryableField(label: 'يمكنه تصدير حضور الخدمة')
+  final bool? serviceAllowExportAttendance;
+
   @QueryableField(label: 'يمكنه تعديل الخدمة')
   final bool? serviceAllowEdit;
 
@@ -59,6 +62,9 @@ class AdminOnData with _$AdminOnData implements ToJson {
 
   @QueryableField(label: 'يمكنه تصدير بيانات المجموعة')
   final bool? groupAllowExport;
+
+  @QueryableField(label: 'يمكنه تصدير حضور المجموعة')
+  final bool? groupAllowExportAttendance;
 
   @QueryableField(label: 'يمكنه تعديل المجموعة')
   final bool? groupAllowEdit;
@@ -89,6 +95,7 @@ class AdminOnData with _$AdminOnData implements ToJson {
     this.service,
     this.serviceStudyYearData,
     this.serviceAllowExport,
+    this.serviceAllowExportAttendance,
     this.serviceAllowEdit,
     this.serviceAllowRecordAttendance,
     this.serviceAllowRecordServantsAttendance,
@@ -96,6 +103,7 @@ class AdminOnData with _$AdminOnData implements ToJson {
     this.serviceWriteRelatedFamilies,
     this.group,
     this.groupAllowExport,
+    this.groupAllowExportAttendance,
     this.groupAllowEdit,
     this.groupAllowRecordAttendance,
     this.groupAllowRecordServantsAttendance,

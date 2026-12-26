@@ -693,6 +693,7 @@ type AuthUsersAdminOn {
   groupAdminOnUsers: Boolean
   groupAllowEdit: Boolean
   groupAllowExport: Boolean
+  groupAllowExportAttendance: Boolean
   groupAllowRecordAttendance: Boolean
   groupAllowRecordServantsAttendance: Boolean
   groupWriteRelatedFamilies: Boolean!
@@ -701,6 +702,7 @@ type AuthUsersAdminOn {
   serviceAdminOnUsers: Boolean
   serviceAllowEdit: Boolean
   serviceAllowExport: Boolean
+  serviceAllowExportAttendance: Boolean
   serviceAllowRecordAttendance: Boolean
   serviceAllowRecordServantsAttendance: Boolean
   serviceGender: Boolean
@@ -751,6 +753,7 @@ input AuthUsersAdminOnBoolExp {
   groupAdminOnUsers: BooleanComparisonExp
   groupAllowEdit: BooleanComparisonExp
   groupAllowExport: BooleanComparisonExp
+  groupAllowExportAttendance: BooleanComparisonExp
   groupAllowRecordAttendance: BooleanComparisonExp
   groupAllowRecordServantsAttendance: BooleanComparisonExp
   groupWriteRelatedFamilies: BooleanComparisonExp
@@ -759,6 +762,7 @@ input AuthUsersAdminOnBoolExp {
   serviceAdminOnUsers: BooleanComparisonExp
   serviceAllowEdit: BooleanComparisonExp
   serviceAllowExport: BooleanComparisonExp
+  serviceAllowExportAttendance: BooleanComparisonExp
   serviceAllowRecordAttendance: BooleanComparisonExp
   serviceAllowRecordServantsAttendance: BooleanComparisonExp
   serviceGender: BooleanComparisonExp
@@ -789,6 +793,7 @@ input AuthUsersAdminOnInsertInput {
   groupAdminOnUsers: Boolean
   groupAllowEdit: Boolean
   groupAllowExport: Boolean
+  groupAllowExportAttendance: Boolean
   groupAllowRecordAttendance: Boolean
   groupAllowRecordServantsAttendance: Boolean
   groupWriteRelatedFamilies: Boolean
@@ -796,6 +801,7 @@ input AuthUsersAdminOnInsertInput {
   serviceAdminOnUsers: Boolean
   serviceAllowEdit: Boolean
   serviceAllowExport: Boolean
+  serviceAllowExportAttendance: Boolean
   serviceAllowRecordAttendance: Boolean
   serviceAllowRecordServantsAttendance: Boolean
   serviceGender: Boolean
@@ -848,6 +854,7 @@ input AuthUsersAdminOnOrderBy {
   groupAdminOnUsers: OrderBy
   groupAllowEdit: OrderBy
   groupAllowExport: OrderBy
+  groupAllowExportAttendance: OrderBy
   groupAllowRecordAttendance: OrderBy
   groupAllowRecordServantsAttendance: OrderBy
   groupWriteRelatedFamilies: OrderBy
@@ -856,6 +863,7 @@ input AuthUsersAdminOnOrderBy {
   serviceAdminOnUsers: OrderBy
   serviceAllowEdit: OrderBy
   serviceAllowExport: OrderBy
+  serviceAllowExportAttendance: OrderBy
   serviceAllowRecordAttendance: OrderBy
   serviceAllowRecordServantsAttendance: OrderBy
   serviceGender: OrderBy
@@ -876,6 +884,7 @@ enum AuthUsersAdminOnSelectColumn {
   groupAdminOnUsers
   groupAllowEdit
   groupAllowExport
+  groupAllowExportAttendance
   groupAllowRecordAttendance
   groupAllowRecordServantsAttendance
   groupWriteRelatedFamilies
@@ -883,6 +892,7 @@ enum AuthUsersAdminOnSelectColumn {
   serviceAdminOnUsers
   serviceAllowEdit
   serviceAllowExport
+  serviceAllowExportAttendance
   serviceAllowRecordAttendance
   serviceAllowRecordServantsAttendance
   serviceGender
@@ -918,6 +928,7 @@ input AuthUsersAdminOnStreamCursorValueInput {
   groupAdminOnUsers: Boolean
   groupAllowEdit: Boolean
   groupAllowExport: Boolean
+  groupAllowExportAttendance: Boolean
   groupAllowRecordAttendance: Boolean
   groupAllowRecordServantsAttendance: Boolean
   groupWriteRelatedFamilies: Boolean
@@ -925,6 +936,7 @@ input AuthUsersAdminOnStreamCursorValueInput {
   serviceAdminOnUsers: Boolean
   serviceAllowEdit: Boolean
   serviceAllowExport: Boolean
+  serviceAllowExportAttendance: Boolean
   serviceAllowRecordAttendance: Boolean
   serviceAllowRecordServantsAttendance: Boolean
   serviceGender: Boolean

@@ -77,6 +77,19 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
         ),
         if (userAdminScope.object case Service() || Group())
           CheckboxListTile(
+            key: AdminScopePermissionCheckboxesKeys.exportAttendanceCheckbox,
+            dense: true,
+            secondary: Icon(UserPermission.exportAllAttendance.icon),
+            title: const Text('تصدير الحضور'),
+            subtitle: Text(
+              'السماح بتصدير حضور المخدومين والخدام في ال$objectLabel',
+            ),
+            value: userAdminScope.canExportAttendance,
+            onChanged: (value) =>
+                onChanged(userAdminScope.copyWith(canExportAttendance: value)),
+          ),
+        if (userAdminScope.object case Service() || Group())
+          CheckboxListTile(
             dense: true,
             secondary: Icon(
               ViewableObjectService.I.getDefaultIconFor<Family>(),
@@ -95,7 +108,11 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
   }
 }
 
-abstract final class AdminScopePermissionCheckboxesKeys {
+abstract final class AdminScopePermissionCheckboxesKeys extends WidgetKeys {
+  static const Key exportAttendanceCheckbox = ValueKey((
+    AdminScopePermissionCheckboxesKeys,
+    #exportAttendanceCheckbox,
+  ));
   static const Key manageUsersCheckbox = ValueKey(
     'Admin Scope Manage Users Checkbox Key',
   );
