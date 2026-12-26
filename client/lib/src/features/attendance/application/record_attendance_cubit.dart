@@ -32,6 +32,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
 
   late AttendanceRosterAudienceView _audienceView;
   late AttendanceRecordRights _recordAttendanceRights;
+  late AttendanceExportRights _exportRights;
 
   AttendancePresenceFilter _presenceFilter = AttendancePresenceFilter.all;
   AttendanceGrouping _grouping = AttendanceGrouping.studyYear;
@@ -104,6 +105,10 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   void _forceSwitchMeeting(Meeting meeting) {
     _meeting = meeting;
     _recordAttendanceRights = AttendanceRecordRights.resolve(
+      user: _authBloc.currentUserData,
+      meeting: _meeting,
+    );
+    _exportRights = AttendanceExportRights.resolve(
       user: _authBloc.currentUserData,
       meeting: _meeting,
     );
@@ -441,6 +446,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       selectedDate: _selectedDate,
       audienceView: _audienceView,
       canToggleAudience: _canToggleAudience,
+      canExportAttendance: _exportRights.canExport,
       presenceFilter: _presenceFilter,
       grouping: _grouping,
       sort: _sort,

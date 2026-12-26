@@ -54,6 +54,11 @@ void main() {
         'attendance_export:file_open',
         {},
       ),
+      (
+        const AttendanceExportFileShare(),
+        'attendance_export:file_share',
+        {},
+      ),
     ];
 
     for (final (event, expectedName, expectedProperties) in contracts) {

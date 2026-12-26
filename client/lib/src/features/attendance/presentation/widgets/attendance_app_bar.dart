@@ -14,6 +14,7 @@ class AttendanceAppBar extends StatelessWidget {
   final AttendanceGrouping grouping;
   final int streakWindowDays;
   final bool canToggleAudience;
+  final bool canExportAttendance;
   final Set<DateTime> recordedDays;
 
   const AttendanceAppBar({
@@ -24,6 +25,7 @@ class AttendanceAppBar extends StatelessWidget {
     required this.grouping,
     required this.streakWindowDays,
     required this.canToggleAudience,
+    required this.canExportAttendance,
     this.recordedDays = const {},
     super.key,
   });
@@ -58,6 +60,9 @@ class AttendanceAppBar extends StatelessWidget {
                   ),
                 AttendanceOverflowMenu(
                   openAnalysis: () => _openAnalysis(context, cubit),
+                  openExport: canExportAttendance
+                      ? () => _openExport(context)
+                      : null,
                   sorting: sorting,
                   grouping: grouping,
                   streakWindowDays: streakWindowDays,
@@ -107,6 +112,24 @@ class AttendanceAppBar extends StatelessWidget {
     }
 
     cubit.switchMeeting(selected);
+  }
+
+  void _openExport(BuildContext context) {
+    final selectedDay = DateUtils.dateOnly(selectedDate);
+
+    unawaited(
+      AttendanceExportRoute(
+        meeting: meeting,
+        initialOptions: AttendanceExportOptions(
+          period: CustomDateTimeRangePreset(
+            range: DateTimeRange(start: selectedDay, end: selectedDay),
+          ),
+          audience: audienceView.asServant
+              ? MeetingAudience.onlyServants
+              : MeetingAudience.onlyPersons,
+        ),
+      ).push(context),
+    );
   }
 
   void _openAnalysis(BuildContext context, RecordAttendanceCubit cubit) {

@@ -51,3 +51,10 @@ final class AttendanceExportFileOpen extends AttendanceExportAnalyticsEvent {
 
   const AttendanceExportFileOpen();
 }
+
+final class AttendanceExportFileShare extends AttendanceExportAnalyticsEvent {
+  @override
+  String get objectAction => 'file_share';
+
+  const AttendanceExportFileShare();
+}

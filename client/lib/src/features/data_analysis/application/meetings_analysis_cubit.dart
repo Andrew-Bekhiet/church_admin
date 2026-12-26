@@ -7,13 +7,26 @@ class MeetingsAnalysisCubit extends Cubit<MeetingsAnalysisState> {
   final MeetingsDAO _dao;
   final ClassesDAO _classesDao;
   final AnalyticsService _analyticsService;
+  final AuthBloc? _authBloc;
   final MeetingsAnalysisSubject subject;
+
+  /// The meeting this servant may export, when the analysis is of one meeting.
+  late final Meeting? exportableMeeting = switch (subject) {
+    MeetingAnalysisSubject(:final meeting)
+        when AttendanceExportRights.resolve(
+          user: (_authBloc ?? AuthBloc.I).currentUserData,
+          meeting: meeting,
+        ).canExport =>
+      meeting,
+    _ => null,
+  };
 
   MeetingsAnalysisCubit({
     required this.subject,
     required DateTimeRangePreset initialRangePreset,
     MeetingsDAO? dao,
     ClassesDAO? classesDao,
+    this._authBloc,
     AnalyticsService? analyticsService,
   }) : _dao = dao ?? DatabaseService.I.meetings,
        _classesDao = classesDao ?? DatabaseService.I.classes,

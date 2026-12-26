@@ -9,6 +9,9 @@ class AttendanceOverflowMenu extends StatelessWidget {
   static const List<int> _streakWindowOptions = [30, 60, 90];
 
   final VoidCallback openAnalysis;
+
+  /// Null when the servant may not export this meeting.
+  final VoidCallback? openExport;
   final AttendanceSorting sorting;
   final AttendanceGrouping grouping;
   final int streakWindowDays;
@@ -18,6 +21,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
 
   const AttendanceOverflowMenu({
     required this.openAnalysis,
+    required this.openExport,
     required this.sorting,
     required this.grouping,
     required this.streakWindowDays,
@@ -30,6 +34,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<void>(
+      key: AttendanceOverflowMenuKeys.self,
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       borderRadius: BorderRadius.circular(12),
       icon: const Icon(Symbols.more_vert),
@@ -155,8 +160,23 @@ class AttendanceOverflowMenu extends StatelessWidget {
               title: Text('احصائيات الحضور'),
             ),
           ),
+          if (openExport case final openExport?)
+            PopupMenuItem(
+              key: AttendanceOverflowMenuKeys.export,
+              onTap: openExport,
+              child: const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Symbols.upload_file),
+                title: Text('تصدير الحضور'),
+              ),
+            ),
         ];
       },
     );
   }
+}
+
+abstract final class AttendanceOverflowMenuKeys extends WidgetKeys {
+  static const Key self = ValueKey((AttendanceOverflowMenuKeys, #self));
+  static const Key export = ValueKey((AttendanceOverflowMenuKeys, #export));
 }
