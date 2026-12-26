@@ -1,0 +1,189 @@
+import { randomUUID } from "node:crypto";
+import { ensureStudyYearsAndPersonTypesExist, runSql } from "./local_hasura";
+
+export type Attendee =
+  | "boy in year 4"
+  | "girl in year 4"
+  | "boy in year 5"
+  | "boy with no study year"
+  | "group member"
+  | "servant of year 5"
+  | "servant of the group";
+
+export interface RosterEntry {
+  meetingId: string;
+  personId: string;
+  asServant: boolean;
+}
+
+export interface SeededRoster {
+  serviceId: string;
+  groupId: string;
+  entries: Record<Attendee, RosterEntry>;
+}
+
+/**
+ * A service meeting and a group meeting, neither narrowed to a study year or a
+ * gender, with everyone on their rosters.
+ */
+export async function seedRoster(): Promise<SeededRoster> {
+  await ensureStudyYearsAndPersonTypesExist();
+
+  const [serviceId, groupId, serviceMeetingId, groupMeetingId] = newIds(4);
+  const [boyInYear4, girlInYear4, boyInYear5, boyWithNoStudyYear, groupMember] = newIds(5);
+  const [servantOfYear5, servantOfGroup, servantOfYear5Uid, servantOfGroupUid] = newIds(4);
+
+  await runSql(
+    `insert into public.services (id, name) values ('${serviceId}', 'service ${serviceId}');
+     insert into public.groups (id, name, service_id)
+     values ('${groupId}', 'group ${groupId}', '${serviceId}');
+     insert into history.meetings (id, name, service_id, group_id) values
+       ('${serviceMeetingId}', 'service meeting', '${serviceId}', null),
+       ('${groupMeetingId}', 'group meeting', null, '${groupId}');
+     insert into auth.users_data (uid, name) values
+       ('${servantOfYear5Uid}', 'servant ${servantOfYear5Uid}'),
+       ('${servantOfGroupUid}', 'servant ${servantOfGroupUid}');
+     insert into auth.users_admin_on (uid, admin_on_service, service_study_year, admin_on_group) values
+       ('${servantOfYear5Uid}', '${serviceId}', 5, null),
+       ('${servantOfGroupUid}', null, null, '${groupId}');
+     insert into public.persons (id, name, gender, study_year_id, uid) values
+       ('${boyInYear4}', 'boy in year 4', true, 4, null),
+       ('${girlInYear4}', 'girl in year 4', false, 4, null),
+       ('${boyInYear5}', 'boy in year 5', true, 5, null),
+       ('${boyWithNoStudyYear}', 'boy with no study year', true, null, null),
+       ('${groupMember}', 'group member', true, 4, null),
+       ('${servantOfYear5}', 'servant ${servantOfYear5Uid}', true, null, '${servantOfYear5Uid}'),
+       ('${servantOfGroup}', 'servant ${servantOfGroupUid}', true, null, '${servantOfGroupUid}');
+     insert into public.persons_services (person_id, service_id)
+     select unnest(array['${boyInYear4}', '${girlInYear4}', '${boyInYear5}',
+       '${boyWithNoStudyYear}', '${groupMember}']::uuid[]), '${serviceId}';
+     insert into public.persons_groups (person_id, group_id)
+     values ('${groupMember}', '${groupId}');`,
+  );
+
+  return {
+    serviceId,
+    groupId,
+    entries: {
+      "boy in year 4": { meetingId: serviceMeetingId, personId: boyInYear4, asServant: false },
+      "girl in year 4": { meetingId: serviceMeetingId, personId: girlInYear4, asServant: false },
+      "boy in year 5": { meetingId: serviceMeetingId, personId: boyInYear5, asServant: false },
+      "boy with no study year": {
+        meetingId: serviceMeetingId,
+        personId: boyWithNoStudyYear,
+        asServant: false,
+      },
+      "group member": { meetingId: groupMeetingId, personId: groupMember, asServant: false },
+      "servant of year 5": {
+        meetingId: serviceMeetingId,
+        personId: servantOfYear5,
+        asServant: true,
+      },
+      "servant of the group": {
+        meetingId: groupMeetingId,
+        personId: servantOfGroup,
+        asServant: true,
+      },
+    },
+  };
+}
+
+export interface RecordingScope {
+  on: "service" | "group";
+  studyYear?: number;
+  isMale?: boolean;
+  recordsPersons?: boolean;
+  recordsServants?: boolean;
+}
+
+export async function seedRecorder(
+  roster: SeededRoster,
+  scopes: RecordingScope[],
+  permissions: string[],
+): Promise<string> {
+  const uid = randomUUID();
+
+  await runSql(
+    [
+      `insert into auth.users_data (uid, name) values ('${uid}', 'recorder ${uid}');`,
+      ...permissions.map((permission) =>
+        `insert into auth.users_permissions (uid, permission) values ('${uid}', '${permission}');`),
+      ...scopes.map((scope) => adminOnInsertFor(uid, roster, scope)),
+    ].join("\n"),
+  );
+
+  return uid;
+}
+
+function adminOnInsertFor(uid: string, roster: SeededRoster, scope: RecordingScope): string {
+  const recordsPersons = scope.recordsPersons ?? false;
+  const recordsServants = scope.recordsServants ?? false;
+
+  if (scope.on === "group") {
+    return `insert into auth.users_admin_on
+       (uid, admin_on_group, group_allow_record_attendance, group_allow_record_servants_attendance)
+     values ('${uid}', '${roster.groupId}', ${recordsPersons}, ${recordsServants});`;
+  }
+
+  return `insert into auth.users_admin_on
+       (uid, admin_on_service, service_study_year, service_gender,
+        service_allow_record_attendance, service_allow_record_servants_attendance)
+     values ('${uid}', '${roster.serviceId}', ${scope.studyYear ?? null}, ${scope.isMale ?? null},
+       ${recordsPersons}, ${recordsServants});`;
+}
+
+export async function seedAttendanceOfEveryone(
+  roster: SeededRoster,
+  at: string,
+): Promise<Record<Attendee, string>> {
+  const [recordedBy] = newIds(1);
+  const seeded = attendeesOf(roster).map(([attendee, entry]) => ({
+    attendee,
+    entry,
+    attendanceId: randomUUID(),
+  }));
+
+  await runSql(
+    `insert into auth.users_data (uid, name) values ('${recordedBy}', 'recorder ${recordedBy}');
+     insert into history.attendance_history
+       (id, meeting_id, person_id, as_servant, datetime, recorded_by)
+     values ${seeded.map(({ entry, attendanceId }) =>
+      `('${attendanceId}', '${entry.meetingId}', '${entry.personId}', ${entry.asServant},
+        '${at}', '${recordedBy}')`).join(", ")};`,
+  );
+
+  return Object.fromEntries(
+    seeded.map(({ attendee, attendanceId }) => [attendee, attendanceId]),
+  ) as Record<Attendee, string>;
+}
+
+/** The stored attendance time of everyone on the roster who has one. */
+export async function attendanceTimesOf(
+  roster: SeededRoster,
+): Promise<Partial<Record<Attendee, string>>> {
+  const rows = await runSql(
+    `select person_id, as_servant, to_char(datetime at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+     from history.attendance_history
+     where meeting_id in (
+       select id from history.meetings
+       where service_id = '${roster.serviceId}' or group_id = '${roster.groupId}'
+     );`,
+  );
+
+  return Object.fromEntries(
+    rows.map(([personId, asServant, time]) => {
+      const stored = attendeesOf(roster).find(([, entry]) =>
+        entry.personId === personId && entry.asServant === (asServant === "t"));
+
+      return [stored![0], time];
+    }),
+  );
+}
+
+export function attendeesOf(roster: SeededRoster): [Attendee, RosterEntry][] {
+  return Object.entries(roster.entries) as [Attendee, RosterEntry][];
+}
+
+function newIds(count: number): string[] {
+  return Array.from({ length: count }, () => randomUUID());
+}
