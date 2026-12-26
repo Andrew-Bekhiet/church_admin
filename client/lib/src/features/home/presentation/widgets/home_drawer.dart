@@ -32,13 +32,7 @@ class HomeDrawer extends StatelessWidget {
           (
             destination: NavigationDrawerDestination(
               icon: Icon(state.mode.other.icon),
-              label: Flexible(
-                child: Text(
-                  'تبديل إلى ${state.mode.other.label}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              label: _ModeSwitchLabel(state.mode.other),
             ),
             analyticsDestination: null,
             onTap: () => unawaited(
@@ -255,6 +249,21 @@ class HomeDrawer extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ModeSwitchLabel extends StatelessWidget {
+  final HomeMode mode;
+
+  const _ModeSwitchLabel(this.mode);
+
+  @override
+  Widget build(BuildContext context) => Flexible(
+    child: Text(
+      'تبديل إلى ${mode.label}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
+  );
 }
 
 abstract final class HomeDrawerKeys extends WidgetKeys {
