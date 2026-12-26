@@ -36,39 +36,41 @@ void main() {
       expect(rights.canExport, isFalse);
     });
 
-    test('seeing and exporting the whole church covers every meeting', () {
+    test('exporting all attendance covers every meeting', () {
       final user = AttendanceExportFixture.userWith(
-        permissions: {
-          UserPermission.readAllData,
-          UserPermission.exportAllData,
-        },
+        permissions: {UserPermission.exportAllAttendance},
       );
 
       expect(canExport(user, serviceMeeting), isTrue);
       expect(canExport(user, groupMeeting), isTrue);
     });
 
-    test('exporting the whole church without seeing it covers nothing', () {
+    test("exporting the church's data does not allow exporting its "
+        'attendance', () {
       final user = AttendanceExportFixture.userWith(
-        permissions: {UserPermission.exportAllData},
+        permissions: {UserPermission.readAllData, UserPermission.exportAllData},
       );
 
       expect(canExport(user, serviceMeeting), isFalse);
     });
 
-    test('recording attendance does not allow exporting it', () {
-      final user = AttendanceExportFixture.userWith(
-        adminOn: [
-          const AdminOnData(
-            permissionId: 'p',
-            service: service,
-            serviceAllowRecordAttendance: true,
-          ),
-        ],
-      );
+    test(
+      'recording attendance or exporting data does not allow exporting it',
+      () {
+        final user = AttendanceExportFixture.userWith(
+          adminOn: [
+            const AdminOnData(
+              permissionId: 'p',
+              service: service,
+              serviceAllowRecordAttendance: true,
+              serviceAllowExport: true,
+            ),
+          ],
+        );
 
-      expect(canExport(user, serviceMeeting), isFalse);
-    });
+        expect(canExport(user, serviceMeeting), isFalse);
+      },
+    );
 
     test('an export permission on a group covers its meeting only', () {
       final user = AttendanceExportFixture.userWith(
@@ -76,7 +78,7 @@ void main() {
           const AdminOnData(
             permissionId: 'p',
             group: group$,
-            groupAllowExport: true,
+            groupAllowExportAttendance: true,
           ),
         ],
       );
@@ -95,7 +97,7 @@ void main() {
               service: service,
               serviceStudyYearData: fourthYear,
               serviceGender: Gender.female,
-              serviceAllowExport: true,
+              serviceAllowExportAttendance: true,
             ),
           ],
         ),

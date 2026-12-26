@@ -74,6 +74,42 @@ void main() {
     expect(mockFileSystem.file(file.path).existsSync(), isTrue);
   });
 
+  test('saving a file named like a saved one keeps both', () async {
+    final mockDio = MockDio();
+    final mockFileSystem = MemoryFileSystem();
+    when(
+      () => mockDio.downloadUri(
+        any(),
+        any(),
+        onReceiveProgress: any(named: 'onReceiveProgress'),
+      ),
+    ).thenAnswer((invocation) async {
+      mockFileSystem
+          .file(invocation.positionalArguments[1] as String)
+          .createSync();
+
+      return MockResponse();
+    });
+    final unit = ExportOperationsStorage(
+      dioClient: mockDio,
+      fileSystem: mockFileSystem,
+      userDataWiper: MockUserDataWiper(),
+    );
+
+    for (final folder in ['a', 'b', 'c']) {
+      await unit.saveFile(
+        downloadUrl: Uri.https('example.com', '$folder/حضور.xlsx').toString(),
+        onProgress: (_) {},
+      );
+    }
+
+    final savedFiles = await unit.listSavedFiles();
+    expect(
+      savedFiles.map((file) => p.basename(file.path)),
+      unorderedEquals(['حضور.xlsx', 'حضور (2).xlsx', 'حضور (3).xlsx']),
+    );
+  });
+
   test('listSavedFiles returns the saved files', () async {
     final mockDio = MockDio();
     final mockFileSystem = MemoryFileSystem();

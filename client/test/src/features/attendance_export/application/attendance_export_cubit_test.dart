@@ -32,7 +32,7 @@ void main() {
       lastModified: DateTime(2026, 10, 31),
     );
     final churchWideExporter = AttendanceExportFixture.userWith(
-      permissions: {UserPermission.readAllData, UserPermission.exportAllData},
+      permissions: {UserPermission.exportAllAttendance},
     );
     late AttendanceExportFixture fixture;
 
@@ -120,7 +120,7 @@ void main() {
                         permissionId: 'p',
                         service: AttendanceExportFixture.service,
                         serviceStudyYearData: fourthYear,
-                        serviceAllowExport: true,
+                        serviceAllowExportAttendance: true,
                       ),
                     ],
                   ),

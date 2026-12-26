@@ -17,27 +17,31 @@ class AttendanceExportRights {
     required User? user,
     required Meeting meeting,
   }) {
-    final permissions = user?.permissions;
-    if (permissions != null &&
-        permissions.readAllData &&
-        permissions.exportAllData) {
+    if (user?.permissions.exportAllAttendance ?? false) {
       return const AttendanceExportRights._(canExportEveryone: true);
     }
 
-    final exportableScopes = [
-      for (final adminOn in user?.adminOn ?? const <AdminOnData>[])
-        if ((adminOn.serviceAllowExport ?? false) ||
-            (adminOn.groupAllowExport ?? false))
-          ?RecordAttendanceScope.fromAdminOnData(adminOn),
-    ].where((scope) => scope.coversMeeting(meeting));
+    final exportableServiceScopes = <ServiceAttendanceScope>[];
+    for (final adminOn in user?.adminOn ?? const <AdminOnData>[]) {
+      final canExport =
+          (adminOn.serviceAllowExportAttendance ?? false) ||
+          (adminOn.groupAllowExportAttendance ?? false);
+      final scope = RecordAttendanceScope.fromAdminOnData(adminOn);
+      if (!canExport || scope == null || !scope.coversMeeting(meeting)) {
+        continue;
+      }
+
+      switch (scope) {
+        case GroupAttendanceScope():
+          return const AttendanceExportRights._(canExportEveryone: true);
+
+        case ServiceAttendanceScope():
+          exportableServiceScopes.add(scope);
+      }
+    }
 
     return AttendanceExportRights._(
-      canExportEveryone: exportableScopes.any(
-        (scope) => scope is GroupAttendanceScope,
-      ),
-      exportableServiceScopes: exportableScopes
-          .whereType<ServiceAttendanceScope>()
-          .toList(),
+      exportableServiceScopes: exportableServiceScopes,
     );
   }
 

@@ -35,7 +35,7 @@ class ExportOperationsStorage {
   }) async {
     final downloadUri = Uri.parse(downloadUrl);
 
-    final file = await _getFileFromUri(downloadUri);
+    final file = await _unusedFileNamedAfter(downloadUri);
     await _dioClient.downloadUri(
       downloadUri,
       file.path,
@@ -67,10 +67,21 @@ class ExportOperationsStorage {
     if (await exportsDir.exists()) await exportsDir.delete(recursive: true);
   }
 
-  Future<File> _getFileFromUri(Uri uri) async {
+  Future<File> _unusedFileNamedAfter(Uri uri) async {
     final exportsDir = await _maybeCreateExportsDirectory();
 
-    return _fileSystem.file(p.join(exportsDir.path, uri.pathSegments.last));
+    final fileName = uri.pathSegments.last;
+    final nameWithoutExtension = p.basenameWithoutExtension(fileName);
+    final extension = p.extension(fileName);
+
+    File file = _fileSystem.file(p.join(exportsDir.path, fileName));
+    for (var copy = 2; await file.exists(); copy++) {
+      file = _fileSystem.file(
+        p.join(exportsDir.path, '$nameWithoutExtension ($copy)$extension'),
+      );
+    }
+
+    return file;
   }
 
   Future<Directory> _maybeCreateExportsDirectory() async {
