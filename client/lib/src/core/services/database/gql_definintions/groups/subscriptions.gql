@@ -22,6 +22,7 @@ subscription watchGroup(
 ) {
   groupsByPk(id: $id) {
     ...Group
+    defaultMeetingId
     defaultMeeting {
       ...Meeting
     }

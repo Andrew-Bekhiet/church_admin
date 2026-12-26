@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
+import 'package:gql/ast.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 
 import '../core/services/database/graphql_response_projector.dart';
@@ -21,8 +22,6 @@ class OrderingMeetingsLink extends Link {
 
   @override
   Stream<Response> request(Request request, [NextLink? forward]) {
-    final variables = Json.from(request.variables);
-
     return Stream.value(
       Response(
         data: GraphQLResponseProjector(request.operation.document).respond({
@@ -31,7 +30,7 @@ class OrderingMeetingsLink extends Link {
               for (final meeting in meetings)
                 {..._rowOf(meeting), 'days': <Json>[]},
             ],
-            variables['meetingsOrderBy'] ?? variables['orderBy'],
+            _orderByOf(['historyMeetings'], request),
           ),
           for (final (operationName, ownerByPk, owner) in [
             ('watchService', 'servicesByPk', meetings.firstOrNull?.service),
@@ -44,7 +43,7 @@ class OrderingMeetingsLink extends Link {
                 'userCanEdit': false,
                 'meetings': _ordered([
                   for (final meeting in meetings) _rowOf(meeting),
-                ], variables['meetingsOrderBy']),
+                ], _orderByOf([ownerByPk, 'meetings'], request)),
                 'adminUsers': <Json>[],
               },
           'historyMeetingRoster': _ordered(
@@ -59,15 +58,49 @@ class OrderingMeetingsLink extends Link {
                   'attendanceHistory': <Json>[],
                 },
             ],
-            request.operation.operationName == 'personMeetings'
-                ? variables['orderBy']
-                : const <Json>[],
+            _orderByOf(['historyMeetingRoster'], request),
           ),
         }),
         response: const {},
       ),
     );
   }
+
+  List<Object?> _orderByOf(List<String> fieldPath, Request request) {
+    SelectionSetNode? selectionSet = request.operation.document.definitions
+        .whereType<OperationDefinitionNode>()
+        .single
+        .selectionSet;
+    FieldNode? field;
+    for (final fieldName in fieldPath) {
+      field = selectionSet?.selections.whereType<FieldNode>().firstWhereOrNull(
+        (field) => field.name.value == fieldName,
+      );
+      selectionSet = field?.selectionSet;
+    }
+    final orderBy = field?.arguments.firstWhereOrNull(
+      (argument) => argument.name.value == 'orderBy',
+    );
+
+    return switch (orderBy) {
+      ArgumentNode(:final value) =>
+        _resolved(value, request.variables)! as List<Object?>,
+      null => const [],
+    };
+  }
+
+  Object? _resolved(ValueNode value, Json variables) => switch (value) {
+    VariableNode(:final name) => variables[name.value],
+    ListValueNode(:final values) => [
+      for (final value in values) _resolved(value, variables),
+    ],
+    ObjectValueNode(:final fields) => {
+      for (final ObjectFieldNode(:name, :value) in fields)
+        name.value: _resolved(value, variables),
+    },
+    EnumValueNode(:final name) => name.value,
+    _ => throw UnsupportedError('$value in an orderBy'),
+  };
 
   Json _rowOf(Meeting meeting) => {
     ...meeting.toJson(),
@@ -86,9 +119,9 @@ class OrderingMeetingsLink extends Link {
       },
   };
 
-  List<Json> _ordered(List<Json> rows, Object? orderBy) => rows.sorted(
+  List<Json> _ordered(List<Json> rows, List<Object?> orderBy) => rows.sorted(
     (a, b) => [
-      for (final clause in orderBy! as List) _compareBy(clause as Map, a, b),
+      for (final clause in orderBy) _compareBy(clause! as Map, a, b),
     ].firstWhere((order) => order != 0, orElse: () => 0),
   );
 

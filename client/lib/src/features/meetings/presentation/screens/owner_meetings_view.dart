@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OwnerMeetingsView extends StatelessWidget {
@@ -9,6 +9,11 @@ class OwnerMeetingsView extends StatelessWidget {
   final MeetingsAnalysisSubject statisticsSubject;
   final Meeting? defaultMeeting;
   final List<Meeting>? meetings;
+
+  Meeting? get _attendanceMeeting => [
+    ?defaultMeeting,
+    ...?meetings,
+  ].firstWhereOrNull((meeting) => !meeting.isArchived);
 
   OwnerMeetingsView.ofService(Service service, {super.key})
     : owner = service,
@@ -24,23 +29,25 @@ class OwnerMeetingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final attendanceMeeting = _attendanceMeeting;
+
     return MeetingsBar(
       meetings: meetings,
-      defaultMeeting: defaultMeeting,
-      mayRecordAttendanceOf: _mayRecordAttendanceOf,
-      onRecordAttendance: (meeting) => _recordAttendance(context, meeting),
+      attendanceMeeting: attendanceMeeting,
+      canRecordAttendance:
+          attendanceMeeting != null && _canRecordSomeoneAt(attendanceMeeting),
+      onOpenAttendance: (meeting) => _openAttendance(context, meeting),
       onOpenStatistics: () => _openStatistics(context),
       onMeetingTap: ViewableObjectService.I.onTap,
     );
   }
 
-  bool _mayRecordAttendanceOf(Meeting meeting) =>
-      AttendanceRecordRights.resolve(
-        user: AuthBloc.I.currentUserData,
-        meeting: meeting,
-      ).canRecordSomeoneAt(meeting);
+  bool _canRecordSomeoneAt(Meeting meeting) => AttendanceRecordRights.resolve(
+    user: AuthBloc.I.currentUserData,
+    meeting: meeting,
+  ).canRecordSomeoneAt(meeting);
 
-  void _recordAttendance(BuildContext context, Meeting meeting) {
+  void _openAttendance(BuildContext context, Meeting meeting) {
     AnalyticsService.I.track(EntityAttendanceRecordOpen(owner));
     unawaited(RecordAttendanceRoute(meeting: meeting).push(context));
   }
