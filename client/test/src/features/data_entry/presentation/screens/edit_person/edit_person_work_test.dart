@@ -105,6 +105,45 @@ void main() {
     expect(find.byKey(PersonEditWorkSectionKeys.discipline), findsNothing);
   });
 
+  testWidgets('choosing the student status stops asking for the discipline', (
+    tester,
+  ) async {
+    await harness.open(tester, UpdatePerson(person: employed));
+
+    await chooseWorkStatus(tester, WorkStatus.student);
+
+    expect(find.byKey(PersonEditWorkSectionKeys.school), findsOneWidget);
+    expect(find.byKey(PersonEditWorkSectionKeys.discipline), findsNothing);
+  });
+
+  testWidgets('choosing a university year for a school student asks for the '
+      'discipline', (tester) async {
+    final firstUniversity = StudyYear(order: 13, name: 'أولى جامعة');
+    final schoolStudent = employed.copyWith(
+      workStatus: WorkStatus.student,
+      studyYear: StudyYear(order: 12, name: 'ثالثة ثانوي'),
+    );
+    harness.studyYears.studyYears = [firstUniversity];
+    await harness.open(tester, UpdatePerson(person: schoolStudent));
+    final studyYearField = find.byKey(PersonEditWorkSectionKeys.studyYear);
+
+    await harness.scrollTo(tester, studyYearField);
+    await tester.tap(studyYearField);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => switch (widget) {
+          ViewableObjectWidget(object: StudyYear(:final id)) =>
+            id == firstUniversity.id,
+          _ => false,
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(PersonEditWorkSectionKeys.discipline), findsOneWidget);
+  });
+
   testWidgets('the chosen work status is saved', (tester) async {
     await harness.open(tester, UpdatePerson(person: employed));
 

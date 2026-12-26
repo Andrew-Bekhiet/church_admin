@@ -583,7 +583,9 @@ class Person extends ViewableWithIDAndImage
     if (studyYear?.order != oldPerson.studyYear?.order) {
       result = result.copyWith(
         studyYearId: studyYear?.order,
-        schoolId: (studyYear?.order ?? 0) <= 12 ? school?.id.toUuid() : null,
+        schoolId: (studyYear?.order ?? 0) < StudyYear.firstUniversityOrder
+            ? school?.id.toUuid()
+            : null,
         collegeId: (studyYear?.order ?? 12) >= 12 ? college?.id.toUuid() : null,
       );
     }
@@ -637,7 +639,8 @@ class Person extends ViewableWithIDAndImage
             ? result.studyYearId
             : null,
         schoolId:
-            workStatus == WorkStatus.student && (studyYear?.order ?? 0) <= 12
+            workStatus == WorkStatus.student &&
+                (studyYear?.order ?? 0) < StudyYear.firstUniversityOrder
             ? result.schoolId
             : null,
         collegeId:

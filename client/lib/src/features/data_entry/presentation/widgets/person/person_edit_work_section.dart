@@ -26,6 +26,7 @@ class PersonEditWorkSection extends StatelessWidget {
           ),
           if (form.isStudent) ...[
             AdvancedSingleObjectSelectionField<StudyYear, PersonEditError>(
+              key: PersonEditWorkSectionKeys.studyYear,
               field: form.studyYear,
               label: 'السنة الدراسية',
               translateError: PersonEditError.messageOf,
@@ -96,6 +97,9 @@ class PersonEditWorkSection extends StatelessWidget {
 }
 
 abstract final class PersonEditWorkSectionKeys extends WidgetKeys {
+  static const Key studyYear = ValueKey(
+    (PersonEditWorkSectionKeys, #studyYear),
+  );
   static const Key school = ValueKey((PersonEditWorkSectionKeys, #school));
   static const Key discipline = ValueKey(
     (PersonEditWorkSectionKeys, #discipline),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/hobbies_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/person_types_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years_dao.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -19,6 +20,7 @@ import '../../../../../fakes/fake_persons_dao.dart';
 import '../../../../../fakes/fake_photo_uploader.dart';
 import '../../../../../fakes/fake_services_dao.dart';
 import '../../../../../fakes/fake_streets_dao.dart';
+import '../../../../../fakes/fake_study_years_dao.dart';
 import '../../../../../fakes/in_memory_families_dao.dart';
 import '../../../../../fakes/mock_auth_bloc.dart';
 import '../../../../../fakes/mock_database_service.dart';
@@ -44,12 +46,14 @@ class FakeMetadataDAO extends MetadataDAO {
   final FakePersonTypesDAO fakePersonTypes;
   final FakeHobbiesDAO fakeHobbies;
   final FakeDistrictsDAO fakeDistricts;
+  final FakeStudyYearsDAO fakeStudyYears;
 
   FakeMetadataDAO({
     required super.db,
     required this.fakePersonTypes,
     required this.fakeHobbies,
     required this.fakeDistricts,
+    required this.fakeStudyYears,
   });
 
   @override
@@ -60,6 +64,9 @@ class FakeMetadataDAO extends MetadataDAO {
 
   @override
   DistrictsDAO get districts => fakeDistricts;
+
+  @override
+  StudyYearsDAO get studyYears => fakeStudyYears;
 }
 
 class FakeFunctionsService extends Fake implements FunctionsService {
@@ -82,6 +89,7 @@ class EditPersonScreenHarness {
   final InMemoryFamiliesDAO families = InMemoryFamiliesDAO();
   final FakePersonTypesDAO personTypes = FakePersonTypesDAO();
   final FakeHobbiesDAO hobbies = FakeHobbiesDAO();
+  final FakeStudyYearsDAO studyYears = FakeStudyYearsDAO();
   final FakePhotoUploader photos = FakePhotoUploader();
   final FakeLoggingService logging = FakeLoggingService();
   final FakeFunctionsService functions = FakeFunctionsService();
@@ -108,6 +116,7 @@ class EditPersonScreenHarness {
         fakePersonTypes: personTypes,
         fakeHobbies: hobbies,
         fakeDistricts: FakeDistrictsDAO(),
+        fakeStudyYears: studyYears,
       ),
     );
 

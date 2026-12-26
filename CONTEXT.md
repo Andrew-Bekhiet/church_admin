@@ -35,8 +35,11 @@ _Also_: the Core (in code and logs that talk to it)
 
 ### Work and study
 
+**University student**:
+A student in a university study year. A student with no study year counts as a school student.
+
 **Qualification**:
-The degree or certificate a person holds («المؤهل»), such as a bachelor's. It never carries the field it was earned in; that is the discipline.
+The degree or certificate a person holds («المؤهل»), such as a bachelor's. The field it was earned in is the discipline, not part of the qualification's name; some older names still carry it.
 
 **College**:
 The faculty a university student attends («الكلية»).
