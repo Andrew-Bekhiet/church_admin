@@ -43,6 +43,9 @@ void main() {
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      viewableObjectServiceProvider.overrideWith(
+        (_) => ViewableObjectService(router: router.router),
+      ),
     ]);
   });
   tearDown(defaultTearDown);
@@ -84,6 +87,22 @@ void main() {
       expect(
         router.router.stack.last,
         const RecordAttendanceRoute(meeting: meeting),
+      );
+    });
+
+    testWidgets("tapping a meeting of the $owner opens that meeting's page", (
+      tester,
+    ) async {
+      await pump(tester, view);
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.meetings));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(MeetingSummaryTileKeys.selfFor(meeting.id)));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.router.stack.last,
+        ViewMeetingRoute(id: meeting.id, meeting: meeting),
       );
     });
 

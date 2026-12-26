@@ -17,6 +17,12 @@ void main() {
   const street = Street(id: 'street-id', name: 'شارع');
   const family = Family(id: 'family-id', name: 'أسرة');
   const store = Store(id: 'store-id', name: 'محل');
+  const meeting = Meeting(
+    id: 'meeting-id',
+    name: 'اجتماع',
+    audience: MeetingAudience.personsAndServants,
+    isArchived: false,
+  );
 
   late KaiselRouter<AppRoute> router;
   late ViewableObjectService viewableObjects;
@@ -41,6 +47,11 @@ void main() {
     ('a street', street, ViewStreetRoute(id: street.id, street: street)),
     ('a family', family, ViewFamilyRoute(id: family.id, family: family)),
     ('a store', store, ViewStoreRoute(id: store.id, store: store)),
+    (
+      'a meeting',
+      meeting,
+      ViewMeetingRoute(id: meeting.id, meeting: meeting),
+    ),
     ('a user', user, ViewUserRoute(uid: user.uid, user: user)),
     (
       'a recorded-by entry',

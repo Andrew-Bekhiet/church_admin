@@ -8,6 +8,7 @@ class MeetingsBar extends StatefulWidget {
   final bool Function(Meeting meeting) mayRecordAttendanceOf;
   final ValueChanged<Meeting> onRecordAttendance;
   final VoidCallback onOpenStatistics;
+  final ValueChanged<Meeting> onMeetingTap;
 
   const MeetingsBar({
     required this.meetings,
@@ -15,6 +16,7 @@ class MeetingsBar extends StatefulWidget {
     required this.mayRecordAttendanceOf,
     required this.onRecordAttendance,
     required this.onOpenStatistics,
+    required this.onMeetingTap,
     super.key,
   });
 
@@ -70,7 +72,11 @@ class _MeetingsBarState extends State<MeetingsBar> {
             onToggleMeetings: widget.meetings == null ? null : _toggle,
           ),
           bodyBuilder: (context, _) => hasSomethingToList
-              ? MeetingsBarList(active: active, archived: archived)
+              ? MeetingsBarList(
+                  active: active,
+                  archived: archived,
+                  onMeetingTap: widget.onMeetingTap,
+                )
               : const SizedBox.shrink(),
         ),
       ),

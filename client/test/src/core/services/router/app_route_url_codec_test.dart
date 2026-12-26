@@ -92,6 +92,13 @@ void main() {
       ]);
     });
 
+    test("a meeting's page restores that page above home", () {
+      expect(reopen(ViewMeetingRoute(id: meeting.id, meeting: meeting)), [
+        home,
+        ViewMeetingRoute(id: meeting.id),
+      ]);
+    });
+
     test('an edit screen opens the page of the record being edited', () {
       expect(reopen(const EditAreaRoute(intent: UpdateArea(area: area))), [
         home,
