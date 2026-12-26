@@ -39,10 +39,10 @@ void main() {
   Future<List<Meeting>> pumpBar(
     WidgetTester tester,
     List<Meeting>? meetings, {
-    Meeting? defaultMeeting,
+    Meeting? attendanceMeeting,
     TextScaler? textScaler,
   }) async {
-    final recorded = <Meeting>[];
+    final opened = <Meeting>[];
     await tester.pumpWidget(
       MaterialUiTestApp.withThemeAndLocale(
         child: Builder(
@@ -51,9 +51,9 @@ void main() {
             child: SingleChildScrollView(
               child: MeetingsBar(
                 meetings: meetings,
-                defaultMeeting: defaultMeeting,
-                mayRecordAttendanceOf: (_) => true,
-                onRecordAttendance: recorded.add,
+                attendanceMeeting: attendanceMeeting,
+                canRecordAttendance: true,
+                onOpenAttendance: opened.add,
                 onOpenStatistics: () {},
               ),
             ),
@@ -62,7 +62,7 @@ void main() {
       ),
     );
 
-    return recorded;
+    return opened;
   }
 
   Future<void> openList(WidgetTester tester) async {
@@ -73,41 +73,11 @@ void main() {
   String textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data!;
 
-  for (final (description, defaultMeeting, target) in [
-    ('the default meeting', sundaySchool, sundaySchool),
-    (
-      'the first active meeting when there is no default',
-      null,
-      fourthGradeBoys,
-    ),
-    (
-      'the first active meeting when the default is archived',
-      summerClub,
-      fourthGradeBoys,
-    ),
-  ]) {
-    testWidgets('recording attendance goes to $description', (tester) async {
-      final recorded = await pumpBar(
-        tester,
-        [summerClub, fourthGradeBoys, sundaySchool],
-        defaultMeeting: defaultMeeting,
-      );
-
-      await tester.tap(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
-
-      expect(recorded, [target]);
-      expect(
-        textOf(tester, MeetingsBarRecordButtonKeys.meetingName),
-        target.name,
-      );
-    });
-  }
-
-  testWidgets('without an active meeting there is no attendance to record, '
-      'and the archived ones can still be listed', (tester) async {
+  testWidgets('archived meetings can be listed when no meeting is active', (
+    tester,
+  ) async {
     await pumpBar(tester, [summerClub]);
 
-    expect(find.byKey(MeetingsBarHeaderKeys.recordAttendance), findsNothing);
     expect(find.byKey(MeetingsBarHeaderKeys.meetings), findsOneWidget);
   });
 
@@ -120,10 +90,14 @@ void main() {
     expect(find.byKey(MeetingsBarHeaderKeys.meetings), findsNothing);
   });
 
-  testWidgets('the default meeting can be recorded before the list loads', (
+  testWidgets('attendance can be opened before the list of meetings loads', (
     tester,
   ) async {
-    final recorded = await pumpBar(tester, null, defaultMeeting: sundaySchool);
+    final opened = await pumpBar(
+      tester,
+      null,
+      attendanceMeeting: sundaySchool,
+    );
     await openList(tester);
     expect(
       find.byKey(MeetingSummaryTileKeys.selfFor(sundaySchool.id)),
@@ -132,7 +106,7 @@ void main() {
 
     await tester.tap(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
 
-    expect(recorded, [sundaySchool]);
+    expect(opened, [sundaySchool]);
   });
 
   testWidgets('only the default meeting carries the default badge', (
@@ -172,7 +146,7 @@ void main() {
 
     expect(
       tester
-          .widget<MeetingsBarPart>(find.byKey(MeetingsBarHeaderKeys.meetings))
+          .widget<MeetingsBarButton>(find.byKey(MeetingsBarHeaderKeys.meetings))
           .label,
       contains('٢'),
     );
@@ -225,11 +199,44 @@ void main() {
     );
   });
 
+  testWidgets('an open list is still open after scrolling it away and back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialUiTestApp.withThemeAndLocale(
+        child: ListView(
+          children: [
+            MeetingsBar(
+              meetings: const [sundaySchool],
+              attendanceMeeting: null,
+              canRecordAttendance: false,
+              onOpenAttendance: (_) {},
+              onOpenStatistics: () {},
+            ),
+            const SizedBox(height: 5000),
+          ],
+        ),
+      ),
+    );
+    await openList(tester);
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position;
+
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(find.byType(MeetingsBar), findsNothing);
+    position.jumpTo(0);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MeetingsBarList), findsOneWidget);
+  });
+
   testWidgets('an open list closes when its last meeting goes', (tester) async {
     await pumpBar(tester, [sundaySchool]);
     await openList(tester);
 
-    await pumpBar(tester, const [], defaultMeeting: sundaySchool);
+    await pumpBar(tester, const [], attendanceMeeting: sundaySchool);
     await tester.pumpAndSettle();
 
     expect(find.byType(MeetingsBarList), findsNothing);
@@ -246,6 +253,7 @@ void main() {
       await pumpBar(
         tester,
         [sundaySchool],
+        attendanceMeeting: sundaySchool,
         textScaler: const _DoubledSmallTextScaler(),
       );
 
@@ -270,11 +278,10 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await pumpBar(tester, [
-      sundaySchool.copyWith(
-        name: 'اجتماع الشهيد العظيم مار جرجس لإعداد شمامسة المرحلة الابتدائية',
-      ),
-    ]);
+    final longNamed = sundaySchool.copyWith(
+      name: 'اجتماع الشهيد العظيم مار جرجس لإعداد شمامسة المرحلة الابتدائية',
+    );
+    await pumpBar(tester, [longNamed], attendanceMeeting: longNamed);
     await openList(tester);
 
     expect(tester.takeException(), isNull);

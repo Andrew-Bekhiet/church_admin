@@ -76,7 +76,7 @@ class Meeting extends ViewableWithID
   @JsonKey(defaultValue: false)
   final bool autoAttendanceRecordsServants;
 
-  bool get hasAutoAttendanceSchedule => autoAttendanceWeekday != null;
+  bool get hasAutoAttendanceSchedule => autoAttendanceSchedule != null;
 
   AutoAttendanceSchedule? get autoAttendanceSchedule => switch (this) {
     Meeting(
