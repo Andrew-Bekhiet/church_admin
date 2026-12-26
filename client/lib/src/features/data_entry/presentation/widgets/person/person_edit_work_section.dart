@@ -77,12 +77,8 @@ class PersonEditWorkSection extends StatelessWidget {
               field: form.discipline,
               label: 'التخصص',
               translateError: PersonEditError.messageOf,
-              listController: metadata.disciplinesMatching(
-                form.offeredDisciplineLinks,
-              ),
-              showDistinguishingDetail:
-                  form.offeredDisciplineLinks.canMatchRepeatedNames,
-              onCreateCustom: switch (form.newDisciplineLinks) {
+              listController: metadata.disciplinesMatching(form.heldLinks),
+              onCreateCustom: switch (form.linksForNewDiscipline) {
                 DisciplineLinks(isEmpty: true) => null,
                 final links => (name) => metadata.createDiscipline(
                   name,

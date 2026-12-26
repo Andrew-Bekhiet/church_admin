@@ -48,13 +48,10 @@ class PersonMetadataCatalog {
 
   MetadataListController<Discipline> disciplinesMatching(
     DisciplineLinks links,
-  ) =>
-      (search) => ViewableObjectListController(
-        objectsPaginatableStream: _metadata.disciplines.streamAll(
-          searchQuery: search,
-          where: Stream.value(links.filters),
-        ),
-      );
+  ) => SearchableDaoListController.over(
+    _metadata.disciplines,
+    where: links.filters,
+  );
 
   Future<College> createCollege(String name) => _trackOnceCreated(
     PickerObjectType.college,

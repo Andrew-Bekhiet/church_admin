@@ -5,8 +5,8 @@ class PersonWorkFormController extends AdvancedFormController
     implements PersonFormSection {
   final Person _person;
 
-  late Qualification? _lastQualification = _person.qualification;
-  late College? _lastCollege = _person.college;
+  late Qualification? _latestHeldQualification = _person.qualification;
+  late College? _latestHeldCollege = _person.college;
 
   late final workStatus = AdvancedFieldController<WorkStatus?, PersonEditError>(
     initialValue: _person.workStatus,
@@ -38,19 +38,19 @@ class PersonWorkFormController extends AdvancedFormController
 
   bool get isUniversityStudent => _editedPerson.isUniversityStudent;
 
-  DisciplineLinks get offeredDisciplineLinks => DisciplineLinks(
+  DisciplineLinks get heldLinks => DisciplineLinks(
     qualification: qualification.fieldValue,
     college: college.fieldValue,
   );
 
-  DisciplineLinks get newDisciplineLinks => DisciplineLinks(
+  DisciplineLinks get linksForNewDiscipline => DisciplineLinks(
     qualification: isStudent ? null : qualification.fieldValue,
     college: isUniversityStudent ? college.fieldValue : null,
   );
 
   bool get asksForDiscipline =>
       _editedPerson.canHaveDiscipline &&
-      (!offeredDisciplineLinks.isEmpty || discipline.fieldValue != null);
+      (!heldLinks.isEmpty || discipline.fieldValue != null);
 
   Person get _editedPerson => editedVersionOf(_person);
 
@@ -71,26 +71,27 @@ class PersonWorkFormController extends AdvancedFormController
     qualification.setValue(chosen);
     if (chosen == null) return;
 
-    _clearDisciplineIfOnlyMatching(
-      DisciplineLinks(qualification: _lastQualification),
+    _clearDisciplineIfLinkedOnlyTo(
+      DisciplineLinks(qualification: _latestHeldQualification),
     );
-    _lastQualification = chosen;
+    _latestHeldQualification = chosen;
   }
 
   void chooseCollege(College? chosen) {
     college.setValue(chosen);
     if (chosen == null) return;
 
-    _clearDisciplineIfOnlyMatching(DisciplineLinks(college: _lastCollege));
-    _lastCollege = chosen;
+    _clearDisciplineIfLinkedOnlyTo(
+      DisciplineLinks(college: _latestHeldCollege),
+    );
+    _latestHeldCollege = chosen;
   }
 
-  void _clearDisciplineIfOnlyMatching(DisciplineLinks replacedLinks) {
+  void _clearDisciplineIfLinkedOnlyTo(DisciplineLinks replacedLinks) {
     final chosen = discipline.fieldValue;
     if (chosen == null) return;
 
-    if (replacedLinks.matches(chosen) &&
-        !offeredDisciplineLinks.matches(chosen)) {
+    if (replacedLinks.matches(chosen) && !heldLinks.matches(chosen)) {
       discipline.setValue(null);
     }
   }

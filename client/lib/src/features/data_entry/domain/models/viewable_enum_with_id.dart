@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:flutter/foundation.dart';
 
 class ViewableEnumWithID<T extends LabeledEnum> implements ViewableWithID {
   static PaginatableStream<ViewableEnumWithID<T>, String?>
@@ -42,7 +41,4 @@ class ViewableEnumWithID<T extends LabeledEnum> implements ViewableWithID {
   String? get distinguishingDetail => null;
 
   const ViewableEnumWithID.wrap(this.enumValue);
-
-  @override
-  Future<String?> getSecondLine() => SynchronousFuture(null);
 }
