@@ -120,6 +120,31 @@ void main() {
       expect(input.toJson(), containsPair('disciplineId', null));
     });
 
+    test('is left alone when the study year of a student is cleared', () {
+      final input = universityStudent
+          .copyWith(studyYear: null, studyYearId: null)
+          .toUpdateInput(universityStudent);
+
+      expect(input.toJson(), isNot(contains('disciplineId')));
+    });
+
+    test('is left alone when a working person becomes a student whose study '
+        'year is not known yet', () {
+      final input = employed
+          .copyWith(workStatus: WorkStatus.student)
+          .toUpdateInput(employed);
+
+      expect(input.toJson(), isNot(contains('disciplineId')));
+    });
+
+    test('is left alone when a student without a study year is renamed', () {
+      final student = employed.copyWith(workStatus: WorkStatus.student);
+
+      final input = student.copyWith(name: 'مينا جرجس').toUpdateInput(student);
+
+      expect(input.toJson(), isNot(contains('disciplineId')));
+    });
+
     test('is empty for a new school student', () {
       final input = universityStudent
           .copyWith(studyYear: thirdSecondary)

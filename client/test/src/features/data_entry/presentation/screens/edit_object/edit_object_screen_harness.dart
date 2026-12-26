@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years_dao.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -31,19 +30,6 @@ import '../edit_person/edit_person_screen_harness.dart'
     show FakeHobbiesDAO, FakeMetadataDAO;
 
 class FakeFunctionsService extends Fake implements FunctionsService {}
-
-class FakeEditObjectMetadataDAO extends FakeMetadataDAO {
-  final FakeStudyYearsDAO fakeStudyYears;
-
-  FakeEditObjectMetadataDAO({
-    required super.db,
-    required super.fakePersonTypes,
-    required this.fakeStudyYears,
-  }) : super(fakeHobbies: FakeHobbiesDAO(), fakeDistricts: FakeDistrictsDAO());
-
-  @override
-  StudyYearsDAO get studyYears => fakeStudyYears;
-}
 
 class EditObjectScreenHarness {
   static const User userWhoWritesEverything = User(
@@ -89,9 +75,11 @@ class EditObjectScreenHarness {
     when(() => databaseService.meetings).thenReturn(meetingsDAO);
     when(() => databaseService.classes).thenReturn(classesDAO);
     when(() => databaseService.metadata).thenReturn(
-      FakeEditObjectMetadataDAO(
+      FakeMetadataDAO(
         db: databaseService,
         fakePersonTypes: personTypesDAO,
+        fakeHobbies: FakeHobbiesDAO(),
+        fakeDistricts: FakeDistrictsDAO(),
         fakeStudyYears: studyYearsDAO,
       ),
     );

@@ -241,12 +241,17 @@ class Person extends ViewableWithIDAndImage
   bool get isStudent => workStatus == WorkStatus.student;
 
   bool get isUniversityStudent =>
-      isStudent &&
-      (studyYear?.order ?? studyYearId ?? 0) >= StudyYear.firstUniversityOrder;
+      isStudent && (_studyYearOrder ?? 0) >= StudyYear.firstUniversityOrder;
 
   bool get canHaveDiscipline => !isStudent || isUniversityStudent;
 
-  Discipline? get _disciplineIfAllowed => canHaveDiscipline ? discipline : null;
+  int? get _studyYearOrder => studyYear?.order ?? studyYearId;
+
+  bool get _isInKnownSchoolYear =>
+      isStudent && !isUniversityStudent && _studyYearOrder != null;
+
+  Discipline? get _disciplineUnlessInKnownSchoolYear =>
+      _isInKnownSchoolYear ? null : discipline;
 
   List<FamilyPhoneContact> get visibleFamilyContacts => switch (personType) {
     PersonType(isFamilyAdmin: true) => const [],
@@ -390,7 +395,7 @@ class Person extends ViewableWithIDAndImage
     jobId: job?.id.toUuid(),
     jobDescription: jobDescription,
     qualificationId: qualification?.id.toUuid(),
-    disciplineId: _disciplineIfAllowed?.id.toUuid(),
+    disciplineId: _disciplineUnlessInKnownSchoolYear?.id.toUuid(),
     martialStatus: martialStatus?.name,
     personTypeId: personType?.id.toUuid(),
     stateId: state?.id.toUuid(),
@@ -606,9 +611,9 @@ class Person extends ViewableWithIDAndImage
       result = result.copyWith(qualificationId: qualification?.id.toUuid());
     }
 
-    if (_disciplineIfAllowed?.id != oldPerson.discipline?.id) {
+    if (_disciplineUnlessInKnownSchoolYear?.id != oldPerson.discipline?.id) {
       result = result.copyWith(
-        disciplineId: _disciplineIfAllowed?.id.toUuid(),
+        disciplineId: _disciplineUnlessInKnownSchoolYear?.id.toUuid(),
       );
     }
 
