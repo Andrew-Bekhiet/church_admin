@@ -10,24 +10,20 @@ class MeetingsBarHeader extends StatelessWidget {
     endIndent: 12,
   );
 
-  final Meeting? meetingToRecord;
+  final Widget? attendanceButton;
   final int activeCount;
   final bool showsMeetings;
   final bool isExpanded;
   final Animation<double> expansion;
-  final bool Function(Meeting meeting) mayRecordAttendanceOf;
-  final ValueChanged<Meeting> onRecordAttendance;
   final VoidCallback onOpenStatistics;
   final VoidCallback? onToggleMeetings;
 
   const MeetingsBarHeader({
-    required this.meetingToRecord,
+    required this.attendanceButton,
     required this.activeCount,
     required this.showsMeetings,
     required this.isExpanded,
     required this.expansion,
-    required this.mayRecordAttendanceOf,
-    required this.onRecordAttendance,
     required this.onOpenStatistics,
     required this.onToggleMeetings,
     super.key,
@@ -35,11 +31,11 @@ class MeetingsBarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meetingToRecord = this.meetingToRecord;
-    final layout = meetingToRecord == null
-        ? MeetingsBarPartLayout.iconBesideLabel
-        : MeetingsBarPartLayout.iconAboveLabel;
-    final statistics = MeetingsBarPart(
+    final attendanceButton = this.attendanceButton;
+    final layout = attendanceButton == null
+        ? MeetingsBarButtonLayout.iconBesideLabel
+        : MeetingsBarButtonLayout.iconAboveLabel;
+    final statistics = MeetingsBarButton(
       key: MeetingsBarHeaderKeys.statistics,
       layout: layout,
       icon: const Icon(Symbols.query_stats),
@@ -49,7 +45,7 @@ class MeetingsBarHeader extends StatelessWidget {
     final meetings = showsMeetings
         ? Semantics(
             expanded: isExpanded,
-            child: MeetingsBarPart(
+            child: MeetingsBarButton(
               key: MeetingsBarHeaderKeys.meetings,
               layout: layout,
               icon: RotationTransition(
@@ -64,7 +60,7 @@ class MeetingsBarHeader extends StatelessWidget {
           )
         : null;
 
-    if (meetingToRecord == null) {
+    if (attendanceButton == null) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -73,13 +69,6 @@ class MeetingsBarHeader extends StatelessWidget {
         ],
       );
     }
-
-    final recordAttendance = MeetingsBarRecordButton(
-      key: MeetingsBarHeaderKeys.recordAttendance,
-      meeting: meetingToRecord,
-      mayRecord: mayRecordAttendanceOf(meetingToRecord),
-      onTap: () => onRecordAttendance(meetingToRecord),
-    );
 
     final labelSize =
         TextTheme.of(context).labelMedium?.fontSize ?? kDefaultFontSize;
@@ -96,13 +85,13 @@ class MeetingsBarHeader extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!fitsOneRow) recordAttendance,
+            if (!fitsOneRow) attendanceButton,
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (fitsOneRow) ...[
-                    Expanded(child: recordAttendance),
+                    Expanded(child: attendanceButton),
                     statistics,
                     if (meetings != null) ...[_divider, meetings],
                   ] else ...[

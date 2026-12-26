@@ -1352,6 +1352,13 @@ const documentNodeSubscriptionwatchGroup = DocumentNode(
                   directives: [],
                 ),
                 FieldNode(
+                  name: NameNode(value: 'defaultMeetingId'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
+                ),
+                FieldNode(
                   name: NameNode(value: 'defaultMeeting'),
                   alias: null,
                   arguments: [],
@@ -1527,6 +1534,7 @@ class Subscription_watchGroup_groupsByPk
     this.$__typename = 'Groups',
     this.photoUpdatedAt,
     this.blurhash,
+    this.defaultMeetingId,
     this.defaultMeeting,
     required this.meetings,
     required this.service,
@@ -1545,6 +1553,7 @@ class Subscription_watchGroup_groupsByPk
     final l$$__typename = json['__typename'];
     final l$photoUpdatedAt = json['photoUpdatedAt'];
     final l$blurhash = json['blurhash'];
+    final l$defaultMeetingId = json['defaultMeetingId'];
     final l$defaultMeeting = json['defaultMeeting'];
     final l$meetings = json['meetings'];
     final l$service = json['service'];
@@ -1561,6 +1570,9 @@ class Subscription_watchGroup_groupsByPk
           ? null
           : tstzFromString(l$photoUpdatedAt),
       blurhash: (l$blurhash as String?),
+      defaultMeetingId: l$defaultMeetingId == null
+          ? null
+          : stringToUuid(l$defaultMeetingId),
       defaultMeeting: l$defaultMeeting == null
           ? null
           : Fragment_Meeting.fromJson(
@@ -1602,6 +1614,8 @@ class Subscription_watchGroup_groupsByPk
 
   final String? blurhash;
 
+  final UuidValue? defaultMeetingId;
+
   final Fragment_Meeting? defaultMeeting;
 
   final List<Fragment_Meeting> meetings;
@@ -1632,6 +1646,10 @@ class Subscription_watchGroup_groupsByPk
         : tstzToString(l$photoUpdatedAt);
     final l$blurhash = blurhash;
     _resultData['blurhash'] = l$blurhash;
+    final l$defaultMeetingId = defaultMeetingId;
+    _resultData['defaultMeetingId'] = l$defaultMeetingId == null
+        ? null
+        : uuidToString(l$defaultMeetingId);
     final l$defaultMeeting = defaultMeeting;
     _resultData['defaultMeeting'] = l$defaultMeeting?.toJson();
     final l$meetings = meetings;
@@ -1658,6 +1676,7 @@ class Subscription_watchGroup_groupsByPk
     final l$$__typename = $__typename;
     final l$photoUpdatedAt = photoUpdatedAt;
     final l$blurhash = blurhash;
+    final l$defaultMeetingId = defaultMeetingId;
     final l$defaultMeeting = defaultMeeting;
     final l$meetings = meetings;
     final l$service = service;
@@ -1672,6 +1691,7 @@ class Subscription_watchGroup_groupsByPk
       l$$__typename,
       l$photoUpdatedAt,
       l$blurhash,
+      l$defaultMeetingId,
       l$defaultMeeting,
       Object.hashAll(l$meetings.map((v) => v)),
       l$service,
@@ -1723,6 +1743,11 @@ class Subscription_watchGroup_groupsByPk
     final l$blurhash = blurhash;
     final lOther$blurhash = other.blurhash;
     if (l$blurhash != lOther$blurhash) {
+      return false;
+    }
+    final l$defaultMeetingId = defaultMeetingId;
+    final lOther$defaultMeetingId = other.defaultMeetingId;
+    if (l$defaultMeetingId != lOther$defaultMeetingId) {
       return false;
     }
     final l$defaultMeeting = defaultMeeting;
@@ -1798,6 +1823,7 @@ abstract class CopyWith_Subscription_watchGroup_groupsByPk<TRes> {
     String? $__typename,
     DateTime? photoUpdatedAt,
     String? blurhash,
+    UuidValue? defaultMeetingId,
     Fragment_Meeting? defaultMeeting,
     List<Fragment_Meeting>? meetings,
     Fragment_ServiceWithStudyYears? service,
@@ -1844,6 +1870,7 @@ class _CopyWithImpl_Subscription_watchGroup_groupsByPk<TRes>
     Object? $__typename = _undefined,
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
+    Object? defaultMeetingId = _undefined,
     Object? defaultMeeting = _undefined,
     Object? meetings = _undefined,
     Object? service = _undefined,
@@ -1869,6 +1896,9 @@ class _CopyWithImpl_Subscription_watchGroup_groupsByPk<TRes>
       blurhash: blurhash == _undefined
           ? _instance.blurhash
           : (blurhash as String?),
+      defaultMeetingId: defaultMeetingId == _undefined
+          ? _instance.defaultMeetingId
+          : (defaultMeetingId as UuidValue?),
       defaultMeeting: defaultMeeting == _undefined
           ? _instance.defaultMeeting
           : (defaultMeeting as Fragment_Meeting?),
@@ -1962,6 +1992,7 @@ class _CopyWithStubImpl_Subscription_watchGroup_groupsByPk<TRes>
     String? $__typename,
     DateTime? photoUpdatedAt,
     String? blurhash,
+    UuidValue? defaultMeetingId,
     Fragment_Meeting? defaultMeeting,
     List<Fragment_Meeting>? meetings,
     Fragment_ServiceWithStudyYears? service,

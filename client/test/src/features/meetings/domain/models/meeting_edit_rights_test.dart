@@ -281,7 +281,7 @@ void main() {
   });
 
   group('creating a meeting in a service', () {
-    final blank = const CreateMeetingInService(service: primary).blankMeeting;
+    const inPrimary = CreateMeetingInService(service: primary);
 
     test('is open to whoever records some of it, and to nobody else', () {
       final recordsOneYear = rightsOf(
@@ -291,8 +291,8 @@ void main() {
 
       expect(
         [
-          recordsOneYear.mayCreateSomeMeetingBeside(blank),
-          recordsNobody.mayCreateSomeMeetingBeside(blank),
+          recordsOneYear.mayCreateSomeMeetingFor(inPrimary),
+          recordsNobody.mayCreateSomeMeetingFor(inPrimary),
         ],
         [true, false],
       );

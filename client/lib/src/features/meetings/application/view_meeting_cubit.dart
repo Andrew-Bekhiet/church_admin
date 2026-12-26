@@ -40,11 +40,14 @@ class ViewMeetingCubit extends Cubit<ViewMeetingState> {
             final meeting? => ViewMeetingShown(meeting),
             null => const ViewMeetingNotFound(),
           }),
-          onError: _reportAndKeepWhatIsShown,
+          onError: _reportLoadErrorAndShowItUnlessMeetingIsShown,
         );
   }
 
-  void _reportAndKeepWhatIsShown(Object error, StackTrace stackTrace) {
+  void _reportLoadErrorAndShowItUnlessMeetingIsShown(
+    Object error,
+    StackTrace stackTrace,
+  ) {
     unawaited(
       _loggingService.exception(
         LogRecord(

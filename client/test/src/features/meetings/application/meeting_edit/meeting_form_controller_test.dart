@@ -30,6 +30,15 @@ void main() {
         serviceAllowRecordAttendance: true,
       );
 
+  AdminOnData recordsServantsOf(StudyYear studyYear, Gender gender) =>
+      AdminOnData(
+        permissionId: 'servants-assignment-${studyYear.order}',
+        service: primary,
+        serviceStudyYearData: studyYear,
+        serviceGender: gender,
+        serviceAllowRecordServantsAttendance: true,
+      );
+
   late FakeStudyYearsDAO studyYears;
 
   setUp(() => studyYears = FakeStudyYearsDAO());
@@ -198,6 +207,61 @@ void main() {
 
       expect(chosen.gender.fieldValue, Gender.female);
     });
+  });
+
+  group('a new meeting by a servant of everyone in one study year and only '
+      'boys in another', () {
+    MeetingFormController form() => formFor(
+      createInPrimary,
+      adminOn: [
+        recordsPersonsOf(fourthGrade, Gender.any),
+        recordsPersonsOf(fifthGrade, Gender.male),
+      ],
+    );
+
+    test('is for everyone again after the year of the boys was chosen by '
+        'mistake', () {
+      final corrected = form();
+      corrected.studyYear.setValue(fourthGrade);
+
+      corrected.studyYear.setValue(fifthGrade);
+      expect(corrected.toMeeting().serviceGender, Gender.male);
+      corrected.studyYear.setValue(fourthGrade);
+
+      expect(corrected.toMeeting().serviceGender, Gender.any);
+    });
+
+    test('keeps the gender the servant chose when the year changes', () {
+      final decided = form();
+      decided.studyYear.setValue(fifthGrade);
+      decided.studyYear.setValue(fourthGrade);
+      decided.gender.setValue(Gender.male);
+
+      decided.studyYear.setValue(fifthGrade);
+      decided.studyYear.setValue(fourthGrade);
+
+      expect(decided.toMeeting().serviceGender, Gender.male);
+    });
+  });
+
+  test('a new meeting takes an audience its servant records among the gender '
+      'they choose', () {
+    final form = formFor(
+      createInPrimary,
+      adminOn: [
+        recordsPersonsOf(fourthGrade, Gender.male),
+        recordsServantsOf(fourthGrade, Gender.female),
+      ],
+    );
+    form.gender.setValue(Gender.male);
+    form.audience.setValue(MeetingAudience.onlyPersons);
+
+    form.gender.setValue(Gender.female);
+
+    expect(
+      form.toMeeting().audience,
+      isNot(MeetingAudience.onlyPersons),
+    );
   });
 
   group('an existing meeting', () {
@@ -442,7 +506,7 @@ void main() {
     test('has no study year or gender to choose', () {
       final form = formFor(editing, permissions: recordsEveryone);
 
-      expect(form.serviceToNarrow, isNull);
+      expect(form.serviceOfNewMeeting, isNull);
     });
   });
 }

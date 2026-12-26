@@ -23,6 +23,9 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final optionStyle = TextTheme.of(context).titleMedium;
+    final disabledOptionStyle = optionStyle?.copyWith(
+      color: Theme.of(context).disabledColor,
+    );
 
     return AdvancedFieldBuilder<Gender, E>(
       field: field,
@@ -54,7 +57,12 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
                         onTap: state.readOnly || !_isEnabled(gender)
                             ? null
                             : () => field.setValue(gender),
-                        child: Text(optionLabel, style: optionStyle),
+                        child: Text(
+                          optionLabel,
+                          style: _isEnabled(gender)
+                              ? optionStyle
+                              : disabledOptionStyle,
+                        ),
                       ),
                     ],
                   ),

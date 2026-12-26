@@ -55,19 +55,9 @@ class ViewMeetingScreen extends StatelessWidget {
               ),
             ),
 
-            ViewMeetingLoadFailed() => Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  const Text('تعذر تحميل الاجتماع'),
-                  FilledButton(
-                    key: ViewMeetingScreenKeys.retryButton,
-                    onPressed: context.read<ViewMeetingCubit>().retry,
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ],
-              ),
+            ViewMeetingLoadFailed() => LoadFailedView(
+              message: 'تعذر تحميل الاجتماع',
+              onRetry: context.read<ViewMeetingCubit>().retry,
             ),
           },
         ),
@@ -80,8 +70,4 @@ abstract final class ViewMeetingScreenKeys extends WidgetKeys {
   static const Key editButton = ValueKey((ViewMeetingScreenKeys, #editButton));
   static const Key loading = ValueKey((ViewMeetingScreenKeys, #loading));
   static const Key notFound = ValueKey((ViewMeetingScreenKeys, #notFound));
-  static const Key retryButton = ValueKey((
-    ViewMeetingScreenKeys,
-    #retryButton,
-  ));
 }

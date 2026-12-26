@@ -2,16 +2,16 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MeetingsBarRecordButton extends StatelessWidget {
+class MeetingsBarAttendanceButton extends StatelessWidget {
   static const double _minHeight = 64;
 
   final Meeting meeting;
-  final bool mayRecord;
+  final bool canRecord;
   final VoidCallback onTap;
 
-  const MeetingsBarRecordButton({
+  const MeetingsBarAttendanceButton({
     required this.meeting,
-    required this.mayRecord,
+    required this.canRecord,
     required this.onTap,
     super.key,
   });
@@ -42,8 +42,8 @@ class MeetingsBarRecordButton extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          mayRecord ? 'تسجيل الحضور' : 'عرض الحضور',
-                          key: MeetingsBarRecordButtonKeys.label,
+                          canRecord ? 'تسجيل الحضور' : 'عرض الحضور',
+                          key: MeetingsBarAttendanceButtonKeys.label,
                           style: textTheme.titleMedium?.copyWith(
                             color: foreground,
                             fontWeight: FontWeight.bold,
@@ -51,7 +51,7 @@ class MeetingsBarRecordButton extends StatelessWidget {
                         ),
                         Text(
                           meeting.name,
-                          key: MeetingsBarRecordButtonKeys.meetingName,
+                          key: MeetingsBarAttendanceButtonKeys.meetingName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodyMedium?.copyWith(
@@ -71,10 +71,10 @@ class MeetingsBarRecordButton extends StatelessWidget {
   }
 }
 
-abstract final class MeetingsBarRecordButtonKeys extends WidgetKeys {
-  static const Key label = ValueKey((MeetingsBarRecordButtonKeys, #label));
+abstract final class MeetingsBarAttendanceButtonKeys extends WidgetKeys {
+  static const Key label = ValueKey((MeetingsBarAttendanceButtonKeys, #label));
   static const Key meetingName = ValueKey((
-    MeetingsBarRecordButtonKeys,
+    MeetingsBarAttendanceButtonKeys,
     #meetingName,
   ));
 }

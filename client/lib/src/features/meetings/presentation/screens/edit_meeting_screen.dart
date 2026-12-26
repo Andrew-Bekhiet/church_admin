@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,13 +28,9 @@ class _EditMeetingScreenState extends State<EditMeetingScreen> {
   Widget build(BuildContext context) {
     return ObjectSaveProgressSnackBar(
       progress: _saveCubit,
-      child: ValueListenableBuilder<AdvancedFormState>(
-        valueListenable: _form,
-        builder: (context, formState, scaffold) => PopScope(
-          canPop: !formState.wasModified,
-          onPopInvokedWithResult: _confirmExit,
-          child: scaffold!,
-        ),
+      child: DiscardChangesGuard(
+        form: _form,
+        editedEntity: () => _form.initialMeeting,
         child: Scaffold(
           appBar: AppBar(
             title: Text(_form.isCreate ? 'اجتماع جديد' : 'تعديل الاجتماع'),
@@ -111,17 +106,6 @@ class _EditMeetingScreenState extends State<EditMeetingScreen> {
     }
 
     Navigator.of(context).pop();
-  }
-
-  Future<void> _confirmExit(bool didPop, Object? result) async {
-    if (didPop) return;
-
-    await DiscardChangesDialog.popAfterConfirmingDiscard(
-      context,
-      wasModified: _form.wasModified,
-      editedEntity: () => _form.initialMeeting,
-      result: result,
-    );
   }
 
   @override

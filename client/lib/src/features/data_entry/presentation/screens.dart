@@ -2,6 +2,7 @@ export 'screens/edit_area/edit_area_screen.dart';
 export 'screens/edit_class/edit_class_screen.dart';
 export 'screens/edit_family/edit_family_screen.dart';
 export 'screens/edit_group/edit_group_screen.dart';
+export 'screens/edit_object/discard_changes_guard.dart';
 export 'screens/edit_object/edit_object_scaffold.dart';
 export 'screens/edit_object/object_delete_button.dart';
 export 'screens/edit_object/object_save_button.dart';

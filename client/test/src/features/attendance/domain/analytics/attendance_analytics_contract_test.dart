@@ -43,6 +43,7 @@ void main() {
         selectedDate: DateTime(2026, 10, 23),
         audienceView: AttendanceRosterAudienceView.servants,
         canToggleAudience: true,
+        canChangeKodasVisibility: true,
         presenceFilter: AttendancePresenceFilter.absent,
         grouping: AttendanceGrouping.studyYear,
         sort: AttendanceSorting.byAttendanceTime(),

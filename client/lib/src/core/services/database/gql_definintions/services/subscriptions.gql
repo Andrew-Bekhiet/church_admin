@@ -43,6 +43,7 @@ subscription watchService(
 ) {
   servicesByPk(id: $id) {
     ...ServiceWithStudyYears
+    defaultMeetingId
     defaultMeeting {
       ...Meeting
     }

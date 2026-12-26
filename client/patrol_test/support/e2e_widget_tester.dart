@@ -54,7 +54,7 @@ extension E2eWidgetTester on WidgetTester {
           'Timed out after $timeout waiting to tap ${finder.toString(describeSelf: true)}',
         );
       }
-      await ensureVisible(target);
+      await Scrollable.ensureVisible(element(target), alignment: 0.5);
       await pump(pollInterval);
     }
 

@@ -76,7 +76,7 @@ class Meeting extends ViewableWithID
   @JsonKey(defaultValue: false)
   final bool autoAttendanceRecordsServants;
 
-  bool get hasAutoAttendanceSchedule => autoAttendanceWeekday != null;
+  bool get hasAutoAttendanceSchedule => autoAttendanceSchedule != null;
 
   AutoAttendanceSchedule? get autoAttendanceSchedule => switch (this) {
     Meeting(
@@ -101,6 +101,8 @@ class Meeting extends ViewableWithID
       ),
     _ => null,
   };
+
+  bool get isOfGroup => groupId != null;
 
   bool get isDefault =>
       (service?.defaultMeetingId ?? group?.defaultMeetingId) == id;

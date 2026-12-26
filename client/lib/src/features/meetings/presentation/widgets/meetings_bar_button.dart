@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-class MeetingsBarPart extends StatelessWidget {
+class MeetingsBarButton extends StatelessWidget {
   static const double _minHeightWithIconAbove = 64;
 
-  final MeetingsBarPartLayout layout;
+  final MeetingsBarButtonLayout layout;
   final Widget icon;
   final String label;
   final VoidCallback? onTap;
 
-  const MeetingsBarPart({
+  const MeetingsBarButton({
     required this.layout,
     required this.icon,
     required this.label,
@@ -23,12 +23,12 @@ class MeetingsBarPart extends StatelessWidget {
         ? theme.disabledColor
         : theme.colorScheme.onSurface;
     final (minHeight, padding, labelStyle) = switch (layout) {
-      MeetingsBarPartLayout.iconAboveLabel => (
+      MeetingsBarButtonLayout.iconAboveLabel => (
         _minHeightWithIconAbove,
         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         theme.textTheme.labelMedium,
       ),
-      MeetingsBarPartLayout.iconBesideLabel => (
+      MeetingsBarButtonLayout.iconBesideLabel => (
         kMinInteractiveDimension,
         const EdgeInsets.symmetric(horizontal: 12),
         theme.textTheme.titleMedium,
@@ -51,13 +51,13 @@ class MeetingsBarPart extends StatelessWidget {
             child: IconTheme.merge(
               data: IconThemeData(color: foreground),
               child: switch (layout) {
-                MeetingsBarPartLayout.iconAboveLabel => Column(
+                MeetingsBarButtonLayout.iconAboveLabel => Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 2,
                   children: [icon, labelText],
                 ),
 
-                MeetingsBarPartLayout.iconBesideLabel => Row(
+                MeetingsBarButtonLayout.iconBesideLabel => Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
                   children: [
@@ -74,4 +74,4 @@ class MeetingsBarPart extends StatelessWidget {
   }
 }
 
-enum MeetingsBarPartLayout { iconAboveLabel, iconBesideLabel }
+enum MeetingsBarButtonLayout { iconAboveLabel, iconBesideLabel }
