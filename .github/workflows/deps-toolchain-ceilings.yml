@@ -106,8 +106,9 @@ jobs:
             | "\($name)@^\(.version)"' package-lock.json)
 
           for dependency in $dependencies; do
-            range=$(npm view "$dependency" version peerDependencies --json |
-              jq -r 'if type == "array" then last else . end | objects | .peerDependencies[env.PACKAGE] // empty')
+            newest=$(npm view "$dependency" version --json | jq -r 'if type == "array" then last else . end')
+            range=$(npm view "${dependency%@^*}@$newest" peerDependencies --json |
+              jq -r 'if type == "array" then last else . end | .[env.PACKAGE] // empty')
             [ -n "$range" ] || continue
             echo "$dependency accepts $PACKAGE $range"
             in_range=$(npm view "$PACKAGE@$range" version --json | jq -r 'if type == "array" then .[] else . end')
