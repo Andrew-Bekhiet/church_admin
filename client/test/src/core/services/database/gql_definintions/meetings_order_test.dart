@@ -43,18 +43,16 @@ void main() {
     serviceGender: gender,
   );
 
-  Meeting groupMeeting(String name, {required String groupName}) {
-    final group = Group(id: nextId(), name: groupName);
+  Group group(String name) => Group(id: nextId(), name: name);
 
-    return Meeting(
-      id: nextId(),
-      name: name,
-      audience: MeetingAudience.onlyPersons,
-      isArchived: false,
-      group: group,
-      groupId: group.id,
-    );
-  }
+  Meeting groupMeeting(String name, Group group) => Meeting(
+    id: nextId(),
+    name: name,
+    audience: MeetingAudience.onlyPersons,
+    isArchived: false,
+    group: group,
+    groupId: group.id,
+  );
 
   late BehaviorSubject<bool> connectivity;
 
@@ -82,12 +80,11 @@ void main() {
   );
 
   Future<List<String>> listedNames(List<Meeting> storedMeetings) async {
-    final meetings = daoServing(
+    final meetings = await daoServing(
       storedMeetings,
-    ).streamAllByServiceStudyYearAndGender();
-    addTearDown(meetings.dispose);
+    ).streamAllByServiceStudyYearAndGender().first;
 
-    return [for (final meeting in await meetings.first) meeting.name];
+    return [for (final meeting in meetings) meeting.name];
   }
 
   List<Meeting> meetingsInTheirExpectedOrder() {
@@ -101,7 +98,7 @@ void main() {
       serviceMeeting('اجتماع إعدادي', elementary),
       serviceMeeting('بنين إعدادي', elementary, gender: Gender.male),
       serviceMeeting('بنات إعدادي', elementary, gender: Gender.female),
-      groupMeeting('اجتماع الأنشطة', groupName: 'أنشطة'),
+      groupMeeting('اجتماع الأنشطة', group('أنشطة')),
     ];
   }
 
@@ -197,13 +194,56 @@ void main() {
   test(
     'group meetings are listed by the name of their group before their own',
     () async {
+      final choir = group('كورال');
+
       expect(
         await listedNames([
-          groupMeeting('أ', groupName: 'مسرح'),
-          groupMeeting('ي', groupName: 'كورال'),
-          groupMeeting('ب', groupName: 'كورال'),
+          groupMeeting('أ', group('مسرح')),
+          groupMeeting('ي', choir),
+          groupMeeting('ب', choir),
         ]),
         ['ب', 'ي', 'أ'],
+      );
+    },
+  );
+
+  test(
+    'two groups with the same name each keep their meetings together',
+    () async {
+      final primaryChoir = group('كورال');
+      final secondaryChoir = group('كورال');
+
+      expect(
+        await listedNames([
+          groupMeeting('أ', secondaryChoir),
+          groupMeeting('ب', primaryChoir),
+          groupMeeting('ج', secondaryChoir),
+          groupMeeting('د', primaryChoir),
+        ]),
+        ['ب', 'د', 'أ', 'ج'],
+      );
+    },
+  );
+
+  test(
+    'a meeting whose group cannot be read still comes after the meetings of '
+    'services',
+    () async {
+      final readableGroupMeeting = groupMeeting('أ', group('كورال'));
+
+      expect(
+        await listedNames([
+          Meeting(
+            id: nextId(),
+            name: 'مجموعة محذوفة',
+            audience: MeetingAudience.onlyPersons,
+            isArchived: false,
+            groupId: nextId(),
+          ),
+          readableGroupMeeting,
+          serviceMeeting('جامعة', service('خدمة جامعة')),
+        ]),
+        ['جامعة', 'مجموعة محذوفة', readableGroupMeeting.name],
       );
     },
   );

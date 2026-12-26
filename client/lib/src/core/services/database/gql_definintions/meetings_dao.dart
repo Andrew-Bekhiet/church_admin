@@ -14,6 +14,7 @@ class MeetingsDAO extends DAOBase<Meeting>
     Input_HistoryMeetingsOrderBy(
       group: Input_GroupsOrderBy(name: Enum_OrderBy.ASC_NULLS_FIRST),
     ),
+    Input_HistoryMeetingsOrderBy(groupId: Enum_OrderBy.ASC_NULLS_FIRST),
     Input_HistoryMeetingsOrderBy(
       service: Input_ServicesOrderBy(
         studyYearFromId: Enum_OrderBy.ASC_NULLS_LAST,
@@ -159,17 +160,19 @@ class MeetingsDAO extends DAOBase<Meeting>
     );
   }
 
-  PaginatableStreamBase<Meeting> streamAllByServiceStudyYearAndGender() =>
-      streamAllWithConfig(
-        streamAllConfig: baseStreamAllConfig.copyWith(
-          transformRequest: (request) =>
-              Variables_Subscription_watchAllMeetings(
-                orderBy: _byServiceStudyYearAndGenderThenGroups,
-                limit: request.pageSize + 1,
-              ).toJson(),
-        ),
-        overrideTotalLimit: _allMeetingsLimit,
-      );
+  Stream<List<Meeting>> streamAllByServiceStudyYearAndGender() {
+    return graphQLClient.subscribeAndReturnParsed(
+      SubscriptionOptions(
+        document: documentNodeSubscriptionwatchAllMeetings,
+        operationName: 'watchAllMeetings',
+        variables: Variables_Subscription_watchAllMeetings(
+          orderBy: _byServiceStudyYearAndGenderThenGroups,
+          limit: _allMeetingsLimit,
+        ).toJson(),
+        parserFn: db.parser.listParser(Meeting.fromJson),
+      ),
+    );
+  }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchMeeting(id: id).toJson();
