@@ -1472,6 +1472,35 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
       ),
     ),
   ) as _i11.Future<String>);
+
+  @override
+  _i11.Future<String> exportAttendance({
+    required _i4.Meeting? meeting,
+    required _i4.AttendanceExportOptions? options,
+  }) => (super.noSuchMethod(
+    Invocation.method(#exportAttendance, [], {
+      #meeting: meeting,
+      #options: options,
+    }),
+    returnValue: _i11.Future<String>.value(
+      _i15.dummyValue<String>(
+        this,
+        Invocation.method(#exportAttendance, [], {
+          #meeting: meeting,
+          #options: options,
+        }),
+      ),
+    ),
+    returnValueForMissingStub: _i11.Future<String>.value(
+      _i15.dummyValue<String>(
+        this,
+        Invocation.method(#exportAttendance, [], {
+          #meeting: meeting,
+          #options: options,
+        }),
+      ),
+    ),
+  ) as _i11.Future<String>);
 }
 
 /// A class which mocks [InitializationService].
