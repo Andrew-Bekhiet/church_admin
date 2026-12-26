@@ -8,6 +8,7 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
   final String maleLabel;
   final String femaleLabel;
   final String anyLabel;
+  final bool Function(Gender gender)? isOptionEnabled;
 
   const AdvancedGenderField({
     required this.field,
@@ -15,6 +16,7 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
     this.label = 'النوع',
     this.maleLabel = 'ذكر',
     this.femaleLabel = 'أنثى',
+    this.isOptionEnabled,
     super.key,
   });
 
@@ -44,12 +46,12 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
                   child: Row(
                     children: [
                       Radio<Gender>(
-                        enabled: !state.readOnly,
+                        enabled: !state.readOnly && _isEnabled(gender),
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         value: gender,
                       ),
                       GestureDetector(
-                        onTap: state.readOnly
+                        onTap: state.readOnly || !_isEnabled(gender)
                             ? null
                             : () => field.setValue(gender),
                         child: Text(optionLabel, style: optionStyle),
@@ -63,6 +65,8 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
       ),
     );
   }
+
+  bool _isEnabled(Gender gender) => isOptionEnabled?.call(gender) ?? true;
 
   void _maybeSetValue(Gender? gender) {
     if (gender != null) field.setValue(gender);

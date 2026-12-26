@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
+import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_meetings_dao.dart';
 import '../../../../material_ui_test_app.dart';
@@ -31,9 +32,13 @@ void main() {
   );
 
   late StreamController<Meeting?> server;
+  late User currentUser;
 
   setUp(() {
     server = StreamController.broadcast();
+    currentUser = const User(uid: 'user-1', name: 'خادم');
+    final authBloc = MockAuthBloc();
+    when(() => authBloc.currentUserData).thenAnswer((_) => currentUser);
     final meetings = MockMeetingsDAO();
     when(
       () => meetings.streamSingleById(id: sundaySchool.id),
@@ -41,6 +46,7 @@ void main() {
     final database = MockDatabaseService();
     when(() => database.meetings).thenReturn(meetings);
     initGlobalProviderContainer([
+      authBlocProvider.overrideWithValue(authBloc),
       databaseServiceProvider.overrideWithValue(database),
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
     ]);
@@ -110,6 +116,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(textOf(tester, ViewMeetingDetailsKeys.name), sundaySchool.name);
+  });
+
+  testWidgets('someone who may not edit the meeting is not offered to', (
+    tester,
+  ) async {
+    await pump(tester, openedFrom: sundaySchool);
+
+    expect(find.byKey(ViewMeetingDetailsKeys.name), findsOneWidget);
+    expect(find.byKey(ViewMeetingScreenKeys.editButton), findsNothing);
+  });
+
+  testWidgets('an editor may edit the meeting until it is archived', (
+    tester,
+  ) async {
+    final editButton = find.byKey(ViewMeetingScreenKeys.editButton);
+    currentUser = const User(
+      uid: 'user-1',
+      name: 'خادم',
+      permissions: PermissionsSet.fromSet({
+        UserPermission.readAllData,
+        UserPermission.recordAllAttendance,
+      }),
+    );
+    await pump(tester, openedFrom: sundaySchool);
+    expect(editButton, findsOneWidget);
+
+    server.add(sundaySchool.copyWith(isArchived: true));
+    await tester.pumpAndSettle();
+    expect(editButton, findsNothing);
   });
 
   testWidgets('a page says the meeting is archived once it is', (tester) async {

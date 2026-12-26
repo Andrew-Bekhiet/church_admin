@@ -30,6 +30,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       EditFamilyRoute(intent: UpdateFamily(family: ID(:final id))) ||
       EditStreetRoute(intent: UpdateStreet(street: ID(:final id))) ||
       EditStoreRoute(intent: UpdateStore(store: ID(:final id))) ||
+      EditMeetingRoute(intent: UpdateMeeting(meeting: ID(:final id))) ||
       EditUserRoute(intent: UpdateUser(user: User(uid: final id))) ||
       PersonAnalysisRoute(person: ID(:final id)) ||
       UserAnalysisRoute(user: User(uid: final id)) => Uri(
@@ -82,6 +83,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       EditFamilyRoute() ||
       EditStreetRoute() ||
       EditStoreRoute() ||
+      EditMeetingRoute() ||
       EditUserRoute() => Uri(path: screen.path),
     };
   }
@@ -158,7 +160,8 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
         ViewStreetRoute(id: id),
       (ViewStoreRoute.routePath || EditStoreRoute.routePath, final id?) =>
         ViewStoreRoute(id: id),
-      (ViewMeetingRoute.routePath, final id?) => ViewMeetingRoute(id: id),
+      (ViewMeetingRoute.routePath || EditMeetingRoute.routePath, final id?) =>
+        ViewMeetingRoute(id: id),
       (
         ViewUserRoute.routePath ||
             EditUserRoute.routePath ||
@@ -182,6 +185,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
             UserAnalysisRoute.routePath ||
             MeetingsAnalysisRoute.routePath ||
             RecordAttendanceRoute.routePath ||
+            EditMeetingRoute.routePath ||
             ServantMemberRoute.routePath ||
             ServantMemberLookupRoute.routePath ||
             CohortRulesRoute.routePath ||

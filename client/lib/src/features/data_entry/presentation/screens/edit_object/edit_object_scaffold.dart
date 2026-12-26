@@ -2,9 +2,6 @@ import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditObjectScaffold<T extends ViewableWithIDAndImage>
@@ -36,17 +33,14 @@ class EditObjectScaffold<T extends ViewableWithIDAndImage>
 
 class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
     extends State<EditObjectScaffold<T>> {
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _progressSnackBar;
-
   ObjectFormController<T> get _form => widget.form;
 
   T get _editedEntity => _form.savedObject ?? _form.initialDraft;
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ObjectSaveCubit<T>, ObjectSaveProgress>(
-      bloc: widget.saveCubit,
-      listener: (context, progress) => _showSaveProgressWhileSaving(progress),
+    return ObjectSaveProgressSnackBar(
+      progress: widget.saveCubit,
       child: ValueListenableBuilder<AdvancedFormState>(
         valueListenable: _form,
         builder: (context, formState, scaffold) => PopScope(
@@ -119,31 +113,6 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
             onPressed: _save,
           ),
         ),
-      ),
-    );
-  }
-
-  void _showSaveProgressWhileSaving(ObjectSaveProgress progress) {
-    switch (progress) {
-      case NotSavingObject() || AwaitingObjectMoveConfirmation():
-        _progressSnackBar?.close();
-        _progressSnackBar = null;
-
-      case DeletingObject() || SavingObject() || UploadingObjectPhoto():
-        _progressSnackBar ??= _replaceSnackBarsWithSaveProgress();
-    }
-  }
-
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>
-  _replaceSnackBarsWithSaveProgress() {
-    final messenger = ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..removeCurrentSnackBar();
-
-    return messenger.showSnackBar(
-      SnackBar(
-        duration: const Duration(minutes: 30),
-        content: ObjectSaveProgressMessage(progress: widget.saveCubit),
       ),
     );
   }
@@ -221,17 +190,13 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
   }
 
   void _focusFirstInvalidField() {
-    final invalidFields = _form.value.allFields
-        .where((field) => field.value.isInvalid)
-        .toList();
-    final firstInvalidField = invalidFields.firstOrNull;
-    if (firstInvalidField == null) return;
+    final invalidFieldCount = _form.focusFirstInvalidField();
+    if (invalidFieldCount == 0) return;
 
-    firstInvalidField.focus();
     AnalyticsService.I.track(
       FirstInvalidFieldFocus(
         _editedEntity,
-        invalidFieldCount: invalidFields.length,
+        invalidFieldCount: invalidFieldCount,
       ),
     );
   }
@@ -245,12 +210,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Row(
-          children: [
-            Expanded(child: Text(message)),
-            Icon(Symbols.done, color: Theme.of(context).primaryIconTheme.color),
-          ],
-        ),
+        content: SavedMessage(message),
       ),
     );
 
@@ -281,12 +241,6 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
     final ToJson serializable => serializable.toJson(),
     _ => object?.id,
   };
-
-  @override
-  void dispose() {
-    _progressSnackBar?.close();
-    super.dispose();
-  }
 }
 
 abstract final class EditObjectScaffoldKeys {

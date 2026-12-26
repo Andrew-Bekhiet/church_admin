@@ -8,12 +8,14 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
   final String label;
   final List<T> options;
   final ErrorTranslator<E> translateError;
+  final bool Function(T option)? isOptionEnabled;
 
   const AdvancedDropdownField({
     required this.field,
     required this.label,
     required this.options,
     required this.translateError,
+    this.isOptionEnabled,
     super.key,
   });
 
@@ -43,7 +45,19 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
                 onChanged: state.readOnly ? null : field.setValue,
                 items: [
                   for (final option in options)
-                    DropdownMenuItem(value: option, child: Text(option.label)),
+                    if (isOptionEnabled?.call(option) ?? true)
+                      DropdownMenuItem(value: option, child: Text(option.label))
+                    else
+                      DropdownMenuItem(
+                        value: option,
+                        enabled: false,
+                        child: Text(
+                          option.label,
+                          style: TextStyle(
+                            color: Theme.of(context).disabledColor,
+                          ),
+                        ),
+                      ),
                 ],
               ),
             ),
