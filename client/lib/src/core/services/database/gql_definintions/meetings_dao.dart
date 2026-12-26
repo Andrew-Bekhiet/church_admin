@@ -188,8 +188,21 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
+    final studyYearsByOrder = {
+      for (final studyYear in result.studyYears)
+        studyYear.order: StudyYear(
+          order: studyYear.order,
+          name: studyYear.name,
+        ),
+    };
+
     return result.historyMeetingRoster
-        .map(MeetingRosterEntry.fromQueryResult)
+        .map(
+          (row) => MeetingRosterEntry.fromQueryResult(
+            row,
+            studyYearsByOrder: studyYearsByOrder,
+          ),
+        )
         .toList();
   }
 

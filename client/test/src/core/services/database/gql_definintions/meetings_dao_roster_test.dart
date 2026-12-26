@@ -1,0 +1,130 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:graphql_flutter/graphql_flutter.dart';
+import 'package:rxdart/rxdart.dart';
+
+import '../../../../fakes/recording_graphql_link.dart';
+
+void main() {
+  group('the roster of a meeting', () {
+    const meetingId = '00000000-0000-0000-0000-0000000000c1';
+    const rosterPersonId = '00000000-0000-0000-0000-0000000000e1';
+    final secondPrimary = StudyYear(order: 2, name: 'ثانية ابتدائي');
+    final fifthPrimary = StudyYear(order: 5, name: 'خامسة ابتدائي');
+    final secondPreparatory = StudyYear(order: 8, name: 'ثانية إعدادي');
+
+    Query_historyMeetingRoster_historyMeetingRoster rosterRow({
+      required bool asServant,
+      required List<int>? servedStudyYears,
+    }) => Query_historyMeetingRoster_historyMeetingRoster(
+      meetingId: meetingId.toUuid(),
+      personId: rosterPersonId.toUuid(),
+      name: 'مينا',
+      gender: true,
+      asServant: asServant,
+      servedStudyYears: servedStudyYears,
+    );
+
+    MeetingsDAO daoAnswering({
+      required Query_historyMeetingRoster_historyMeetingRoster row,
+      required List<StudyYear> studyYears,
+    }) {
+      final connectivity = BehaviorSubject.seeded(true);
+      addTearDown(connectivity.close);
+
+      return MeetingsDAO(
+        db: DatabaseService(
+          DBGraphQLClient(
+            connectivityStream: connectivity,
+            link: RecordingGraphQLLink(
+              Query_historyMeetingRoster(
+                historyMeetingRoster: [row],
+                studyYears: [
+                  for (final studyYear in studyYears)
+                    Fragment_StudyYear(
+                      order: studyYear.order,
+                      name: studyYear.name,
+                    ),
+                ],
+              ).toJson(),
+            ),
+            cache: GraphQLCache(),
+            autoChangeFetchPolicy: false,
+          ),
+        ),
+      );
+    }
+
+    test('a servant of two study years comes with both of them, '
+        'named', () async {
+      final dao = daoAnswering(
+        row: rosterRow(
+          asServant: true,
+          servedStudyYears: [secondPrimary.order, secondPreparatory.order],
+        ),
+        studyYears: [secondPrimary, fifthPrimary, secondPreparatory],
+      );
+
+      final roster = await dao.getMeetingRoster(
+        meetingId: meetingId,
+        groupByStudyYear: true,
+      );
+
+      expect(roster.single.servedStudyYears, [
+        secondPrimary,
+        secondPreparatory,
+      ]);
+    });
+
+    test('a servant of the whole service comes with no study years', () async {
+      final dao = daoAnswering(
+        row: rosterRow(asServant: true, servedStudyYears: const []),
+        studyYears: [secondPrimary],
+      );
+
+      final roster = await dao.getMeetingRoster(
+        meetingId: meetingId,
+        groupByStudyYear: true,
+      );
+
+      expect(roster.single.servedStudyYears, isEmpty);
+    });
+
+    test('a servant of a study year that no longer exists still comes with '
+        'that study year, unnamed', () async {
+      const removedStudyYearOrder = 9;
+      final dao = daoAnswering(
+        row: rosterRow(
+          asServant: true,
+          servedStudyYears: [removedStudyYearOrder],
+        ),
+        studyYears: [secondPrimary],
+      );
+
+      final roster = await dao.getMeetingRoster(
+        meetingId: meetingId,
+        groupByStudyYear: true,
+      );
+
+      expect(roster.single.servedStudyYears, [
+        StudyYear(order: removedStudyYearOrder, name: ''),
+      ]);
+    });
+
+    test('a person on the roster comes with no served study years', () async {
+      final dao = daoAnswering(
+        row: rosterRow(asServant: false, servedStudyYears: null),
+        studyYears: [secondPrimary],
+      );
+
+      final roster = await dao.getMeetingRoster(
+        meetingId: meetingId,
+        groupByStudyYear: true,
+      );
+
+      expect(roster.single.servedStudyYears, isEmpty);
+    });
+  });
+}

@@ -14,6 +14,10 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
 
   final List<String> phones;
 
+  /// Empty for a servant who serves the whole service, and on a group's
+  /// meeting.
+  final List<StudyYear> servedStudyYears;
+
   final PersonMeetingAttendanceAnalysis? personAttendanceAnalysis;
 
   bool get attended => attendanceRecord != null;
@@ -26,11 +30,13 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
     required this.attendanceRecord,
     required this.personAttendanceAnalysis,
     this.phones = const [],
+    this.servedStudyYears = const [],
   });
 
   factory MeetingRosterEntry.fromQueryResult(
-    Query_historyMeetingRoster_historyMeetingRoster row,
-  ) {
+    Query_historyMeetingRoster_historyMeetingRoster row, {
+    required Map<int, StudyYear> studyYearsByOrder,
+  }) {
     final person = Person(
       id: row.personId?.uuid ?? '',
       name: row.name ?? '',
@@ -54,6 +60,10 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
       personAttendanceAnalysis: null,
       attendanceRecord: null,
       phones: row.phones ?? const [],
+      servedStudyYears: [
+        for (final order in row.servedStudyYears ?? const <int>[])
+          studyYearsByOrder[order] ?? StudyYear(order: order, name: ''),
+      ],
     );
   }
 }

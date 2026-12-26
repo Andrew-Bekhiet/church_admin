@@ -4238,6 +4238,7 @@ type HistoryMeetingRoster {
   personId: uuid
   phones: [String!]
   photoUpdatedAt: timestamptz
+  servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
 }
@@ -4283,6 +4284,7 @@ input HistoryMeetingRosterBoolExp {
   personId: UuidComparisonExp
   phones: StringArrayComparisonExp
   photoUpdatedAt: TimestamptzComparisonExp
+  servedStudyYears: IntArrayComparisonExp
   studyYearId: IntComparisonExp
   studyYearName: StringComparisonExp
 }
@@ -4295,6 +4297,7 @@ type HistoryMeetingRosterMaxFields {
   personId: uuid
   phones: [String!]
   photoUpdatedAt: timestamptz
+  servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
 }
@@ -4307,6 +4310,7 @@ type HistoryMeetingRosterMinFields {
   personId: uuid
   phones: [String!]
   photoUpdatedAt: timestamptz
+  servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
 }
@@ -4324,6 +4328,7 @@ input HistoryMeetingRosterOrderBy {
   personId: OrderBy
   phones: OrderBy
   photoUpdatedAt: OrderBy
+  servedStudyYears: OrderBy
   studyYearId: OrderBy
   studyYearName: OrderBy
 }
@@ -4338,6 +4343,7 @@ enum HistoryMeetingRosterSelectColumn {
   personId
   phones
   photoUpdatedAt
+  servedStudyYears
   studyYearId
   studyYearName
 }
@@ -4372,6 +4378,7 @@ input HistoryMeetingRosterStreamCursorValueInput {
   personId: uuid
   phones: [String!]
   photoUpdatedAt: timestamptz
+  servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
 }
@@ -4910,6 +4917,20 @@ input HobbiesUpdates {
   _inc: HobbiesIncInput
   _set: HobbiesSetInput
   where: HobbiesBoolExp!
+}
+
+input IntArrayComparisonExp {
+  _containedIn: [Int!]
+  _contains: [Int!]
+  _eq: [Int!]
+  _gt: [Int!]
+  _gte: [Int!]
+  _in: [[Int!]!]
+  _isNull: Boolean
+  _lt: [Int!]
+  _lte: [Int!]
+  _neq: [Int!]
+  _nin: [[Int!]!]
 }
 
 input IntComparisonExp {
