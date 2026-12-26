@@ -31,7 +31,7 @@ void main() {
     bool isDark = false,
   }) async {
     when(
-      meetingsDAO.streamAllByServiceStudyYearAndGender,
+      meetingsDAO.streamInListingOrder,
     ).thenAnswer((_) => Stream.value(meetings));
 
     await tester.pumpWidget(
@@ -89,7 +89,7 @@ void main() {
     final themeName = isDark ? 'dark' : 'light';
 
     testWidgets(
-      'in the $themeName theme, the second line and check of the current '
+      'in the $themeName theme, the subtitle and check of the current '
       'meeting are readable on its card',
       (tester) async {
         const meeting = Meeting(
@@ -119,9 +119,9 @@ void main() {
             .color!;
 
         final cardColor = cardColorOf(tester, meeting)!;
-        final secondLine = inCardOf(
+        final subtitle = inCardOf(
           meeting,
-          find.byKey(MeetingListTileKeys.secondLine),
+          find.byKey(MeetingListTileKeys.subtitle),
         );
         final check = inCardOf(
           meeting,
@@ -129,7 +129,7 @@ void main() {
         );
 
         expect(
-          drawnColorOf(secondLine).contrastAgainst(cardColor),
+          drawnColorOf(subtitle).contrastAgainst(cardColor),
           greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
         );
         expect(

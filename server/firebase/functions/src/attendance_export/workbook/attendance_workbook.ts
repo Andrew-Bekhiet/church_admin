@@ -5,30 +5,29 @@ import {
   type ReportedPerson,
   type Servant,
 } from "../domain/attendance_report";
-import {
-  groupGendersLabel,
-  NO_STUDY_YEAR,
-  personGenderLabel,
-  studyYearNamesLabel,
-} from "../domain/attendance_wording";
 import { attendanceLogSheet } from "./attendance_log_sheet";
+import {
+  personGenderLabel,
+  servedGendersLabelOf,
+  servedStudyYearsLabelOf,
+  studyYearLabelOf,
+} from "./attendance_wording";
+import { type IdentityColumn } from "./people_columns";
 import { peopleSheet } from "./people_sheet";
-import { type IdentityColumn } from "./people_sheet_header";
 import { summarySheet } from "./summary_sheet";
 import {
   cachedFormulaResults,
   headersRepeatedOnEachPage,
+  linksToOtherSheets,
   pageScaling,
+  PERSONS_SHEET,
   rightToLeftText,
+  SERVANTS_SHEET,
   type WorkbookSheet,
 } from "./workbook_sheet";
 
 const PERSON_COLUMNS: IdentityColumn<ReportedPerson>[] = [
-  {
-    header: "السنة الدراسية",
-    width: 17,
-    textOf: ({ studyYear }) => studyYear?.name ?? NO_STUDY_YEAR,
-  },
+  { header: "السنة الدراسية", width: 17, textOf: studyYearLabelOf },
   { header: "النوع", width: 10, textOf: ({ isMale }) => personGenderLabel(isMale) },
 ];
 
@@ -40,13 +39,13 @@ export async function buildAttendanceWorkbook(
   const sheets: WorkbookSheet[] = [
     summarySheet(report, exportedAt),
     ...(persons.length === 0 ? [] : [peopleSheet(report, {
-      sheetName: "المخدومين",
+      sheetName: PERSONS_SHEET,
       identityBand: "بيانات المخدوم",
       columnsAfterName: PERSON_COLUMNS,
       people: persons,
     })]),
     ...(servants.length === 0 ? [] : [peopleSheet(report, {
-      sheetName: "الخدام",
+      sheetName: SERVANTS_SHEET,
       identityBand: "المسؤول عنه في هذا الاجتماع",
       columnsAfterName: servedScopeColumnsOf(report),
       people: servants,
@@ -59,6 +58,7 @@ export async function buildAttendanceWorkbook(
     fontSize: 11,
     features: [
       cachedFormulaResults(sheets),
+      linksToOtherSheets(sheets),
       pageScaling(sheets),
       headersRepeatedOnEachPage(sheets),
       printedPageHeaderFooter,
@@ -77,18 +77,13 @@ function servedScopeColumnsOf({
     {
       header: "السنة الدراسية المسؤول عنها",
       width: 31,
-      textOf: ({ servedScopes }) =>
-        studyYearNamesLabel(
-          servedScopes.map(({ studyYear }) => studyYear),
-          studyYears,
-        ),
+      textOf: (servant) => servedStudyYearsLabelOf(servant, studyYears),
       isWrapped: true,
     },
     {
       header: "نوع المخدومين المسؤول عنهم",
       width: 15,
-      textOf: ({ servedScopes }) =>
-        groupGendersLabel(servedScopes.map(({ isMale }) => isMale)),
+      textOf: servedGendersLabelOf,
     },
   ];
 }

@@ -50,12 +50,7 @@ final class RecordAttendanceFixture {
   RecordAttendanceFixture() {
     when(() => authBloc.currentUserData).thenAnswer((_) => user);
 
-    when(
-      () => dao.getMeetingsAttendanceAnalysis(
-        subject: any(named: 'subject'),
-        range: any(named: 'range'),
-      ),
-    ).thenAnswer(
+    when(() => dao.getFullAttendanceAnalysis(any())).thenAnswer(
       (_) async => MeetingsAttendanceAnalysis(
         title: meeting.name,
         meetings: recordedDays.isEmpty

@@ -29,7 +29,7 @@ final class AttendanceRecordRights {
         canReadAll && (permissions?.recordAllServantsAttendance ?? false);
 
     for (final adminOn in user?.adminOn ?? const <AdminOnData>[]) {
-      final scope = RecordAttendanceScope.fromAdminOnData(adminOn);
+      final scope = MeetingAttendanceScope.fromAdminOnData(adminOn);
       if (scope == null || !scope.coversMeeting(meeting)) continue;
 
       canRecordPersons = canRecordPersons || scope.canRecordPersons;

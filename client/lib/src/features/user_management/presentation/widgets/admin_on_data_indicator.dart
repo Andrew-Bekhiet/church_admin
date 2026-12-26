@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 class AdminOnDataIndicator extends StatelessWidget {
   static const double _iconSize = 24;
   static const double _spacing = 2;
-  static const double _widthOfFourIcons = _iconSize * 4 + _spacing * 3;
+  static const int _iconsPerLine = 4;
+  static const double _maxLineWidth =
+      _iconSize * _iconsPerLine + _spacing * (_iconsPerLine - 1);
 
   final AdminOnData adminOnData;
 
@@ -16,77 +18,67 @@ class AdminOnDataIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _widthOfFourIcons),
+      constraints: const BoxConstraints(maxWidth: _maxLineWidth),
       child: Wrap(
         alignment: WrapAlignment.end,
         spacing: _spacing,
         children: [
-          if ((adminOnData.serviceAdminOnUsers ?? false) ||
-              (adminOnData.groupAdminOnUsers ?? false) ||
-              (adminOnData.areaAdminOnUsers ?? false))
+          if (adminOnData.allowsManagingUsers)
             Tooltip(
-              key: AdminOnDataIndicatorKeys.permission(
+              key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.manageAllUsers,
               ),
               message: 'ادارة وتعديل المستخدمين',
               child: Icon(UserPermission.manageAllUsers.icon),
             ),
-          if ((adminOnData.serviceWriteRelatedFamilies ?? false) ||
-              (adminOnData.groupWriteRelatedFamilies ?? false))
+          if (adminOnData.allowsWritingRelatedFamilies)
             Tooltip(
               key: AdminOnDataIndicatorKeys.relatedFamilies,
               message: 'رؤية وتعديل عائلات المخدومين',
               child: Icon(ViewableObjectService.I.getDefaultIconFor<Family>()),
             ),
-          if ((adminOnData.serviceAllowEdit ?? false) ||
-              (adminOnData.groupAllowEdit ?? false) ||
-              (adminOnData.areaAllowEdit ?? false))
+          if (adminOnData.allowsEditing)
             Tooltip(
-              key: AdminOnDataIndicatorKeys.permission(
+              key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.writeAllData,
               ),
               message: 'تعديل البيانات',
               child: Icon(UserPermission.writeAllData.icon),
             ),
-          if ((adminOnData.serviceAllowExport ?? false) ||
-              (adminOnData.groupAllowExport ?? false) ||
-              (adminOnData.areaAllowExport ?? false))
+          if (adminOnData.allowsExporting)
             Tooltip(
-              key: AdminOnDataIndicatorKeys.permission(
+              key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.exportAllData,
               ),
               message: 'تصدير البيانات',
               child: Icon(UserPermission.exportAllData.icon),
             ),
-          if ((adminOnData.serviceAllowExportAttendance ?? false) ||
-              (adminOnData.groupAllowExportAttendance ?? false))
+          if (adminOnData.allowsExportingAttendance)
             Tooltip(
-              key: AdminOnDataIndicatorKeys.permission(
+              key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.exportAllAttendance,
               ),
               message: 'تصدير الحضور',
               child: Icon(UserPermission.exportAllAttendance.icon),
             ),
-          if ((adminOnData.serviceAllowRecordAttendance ?? false) ||
-              (adminOnData.groupAllowRecordAttendance ?? false))
+          if (adminOnData.allowsRecordingAttendance)
             Tooltip(
-              key: AdminOnDataIndicatorKeys.permission(
+              key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.recordAllAttendance,
               ),
               message: 'تسجيل الحضور لجميع المخدومين',
               child: Icon(UserPermission.recordAllAttendance.icon),
             ),
-          if ((adminOnData.serviceAllowRecordServantsAttendance ?? false) ||
-              (adminOnData.groupAllowRecordServantsAttendance ?? false))
+          if (adminOnData.allowsRecordingServantsAttendance)
             Tooltip(
-              key: AdminOnDataIndicatorKeys.permission(
+              key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.recordAllServantsAttendance,
               ),
               message: 'تسجيل الحضور لجميع الخدام',
               child: Icon(UserPermission.recordAllServantsAttendance.icon),
             ),
           Tooltip(
-            key: AdminOnDataIndicatorKeys.permission(
+            key: AdminOnDataIndicatorKeys.permissionFor(
               UserPermission.readAllData,
             ),
             message: 'رؤية البيانات',
@@ -104,6 +96,6 @@ abstract final class AdminOnDataIndicatorKeys extends WidgetKeys {
     #relatedFamilies,
   ));
 
-  static Key permission(UserPermission permission) =>
-      ValueKey((AdminOnDataIndicatorKeys, #permission, permission));
+  static Key permissionFor(UserPermission permission) =>
+      ValueKey((AdminOnDataIndicatorKeys, #permissionFor, permission));
 }

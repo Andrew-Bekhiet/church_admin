@@ -112,8 +112,13 @@ class AttendanceExportPeriodField extends StatelessWidget {
       return;
     }
 
-    final outcome = await CustomRangePicker.show(context, period.range);
-    if (outcome case CustomRangePicked(:final range) when context.mounted) {
+    final range = await DateRangePicker.show(
+      context,
+      initialRange: period.range,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (range != null && context.mounted) {
       onChanged(CustomDateTimeRangePreset(range: range));
     }
   }

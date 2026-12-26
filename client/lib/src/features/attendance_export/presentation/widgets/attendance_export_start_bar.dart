@@ -101,15 +101,15 @@ class AttendanceExportStartBar extends StatelessWidget {
       ),
       AttendanceExportCounted(
         :final heldDaysCount,
-        :final personsCount,
-        :final servantsCount,
+        :final rosterPersonsCount,
+        :final rosterServantsCount,
       ) =>
         (
           [
             _heldDaysInWords(heldDaysCount),
-            if (personsCount != null)
+            if (rosterPersonsCount != null)
               _peopleInWords(
-                personsCount,
+                rosterPersonsCount,
                 none: 'بدون مخدومين',
                 one: 'مخدوم واحد',
                 two: 'مخدومَين',
@@ -117,9 +117,9 @@ class AttendanceExportStartBar extends StatelessWidget {
                 many: 'مخدومًا',
                 other: 'مخدوم',
               ),
-            if (servantsCount != null)
+            if (rosterServantsCount != null)
               _peopleInWords(
-                servantsCount,
+                rosterServantsCount,
                 none: 'بدون خدام',
                 one: 'خادم واحد',
                 two: 'خادمَين',

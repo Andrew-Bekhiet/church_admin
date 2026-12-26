@@ -2,55 +2,39 @@ import 'package:church_admin/church_admin.dart';
 
 /// Whose attendance in a meeting the servant may take out of the app.
 class AttendanceExportRights {
-  final bool _canExportEveryone;
-  final List<ServiceAttendanceScope> _exportableServiceScopes;
+  final bool _canExportAllAttendance;
+  final List<MeetingAttendanceScope> _exportableScopes;
 
-  bool get canExport =>
-      _canExportEveryone || _exportableServiceScopes.isNotEmpty;
+  bool get canExport => _canExportAllAttendance || _exportableScopes.isNotEmpty;
 
   const AttendanceExportRights._({
-    this._canExportEveryone = false,
-    this._exportableServiceScopes = const [],
+    required this._canExportAllAttendance,
+    required this._exportableScopes,
   });
 
   factory AttendanceExportRights.resolve({
     required User? user,
     required Meeting meeting,
-  }) {
-    if (user?.permissions.exportAllAttendance ?? false) {
-      return const AttendanceExportRights._(canExportEveryone: true);
-    }
+  }) => AttendanceExportRights._(
+    canExportAllAttendance: user?.permissions.exportAllAttendance ?? false,
+    exportableScopes: [
+      for (final adminOn in user?.adminOn ?? const <AdminOnData>[])
+        if (adminOn.allowsExportingAttendance)
+          if (MeetingAttendanceScope.fromAdminOnData(adminOn) case final scope?
+              when scope.coversMeeting(meeting))
+            scope,
+    ],
+  );
 
-    final exportableServiceScopes = <ServiceAttendanceScope>[];
-    for (final adminOn in user?.adminOn ?? const <AdminOnData>[]) {
-      final canExport =
-          (adminOn.serviceAllowExportAttendance ?? false) ||
-          (adminOn.groupAllowExportAttendance ?? false);
-      final scope = RecordAttendanceScope.fromAdminOnData(adminOn);
-      if (!canExport || scope == null || !scope.coversMeeting(meeting)) {
-        continue;
-      }
-
-      switch (scope) {
-        case GroupAttendanceScope():
-          return const AttendanceExportRights._(canExportEveryone: true);
-
-        case ServiceAttendanceScope():
-          exportableServiceScopes.add(scope);
-      }
-    }
-
-    return AttendanceExportRights._(
-      exportableServiceScopes: exportableServiceScopes,
-    );
-  }
-
-  bool includesPerson(Person person) =>
-      _canExportEveryone ||
-      _exportableServiceScopes.any(
-        (scope) =>
-            (scope.studyYear == null ||
-                scope.studyYear?.order == person.studyYear?.order) &&
-            (scope.gender == Gender.any || scope.gender == person.gender),
+  bool includesPersonsOf({
+    required int? studyYearOrder,
+    required Gender gender,
+  }) =>
+      _canExportAllAttendance ||
+      _exportableScopes.any(
+        (scope) => scope.includesPersonsOf(
+          studyYearOrder: studyYearOrder,
+          gender: gender,
+        ),
       );
 }

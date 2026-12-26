@@ -26,6 +26,7 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
         style: textTheme.bodyMedium,
       ),
       trailing: DropdownMenu<DateTimeRangePreset?>(
+        key: AttendanceRangeSelectorTileKeys.period,
         width: 200,
         initialSelection: preset,
         selectOnly: true,
@@ -63,6 +64,10 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
             // leaves it null so tapping it opens the picker.
             value: preset is CustomDateTimeRangePreset ? preset : null,
             label: 'فترة مخصصة',
+            labelWidget: const Text(
+              'فترة مخصصة',
+              key: AttendanceRangeSelectorTileKeys.customOption,
+            ),
             leadingIcon: const Icon(Icons.date_range, size: 18),
           ),
         ],
@@ -77,12 +82,31 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
   }
 
   Future<void> _pickCustomRange(BuildContext context) async {
-    final outcome = await CustomRangePicker.show(context, _range);
+    final range = await DateRangePicker.show(
+      context,
+      initialRange: _range,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
 
-    AnalyticsService.I.track(AnalysisCustomRangePick(outcome));
+    AnalyticsService.I.track(
+      AnalysisCustomRangePick(switch (range) {
+        final range? => CustomRangePicked(range),
+        null => const CustomRangePickCancelled(),
+      }),
+    );
 
-    if (outcome case CustomRangePicked(:final range)) {
-      onChanged(CustomDateTimeRangePreset(range: range));
-    }
+    if (range != null) onChanged(CustomDateTimeRangePreset(range: range));
   }
+}
+
+abstract final class AttendanceRangeSelectorTileKeys extends WidgetKeys {
+  static const Key period = ValueKey((
+    AttendanceRangeSelectorTileKeys,
+    #period,
+  ));
+  static const Key customOption = ValueKey((
+    AttendanceRangeSelectorTileKeys,
+    #customOption,
+  ));
 }

@@ -2,9 +2,9 @@ import { https } from "firebase-functions/v2";
 import { type DateTime } from "luxon";
 import { getCallerScopeInfo } from "../../hasura_interface";
 import {
-  fetchAttendanceRecordsAsUser,
+  fetchAttendanceRecords,
   fetchExportedMeetingAsUser,
-} from "../data/fetch_attendance_records_as_user";
+} from "../data/fetch_attendance_records";
 import { AttendanceExportRequest } from "../domain/attendance_export_request";
 import {
   attendanceReportOf,
@@ -46,7 +46,7 @@ export async function createAttendanceExportAsUser(
     meeting,
     request,
     exportableScopes,
-    records: await fetchAttendanceRecordsAsUser(uid, meeting, request),
+    records: await fetchAttendanceRecords(uid, meeting, request),
   });
 
   const nothingToExportReason = nothingToExportReasonIn(report);

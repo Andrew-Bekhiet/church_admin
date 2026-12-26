@@ -33,9 +33,16 @@ class AttendanceExportOptions with Equatable {
       !day.isBefore(DateUtils.dateOnly(period.range.start)) &&
       !day.isAfter(DateUtils.dateOnly(period.range.end));
 
-  bool includesPerson(Person person) =>
-      (studyYears.isEmpty || studyYears.contains(person.studyYear?.order)) &&
-      (gender == Gender.any || gender == person.gender);
+  bool includesPersonsOf({
+    required int? studyYearOrder,
+    required Gender gender,
+  }) =>
+      (studyYears.isEmpty || studyYears.contains(studyYearOrder)) &&
+      (this.gender == Gender.any || this.gender == gender);
+
+  /// A group's servants serve all of it, so no year or gender narrows them.
+  bool canBeFilteredIn(Meeting meeting) =>
+      meeting.groupId == null || audience.includesPersons;
 
   AttendanceExportOptions copyWith({
     DateTimeRangePreset? period,

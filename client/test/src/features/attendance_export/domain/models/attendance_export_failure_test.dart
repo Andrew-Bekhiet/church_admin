@@ -27,9 +27,17 @@ void main() {
         serverError('failed-precondition', {'reason': 'no-matching-people'}),
         AttendanceExportFailure.noMatchingPeople,
       ),
-      (serverError('unavailable'), AttendanceExportFailure.offline),
-      (serverError('deadline-exceeded'), AttendanceExportFailure.offline),
-      (TimeoutException('slow'), AttendanceExportFailure.offline),
+      (serverError('unavailable'), AttendanceExportFailure.unknown),
+      (serverError('unknown'), AttendanceExportFailure.unknown),
+      (serverError('deadline-exceeded'), AttendanceExportFailure.timedOut),
+      (TimeoutException('slow'), AttendanceExportFailure.timedOut),
+      (
+        DioException.receiveTimeout(
+          timeout: const Duration(minutes: 1),
+          requestOptions: RequestOptions(),
+        ),
+        AttendanceExportFailure.timedOut,
+      ),
       (
         DioException.connectionError(
           requestOptions: RequestOptions(),
@@ -48,10 +56,11 @@ void main() {
       final cause = switch (error) {
         FirebaseFunctionsException(:final code, :final details) =>
           '$code ${details ?? ''}'.trim(),
+        DioException(:final type) => type.name,
         _ => '${error.runtimeType}',
       };
 
-      test('caused by $cause is shown as ${failure.name}', () {
+      test('caused by $cause is ${failure.name}', () {
         expect(AttendanceExportFailure.of(error), failure);
       });
     }

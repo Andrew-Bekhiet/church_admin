@@ -23,6 +23,7 @@ class AttendanceExportFailedView extends StatelessWidget {
       details: switch (failure) {
         AttendanceExportFailure.offline =>
           'تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.\nاختياراتك محفوظة.',
+        AttendanceExportFailure.timedOut => 'استغرق تجهيز الملف وقتًا أطول من المسموح.\nاختر فترة أقصر ثم حاول مرة أخرى.',
         AttendanceExportFailure.permissionDenied =>
           'ليس لديك صلاحية تصدير حضور هذا الاجتماع.',
         AttendanceExportFailure.noAttendanceDays ||

@@ -47,7 +47,7 @@ class MeetingListTile extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          subtitle: Text(subtitle, key: MeetingListTileKeys.secondLine),
+          subtitle: Text(subtitle, key: MeetingListTileKeys.subtitle),
           trailing: selected
               ? const Icon(
                   Symbols.check_circle,
@@ -64,7 +64,7 @@ class MeetingListTile extends StatelessWidget {
 }
 
 abstract final class MeetingListTileKeys extends WidgetKeys {
-  static const Key secondLine = ValueKey((MeetingListTileKeys, #secondLine));
+  static const Key subtitle = ValueKey((MeetingListTileKeys, #subtitle));
   static const Key selectedCheck = ValueKey(
     (MeetingListTileKeys, #selectedCheck),
   );

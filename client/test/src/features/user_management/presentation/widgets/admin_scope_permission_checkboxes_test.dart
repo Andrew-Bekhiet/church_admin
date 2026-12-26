@@ -2,7 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../fakes/fake_object_icons.dart';
 import '../../../../utils.dart';
+import '../../support/admin_scope_fixture.dart';
 
 void main() {
   group('the permissions of a scope', () {
@@ -12,7 +14,9 @@ void main() {
 
     setUp(() {
       changes = [];
-      initGlobalProviderContainer([]);
+      initGlobalProviderContainer([
+        viewableObjectServiceProvider.overrideWithValue(FakeObjectIcons()),
+      ]);
     });
 
     tearDown(defaultTearDown);
@@ -26,9 +30,13 @@ void main() {
           body: SingleChildScrollView(
             child: AdminScopePermissionCheckboxes(
               userAdminScope: switch (object) {
-                final Service service => _scopeOn(service),
-                final Group group => _scopeOn(group),
-                final Area area => _scopeOn(area),
+                final Service service => AdminScopeFixture.withoutPermissions(
+                  service,
+                ),
+                final Group group => AdminScopeFixture.withoutPermissions(
+                  group,
+                ),
+                final Area area => AdminScopeFixture.withoutPermissions(area),
                 _ => throw ArgumentError.value(object),
               },
               objectLabel: object.name,
@@ -62,15 +70,3 @@ void main() {
     });
   });
 }
-
-UserAdminScope<T> _scopeOn<T extends ViewableWithID>(T object) =>
-    UserAdminScope<T>(
-      object: object,
-      canManageUsers: false,
-      canWriteData: false,
-      canExportData: false,
-      canExportAttendance: false,
-      canRecordAttendance: false,
-      canRecordServantsAttendance: false,
-      canWriteRelatedFamilies: false,
-    );

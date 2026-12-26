@@ -19,6 +19,8 @@ class RecordingShareService extends Fake implements ShareService {
   Future<void> shareFile(String path) async => sharedPaths.add(path);
 }
 
+class MockConnectivityService extends Mock implements ConnectivityService {}
+
 class AttendanceExportFixture {
   static const service = Service(id: 'service', name: 'خدمة ابتدائي');
   static final fourthYear = StudyYear(order: 4, name: 'رابعة ابتدائي');
@@ -65,19 +67,44 @@ class AttendanceExportFixture {
         ),
       );
 
+  static MeetingDayDemographicCounts personsOn(
+    DateTime day, {
+    StudyYear? studyYear,
+    Gender gender = Gender.any,
+  }) => MeetingDayDemographicCounts(
+    day: day,
+    studyYearId: studyYear?.order,
+    studyYearName: studyYear?.name,
+    gender: gender,
+    personsCount: 1,
+    servantsCount: 0,
+    totalCount: 1,
+  );
+
+  static MeetingsAttendanceAnalysis attendanceOf(
+    Meeting meeting,
+    List<MeetingDayDemographicCounts> demographics,
+  ) => MeetingsAttendanceAnalysis(
+    title: meeting.name,
+    meetings: [
+      MeetingAttendanceSummary(meeting: meeting, demographics: demographics),
+    ],
+  );
+
   final database = MockDatabaseService();
   final meetingsDao = MockMeetingsDAO();
   final functionsService = MockFunctionsService();
   final exportOperationsStorage = MockExportOperationsStorage();
+  final connectivityService = MockConnectivityService();
   final authBloc = MockAuthBloc();
-  final analytics = RecordingAnalyticsProvider();
-
   final shareService = RecordingShareService();
+  final analytics = RecordingAnalyticsProvider();
 
   late final overrides = [
     databaseServiceProvider.overrideWithValue(database),
     functionsServiceProvider.overrideWithValue(functionsService),
     ExportOperationsStorage.provider.overrideWithValue(exportOperationsStorage),
+    connectivityServiceProvider.overrideWithValue(connectivityService),
     authBlocProvider.overrideWithValue(authBloc),
     shareServiceProvider.overrideWithValue(shareService),
     analyticsServiceProvider.overrideWithValue(
@@ -88,12 +115,17 @@ class AttendanceExportFixture {
 
   Set<DateTime> heldDays = {};
   List<MeetingRosterEntry> roster = [];
+  bool isConnected = true;
 
   AttendanceExportFixture({required User user}) {
     registerFallbackValue(
-      DateTimeRange(start: DateTime(2026), end: DateTime(2026)),
+      const Meeting(
+        id: 'fallback',
+        name: 'fallback',
+        audience: MeetingAudience.personsAndServants,
+        isArchived: false,
+      ),
     );
-    registerFallbackValue(const ServiceAnalysisSubject(service));
 
     when(() => database.meetings).thenReturn(meetingsDao);
     when(() => authBloc.currentUserData).thenReturn(user);
@@ -103,33 +135,15 @@ class AttendanceExportFixture {
         groupByStudyYear: any(named: 'groupByStudyYear'),
       ),
     ).thenAnswer((_) async => roster);
-    when(
-      () => meetingsDao.getMeetingsAttendanceAnalysis(
-        subject: any(named: 'subject'),
-        range: any(named: 'range'),
+    when(() => meetingsDao.getFullAttendanceAnalysis(any())).thenAnswer(
+      (invocation) async => attendanceOf(
+        invocation.positionalArguments.single as Meeting,
+        [for (final day in heldDays) personsOn(day)],
       ),
-    ).thenAnswer((invocation) async {
-      final subject =
-          invocation.namedArguments[#subject] as MeetingAnalysisSubject;
-
-      return MeetingsAttendanceAnalysis(
-        title: subject.title,
-        meetings: [
-          MeetingAttendanceSummary(
-            meeting: subject.meeting,
-            demographics: [
-              for (final day in heldDays)
-                MeetingDayDemographicCounts(
-                  day: day,
-                  personsCount: 1,
-                  servantsCount: 0,
-                  totalCount: 1,
-                ),
-            ],
-          ),
-        ],
-      );
-    });
+    );
+    when(
+      connectivityService.isConnected,
+    ).thenAnswer((_) async => isConnected);
   }
 
   AttendanceExportCubit createCubit({
@@ -141,6 +155,7 @@ class AttendanceExportFixture {
     meetingsDao: meetingsDao,
     functionsService: functionsService,
     exportOperationsStorage: exportOperationsStorage,
+    connectivityService: connectivityService,
     authBloc: authBloc,
     shareService: shareService,
     analyticsService: AnalyticsService([analytics], FakeLoggingService()),
