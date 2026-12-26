@@ -22,12 +22,6 @@ export default defineRailway((ctx) => {
     region: "europe-west4-drams3a",
     sizeMB: 5000,
   });
-  const postgres17Volume = volume("power-volume", {
-    alerts: { usage: { "100": {}, "80": {}, "95": {} } },
-    allowOnlineResize: true,
-    region: "europe-west4-drams3a",
-    sizeMB: 5900,
-  });
   const postgres18Volume = volume("postgres-18-volume", {
     alerts: { usage: { "100": {}, "80": {}, "95": {} } },
     allowOnlineResize: true,
@@ -86,36 +80,6 @@ export default defineRailway((ctx) => {
       KHEN_ETFI_SYNC_WEBHOOK_SECRET: preserve(),
       KHEN_ETFI_PUSHES_URL:
         "https://europe-west6-${{shared.FIREBASE_PROJECT_ID}}.cloudfunctions.net/sendKhenEtfiPushes",
-    },
-  });
-
-  const postgres17Db = service("church-admin-db-eu", {
-    source: github("Andrew-Bekhiet/church_admin", {
-      branch: "master",
-      checkSuites: true,
-      rootDirectory: "/server/postgres",
-    }),
-    build: {
-      builder: "DOCKERFILE",
-      dockerfilePath: "/server/postgres/Dockerfile",
-      watchPatterns: ["/server/postgres/**"],
-    },
-    replicas: { "europe-west4-drams3a": 1 },
-    deploy: {
-      limitOverride: { containers: { cpu: 4 } },
-      sleepApplication: true,
-    },
-    volumeMounts: { "/var/lib": postgres17Volume },
-    env: {
-      DATABASE_PRIVATE_URL:
-        "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:${{shared.POSTGRES_PORT}}/${{POSTGRES_DB}}",
-      PGDATA: "/var/lib/pgdata",
-      PGPASSWORD: "${{POSTGRES_PASSWORD}}",
-      PGUSER: "${{POSTGRES_USER}}",
-      POSTGRES_DB: "${{shared.POSTGRES_DB}}",
-      POSTGRES_PASSWORD: "${{shared.POSTGRES_PASSWORD}}",
-      POSTGRES_USER: "${{shared.POSTGRES_USER}}",
-      RAILWAY_RUN_UID: "0",
     },
   });
 
@@ -205,7 +169,7 @@ export default defineRailway((ctx) => {
       AWS_S3_REGION: preserve(),
       AWS_SECRET_ACCESS_KEY: preserve(),
       BACKUP_DATABASE_URL:
-        "postgresql://${{shared.POSTGRES_USER}}:${{shared.POSTGRES_PASSWORD_URL_ENCODED}}@[${{church-admin-db-pg18.RAILWAY_SERVICE_NAME}}]:${{shared.POSTGRES_PORT}}/${{shared.POSTGRES_DB}}",
+        "postgresql://${{shared.POSTGRES_USER}}:${{shared.POSTGRES_PASSWORD_URL_ENCODED}}@[${{church-admin-db-pg18.RAILWAY_PRIVATE_DOMAIN}}]:${{shared.POSTGRES_PORT}}/${{shared.POSTGRES_DB}}",
       BACKUP_OPTIONS:
         "-O -c --if-exists --quote-all-identifiers --lock-wait-timeout=30000",
       NODE_VERSION: "22",
@@ -213,14 +177,13 @@ export default defineRailway((ctx) => {
       SINGLE_SHOT_MODE: "true",
     },
   });
-  const backend = group("backend", [hasura, postgres17Db, postgres18Db]);
+  const backend = group("backend", [hasura, postgres18Db]);
 
   return project("church-admin", {
     resources: [
       tailscaleForwarder,
       backupCRON,
       tailscaleForwarderVolume,
-      postgres17Volume,
       postgres18Volume,
       backend,
     ],
