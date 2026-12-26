@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_error_view.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_flat_roster.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_grouped_roster.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -101,7 +100,7 @@ class _RecordAttendanceLoadedViewState
                       ),
 
                       RosterStatus.error => SliverFillRemaining(
-                        child: AttendanceErrorView(
+                        child: LoadFailedView(
                           message: 'تعذر تحميل قائمة الحضور',
                           onRetry: () => cubit
                             ..trackForCurrentMeeting(AttendanceRetry.new)

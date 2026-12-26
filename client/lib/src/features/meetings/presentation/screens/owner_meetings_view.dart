@@ -38,6 +38,7 @@ class OwnerMeetingsView extends StatelessWidget {
           attendanceMeeting != null && _canRecordSomeoneAt(attendanceMeeting),
       onOpenAttendance: (meeting) => _openAttendance(context, meeting),
       onOpenStatistics: () => _openStatistics(context),
+      onMeetingTap: ViewableObjectService.I.onTap,
     );
   }
 
