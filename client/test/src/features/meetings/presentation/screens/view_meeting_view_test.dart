@@ -31,8 +31,12 @@ void main() {
     name: 'اجتماع الجمعة',
   );
   final archived = fridayMeeting.copyWith(isArchived: true);
-  const recorder = {UserPermission.recordAllAttendance};
+  const recorder = {
+    UserPermission.readAllData,
+    UserPermission.recordAllAttendance,
+  };
   const recorderAndServiceEditor = {
+    UserPermission.readAllData,
     UserPermission.recordAllAttendance,
     UserPermission.writeAllData,
   };
