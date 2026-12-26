@@ -1,6 +1,9 @@
+create domain public.discipline_name as text
+constraint discipline_name_not_blank_and_trimmed_check check (value <> '' and value = btrim(value));
+
 create table if not exists public.disciplines (
     id uuid not null default uuidv7() primary key,
-    "name" text not null,
+    "name" public.discipline_name not null,
     constraint disciplines_name_key unique ("name")
 );
 

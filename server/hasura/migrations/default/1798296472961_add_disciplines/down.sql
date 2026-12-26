@@ -52,3 +52,5 @@ alter table public.persons
 drop column if exists discipline_id;
 
 drop table if exists public.disciplines;
+
+drop domain if exists public.discipline_name;

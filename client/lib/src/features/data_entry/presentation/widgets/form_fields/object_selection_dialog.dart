@@ -45,16 +45,17 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
                 stream: Rx.combineLatest2(
                   _search.stream,
                   _controller.filteredObjectsStream,
-                  (query, objects) => objects.isEmpty ? query : null,
+                  (query, objects) => objects.isEmpty ? query?.trim() : null,
                 ),
                 builder: (context, snapshot) => switch (snapshot.data) {
-                  final newName? => OutlinedButton.icon(
+                  null || '' => const SizedBox.shrink(),
+                  final newName => OutlinedButton.icon(
+                    key: ObjectSelectionDialogKeys.createFromSearch,
                     icon: const Icon(Symbols.add),
                     onPressed: () =>
                         Navigator.of(context).pop(NewObjectNamed<T>(newName)),
                     label: Text('إضافة $newName'),
                   ),
-                  null => const SizedBox.shrink(),
                 },
               ),
             Expanded(
@@ -80,4 +81,10 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
     unawaited(_controller.dispose());
     super.dispose();
   }
+}
+
+abstract final class ObjectSelectionDialogKeys extends WidgetKeys {
+  static const Key createFromSearch = ValueKey(
+    (ObjectSelectionDialogKeys, #createFromSearch),
+  );
 }
