@@ -15,13 +15,24 @@ class ArchiveMeetingDialog extends StatelessWidget {
           'لن يظهر عند تسجيل الحضور، وسيتوقف التسجيل التلقائي بالبصمة.'
         else
           'لن يظهر عند تسجيل الحضور.',
-        if (meeting.isDefault && meeting.group == null)
-          'ستبقى الخدمة بدون اجتماع افتراضي.'
-        else if (meeting.isDefault)
-          'ستبقى المجموعة بدون اجتماع افتراضي.',
         'يمكنك إلغاء الأرشفة في أي وقت.',
       ].join('\n'),
+      warning: meeting.isDefault
+          ? Text(
+              meeting.group == null
+                  ? 'ستبقى الخدمة بدون اجتماع افتراضي.'
+                  : 'ستبقى المجموعة بدون اجتماع افتراضي.',
+              key: ArchiveMeetingDialogKeys.losesDefaultWarning,
+            )
+          : null,
       confirmLabel: 'أرشفة',
     );
   }
+}
+
+abstract final class ArchiveMeetingDialogKeys extends WidgetKeys {
+  static const Key losesDefaultWarning = ValueKey((
+    ArchiveMeetingDialogKeys,
+    #losesDefaultWarning,
+  ));
 }

@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ViewMeetingView extends StatelessWidget {
+  static const Duration _timeToUndo = Duration(seconds: 10);
+
   final Meeting meeting;
 
   bool get _mayEditOwner => switch ((
@@ -45,7 +47,7 @@ class ViewMeetingView extends StatelessWidget {
     final actions = context.read<MeetingActionsCubit>();
     final previousDefaultId = meeting.defaultMeetingIdOfOwner;
 
-    await _run(
+    await _runThenOfferUndoOrExplainFailure(
       context,
       () => actions.trySetDefault(meeting),
       doneMessage: switch (meeting) {
@@ -68,7 +70,7 @@ class ViewMeetingView extends StatelessWidget {
     );
     if (isConfirmed != true || !context.mounted) return;
 
-    await _run(
+    await _runThenOfferUndoOrExplainFailure(
       context,
       () => actions.tryArchive(meeting),
       doneMessage: 'تمت أرشفة الاجتماع',
@@ -81,7 +83,7 @@ class ViewMeetingView extends StatelessWidget {
   Future<void> _restore(BuildContext context) {
     final actions = context.read<MeetingActionsCubit>();
 
-    return _run(
+    return _runThenOfferUndoOrExplainFailure(
       context,
       () => actions.tryRestore(meeting),
       doneMessage: 'تم إلغاء أرشفة الاجتماع',
@@ -89,7 +91,7 @@ class ViewMeetingView extends StatelessWidget {
     );
   }
 
-  Future<void> _run(
+  Future<void> _runThenOfferUndoOrExplainFailure(
     BuildContext context,
     Future<bool> Function() action, {
     required String doneMessage,
@@ -103,12 +105,14 @@ class ViewMeetingView extends StatelessWidget {
         ..clearSnackBars()
         ..showSnackBar(
           SnackBar(
+            persist: false,
+            duration: _timeToUndo,
             content: Text(doneMessage, key: ViewMeetingViewKeys.doneMessage),
             action: undo == null
                 ? null
                 : SnackBarAction(
                     label: 'تراجع',
-                    onPressed: () => unawaited(_undo(undo)),
+                    onPressed: () => unawaited(_undoOrSayItFailed(undo)),
                   ),
           ),
         );
@@ -124,7 +128,7 @@ class ViewMeetingView extends StatelessWidget {
     }
   }
 
-  Future<void> _undo(Future<bool> Function() undo) async {
+  Future<void> _undoOrSayItFailed(Future<bool> Function() undo) async {
     bool isUndone = false;
     try {
       isUndone = await undo();

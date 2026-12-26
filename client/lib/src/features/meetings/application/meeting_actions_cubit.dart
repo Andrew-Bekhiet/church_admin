@@ -40,7 +40,7 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
 
   Future<bool> tryReturnDefaultTo(String previousDefaultId, Meeting meeting) =>
       _tryRun(
-        MeetingAction.setDefault,
+        MeetingAction.returnDefault,
         meeting,
         () => _makeDefaultOfOwner(meeting, previousDefaultId),
       );
@@ -73,9 +73,9 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
     Meeting meeting, {
     required bool isArchived,
   }) async {
-    final saved = await _meetings.updateObject(
-      oldObject: meeting.copyWith(isArchived: !isArchived),
-      newObject: meeting.copyWith(isArchived: isArchived),
+    final saved = await _meetings.changeArchived(
+      meetingId: meeting.id,
+      isArchived: isArchived,
     );
     if (saved == null) throw ObjectUpdateNotSavedException(meeting.id);
   }

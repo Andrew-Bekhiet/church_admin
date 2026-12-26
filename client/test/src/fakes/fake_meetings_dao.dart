@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 class FakeMeetingsDAO extends Fake implements MeetingsDAO {
   final List<Meeting> createdMeetings = [];
   final List<Meeting> updatedMeetings = [];
+  final Map<String, bool> isArchivedByMeetingId = {};
   Object? createError;
   bool updatesFindNothing = false;
   Completer<void>? saveGate;
@@ -29,5 +30,22 @@ class FakeMeetingsDAO extends Fake implements MeetingsDAO {
     if (newObject != oldObject) updatedMeetings.add(newObject);
 
     return newObject;
+  }
+
+  @override
+  Future<Meeting?> changeArchived({
+    required String meetingId,
+    required bool isArchived,
+  }) async {
+    await saveGate?.future;
+    if (updatesFindNothing) return null;
+    isArchivedByMeetingId[meetingId] = isArchived;
+
+    return Meeting(
+      id: meetingId,
+      name: '',
+      audience: MeetingAudience.onlyPersons,
+      isArchived: isArchived,
+    );
   }
 }

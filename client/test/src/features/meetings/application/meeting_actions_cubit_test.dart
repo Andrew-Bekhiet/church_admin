@@ -8,6 +8,7 @@ import '../../../fakes/fake_groups_dao.dart';
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/fake_meetings_dao.dart';
 import '../../../fakes/fake_services_dao.dart';
+import '../../../fakes/recording_analytics_provider.dart';
 
 void main() {
   const primary = Service(id: 'primary', name: 'خدمة ابتدائي');
@@ -31,18 +32,20 @@ void main() {
   late FakeMeetingsDAO meetings;
   late FakeServicesDAO services;
   late FakeGroupsDAO groups;
+  late RecordingAnalyticsProvider analytics;
 
   setUp(() {
     meetings = FakeMeetingsDAO();
     services = FakeServicesDAO();
     groups = FakeGroupsDAO();
+    analytics = RecordingAnalyticsProvider();
   });
 
   MeetingActionsCubit cubit() => MeetingActionsCubit(
     meetings: meetings,
     services: services,
     groups: groups,
-    analyticsService: AnalyticsService(const [], FakeLoggingService()),
+    analyticsService: AnalyticsService([analytics], FakeLoggingService()),
   );
 
   blocTest<MeetingActionsCubit, MeetingAction?>(
@@ -50,7 +53,9 @@ void main() {
     build: cubit,
     act: (cubit) => cubit.tryArchive(sundaySchool),
     expect: () => [MeetingAction.archive, null],
-    verify: (_) => expect(meetings.updatedMeetings, [archived]),
+    verify: (_) => expect(meetings.isArchivedByMeetingId, {
+      sundaySchool.id: true,
+    }),
   );
 
   blocTest<MeetingActionsCubit, MeetingAction?>(
@@ -58,7 +63,7 @@ void main() {
     build: cubit,
     act: (cubit) => cubit.tryRestore(archived),
     verify: (_) {
-      expect(meetings.updatedMeetings, [sundaySchool]);
+      expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false});
       expect(services.defaultMeetingIdByServiceId, isEmpty);
     },
   );
@@ -68,7 +73,7 @@ void main() {
     build: cubit,
     act: (cubit) => cubit.tryRestore(archived, asDefault: true),
     verify: (_) {
-      expect(meetings.updatedMeetings, [sundaySchool]);
+      expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false});
       expect(services.defaultMeetingIdByServiceId, {
         primary.id: sundaySchool.id,
       });
@@ -97,9 +102,13 @@ void main() {
     'undoing a new default brings the previous one back',
     build: cubit,
     act: (cubit) => cubit.tryReturnDefaultTo('meeting-3', sundaySchool),
-    verify: (_) => expect(services.defaultMeetingIdByServiceId, {
-      primary.id: 'meeting-3',
-    }),
+    verify: (_) {
+      expect(services.defaultMeetingIdByServiceId, {primary.id: 'meeting-3'});
+      expect(
+        analytics.trackedEventsOf<MeetingActionTaken>().single.action,
+        MeetingAction.returnDefault,
+      );
+    },
   );
 
   blocTest<MeetingActionsCubit, MeetingAction?>(
@@ -111,6 +120,10 @@ void main() {
       throwsA(isA<ObjectUpdateNotSavedException>()),
     ),
     expect: () => [MeetingAction.archive, null],
+    verify: (_) => expect(
+      analytics.trackedEventsOf<MeetingActionTaken>().single.isSuccess,
+      isFalse,
+    ),
   );
 
   blocTest<MeetingActionsCubit, MeetingAction?>(
@@ -138,7 +151,8 @@ void main() {
 
       expect(await cubit.tryRestore(archived), isTrue);
     },
-    verify: (_) => expect(meetings.updatedMeetings, [archived, sundaySchool]),
+    verify: (_) =>
+        expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false}),
   );
 
   blocTest<MeetingActionsCubit, MeetingAction?>(
@@ -148,6 +162,7 @@ void main() {
       await cubit.close();
       await cubit.tryRestore(archived);
     },
-    verify: (_) => expect(meetings.updatedMeetings, [sundaySchool]),
+    verify: (_) =>
+        expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false}),
   );
 }

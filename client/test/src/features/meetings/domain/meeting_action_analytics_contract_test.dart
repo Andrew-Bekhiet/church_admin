@@ -14,6 +14,7 @@ void main() {
     (MeetingAction.archive, 'meeting:archive'),
     (MeetingAction.restore, 'meeting:restore'),
     (MeetingAction.setDefault, 'meeting:default_set'),
+    (MeetingAction.returnDefault, 'meeting:default_returned'),
   ]) {
     test('$name says which meeting and whether it succeeded', () {
       final event = MeetingActionTaken(

@@ -143,10 +143,36 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
     await tester.pumpAndSettle();
-    expect(meetings.updatedMeetings, isEmpty);
+    expect(meetings.isArchivedByMeetingId, isEmpty);
 
     await archiveAndConfirm(tester);
-    expect(meetings.updatedMeetings, [archived]);
+    expect(meetings.isArchivedByMeetingId, {fridayMeeting.id: true});
+  });
+
+  for (final (meeting, warns, matcher) in [
+    (sundaySchool, 'warns that no default is left', findsOneWidget),
+    (fridayMeeting, 'has no such warning', findsNothing),
+  ]) {
+    testWidgets('archiving ${meeting.name} $warns', (tester) async {
+      await pump(tester, meeting, permissions: recorder);
+
+      await tester.tap(archiveButton);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ArchiveMeetingDialogKeys.losesDefaultWarning), matcher);
+    });
+  }
+
+  testWidgets('the message offering an undo leaves on its own', (tester) async {
+    await pump(tester, fridayMeeting, permissions: recorder);
+    await archiveAndConfirm(tester);
+    expect(undoButton, findsOneWidget);
+
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsNothing);
+    expect(undoButton, findsNothing);
   });
 
   testWidgets('undoing an archive restores the meeting', (tester) async {
@@ -156,7 +182,7 @@ void main() {
     await tester.tap(undoButton);
     await tester.pumpAndSettle();
 
-    expect(meetings.updatedMeetings.last, fridayMeeting);
+    expect(meetings.isArchivedByMeetingId, {fridayMeeting.id: false});
     expect(services.defaultMeetingIdByServiceId, isEmpty);
   });
 
@@ -185,7 +211,7 @@ void main() {
     await tester.tap(undoButton);
     await tester.pumpAndSettle();
 
-    expect(meetings.updatedMeetings.last, sundaySchool);
+    expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false});
     expect(services.defaultMeetingIdByServiceId, {
       primary.id: sundaySchool.id,
     });
