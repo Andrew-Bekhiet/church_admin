@@ -49,11 +49,13 @@ void main() {
     ExportableAttendance exportableIn(
       Meeting meeting, {
       required User exporter,
-      required List<MeetingDayDemographicCounts> attendance,
+      required Set<DateTime> heldDays,
       required List<MeetingRosterEntry>? roster,
+      List<AttendingPersons> attendingPersons = const [],
     }) => ExportableAttendance(
       meeting: meeting,
-      attendance: AttendanceExportFixture.attendanceOf(meeting, attendance),
+      heldDays: heldDays,
+      attendingPersons: attendingPersons,
       roster: roster,
       rights: AttendanceExportRights.resolve(user: exporter, meeting: meeting),
     );
@@ -63,11 +65,7 @@ void main() {
       final exportable = exportableIn(
         serviceMeeting,
         exporter: churchWideExporter,
-        attendance: [
-          AttendanceExportFixture.personsOn(secondOfOctober),
-          AttendanceExportFixture.personsOn(ninthOfOctober),
-          AttendanceExportFixture.personsOn(sixteenthOfOctober),
-        ],
+        heldDays: {secondOfOctober, ninthOfOctober, sixteenthOfOctober},
         roster: [
           AttendanceExportFixture.person('mina', studyYear: fifthYear),
           AttendanceExportFixture.person('mariam', studyYear: fourthYear),
@@ -95,10 +93,12 @@ void main() {
       final exportable = exportableIn(
         serviceMeeting,
         exporter: exporterOfFourthYear,
-        attendance: [
-          AttendanceExportFixture.personsOn(
-            secondOfOctober,
+        heldDays: {secondOfOctober},
+        attendingPersons: [
+          AttendingPersons(
+            day: secondOfOctober,
             studyYear: fifthYear,
+            gender: Gender.male,
           ),
         ],
         roster: [
@@ -118,9 +118,7 @@ void main() {
       final exportable = exportableIn(
         serviceMeeting,
         exporter: churchWideExporter,
-        attendance: [
-          AttendanceExportFixture.personsOn(DateTime(2026, 9, 25)),
-        ],
+        heldDays: {DateTime(2026, 9, 25)},
         roster: [AttendanceExportFixture.person('mina')],
       );
 
@@ -152,7 +150,7 @@ void main() {
         final exportable = exportableIn(
           meeting,
           exporter: churchWideExporter,
-          attendance: [AttendanceExportFixture.personsOn(secondOfOctober)],
+          heldDays: {secondOfOctober},
           roster: [
             AttendanceExportFixture.person('mina', studyYear: fourthYear),
             AttendanceExportFixture.person(
@@ -182,14 +180,15 @@ void main() {
       ExportableAttendance exportable({required User exporter}) => exportableIn(
         serviceMeeting,
         exporter: exporter,
-        attendance: [
-          AttendanceExportFixture.personsOn(
-            secondOfOctober,
+        heldDays: {secondOfOctober, ninthOfOctober},
+        attendingPersons: [
+          AttendingPersons(
+            day: secondOfOctober,
             studyYear: fifthYear,
             gender: Gender.female,
           ),
-          AttendanceExportFixture.personsOn(
-            ninthOfOctober,
+          AttendingPersons(
+            day: ninthOfOctober,
             studyYear: fourthYear,
             gender: Gender.male,
           ),
@@ -257,10 +256,12 @@ void main() {
       final exportable = exportableIn(
         archived,
         exporter: churchWideExporter,
-        attendance: [
-          AttendanceExportFixture.personsOn(
-            secondOfOctober,
+        heldDays: {secondOfOctober},
+        attendingPersons: [
+          AttendingPersons(
+            day: secondOfOctober,
             studyYear: fourthYear,
+            gender: Gender.male,
           ),
         ],
         roster: null,

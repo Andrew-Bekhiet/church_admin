@@ -171,14 +171,16 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     _hasLoadFailed = false;
 
     try {
-      final (attendance, roster) = await (
+      final (analysis, attendingPersons, roster) = await (
         _meetingsDao.getFullAttendanceAnalysis(meeting),
+        _meetingsDao.getAttendingPersons(meeting),
         _rosterUnlessArchived(),
       ).wait;
 
       _exportable = ExportableAttendance(
         meeting: meeting,
-        attendance: attendance,
+        heldDays: analysis.heldDays,
+        attendingPersons: attendingPersons,
         roster: roster,
         rights: _rights,
       );
