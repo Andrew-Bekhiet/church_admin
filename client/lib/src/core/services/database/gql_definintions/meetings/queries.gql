@@ -16,7 +16,6 @@ query historyMeetingRoster(
     gender
     color
     studyYearId
-    studyYearName
     photoUpdatedAt
     blurhash
     asServant
