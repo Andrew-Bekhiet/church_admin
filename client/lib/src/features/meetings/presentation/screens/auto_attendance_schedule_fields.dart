@@ -12,7 +12,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final schedule = form.autoAttendance;
+    final autoAttendance = form.autoAttendance;
     final secondaryColor = ColorScheme.of(context).onSurfaceVariant;
     final secondaryStyle = TextTheme.of(
       context,
@@ -33,14 +33,14 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
           ],
         ),
         AdvancedWeekdayField<MeetingEditError>(
-          field: schedule.weekday,
+          field: autoAttendance.weekday,
           enabled: form.mayMoveWeekday,
           label: 'يوم الاجتماع',
           translateError: MeetingEditError.messageOf,
         ),
         AdvancedPunchWindowField<MeetingEditError>(
           key: AutoAttendanceScheduleFieldsKeys.attendanceWindow,
-          field: schedule.attendanceWindow,
+          field: autoAttendance.attendanceWindow,
           enabled: form.mayMoveAttendanceWindow,
           label: 'وقت بصمة الحضور',
           translateError: MeetingEditError.messageOf,
@@ -48,38 +48,42 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
         _divider,
         AdvancedCheckboxTile<MeetingEditError>(
           key: AutoAttendanceScheduleFieldsKeys.recordsCommunion,
-          field: schedule.recordsCommunion,
+          field: autoAttendance.recordsCommunion,
           title: 'تسجيل التناول بالبصمة أيضًا',
+          subtitle: form.losesCommunionForGood
+              ? const LostForGoodWarning(
+                  key: AutoAttendanceScheduleFieldsKeys.communionLostForGood,
+                )
+              : null,
           enabled:
-              schedule.recordsCommunion.fieldValue ||
+              autoAttendance.recordsCommunion.fieldValue ||
               form.mayRecordCommunionFromPunches,
           contentPadding: EdgeInsets.zero,
         ),
-        if (schedule.recordsCommunion.fieldValue)
+        if (autoAttendance.recordsCommunion.fieldValue)
           AdvancedPunchWindowField<MeetingEditError>(
             key: AutoAttendanceScheduleFieldsKeys.communionWindow,
-            field: schedule.communionWindow,
+            field: autoAttendance.communionWindow,
             enabled: form.mayMoveCommunionWindow,
             label: 'وقت بصمة التناول',
             translateError: MeetingEditError.messageOf,
           ),
-        if (form.mayLeaveServantsOut) ...[
+        if (form.hasChoiceToRecordServants) ...[
           _divider,
           AdvancedFieldBuilder<bool, MeetingEditError>(
-            field: schedule.recordsServants,
+            field: autoAttendance.recordsServants,
             builder: (context, state, _) => SwitchListTile(
               key: AutoAttendanceScheduleFieldsKeys.recordsServants,
               contentPadding: EdgeInsets.zero,
               title: const Text('تسجيل حضور الخدام بالبصمة أيضًا'),
-              subtitle: form.mayNotRecordServantsAgainOnceOff && !state.value
-                  ? Text(
-                      'لن تستطيع تشغيله من جديد بعد الحفظ',
-                      style: secondaryStyle,
+              subtitle: form.losesServantsForGood
+                  ? const LostForGoodWarning(
+                      key: AutoAttendanceScheduleFieldsKeys.servantsLostForGood,
                     )
                   : null,
               value: state.value,
               onChanged: form.mayRecordServantsFromPunches
-                  ? schedule.recordsServants.setValue
+                  ? autoAttendance.recordsServants.setValue
                   : null,
             ),
           ),
@@ -101,6 +105,14 @@ abstract final class AutoAttendanceScheduleFieldsKeys extends WidgetKeys {
   static const Key communionWindow = ValueKey((
     AutoAttendanceScheduleFieldsKeys,
     #communionWindow,
+  ));
+  static const Key communionLostForGood = ValueKey((
+    AutoAttendanceScheduleFieldsKeys,
+    #communionLostForGood,
+  ));
+  static const Key servantsLostForGood = ValueKey((
+    AutoAttendanceScheduleFieldsKeys,
+    #servantsLostForGood,
   ));
   static const Key recordsServants = ValueKey((
     AutoAttendanceScheduleFieldsKeys,

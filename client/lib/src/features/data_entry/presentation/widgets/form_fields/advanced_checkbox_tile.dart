@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 class AdvancedCheckboxTile<E extends Object> extends StatelessWidget {
   final AdvancedBooleanFieldController<E> field;
   final String title;
-  final String? subtitle;
+  final Widget? subtitle;
   final bool enabled;
   final EdgeInsetsGeometry? contentPadding;
   final ValueChanged<bool>? onChanged;
@@ -25,10 +25,7 @@ class AdvancedCheckboxTile<E extends Object> extends StatelessWidget {
       field: field,
       builder: (context, state, _) => CheckboxListTile(
         title: Text(title),
-        subtitle: switch (subtitle) {
-          final subtitle? => Text(subtitle),
-          null => null,
-        },
+        subtitle: subtitle,
         contentPadding: contentPadding,
         value: state.value,
         focusNode: field.focusNode,

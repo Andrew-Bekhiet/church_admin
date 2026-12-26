@@ -26,6 +26,12 @@ class AutoAttendanceSchedule extends Equatable {
 
   String get weekdayName => nameOfWeekday(weekday);
 
+  AutoAttendanceSchedule get withoutCommunion => AutoAttendanceSchedule(
+    weekday: weekday,
+    attendanceWindow: attendanceWindow,
+    recordsServants: recordsServants,
+  );
+
   @override
   List<Object?> get props => [
     weekday,

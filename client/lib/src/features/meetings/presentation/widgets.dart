@@ -3,6 +3,7 @@ export 'widgets/advanced_weekday_field.dart';
 export 'widgets/archived_meeting_notice.dart';
 export 'widgets/at_least_half_width_wrap.dart';
 export 'widgets/default_meeting_badge.dart';
+export 'widgets/lost_for_good_warning.dart';
 export 'widgets/meeting_fact.dart';
 export 'widgets/meeting_fact_row.dart';
 export 'widgets/meeting_facts_card.dart';

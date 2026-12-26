@@ -49,6 +49,10 @@ class MeetingFormController extends AdvancedFormController {
         initialValue: initialMeeting.showKodasCheckbox,
       );
 
+  late final isAutoAttendanceEnabled =
+      AdvancedBooleanFieldController<MeetingEditError>(
+        initialValue: savedMeeting?.autoAttendanceSchedule != null,
+      );
   late final AutoAttendanceFormController autoAttendance =
       AutoAttendanceFormController(
         savedSchedule: savedMeeting?.autoAttendanceSchedule,
@@ -89,12 +93,33 @@ class MeetingFormController extends AdvancedFormController {
   bool get mayRecordServantsFromPunches =>
       _maySave(schedule: _draftSchedule.copyWith(recordsServants: true));
 
-  bool get mayLeaveServantsOut =>
-      autoAttendance.mayLeaveServantsOutOf(_chosenAudience);
+  bool get hasChoiceToRecordServants =>
+      autoAttendance.hasChoiceToRecordServantsAmong(_chosenAudience);
 
-  bool get mayNotRecordServantsAgainOnceOff =>
-      (savedMeeting?.autoAttendanceSchedule?.recordsServants ?? false) &&
-      !_rights.mayRecordAllServantsOf(initialMeeting);
+  bool get removesSavedSchedule =>
+      savedMeeting?.autoAttendanceSchedule != null &&
+      !isAutoAttendanceEnabled.fieldValue;
+
+  bool get losesScheduleForGood =>
+      removesSavedSchedule && !_mayRestoreScheduleAfterSaving(null);
+
+  bool get losesCommunionForGood =>
+      switch (savedMeeting?.autoAttendanceSchedule) {
+        final saved? when saved.communionWindow != null =>
+          !autoAttendance.recordsCommunion.fieldValue &&
+              !_mayRestoreScheduleAfterSaving(saved.withoutCommunion),
+        _ => false,
+      };
+
+  bool get losesServantsForGood =>
+      switch (savedMeeting?.autoAttendanceSchedule) {
+        final saved? when saved.recordsServants =>
+          !autoAttendance.recordsServants.fieldValue &&
+              !_mayRestoreScheduleAfterSaving(
+                saved.copyWith(recordsServants: false),
+              ),
+        _ => false,
+      };
 
   MeetingAudience get _chosenAudience =>
       audience.fieldValue ?? initialMeeting.audience;
@@ -130,8 +155,12 @@ class MeetingFormController extends AdvancedFormController {
       gender,
       color,
       showsCommunionCheckbox,
+      isAutoAttendanceEnabled,
     ]);
-    addSubform(autoAttendance);
+    addSubform(
+      autoAttendance,
+      enabled: () => isAutoAttendanceEnabled.fieldValue,
+    );
     if (serviceOfNewMeeting == null) return;
 
     addRelation(
@@ -186,7 +215,9 @@ class MeetingFormController extends AdvancedFormController {
           showKodasCheckbox: showsCommunionCheckbox.fieldValue,
         )
         .withAutoAttendanceSchedule(
-          autoAttendance.toScheduleFor(_chosenAudience),
+          isAutoAttendanceEnabled.fieldValue
+              ? autoAttendance.toScheduleFor(_chosenAudience)
+              : null,
         );
   }
 
@@ -196,7 +227,7 @@ class MeetingFormController extends AdvancedFormController {
     AutoAttendanceSchedule? schedule,
   }) {
     final chosenAudience = audience ?? _chosenAudience;
-    final chosenSchedule = autoAttendance.isEnabled.fieldValue
+    final chosenSchedule = isAutoAttendanceEnabled.fieldValue
         ? autoAttendance.draftFor(chosenAudience)
         : null;
     final edited = initialMeeting
@@ -220,6 +251,17 @@ class MeetingFormController extends AdvancedFormController {
       ),
     );
   }
+
+  bool _mayRestoreScheduleAfterSaving(AutoAttendanceSchedule? schedule) =>
+      switch (savedMeeting) {
+        final savedMeeting? => _rights.maySave(
+          savedMeeting.copyWith(audience: _chosenAudience),
+          saved: savedMeeting
+              .copyWith(audience: _chosenAudience)
+              .withAutoAttendanceSchedule(schedule),
+        ),
+        null => true,
+      };
 
   Gender _genderWithinRights({Gender? preferred}) => isCreate
       ? [?preferred, ..._gendersWidestFirst].firstWhereOrNull(

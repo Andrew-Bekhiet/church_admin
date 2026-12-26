@@ -14,20 +14,15 @@ class AutoAttendanceFormController extends AdvancedFormController {
   final AutoAttendanceSchedule? savedSchedule;
   final MeetingAudience? _savedAudience;
 
-  late final isEnabled = AdvancedBooleanFieldController<MeetingEditError>(
-    initialValue: savedSchedule != null,
-  );
   late final weekday = AdvancedFieldController<int?, MeetingEditError>(
     initialValue: savedSchedule?.weekday,
-    validator: (weekday) => isEnabled.fieldValue && weekday == null
-        ? MeetingEditError.weekdayRequired
-        : null,
+    validator: (weekday) =>
+        weekday == null ? MeetingEditError.weekdayRequired : null,
   );
   late final attendanceWindow =
       AdvancedFieldController<PunchWindowDraft, MeetingEditError>(
         initialValue: PunchWindowDraft.from(savedSchedule?.attendanceWindow),
-        validator: (window) =>
-            isEnabled.fieldValue ? _errorWithin(window) : null,
+        validator: _errorWithin,
       );
   late final recordsCommunion =
       AdvancedBooleanFieldController<MeetingEditError>(
@@ -42,9 +37,6 @@ class AutoAttendanceFormController extends AdvancedFormController {
     initialValue: savedSchedule?.recordsServants ?? false,
   );
 
-  bool get removesSavedSchedule =>
-      savedSchedule != null && !isEnabled.fieldValue;
-
   bool get _isSavedForServantsAloneWithoutRecordingThem =>
       _savedAudience == MeetingAudience.onlyServants &&
       savedSchedule?.recordsServants == false;
@@ -52,12 +44,17 @@ class AutoAttendanceFormController extends AdvancedFormController {
   PunchWindow get draftCommunionWindow =>
       communionWindow.fieldValue.completed ?? neverSavedWindow;
 
+  bool get _isComplete =>
+      weekday.fieldValue != null &&
+      attendanceWindow.fieldValue.completed != null &&
+      (!recordsCommunion.fieldValue ||
+          communionWindow.fieldValue.completed != null);
+
   AutoAttendanceFormController({
     required this.savedSchedule,
     required this._savedAudience,
   }) : super(debugName: 'autoAttendance') {
     registerFields([
-      isEnabled,
       weekday,
       attendanceWindow,
       recordsCommunion,
@@ -72,18 +69,7 @@ class AutoAttendanceFormController extends AdvancedFormController {
   }
 
   AutoAttendanceSchedule? toScheduleFor(MeetingAudience audience) =>
-      switch ((weekday.fieldValue, attendanceWindow.fieldValue.completed)) {
-        (final weekday?, final attendanceWindow?) when isEnabled.fieldValue =>
-          AutoAttendanceSchedule(
-            weekday: weekday,
-            attendanceWindow: attendanceWindow,
-            communionWindow: recordsCommunion.fieldValue
-                ? communionWindow.fieldValue.completed
-                : null,
-            recordsServants: recordsServantsAmong(audience),
-          ),
-        _ => null,
-      };
+      _isComplete ? draftFor(audience) : null;
 
   AutoAttendanceSchedule draftFor(
     MeetingAudience audience,
@@ -94,23 +80,24 @@ class AutoAttendanceFormController extends AdvancedFormController {
     recordsServants: recordsServantsAmong(audience),
   );
 
-  bool mayLeaveServantsOutOf(MeetingAudience audience) => switch (audience) {
-    MeetingAudience.onlyPersons => false,
-    MeetingAudience.onlyServants =>
-      _isSavedForServantsAloneWithoutRecordingThem,
-    MeetingAudience.personsAndServants => true,
-  };
+  bool hasChoiceToRecordServantsAmong(MeetingAudience audience) =>
+      switch (audience) {
+        MeetingAudience.onlyPersons => false,
+        MeetingAudience.onlyServants =>
+          _isSavedForServantsAloneWithoutRecordingThem,
+        MeetingAudience.personsAndServants => true,
+      };
 
   bool recordsServantsAmong(MeetingAudience audience) => switch (audience) {
     MeetingAudience.onlyPersons =>
       _savedAudience == MeetingAudience.onlyPersons &&
           (savedSchedule?.recordsServants ?? false),
     MeetingAudience.onlyServants || MeetingAudience.personsAndServants =>
-      !mayLeaveServantsOutOf(audience) || recordsServants.fieldValue,
+      !hasChoiceToRecordServantsAmong(audience) || recordsServants.fieldValue,
   };
 
   MeetingEditError? _communionWindowError(PunchWindowDraft window) {
-    if (!isEnabled.fieldValue || !recordsCommunion.fieldValue) return null;
+    if (!recordsCommunion.fieldValue) return null;
 
     return _errorWithin(window) ??
         switch ((window.completed, attendanceWindow.fieldValue.completed)) {
@@ -126,7 +113,7 @@ class AutoAttendanceFormController extends AdvancedFormController {
       switch (window.completed) {
         null => MeetingEditError.windowTimesRequired,
         PunchWindow(endsAfterItStarts: false) =>
-          MeetingEditError.windowEndsBeforeItStarts,
+          MeetingEditError.windowMustEndAfterItStarts,
         _ => null,
       };
 
