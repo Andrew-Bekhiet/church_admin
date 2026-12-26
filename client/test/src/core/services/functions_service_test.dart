@@ -12,6 +12,7 @@ class MockHttpsCallable extends Mock implements HttpsCallable {}
 
 void main() {
   late MockHttpsCallable tryClaimAccountCallable;
+  late MockHttpsCallable exportAttendanceCallable;
   late FunctionsService unit;
 
   setUp(() {
@@ -20,6 +21,13 @@ void main() {
     when(
       () => functions.httpsCallable('tryClaimAccount'),
     ).thenReturn(tryClaimAccountCallable);
+    exportAttendanceCallable = MockHttpsCallable();
+    when(
+      () => functions.httpsCallable(
+        'exportAttendance',
+        options: any(named: 'options'),
+      ),
+    ).thenReturn(exportAttendanceCallable);
 
     initGlobalProviderContainer([
       firebaseFunctionsProvider.overrideWithValue(functions),
@@ -65,7 +73,53 @@ void main() {
       );
     });
   });
+
+  group('exportAttendance', () {
+    test('asks for the chosen days, people and filters and returns the '
+        "file's link", () async {
+      const downloadUrl = 'https://example.com/attendance.xlsx';
+      final result = MockExportResult();
+      when(() => result.data).thenReturn({'downloadUrl': downloadUrl});
+      when(
+        () => exportAttendanceCallable.call<dynamic>(any()),
+      ).thenAnswer((_) async => result);
+
+      final url = await unit.exportAttendance(
+        meeting: const Meeting(
+          id: 'meeting',
+          name: 'اجتماع',
+          audience: MeetingAudience.personsAndServants,
+          isArchived: false,
+        ),
+        options: AttendanceExportOptions(
+          period: CustomDateTimeRangePreset(
+            range: DateTimeRange(
+              start: DateTime(2026, 10),
+              end: DateTime(2026, 10, 24),
+            ),
+          ),
+          audience: MeetingAudience.onlyPersons,
+          studyYears: const {4, 5},
+          gender: Gender.female,
+        ),
+      );
+
+      expect(url, downloadUrl);
+      verify(
+        () => exportAttendanceCallable.call<dynamic>({
+          'meetingId': 'meeting',
+          'audience': 'onlyPersons',
+          'dayFrom': '2026-10-01',
+          'dayTo': '2026-10-24',
+          'studyYears': [4, 5],
+          'isMale': false,
+        }),
+      );
+    });
+  });
 }
 
 class MockHttpsCallableResult extends Mock
     implements HttpsCallableResult<void> {}
+
+class MockExportResult extends Mock implements HttpsCallableResult<dynamic> {}

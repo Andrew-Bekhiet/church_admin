@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 part 'package:church_admin/src/features/attendance/domain/analytics/attendance_analytics_event.dart';
 part 'package:church_admin/src/features/attendance/domain/analytics/kodas_analytics_event.dart';
 part 'package:church_admin/src/features/attendance/domain/analytics/meeting_analytics_event.dart';
+part 'package:church_admin/src/features/attendance_export/domain/analytics/attendance_export_analytics_event.dart';
 part 'package:church_admin/src/features/auth/domain/analytics/auth_analytics_event.dart';
 part 'package:church_admin/src/features/bulk_actions/domain/analytics/bulk_action_analytics_event.dart';
 part 'package:church_admin/src/features/bulk_actions/domain/analytics/bulk_message_analytics_event.dart';

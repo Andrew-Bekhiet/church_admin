@@ -1,0 +1,51 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:equatable/equatable.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
+import 'package:meta/meta.dart';
+
+/// What the servant chose to put in the file; no study years means all of them.
+@immutable
+class AttendanceExportOptions with Equatable {
+  /// `exportAttendance` refuses anything longer.
+  static const int longestPeriodInDays = 366;
+
+  final DateTimeRangePreset period;
+  final MeetingAudience audience;
+  final Set<int> studyYears;
+  final Gender gender;
+
+  bool get isPeriodTooLong =>
+      period.range.inclusiveCalendarDays > longestPeriodInDays;
+
+  bool get isFiltered => studyYears.isNotEmpty || gender != Gender.any;
+
+  @override
+  List<Object?> get props => [period, audience, studyYears, gender];
+
+  const AttendanceExportOptions({
+    required this.period,
+    required this.audience,
+    this.studyYears = const {},
+    this.gender = Gender.any,
+  });
+
+  bool includesDay(DateTime day) =>
+      !day.isBefore(DateUtils.dateOnly(period.range.start)) &&
+      !day.isAfter(DateUtils.dateOnly(period.range.end));
+
+  bool includesPerson(Person person) =>
+      (studyYears.isEmpty || studyYears.contains(person.studyYear?.order)) &&
+      (gender == Gender.any || gender == person.gender);
+
+  AttendanceExportOptions copyWith({
+    DateTimeRangePreset? period,
+    MeetingAudience? audience,
+    Set<int>? studyYears,
+    Gender? gender,
+  }) => AttendanceExportOptions(
+    period: period ?? this.period,
+    audience: audience ?? this.audience,
+    studyYears: studyYears ?? this.studyYears,
+    gender: gender ?? this.gender,
+  );
+}

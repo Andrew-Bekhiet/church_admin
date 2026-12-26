@@ -8,6 +8,8 @@ class FunctionsService {
   static FunctionsService get I =>
       globalProviderContainer.read(functionsServiceProvider);
 
+  static const Duration _attendanceExportTimeout = Duration(minutes: 3);
+
   final Dio _dio;
 
   final _pendingDownloadUrls = <int, Future<String>>{};
@@ -150,12 +152,37 @@ class FunctionsService {
       'groupsIds': groupsIds,
     });
 
-    if (response.data case {'downloadUrl': final String downloadUrl}) {
+    return _downloadUrlIn(response.data);
+  }
+
+  Future<String> exportAttendance({
+    required Meeting meeting,
+    required AttendanceExportOptions options,
+  }) async {
+    final range = options.period.range;
+    final response =
+        await httpsCallable(
+          'exportAttendance',
+          options: HttpsCallableOptions(timeout: _attendanceExportTimeout),
+        ).call({
+          'meetingId': meeting.id,
+          'audience': options.audience.name,
+          'dayFrom': dateToString(range.start),
+          'dayTo': dateToString(range.end),
+          'studyYears': options.studyYears.toList(),
+          'isMale': options.gender.isMale,
+        });
+
+    return _downloadUrlIn(response.data);
+  }
+
+  String _downloadUrlIn(Object? exportResponse) {
+    if (exportResponse case {'downloadUrl': final String downloadUrl}) {
       return downloadUrl;
     }
 
     throw Exception(
-      'Failed to parse export data response, expected Map<String, dynamic> got ${response.data}',
+      'Failed to parse export data response, expected Map<String, dynamic> got $exportResponse',
     );
   }
 }
