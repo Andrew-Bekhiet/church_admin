@@ -6,11 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 class AttendanceKodasToggle extends StatelessWidget {
   final Person person;
-  final bool? tookCommunionOrNullWhileLoading;
+  final bool? tookCommunion;
 
   const AttendanceKodasToggle({
     required this.person,
-    required this.tookCommunionOrNullWhileLoading,
+    required this.tookCommunion,
     super.key,
   });
 
@@ -19,14 +19,14 @@ class AttendanceKodasToggle extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
 
     return AttendanceLabelledToggle(
-      selected: tookCommunionOrNullWhileLoading ?? false,
+      selected: tookCommunion ?? false,
       label: 'تناول',
       semanticsLabel: 'تناول ${person.name}',
       icon: const KodasChaliceIcon(),
       fillColor: colorScheme.primary,
       iconColor: colorScheme.onPrimary,
       selectedLabelColor: colorScheme.primary,
-      onTap: switch (tookCommunionOrNullWhileLoading) {
+      onTap: switch (tookCommunion) {
         null => null,
         _ => () => _toggle(context),
       },

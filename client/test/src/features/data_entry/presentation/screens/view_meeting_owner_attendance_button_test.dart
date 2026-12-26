@@ -154,12 +154,12 @@ void main() {
     (
       'service',
       ViewService(serviceId: service.id, service: service),
-      ViewServiceKeys.recordAttendanceButton,
+      ViewServiceKeys.openRosterButton,
     ),
     (
       'group',
       ViewGroup(groupId: group.id, group: group),
-      ViewGroupKeys.recordAttendanceButton,
+      ViewGroupKeys.openRosterButton,
     ),
   ]) {
     testWidgets(

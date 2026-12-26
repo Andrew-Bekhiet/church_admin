@@ -8,13 +8,15 @@ class AttendanceViewOnlyMark extends StatelessWidget {
   static const double _dashSize = 20;
   static const double _labelLineHeight = 1.2;
 
-  final Widget? iconWhenMarked;
+  final bool isMarked;
+  final Widget markedIcon;
   final Color iconColor;
   final String label;
   final String semanticsLabel;
 
   const AttendanceViewOnlyMark({
-    required this.iconWhenMarked,
+    required this.isMarked,
+    required this.markedIcon,
     required this.iconColor,
     required this.label,
     required this.semanticsLabel,
@@ -24,7 +26,6 @@ class AttendanceViewOnlyMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
-    final isMarked = iconWhenMarked != null;
 
     return Semantics(
       label: semanticsLabel,
@@ -40,13 +41,13 @@ class AttendanceViewOnlyMark extends StatelessWidget {
               child: IconTheme.merge(
                 data: IconThemeData(color: iconColor, size: _iconSize),
                 child: Center(
-                  child:
-                      iconWhenMarked ??
-                      Icon(
-                        Symbols.remove,
-                        size: _dashSize,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                  child: isMarked
+                      ? markedIcon
+                      : Icon(
+                          Symbols.remove,
+                          size: _dashSize,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                 ),
               ),
             ),

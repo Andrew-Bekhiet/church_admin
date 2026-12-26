@@ -67,8 +67,7 @@ final class AttendanceRosterAccess with Equatable {
     return _copyWith(
       rights: rights,
       audienceView: audienceView,
-      isOldDayEditingOn:
-          _isOldDayEditingOn && rights.canRecord(audienceView),
+      isOldDayEditingOn: _isOldDayEditingOn && rights.canRecord(audienceView),
     );
   }
 

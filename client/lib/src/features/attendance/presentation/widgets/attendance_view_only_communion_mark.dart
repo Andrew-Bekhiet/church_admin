@@ -2,32 +2,24 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceViewOnlyCommunionMark extends StatelessWidget {
-  final bool? tookCommunionOrNullWhileLoading;
+  final bool? tookCommunion;
 
   const AttendanceViewOnlyCommunionMark({
-    required this.tookCommunionOrNullWhileLoading,
+    required this.tookCommunion,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = ColorScheme.of(context).primary;
-
-    return switch (tookCommunionOrNullWhileLoading) {
+    return switch (tookCommunion) {
       null => const SizedBox(width: AttendanceLabelledToggle.totalWidth),
 
-      true => AttendanceViewOnlyMark(
-        iconWhenMarked: const KodasChaliceIcon(filled: true),
-        iconColor: iconColor,
-        label: 'تناول',
-        semanticsLabel: 'تناول',
-      ),
-
-      false => AttendanceViewOnlyMark(
-        iconWhenMarked: null,
-        iconColor: iconColor,
-        label: '',
-        semanticsLabel: 'لم يُسجَّل تناول',
+      final tookCommunion => AttendanceViewOnlyMark(
+        isMarked: tookCommunion,
+        markedIcon: const KodasChaliceIcon(filled: true),
+        iconColor: ColorScheme.of(context).primary,
+        label: tookCommunion ? 'تناول' : '',
+        semanticsLabel: tookCommunion ? 'تناول' : 'لم يُسجَّل تناول',
       ),
     };
   }

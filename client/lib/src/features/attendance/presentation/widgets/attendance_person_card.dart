@@ -38,13 +38,12 @@ class AttendancePersonCard extends StatelessWidget {
     final recordsKodas = context.select<RecordKodasCubit, bool>(
       (cubit) => cubit.state.isVisible,
     );
-    final tookCommunionOrNullWhileLoading = context
-        .select<RecordKodasCubit, bool?>(
-          (cubit) => switch (cubit.state) {
-            final RecordKodasReady ready => ready.tookKodas(entry.person.id),
-            RecordKodasLoading() || RecordKodasHidden() => null,
-          },
-        );
+    final tookCommunion = context.select<RecordKodasCubit, bool?>(
+      (cubit) => switch (cubit.state) {
+        final RecordKodasReady ready => ready.tookKodas(entry.person.id),
+        RecordKodasLoading() || RecordKodasHidden() => null,
+      },
+    );
     final formattedTime = switch (attendanceTime) {
       final time? => DateFormat.jm('ar').format(time),
       null => null,
@@ -92,14 +91,12 @@ class AttendancePersonCard extends StatelessWidget {
                   AttendanceKodasToggle(
                     key: AttendancePersonCardKeys.communionFor(entry.person.id),
                     person: entry.person,
-                    tookCommunionOrNullWhileLoading:
-                        tookCommunionOrNullWhileLoading,
+                    tookCommunion: tookCommunion,
                   )
                 else
                   AttendanceViewOnlyCommunionMark(
                     key: AttendancePersonCardKeys.communionFor(entry.person.id),
-                    tookCommunionOrNullWhileLoading:
-                        tookCommunionOrNullWhileLoading,
+                    tookCommunion: tookCommunion,
                   ),
               if (mode.canRecordAttendance)
                 AttendanceLabelledToggle(
@@ -119,7 +116,8 @@ class AttendancePersonCard extends StatelessWidget {
                 const SizedBox(width: AttendanceLabelledToggle.totalWidth)
               else
                 AttendanceViewOnlyMark(
-                  iconWhenMarked: present ? const AttendanceCheckIcon() : null,
+                  isMarked: present,
+                  markedIcon: const AttendanceCheckIcon(),
                   iconColor: colorScheme.onSurface,
                   label: formattedTime ?? 'غائب',
                   semanticsLabel: formattedTime == null
