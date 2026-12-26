@@ -14,6 +14,15 @@ class MockPersonDirectoryResolver extends Mock
     implements PersonDirectoryResolver {}
 
 void main() {
+  const classCohort = CoreCohort(
+    id: 'cohort-1',
+    ref: 'cls:class-1',
+    name: 'فصل رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+    studyYear: 4,
+  );
+
   setUpAll(() => registerFallbackValue(<String>[]));
 
   setUp(() {
@@ -66,7 +75,10 @@ void main() {
   ) async {
     await SpiritualNotebookTestApp.pump(
       tester,
-      const ServantLeaderboardScreen(),
+      ServantLeaderboardScreen(
+        cohort: classCohort,
+        onFeatureDisabled: () {},
+      ),
     );
 
     expect(
@@ -83,7 +95,10 @@ void main() {
     testWidgets('in how the points are counted', (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,
-        const ServantLeaderboardScreen(),
+        ServantLeaderboardScreen(
+          cohort: classCohort,
+          onFeatureDisabled: () {},
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -96,7 +111,10 @@ void main() {
     testWidgets("in where a member's points come from", (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,
-        const ServantLeaderboardScreen(),
+        ServantLeaderboardScreen(
+          cohort: classCohort,
+          onFeatureDisabled: () {},
+        ),
       );
       await tester.pumpAndSettle();
 
