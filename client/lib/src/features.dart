@@ -1,6 +1,7 @@
 export 'features/advanced_search.dart';
 export 'features/analytics.dart';
 export 'features/attendance.dart';
+export 'features/attendance_export.dart';
 export 'features/auth.dart';
 export 'features/bulk_actions.dart';
 export 'features/contacts.dart';

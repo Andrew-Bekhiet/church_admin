@@ -1,0 +1,121 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/attendance_export_fixture.dart';
+
+void main() {
+  group('the rights to export the attendance of a meeting', () {
+    const service = AttendanceExportFixture.service;
+    final fourthYear = AttendanceExportFixture.fourthYear;
+    final fifthYear = AttendanceExportFixture.fifthYear;
+    const group$ = Group(id: 'group', name: 'مجموعة');
+    final serviceMeeting = Meeting(
+      id: 'meeting',
+      name: 'اجتماع',
+      audience: MeetingAudience.personsAndServants,
+      isArchived: false,
+      serviceId: service.id,
+    );
+    final groupMeeting = Meeting(
+      id: 'group-meeting',
+      name: 'اجتماع المجموعة',
+      audience: MeetingAudience.personsAndServants,
+      isArchived: false,
+      groupId: group$.id,
+    );
+
+    bool canExport(User user, Meeting meeting) =>
+        AttendanceExportRights.resolve(user: user, meeting: meeting).canExport;
+
+    test('a signed-out user exports nothing', () {
+      final rights = AttendanceExportRights.resolve(
+        user: null,
+        meeting: serviceMeeting,
+      );
+
+      expect(rights.canExport, isFalse);
+    });
+
+    test('seeing and exporting the whole church covers every meeting', () {
+      final user = AttendanceExportFixture.userWith(
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.exportAllData,
+        },
+      );
+
+      expect(canExport(user, serviceMeeting), isTrue);
+      expect(canExport(user, groupMeeting), isTrue);
+    });
+
+    test('exporting the whole church without seeing it covers nothing', () {
+      final user = AttendanceExportFixture.userWith(
+        permissions: {UserPermission.exportAllData},
+      );
+
+      expect(canExport(user, serviceMeeting), isFalse);
+    });
+
+    test('recording attendance does not allow exporting it', () {
+      final user = AttendanceExportFixture.userWith(
+        adminOn: [
+          const AdminOnData(
+            permissionId: 'p',
+            service: service,
+            serviceAllowRecordAttendance: true,
+          ),
+        ],
+      );
+
+      expect(canExport(user, serviceMeeting), isFalse);
+    });
+
+    test('an export permission on a group covers its meeting only', () {
+      final user = AttendanceExportFixture.userWith(
+        adminOn: [
+          const AdminOnData(
+            permissionId: 'p',
+            group: group$,
+            groupAllowExport: true,
+          ),
+        ],
+      );
+
+      expect(canExport(user, groupMeeting), isTrue);
+      expect(canExport(user, serviceMeeting), isFalse);
+    });
+
+    test('an export permission on some persons of a service leaves out the '
+        'rest', () {
+      final rights = AttendanceExportRights.resolve(
+        user: AttendanceExportFixture.userWith(
+          adminOn: [
+            AdminOnData(
+              permissionId: 'p',
+              service: service,
+              serviceStudyYearData: fourthYear,
+              serviceGender: Gender.female,
+              serviceAllowExport: true,
+            ),
+          ],
+        ),
+        meeting: serviceMeeting,
+      );
+
+      bool includes(StudyYear? studyYear, Gender gender) =>
+          rights.includesPerson(
+            Person(
+              id: 'person',
+              name: 'person',
+              studyYear: studyYear,
+              gender: gender,
+            ),
+          );
+
+      expect(includes(fourthYear, Gender.female), isTrue);
+      expect(includes(fifthYear, Gender.female), isFalse);
+      expect(includes(fourthYear, Gender.male), isFalse);
+      expect(includes(null, Gender.female), isFalse);
+    });
+  });
+}
