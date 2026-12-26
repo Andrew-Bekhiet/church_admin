@@ -43,8 +43,10 @@ wait_for() {
   return 1
 }
 
-functions_loaded() {
-  start_docker_compose logs firebase-emulators | grep -q "beforeUserSignUp"
+sign_up_hook_registered() {
+  curl -fsS "$auth_url/identitytoolkit.googleapis.com/v2/projects/$project_id/config" \
+    -H 'Authorization: Bearer owner' |
+    jq -e '.blockingFunctions.triggers.beforeCreate.functionUri'
 }
 
 sign_up() {
@@ -83,7 +85,7 @@ up() {
   start_docker_compose up -d --no-build --wait postgres local-unsigned-jwt-verifier hasura firebase-emulators
   start_docker_compose --profile plant_seeds run --rm seed
 
-  wait_for "the functions emulator to load the auth blocking function" 150 functions_loaded
+  wait_for "the auth emulator to register the sign-up hook" 150 sign_up_hook_registered
 
   sign_up "$admin_email" "$admin_password" >/dev/null
 
