@@ -3,12 +3,14 @@ import 'package:church_admin/src/core/services/database/gql_definintions/meeting
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
+import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:graphql/client.dart';
 
 class MeetingsDAO extends DAOBase<Meeting>
     with StreamableDAO<Meeting>, CreatableDAO<Meeting>, UpdatableDAO<Meeting> {
   static const int _listedMeetingsLimit = 500;
+  static final DateTime _beforeAnyAttendance = DateTime(2019);
 
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
@@ -354,6 +356,13 @@ class MeetingsDAO extends DAOBase<Meeting>
           .toList(),
     );
   }
+
+  Future<MeetingsAttendanceAnalysis> getFullAttendanceAnalysis(
+    Meeting meeting,
+  ) => getMeetingsAttendanceAnalysis(
+    subject: MeetingAnalysisSubject(meeting),
+    range: DateTimeRange(start: _beforeAnyAttendance, end: clock.now()),
+  );
 
   Future<List<SingleDayRosterMember>> getSingleDayRosterDemographics({
     required MeetingsAnalysisSubject subject,

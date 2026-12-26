@@ -1,0 +1,159 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../fakes/fake_logging_service.dart';
+import '../../../utils.dart';
+import '../support/attendance_export_fixture.dart';
+
+void main() {
+  group('AttendanceExportCubit, while choosing,', () {
+    final fourthYear = AttendanceExportFixture.fourthYear;
+    final fifthYear = AttendanceExportFixture.fifthYear;
+    const meeting = Meeting(
+      id: 'meeting',
+      name: 'اجتماع',
+      audience: MeetingAudience.personsAndServants,
+      isArchived: false,
+    );
+    final october = AttendanceExportFixture.daysOfOctober(1, 31);
+    final options = AttendanceExportOptions(
+      period: october,
+      audience: MeetingAudience.personsAndServants,
+    );
+    final heldDays = {2, 9, 16}.map(AttendanceExportFixture.october).toSet();
+    final churchWideExporter = AttendanceExportFixture.userWith(
+      permissions: {UserPermission.exportAllAttendance},
+    );
+    late AttendanceExportFixture fixture;
+
+    setUp(() {
+      fixture = AttendanceExportFixture(user: churchWideExporter);
+      initGlobalProviderContainer([
+        loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      ]);
+    });
+
+    tearDown(defaultTearDown);
+
+    AttendanceExportCubit createCubit({
+      AttendanceExportOptions? initialOptions,
+    }) => fixture.createCubit(
+      meeting: meeting,
+      options: initialOptions ?? options,
+    );
+
+    AttendanceExportForecast forecastIn(AttendanceExportCubit cubit) =>
+        (cubit.state as AttendanceExportChoosing).forecast;
+
+    void failToLoadRosterUntilRetried() {
+      int attempts = 0;
+      when(
+        () => fixture.meetingsDao.getMeetingRoster(
+          meetingId: any(named: 'meetingId'),
+          groupByStudyYear: any(named: 'groupByStudyYear'),
+        ),
+      ).thenAnswer(
+        (_) async => attempts++ == 0 ? throw Exception('offline') : const [],
+      );
+    }
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'offers the held days and study years, and says what the file would hold',
+      setUp: () => fixture
+        ..heldDays = heldDays
+        ..roster = [
+          AttendanceExportFixture.person('mina', studyYear: fourthYear),
+          AttendanceExportFixture.servant('kyrillos'),
+        ],
+      build: createCubit,
+      expect: () => [
+        AttendanceExportChoosing(
+          options: options,
+          studyYears: [fourthYear],
+          heldDays: heldDays,
+          forecast: AttendanceExportCounted(
+            heldDaysCount: heldDays.length,
+            rosterPersonsCount: 1,
+            rosterServantsCount: 1,
+          ),
+        ),
+      ],
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'counts again when an option changes',
+      setUp: () => fixture
+        ..heldDays = heldDays
+        ..roster = [
+          AttendanceExportFixture.person('mina', studyYear: fourthYear),
+          AttendanceExportFixture.person('fady', studyYear: fifthYear),
+        ],
+      build: createCubit,
+      act: (cubit) async {
+        await pumpEventQueue();
+        cubit
+          ..changeAudience(MeetingAudience.onlyPersons)
+          ..toggleStudyYear(fourthYear);
+      },
+      verify: (cubit) => expect(
+        forecastIn(cubit),
+        AttendanceExportCounted(
+          heldDaysCount: heldDays.length,
+          rosterPersonsCount: 1,
+        ),
+      ),
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'does not export a period longer than the server accepts',
+      build: () => createCubit(
+        initialOptions: options.copyWith(
+          period: CustomDateTimeRangePreset(
+            range: DateTimeRange(
+              start: DateTime(2025),
+              end: DateTime(2026, 1, 2),
+            ),
+          ),
+        ),
+      ),
+      act: (cubit) => cubit.startExport(),
+      verify: (cubit) =>
+          expect(forecastIn(cubit), const AttendanceExportPeriodTooLong()),
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'can export when counting failed, even after another choice',
+      setUp: failToLoadRosterUntilRetried,
+      build: createCubit,
+      act: (cubit) async {
+        await pumpEventQueue();
+        cubit.changeGender(Gender.male);
+      },
+      verify: (cubit) =>
+          expect(forecastIn(cubit), const AttendanceExportCountFailed()),
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'counts again after a failure when the period changes',
+      setUp: () {
+        fixture.heldDays = heldDays;
+        failToLoadRosterUntilRetried();
+      },
+      build: createCubit,
+      act: (cubit) async {
+        await pumpEventQueue();
+        cubit.changePeriod(AttendanceExportFixture.daysOfOctober(1, 9));
+      },
+      verify: (cubit) => expect(
+        forecastIn(cubit),
+        isA<AttendanceExportCounted>().having(
+          (forecast) => forecast.heldDaysCount,
+          'heldDaysCount',
+          2,
+        ),
+      ),
+    );
+  });
+}

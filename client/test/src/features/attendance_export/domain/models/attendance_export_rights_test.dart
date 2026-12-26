@@ -105,13 +105,9 @@ void main() {
       );
 
       bool includes(StudyYear? studyYear, Gender gender) =>
-          rights.includesPerson(
-            Person(
-              id: 'person',
-              name: 'person',
-              studyYear: studyYear,
-              gender: gender,
-            ),
+          rights.includesPersonsOf(
+            studyYearOrder: studyYear?.order,
+            gender: gender,
           );
 
       expect(includes(fourthYear, Gender.female), isTrue);
