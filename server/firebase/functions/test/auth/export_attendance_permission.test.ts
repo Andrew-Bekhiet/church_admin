@@ -33,7 +33,7 @@ async function seedManagerOfAllUsers(...extraPermissions: string[]): Promise<str
   return uid;
 }
 
-function grantScopeInDatabaseAs(granter: string, uid: string, adminOn: AdminOnFixture) {
+function grantAttendanceExportInDatabaseAs(granter: string, uid: string, adminOn: AdminOnFixture) {
   const [container, flag, id] = "groupId" in adminOn
     ? ["admin_on_group", "group_allow_export_attendance", adminOn.groupId]
     : ["admin_on_service", "service_allow_export_attendance", (adminOn as { serviceId: string }).serviceId];
@@ -49,7 +49,7 @@ function isRefusedBecause(reason: RegExp) {
     isAxiosError(error) && reason.test(JSON.stringify(error.response?.data));
 }
 
-async function mutateAs(uid: string, mutation: string, object: object) {
+async function errorsOfMutationAs(uid: string, mutation: string, object: object) {
   const { errors } = await graphqlAs("user", mutation, { object }, uid);
 
   return errors?.map(({ message }) => message).join() ?? null;
@@ -71,7 +71,7 @@ describe("the permission to export attendance", () => {
       });
 
       await assert.rejects(
-        grantScopeInDatabaseAs(manager, await seedHumanUser(), adminOn),
+        grantAttendanceExportInDatabaseAs(manager, await seedHumanUser(), adminOn),
         isRefusedBecause(/beyond your own authority/),
       );
     });
@@ -83,7 +83,7 @@ describe("the permission to export attendance", () => {
         allowEdit: true, adminOnUsers: true, allowExportAttendance: true,
       });
 
-      await grantScopeInDatabaseAs(manager, servant, adminOn);
+      await grantAttendanceExportInDatabaseAs(manager, servant, adminOn);
 
       const scope = await rowWhere("auth.users_admin_on", `uid = '${servant}'`);
       assert.ok(scope.service_allow_export_attendance || scope.group_allow_export_attendance);
@@ -99,7 +99,7 @@ describe("the permission to export attendance", () => {
       { adminOnGroup: groupId, groupAllowExportAttendance: true },
     ]) {
       assert.equal(
-        await mutateAs(
+        await errorsOfMutationAs(
           manager,
           `mutation($object: AuthUsersAdminOnInsertInput!) {
             insertAuthUsersAdminOn(objects: [$object]) {
@@ -116,7 +116,7 @@ describe("the permission to export attendance", () => {
   it("over the whole church can only be given by a manager of all users who has it", async () => {
     const isGivenBy = async (manager: string) => {
       const servant = await seedHumanUser();
-      await mutateAs(
+      await errorsOfMutationAs(
         manager,
         `mutation($object: AuthUsersPermissionsInsertInput!) {
           insertAuthUsersPermissions(objects: [$object]) { affectedRows }

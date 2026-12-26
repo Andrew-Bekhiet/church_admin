@@ -79,13 +79,7 @@ class User extends ViewableWithIDAndImage
   bool get canManageSomeUsers =>
       permissions.manageAllUsers ||
       permissions.onboardUsers ||
-      (adminOn?.any(
-            (p) =>
-                (p.areaAdminOnUsers ?? false) ||
-                (p.serviceAdminOnUsers ?? false) ||
-                (p.groupAdminOnUsers ?? false),
-          ) ??
-          false);
+      (adminOn?.any((scope) => scope.allowsManagingUsers) ?? false);
 
   const User({
     required this.uid,
