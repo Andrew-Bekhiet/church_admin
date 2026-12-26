@@ -99,40 +99,6 @@ final class AttendanceSortingByTime extends AttendanceSorting {
   }
 }
 
-/// Leaves servants in the order of [then]: their own study year has nothing to
-/// do with the study years they serve.
-final class AttendanceSortingByStudyYear extends AttendanceSorting {
-  @override
-  final AttendanceSorting then;
-
-  const AttendanceSortingByStudyYear({
-    required this.then,
-    super.direction = SortingDirection.ascending,
-  });
-
-  @override
-  AttendanceSorting withReversedDirection() => AttendanceSortingByStudyYear(
-    then: then.withReversedDirection(),
-    direction: direction.reversed,
-  );
-
-  @override
-  int compare(MeetingRosterEntry a, MeetingRosterEntry b) {
-    final firstStudyYearOrder = a.asServant ? null : a.person.studyYear?.order;
-    final secondStudyYearOrder = b.asServant ? null : b.person.studyYear?.order;
-
-    if (firstStudyYearOrder == secondStudyYearOrder) {
-      return then.compare(a, b);
-    }
-
-    if (firstStudyYearOrder == null) return 1;
-    if (secondStudyYearOrder == null) return -1;
-
-    return firstStudyYearOrder.compareTo(secondStudyYearOrder) *
-        direction.multiplier;
-  }
-}
-
 final class AttendanceSortingByStreak extends AttendanceSorting {
   @override
   final AttendanceSorting then;

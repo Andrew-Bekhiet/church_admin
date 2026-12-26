@@ -37,12 +37,18 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
       ? (eligibleCount! - presentCount!).clamp(0, eligibleCount!)
       : null;
 
-  List<AttendanceRosterSection> get sections =>
-      AttendanceRosterSection.sectionsOf(
+  bool get isSearching => searchQuery?.isNotEmpty ?? false;
+
+  List<AttendanceRosterSection> get sections => switch (audienceView) {
+    AttendanceRosterAudienceView.persons =>
+      AttendanceRosterSection.sectionsOfPersons(entries),
+    AttendanceRosterAudienceView.servants =>
+      AttendanceRosterSection.sectionsOfServants(
         entries,
         wholeScopeServantsLabel: meeting.wholeScope.servantsLabel,
-        listsServantsOnce: searchQuery?.isNotEmpty ?? false,
-      );
+        listsServantsOnce: isSearching,
+      ),
+  };
 
   @override
   List<Object?> get props => [

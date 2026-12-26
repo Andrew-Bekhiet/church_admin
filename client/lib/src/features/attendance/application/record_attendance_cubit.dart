@@ -57,11 +57,6 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   DateTime get _toDate => DateUtils.addDaysToDate(_selectedDate, 1);
   bool get _asServant => _audienceView.asServant;
 
-  AttendanceSorting get _effectiveSort => switch (_grouping) {
-    AttendanceGrouping.none => _sort,
-    AttendanceGrouping.studyYear => AttendanceSortingByStudyYear(then: _sort),
-  };
-
   bool get _canToggleAudience =>
       _meeting.audience == MeetingAudience.personsAndServants &&
       _recordAttendanceRights.canToggleAudience;
@@ -422,7 +417,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
         .where((e) => _matchesSearch(e, _searchQuery))
         .toList();
 
-    final sorted = filteredEntries.sorted(_effectiveSort.compare);
+    final sorted = filteredEntries.sorted(_sort.compare);
 
     _gutterIndex = _alphabet.buildGutterLettersIndex(
       sorted,

@@ -6,28 +6,14 @@ typedef AttendanceRosterSectionKey = ({bool ofServants, int? studyYear});
 /// The part of a roster listed under one study year, or under none. A servant
 /// is in the section of every study year they serve.
 class AttendanceRosterSection {
-  static List<AttendanceRosterSection> sectionsOf(
-    List<MeetingRosterEntry> entries, {
-    required String wholeScopeServantsLabel,
-    required bool listsServantsOnce,
-  }) {
-    final entriesByRole = entries.groupListsBy((entry) => entry.asServant);
-
-    return [
-      ..._sectionsOfPersons(entriesByRole[false] ?? const []),
-      ..._sectionsOfServants(
-        entriesByRole[true] ?? const [],
-        wholeScopeServantsLabel: wholeScopeServantsLabel,
-        listsServantsOnce: listsServantsOnce,
-      ),
-    ];
-  }
-
-  static List<AttendanceRosterSection> _sectionsOfPersons(
+  static List<AttendanceRosterSection> sectionsOfPersons(
     List<MeetingRosterEntry> persons,
   ) => [
     for (final MapEntry(key: studyYear, value: entries)
-        in persons.groupListsBy((entry) => entry.person.studyYear).entries)
+        in persons
+            .groupListsBy((entry) => entry.person.studyYear)
+            .entries
+            .sortedBy<num>((e) => e.key?.order ?? double.infinity))
       AttendanceRosterSection(
         ofServants: false,
         studyYear: studyYear,
@@ -36,7 +22,7 @@ class AttendanceRosterSection {
       ),
   ];
 
-  static List<AttendanceRosterSection> _sectionsOfServants(
+  static List<AttendanceRosterSection> sectionsOfServants(
     List<MeetingRosterEntry> servants, {
     required String wholeScopeServantsLabel,
     required bool listsServantsOnce,
