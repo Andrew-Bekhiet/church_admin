@@ -1,13 +1,10 @@
-import 'dart:math';
-
 import 'package:church_admin/church_admin.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
-import '../graphql_response_projector.dart';
+import '../../../../fakes/ordering_meetings_link.dart';
 
 void main() {
   const personId = '00000000-0000-0000-0000-0000000000f1';
@@ -68,11 +65,14 @@ void main() {
     resetGlobalProviderContainer();
   });
 
-  MeetingsDAO daoServing(List<Meeting> storedMeetings) => MeetingsDAO(
+  MeetingsDAO daoServing({
+    List<Meeting> meetings = const [],
+    List<OrderingMeetingsRosterRow> rosterRows = const [],
+  }) => MeetingsDAO(
     db: DatabaseService(
       DBGraphQLClient(
         connectivityStream: connectivity,
-        link: _MeetingsServerLink(storedMeetings, personId: personId),
+        link: OrderingMeetingsLink(meetings: meetings, rosterRows: rosterRows),
         cache: GraphQLCache(),
         autoChangeFetchPolicy: false,
       ),
@@ -81,36 +81,55 @@ void main() {
 
   Future<List<String>> listedNames(List<Meeting> storedMeetings) async {
     final meetings = await daoServing(
-      storedMeetings,
+      meetings: storedMeetings,
     ).streamAllByServiceStudyYearAndGender().first;
 
     return [for (final meeting in meetings) meeting.name];
-  }
-
-  List<Meeting> meetingsInTheirExpectedOrder() {
-    final kg = service('خدمة KG', studyYears: (-4, 0));
-    final primary = service('خدمة ابتدائي', studyYears: (1, 6));
-    final elementary = service('خدمة إعدادي', studyYears: (7, 9));
-
-    return [
-      serviceMeeting('مدارس أحد KG', kg),
-      serviceMeeting('مدارس أحد ابتدائي', primary),
-      serviceMeeting('اجتماع إعدادي', elementary),
-      serviceMeeting('بنين إعدادي', elementary, gender: Gender.male),
-      serviceMeeting('بنات إعدادي', elementary, gender: Gender.female),
-      groupMeeting('اجتماع الأنشطة', group('أنشطة')),
-    ];
   }
 
   test(
     'meetings are listed by the study years of their service, then for both '
     'genders before boys before girls, with group meetings last',
     () async {
-      final expected = meetingsInTheirExpectedOrder();
+      final kg = service('خدمة KG', studyYears: (-4, 0));
+      final primary = service('خدمة ابتدائي', studyYears: (1, 6));
+      final elementary = service('خدمة إعدادي', studyYears: (7, 9));
 
       expect(
-        await listedNames(expected.shuffled(Random(165))),
-        [for (final meeting in expected) meeting.name],
+        await listedNames([
+          serviceMeeting('بنات إعدادي', elementary, gender: Gender.female),
+          groupMeeting('اجتماع الأنشطة', group('أنشطة')),
+          serviceMeeting('مدارس أحد ابتدائي', primary),
+          serviceMeeting('بنين إعدادي', elementary, gender: Gender.male),
+          serviceMeeting('اجتماع إعدادي', elementary),
+          serviceMeeting('مدارس أحد KG', kg),
+        ]),
+        [
+          'مدارس أحد KG',
+          'مدارس أحد ابتدائي',
+          'اجتماع إعدادي',
+          'بنين إعدادي',
+          'بنات إعدادي',
+          'اجتماع الأنشطة',
+        ],
+      );
+    },
+  );
+
+  test(
+    "a service's meetings for one study year stay with its other meetings",
+    () async {
+      final primary = service('خدمة ابتدائي', studyYears: (1, 6));
+      final elementary = service('خدمة إعدادي', studyYears: (7, 9));
+
+      expect(
+        await listedNames([
+          serviceMeeting('أولى إعدادي', elementary, studyYear: 7),
+          serviceMeeting('أولى ابتدائي', primary, studyYear: 1),
+          serviceMeeting('كل إعدادي', elementary),
+          serviceMeeting('كل ابتدائي', primary),
+        ]),
+        ['كل ابتدائي', 'أولى ابتدائي', 'كل إعدادي', 'أولى إعدادي'],
       );
     },
   );
@@ -249,151 +268,88 @@ void main() {
   );
 
   test('the meetings of an analysis are listed in the same order', () async {
-    final expected = meetingsInTheirExpectedOrder();
+    final elementary = service('خدمة إعدادي', studyYears: (7, 9));
 
     final analysis =
         await daoServing(
-          expected.shuffled(Random(165)),
+          meetings: [
+            serviceMeeting('أ بنات', elementary, gender: Gender.female),
+            serviceMeeting('ب بنين', elementary, gender: Gender.male),
+            serviceMeeting('ج الكل', elementary),
+          ],
         ).getMeetingsAttendanceAnalysis(
-          subject: ServiceAnalysisSubject(expected.first.service!),
+          subject: ServiceAnalysisSubject(elementary),
           range: range,
         );
 
     expect(
       [for (final summary in analysis.meetings) summary.meeting.name],
-      [for (final meeting in expected) meeting.name],
-    );
-  });
-
-  test("a person's meetings are listed in the same order", () async {
-    final expected = meetingsInTheirExpectedOrder();
-
-    final meetings = await daoServing(
-      expected.shuffled(Random(165)),
-    ).getPersonMeetings(personId: personId);
-
-    expect(
-      [for (final meeting in meetings) meeting.name],
-      [for (final meeting in expected) meeting.name],
+      ['ج الكل', 'ب بنين', 'أ بنات'],
     );
   });
 
   test(
-    "a person's attendance is listed in the same order, whatever order the "
-    'meetings were picked in',
+    'the meetings of a person are listed in the same order, each once even '
+    'when they both attend and serve in it',
     () async {
-      final expected = meetingsInTheirExpectedOrder();
-      final picked = expected.shuffled(Random(165));
+      final kg = service('خدمة KG', studyYears: (-4, 0));
+      final storedMeetings = [
+        groupMeeting('أ كورال', group('كورال')),
+        serviceMeeting('ب مدارس أحد', kg),
+      ];
 
-      final analyses = await daoServing(picked).getPersonAttendanceAnalysis(
-        personId: personId,
-        range: range,
-        meetings: picked,
-      );
+      final meetings = await daoServing(
+        rosterRows: [
+          for (final asServant in [false, true])
+            for (final meeting in storedMeetings)
+              (personId: personId, meeting: meeting, asServant: asServant),
+        ],
+      ).getPersonMeetings(personId: personId);
 
       expect(
-        [for (final analysis in analyses) analysis.meeting.name],
-        [for (final meeting in expected) meeting.name],
+        [for (final meeting in meetings) meeting.name],
+        ['ب مدارس أحد', 'أ كورال'],
       );
     },
   );
-}
 
-/// Orders its rows by the `orderBy` of each query, as Postgres does.
-class _MeetingsServerLink extends Link {
-  final List<Meeting> meetings;
-  final String personId;
+  test(
+    'the attendance of a person is listed in the same order, whatever order '
+    'the meetings were picked in, as attendee before servant',
+    () async {
+      final kg = service('خدمة KG', studyYears: (-4, 0));
+      final picked = [
+        groupMeeting('أ كورال', group('كورال')),
+        serviceMeeting('ب مدارس أحد', kg),
+      ];
 
-  _MeetingsServerLink(this.meetings, {required this.personId});
-
-  @override
-  Stream<Response> request(Request request, [NextLink? forward]) {
-    final variables = Json.from(request.variables);
-
-    return Stream.value(
-      Response(
-        data: GraphQLResponseProjector(request.operation.document).respond({
-          'historyMeetings': _ordered(
-            [
-              for (final meeting in meetings)
-                {..._rowOf(meeting), 'days': <Json>[]},
+      final analyses =
+          await daoServing(
+            meetings: picked,
+            rosterRows: [
+              for (final asServant in [false, true])
+                for (final meeting in picked)
+                  (personId: personId, meeting: meeting, asServant: asServant),
             ],
-            variables['meetingsOrderBy'] ?? variables['orderBy'],
-          ),
-          'historyMeetingRoster': _ordered(
-            [
-              for (final meeting in meetings)
-                {
-                  '__typename': 'HistoryMeetingRoster',
-                  'personId': personId,
-                  'asServant': false,
-                  'meetingId': meeting.id,
-                  'meeting': _rowOf(meeting),
-                  'attendanceHistory': <Json>[],
-                },
-            ],
-            request.operation.operationName == 'personMeetings'
-                ? variables['orderBy']
-                : const <Json>[],
-          ),
-        }),
-        response: const {},
-      ),
-    );
-  }
+          ).getPersonAttendanceAnalysis(
+            personId: personId,
+            range: range,
+            meetings: picked,
+          );
 
-  Json _rowOf(Meeting meeting) => {
-    ...meeting.toJson(),
-    '__typename': 'HistoryMeetings',
-    if (meeting.service case final service?)
-      'service': {
-        ...service.toJson(),
-        '__typename': 'Services',
-        'userCanEdit': false,
-      },
-    if (meeting.group case final group?)
-      'group': {
-        ...group.toJson(),
-        '__typename': 'Groups',
-        'userCanEdit': false,
-      },
-  };
-
-  List<Json> _ordered(List<Json> rows, Object? orderBy) => rows.sorted(
-    (a, b) => [
-      for (final clause in orderBy! as List) _compareBy(clause as Map, a, b),
-    ].firstWhere((order) => order != 0, orElse: () => 0),
+      expect(
+        [
+          for (final PersonMeetingAttendanceAnalysis(:meeting, :asServant)
+              in analyses)
+            (meeting.name, asServant),
+        ],
+        [
+          ('ب مدارس أحد', false),
+          ('ب مدارس أحد', true),
+          ('أ كورال', false),
+          ('أ كورال', true),
+        ],
+      );
+    },
   );
-
-  int _compareBy(Map clause, Map? a, Map? b) {
-    final MapEntry(key: field, value: direction) = clause.entries.single;
-    final aValue = a?[field];
-    final bValue = b?[field];
-
-    if (direction is Map) {
-      return _compareBy(direction, aValue as Map?, bValue as Map?);
-    }
-
-    final isAscending = (direction as String).startsWith('ASC');
-    final areNullsFirst = switch (direction) {
-      'ASC' => false,
-      'DESC' => true,
-      _ => direction.endsWith('NULLS_FIRST'),
-    };
-
-    return switch ((aValue, bValue)) {
-      (null, null) => 0,
-      (null, _) => areNullsFirst ? -1 : 1,
-      (_, null) => areNullsFirst ? 1 : -1,
-      (final aValue, final bValue) =>
-        _comparable(aValue).compareTo(_comparable(bValue)) *
-            (isAscending ? 1 : -1),
-    };
-  }
-
-  Comparable<Object> _comparable(Object? value) => switch (value) {
-    true => 1 as Comparable<Object>,
-    false => 0 as Comparable<Object>,
-    _ => value! as Comparable<Object>,
-  };
 }

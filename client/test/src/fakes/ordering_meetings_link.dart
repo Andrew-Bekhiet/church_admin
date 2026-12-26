@@ -1,0 +1,112 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
+import 'package:graphql_flutter/graphql_flutter.dart';
+
+import '../core/services/database/graphql_response_projector.dart';
+
+typedef OrderingMeetingsRosterRow = ({
+  String personId,
+  Meeting meeting,
+  bool asServant,
+});
+
+class OrderingMeetingsLink extends Link {
+  final List<Meeting> meetings;
+  final List<OrderingMeetingsRosterRow> rosterRows;
+
+  OrderingMeetingsLink({
+    this.meetings = const [],
+    this.rosterRows = const [],
+  });
+
+  @override
+  Stream<Response> request(Request request, [NextLink? forward]) {
+    final variables = Json.from(request.variables);
+
+    return Stream.value(
+      Response(
+        data: GraphQLResponseProjector(request.operation.document).respond({
+          'historyMeetings': _ordered(
+            [
+              for (final meeting in meetings)
+                {..._rowOf(meeting), 'days': <Json>[]},
+            ],
+            variables['meetingsOrderBy'] ?? variables['orderBy'],
+          ),
+          'historyMeetingRoster': _ordered(
+            [
+              for (final (:personId, :meeting, :asServant) in rosterRows)
+                {
+                  '__typename': 'HistoryMeetingRoster',
+                  'personId': personId,
+                  'asServant': asServant,
+                  'meetingId': meeting.id,
+                  'meeting': _rowOf(meeting),
+                  'attendanceHistory': <Json>[],
+                },
+            ],
+            request.operation.operationName == 'personMeetings'
+                ? variables['orderBy']
+                : const <Json>[],
+          ),
+        }),
+        response: const {},
+      ),
+    );
+  }
+
+  Json _rowOf(Meeting meeting) => {
+    ...meeting.toJson(),
+    '__typename': 'HistoryMeetings',
+    if (meeting.service case final service?)
+      'service': {
+        ...service.toJson(),
+        '__typename': 'Services',
+        'userCanEdit': false,
+      },
+    if (meeting.group case final group?)
+      'group': {
+        ...group.toJson(),
+        '__typename': 'Groups',
+        'userCanEdit': false,
+      },
+  };
+
+  List<Json> _ordered(List<Json> rows, Object? orderBy) => rows.sorted(
+    (a, b) => [
+      for (final clause in orderBy! as List) _compareBy(clause as Map, a, b),
+    ].firstWhere((order) => order != 0, orElse: () => 0),
+  );
+
+  int _compareBy(Map clause, Map? a, Map? b) {
+    final MapEntry(key: field, value: direction) = clause.entries.single;
+    final aValue = a?[field];
+    final bValue = b?[field];
+
+    if (direction is Map) {
+      return _compareBy(direction, aValue as Map?, bValue as Map?);
+    }
+
+    final isAscending = (direction as String).startsWith('ASC');
+    final areNullsFirst = switch (direction) {
+      'ASC' => false,
+      'DESC' => true,
+      _ => direction.endsWith('NULLS_FIRST'),
+    };
+
+    return switch ((aValue, bValue)) {
+      (null, null) => 0,
+      (null, _) => areNullsFirst ? -1 : 1,
+      (_, null) => areNullsFirst ? 1 : -1,
+      (final aValue, final bValue) =>
+        _comparable(aValue).compareTo(_comparable(bValue)) *
+            (isAscending ? 1 : -1),
+    };
+  }
+
+  Comparable<Object> _comparable(Object? value) => switch (value) {
+    true => 1 as Comparable<Object>,
+    false => 0 as Comparable<Object>,
+    _ => value! as Comparable<Object>,
+  };
+}

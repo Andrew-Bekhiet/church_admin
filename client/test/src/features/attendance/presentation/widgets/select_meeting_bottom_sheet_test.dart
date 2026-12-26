@@ -164,4 +164,68 @@ void main() {
     expect(inCardOf(currentMeeting, check), findsOneWidget);
     expect(inCardOf(otherMeeting, check), findsNothing);
   });
+
+  testWidgets('meetings are shown in the order they are streamed in', (
+    tester,
+  ) async {
+    const firstMeeting = Meeting(
+      id: 'first-meeting',
+      name: 'مدارس الأحد',
+      audience: MeetingAudience.onlyPersons,
+      isArchived: false,
+    );
+    const secondCurrentMeeting = Meeting(
+      id: 'second-meeting',
+      name: 'اجتماع الخدام',
+      audience: MeetingAudience.onlyServants,
+      isArchived: false,
+    );
+    await openSelector(
+      tester,
+      meetings: [firstMeeting, secondCurrentMeeting],
+      currentMeeting: secondCurrentMeeting,
+    );
+
+    double topOf(Meeting meeting) => tester
+        .getTopLeft(
+          find.byKey(SelectMeetingBottomSheetKeys.meeting(meeting.id)),
+        )
+        .dy;
+
+    expect(topOf(firstMeeting), lessThan(topOf(secondCurrentMeeting)));
+  });
+
+  testWidgets('only the card of the current meeting is outlined', (
+    tester,
+  ) async {
+    const currentMeeting = Meeting(
+      id: 'current-meeting',
+      name: 'مدارس الأحد',
+      audience: MeetingAudience.onlyPersons,
+      isArchived: false,
+    );
+    const otherMeeting = Meeting(
+      id: 'other-meeting',
+      name: 'اجتماع الخدام',
+      audience: MeetingAudience.onlyServants,
+      isArchived: false,
+    );
+    await openSelector(
+      tester,
+      meetings: [otherMeeting, currentMeeting],
+      currentMeeting: currentMeeting,
+    );
+
+    BorderSide outlineOf(Meeting meeting) {
+      final cardSurface = tester.widget<Material>(
+        inCardOf(meeting, find.byType(Material)).first,
+      );
+
+      return (cardSurface.shape! as OutlinedBorder).side;
+    }
+
+    expect(outlineOf(currentMeeting).width, 2);
+    expect(outlineOf(currentMeeting).style, BorderStyle.solid);
+    expect(outlineOf(otherMeeting), BorderSide.none);
+  });
 }
