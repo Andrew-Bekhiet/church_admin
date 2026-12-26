@@ -16,6 +16,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   final MeetingsDAO _meetingsDao;
   final FunctionsService _functionsService;
   final ExportOperationsStorage _exportOperationsStorage;
+  final ShareService _shareService;
   final AnalyticsService _analyticsService;
   final AttendanceExportRights _rights;
 
@@ -39,6 +40,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     MeetingsDAO? meetingsDao,
     FunctionsService? functionsService,
     ExportOperationsStorage? exportOperationsStorage,
+    ShareService? shareService,
     AuthBloc? authBloc,
     AnalyticsService? analyticsService,
   }) : _options = initialOptions,
@@ -46,6 +48,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
        _functionsService = functionsService ?? FunctionsService.I,
        _exportOperationsStorage =
            exportOperationsStorage ?? ExportOperationsStorage.I,
+       _shareService = shareService ?? ShareService.I,
        _analyticsService = analyticsService ?? AnalyticsService.I,
        _rights = AttendanceExportRights.resolve(
          user: (authBloc ?? AuthBloc.I).currentUserData,
@@ -126,14 +129,30 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     }
   }
 
-  void editOptions() => _emitChoosing();
+  void editOptions() {
+    if (state is AttendanceExportInProgress) return;
+
+    _emitChoosing();
+  }
 
   void openFile(DataExportFile file) {
     _analyticsService.track(const AttendanceExportFileOpen());
     unawaited(OpenFile.open(file.path));
   }
 
+  Future<void> shareFile(DataExportFile file) async {
+    _analyticsService.track(const AttendanceExportFileShare());
+
+    try {
+      await _shareService.shareFile(file.path);
+    } catch (error, stackTrace) {
+      _log(error, stackTrace);
+    }
+  }
+
   void _changeOptions(AttendanceExportOptions options) {
+    if (state is AttendanceExportInProgress) return;
+
     _options = options;
     _forecast = _forecastFromCounts();
     _emitChoosing();

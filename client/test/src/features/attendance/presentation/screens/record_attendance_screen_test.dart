@@ -4,6 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -40,8 +41,11 @@ void main() {
       tester.widget<TextField>(searchField()).controller?.selection;
 
   late _MockFingerprintSyncStatusDAO fingerprintSyncStatus;
+  late MockAuthBloc authBloc;
+  late KaiselRouter<AppRoute> router;
 
   Future<void> openScreenOf(WidgetTester tester, Meeting meeting) async {
+    router = KaiselRouter<AppRoute>(initial: const HomeScreenRoute());
     await tester.pumpWidget(
       MaterialApp(
         scaffoldMessengerKey: scaffoldMessengerKey,
@@ -52,7 +56,10 @@ void main() {
           isDarkOverride: false,
           greatFeastThemeOverride: false,
         ),
-        home: RecordAttendanceScreen(meeting: meeting),
+        home: RouterScope<AppRoute>(
+          router: router,
+          child: RecordAttendanceScreen(meeting: meeting),
+        ),
       ),
     );
     await tester.pumpAndSettle(RecordAttendanceCubit.searchDebounce);
@@ -158,7 +165,7 @@ void main() {
       () => database.fingerprintSyncStatus,
     ).thenReturn(fingerprintSyncStatus);
 
-    final authBloc = MockAuthBloc();
+    authBloc = MockAuthBloc();
     when(() => authBloc.currentUserData).thenReturn(
       const User(
         uid: 'uid',
@@ -187,6 +194,52 @@ void main() {
   });
 
   tearDown(defaultTearDown);
+
+  testWidgets('a servant who may export the attendance opens the export of '
+      'the day and the people on the screen', (tester) async {
+    when(() => authBloc.currentUserData).thenReturn(
+      const User(
+        uid: 'uid',
+        name: 'مستخدم',
+        permissions: PermissionsSet.fromSet({
+          UserPermission.recordAllAttendance,
+          UserPermission.exportAllAttendance,
+        }),
+      ),
+    );
+    await openScreenOf(tester, meeting);
+
+    await tester.tap(find.byKey(AttendanceOverflowMenuKeys.self));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(AttendanceOverflowMenuKeys.export));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AttendanceOverflowMenuKeys.export));
+    await tester.pumpAndSettle();
+
+    final today = DateUtils.dateOnly(clock.now());
+    expect(
+      router.stack.last,
+      AttendanceExportRoute(
+        meeting: meeting,
+        initialOptions: AttendanceExportOptions(
+          period: CustomDateTimeRangePreset(
+            range: DateTimeRange(start: today, end: today),
+          ),
+          audience: MeetingAudience.onlyPersons,
+        ),
+      ),
+    );
+  });
+
+  testWidgets('a servant who may only record the attendance is not offered '
+      'its export', (tester) async {
+    await openScreenOf(tester, meeting);
+
+    await tester.tap(find.byKey(AttendanceOverflowMenuKeys.self));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AttendanceOverflowMenuKeys.export), findsNothing);
+  });
 
   testWidgets(
     'marking a person present selects the whole search text so the next '

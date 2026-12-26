@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MeetingsAnalysisScreen extends StatefulWidget {
@@ -40,7 +41,26 @@ class _MeetingsAnalysisScreenState extends State<MeetingsAnalysisScreen> {
         initialRangePreset: _rangePreset,
       ),
       child: Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(
+          title: Text(widget.title),
+          actions: [
+            Builder(
+              builder: (context) => switch (context
+                  .read<MeetingsAnalysisCubit>()) {
+                MeetingsAnalysisCubit(:final exportableMeeting?) => IconButton(
+                  key: MeetingsAnalysisScreenKeys.export,
+                  tooltip: 'تصدير الحضور',
+                  icon: const Icon(Symbols.upload_file),
+                  onPressed: () => _openExport(
+                    context,
+                    exportableMeeting,
+                  ),
+                ),
+                _ => const SizedBox.shrink(),
+              },
+            ),
+          ],
+        ),
         body: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,8 +170,22 @@ class _MeetingsAnalysisScreenState extends State<MeetingsAnalysisScreen> {
     setState(() => _granularity = granularity);
   }
 
+  void _openExport(BuildContext context, Meeting meeting) => unawaited(
+    AttendanceExportRoute(
+      meeting: meeting,
+      initialOptions: AttendanceExportOptions(
+        period: _rangePreset,
+        audience: meeting.audience,
+      ),
+    ).push(context),
+  );
+
   void _retry(BuildContext context) {
     AnalyticsService.I.track(const AnalysisRetryTap());
     unawaited(context.read<MeetingsAnalysisCubit>().load(_rangePreset));
   }
+}
+
+abstract final class MeetingsAnalysisScreenKeys extends WidgetKeys {
+  static const Key export = ValueKey((MeetingsAnalysisScreenKeys, #export));
 }

@@ -435,6 +435,39 @@ void main() {
 
     late Completer<String> url;
     blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'the options cannot change while an export runs',
+      setUp: () {
+        url = Completer();
+        fixture.heldDays = heldDays;
+        stubExport(() => url.future);
+        stubSavingFile();
+      },
+      build: createCubit,
+      act: (cubit) async {
+        await pumpEventQueue();
+        final export = cubit.startExport();
+        cubit
+          ..changeAudience(MeetingAudience.onlyServants)
+          ..changePeriod(AttendanceExportFixture.daysOfOctober(1, 2))
+          ..editOptions();
+        url.complete(downloadUrl);
+        await export;
+        cubit.editOptions();
+      },
+      skip: 1,
+      expect: () => [
+        AttendanceExportInProgress(options: options),
+        AttendanceExportInProgress(options: options, downloadProgress: 0.5),
+        AttendanceExportCompleted(options: options, file: savedFile),
+        isA<AttendanceExportChoosing>().having(
+          (state) => state.options,
+          'options',
+          options,
+        ),
+      ],
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
       'leaving the screen during an export does not break it',
       setUp: () {
         url = Completer();

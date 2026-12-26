@@ -73,6 +73,7 @@ class _RecordAttendanceLoadedViewState
           grouping: state.grouping,
           streakWindowDays: state.streakWindowDays,
           canToggleAudience: state.canToggleAudience,
+          canExportAttendance: state.canExportAttendance,
           recordedDays: state.recordedDays,
         ),
       ],

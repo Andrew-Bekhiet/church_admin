@@ -4,12 +4,20 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_auth_bloc.dart';
+import '../../../fakes/mock_database_service.dart';
 import '../../../fakes/mock_functions_service.dart';
 import '../../../fakes/mock_meetings_dao.dart';
 import '../../../fakes/recording_analytics_provider.dart';
 
 class MockExportOperationsStorage extends Mock
     implements ExportOperationsStorage {}
+
+class RecordingShareService extends Fake implements ShareService {
+  final sharedPaths = <String>[];
+
+  @override
+  Future<void> shareFile(String path) async => sharedPaths.add(path);
+}
 
 class AttendanceExportFixture {
   static const service = Service(id: 'service', name: 'خدمة ابتدائي');
@@ -57,11 +65,26 @@ class AttendanceExportFixture {
         ),
       );
 
+  final database = MockDatabaseService();
   final meetingsDao = MockMeetingsDAO();
   final functionsService = MockFunctionsService();
   final exportOperationsStorage = MockExportOperationsStorage();
   final authBloc = MockAuthBloc();
   final analytics = RecordingAnalyticsProvider();
+
+  final shareService = RecordingShareService();
+
+  late final overrides = [
+    databaseServiceProvider.overrideWithValue(database),
+    functionsServiceProvider.overrideWithValue(functionsService),
+    ExportOperationsStorage.provider.overrideWithValue(exportOperationsStorage),
+    authBlocProvider.overrideWithValue(authBloc),
+    shareServiceProvider.overrideWithValue(shareService),
+    analyticsServiceProvider.overrideWithValue(
+      AnalyticsService([analytics], FakeLoggingService()),
+    ),
+    loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+  ];
 
   Set<DateTime> heldDays = {};
   List<MeetingRosterEntry> roster = [];
@@ -72,6 +95,7 @@ class AttendanceExportFixture {
     );
     registerFallbackValue(const ServiceAnalysisSubject(service));
 
+    when(() => database.meetings).thenReturn(meetingsDao);
     when(() => authBloc.currentUserData).thenReturn(user);
     when(
       () => meetingsDao.getMeetingRoster(
@@ -118,6 +142,7 @@ class AttendanceExportFixture {
     functionsService: functionsService,
     exportOperationsStorage: exportOperationsStorage,
     authBloc: authBloc,
+    shareService: shareService,
     analyticsService: AnalyticsService([analytics], FakeLoggingService()),
   );
 }

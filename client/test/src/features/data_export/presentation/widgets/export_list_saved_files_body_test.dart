@@ -1,0 +1,41 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_export/presentation/widgets/export_list_saved_files_body.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  setUpAll(() => initializeDateFormatting('ar'));
+
+  testWidgets('a saved file is listed by its name, and a data export, named '
+      'after the moment it was made, by its date', (tester) async {
+    const attendanceName = 'حضور اجتماع الخدمة';
+    const exportedAt = '2026-10-24T17:30:00.000Z';
+    final attendance = DataExportFile(
+      path: '/exports/$attendanceName.xlsx',
+      lastModified: DateTime(2026, 10, 24),
+    );
+    final dataExport = DataExportFile(
+      path: '/exports/$exportedAt.xlsx',
+      lastModified: DateTime(2026, 10, 24),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ExportListSavedFilesBody(
+            files: [attendance, dataExport],
+            onTap: (_) {},
+            onNewExport: () {},
+          ),
+        ),
+      ),
+    );
+
+    String? titleOf(DataExportFile file) => tester
+        .widget<Text>(find.byKey(ExportListSavedFilesBodyKeys.titleOf(file)))
+        .data;
+
+    expect(titleOf(attendance), attendanceName);
+    expect(titleOf(dataExport), isNot(contains(exportedAt)));
+  });
+}
