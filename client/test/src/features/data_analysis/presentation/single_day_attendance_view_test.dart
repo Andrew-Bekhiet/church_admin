@@ -27,9 +27,9 @@ void main() {
           audience: MeetingAudience.onlyPersons,
           isArchived: false,
         ),
-        demographics: [
+        days: [
           if (totalCount > 0)
-            MeetingDayDemographicCounts(
+            MeetingDay(
               day: day,
               personsCount: totalCount,
               servantsCount: 0,

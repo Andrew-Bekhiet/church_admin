@@ -18,6 +18,7 @@ void main() {
     Query_historyMeetingRoster_historyMeetingRoster rosterRow({
       required bool asServant,
       required List<int>? servedStudyYears,
+      int? ownStudyYear,
     }) => Query_historyMeetingRoster_historyMeetingRoster(
       meetingId: meetingId.toUuid(),
       personId: rosterPersonId.toUuid(),
@@ -25,6 +26,7 @@ void main() {
       gender: true,
       asServant: asServant,
       servedStudyYears: servedStudyYears,
+      studyYearId: ownStudyYear,
     );
 
     MeetingsDAO daoAnswering({
@@ -78,7 +80,7 @@ void main() {
       ]);
     });
 
-    test('a servant of the whole service comes with no study years', () async {
+    test('a servant of the whole service comes as serving all of it', () async {
       final dao = daoAnswering(
         row: rosterRow(asServant: true, servedStudyYears: const []),
         studyYears: [secondPrimary],
@@ -89,7 +91,7 @@ void main() {
         groupByStudyYear: true,
       );
 
-      expect(roster.single.servedStudyYears, isEmpty);
+      expect(roster.single.servesWholeScope, isTrue);
     });
 
     test('a servant of a study year that no longer exists still comes with '
@@ -113,7 +115,8 @@ void main() {
       ]);
     });
 
-    test('a person on the roster comes with no served study years', () async {
+    test('a person who does not serve is not taken for a servant of the whole '
+        'service', () async {
       final dao = daoAnswering(
         row: rosterRow(asServant: false, servedStudyYears: null),
         studyYears: [secondPrimary],
@@ -124,7 +127,25 @@ void main() {
         groupByStudyYear: true,
       );
 
-      expect(roster.single.servedStudyYears, isEmpty);
+      expect(roster.single.servesWholeScope, isFalse);
+    });
+
+    test('a person comes with their own study year, named', () async {
+      final dao = daoAnswering(
+        row: rosterRow(
+          asServant: false,
+          servedStudyYears: null,
+          ownStudyYear: fifthPrimary.order,
+        ),
+        studyYears: [secondPrimary, fifthPrimary],
+      );
+
+      final roster = await dao.getMeetingRoster(
+        meetingId: meetingId,
+        groupByStudyYear: true,
+      );
+
+      expect(roster.single.person.studyYear, fifthPrimary);
     });
   });
 }

@@ -9,29 +9,20 @@ void main() {
     isArchived: false,
   );
 
-  MeetingDayDemographicCounts demographic(
-    DateTime d, {
-    int persons = 0,
-    int servants = 0,
-    int? studyYearId,
-    Gender gender = Gender.any,
-    String? studyYearName,
-  }) => MeetingDayDemographicCounts(
-    day: d,
-    personsCount: persons,
-    servantsCount: servants,
-    totalCount: persons + servants,
-    studyYearId: studyYearId,
-    gender: gender,
-    studyYearName: studyYearName,
-  );
+  MeetingDay attendedDay(DateTime day, {int persons = 0, int servants = 0}) =>
+      MeetingDay(
+        day: day,
+        personsCount: persons,
+        servantsCount: servants,
+        totalCount: persons + servants,
+      );
 
   final d1 = DateTime(2026, 6);
   final d2 = DateTime(2026, 6, 8);
   final d3 = DateTime(2026, 6, 15);
 
   group('MeetingAttendanceSummary', () {
-    test('empty demographics yields zeroed metrics', () {
+    test('a meeting never held has zeroed metrics', () {
       final summary = MeetingAttendanceSummary(
         meeting: const Meeting(
           id: 'm1',
@@ -39,7 +30,7 @@ void main() {
           audience: MeetingAudience.onlyPersons,
           isArchived: false,
         ),
-        demographics: [],
+        days: [],
       );
 
       expect(summary.heldCount, 0);
@@ -49,14 +40,14 @@ void main() {
       expect(summary.latestDay, isNull);
     });
 
-    test('rolls up demographics into days, summed per day', () {
+    test('sums the rows of the same day into one day', () {
       final summary = MeetingAttendanceSummary(
         meeting: meeting('m1', 'اجتماع'),
-        demographics: [
-          demographic(d1, persons: 3, studyYearId: 1),
-          demographic(d1, persons: 1, servants: 1, studyYearId: 2),
-          demographic(d2, persons: 2, servants: 1),
-          demographic(d3, persons: 6, servants: 2),
+        days: [
+          attendedDay(d1, persons: 3),
+          attendedDay(d1, persons: 1, servants: 1),
+          attendedDay(d2, persons: 2, servants: 1),
+          attendedDay(d3, persons: 6, servants: 2),
         ],
       );
 
@@ -77,16 +68,16 @@ void main() {
         meetings: [
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'أول'),
-            demographics: [
-              demographic(d1, persons: 5),
-              demographic(d2, persons: 3),
+            days: [
+              attendedDay(d1, persons: 5),
+              attendedDay(d2, persons: 3),
             ],
           ),
           MeetingAttendanceSummary(
             meeting: meeting('m2', 'ثانٍ'),
-            demographics: [
-              demographic(d1, persons: 2),
-              demographic(d3, persons: 4),
+            days: [
+              attendedDay(d1, persons: 2),
+              attendedDay(d3, persons: 4),
             ],
           ),
         ],
@@ -111,11 +102,11 @@ void main() {
         meetings: [
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'أول'),
-            demographics: [demographic(d1, persons: 5, servants: 1)],
+            days: [attendedDay(d1, persons: 5, servants: 1)],
           ),
           MeetingAttendanceSummary(
             meeting: meeting('m2', 'ثانٍ'),
-            demographics: [demographic(d1, persons: 2, servants: 3)],
+            days: [attendedDay(d1, persons: 2, servants: 3)],
           ),
         ],
       );
@@ -132,7 +123,7 @@ void main() {
         meetings: [
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'اجتماع'),
-            demographics: [demographic(d1, persons: 3)],
+            days: [attendedDay(d1, persons: 3)],
           ),
         ],
       );

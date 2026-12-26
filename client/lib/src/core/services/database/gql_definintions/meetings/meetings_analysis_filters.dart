@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 
 class MeetingsAnalysisFilters {
   static Input_BooleanComparisonExp? _genderExp(Class class$) =>
@@ -12,28 +11,17 @@ class MeetingsAnalysisFilters {
   static List<Input_IntArrayComparisonExp> _servesAnyStudyYearExps(
     Class class$,
   ) => [
-    for (final order in _studyYearOrdersOf(class$))
+    for (final order in class$.studyYearOrders)
       Input_IntArrayComparisonExp($_contains: [order]),
   ];
 
-  static List<int> _studyYearOrdersOf(Class class$) => switch (class$) {
-    Class(:final studyYearFromOrder?, :final studyYearToOrder?) => [
-      for (int order = studyYearFromOrder; order <= studyYearToOrder; order++)
-        order,
-    ],
-    _ => const [],
-  };
-
-  final List<Input_HistoryMeetingsBoolExp> where;
-  final List<Input_HistoryMeetingDaysBoolExp> demographicsWhere;
+  final List<Input_HistoryMeetingsBoolExp> meetingsWhere;
+  final List<Input_HistoryMeetingDaysBoolExp> daysWhere;
   final List<Input_HistoryMeetingRosterBoolExp> rosterWhere;
 
-  final Class? _class;
-
-  const MeetingsAnalysisFilters._ofMeetings(this.where)
-    : demographicsWhere = const [],
-      rosterWhere = const [],
-      _class = null;
+  const MeetingsAnalysisFilters._ofMeetings(this.meetingsWhere)
+    : daysWhere = const [],
+      rosterWhere = const [];
 
   // Real meetings are almost always service-wide (no serviceStudyYear/
   // serviceGender set), so the class's study year/gender narrows the
@@ -41,8 +29,7 @@ class MeetingsAnalysisFilters {
   // A servants-only meeting is not held for the class, and would lower its
   // average.
   MeetingsAnalysisFilters._ofClass(Class class$)
-    : _class = class$,
-      where = [
+    : meetingsWhere = [
         Input_HistoryMeetingsBoolExp(
           serviceId: switch (class$.service?.id ?? class$.serviceId) {
             final serviceId? => Input_UuidComparisonExp(
@@ -55,7 +42,7 @@ class MeetingsAnalysisFilters {
           ),
         ),
       ],
-      demographicsWhere = [
+      daysWhere = [
         Input_HistoryMeetingDaysBoolExp(
           $_or: [
             Input_HistoryMeetingDaysBoolExp(
@@ -140,22 +127,4 @@ class MeetingsAnalysisFilters {
           class$,
         ),
       };
-
-  /// Leaves out the study years the servant serves outside the class.
-  List<int> servedStudyYearOrdersOf(
-    Query_meetingsRosterDemographics_historyMeetingRoster row,
-  ) {
-    final class$ = _class;
-    if (class$ == null) return row.servedStudyYears ?? const [];
-
-    final servedForClassGender = switch (class$.serviceGender) {
-      Gender.any => row.servedStudyYears,
-      Gender.male => row.studyYearsOfServedMales,
-      Gender.female => row.studyYearsOfServedFemales,
-    };
-
-    return _studyYearOrdersOf(
-      class$,
-    ).where((servedForClassGender ?? const []).contains).toList();
-  }
 }

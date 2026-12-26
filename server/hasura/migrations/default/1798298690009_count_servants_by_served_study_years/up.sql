@@ -1,4 +1,4 @@
-create or replace view history.meeting_servants (
+create or replace view history.meeting_servant_scopes (
     meeting_id,
     person_id,
     served_study_years,
@@ -157,8 +157,8 @@ served_in_services as (
 
 servants as (
     select
-        ms.meeting_id,
-        ms.person_id,
+        mss.meeting_id,
+        mss.person_id,
         true as as_servant,
         m.service_id,
         m.group_id,
@@ -168,12 +168,12 @@ servants as (
         p.color,
         p.photo_updated_at,
         p.blurhash,
-        ms.served_study_years,
-        ms.study_years_of_served_males,
-        ms.study_years_of_served_females
-    from history.meeting_servants as ms
-    inner join history.meetings as m on ms.meeting_id = m.id
-    inner join public.persons as p on ms.person_id = p.id
+        mss.served_study_years,
+        mss.study_years_of_served_males,
+        mss.study_years_of_served_females
+    from history.meeting_servant_scopes as mss
+    inner join history.meetings as m on mss.meeting_id = m.id
+    inner join public.persons as p on mss.person_id = p.id
     where
         m.is_archived is false
         and m.audience <> 'onlyPersons'::history.meeting_audience
@@ -296,24 +296,24 @@ with attendees as (
         p.gender,
         case
             when ah.as_servant
-                then coalesce(ms.served_study_years, '{}'::integer [])
+                then coalesce(mss.served_study_years, '{}'::integer [])
         end as served_study_years,
         case
             when ah.as_servant
-                then coalesce(ms.study_years_of_served_males, '{}'::integer [])
+                then coalesce(mss.study_years_of_served_males, '{}'::integer [])
         end as study_years_of_served_males,
         case
             when ah.as_servant
                 then
-                    coalesce(ms.study_years_of_served_females, '{}'::integer [])
+                    coalesce(mss.study_years_of_served_females, '{}'::integer [])
         end as study_years_of_served_females
     from history.attendance_history as ah
     inner join public.persons as p on ah.person_id = p.id
-    left join history.meeting_servants as ms
+    left join history.meeting_servant_scopes as mss
         on
             ah.as_servant
-            and ah.meeting_id = ms.meeting_id
-            and ah.person_id = ms.person_id
+            and ah.meeting_id = mss.meeting_id
+            and ah.person_id = mss.person_id
 )
 
 select
