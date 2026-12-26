@@ -1453,6 +1453,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     this.serviceStudyYearData,
     this.serviceGender,
     this.serviceAllowExport,
+    this.serviceAllowExportAttendance,
     this.serviceAllowEdit,
     this.serviceAllowRecordAttendance,
     this.serviceAllowRecordServantsAttendance,
@@ -1461,6 +1462,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     required this.classes,
     this.group,
     this.groupAllowExport,
+    this.groupAllowExportAttendance,
     this.groupAllowEdit,
     this.groupAllowRecordAttendance,
     this.groupAllowRecordServantsAttendance,
@@ -1481,6 +1483,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     final l$serviceStudyYearData = json['serviceStudyYearData'];
     final l$serviceGender = json['serviceGender'];
     final l$serviceAllowExport = json['serviceAllowExport'];
+    final l$serviceAllowExportAttendance = json['serviceAllowExportAttendance'];
     final l$serviceAllowEdit = json['serviceAllowEdit'];
     final l$serviceAllowRecordAttendance = json['serviceAllowRecordAttendance'];
     final l$serviceAllowRecordServantsAttendance =
@@ -1490,6 +1493,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     final l$classes = json['classes'];
     final l$group = json['group'];
     final l$groupAllowExport = json['groupAllowExport'];
+    final l$groupAllowExportAttendance = json['groupAllowExportAttendance'];
     final l$groupAllowEdit = json['groupAllowEdit'];
     final l$groupAllowRecordAttendance = json['groupAllowRecordAttendance'];
     final l$groupAllowRecordServantsAttendance =
@@ -1517,6 +1521,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
             ),
       serviceGender: (l$serviceGender as bool?),
       serviceAllowExport: (l$serviceAllowExport as bool?),
+      serviceAllowExportAttendance: (l$serviceAllowExportAttendance as bool?),
       serviceAllowEdit: (l$serviceAllowEdit as bool?),
       serviceAllowRecordAttendance: (l$serviceAllowRecordAttendance as bool?),
       serviceAllowRecordServantsAttendance:
@@ -1530,6 +1535,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
           ? null
           : Fragment_Group.fromJson((l$group as Map<String, dynamic>)),
       groupAllowExport: (l$groupAllowExport as bool?),
+      groupAllowExportAttendance: (l$groupAllowExportAttendance as bool?),
       groupAllowEdit: (l$groupAllowEdit as bool?),
       groupAllowRecordAttendance: (l$groupAllowRecordAttendance as bool?),
       groupAllowRecordServantsAttendance:
@@ -1558,6 +1564,8 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
 
   final bool? serviceAllowExport;
 
+  final bool? serviceAllowExportAttendance;
+
   final bool? serviceAllowEdit;
 
   final bool? serviceAllowRecordAttendance;
@@ -1573,6 +1581,8 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
   final Fragment_Group? group;
 
   final bool? groupAllowExport;
+
+  final bool? groupAllowExportAttendance;
 
   final bool? groupAllowEdit;
 
@@ -1606,6 +1616,9 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     _resultData['serviceGender'] = l$serviceGender;
     final l$serviceAllowExport = serviceAllowExport;
     _resultData['serviceAllowExport'] = l$serviceAllowExport;
+    final l$serviceAllowExportAttendance = serviceAllowExportAttendance;
+    _resultData['serviceAllowExportAttendance'] =
+        l$serviceAllowExportAttendance;
     final l$serviceAllowEdit = serviceAllowEdit;
     _resultData['serviceAllowEdit'] = l$serviceAllowEdit;
     final l$serviceAllowRecordAttendance = serviceAllowRecordAttendance;
@@ -1625,6 +1638,8 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     _resultData['group'] = l$group?.toJson();
     final l$groupAllowExport = groupAllowExport;
     _resultData['groupAllowExport'] = l$groupAllowExport;
+    final l$groupAllowExportAttendance = groupAllowExportAttendance;
+    _resultData['groupAllowExportAttendance'] = l$groupAllowExportAttendance;
     final l$groupAllowEdit = groupAllowEdit;
     _resultData['groupAllowEdit'] = l$groupAllowEdit;
     final l$groupAllowRecordAttendance = groupAllowRecordAttendance;
@@ -1653,6 +1668,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     final l$serviceStudyYearData = serviceStudyYearData;
     final l$serviceGender = serviceGender;
     final l$serviceAllowExport = serviceAllowExport;
+    final l$serviceAllowExportAttendance = serviceAllowExportAttendance;
     final l$serviceAllowEdit = serviceAllowEdit;
     final l$serviceAllowRecordAttendance = serviceAllowRecordAttendance;
     final l$serviceAllowRecordServantsAttendance =
@@ -1662,6 +1678,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     final l$classes = classes;
     final l$group = group;
     final l$groupAllowExport = groupAllowExport;
+    final l$groupAllowExportAttendance = groupAllowExportAttendance;
     final l$groupAllowEdit = groupAllowEdit;
     final l$groupAllowRecordAttendance = groupAllowRecordAttendance;
     final l$groupAllowRecordServantsAttendance =
@@ -1679,6 +1696,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
       l$serviceStudyYearData,
       l$serviceGender,
       l$serviceAllowExport,
+      l$serviceAllowExportAttendance,
       l$serviceAllowEdit,
       l$serviceAllowRecordAttendance,
       l$serviceAllowRecordServantsAttendance,
@@ -1687,6 +1705,7 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
       Object.hashAll(l$classes.map((v) => v)),
       l$group,
       l$groupAllowExport,
+      l$groupAllowExportAttendance,
       l$groupAllowEdit,
       l$groupAllowRecordAttendance,
       l$groupAllowRecordServantsAttendance,
@@ -1750,6 +1769,12 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     if (l$serviceAllowExport != lOther$serviceAllowExport) {
       return false;
     }
+    final l$serviceAllowExportAttendance = serviceAllowExportAttendance;
+    final lOther$serviceAllowExportAttendance =
+        other.serviceAllowExportAttendance;
+    if (l$serviceAllowExportAttendance != lOther$serviceAllowExportAttendance) {
+      return false;
+    }
     final l$serviceAllowEdit = serviceAllowEdit;
     final lOther$serviceAllowEdit = other.serviceAllowEdit;
     if (l$serviceAllowEdit != lOther$serviceAllowEdit) {
@@ -1800,6 +1825,11 @@ class Subscription_watchUser_authUsersDataByPk_adminOn
     final l$groupAllowExport = groupAllowExport;
     final lOther$groupAllowExport = other.groupAllowExport;
     if (l$groupAllowExport != lOther$groupAllowExport) {
+      return false;
+    }
+    final l$groupAllowExportAttendance = groupAllowExportAttendance;
+    final lOther$groupAllowExportAttendance = other.groupAllowExportAttendance;
+    if (l$groupAllowExportAttendance != lOther$groupAllowExportAttendance) {
       return false;
     }
     final l$groupAllowEdit = groupAllowEdit;
@@ -1868,6 +1898,7 @@ abstract class CopyWith_Subscription_watchUser_authUsersDataByPk_adminOn<TRes> {
     Fragment_StudyYear? serviceStudyYearData,
     bool? serviceGender,
     bool? serviceAllowExport,
+    bool? serviceAllowExportAttendance,
     bool? serviceAllowEdit,
     bool? serviceAllowRecordAttendance,
     bool? serviceAllowRecordServantsAttendance,
@@ -1876,6 +1907,7 @@ abstract class CopyWith_Subscription_watchUser_authUsersDataByPk_adminOn<TRes> {
     List<Fragment_Class>? classes,
     Fragment_Group? group,
     bool? groupAllowExport,
+    bool? groupAllowExportAttendance,
     bool? groupAllowEdit,
     bool? groupAllowRecordAttendance,
     bool? groupAllowRecordServantsAttendance,
@@ -1919,6 +1951,7 @@ class _CopyWithImpl_Subscription_watchUser_authUsersDataByPk_adminOn<TRes>
     Object? serviceStudyYearData = _undefined,
     Object? serviceGender = _undefined,
     Object? serviceAllowExport = _undefined,
+    Object? serviceAllowExportAttendance = _undefined,
     Object? serviceAllowEdit = _undefined,
     Object? serviceAllowRecordAttendance = _undefined,
     Object? serviceAllowRecordServantsAttendance = _undefined,
@@ -1927,6 +1960,7 @@ class _CopyWithImpl_Subscription_watchUser_authUsersDataByPk_adminOn<TRes>
     Object? classes = _undefined,
     Object? group = _undefined,
     Object? groupAllowExport = _undefined,
+    Object? groupAllowExportAttendance = _undefined,
     Object? groupAllowEdit = _undefined,
     Object? groupAllowRecordAttendance = _undefined,
     Object? groupAllowRecordServantsAttendance = _undefined,
@@ -1961,6 +1995,9 @@ class _CopyWithImpl_Subscription_watchUser_authUsersDataByPk_adminOn<TRes>
       serviceAllowExport: serviceAllowExport == _undefined
           ? _instance.serviceAllowExport
           : (serviceAllowExport as bool?),
+      serviceAllowExportAttendance: serviceAllowExportAttendance == _undefined
+          ? _instance.serviceAllowExportAttendance
+          : (serviceAllowExportAttendance as bool?),
       serviceAllowEdit: serviceAllowEdit == _undefined
           ? _instance.serviceAllowEdit
           : (serviceAllowEdit as bool?),
@@ -1986,6 +2023,9 @@ class _CopyWithImpl_Subscription_watchUser_authUsersDataByPk_adminOn<TRes>
       groupAllowExport: groupAllowExport == _undefined
           ? _instance.groupAllowExport
           : (groupAllowExport as bool?),
+      groupAllowExportAttendance: groupAllowExportAttendance == _undefined
+          ? _instance.groupAllowExportAttendance
+          : (groupAllowExportAttendance as bool?),
       groupAllowEdit: groupAllowEdit == _undefined
           ? _instance.groupAllowEdit
           : (groupAllowEdit as bool?),
@@ -2075,6 +2115,7 @@ class _CopyWithStubImpl_Subscription_watchUser_authUsersDataByPk_adminOn<TRes>
     Fragment_StudyYear? serviceStudyYearData,
     bool? serviceGender,
     bool? serviceAllowExport,
+    bool? serviceAllowExportAttendance,
     bool? serviceAllowEdit,
     bool? serviceAllowRecordAttendance,
     bool? serviceAllowRecordServantsAttendance,
@@ -2083,6 +2124,7 @@ class _CopyWithStubImpl_Subscription_watchUser_authUsersDataByPk_adminOn<TRes>
     List<Fragment_Class>? classes,
     Fragment_Group? group,
     bool? groupAllowExport,
+    bool? groupAllowExportAttendance,
     bool? groupAllowEdit,
     bool? groupAllowRecordAttendance,
     bool? groupAllowRecordServantsAttendance,

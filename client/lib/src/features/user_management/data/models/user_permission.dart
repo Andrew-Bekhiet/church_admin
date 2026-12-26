@@ -27,6 +27,10 @@ enum UserPermission implements LabeledEnum {
     icon: Symbols.edit,
   ),
   exportAllData(label: 'تصدير جميع البيانات', icon: Symbols.upload),
+  exportAllAttendance(
+    label: 'تصدير حضور جميع الاجتماعات',
+    icon: Symbols.upload_file,
+  ),
   recordAllAttendance(
     label: 'تسجيل الحضور لجميع المخدومين',
     icon: Symbols.productivity,

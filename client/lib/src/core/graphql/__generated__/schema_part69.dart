@@ -1,6 +1,38 @@
 // Part 69 of the schema
 part of "schema.graphql.dart";
 
+String toJson_Enum_HistoryCallHistoryUpdateColumn(
+  Enum_HistoryCallHistoryUpdateColumn e,
+) {
+  switch (e) {
+    case Enum_HistoryCallHistoryUpdateColumn.$_PLACEHOLDER:
+      return r'_PLACEHOLDER';
+    case Enum_HistoryCallHistoryUpdateColumn.$unknown:
+      return r'$unknown';
+  }
+}
+
+Enum_HistoryCallHistoryUpdateColumn
+fromJson_Enum_HistoryCallHistoryUpdateColumn(String value) {
+  switch (value) {
+    case r'_PLACEHOLDER':
+      return Enum_HistoryCallHistoryUpdateColumn.$_PLACEHOLDER;
+    default:
+      return Enum_HistoryCallHistoryUpdateColumn.$unknown;
+  }
+}
+
+enum Enum_HistoryConfessionHistoryConstraint {
+  confession_history_day_id_person_id_key,
+  confession_history_pkey,
+  $unknown;
+
+  factory Enum_HistoryConfessionHistoryConstraint.fromJson(String value) =>
+      fromJson_Enum_HistoryConfessionHistoryConstraint(value);
+
+  String toJson() => toJson_Enum_HistoryConfessionHistoryConstraint(this);
+}
+
 String toJson_Enum_HistoryConfessionHistoryConstraint(
   Enum_HistoryConfessionHistoryConstraint e,
 ) {

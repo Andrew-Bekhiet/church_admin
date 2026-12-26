@@ -47,6 +47,12 @@ mixin _$AdminOnData {
                 other.serviceGender == _this.serviceGender) &&
             (identical(other.serviceAllowExport, _this.serviceAllowExport) ||
                 other.serviceAllowExport == _this.serviceAllowExport) &&
+            (identical(
+                  other.serviceAllowExportAttendance,
+                  _this.serviceAllowExportAttendance,
+                ) ||
+                other.serviceAllowExportAttendance ==
+                    _this.serviceAllowExportAttendance) &&
             (identical(other.serviceAllowEdit, _this.serviceAllowEdit) ||
                 other.serviceAllowEdit == _this.serviceAllowEdit) &&
             (identical(
@@ -77,6 +83,12 @@ mixin _$AdminOnData {
                 other.group == _this.group) &&
             (identical(other.groupAllowExport, _this.groupAllowExport) ||
                 other.groupAllowExport == _this.groupAllowExport) &&
+            (identical(
+                  other.groupAllowExportAttendance,
+                  _this.groupAllowExportAttendance,
+                ) ||
+                other.groupAllowExportAttendance ==
+                    _this.groupAllowExportAttendance) &&
             (identical(other.groupAllowEdit, _this.groupAllowEdit) ||
                 other.groupAllowEdit == _this.groupAllowEdit) &&
             (identical(
@@ -117,6 +129,7 @@ mixin _$AdminOnData {
       _this.serviceStudyYearData,
       _this.serviceGender,
       _this.serviceAllowExport,
+      _this.serviceAllowExportAttendance,
       _this.serviceAllowEdit,
       _this.serviceAllowRecordAttendance,
       _this.serviceAllowRecordServantsAttendance,
@@ -125,6 +138,7 @@ mixin _$AdminOnData {
       const DeepCollectionEquality().hash(_this.classes),
       _this.group,
       _this.groupAllowExport,
+      _this.groupAllowExportAttendance,
       _this.groupAllowEdit,
       _this.groupAllowRecordAttendance,
       _this.groupAllowRecordServantsAttendance,
@@ -137,7 +151,7 @@ mixin _$AdminOnData {
   @override
   String toString() {
     final _this = this as AdminOnData;
-    return 'AdminOnData(permissionId: ${_this.permissionId}, area: ${_this.area}, areaAllowExport: ${_this.areaAllowExport}, areaAllowEdit: ${_this.areaAllowEdit}, areaAdminOnUsers: ${_this.areaAdminOnUsers}, service: ${_this.service}, serviceStudyYearData: ${_this.serviceStudyYearData}, serviceGender: ${_this.serviceGender}, serviceAllowExport: ${_this.serviceAllowExport}, serviceAllowEdit: ${_this.serviceAllowEdit}, serviceAllowRecordAttendance: ${_this.serviceAllowRecordAttendance}, serviceAllowRecordServantsAttendance: ${_this.serviceAllowRecordServantsAttendance}, serviceAdminOnUsers: ${_this.serviceAdminOnUsers}, serviceWriteRelatedFamilies: ${_this.serviceWriteRelatedFamilies}, classes: ${_this.classes}, group: ${_this.group}, groupAllowExport: ${_this.groupAllowExport}, groupAllowEdit: ${_this.groupAllowEdit}, groupAllowRecordAttendance: ${_this.groupAllowRecordAttendance}, groupAllowRecordServantsAttendance: ${_this.groupAllowRecordServantsAttendance}, groupAdminOnUsers: ${_this.groupAdminOnUsers}, groupWriteRelatedFamilies: ${_this.groupWriteRelatedFamilies}, user: ${_this.user})';
+    return 'AdminOnData(permissionId: ${_this.permissionId}, area: ${_this.area}, areaAllowExport: ${_this.areaAllowExport}, areaAllowEdit: ${_this.areaAllowEdit}, areaAdminOnUsers: ${_this.areaAdminOnUsers}, service: ${_this.service}, serviceStudyYearData: ${_this.serviceStudyYearData}, serviceGender: ${_this.serviceGender}, serviceAllowExport: ${_this.serviceAllowExport}, serviceAllowExportAttendance: ${_this.serviceAllowExportAttendance}, serviceAllowEdit: ${_this.serviceAllowEdit}, serviceAllowRecordAttendance: ${_this.serviceAllowRecordAttendance}, serviceAllowRecordServantsAttendance: ${_this.serviceAllowRecordServantsAttendance}, serviceAdminOnUsers: ${_this.serviceAdminOnUsers}, serviceWriteRelatedFamilies: ${_this.serviceWriteRelatedFamilies}, classes: ${_this.classes}, group: ${_this.group}, groupAllowExport: ${_this.groupAllowExport}, groupAllowExportAttendance: ${_this.groupAllowExportAttendance}, groupAllowEdit: ${_this.groupAllowEdit}, groupAllowRecordAttendance: ${_this.groupAllowRecordAttendance}, groupAllowRecordServantsAttendance: ${_this.groupAllowRecordServantsAttendance}, groupAdminOnUsers: ${_this.groupAdminOnUsers}, groupWriteRelatedFamilies: ${_this.groupWriteRelatedFamilies}, user: ${_this.user})';
   }
 }
 
@@ -159,6 +173,7 @@ abstract mixin class $AdminOnDataCopyWith<$Res> {
     Service? service,
     StudyYear? serviceStudyYearData,
     bool? serviceAllowExport,
+    bool? serviceAllowExportAttendance,
     bool? serviceAllowEdit,
     bool? serviceAllowRecordAttendance,
     bool? serviceAllowRecordServantsAttendance,
@@ -166,6 +181,7 @@ abstract mixin class $AdminOnDataCopyWith<$Res> {
     bool? serviceWriteRelatedFamilies,
     Group? group,
     bool? groupAllowExport,
+    bool? groupAllowExportAttendance,
     bool? groupAllowEdit,
     bool? groupAllowRecordAttendance,
     bool? groupAllowRecordServantsAttendance,
@@ -203,6 +219,7 @@ class _$AdminOnDataCopyWithImpl<$Res> implements $AdminOnDataCopyWith<$Res> {
     Object? service = freezed,
     Object? serviceStudyYearData = freezed,
     Object? serviceAllowExport = freezed,
+    Object? serviceAllowExportAttendance = freezed,
     Object? serviceAllowEdit = freezed,
     Object? serviceAllowRecordAttendance = freezed,
     Object? serviceAllowRecordServantsAttendance = freezed,
@@ -210,6 +227,7 @@ class _$AdminOnDataCopyWithImpl<$Res> implements $AdminOnDataCopyWith<$Res> {
     Object? serviceWriteRelatedFamilies = freezed,
     Object? group = freezed,
     Object? groupAllowExport = freezed,
+    Object? groupAllowExportAttendance = freezed,
     Object? groupAllowEdit = freezed,
     Object? groupAllowRecordAttendance = freezed,
     Object? groupAllowRecordServantsAttendance = freezed,
@@ -259,6 +277,10 @@ class _$AdminOnDataCopyWithImpl<$Res> implements $AdminOnDataCopyWith<$Res> {
             ? _self.serviceAllowExport
             : serviceAllowExport // ignore: cast_nullable_to_non_nullable
                   as bool?,
+        serviceAllowExportAttendance: freezed == serviceAllowExportAttendance
+            ? _self.serviceAllowExportAttendance
+            : serviceAllowExportAttendance // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         serviceAllowEdit: freezed == serviceAllowEdit
             ? _self.serviceAllowEdit
             : serviceAllowEdit // ignore: cast_nullable_to_non_nullable
@@ -287,6 +309,10 @@ class _$AdminOnDataCopyWithImpl<$Res> implements $AdminOnDataCopyWith<$Res> {
         groupAllowExport: freezed == groupAllowExport
             ? _self.groupAllowExport
             : groupAllowExport // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        groupAllowExportAttendance: freezed == groupAllowExportAttendance
+            ? _self.groupAllowExportAttendance
+            : groupAllowExportAttendance // ignore: cast_nullable_to_non_nullable
                   as bool?,
         groupAllowEdit: freezed == groupAllowEdit
             ? _self.groupAllowEdit

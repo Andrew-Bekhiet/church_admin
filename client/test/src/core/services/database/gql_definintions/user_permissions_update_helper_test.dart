@@ -43,5 +43,51 @@ void main() {
         [UserPermission.deleteData.name],
       );
     });
+
+    for (final saved in const [
+      AdminOnData(
+        permissionId: '00000000-0000-0000-0000-0000000000a1',
+        service: Service(
+          id: '00000000-0000-0000-0000-0000000000a2',
+          name: 'خدمة',
+        ),
+        serviceAllowExportAttendance: true,
+      ),
+      AdminOnData(
+        permissionId: '00000000-0000-0000-0000-0000000000a1',
+        group: Group(
+          id: '00000000-0000-0000-0000-0000000000a3',
+          name: 'مجموعة',
+        ),
+        groupAllowExportAttendance: true,
+      ),
+    ]) {
+      final container = saved.service == null ? 'group' : 'service';
+
+      test('changing a scope on a $container saves its permission to export '
+          'attendance', () {
+        final helper = UserPermissionsUpdateHelper(
+          userId: userId,
+          oldPermissions: const PermissionsSet.empty(),
+          newPermissions: const PermissionsSet.empty(),
+          oldAdminOn: [saved],
+          newAdminOn: [
+            UserAdminScope.fromAdminOnData(saved)
+                .copyWith(canWriteData: true)
+                .toAdminOnData(permissionId: saved.permissionId),
+          ],
+        );
+
+        final inserted = helper.variables.newAdminOn.single;
+        expect(
+          inserted.serviceAllowExportAttendance,
+          saved.serviceAllowExportAttendance,
+        );
+        expect(
+          inserted.groupAllowExportAttendance,
+          saved.groupAllowExportAttendance,
+        );
+      });
+    }
   });
 }

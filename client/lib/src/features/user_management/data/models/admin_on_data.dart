@@ -36,6 +36,9 @@ class AdminOnData with _$AdminOnData implements ToJson {
   @QueryableField(label: 'يمكنه تصدير بيانات الخدمة')
   final bool? serviceAllowExport;
 
+  @QueryableField(label: 'يمكنه تصدير حضور الخدمة')
+  final bool? serviceAllowExportAttendance;
+
   @QueryableField(label: 'يمكنه تعديل الخدمة')
   final bool? serviceAllowEdit;
 
@@ -60,6 +63,9 @@ class AdminOnData with _$AdminOnData implements ToJson {
   @QueryableField(label: 'يمكنه تصدير بيانات المجموعة')
   final bool? groupAllowExport;
 
+  @QueryableField(label: 'يمكنه تصدير حضور المجموعة')
+  final bool? groupAllowExportAttendance;
+
   @QueryableField(label: 'يمكنه تعديل المجموعة')
   final bool? groupAllowEdit;
 
@@ -78,6 +84,37 @@ class AdminOnData with _$AdminOnData implements ToJson {
   @QueryableField(label: 'بيانات الخادم')
   final User? user;
 
+  bool get allowsManagingUsers =>
+      (serviceAdminOnUsers ?? false) ||
+      (groupAdminOnUsers ?? false) ||
+      (areaAdminOnUsers ?? false);
+
+  bool get allowsWritingRelatedFamilies =>
+      (serviceWriteRelatedFamilies ?? false) ||
+      (groupWriteRelatedFamilies ?? false);
+
+  bool get allowsEditing =>
+      (serviceAllowEdit ?? false) ||
+      (groupAllowEdit ?? false) ||
+      (areaAllowEdit ?? false);
+
+  bool get allowsExporting =>
+      (serviceAllowExport ?? false) ||
+      (groupAllowExport ?? false) ||
+      (areaAllowExport ?? false);
+
+  bool get allowsExportingAttendance =>
+      (serviceAllowExportAttendance ?? false) ||
+      (groupAllowExportAttendance ?? false);
+
+  bool get allowsRecordingAttendance =>
+      (serviceAllowRecordAttendance ?? false) ||
+      (groupAllowRecordAttendance ?? false);
+
+  bool get allowsRecordingServantsAttendance =>
+      (serviceAllowRecordServantsAttendance ?? false) ||
+      (groupAllowRecordServantsAttendance ?? false);
+
   const AdminOnData({
     required this.permissionId,
     this.classes = const [],
@@ -89,6 +126,7 @@ class AdminOnData with _$AdminOnData implements ToJson {
     this.service,
     this.serviceStudyYearData,
     this.serviceAllowExport,
+    this.serviceAllowExportAttendance,
     this.serviceAllowEdit,
     this.serviceAllowRecordAttendance,
     this.serviceAllowRecordServantsAttendance,
@@ -96,6 +134,7 @@ class AdminOnData with _$AdminOnData implements ToJson {
     this.serviceWriteRelatedFamilies,
     this.group,
     this.groupAllowExport,
+    this.groupAllowExportAttendance,
     this.groupAllowEdit,
     this.groupAllowRecordAttendance,
     this.groupAllowRecordServantsAttendance,

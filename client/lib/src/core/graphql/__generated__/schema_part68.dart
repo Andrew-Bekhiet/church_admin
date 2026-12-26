@@ -313,6 +313,7 @@ enum Enum_AuthUsersAdminOnSelectColumn {
   groupAdminOnUsers,
   groupAllowEdit,
   groupAllowExport,
+  groupAllowExportAttendance,
   groupAllowRecordAttendance,
   groupAllowRecordServantsAttendance,
   groupWriteRelatedFamilies,
@@ -320,6 +321,7 @@ enum Enum_AuthUsersAdminOnSelectColumn {
   serviceAdminOnUsers,
   serviceAllowEdit,
   serviceAllowExport,
+  serviceAllowExportAttendance,
   serviceAllowRecordAttendance,
   serviceAllowRecordServantsAttendance,
   serviceGender,
@@ -356,6 +358,8 @@ String toJson_Enum_AuthUsersAdminOnSelectColumn(
       return r'groupAllowEdit';
     case Enum_AuthUsersAdminOnSelectColumn.groupAllowExport:
       return r'groupAllowExport';
+    case Enum_AuthUsersAdminOnSelectColumn.groupAllowExportAttendance:
+      return r'groupAllowExportAttendance';
     case Enum_AuthUsersAdminOnSelectColumn.groupAllowRecordAttendance:
       return r'groupAllowRecordAttendance';
     case Enum_AuthUsersAdminOnSelectColumn.groupAllowRecordServantsAttendance:
@@ -370,6 +374,8 @@ String toJson_Enum_AuthUsersAdminOnSelectColumn(
       return r'serviceAllowEdit';
     case Enum_AuthUsersAdminOnSelectColumn.serviceAllowExport:
       return r'serviceAllowExport';
+    case Enum_AuthUsersAdminOnSelectColumn.serviceAllowExportAttendance:
+      return r'serviceAllowExportAttendance';
     case Enum_AuthUsersAdminOnSelectColumn.serviceAllowRecordAttendance:
       return r'serviceAllowRecordAttendance';
     case Enum_AuthUsersAdminOnSelectColumn.serviceAllowRecordServantsAttendance:
@@ -409,6 +415,8 @@ Enum_AuthUsersAdminOnSelectColumn fromJson_Enum_AuthUsersAdminOnSelectColumn(
       return Enum_AuthUsersAdminOnSelectColumn.groupAllowEdit;
     case r'groupAllowExport':
       return Enum_AuthUsersAdminOnSelectColumn.groupAllowExport;
+    case r'groupAllowExportAttendance':
+      return Enum_AuthUsersAdminOnSelectColumn.groupAllowExportAttendance;
     case r'groupAllowRecordAttendance':
       return Enum_AuthUsersAdminOnSelectColumn.groupAllowRecordAttendance;
     case r'groupAllowRecordServantsAttendance':
@@ -424,6 +432,8 @@ Enum_AuthUsersAdminOnSelectColumn fromJson_Enum_AuthUsersAdminOnSelectColumn(
       return Enum_AuthUsersAdminOnSelectColumn.serviceAllowEdit;
     case r'serviceAllowExport':
       return Enum_AuthUsersAdminOnSelectColumn.serviceAllowExport;
+    case r'serviceAllowExportAttendance':
+      return Enum_AuthUsersAdminOnSelectColumn.serviceAllowExportAttendance;
     case r'serviceAllowRecordAttendance':
       return Enum_AuthUsersAdminOnSelectColumn.serviceAllowRecordAttendance;
     case r'serviceAllowRecordServantsAttendance':
@@ -2494,36 +2504,4 @@ enum Enum_HistoryCallHistoryUpdateColumn {
       fromJson_Enum_HistoryCallHistoryUpdateColumn(value);
 
   String toJson() => toJson_Enum_HistoryCallHistoryUpdateColumn(this);
-}
-
-String toJson_Enum_HistoryCallHistoryUpdateColumn(
-  Enum_HistoryCallHistoryUpdateColumn e,
-) {
-  switch (e) {
-    case Enum_HistoryCallHistoryUpdateColumn.$_PLACEHOLDER:
-      return r'_PLACEHOLDER';
-    case Enum_HistoryCallHistoryUpdateColumn.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_HistoryCallHistoryUpdateColumn
-fromJson_Enum_HistoryCallHistoryUpdateColumn(String value) {
-  switch (value) {
-    case r'_PLACEHOLDER':
-      return Enum_HistoryCallHistoryUpdateColumn.$_PLACEHOLDER;
-    default:
-      return Enum_HistoryCallHistoryUpdateColumn.$unknown;
-  }
-}
-
-enum Enum_HistoryConfessionHistoryConstraint {
-  confession_history_day_id_person_id_key,
-  confession_history_pkey,
-  $unknown;
-
-  factory Enum_HistoryConfessionHistoryConstraint.fromJson(String value) =>
-      fromJson_Enum_HistoryConfessionHistoryConstraint(value);
-
-  String toJson() => toJson_Enum_HistoryConfessionHistoryConstraint(this);
 }

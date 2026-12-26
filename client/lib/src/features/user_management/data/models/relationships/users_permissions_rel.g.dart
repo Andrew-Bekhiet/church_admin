@@ -80,6 +80,7 @@ const _$UserPermissionEnumMap = {
   UserPermission.readAllData: 'readAllData',
   UserPermission.writeAllData: 'writeAllData',
   UserPermission.exportAllData: 'exportAllData',
+  UserPermission.exportAllAttendance: 'exportAllAttendance',
   UserPermission.recordAllAttendance: 'recordAllAttendance',
   UserPermission.recordAllServantsAttendance: 'recordAllServantsAttendance',
   UserPermission.deleteData: 'deleteData',

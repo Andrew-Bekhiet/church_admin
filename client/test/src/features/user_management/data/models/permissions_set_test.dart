@@ -20,6 +20,15 @@ void main() {
       expect(permissions.validated(), const PermissionsSet.empty());
     });
 
+    test('exporting all attendance does not need seeing all data', () {
+      const permissions = PermissionsSet.fromSet({
+        UserPermission.approved,
+        UserPermission.exportAllAttendance,
+      });
+
+      expect(permissions.validated(), permissions);
+    });
+
     test('held permissions are grouped by section in the order the app lists '
         'them, leaving out account approval', () {
       const permissions = PermissionsSet.fromSet({
