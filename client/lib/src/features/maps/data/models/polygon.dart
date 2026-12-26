@@ -1,13 +1,14 @@
 part of 'spatial.dart';
 
 class Polygon extends Spatial {
-  static List<Point> _withoutClosingPoints(List<Point> ring) => switch (ring) {
-    [final first, ...final rest] => [
-      first,
-      ...rest.take(rest.lastIndexWhere((point) => point != first) + 1),
-    ],
-    [] => ring,
-  };
+  static List<Point> _withoutClosingPoints(Iterable<Point> closedRing) {
+    final ring = closedRing.toList();
+    while (ring.length > 1 && ring.last == ring.first) {
+      ring.removeLast();
+    }
+
+    return ring;
+  }
 
   final List<Point> coordinates;
 
@@ -18,10 +19,9 @@ class Polygon extends Spatial {
 
   Polygon.fromJson(Json json)
     : this(
-        _withoutClosingPoints([
-          for (final p in (json['coordinates'] as List).firstOrNull ?? const [])
-            Point(p[1], p[0]),
-        ]),
+        _withoutClosingPoints(
+          (json['coordinates'][0] as List).map((p) => Point(p[1], p[0])),
+        ),
       );
 
   Json? asPostGISPolygon() {

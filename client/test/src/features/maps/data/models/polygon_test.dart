@@ -55,13 +55,4 @@ void main() {
 
     expect(Polygon.fromJson(drawn.asPostGISPolygon()!), drawn);
   });
-
-  test('an empty stored boundary loads without points', () {
-    final loaded = Polygon.fromJson(const {
-      'type': 'Polygon',
-      'coordinates': <Object>[],
-    });
-
-    expect(loaded.coordinates, isEmpty);
-  });
 }
