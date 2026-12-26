@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 
 enum DateRangeOperator implements Operator<DateTimeRange> {
   isBetween;
@@ -12,12 +13,15 @@ enum DateRangeOperator implements Operator<DateTimeRange> {
   @override
   bool get acceptsValue => true;
 
+  /// Ends before the next day, so a field with a time includes the last day.
   @override
   Json queryToJson(FieldMetadata field, DateTimeRange filterValue) {
     return {
       '_and': [
         field.queryToJson({'_gte': dateToString(filterValue.start)}),
-        field.queryToJson({'_lte': dateToString(filterValue.end)}),
+        field.queryToJson({
+          '_lt': dateToString(DateUtils.addDaysToDate(filterValue.end, 1)),
+        }),
       ],
     };
   }
