@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,23 @@ void main() {
   });
 
   tearDown(defaultTearDown);
+
+  Future<void> createDiscipline(WidgetTester tester, String name) async {
+    await harness.openPicker(
+      tester,
+      find.byKey(PersonEditWorkSectionKeys.discipline),
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(ObjectSelectionDialog<Discipline>),
+        matching: find.byType(TextField),
+      ),
+      name,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ObjectSelectionDialogKeys.createFromSearch));
+    await tester.pumpAndSettle();
+  }
 
   testWidgets('the discipline picker offers only the disciplines linked to the '
       "person's qualification", (tester) async {
@@ -106,20 +125,7 @@ void main() {
       ),
     );
 
-    await harness.openPicker(
-      tester,
-      find.byKey(PersonEditWorkSectionKeys.discipline),
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(ObjectSelectionDialog<Discipline>),
-        matching: find.byType(TextField),
-      ),
-      'محاسبة',
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ObjectSelectionDialogKeys.createFromSearch));
-    await tester.pumpAndSettle();
+    await createDiscipline(tester, 'محاسبة');
 
     final added = harness.disciplines.createdObjects.single;
     expect((added.qualification, added.college), (bachelor, null));
@@ -169,6 +175,79 @@ void main() {
     );
     await harness.tapSave(tester);
 
+    final saved = harness.persons.updatedPeople.single;
+    expect((saved.college, saved.discipline), (commerce, null));
+  });
+
+  testWidgets('a discipline whose creation finishes is chosen for the person', (
+    tester,
+  ) async {
+    await harness.open(
+      tester,
+      UpdatePerson(person: employed.copyWith(qualification: bachelor)),
+    );
+
+    await createDiscipline(tester, 'محاسبة');
+    await harness.tapSave(tester);
+
+    final saved = harness.persons.updatedPeople.single;
+    expect(saved.discipline, harness.disciplines.createdObjects.single);
+  });
+
+  testWidgets('a discipline whose creation finishes after its qualification '
+      'was replaced is not chosen', (tester) async {
+    const diploma = Qualification(id: 'diploma', name: 'دبلوم');
+    harness.qualifications.qualifications = [diploma];
+    final creation = Completer<void>();
+    harness.disciplines.saveGate = creation;
+    await harness.open(
+      tester,
+      UpdatePerson(person: employed.copyWith(qualification: bachelor)),
+    );
+    await createDiscipline(tester, 'محاسبة');
+    await harness.chooseFrom(
+      tester,
+      find.byKey(PersonEditWorkSectionKeys.qualification),
+      diploma,
+    );
+
+    creation.complete();
+    await tester.pumpAndSettle();
+    await harness.tapSave(tester);
+
+    expect(harness.disciplines.createdObjects, hasLength(1));
+    final saved = harness.persons.updatedPeople.single;
+    expect((saved.qualification, saved.discipline), (diploma, null));
+  });
+
+  testWidgets('a discipline whose creation finishes after its college was '
+      'replaced is not chosen', (tester) async {
+    const commerce = College(id: 'commerce', name: 'تجارة');
+    harness.colleges.colleges = [commerce];
+    final creation = Completer<void>();
+    harness.disciplines.saveGate = creation;
+    await harness.open(
+      tester,
+      UpdatePerson(
+        person: employed.copyWith(
+          workStatus: WorkStatus.student,
+          studyYear: StudyYear(order: 13, name: 'أولى جامعة'),
+          college: engineering,
+        ),
+      ),
+    );
+    await createDiscipline(tester, 'محاسبة');
+    await harness.chooseFrom(
+      tester,
+      find.byKey(PersonEditWorkSectionKeys.college),
+      commerce,
+    );
+
+    creation.complete();
+    await tester.pumpAndSettle();
+    await harness.tapSave(tester);
+
+    expect(harness.disciplines.createdObjects, hasLength(1));
     final saved = harness.persons.updatedPeople.single;
     expect((saved.college, saved.discipline), (commerce, null));
   });

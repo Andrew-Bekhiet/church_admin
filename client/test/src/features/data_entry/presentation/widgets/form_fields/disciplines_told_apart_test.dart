@@ -11,15 +11,17 @@ import '../../../../../material_ui_test_app.dart';
 import '../../../../../utils.dart';
 
 void main() {
+  const bachelor = Qualification(id: 'bachelor', name: 'بكالوريوس');
+  const commerce = College(id: 'commerce', name: 'تجارة');
   const ofBachelor = Discipline(
     id: 'of-bachelor',
     name: 'محاسبة',
-    qualification: Qualification(id: 'bachelor', name: 'بكالوريوس'),
+    qualification: bachelor,
   );
   const ofCommerce = Discipline(
     id: 'of-commerce',
     name: 'محاسبة',
-    college: College(id: 'commerce', name: 'تجارة'),
+    college: commerce,
   );
 
   setUp(() {
@@ -64,16 +66,17 @@ void main() {
     await tester.tap(find.byType(MultiObjectSelectionField<ViewableWithID>));
     await tester.pumpAndSettle();
 
-    for (final discipline in [ofBachelor, ofCommerce]) {
+    for (final (discipline, linkName) in [
+      (ofBachelor, bachelor.name),
+      (ofCommerce, commerce.name),
+    ]) {
       expect(
         find.descendant(
           of: find.byWidgetPredicate(
             (widget) =>
                 widget is ViewableObjectWidget && widget.object == discipline,
           ),
-          matching: find.text(
-            (discipline.qualification?.name ?? discipline.college?.name)!,
-          ),
+          matching: find.text(linkName),
         ),
         findsOneWidget,
       );

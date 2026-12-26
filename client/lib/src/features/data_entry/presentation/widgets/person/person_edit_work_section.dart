@@ -75,6 +75,7 @@ class PersonEditWorkSection extends StatelessWidget {
             AdvancedSingleObjectSelectionField<Discipline, PersonEditError>(
               key: PersonEditWorkSectionKeys.discipline,
               field: form.discipline,
+              onChanged: form.chooseDisciplineIfOffered,
               label: 'التخصص',
               translateError: PersonEditError.messageOf,
               listController: metadata.disciplinesMatching(form.heldLinks),
