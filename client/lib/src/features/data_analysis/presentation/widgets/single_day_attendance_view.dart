@@ -43,13 +43,15 @@ class SingleDayAttendanceView extends StatelessWidget {
             ),
           ),
           for (final summary in analysis.meetings)
-            ListTile(
-              leading: MeetingAvatar(meeting: summary.meeting, radius: 18),
-              title: Text(summary.meeting.name),
-              trailing: Text(
-                summary.totalAttendances.toString(),
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+            MeetingColorStripe(
+              color: summary.meeting.color,
+              child: ListTile(
+                title: Text(summary.meeting.name),
+                trailing: Text(
+                  summary.totalAttendances.toString(),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
