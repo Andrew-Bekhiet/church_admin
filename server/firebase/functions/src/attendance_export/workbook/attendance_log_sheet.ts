@@ -1,15 +1,16 @@
-import { type Row } from "write-excel-file/node";
+import { type CellObject, type Row } from "write-excel-file/node";
 import {
+  type AttendanceMark,
   type AttendanceReport,
   type ReportedPerson,
   type Servant,
 } from "../domain/attendance_report";
 import {
-  groupGendersLabel,
-  NO_STUDY_YEAR,
   personGenderLabel,
-  studyYearNamesLabel,
-} from "../domain/attendance_wording";
+  servedGendersLabelOf,
+  servedStudyYearsLabelOf,
+  studyYearLabelOf,
+} from "./attendance_wording";
 import {
   BODY_CELL,
   DAY_WITH_WEEKDAY_FORMAT,
@@ -19,22 +20,9 @@ import {
   WRAPPED_TEXT,
 } from "./cell_styles";
 import { excelSerialOfDay, excelTimeOfDay } from "./excel_date_time";
+import { type Column } from "./people_columns";
 import { printedHeaderAndFooterOf } from "./printed_header_and_footer";
 import { LOG_SHEET, type WorkbookSheet } from "./workbook_sheet";
-
-const COLUMNS = [
-  { header: "التاريخ", width: 24 },
-  { header: "وقت الحضور", width: 12 },
-  { header: "الاسم", width: 30 },
-  { header: "الفئة", width: 10 },
-  { header: "السنة الدراسية", width: 34 },
-  { header: "النوع", width: 13 },
-  { header: "حضور", width: 9 },
-  { header: "تناول", width: 9 },
-  { header: "الاجتماع", width: 26 },
-  { header: "الخادم الذي سجل", width: 24 },
-  { header: "id", width: 38 },
-];
 
 interface LoggedPerson {
   person: ReportedPerson;
@@ -42,6 +30,92 @@ interface LoggedPerson {
   studyYears: string;
   gender: string;
 }
+
+interface LogRow extends LoggedPerson {
+  day: string;
+  attendance: AttendanceMark | undefined;
+  meetingName: string;
+}
+
+interface LogColumn extends Column {
+  cellOf: (row: LogRow) => CellObject;
+}
+
+const TEXT_CELL = { ...BODY_CELL, ...WRAPPED_TEXT, wrap: false } as const satisfies CellObject;
+
+const COLUMNS: LogColumn[] = [
+  {
+    header: "التاريخ",
+    width: 24,
+    cellOf: ({ day }) => ({
+      ...TEXT_CELL,
+      value: excelSerialOfDay(day),
+      format: DAY_WITH_WEEKDAY_FORMAT,
+    }),
+  },
+  {
+    header: "وقت الحضور",
+    width: 12,
+    cellOf: ({ attendance }) =>
+      attendance
+        ? { ...BODY_CELL, value: excelTimeOfDay(attendance.datetime), format: TIME_FORMAT }
+        : BODY_CELL,
+  },
+  {
+    header: "الاسم",
+    width: 30,
+    cellOf: ({ person }) => ({ ...TEXT_CELL, value: person.name }),
+  },
+  {
+    header: "الفئة",
+    width: 10,
+    cellOf: ({ category }) => ({ ...BODY_CELL, value: category }),
+  },
+  {
+    header: "السنة الدراسية",
+    width: 34,
+    cellOf: ({ studyYears }) => ({ ...TEXT_CELL, value: studyYears }),
+  },
+  {
+    header: "النوع",
+    width: 13,
+    cellOf: ({ gender }) => ({ ...BODY_CELL, value: gender }),
+  },
+  {
+    header: "حضور",
+    width: 9,
+    cellOf: ({ attendance }) => ({ ...BODY_CELL, value: attendance ? 1 : 0 }),
+  },
+  {
+    header: "تناول",
+    width: 9,
+    cellOf: ({ person: { communionDays }, day }) =>
+      communionDays === null
+        ? BODY_CELL
+        : { ...BODY_CELL, value: communionDays.has(day) ? 1 : 0 },
+  },
+  {
+    header: "الاجتماع",
+    width: 26,
+    cellOf: ({ meetingName }) => ({ ...TEXT_CELL, value: meetingName }),
+  },
+  {
+    header: "الخادم الذي سجل",
+    width: 24,
+    cellOf: ({ attendance }) =>
+      attendance?.recordedBy ? { ...TEXT_CELL, value: attendance.recordedBy } : BODY_CELL,
+  },
+  {
+    header: "id",
+    width: 38,
+    cellOf: ({ person }) => ({
+      ...BODY_CELL,
+      fontSize: 9,
+      textColor: MUTED_TEXT,
+      value: person.personId,
+    }),
+  },
+];
 
 export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
   const people = [
@@ -85,7 +159,7 @@ function loggedPerson(person: ReportedPerson): LoggedPerson {
   return {
     person,
     category: "مخدوم",
-    studyYears: person.studyYear?.name ?? NO_STUDY_YEAR,
+    studyYears: studyYearLabelOf(person),
     gender: personGenderLabel(person.isMale),
   };
 }
@@ -97,11 +171,8 @@ function loggedServant(
   return {
     person,
     category: "خادم",
-    studyYears: studyYearNamesLabel(
-      person.servedScopes.map(({ studyYear }) => studyYear),
-      studyYears,
-    ),
-    gender: groupGendersLabel(person.servedScopes.map(({ isMale }) => isMale)),
+    studyYears: servedStudyYearsLabelOf(person, studyYears),
+    gender: servedGendersLabelOf(person),
   };
 }
 
@@ -120,34 +191,16 @@ function attendanceMillisOn(day: string, { person }: LoggedPerson): number {
 }
 
 function logRow(
-  { person, category, studyYears, gender }: LoggedPerson,
+  loggedPerson: LoggedPerson,
   day: string,
   meetingName: string,
 ): Row {
-  const attendance = person.attendanceByDay.get(day);
-  const textCell = { ...BODY_CELL, ...WRAPPED_TEXT, wrap: false };
+  const row: LogRow = {
+    ...loggedPerson,
+    day,
+    attendance: loggedPerson.person.attendanceByDay.get(day),
+    meetingName,
+  };
 
-  return [
-    { ...textCell, value: excelSerialOfDay(day), format: DAY_WITH_WEEKDAY_FORMAT },
-    attendance
-      ? {
-        ...BODY_CELL,
-        value: excelTimeOfDay(attendance.datetime),
-        format: TIME_FORMAT,
-      }
-      : BODY_CELL,
-    { ...textCell, value: person.name },
-    { ...BODY_CELL, value: category },
-    { ...textCell, value: studyYears },
-    { ...BODY_CELL, value: gender },
-    { ...BODY_CELL, value: attendance ? 1 : 0 },
-    person.communionDays === null
-      ? BODY_CELL
-      : { ...BODY_CELL, value: person.communionDays.has(day) ? 1 : 0 },
-    { ...textCell, value: meetingName },
-    attendance?.recordedBy
-      ? { ...textCell, value: attendance.recordedBy }
-      : BODY_CELL,
-    { ...BODY_CELL, fontSize: 9, textColor: MUTED_TEXT, value: person.personId },
-  ];
+  return COLUMNS.map(({ cellOf }) => cellOf(row));
 }

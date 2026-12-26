@@ -1,7 +1,7 @@
 import {
   AttendanceExportRequest,
+  chosenScopesOf,
   includesPersons,
-  scopesFilteredTo,
 } from "./attendance_export_request";
 import {
   AttendanceRecords,
@@ -17,6 +17,7 @@ import {
 import {
   isInAnyScope,
   overlapsAnyScope,
+  PersonStudyYearAndGender,
   StudyYearGenderScope,
 } from "./study_year_gender_scope";
 
@@ -49,7 +50,7 @@ export interface AttendanceReport {
   exportableScopes: StudyYearGenderScope[];
   persons: ReportedPerson[];
   servants: Servant[];
-  /** Attendance asked for, of people who were deleted or whom the caller may not see. */
+  /** Attendance that belongs in the export, of people who were deleted or whom the caller may not see. */
   unlistedAttendanceCount: number;
 }
 
@@ -69,16 +70,16 @@ export function attendanceReportOf({
   const accountByPersonId = new Map(
     records.servantAccounts.map((account) => [account.personId, account]),
   );
-  const filteredScopes = scopesFilteredTo(request);
+  const chosenScopes = chosenScopesOf(request);
 
-  const isAskedFor = (person: StudyYearGenderScope) =>
-    isInAnyScope(person, exportableScopes) && isInAnyScope(person, filteredScopes);
+  const isExported = (person: PersonStudyYearAndGender) =>
+    isInAnyScope(person, exportableScopes) && isInAnyScope(person, chosenScopes);
 
   const persons = namedPeopleIn(
     roster.persons,
     attendance.persons,
     records,
-  ).filter((person) => isAskedFor(scopeOfPerson(person)));
+  ).filter((person) => isExported(studyYearAndGenderOf(person)));
   const servants = namedPeopleIn(
     roster.servants,
     attendance.servants,
@@ -90,10 +91,10 @@ export function attendanceReportOf({
       meeting,
     ),
   }));
-  const personsAttendanceAskedFor = includesPersons(request)
+  const exportedPersonsAttendanceCount = includesPersons(request)
     ? records.dayAttendanceCounts
       .filter(({ studyYearId, gender }) =>
-        isAskedFor({ studyYear: studyYearId, isMale: gender })
+        isExported({ studyYear: studyYearId, isMale: gender })
       )
       .reduce((count, { personsCount }) => count + personsCount, 0)
     : 0;
@@ -110,11 +111,11 @@ export function attendanceReportOf({
     servants: servants
       .filter(({ servedScopes }) =>
         servedScopes.length === 0 ||
-        servedScopes.some((scope) => overlapsAnyScope(scope, filteredScopes))
+        servedScopes.some((scope) => overlapsAnyScope(scope, chosenScopes))
       )
       .sort((a, b) => byRosterMembersFirst(a, b) || byName(a, b)),
     unlistedAttendanceCount:
-      personsAttendanceAskedFor - attendanceCountOf(persons) +
+      exportedPersonsAttendanceCount - attendanceCountOf(persons) +
       attendance.servants.length - attendanceCountOf(servants),
   };
 }
@@ -220,17 +221,19 @@ function scopesServedInMeeting(
 ): StudyYearGenderScope[] {
   return (account?.adminOn ?? [])
     .map(({ serviceStudyYear, serviceGender }) => ({
-      studyYear: serviceStudyYear,
-      isMale: serviceGender,
+      onlyStudyYear: serviceStudyYear,
+      onlyIsMale: serviceGender,
     }))
     .filter((scope) => overlapsAnyScope(scope, [scopeOf(meeting)]))
-    .map(({ studyYear, isMale }) => ({
-      studyYear: studyYear ?? meeting.serviceStudyYear,
-      isMale: isMale ?? meeting.serviceGender,
+    .map(({ onlyStudyYear, onlyIsMale }) => ({
+      onlyStudyYear: onlyStudyYear ?? meeting.serviceStudyYear,
+      onlyIsMale: onlyIsMale ?? meeting.serviceGender,
     }));
 }
 
-function scopeOfPerson({ studyYear, isMale }: ReportedPerson): StudyYearGenderScope {
+function studyYearAndGenderOf(
+  { studyYear, isMale }: ReportedPerson,
+): PersonStudyYearAndGender {
   return { studyYear: studyYear?.order ?? null, isMale };
 }
 

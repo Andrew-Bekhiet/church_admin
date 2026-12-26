@@ -4,14 +4,13 @@ import {
   addPersonToGroup,
   addPersonToService,
   linkPersonToUser,
+  seedPersonInFamily,
   seedServantAssignment,
 } from "./khen_etfi_seeds";
 import {
   PersonFixture,
   runSql,
-  seedFamily,
   seedHumanUser,
-  seedPerson,
   sqlText,
 } from "./local_hasura";
 
@@ -40,15 +39,11 @@ export async function seedMeetingOf(
   return meetingId;
 }
 
-export async function seedPersonWithFamily(fixture: PersonFixture): Promise<string> {
-  return seedPerson({ familyId: await seedFamily(), ...fixture });
-}
-
 export async function seedPersonInService(
   serviceId: string,
   fixture: PersonFixture,
 ): Promise<string> {
-  const personId = await seedPersonWithFamily(fixture);
+  const personId = await seedPersonInFamily(fixture);
   await addPersonToService(personId, serviceId);
 
   return personId;
@@ -75,7 +70,7 @@ export async function seedServant(
   ...adminOn: AdminOnFixture[]
 ): Promise<SeededServant> {
   const name = `${firstName} ${randomUUID()}`;
-  const [uid, personId] = await Promise.all([seedHumanUser(), seedPersonWithFamily({ name })]);
+  const [uid, personId] = await Promise.all([seedHumanUser(), seedPersonInFamily({ name })]);
   await linkPersonToUser(personId, uid);
   for (const scope of adminOn) await seedServantAssignment(uid, scope);
 

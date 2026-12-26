@@ -12,8 +12,8 @@ export interface ExportedMeeting {
 
 export function scopeOf(meeting: ExportedMeeting): StudyYearGenderScope {
   return {
-    studyYear: meeting.serviceStudyYear,
-    isMale: meeting.serviceGender,
+    onlyStudyYear: meeting.serviceStudyYear,
+    onlyIsMale: meeting.serviceGender,
   };
 }
 

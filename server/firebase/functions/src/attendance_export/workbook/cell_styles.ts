@@ -1,5 +1,5 @@
 import { type CellObject, type Row } from "write-excel-file/node";
-import { COMMUNION } from "../domain/attendance_wording";
+import { COMMUNION } from "./attendance_wording";
 
 export const DAY_FORMAT = "[$-C01]d mmmm yyyy";
 export const DAY_WITH_WEEKDAY_FORMAT = "[$-C01]dddd d mmmm yyyy";

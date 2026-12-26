@@ -1,26 +1,14 @@
 import { type CellObject, type Row } from "write-excel-file/node";
 import { type AttendanceReport, type ReportedPerson } from "../domain/attendance_report";
-import { NOT_RECORDED, NOT_VISIBLE } from "../domain/attendance_wording";
-import {
-  BODY_CELL,
-  COMMUNION_FORMAT,
-  DEFAULT_ROW_HEIGHT,
-  FIRST_CELL_OF_DAY,
-  HIDDEN_FILL,
-  MUTED_TEXT,
-  PRESENT_FILL,
-  TIME_FORMAT,
-  WRAPPED_TEXT,
-} from "./cell_styles";
-import { excelTimeOfDay } from "./excel_date_time";
+import { BODY_CELL, DEFAULT_ROW_HEIGHT, WRAPPED_TEXT } from "./cell_styles";
 import {
   allColumnsOf,
+  dayCells,
   type IdentityColumn,
   type PeopleColumns,
   peopleColumnsOf,
-  peopleHeaderRows,
-  peopleLiveCounts,
-} from "./people_sheet_header";
+} from "./people_columns";
+import { peopleHeaderRows, peopleLiveCounts } from "./people_sheet_header";
 import { printedHeaderAndFooterOf } from "./printed_header_and_footer";
 import { PORTRAIT, type WorkbookSheet } from "./workbook_sheet";
 
@@ -54,9 +42,7 @@ export function peopleSheet<T extends ReportedPerson>(
       : undefined,
     liveCounts: [
       liveCounts.people,
-      ...liveCounts.days.flatMap(({ attendance, communion }) =>
-        communion ? [attendance, communion] : [attendance]
-      ),
+      ...liveCounts.days.flat().flatMap(({ liveCount }) => liveCount ?? []),
     ],
     sheet: {
       sheet: sheetName,
@@ -90,16 +76,15 @@ export function peopleSheet<T extends ReportedPerson>(
 
 function personRow<T extends ReportedPerson>(
   person: T,
-  { identity, isSingleDay }: PeopleColumns<T>,
+  { identity, totals, ofEachDay }: PeopleColumns<T>,
   heldDays: string[],
 ): Row {
   return [
     ...identityCells(person, identity),
-    ...(isSingleDay ? [] : totalsCells(person, heldDays.length)),
-    ...heldDays.flatMap((day) => [
-      attendanceCell(person, day),
-      communionCell(person, day),
-    ]),
+    ...totals.map(({ cellOf }) => cellOf(person, heldDays.length)),
+    ...heldDays.flatMap((day) =>
+      dayCells(ofEachDay, ({ cellOf }) => cellOf(person, day))
+    ),
   ];
 }
 
@@ -134,62 +119,4 @@ function heightOfWrappedText<T extends ReportedPerson>(
   return linesCount > 1
     ? linesCount * HEIGHT_PER_WRAPPED_LINE + 4
     : DEFAULT_ROW_HEIGHT;
-}
-
-function totalsCells(
-  { attendanceByDay, communionDays, isOnRoster }: ReportedPerson,
-  heldDaysCount: number,
-): CellObject[] {
-  const attendanceRate = isOnRoster
-    ? { value: attendanceByDay.size / heldDaysCount, format: "0%" }
-    : {};
-
-  return [
-    { ...BODY_CELL, fontWeight: "bold", value: attendanceByDay.size },
-    { ...BODY_CELL, ...attendanceRate },
-    communionDays
-      ? { ...BODY_CELL, value: communionDays.size }
-      : { ...BODY_CELL, value: NOT_VISIBLE },
-  ];
-}
-
-function attendanceCell(
-  { attendanceByDay, isOnRoster }: ReportedPerson,
-  day: string,
-): CellObject {
-  const attendance = attendanceByDay.get(day);
-
-  if (attendance) {
-    return {
-      ...BODY_CELL,
-      ...FIRST_CELL_OF_DAY,
-      backgroundColor: PRESENT_FILL,
-      value: excelTimeOfDay(attendance.datetime),
-      format: TIME_FORMAT,
-    };
-  }
-
-  return { ...BODY_CELL, ...FIRST_CELL_OF_DAY, ...notRecordedMark(isOnRoster) };
-}
-
-function communionCell(
-  { attendanceByDay, communionDays, isOnRoster }: ReportedPerson,
-  day: string,
-): CellObject {
-  if (communionDays === null) return { ...BODY_CELL, backgroundColor: HIDDEN_FILL };
-
-  const cell = {
-    ...BODY_CELL,
-    ...(attendanceByDay.has(day) ? { backgroundColor: PRESENT_FILL } : {}),
-  };
-
-  return communionDays.has(day)
-    ? { ...cell, fontWeight: "bold", value: 1, format: COMMUNION_FORMAT }
-    : { ...cell, ...notRecordedMark(isOnRoster) };
-}
-
-function notRecordedMark(isExpectedInMeeting: boolean) {
-  return isExpectedInMeeting
-    ? { textColor: MUTED_TEXT, value: NOT_RECORDED }
-    : {};
 }

@@ -9,11 +9,12 @@ import {
 import {
   ALL_STUDY_YEARS,
   COMMUNION,
-  groupGenderLabel,
   NOT_RECORDED,
   NOT_VISIBLE,
+  periodLabelOf,
+  servedGenderLabel,
   studyYearNamesLabel,
-} from "../domain/attendance_wording";
+} from "./attendance_wording";
 import {
   BAND_CELL,
   BODY_CELL,
@@ -27,7 +28,6 @@ import {
   WRAPPED_TEXT,
 } from "./cell_styles";
 import { excelSerialOfDay, excelSerialOfInstant } from "./excel_date_time";
-import { periodLabelOf } from "./printed_header_and_footer";
 import {
   LOG_SHEET,
   PERSONS_SHEET,
@@ -117,7 +117,7 @@ function exportChoicesRows(
     ? ALL_STUDY_YEARS
     : studyYearNamesLabel(request.studyYears, studyYears);
   const isLimitedByPermissions = exportableScopes.every(
-    ({ studyYear, isMale }) => studyYear !== null || isMale !== null,
+    ({ onlyStudyYear, onlyIsMale }) => onlyStudyYear !== null || onlyIsMale !== null,
   );
 
   return [
@@ -125,13 +125,13 @@ function exportChoicesRows(
     labelledRow("أيام الاجتماع", heldDays.length),
     labelledRow("الفئة", AUDIENCE_LABELS[request.audience]),
     labelledRow("السنوات الدراسية", chosenStudyYears),
-    labelledRow("النوع", groupGenderLabel(request.isMale)),
+    labelledRow("النوع", servedGenderLabel(request.isMale)),
     ...(isLimitedByPermissions && includesPersons(request)
       ? [labelledRow(
         "المخدومين المسموح لك بتصديرهم",
         exportableScopes
-          .map((scope) =>
-            `${studyYearNamesLabel([scope.studyYear], studyYears)} (${groupGenderLabel(scope.isMale)})`
+          .map(({ onlyStudyYear, onlyIsMale }) =>
+            `${studyYearNamesLabel([onlyStudyYear], studyYears)} (${servedGenderLabel(onlyIsMale)})`
           )
           .join("، "),
       )]

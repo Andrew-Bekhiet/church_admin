@@ -33,8 +33,8 @@ export function scopesExportableBy(
       entry.serviceAllowExportAttendance === true
     )
     .map((entry) => ({
-      studyYear: entry.serviceStudyYear ?? null,
-      isMale: entry.serviceGender ?? null,
+      onlyStudyYear: entry.serviceStudyYear ?? null,
+      onlyIsMale: entry.serviceGender ?? null,
     }))
     .filter((scope) => overlapsAnyScope(scope, [scopeOf(meeting)]));
 }

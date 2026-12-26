@@ -38,13 +38,13 @@ export function includesServants({ audience }: AttendanceExportRequest): boolean
   return audience !== "onlyPersons";
 }
 
-export function scopesFilteredTo({
+export function chosenScopesOf({
   studyYears,
   isMale,
 }: AttendanceExportRequest): StudyYearGenderScope[] {
   return studyYears.length === 0
-    ? [{ studyYear: null, isMale }]
-    : studyYears.map((studyYear) => ({ studyYear, isMale }));
+    ? [{ onlyStudyYear: null, onlyIsMale: isMale }]
+    : studyYears.map((studyYear) => ({ onlyStudyYear: studyYear, onlyIsMale: isMale }));
 }
 
 function daysInPeriod(dayFrom: string, dayTo: string): number {
