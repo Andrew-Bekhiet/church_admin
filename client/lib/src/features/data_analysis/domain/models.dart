@@ -1,3 +1,6 @@
+export 'models/attendance_breakdown.dart';
+export 'models/attendance_breakdown_row.dart';
+export 'models/attendance_counts.dart';
 export 'models/attendance_granularity.dart';
 export 'models/class_attendance_rate.dart';
 export 'models/custom_range_pick_outcome.dart';
