@@ -146,20 +146,19 @@ class ServantMemberLoaded extends ServantMemberState {
   ServantMemberLoaded withRule(RuleView rule) =>
       ServantMemberLoaded.from(this, rule: rule);
 
-  /// The page as [read] has it now. [isAnswered] says a write was answered
-  /// while it was read, which the read may predate.
-  ServantMemberLoaded readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  }) => _taking(read);
+  /// The page as [read] has it now.
+  ServantMemberLoaded readAgain(ServantMemberLoaded read) => _taking(read);
 
   ServantMemberLoaded withRefreshError(CoreApiException error) =>
       ServantMemberLoaded.from(this, refreshError: error);
 
-  /// [read], keeping a level the Core has refused him.
+  /// [read], keeping a level the Core has refused him, a sent encouragement
+  /// and a rule that [read] could not get.
   ServantMemberLoaded _taking(ServantMemberLoaded read) =>
       ServantMemberLoaded.from(
         read,
+        rule: read.rule ?? rule,
+        encouragementSent: encouragementSent,
         canSetLevel: canSetLevel && read.canSetLevel,
       );
 }
@@ -173,10 +172,7 @@ sealed class ServantMemberWriting extends ServantMemberLoaded {
   ServantMemberWriting withRule(RuleView rule);
 
   @override
-  ServantMemberWriting readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  });
+  ServantMemberWriting readAgain(ServantMemberLoaded read);
 
   /// Still on its way: its own answer speaks.
   @override
@@ -195,10 +191,8 @@ final class ServantMemberEncouraging extends ServantMemberWriting {
       );
 
   @override
-  ServantMemberEncouraging readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  }) => ServantMemberEncouraging.from(_taking(read));
+  ServantMemberEncouraging readAgain(ServantMemberLoaded read) =>
+      ServantMemberEncouraging.from(_taking(read));
 }
 
 final class ServantMemberLevelSaving extends ServantMemberWriting {
@@ -211,10 +205,8 @@ final class ServantMemberLevelSaving extends ServantMemberWriting {
       );
 
   @override
-  ServantMemberLevelSaving readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  }) => ServantMemberLevelSaving.from(_taking(read));
+  ServantMemberLevelSaving readAgain(ServantMemberLoaded read) =>
+      ServantMemberLevelSaving.from(_taking(read));
 }
 
 final class ServantMemberEncouraged extends ServantMemberLoaded {
@@ -224,13 +216,6 @@ final class ServantMemberEncouraged extends ServantMemberLoaded {
   @override
   ServantMemberEncouraged withRule(RuleView rule) =>
       ServantMemberEncouraged.from(super.withRule(rule));
-
-  @override
-  ServantMemberLoaded readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  }) =>
-      isAnswered ? ServantMemberEncouraged.from(_taking(read)) : _taking(read);
 }
 
 /// The Core took the encouragement but did not send it: `skipped.reason` is
@@ -247,14 +232,6 @@ final class ServantMemberEncouragementSkipped extends ServantMemberLoaded {
   @override
   ServantMemberEncouragementSkipped withRule(RuleView rule) =>
       ServantMemberEncouragementSkipped.from(super.withRule(rule), reason);
-
-  @override
-  ServantMemberLoaded readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  }) => isAnswered
-      ? ServantMemberEncouragementSkipped.from(_taking(read), reason)
-      : _taking(read);
 }
 
 final class ServantMemberEncourageFailed extends ServantMemberLoaded {
@@ -268,14 +245,6 @@ final class ServantMemberEncourageFailed extends ServantMemberLoaded {
   @override
   ServantMemberEncourageFailed withRule(RuleView rule) =>
       ServantMemberEncourageFailed.from(super.withRule(rule), error);
-
-  @override
-  ServantMemberLoaded readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  }) => isAnswered
-      ? ServantMemberEncourageFailed.from(_taking(read), error)
-      : _taking(read);
 }
 
 final class ServantMemberLevelSaved extends ServantMemberLoaded {
@@ -290,24 +259,6 @@ final class ServantMemberLevelSaved extends ServantMemberLoaded {
   @override
   ServantMemberLevelSaved withRule(RuleView rule) =>
       ServantMemberLevelSaved.from(super.withRule(rule), levelSince);
-
-  @override
-  ServantMemberLoaded readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  }) => isAnswered
-      ? ServantMemberLevelSaved.from(
-          ServantMemberLoaded.from(
-            _taking(read),
-            summary: read.summary.copyWith(
-              level: summary.level,
-              part: summary.part,
-            ),
-            encouragementSent: encouragementSent,
-          ),
-          levelSince,
-        )
-      : _taking(read);
 }
 
 final class ServantMemberLevelSaveFailed extends ServantMemberLoaded {
@@ -324,12 +275,4 @@ final class ServantMemberLevelSaveFailed extends ServantMemberLoaded {
   @override
   ServantMemberLevelSaveFailed withRule(RuleView rule) =>
       ServantMemberLevelSaveFailed.from(super.withRule(rule), error);
-
-  @override
-  ServantMemberLoaded readAgain(
-    ServantMemberLoaded read, {
-    required bool isAnswered,
-  }) => isAnswered
-      ? ServantMemberLevelSaveFailed.from(_taking(read), error)
-      : _taking(read);
 }
