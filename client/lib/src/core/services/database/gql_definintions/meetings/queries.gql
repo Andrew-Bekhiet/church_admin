@@ -20,6 +20,10 @@ query historyMeetingRoster(
     photoUpdatedAt
     blurhash
     asServant
+    servedStudyYears
+  }
+  studyYears {
+    ...StudyYear
   }
 }
 

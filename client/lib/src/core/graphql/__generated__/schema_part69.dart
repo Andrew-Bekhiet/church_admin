@@ -439,6 +439,7 @@ enum Enum_HistoryMeetingRosterSelectColumn {
   personId,
   phones,
   photoUpdatedAt,
+  servedStudyYears,
   studyYearId,
   studyYearName,
   $unknown;
@@ -471,6 +472,8 @@ String toJson_Enum_HistoryMeetingRosterSelectColumn(
       return r'phones';
     case Enum_HistoryMeetingRosterSelectColumn.photoUpdatedAt:
       return r'photoUpdatedAt';
+    case Enum_HistoryMeetingRosterSelectColumn.servedStudyYears:
+      return r'servedStudyYears';
     case Enum_HistoryMeetingRosterSelectColumn.studyYearId:
       return r'studyYearId';
     case Enum_HistoryMeetingRosterSelectColumn.studyYearName:
@@ -501,6 +504,8 @@ fromJson_Enum_HistoryMeetingRosterSelectColumn(String value) {
       return Enum_HistoryMeetingRosterSelectColumn.phones;
     case r'photoUpdatedAt':
       return Enum_HistoryMeetingRosterSelectColumn.photoUpdatedAt;
+    case r'servedStudyYears':
+      return Enum_HistoryMeetingRosterSelectColumn.servedStudyYears;
     case r'studyYearId':
       return Enum_HistoryMeetingRosterSelectColumn.studyYearId;
     case r'studyYearName':

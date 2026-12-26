@@ -37,6 +37,10 @@ mixin _$MeetingRosterEntry {
             (identical(other.attendanceRecord, _this.attendanceRecord) ||
                 other.attendanceRecord == _this.attendanceRecord) &&
             const DeepCollectionEquality().equals(other.phones, _this.phones) &&
+            const DeepCollectionEquality().equals(
+              other.servedStudyYears,
+              _this.servedStudyYears,
+            ) &&
             (identical(
                   other.personAttendanceAnalysis,
                   _this.personAttendanceAnalysis,
@@ -54,6 +58,7 @@ mixin _$MeetingRosterEntry {
       _this.person,
       _this.attendanceRecord,
       const DeepCollectionEquality().hash(_this.phones),
+      const DeepCollectionEquality().hash(_this.servedStudyYears),
       _this.personAttendanceAnalysis,
     );
   }
@@ -61,7 +66,7 @@ mixin _$MeetingRosterEntry {
   @override
   String toString() {
     final _this = this as MeetingRosterEntry;
-    return 'MeetingRosterEntry(asServant: ${_this.asServant}, person: ${_this.person}, attendanceRecord: ${_this.attendanceRecord}, phones: ${_this.phones}, personAttendanceAnalysis: ${_this.personAttendanceAnalysis})';
+    return 'MeetingRosterEntry(asServant: ${_this.asServant}, person: ${_this.person}, attendanceRecord: ${_this.attendanceRecord}, phones: ${_this.phones}, servedStudyYears: ${_this.servedStudyYears}, personAttendanceAnalysis: ${_this.personAttendanceAnalysis})';
   }
 }
 
@@ -78,6 +83,7 @@ abstract mixin class $MeetingRosterEntryCopyWith<$Res> {
     AttendanceRecord? attendanceRecord,
     PersonMeetingAttendanceAnalysis? personAttendanceAnalysis,
     List<String> phones,
+    List<StudyYear> servedStudyYears,
   });
 
   $PersonCopyWith<$Res> get person;
@@ -102,6 +108,7 @@ class _$MeetingRosterEntryCopyWithImpl<$Res>
     Object? attendanceRecord = freezed,
     Object? personAttendanceAnalysis = freezed,
     Object? phones = null,
+    Object? servedStudyYears = null,
   }) {
     return _then(
       MeetingRosterEntry(
@@ -125,6 +132,10 @@ class _$MeetingRosterEntryCopyWithImpl<$Res>
             ? _self.phones
             : phones // ignore: cast_nullable_to_non_nullable
                   as List<String>,
+        servedStudyYears: null == servedStudyYears
+            ? _self.servedStudyYears
+            : servedStudyYears // ignore: cast_nullable_to_non_nullable
+                  as List<StudyYear>,
       ),
     );
   }
