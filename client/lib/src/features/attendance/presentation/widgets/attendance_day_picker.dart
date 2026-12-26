@@ -1,5 +1,6 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A calendar up to today with a dot on every day attendance was recorded.
@@ -9,9 +10,8 @@ abstract final class AttendanceDayPicker {
     required DateTime initialDay,
     Set<DateTime> recordedDays = const {},
     Color? indicatorColor,
-    DateTime? today,
   }) async {
-    final now = today ?? DateTime.now();
+    final now = clock.now();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;

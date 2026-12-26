@@ -1,11 +1,9 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:clock/clock.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceDateChip extends StatelessWidget {
-  final Clock? clock;
   final DateTime date;
   final ValueChanged<DateTime> onDateSelected;
   final Set<DateTime> recordedDays;
@@ -16,7 +14,6 @@ class AttendanceDateChip extends StatelessWidget {
     required this.onDateSelected,
     this.recordedDays = const {},
     this.indicatorColor,
-    this.clock,
     super.key,
   });
 
@@ -48,7 +45,6 @@ class AttendanceDateChip extends StatelessWidget {
       initialDay: date,
       recordedDays: recordedDays,
       indicatorColor: indicatorColor,
-      today: clock?.now(),
     );
 
     if (picked != null) onDateSelected(picked);

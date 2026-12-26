@@ -5,12 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('AttendanceDateChip', () {
-    final realTestTime = DateTime.now();
-    final testDate = DateUtils.dateOnly(
-      realTestTime.copyWith(
-        day: DateUtils.getDaysInMonth(realTestTime.year, realTestTime.month),
-      ),
-    );
+    final testDate = DateTime(2026, 8, 31);
     final recordedDates = [
       testDate.copyWith(day: 10),
       testDate.copyWith(day: 20),
@@ -34,7 +29,6 @@ void main() {
         home: Scaffold(
           body: Center(
             child: AttendanceDateChip(
-              clock: Clock.fixed(testDate),
               date: date,
               onDateSelected: onDateSelected,
               recordedDays: recordedDays,
@@ -54,7 +48,10 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(AttendanceDateChip));
+      await withClock(
+        Clock.fixed(testDate),
+        () => tester.tap(find.byType(AttendanceDateChip)),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -83,7 +80,10 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(AttendanceDateChip));
+      await withClock(
+        Clock.fixed(testDate),
+        () => tester.tap(find.byType(AttendanceDateChip)),
+      );
       await tester.pumpAndSettle();
 
       final targetDayFinder = find.text('15');
