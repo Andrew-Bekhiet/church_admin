@@ -649,6 +649,12 @@ Enum_HistoryMeetingsSelectColumn fromJson_Enum_HistoryMeetingsSelectColumn(
 
 enum Enum_HistoryMeetingsUpdateColumn {
   audience,
+  autoAttendanceEndTime,
+  autoAttendanceRecordsServants,
+  autoAttendanceStartTime,
+  autoAttendanceWeekday,
+  autoCommunionEndTime,
+  autoCommunionStartTime,
   color,
   isArchived,
   name,
@@ -667,6 +673,18 @@ String toJson_Enum_HistoryMeetingsUpdateColumn(
   switch (e) {
     case Enum_HistoryMeetingsUpdateColumn.audience:
       return r'audience';
+    case Enum_HistoryMeetingsUpdateColumn.autoAttendanceEndTime:
+      return r'autoAttendanceEndTime';
+    case Enum_HistoryMeetingsUpdateColumn.autoAttendanceRecordsServants:
+      return r'autoAttendanceRecordsServants';
+    case Enum_HistoryMeetingsUpdateColumn.autoAttendanceStartTime:
+      return r'autoAttendanceStartTime';
+    case Enum_HistoryMeetingsUpdateColumn.autoAttendanceWeekday:
+      return r'autoAttendanceWeekday';
+    case Enum_HistoryMeetingsUpdateColumn.autoCommunionEndTime:
+      return r'autoCommunionEndTime';
+    case Enum_HistoryMeetingsUpdateColumn.autoCommunionStartTime:
+      return r'autoCommunionStartTime';
     case Enum_HistoryMeetingsUpdateColumn.color:
       return r'color';
     case Enum_HistoryMeetingsUpdateColumn.isArchived:
@@ -686,6 +704,18 @@ Enum_HistoryMeetingsUpdateColumn fromJson_Enum_HistoryMeetingsUpdateColumn(
   switch (value) {
     case r'audience':
       return Enum_HistoryMeetingsUpdateColumn.audience;
+    case r'autoAttendanceEndTime':
+      return Enum_HistoryMeetingsUpdateColumn.autoAttendanceEndTime;
+    case r'autoAttendanceRecordsServants':
+      return Enum_HistoryMeetingsUpdateColumn.autoAttendanceRecordsServants;
+    case r'autoAttendanceStartTime':
+      return Enum_HistoryMeetingsUpdateColumn.autoAttendanceStartTime;
+    case r'autoAttendanceWeekday':
+      return Enum_HistoryMeetingsUpdateColumn.autoAttendanceWeekday;
+    case r'autoCommunionEndTime':
+      return Enum_HistoryMeetingsUpdateColumn.autoCommunionEndTime;
+    case r'autoCommunionStartTime':
+      return Enum_HistoryMeetingsUpdateColumn.autoCommunionStartTime;
     case r'color':
       return Enum_HistoryMeetingsUpdateColumn.color;
     case r'isArchived':

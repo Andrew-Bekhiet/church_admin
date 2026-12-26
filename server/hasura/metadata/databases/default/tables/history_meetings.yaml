@@ -31,91 +31,223 @@ array_relationships:
 insert_permissions:
   - role: user
     permission:
-      check: &meeting_write_permission
+      check: &may_write_meeting
         _and:
-          - &approved_user
-            _exists:
-              _table:
-                name: users_permissions
-                schema: auth
-              _where:
-                _and:
-                  - uid:
-                      _eq: X-Hasura-User-Id
-                  - permission:
-                      _eq: approved
+          - &may_edit_meeting
+            _and:
+              - &approved_user
+                _exists:
+                  _table:
+                    name: users_permissions
+                    schema: auth
+                  _where:
+                    _and:
+                      - uid:
+                          _eq: X-Hasura-User-Id
+                      - permission:
+                          _eq: approved
+              - _or:
+                  - _and:
+                      - audience:
+                          _in:
+                            - onlyPersons
+                            - personsAndServants
+                      - &may_record_persons
+                        _or:
+                          - _and:
+                              - &reads_all_data
+                                _exists:
+                                  _table:
+                                    name: users_permissions
+                                    schema: auth
+                                  _where:
+                                    _and:
+                                      - uid:
+                                          _eq: X-Hasura-User-Id
+                                      - permission:
+                                          _eq: readAllData
+                              - _exists:
+                                  _table:
+                                    name: users_permissions
+                                    schema: auth
+                                  _where:
+                                    _and:
+                                      - uid:
+                                          _eq: X-Hasura-User-Id
+                                      - permission:
+                                          _eq: recordAllAttendance
+                          - _exists:
+                              _table:
+                                name: users_admin_on
+                                schema: auth
+                              _where:
+                                _and:
+                                  - uid:
+                                      _eq: X-Hasura-User-Id
+                                  - group_allow_record_attendance:
+                                      _eq: true
+                                  - &assigned_to_the_group
+                                    admin_on_group:
+                                      _ceq:
+                                        - $
+                                        - group_id
+                          - _exists:
+                              _table:
+                                name: users_admin_on
+                                schema: auth
+                              _where:
+                                _and:
+                                  - uid:
+                                      _eq: X-Hasura-User-Id
+                                  - service_allow_record_attendance:
+                                      _eq: true
+                                  - &assigned_to_all_the_meeting_covers_in_the_service
+                                    _and:
+                                      - admin_on_service:
+                                          _ceq:
+                                            - $
+                                            - service_id
+                                      - _or:
+                                          - service_study_year:
+                                              _is_null: true
+                                          - service_study_year:
+                                              _ceq:
+                                                - $
+                                                - service_study_year
+                                      - _or:
+                                          - service_gender:
+                                              _is_null: true
+                                          - service_gender:
+                                              _ceq:
+                                                - $
+                                                - service_gender
+                  - _and:
+                      - audience:
+                          _in:
+                            - onlyServants
+                            - personsAndServants
+                      - &may_record_servants
+                        _or:
+                          - _and:
+                              - *reads_all_data
+                              - _exists:
+                                  _table:
+                                    name: users_permissions
+                                    schema: auth
+                                  _where:
+                                    _and:
+                                      - uid:
+                                          _eq: X-Hasura-User-Id
+                                      - permission:
+                                          _eq: recordAllServantsAttendance
+                          - _exists:
+                              _table:
+                                name: users_admin_on
+                                schema: auth
+                              _where:
+                                _and:
+                                  - uid:
+                                      _eq: X-Hasura-User-Id
+                                  - group_allow_record_servants_attendance:
+                                      _eq: true
+                                  - *assigned_to_the_group
+                          - _exists:
+                              _table:
+                                name: users_admin_on
+                                schema: auth
+                              _where:
+                                _and:
+                                  - uid:
+                                      _eq: X-Hasura-User-Id
+                                  - service_allow_record_servants_attendance:
+                                      _eq: true
+                                  - *assigned_to_all_the_meeting_covers_in_the_service
           - _or:
+              - auto_attendance_weekday:
+                  _is_null: true
+              - audience:
+                  _eq: onlyServants
+              - *may_record_persons
               - _and:
-                  - audience:
-                      _in:
-                        - onlyPersons
-                        - personsAndServants
                   - _exists:
-                      _table:
-                        name: users_permissions
-                        schema: auth
+                      _table: &meetings_before_this_write
+                        name: meetings
+                        schema: history
                       _where:
                         _and:
-                          - uid:
-                              _eq: X-Hasura-User-Id
-                          - permission:
-                              _eq: recordAllAttendance
-              - _and:
-                  - audience:
-                      _in:
-                        - onlyServants
-                        - personsAndServants
-                  - _exists:
-                      _table:
-                        name: users_permissions
-                        schema: auth
-                      _where:
-                        _and:
-                          - uid:
-                              _eq: X-Hasura-User-Id
-                          - permission:
-                              _eq: recordAllServantsAttendance
+                          - &same_meeting
+                            id:
+                              _ceq:
+                                - $
+                                - id
+                          - &same_attendance_window
+                            _and:
+                              - &same_weekday
+                                auto_attendance_weekday:
+                                  _ceq:
+                                    - $
+                                    - auto_attendance_weekday
+                              - auto_attendance_start_time:
+                                  _ceq:
+                                    - $
+                                    - auto_attendance_start_time
+                              - auto_attendance_end_time:
+                                  _ceq:
+                                    - $
+                                    - auto_attendance_end_time
+                          - audience:
+                              _neq: onlyServants
+                  - _or:
+                      - &without_a_communion_window
+                        auto_communion_start_time:
+                          _is_null: true
+                      - _exists:
+                          _table: *meetings_before_this_write
+                          _where:
+                            _and:
+                              - *same_meeting
+                              - &same_communion_window
+                                _and:
+                                  - *same_weekday
+                                  - auto_communion_start_time:
+                                      _ceq:
+                                        - $
+                                        - auto_communion_start_time
+                                  - auto_communion_end_time:
+                                      _ceq:
+                                        - $
+                                        - auto_communion_end_time
+          - _or:
+              - auto_attendance_weekday:
+                  _is_null: true
+              - auto_attendance_records_servants:
+                  _eq: false
+              - audience:
+                  _eq: onlyPersons
+              - *may_record_servants
               - _exists:
-                  _table:
-                    name: users_admin_on
-                    schema: auth
+                  _table: *meetings_before_this_write
                   _where:
                     _and:
-                      - uid:
-                          _eq: X-Hasura-User-Id
-                      - admin_on_group:
-                          _ceq:
-                            - $
-                            - group_id
+                      - *same_meeting
+                      - *same_attendance_window
+                      - auto_attendance_records_servants:
+                          _eq: true
+                      - audience:
+                          _neq: onlyPersons
+          - _or:
+              - *without_a_communion_window
+              - audience:
+                  _eq: onlyPersons
+              - *may_record_servants
               - _exists:
-                  _table:
-                    name: users_admin_on
-                    schema: auth
+                  _table: *meetings_before_this_write
                   _where:
                     _and:
-                      - uid:
-                          _eq: X-Hasura-User-Id
-                      - _and:
-                          - admin_on_service:
-                              _is_null: false
-                          - admin_on_service:
-                              _ceq:
-                                - $
-                                - service_id
-                      - _or:
-                          - service_study_year:
-                              _is_null: true
-                          - service_study_year:
-                              _ceq:
-                                - $
-                                - service_study_year
-                      - _or:
-                          - service_gender:
-                              _is_null: true
-                          - service_gender:
-                              _ceq:
-                                - $
-                                - service_gender
+                      - *same_meeting
+                      - *same_communion_window
+                      - audience:
+                          _neq: onlyPersons
       columns:
         - name
         - audience
@@ -126,6 +258,12 @@ insert_permissions:
         - service_gender
         - is_archived
         - show_kodas_checkbox
+        - auto_attendance_weekday
+        - auto_attendance_start_time
+        - auto_attendance_end_time
+        - auto_communion_start_time
+        - auto_communion_end_time
+        - auto_attendance_records_servants
 select_permissions:
   - role: user
     permission:
@@ -150,16 +288,7 @@ select_permissions:
         _and:
           - *approved_user
           - _or:
-              - _exists:
-                  _table:
-                    name: users_permissions
-                    schema: auth
-                  _where:
-                    _and:
-                      - uid:
-                          _eq: X-Hasura-User-Id
-                      - permission:
-                          _eq: readAllData
+              - *reads_all_data
               - _exists:
                   _table:
                     name: users_admin_on_meetings
@@ -181,9 +310,27 @@ update_permissions:
         - color
         - is_archived
         - show_kodas_checkbox
-      filter: *meeting_write_permission
-      check: *meeting_write_permission
+        - auto_attendance_weekday
+        - auto_attendance_start_time
+        - auto_attendance_end_time
+        - auto_communion_start_time
+        - auto_communion_end_time
+        - auto_attendance_records_servants
+      filter: *may_edit_meeting
+      check: *may_write_meeting
 delete_permissions:
   - role: user
     permission:
-      filter: *meeting_write_permission
+      filter:
+        _and:
+          - *may_edit_meeting
+          - _exists:
+              _table:
+                name: users_permissions
+                schema: auth
+              _where:
+                _and:
+                  - uid:
+                      _eq: X-Hasura-User-Id
+                  - permission:
+                      _eq: deleteData

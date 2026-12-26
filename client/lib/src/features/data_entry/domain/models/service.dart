@@ -41,6 +41,8 @@ class Service extends ViewableWithIDAndImage
   @QueryableField(label: 'الاجتماع الافتراضي')
   final Meeting? defaultMeeting;
 
+  final String? defaultMeetingId;
+
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
   @QueryableField(label: 'اللون')
@@ -90,6 +92,7 @@ class Service extends ViewableWithIDAndImage
     this.nextService,
     this.nextServiceId,
     this.defaultMeeting,
+    this.defaultMeetingId,
     this.color,
     this.photoUpdatedAt,
     this.blurhash,

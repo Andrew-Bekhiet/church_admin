@@ -16,13 +16,17 @@ subscription watchGroupsCount($where: [GroupsBoolExp!] = {}, $limit: Int) {
   }
 }
 
-subscription watchGroup($id: uuid!) {
+subscription watchGroup(
+  $id: uuid!
+  $meetingsOrderBy: [HistoryMeetingsOrderBy!]!
+) {
   groupsByPk(id: $id) {
     ...Group
+    defaultMeetingId
     defaultMeeting {
       ...Meeting
     }
-    meetings {
+    meetings(orderBy: $meetingsOrderBy) {
       ...Meeting
     }
     service {

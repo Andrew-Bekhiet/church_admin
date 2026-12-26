@@ -2240,8 +2240,13 @@ class _CopyWithStubImpl_Subscription_watchServicesCount_servicesAggregate_aggreg
 }
 
 class Variables_Subscription_watchService {
-  factory Variables_Subscription_watchService({required UuidValue id}) =>
-      Variables_Subscription_watchService._({r'id': id});
+  factory Variables_Subscription_watchService({
+    required UuidValue id,
+    required List<Input_HistoryMeetingsOrderBy> meetingsOrderBy,
+  }) => Variables_Subscription_watchService._({
+    r'id': id,
+    r'meetingsOrderBy': meetingsOrderBy,
+  });
 
   Variables_Subscription_watchService._(this._$data);
 
@@ -2251,6 +2256,14 @@ class Variables_Subscription_watchService {
     final result$data = <String, dynamic>{};
     final l$id = data['id'];
     result$data['id'] = stringToUuid(l$id);
+    final l$meetingsOrderBy = data['meetingsOrderBy'];
+    result$data['meetingsOrderBy'] = (l$meetingsOrderBy as List<dynamic>)
+        .map(
+          (e) => Input_HistoryMeetingsOrderBy.fromJson(
+            (e as Map<String, dynamic>),
+          ),
+        )
+        .toList();
     return Variables_Subscription_watchService._(result$data);
   }
 
@@ -2258,10 +2271,17 @@ class Variables_Subscription_watchService {
 
   UuidValue get id => (_$data['id'] as UuidValue);
 
+  List<Input_HistoryMeetingsOrderBy> get meetingsOrderBy =>
+      (_$data['meetingsOrderBy'] as List<Input_HistoryMeetingsOrderBy>);
+
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
     final l$id = id;
     result$data['id'] = uuidToString(l$id);
+    final l$meetingsOrderBy = meetingsOrderBy;
+    result$data['meetingsOrderBy'] = l$meetingsOrderBy
+        .map((e) => e.toJson())
+        .toList();
     return result$data;
   }
 
@@ -2284,13 +2304,29 @@ class Variables_Subscription_watchService {
     if (l$id != lOther$id) {
       return false;
     }
+    final l$meetingsOrderBy = meetingsOrderBy;
+    final lOther$meetingsOrderBy = other.meetingsOrderBy;
+    if (l$meetingsOrderBy.length != lOther$meetingsOrderBy.length) {
+      return false;
+    }
+    for (int i = 0; i < l$meetingsOrderBy.length; i++) {
+      final l$meetingsOrderBy$entry = l$meetingsOrderBy[i];
+      final lOther$meetingsOrderBy$entry = lOther$meetingsOrderBy[i];
+      if (l$meetingsOrderBy$entry != lOther$meetingsOrderBy$entry) {
+        return false;
+      }
+    }
     return true;
   }
 
   @override
   int get hashCode {
     final l$id = id;
-    return Object.hashAll([l$id]);
+    final l$meetingsOrderBy = meetingsOrderBy;
+    return Object.hashAll([
+      l$id,
+      Object.hashAll(l$meetingsOrderBy.map((v) => v)),
+    ]);
   }
 }
 
@@ -2303,7 +2339,10 @@ abstract class CopyWith_Variables_Subscription_watchService<TRes> {
   factory CopyWith_Variables_Subscription_watchService.stub(TRes res) =
       _CopyWithStubImpl_Variables_Subscription_watchService;
 
-  TRes call({UuidValue? id});
+  TRes call({
+    UuidValue? id,
+    List<Input_HistoryMeetingsOrderBy>? meetingsOrderBy,
+  });
 }
 
 class _CopyWithImpl_Variables_Subscription_watchService<TRes>
@@ -2316,12 +2355,16 @@ class _CopyWithImpl_Variables_Subscription_watchService<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? id = _undefined}) => _then(
-    Variables_Subscription_watchService._({
-      ..._instance._$data,
-      if (id != _undefined && id != null) 'id': (id as UuidValue),
-    }),
-  );
+  TRes call({Object? id = _undefined, Object? meetingsOrderBy = _undefined}) =>
+      _then(
+        Variables_Subscription_watchService._({
+          ..._instance._$data,
+          if (id != _undefined && id != null) 'id': (id as UuidValue),
+          if (meetingsOrderBy != _undefined && meetingsOrderBy != null)
+            'meetingsOrderBy':
+                (meetingsOrderBy as List<Input_HistoryMeetingsOrderBy>),
+        }),
+      );
 }
 
 class _CopyWithStubImpl_Variables_Subscription_watchService<TRes>
@@ -2330,7 +2373,8 @@ class _CopyWithStubImpl_Variables_Subscription_watchService<TRes>
 
   TRes _res;
 
-  call({UuidValue? id}) => _res;
+  call({UuidValue? id, List<Input_HistoryMeetingsOrderBy>? meetingsOrderBy}) =>
+      _res;
 }
 
 class Subscription_watchService {
@@ -2452,6 +2496,18 @@ const documentNodeSubscriptionwatchService = DocumentNode(
           defaultValue: DefaultValueNode(value: null),
           directives: [],
         ),
+        VariableDefinitionNode(
+          variable: VariableNode(name: NameNode(value: 'meetingsOrderBy')),
+          type: ListTypeNode(
+            type: NamedTypeNode(
+              name: NameNode(value: 'HistoryMeetingsOrderBy'),
+              isNonNull: true,
+            ),
+            isNonNull: true,
+          ),
+          defaultValue: DefaultValueNode(value: null),
+          directives: [],
+        ),
       ],
       directives: [],
       selectionSet: SelectionSetNode(
@@ -2471,6 +2527,13 @@ const documentNodeSubscriptionwatchService = DocumentNode(
                 FragmentSpreadNode(
                   name: NameNode(value: 'ServiceWithStudyYears'),
                   directives: [],
+                ),
+                FieldNode(
+                  name: NameNode(value: 'defaultMeetingId'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
                 ),
                 FieldNode(
                   name: NameNode(value: 'defaultMeeting'),
@@ -2581,7 +2644,14 @@ const documentNodeSubscriptionwatchService = DocumentNode(
                 FieldNode(
                   name: NameNode(value: 'meetings'),
                   alias: null,
-                  arguments: [],
+                  arguments: [
+                    ArgumentNode(
+                      name: NameNode(value: 'orderBy'),
+                      value: VariableNode(
+                        name: NameNode(value: 'meetingsOrderBy'),
+                      ),
+                    ),
+                  ],
                   directives: [],
                   selectionSet: SelectionSetNode(
                     selections: [
@@ -2636,6 +2706,7 @@ class Subscription_watchService_servicesByPk
     this.studyYearTo,
     this.photoUpdatedAt,
     this.blurhash,
+    this.defaultMeetingId,
     this.defaultMeeting,
     this.lastEdit,
     required this.adminUsers,
@@ -2655,6 +2726,7 @@ class Subscription_watchService_servicesByPk
     final l$studyYearTo = json['studyYearTo'];
     final l$photoUpdatedAt = json['photoUpdatedAt'];
     final l$blurhash = json['blurhash'];
+    final l$defaultMeetingId = json['defaultMeetingId'];
     final l$defaultMeeting = json['defaultMeeting'];
     final l$lastEdit = json['lastEdit'];
     final l$adminUsers = json['adminUsers'];
@@ -2680,6 +2752,9 @@ class Subscription_watchService_servicesByPk
           ? null
           : tstzFromString(l$photoUpdatedAt),
       blurhash: (l$blurhash as String?),
+      defaultMeetingId: l$defaultMeetingId == null
+          ? null
+          : stringToUuid(l$defaultMeetingId),
       defaultMeeting: l$defaultMeeting == null
           ? null
           : Fragment_Meeting.fromJson(
@@ -2724,6 +2799,8 @@ class Subscription_watchService_servicesByPk
 
   final String? blurhash;
 
+  final UuidValue? defaultMeetingId;
+
   final Fragment_Meeting? defaultMeeting;
 
   final Fragment_LatestEditHistory? lastEdit;
@@ -2756,6 +2833,10 @@ class Subscription_watchService_servicesByPk
         : tstzToString(l$photoUpdatedAt);
     final l$blurhash = blurhash;
     _resultData['blurhash'] = l$blurhash;
+    final l$defaultMeetingId = defaultMeetingId;
+    _resultData['defaultMeetingId'] = l$defaultMeetingId == null
+        ? null
+        : uuidToString(l$defaultMeetingId);
     final l$defaultMeeting = defaultMeeting;
     _resultData['defaultMeeting'] = l$defaultMeeting?.toJson();
     final l$lastEdit = lastEdit;
@@ -2780,6 +2861,7 @@ class Subscription_watchService_servicesByPk
     final l$studyYearTo = studyYearTo;
     final l$photoUpdatedAt = photoUpdatedAt;
     final l$blurhash = blurhash;
+    final l$defaultMeetingId = defaultMeetingId;
     final l$defaultMeeting = defaultMeeting;
     final l$lastEdit = lastEdit;
     final l$adminUsers = adminUsers;
@@ -2795,6 +2877,7 @@ class Subscription_watchService_servicesByPk
       l$studyYearTo,
       l$photoUpdatedAt,
       l$blurhash,
+      l$defaultMeetingId,
       l$defaultMeeting,
       l$lastEdit,
       Object.hashAll(l$adminUsers.map((v) => v)),
@@ -2855,6 +2938,11 @@ class Subscription_watchService_servicesByPk
     final l$blurhash = blurhash;
     final lOther$blurhash = other.blurhash;
     if (l$blurhash != lOther$blurhash) {
+      return false;
+    }
+    final l$defaultMeetingId = defaultMeetingId;
+    final lOther$defaultMeetingId = other.defaultMeetingId;
+    if (l$defaultMeetingId != lOther$defaultMeetingId) {
       return false;
     }
     final l$defaultMeeting = defaultMeeting;
@@ -2928,6 +3016,7 @@ abstract class CopyWith_Subscription_watchService_servicesByPk<TRes> {
     Fragment_StudyYear? studyYearTo,
     DateTime? photoUpdatedAt,
     String? blurhash,
+    UuidValue? defaultMeetingId,
     Fragment_Meeting? defaultMeeting,
     Fragment_LatestEditHistory? lastEdit,
     List<Subscription_watchService_servicesByPk_adminUsers>? adminUsers,
@@ -2980,6 +3069,7 @@ class _CopyWithImpl_Subscription_watchService_servicesByPk<TRes>
     Object? studyYearTo = _undefined,
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
+    Object? defaultMeetingId = _undefined,
     Object? defaultMeeting = _undefined,
     Object? lastEdit = _undefined,
     Object? adminUsers = _undefined,
@@ -3010,6 +3100,9 @@ class _CopyWithImpl_Subscription_watchService_servicesByPk<TRes>
       blurhash: blurhash == _undefined
           ? _instance.blurhash
           : (blurhash as String?),
+      defaultMeetingId: defaultMeetingId == _undefined
+          ? _instance.defaultMeetingId
+          : (defaultMeetingId as UuidValue?),
       defaultMeeting: defaultMeeting == _undefined
           ? _instance.defaultMeeting
           : (defaultMeeting as Fragment_Meeting?),
@@ -3127,6 +3220,7 @@ class _CopyWithStubImpl_Subscription_watchService_servicesByPk<TRes>
     Fragment_StudyYear? studyYearTo,
     DateTime? photoUpdatedAt,
     String? blurhash,
+    UuidValue? defaultMeetingId,
     Fragment_Meeting? defaultMeeting,
     Fragment_LatestEditHistory? lastEdit,
     List<Subscription_watchService_servicesByPk_adminUsers>? adminUsers,

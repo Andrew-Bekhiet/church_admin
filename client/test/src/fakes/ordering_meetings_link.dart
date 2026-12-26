@@ -30,8 +30,22 @@ class OrderingMeetingsLink extends Link {
               for (final meeting in meetings)
                 {..._rowOf(meeting), 'days': <Json>[]},
             ],
-            _orderByOf('historyMeetings', request),
+            _orderByOf(['historyMeetings'], request),
           ),
+          for (final (operationName, ownerByPk, owner) in [
+            ('watchService', 'servicesByPk', meetings.firstOrNull?.service),
+            ('watchGroup', 'groupsByPk', meetings.firstOrNull?.group),
+          ])
+            if (owner case final ToJson owner?
+                when request.operation.operationName == operationName)
+              ownerByPk: {
+                ...owner.toJson(),
+                'userCanEdit': false,
+                'meetings': _ordered([
+                  for (final meeting in meetings) _rowOf(meeting),
+                ], _orderByOf([ownerByPk, 'meetings'], request)),
+                'adminUsers': <Json>[],
+              },
           'historyMeetingRoster': _ordered(
             [
               for (final (:personId, :meeting, :asServant) in rosterRows)
@@ -44,7 +58,7 @@ class OrderingMeetingsLink extends Link {
                   'attendanceHistory': <Json>[],
                 },
             ],
-            _orderByOf('historyMeetingRoster', request),
+            _orderByOf(['historyMeetingRoster'], request),
           ),
         }),
         response: const {},
@@ -52,14 +66,18 @@ class OrderingMeetingsLink extends Link {
     );
   }
 
-  List<Object?> _orderByOf(String rootField, Request request) {
-    final field = request.operation.document.definitions
+  List<Object?> _orderByOf(List<String> fieldPath, Request request) {
+    SelectionSetNode? selectionSet = request.operation.document.definitions
         .whereType<OperationDefinitionNode>()
         .single
-        .selectionSet
-        .selections
-        .whereType<FieldNode>()
-        .firstWhereOrNull((field) => field.name.value == rootField);
+        .selectionSet;
+    FieldNode? field;
+    for (final fieldName in fieldPath) {
+      field = selectionSet?.selections.whereType<FieldNode>().firstWhereOrNull(
+        (field) => field.name.value == fieldName,
+      );
+      selectionSet = field?.selectionSet;
+    }
     final orderBy = field?.arguments.firstWhereOrNull(
       (argument) => argument.name.value == 'orderBy',
     );

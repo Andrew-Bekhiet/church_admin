@@ -61,7 +61,55 @@ class Meeting extends ViewableWithID
 
   final int? autoAttendanceWeekday;
 
-  bool get hasAutoAttendanceSchedule => autoAttendanceWeekday != null;
+  @TimeOfDayConverter()
+  final TimeOfDay? autoAttendanceStartTime;
+
+  @TimeOfDayConverter()
+  final TimeOfDay? autoAttendanceEndTime;
+
+  @TimeOfDayConverter()
+  final TimeOfDay? autoCommunionStartTime;
+
+  @TimeOfDayConverter()
+  final TimeOfDay? autoCommunionEndTime;
+
+  @JsonKey(defaultValue: false)
+  final bool autoAttendanceRecordsServants;
+
+  bool get hasAutoAttendanceSchedule => autoAttendanceSchedule != null;
+
+  AutoAttendanceSchedule? get autoAttendanceSchedule => switch (this) {
+    Meeting(
+      autoAttendanceWeekday: final weekday?,
+      autoAttendanceStartTime: final attendanceStart?,
+      autoAttendanceEndTime: final attendanceEnd?,
+    ) =>
+      AutoAttendanceSchedule(
+        weekday: weekday,
+        attendanceWindow: PunchWindow(
+          start: attendanceStart,
+          end: attendanceEnd,
+        ),
+        communionWindow: switch ((
+          autoCommunionStartTime,
+          autoCommunionEndTime,
+        )) {
+          (final start?, final end?) => PunchWindow(start: start, end: end),
+          _ => null,
+        },
+        recordsServants: autoAttendanceRecordsServants,
+      ),
+    _ => null,
+  };
+
+  bool get isDefault =>
+      (service?.defaultMeetingId ?? group?.defaultMeetingId) == id;
+
+  String get whoAttends => [
+    audience.label,
+    ?studyYear?.name,
+    if (serviceGender != Gender.any) serviceGender.groupLabel,
+  ].join(' • ');
 
   @override
   String get typeName => AdvancedQueriesMetadata().meeting.name;
@@ -73,6 +121,7 @@ class Meeting extends ViewableWithID
     required this.isArchived,
     this.showKodasCheckbox = true,
     this.serviceGender = Gender.any,
+    this.autoAttendanceRecordsServants = false,
     this.color,
     this.serviceId,
     this.service,
@@ -81,6 +130,10 @@ class Meeting extends ViewableWithID
     this.groupId,
     this.group,
     this.autoAttendanceWeekday,
+    this.autoAttendanceStartTime,
+    this.autoAttendanceEndTime,
+    this.autoCommunionStartTime,
+    this.autoCommunionEndTime,
   });
 
   factory Meeting.fromJson(Map<String, Object?> json) =>

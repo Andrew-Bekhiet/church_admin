@@ -56,10 +56,10 @@ targets:
               toJsonFunctionName: tstzToString
               import: package:church_admin/src/core/graphql/scalars.dart
             time:
-              type: DateTime
-              fromJsonFunctionName: tstzFromString
-              toJsonFunctionName: tstzToString
-              import: package:church_admin/src/core/graphql/scalars.dart
+              type: TimeOfDay
+              fromJsonFunctionName: timeFromString
+              toJsonFunctionName: timeToString
+              import: package:church_admin/src/core/graphql/scalars/time.dart
             timestamp:
               type: DateTime
               fromJsonFunctionName: tstzFromString

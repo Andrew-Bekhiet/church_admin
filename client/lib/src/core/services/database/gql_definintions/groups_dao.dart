@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/groups/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/groups/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
 
 class GroupsDAO extends FullCRUDDAO<Group> {
   @override
@@ -57,7 +58,10 @@ class GroupsDAO extends FullCRUDDAO<Group> {
   }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
-      Variables_Subscription_watchGroup(id: id).toJson();
+      Variables_Subscription_watchGroup(
+        id: id,
+        meetingsOrderBy: MeetingsListingOrder.forMeetings,
+      ).toJson();
 
   Json _createGroupVarsConstructor({required Group newObject}) =>
       Variables_Mutation_insertGroup(

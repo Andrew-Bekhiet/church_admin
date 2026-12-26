@@ -1,0 +1,97 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MeetingsBar extends StatefulWidget {
+  final List<Meeting>? meetings;
+  final Meeting? attendanceMeeting;
+  final bool canRecordAttendance;
+  final ValueChanged<Meeting> onOpenAttendance;
+  final VoidCallback onOpenStatistics;
+
+  const MeetingsBar({
+    required this.meetings,
+    required this.attendanceMeeting,
+    required this.canRecordAttendance,
+    required this.onOpenAttendance,
+    required this.onOpenStatistics,
+    super.key,
+  });
+
+  @override
+  State<MeetingsBar> createState() => _MeetingsBarState();
+}
+
+class _MeetingsBarState extends State<MeetingsBar> {
+  static const Object _storageIdentifier = (MeetingsBar, #isExpanded);
+
+  final ExpansibleController _expansion = ExpansibleController();
+
+  @override
+  void initState() {
+    super.initState();
+    final wasExpanded = PageStorage.maybeOf(
+      context,
+    )?.readState(context, identifier: _storageIdentifier);
+    if (wasExpanded == true) _expansion.expand();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final byArchived = widget.meetings?.groupListsBy(
+      (meeting) => meeting.isArchived,
+    );
+    final active = byArchived?[false] ?? const [];
+    final archived = byArchived?[true] ?? const [];
+    final cannotTellNoneFromNoAccess = widget.meetings?.isEmpty ?? false;
+    final hasSomethingToList = active.isNotEmpty || archived.isNotEmpty;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Card.outlined(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        color: ColorScheme.of(context).surfaceContainerHigh,
+        child: Expansible(
+          controller: _expansion,
+          maintainState: false,
+          headerBuilder: (context, expansion) => MeetingsBarHeader(
+            attendanceButton: switch (widget.attendanceMeeting) {
+              final meeting? => MeetingsBarAttendanceButton(
+                key: MeetingsBarHeaderKeys.recordAttendance,
+                meeting: meeting,
+                canRecord: widget.canRecordAttendance,
+                onTap: () => widget.onOpenAttendance(meeting),
+              ),
+              null => null,
+            },
+            activeCount: active.length,
+            showsMeetings: !cannotTellNoneFromNoAccess,
+            isExpanded: _expansion.isExpanded,
+            expansion: expansion,
+            onOpenStatistics: widget.onOpenStatistics,
+            onToggleMeetings: widget.meetings == null ? null : _toggle,
+          ),
+          bodyBuilder: (context, _) => hasSomethingToList
+              ? MeetingsBarList(active: active, archived: archived)
+              : const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+
+  void _toggle() {
+    setState(_expansion.toggle);
+    PageStorage.maybeOf(context)?.writeState(
+      context,
+      _expansion.isExpanded,
+      identifier: _storageIdentifier,
+    );
+  }
+
+  @override
+  void dispose() {
+    _expansion.dispose();
+    super.dispose();
+  }
+}
