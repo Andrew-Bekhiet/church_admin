@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/services/database/gql_definintions/meeting
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_analysis_filters.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
 import 'package:graphql/client.dart';
 
 class MeetingsDAO extends DAOBase<Meeting>
@@ -97,13 +98,7 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
-    final studyYearsByOrder = {
-      for (final studyYear in result.studyYears)
-        studyYear.order: StudyYear(
-          order: studyYear.order,
-          name: studyYear.name,
-        ),
-    };
+    final studyYearsByOrder = _studyYearsByOrder(result.studyYears);
 
     return result.historyMeetingRoster
         .map(
@@ -114,6 +109,12 @@ class MeetingsDAO extends DAOBase<Meeting>
         )
         .toList();
   }
+
+  Map<int, StudyYear> _studyYearsByOrder(List<Fragment_StudyYear> studyYears) =>
+      {
+        for (final Fragment_StudyYear(:order, :name) in studyYears)
+          order: StudyYear(order: order, name: name),
+      };
 
   Stream<List<AttendanceRecord>> streamAttendanceHistory({
     required String meetingId,
@@ -274,13 +275,7 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
-    final studyYearsByOrder = {
-      for (final studyYear in result.studyYears)
-        studyYear.order: StudyYear(
-          order: studyYear.order,
-          name: studyYear.name,
-        ),
-    };
+    final studyYearsByOrder = _studyYearsByOrder(result.studyYears);
 
     return [
       for (final row in result.historyMeetingRoster)

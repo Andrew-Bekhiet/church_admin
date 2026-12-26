@@ -188,6 +188,19 @@ void main() {
       expect(countsByStudyYear(subject), [(null, attended: 0, roster: 1)]);
     });
 
+    test('a member who attended only as a servant is absent from their '
+        'class', () {
+      final subject = analysis(
+        rosterMembers: [
+          servant('p1', serves: const [], attended: true),
+          member('p1', studyYearId: first.order),
+        ],
+      );
+
+      final rate = subject.classAttendanceRates.single;
+      expect((rate.attendedCount, rate.rosterCount), (0, 1));
+    });
+
     test('servants leave the rate of the class they serve as it is', () {
       final subject = analysis(
         rosterMembers: [

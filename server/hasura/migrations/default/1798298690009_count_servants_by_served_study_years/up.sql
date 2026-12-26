@@ -17,12 +17,20 @@ with service_servants as (
         array_agg(
             distinct uao.service_study_year
             order by uao.service_study_year asc
-        ) filter (where uao.service_gender is distinct from false)
+        ) filter (
+            where
+            uao.service_gender is distinct from false
+            and m.service_gender is distinct from false
+        )
             as study_years_of_males,
         array_agg(
             distinct uao.service_study_year
             order by uao.service_study_year asc
-        ) filter (where uao.service_gender is distinct from true)
+        ) filter (
+            where
+            uao.service_gender is distinct from true
+            and m.service_gender is distinct from true
+        )
             as study_years_of_females
     from history.meetings as m
     inner join auth.users_admin_on as uao on m.service_id = uao.admin_on_service

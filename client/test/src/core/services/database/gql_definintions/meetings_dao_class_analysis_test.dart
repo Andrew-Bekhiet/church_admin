@@ -92,10 +92,10 @@ void main() {
       expect(
         await servedStudyYearsIn(
           classSubject(Gender.any, from: secondYear, to: thirdYear),
-          ofMales: [thirdYear, fourthYear],
-          ofFemales: [thirdYear, fourthYear],
+          ofMales: [secondYear, fourthYear],
+          ofFemales: [thirdYear],
         ),
-        [thirdYear],
+        [secondYear, thirdYear],
       );
     });
 
@@ -123,42 +123,92 @@ void main() {
       );
     });
 
-    test('asks for its own members and for whoever serves one of its study '
-        'years, whatever the gender of the servant', () async {
-      final link = linkServingServant(
-        ofMales: [thirdYear],
-        ofFemales: const [],
-      );
+    Json yearsFilter({required bool? isMale}) => {
+      if (isMale != null) 'gender': {'_eq': isMale},
+      'studyYearId': {'_gte': thirdYear.order, '_lte': fourthYear.order},
+    };
 
-      await daoOver(link).getSingleDayRosterDemographics(
-        subject: classSubject(Gender.male, from: thirdYear, to: fourthYear),
-        day: day,
-      );
-
-      expect(link.requests.single.variables['rosterWhere'], [
+    List<Json> servesEitherStudyYear(String studyYearsField) => [
+      for (final studyYear in [thirdYear, fourthYear])
         {
-          '_or': [
-            {
-              'asServant': {'_eq': false},
-              'gender': {'_eq': true},
-              'studyYearId': {
-                '_gte': thirdYear.order,
-                '_lte': fourthYear.order,
-              },
-            },
-            {
-              'studyYearsOfServedMales': {
-                '_contains': [thirdYear.order],
-              },
-            },
-            {
-              'studyYearsOfServedMales': {
-                '_contains': [fourthYear.order],
-              },
-            },
-          ],
+          studyYearsField: {
+            '_contains': [studyYear.order],
+          },
         },
-      ]);
+    ];
+
+    for (final (gender, studyYearsField) in [
+      (Gender.male, 'studyYearsOfServedMales'),
+      (Gender.female, 'studyYearsOfServedFemales'),
+      (Gender.any, 'servedStudyYears'),
+    ]) {
+      final subject = classSubject(gender, from: thirdYear, to: fourthYear);
+
+      test('of ${gender.groupLabel} asks for the days of its own members and '
+          'of whoever serves one of its study years', () async {
+        final link = RecordingGraphQLLink(
+          Query_meetingsAttendanceAnalysis(historyMeetings: const []).toJson(),
+        );
+
+        await daoOver(link).getMeetingsAttendanceAnalysis(
+          subject: subject,
+          range: DateTimeRange(start: day, end: day),
+        );
+
+        expect(link.requests.single.variables['demographicsWhere'], [
+          {
+            '_or': [
+              {
+                'servedStudyYears': {'_isNull': true},
+                ...yearsFilter(isMale: gender.isMale),
+              },
+              ...servesEitherStudyYear(studyYearsField),
+            ],
+          },
+        ]);
+      });
+
+      test('of ${gender.groupLabel} asks for the roster of its own members '
+          'and of whoever serves one of its study years', () async {
+        final link = linkServingServant(
+          ofMales: [thirdYear],
+          ofFemales: [thirdYear],
+        );
+
+        await daoOver(
+          link,
+        ).getSingleDayRosterDemographics(subject: subject, day: day);
+
+        expect(link.requests.single.variables['rosterWhere'], [
+          {
+            '_or': [
+              {
+                'asServant': {'_eq': false},
+                ...yearsFilter(isMale: gender.isMale),
+              },
+              ...servesEitherStudyYear(studyYearsField),
+            ],
+          },
+        ]);
+      });
+    }
+
+    test('leaves out the meetings held for servants only', () async {
+      final link = RecordingGraphQLLink(
+        Query_meetingsAttendanceAnalysis(historyMeetings: const []).toJson(),
+      );
+
+      await daoOver(link).getMeetingsAttendanceAnalysis(
+        subject: classSubject(Gender.any, from: thirdYear, to: fourthYear),
+        range: DateTimeRange(start: day, end: day),
+      );
+
+      expect(
+        link.requests.single.variables['where'],
+        contains(
+          containsPair('audience', {'_neq': MeetingAudience.onlyServants.name}),
+        ),
+      );
     });
   });
 }

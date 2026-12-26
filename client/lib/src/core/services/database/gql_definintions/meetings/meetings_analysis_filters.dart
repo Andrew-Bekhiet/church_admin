@@ -38,6 +38,8 @@ class MeetingsAnalysisFilters {
   // Real meetings are almost always service-wide (no serviceStudyYear/
   // serviceGender set), so the class's study year/gender narrows the
   // attendee demographic rows rather than the meeting selection itself.
+  // A servants-only meeting is not held for the class, and would lower its
+  // average.
   MeetingsAnalysisFilters._ofClass(Class class$)
     : _class = class$,
       where = [
@@ -48,6 +50,9 @@ class MeetingsAnalysisFilters {
             ),
             null => null,
           },
+          audience: Input_MeetingAudienceComparisonExp(
+            $_neq: MeetingAudience.onlyServants.name,
+          ),
         ),
       ],
       demographicsWhere = [
