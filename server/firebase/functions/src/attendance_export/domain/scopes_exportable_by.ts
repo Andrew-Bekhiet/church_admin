@@ -16,13 +16,12 @@ export function scopesExportableBy(
   { permissions, adminOn }: CallerGrants,
   meeting: ExportedMeeting,
 ): StudyYearGenderScope[] {
-  const canExportEverything = permissions.includes("readAllData") &&
-    permissions.includes("exportAllData");
-  if (canExportEverything) return [UNLIMITED_SCOPE];
+  if (permissions.includes("exportAllAttendance")) return [UNLIMITED_SCOPE];
 
   if (meeting.groupId !== null) {
     const canExportGroup = adminOn.some((entry) =>
-      entry.adminOnGroup === meeting.groupId && entry.groupAllowExport === true
+      entry.adminOnGroup === meeting.groupId &&
+      entry.groupAllowExportAttendance === true
     );
 
     return canExportGroup ? [UNLIMITED_SCOPE] : [];
@@ -31,7 +30,7 @@ export function scopesExportableBy(
   return adminOn
     .filter((entry) =>
       entry.adminOnService === meeting.serviceId &&
-      entry.serviceAllowExport === true
+      entry.serviceAllowExportAttendance === true
     )
     .map((entry) => ({
       studyYear: entry.serviceStudyYear ?? null,

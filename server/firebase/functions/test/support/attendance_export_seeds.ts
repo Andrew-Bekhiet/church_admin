@@ -85,7 +85,7 @@ export async function seedServant(
 export async function seedExporterOf(...adminOn: AdminOnFixture[]): Promise<string> {
   const uid = await seedHumanUser();
   for (const scope of adminOn) {
-    await seedServantAssignment(uid, scope, { allowExport: true });
+    await seedServantAssignment(uid, scope, { allowExportAttendance: true });
   }
 
   return uid;
@@ -93,7 +93,7 @@ export async function seedExporterOf(...adminOn: AdminOnFixture[]): Promise<stri
 
 export async function seedChurchWideExporter(): Promise<string> {
   const uid = await seedHumanUser();
-  await grantPermissions(uid, "readAllData", "exportAllData");
+  await grantPermissions(uid, "readAllData", "exportAllAttendance");
 
   return uid;
 }

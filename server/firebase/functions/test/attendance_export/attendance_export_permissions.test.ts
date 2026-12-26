@@ -55,7 +55,7 @@ describe("who may export the attendance of a meeting", () => {
   it("refuses a servant who sees the meeting but holds no export permission on its service", async () => {
     const { serviceId, meetingId } = await seedMeetingWithTwoStudyYears();
     const uid = await seedHumanUser();
-    await seedServantAssignment(uid, { serviceId }, { allowEdit: true });
+    await seedServantAssignment(uid, { serviceId }, { allowEdit: true, allowExport: true });
 
     await assertPermissionDenied(uid, meetingId);
   });
@@ -68,13 +68,48 @@ describe("who may export the attendance of a meeting", () => {
     await assertPermissionDenied(uid, meetingId);
   });
 
-  it("refuses a servant whose church-wide export permission comes without seeing the whole church", async () => {
-    const { serviceId, meetingId } = await seedMeetingWithTwoStudyYears();
+  it("refuses a servant who may export the whole church's data but not its attendance", async () => {
+    const { meetingId } = await seedMeetingWithTwoStudyYears();
     const uid = await seedHumanUser();
-    await grantPermissions(uid, "exportAllData");
-    await seedServantAssignment(uid, { serviceId });
+    await grantPermissions(uid, "readAllData", "exportAllData");
 
     await assertPermissionDenied(uid, meetingId);
+  });
+
+  it("refuses a servant who may export every meeting's attendance a meeting he cannot see", async () => {
+    const { meetingId } = await seedMeetingWithTwoStudyYears();
+    const uid = await seedHumanUser();
+    await grantPermissions(uid, "exportAllAttendance");
+
+    await assertPermissionDenied(uid, meetingId);
+  });
+
+  it("gives a servant who may export every meeting's attendance only the people he can see", async () => {
+    const { serviceId, meetingId } = await seedMeetingWithTwoStudyYears();
+    const uid = await seedHumanUser();
+    await grantPermissions(uid, "exportAllAttendance");
+    await seedServantAssignment(uid, { serviceId, serviceStudyYear: 4 });
+
+    const workbook = await openExportAs(uid, { meetingId });
+
+    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["مينا عادل"]);
+    assert.match(displayedRowOf(workbook, SUMMARY_SHEET, "سجلات حضور غير مدرجة")[1], /^1 /);
+  });
+
+  it("gives an exporter of one study year every servant of the meeting", async () => {
+    const { serviceId, meetingId } = await seedMeetingWithTwoStudyYears();
+    const servants = [
+      await seedServant("أبانوب", { serviceId, serviceStudyYear: 4 }),
+      await seedServant("كيرلس", { serviceId, serviceStudyYear: 5 }),
+    ];
+    const uid = await seedExporterOf({ serviceId, serviceStudyYear: 5 });
+
+    const workbook = await openExportAs(uid, { meetingId });
+
+    assert.deepEqual(
+      namesIn(workbook, SERVANTS_SHEET).filter((name) => servants.some((servant) => servant.name === name)),
+      servants.map(({ name }) => name),
+    );
   });
 
   it("refuses an export permission that is on another service", async () => {

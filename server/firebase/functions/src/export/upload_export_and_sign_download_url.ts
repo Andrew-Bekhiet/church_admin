@@ -5,16 +5,16 @@ const TEN_MINUTES_MS = 1000 * 60 * 10;
 
 export async function uploadExportAndSignDownloadUrl({
   hasuraUID,
-  fileName,
+  pathInUserFolder,
   content,
 }: {
   hasuraUID: string;
-  fileName: string;
+  pathInUserFolder: string;
   content: Buffer;
 }): Promise<string> {
   const file = getStorage()
     .bucket(storageBucket.value())
-    .file(`exports/${hasuraUID}/${fileName}`);
+    .file(`exports/${hasuraUID}/${pathInUserFolder}`);
   await file.save(content, {
     metadata: {
       contentType:

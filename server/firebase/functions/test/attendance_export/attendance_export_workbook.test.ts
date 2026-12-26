@@ -3,6 +3,7 @@ import { before, beforeEach, describe, it } from "node:test";
 import { utils, type WorkBook, type WorkSheet } from "xlsx";
 import {
   seedChurchWideExporter,
+  seedExporterOf,
   seedMeetingOf,
   seedPersonInService,
   seedServant,
@@ -230,6 +231,31 @@ describe("the attendance workbook", () => {
       );
     });
 
+    it("says how many attendances a scoped exporter can no longer see, by the chosen filters", async () => {
+      const [stayed, left, leftOfAnotherYear] = [
+        await seedPersonInService(serviceId, { name: "مينا", studyYear: 4 }),
+        await seedPersonInService(serviceId, { name: "يوسف", studyYear: 4 }),
+        await seedPersonInService(serviceId, { name: "بولا", studyYear: 5 }),
+      ];
+      for (const personId of [stayed, left, leftOfAnotherYear]) {
+        await attend(personId, attendAt(SECOND_OF_OCTOBER));
+      }
+      await runSql(
+        `delete from public.persons_services where person_id in ('${left}', '${leftOfAnotherYear}');`,
+      );
+      const scopedExporter = await seedExporterOf({ serviceId });
+
+      const [everyone, fourthYear] = [
+        await openExportAs(scopedExporter, { meetingId }),
+        await openExportAs(scopedExporter, { meetingId, studyYears: [4] }),
+      ];
+
+      const unlistedIn = (workbook: WorkBook) =>
+        displayedRowOf(workbook, SUMMARY_SHEET, "سجلات حضور غير مدرجة")[1].split(" ")[0];
+      assert.deepEqual(namesIn(everyone, PERSONS_SHEET), ["مينا"]);
+      assert.deepEqual([unlistedIn(everyone), unlistedIn(fourthYear)], ["2", "1"]);
+    });
+
     it("does not count people left out by a filter as deleted", async () => {
       const chosen = await seedPersonInService(serviceId, { name: "مينا", studyYear: 4 });
       const leftOut = await seedPersonInService(serviceId, { name: "يوسف", studyYear: 5 });
@@ -291,14 +317,14 @@ describe("the attendance workbook", () => {
         { serviceId, serviceStudyYear: 4 },
         { serviceId, serviceStudyYear: 5 },
       );
+      const wholeServiceServant = await seedServant("مارينا", { serviceId });
       await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
 
       const workbook = await openExportAs(exporter, { meetingId });
 
-      assert.equal(
-        displayedRowOf(workbook, SERVANTS_SHEET, servant.name)[1],
-        "رابعة ابتدائي",
-      );
+      for (const { name } of [servant, wholeServiceServant]) {
+        assert.equal(displayedRowOf(workbook, SERVANTS_SHEET, name)[1], "رابعة ابتدائي");
+      }
     });
 
     it("has no study year or gender columns for the servants of a group", async () => {
@@ -309,8 +335,24 @@ describe("the attendance workbook", () => {
 
       const workbook = await openExportAs(exporter, { meetingId });
 
-      const [, headersRow] = displayedRowsOf(workbook, SERVANTS_SHEET);
+      const [[countAndDay], headersRow] = displayedRowsOf(workbook, SERVANTS_SHEET);
       assert.deepEqual(headersRow, ["الاسم", "وقت الحضور", "التناول"]);
+      assert.equal(countAndDay, "العدد: 1 - 2 أكتوبر 2026");
+    });
+
+    it("counts the attendance of a deleted servant without naming him", async () => {
+      const [servant, deleted] = [
+        await seedServant("كيرلس", { serviceId }),
+        await seedServant("مارينا", { serviceId }),
+      ];
+      await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(deleted.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await softDeletePerson(deleted.personId);
+
+      const workbook = await openExportAs(exporter, { meetingId });
+
+      assert.deepEqual(namesIn(workbook, SERVANTS_SHEET), [servant.name]);
+      assert.match(displayedRowOf(workbook, SUMMARY_SHEET, "سجلات حضور غير مدرجة")[1], /^1 /);
     });
 
     it("lists servants by name", async () => {
@@ -338,12 +380,12 @@ describe("the attendance workbook", () => {
       assert.deepEqual(namesIn(workbook, SERVANTS_SHEET), [servant.name]);
     });
 
-    it("keeps a servant who no longer serves in the meeting", async () => {
+    it("keeps a servant who no longer serves in the meeting, even when a study year is chosen", async () => {
       const servant = await seedServant("كيرلس", { serviceId });
       await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
       await runSql(`delete from auth.users_admin_on where uid = '${servant.uid}';`);
 
-      const workbook = await openExportAs(exporter, { meetingId });
+      const workbook = await openExportAs(exporter, { meetingId, studyYears: [4] });
 
       assert.deepEqual(namesIn(workbook, SERVANTS_SHEET), [servant.name]);
     });
@@ -554,6 +596,19 @@ describe("the attendance workbook", () => {
         `'${PERSONS_SHEET}'!$A:$A,'${PERSONS_SHEET}'!$1:$3`,
       ]);
     });
+  });
+
+  it("cuts a long meeting name between characters, never inside an emoji", async () => {
+    const longestKept = "ا".repeat(59) + "🎉";
+    meetingId = await seedMeetingOf({ serviceId }, { name: `${longestKept}🎉` });
+    const personId = await seedPersonInService(serviceId, { name: "مينا" });
+    await attend(personId, attendAt(SECOND_OF_OCTOBER));
+
+    const { fileName } = await exportAs(exporter, {
+      meetingId, dayFrom: SECOND_OF_OCTOBER, dayTo: SECOND_OF_OCTOBER,
+    });
+
+    assert.equal(fileName, `حضور ${longestKept} ${SECOND_OF_OCTOBER}.xlsx`);
   });
 
   it("is named after the meeting and the period, without characters a phone cannot save", async () => {

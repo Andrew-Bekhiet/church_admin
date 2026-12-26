@@ -16,6 +16,7 @@ import {
   WRAPPED_TEXT,
 } from "./cell_styles";
 import { excelSerialOfDay } from "./excel_date_time";
+import { longArabicDate } from "./printed_header_and_footer";
 import { type LiveCount } from "./workbook_sheet";
 
 const COUNT_OF_VISIBLE_NUMBERS = 102;
@@ -181,6 +182,10 @@ function countsRow<T extends ReportedPerson>(
   { people, days }: PeopleLiveCounts,
   heldDays: string[],
 ): Row {
+  const isDayBesideCount = columns.isSingleDay && columns.identity.length === 1;
+  const peopleCountFormat = isDayBesideCount
+    ? `"العدد: "0" - ${longArabicDate(heldDays[0])}"`
+    : "\"العدد: \"0";
   const cellsBetweenNameAndDays = Array.from(
     { length: firstDayColumnIndexIn(columns) - 1 },
     (_, index): CellObject =>
@@ -194,7 +199,7 @@ function countsRow<T extends ReportedPerson>(
       ...BAND_CELL,
       ...WRAPPED_TEXT,
       height: COUNTS_ROW_HEIGHT,
-      ...liveCountCell(people, "\"العدد: \"0"),
+      ...liveCountCell(people, peopleCountFormat),
     },
     ...cellsBetweenNameAndDays,
     ...days.flatMap(({ attendance, communion }): CellObject[] => [

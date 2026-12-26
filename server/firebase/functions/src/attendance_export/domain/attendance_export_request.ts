@@ -4,6 +4,8 @@ import { StudyYearGenderScope } from "./study_year_gender_scope";
 
 /** Seven hundred people over a daily year already make a workbook of half a million cells. */
 const LONGEST_PERIOD_IN_DAYS = 366;
+const EARLIEST_DAY = "2000-01-01";
+const MOST_STUDY_YEARS = 100;
 
 export const AttendanceExportRequestSchema = z
   .object({
@@ -11,8 +13,11 @@ export const AttendanceExportRequestSchema = z
     audience: z.enum(["onlyPersons", "onlyServants", "personsAndServants"]),
     dayFrom: z.iso.date(),
     dayTo: z.iso.date(),
-    studyYears: z.array(z.int()).default([]),
+    studyYears: z.array(z.int()).max(MOST_STUDY_YEARS).default([]),
     isMale: z.boolean().nullable().default(null),
+  })
+  .refine(({ dayFrom }) => dayFrom >= EARLIEST_DAY, {
+    message: `dayFrom must not be before ${EARLIEST_DAY}`,
   })
   .refine(({ dayFrom, dayTo }) => dayFrom <= dayTo, {
     message: "dayFrom must not be after dayTo",

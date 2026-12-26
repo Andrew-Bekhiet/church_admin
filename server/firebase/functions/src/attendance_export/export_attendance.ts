@@ -1,5 +1,6 @@
 import { https } from "firebase-functions/v2";
 import { DateTime } from "luxon";
+import { randomUUID } from "node:crypto";
 import { assertUserAuthenticatedAndApproved } from "../common";
 import { uploadExportAndSignDownloadUrl } from "../export/upload_export_and_sign_download_url";
 import { createAttendanceExportAsUser } from "./application/create_attendance_export_as_user";
@@ -33,7 +34,7 @@ export const exportAttendance = https.onCall(
     return {
       downloadUrl: await uploadExportAndSignDownloadUrl({
         hasuraUID,
-        fileName,
+        pathInUserFolder: `${randomUUID()}/${fileName}`,
         content,
       }),
     };

@@ -8,6 +8,7 @@ import {
   AttendanceRecords,
   AttendanceRow,
   ExportedMeeting,
+  heldDaysIn,
   RosterRow,
   ServantAccountRow,
   VisiblePersonRow,
@@ -15,7 +16,7 @@ import {
 
 type MeetingRecords = Pick<
   AttendanceRecords,
-  "heldDays" | "roster" | "attendance" | "studyYears"
+  "dayAttendanceCounts" | "roster" | "attendance" | "studyYears"
 >;
 
 export async function fetchExportedMeetingAsUser(
@@ -60,7 +61,7 @@ export async function fetchAttendanceRecordsAsUser(
     fetchPersonsAsUser(
       uid,
       distinctPersonsIds(people),
-      meetingRecords.heldDays,
+      heldDaysIn(meetingRecords),
     ),
     fetchServantAccountsAsUser(uid, servantsIds, meeting.serviceId),
   ]);
@@ -89,10 +90,12 @@ async function fetchMeetingRecordsAsUser(
             meetingId: { _eq: $meetingId }
             day: { _gte: $dayFrom, _lte: $dayTo }
           }
-          distinctOn: [day]
           orderBy: [{ day: ASC }]
         ) {
           day
+          studyYearId
+          gender
+          personsCount
         }
         historyMeetingRoster(
           where: {
@@ -140,7 +143,7 @@ async function fetchMeetingRecordsAsUser(
   const data = dataOrThrow(response);
 
   return {
-    heldDays: data.historyMeetingDays.map(({ day }: { day: string }) => day),
+    dayAttendanceCounts: data.historyMeetingDays,
     roster: data.historyMeetingRoster,
     attendance: data.historyAttendanceHistory,
     studyYears: data.studyYears,
@@ -228,7 +231,13 @@ async function fetchPersonIdsByAccountUidAsAdmin(
   const response = await makeGraphqlRequest({
     query: `
       query attendanceExportServantAccountLinks($servantsIds: [uuid!]!) {
-        persons(where: { id: { _in: $servantsIds }, uid: { _isNull: false } }) {
+        persons(
+          where: {
+            id: { _in: $servantsIds }
+            uid: { _isNull: false }
+            deletedAt: { _isNull: true }
+          }
+        ) {
           id
           uid
         }

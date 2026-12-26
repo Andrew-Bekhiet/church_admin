@@ -110,10 +110,10 @@ function exportChoicesRows(
     ...(meeting.isArchived
       ? [labelledRow("حالة الاجتماع", "مؤرشف، لذلك يضم الملف من سُجل حضورهم فقط ولا يظهر الغائبون")]
       : []),
-    ...(report.unnamedAttendanceCount > 0
+    ...(report.unlistedAttendanceCount > 0
       ? [labelledRow(
         "سجلات حضور غير مدرجة",
-        `${report.unnamedAttendanceCount} لمخدومين أو خدام حُذفت بياناتهم أو لا تسمح صلاحياتك بعرض أسمائهم`,
+        `${report.unlistedAttendanceCount} لمخدومين أو خدام حُذفت بياناتهم أو لا تسمح صلاحياتك بعرض أسمائهم`,
       )]
       : []),
     labelledRow("تاريخ التصدير", excelSerialOfInstant(exportedAt), DAY_AND_TIME_FORMAT),

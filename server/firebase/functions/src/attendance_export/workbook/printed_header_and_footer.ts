@@ -28,7 +28,7 @@ export function printedHeaderAndFooterOf(
   };
 }
 
-function longArabicDate(isoDay: string): string {
+export function longArabicDate(isoDay: string): string {
   return DateTime.fromISO(isoDay, { zone: "utc" })
     .reconfigure({ locale: "ar-EG", numberingSystem: "latn" })
     .toFormat("d MMMM yyyy");

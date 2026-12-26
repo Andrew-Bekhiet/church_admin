@@ -100,7 +100,7 @@ export async function exportDataHandler(
 
   const downloadUrl = await uploadExportAndSignDownloadUrl({
     hasuraUID,
-    fileName: `${exportId}.xlsx`,
+    pathInUserFolder: `${exportId}.xlsx`,
     content: workbookDataBuffer,
   });
 

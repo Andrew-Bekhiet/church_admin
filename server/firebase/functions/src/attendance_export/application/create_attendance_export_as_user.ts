@@ -68,17 +68,21 @@ function attendanceExportFileName(
   meetingName: string,
   { audience, dayFrom, dayTo }: AttendanceExportRequest,
 ): string {
-  const attendees = {
+  const exportedPeople = {
     onlyPersons: "حضور مخدومين",
     onlyServants: "حضور خدام",
     personsAndServants: "حضور",
   }[audience];
-  const fileSafeMeetingName = meetingName
-    .replace(CHARACTERS_NOT_ALLOWED_IN_FILE_NAMES, " ")
-    .replace(/\s+/g, " ")
+  const fileSafeMeetingName = Array
+    .from(
+      meetingName
+        .replace(CHARACTERS_NOT_ALLOWED_IN_FILE_NAMES, " ")
+        .replace(/\s+/g, " "),
+    )
     .slice(0, LONGEST_MEETING_NAME)
+    .join("")
     .trim();
   const period = dayFrom === dayTo ? dayFrom : `${dayFrom} إلى ${dayTo}`;
 
-  return `${attendees} ${fileSafeMeetingName} ${period}.xlsx`;
+  return `${exportedPeople} ${fileSafeMeetingName} ${period}.xlsx`;
 }

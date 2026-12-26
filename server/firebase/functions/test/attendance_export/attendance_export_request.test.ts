@@ -25,7 +25,8 @@ describe("the period of an attendance export", () => {
     assert.equal(isAccepted("2026-10-02", "2026-10-01"), false);
   });
 
-  it("may not hold a date that does not exist", () => {
+  it("may not hold a date that does not exist, or that the database cannot store", () => {
     assert.equal(isAccepted("2026-02-30", "2026-03-01"), false);
+    assert.equal(isAccepted("0000-01-01", "0000-01-02"), false);
   });
 });

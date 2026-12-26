@@ -1,8 +1,13 @@
-import { AttendanceExportRequest, scopesFilteredTo } from "./attendance_export_request";
+import {
+  AttendanceExportRequest,
+  includesPersons,
+  scopesFilteredTo,
+} from "./attendance_export_request";
 import {
   AttendanceRecords,
   AttendanceRow,
   ExportedMeeting,
+  heldDaysIn,
   RosterRow,
   scopeOf,
   ServantAccountRow,
@@ -32,7 +37,7 @@ export interface ReportedPerson {
 }
 
 export interface Servant extends ReportedPerson {
-  /** The part of his service this servant administers within the meeting; empty for a group meeting. */
+  /** The part of the meeting this servant administers; empty for a group meeting or a former servant. */
   servedScopes: StudyYearGenderScope[];
 }
 
@@ -44,8 +49,8 @@ export interface AttendanceReport {
   exportableScopes: StudyYearGenderScope[];
   persons: ReportedPerson[];
   servants: Servant[];
-  /** Attendance of people who were deleted, or whose name the caller may not see. */
-  unnamedAttendanceCount: number;
+  /** Attendance asked for, of people who were deleted or whom the caller may not see. */
+  unlistedAttendanceCount: number;
 }
 
 export function attendanceReportOf({
@@ -68,11 +73,14 @@ export function attendanceReportOf({
   );
   const filteredScopes = scopesFilteredTo(request);
 
+  const isAskedFor = (person: StudyYearGenderScope) =>
+    isInAnyScope(person, exportableScopes) && isInAnyScope(person, filteredScopes);
+
   const persons = namedPeopleIn(
     rosterRowsOfPersons,
     attendanceOfPersons,
     records,
-  );
+  ).filter((person) => isAskedFor(scopeOfPerson(person)));
   const servants = namedPeopleIn(
     rosterRowsOfServants,
     attendanceOfServants,
@@ -84,32 +92,37 @@ export function attendanceReportOf({
       meeting,
     ),
   }));
+  const personsAttendanceAskedFor = includesPersons(request)
+    ? records.dayAttendanceCounts
+      .filter(({ studyYearId, gender }) =>
+        isAskedFor({ studyYear: studyYearId, isMale: gender })
+      )
+      .reduce((count, { personsCount }) => count + personsCount, 0)
+    : 0;
 
   return {
     meeting,
     request,
-    heldDays: records.heldDays,
+    heldDays: heldDaysIn(records),
     studyYears: records.studyYears,
     exportableScopes,
-    persons: persons
-      .filter((person) =>
-        isInAnyScope(scopeOfPerson(person), exportableScopes) &&
-        isInAnyScope(scopeOfPerson(person), filteredScopes)
-      )
-      .sort((a, b) =>
-        byRosterMembersFirst(a, b) || byStudyYear(a, b) || byName(a, b)
-      ),
+    persons: persons.sort((a, b) =>
+      byRosterMembersFirst(a, b) || byStudyYear(a, b) || byName(a, b)
+    ),
     servants: servants
       .filter(({ servedScopes }) =>
-        meeting.groupId !== null || isUnfiltered(request) ||
+        servedScopes.length === 0 ||
         servedScopes.some((scope) => overlapsAnyScope(scope, filteredScopes))
       )
       .sort((a, b) => byRosterMembersFirst(a, b) || byName(a, b)),
-    unnamedAttendanceCount:
-      records.attendance.length -
-      [...persons, ...servants]
-        .reduce((count, { attendanceByDay }) => count + attendanceByDay.size, 0),
+    unlistedAttendanceCount:
+      personsAttendanceAskedFor - attendanceCountOf(persons) +
+      attendanceOfServants.length - attendanceCountOf(servants),
   };
+}
+
+function attendanceCountOf(people: ReportedPerson[]): number {
+  return people.reduce((count, { attendanceByDay }) => count + attendanceByDay.size, 0);
 }
 
 export type NothingToExportReason = "no-attendance-days" | "no-matching-people";
@@ -202,15 +215,15 @@ function scopesServedInMeeting(
       studyYear: serviceStudyYear,
       isMale: serviceGender,
     }))
-    .filter((scope) => overlapsAnyScope(scope, [scopeOf(meeting)]));
+    .filter((scope) => overlapsAnyScope(scope, [scopeOf(meeting)]))
+    .map(({ studyYear, isMale }) => ({
+      studyYear: studyYear ?? meeting.serviceStudyYear,
+      isMale: isMale ?? meeting.serviceGender,
+    }));
 }
 
 function scopeOfPerson({ studyYear, isMale }: ReportedPerson): StudyYearGenderScope {
   return { studyYear: studyYear?.order ?? null, isMale };
-}
-
-function isUnfiltered({ studyYears, isMale }: AttendanceExportRequest): boolean {
-  return studyYears.length === 0 && isMale === null;
 }
 
 function byRosterMembersFirst(a: ReportedPerson, b: ReportedPerson): number {

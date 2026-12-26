@@ -55,11 +55,25 @@ export interface ServantAccountRow {
   }[];
 }
 
+/** How many attended on a day, by their own study year and gender; it also counts people the caller cannot see. */
+export interface DayAttendanceCountRow {
+  day: string;
+  studyYearId: number | null;
+  gender: boolean | null;
+  personsCount: number;
+}
+
 export interface AttendanceRecords {
-  heldDays: string[];
+  dayAttendanceCounts: DayAttendanceCountRow[];
   roster: RosterRow[];
   attendance: AttendanceRow[];
   visiblePersons: VisiblePersonRow[];
   servantAccounts: ServantAccountRow[];
   studyYears: StudyYear[];
+}
+
+export function heldDaysIn({
+  dayAttendanceCounts,
+}: Pick<AttendanceRecords, "dayAttendanceCounts">): string[] {
+  return [...new Set(dayAttendanceCounts.map(({ day }) => day))];
 }
