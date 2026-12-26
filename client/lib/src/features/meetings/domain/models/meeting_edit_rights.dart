@@ -9,15 +9,21 @@ class MeetingEditRights {
   bool get _recordsChurchWide => _recordsAllPersons || _recordsAllServants;
 
   MeetingEditRights.of(User? user)
-    : _recordsAllPersons = user?.permissions.recordAllAttendance ?? false,
+    : _recordsAllPersons =
+          _readsAllData(user) &&
+          (user?.permissions.recordAllAttendance ?? false),
       _recordsAllServants =
-          user?.permissions.recordAllServantsAttendance ?? false,
+          _readsAllData(user) &&
+          (user?.permissions.recordAllServantsAttendance ?? false),
       _scopes = [
         for (final adminOn in user?.adminOn ?? const <AdminOnData>[])
           if (RecordAttendanceScope.fromAdminOnData(adminOn) case final scope?
               when scope.canRecordPersons || scope.canRecordServants)
             scope,
       ];
+
+  static bool _readsAllData(User? user) =>
+      user?.permissions.readAllData ?? false;
 
   bool mayRecordPersonsOf(Meeting meeting) =>
       _recordsAllPersons ||
