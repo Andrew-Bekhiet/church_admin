@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
@@ -19,6 +20,8 @@ class SpiritualNotebookBootstrapCubit
   late final StreamSubscription<CoreForbiddenException> _forbiddenSubscription;
   Future<void>? _inFlightLoad;
   int _generation = 0;
+  int _countSeq = 0;
+  bool _isCounting = false;
 
   /// The cohorts loaded when a 403 last forced a reload: another 403 on the
   /// same cohorts reloads nothing, so a refusal that lasts cannot loop.
@@ -84,9 +87,27 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
+  /// Counts the waiting requests again, for a screen that has decided one of
+  /// them without listing them all.
+  Future<void> recountPendingRequests() =>
+      _refreshPendingRequestsCount(_generation);
+
+  /// Takes [decided] requests off the bell's number. While a count is on its
+  /// way the number shown may be old, so they are counted again instead.
+  void lowerPendingRequestsCount(int decided) {
+    if (_isCounting) {
+      unawaited(recountPendingRequests());
+
+      return;
+    }
+    setPendingRequestsCount(max(0, state.pendingRequestsCount - decided));
+  }
+
   /// What the bell shows, for a screen that has just listed every waiting
-  /// request itself.
+  /// request itself. A count already on its way is then old.
   void setPendingRequestsCount(int count) {
+    _countSeq++;
+    _isCounting = false;
     final current = state;
     if (current is! SpiritualNotebookBootstrapLoaded) return;
     if (current.pendingRequestsCount == count) return;
@@ -229,6 +250,7 @@ class SpiritualNotebookBootstrapCubit
   /// bell. A service lists its classes' requests too, so a class whose service
   /// he reviews is read through it alone.
   Future<void> _refreshPendingRequestsCount(int generation) async {
+    final countId = ++_countSeq;
     final cohorts = requestCohorts;
     if (cohorts.isEmpty) {
       setPendingRequestsCount(0);
@@ -237,16 +259,17 @@ class SpiritualNotebookBootstrapCubit
     }
 
     final refs = {for (final cohort in cohorts) cohort.ref};
+    _isCounting = true;
     try {
       final waiting = await _supervisionApi.getRequestsIn([
         for (final cohort in cohorts)
           if (!refs.contains(cohort.parentRef)) cohort,
       ]);
-      if (_isStale(generation)) return;
+      if (_isStale(generation) || countId != _countSeq) return;
 
       setPendingRequestsCount(waiting.count);
     } on CoreApiException {
-      return;
+      if (countId == _countSeq) _isCounting = false;
     }
   }
 

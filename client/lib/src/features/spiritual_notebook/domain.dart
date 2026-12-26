@@ -103,6 +103,7 @@ export 'domain/models/rule_week.dart';
 export 'domain/models/rule_weekday.dart';
 export 'domain/models/sacrament_kind.dart';
 export 'domain/models/sacrament_result.dart';
+export 'domain/models/servant_class_tab.dart';
 export 'domain/models/servant_cohort_filter.dart';
 export 'domain/models/servant_leaderboard_outcome.dart';
 export 'domain/models/servant_message_error.dart';

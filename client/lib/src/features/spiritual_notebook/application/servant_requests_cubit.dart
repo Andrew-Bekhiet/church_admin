@@ -4,8 +4,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-/// The join and edit requests waiting in all the servant's classes, the class
-/// invite links he makes, and his decisions.
+/// The join and edit requests waiting in the classes it is given, the class
+/// invite links the servant makes, and his decisions.
 class ServantRequestsCubit extends Cubit<ServantRequestsState>
     with CoreWriteRunner<ServantRequestsState> {
   final CoreSupervisionApi _supervisionApi;
@@ -18,12 +18,20 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// classes keeps them.
   Map<String, CohortInvite> _invites = const {};
   int _loadSeq = 0;
+
+  /// Told how many requests a decision took off the list, or null when that
+  /// cannot be known.
+  final void Function(int? decided)? _onDecided;
+
+  /// A failure not yet said.
+  CoreApiException? _unsaid;
   StreamSubscription<List<CoreCohort>>? _cohortsSubscription;
 
   ServantRequestsCubit({
     this.uuid = const Uuid(),
     CoreSupervisionApi? supervisionApi,
     PersonDirectoryResolver? personResolver,
+    this._onDecided,
   }) : _supervisionApi =
            supervisionApi ??
            globalProviderContainer.read(coreSupervisionApiProvider),
@@ -146,10 +154,16 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     final loadId = _loadSeq;
     emit(ServantRequestsSubmitting.from(loaded));
 
-    final (:approved, :failure) = await _approveAllIn(
+    final (:approved, :failure, :isCountUnknown) = await _approveAllIn(
       loaded.cohortsToApproveAll,
     );
-    if (!_isSubmittingOn(loadId)) return;
+    _tellDecided(approved, isCountUnknown: isCountUnknown);
+    if (!_isSubmittingOn(loadId)) {
+      _unsaid = failure;
+      _sayUnsaid();
+
+      return;
+    }
     if (failure != null && approved == 0) {
       emit(ServantRequestsActionFailed.from(loaded, failure));
 
@@ -166,7 +180,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   }
 
   /// Makes a new invite link for [cohort]; it shows on the list's state.
-  Future<void> createInvite(CoreCohort cohort) => _decide<CohortInvite>(
+  Future<void> createInvite(CoreCohort cohort) => _submit<CohortInvite>(
     action: (#createInvite, cohort.id),
     content: null,
     write: (opId) =>
@@ -200,15 +214,16 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
       next = ServantRequestsLoadFailed(error);
     }
     if (!isClosed && loadId == _loadSeq) emit(next);
+    _sayUnsaid();
   }
 
   /// Sends approve-all to each class, each with its own `op_id`, and adds
   /// up what they confirmed; the first failure is kept.
-  Future<({int approved, CoreApiException? failure})> _approveAllIn(
-    Set<CoreCohort> cohorts,
-  ) async {
+  Future<({int approved, CoreApiException? failure, bool isCountUnknown})>
+  _approveAllIn(Set<CoreCohort> cohorts) async {
     int approved = 0;
     CoreApiException? failure;
+    bool isCountUnknown = false;
     for (final cohort in cohorts) {
       await runCoreWrite<int>(
         action: (#approveAllLinks, cohort.id),
@@ -224,20 +239,50 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
         },
         onFailure: (error) {
           failure ??= error;
+          isCountUnknown = isCountUnknown || _mayHaveDecided(error);
 
           return null;
         },
       );
     }
 
-    return (approved: approved, failure: failure);
+    return (
+      approved: approved,
+      failure: failure,
+      isCountUnknown: isCountUnknown,
+    );
   }
 
-  /// Runs one action on the shown list and gives back the Core's answer, or
-  /// null when it failed or the list was loaded again meanwhile. A second
-  /// action waits until the first is answered. A 409 (decided the other way
-  /// meanwhile) or a 404 lists the requests again.
-  Future<T?> _decide<T>({
+  /// [_submit] for a decision on a request, then tells the owner.
+  Future<void> _decide<T>({
+    required Object action,
+    required Object? content,
+    required Future<T> Function(String opId) write,
+    required ServantRequestsLoaded? Function(
+      ServantRequestsLoaded loaded,
+      T result,
+    )
+    apply,
+  }) async {
+    final answered = await _submit<T>(
+      action: action,
+      write: write,
+      apply: apply,
+      content: content,
+    );
+    if (answered == null) return;
+    final failure = answered.failure;
+    _tellDecided(
+      failure == null ? 1 : 0,
+      isCountUnknown: failure != null && _mayHaveDecided(failure),
+    );
+  }
+
+  /// Sends one action on the shown list. A second waits until the first is
+  /// answered. A 409 (decided the other way meanwhile) or a 404 lists the
+  /// requests again. Gives back how the Core answered, or null when nothing
+  /// was sent.
+  Future<({CoreApiException? failure})?> _submit<T>({
     required Object action,
     required Object? content,
     required Future<T> Function(String opId) write,
@@ -255,20 +300,21 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     final loaded = ServantRequestsLoaded.from(current);
     final loadId = _loadSeq;
     emit(ServantRequestsSubmitting.from(loaded));
-    T? answer;
+    CoreApiException? failure;
     bool shouldReload = false;
     await runCoreWrite<T>(
       action: action,
       content: content,
       write: write,
-      onSuccess: (result) {
-        if (!_isSubmittingOn(loadId)) return null;
-        answer = result;
-
-        return apply(loaded, result);
-      },
+      onSuccess: (result) =>
+          _isSubmittingOn(loadId) ? apply(loaded, result) : null,
       onFailure: (error) {
-        if (!_isSubmittingOn(loadId)) return null;
+        failure = error;
+        if (!_isSubmittingOn(loadId)) {
+          _unsaid = error;
+
+          return null;
+        }
         shouldReload =
             error is CoreConflictException || error is CoreNotFoundException;
 
@@ -276,8 +322,40 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
       },
     );
     if (shouldReload) await _reload();
+    _sayUnsaid();
 
-    return answer;
+    return (failure: failure);
+  }
+
+  /// Says, on the list shown now, that an action on a list since replaced
+  /// failed; while that list is not ready it waits.
+  void _sayUnsaid() {
+    final error = _unsaid;
+    final current = state;
+    if (error == null ||
+        isClosed ||
+        current is! ServantRequestsLoaded ||
+        current is ServantRequestsSubmitting) {
+      return;
+    }
+    _unsaid = null;
+    emit(ServantRequestsActionFailed.from(current, error));
+  }
+
+  /// Whether the Core may have decided, or someone else had, so that only
+  /// counting again says how many wait.
+  bool _mayHaveDecided(CoreApiException error) =>
+      error is CoreConflictException ||
+      error is CoreNotFoundException ||
+      error is CoreNetworkException ||
+      error is CoreServerException;
+
+  void _tellDecided(int decided, {required bool isCountUnknown}) {
+    if (isCountUnknown) {
+      _onDecided?.call(null);
+    } else if (decided > 0) {
+      _onDecided?.call(decided);
+    }
   }
 
   /// Whether the action started on load [loadId] is still the one shown: a

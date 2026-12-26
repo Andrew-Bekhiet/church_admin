@@ -1,9 +1,12 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «الطلبات»: a class's invite link on top, then the join and edit requests
-/// of all the servant's classes, one section at a time.
+/// «الطلبات»: a class's invite link on top, then the join and edit requests,
+/// one section at a time.
 class ServantRequestsContent extends StatelessWidget {
+  /// Whether the requests are of all his classes rather than of one.
+  final bool listsAllClasses;
+
   /// Null when he has no class to invite to.
   final Widget? invite;
   final ServantRequestsSection section;
@@ -23,6 +26,7 @@ class ServantRequestsContent extends StatelessWidget {
     required this.onSectionChanged,
     required this.onRefresh,
     required this.requests,
+    required this.listsAllClasses,
     super.key,
   });
 
@@ -48,12 +52,13 @@ class ServantRequestsContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              Text(
-                'كل فصولك في مكان واحد',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+              if (listsAllClasses)
+                Text(
+                  'كل فصولك في مكان واحد',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
               ?invite,
               SegmentedButton<ServantRequestsSection>(
                 showSelectedIcon: false,

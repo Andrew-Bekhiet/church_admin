@@ -53,11 +53,15 @@ void main() {
       ])
       ..reply('/v1/cohorts/cohort-1/link-requests', [
         const FakeCoreReply(200, {'items': []}),
+      ])
+      ..reply('/v1/cohorts/cohort-1/edit-requests', [
+        const FakeCoreReply(200, {'items': []}),
       ]);
     bootstrap = MockSpiritualNotebookBootstrapCubit();
     when(
       () => bootstrap.load(force: any(named: 'force')),
     ).thenAnswer((_) async {});
+    when(() => bootstrap.requestCohorts).thenReturn(const [classCohort]);
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),
@@ -153,52 +157,29 @@ void main() {
     await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(ServantClassScreenKeys.followUpTab));
+    await tester.tap(
+      find.byKey(ServantClassTabsKeys.tabFor(ServantClassTab.followUp)),
+    );
     await tester.pumpAndSettle();
 
     final tag = find.descendant(
-      of: find.byKey(ServantClassScreenKeys.followUpTab),
+      of: find.byKey(ServantClassTabsKeys.tabFor(ServantClassTab.followUp)),
       matching: find.byKey(SpiritualNotebookTagKeys.label),
     );
     expect(tester.widget<Text>(tag).data, 'قريبا');
     expect(find.byKey(ServantCohortPeopleViewKeys.people), findsOneWidget);
   });
 
-  for (final followUpOn in [true, false]) {
-    testWidgets('the requests tab counts what the bell counts, follow-up '
-        '${followUpOn ? 'on' : 'off'}', (tester) async {
-      server.reply('/v1/cohorts/cohort-1/link-requests', [
-        const FakeCoreReply(200, {
-          'items': [
-            {'id': 'link-1', 'state': 'pending', 'tier': 'high'},
-          ],
-        }),
-      ]);
-      ClassScreenFixtures.overrideProviders(
-        server: server,
-        bootstrap: bootstrap,
-        followUpOn: followUpOn,
-      );
-
-      await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
-      await tester.pumpAndSettle();
-
-      expect(
-        tester
-            .widget<Text>(find.byKey(ServantClassScreenKeys.requestsLabel))
-            .data,
-        'الطلبات (${bootstrap.state.pendingRequestsCount.inArabicDigits})',
-      );
-    });
-  }
-
-  testWidgets('at phone width «الطلبات» shows its count whole in its tab', (
+  testWidgets('«الطلبات» counts the shown class, not what the bell counts', (
     tester,
   ) async {
-    tester.view
-      ..physicalSize = const Size(360, 800)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    server.reply('/v1/cohorts/cohort-1/link-requests', [
+      const FakeCoreReply(200, {
+        'items': [
+          {'id': 'link-1', 'state': 'pending', 'tier': 'high'},
+        ],
+      }),
+    ]);
     ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
@@ -208,7 +189,42 @@ void main() {
     await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
     await tester.pumpAndSettle();
 
-    final labelFinder = find.byKey(ServantClassScreenKeys.requestsLabel);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(ServantClassTabsKeys.labelFor(ServantClassTab.requests)),
+          )
+          .data,
+      'الطلبات (١)',
+    );
+  });
+
+  testWidgets('at phone width «الطلبات» shows its count whole in its tab', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    server.reply('/v1/cohorts/cohort-1/link-requests', [
+      const FakeCoreReply(200, {
+        'items': [
+          {'id': 'link-1', 'state': 'pending', 'tier': 'high'},
+        ],
+      }),
+    ]);
+    ClassScreenFixtures.overrideProviders(
+      server: server,
+      bootstrap: bootstrap,
+      followUpOn: true,
+    );
+
+    await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
+    await tester.pumpAndSettle();
+
+    final labelFinder = find.byKey(
+      ServantClassTabsKeys.labelFor(ServantClassTab.requests),
+    );
     final label = tester.renderObject<RenderParagraph>(
       find.descendant(of: labelFinder, matching: find.byType(RichText)),
     );
@@ -219,7 +235,9 @@ void main() {
     );
     expect(
       tester
-          .getRect(find.byKey(ServantClassScreenKeys.requestsTab))
+          .getRect(
+            find.byKey(ServantClassTabsKeys.tabFor(ServantClassTab.requests)),
+          )
           .intersect(shown),
       shown,
     );
@@ -247,7 +265,9 @@ void main() {
 
     expect(
       tester
-          .widget<Text>(find.byKey(ServantClassScreenKeys.requestsLabel))
+          .widget<Text>(
+            find.byKey(ServantClassTabsKeys.labelFor(ServantClassTab.requests)),
+          )
           .data,
       'الطلبات',
     );
