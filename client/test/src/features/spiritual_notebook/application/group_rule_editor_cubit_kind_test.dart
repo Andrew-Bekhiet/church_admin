@@ -182,8 +182,8 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..chooseMode(GroupRuleMode.replace)
-        ..editItem(bible, const SetRuleItemDays({0, 1, 2, 4, 5, 6}))
-        ..editItem(prime, const SetRuleItemDays({0, 1, 2, 4, 5, 6}))
+        ..editItem(bible, const SetRuleItem({0, 1, 2, 4, 5, 6}))
+        ..editItem(prime, const SetRuleItem({0, 1, 2, 4, 5, 6}))
         ..addItem(praying),
       verify: (cubit) => expect(
         cubit.state.draft.problem,

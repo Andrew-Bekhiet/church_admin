@@ -73,7 +73,7 @@ void main() {
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(results, [
-        const SetRuleItemDays({0, 1}, target: 51),
+        const SetRuleItem({0, 1}, target: 51),
       ]);
     });
 
@@ -87,7 +87,7 @@ void main() {
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(results, [
-        const SetRuleItemDays({5, 6}),
+        const SetRuleItem({5, 6}),
       ]);
     });
 

@@ -158,7 +158,7 @@ void main() {
         cubit.addItem(praying);
         cubit.editItem(
           cubit.state.draft.items.single,
-          const SetRuleItemDays({3}, target: 5),
+          const SetRuleItem({3}, target: 5),
         );
       },
       verify: (cubit) => expect(
@@ -189,7 +189,7 @@ void main() {
         cubit.addItem(readingActs);
         cubit.editItem(
           cubit.state.draft.items.single,
-          const SetRuleItemDays({0}, target: 14),
+          const SetRuleItem({0}, target: 14),
         );
       },
       verify: (cubit) => expect(
@@ -205,7 +205,7 @@ void main() {
         cubit.addItem(praying);
         cubit.editItem(
           cubit.state.draft.items.single,
-          const SetRuleItemDays({0}, target: 1001),
+          const SetRuleItem({0}, target: 1001),
         );
       },
       verify: (cubit) =>
@@ -224,7 +224,7 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..addItem(const NewProgramItem(bible))
-        ..editItem(bible, const SetRuleItemDays({0, 1, 2, 3, 4, 6})),
+        ..editItem(bible, const SetRuleItem({0, 1, 2, 3, 4, 6})),
       verify: (cubit) => expect(keysByDay(cubit.state.draft), [
         for (final day in weekdays) [if (day != 5) bible.key],
       ]),

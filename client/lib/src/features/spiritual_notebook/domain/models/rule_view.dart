@@ -83,16 +83,12 @@ class RuleView with _$RuleView {
   /// Whether a class's or service's `replace` rule is his full rule.
   bool get isGroupRuleFull => fullRuleSource?.kind == RuleSource.cohort;
 
-  /// The rule without what a class's or service's rule puts in it, each
+  /// The week without what a class's or service's rule puts in it, each
   /// item at its own target: what a change to his own rule starts from. When a class's or service's
   /// `replace` rule is his full rule, he has none of his own: it starts from
   /// the program's items on every day.
-  RuleView get ownPart => RuleView(
-    source: source,
-    setByKind: setByKind,
-    setByName: setByName,
-    effectiveDate: effectiveDate,
-    weekdays: isGroupRuleFull
+  RuleWeek get ownPart => RuleWeek.of(
+    isGroupRuleFull
         ? [
             for (int day = 0; day < RuleWeek.daysPerWeek; day++)
               RuleWeekday(weekday: day, items: offeredItems),
@@ -107,10 +103,6 @@ class RuleView with _$RuleView {
                 ],
               ),
           ],
-    offeredItems: offeredItems,
-    upcoming: upcoming,
-    fullRuleSource: fullRuleSource,
-    groupRules: groupRules,
   );
 
   /// «وبندين زيادة»; none when nothing is added.
@@ -161,14 +153,25 @@ class RuleView with _$RuleView {
         _ => null,
       };
 
-  /// His own week as a rule from [day] finds it: the coming rule's once it
-  /// has started by then.
-  RuleWeek ownWeekFrom(CairoDay day) {
-    final next = upcoming;
-    final inForce = next != null && comingRuleSince(day) != null ? next : this;
-
-    return RuleWeek.of(inForce.ownPart.weekdays);
-  }
+  /// The rule in force on [day]: this one, or the coming one once it has
+  /// started. A coming rule that lists no offered items takes this one's.
+  RuleView ruleFrom(CairoDay day) => switch (upcoming) {
+    final next? when comingRuleSince(day) != null =>
+      next.offeredItems.isEmpty
+          ? RuleView(
+              source: next.source,
+              setByKind: next.setByKind,
+              setByName: next.setByName,
+              effectiveDate: next.effectiveDate,
+              weekdays: next.weekdays,
+              offeredItems: offeredItems,
+              upcoming: next.upcoming,
+              fullRuleSource: next.fullRuleSource,
+              groupRules: next.groupRules,
+            )
+          : next,
+    _ => this,
+  };
 
   /// A title true for all of [groupEntries], whose rules may be a class's and
   /// a service's.

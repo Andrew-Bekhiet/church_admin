@@ -95,7 +95,7 @@ sealed class GroupRuleDraft extends Equatable {
       ? this
       : withItemEdit(
           item,
-          SetRuleItemDays(
+          SetRuleItem(
             listing.weekAsRead.itemWith(item.key)?.days ??
                 WeekdaySet.everyDay.days,
           ),

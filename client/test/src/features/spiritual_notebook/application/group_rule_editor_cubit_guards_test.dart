@@ -164,7 +164,7 @@ void main() {
         });
         final cubit = buildCubit(rule: savedRule);
         for (final item in [bible, prime]) {
-          cubit.editItem(item, SetRuleItemDays(WeekdaySet.everyDay.days));
+          cubit.editItem(item, SetRuleItem(WeekdaySet.everyDay.days));
         }
 
         return cubit;
@@ -235,7 +235,7 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit
-          ..editItem(bible, const SetRuleItemDays({2}))
+          ..editItem(bible, const SetRuleItem({2}))
           ..addItem(const NewProgramItem(bible));
       },
       verify: (cubit) => expect(weekOf(cubit).itemWith(bible.key)?.days, {2}),
