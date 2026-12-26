@@ -36,12 +36,14 @@ class ItemSource with _$ItemSource {
     _ => null,
   };
 
+  String? get _fromSetterInWords => switch (setByName) {
+    final name? when name.isNotEmpty => 'من $name',
+    _ => null,
+  };
+
   /// What a notebook item says beside it: who set it («من أبونا»), else
   /// where it comes from.
-  String get briefInWords => switch (setByName) {
-    final name? when name.isNotEmpty => 'من $name',
-    _ => origin(),
-  };
+  String get briefInWords => _fromSetterInWords ?? origin();
 
   const ItemSource({
     required this.kind,
@@ -62,6 +64,20 @@ class ItemSource with _$ItemSource {
         _ => kind.label,
       };
 
+  /// [origin] as short as a tag takes it: a class or a service is not named
+  /// where its kind is known. None for his own rule when nobody is named.
+  String? tagInWords({Iterable<CoreCohort> known = const []}) => switch (kind) {
+    RuleSource.program => 'قانون المرحلة',
+
+    RuleSource.personal => _fromSetterInWords,
+
+    RuleSource.cohort => switch (_cohortKindIn(known)) {
+      CoreCohortKind.classCohort => 'من قانون الفصل',
+      CoreCohortKind.service || CoreCohortKind.servants => 'من قانون الخدمة',
+      CoreCohortKind.group || null => origin(known: known),
+    },
+  };
+
   /// The class's or service's rule it names: «قانون فصل رابعة», «قانون خدمة
   /// ثانوي», or «قانون ثانوي» when [known] do not say which it is. A name
   /// that already starts with «فصل» or «خدمة» does not say it twice; with no
@@ -70,9 +86,7 @@ class ItemSource with _$ItemSource {
     final name = cohortName ?? '';
     if (kind != RuleSource.cohort) return null;
     if (name.isEmpty) return 'القانون الجماعي';
-    final word = switch (known
-        .firstWhereOrNull((c) => c.id == cohortId)
-        ?.kind) {
+    final word = switch (_cohortKindIn(known)) {
       CoreCohortKind.classCohort => _classWord,
       CoreCohortKind.service || CoreCohortKind.servants => _serviceWord,
       _ => null,
@@ -83,6 +97,9 @@ class ItemSource with _$ItemSource {
       _ => 'قانون $name',
     };
   }
+
+  CoreCohortKind? _cohortKindIn(Iterable<CoreCohort> known) =>
+      known.firstWhereOrNull((cohort) => cohort.id == cohortId)?.kind;
 
   /// What this rule did to an item's target, raising it to [target]
   /// («زوّده قانون فصل رابعة لـ ٩»); none when it is not a class's or

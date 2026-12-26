@@ -1,31 +1,58 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _SpiritualNotebookTagTone { beta, comingSoon }
-
 class SpiritualNotebookTag extends StatelessWidget {
-  final _SpiritualNotebookTagTone _tone;
+  static const double _pillSidePadding = 10;
+
+  final String label;
+  final SpiritualNotebookTagTone tone;
+  final OutlinedBorder shape;
+  final double sidePadding;
+
+  /// Null wraps as far as the label needs.
+  final int? maxLines;
+
+  const SpiritualNotebookTag({
+    required this.label,
+    required this.tone,
+    required this.shape,
+    required this.sidePadding,
+    required this.maxLines,
+    super.key,
+  });
 
   const SpiritualNotebookTag.beta({super.key})
-    : _tone = _SpiritualNotebookTagTone.beta;
+    : label = 'بيتا',
+      tone = SpiritualNotebookTagTone.primary,
+      shape = const StadiumBorder(),
+      sidePadding = _pillSidePadding,
+      maxLines = 1;
 
   const SpiritualNotebookTag.comingSoon({super.key})
-    : _tone = _SpiritualNotebookTagTone.comingSoon;
+    : label = 'قريبا',
+      tone = SpiritualNotebookTagTone.outlinedNeutral,
+      shape = const StadiumBorder(),
+      sidePadding = _pillSidePadding,
+      maxLines = 1;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
-    final textTheme = TextTheme.of(context);
-    final (label, background, foreground, borderSide) = switch (_tone) {
-      _SpiritualNotebookTagTone.beta => (
-        'بيتا',
+    final (background, foreground, borderSide) = switch (tone) {
+      SpiritualNotebookTagTone.primary => (
         colorScheme.primaryContainer,
         colorScheme.onPrimaryContainer,
         BorderSide.none,
       ),
-      _SpiritualNotebookTagTone.comingSoon => (
-        'قريبا',
+
+      SpiritualNotebookTagTone.neutral => (
+        notebookColors.neutralContainer,
+        notebookColors.onNeutralContainer,
+        BorderSide.none,
+      ),
+
+      SpiritualNotebookTagTone.outlinedNeutral => (
         notebookColors.neutralContainer,
         notebookColors.onNeutralContainer,
         BorderSide(color: notebookColors.neutral),
@@ -36,27 +63,30 @@ class SpiritualNotebookTag extends StatelessWidget {
       key: SpiritualNotebookTagKeys.self,
       decoration: ShapeDecoration(
         color: background,
-        shape: StadiumBorder(side: borderSide),
+        shape: shape.copyWith(side: borderSide),
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: 10,
+        padding: EdgeInsetsDirectional.symmetric(
+          horizontal: sidePadding,
           vertical: 2,
         ),
         child: Text(
           label,
           key: SpiritualNotebookTagKeys.label,
-          style: textTheme.labelSmall?.copyWith(
+          style: TextTheme.of(context).labelSmall?.copyWith(
             color: foreground,
             fontWeight: FontWeight.w700,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          maxLines: maxLines,
+          overflow: maxLines == null ? null : TextOverflow.ellipsis,
         ),
       ),
     );
   }
 }
+
+enum SpiritualNotebookTagTone { primary, neutral, outlinedNeutral }
 
 abstract final class SpiritualNotebookTagKeys extends WidgetKeys {
   static const Key self = ValueKey((SpiritualNotebookTagKeys, #self));
