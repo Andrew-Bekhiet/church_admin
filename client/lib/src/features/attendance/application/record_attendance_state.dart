@@ -37,6 +37,13 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
       ? (eligibleCount! - presentCount!).clamp(0, eligibleCount!)
       : null;
 
+  List<AttendanceRosterSection> get sections =>
+      AttendanceRosterSection.sectionsOf(
+        entries,
+        wholeScopeServants: meeting.wholeScopeServants,
+        listsServantsOnce: searchQuery?.isNotEmpty ?? false,
+      );
+
   @override
   List<Object?> get props => [
     meeting,

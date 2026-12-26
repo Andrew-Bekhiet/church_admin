@@ -99,6 +99,8 @@ final class AttendanceSortingByTime extends AttendanceSorting {
   }
 }
 
+/// Leaves servants in the order of [then]: their own study year has nothing to
+/// do with the study years they serve.
 final class AttendanceSortingByStudyYear extends AttendanceSorting {
   @override
   final AttendanceSorting then;
@@ -116,8 +118,8 @@ final class AttendanceSortingByStudyYear extends AttendanceSorting {
 
   @override
   int compare(MeetingRosterEntry a, MeetingRosterEntry b) {
-    final firstStudyYearOrder = a.person.studyYear?.order;
-    final secondStudyYearOrder = b.person.studyYear?.order;
+    final firstStudyYearOrder = a.asServant ? null : a.person.studyYear?.order;
+    final secondStudyYearOrder = b.asServant ? null : b.person.studyYear?.order;
 
     if (firstStudyYearOrder == secondStudyYearOrder) {
       return then.compare(a, b);

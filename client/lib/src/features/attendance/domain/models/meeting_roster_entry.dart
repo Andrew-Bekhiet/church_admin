@@ -1,6 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:intl/intl.dart';
 
 part 'meeting_roster_entry.freezed.dart';
 
@@ -64,6 +66,21 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
         for (final order in row.servedStudyYears ?? const <int>[])
           studyYearsByOrder[order] ?? StudyYear(order: order, name: ''),
       ],
+    );
+  }
+
+  /// Null for a servant who is listed only once.
+  String? otherServedStudyYearsLabel({required StudyYear? listedUnder}) {
+    if (servedStudyYears.length < 2) return null;
+
+    final others = servedStudyYears.whereNot((year) => year == listedUnder);
+    if (others.length == 1) return 'أيضًا في ${others.single.name}';
+
+    return Intl.plural(
+      servedStudyYears.length,
+      few: 'يخدم ${servedStudyYears.length} سنوات',
+      other: 'يخدم ${servedStudyYears.length} سنة',
+      locale: 'ar',
     );
   }
 }
