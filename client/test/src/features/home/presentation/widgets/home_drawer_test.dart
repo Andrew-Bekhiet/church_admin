@@ -140,13 +140,24 @@ void main() {
       deleted: false,
     );
 
-    Future<void> openOnSecondClass(WidgetTester tester) async {
+    const libraryProfile = CoreProfile(
+      id: 'profile-1',
+      displayName: 'مينا',
+      role: CoreProfileRole.self,
+      features: {CoreFeature.notebook, CoreFeature.library},
+      pinProtected: false,
+    );
+
+    Future<void> openOnSecondClass(
+      WidgetTester tester, {
+      CoreProfile profile = HomeCoreFixture.notebookProfile,
+    }) async {
       harness
         ..reduceMotion = true
         ..featureFlags = FakeFeatureFlagsRepo(
           enableSpiritualNotebookSupervision: true,
         )
-        ..core.profile = HomeCoreFixture.notebookProfile
+        ..core.profile = profile
         ..core.cohorts = const [
           HomeCoreFixture.myClass,
           secondClass,
@@ -215,13 +226,48 @@ void main() {
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await openOnSecondClass(tester);
+      await openOnSecondClass(tester, profile: libraryProfile);
 
       tester.view.physicalSize = const Size(300, 568);
       await tester.pumpAndSettle();
 
+      expect(find.byKey(ServantLibraryDrawerEntryKeys.self), findsOneWidget);
       expect(find.byKey(FollowServantsDrawerEntryKeys.self), findsOneWidget);
       expect(tester.takeException(), isNull);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('on a phone held sideways, signing out stays on screen and '
+        'the rows scroll', (tester) async {
+      await openOnSecondClass(tester, profile: libraryProfile);
+
+      tester.view
+        ..physicalSize = const Size(844, 369)
+        ..devicePixelRatio = 1;
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.byKey(HomeDrawerKeys.signOut)).bottom,
+        lessThanOrEqualTo(369),
+      );
+      for (final row in [
+        find.byKey(ServantLibraryDrawerEntryKeys.self),
+        find.byKey(FollowServantsDrawerEntryKeys.self),
+        find.byKey(HomeDrawerKeys.advancedSearch),
+      ]) {
+        await tester.scrollUntilVisible(
+          row,
+          50,
+          scrollable: find.descendant(
+            of: find.byType(NavigationDrawer),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(row.hitTestable(), findsOneWidget);
+      }
 
       await harness.unmount(tester);
     });

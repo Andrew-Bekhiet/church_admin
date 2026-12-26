@@ -192,7 +192,11 @@ class SpiritualNotebookBootstrapCubit
         SpiritualNotebookBootstrapLoaded(
           profile: profile,
           cohorts: cohorts,
-          selectedCohort: _pickCohort(cohorts, latest.selectedCohort?.id),
+          selectedCohort: _pickCohort(
+            cohorts,
+            previousId: latest.selectedCohort?.id,
+            lastClassId: latest.lastClassId,
+          ),
           lastClassId: latest.lastClassId,
           program: program,
           pendingRequestsCount: latest.pendingRequestsCount,
@@ -242,12 +246,18 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
-  /// The cohort selected before, else the first class or service, else the
-  /// servants cohort. A cohort the Core has deleted is never picked.
-  CoreCohort? _pickCohort(List<CoreCohort> cohorts, String? previousId) {
+  /// The cohort selected before, else the class selected last, else the first
+  /// class or service, else the servants cohort. A cohort the Core has deleted
+  /// is never picked.
+  CoreCohort? _pickCohort(
+    List<CoreCohort> cohorts, {
+    required String? previousId,
+    required String? lastClassId,
+  }) {
     final live = cohorts.whereNot((c) => c.deleted);
 
     return live.firstWhereOrNull((c) => c.id == previousId) ??
+        live.firstWhereOrNull((c) => c.id == lastClassId) ??
         live.firstWhereOrNull((c) => !c.isServantsCohort) ??
         live.firstOrNull;
   }
