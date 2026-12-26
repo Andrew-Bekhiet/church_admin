@@ -26,7 +26,7 @@ class SelectMeetingBottomSheet extends StatefulWidget {
 
 class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
   late final Stream<List<Meeting>> _meetingsStream = DatabaseService.I.meetings
-      .streamAllByServiceStudyYearAndGender();
+      .streamInListingOrder();
 
   @override
   Widget build(BuildContext context) {
