@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/groups/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/groups/__generated__/subscriptions.gql.dart';
+import 'package:graphql_flutter/graphql_flutter.dart' show MutationOptions;
 
 class GroupsDAO extends FullCRUDDAO<Group> {
   @override
@@ -54,6 +55,26 @@ class GroupsDAO extends FullCRUDDAO<Group> {
             ]
           : null,
     );
+  }
+
+  Future<void> changeDefaultMeeting({
+    required String groupId,
+    required String defaultMeetingId,
+  }) async {
+    final saved = await graphQLClient.mutateAndReturnParsedNullable(
+      MutationOptions(
+        document: documentNodeMutationupdateGroup,
+        operationName: 'updateGroup',
+        variables: Variables_Mutation_updateGroup(
+          groupId: groupId.toUuid(),
+          newGroup: Input_GroupsSetInput(
+            defaultMeetingId: defaultMeetingId.toUuid(),
+          ),
+        ).toJson(),
+        parserFn: db.parser.singleOrNullParser(fromJson),
+      ),
+    );
+    if (saved == null) throw ObjectUpdateNotSavedException(groupId);
   }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>

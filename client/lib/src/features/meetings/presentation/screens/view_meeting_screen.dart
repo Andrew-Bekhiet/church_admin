@@ -13,8 +13,14 @@ class ViewMeetingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => ViewMeetingCubit(meetingId: meetingId, meeting: meeting),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              ViewMeetingCubit(meetingId: meetingId, meeting: meeting),
+        ),
+        BlocProvider(create: (_) => MeetingActionsCubit()),
+      ],
       child: BlocBuilder<ViewMeetingCubit, ViewMeetingState>(
         builder: (context, state) => Scaffold(
           appBar: AppBar(
@@ -44,7 +50,7 @@ class ViewMeetingScreen extends StatelessWidget {
               ),
             ),
 
-            ViewMeetingShown(:final meeting) => ViewMeetingDetails(
+            ViewMeetingShown(:final meeting) => ViewMeetingView(
               meeting: meeting,
             ),
 

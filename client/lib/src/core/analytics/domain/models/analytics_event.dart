@@ -26,6 +26,7 @@ part 'package:church_admin/src/features/home/domain/analytics/home_analytics_eve
 part 'package:church_admin/src/features/local_auth/domain/analytics/local_auth_analytics_event.dart';
 part 'package:church_admin/src/features/maps/domain/analytics/location_analytics_event.dart';
 part 'package:church_admin/src/features/maps/domain/analytics/maps_analytics_event.dart';
+part 'package:church_admin/src/features/meetings/domain/analytics/meeting_action_taken.dart';
 part 'package:church_admin/src/features/notifications/domain/analytics/notification_analytics_event.dart';
 part 'package:church_admin/src/features/settings/domain/analytics/settings_analytics_event.dart';
 part 'package:church_admin/src/features/updates/domain/analytics/update_analytics_event.dart';
