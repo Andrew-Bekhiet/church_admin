@@ -45,19 +45,18 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
                 onChanged: state.readOnly ? null : field.setValue,
                 items: [
                   for (final option in options)
-                    if (isOptionEnabled?.call(option) ?? true)
-                      DropdownMenuItem(value: option, child: Text(option.label))
-                    else
-                      DropdownMenuItem(
-                        value: option,
-                        enabled: false,
-                        child: Text(
-                          option.label,
-                          style: TextStyle(
-                            color: Theme.of(context).disabledColor,
-                          ),
-                        ),
+                    DropdownMenuItem(
+                      value: option,
+                      enabled: _isEnabled(option),
+                      child: Text(
+                        option.label,
+                        style: _isEnabled(option)
+                            ? null
+                            : TextTheme.of(context).titleMedium?.copyWith(
+                                color: Theme.of(context).disabledColor,
+                              ),
                       ),
+                    ),
                 ],
               ),
             ),
@@ -66,4 +65,6 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
       },
     );
   }
+
+  bool _isEnabled(T option) => isOptionEnabled?.call(option) ?? true;
 }
