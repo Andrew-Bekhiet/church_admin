@@ -32,7 +32,13 @@ class HomeDrawer extends StatelessWidget {
           (
             destination: NavigationDrawerDestination(
               icon: Icon(state.mode.other.icon),
-              label: Text('تبديل إلى ${state.mode.other.label}'),
+              label: Flexible(
+                child: Text(
+                  'تبديل إلى ${state.mode.other.label}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ),
             analyticsDestination: null,
             onTap: () => unawaited(
