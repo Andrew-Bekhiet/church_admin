@@ -13,6 +13,12 @@ class ItemSource with _$ItemSource {
   static const String _classWord = 'فصل';
   static const String _serviceWord = 'خدمة';
 
+  /// A service by its [name], after «خدمة» unless the name starts with it.
+  static String serviceInWords(String name) => _named(_serviceWord, name);
+
+  static String _named(String word, String name) =>
+      name.startsWith(word) ? name : '$word $name';
+
   /// A source this version does not know is the program's.
   @JsonKey(
     defaultValue: RuleSource.program,
@@ -92,10 +98,7 @@ class ItemSource with _$ItemSource {
       _ => null,
     };
 
-    return switch (word) {
-      final word? when !name.startsWith(word) => 'قانون $word $name',
-      _ => 'قانون $name',
-    };
+    return 'قانون ${word == null ? name : _named(word, name)}';
   }
 
   CoreCohortKind? _cohortKindIn(Iterable<CoreCohort> known) =>

@@ -61,6 +61,14 @@ class GroupRule with _$GroupRule {
   /// The kind of [latestVersion]: its own, else the rule's.
   GroupRuleMode get latestMode => latestVersion.mode ?? mode;
 
+  String get title => cohortName.isEmpty ? 'القانون' : 'قانون $cohortName';
+
+  String? get audiencesInWords => switch (audiences) {
+    [] => null,
+    [final only] => only.label,
+    _ => 'الاتنين',
+  };
+
   /// Its first day and, when it has one, its last («من ٢٠٢٦/١٢/١ لحد …»).
   String get datesInWords => [
     'من ${startsOn.leftToRightDate}',

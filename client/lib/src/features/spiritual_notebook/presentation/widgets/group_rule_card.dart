@@ -2,12 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One rule of a class or a service in «قانون <الفصل>»: its kind, its dates,
-/// what its next version changes, who set it and its items in one line,
-/// with «تعديل» and «إنهاء» in its menu when the caller may change it.
 class GroupRuleCard extends StatelessWidget {
-  static const String _serviceWord = 'خدمة';
-
   final GroupRule rule;
 
   /// The service the rule comes from when it is not the cohort's own; such
@@ -15,12 +10,14 @@ class GroupRuleCard extends StatelessWidget {
   final String? inheritedFrom;
   final VoidCallback? onEdit;
   final VoidCallback? onEnd;
+  final VoidCallback? onOpen;
 
   const GroupRuleCard({
     required this.rule,
     this.inheritedFrom,
     this.onEdit,
     this.onEnd,
+    this.onOpen,
     super.key,
   });
 
@@ -31,100 +28,99 @@ class GroupRuleCard extends StatelessWidget {
     final secondaryStyle = textTheme.bodyMedium?.copyWith(
       color: colorScheme.onSurfaceVariant,
     );
-    final items = rule.current.itemsInOneLine;
+    final hasMenu = onEdit != null || onEnd != null;
 
     return Card.outlined(
       key: GroupRuleCardKeys.selfFor(rule.id),
       color: colorScheme.surfaceContainerLowest,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(
-          start: 16,
-          top: 8,
-          end: 4,
-          bottom: 12,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            Row(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onOpen,
+        child: Semantics(
+          button: onOpen == null ? null : true,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: 16,
+              top: 8,
+              end: 4,
+              bottom: 12,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
               children: [
-                Expanded(
-                  child: Text(
-                    // The kind in force today: a later version's may differ.
-                    (rule.current.mode ?? rule.mode).label,
-                    key: GroupRuleCardKeys.modeFor(rule.id),
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        rule.title,
+                        key: GroupRuleCardKeys.titleFor(rule.id),
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
+                    if (hasMenu)
+                      PopupMenuButton<VoidCallback>(
+                        key: GroupRuleCardKeys.menuFor(rule.id),
+                        tooltip: 'خيارات القانون',
+                        icon: const Icon(Symbols.more_vert),
+                        onSelected: (action) => action(),
+                        itemBuilder: (context) => [
+                          if (onEdit case final edit?)
+                            PopupMenuItem(
+                              key: GroupRuleCardKeys.edit,
+                              value: edit,
+                              child: const Text('تعديل'),
+                            ),
+                          if (onEnd case final end?)
+                            PopupMenuItem(
+                              key: GroupRuleCardKeys.end,
+                              value: end,
+                              child: const Text('إنهاء'),
+                            ),
+                        ],
+                      )
+                    else
+                      const SizedBox(height: 48),
+                    if (onOpen != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 12),
+                        child: Icon(
+                          Symbols.chevron_forward,
+                          key: GroupRuleCardKeys.openFor(rule.id),
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
                 ),
-                if (onEdit != null || onEnd != null)
-                  PopupMenuButton<VoidCallback>(
-                    key: GroupRuleCardKeys.menuFor(rule.id),
-                    tooltip: 'خيارات القانون',
-                    icon: const Icon(Symbols.more_vert),
-                    onSelected: (action) => action(),
-                    itemBuilder: (context) => [
-                      if (onEdit case final edit?)
-                        PopupMenuItem(
-                          key: GroupRuleCardKeys.edit,
-                          value: edit,
-                          child: const Text('تعديل'),
-                        ),
-                      if (onEnd case final end?)
-                        PopupMenuItem(
-                          key: GroupRuleCardKeys.end,
-                          value: end,
-                          child: const Text('إنهاء'),
-                        ),
-                    ],
-                  )
-                else
-                  const SizedBox(height: 48),
+                GroupRuleTags(rule: rule, inheritedFrom: inheritedFrom),
+                Text(
+                  rule.datesInWords,
+                  key: GroupRuleCardKeys.datesFor(rule.id),
+                  style: secondaryStyle,
+                ),
+                if (rule.nextInWords case final next?)
+                  Text(
+                    next,
+                    key: GroupRuleCardKeys.nextFor(rule.id),
+                    style: secondaryStyle,
+                  ),
+                if (rule.setByName case final setBy?)
+                  Text(
+                    'اللي حطّه $setBy',
+                    key: GroupRuleCardKeys.setByFor(rule.id),
+                    style: secondaryStyle,
+                  ),
+                if (rule.current.countsInWords case final counts?)
+                  Text(
+                    counts,
+                    key: GroupRuleCardKeys.countsFor(rule.id),
+                    style: textTheme.bodyMedium,
+                  ),
               ],
             ),
-            Text(
-              rule.datesInWords,
-              key: GroupRuleCardKeys.datesFor(rule.id),
-              style: secondaryStyle,
-            ),
-            if (rule.nextInWords case final next?)
-              Text(
-                next,
-                key: GroupRuleCardKeys.nextFor(rule.id),
-                style: secondaryStyle,
-              ),
-            if (rule.setByName case final setBy?)
-              Text(
-                'اللي حطّه $setBy',
-                key: GroupRuleCardKeys.setByFor(rule.id),
-                style: secondaryStyle,
-              ),
-            if (items.isNotEmpty)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12),
-                child: Text(
-                  items,
-                  key: GroupRuleCardKeys.itemsFor(rule.id),
-                  style: textTheme.bodyMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            if (inheritedFrom case final service?)
-              Text(
-                switch (service) {
-                  '' => 'من الخدمة',
-                  _ when service.startsWith(_serviceWord) => 'من $service',
-                  _ => 'من $_serviceWord $service',
-                },
-                key: GroupRuleCardKeys.inheritedFor(rule.id),
-                style: textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );
@@ -137,18 +133,18 @@ abstract final class GroupRuleCardKeys extends WidgetKeys {
 
   static Key selfFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #selfFor, ruleId));
-  static Key modeFor(String ruleId) =>
-      ValueKey((GroupRuleCardKeys, #modeFor, ruleId));
+  static Key titleFor(String ruleId) =>
+      ValueKey((GroupRuleCardKeys, #titleFor, ruleId));
+  static Key countsFor(String ruleId) =>
+      ValueKey((GroupRuleCardKeys, #countsFor, ruleId));
+  static Key openFor(String ruleId) =>
+      ValueKey((GroupRuleCardKeys, #openFor, ruleId));
   static Key datesFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #datesFor, ruleId));
   static Key nextFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #nextFor, ruleId));
   static Key setByFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #setByFor, ruleId));
-  static Key itemsFor(String ruleId) =>
-      ValueKey((GroupRuleCardKeys, #itemsFor, ruleId));
-  static Key inheritedFor(String ruleId) =>
-      ValueKey((GroupRuleCardKeys, #inheritedFor, ruleId));
   static Key menuFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #menuFor, ruleId));
 }

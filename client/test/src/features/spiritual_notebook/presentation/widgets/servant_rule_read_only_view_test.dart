@@ -51,7 +51,9 @@ void main() {
 
     return SpiritualNotebookTestApp.pump(
       tester,
-      SingleChildScrollView(child: ServantRuleReadOnlyView(rule: rule)),
+      SingleChildScrollView(
+        child: ServantRuleReadOnlyView(weekdays: rule.weekdays),
+      ),
       theme: theme,
     );
   }
