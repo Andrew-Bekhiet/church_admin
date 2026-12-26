@@ -63,9 +63,9 @@ final class RecordAttendanceFixture {
             : [
                 MeetingAttendanceSummary(
                   meeting: meeting,
-                  demographics: recordedDays
+                  days: recordedDays
                       .map(
-                        (d) => MeetingDayDemographicCounts(
+                        (d) => MeetingDay(
                           day: d,
                           personsCount: 1,
                           servantsCount: 0,

@@ -88,7 +88,7 @@ void main() {
       act: RecordAttendanceFixture.readyRoster,
       verify: (cubit) => expect(sectionsOf(cubit), [
         [
-          WholeScopeServants.ofService.label,
+          WholeScope.service.servantsLabel,
           ('أبانوب', present: false),
         ],
         [third.name, ('مارينا', present: false)],
@@ -111,7 +111,7 @@ void main() {
       act: RecordAttendanceFixture.readyRoster,
       verify: (cubit) => expect(sectionsOf(cubit), [
         [
-          WholeScopeServants.ofService.label,
+          WholeScope.service.servantsLabel,
           ('أ', present: false),
           ('ب', present: false),
         ],
@@ -132,7 +132,7 @@ void main() {
       build: () => f.createCubit(),
       act: RecordAttendanceFixture.readyRoster,
       verify: (cubit) => expect(sectionsOf(cubit), [
-        [WholeScopeServants.ofGroup.label, ('أبانوب', present: false)],
+        [WholeScope.group.servantsLabel, ('أبانوب', present: false)],
       ]),
     );
 
@@ -339,12 +339,16 @@ void main() {
       setUp: () => f
         ..meeting = RecordAttendanceFixture.makeMeeting()
         ..rosterPersons = [
-          for (final studyYear in [null, fourth, third])
+          for (final (name, studyYear) in [
+            ('أبانوب', null),
+            ('بيتر', fourth),
+            ('مينا', third),
+          ])
             MeetingRosterEntry(
               asServant: false,
               person: Person(
-                id: '${studyYear?.order}',
-                name: 'مينا',
+                id: name,
+                name: name,
                 studyYear: studyYear,
               ),
               attendanceRecord: null,

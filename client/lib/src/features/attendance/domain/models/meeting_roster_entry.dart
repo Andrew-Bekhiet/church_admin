@@ -8,6 +8,11 @@ part 'meeting_roster_entry.freezed.dart';
 
 @freezed
 class MeetingRosterEntry with _$MeetingRosterEntry {
+  static StudyYear _studyYearOf(
+    int order,
+    Map<int, StudyYear> studyYearsByOrder,
+  ) => studyYearsByOrder[order] ?? StudyYear(order: order, name: '');
+
   final bool asServant;
 
   final Person person;
@@ -16,11 +21,11 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
 
   final List<String> phones;
 
-  /// Empty for a servant who serves the whole service, and on a group's
-  /// meeting.
   final List<StudyYear> servedStudyYears;
 
   final PersonMeetingAttendanceAnalysis? personAttendanceAnalysis;
+
+  bool get servesWholeScope => asServant && servedStudyYears.isEmpty;
 
   bool get attended => attendanceRecord != null;
   AttendanceRecord? get attendance => attendanceRecord;
@@ -49,10 +54,7 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
       blurhash: row.blurhash,
       studyYear: switch (row.studyYearId) {
         null => null,
-        final studyYearId => StudyYear(
-          order: studyYearId,
-          name: row.studyYearName ?? '',
-        ),
+        final studyYearId => _studyYearOf(studyYearId, studyYearsByOrder),
       },
     );
 
@@ -64,13 +66,12 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
       phones: row.phones ?? const [],
       servedStudyYears: [
         for (final order in row.servedStudyYears ?? const <int>[])
-          studyYearsByOrder[order] ?? StudyYear(order: order, name: ''),
+          _studyYearOf(order, studyYearsByOrder),
       ],
     );
   }
 
-  /// Null for a servant who is listed only once.
-  String? otherServedStudyYearsLabel({required StudyYear? listedUnder}) {
+  String? severalServedStudyYearsLabel({required StudyYear? listedUnder}) {
     if (servedStudyYears.length < 2) return null;
 
     final others = servedStudyYears.whereNot((year) => year == listedUnder);

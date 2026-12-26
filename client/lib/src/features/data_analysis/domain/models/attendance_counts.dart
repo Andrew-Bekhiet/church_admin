@@ -5,11 +5,14 @@ class AttendanceCounts {
   final int attended;
   final int expected;
 
-  String get label => '$attended من $expected';
+  double? get rate => expected == 0 ? null : attended / expected;
 
-  String get rateLabel => ClassAttendanceRate.formatRate(
-    expected == 0 ? null : attended / expected,
-  );
+  String get rateLabel => switch (rate) {
+    null => '—',
+    final rate => '${(rate * 100).toStringAsFixed(0)}%',
+  };
+
+  String get label => '$attended من $expected';
 
   const AttendanceCounts({required this.attended, required this.expected});
 

@@ -174,7 +174,6 @@ sealed class AttendanceSortingAnalyticsEvent extends AttendanceAnalyticsEvent {
     AttendanceSortingByTime() => 'attendanceTime',
     AttendanceSortingByStreak() => 'streak',
     AttendanceSortingByLastAttendanceTime() => 'lastAttendanceTime',
-    AttendanceSortingByStudyYear() => 'studyYear',
     _ => 'id',
   };
 

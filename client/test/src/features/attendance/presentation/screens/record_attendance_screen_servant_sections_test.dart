@@ -116,40 +116,19 @@ void main() {
   tearDown(defaultTearDown);
 
   testWidgets('a servant of two study years is listed under both, and each '
-      'row names the other study year', (tester) async {
+      'row says that they serve another', (tester) async {
     final marina = entry('مارينا', asServant: true, serves: [third, fourth]);
+    final petra = entry('بيترا', asServant: true, serves: [third]);
 
-    await openRosterOf(tester, MeetingAudience.onlyServants, [marina]);
+    await openRosterOf(tester, MeetingAudience.onlyServants, [marina, petra]);
 
-    for (final (section, other) in [(thirdKey, fourth), (fourthKey, third)]) {
-      expect(
-        find.descendant(
-          of: rowIn(section, marina),
-          matching: find.text('أيضًا في ${other.name}'),
-        ),
-        findsOne,
-      );
-    }
-  });
-
-  testWidgets('a servant of three study years is told apart by how many they '
-      'serve', (tester) async {
-    final fifth = StudyYear(order: 5, name: 'خامسة ابتدائي');
-    final marina = entry(
-      'مارينا',
-      asServant: true,
-      serves: [third, fourth, fifth],
+    Finder severalStudyYearsIn(Finder row) => find.descendant(
+      of: row,
+      matching: find.byKey(AttendancePersonCardKeys.severalServedStudyYears),
     );
-
-    await openRosterOf(tester, MeetingAudience.onlyServants, [marina]);
-
-    expect(
-      find.descendant(
-        of: rowIn(thirdKey, marina),
-        matching: find.text('يخدم 3 سنوات'),
-      ),
-      findsOne,
-    );
+    expect(severalStudyYearsIn(rowIn(thirdKey, marina)), findsOne);
+    expect(severalStudyYearsIn(rowIn(fourthKey, marina)), findsOne);
+    expect(severalStudyYearsIn(rowIn(thirdKey, petra)), findsNothing);
   });
 
   testWidgets('with larger text the other study year is read out instead of '
@@ -162,11 +141,13 @@ void main() {
     await openRosterOf(tester, MeetingAudience.onlyServants, [marina]);
 
     expect(
-      find.byKey(AttendancePersonCardKeys.otherServedStudyYears),
+      find.byKey(AttendancePersonCardKeys.severalServedStudyYears),
       findsNothing,
     );
     expect(
-      find.semantics.byLabel(RegExp('أيضًا في ${fourth.name}')),
+      find.semantics.byLabel(
+        RegExp('${marina.severalServedStudyYearsLabel(listedUnder: third)}'),
+      ),
       findsOne,
     );
     expect(
@@ -233,5 +214,43 @@ void main() {
         isTrue,
       );
     }
+  });
+
+  testWidgets('another page opens over a servant listed under two study '
+      'years', (tester) async {
+    final marina = entry('مارينا', asServant: true, serves: [third, fourth]);
+    await openRosterOf(tester, MeetingAudience.onlyServants, [marina]);
+    expect(rowIn(thirdKey, marina), findsOne);
+    expect(rowIn(fourthKey, marina), findsOne);
+
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a search shows a servant whose first study year was '
+      'collapsed', (tester) async {
+    final marina = entry('مارينا', asServant: true, serves: [third, fourth]);
+    await openRosterOf(tester, MeetingAudience.onlyServants, [marina]);
+    await tester.tap(
+      find.byKey(AttendanceGroupedRosterKeys.headerFor(thirdKey)),
+    );
+    await tester.pumpAndSettle();
+    expect(rowIn(thirdKey, marina), findsNothing);
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AttendanceSearchBar),
+        matching: find.byType(TextField),
+      ),
+      'مار',
+    );
+    await tester.pump(RecordAttendanceCubit.searchDebounce);
+    await tester.pumpAndSettle();
+
+    expect(rowIn(thirdKey, marina), findsOne);
   });
 }

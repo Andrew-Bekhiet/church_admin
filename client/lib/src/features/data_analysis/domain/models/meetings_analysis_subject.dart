@@ -25,11 +25,10 @@ sealed class MeetingsAnalysisSubject with _$MeetingsAnalysisSubject {
     ClassAnalysisSubject(:final class$) => class$.color,
   };
 
-  WholeScopeServants get wholeScopeServants => switch (this) {
-    MeetingAnalysisSubject(:final meeting) => meeting.wholeScopeServants,
-    GroupAnalysisSubject() => WholeScopeServants.ofGroup,
-    ServiceAnalysisSubject() ||
-    ClassAnalysisSubject() => WholeScopeServants.ofService,
+  WholeScope get wholeScope => switch (this) {
+    MeetingAnalysisSubject(:final meeting) => meeting.wholeScope,
+    GroupAnalysisSubject() => WholeScope.group,
+    ServiceAnalysisSubject() || ClassAnalysisSubject() => WholeScope.service,
   };
 
   const MeetingsAnalysisSubject._();

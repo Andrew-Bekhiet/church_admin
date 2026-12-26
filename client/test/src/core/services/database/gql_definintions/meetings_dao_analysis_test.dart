@@ -8,7 +8,7 @@ import 'package:rxdart/rxdart.dart';
 import '../../../../fakes/recording_graphql_link.dart';
 
 void main() {
-  group('the analysis of a class', () {
+  group('the attendance analysis', () {
     final day = DateTime(2026, 7, 12);
     final secondYear = StudyYear(order: 2, name: 'ثانية ابتدائي');
     final thirdYear = StudyYear(order: 3, name: 'ثالثة ابتدائي');
@@ -88,7 +88,8 @@ void main() {
       return roster.single.servedStudyYears;
     }
 
-    test('counts a servant only under the study years of the class', () async {
+    test('of a class counts a servant only under the study years of the '
+        'class', () async {
       expect(
         await servedStudyYearsIn(
           classSubject(Gender.any, from: secondYear, to: thirdYear),
@@ -99,27 +100,47 @@ void main() {
       );
     });
 
-    test('of girls leaves out the study years where the servant serves '
-        'boys', () async {
-      expect(
-        await servedStudyYearsIn(
-          classSubject(Gender.female, from: thirdYear, to: fourthYear),
-          ofMales: [thirdYear],
-          ofFemales: [fourthYear],
-        ),
-        [fourthYear],
-      );
-    });
+    test(
+      'of a class of girls leaves out the study years where the servant serves '
+      'boys',
+      () async {
+        expect(
+          await servedStudyYearsIn(
+            classSubject(Gender.female, from: thirdYear, to: fourthYear),
+            ofMales: [thirdYear],
+            ofFemales: [fourthYear],
+          ),
+          [fourthYear],
+        );
+      },
+    );
 
-    test('of boys leaves out the study years where the servant serves '
-        'girls', () async {
+    test(
+      'of a class of boys leaves out the study years where the servant serves '
+      'girls',
+      () async {
+        expect(
+          await servedStudyYearsIn(
+            classSubject(Gender.male, from: thirdYear, to: fourthYear),
+            ofMales: [thirdYear],
+            ofFemales: [fourthYear],
+          ),
+          [thirdYear],
+        );
+      },
+    );
+
+    test('of a service counts a servant under every study year they '
+        'serve', () async {
       expect(
         await servedStudyYearsIn(
-          classSubject(Gender.male, from: thirdYear, to: fourthYear),
-          ofMales: [thirdYear],
+          const MeetingsAnalysisSubject.service(
+            Service(id: '00000000-0000-0000-0000-0000000000b1', name: 'خدمة'),
+          ),
+          ofMales: [secondYear],
           ofFemales: [fourthYear],
         ),
-        [thirdYear],
+        [secondYear, fourthYear],
       );
     });
 
@@ -144,56 +165,63 @@ void main() {
     ]) {
       final subject = classSubject(gender, from: thirdYear, to: fourthYear);
 
-      test('of ${gender.groupLabel} asks for the days of its own members and '
-          'of whoever serves one of its study years', () async {
-        final link = RecordingGraphQLLink(
-          Query_meetingsAttendanceAnalysis(historyMeetings: const []).toJson(),
-        );
+      test(
+        'of a class of ${gender.groupLabel} asks for the days of its own members and '
+        'of whoever serves one of its study years',
+        () async {
+          final link = RecordingGraphQLLink(
+            Query_meetingsAttendanceAnalysis(historyMeetings: const [])
+                .toJson(),
+          );
 
-        await daoOver(link).getMeetingsAttendanceAnalysis(
-          subject: subject,
-          range: DateTimeRange(start: day, end: day),
-        );
+          await daoOver(link).getMeetingsAttendanceAnalysis(
+            subject: subject,
+            range: DateTimeRange(start: day, end: day),
+          );
 
-        expect(link.requests.single.variables['demographicsWhere'], [
-          {
-            '_or': [
-              {
-                'servedStudyYears': {'_isNull': true},
-                ...yearsFilter(isMale: gender.isMale),
-              },
-              ...servesEitherStudyYear(studyYearsField),
-            ],
-          },
-        ]);
-      });
+          expect(link.requests.single.variables['daysWhere'], [
+            {
+              '_or': [
+                {
+                  'servedStudyYears': {'_isNull': true},
+                  ...yearsFilter(isMale: gender.isMale),
+                },
+                ...servesEitherStudyYear(studyYearsField),
+              ],
+            },
+          ]);
+        },
+      );
 
-      test('of ${gender.groupLabel} asks for the roster of its own members '
-          'and of whoever serves one of its study years', () async {
-        final link = linkServingServant(
-          ofMales: [thirdYear],
-          ofFemales: [thirdYear],
-        );
+      test(
+        'of a class of ${gender.groupLabel} asks for the roster of its own members '
+        'and of whoever serves one of its study years',
+        () async {
+          final link = linkServingServant(
+            ofMales: [thirdYear],
+            ofFemales: [thirdYear],
+          );
 
-        await daoOver(
-          link,
-        ).getSingleDayRosterDemographics(subject: subject, day: day);
+          await daoOver(
+            link,
+          ).getSingleDayRosterDemographics(subject: subject, day: day);
 
-        expect(link.requests.single.variables['rosterWhere'], [
-          {
-            '_or': [
-              {
-                'asServant': {'_eq': false},
-                ...yearsFilter(isMale: gender.isMale),
-              },
-              ...servesEitherStudyYear(studyYearsField),
-            ],
-          },
-        ]);
-      });
+          expect(link.requests.single.variables['rosterWhere'], [
+            {
+              '_or': [
+                {
+                  'asServant': {'_eq': false},
+                  ...yearsFilter(isMale: gender.isMale),
+                },
+                ...servesEitherStudyYear(studyYearsField),
+              ],
+            },
+          ]);
+        },
+      );
     }
 
-    test('leaves out the meetings held for servants only', () async {
+    test('of a class leaves out the meetings held for servants only', () async {
       final link = RecordingGraphQLLink(
         Query_meetingsAttendanceAnalysis(historyMeetings: const []).toJson(),
       );

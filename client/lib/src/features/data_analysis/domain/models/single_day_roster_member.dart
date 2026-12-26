@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 
 /// A distinct roster person for a single day, as returned by the
 /// `meetingsRosterDemographics` query. Carries the class slice (study year +
@@ -14,8 +15,9 @@ class SingleDayRosterMember {
   final bool attended;
   final bool asServant;
 
-  /// Empty for a servant means the whole service, or a group.
   final List<StudyYear> servedStudyYears;
+
+  bool get servesWholeScope => asServant && servedStudyYears.isEmpty;
 
   const SingleDayRosterMember({
     required this.personId,
@@ -26,4 +28,37 @@ class SingleDayRosterMember {
     this.studyYearId,
     this.studyYearName,
   });
+
+  factory SingleDayRosterMember.fromQueryResult(
+    Query_meetingsRosterDemographics_historyMeetingRoster row, {
+    required String personId,
+    required MeetingsAnalysisSubject subject,
+    required Map<int, StudyYear> studyYearsByOrder,
+  }) {
+    final servedOrders = switch (subject) {
+      ClassAnalysisSubject(:final class$) => class$.studyYearOrders.where(
+        (switch (class$.serviceGender) {
+                  Gender.any => row.servedStudyYears,
+                  Gender.male => row.studyYearsOfServedMales,
+                  Gender.female => row.studyYearsOfServedFemales,
+                } ??
+                const <int>[])
+            .contains,
+      ),
+      _ => row.servedStudyYears ?? const <int>[],
+    };
+
+    return SingleDayRosterMember(
+      personId: personId,
+      studyYearId: row.studyYearId,
+      studyYearName: row.studyYearName,
+      gender: Gender.fromIsMale(row.gender),
+      attended: row.attendanceHistory.isNotEmpty,
+      asServant: row.asServant ?? false,
+      servedStudyYears: [
+        for (final order in servedOrders)
+          studyYearsByOrder[order] ?? StudyYear(order: order, name: ''),
+      ],
+    );
+  }
 }

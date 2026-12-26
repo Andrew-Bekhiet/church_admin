@@ -100,14 +100,13 @@ class MeetingsDAO extends DAOBase<Meeting>
 
     final studyYearsByOrder = _studyYearsByOrder(result.studyYears);
 
-    return result.historyMeetingRoster
-        .map(
-          (row) => MeetingRosterEntry.fromQueryResult(
-            row,
-            studyYearsByOrder: studyYearsByOrder,
-          ),
-        )
-        .toList();
+    return [
+      for (final row in result.historyMeetingRoster)
+        MeetingRosterEntry.fromQueryResult(
+          row,
+          studyYearsByOrder: studyYearsByOrder,
+        ),
+    ];
   }
 
   Map<int, StudyYear> _studyYearsByOrder(List<Fragment_StudyYear> studyYears) =>
@@ -241,8 +240,8 @@ class MeetingsDAO extends DAOBase<Meeting>
         variables: Variables_Query_meetingsAttendanceAnalysis(
           dayFrom: range.start,
           dayTo: range.end,
-          where: filters.where,
-          demographicsWhere: filters.demographicsWhere,
+          where: filters.meetingsWhere,
+          daysWhere: filters.daysWhere,
         ).toJson(),
         parserFn: Query_meetingsAttendanceAnalysis.fromJson,
       ),
@@ -268,7 +267,7 @@ class MeetingsDAO extends DAOBase<Meeting>
         operationName: 'meetingsRosterDemographics',
         variables: Variables_Query_meetingsRosterDemographics(
           day: day,
-          where: filters.where,
+          where: filters.meetingsWhere,
           rosterWhere: filters.rosterWhere,
         ).toJson(),
         parserFn: Query_meetingsRosterDemographics.fromJson,
@@ -280,17 +279,11 @@ class MeetingsDAO extends DAOBase<Meeting>
     return [
       for (final row in result.historyMeetingRoster)
         if (row.personId?.uuid case final personId?)
-          SingleDayRosterMember(
+          SingleDayRosterMember.fromQueryResult(
+            row,
             personId: personId,
-            studyYearId: row.studyYearId,
-            studyYearName: row.studyYearName,
-            gender: Gender.fromIsMale(row.gender),
-            attended: row.attendanceHistory.isNotEmpty,
-            asServant: row.asServant ?? false,
-            servedStudyYears: [
-              for (final order in filters.servedStudyYearOrdersOf(row))
-                studyYearsByOrder[order] ?? StudyYear(order: order, name: ''),
-            ],
+            subject: subject,
+            studyYearsByOrder: studyYearsByOrder,
           ),
     ];
   }
