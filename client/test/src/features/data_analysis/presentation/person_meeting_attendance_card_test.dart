@@ -4,6 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter/material.dart' as framework show Material;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -13,6 +14,8 @@ void main() {
   final fourthFriday = DateTime(2026, 7, 24);
 
   setUpAll(() => initializeDateFormatting('ar'));
+
+  String inArabic(DateTime day) => DateFormat('yyyy/M/d', 'ar').format(day);
 
   Future<Map<String, ({String value, String? caption})>> pumpFiguresOf(
     WidgetTester tester, {
@@ -65,7 +68,10 @@ void main() {
       );
 
       expect(figures['نسبة الحضور']?.value, '50%');
-      expect(figures['غياب متواصل'], (value: '2', caption: 'منذ 2026/7/17'));
+      expect(figures['غياب متواصل'], (
+        value: '2',
+        caption: 'منذ ${inArabic(thirdFriday)}',
+      ));
       expect(figures, isNot(contains('المواظبة الحالية')));
     },
   );
@@ -81,7 +87,7 @@ void main() {
       expect(figures['نسبة الحضور']?.value, '75%');
       expect(figures['المواظبة الحالية'], (
         value: '2',
-        caption: 'من 2026/7/17 إلى 2026/7/24',
+        caption: 'من ${inArabic(thirdFriday)} إلى ${inArabic(fourthFriday)}',
       ));
       expect(figures, isNot(contains('غياب متواصل')));
     },
