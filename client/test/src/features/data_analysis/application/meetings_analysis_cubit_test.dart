@@ -67,13 +67,15 @@ void main() {
       ).thenAnswer((_) async => analysis);
     }
 
-    void stubRoster() {
+    void stubRoster([
+      List<SingleDayRosterMember> rosterMembers = const [rosterMember],
+    ]) {
       when(
         () => dao.getSingleDayRosterDemographics(
           subject: any(named: 'subject'),
           day: any(named: 'day'),
         ),
-      ).thenAnswer((_) async => [rosterMember]);
+      ).thenAnswer((_) async => rosterMembers);
     }
 
     void stubClasses(List<Class> classes) {
@@ -293,6 +295,65 @@ void main() {
         );
       },
     );
+
+    for (final (described, subject, wholeScope) in [
+      ('a group', const GroupAnalysisSubject(group), WholeScope.group),
+      (
+        "a group's meeting",
+        MeetingAnalysisSubject(
+          Meeting(
+            id: 'm1',
+            name: 'اجتماع',
+            audience: MeetingAudience.personsAndServants,
+            isArchived: false,
+            groupId: group.id,
+          ),
+        ),
+        WholeScope.group,
+      ),
+      (
+        "a service's meeting",
+        MeetingAnalysisSubject(
+          Meeting(
+            id: 'm1',
+            name: 'اجتماع',
+            audience: MeetingAudience.personsAndServants,
+            isArchived: false,
+            serviceId: service.id,
+          ),
+        ),
+        WholeScope.service,
+      ),
+      ('a service', serviceSubject, WholeScope.service),
+    ]) {
+      blocTest<MeetingsAnalysisCubit, MeetingsAnalysisState>(
+        'the servants of $described are titled '
+        '«${wholeScope.servantsLabel}» when they serve all of it',
+        setUp: () {
+          stubAnalysis();
+          stubClasses(const []);
+          stubRoster([
+            rosterMember,
+            const SingleDayRosterMember(
+              personId: 's1',
+              attended: true,
+              asServant: true,
+            ),
+          ]);
+        },
+        build: () => buildCubit(subject: subject),
+        verify: (cubit) => expect(
+          ((cubit.state as MeetingsAnalysisLoaded).analysis
+                  as SingleDayMeetingsAttendanceAnalysis)
+              .breakdowns
+              .last
+              .rows
+              .single
+              .name,
+          wholeScope.servantsLabel,
+        ),
+      );
+    }
 
     blocTest<MeetingsAnalysisCubit, MeetingsAnalysisState>(
       'emits Error when the DAO throws',
