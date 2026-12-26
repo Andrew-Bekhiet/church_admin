@@ -129,6 +129,15 @@ describe("who may export the attendance of a meeting", () => {
     await assertPermissionDenied(uid, meetingId);
   });
 
+  it("refuses an export permission on a gender the meeting is not for", async () => {
+    const serviceId = await seedService();
+    const meetingId = await seedMeetingOf({ serviceId }, { isMale: true });
+    const uid = await seedExporterOf({ serviceId, serviceGender: false });
+    await seedServantAssignment(uid, { serviceId, serviceGender: true });
+
+    await assertPermissionDenied(uid, meetingId);
+  });
+
   it("gives the holder of a whole-service export permission everyone in the meeting", async () => {
     const { serviceId, meetingId } = await seedMeetingWithTwoStudyYears();
 

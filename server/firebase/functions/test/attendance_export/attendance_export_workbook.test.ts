@@ -19,7 +19,7 @@ import {
   SERVANTS_SHEET,
   SUMMARY_SHEET,
 } from "../support/attendance_export_workbook";
-import { recordSacramentDay } from "../support/khen_etfi_seeds";
+import { recordSacramentDay, rowWhere } from "../support/khen_etfi_seeds";
 import {
   ensureStudyYearsAndPersonTypesExist,
   recordAttendanceByHand,
@@ -431,6 +431,41 @@ describe("the attendance workbook", () => {
       assert.deepEqual(namesIn(workbook, SERVANTS_SHEET), [servants.ofFourthYear.name]);
     });
 
+    it("leaves out the servants of the other gender", async () => {
+      const [ofGirls] = [
+        await seedServant("مارينا", { serviceId, serviceGender: false }),
+        await seedServant("كيرلس", { serviceId, serviceGender: true }),
+      ];
+      await attend(ofGirls.personId, attendAt(SECOND_OF_OCTOBER), true);
+
+      const workbook = await openExportAs(exporter, { meetingId, isMale: false });
+
+      assert.deepEqual(namesIn(workbook, SERVANTS_SHEET), [ofGirls.name]);
+    });
+
+    it("does not call the attendance of persons unlisted when only servants are chosen", async () => {
+      await seedAttendingPersonsAndServants();
+
+      const workbook = await openExportAs(exporter, { meetingId, audience: "onlyServants" });
+
+      const labels = displayedRowsOf(workbook, SUMMARY_SHEET).map(([label]) => label);
+      assert.ok(!labels.includes("سجلات حضور غير مدرجة"));
+    });
+
+    it("says that servants were chosen even when none of them matches", async () => {
+      const personId = await seedPersonInService(serviceId, { name: "مينا", studyYear: 6 });
+      await seedServant("كيرلس", { serviceId, serviceStudyYear: 4 });
+      await attend(personId, attendAt(SECOND_OF_OCTOBER));
+
+      const workbook = await openExportAs(exporter, { meetingId, studyYears: [6] });
+
+      assert.deepEqual(workbook.SheetNames, [SUMMARY_SHEET, PERSONS_SHEET, LOG_SHEET]);
+      assert.equal(
+        displayedRowOf(workbook, SUMMARY_SHEET, "الفئة")[1],
+        `${PERSONS_SHEET} و${SERVANTS_SHEET}`,
+      );
+    });
+
     for (const [audience, sheets] of [
       ["onlyPersons", [SUMMARY_SHEET, PERSONS_SHEET, LOG_SHEET]],
       ["onlyServants", [SUMMARY_SHEET, SERVANTS_SHEET, LOG_SHEET]],
@@ -568,6 +603,29 @@ describe("the attendance workbook", () => {
     });
   });
 
+  it("logs who recorded each attendance", async () => {
+    const [mina, yousef] = [
+      await seedPersonInService(serviceId, { name: "مينا" }),
+      await seedPersonInService(serviceId, { name: "يوسف" }),
+    ];
+    const [marina, kyrillos] = [await seedServant("مارينا"), await seedServant("كيرلس")];
+    for (const [personId, recorder] of [[mina, marina], [yousef, kyrillos]] as const) {
+      await recordAttendanceByHand({
+        meetingId, personId, at: attendAt(SECOND_OF_OCTOBER), recordedBy: recorder.uid,
+      });
+    }
+
+    const workbook = await openExportAs(exporter, { meetingId });
+
+    const [headersRow, ...rows] = displayedRowsOf(workbook, LOG_SHEET);
+    const [nameColumn, recorderColumn] = ["الاسم", "الخادم الذي سجل"]
+      .map((header) => headersRow.indexOf(header));
+    assert.deepEqual(
+      Object.fromEntries(rows.map((row) => [row[nameColumn], row[recorderColumn]])),
+      { "مينا": await accountNameOf(marina.uid), "يوسف": await accountNameOf(kyrillos.uid) },
+    );
+  });
+
   it("logs servants after persons, with the year and gender they serve", async () => {
     const personId = await seedPersonInService(serviceId, {
       name: "مينا", studyYear: 5, gender: true,
@@ -648,6 +706,12 @@ describe("the attendance workbook", () => {
     );
   });
 });
+
+async function accountNameOf(uid: string): Promise<string> {
+  const { name } = await rowWhere("auth.users_data", `uid = '${uid}'`);
+
+  return String(name);
+}
 
 function excelDaysIn(workbook: WorkBook, sheet: string, addresses: string[]): string[] {
   const dayZero = Date.UTC(1899, 11, 30);

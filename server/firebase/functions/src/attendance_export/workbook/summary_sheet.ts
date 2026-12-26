@@ -1,5 +1,5 @@
 import { type CellObject, type Row } from "write-excel-file/node";
-import { includesPersons } from "../domain/attendance_export_request";
+import { type AttendanceExportRequest, includesPersons } from "../domain/attendance_export_request";
 import {
   attendanceCountOn,
   type AttendanceReport,
@@ -41,6 +41,12 @@ const VALUE_COLUMNS_COUNT = COLUMNS_WIDTHS.length - 1;
 const VALUE_CHARACTERS_PER_LINE = 62;
 const FIRST_LINK_ROW = 2;
 
+const AUDIENCE_LABELS: Record<AttendanceExportRequest["audience"], string> = {
+  onlyPersons: PERSONS_SHEET,
+  onlyServants: SERVANTS_SHEET,
+  personsAndServants: `${PERSONS_SHEET} و${SERVANTS_SHEET}`,
+};
+
 interface NamedGroup {
   name: string;
   people: ReportedPerson[];
@@ -76,7 +82,7 @@ export function summarySheet(
           mergedCell({ ...LINK_CELL, value: label }, COLUMNS_WIDTHS.length)
         ),
         [],
-        ...exportChoicesRows(report, groups, exportedAt),
+        ...exportChoicesRows(report, exportedAt),
         [],
         ...dayCountsRows(report.heldDays, groups),
         [],
@@ -104,7 +110,6 @@ function headingCell(value: string, fontSize: number): CellObject {
 
 function exportChoicesRows(
   report: AttendanceReport,
-  groups: NamedGroup[],
   exportedAt: string,
 ): Row[] {
   const { meeting, request, heldDays, studyYears, exportableScopes } = report;
@@ -118,7 +123,7 @@ function exportChoicesRows(
   return [
     labelledRow("الفترة", periodLabelOf(report)),
     labelledRow("أيام الاجتماع", heldDays.length),
-    labelledRow("الفئة", groups.map(({ name }) => name).join(" و")),
+    labelledRow("الفئة", AUDIENCE_LABELS[request.audience]),
     labelledRow("السنوات الدراسية", chosenStudyYears),
     labelledRow("النوع", groupGenderLabel(request.isMale)),
     ...(isLimitedByPermissions && includesPersons(request)
