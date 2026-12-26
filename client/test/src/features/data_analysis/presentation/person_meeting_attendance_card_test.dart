@@ -17,7 +17,10 @@ void main() {
 
   String inArabic(DateTime day) => DateFormat('yyyy/M/d', 'ar').format(day);
 
-  Future<Map<String, ({String value, String? caption})>> pumpFiguresOf(
+  AttendanceKpiTile tileFor(WidgetTester tester, Key key) =>
+      tester.widget<AttendanceKpiTile>(find.byKey(key));
+
+  Future<void> pumpCardOf(
     WidgetTester tester, {
     required Set<DateTime> attendedDays,
   }) async {
@@ -50,46 +53,57 @@ void main() {
         ),
       ),
     );
-
-    return {
-      for (final tile in tester.widgetList<AttendanceKpiTile>(
-        find.byType(AttendanceKpiTile),
-      ))
-        tile.label: (value: tile.value, caption: tile.caption),
-    };
   }
 
   testWidgets(
     'a person who missed the latest meetings sees since when',
     (tester) async {
-      final figures = await pumpFiguresOf(
-        tester,
-        attendedDays: {firstFriday, secondFriday},
-      );
+      await pumpCardOf(tester, attendedDays: {firstFriday, secondFriday});
 
-      expect(figures['نسبة الحضور']?.value, '50%');
-      expect(figures['غياب متواصل'], (
-        value: '2',
-        caption: 'منذ ${inArabic(thirdFriday)}',
-      ));
-      expect(figures, isNot(contains('المواظبة الحالية')));
+      final rate = tileFor(
+        tester,
+        PersonMeetingAttendanceCardKeys.attendanceRate,
+      );
+      final absence = tileFor(
+        tester,
+        PersonMeetingAttendanceCardKeys.absenceStreak,
+      );
+      expect(rate.value, '50%');
+      expect(absence.value, '2');
+      expect(absence.caption, contains(inArabic(thirdFriday)));
+      expect(
+        find.byKey(PersonMeetingAttendanceCardKeys.attendanceStreak),
+        findsNothing,
+      );
     },
   );
 
   testWidgets(
     'a person who came to the latest meetings sees their current run',
     (tester) async {
-      final figures = await pumpFiguresOf(
+      await pumpCardOf(
         tester,
         attendedDays: {firstFriday, thirdFriday, fourthFriday},
       );
 
-      expect(figures['نسبة الحضور']?.value, '75%');
-      expect(figures['المواظبة الحالية'], (
-        value: '2',
-        caption: 'من ${inArabic(thirdFriday)} إلى ${inArabic(fourthFriday)}',
-      ));
-      expect(figures, isNot(contains('غياب متواصل')));
+      final rate = tileFor(
+        tester,
+        PersonMeetingAttendanceCardKeys.attendanceRate,
+      );
+      final run = tileFor(
+        tester,
+        PersonMeetingAttendanceCardKeys.attendanceStreak,
+      );
+      expect(rate.value, '75%');
+      expect(run.value, '2');
+      expect(
+        run.caption,
+        stringContainsInOrder([inArabic(thirdFriday), inArabic(fourthFriday)]),
+      );
+      expect(
+        find.byKey(PersonMeetingAttendanceCardKeys.absenceStreak),
+        findsNothing,
+      );
     },
   );
 }

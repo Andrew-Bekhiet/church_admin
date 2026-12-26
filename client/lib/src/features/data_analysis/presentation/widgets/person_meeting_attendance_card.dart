@@ -73,6 +73,7 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   AttendanceKpiTile(
+                    key: PersonMeetingAttendanceCardKeys.attendanceRate,
                     icon: const Icon(Symbols.check_circle),
                     label: 'نسبة الحضور',
                     value: _percentLabel,
@@ -84,6 +85,7 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
                   ),
                   switch ((analysis.attendanceStreak, analysis.absenceStreak)) {
                     (0, > 0) => AttendanceKpiTile(
+                      key: PersonMeetingAttendanceCardKeys.absenceStreak,
                       icon: const Icon(Symbols.event_busy),
                       label: 'غياب متواصل',
                       value: analysis.absenceStreak.toString(),
@@ -91,6 +93,7 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
                       accentColor: colorScheme.error,
                     ),
                     _ => AttendanceKpiTile(
+                      key: PersonMeetingAttendanceCardKeys.attendanceStreak,
                       icon: const Icon(Symbols.local_fire_department),
                       label: 'المواظبة الحالية',
                       value: analysis.attendanceStreak.toString(),
@@ -173,4 +176,19 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
 
     return 'منذ ${DateFormat('yyyy/M/d', 'ar').format(since)}';
   }
+}
+
+abstract final class PersonMeetingAttendanceCardKeys extends WidgetKeys {
+  static const Key attendanceRate = ValueKey((
+    PersonMeetingAttendanceCardKeys,
+    #attendanceRate,
+  ));
+  static const Key absenceStreak = ValueKey((
+    PersonMeetingAttendanceCardKeys,
+    #absenceStreak,
+  ));
+  static const Key attendanceStreak = ValueKey((
+    PersonMeetingAttendanceCardKeys,
+    #attendanceStreak,
+  ));
 }
