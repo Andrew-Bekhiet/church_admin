@@ -14,6 +14,16 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PersonSummary {
+  /// Create a copy of PersonSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $PersonSummaryCopyWith<PersonSummary> get copyWith =>
+      _$PersonSummaryCopyWithImpl<PersonSummary>(
+        this as PersonSummary,
+        _$identity,
+      );
+
   @override
   bool operator ==(Object other) {
     final _this = this as PersonSummary;
@@ -82,5 +92,127 @@ mixin _$PersonSummary {
   String toString() {
     final _this = this as PersonSummary;
     return 'PersonSummary(personRef: ${_this.personRef}, linked: ${_this.linked}, stage: ${_this.stage}, level: ${_this.level}, part: ${_this.part}, streak: ${_this.streak}, longestStreak: ${_this.longestStreak}, tree: ${_this.tree}, completeDaysLast7: ${_this.completeDaysLast7}, recentMonthCompleteDays: ${_this.recentMonthCompleteDays}, medals: ${_this.medals}, lastConfession: ${_this.lastConfession}, lastCommunion: ${_this.lastCommunion}, needsEncouragement: ${_this.needsEncouragement}, contact: ${_this.contact})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $PersonSummaryCopyWith<$Res> {
+  factory $PersonSummaryCopyWith(
+    PersonSummary value,
+    $Res Function(PersonSummary) _then,
+  ) = _$PersonSummaryCopyWithImpl;
+  @useResult
+  $Res call({
+    String personRef,
+    bool linked,
+    bool needsEncouragement,
+    String? stage,
+    int? level,
+    int? part,
+    int? streak,
+    int? longestStreak,
+    TreeSnapshot? tree,
+    int? completeDaysLast7,
+    int? recentMonthCompleteDays,
+    int? medals,
+    String? lastConfession,
+    String? lastCommunion,
+    PersonContact? contact,
+  });
+}
+
+/// @nodoc
+class _$PersonSummaryCopyWithImpl<$Res>
+    implements $PersonSummaryCopyWith<$Res> {
+  _$PersonSummaryCopyWithImpl(this._self, this._then);
+
+  final PersonSummary _self;
+  final $Res Function(PersonSummary) _then;
+
+  /// Create a copy of PersonSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? personRef = null,
+    Object? linked = null,
+    Object? needsEncouragement = null,
+    Object? stage = freezed,
+    Object? level = freezed,
+    Object? part = freezed,
+    Object? streak = freezed,
+    Object? longestStreak = freezed,
+    Object? tree = freezed,
+    Object? completeDaysLast7 = freezed,
+    Object? recentMonthCompleteDays = freezed,
+    Object? medals = freezed,
+    Object? lastConfession = freezed,
+    Object? lastCommunion = freezed,
+    Object? contact = freezed,
+  }) {
+    return _then(
+      PersonSummary(
+        personRef: null == personRef
+            ? _self.personRef
+            : personRef // ignore: cast_nullable_to_non_nullable
+                  as String,
+        linked: null == linked
+            ? _self.linked
+            : linked // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        needsEncouragement: null == needsEncouragement
+            ? _self.needsEncouragement
+            : needsEncouragement // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        stage: freezed == stage
+            ? _self.stage
+            : stage // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        level: freezed == level
+            ? _self.level
+            : level // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        part: freezed == part
+            ? _self.part
+            : part // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        streak: freezed == streak
+            ? _self.streak
+            : streak // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        longestStreak: freezed == longestStreak
+            ? _self.longestStreak
+            : longestStreak // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        tree: freezed == tree
+            ? _self.tree
+            : tree // ignore: cast_nullable_to_non_nullable
+                  as TreeSnapshot?,
+        completeDaysLast7: freezed == completeDaysLast7
+            ? _self.completeDaysLast7
+            : completeDaysLast7 // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        recentMonthCompleteDays: freezed == recentMonthCompleteDays
+            ? _self.recentMonthCompleteDays
+            : recentMonthCompleteDays // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        medals: freezed == medals
+            ? _self.medals
+            : medals // ignore: cast_nullable_to_non_nullable
+                  as int?,
+        lastConfession: freezed == lastConfession
+            ? _self.lastConfession
+            : lastConfession // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        lastCommunion: freezed == lastCommunion
+            ? _self.lastCommunion
+            : lastCommunion // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        contact: freezed == contact
+            ? _self.contact
+            : contact // ignore: cast_nullable_to_non_nullable
+                  as PersonContact?,
+      ),
+    );
   }
 }

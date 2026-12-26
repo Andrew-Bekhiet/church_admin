@@ -9,6 +9,7 @@ import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
+import '../../support/tap_key.dart';
 
 class MockSpiritualNotebookBootstrapCubit
     extends MockCubit<SpiritualNotebookBootstrapState>
@@ -287,16 +288,18 @@ void main() {
       expect(server.requestsTo(rulePath), isEmpty);
     });
 
-    testWidgets('his page shows no «قانونه الروحي»', (tester) async {
+    testWidgets('his «قانونه الروحي» does not say where his rule '
+        'comes from', (tester) async {
       await pumpPage(tester);
 
-      expect(find.byKey(ServantMemberRuleCardKeys.self), findsNothing);
+      expect(find.byKey(ServantMemberRuleCardKeys.summary), findsNothing);
     });
 
-    testWidgets("the app bar's button opens his rule", (tester) async {
+    testWidgets('«قانونه الروحي» opens his rule without reading it first', (
+      tester,
+    ) async {
       await pumpPage(tester);
-      await tester.tap(find.byKey(ServantMemberScreenKeys.ruleButton));
-      await tester.pumpAndSettle();
+      await tester.tapKey(ServantMemberRuleCardKeys.self);
 
       expect(find.byType(ServantMemberRuleScreen), findsOneWidget);
     });
@@ -306,7 +309,13 @@ void main() {
       'bar', (tester) async {
     await pumpPage(tester);
 
-    expect(find.byKey(ServantMemberScreenKeys.ruleButton), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(IconButton),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('with group rules on, the page of someone who has not '
@@ -315,8 +324,7 @@ void main() {
       FakeCoreReply(200, {'person_ref': person.personRef, 'linked': false}),
     ]);
     await pumpPage(tester);
-    await tester.tap(find.byKey(ServantMemberScreenKeys.ruleButton));
-    await tester.pumpAndSettle();
+    await tester.tapKey(ServantMemberRuleCardKeys.self);
 
     expect(find.byType(ServantMemberRuleScreen), findsOneWidget);
   });
@@ -327,8 +335,7 @@ void main() {
       const FakeCoreReply(500, {'error': 'internal'}),
     ]);
     await pumpPage(tester);
-    await tester.tap(find.byKey(ServantMemberScreenKeys.ruleButton));
-    await tester.pumpAndSettle();
+    await tester.tapKey(ServantMemberRuleCardKeys.self);
 
     expect(find.byType(ServantMemberRuleScreen), findsOneWidget);
   });

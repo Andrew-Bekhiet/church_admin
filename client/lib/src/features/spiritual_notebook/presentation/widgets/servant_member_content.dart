@@ -27,9 +27,12 @@ class ServantMemberContent extends StatelessWidget {
   final VoidCallback? onSendEncouragement;
   final VoidCallback onOpenMedals;
 
-  /// Opens his rule from «قانونه الروحي»; null hides the card (group rules
-  /// off).
-  final VoidCallback? onOpenRule;
+  final VoidCallback onOpenRule;
+  final String? levelName;
+  final bool isSavingLevel;
+
+  /// Null when the servant may not set it.
+  final VoidCallback? onEditLevel;
   final ValueChanged<String> onDaySelected;
   final ValueChanged<String> onCall;
 
@@ -44,9 +47,12 @@ class ServantMemberContent extends StatelessWidget {
     required this.onOpenMedals,
     required this.onDaySelected,
     required this.onCall,
+    required this.onOpenRule,
     this.treeStages = const [],
+    this.isSavingLevel = false,
     this.ruleSummary,
-    this.onOpenRule,
+    this.levelName,
+    this.onEditLevel,
     this.onSendEncouragement,
     super.key,
   });
@@ -78,14 +84,15 @@ class ServantMemberContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ServantStatCardRow(
+            key: ServantMemberContentKeys.stats,
             cards: [
               ServantStatCard(
                 value: (summary.streak ?? 0).inArabicDigits,
                 label: 'سلسلة الأيام',
               ),
               ServantStatCard(
-                value: (summary.level ?? 1).inArabicDigits,
-                label: 'المستوى (ج${(summary.part ?? 1).inArabicDigits})',
+                value: summary.levelChoice.level.inArabicDigits,
+                label: 'المستوى (ج${summary.levelChoice.part.inArabicDigits})',
               ),
               ServantStatCard(
                 value: (summary.medals ?? 0).inArabicDigits,
@@ -99,7 +106,7 @@ class ServantMemberContent extends StatelessWidget {
             const SizedBox(height: 12),
             FilledButton.icon(
               key: ServantMemberContentKeys.encourageButton,
-              onPressed: isSendingEncouragement ? null : send,
+              onPressed: isSendingEncouragement || isSavingLevel ? null : send,
               icon: const Icon(Symbols.favorite),
               label: Text(
                 isSendingEncouragement ? 'جاري الإرسال...' : 'ابعتله تشجيع',
@@ -132,13 +139,9 @@ class ServantMemberContent extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
           ],
-          if (onOpenRule case final openRule?) ...[
-            const SizedBox(height: 12),
-            ServantMemberRuleCard(summary: ruleSummary, onTap: openRule),
-            const SizedBox(height: 12),
-          ] else
-            const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Card.outlined(
+            key: ServantMemberContentKeys.lastSevenDays,
             color: colorScheme.surfaceContainerLowest,
             child: Padding(
               padding: const EdgeInsetsDirectional.symmetric(
@@ -183,6 +186,17 @@ class ServantMemberContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          ServantMemberRuleCard(summary: ruleSummary, onTap: onOpenRule),
+          const SizedBox(height: 12),
+          ServantLevelCard(
+            level: summary.levelChoice.level,
+            part: summary.levelChoice.part,
+            levelName: levelName,
+            isSaving: isSavingLevel,
+            isLocked: isSendingEncouragement,
+            onEdit: onEditLevel,
+          ),
+          const SizedBox(height: 12),
           Card.outlined(
             color: colorScheme.surfaceContainerLowest,
             clipBehavior: Clip.antiAlias,
@@ -206,6 +220,7 @@ class ServantMemberContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ServantMemberContactCard(
+            key: ServantMemberContentKeys.contact,
             lastCommunion: summary.lastCommunion,
             lastConfession: summary.lastConfession,
             birthDate: person.birthDate ?? contact?.birthDate,
@@ -218,6 +233,7 @@ class ServantMemberContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Row(
+            key: ServantMemberContentKeys.privacyLine,
             spacing: 8,
             children: [
               Icon(Symbols.lock, size: 16, color: colorScheme.onSurfaceVariant),
@@ -239,6 +255,14 @@ class ServantMemberContent extends StatelessWidget {
 
 abstract final class ServantMemberContentKeys extends WidgetKeys {
   static const Key tree = ValueKey((ServantMemberContentKeys, #tree));
+  static const Key stats = ValueKey((ServantMemberContentKeys, #stats));
+  static const Key lastSevenDays = ValueKey(
+    (ServantMemberContentKeys, #lastSevenDays),
+  );
+  static const Key contact = ValueKey((ServantMemberContentKeys, #contact));
+  static const Key privacyLine = ValueKey(
+    (ServantMemberContentKeys, #privacyLine),
+  );
   static const Key encourageButton = ValueKey(
     (ServantMemberContentKeys, #encourageButton),
   );

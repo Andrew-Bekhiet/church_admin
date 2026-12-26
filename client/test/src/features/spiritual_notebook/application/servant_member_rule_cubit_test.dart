@@ -73,8 +73,6 @@ void main() {
     const loaded = ServantMemberRuleLoaded(
       today: today,
       rule: programRule,
-      level: 1,
-      part: 2,
       canSetRule: true,
     );
     const offline = CoreNetworkException(message: 'offline');
@@ -98,8 +96,6 @@ void main() {
         personRef: 'person-1',
         role: ruleSetter,
         cohort: classCohort,
-        level: 1,
-        part: 2,
       ),
       act: (cubit) => withClock(readOn, cubit.loadRule),
       verify: (cubit) => expect(cubit.state, loaded),
