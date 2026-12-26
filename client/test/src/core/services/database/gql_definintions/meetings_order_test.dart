@@ -87,7 +87,7 @@ void main() {
   Future<List<String>> listedNames(List<Meeting> storedMeetings) async {
     final meetings = await daoServing(
       meetings: storedMeetings,
-    ).streamAllByServiceStudyYearAndGender().first;
+    ).streamInListingOrder().first;
 
     return [for (final meeting in meetings) meeting.name];
   }
@@ -98,15 +98,15 @@ void main() {
     () async {
       final kg = service('خدمة KG', studyYears: (-4, 0));
       final primary = service('خدمة ابتدائي', studyYears: (1, 6));
-      final elementary = service('خدمة إعدادي', studyYears: (7, 9));
+      final preparatory = service('خدمة إعدادي', studyYears: (7, 9));
 
       expect(
         await listedNames([
-          serviceMeeting('بنات إعدادي', elementary, gender: Gender.female),
+          serviceMeeting('بنات إعدادي', preparatory, gender: Gender.female),
           groupMeeting('اجتماع الأنشطة', group('أنشطة')),
           serviceMeeting('مدارس أحد ابتدائي', primary),
-          serviceMeeting('بنين إعدادي', elementary, gender: Gender.male),
-          serviceMeeting('اجتماع إعدادي', elementary),
+          serviceMeeting('بنين إعدادي', preparatory, gender: Gender.male),
+          serviceMeeting('اجتماع إعدادي', preparatory),
           serviceMeeting('مدارس أحد KG', kg),
         ]),
         [
@@ -125,13 +125,13 @@ void main() {
     "a service's meetings for one study year stay with its other meetings",
     () async {
       final primary = service('خدمة ابتدائي', studyYears: (1, 6));
-      final elementary = service('خدمة إعدادي', studyYears: (7, 9));
+      final preparatory = service('خدمة إعدادي', studyYears: (7, 9));
 
       expect(
         await listedNames([
-          serviceMeeting('أولى إعدادي', elementary, studyYear: 7),
+          serviceMeeting('أولى إعدادي', preparatory, studyYear: 7),
           serviceMeeting('أولى ابتدائي', primary, studyYear: 1),
-          serviceMeeting('كل إعدادي', elementary),
+          serviceMeeting('كل إعدادي', preparatory),
           serviceMeeting('كل ابتدائي', primary),
         ]),
         ['كل ابتدائي', 'أولى ابتدائي', 'كل إعدادي', 'أولى إعدادي'],
@@ -143,18 +143,18 @@ void main() {
     "a service's meeting for all its study years comes before its meetings "
     'for one study year, which follow each other by year and not by gender',
     () async {
-      final elementary = service('خدمة إعدادي', studyYears: (7, 9));
+      final preparatory = service('خدمة إعدادي', studyYears: (7, 9));
 
       expect(
         await listedNames([
-          serviceMeeting('ب', elementary, studyYear: 8),
+          serviceMeeting('ب', preparatory, studyYear: 8),
           serviceMeeting(
             'ج',
-            elementary,
+            preparatory,
             studyYear: 7,
             gender: Gender.female,
           ),
-          serviceMeeting('د', elementary, gender: Gender.female),
+          serviceMeeting('د', preparatory, gender: Gender.female),
         ]),
         ['د', 'ج', 'ب'],
       );
@@ -306,17 +306,17 @@ void main() {
   });
 
   test('the meetings of an analysis are listed in the same order', () async {
-    final elementary = service('خدمة إعدادي', studyYears: (7, 9));
+    final preparatory = service('خدمة إعدادي', studyYears: (7, 9));
 
     final analysis =
         await daoServing(
           meetings: [
-            serviceMeeting('أ بنات', elementary, gender: Gender.female),
-            serviceMeeting('ب بنين', elementary, gender: Gender.male),
-            serviceMeeting('ج الكل', elementary),
+            serviceMeeting('أ بنات', preparatory, gender: Gender.female),
+            serviceMeeting('ب بنين', preparatory, gender: Gender.male),
+            serviceMeeting('ج الكل', preparatory),
           ],
         ).getMeetingsAttendanceAnalysis(
-          subject: ServiceAnalysisSubject(elementary),
+          subject: ServiceAnalysisSubject(preparatory),
           range: range,
         );
 
@@ -365,7 +365,7 @@ void main() {
           await daoServing(
             meetings: picked,
             rosterRows: [
-              for (final asServant in [false, true])
+              for (final asServant in [true, false])
                 for (final meeting in picked)
                   (personId: personId, meeting: meeting, asServant: asServant),
             ],
