@@ -16,7 +16,6 @@ import { peopleSheet } from "./people_sheet";
 import { type IdentityColumn } from "./people_sheet_header";
 import { summarySheet } from "./summary_sheet";
 import {
-  activePaneBelowFrozenRows,
   cachedFormulaResults,
   headersRepeatedOnEachPage,
   linksToOtherSheets,
@@ -68,7 +67,6 @@ export async function buildAttendanceWorkbook(
       headersRepeatedOnEachPage(sheets),
       printedPageHeaderFooter,
       rightToLeftText,
-      activePaneBelowFrozenRows,
     ],
   }).toBuffer();
 }

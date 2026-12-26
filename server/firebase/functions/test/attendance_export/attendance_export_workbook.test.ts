@@ -146,14 +146,15 @@ describe("the attendance workbook", () => {
       assert.match(personsSheetXml, /<pane[^>]*topLeftCell="B4"/);
     });
 
-    it("freezes only the header of the raw rows, in the pane that exists", async () => {
+    it("freezes a column of every sheet that freezes rows, so Excel for Mac can reach its first columns", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا عادل" });
       await attend(personId, attendAt(SECOND_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId });
 
-      const [pane] = sheetXmlOf(workbook, LOG_SHEET).match(/<pane[^>]*>/) ?? [];
-      assert.equal(pane, '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>');
+      const panes = workbook.SheetNames.flatMap((sheet) => sheetXmlOf(workbook, sheet).match(/<pane[^>]*>/) ?? []);
+      assert.equal(panes.length, 2);
+      for (const pane of panes) assert.match(pane, / xSplit="1"/);
     });
   });
 

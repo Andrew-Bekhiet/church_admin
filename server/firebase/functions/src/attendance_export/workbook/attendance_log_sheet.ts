@@ -68,6 +68,9 @@ export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
       columns: COLUMNS.map(({ width }) => ({ width })),
       orientation: "landscape",
       rightToLeft: true,
+      // Excel for Mac cannot scroll a right-to-left sheet with a printed header back to its first columns
+      // when only rows are frozen.
+      stickyColumnsCount: 1,
       stickyRowsCount: 1,
       autoFilter: {
         from: { row: 1, column: 1 },

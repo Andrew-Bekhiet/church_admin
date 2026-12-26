@@ -72,24 +72,6 @@ export const rightToLeftText: WorkbookFeature = {
   },
 };
 
-/**
- * The library always marks the bottom-right pane active. A sheet that freezes rows alone has no such pane,
- * and a right-to-left one then opens stuck away from its first columns.
- */
-export const activePaneBelowFrozenRows: WorkbookFeature = {
-  files: {
-    transform: {
-      [SHEET_FILE]: {
-        transform: (xml) =>
-          xml.replace(
-            / xSplit="0"( topLeftCell="[A-Z]+\d+") activePane="bottomRight"/,
-            "$1 activePane=\"bottomLeft\"",
-          ),
-      },
-    },
-  },
-};
-
 /** Real links instead of the HYPERLINK function, which some viewers show as plain text. */
 export function linksToOtherSheets(sheets: WorkbookSheet[]): WorkbookFeature {
   return {
