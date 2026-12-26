@@ -35,7 +35,7 @@ class OwnerMeetingsView extends StatelessWidget {
       meetings: meetings,
       defaultMeeting: defaultMeeting,
       mayRecordAttendanceOf: _mayRecordAttendanceOf,
-      onRecordAttendance: (meeting) => _recordAttendance(context, meeting),
+      onOpenAttendance: (meeting) => _openAttendance(context, meeting),
       onOpenStatistics: () => _openStatistics(context),
       onMeetingTap: ViewableObjectService.I.onTap,
       onAddMeeting: mayAddMeeting ? () => _addMeeting(context) : null,
@@ -48,7 +48,7 @@ class OwnerMeetingsView extends StatelessWidget {
         meeting: meeting,
       ).canRecordSomeoneAt(meeting);
 
-  void _recordAttendance(BuildContext context, Meeting meeting) {
+  void _openAttendance(BuildContext context, Meeting meeting) {
     AnalyticsService.I.track(EntityAttendanceRecordOpen(owner));
     unawaited(RecordAttendanceRoute(meeting: meeting).push(context));
   }

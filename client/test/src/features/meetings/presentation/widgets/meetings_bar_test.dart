@@ -55,7 +55,7 @@ void main() {
                 meetings: meetings,
                 defaultMeeting: defaultMeeting,
                 mayRecordAttendanceOf: (_) => true,
-                onRecordAttendance: recorded.add,
+                onOpenAttendance: recorded.add,
                 onOpenStatistics: () {},
                 onMeetingTap: opened.add,
                 onAddMeeting: onAddMeeting,
@@ -112,7 +112,7 @@ void main() {
 
       expect(taps.recorded, [target]);
       expect(
-        textOf(tester, MeetingsBarRecordButtonKeys.meetingName),
+        textOf(tester, MeetingsBarAttendanceButtonKeys.meetingName),
         target.name,
       );
     });

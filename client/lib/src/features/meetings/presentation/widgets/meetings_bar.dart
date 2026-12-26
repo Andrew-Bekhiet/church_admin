@@ -6,7 +6,7 @@ class MeetingsBar extends StatefulWidget {
   final List<Meeting>? meetings;
   final Meeting? defaultMeeting;
   final bool Function(Meeting meeting) mayRecordAttendanceOf;
-  final ValueChanged<Meeting> onRecordAttendance;
+  final ValueChanged<Meeting> onOpenAttendance;
   final VoidCallback onOpenStatistics;
   final ValueChanged<Meeting> onMeetingTap;
   final VoidCallback? onAddMeeting;
@@ -15,7 +15,7 @@ class MeetingsBar extends StatefulWidget {
     required this.meetings,
     required this.defaultMeeting,
     required this.mayRecordAttendanceOf,
-    required this.onRecordAttendance,
+    required this.onOpenAttendance,
     required this.onOpenStatistics,
     required this.onMeetingTap,
     this.onAddMeeting,
@@ -63,7 +63,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
           controller: _expansion,
           maintainState: false,
           headerBuilder: (context, expansion) => MeetingsBarHeader(
-            meetingToRecord: [
+            attendanceMeeting: [
               ?widget.defaultMeeting,
               ...active,
             ].firstWhereOrNull((meeting) => !meeting.isArchived),
@@ -72,7 +72,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
             isExpanded: _expansion.isExpanded,
             expansion: expansion,
             mayRecordAttendanceOf: widget.mayRecordAttendanceOf,
-            onRecordAttendance: widget.onRecordAttendance,
+            onOpenAttendance: widget.onOpenAttendance,
             onOpenStatistics: widget.onOpenStatistics,
             onToggleMeetings: widget.meetings == null ? null : _toggle,
           ),
