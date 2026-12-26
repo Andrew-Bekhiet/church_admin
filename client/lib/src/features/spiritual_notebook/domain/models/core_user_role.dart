@@ -115,4 +115,9 @@ class CoreUserRole extends Equatable {
   bool canSetRuleOf(CoreCohort cohort) => cohort.isServantsCohort
       ? isPriest
       : can(CoreServantPermission.setRule, cohort);
+
+  /// Whether he follows the servants of [cohort], a servants cohort.
+  bool canFollowServantsOf(CoreCohort cohort) =>
+      cohort.isServantsCohort &&
+      can(CoreServantPermission.followServants, cohort);
 }

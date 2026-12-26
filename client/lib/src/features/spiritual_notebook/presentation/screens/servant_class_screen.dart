@@ -5,14 +5,29 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «فصلي»: the selected cohort, once the classes are read.
+/// The selected cohort, once the classes are read.
 class ServantClassScreen extends StatelessWidget {
   const ServantClassScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('فصلي')),
+      appBar: AppBar(
+        title:
+            BlocSelector<
+              SpiritualNotebookBootstrapCubit,
+              SpiritualNotebookBootstrapState,
+              bool
+            >(
+              bloc: SpiritualNotebookBootstrapCubit.I,
+              selector: (bootstrap) =>
+                  bootstrap.selectedCohort?.isServantsCohort ?? false,
+              builder: (context, isServants) => Text(
+                isServants ? CoreCohortKind.servants.label : 'فصلي',
+                key: ServantClassScreenKeys.title,
+              ),
+            ),
+      ),
       body: CoreSessionGate(
         child:
             BlocBuilder<
@@ -68,6 +83,7 @@ class ServantClassScreen extends StatelessWidget {
 }
 
 abstract final class ServantClassScreenKeys extends WidgetKeys {
+  static const Key title = ValueKey((ServantClassScreenKeys, #title));
   static const Key loading = ValueKey((ServantClassScreenKeys, #loading));
   static const Key emptyState = ValueKey((ServantClassScreenKeys, #emptyState));
   static const Key loadFailed = ValueKey((ServantClassScreenKeys, #loadFailed));

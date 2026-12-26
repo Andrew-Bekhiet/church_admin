@@ -51,6 +51,41 @@ void main() {
       );
     });
 
+    for (final (who, follows, grants, leads) in [
+      (
+        'the priest',
+        true,
+        {
+          UserPermission.readAllData,
+          UserPermission.writeAllData,
+          UserPermission.manageAllUsers,
+        },
+        false,
+      ),
+      ('a leader of the service', true, <UserPermission>{}, true),
+      ('a reader of all data', false, {UserPermission.readAllData}, false),
+    ]) {
+      test('$who ${follows ? 'follows' : 'does not follow'} the servants of '
+          'its cohort, and no class as servants', () {
+        final role = CoreUserRole.of(
+          _RoleFixtures.servant(
+            grants: grants,
+            adminOn: [
+              if (leads)
+                const AdminOnData(
+                  permissionId: 'permission-1',
+                  service: service,
+                  serviceAdminOnUsers: true,
+                ),
+            ],
+          ),
+        );
+
+        expect(role.canFollowServantsOf(servantsOfService), follows);
+        expect(role.canFollowServantsOf(serviceCohort), isFalse);
+      });
+    }
+
     test('lets a reader of all data view any cohort but not set rules', () {
       final role = CoreUserRole.of(
         _RoleFixtures.servant(grants: {UserPermission.readAllData}),

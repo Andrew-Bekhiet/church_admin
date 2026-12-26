@@ -73,7 +73,12 @@ class SpiritualNotebookBootstrapCubit
     if (current is! SpiritualNotebookBootstrapLoaded) return;
     if (current.selectedCohort?.id == cohort.id) return;
 
-    emit(current.copyWith(selectedCohort: cohort));
+    emit(
+      current.copyWith(
+        selectedCohort: cohort,
+        lastClassId: cohort.isServantsCohort ? current.myClass?.id : cohort.id,
+      ),
+    );
   }
 
   /// Selects the cohort a push names by its Core id, loading the cohorts
@@ -188,6 +193,7 @@ class SpiritualNotebookBootstrapCubit
           profile: profile,
           cohorts: cohorts,
           selectedCohort: _pickCohort(cohorts, latest.selectedCohort?.id),
+          lastClassId: latest.lastClassId,
           program: program,
           pendingRequestsCount: latest.pendingRequestsCount,
           isLibraryReportedOff: latest.isLibraryReportedOff,
