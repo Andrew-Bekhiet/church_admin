@@ -46,7 +46,7 @@ export async function fetchExportedMeetingAsUser(
   return dataOrThrow(response).historyMeetingsByPk;
 }
 
-export async function fetchAttendanceRecordsAsUser(
+export async function fetchAttendanceRecords(
   uid: string,
   meeting: ExportedMeeting,
   request: AttendanceExportRequest,
@@ -63,7 +63,7 @@ export async function fetchAttendanceRecordsAsUser(
       distinctPersonsIds(people),
       heldDaysIn(meetingRecords),
     ),
-    fetchServantAccountsAsUser(uid, servantsIds, meeting.serviceId),
+    fetchServantAccounts(uid, servantsIds, meeting.serviceId),
   ]);
 
   return { ...meetingRecords, visiblePersons, servantAccounts };
@@ -181,7 +181,7 @@ async function fetchPersonsAsUser(
   return dataOrThrow(response).persons;
 }
 
-async function fetchServantAccountsAsUser(
+async function fetchServantAccounts(
   uid: string,
   servantsIds: string[],
   serviceId: string | null,

@@ -1,5 +1,5 @@
 import { type CellObject, type Row } from "write-excel-file/node";
-import { includesPersons } from "../domain/attendance_export_request";
+import { type AttendanceExportRequest, includesPersons } from "../domain/attendance_export_request";
 import {
   attendanceCountOn,
   type AttendanceReport,
@@ -9,11 +9,12 @@ import {
 import {
   ALL_STUDY_YEARS,
   COMMUNION,
-  groupGenderLabel,
   NOT_RECORDED,
   NOT_VISIBLE,
+  periodLabelOf,
+  servedGenderLabel,
   studyYearNamesLabel,
-} from "../domain/attendance_wording";
+} from "./attendance_wording";
 import {
   BAND_CELL,
   BODY_CELL,
@@ -21,17 +22,30 @@ import {
   DAY_WITH_WEEKDAY_FORMAT,
   HIDDEN_FILL,
   LAST_HEADER_ROW_CELL,
+  LINK_CELL,
   mergedCell,
   PRESENT_FILL,
   WRAPPED_TEXT,
 } from "./cell_styles";
 import { excelSerialOfDay, excelSerialOfInstant } from "./excel_date_time";
-import { periodLabelOf } from "./printed_header_and_footer";
-import { PORTRAIT, type WorkbookSheet } from "./workbook_sheet";
+import {
+  LOG_SHEET,
+  PERSONS_SHEET,
+  PORTRAIT,
+  SERVANTS_SHEET,
+  type WorkbookSheet,
+} from "./workbook_sheet";
 
 const COLUMNS_WIDTHS = [30, 17, 17, 17, 17];
 const VALUE_COLUMNS_COUNT = COLUMNS_WIDTHS.length - 1;
 const VALUE_CHARACTERS_PER_LINE = 62;
+const FIRST_LINK_ROW = 2;
+
+const AUDIENCE_LABELS: Record<AttendanceExportRequest["audience"], string> = {
+  onlyPersons: PERSONS_SHEET,
+  onlyServants: SERVANTS_SHEET,
+  personsAndServants: `${PERSONS_SHEET} و${SERVANTS_SHEET}`,
+};
 
 interface NamedGroup {
   name: string;
@@ -43,16 +57,32 @@ export function summarySheet(
   exportedAt: string,
 ): WorkbookSheet {
   const groups: NamedGroup[] = [
-    { name: "المخدومين", people: report.persons },
-    { name: "الخدام", people: report.servants },
+    { name: PERSONS_SHEET, people: report.persons },
+    { name: SERVANTS_SHEET, people: report.servants },
   ].filter(({ people }) => people.length > 0);
 
+  const linkedSheets = [
+    ...groups.map(({ name, people }) => ({
+      targetSheet: name,
+      label: `عرض كشف ${name} (${people.length})`,
+    })),
+    { targetSheet: LOG_SHEET, label: `عرض ${LOG_SHEET}` },
+  ];
+
   return {
+    links: linkedSheets.map(({ targetSheet }, index) => ({
+      targetSheet,
+      range: `A${FIRST_LINK_ROW + index}:E${FIRST_LINK_ROW + index}`,
+    })),
     sheet: {
       sheet: "الملخص",
       data: [
         mergedCell(headingCell(`كشف حضور ${report.meeting.name}`, 16), COLUMNS_WIDTHS.length),
-        ...exportChoicesRows(report, groups, exportedAt),
+        ...linkedSheets.map(({ label }) =>
+          mergedCell({ ...LINK_CELL, value: label }, COLUMNS_WIDTHS.length)
+        ),
+        [],
+        ...exportChoicesRows(report, exportedAt),
         [],
         ...dayCountsRows(report.heldDays, groups),
         [],
@@ -80,7 +110,6 @@ function headingCell(value: string, fontSize: number): CellObject {
 
 function exportChoicesRows(
   report: AttendanceReport,
-  groups: NamedGroup[],
   exportedAt: string,
 ): Row[] {
   const { meeting, request, heldDays, studyYears, exportableScopes } = report;
@@ -88,21 +117,21 @@ function exportChoicesRows(
     ? ALL_STUDY_YEARS
     : studyYearNamesLabel(request.studyYears, studyYears);
   const isLimitedByPermissions = exportableScopes.every(
-    ({ studyYear, isMale }) => studyYear !== null || isMale !== null,
+    ({ onlyStudyYear, onlyIsMale }) => onlyStudyYear !== null || onlyIsMale !== null,
   );
 
   return [
     labelledRow("الفترة", periodLabelOf(report)),
     labelledRow("أيام الاجتماع", heldDays.length),
-    labelledRow("الفئة", groups.map(({ name }) => name).join(" و")),
+    labelledRow("الفئة", AUDIENCE_LABELS[request.audience]),
     labelledRow("السنوات الدراسية", chosenStudyYears),
-    labelledRow("النوع", groupGenderLabel(request.isMale)),
+    labelledRow("النوع", servedGenderLabel(request.isMale)),
     ...(isLimitedByPermissions && includesPersons(request)
       ? [labelledRow(
         "المخدومين المسموح لك بتصديرهم",
         exportableScopes
-          .map((scope) =>
-            `${studyYearNamesLabel([scope.studyYear], studyYears)} (${groupGenderLabel(scope.isMale)})`
+          .map(({ onlyStudyYear, onlyIsMale }) =>
+            `${studyYearNamesLabel([onlyStudyYear], studyYears)} (${servedGenderLabel(onlyIsMale)})`
           )
           .join("، "),
       )]
