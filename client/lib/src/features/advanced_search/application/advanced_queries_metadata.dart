@@ -18,6 +18,7 @@ final class AdvancedQueriesMetadata extends _$AdvancedQueriesMetadata {
     street,
     area,
     user,
+    meeting,
     ...super.allQueryables,
   }.toList();
 
