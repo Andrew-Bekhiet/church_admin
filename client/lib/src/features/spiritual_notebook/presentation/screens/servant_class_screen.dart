@@ -50,9 +50,9 @@ class _ServantClassScreenState extends State<ServantClassScreen>
               builder: (context, bootstrap) {
                 final cohort = bootstrap.selectedCohort;
                 if (cohort == null && bootstrap.isLoading) {
-                  return const Center(
+                  return const NotebookSkeleton.page(
                     key: ServantClassScreenKeys.loading,
-                    child: CircularProgressIndicator(),
+                    shape: NotebookSkeletonShape.rows,
                   );
                 }
                 if (bootstrap case SpiritualNotebookBootstrapFailed(

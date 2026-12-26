@@ -50,9 +50,9 @@ class ServantNotebookView extends StatelessWidget {
           onOpenAccount: () => const ServantAccountRoute().push(context),
         ),
         body: switch (state) {
-          ServantNotebookLoading() => const Center(
+          ServantNotebookLoading() => const NotebookSkeleton.page(
             key: ServantNotebookScreenKeys.loading,
-            child: CircularProgressIndicator(),
+            shape: NotebookSkeletonShape.notebook,
           ),
           ServantNotebookFeatureDisabled() => const SizedBox.shrink(),
           ServantNotebookLoadFailed(:final error) =>

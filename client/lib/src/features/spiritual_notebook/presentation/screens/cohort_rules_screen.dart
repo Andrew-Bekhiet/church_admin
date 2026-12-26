@@ -69,9 +69,9 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
             _ => null,
           },
           body: switch (state) {
-            CohortRulesLoading() => const Center(
+            CohortRulesLoading() => const NotebookSkeleton.page(
               key: CohortRulesScreenKeys.loading,
-              child: CircularProgressIndicator(),
+              shape: NotebookSkeletonShape.cards,
             ),
             CohortRulesFeatureDisabled() => CoreStatusView(
               key: CohortRulesScreenKeys.featureDisabled,

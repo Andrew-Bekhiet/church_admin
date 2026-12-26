@@ -32,6 +32,23 @@ void main() {
   );
 
   group('ServantCohortContent', () {
+    testWidgets("a class's follow-up holds its place while it is read", (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(find.byKey(ServantCohortContentKeys.loading), findsOneWidget);
+    });
+
     testWidgets('a class shows its board and «شجّع المحتاجين»', (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
@@ -95,6 +97,7 @@ void main() {
     CoreCohort cohort = classCohort,
     Future<void> Function(List<RuleItem>? offered)? onCreate,
     Future<void> Function(GroupRule rule, List<RuleItem>? offered)? onEdit,
+    bool disableAnimations = false,
   }) async {
     initGlobalProviderContainer([
       coreGroupRulesApiProvider.overrideWithValue(
@@ -107,6 +110,7 @@ void main() {
     await SpiritualNotebookTestApp.pump(
       tester,
       CohortRulesScreen(cohort: cohort, onCreate: onCreate, onEdit: onEdit),
+      disableAnimations: disableAnimations,
     );
     await tester.pumpAndSettle();
   }
@@ -132,6 +136,16 @@ void main() {
       ]);
   });
   tearDown(defaultTearDown);
+
+  testWidgets('the rules hold their place while they are read', (
+    tester,
+  ) async {
+    server.reply(rulesPath, [Completer<FakeCoreReply>().future]);
+
+    await pumpRules(tester, disableAnimations: true);
+
+    expect(find.byKey(CohortRulesScreenKeys.loading), findsOneWidget);
+  });
 
   testWidgets('a coming rule shows under «جاي», below the running ones', (
     tester,

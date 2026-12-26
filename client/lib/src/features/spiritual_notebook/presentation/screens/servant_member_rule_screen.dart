@@ -75,9 +75,9 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
             switchInCurve: Easing.standard,
             switchOutCurve: Easing.standard,
             child: switch (state) {
-              ServantMemberRuleLoading() => const Center(
+              ServantMemberRuleLoading() => const NotebookSkeleton.page(
                 key: ServantMemberRuleScreenKeys.loading,
-                child: CircularProgressIndicator(),
+                shape: NotebookSkeletonShape.rule,
               ),
               ServantMemberRuleComingSoon() =>
                 CoreStatusView.followUpComingSoon(

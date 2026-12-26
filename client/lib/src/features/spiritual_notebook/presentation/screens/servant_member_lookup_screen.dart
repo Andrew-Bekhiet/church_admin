@@ -63,9 +63,9 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
                 }
                 if (cohort != null) _openMemberAfterThisFrame(cohort);
 
-                return const Center(
+                return const NotebookSkeleton.page(
                   key: ServantMemberLookupScreenKeys.loading,
-                  child: CircularProgressIndicator(),
+                  shape: NotebookSkeletonShape.person,
                 );
               },
             ),
