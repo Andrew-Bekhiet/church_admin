@@ -222,12 +222,12 @@ jobs:
           version_code=$(jq -er '.versionCode' <<< "$response")
           echo "version-code=$version_code" >> "$GITHUB_OUTPUT"
 
-      - name: 🛤️ Put the bundle on the production track
+      - name: 📝 Draft the production release
         if: env.MODE == 'release'
         env:
           GOOGLE_PLAY_ACCESS_TOKEN: ${{ steps.play-auth.outputs.access_token }}
           EDIT_ID: ${{ steps.play-edit.outputs.id }}
-          TRACK_BODY: '{"track": "production", "releases": [{"versionCodes": ["${{ steps.play-bundle.outputs.version-code }}"], "status": "completed"}]}'
+          TRACK_BODY: '{"track": "production", "releases": [{"versionCodes": ["${{ steps.play-bundle.outputs.version-code }}"], "status": "draft"}]}'
         run: |
           curl --silent --show-error --fail-with-body --request PUT \
             --header 'Content-Type: application/json' --data "$TRACK_BODY" \
@@ -244,7 +244,7 @@ jobs:
             --header @- "https://androidpublisher.googleapis.com/$PLAY_APP_PATH/edits/$EDIT_ID:validate" \
             <<< "Authorization: Bearer $GOOGLE_PLAY_ACCESS_TOKEN"
 
-      - name: 🚀 Commit the edit to publish it
+      - name: 💾 Commit the edit to save the draft
         id: play-commit
         if: env.MODE == 'release'
         env:
