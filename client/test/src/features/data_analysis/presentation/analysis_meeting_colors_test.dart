@@ -85,6 +85,29 @@ void main() {
   );
 
   testWidgets(
+    "a meeting's stripe runs down its whole section over a range",
+    (tester) async {
+      await pumpView(
+        tester,
+        MeetingsAttendanceView(
+          analysis: MeetingsAttendanceAnalysis(
+            title: 'خدمة',
+            meetings: [summaryOf(blueMeeting), summaryOf(colorlessMeeting)],
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(MeetingColorStripe),
+          matching: find.byType(MeetingAttendanceTrendChart),
+        ),
+        findsNWidgets(2),
+      );
+    },
+  );
+
+  testWidgets(
     'the attendance of a person marks each meeting with its own color, and a '
     'meeting without a color with none',
     (tester) async {
