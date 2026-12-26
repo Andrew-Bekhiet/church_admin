@@ -45,23 +45,17 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   /// each slice. Empty when the scope can't be mapped to classes (e.g. groups).
   final List<Class> classes;
 
-  final WholeScopeServants wholeScopeServants;
+  final String wholeScopeServantsLabel;
 
-  late final int rosterSize = rosterMembers
-      .map((member) => member.personId)
-      .toSet()
-      .length;
-
-  late final int attendedPersonsCount = {
-    for (final member in rosterMembers)
-      if (member.attended) member.personId,
-  }.length;
+  late final AttendanceCounts counts = AttendanceCounts.ofDistinctPersons(
+    rosterMembers,
+  );
 
   late final List<ClassAttendanceRate> classAttendanceRates =
       _computeClassAttendanceRates();
 
   late final List<ClassAttendanceRate> _ratedClasses = classAttendanceRates
-      .where((c) => c.rate != null)
+      .where((c) => c.counts.rate != null)
       .toList();
 
   /// Holds each servant once, however many meetings and study years they serve.
@@ -75,25 +69,22 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   late final List<StudyYearServantsAttendance> servantsAttendanceByStudyYear =
       _computeServantsAttendanceByStudyYear();
 
-  /// Empty when a single row would only repeat the whole day's counts.
+  /// Empty when the only row would repeat the whole day's counts without
+  /// telling men from women.
   late final List<AttendanceBreakdown> breakdowns = _computeBreakdowns();
-
-  double? get overallAttendanceRate =>
-      rosterSize == 0 ? null : attendedPersonsCount / rosterSize;
-
-  String get overallAttendanceRateLabel =>
-      ClassAttendanceRate.formatRate(overallAttendanceRate);
 
   bool get hasClassRanking => _ratedClasses.length >= 2;
 
-  ClassAttendanceRate? get topClass => maxBy(_ratedClasses, (c) => c.rate!);
+  ClassAttendanceRate? get topClass =>
+      maxBy(_ratedClasses, (c) => c.counts.rate!);
 
-  ClassAttendanceRate? get lowestClass =>
-      _ratedClasses.length < 2 ? null : minBy(_ratedClasses, (c) => c.rate!);
+  ClassAttendanceRate? get lowestClass => _ratedClasses.length < 2
+      ? null
+      : minBy(_ratedClasses, (c) => c.counts.rate!);
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,
-    required this.wholeScopeServants,
+    required this.wholeScopeServantsLabel,
     required super.title,
     required super.meetings,
     this.classes = const [],
@@ -112,10 +103,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
             for (final rate in classAttendanceRates)
               AttendanceBreakdownRow(
                 name: rate.displayName,
-                counts: AttendanceCounts(
-                  attended: rate.attendedCount,
-                  expected: rate.rosterCount,
-                ),
+                counts: rate.counts,
                 color: rate.classColor,
               ),
           ],
@@ -127,25 +115,26 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
           rows: [
             for (final attendance in servantsAttendanceByStudyYear)
               AttendanceBreakdownRow(
-                name: attendance.studyYear?.name ?? wholeScopeServants.label,
-                counts: AttendanceCounts(
-                  attended: attendance.attendedCount,
-                  expected: attendance.rosterCount,
-                ),
+                name: attendance.studyYear?.name ?? wholeScopeServantsLabel,
+                counts: attendance.counts,
                 countsByGenderLabel: attendance.countsByGenderLabel,
               ),
           ],
         ),
     ];
 
-    return breakdowns.expand((breakdown) => breakdown.rows).length > 1
-        ? breakdowns
-        : const [];
+    final hasSeveralRows =
+        breakdowns.expand((breakdown) => breakdown.rows).length > 1;
+    final servantsAreMenAndWomen = servants
+        .map((servant) => servant.gender)
+        .toSet()
+        .containsAll([Gender.male, Gender.female]);
+
+    return hasSeveralRows || servantsAreMenAndWomen ? breakdowns : const [];
   }
 
-  /// A row that covers the whole service wins over rows that name study years.
   SingleDayRosterMember _mergeRowsOfServant(List<SingleDayRosterMember> rows) {
-    final servesWholeScope = rows.any((row) => row.servedStudyYears.isEmpty);
+    final servesWholeScope = rows.any((row) => row.servesWholeScope);
 
     return SingleDayRosterMember(
       personId: rows.first.personId,
@@ -160,7 +149,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
   List<StudyYearServantsAttendance> _computeServantsAttendanceByStudyYear() {
     final wholeScope = servants
-        .where((servant) => servant.servedStudyYears.isEmpty)
+        .where((servant) => servant.servesWholeScope)
         .toList();
     final servedStudyYears = servants
         .expand((servant) => servant.servedStudyYears)
@@ -207,7 +196,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
     }
 
     final byKey = SplayTreeMap<(int?, Gender), List<ClassAttendanceRate>>(
-      MeetingsAttendanceAnalysis.compareStudyYearGenderKeys,
+      _compareStudyYearGenderKeys,
     );
 
     for (final MapEntry(:key, value: rosterCount) in rosterCounts.entries) {
@@ -219,8 +208,10 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
             studyYearId: key.$1,
             studyYearName: names[key],
             gender: key.$2,
-            attendedCount: attendedCounts[key] ?? 0,
-            rosterCount: rosterCount,
+            counts: AttendanceCounts(
+              attended: attendedCounts[key] ?? 0,
+              expected: rosterCount,
+            ),
             className: class$?.name,
             classColor: class$?.color,
           ),
@@ -229,6 +220,19 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
     return byKey.values.flattened.toList();
   }
+
+  int _compareStudyYearGenderKeys((int?, Gender) a, (int?, Gender) b) {
+    final studyYearCompare = (a.$1 ?? -1).compareTo(b.$1 ?? -1);
+    if (studyYearCompare != 0) return studyYearCompare;
+
+    return _genderRank(a.$2).compareTo(_genderRank(b.$2));
+  }
+
+  int _genderRank(Gender gender) => switch (gender) {
+    Gender.male => 0,
+    Gender.female => 1,
+    Gender.any => 2,
+  };
 
   /// Every class matching the slice most specifically, narrowest study year
   /// range first. Covering the study year or gender beats a null wildcard, so

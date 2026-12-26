@@ -5,24 +5,17 @@ import 'package:collection/collection.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Each slice is as wide as the number who attended, and labelled with the
-/// rate of its own row where the label fits.
+/// Each slice is as wide as the number who attended, and labelled with its own
+/// rate where the label fits.
 class AttendanceBreakdownPie extends StatelessWidget {
   static const double _holeRadius = 26;
   static const double _ringThickness = 80;
   static const double _labelMargin = 10;
-  static const double _darkestColorForDarkLabel = 0.18;
+  static const double _minLuminanceForDarkLabel = 0.18;
 
-  final List<AttendanceBreakdownRow> rows;
+  final List<AttendanceBreakdownSlice> slices;
 
-  /// One colour for each of [rows].
-  final List<Color> colors;
-
-  const AttendanceBreakdownPie({
-    required this.rows,
-    required this.colors,
-    super.key,
-  });
+  const AttendanceBreakdownPie({required this.slices, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +23,7 @@ class AttendanceBreakdownPie extends StatelessWidget {
       context,
     ).titleSmall?.copyWith(fontWeight: FontWeight.bold);
     final textScaler = MediaQuery.textScalerOf(context);
-    final attendedCount = rows.map((row) => row.counts.attended).sum;
+    final attendedCount = slices.map((slice) => slice.counts.attended).sum;
 
     return ExcludeSemantics(
       child: SizedBox.square(
@@ -49,26 +42,25 @@ class AttendanceBreakdownPie extends StatelessWidget {
                   radius: _ringThickness,
                   showTitle: false,
                 ),
-              for (final (index, row) in rows.indexed)
-                if (row.counts.attended > 0)
+              for (final AttendanceBreakdownSlice(:counts, :color) in slices)
+                if (counts.attended > 0)
                   PieChartSectionData(
-                    value: row.counts.attended.toDouble(),
-                    color: colors[index],
+                    value: counts.attended.toDouble(),
+                    color: color,
                     radius: _ringThickness,
                     cornerRadius: 3,
-                    title: row.counts.rateLabel,
+                    title: counts.rateLabel,
                     showTitle:
-                        rows.length > 1 &&
+                        slices.length > 1 &&
                         _fitsInSlice(
-                          row.counts.rateLabel,
+                          counts.rateLabel,
                           style: labelStyle,
                           textScaler: textScaler,
-                          shareOfPie: row.counts.attended / attendedCount,
+                          shareOfPie: counts.attended / attendedCount,
                         ),
                     titleStyle: labelStyle?.copyWith(
                       color:
-                          colors[index].computeLuminance() >
-                              _darkestColorForDarkLabel
+                          color.computeLuminance() > _minLuminanceForDarkLabel
                           ? Colors.black87
                           : Colors.white,
                     ),

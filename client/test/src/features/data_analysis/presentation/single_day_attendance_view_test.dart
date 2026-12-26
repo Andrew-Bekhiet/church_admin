@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,9 +28,9 @@ void main() {
           audience: MeetingAudience.onlyPersons,
           isArchived: false,
         ),
-        demographics: [
+        days: [
           if (totalCount > 0)
-            MeetingDayDemographicCounts(
+            MeetingDay(
               day: day,
               personsCount: totalCount,
               servantsCount: 0,
@@ -56,7 +57,7 @@ void main() {
     (tester) async {
       final analysis = SingleDayMeetingsAttendanceAnalysis(
         title: 'خدمة',
-        wholeScopeServants: WholeScopeServants.ofService,
+        wholeScopeServantsLabel: WholeScope.service.servantsLabel,
         rosterMembers: [
           member(
             'p1',
@@ -107,7 +108,7 @@ void main() {
   testWidgets('two classes of the same name are both listed', (tester) async {
     final analysis = SingleDayMeetingsAttendanceAnalysis(
       title: 'خدمة',
-      wholeScopeServants: WholeScopeServants.ofService,
+      wholeScopeServantsLabel: WholeScope.service.servantsLabel,
       rosterMembers: [member('p1', studyYearId: 1, attended: true)],
       classes: [
         for (final id in ['c1', 'c2'])
@@ -129,7 +130,7 @@ void main() {
     (tester) async {
       final analysis = SingleDayMeetingsAttendanceAnalysis(
         title: 'خدمة',
-        wholeScopeServants: WholeScopeServants.ofService,
+        wholeScopeServantsLabel: WholeScope.service.servantsLabel,
         rosterMembers: [
           member('p1', studyYearId: 1, gender: Gender.male),
           member('p2', studyYearId: 1, gender: Gender.male),
@@ -150,7 +151,7 @@ void main() {
     (tester) async {
       final analysis = SingleDayMeetingsAttendanceAnalysis(
         title: 'خدمة',
-        wholeScopeServants: WholeScopeServants.ofService,
+        wholeScopeServantsLabel: WholeScope.service.servantsLabel,
         rosterMembers: const [],
         meetings: const [],
       );
@@ -187,7 +188,7 @@ void main() {
       List<SingleDayRosterMember> rosterMembers,
     ) => SingleDayMeetingsAttendanceAnalysis(
       title: 'خدمة',
-      wholeScopeServants: WholeScopeServants.ofService,
+      wholeScopeServantsLabel: WholeScope.service.servantsLabel,
       rosterMembers: rosterMembers,
       meetings: [summary(totalCount: 1)],
     );
@@ -275,7 +276,30 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('keep their card when none of them attended', (tester) async {
+    testWidgets('are all listed when they serve more study years than there '
+        'are row colours', (tester) async {
+      final studyYears = [
+        for (int order = 1; order <= 8; order++)
+          StudyYear(order: order, name: 'سنة $order'),
+      ];
+      await pumpView(
+        tester,
+        analysisOf([
+          for (final studyYear in studyYears)
+            servant(studyYear.name, serves: [studyYear], attended: true),
+        ]),
+      );
+
+      await tester.tap(inServantsCard(AttendanceBreakdownCardKeys.header));
+      await tester.pumpAndSettle();
+
+      for (final (index, studyYear) in studyYears.indexed) {
+        expect(textIn(rowAt(index), studyYear.name), findsOne);
+      }
+    });
+
+    testWidgets('keep their card, with a pie of one empty ring, when none of '
+        'them attended', (tester) async {
       await pumpView(
         tester,
         analysisOf([
@@ -290,6 +314,18 @@ void main() {
           '0 من 2',
         ),
         findsOne,
+      );
+      expect(
+        tester
+            .widget<PieChart>(
+              find.descendant(
+                of: servantsCard,
+                matching: find.byType(PieChart),
+              ),
+            )
+            .data
+            .sections,
+        hasLength(1),
       );
     });
   });

@@ -1,20 +1,14 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tinycolor2/tinycolor2.dart';
 
 /// Shows the total under the pie while closed, and as the last line of the list
 /// while open.
 class AttendanceBreakdownCard extends StatefulWidget {
   final AttendanceBreakdown breakdown;
 
-  /// One colour for each row of [breakdown].
-  final List<Color> colors;
-
-  const AttendanceBreakdownCard({
-    required this.breakdown,
-    required this.colors,
-    super.key,
-  });
+  const AttendanceBreakdownCard({required this.breakdown, super.key});
 
   @override
   State<AttendanceBreakdownCard> createState() =>
@@ -83,8 +77,13 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: AttendanceBreakdownPie(
-                          rows: breakdown.rows,
-                          colors: widget.colors,
+                          slices: [
+                            for (final (index, row) in breakdown.rows.indexed)
+                              AttendanceBreakdownSlice(
+                                counts: row.counts,
+                                color: _colorOfRowAt(index),
+                              ),
+                          ],
                         ),
                       ),
                     ),
@@ -129,7 +128,7 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
                   AttendanceBreakdownRowTile(
                     key: AttendanceBreakdownCardKeys.rowFor(index),
                     row: row,
-                    color: widget.colors[index],
+                    color: _colorOfRowAt(index),
                   ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 4),
@@ -160,6 +159,23 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
         ),
       ),
     );
+  }
+
+  Color _colorOfRowAt(int index) {
+    final colorScheme = ColorScheme.of(context);
+    final AttendanceBreakdown(:audience, :rows) = widget.breakdown;
+
+    return switch (audience) {
+      AttendanceRosterAudienceView.persons => switch (rows[index].color) {
+        null || Colors.transparent => colorScheme.primary.spin(
+          index * 360 / rows.length,
+        ),
+        final color => color,
+      },
+      AttendanceRosterAudienceView.servants =>
+        ServantRowColors.of(context).colors.elementAtOrNull(index) ??
+            colorScheme.outline,
+    };
   }
 
   void _toggleExpansion() =>

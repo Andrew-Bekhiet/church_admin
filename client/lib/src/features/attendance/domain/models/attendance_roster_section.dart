@@ -8,7 +8,7 @@ typedef AttendanceRosterSectionKey = ({bool ofServants, int? studyYear});
 class AttendanceRosterSection {
   static List<AttendanceRosterSection> sectionsOf(
     List<MeetingRosterEntry> entries, {
-    required WholeScopeServants wholeScopeServants,
+    required String wholeScopeServantsLabel,
     required bool listsServantsOnce,
   }) {
     final entriesByRole = entries.groupListsBy((entry) => entry.asServant);
@@ -17,7 +17,7 @@ class AttendanceRosterSection {
       ..._sectionsOfPersons(entriesByRole[false] ?? const []),
       ..._sectionsOfServants(
         entriesByRole[true] ?? const [],
-        wholeScopeServants: wholeScopeServants,
+        wholeScopeServantsLabel: wholeScopeServantsLabel,
         listsServantsOnce: listsServantsOnce,
       ),
     ];
@@ -38,14 +38,14 @@ class AttendanceRosterSection {
 
   static List<AttendanceRosterSection> _sectionsOfServants(
     List<MeetingRosterEntry> servants, {
-    required WholeScopeServants wholeScopeServants,
+    required String wholeScopeServantsLabel,
     required bool listsServantsOnce,
   }) {
     final servantsOfWholeScope = <MeetingRosterEntry>[];
     final servantsByStudyYear = <StudyYear, List<MeetingRosterEntry>>{};
 
     for (final servant in servants) {
-      if (servant.servedStudyYears.isEmpty) {
+      if (servant.servesWholeScope) {
         servantsOfWholeScope.add(servant);
         continue;
       }
@@ -62,7 +62,7 @@ class AttendanceRosterSection {
         AttendanceRosterSection(
           ofServants: true,
           studyYear: null,
-          title: wholeScopeServants.label,
+          title: wholeScopeServantsLabel,
           entries: servantsOfWholeScope,
         ),
       for (final MapEntry(key: studyYear, value: entries)

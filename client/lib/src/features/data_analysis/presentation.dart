@@ -1,3 +1,3 @@
 export 'presentation/screens.dart';
-export 'presentation/served_study_year_colors.dart';
+export 'presentation/servant_row_colors.dart';
 export 'presentation/widgets.dart';

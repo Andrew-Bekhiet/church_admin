@@ -40,7 +40,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   List<AttendanceRosterSection> get sections =>
       AttendanceRosterSection.sectionsOf(
         entries,
-        wholeScopeServants: meeting.wholeScopeServants,
+        wholeScopeServantsLabel: meeting.wholeScope.servantsLabel,
         listsServantsOnce: searchQuery?.isNotEmpty ?? false,
       );
 

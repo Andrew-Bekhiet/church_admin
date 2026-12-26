@@ -9,28 +9,18 @@ import 'package:church_admin/church_admin.dart';
 /// real name and colour; otherwise the class is described by its study year and
 /// gender.
 class ClassAttendanceRate {
-  static String formatRate(double? rate) =>
-      rate == null ? '—' : '${(rate * 100).toStringAsFixed(0)}%';
-
   final int? studyYearId;
   final String? studyYearName;
   final Gender gender;
-  final int attendedCount;
-  final int rosterCount;
+  final AttendanceCounts counts;
   final String? className;
   final Color? classColor;
-
-  /// Null when [rosterCount] is zero (an attendee whose class has no roster
-  /// member — the division is undefined rather than 100%).
-  double? get rate => rosterCount == 0 ? null : attendedCount / rosterCount;
 
   String get displayName {
     if (className case final name? when name.isNotEmpty) return name;
 
     return _gradeGenderLabel;
   }
-
-  String get ratePercentLabel => formatRate(rate);
 
   String get _gradeGenderLabel {
     final genderLabel = switch (gender) {
@@ -47,8 +37,7 @@ class ClassAttendanceRate {
     required this.studyYearId,
     required this.studyYearName,
     required this.gender,
-    required this.attendedCount,
-    required this.rosterCount,
+    required this.counts,
     this.className,
     this.classColor,
   });

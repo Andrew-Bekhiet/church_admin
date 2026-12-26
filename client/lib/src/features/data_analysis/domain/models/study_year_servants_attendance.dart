@@ -13,9 +13,7 @@ class StudyYearServantsAttendance {
   /// Holds each servant once.
   final List<SingleDayRosterMember> servants;
 
-  int get attendedCount => servants.where((s) => s.attended).length;
-
-  int get rosterCount => servants.length;
+  AttendanceCounts get counts => AttendanceCounts.ofDistinctPersons(servants);
 
   String get countsByGenderLabel => [
     for (final MapEntry(key: gender, value: title) in _genderTitles.entries)

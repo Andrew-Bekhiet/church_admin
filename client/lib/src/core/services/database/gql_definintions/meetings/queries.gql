@@ -16,7 +16,6 @@ query historyMeetingRoster(
     gender
     color
     studyYearId
-    studyYearName
     photoUpdatedAt
     blurhash
     asServant
@@ -68,20 +67,15 @@ query meetingsAttendanceAnalysis(
   $dayFrom: date!
   $dayTo: date!
   $where: [HistoryMeetingsBoolExp!] = []
-  $demographicsWhere: [HistoryMeetingDaysBoolExp!] = []
+  $daysWhere: [HistoryMeetingDaysBoolExp!] = []
 ) {
   historyMeetings(where: { _and: $where }, orderBy: [{ name: ASC }]) {
     ...Meeting
     days(
-      where: { day: { _gte: $dayFrom, _lte: $dayTo }, _and: $demographicsWhere }
+      where: { day: { _gte: $dayFrom, _lte: $dayTo }, _and: $daysWhere }
       orderBy: { day: ASC }
     ) {
       day
-      studyYearId
-      studyYear {
-        ...StudyYear
-      }
-      gender
       personsCount
       servantsCount
       totalCount
