@@ -7,6 +7,8 @@
 - "!include auth_users_permissions.yaml"
 - "!include auth_users_permissions_by_entity_id.yaml"
 - "!include auth_users_permissions_by_entity_id_cache.yaml"
+- "!include auth_users_recordable_roster.yaml"
+- "!include history_attendance_datetime_limit.yaml"
 - "!include history_attendance_days.yaml"
 - "!include history_attendance_history.yaml"
 - "!include history_call_history.yaml"
