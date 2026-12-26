@@ -191,6 +191,10 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
 
+      - name: 🔎 Check that the app bundle was built
+        if: env.MODE == 'release'
+        run: test -f build/app/outputs/bundle/release/app-release.aab
+
       - name: 📝 Open a Google Play edit
         id: play-edit
         if: env.MODE == 'release'
