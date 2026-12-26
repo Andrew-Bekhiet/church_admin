@@ -363,6 +363,7 @@ void main() {
     build: () => f.createCubit(),
     act: (cubit) async {
       await RecordAttendanceFixture.readyRoster(cubit);
+      await pumpEventQueue();
       withClock(
         RecordAttendanceFixture.clockOnToday,
         () => cubit.selectDate(eightDaysAgo),
