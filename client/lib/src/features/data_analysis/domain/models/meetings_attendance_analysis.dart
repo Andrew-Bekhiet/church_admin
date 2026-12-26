@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:ui';
 
 import 'package:church_admin/church_admin.dart';
@@ -27,13 +26,6 @@ class MeetingsAttendanceAnalysis {
       .expand((m) => m.days)
       .mergedByDay;
 
-  late final List<MeetingDayDemographicCounts> allDemographics = meetings
-      .expand((m) => m.demographics)
-      .toList();
-
-  late final List<DemographicBreakdownEntry> demographicBreakdown =
-      _computeDemographicBreakdown();
-
   late final int totalAttendances = meetings.fold(
     0,
     (sum, m) => sum + m.totalAttendances,
@@ -52,35 +44,9 @@ class MeetingsAttendanceAnalysis {
 
   bool get hasMeetingBreakdown => meetings.length > 1;
 
-  /// A class analysis is already scoped to a single study year + gender, so
-  /// its single slice adds nothing and the breakdown is hidden.
-  bool get hasDemographicBreakdown => demographicBreakdown.length > 1;
-
   MeetingsAttendanceAnalysis({
     required this.title,
     required this.meetings,
     this.color,
   });
-
-  List<DemographicBreakdownEntry> _computeDemographicBreakdown() {
-    final byKey = SplayTreeMap<(int?, Gender), DemographicBreakdownEntry>(
-      compareStudyYearGenderKeys,
-    );
-
-    for (final d in allDemographics) {
-      final key = (d.studyYearId, d.gender);
-      final existing = byKey[key];
-
-      byKey[key] = (
-        studyYearId: d.studyYearId,
-        studyYearName: existing?.studyYearName ?? d.studyYearName,
-        gender: d.gender,
-        personsCount: (existing?.personsCount ?? 0) + d.personsCount,
-        servantsCount: (existing?.servantsCount ?? 0) + d.servantsCount,
-        totalCount: (existing?.totalCount ?? 0) + d.totalCount,
-      );
-    }
-
-    return byKey.values.toList();
-  }
 }

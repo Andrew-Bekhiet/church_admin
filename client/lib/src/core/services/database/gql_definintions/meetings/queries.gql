@@ -105,10 +105,16 @@ query meetingsRosterDemographics(
     studyYearId
     studyYearName
     gender
+    servedStudyYears
+    studyYearsOfServedMales
+    studyYearsOfServedFemales
     attendanceHistory(where: { day: { _eq: $day } }) {
       id
       day
     }
+  }
+  studyYears {
+    ...StudyYear
   }
 }
 

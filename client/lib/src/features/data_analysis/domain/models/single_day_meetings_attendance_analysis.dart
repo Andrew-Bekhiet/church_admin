@@ -9,6 +9,8 @@ import 'package:collection/collection.dart';
 ///
 /// Counting is person-grained: a person who attends two meetings, or as both
 /// servant and member, is a single attendee — so every rate stays `<= 100%`.
+/// Classes hold their members only; servants are counted by the study years
+/// they serve.
 class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   /// Null when [class$] doesn't match the slice at all; otherwise the number
   /// of fields the class covers itself rather than through a null wildcard.
@@ -60,13 +62,23 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
       .where((c) => c.rate != null)
       .toList();
 
+  /// Holds each servant once, however many meetings and study years they serve.
+  late final List<SingleDayRosterMember> servants = rosterMembers
+      .where((member) => member.asServant)
+      .groupListsBy((member) => member.personId)
+      .values
+      .map(_mergeRowsOfServant)
+      .toList();
+
+  late final List<StudyYearServantsAttendance> servantsAttendanceByStudyYear =
+      _computeServantsAttendanceByStudyYear();
+
   double? get overallAttendanceRate =>
       rosterSize == 0 ? null : attendedPersonsCount / rosterSize;
 
   String get overallAttendanceRateLabel =>
       ClassAttendanceRate.formatRate(overallAttendanceRate);
 
-  @override
   bool get hasDemographicBreakdown => classAttendanceRates.length > 1;
 
   bool get hasClassRanking => _ratedClasses.length >= 2;
@@ -84,12 +96,49 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
     super.color,
   });
 
+  /// A row that covers the whole service wins over rows that name study years.
+  SingleDayRosterMember _mergeRowsOfServant(List<SingleDayRosterMember> rows) {
+    final servesWholeScope = rows.any((row) => row.servedStudyYears.isEmpty);
+
+    return SingleDayRosterMember(
+      personId: rows.first.personId,
+      gender: rows.first.gender,
+      attended: rows.any((row) => row.attended),
+      asServant: true,
+      servedStudyYears: servesWholeScope
+          ? const []
+          : rows.expand((row) => row.servedStudyYears).toSet().toList(),
+    );
+  }
+
+  List<StudyYearServantsAttendance> _computeServantsAttendanceByStudyYear() {
+    final wholeScope = servants
+        .where((servant) => servant.servedStudyYears.isEmpty)
+        .toList();
+    final servedStudyYears = servants
+        .expand((servant) => servant.servedStudyYears)
+        .toSet()
+        .sortedBy((studyYear) => studyYear.order);
+
+    return [
+      if (wholeScope.isNotEmpty)
+        StudyYearServantsAttendance(studyYear: null, servants: wholeScope),
+      for (final studyYear in servedStudyYears)
+        StudyYearServantsAttendance(
+          studyYear: studyYear,
+          servants: servants
+              .where((s) => s.servedStudyYears.contains(studyYear))
+              .toList(),
+        ),
+    ];
+  }
+
   List<ClassAttendanceRate> _computeClassAttendanceRates() {
     final personKey = <String, (int?, Gender)>{};
     final personAttended = <String, bool>{};
     final names = <(int?, Gender), String?>{};
 
-    for (final member in rosterMembers) {
+    for (final member in rosterMembers.whereNot((m) => m.asServant)) {
       final key = (member.studyYearId, member.gender);
       personKey.putIfAbsent(member.personId, () => key);
       personAttended.update(

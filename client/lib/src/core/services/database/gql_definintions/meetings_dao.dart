@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_analysis_filters.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
 import 'package:graphql/client.dart';
 
 class MeetingsDAO extends DAOBase<Meeting>
@@ -37,98 +39,6 @@ class MeetingsDAO extends DAOBase<Meeting>
   StreamCountConfig<Meeting>? get baseStreamCountConfig => null;
 
   MeetingsDAO({required super.db}) : super(fromJson: Meeting.fromJson);
-
-  ({
-    List<Input_HistoryMeetingsBoolExp> where,
-    List<Input_HistoryMeetingDaysBoolExp> demographicsWhere,
-    List<Input_HistoryMeetingRosterBoolExp> rosterWhere,
-  })
-  _subjectFilters(MeetingsAnalysisSubject subject) => switch (subject) {
-    MeetingAnalysisSubject(:final meeting) => (
-      where: [
-        Input_HistoryMeetingsBoolExp(
-          id: Input_UuidComparisonExp($_eq: meeting.id.toUuid()),
-        ),
-      ],
-      demographicsWhere: const <Input_HistoryMeetingDaysBoolExp>[],
-      rosterWhere: const <Input_HistoryMeetingRosterBoolExp>[],
-    ),
-    ServiceAnalysisSubject(:final service) => (
-      where: [
-        Input_HistoryMeetingsBoolExp(
-          serviceId: Input_UuidComparisonExp($_eq: service.id.toUuid()),
-        ),
-      ],
-      demographicsWhere: const <Input_HistoryMeetingDaysBoolExp>[],
-      rosterWhere: const <Input_HistoryMeetingRosterBoolExp>[],
-    ),
-    GroupAnalysisSubject(:final group) => (
-      where: [
-        Input_HistoryMeetingsBoolExp(
-          groupId: Input_UuidComparisonExp($_eq: group.id.toUuid()),
-        ),
-      ],
-      demographicsWhere: const <Input_HistoryMeetingDaysBoolExp>[],
-      rosterWhere: const <Input_HistoryMeetingRosterBoolExp>[],
-    ),
-    ClassAnalysisSubject(:final class$) => _classFilters(class$),
-  };
-
-  // Real meetings are almost always service-wide (no serviceStudyYear/
-  // serviceGender set), so the class's study year/gender narrows the
-  // attendee demographic rows rather than the meeting selection itself.
-  ({
-    List<Input_HistoryMeetingsBoolExp> where,
-    List<Input_HistoryMeetingDaysBoolExp> demographicsWhere,
-    List<Input_HistoryMeetingRosterBoolExp> rosterWhere,
-  })
-  _classFilters(Class class$) {
-    final serviceId = class$.service?.id.toUuid() ?? class$.serviceId?.toUuid();
-    final studyYearFrom = class$.studyYearFromOrder;
-    final studyYearTo = class$.studyYearToOrder;
-    final serviceIsMale = class$.serviceGender.isMale;
-
-    return (
-      where: [
-        Input_HistoryMeetingsBoolExp(
-          serviceId: switch (serviceId) {
-            final serviceId? => Input_UuidComparisonExp($_eq: serviceId),
-            null => null,
-          },
-        ),
-      ],
-      demographicsWhere: [
-        Input_HistoryMeetingDaysBoolExp(
-          studyYearId: switch ((studyYearFrom, studyYearTo)) {
-            (final from?, final to?) => Input_SmallintComparisonExp(
-              $_gte: from,
-              $_lte: to,
-            ),
-            _ => null,
-          },
-          gender: switch (serviceIsMale) {
-            final isMale? => Input_BooleanComparisonExp($_eq: isMale),
-            null => null,
-          },
-        ),
-      ],
-      rosterWhere: [
-        Input_HistoryMeetingRosterBoolExp(
-          studyYearId: switch ((studyYearFrom, studyYearTo)) {
-            (final from?, final to?) => Input_IntComparisonExp(
-              $_gte: from,
-              $_lte: to,
-            ),
-            _ => null,
-          },
-          gender: switch (serviceIsMale) {
-            final isMale? => Input_BooleanComparisonExp($_eq: isMale),
-            null => null,
-          },
-        ),
-      ],
-    );
-  }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchMeeting(id: id).toJson();
@@ -188,13 +98,7 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
-    final studyYearsByOrder = {
-      for (final studyYear in result.studyYears)
-        studyYear.order: StudyYear(
-          order: studyYear.order,
-          name: studyYear.name,
-        ),
-    };
+    final studyYearsByOrder = _studyYearsByOrder(result.studyYears);
 
     return result.historyMeetingRoster
         .map(
@@ -205,6 +109,12 @@ class MeetingsDAO extends DAOBase<Meeting>
         )
         .toList();
   }
+
+  Map<int, StudyYear> _studyYearsByOrder(List<Fragment_StudyYear> studyYears) =>
+      {
+        for (final Fragment_StudyYear(:order, :name) in studyYears)
+          order: StudyYear(order: order, name: name),
+      };
 
   Stream<List<AttendanceRecord>> streamAttendanceHistory({
     required String meetingId,
@@ -322,7 +232,7 @@ class MeetingsDAO extends DAOBase<Meeting>
     required MeetingsAnalysisSubject subject,
     required DateTimeRange range,
   }) async {
-    final filters = _subjectFilters(subject);
+    final filters = MeetingsAnalysisFilters.of(subject);
 
     final result = await graphQLClient.queryAndReturnParsed(
       QueryOptions(
@@ -351,7 +261,7 @@ class MeetingsDAO extends DAOBase<Meeting>
     required MeetingsAnalysisSubject subject,
     required DateTime day,
   }) async {
-    final filters = _subjectFilters(subject);
+    final filters = MeetingsAnalysisFilters.of(subject);
     final result = await graphQLClient.queryAndReturnParsed(
       QueryOptions(
         document: documentNodeQuerymeetingsRosterDemographics,
@@ -365,6 +275,8 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
+    final studyYearsByOrder = _studyYearsByOrder(result.studyYears);
+
     return [
       for (final row in result.historyMeetingRoster)
         if (row.personId?.uuid case final personId?)
@@ -374,6 +286,11 @@ class MeetingsDAO extends DAOBase<Meeting>
             studyYearName: row.studyYearName,
             gender: Gender.fromIsMale(row.gender),
             attended: row.attendanceHistory.isNotEmpty,
+            asServant: row.asServant ?? false,
+            servedStudyYears: [
+              for (final order in filters.servedStudyYearOrdersOf(row))
+                studyYearsByOrder[order] ?? StudyYear(order: order, name: ''),
+            ],
           ),
     ];
   }
