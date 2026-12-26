@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  Attendee,
+  RosterMember,
   RecordingScope,
   RosterEntry,
   attendanceTimesOf,
-  attendeesOf,
   seedAttendanceOfEveryone,
   seedRecorder,
   seedRoster,
@@ -15,7 +14,7 @@ import { graphqlAs, runSql } from "../support/local_hasura";
 const EARLIER = "2026-01-02T10:00:00.000Z";
 const LATER = "2026-01-02T11:30:00.000Z";
 
-const PERSONS: Attendee[] = [
+const PERSONS: RosterMember[] = [
   "boy in year 4",
   "girl in year 4",
   "boy in year 5",
@@ -23,7 +22,7 @@ const PERSONS: Attendee[] = [
   "group member",
   "serving member, as a person",
 ];
-const SERVANTS: Attendee[] = [
+const SERVANTS: RosterMember[] = [
   "servant of year 5",
   "servant of the group",
   "serving member, as a servant",
@@ -33,7 +32,7 @@ interface RecorderCase {
   recorder: string;
   scopes?: RecordingScope[];
   permissions?: string[];
-  recordable: Attendee[];
+  recordable: RosterMember[];
 }
 
 const RECORDER_CASES: RecorderCase[] = [
@@ -146,7 +145,7 @@ describe("whose attendance a user may write", () => {
       const roster = await seedRoster();
       const uid = await seedRecorder(roster, scopes, permissions);
 
-      for (const [, entry] of attendeesOf(roster)) await tryMarkPresent(uid, entry, EARLIER);
+      for (const entry of Object.values(roster.entries)) await tryMarkPresent(uid, entry, EARLIER);
 
       assert.deepEqual(await attendanceTimesOf(roster), everyoneAt(EARLIER, recordable));
     });
@@ -175,7 +174,7 @@ describe("whose attendance a user may write", () => {
         await attendanceTimesOf(roster),
         everyoneAt(
           EARLIER,
-          [...PERSONS, ...SERVANTS].filter((attendee) => !recordable.includes(attendee)),
+          [...PERSONS, ...SERVANTS].filter((member) => !recordable.includes(member)),
         ),
       );
     });
@@ -195,7 +194,7 @@ describe("which times a user may write", () => {
       const uid = await seedRecorder(roster, [], CHURCH_WIDE_RECORDER);
       const time = await minutesAheadOfServer(minutesAhead);
 
-      for (const [, entry] of attendeesOf(roster)) await tryMarkPresent(uid, entry, time);
+      for (const entry of Object.values(roster.entries)) await tryMarkPresent(uid, entry, time);
 
       assert.deepEqual(
         await attendanceTimesOf(roster),
@@ -273,8 +272,8 @@ function tryDelete(uid: string, attendanceId: string) {
   );
 }
 
-function everyoneAt(time: string, attendees: Attendee[]): Partial<Record<Attendee, string>> {
-  return Object.fromEntries(attendees.map((attendee) => [attendee, time]));
+function everyoneAt(time: string, members: RosterMember[]): Partial<Record<RosterMember, string>> {
+  return Object.fromEntries(members.map((member) => [member, time]));
 }
 
 async function minutesAheadOfServer(minutes: number): Promise<string> {

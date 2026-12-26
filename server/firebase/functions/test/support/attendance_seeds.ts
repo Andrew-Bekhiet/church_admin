@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ensureStudyYearsAndPersonTypesExist, runSql } from "./local_hasura";
 
-export type Attendee =
+export type RosterMember =
   | "boy in year 4"
   | "girl in year 4"
   | "boy in year 5"
@@ -21,7 +21,7 @@ export interface RosterEntry {
 export interface SeededRoster {
   serviceId: string;
   groupId: string;
-  entries: Record<Attendee, RosterEntry>;
+  entries: Record<RosterMember, RosterEntry>;
 }
 
 /**
@@ -153,10 +153,10 @@ function adminOnInsertFor(uid: string, roster: SeededRoster, scope: RecordingSco
 export async function seedAttendanceOfEveryone(
   roster: SeededRoster,
   at: string,
-): Promise<Record<Attendee, string>> {
+): Promise<Record<RosterMember, string>> {
   const [recordedBy] = newIds(1);
-  const seeded = attendeesOf(roster).map(([attendee, entry]) => ({
-    attendee,
+  const seeded = labelledEntriesOf(roster).map(([member, entry]) => ({
+    member,
     entry,
     attendanceId: randomUUID(),
   }));
@@ -171,14 +171,14 @@ export async function seedAttendanceOfEveryone(
   );
 
   return Object.fromEntries(
-    seeded.map(({ attendee, attendanceId }) => [attendee, attendanceId]),
-  ) as Record<Attendee, string>;
+    seeded.map(({ member, attendanceId }) => [member, attendanceId]),
+  ) as Record<RosterMember, string>;
 }
 
 /** The stored attendance time of everyone on the roster who has one. */
 export async function attendanceTimesOf(
   roster: SeededRoster,
-): Promise<Partial<Record<Attendee, string>>> {
+): Promise<Partial<Record<RosterMember, string>>> {
   const rows = await runSql(
     `select person_id, as_servant, to_char(datetime at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
      from history.attendance_history
@@ -190,7 +190,7 @@ export async function attendanceTimesOf(
 
   return Object.fromEntries(
     rows.map(([personId, asServant, time]) => {
-      const stored = attendeesOf(roster).find(([, entry]) =>
+      const stored = labelledEntriesOf(roster).find(([, entry]) =>
         entry.personId === personId && entry.asServant === (asServant === "t"));
 
       return [stored![0], time];
@@ -198,8 +198,8 @@ export async function attendanceTimesOf(
   );
 }
 
-export function attendeesOf(roster: SeededRoster): [Attendee, RosterEntry][] {
-  return Object.entries(roster.entries) as [Attendee, RosterEntry][];
+export function labelledEntriesOf(roster: SeededRoster): [RosterMember, RosterEntry][] {
+  return Object.entries(roster.entries) as [RosterMember, RosterEntry][];
 }
 
 function newIds(count: number): string[] {
