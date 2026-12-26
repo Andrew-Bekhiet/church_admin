@@ -44,21 +44,20 @@ class _MeetingsAnalysisScreenState extends State<MeetingsAnalysisScreen> {
         appBar: AppBar(
           title: Text(widget.title),
           actions: [
-            Builder(
-              builder: (context) => switch (context
-                  .read<MeetingsAnalysisCubit>()) {
-                MeetingsAnalysisCubit(:final exportableMeeting?) => IconButton(
-                  key: MeetingsAnalysisScreenKeys.export,
-                  tooltip: 'تصدير الحضور',
-                  icon: const Icon(Symbols.upload_file),
-                  onPressed: () => _openExport(
-                    context,
-                    exportableMeeting,
-                  ),
-                ),
-                _ => const SizedBox.shrink(),
-              },
-            ),
+            if (widget.subject
+                case MeetingAnalysisSubject(
+                  :final meeting,
+                )
+                when AttendanceExportRights.resolve(
+                  user: AuthBloc.I.currentUserData,
+                  meeting: meeting,
+                ).canExport)
+              IconButton(
+                key: MeetingsAnalysisScreenKeys.export,
+                tooltip: 'تصدير الحضور',
+                icon: const Icon(Symbols.upload_file),
+                onPressed: () => _openExport(context, meeting),
+              ),
           ],
         ),
         body: SingleChildScrollView(

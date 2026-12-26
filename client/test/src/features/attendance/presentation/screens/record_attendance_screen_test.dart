@@ -44,6 +44,15 @@ void main() {
   late MockAuthBloc authBloc;
   late KaiselRouter<AppRoute> router;
 
+  void signInWith(Set<UserPermission> permissions) =>
+      when(() => authBloc.currentUserData).thenReturn(
+        User(
+          uid: 'uid',
+          name: 'مستخدم',
+          permissions: PermissionsSet.fromSet(permissions),
+        ),
+      );
+
   Future<void> openScreenOf(WidgetTester tester, Meeting meeting) async {
     router = KaiselRouter<AppRoute>(initial: const HomeScreenRoute());
     await tester.pumpWidget(
@@ -161,16 +170,10 @@ void main() {
     ).thenReturn(fingerprintSyncStatus);
 
     authBloc = MockAuthBloc();
-    when(() => authBloc.currentUserData).thenReturn(
-      const User(
-        uid: 'uid',
-        name: 'مستخدم',
-        permissions: PermissionsSet.fromSet({
-          UserPermission.readAllData,
-          UserPermission.recordAllAttendance,
-        }),
-      ),
-    );
+    signInWith({
+      UserPermission.readAllData,
+      UserPermission.recordAllAttendance,
+    });
 
     final viewableObjects = MockViewableObjectService();
     when(
@@ -192,18 +195,27 @@ void main() {
 
   testWidgets('a servant who may export the attendance opens the export of '
       'the day and the people on the screen', (tester) async {
-    when(() => authBloc.currentUserData).thenReturn(
-      const User(
-        uid: 'uid',
-        name: 'مستخدم',
-        permissions: PermissionsSet.fromSet({
-          UserPermission.recordAllAttendance,
-          UserPermission.exportAllAttendance,
-        }),
-      ),
+    signInWith({
+      UserPermission.readAllData,
+      UserPermission.recordAllAttendance,
+      UserPermission.recordAllServantsAttendance,
+      UserPermission.exportAllAttendance,
+    });
+    final meetingOfEveryone = meeting.copyWith(
+      audience: MeetingAudience.personsAndServants,
     );
-    await openScreenOf(tester, meeting);
+    final chosenDay = DateTime(2026, 2, 13);
+    await openScreenOf(tester, meetingOfEveryone);
 
+    tester
+        .widget<AttendanceDateChip>(find.byKey(AttendanceAppBarKeys.dateChip))
+        .onDateSelected(chosenDay);
+    tester
+        .widget<AttendanceAudienceToggle>(
+          find.byKey(AttendanceAppBarKeys.audienceToggle),
+        )
+        .onToggle();
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(AttendanceOverflowMenuKeys.self));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(AttendanceOverflowMenuKeys.export));
@@ -211,16 +223,13 @@ void main() {
     await tester.tap(find.byKey(AttendanceOverflowMenuKeys.export));
     await tester.pumpAndSettle();
 
-    final today = DateUtils.dateOnly(clock.now());
     expect(
       router.stack.last,
       AttendanceExportRoute(
-        meeting: meeting,
+        meeting: meetingOfEveryone,
         initialOptions: AttendanceExportOptions(
-          period: CustomDateTimeRangePreset(
-            range: DateTimeRange(start: today, end: today),
-          ),
-          audience: MeetingAudience.onlyPersons,
+          period: SingleDayDateTimeRangePreset(day: chosenDay),
+          audience: MeetingAudience.onlyServants,
         ),
       ),
     );

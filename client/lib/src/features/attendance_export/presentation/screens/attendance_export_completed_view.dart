@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/features/attendance_export/presentation/widgets/attendance_export_outcome_body.dart';
+import 'package:church_admin/src/features/attendance_export/utils/date_time_range_in_words.dart';
+import 'package:church_admin/src/features/data_export/presentation/widgets/export_outcome_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,17 +17,12 @@ class AttendanceExportCompletedView extends StatelessWidget {
     final cubit = context.read<AttendanceExportCubit>();
     final colorScheme = ColorScheme.of(context);
     final AttendanceExportCompleted(:file, :options) = state;
-    final dateFormat = DateFormat.yMMMMd('ar-EG');
-    final range = options.period.range;
-    final period = range.isSingleDay
-        ? dateFormat.format(range.start)
-        : 'من ${dateFormat.format(range.start)} إلى ${dateFormat.format(range.end)}';
 
-    return AttendanceExportOutcomeBody(
+    return ExportOutcomeBody(
       icon: Symbols.check_circle,
       iconColor: colorScheme.primary,
       title: 'تم تصدير الحضور بنجاح',
-      details: '${cubit.meeting.name}\n$period',
+      details: '${cubit.meeting.name}\n${options.period.range.inWords}',
       actions: [
         FilledButton.icon(
           key: AttendanceExportCompletedViewKeys.open,

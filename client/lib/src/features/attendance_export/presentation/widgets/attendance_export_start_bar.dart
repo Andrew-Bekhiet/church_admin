@@ -6,14 +6,10 @@ import 'package:material_ui/material_ui.dart';
 /// What the file would hold, above the button that makes it.
 class AttendanceExportStartBar extends StatelessWidget {
   final AttendanceExportForecast forecast;
-
-  /// Servants are in the file, but nobody can tell yet how many match.
-  final bool hasUncountedServants;
   final VoidCallback onStart;
 
   const AttendanceExportStartBar({
     required this.forecast,
-    required this.hasUncountedServants,
     required this.onStart,
     super.key,
   });
@@ -70,6 +66,7 @@ class AttendanceExportStartBar extends StatelessWidget {
                         if (hint != null)
                           Text(
                             hint,
+                            key: AttendanceExportStartBarKeys.hint,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -103,11 +100,15 @@ class AttendanceExportStartBar extends StatelessWidget {
         :final heldDaysCount,
         :final rosterPersonsCount,
         :final rosterServantsCount,
+        :final hasUncountedServants,
+        :final hasOnlyFormerPersons,
       ) =>
         (
           [
             _heldDaysInWords(heldDaysCount),
-            if (rosterPersonsCount != null)
+            if (hasOnlyFormerPersons)
+              'مخدومين ليسوا في الكشف الآن'
+            else if (rosterPersonsCount != null)
               _peopleInWords(
                 rosterPersonsCount,
                 none: 'بدون مخدومين',
@@ -143,9 +144,9 @@ class AttendanceExportStartBar extends StatelessWidget {
         'لا يوجد حضور مسجل في هذه الفترة',
         'اختر فترة أخرى للمتابعة',
       ),
-      AttendanceExportWithoutPeople() => (
+      AttendanceExportWithoutPeople(:final isFiltered) => (
         'لا يوجد أحد بهذه الاختيارات',
-        'غيّر السنة الدراسية أو النوع للمتابعة',
+        isFiltered ? 'غيّر السنة الدراسية أو النوع للمتابعة' : null,
       ),
     };
   }
@@ -181,5 +182,6 @@ class AttendanceExportStartBar extends StatelessWidget {
 
 abstract final class AttendanceExportStartBarKeys extends WidgetKeys {
   static const Key title = ValueKey((AttendanceExportStartBarKeys, #title));
+  static const Key hint = ValueKey((AttendanceExportStartBarKeys, #hint));
   static const Key start = ValueKey((AttendanceExportStartBarKeys, #start));
 }

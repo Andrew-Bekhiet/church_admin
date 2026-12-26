@@ -73,7 +73,10 @@ class _RecordAttendanceLoadedViewState
           grouping: state.grouping,
           streakWindowDays: state.streakWindowDays,
           canToggleAudience: state.canToggleAudience,
-          canExportAttendance: state.canExportAttendance,
+          canExportAttendance: AttendanceExportRights.resolve(
+            user: AuthBloc.I.currentUserData,
+            meeting: state.meeting,
+          ).canExport,
           recordedDays: state.recordedDays,
         ),
       ],

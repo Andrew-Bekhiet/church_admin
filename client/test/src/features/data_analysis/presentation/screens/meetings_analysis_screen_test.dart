@@ -60,6 +60,13 @@ void main() {
       permissions: {UserPermission.exportAllAttendance},
     );
 
+    final pastMonth = PastMonthDateTimeRangePreset();
+    await tester.tap(find.byKey(AttendanceRangeSelectorTileKeys.period));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(AttendanceRangeSelectorTileKeys.optionFor(pastMonth)).last,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(exportButton);
 
     expect(
@@ -67,7 +74,7 @@ void main() {
       AttendanceExportRoute(
         meeting: meeting,
         initialOptions: AttendanceExportOptions(
-          period: october,
+          period: pastMonth,
           audience: meeting.audience,
         ),
       ),

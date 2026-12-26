@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:intl/intl.dart';
+import 'package:church_admin/src/features/attendance_export/utils/date_time_range_in_words.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +10,11 @@ class AttendanceExportPeriodField extends StatelessWidget {
   final Set<DateTime> heldDays;
   final Color? heldDayColor;
   final ValueChanged<DateTimeRangePreset> onChanged;
+
+  /// Any period of one day is shown as «يوم واحد», however it was chosen.
+  DateTimeRangePreset get _selected => period.range.isSingleDay
+      ? SingleDayDateTimeRangePreset(day: period.range.start)
+      : period;
 
   const AttendanceExportPeriodField({
     required this.period,
@@ -21,32 +26,44 @@ class AttendanceExportPeriodField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = TextTheme.of(context);
-    final dateFormat = DateFormat.yMMMEd('ar-EG');
-    final type = AttendanceExportPeriodType.of(period);
-    final DateTimeRange(:start, :end) = period.range;
+    final selected = _selected;
+    final editDates = _dateEditorFor(context, selected);
 
     return Column(
       children: [
         InputDecorator(
           decoration: const InputDecoration(labelText: 'الفترة'),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton(
-              key: AttendanceExportPeriodFieldKeys.type,
-              value: type,
+            child: DropdownButton<DateTimeRangePreset>(
+              key: AttendanceExportPeriodFieldKeys.preset,
+              value: selected,
               isExpanded: true,
               isDense: true,
-              style: textTheme.titleMedium,
+              style: TextTheme.of(context).titleMedium,
               items: [
-                for (final type in AttendanceExportPeriodType.values)
+                for (final option in [
+                  SingleDayDateTimeRangePreset(day: period.range.end),
+                  PastMonthDateTimeRangePreset(),
+                  PastQuarterDateTimeRangePreset(),
+                  PastYearDateTimeRangePreset(),
+                  CustomDateTimeRangePreset(range: period.range),
+                ])
                   DropdownMenuItem(
-                    key: AttendanceExportPeriodFieldKeys.typeOptionFor(type),
-                    value: type,
-                    child: Text(type.label),
+                    key: AttendanceExportPeriodFieldKeys.optionFor(option),
+                    // A past period built after midnight is not equal to the
+                    // one chosen before it.
+                    value: option.runtimeType == selected.runtimeType
+                        ? selected
+                        : option,
+                    child: Text(option.label),
                   ),
               ],
-              onChanged: (type) {
-                if (type != null) _changeType(context, type);
+              onChanged: (preset) => switch (preset) {
+                null => null,
+                CustomDateTimeRangePreset(:final range) => unawaited(
+                  _pickRange(context, range),
+                ),
+                _ => onChanged(preset),
               },
             ),
           ),
@@ -55,79 +72,77 @@ class AttendanceExportPeriodField extends StatelessWidget {
           key: AttendanceExportPeriodFieldKeys.dates,
           contentPadding: EdgeInsets.zero,
           leading: Icon(
-            type == AttendanceExportPeriodType.singleDay
+            period.range.isSingleDay
                 ? Symbols.calendar_month
                 : Symbols.date_range,
           ),
-          title: Text(
-            type == AttendanceExportPeriodType.singleDay
-                ? dateFormat.format(start)
-                : 'من ${dateFormat.format(start)}\nإلى ${dateFormat.format(end)}',
-          ),
-          trailing: type.hasEditableDates ? const Icon(Symbols.edit) : null,
-          onTap: type.hasEditableDates ? () => _pickDates(context, type) : null,
+          title: Text(period.range.inWords),
+          trailing: editDates == null ? null : const Icon(Symbols.edit),
+          onTap: editDates,
         ),
       ],
     );
   }
 
-  void _changeType(BuildContext context, AttendanceExportPeriodType type) {
-    switch (type) {
-      case AttendanceExportPeriodType.singleDay:
-        _changeToSingleDay(period.range.end);
+  /// Null for a period that has no dates of its own to choose.
+  VoidCallback? _dateEditorFor(
+    BuildContext context,
+    DateTimeRangePreset preset,
+  ) => switch (preset) {
+    SingleDayDateTimeRangePreset(:final day) => () => unawaited(
+      _pickDay(context, day),
+    ),
+    CustomDateTimeRangePreset(:final range) => () => unawaited(
+      _pickRange(context, range),
+    ),
+    TodayDateTimeRangePreset() ||
+    PastMonthDateTimeRangePreset() ||
+    PastQuarterDateTimeRangePreset() ||
+    PastYearDateTimeRangePreset() => null,
+  };
 
-      case AttendanceExportPeriodType.pastMonth:
-        onChanged(PastMonthDateTimeRangePreset());
+  Future<void> _pickDay(BuildContext context, DateTime initialDay) async {
+    final day = await AttendanceDayPicker.show(
+      context,
+      initialDay: initialDay,
+      recordedDays: heldDays,
+      indicatorColor: heldDayColor,
+    );
+    if (day == null || !context.mounted) return;
 
-      case AttendanceExportPeriodType.pastQuarter:
-        onChanged(PastQuarterDateTimeRangePreset());
-
-      case AttendanceExportPeriodType.pastYear:
-        onChanged(PastYearDateTimeRangePreset());
-
-      case AttendanceExportPeriodType.custom:
-        unawaited(_pickDates(context, type));
-    }
+    onChanged(SingleDayDateTimeRangePreset(day: day));
   }
 
-  void _changeToSingleDay(DateTime day) => onChanged(
-    CustomDateTimeRangePreset(
-      range: DateTimeRange(start: day, end: day),
-    ),
-  );
-
-  Future<void> _pickDates(
+  Future<void> _pickRange(
     BuildContext context,
-    AttendanceExportPeriodType type,
+    DateTimeRange initialRange,
   ) async {
-    if (type == AttendanceExportPeriodType.singleDay) {
-      final day = await AttendanceDayPicker.show(
-        context,
-        initialDay: period.range.start,
-        recordedDays: heldDays,
-        indicatorColor: heldDayColor,
-      );
-      if (day != null && context.mounted) _changeToSingleDay(day);
-
-      return;
-    }
-
     final range = await DateRangePicker.show(
       context,
-      initialRange: period.range,
+      initialRange: initialRange,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
-    if (range != null && context.mounted) {
-      onChanged(CustomDateTimeRangePreset(range: range));
-    }
+    if (range == null || !context.mounted) return;
+
+    onChanged(
+      range.isSingleDay
+          ? SingleDayDateTimeRangePreset(day: range.start)
+          : CustomDateTimeRangePreset(range: range),
+    );
   }
 }
 
 abstract final class AttendanceExportPeriodFieldKeys extends WidgetKeys {
-  static const Key type = ValueKey((AttendanceExportPeriodFieldKeys, #type));
+  static const Key preset = ValueKey((
+    AttendanceExportPeriodFieldKeys,
+    #preset,
+  ));
   static const Key dates = ValueKey((AttendanceExportPeriodFieldKeys, #dates));
 
-  static Key typeOptionFor(AttendanceExportPeriodType type) =>
-      ValueKey((AttendanceExportPeriodFieldKeys, #typeOptionFor, type));
+  static Key optionFor(DateTimeRangePreset preset) => ValueKey((
+    AttendanceExportPeriodFieldKeys,
+    #optionFor,
+    preset.runtimeType,
+  ));
 }

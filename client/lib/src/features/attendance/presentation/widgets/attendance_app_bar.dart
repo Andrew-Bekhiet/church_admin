@@ -114,31 +114,23 @@ class AttendanceAppBar extends StatelessWidget {
     cubit.switchMeeting(selected);
   }
 
-  void _openExport(BuildContext context) {
-    final selectedDay = DateUtils.dateOnly(selectedDate);
-
-    unawaited(
-      AttendanceExportRoute(
-        meeting: meeting,
-        initialOptions: AttendanceExportOptions(
-          period: CustomDateTimeRangePreset(
-            range: DateTimeRange(start: selectedDay, end: selectedDay),
-          ),
-          audience: audienceView.asServant
-              ? MeetingAudience.onlyServants
-              : MeetingAudience.onlyPersons,
-        ),
-      ).push(context),
-    );
-  }
+  void _openExport(BuildContext context) => unawaited(
+    AttendanceExportRoute(
+      meeting: meeting,
+      initialOptions: AttendanceExportOptions(
+        period: SingleDayDateTimeRangePreset(day: selectedDate),
+        audience: audienceView.asServant
+            ? MeetingAudience.onlyServants
+            : MeetingAudience.onlyPersons,
+      ),
+    ).push(context),
+  );
 
   void _openAnalysis(BuildContext context, RecordAttendanceCubit cubit) {
     final selectedDay = DateUtils.dateOnly(selectedDate);
     final rangePreset = selectedDay == DateUtils.dateOnly(DateTime.now())
         ? TodayDateTimeRangePreset()
-        : CustomDateTimeRangePreset(
-            range: DateTimeRange(start: selectedDay, end: selectedDay),
-          );
+        : SingleDayDateTimeRangePreset(day: selectedDay);
 
     cubit.trackForCurrentMeeting(
       (meeting) => AttendanceAnalysisOpen(meeting, rangePreset),

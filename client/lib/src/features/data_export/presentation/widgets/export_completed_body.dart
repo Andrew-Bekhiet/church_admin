@@ -1,3 +1,4 @@
+import 'package:church_admin/src/features/data_export/presentation/widgets/export_outcome_body.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,40 +14,21 @@ class ExportCompletedBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
-          children: [
-            Icon(
-              Symbols.check_circle,
-              size: 80,
-              color: colorScheme.primary,
-            ),
-            Text(
-              'تم تصدير البيانات بنجاح',
-              style: theme.textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: onDownload,
-              icon: const Icon(Symbols.open_in_new),
-              label: const Text('فتح الملف'),
-            ),
-            OutlinedButton(
-              onPressed: onDismiss,
-              child: const Text('العودة لقائمة الملفات المحفوظة'),
-            ),
-          ],
+    return ExportOutcomeBody(
+      icon: Symbols.check_circle,
+      iconColor: ColorScheme.of(context).primary,
+      title: 'تم تصدير البيانات بنجاح',
+      actions: [
+        FilledButton.icon(
+          onPressed: onDownload,
+          icon: const Icon(Symbols.open_in_new),
+          label: const Text('فتح الملف'),
         ),
-      ),
+        OutlinedButton(
+          onPressed: onDismiss,
+          child: const Text('العودة لقائمة الملفات المحفوظة'),
+        ),
+      ],
     );
   }
 }

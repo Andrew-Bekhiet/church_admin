@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/features/attendance_export/presentation/widgets/attendance_export_outcome_body.dart';
+import 'package:church_admin/src/features/data_export/presentation/widgets/export_outcome_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +16,7 @@ class AttendanceExportFailedView extends StatelessWidget {
     final cubit = context.read<AttendanceExportCubit>();
     final colorScheme = ColorScheme.of(context);
 
-    return AttendanceExportOutcomeBody(
+    return ExportOutcomeBody(
       icon: Symbols.error,
       iconColor: colorScheme.error,
       title: 'تعذر تصدير الحضور',

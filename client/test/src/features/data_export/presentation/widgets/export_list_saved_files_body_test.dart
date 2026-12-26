@@ -31,11 +31,11 @@ void main() {
       ),
     );
 
-    String? titleOf(DataExportFile file) => tester
-        .widget<Text>(find.byKey(ExportListSavedFilesBodyKeys.titleOf(file)))
+    String? titleFor(DataExportFile file) => tester
+        .widget<Text>(find.byKey(ExportListSavedFilesBodyKeys.titleFor(file)))
         .data;
 
-    expect(titleOf(attendance), attendanceName);
-    expect(titleOf(dataExport), isNot(contains(exportedAt)));
+    expect(titleFor(attendance), attendanceName);
+    expect(titleFor(dataExport), isNot(contains(exportedAt)));
   });
 }

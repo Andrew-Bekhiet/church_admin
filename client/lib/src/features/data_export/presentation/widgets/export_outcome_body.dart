@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-class AttendanceExportOutcomeBody extends StatelessWidget {
+class ExportOutcomeBody extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
   final String title;
-  final String details;
+  final String? details;
   final List<Widget> actions;
 
-  const AttendanceExportOutcomeBody({
+  const ExportOutcomeBody({
     required this.icon,
     required this.iconColor,
     required this.title,
-    required this.details,
     required this.actions,
+    this.details,
     super.key,
   });
 
@@ -33,13 +33,14 @@ class AttendanceExportOutcomeBody extends StatelessWidget {
               style: textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
-            Text(
-              details,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+            if (details case final details?)
+              Text(
+                details,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
             ...actions,
           ],
         ),

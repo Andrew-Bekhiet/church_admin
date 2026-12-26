@@ -18,6 +18,7 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateFormat = DateFormat.yMMMEd('ar-EG');
     final textTheme = TextTheme.of(context);
+    final customPreset = CustomDateTimeRangePreset(range: _range);
 
     return ListTile(
       title: Text('تحليل الحضور خلال الفترة', style: textTheme.titleMedium),
@@ -25,51 +26,48 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
         '${dateFormat.format(_range.start)}\nإلى ${dateFormat.format(_range.end)}',
         style: textTheme.bodyMedium,
       ),
-      trailing: DropdownMenu<DateTimeRangePreset?>(
+      trailing: DropdownMenu<DateTimeRangePreset>(
         key: AttendanceRangeSelectorTileKeys.period,
         width: 200,
-        initialSelection: preset,
+        initialSelection: switch (preset) {
+          SingleDayDateTimeRangePreset() ||
+          CustomDateTimeRangePreset() => customPreset,
+          _ => preset,
+        },
         selectOnly: true,
         textStyle: textTheme.titleMedium,
         onSelected: (selectedPreset) async {
-          // Both the picker entry (null when a standard preset is selected) and
-          // the currently-selected custom preset re-open the date picker.
-          if (selectedPreset == null ||
-              selectedPreset is CustomDateTimeRangePreset) {
-            await _pickCustomRange(context);
+          switch (selectedPreset) {
+            case null:
+              return;
 
-            return;
+            case CustomDateTimeRangePreset():
+              await _pickCustomRange(context);
+
+            default:
+              _maybeTrackRangeSelect(selectedPreset);
+              onChanged(selectedPreset);
           }
-
-          _maybeTrackRangeSelect(selectedPreset);
-          onChanged(selectedPreset);
         },
         dropdownMenuEntries: [
-          DropdownMenuEntry(value: TodayDateTimeRangePreset(), label: 'اليوم'),
-          DropdownMenuEntry(
-            value: PastMonthDateTimeRangePreset(),
-            label: 'الشهر الماضي',
-          ),
-          DropdownMenuEntry(
-            value: PastQuarterDateTimeRangePreset(),
-            label: 'الـ٣ شهور الماضية',
-          ),
-          DropdownMenuEntry(
-            value: PastYearDateTimeRangePreset(),
-            label: 'العام الماضي',
-          ),
-          DropdownMenuEntry(
-            // Carrying the active custom preset makes this entry match
-            // `initialSelection` so it renders as selected; a standard preset
-            // leaves it null so tapping it opens the picker.
-            value: preset is CustomDateTimeRangePreset ? preset : null,
-            label: 'فترة مخصصة',
-            labelWidget: const Text(
-              'فترة مخصصة',
-              key: AttendanceRangeSelectorTileKeys.customOption,
+          for (final option in [
+            TodayDateTimeRangePreset(),
+            PastMonthDateTimeRangePreset(),
+            PastQuarterDateTimeRangePreset(),
+            PastYearDateTimeRangePreset(),
+            customPreset,
+          ])
+            DropdownMenuEntry(
+              value: option,
+              label: option.label,
+              labelWidget: Text(
+                option.label,
+                key: AttendanceRangeSelectorTileKeys.optionFor(option),
+              ),
+              leadingIcon: option is CustomDateTimeRangePreset
+                  ? const Icon(Icons.date_range, size: 18)
+                  : null,
             ),
-            leadingIcon: const Icon(Icons.date_range, size: 18),
-          ),
         ],
       ),
     );
@@ -105,8 +103,10 @@ abstract final class AttendanceRangeSelectorTileKeys extends WidgetKeys {
     AttendanceRangeSelectorTileKeys,
     #period,
   ));
-  static const Key customOption = ValueKey((
+
+  static Key optionFor(DateTimeRangePreset preset) => ValueKey((
     AttendanceRangeSelectorTileKeys,
-    #customOption,
+    #optionFor,
+    preset.runtimeType,
   ));
 }

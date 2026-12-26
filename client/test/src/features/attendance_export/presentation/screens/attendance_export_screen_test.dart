@@ -85,6 +85,11 @@ void main() {
     ),
   ).thenAnswer((_) => answer());
 
+  void stubFailedExport() => stubExport(
+    () async =>
+        throw FirebaseFunctionsException(code: 'unavailable', message: ''),
+  );
+
   AttendanceExportOptions exportedOptions() =>
       verify(
             () => fixture.functionsService.exportAttendance(
@@ -100,14 +105,35 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> choosePeriod(
+    WidgetTester tester,
+    DateTimeRangePreset preset,
+  ) async {
+    await tester.tap(find.byKey(AttendanceExportPeriodFieldKeys.preset));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(AttendanceExportPeriodFieldKeys.optionFor(preset)).last,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  MaterialLocalizations localizationsIn(WidgetTester tester) =>
+      MaterialLocalizations.of(
+        tester.element(find.byType(AttendanceExportScreen)),
+      );
+
+  Future<void> confirmCalendar(WidgetTester tester) async {
+    await tester.tap(
+      find.text(localizationsIn(tester).okButtonLabel.toUpperCase()),
+    );
+    await tester.pumpAndSettle();
+  }
+
   bool canStart(WidgetTester tester) =>
       tester.widget<ButtonStyleButton>(startButton).enabled;
 
   testWidgets('exports the people chosen with the chips', (tester) async {
-    stubExport(
-      () async =>
-          throw FirebaseFunctionsException(code: 'unavailable', message: ''),
-    );
+    stubFailedExport();
     await openScreen(tester);
 
     await tapKey(
@@ -208,34 +234,56 @@ void main() {
     await tapKey(tester, AttendanceExportPeriodFieldKeys.dates);
     await tester.tap(find.byType(CalendarDayWithIndicatorWidget));
     await tester.pumpAndSettle();
-    await _confirmCalendar(tester);
+    await confirmCalendar(tester);
 
     expect(canStart(tester), isTrue);
   });
 
-  testWidgets('a preset period needs no dates', (tester) async {
+  testWidgets('exports a preset period, which needs no dates', (tester) async {
+    stubFailedExport();
     await openScreen(tester);
 
-    await tester.tap(find.byKey(AttendanceExportPeriodFieldKeys.type));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find
-          .byKey(
-            AttendanceExportPeriodFieldKeys.typeOptionFor(
-              AttendanceExportPeriodType.pastYear,
-            ),
-          )
-          .last,
-    );
-    await tester.pumpAndSettle();
+    final pastYear = PastYearDateTimeRangePreset();
+    await choosePeriod(tester, pastYear);
 
     final dates = tester.widget<ListTile>(
       find.byKey(AttendanceExportPeriodFieldKeys.dates),
     );
     expect(dates.onTap, isNull);
+    await tester.tap(startButton);
+    await tester.pumpAndSettle();
+    expect(exportedOptions().period, pastYear);
   });
 
-  testWidgets('shows the progress and then shares the finished file', (
+  final periodsByDays = <String, (List<int>, DateTimeRangePreset)>{
+    'the days between two chosen': (
+      [9, 20],
+      AttendanceExportFixture.daysOfOctober(9, 20),
+    ),
+    'one chosen day': ([9], SingleDayDateTimeRangePreset(day: heldDay)),
+  };
+  for (final MapEntry(key: name, value: (days, period))
+      in periodsByDays.entries) {
+    testWidgets('exports $name in the custom period', (tester) async {
+      stubFailedExport();
+      await openScreen(tester);
+
+      await choosePeriod(tester, october);
+      final localizations = localizationsIn(tester);
+      for (final day in days) {
+        await tester.tap(find.text(localizations.formatDecimal(day)));
+        await tester.pumpAndSettle();
+      }
+      await confirmCalendar(tester);
+      await tester.tap(startButton);
+      await tester.pumpAndSettle();
+
+      expect(exportedOptions().period, period);
+    });
+  }
+
+  testWidgets('shows the progress and then opens and shares the finished '
+      'file', (
     tester,
   ) async {
     final url = Completer<String>();
@@ -258,6 +306,12 @@ void main() {
 
     url.complete(downloadUrl);
     await tester.pumpAndSettle();
+    await tapKey(tester, AttendanceExportCompletedViewKeys.open);
+    expect(
+      fixture.analytics.trackedEventsOf<AttendanceExportFileOpen>(),
+      hasLength(1),
+    );
+
     await tapKey(tester, AttendanceExportCompletedViewKeys.share);
     expect(fixture.shareService.sharedPaths, [file.path]);
 
@@ -269,6 +323,7 @@ void main() {
     for (final (code, canRetry) in [
       ('unavailable', true),
       ('internal', true),
+      ('deadline-exceeded', true),
       ('permission-denied', false),
     ]) {
       testWidgets(
@@ -324,12 +379,4 @@ enum _Choice {
     studyYear => AttendanceExportOptionsViewKeys.allStudyYears,
     gender => AttendanceExportOptionsViewKeys.genderFor(Gender.any),
   };
-}
-
-Future<void> _confirmCalendar(WidgetTester tester) async {
-  final localizations = MaterialLocalizations.of(
-    tester.element(find.byType(AttendanceExportScreen)),
-  );
-  await tester.tap(find.text(localizations.okButtonLabel.toUpperCase()));
-  await tester.pumpAndSettle();
 }

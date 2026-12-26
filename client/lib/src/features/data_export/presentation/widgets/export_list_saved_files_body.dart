@@ -83,7 +83,7 @@ class ExportListSavedFilesBody extends StatelessWidget {
               ),
               title: Text(
                 file.title ?? lastModifiedLabel,
-                key: ExportListSavedFilesBodyKeys.titleOf(file),
+                key: ExportListSavedFilesBodyKeys.titleFor(file),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -101,6 +101,6 @@ class ExportListSavedFilesBody extends StatelessWidget {
 }
 
 abstract final class ExportListSavedFilesBodyKeys extends WidgetKeys {
-  static Key titleOf(DataExportFile file) =>
-      ValueKey((ExportListSavedFilesBodyKeys, #titleOf, file.path));
+  static Key titleFor(DataExportFile file) =>
+      ValueKey((ExportListSavedFilesBodyKeys, #titleFor, file.path));
 }

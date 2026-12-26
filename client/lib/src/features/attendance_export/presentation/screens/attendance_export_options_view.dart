@@ -23,8 +23,7 @@ class AttendanceExportOptionsView extends StatelessWidget {
       :heldDays,
       :forecast,
     ) = state;
-    final onlyServantsOfWholeGroup =
-        meeting.groupId != null && !options.audience.includesPersons;
+    final canBeFiltered = options.canBeFilteredIn(meeting);
 
     return Column(
       children: [
@@ -38,7 +37,12 @@ class AttendanceExportOptionsView extends StatelessWidget {
                 MeetingColorStripe(
                   color: meeting.color,
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 16, 8),
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 20,
+                      top: 8,
+                      end: 16,
+                      bottom: 8,
+                    ),
                     child: Text(
                       meeting.name,
                       style: TextTheme.of(context).titleLarge,
@@ -80,7 +84,7 @@ class AttendanceExportOptionsView extends StatelessWidget {
                               ),
                           ],
                         ),
-                      if (!onlyServantsOfWholeGroup &&
+                      if (canBeFiltered &&
                           meeting.serviceStudyYear == null &&
                           studyYears.length > 1)
                         AttendanceExportFilterSection(
@@ -109,8 +113,7 @@ class AttendanceExportOptionsView extends StatelessWidget {
                               ),
                           ],
                         ),
-                      if (!onlyServantsOfWholeGroup &&
-                          meeting.serviceGender == Gender.any)
+                      if (canBeFiltered && meeting.serviceGender == Gender.any)
                         AttendanceExportFilterSection(
                           icon: Symbols.wc,
                           title: 'النوع',
@@ -139,10 +142,6 @@ class AttendanceExportOptionsView extends StatelessWidget {
         ),
         AttendanceExportStartBar(
           forecast: forecast,
-          hasUncountedServants:
-              !meeting.isArchived &&
-              options.audience.includesServants &&
-              options.isFiltered,
           onStart: () => unawaited(cubit.startExport()),
         ),
       ],
