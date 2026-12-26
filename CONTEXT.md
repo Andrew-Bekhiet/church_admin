@@ -95,6 +95,10 @@ A recurring gathering of a service or group whose attendance is recorded. It may
 Everyone expected at a meeting: the persons in its service or group who fall within its narrowing, and the servants whose scope covers it, approved or not.
 _Avoid_: attendee list, eligible list
 
+**View-only mode**:
+A roster that shows attendance without letting the servant record it. It applies when the servant holds no recording right for the persons or servants shown, and by default to a day more than 7 days ago, where a servant with the right can switch editing on. The UI says «للعرض فقط».
+_Avoid_: read-only mode, locked roster
+
 **Communion**:
 A person taking communion, recorded with when it happened.
 _Avoid_: Kodas (legacy name, to be migrated)

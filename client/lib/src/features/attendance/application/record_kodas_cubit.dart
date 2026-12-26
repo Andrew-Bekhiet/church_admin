@@ -5,13 +5,14 @@ import 'package:church_admin/src/features/attendance/application/attendance_undo
 import 'package:church_admin/src/features/attendance/application/live_records.dart';
 import 'package:church_admin/src/features/attendance/application/scaffold_attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/undo_tracking_attendance_presenter.dart';
+import 'package:church_admin/src/features/attendance/application/view_only_guarded_undo_presenter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 
 class RecordKodasCubit extends Cubit<RecordKodasState> {
   final HistoryDAO _historyDao;
   final MeetingsDAO _meetingsDao;
-  final AttendanceUndoPresenter _presenter;
+  late final AttendanceUndoPresenter _presenter;
   final AnalyticsService _analyticsService;
 
   final Map<String, bool> _savedShowKodasByMeetingId = {};
@@ -22,6 +23,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
 
   Meeting? _meeting;
   DateTime? _day;
+  AttendanceRecordingMode _mode = AttendanceRecordingMode.recording;
   int _sessionId = 0;
   StreamSubscription<List<KodasRecord>>? _kodasSub;
 
@@ -38,11 +40,20 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
     AnalyticsService? analyticsService,
   }) : _historyDao = historyDao ?? DatabaseService.I.history,
        _meetingsDao = meetingsDao ?? DatabaseService.I.meetings,
-       _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
        _analyticsService = analyticsService ?? AnalyticsService.I,
-       super(const RecordKodasHidden());
+       super(const RecordKodasHidden()) {
+    _presenter = ViewOnlyGuardedUndoPresenter(
+      presenter ?? const ScaffoldAttendanceUndoPresenter(),
+      isViewOnly: () => !_mode.canRecordCommunion,
+    );
+  }
 
-  void follow({required Meeting meeting, required DateTime day}) {
+  void follow({
+    required Meeting meeting,
+    required DateTime day,
+    AttendanceRecordingMode mode = AttendanceRecordingMode.recording,
+  }) {
+    _mode = mode;
     final dayOnly = DateUtils.dateOnly(day);
     if (meeting.id == _meeting?.id && dayOnly == _day) return;
 
@@ -56,7 +67,11 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
 
   Future<void> changeVisibility({required bool visible}) async {
     final meeting = _meeting;
-    if (meeting == null || visible == _isVisible) return;
+    if (meeting == null ||
+        visible == _isVisible ||
+        !_mode.canRecordAttendance) {
+      return;
+    }
 
     final previous = meeting.copyWith(showKodasCheckbox: _isVisible);
     _savedShowKodasByMeetingId[meeting.id] = visible;
@@ -87,6 +102,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
     final personId = person.id;
     if (day == null ||
         meeting == null ||
+        !_mode.canRecordCommunion ||
         state is! RecordKodasReady ||
         _liveKodasRecords.isPending(personId)) {
       return;

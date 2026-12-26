@@ -6,28 +6,27 @@ import 'package:material_ui/material_ui.dart';
 
 class AttendanceKodasToggle extends StatelessWidget {
   final Person person;
+  final bool? tookKodasOrNullWhileLoading;
 
-  const AttendanceKodasToggle({required this.person, super.key});
+  const AttendanceKodasToggle({
+    required this.person,
+    required this.tookKodasOrNullWhileLoading,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
-    final tookKodas = context.select<RecordKodasCubit, bool?>(
-      (cubit) => switch (cubit.state) {
-        final RecordKodasReady ready => ready.tookKodas(person.id),
-        RecordKodasLoading() || RecordKodasHidden() => null,
-      },
-    );
 
     return AttendanceLabelledToggle(
-      selected: tookKodas ?? false,
+      selected: tookKodasOrNullWhileLoading ?? false,
       label: 'تناول',
       semanticsLabel: 'تناول ${person.name}',
       icon: const KodasChaliceIcon(),
       fillColor: colorScheme.primary,
       iconColor: colorScheme.onPrimary,
       selectedLabelColor: colorScheme.primary,
-      onTap: switch (tookKodas) {
+      onTap: switch (tookKodasOrNullWhileLoading) {
         null => null,
         _ => () => _toggle(context),
       },

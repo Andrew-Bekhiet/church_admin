@@ -126,6 +126,9 @@ void main() {
     ).thenReturn(fingerprintSyncStatus);
 
     final authBloc = MockAuthBloc();
+    when(() => authBloc.userDataStream).thenAnswer(
+      (_) => Stream.value(authBloc.currentUserData),
+    );
     when(() => authBloc.currentUserData).thenReturn(
       const User(
         uid: 'uid',

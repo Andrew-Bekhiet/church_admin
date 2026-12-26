@@ -160,7 +160,7 @@ void main() {
         meetingId: seed.servantsRightsMeetingId,
       );
 
-      step('a scope without the record attendance flag is refused');
+      step('a scope without the record attendance flag only views');
       await robot.switchToMeeting(seed.notRecordableMeetingId);
       expect(
         await robot.offeredPersonIds(
@@ -169,17 +169,7 @@ void main() {
         ),
         {seed.notRecordablePersonId},
       );
-      await robot.tryMarkingPresentAndWaitForRefusal(
-        seed.notRecordablePersonId,
-        asServant: false,
-      );
-      expect(
-        await AttendanceE2eBackend.attendanceOf(
-          seed.notRecordablePersonId,
-          meetingId: seed.notRecordableMeetingId,
-        ),
-        isEmpty,
-      );
+      expect(robot.canRecordAttendance, isFalse);
 
       step('a future day cannot be picked');
       await robot.switchToMeeting(seed.personsOnlyMeetingId);

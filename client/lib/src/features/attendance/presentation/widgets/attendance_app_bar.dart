@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceAppBar extends StatelessWidget {
@@ -15,6 +16,7 @@ class AttendanceAppBar extends StatelessWidget {
   final int streakWindowDays;
   final bool canToggleAudience;
   final Set<DateTime> recordedDays;
+  final AttendanceRecordingMode mode;
 
   const AttendanceAppBar({
     required this.meeting,
@@ -24,6 +26,7 @@ class AttendanceAppBar extends StatelessWidget {
     required this.grouping,
     required this.streakWindowDays,
     required this.canToggleAudience,
+    required this.mode,
     this.recordedDays = const {},
     super.key,
   });
@@ -52,15 +55,37 @@ class AttendanceAppBar extends StatelessWidget {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (meeting.hasAutoAttendanceSchedule)
-                  FingerprintLastSyncIndicator(
-                    state: context.watch<FingerprintLastSyncCubit>().state,
-                  ),
+                ?switch (mode) {
+                  AttendanceRecordingMode.withoutRight =>
+                    const AttendanceViewOnlyChip(
+                      icon: Symbols.lock,
+                      explanation: 'للعرض فقط، ليس لديك صلاحية تسجيل الحضور',
+                    ),
+                  AttendanceRecordingMode.viewingOldDay =>
+                    const AttendanceViewOnlyChip(
+                      icon: Symbols.visibility,
+                      explanation:
+                          'للعرض فقط. للتعديل، اختر '
+                          '«${AttendanceOverflowMenu.startOldDayEditingLabel}» '
+                          'من القائمة',
+                    ),
+                  AttendanceRecordingMode.recording ||
+                  AttendanceRecordingMode.editingOldDay
+                      when meeting.hasAutoAttendanceSchedule =>
+                    FingerprintLastSyncIndicator(
+                      state: context.watch<FingerprintLastSyncCubit>().state,
+                    ),
+                  AttendanceRecordingMode.recording ||
+                  AttendanceRecordingMode.editingOldDay => null,
+                },
                 AttendanceOverflowMenu(
                   openAnalysis: () => _openAnalysis(context, cubit),
                   sorting: sorting,
                   grouping: grouping,
                   streakWindowDays: streakWindowDays,
+                  mode: mode,
+                  onOldDayEditingChanged: (isOn) =>
+                      _changeOldDayEditing(cubit, isOn: isOn),
                   onSortChanged: cubit.changeSorting,
                   onGroupingChanged: cubit.changeGrouping,
                   onStreakWindowChanged: cubit.changeStreakWindow,
@@ -88,6 +113,21 @@ class AttendanceAppBar extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _changeOldDayEditing(
+    RecordAttendanceCubit cubit, {
+    required bool isOn,
+  }) {
+    cubit.changeOldDayEditing(isOn: isOn);
+    if (!isOn) return;
+
+    scaffoldMessenger.showSnackBar(
+      const SnackBar(
+        key: AttendanceAppBarKeys.oldDayEditingConfirmation,
+        content: Text('يمكنك الآن تعديل حضور هذا اليوم'),
       ),
     );
   }
@@ -130,7 +170,7 @@ class AttendanceAppBar extends StatelessWidget {
   }
 }
 
-abstract final class AttendanceAppBarKeys {
+abstract final class AttendanceAppBarKeys extends WidgetKeys {
   static const Key meetingSelector = ValueKey(
     'Attendance App Bar Meeting Selector Key',
   );
@@ -138,4 +178,8 @@ abstract final class AttendanceAppBarKeys {
   static const Key audienceToggle = ValueKey(
     'Attendance App Bar Audience Toggle Key',
   );
+  static const Key oldDayEditingConfirmation = ValueKey((
+    AttendanceAppBarKeys,
+    #oldDayEditingConfirmation,
+  ));
 }

@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:equatable/equatable.dart';
 
-final class AttendanceRecordRights {
+final class AttendanceRecordRights with Equatable {
   static const AttendanceRecordRights none = AttendanceRecordRights(
     canRecordPersons: false,
     canRecordServants: false,
@@ -10,6 +11,9 @@ final class AttendanceRecordRights {
   final bool canRecordServants;
 
   bool get canToggleAudience => canRecordPersons && canRecordServants;
+
+  @override
+  List<Object?> get props => [canRecordPersons, canRecordServants];
 
   const AttendanceRecordRights({
     required this.canRecordPersons,
@@ -41,6 +45,13 @@ final class AttendanceRecordRights {
       canRecordServants: canRecordServants,
     );
   }
+
+  bool canRecordSomeoneAt(Meeting meeting) =>
+      meeting.audience.includesPersons && canRecordPersons ||
+      meeting.audience.includesServants && canRecordServants;
+
+  String openRosterLabelFor(Meeting meeting) =>
+      '${canRecordSomeoneAt(meeting) ? 'تسجيل' : 'عرض'} الحضور ل${meeting.name}';
 
   AttendanceRosterAudienceView initialViewFor(Meeting meeting) {
     if (meeting.audience != MeetingAudience.personsAndServants) {

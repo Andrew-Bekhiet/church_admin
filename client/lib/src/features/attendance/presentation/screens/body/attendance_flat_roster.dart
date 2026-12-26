@@ -5,11 +5,13 @@ class AttendanceFlatRoster extends StatelessWidget {
   final bool removeEndPadding;
   final List<MeetingRosterEntry> entries;
   final Map<String, PersonMeetingAttendanceAnalysis> trackRecords;
+  final AttendanceRecordingMode mode;
   final ValueChanged<MeetingRosterEntry> onToggle;
   final void Function(MeetingRosterEntry, TimeOfDay) onChangeAttendanceTime;
 
   const AttendanceFlatRoster({
     required this.entries,
+    required this.mode,
     required this.onToggle,
     required this.onChangeAttendanceTime,
     this.removeEndPadding = false,
@@ -31,6 +33,7 @@ class AttendanceFlatRoster extends StatelessWidget {
             asServant: entry.asServant,
           ),
           entry: entry,
+          mode: mode,
           onToggle: onToggle,
           onChangeAttendanceTime: (time) => onChangeAttendanceTime(entry, time),
           removeEndPadding: removeEndPadding,

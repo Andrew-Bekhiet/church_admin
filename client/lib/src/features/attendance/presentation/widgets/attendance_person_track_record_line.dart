@@ -36,61 +36,66 @@ class AttendancePersonTrackRecordLine extends StatelessWidget {
 
     return DefaultTextStyle(
       style: textStyle,
-      child: Row(
-        spacing: 4,
-        children: [
-          if (analysis.attendanceStreak > 0)
-            Row(
-              spacing: 1,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Symbols.local_fire_department,
-                  size: 15,
-                  opticalSize: textStyle.fontSize,
-                  color: colorScheme.primary,
-                ),
-                Text(
-                  '${analysis.attendanceStreak}',
-                  style: TextStyle(color: colorScheme.primary),
-                ),
-              ],
-            )
-          else if (analysis.absenceStreak > 0)
-            Row(
-              spacing: 1,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Symbols.error,
-                  size: 15,
-                  opticalSize: textStyle.fontSize,
-                  color: colorScheme.error,
-                ),
-                Text(
-                  'غياب ${analysis.absenceStreak} مرة',
-                  style: TextStyle(color: colorScheme.error),
-                ),
-              ],
-            ),
-          if (lastAttended case final lastAttended?)
-            Row(
-              spacing: 1,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Symbols.history,
-                  size: 15,
-                  opticalSize: textStyle.fontSize,
-                  color: lastColor,
-                ),
-                Text(
-                  _formatRelativeAttendanceDate(lastAttended),
-                  style: TextStyle(color: lastColor),
-                ),
-              ],
-            ),
-        ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            if (analysis.attendanceStreak > 0)
+              Row(
+                spacing: 1,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Symbols.local_fire_department,
+                    size: 15,
+                    opticalSize: textStyle.fontSize,
+                    color: colorScheme.primary,
+                  ),
+                  Text(
+                    '${analysis.attendanceStreak}',
+                    style: TextStyle(color: colorScheme.primary),
+                  ),
+                ],
+              )
+            else if (analysis.absenceStreak > 0)
+              Row(
+                spacing: 1,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Symbols.error,
+                    size: 15,
+                    opticalSize: textStyle.fontSize,
+                    color: colorScheme.error,
+                  ),
+                  Text(
+                    'غياب ${analysis.absenceStreak} مرة',
+                    style: TextStyle(color: colorScheme.error),
+                  ),
+                ],
+              ),
+            if (lastAttended case final lastAttended?)
+              Row(
+                spacing: 1,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Symbols.history,
+                    size: 15,
+                    opticalSize: textStyle.fontSize,
+                    color: lastColor,
+                  ),
+                  Text(
+                    _formatRelativeAttendanceDate(lastAttended),
+                    style: TextStyle(color: lastColor),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

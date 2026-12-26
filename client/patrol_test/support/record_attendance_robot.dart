@@ -18,6 +18,8 @@ class RecordAttendanceRobot {
   bool get canSwitchAudience =>
       find.byKey(AttendanceAppBarKeys.audienceToggle).evaluate().isNotEmpty;
 
+  bool get canRecordAttendance => _state.mode.canRecordAttendance;
+
   bool get canShowNextMonth =>
       tester
           .widget<IconButton>(
@@ -131,24 +133,6 @@ class RecordAttendanceRobot {
             widget.entry.asServant == asServant &&
             widget.entry.attendance?.id != null &&
             widget.entry.attendance?.id != _state.meeting.id,
-      ),
-    );
-  }
-
-  /// Ends once the optimistic mark, applied before the save is sent, has been
-  /// rolled back, so the save has been answered.
-  Future<void> tryMarkingPresentAndWaitForRefusal(
-    String personId, {
-    required bool asServant,
-  }) async {
-    await tester.tapOn(_cardOf(personId, asServant: asServant));
-    await tester.waitFor(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AttendancePersonCard &&
-            widget.entry.person.id == personId &&
-            widget.entry.asServant == asServant &&
-            !widget.entry.attended,
       ),
     );
   }

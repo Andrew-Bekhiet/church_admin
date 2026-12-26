@@ -74,6 +74,7 @@ class _RecordAttendanceLoadedViewState
           streakWindowDays: state.streakWindowDays,
           canToggleAudience: state.canToggleAudience,
           recordedDays: state.recordedDays,
+          mode: state.mode,
         ),
       ],
       body: Builder(
@@ -118,12 +119,14 @@ class _RecordAttendanceLoadedViewState
                         AttendanceGrouping.none => AttendanceFlatRoster(
                           removeEndPadding: showGutter,
                           entries: state.entries,
+                          mode: state.mode,
                           onToggle: cubit.toggleAttendance,
                           onChangeAttendanceTime:
                               cubit.updateEntryAttendanceTime,
                         ),
                         AttendanceGrouping.studyYear => AttendanceGroupedRoster(
                           entries: state.entries,
+                          mode: state.mode,
                           onToggle: cubit.toggleAttendance,
                           onChangeAttendanceTime:
                               cubit.updateEntryAttendanceTime,

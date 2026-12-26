@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart' show pumpEventQueue;
 import 'package:material_ui/material_ui.dart' show VoidCallback;
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
@@ -14,6 +16,9 @@ final class RecordAttendanceFixture {
   static const String meetingId = 'meeting-1';
   static const String otherMeetingId = 'meeting-2';
   static const String serviceId = 'service-1';
+
+  static final DateTime today = DateTime(2026, 7, 2);
+  static final Clock clockOnToday = Clock.fixed(DateTime.utc(2026, 7, 2, 10));
 
   static Future<RecordAttendanceLoaded> readyRoster(
     RecordAttendanceCubit cubit,
@@ -37,6 +42,7 @@ final class RecordAttendanceFixture {
       StreamController<List<AttendanceRecord>>.broadcast();
   final presentCountController = StreamController<int?>.broadcast();
   final eligibleCountController = StreamController<int?>.broadcast();
+  final _userChanges = StreamController<User?>.broadcast();
 
   Meeting meeting = RecordAttendanceFixture.makeMeeting();
   User? user = RecordAttendanceFixture.userWithPersonsOnlyRecordRights();
@@ -49,6 +55,9 @@ final class RecordAttendanceFixture {
 
   RecordAttendanceFixture() {
     when(() => authBloc.currentUserData).thenAnswer((_) => user);
+    when(
+      () => authBloc.userDataStream,
+    ).thenAnswer((_) => _userChanges.stream.startWith(user));
 
     when(
       () => dao.getMeetingsAttendanceAnalysis(
@@ -121,14 +130,24 @@ final class RecordAttendanceFixture {
     ).thenAnswer((_) async => const []);
   }
 
-  RecordAttendanceCubit createCubit() => RecordAttendanceCubit(
-    meeting: meeting,
-    initialDate: DateTime(2026, 7, 2),
-    dao: dao,
-    authBloc: authBloc,
-    presenter: presenter,
-    analyticsService: AnalyticsService([analytics], FakeLoggingService()),
-  );
+  RecordAttendanceCubit createCubit({DateTime? initialDate, Clock? clock}) =>
+      withClock(
+        clock ?? clockOnToday,
+        () => RecordAttendanceCubit(
+          meeting: meeting,
+          initialDate: initialDate ?? today,
+          dao: dao,
+          authBloc: authBloc,
+          presenter: presenter,
+          analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+        ),
+      );
+
+  Future<void> refreshUser(User? refreshed) async {
+    user = refreshed;
+    _userChanges.add(refreshed);
+    await pumpEventQueue();
+  }
 
   void typeSearchUntilSettled(
     RecordAttendanceCubit cubit,
@@ -147,6 +166,7 @@ final class RecordAttendanceFixture {
     attendanceController.close(),
     presentCountController.close(),
     eligibleCountController.close(),
+    _userChanges.close(),
   ]);
 
   static Meeting makeMeeting({
@@ -187,6 +207,16 @@ final class RecordAttendanceFixture {
         asServant: false,
       );
 
+  static User userWithoutRecordRights() => userWithPermissions({
+    UserPermission.readAllData,
+  });
+
+  static User userWithPermissions(Set<UserPermission> permissions) => User(
+    uid: 'uid',
+    name: 'User',
+    permissions: PermissionsSet.fromSet(permissions),
+  );
+
   static User userWithPersonsOnlyRecordRights() => User(
     uid: 'uid',
     name: 'User',
@@ -220,6 +250,8 @@ final class MockAuthBloc extends Mock implements AuthBloc {}
 final class FakeAttendanceUndoPresenter implements AttendanceUndoPresenter {
   final List<String> shownErrors = [];
   final List<VoidCallback> _undos = [];
+
+  bool get hasOfferedUndo => _undos.isNotEmpty;
 
   @override
   void showUndo({

@@ -279,6 +279,80 @@ void main() {
         const RecordKodasHidden(),
       ],
     );
+
+    group('an old day open for viewing only', () {
+      void followOldDay(RecordKodasCubit cubit) => cubit.follow(
+        meeting: liturgy,
+        day: sunday,
+        mode: AttendanceRecordingMode.viewingOldDay,
+      );
+
+      blocTest<RecordKodasCubit, RecordKodasState>(
+        'shows who took kodas without letting anyone be marked',
+        setUp: () => f.server.seed([
+          KodasRecord(id: 'k1', personId: mina.id, day: sunday),
+        ]),
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          followOldDay(cubit);
+          await f.settle();
+          await cubit.toggleKodas(mina);
+          await cubit.toggleKodas(mark);
+        },
+        verify: (cubit) {
+          expect(cubit.state, _communicants(sunday, {mina.id}));
+          expect(f.server.recordsOn(sunday).single.personId, mina.id);
+        },
+      );
+
+      blocTest<RecordKodasCubit, RecordKodasState>(
+        'keeps the kodas setting of the meeting',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          followOldDay(cubit);
+          await f.settle();
+          await cubit.changeVisibility(visible: false);
+        },
+        verify: (cubit) {
+          expect(cubit.state.isVisible, isTrue);
+          expect(f.savedMeeting, isNull);
+        },
+      );
+
+      blocTest<RecordKodasCubit, RecordKodasState>(
+        'records kodas once editing is switched on',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          followOldDay(cubit);
+          await f.settle();
+          cubit.follow(
+            meeting: liturgy,
+            day: sunday,
+            mode: AttendanceRecordingMode.editingOldDay,
+          );
+          await cubit.toggleKodas(mina);
+        },
+        verify: (_) =>
+            expect(f.server.recordsOn(sunday).single.personId, mina.id),
+      );
+
+      blocTest<RecordKodasCubit, RecordKodasState>(
+        'refuses to undo a mark made on the day shown before it',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          cubit.follow(meeting: liturgy, day: nextSunday);
+          await f.settle();
+          await cubit.toggleKodas(mina);
+          followOldDay(cubit);
+          f.presenter.undoLast();
+          await f.settle();
+        },
+        verify: (_) {
+          expect(f.server.recordsOn(nextSunday).single.personId, mina.id);
+          expect(f.presenter.errors, hasLength(1));
+        },
+      );
+    });
   });
 }
 
