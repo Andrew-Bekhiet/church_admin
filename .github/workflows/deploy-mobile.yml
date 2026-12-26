@@ -97,7 +97,7 @@ jobs:
     env:
       MODE: ${{ needs.resolve.outputs.mode }}
       VERSION: ${{ needs.resolve.outputs.version }}
-      PLAY_APP_PATH: androidpublisher/v3/applications/com.AndroidQuartz.church_admin
+      PLAY_APP_PATH: androidpublisher/v3/applications/${{ vars.ANDROID_PACKAGE_NAME }}
 
     steps:
       - name: 📥 Checkout repository
