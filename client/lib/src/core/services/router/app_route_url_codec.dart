@@ -20,6 +20,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       ViewFamilyRoute(:final id) ||
       ViewStreetRoute(:final id) ||
       ViewStoreRoute(:final id) ||
+      ViewMeetingRoute(:final id) ||
       ViewUserRoute(uid: final id) ||
       EditPersonRoute(intent: UpdatePerson(person: ID(:final id))) ||
       EditAreaRoute(intent: UpdateArea(area: ID(:final id))) ||
@@ -157,6 +158,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
         ViewStreetRoute(id: id),
       (ViewStoreRoute.routePath || EditStoreRoute.routePath, final id?) =>
         ViewStoreRoute(id: id),
+      (ViewMeetingRoute.routePath, final id?) => ViewMeetingRoute(id: id),
       (
         ViewUserRoute.routePath ||
             EditUserRoute.routePath ||

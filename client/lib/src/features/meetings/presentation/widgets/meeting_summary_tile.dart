@@ -6,9 +6,11 @@ class MeetingSummaryTile extends StatelessWidget {
   static const double _halfGapBetweenStripes = 4;
 
   final Meeting meeting;
+  final VoidCallback onTap;
 
   const MeetingSummaryTile({
     required this.meeting,
+    required this.onTap,
     super.key,
   });
 
@@ -34,6 +36,7 @@ class MeetingSummaryTile extends StatelessWidget {
       child: MeetingColorStripe(
         color: meeting.color,
         child: ListTile(
+          onTap: onTap,
           minVerticalPadding: 6,
           contentPadding: const EdgeInsets.symmetric(horizontal: 20),
           title: Wrap(

@@ -7,10 +7,12 @@ class MeetingsBarList extends StatelessWidget {
 
   final List<Meeting> active;
   final List<Meeting> archived;
+  final ValueChanged<Meeting> onMeetingTap;
 
   const MeetingsBarList({
     required this.active,
     required this.archived,
+    required this.onMeetingTap,
     super.key,
   });
 
@@ -28,6 +30,7 @@ class MeetingsBarList extends StatelessWidget {
           MeetingSummaryTile(
             key: MeetingSummaryTileKeys.selfFor(meeting.id),
             meeting: meeting,
+            onTap: () => onMeetingTap(meeting),
           ),
         ],
         if (archived.isNotEmpty) ...[
@@ -50,6 +53,7 @@ class MeetingsBarList extends StatelessWidget {
                 MeetingSummaryTile(
                   key: MeetingSummaryTileKeys.selfFor(meeting.id),
                   meeting: meeting,
+                  onTap: () => onMeetingTap(meeting),
                 ),
               ],
             ],

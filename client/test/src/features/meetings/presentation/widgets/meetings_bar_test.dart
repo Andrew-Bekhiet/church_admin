@@ -36,12 +36,13 @@ void main() {
     autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 30),
   );
 
-  Future<List<Meeting>> pumpBar(
+  Future<({List<Meeting> opened, List<Meeting> recorded})> pumpBar(
     WidgetTester tester,
     List<Meeting>? meetings, {
     Meeting? defaultMeeting,
     TextScaler? textScaler,
   }) async {
+    final opened = <Meeting>[];
     final recorded = <Meeting>[];
     await tester.pumpWidget(
       MaterialUiTestApp.withThemeAndLocale(
@@ -55,6 +56,7 @@ void main() {
                 mayRecordAttendanceOf: (_) => true,
                 onRecordAttendance: recorded.add,
                 onOpenStatistics: () {},
+                onMeetingTap: opened.add,
               ),
             ),
           ),
@@ -62,7 +64,7 @@ void main() {
       ),
     );
 
-    return recorded;
+    return (opened: opened, recorded: recorded);
   }
 
   Future<void> openList(WidgetTester tester) async {
@@ -72,6 +74,17 @@ void main() {
 
   String textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data!;
+
+  testWidgets('tapping a listed meeting opens that meeting', (tester) async {
+    final taps = await pumpBar(tester, [sundaySchool, fourthGradeBoys]);
+    await openList(tester);
+
+    await tester.tap(
+      find.byKey(MeetingSummaryTileKeys.selfFor(fourthGradeBoys.id)),
+    );
+
+    expect(taps.opened, [fourthGradeBoys]);
+  });
 
   for (final (description, defaultMeeting, target) in [
     ('the default meeting', sundaySchool, sundaySchool),
@@ -87,7 +100,7 @@ void main() {
     ),
   ]) {
     testWidgets('recording attendance goes to $description', (tester) async {
-      final recorded = await pumpBar(
+      final taps = await pumpBar(
         tester,
         [summerClub, fourthGradeBoys, sundaySchool],
         defaultMeeting: defaultMeeting,
@@ -95,7 +108,7 @@ void main() {
 
       await tester.tap(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
 
-      expect(recorded, [target]);
+      expect(taps.recorded, [target]);
       expect(
         textOf(tester, MeetingsBarRecordButtonKeys.meetingName),
         target.name,
@@ -123,7 +136,7 @@ void main() {
   testWidgets('the default meeting can be recorded before the list loads', (
     tester,
   ) async {
-    final recorded = await pumpBar(tester, null, defaultMeeting: sundaySchool);
+    final taps = await pumpBar(tester, null, defaultMeeting: sundaySchool);
     await openList(tester);
     expect(
       find.byKey(MeetingSummaryTileKeys.selfFor(sundaySchool.id)),
@@ -132,7 +145,7 @@ void main() {
 
     await tester.tap(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
 
-    expect(recorded, [sundaySchool]);
+    expect(taps.recorded, [sundaySchool]);
   });
 
   testWidgets('only the default meeting carries the default badge', (
