@@ -82,7 +82,7 @@ class GroupRuleSettingsSheet extends StatelessWidget {
             )
           else
             Text(
-              draft.audiencesInWords,
+              draft.audiences.inWords ?? '',
               key: GroupRuleSettingsSheetKeys.fixedAudiences,
               style: textTheme.bodyLarge,
             ),

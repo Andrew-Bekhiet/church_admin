@@ -161,7 +161,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
       // What tells a cohort's rules apart: the kind and whom it reaches.
       final which = [
         (rule.current.mode ?? rule.mode).label,
-        ?rule.audiencesInWords,
+        ?rule.audiences.inWords,
       ].join('، ');
       final words = rule.endInWords(lastDay, today: today);
       final isConfirmed = await showDialog<bool>(

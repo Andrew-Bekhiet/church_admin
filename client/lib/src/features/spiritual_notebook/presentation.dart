@@ -43,6 +43,7 @@ export 'presentation/utils/cairo_day_in_words.dart';
 export 'presentation/utils/cairo_day_picker.dart';
 export 'presentation/utils/core_api_exception_user_message.dart';
 export 'presentation/utils/core_tree_mapping.dart';
+export 'presentation/utils/group_audiences_in_words.dart';
 export 'presentation/utils/group_rule_draft_words.dart';
 export 'presentation/utils/group_rule_end_words.dart';
 export 'presentation/utils/level_saved_words.dart';

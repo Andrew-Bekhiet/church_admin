@@ -110,7 +110,7 @@ void main() {
     test('the kind is followed by who it is for', () {
       expect(
         editReaching(3).kindAndAudiencesInWords,
-        'زوّد بنود، المخدومين، الخدام',
+        'زوّد بنود، المخدومين والخدام',
       );
     });
 
