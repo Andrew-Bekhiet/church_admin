@@ -2,6 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 
 class MeetingEditRights {
+  static bool _readsAllData(User? user) =>
+      user?.permissions.readAllData ?? false;
+
   final bool _recordsAllPersons;
   final bool _recordsAllServants;
   final List<RecordAttendanceScope> _scopes;
@@ -21,9 +24,6 @@ class MeetingEditRights {
               when scope.canRecordPersons || scope.canRecordServants)
             scope,
       ];
-
-  static bool _readsAllData(User? user) =>
-      user?.permissions.readAllData ?? false;
 
   bool mayRecordPersonsOf(Meeting meeting) =>
       _recordsAllPersons ||
