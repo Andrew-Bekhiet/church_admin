@@ -1,0 +1,1 @@
+enum ServantLeaderboardOutcome { featureDisabled }

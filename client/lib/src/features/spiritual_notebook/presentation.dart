@@ -107,6 +107,7 @@ export 'presentation/widgets/servant_medal_tile.dart';
 export 'presentation/widgets/servant_medals_summary_card.dart';
 export 'presentation/widgets/servant_member_contact_card.dart';
 export 'presentation/widgets/servant_member_content.dart';
+export 'presentation/widgets/servant_member_day_marks_view.dart';
 export 'presentation/widgets/servant_member_rule_card.dart';
 export 'presentation/widgets/servant_member_status.dart';
 export 'presentation/widgets/servant_member_tile.dart';

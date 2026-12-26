@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class SpiritualNotebookTestApp {
@@ -35,4 +36,38 @@ abstract final class SpiritualNotebookTestApp {
       home: Scaffold(body: child),
     ),
   );
+
+  /// [pump] under the app's router, starting on [initial].
+  static Future<KaiselRouter<AppRoute>> pumpRoute(
+    WidgetTester tester,
+    AppRoute initial, {
+    bool disableAnimations = false,
+  }) async {
+    final config = KaiselRouterConfig<AppRoute>(
+      initial: initial,
+      builder: (context, route) => route.build(context),
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: config,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('ar', 'EG')],
+        locale: const Locale('ar', 'EG'),
+        theme: ThemeData(
+          extensions: [SpiritualNotebookColors.forBrightness(Brightness.light)],
+        ),
+        builder: (context, appChild) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: disableAnimations),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: appChild ?? const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+
+    return config.router;
+  }
 }

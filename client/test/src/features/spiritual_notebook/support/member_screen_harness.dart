@@ -1,16 +1,16 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
 import '../../../fakes/mock_auth_bloc.dart';
 import 'fake_core_server.dart';
+import 'mock_spiritual_notebook_bootstrap_cubit.dart';
 import 'pump_spiritual_notebook.dart';
 
-class MockSpiritualNotebookBootstrapCubit
-    extends MockCubit<SpiritualNotebookBootstrapState>
-    implements SpiritualNotebookBootstrapCubit {}
+export 'mock_spiritual_notebook_bootstrap_cubit.dart';
 
 /// A member's page over a [FakeCoreServer].
 class MemberScreenHarness {
@@ -98,12 +98,14 @@ class MemberScreenHarness {
         ),
       ]);
 
-  Future<void> pumpPage(WidgetTester tester) async {
-    await SpiritualNotebookTestApp.pump(
+  Future<KaiselRouter<AppRoute>> pumpPage(WidgetTester tester) async {
+    final router = await SpiritualNotebookTestApp.pumpRoute(
       tester,
-      const ServantMemberScreen(cohort: classCohort, person: person),
+      const ServantMemberRoute(cohort: classCohort, person: person),
       disableAnimations: true,
     );
     await tester.pumpAndSettle();
+
+    return router;
   }
 }

@@ -1,0 +1,94 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:dio/dio.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/mock_database_service.dart';
+import '../../../fakes/mock_image_url_cache_service.dart';
+import '../../../fakes/mock_viewable_object_service.dart';
+import 'fake_core_server.dart';
+
+export 'mock_spiritual_notebook_bootstrap_cubit.dart';
+
+class MockPersonDirectoryResolver extends Mock
+    implements PersonDirectoryResolver {}
+
+class MockPersonsDAO extends Mock implements PersonsDAO {}
+
+class MockCoreSessionCubit extends MockCubit<CoreSessionState>
+    implements CoreSessionCubit {}
+
+/// What «فصلي» reads, over a [FakeCoreServer].
+abstract final class ClassScreenFixtures {
+  static void overrideProviders({
+    required FakeCoreServer server,
+    required SpiritualNotebookBootstrapCubit bootstrap,
+    required bool followUpOn,
+    bool groupRulesOn = false,
+  }) {
+    final resolver = MockPersonDirectoryResolver();
+    when(() => resolver.resolveAll(any())).thenAnswer((_) async => const {});
+    final persons = MockPersonsDAO();
+    when(
+      () => persons.streamAll(
+        where: any(named: 'where'),
+        orderBy: any(named: 'orderBy'),
+      ),
+    ).thenAnswer(
+      (_) => PaginatableStream<Person, Object?>.simple(
+        factory: (_) => Stream.value(
+          const PaginatableStreamResponse<Person>(data: []),
+        ),
+      ),
+    );
+    final database = MockDatabaseService();
+    when(() => database.persons).thenReturn(persons);
+    final viewableObjects = MockViewableObjectService();
+    when(
+      () => viewableObjects.getDefaultIconFor<IImage>(any()),
+    ).thenReturn(Symbols.person);
+    final session = MockCoreSessionCubit();
+    when(session.ensureSession).thenAnswer((_) async {});
+    whenListen(
+      session,
+      const Stream<CoreSessionState>.empty(),
+      initialState: CoreSessionReady(
+        tokens: CoreSessionTokens(
+          accessToken: 'access-1',
+          refreshToken: 'refresh-1',
+          expiresAt: DateTime.utc(2026, 12, 7, 12),
+          accountId: 'account-1',
+          firebaseUid: 'uid-servant-a',
+        ),
+      ),
+    );
+    initGlobalProviderContainer([
+      coreSupervisionApiProvider.overrideWithValue(
+        CoreSupervisionApi(
+          http: CoreHttpClient(
+            dio: Dio()..httpClientAdapter = server,
+            config: CoreApiConfig(
+              baseUri: Uri.parse('https://core.example.test'),
+            ),
+          ),
+        ),
+      ),
+      personDirectoryResolverProvider.overrideWithValue(resolver),
+      coreSessionCubitProvider.overrideWithValue(session),
+      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+      featureFlagsRepoProvider.overrideWithValue(
+        FakeFeatureFlagsRepo(
+          enableSpiritualNotebookSupervision: followUpOn,
+          enableSpiritualNotebookGroupRules: groupRulesOn,
+        ),
+      ),
+      databaseServiceProvider.overrideWithValue(database),
+      viewableObjectServiceProvider.overrideWithValue(viewableObjects),
+      imageUrlCacheServiceProvider.overrideWithValue(
+        MockImageUrlCacheService(),
+      ),
+    ]);
+  }
+}

@@ -31,6 +31,7 @@ class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView> {
   /// card is hidden.
   final Set<String> _cohortsWithBoardOff = {};
   bool _isSheetOpen = false;
+  bool _isBoardOpen = false;
 
   @override
   void initState() {
@@ -63,7 +64,7 @@ class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView> {
               state is ServantCohortComingSoon ||
                   _cohortsWithBoardOff.contains(cohort.id)
               ? null
-              : () => _openLeaderboard(context, cohort),
+              : () => unawaited(_openLeaderboard(cohort)),
         ),
       ),
     );
@@ -118,16 +119,21 @@ class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView> {
     await _cubit.encourageAllNeeding(text: text);
   }
 
-  void _openLeaderboard(BuildContext context, CoreCohort cohort) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ServantLeaderboardScreen(
-          cohort: cohort,
-          onFeatureDisabled: () =>
-              setState(() => _cohortsWithBoardOff.add(cohort.id)),
-        ),
-      ),
-    );
+  Future<void> _openLeaderboard(CoreCohort cohort) async {
+    if (_isBoardOpen) return;
+    _isBoardOpen = true;
+    final ServantLeaderboardOutcome? outcome;
+    try {
+      outcome = await ServantLeaderboardRoute(
+        cohort: cohort,
+      ).pushForResult<ServantLeaderboardOutcome>(context);
+    } finally {
+      _isBoardOpen = false;
+    }
+    if (!mounted || outcome != ServantLeaderboardOutcome.featureDisabled) {
+      return;
+    }
+    setState(() => _cohortsWithBoardOff.add(cohort.id));
   }
 
   @override
