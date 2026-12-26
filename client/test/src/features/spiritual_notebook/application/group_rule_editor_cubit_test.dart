@@ -156,7 +156,10 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit.addItem(praying);
-        cubit.setTarget(3, cubit.state.draft.items.single, 5);
+        cubit.editItem(
+          cubit.state.draft.items.single,
+          const SetRuleItemDays({3}, target: 5),
+        );
       },
       verify: (cubit) => expect(
         cubit.state.draft.weekdays[3].items.single,
@@ -184,7 +187,10 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit.addItem(readingActs);
-        cubit.setTarget(0, cubit.state.draft.items.single, 14);
+        cubit.editItem(
+          cubit.state.draft.items.single,
+          const SetRuleItemDays({0}, target: 14),
+        );
       },
       verify: (cubit) => expect(
         cubit.state.draft.weekdays[0].items.single.target,
@@ -197,7 +203,10 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit.addItem(praying);
-        cubit.setTarget(0, cubit.state.draft.items.single, 1001);
+        cubit.editItem(
+          cubit.state.draft.items.single,
+          const SetRuleItemDays({0}, target: 1001),
+        );
       },
       verify: (cubit) =>
           expect(cubit.state.draft.weekdays[0].items.single.target, 1000),
@@ -215,7 +224,7 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..addItem(const NewProgramItem(bible))
-        ..setItemEnabled(5, bible, enabled: false),
+        ..editItem(bible, const SetRuleItemDays({0, 1, 2, 3, 4, 6})),
       verify: (cubit) => expect(keysByDay(cubit.state.draft), [
         for (final day in weekdays) [if (day != 5) bible.key],
       ]),
@@ -317,7 +326,7 @@ void main() {
         return buildCubit();
       },
       act: (cubit) => cubit.loadBooks(),
-      verify: (cubit) => expect(cubit.state.books, [acts]),
+      verify: (cubit) => expect(cubit.state.bibleBooks.books, [acts]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -330,8 +339,14 @@ void main() {
         return buildCubit();
       },
       act: (cubit) => cubit.loadBooks(),
-      verify: (cubit) =>
-          expect(cubit.state.booksError, isA<CoreNetworkException>()),
+      verify: (cubit) => expect(
+        cubit.state.bibleBooks,
+        isA<BibleBooksFailed>().having(
+          (books) => books.error,
+          'error',
+          isA<CoreNetworkException>(),
+        ),
+      ),
     );
   });
 }

@@ -13,5 +13,8 @@ enum GroupRuleDraftProblem {
 
   final String message;
 
+  /// Whether it is said with the dates rather than with the items.
+  bool get isAboutDates => this == endsBeforeStart;
+
   const GroupRuleDraftProblem(this.message);
 }

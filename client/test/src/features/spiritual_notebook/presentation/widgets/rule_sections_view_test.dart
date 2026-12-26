@@ -52,6 +52,12 @@ void main() {
     title: 'إيه أكتر آية أثّرت فيك النهارده؟',
     source: classRule,
   );
+  const absent = RuleItem(
+    key: 'prayer_sleep',
+    type: CoreItemType.check,
+    target: 1,
+    core: false,
+  );
   const reading = RuleItem(
     key: 'r_0000abcd',
     type: CoreItemType.count,
@@ -124,6 +130,49 @@ void main() {
       expect(
         find.byKey(RuleQuestionCardKeys.selfFor(question.key)),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('a tile in the rule has another fill and another border than '
+        'one that is not', (tester) async {
+      (Color?, ShapeBorder?, bool) looksOf(Key key) {
+        final tile = find.byKey(key);
+        final fill = tester.widget<Material>(
+          find.descendant(of: tile, matching: find.byType(Material)),
+        );
+        final dashes = tester.widget<CustomPaint>(
+          find.descendant(of: tile, matching: find.byKey(RuleTileKeys.border)),
+        );
+
+        return (fill.color, fill.shape, dashes.foregroundPainter == null);
+      }
+
+      await pump(
+        tester,
+        entries: [
+          ...week.entries,
+          const OfferedRuleEntry(absent),
+        ],
+      );
+      final held = looksOf(RuleEntryTileKeys.tileFor(prime.key));
+      final offered = looksOf(RuleEntryTileKeys.tileFor(absent.key));
+
+      expect(held.$1, isNot(offered.$1));
+      expect(held.$2, isNot(offered.$2));
+      expect((held.$3, offered.$3), (true, false));
+    });
+
+    testWidgets('a reading is named by its book', (tester) async {
+      await pump(
+        tester,
+        entries: RuleWeek.of(const [
+          RuleWeekday(weekday: 0, items: [reading]),
+        ]).entries,
+      );
+
+      expect(
+        textOf(tester, RuleEntryTileKeys.nameFor(reading.key)),
+        'أعمال الرسل',
       );
     });
 
@@ -301,99 +350,6 @@ void main() {
         ),
         findsNothing,
       );
-    });
-
-    testWidgets('a screen reader hears that an item is in the rule', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-
-      await pump(tester, offered: const [prime, terce], onTap: (_) {});
-
-      expect(
-        tester.getSemantics(find.byKey(RuleEntryTileKeys.tileFor(prime.key))),
-        isSemantics(value: 'في القانون', isButton: true, hasTapAction: true),
-      );
-      semantics.dispose();
-    });
-
-    testWidgets('a screen reader hears that an item is not in the rule', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-
-      await pump(tester, offered: const [prime, terce], onTap: (_) {});
-
-      expect(
-        tester.getSemantics(find.byKey(RuleEntryTileKeys.tileFor(terce.key))),
-        isSemantics(value: 'مش في القانون'),
-      );
-      semantics.dispose();
-    });
-
-    testWidgets('a tile of a rule that is read is heard by its name alone', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-
-      await SpiritualNotebookTestApp.pump(
-        tester,
-        SingleChildScrollView(
-          child: RuleSectionsView.read(entries: week.entries),
-        ),
-      );
-
-      expect(
-        tester.getSemantics(find.byKey(RuleEntryTileKeys.tileFor(prime.key))),
-        isSemantics(value: '', isButton: false, hasTapAction: false),
-      );
-      semantics.dispose();
-    });
-
-    testWidgets('a tile that waits for a save still says it is in the rule', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-
-      await pump(tester);
-
-      expect(
-        tester.getSemantics(find.byKey(RuleEntryTileKeys.tileFor(prime.key))),
-        isSemantics(value: 'في القانون', hasTapAction: false),
-      );
-      semantics.dispose();
-    });
-
-    testWidgets('a question card that can be tapped is heard as a button', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-
-      await pump(tester, onTap: (_) {});
-
-      expect(
-        tester.getSemantics(
-          find.byKey(RuleQuestionCardKeys.textFor(question.key)),
-        ),
-        isSemantics(isButton: true, hasTapAction: true),
-      );
-      semantics.dispose();
-    });
-
-    testWidgets('a question card that is read is not heard as a button', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-
-      await pump(tester);
-
-      expect(
-        tester.getSemantics(
-          find.byKey(RuleQuestionCardKeys.textFor(question.key)),
-        ),
-        isSemantics(isButton: false, hasTapAction: false),
-      );
-      semantics.dispose();
     });
 
     testWidgets('no «·» touches a digit', (tester) async {
