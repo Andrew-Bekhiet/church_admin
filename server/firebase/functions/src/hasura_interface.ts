@@ -1,6 +1,7 @@
-import axios, { AxiosResponse } from "axios";
+import axios, { AxiosResponse, isAxiosError } from "axios";
 import { https } from "firebase-functions/v1";
 import { AdminOnEntry } from "./auth/caller_manages_scopes";
+import { errorMessageOf } from "./error_message_of";
 import { PushTarget, distinctPushTargetsOf } from "./push/push_target";
 import { hasuraAdminSecret, hasuraServer } from "./secrets";
 
@@ -922,21 +923,32 @@ export async function makeGraphqlRequest({
   asUser?: string;
   asRole?: string;
 }): Promise<AxiosResponse> {
-  return axios.post(
-    hasuraServer.value(),
-    JSON.stringify({
-      query,
-      variables,
-      operationName,
-    }),
-    {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-hasura-admin-secret": hasuraAdminSecret.value(),
-        "x-hasura-role": asRole ?? "admin",
-        ...(asUser ? { "x-hasura-user-id": asUser } : {}),
+  try {
+    return await axios.post(
+      hasuraServer.value(),
+      JSON.stringify({
+        query,
+        variables,
+        operationName,
+      }),
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-hasura-admin-secret": hasuraAdminSecret.value(),
+          "x-hasura-role": asRole ?? "admin",
+          ...(asUser ? { "x-hasura-user-id": asUser } : {}),
+        },
       },
-    },
-  );
+    );
+  } catch (e) {
+    throw errorWithoutRequestHeaders(e, operationName);
+  }
+}
+
+/** Has no `cause`: callers log what they catch, and the axios error carries the admin secret. */
+function errorWithoutRequestHeaders(error: unknown, operationName = "unnamed operation"): Error {
+  const code = isAxiosError(error) && error.code ? ` (${error.code})` : "";
+
+  return new Error(`Hasura request ${operationName} failed${code}: ${errorMessageOf(error)}`);
 }

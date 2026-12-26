@@ -53,4 +53,14 @@ export default defineConfig([
       "@typescript-eslint/no-non-null-assertion": "off",
     },
   },
+  {
+    files: ["src/**/*.ts"],
+    ignores: ["src/hasura_interface.ts"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        name: "axios",
+        message: "Call Hasura through makeGraphqlRequest, whose errors are safe to log.",
+      }],
+    },
+  },
 ]);
