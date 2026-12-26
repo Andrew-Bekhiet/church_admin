@@ -20,6 +20,8 @@ class RuleItem with _$RuleItem {
 
   static const String _locale = 'ar_EG';
 
+  static const int _maxDailyTarget = 1000;
+
   @JsonKey(defaultValue: '')
   final String key;
 
@@ -65,12 +67,9 @@ class RuleItem with _$RuleItem {
 
   RuleItemSection get section => RuleItemSection.of(key, isCheck: isCheck);
 
-  /// The highest daily target the Core takes: a reading's chapters per day;
-  /// none for any other item.
-  int? get maxTarget => switch (reading) {
-    null => null,
-    _ => ReadingSpec.maxChaptersPerDay,
-  };
+  /// The most of it the Core takes for a day.
+  int get maxTarget =>
+      reading == null ? _maxDailyTarget : ReadingSpec.maxChaptersPerDay;
 
   /// What it is called: a free item's title, a reading's book, else the
   /// program's name for it.
@@ -170,11 +169,6 @@ class RuleItem with _$RuleItem {
     _ => this,
   };
 
-  RuleItem withTargetWithinLimits(int target) => copyWith(
-    target: switch (maxTarget) {
-      final max? when target > max => max,
-      _ when target < 1 => 1,
-      _ => target,
-    },
-  );
+  RuleItem withTargetWithinLimits(int target) =>
+      copyWith(target: target.clamp(1, maxTarget));
 }

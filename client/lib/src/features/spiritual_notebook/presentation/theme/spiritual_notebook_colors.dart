@@ -75,6 +75,14 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   Color get neutralContainer => _base.surfaceContainerHighest;
   Color get onNeutralContainer => _base.onSurfaceVariant;
 
+  /// Of a [FilledButton] that ends an edit of a rule.
+  ButtonStyle get doneButtonStyle => FilledButton.styleFrom(
+    backgroundColor: warning,
+    foregroundColor: onWarning,
+    disabledBackgroundColor: neutralContainer,
+    disabledForegroundColor: onNeutralContainer,
+  );
+
   /// A locked medal's muted art, under its lock.
   MedalArtColors get lockedMedal => MedalArtColors(
     disc: _base.surfaceContainerHighest,
