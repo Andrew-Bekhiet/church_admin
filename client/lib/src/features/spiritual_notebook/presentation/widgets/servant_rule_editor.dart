@@ -163,7 +163,7 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
     if (dayItems == null) return;
     setState(() {
       if (enabled) {
-        dayItems[offered.key] = _withTarget(offered, offered.target);
+        dayItems[offered.key] = offered.withTargetWithinLimits(offered.target);
       } else {
         dayItems.remove(offered.key);
       }
@@ -173,17 +173,10 @@ class _ServantRuleEditorState extends State<ServantRuleEditor> {
   void _setTarget(RuleItem offered, int target) {
     final dayItems = _draftByWeekday[_selectedWeekday];
     if (dayItems == null || target < 1) return;
-    setState(() => dayItems[offered.key] = _withTarget(offered, target));
+    setState(
+      () => dayItems[offered.key] = offered.withTargetWithinLimits(target),
+    );
   }
-
-  /// [item] with a daily target from 1 up to its highest.
-  RuleItem _withTarget(RuleItem item, int target) => item.copyWith(
-    target: switch (item.maxTarget) {
-      final max? when target > max => max,
-      _ when target < 1 => 1,
-      _ => target,
-    },
-  );
 
   void _submit() {
     final today = CairoDay.today();
