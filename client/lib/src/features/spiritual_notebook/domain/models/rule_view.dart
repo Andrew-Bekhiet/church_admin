@@ -118,6 +118,17 @@ class RuleView with _$RuleView {
     );
   }
 
+  /// Who set it, or set the class's or service's rule it comes from; none
+  /// when nobody is named.
+  String? get namedSetter => [setByName, fullRuleSource?.setByName].nonNulls
+      .map((name) => name.trim())
+      .firstWhereOrNull((name) => name.isNotEmpty);
+
+  String? get sinceInWords => switch (effectiveDate) {
+    final date? => 'من يوم: ${date.leftToRightDate}',
+    null => null,
+  };
+
   const RuleView({
     required this.source,
     required this.setByKind,
@@ -139,12 +150,13 @@ class RuleView with _$RuleView {
   /// the day.
   String setByInWords({required bool ownRule}) => [
     ?switch (this) {
-      RuleView(:final setByName?) => 'حطّه $setByName',
+      RuleView(setByName: final name?) when name.trim().isNotEmpty =>
+        'حطّه $name',
       RuleView(setByKind: 'program') => 'من البرنامج',
       _ when ownRule => 'شخصي',
       _ => null,
     },
-    if (effectiveDate case final date?) 'من يوم: ${date.leftToRightDate}',
+    ?sinceInWords,
   ].join(' · ');
 
   /// What saving a rule of his own does while a class's or service's

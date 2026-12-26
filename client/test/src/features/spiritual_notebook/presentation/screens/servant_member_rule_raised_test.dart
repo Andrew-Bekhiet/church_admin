@@ -72,7 +72,7 @@ void main() {
     expect(
       tester
           .widget<Text>(
-            find.byKey(ServantRuleItemRowKeys.raisedFor(raisedBible.key)),
+            find.byKey(RuleEntryTileKeys.raisedFor(raisedBible.key)),
           )
           .data,
       raisedBible.raisedInWords(known: const [classCohort]),

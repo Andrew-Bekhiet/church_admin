@@ -114,8 +114,9 @@ void main() {
   });
 
   group('ServantMemberRuleView sources', () {
-    testWidgets('an item his class adds says where it comes from and who set '
-        'it', (tester) async {
+    testWidgets('an item his class adds says a class rule put it there', (
+      tester,
+    ) async {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberRuleView(
@@ -126,8 +127,12 @@ void main() {
       );
 
       expect(
-        textOf(tester, ServantRuleItemRowKeys.sourceFor(classReading.key)),
-        classSource.inWords(known: const [classCohort]),
+        tester
+            .widget<RuleTag>(
+              find.byKey(RuleEntryTileKeys.tagFor(classReading.key)),
+            )
+            .label,
+        'من قانون الفصل',
       );
     });
 
@@ -144,7 +149,11 @@ void main() {
       );
 
       expect(
-        find.byKey(ServantRuleItemRowKeys.sourceFor(ownPrayer.key)),
+        find.byKey(RuleEntryTileKeys.tileFor(ownPrayer.key)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(RuleEntryTileKeys.tagFor(ownPrayer.key)),
         findsNothing,
       );
     });
@@ -200,7 +209,9 @@ void main() {
       );
 
       expect(
-        textOf(tester, ServantRuleHeaderKeys.source),
+        tester
+            .widget<RuleTag>(find.byKey(ServantRuleHeaderKeys.sourceTag))
+            .label,
         classSource.origin(known: const [classCohort]),
       );
     });

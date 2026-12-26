@@ -71,6 +71,81 @@ void main() {
     }
   });
 
+  group('RuleEntry sources over the week', () {
+    const own = RuleItem(
+      key: 'prayer_prime',
+      type: CoreItemType.check,
+      target: 1,
+      core: true,
+      source: ItemSource(kind: RuleSource.personal),
+    );
+    RuleItem ofRuleIn(CoreCohort cohort) => own.copyWith(
+      source: ItemSource(
+        kind: RuleSource.cohort,
+        cohortId: cohort.id,
+        cohortName: cohort.name,
+        ruleId: 'rule of ${cohort.id}',
+      ),
+    );
+    const otherClass = CoreCohort(
+      id: 'cohort-3',
+      ref: 'cls:class-3',
+      name: 'خامسة',
+      kind: CoreCohortKind.classCohort,
+      deleted: false,
+    );
+    final ofClass = ofRuleIn(classCohort);
+    final ofService = ofRuleIn(serviceCohort);
+
+    for (final (name, itemByDay, sources) in [
+      (
+        'a class that adds it on a later day is named with that day',
+        {0: own, 1: own, 2: own, 3: own, 4: own, 5: ofClass},
+        [(label: 'من قانون الفصل: جمعة', namesDays: true)],
+      ),
+      (
+        'a class that adds it on the first day is named with that day only',
+        {0: ofClass, 1: own, 2: own},
+        [(label: 'من قانون الفصل: أحد', namesDays: true)],
+      ),
+      (
+        'a class and a service are each named with their days',
+        {0: own, 1: ofClass, 3: ofClass, 5: ofService},
+        [
+          (label: 'من قانون الفصل: اتنين، أربع', namesDays: true),
+          (label: 'من قانون الخدمة: جمعة', namesDays: true),
+        ],
+      ),
+      (
+        'two classes are two sources, though their tags read the same',
+        {0: ofClass, 5: ofRuleIn(otherClass)},
+        [
+          (label: 'من قانون الفصل: أحد', namesDays: true),
+          (label: 'من قانون الفصل: جمعة', namesDays: true),
+        ],
+      ),
+      (
+        'one source on every day of the item is named with no days',
+        {0: ofClass, 5: ofClass},
+        [(label: 'من قانون الفصل', namesDays: false)],
+      ),
+    ]) {
+      test(name, () {
+        final week = RuleWeek.of([
+          for (final MapEntry(key: day, value: item) in itemByDay.entries)
+            RuleWeekday(weekday: day, items: [item]),
+        ]);
+
+        expect(
+          week.entries.single.sources(
+            known: const [classCohort, serviceCohort, otherClass],
+          ),
+          sources,
+        );
+      });
+    }
+  });
+
   group('RuleEntry', () {
     const metanoia = RuleItem(
       key: 'metanoia',
@@ -151,7 +226,9 @@ void main() {
         ),
       ]);
 
-      expect(week.entriesOn(1).single.sourceInWords(), 'قانون المرحلة');
+      expect(week.entriesOn(1).single.sources(), const [
+        (label: 'قانون المرحلة', namesDays: false),
+      ]);
     });
 
     group('raised', () {

@@ -1,7 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A card of a rule's items under a title, as «قانوني» draws a weekday.
+/// A card of a rule's items under a title.
 ///
 /// The theme paints a card in `primaryContainer`, the same tan as `primary`,
 /// so the card's lines take its on-colour.

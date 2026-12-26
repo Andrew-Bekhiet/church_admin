@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../utils.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
-/// A member's rule reads like «قانوني»: the same header, the same weekday
-/// cards, and what his class adds in the same rows.
 void main() {
   const classCohort = CoreCohort(
     id: 'cohort-1',
@@ -70,9 +68,6 @@ void main() {
     );
   }
 
-  Finder weekdayCard(RuleWeekday weekday) =>
-      find.byKey(ServantRuleReadOnlyViewKeys.weekdayFor(weekday.weekday));
-
   tearDown(defaultTearDown);
 
   group('ServantMemberRuleView header', () {
@@ -103,26 +98,17 @@ void main() {
   });
 
   group('ServantMemberRuleView read only', () {
-    testWidgets('each weekday of his rule shows as a card of «قانوني»', (
+    testWidgets('his rule shows grouped by item, as «قانوني» does', (
       tester,
     ) async {
       await pumpView(tester, canSetRule: false);
 
       expect(
-        [
-          for (final weekday in rule.weekdays)
-            tester.widget(weekdayCard(weekday)),
-        ],
-        everyElement(isA<ServantRuleWeekdayCard>()),
-      );
-    });
-
-    testWidgets('his rule shows one card per weekday', (tester) async {
-      await pumpView(tester, canSetRule: false);
-
-      expect(
-        find.byType(ServantRuleWeekdayCard),
-        findsNWidgets(rule.weekdays.length),
+        find.descendant(
+          of: find.byKey(ServantMemberRuleScreenKeys.readOnlyRule),
+          matching: find.byKey(RuleSectionsViewKeys.self),
+        ),
+        findsOneWidget,
       );
     });
 
@@ -130,18 +116,16 @@ void main() {
         'comes from', (tester) async {
       await pumpView(tester, canSetRule: false);
 
+      await tester.tap(find.byKey(RuleDayStripKeys.dayFor(saturday.weekday)));
+      await tester.pumpAndSettle();
+
       expect(
         tester
-            .widget<Text>(
-              find.descendant(
-                of: weekdayCard(saturday),
-                matching: find.byKey(
-                  ServantRuleItemRowKeys.sourceFor(classReading.key),
-                ),
-              ),
+            .widget<RuleTag>(
+              find.byKey(RuleEntryTileKeys.tagFor(classReading.key)),
             )
-            .data,
-        classSource.inWords(known: const [classCohort]),
+            .label,
+        'من قانون الفصل',
       );
     });
 
@@ -153,7 +137,7 @@ void main() {
   });
 
   group('ServantMemberRuleView editor', () {
-    testWidgets('what his class adds shows in the card a weekday has', (
+    testWidgets('what his class adds shows in a card of items', (
       tester,
     ) async {
       await pumpView(tester, canSetRule: true);
@@ -164,7 +148,7 @@ void main() {
       );
     });
 
-    testWidgets('what his class adds shows in the rows a weekday has', (
+    testWidgets('what his class adds shows as rows of that card', (
       tester,
     ) async {
       await pumpView(tester, canSetRule: true);
@@ -182,15 +166,5 @@ void main() {
         [classReading.key],
       );
     });
-  });
-
-  testWidgets("a weekday of «قانوني» is drawn in the same card as his class's "
-      'items', (tester) async {
-    await SpiritualNotebookTestApp.pump(
-      tester,
-      ServantRuleWeekdayCard(weekday: saturday),
-    );
-
-    expect(find.byType(ServantRuleItemsCard), findsOneWidget);
   });
 }

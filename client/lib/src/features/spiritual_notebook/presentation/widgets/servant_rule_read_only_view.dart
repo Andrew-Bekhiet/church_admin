@@ -1,10 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A rule's seven weekdays, read only: on «قانوني», and on a member's rule
-/// for a servant who may not change it. An item a class's or service's rule
-/// put there says where it comes from.
-class ServantRuleReadOnlyView extends StatelessWidget {
+class ServantRuleReadOnlyView extends StatefulWidget {
   final RuleView rule;
 
   /// The cohorts the app holds: they say whether the cohort an item comes
@@ -18,21 +15,52 @@ class ServantRuleReadOnlyView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
-    children: [
-      for (final weekday in rule.weekdays)
-        ServantRuleWeekdayCard(
-          key: ServantRuleReadOnlyViewKeys.weekdayFor(weekday.weekday),
-          weekday: weekday,
-          knownCohorts: knownCohorts,
+  State<ServantRuleReadOnlyView> createState() =>
+      _ServantRuleReadOnlyViewState();
+}
+
+class _ServantRuleReadOnlyViewState extends State<ServantRuleReadOnlyView> {
+  /// Null is the whole week.
+  int? _weekday;
+
+  @override
+  void didUpdateWidget(ServantRuleReadOnlyView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.rule != oldWidget.rule) _weekday = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = RuleWeek.of(widget.rule.weekdays).entriesOn(_weekday);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        RuleDayStrip(
+          selected: _weekday,
+          onSelected: (day) => setState(() => _weekday = day),
         ),
-    ],
-  );
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: 24),
+            child: Text(
+              'مفيش بنود هنا.',
+              key: ServantRuleReadOnlyViewKeys.empty,
+              style: TextTheme.of(context).bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+          )
+        else
+          RuleSectionsView.read(
+            entries: entries,
+            knownCohorts: widget.knownCohorts,
+          ),
+      ],
+    );
+  }
 }
 
 abstract final class ServantRuleReadOnlyViewKeys extends WidgetKeys {
-  static Key weekdayFor(int weekday) =>
-      ValueKey((ServantRuleReadOnlyViewKeys, #weekdayFor, weekday));
+  static const Key empty = ValueKey((ServantRuleReadOnlyViewKeys, #empty));
 }
