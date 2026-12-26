@@ -1,6 +1,143 @@
 // Part 70 of the schema
 part of "schema.graphql.dart";
 
+String toJson_Enum_PersonsUpdateColumn(Enum_PersonsUpdateColumn e) {
+  switch (e) {
+    case Enum_PersonsUpdateColumn.birthdate:
+      return r'birthdate';
+    case Enum_PersonsUpdateColumn.churchId:
+      return r'churchId';
+    case Enum_PersonsUpdateColumn.collegeId:
+      return r'collegeId';
+    case Enum_PersonsUpdateColumn.color:
+      return r'color';
+    case Enum_PersonsUpdateColumn.disciplineId:
+      return r'disciplineId';
+    case Enum_PersonsUpdateColumn.familyId:
+      return r'familyId';
+    case Enum_PersonsUpdateColumn.fatherId:
+      return r'fatherId';
+    case Enum_PersonsUpdateColumn.gender:
+      return r'gender';
+    case Enum_PersonsUpdateColumn.isServant:
+      return r'isServant';
+    case Enum_PersonsUpdateColumn.isShammas:
+      return r'isShammas';
+    case Enum_PersonsUpdateColumn.isStudent:
+      return r'isStudent';
+    case Enum_PersonsUpdateColumn.jobDescription:
+      return r'jobDescription';
+    case Enum_PersonsUpdateColumn.jobId:
+      return r'jobId';
+    case Enum_PersonsUpdateColumn.martialStatus:
+      return r'martialStatus';
+    case Enum_PersonsUpdateColumn.name:
+      return r'name';
+    case Enum_PersonsUpdateColumn.nationalId:
+      return r'nationalId';
+    case Enum_PersonsUpdateColumn.notes:
+      return r'notes';
+    case Enum_PersonsUpdateColumn.personTypeId:
+      return r'personTypeId';
+    case Enum_PersonsUpdateColumn.qualificationId:
+      return r'qualificationId';
+    case Enum_PersonsUpdateColumn.schoolId:
+      return r'schoolId';
+    case Enum_PersonsUpdateColumn.serviceType:
+      return r'serviceType';
+    case Enum_PersonsUpdateColumn.servingChurchId:
+      return r'servingChurchId';
+    case Enum_PersonsUpdateColumn.shammasLevelId:
+      return r'shammasLevelId';
+    case Enum_PersonsUpdateColumn.stateId:
+      return r'stateId';
+    case Enum_PersonsUpdateColumn.storeId:
+      return r'storeId';
+    case Enum_PersonsUpdateColumn.studyYearId:
+      return r'studyYearId';
+    case Enum_PersonsUpdateColumn.uid:
+      return r'uid';
+    case Enum_PersonsUpdateColumn.workStatus:
+      return r'workStatus';
+    case Enum_PersonsUpdateColumn.$unknown:
+      return r'$unknown';
+  }
+}
+
+Enum_PersonsUpdateColumn fromJson_Enum_PersonsUpdateColumn(String value) {
+  switch (value) {
+    case r'birthdate':
+      return Enum_PersonsUpdateColumn.birthdate;
+    case r'churchId':
+      return Enum_PersonsUpdateColumn.churchId;
+    case r'collegeId':
+      return Enum_PersonsUpdateColumn.collegeId;
+    case r'color':
+      return Enum_PersonsUpdateColumn.color;
+    case r'disciplineId':
+      return Enum_PersonsUpdateColumn.disciplineId;
+    case r'familyId':
+      return Enum_PersonsUpdateColumn.familyId;
+    case r'fatherId':
+      return Enum_PersonsUpdateColumn.fatherId;
+    case r'gender':
+      return Enum_PersonsUpdateColumn.gender;
+    case r'isServant':
+      return Enum_PersonsUpdateColumn.isServant;
+    case r'isShammas':
+      return Enum_PersonsUpdateColumn.isShammas;
+    case r'isStudent':
+      return Enum_PersonsUpdateColumn.isStudent;
+    case r'jobDescription':
+      return Enum_PersonsUpdateColumn.jobDescription;
+    case r'jobId':
+      return Enum_PersonsUpdateColumn.jobId;
+    case r'martialStatus':
+      return Enum_PersonsUpdateColumn.martialStatus;
+    case r'name':
+      return Enum_PersonsUpdateColumn.name;
+    case r'nationalId':
+      return Enum_PersonsUpdateColumn.nationalId;
+    case r'notes':
+      return Enum_PersonsUpdateColumn.notes;
+    case r'personTypeId':
+      return Enum_PersonsUpdateColumn.personTypeId;
+    case r'qualificationId':
+      return Enum_PersonsUpdateColumn.qualificationId;
+    case r'schoolId':
+      return Enum_PersonsUpdateColumn.schoolId;
+    case r'serviceType':
+      return Enum_PersonsUpdateColumn.serviceType;
+    case r'servingChurchId':
+      return Enum_PersonsUpdateColumn.servingChurchId;
+    case r'shammasLevelId':
+      return Enum_PersonsUpdateColumn.shammasLevelId;
+    case r'stateId':
+      return Enum_PersonsUpdateColumn.stateId;
+    case r'storeId':
+      return Enum_PersonsUpdateColumn.storeId;
+    case r'studyYearId':
+      return Enum_PersonsUpdateColumn.studyYearId;
+    case r'uid':
+      return Enum_PersonsUpdateColumn.uid;
+    case r'workStatus':
+      return Enum_PersonsUpdateColumn.workStatus;
+    default:
+      return Enum_PersonsUpdateColumn.$unknown;
+  }
+}
+
+enum Enum_QualificationsConstraint {
+  qualifications_name_key,
+  qualifications_pkey,
+  $unknown;
+
+  factory Enum_QualificationsConstraint.fromJson(String value) =>
+      fromJson_Enum_QualificationsConstraint(value);
+
+  String toJson() => toJson_Enum_QualificationsConstraint(this);
+}
+
 String toJson_Enum_QualificationsConstraint(Enum_QualificationsConstraint e) {
   switch (e) {
     case Enum_QualificationsConstraint.qualifications_name_key:

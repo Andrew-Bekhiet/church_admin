@@ -1491,6 +1491,104 @@ fromJson_Enum_DataCheckOverridesUpdateColumn(String value) {
   }
 }
 
+enum Enum_DisciplinesConstraint {
+  disciplines_name_key,
+  disciplines_pkey,
+  $unknown;
+
+  factory Enum_DisciplinesConstraint.fromJson(String value) =>
+      fromJson_Enum_DisciplinesConstraint(value);
+
+  String toJson() => toJson_Enum_DisciplinesConstraint(this);
+}
+
+String toJson_Enum_DisciplinesConstraint(Enum_DisciplinesConstraint e) {
+  switch (e) {
+    case Enum_DisciplinesConstraint.disciplines_name_key:
+      return r'disciplines_name_key';
+    case Enum_DisciplinesConstraint.disciplines_pkey:
+      return r'disciplines_pkey';
+    case Enum_DisciplinesConstraint.$unknown:
+      return r'$unknown';
+  }
+}
+
+Enum_DisciplinesConstraint fromJson_Enum_DisciplinesConstraint(String value) {
+  switch (value) {
+    case r'disciplines_name_key':
+      return Enum_DisciplinesConstraint.disciplines_name_key;
+    case r'disciplines_pkey':
+      return Enum_DisciplinesConstraint.disciplines_pkey;
+    default:
+      return Enum_DisciplinesConstraint.$unknown;
+  }
+}
+
+enum Enum_DisciplinesSelectColumn {
+  id,
+  name,
+  $unknown;
+
+  factory Enum_DisciplinesSelectColumn.fromJson(String value) =>
+      fromJson_Enum_DisciplinesSelectColumn(value);
+
+  String toJson() => toJson_Enum_DisciplinesSelectColumn(this);
+}
+
+String toJson_Enum_DisciplinesSelectColumn(Enum_DisciplinesSelectColumn e) {
+  switch (e) {
+    case Enum_DisciplinesSelectColumn.id:
+      return r'id';
+    case Enum_DisciplinesSelectColumn.name:
+      return r'name';
+    case Enum_DisciplinesSelectColumn.$unknown:
+      return r'$unknown';
+  }
+}
+
+Enum_DisciplinesSelectColumn fromJson_Enum_DisciplinesSelectColumn(
+  String value,
+) {
+  switch (value) {
+    case r'id':
+      return Enum_DisciplinesSelectColumn.id;
+    case r'name':
+      return Enum_DisciplinesSelectColumn.name;
+    default:
+      return Enum_DisciplinesSelectColumn.$unknown;
+  }
+}
+
+enum Enum_DisciplinesUpdateColumn {
+  name,
+  $unknown;
+
+  factory Enum_DisciplinesUpdateColumn.fromJson(String value) =>
+      fromJson_Enum_DisciplinesUpdateColumn(value);
+
+  String toJson() => toJson_Enum_DisciplinesUpdateColumn(this);
+}
+
+String toJson_Enum_DisciplinesUpdateColumn(Enum_DisciplinesUpdateColumn e) {
+  switch (e) {
+    case Enum_DisciplinesUpdateColumn.name:
+      return r'name';
+    case Enum_DisciplinesUpdateColumn.$unknown:
+      return r'$unknown';
+  }
+}
+
+Enum_DisciplinesUpdateColumn fromJson_Enum_DisciplinesUpdateColumn(
+  String value,
+) {
+  switch (value) {
+    case r'name':
+      return Enum_DisciplinesUpdateColumn.name;
+    default:
+      return Enum_DisciplinesUpdateColumn.$unknown;
+  }
+}
+
 enum Enum_DistrictsConstraint {
   districts_pk,
   districts_unique_name,
@@ -2421,109 +2519,4 @@ enum Enum_HistoryCallHistoryConstraint {
       fromJson_Enum_HistoryCallHistoryConstraint(value);
 
   String toJson() => toJson_Enum_HistoryCallHistoryConstraint(this);
-}
-
-String toJson_Enum_HistoryCallHistoryConstraint(
-  Enum_HistoryCallHistoryConstraint e,
-) {
-  switch (e) {
-    case Enum_HistoryCallHistoryConstraint.call_history_pkey:
-      return r'call_history_pkey';
-    case Enum_HistoryCallHistoryConstraint.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_HistoryCallHistoryConstraint fromJson_Enum_HistoryCallHistoryConstraint(
-  String value,
-) {
-  switch (value) {
-    case r'call_history_pkey':
-      return Enum_HistoryCallHistoryConstraint.call_history_pkey;
-    default:
-      return Enum_HistoryCallHistoryConstraint.$unknown;
-  }
-}
-
-enum Enum_HistoryCallHistorySelectColumn {
-  personId,
-  recordedBy,
-  time,
-  $unknown;
-
-  factory Enum_HistoryCallHistorySelectColumn.fromJson(String value) =>
-      fromJson_Enum_HistoryCallHistorySelectColumn(value);
-
-  String toJson() => toJson_Enum_HistoryCallHistorySelectColumn(this);
-}
-
-String toJson_Enum_HistoryCallHistorySelectColumn(
-  Enum_HistoryCallHistorySelectColumn e,
-) {
-  switch (e) {
-    case Enum_HistoryCallHistorySelectColumn.personId:
-      return r'personId';
-    case Enum_HistoryCallHistorySelectColumn.recordedBy:
-      return r'recordedBy';
-    case Enum_HistoryCallHistorySelectColumn.time:
-      return r'time';
-    case Enum_HistoryCallHistorySelectColumn.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_HistoryCallHistorySelectColumn
-fromJson_Enum_HistoryCallHistorySelectColumn(String value) {
-  switch (value) {
-    case r'personId':
-      return Enum_HistoryCallHistorySelectColumn.personId;
-    case r'recordedBy':
-      return Enum_HistoryCallHistorySelectColumn.recordedBy;
-    case r'time':
-      return Enum_HistoryCallHistorySelectColumn.time;
-    default:
-      return Enum_HistoryCallHistorySelectColumn.$unknown;
-  }
-}
-
-enum Enum_HistoryCallHistoryUpdateColumn {
-  $_PLACEHOLDER,
-  $unknown;
-
-  factory Enum_HistoryCallHistoryUpdateColumn.fromJson(String value) =>
-      fromJson_Enum_HistoryCallHistoryUpdateColumn(value);
-
-  String toJson() => toJson_Enum_HistoryCallHistoryUpdateColumn(this);
-}
-
-String toJson_Enum_HistoryCallHistoryUpdateColumn(
-  Enum_HistoryCallHistoryUpdateColumn e,
-) {
-  switch (e) {
-    case Enum_HistoryCallHistoryUpdateColumn.$_PLACEHOLDER:
-      return r'_PLACEHOLDER';
-    case Enum_HistoryCallHistoryUpdateColumn.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_HistoryCallHistoryUpdateColumn
-fromJson_Enum_HistoryCallHistoryUpdateColumn(String value) {
-  switch (value) {
-    case r'_PLACEHOLDER':
-      return Enum_HistoryCallHistoryUpdateColumn.$_PLACEHOLDER;
-    default:
-      return Enum_HistoryCallHistoryUpdateColumn.$unknown;
-  }
-}
-
-enum Enum_HistoryConfessionHistoryConstraint {
-  confession_history_day_id_person_id_key,
-  confession_history_pkey,
-  $unknown;
-
-  factory Enum_HistoryConfessionHistoryConstraint.fromJson(String value) =>
-      fromJson_Enum_HistoryConfessionHistoryConstraint(value);
-
-  String toJson() => toJson_Enum_HistoryConfessionHistoryConstraint(this);
 }

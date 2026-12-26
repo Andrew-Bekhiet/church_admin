@@ -16,6 +16,7 @@ abstract class CopyWith_Input_PersonsMinOrderBy<TRes> {
     Enum_OrderBy? churchId,
     Enum_OrderBy? collegeId,
     Enum_OrderBy? color,
+    Enum_OrderBy? disciplineId,
     Enum_OrderBy? familyId,
     Enum_OrderBy? fatherId,
     Enum_OrderBy? id,
@@ -56,6 +57,7 @@ class _CopyWithImpl_Input_PersonsMinOrderBy<TRes>
     Object? churchId = _undefined,
     Object? collegeId = _undefined,
     Object? color = _undefined,
+    Object? disciplineId = _undefined,
     Object? familyId = _undefined,
     Object? fatherId = _undefined,
     Object? id = _undefined,
@@ -85,6 +87,8 @@ class _CopyWithImpl_Input_PersonsMinOrderBy<TRes>
       if (churchId != _undefined) 'churchId': (churchId as Enum_OrderBy?),
       if (collegeId != _undefined) 'collegeId': (collegeId as Enum_OrderBy?),
       if (color != _undefined) 'color': (color as Enum_OrderBy?),
+      if (disciplineId != _undefined)
+        'disciplineId': (disciplineId as Enum_OrderBy?),
       if (familyId != _undefined) 'familyId': (familyId as Enum_OrderBy?),
       if (fatherId != _undefined) 'fatherId': (fatherId as Enum_OrderBy?),
       if (id != _undefined) 'id': (id as Enum_OrderBy?),
@@ -131,6 +135,7 @@ class _CopyWithStubImpl_Input_PersonsMinOrderBy<TRes>
     Enum_OrderBy? churchId,
     Enum_OrderBy? collegeId,
     Enum_OrderBy? color,
+    Enum_OrderBy? disciplineId,
     Enum_OrderBy? familyId,
     Enum_OrderBy? fatherId,
     Enum_OrderBy? id,
@@ -521,6 +526,8 @@ class Input_PersonsOrderBy {
     Input_HistoryConfessionHistoryAggregateOrderBy? confessionHistoryAggregate,
     Input_ContactsAggregateOrderBy? contactsAggregate,
     Input_DataChecksOrderBy? dataCheck,
+    Input_DisciplinesOrderBy? discipline,
+    Enum_OrderBy? disciplineId,
     Input_HistoryEditHistoryAggregateOrderBy? editHistoryAggregate,
     Input_FamiliesOrderBy? family,
     Input_ResolvedContactsAggregateOrderBy? familyContactsAggregate,
@@ -592,6 +599,8 @@ class Input_PersonsOrderBy {
       r'confessionHistoryAggregate': confessionHistoryAggregate,
     if (contactsAggregate != null) r'contactsAggregate': contactsAggregate,
     if (dataCheck != null) r'dataCheck': dataCheck,
+    if (discipline != null) r'discipline': discipline,
+    if (disciplineId != null) r'disciplineId': disciplineId,
     if (editHistoryAggregate != null)
       r'editHistoryAggregate': editHistoryAggregate,
     if (family != null) r'family': family,
@@ -759,6 +768,20 @@ class Input_PersonsOrderBy {
           : Input_DataChecksOrderBy.fromJson(
               (l$dataCheck as Map<String, dynamic>),
             );
+    }
+    if (data.containsKey('discipline')) {
+      final l$discipline = data['discipline'];
+      result$data['discipline'] = l$discipline == null
+          ? null
+          : Input_DisciplinesOrderBy.fromJson(
+              (l$discipline as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('disciplineId')) {
+      final l$disciplineId = data['disciplineId'];
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$disciplineId as String));
     }
     if (data.containsKey('editHistoryAggregate')) {
       final l$editHistoryAggregate = data['editHistoryAggregate'];
@@ -1163,6 +1186,11 @@ class Input_PersonsOrderBy {
   Input_DataChecksOrderBy? get dataCheck =>
       (_$data['dataCheck'] as Input_DataChecksOrderBy?);
 
+  Input_DisciplinesOrderBy? get discipline =>
+      (_$data['discipline'] as Input_DisciplinesOrderBy?);
+
+  Enum_OrderBy? get disciplineId => (_$data['disciplineId'] as Enum_OrderBy?);
+
   Input_HistoryEditHistoryAggregateOrderBy? get editHistoryAggregate =>
       (_$data['editHistoryAggregate']
           as Input_HistoryEditHistoryAggregateOrderBy?);
@@ -1375,6 +1403,16 @@ class Input_PersonsOrderBy {
     if (_$data.containsKey('dataCheck')) {
       final l$dataCheck = dataCheck;
       result$data['dataCheck'] = l$dataCheck?.toJson();
+    }
+    if (_$data.containsKey('discipline')) {
+      final l$discipline = discipline;
+      result$data['discipline'] = l$discipline?.toJson();
+    }
+    if (_$data.containsKey('disciplineId')) {
+      final l$disciplineId = disciplineId;
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : toJson_Enum_OrderBy(l$disciplineId);
     }
     if (_$data.containsKey('editHistoryAggregate')) {
       final l$editHistoryAggregate = editHistoryAggregate;
@@ -1774,6 +1812,24 @@ class Input_PersonsOrderBy {
       return false;
     }
     if (l$dataCheck != lOther$dataCheck) {
+      return false;
+    }
+    final l$discipline = discipline;
+    final lOther$discipline = other.discipline;
+    if (_$data.containsKey('discipline') !=
+        other._$data.containsKey('discipline')) {
+      return false;
+    }
+    if (l$discipline != lOther$discipline) {
+      return false;
+    }
+    final l$disciplineId = disciplineId;
+    final lOther$disciplineId = other.disciplineId;
+    if (_$data.containsKey('disciplineId') !=
+        other._$data.containsKey('disciplineId')) {
+      return false;
+    }
+    if (l$disciplineId != lOther$disciplineId) {
       return false;
     }
     final l$editHistoryAggregate = editHistoryAggregate;
@@ -2249,6 +2305,8 @@ class Input_PersonsOrderBy {
     final l$confessionHistoryAggregate = confessionHistoryAggregate;
     final l$contactsAggregate = contactsAggregate;
     final l$dataCheck = dataCheck;
+    final l$discipline = discipline;
+    final l$disciplineId = disciplineId;
     final l$editHistoryAggregate = editHistoryAggregate;
     final l$family = family;
     final l$familyContactsAggregate = familyContactsAggregate;
@@ -2323,6 +2381,8 @@ class Input_PersonsOrderBy {
           : const {},
       _$data.containsKey('contactsAggregate') ? l$contactsAggregate : const {},
       _$data.containsKey('dataCheck') ? l$dataCheck : const {},
+      _$data.containsKey('discipline') ? l$discipline : const {},
+      _$data.containsKey('disciplineId') ? l$disciplineId : const {},
       _$data.containsKey('editHistoryAggregate')
           ? l$editHistoryAggregate
           : const {},
@@ -2412,6 +2472,8 @@ abstract class CopyWith_Input_PersonsOrderBy<TRes> {
     Input_HistoryConfessionHistoryAggregateOrderBy? confessionHistoryAggregate,
     Input_ContactsAggregateOrderBy? contactsAggregate,
     Input_DataChecksOrderBy? dataCheck,
+    Input_DisciplinesOrderBy? discipline,
+    Enum_OrderBy? disciplineId,
     Input_HistoryEditHistoryAggregateOrderBy? editHistoryAggregate,
     Input_FamiliesOrderBy? family,
     Input_ResolvedContactsAggregateOrderBy? familyContactsAggregate,
@@ -2477,6 +2539,7 @@ abstract class CopyWith_Input_PersonsOrderBy<TRes> {
   get confessionHistoryAggregate;
   CopyWith_Input_ContactsAggregateOrderBy<TRes> get contactsAggregate;
   CopyWith_Input_DataChecksOrderBy<TRes> get dataCheck;
+  CopyWith_Input_DisciplinesOrderBy<TRes> get discipline;
   CopyWith_Input_HistoryEditHistoryAggregateOrderBy<TRes>
   get editHistoryAggregate;
   CopyWith_Input_FamiliesOrderBy<TRes> get family;

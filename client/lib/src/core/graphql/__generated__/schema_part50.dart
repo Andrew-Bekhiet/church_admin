@@ -27,6 +27,8 @@ class _CopyWithImpl_Input_PersonsOrderBy<TRes>
     Object? confessionHistoryAggregate = _undefined,
     Object? contactsAggregate = _undefined,
     Object? dataCheck = _undefined,
+    Object? discipline = _undefined,
+    Object? disciplineId = _undefined,
     Object? editHistoryAggregate = _undefined,
     Object? family = _undefined,
     Object? familyContactsAggregate = _undefined,
@@ -111,6 +113,10 @@ class _CopyWithImpl_Input_PersonsOrderBy<TRes>
             (contactsAggregate as Input_ContactsAggregateOrderBy?),
       if (dataCheck != _undefined)
         'dataCheck': (dataCheck as Input_DataChecksOrderBy?),
+      if (discipline != _undefined)
+        'discipline': (discipline as Input_DisciplinesOrderBy?),
+      if (disciplineId != _undefined)
+        'disciplineId': (disciplineId as Enum_OrderBy?),
       if (editHistoryAggregate != _undefined)
         'editHistoryAggregate':
             (editHistoryAggregate as Input_HistoryEditHistoryAggregateOrderBy?),
@@ -301,6 +307,16 @@ class _CopyWithImpl_Input_PersonsOrderBy<TRes>
         : CopyWith_Input_DataChecksOrderBy(
             local$dataCheck,
             (e) => call(dataCheck: e),
+          );
+  }
+
+  CopyWith_Input_DisciplinesOrderBy<TRes> get discipline {
+    final local$discipline = _instance.discipline;
+    return local$discipline == null
+        ? CopyWith_Input_DisciplinesOrderBy.stub(_then(_instance))
+        : CopyWith_Input_DisciplinesOrderBy(
+            local$discipline,
+            (e) => call(discipline: e),
           );
   }
 
@@ -579,6 +595,8 @@ class _CopyWithStubImpl_Input_PersonsOrderBy<TRes>
     Input_HistoryConfessionHistoryAggregateOrderBy? confessionHistoryAggregate,
     Input_ContactsAggregateOrderBy? contactsAggregate,
     Input_DataChecksOrderBy? dataCheck,
+    Input_DisciplinesOrderBy? discipline,
+    Enum_OrderBy? disciplineId,
     Input_HistoryEditHistoryAggregateOrderBy? editHistoryAggregate,
     Input_FamiliesOrderBy? family,
     Input_ResolvedContactsAggregateOrderBy? familyContactsAggregate,
@@ -662,6 +680,9 @@ class _CopyWithStubImpl_Input_PersonsOrderBy<TRes>
 
   CopyWith_Input_DataChecksOrderBy<TRes> get dataCheck =>
       CopyWith_Input_DataChecksOrderBy.stub(_res);
+
+  CopyWith_Input_DisciplinesOrderBy<TRes> get discipline =>
+      CopyWith_Input_DisciplinesOrderBy.stub(_res);
 
   CopyWith_Input_HistoryEditHistoryAggregateOrderBy<TRes>
   get editHistoryAggregate =>

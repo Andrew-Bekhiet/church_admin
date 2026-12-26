@@ -32,6 +32,8 @@ abstract class CopyWith_Input_PersonsBoolExp<TRes> {
     Input_HistoryConfessionHistoryAggregateBoolExp? confessionHistoryAggregate,
     Input_ContactsBoolExp? contacts,
     Input_DataChecksBoolExp? dataCheck,
+    Input_DisciplinesBoolExp? discipline,
+    Input_UuidComparisonExp? disciplineId,
     Input_HistoryEditHistoryBoolExp? editHistory,
     Input_HistoryEditHistoryAggregateBoolExp? editHistoryAggregate,
     Input_FamiliesBoolExp? family,
@@ -122,6 +124,8 @@ abstract class CopyWith_Input_PersonsBoolExp<TRes> {
   get confessionHistoryAggregate;
   CopyWith_Input_ContactsBoolExp<TRes> get contacts;
   CopyWith_Input_DataChecksBoolExp<TRes> get dataCheck;
+  CopyWith_Input_DisciplinesBoolExp<TRes> get discipline;
+  CopyWith_Input_UuidComparisonExp<TRes> get disciplineId;
   CopyWith_Input_HistoryEditHistoryBoolExp<TRes> get editHistory;
   CopyWith_Input_HistoryEditHistoryAggregateBoolExp<TRes>
   get editHistoryAggregate;
@@ -214,6 +218,8 @@ class _CopyWithImpl_Input_PersonsBoolExp<TRes>
     Object? confessionHistoryAggregate = _undefined,
     Object? contacts = _undefined,
     Object? dataCheck = _undefined,
+    Object? discipline = _undefined,
+    Object? disciplineId = _undefined,
     Object? editHistory = _undefined,
     Object? editHistoryAggregate = _undefined,
     Object? family = _undefined,
@@ -315,6 +321,10 @@ class _CopyWithImpl_Input_PersonsBoolExp<TRes>
         'contacts': (contacts as Input_ContactsBoolExp?),
       if (dataCheck != _undefined)
         'dataCheck': (dataCheck as Input_DataChecksBoolExp?),
+      if (discipline != _undefined)
+        'discipline': (discipline as Input_DisciplinesBoolExp?),
+      if (disciplineId != _undefined)
+        'disciplineId': (disciplineId as Input_UuidComparisonExp?),
       if (editHistory != _undefined)
         'editHistory': (editHistory as Input_HistoryEditHistoryBoolExp?),
       if (editHistoryAggregate != _undefined)
@@ -635,6 +645,26 @@ class _CopyWithImpl_Input_PersonsBoolExp<TRes>
         : CopyWith_Input_DataChecksBoolExp(
             local$dataCheck,
             (e) => call(dataCheck: e),
+          );
+  }
+
+  CopyWith_Input_DisciplinesBoolExp<TRes> get discipline {
+    final local$discipline = _instance.discipline;
+    return local$discipline == null
+        ? CopyWith_Input_DisciplinesBoolExp.stub(_then(_instance))
+        : CopyWith_Input_DisciplinesBoolExp(
+            local$discipline,
+            (e) => call(discipline: e),
+          );
+  }
+
+  CopyWith_Input_UuidComparisonExp<TRes> get disciplineId {
+    final local$disciplineId = _instance.disciplineId;
+    return local$disciplineId == null
+        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
+        : CopyWith_Input_UuidComparisonExp(
+            local$disciplineId,
+            (e) => call(disciplineId: e),
           );
   }
 
@@ -1193,6 +1223,8 @@ class _CopyWithStubImpl_Input_PersonsBoolExp<TRes>
     Input_HistoryConfessionHistoryAggregateBoolExp? confessionHistoryAggregate,
     Input_ContactsBoolExp? contacts,
     Input_DataChecksBoolExp? dataCheck,
+    Input_DisciplinesBoolExp? discipline,
+    Input_UuidComparisonExp? disciplineId,
     Input_HistoryEditHistoryBoolExp? editHistory,
     Input_HistoryEditHistoryAggregateBoolExp? editHistoryAggregate,
     Input_FamiliesBoolExp? family,
@@ -1313,6 +1345,12 @@ class _CopyWithStubImpl_Input_PersonsBoolExp<TRes>
 
   CopyWith_Input_DataChecksBoolExp<TRes> get dataCheck =>
       CopyWith_Input_DataChecksBoolExp.stub(_res);
+
+  CopyWith_Input_DisciplinesBoolExp<TRes> get discipline =>
+      CopyWith_Input_DisciplinesBoolExp.stub(_res);
+
+  CopyWith_Input_UuidComparisonExp<TRes> get disciplineId =>
+      CopyWith_Input_UuidComparisonExp.stub(_res);
 
   CopyWith_Input_HistoryEditHistoryBoolExp<TRes> get editHistory =>
       CopyWith_Input_HistoryEditHistoryBoolExp.stub(_res);

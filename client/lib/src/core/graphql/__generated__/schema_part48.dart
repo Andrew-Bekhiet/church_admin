@@ -22,6 +22,8 @@ abstract class CopyWith_Input_PersonsInsertInput<TRes> {
     int? color,
     Input_HistoryConfessionHistoryArrRelInsertInput? confessionHistory,
     Input_ContactsArrRelInsertInput? contacts,
+    Input_DisciplinesObjRelInsertInput? discipline,
+    UuidValue? disciplineId,
     Input_FamiliesObjRelInsertInput? family,
     UuidValue? familyId,
     Input_FathersObjRelInsertInput? father,
@@ -72,6 +74,7 @@ abstract class CopyWith_Input_PersonsInsertInput<TRes> {
   CopyWith_Input_HistoryConfessionHistoryArrRelInsertInput<TRes>
   get confessionHistory;
   CopyWith_Input_ContactsArrRelInsertInput<TRes> get contacts;
+  CopyWith_Input_DisciplinesObjRelInsertInput<TRes> get discipline;
   CopyWith_Input_FamiliesObjRelInsertInput<TRes> get family;
   CopyWith_Input_FathersObjRelInsertInput<TRes> get father;
   CopyWith_Input_PersonsGroupsArrRelInsertInput<TRes> get groups;
@@ -113,6 +116,8 @@ class _CopyWithImpl_Input_PersonsInsertInput<TRes>
     Object? color = _undefined,
     Object? confessionHistory = _undefined,
     Object? contacts = _undefined,
+    Object? discipline = _undefined,
+    Object? disciplineId = _undefined,
     Object? family = _undefined,
     Object? familyId = _undefined,
     Object? father = _undefined,
@@ -179,6 +184,10 @@ class _CopyWithImpl_Input_PersonsInsertInput<TRes>
                 as Input_HistoryConfessionHistoryArrRelInsertInput?),
       if (contacts != _undefined)
         'contacts': (contacts as Input_ContactsArrRelInsertInput?),
+      if (discipline != _undefined)
+        'discipline': (discipline as Input_DisciplinesObjRelInsertInput?),
+      if (disciplineId != _undefined)
+        'disciplineId': (disciplineId as UuidValue?),
       if (family != _undefined)
         'family': (family as Input_FamiliesObjRelInsertInput?),
       if (familyId != _undefined) 'familyId': (familyId as UuidValue?),
@@ -322,6 +331,16 @@ class _CopyWithImpl_Input_PersonsInsertInput<TRes>
         : CopyWith_Input_ContactsArrRelInsertInput(
             local$contacts,
             (e) => call(contacts: e),
+          );
+  }
+
+  CopyWith_Input_DisciplinesObjRelInsertInput<TRes> get discipline {
+    final local$discipline = _instance.discipline;
+    return local$discipline == null
+        ? CopyWith_Input_DisciplinesObjRelInsertInput.stub(_then(_instance))
+        : CopyWith_Input_DisciplinesObjRelInsertInput(
+            local$discipline,
+            (e) => call(discipline: e),
           );
   }
 
@@ -515,6 +534,8 @@ class _CopyWithStubImpl_Input_PersonsInsertInput<TRes>
     int? color,
     Input_HistoryConfessionHistoryArrRelInsertInput? confessionHistory,
     Input_ContactsArrRelInsertInput? contacts,
+    Input_DisciplinesObjRelInsertInput? discipline,
+    UuidValue? disciplineId,
     Input_FamiliesObjRelInsertInput? family,
     UuidValue? familyId,
     Input_FathersObjRelInsertInput? father,
@@ -579,6 +600,9 @@ class _CopyWithStubImpl_Input_PersonsInsertInput<TRes>
 
   CopyWith_Input_ContactsArrRelInsertInput<TRes> get contacts =>
       CopyWith_Input_ContactsArrRelInsertInput.stub(_res);
+
+  CopyWith_Input_DisciplinesObjRelInsertInput<TRes> get discipline =>
+      CopyWith_Input_DisciplinesObjRelInsertInput.stub(_res);
 
   CopyWith_Input_FamiliesObjRelInsertInput<TRes> get family =>
       CopyWith_Input_FamiliesObjRelInsertInput.stub(_res);
@@ -1655,6 +1679,7 @@ class Input_PersonsMaxOrderBy {
     Enum_OrderBy? churchId,
     Enum_OrderBy? collegeId,
     Enum_OrderBy? color,
+    Enum_OrderBy? disciplineId,
     Enum_OrderBy? familyId,
     Enum_OrderBy? fatherId,
     Enum_OrderBy? id,
@@ -1682,6 +1707,7 @@ class Input_PersonsMaxOrderBy {
     if (churchId != null) r'churchId': churchId,
     if (collegeId != null) r'collegeId': collegeId,
     if (color != null) r'color': color,
+    if (disciplineId != null) r'disciplineId': disciplineId,
     if (familyId != null) r'familyId': familyId,
     if (fatherId != null) r'fatherId': fatherId,
     if (id != null) r'id': id,
@@ -1738,6 +1764,12 @@ class Input_PersonsMaxOrderBy {
       result$data['color'] = l$color == null
           ? null
           : fromJson_Enum_OrderBy((l$color as String));
+    }
+    if (data.containsKey('disciplineId')) {
+      final l$disciplineId = data['disciplineId'];
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$disciplineId as String));
     }
     if (data.containsKey('familyId')) {
       final l$familyId = data['familyId'];
@@ -1880,6 +1912,8 @@ class Input_PersonsMaxOrderBy {
 
   Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
 
+  Enum_OrderBy? get disciplineId => (_$data['disciplineId'] as Enum_OrderBy?);
+
   Enum_OrderBy? get familyId => (_$data['familyId'] as Enum_OrderBy?);
 
   Enum_OrderBy? get fatherId => (_$data['fatherId'] as Enum_OrderBy?);
@@ -1958,6 +1992,12 @@ class Input_PersonsMaxOrderBy {
       result$data['color'] = l$color == null
           ? null
           : toJson_Enum_OrderBy(l$color);
+    }
+    if (_$data.containsKey('disciplineId')) {
+      final l$disciplineId = disciplineId;
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : toJson_Enum_OrderBy(l$disciplineId);
     }
     if (_$data.containsKey('familyId')) {
       final l$familyId = familyId;
@@ -2137,6 +2177,15 @@ class Input_PersonsMaxOrderBy {
     if (l$color != lOther$color) {
       return false;
     }
+    final l$disciplineId = disciplineId;
+    final lOther$disciplineId = other.disciplineId;
+    if (_$data.containsKey('disciplineId') !=
+        other._$data.containsKey('disciplineId')) {
+      return false;
+    }
+    if (l$disciplineId != lOther$disciplineId) {
+      return false;
+    }
     final l$familyId = familyId;
     final lOther$familyId = other.familyId;
     if (_$data.containsKey('familyId') !=
@@ -2329,6 +2378,7 @@ class Input_PersonsMaxOrderBy {
     final l$churchId = churchId;
     final l$collegeId = collegeId;
     final l$color = color;
+    final l$disciplineId = disciplineId;
     final l$familyId = familyId;
     final l$fatherId = fatherId;
     final l$id = id;
@@ -2356,6 +2406,7 @@ class Input_PersonsMaxOrderBy {
       _$data.containsKey('churchId') ? l$churchId : const {},
       _$data.containsKey('collegeId') ? l$collegeId : const {},
       _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('disciplineId') ? l$disciplineId : const {},
       _$data.containsKey('familyId') ? l$familyId : const {},
       _$data.containsKey('fatherId') ? l$fatherId : const {},
       _$data.containsKey('id') ? l$id : const {},
@@ -2396,6 +2447,7 @@ abstract class CopyWith_Input_PersonsMaxOrderBy<TRes> {
     Enum_OrderBy? churchId,
     Enum_OrderBy? collegeId,
     Enum_OrderBy? color,
+    Enum_OrderBy? disciplineId,
     Enum_OrderBy? familyId,
     Enum_OrderBy? fatherId,
     Enum_OrderBy? id,
@@ -2436,6 +2488,7 @@ class _CopyWithImpl_Input_PersonsMaxOrderBy<TRes>
     Object? churchId = _undefined,
     Object? collegeId = _undefined,
     Object? color = _undefined,
+    Object? disciplineId = _undefined,
     Object? familyId = _undefined,
     Object? fatherId = _undefined,
     Object? id = _undefined,
@@ -2465,6 +2518,8 @@ class _CopyWithImpl_Input_PersonsMaxOrderBy<TRes>
       if (churchId != _undefined) 'churchId': (churchId as Enum_OrderBy?),
       if (collegeId != _undefined) 'collegeId': (collegeId as Enum_OrderBy?),
       if (color != _undefined) 'color': (color as Enum_OrderBy?),
+      if (disciplineId != _undefined)
+        'disciplineId': (disciplineId as Enum_OrderBy?),
       if (familyId != _undefined) 'familyId': (familyId as Enum_OrderBy?),
       if (fatherId != _undefined) 'fatherId': (fatherId as Enum_OrderBy?),
       if (id != _undefined) 'id': (id as Enum_OrderBy?),
@@ -2511,6 +2566,7 @@ class _CopyWithStubImpl_Input_PersonsMaxOrderBy<TRes>
     Enum_OrderBy? churchId,
     Enum_OrderBy? collegeId,
     Enum_OrderBy? color,
+    Enum_OrderBy? disciplineId,
     Enum_OrderBy? familyId,
     Enum_OrderBy? fatherId,
     Enum_OrderBy? id,
@@ -2542,6 +2598,7 @@ class Input_PersonsMinOrderBy {
     Enum_OrderBy? churchId,
     Enum_OrderBy? collegeId,
     Enum_OrderBy? color,
+    Enum_OrderBy? disciplineId,
     Enum_OrderBy? familyId,
     Enum_OrderBy? fatherId,
     Enum_OrderBy? id,
@@ -2569,6 +2626,7 @@ class Input_PersonsMinOrderBy {
     if (churchId != null) r'churchId': churchId,
     if (collegeId != null) r'collegeId': collegeId,
     if (color != null) r'color': color,
+    if (disciplineId != null) r'disciplineId': disciplineId,
     if (familyId != null) r'familyId': familyId,
     if (fatherId != null) r'fatherId': fatherId,
     if (id != null) r'id': id,
@@ -2625,6 +2683,12 @@ class Input_PersonsMinOrderBy {
       result$data['color'] = l$color == null
           ? null
           : fromJson_Enum_OrderBy((l$color as String));
+    }
+    if (data.containsKey('disciplineId')) {
+      final l$disciplineId = data['disciplineId'];
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$disciplineId as String));
     }
     if (data.containsKey('familyId')) {
       final l$familyId = data['familyId'];
@@ -2767,6 +2831,8 @@ class Input_PersonsMinOrderBy {
 
   Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
 
+  Enum_OrderBy? get disciplineId => (_$data['disciplineId'] as Enum_OrderBy?);
+
   Enum_OrderBy? get familyId => (_$data['familyId'] as Enum_OrderBy?);
 
   Enum_OrderBy? get fatherId => (_$data['fatherId'] as Enum_OrderBy?);
@@ -2845,6 +2911,12 @@ class Input_PersonsMinOrderBy {
       result$data['color'] = l$color == null
           ? null
           : toJson_Enum_OrderBy(l$color);
+    }
+    if (_$data.containsKey('disciplineId')) {
+      final l$disciplineId = disciplineId;
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : toJson_Enum_OrderBy(l$disciplineId);
     }
     if (_$data.containsKey('familyId')) {
       final l$familyId = familyId;
@@ -3024,6 +3096,15 @@ class Input_PersonsMinOrderBy {
     if (l$color != lOther$color) {
       return false;
     }
+    final l$disciplineId = disciplineId;
+    final lOther$disciplineId = other.disciplineId;
+    if (_$data.containsKey('disciplineId') !=
+        other._$data.containsKey('disciplineId')) {
+      return false;
+    }
+    if (l$disciplineId != lOther$disciplineId) {
+      return false;
+    }
     final l$familyId = familyId;
     final lOther$familyId = other.familyId;
     if (_$data.containsKey('familyId') !=
@@ -3216,6 +3297,7 @@ class Input_PersonsMinOrderBy {
     final l$churchId = churchId;
     final l$collegeId = collegeId;
     final l$color = color;
+    final l$disciplineId = disciplineId;
     final l$familyId = familyId;
     final l$fatherId = fatherId;
     final l$id = id;
@@ -3243,6 +3325,7 @@ class Input_PersonsMinOrderBy {
       _$data.containsKey('churchId') ? l$churchId : const {},
       _$data.containsKey('collegeId') ? l$collegeId : const {},
       _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('disciplineId') ? l$disciplineId : const {},
       _$data.containsKey('familyId') ? l$familyId : const {},
       _$data.containsKey('fatherId') ? l$fatherId : const {},
       _$data.containsKey('id') ? l$id : const {},

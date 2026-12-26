@@ -2404,6 +2404,8 @@ class Input_PersonsInsertInput {
     int? color,
     Input_HistoryConfessionHistoryArrRelInsertInput? confessionHistory,
     Input_ContactsArrRelInsertInput? contacts,
+    Input_DisciplinesObjRelInsertInput? discipline,
+    UuidValue? disciplineId,
     Input_FamiliesObjRelInsertInput? family,
     UuidValue? familyId,
     Input_FathersObjRelInsertInput? father,
@@ -2456,6 +2458,8 @@ class Input_PersonsInsertInput {
     if (color != null) r'color': color,
     if (confessionHistory != null) r'confessionHistory': confessionHistory,
     if (contacts != null) r'contacts': contacts,
+    if (discipline != null) r'discipline': discipline,
+    if (disciplineId != null) r'disciplineId': disciplineId,
     if (family != null) r'family': family,
     if (familyId != null) r'familyId': familyId,
     if (father != null) r'father': father,
@@ -2579,6 +2583,20 @@ class Input_PersonsInsertInput {
           : Input_ContactsArrRelInsertInput.fromJson(
               (l$contacts as Map<String, dynamic>),
             );
+    }
+    if (data.containsKey('discipline')) {
+      final l$discipline = data['discipline'];
+      result$data['discipline'] = l$discipline == null
+          ? null
+          : Input_DisciplinesObjRelInsertInput.fromJson(
+              (l$discipline as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('disciplineId')) {
+      final l$disciplineId = data['disciplineId'];
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : stringToUuid(l$disciplineId);
     }
     if (data.containsKey('family')) {
       final l$family = data['family'];
@@ -2862,6 +2880,11 @@ class Input_PersonsInsertInput {
   Input_ContactsArrRelInsertInput? get contacts =>
       (_$data['contacts'] as Input_ContactsArrRelInsertInput?);
 
+  Input_DisciplinesObjRelInsertInput? get discipline =>
+      (_$data['discipline'] as Input_DisciplinesObjRelInsertInput?);
+
+  UuidValue? get disciplineId => (_$data['disciplineId'] as UuidValue?);
+
   Input_FamiliesObjRelInsertInput? get family =>
       (_$data['family'] as Input_FamiliesObjRelInsertInput?);
 
@@ -3010,6 +3033,16 @@ class Input_PersonsInsertInput {
     if (_$data.containsKey('contacts')) {
       final l$contacts = contacts;
       result$data['contacts'] = l$contacts?.toJson();
+    }
+    if (_$data.containsKey('discipline')) {
+      final l$discipline = discipline;
+      result$data['discipline'] = l$discipline?.toJson();
+    }
+    if (_$data.containsKey('disciplineId')) {
+      final l$disciplineId = disciplineId;
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : uuidToString(l$disciplineId);
     }
     if (_$data.containsKey('family')) {
       final l$family = family;
@@ -3297,6 +3330,24 @@ class Input_PersonsInsertInput {
       return false;
     }
     if (l$contacts != lOther$contacts) {
+      return false;
+    }
+    final l$discipline = discipline;
+    final lOther$discipline = other.discipline;
+    if (_$data.containsKey('discipline') !=
+        other._$data.containsKey('discipline')) {
+      return false;
+    }
+    if (l$discipline != lOther$discipline) {
+      return false;
+    }
+    final l$disciplineId = disciplineId;
+    final lOther$disciplineId = other.disciplineId;
+    if (_$data.containsKey('disciplineId') !=
+        other._$data.containsKey('disciplineId')) {
+      return false;
+    }
+    if (l$disciplineId != lOther$disciplineId) {
       return false;
     }
     final l$family = family;
@@ -3658,6 +3709,8 @@ class Input_PersonsInsertInput {
     final l$color = color;
     final l$confessionHistory = confessionHistory;
     final l$contacts = contacts;
+    final l$discipline = discipline;
+    final l$disciplineId = disciplineId;
     final l$family = family;
     final l$familyId = familyId;
     final l$father = father;
@@ -3710,6 +3763,8 @@ class Input_PersonsInsertInput {
       _$data.containsKey('color') ? l$color : const {},
       _$data.containsKey('confessionHistory') ? l$confessionHistory : const {},
       _$data.containsKey('contacts') ? l$contacts : const {},
+      _$data.containsKey('discipline') ? l$discipline : const {},
+      _$data.containsKey('disciplineId') ? l$disciplineId : const {},
       _$data.containsKey('family') ? l$family : const {},
       _$data.containsKey('familyId') ? l$familyId : const {},
       _$data.containsKey('father') ? l$father : const {},

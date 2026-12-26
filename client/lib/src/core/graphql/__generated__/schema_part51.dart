@@ -689,6 +689,7 @@ class Input_PersonsSetInput {
     UuidValue? churchId,
     UuidValue? collegeId,
     int? color,
+    UuidValue? disciplineId,
     UuidValue? familyId,
     UuidValue? fatherId,
     bool? gender,
@@ -717,6 +718,7 @@ class Input_PersonsSetInput {
     if (churchId != null) r'churchId': churchId,
     if (collegeId != null) r'collegeId': collegeId,
     if (color != null) r'color': color,
+    if (disciplineId != null) r'disciplineId': disciplineId,
     if (familyId != null) r'familyId': familyId,
     if (fatherId != null) r'fatherId': fatherId,
     if (gender != null) r'gender': gender,
@@ -767,6 +769,12 @@ class Input_PersonsSetInput {
     if (data.containsKey('color')) {
       final l$color = data['color'];
       result$data['color'] = (l$color as int?);
+    }
+    if (data.containsKey('disciplineId')) {
+      final l$disciplineId = data['disciplineId'];
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : stringToUuid(l$disciplineId);
     }
     if (data.containsKey('familyId')) {
       final l$familyId = data['familyId'];
@@ -891,6 +899,8 @@ class Input_PersonsSetInput {
 
   int? get color => (_$data['color'] as int?);
 
+  UuidValue? get disciplineId => (_$data['disciplineId'] as UuidValue?);
+
   UuidValue? get familyId => (_$data['familyId'] as UuidValue?);
 
   UuidValue? get fatherId => (_$data['fatherId'] as UuidValue?);
@@ -960,6 +970,12 @@ class Input_PersonsSetInput {
     if (_$data.containsKey('color')) {
       final l$color = color;
       result$data['color'] = l$color;
+    }
+    if (_$data.containsKey('disciplineId')) {
+      final l$disciplineId = disciplineId;
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : uuidToString(l$disciplineId);
     }
     if (_$data.containsKey('familyId')) {
       final l$familyId = familyId;
@@ -1118,6 +1134,15 @@ class Input_PersonsSetInput {
       return false;
     }
     if (l$color != lOther$color) {
+      return false;
+    }
+    final l$disciplineId = disciplineId;
+    final lOther$disciplineId = other.disciplineId;
+    if (_$data.containsKey('disciplineId') !=
+        other._$data.containsKey('disciplineId')) {
+      return false;
+    }
+    if (l$disciplineId != lOther$disciplineId) {
       return false;
     }
     final l$familyId = familyId;
@@ -1329,6 +1354,7 @@ class Input_PersonsSetInput {
     final l$churchId = churchId;
     final l$collegeId = collegeId;
     final l$color = color;
+    final l$disciplineId = disciplineId;
     final l$familyId = familyId;
     final l$fatherId = fatherId;
     final l$gender = gender;
@@ -1357,6 +1383,7 @@ class Input_PersonsSetInput {
       _$data.containsKey('churchId') ? l$churchId : const {},
       _$data.containsKey('collegeId') ? l$collegeId : const {},
       _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('disciplineId') ? l$disciplineId : const {},
       _$data.containsKey('familyId') ? l$familyId : const {},
       _$data.containsKey('fatherId') ? l$fatherId : const {},
       _$data.containsKey('gender') ? l$gender : const {},
@@ -1398,6 +1425,7 @@ abstract class CopyWith_Input_PersonsSetInput<TRes> {
     UuidValue? churchId,
     UuidValue? collegeId,
     int? color,
+    UuidValue? disciplineId,
     UuidValue? familyId,
     UuidValue? fatherId,
     bool? gender,
@@ -1439,6 +1467,7 @@ class _CopyWithImpl_Input_PersonsSetInput<TRes>
     Object? churchId = _undefined,
     Object? collegeId = _undefined,
     Object? color = _undefined,
+    Object? disciplineId = _undefined,
     Object? familyId = _undefined,
     Object? fatherId = _undefined,
     Object? gender = _undefined,
@@ -1469,6 +1498,8 @@ class _CopyWithImpl_Input_PersonsSetInput<TRes>
       if (churchId != _undefined) 'churchId': (churchId as UuidValue?),
       if (collegeId != _undefined) 'collegeId': (collegeId as UuidValue?),
       if (color != _undefined) 'color': (color as int?),
+      if (disciplineId != _undefined)
+        'disciplineId': (disciplineId as UuidValue?),
       if (familyId != _undefined) 'familyId': (familyId as UuidValue?),
       if (fatherId != _undefined) 'fatherId': (fatherId as UuidValue?),
       if (gender != _undefined) 'gender': (gender as bool?),
@@ -1513,6 +1544,7 @@ class _CopyWithStubImpl_Input_PersonsSetInput<TRes>
     UuidValue? churchId,
     UuidValue? collegeId,
     int? color,
+    UuidValue? disciplineId,
     UuidValue? familyId,
     UuidValue? fatherId,
     bool? gender,
@@ -2221,6 +2253,7 @@ class Input_PersonsStreamCursorValueInput {
     UuidValue? churchId,
     UuidValue? collegeId,
     int? color,
+    UuidValue? disciplineId,
     UuidValue? familyId,
     UuidValue? fatherId,
     bool? gender,
@@ -2252,6 +2285,7 @@ class Input_PersonsStreamCursorValueInput {
     if (churchId != null) r'churchId': churchId,
     if (collegeId != null) r'collegeId': collegeId,
     if (color != null) r'color': color,
+    if (disciplineId != null) r'disciplineId': disciplineId,
     if (familyId != null) r'familyId': familyId,
     if (fatherId != null) r'fatherId': fatherId,
     if (gender != null) r'gender': gender,
@@ -2310,6 +2344,12 @@ class Input_PersonsStreamCursorValueInput {
     if (data.containsKey('color')) {
       final l$color = data['color'];
       result$data['color'] = (l$color as int?);
+    }
+    if (data.containsKey('disciplineId')) {
+      final l$disciplineId = data['disciplineId'];
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : stringToUuid(l$disciplineId);
     }
     if (data.containsKey('familyId')) {
       final l$familyId = data['familyId'];
@@ -2446,6 +2486,8 @@ class Input_PersonsStreamCursorValueInput {
 
   int? get color => (_$data['color'] as int?);
 
+  UuidValue? get disciplineId => (_$data['disciplineId'] as UuidValue?);
+
   UuidValue? get familyId => (_$data['familyId'] as UuidValue?);
 
   UuidValue? get fatherId => (_$data['fatherId'] as UuidValue?);
@@ -2523,6 +2565,12 @@ class Input_PersonsStreamCursorValueInput {
     if (_$data.containsKey('color')) {
       final l$color = color;
       result$data['color'] = l$color;
+    }
+    if (_$data.containsKey('disciplineId')) {
+      final l$disciplineId = disciplineId;
+      result$data['disciplineId'] = l$disciplineId == null
+          ? null
+          : uuidToString(l$disciplineId);
     }
     if (_$data.containsKey('familyId')) {
       final l$familyId = familyId;
@@ -2703,6 +2751,15 @@ class Input_PersonsStreamCursorValueInput {
       return false;
     }
     if (l$color != lOther$color) {
+      return false;
+    }
+    final l$disciplineId = disciplineId;
+    final lOther$disciplineId = other.disciplineId;
+    if (_$data.containsKey('disciplineId') !=
+        other._$data.containsKey('disciplineId')) {
+      return false;
+    }
+    if (l$disciplineId != lOther$disciplineId) {
       return false;
     }
     final l$familyId = familyId;
@@ -2932,6 +2989,7 @@ class Input_PersonsStreamCursorValueInput {
     final l$churchId = churchId;
     final l$collegeId = collegeId;
     final l$color = color;
+    final l$disciplineId = disciplineId;
     final l$familyId = familyId;
     final l$fatherId = fatherId;
     final l$gender = gender;
@@ -2963,6 +3021,7 @@ class Input_PersonsStreamCursorValueInput {
       _$data.containsKey('churchId') ? l$churchId : const {},
       _$data.containsKey('collegeId') ? l$collegeId : const {},
       _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('disciplineId') ? l$disciplineId : const {},
       _$data.containsKey('familyId') ? l$familyId : const {},
       _$data.containsKey('fatherId') ? l$fatherId : const {},
       _$data.containsKey('gender') ? l$gender : const {},
