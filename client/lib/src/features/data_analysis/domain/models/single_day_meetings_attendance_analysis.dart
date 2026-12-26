@@ -96,9 +96,8 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
     super.color,
   });
 
-  /// A row that covers the whole service wins over rows that name study years.
   SingleDayRosterMember _mergeRowsOfServant(List<SingleDayRosterMember> rows) {
-    final servesWholeScope = rows.any((row) => row.servedStudyYears.isEmpty);
+    final servesWholeScope = rows.any((row) => row.servesWholeScope);
 
     return SingleDayRosterMember(
       personId: rows.first.personId,
@@ -113,7 +112,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
   List<StudyYearServantsAttendance> _computeServantsAttendanceByStudyYear() {
     final wholeScope = servants
-        .where((servant) => servant.servedStudyYears.isEmpty)
+        .where((servant) => servant.servesWholeScope)
         .toList();
     final servedStudyYears = servants
         .expand((servant) => servant.servedStudyYears)
@@ -160,7 +159,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
     }
 
     final byKey = SplayTreeMap<(int?, Gender), List<ClassAttendanceRate>>(
-      MeetingsAttendanceAnalysis.compareStudyYearGenderKeys,
+      _compareStudyYearGenderKeys,
     );
 
     for (final MapEntry(:key, value: rosterCount) in rosterCounts.entries) {
@@ -182,6 +181,19 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
     return byKey.values.flattened.toList();
   }
+
+  int _compareStudyYearGenderKeys((int?, Gender) a, (int?, Gender) b) {
+    final studyYearCompare = (a.$1 ?? -1).compareTo(b.$1 ?? -1);
+    if (studyYearCompare != 0) return studyYearCompare;
+
+    return _genderRank(a.$2).compareTo(_genderRank(b.$2));
+  }
+
+  int _genderRank(Gender gender) => switch (gender) {
+    Gender.male => 0,
+    Gender.female => 1,
+    Gender.any => 2,
+  };
 
   /// Every class matching the slice most specifically, narrowest study year
   /// range first. Covering the study year or gender beats a null wildcard, so

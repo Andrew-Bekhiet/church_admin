@@ -63,7 +63,7 @@ void main() {
     meetings: [
       MeetingAttendanceSummary(
         meeting: meeting('m1', 'اجتماع'),
-        demographics: const [],
+        days: const [],
       ),
     ],
   );
