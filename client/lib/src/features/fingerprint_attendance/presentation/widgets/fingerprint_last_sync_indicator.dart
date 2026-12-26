@@ -40,7 +40,6 @@ class _FingerprintLastSyncIndicatorState
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
     final (textKey, text, details) = switch (widget.state) {
       FingerprintLastSyncLoading() => (
         FingerprintLastSyncIndicatorKeys.loading,
@@ -64,45 +63,13 @@ class _FingerprintLastSyncIndicatorState
       ),
     };
 
-    return Tooltip(
+    return TooltipChip(
       key: FingerprintLastSyncIndicatorKeys.self,
-      message: details,
-      triggerMode: .tap,
-      showDuration: _tooltipShowDuration,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: const StadiumBorder(),
-          color: colorScheme.onSurface.withValues(alpha: 0.07),
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: 6,
-            end: 9,
-            top: 4,
-            bottom: 4,
-          ),
-          child: Row(
-            mainAxisSize: .min,
-            spacing: 3,
-            children: [
-              Icon(
-                Symbols.fingerprint,
-                size: 14,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              Text(
-                text,
-                key: textKey,
-                style: TextTheme.of(context).labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.1,
-                ),
-                maxLines: 1,
-              ),
-            ],
-          ),
-        ),
-      ),
+      icon: Symbols.fingerprint,
+      text: text,
+      textKey: textKey,
+      tooltip: details,
+      tooltipShowDuration: _tooltipShowDuration,
     );
   }
 
