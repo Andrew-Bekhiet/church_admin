@@ -9,6 +9,7 @@ import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
+import '../../support/tap_key.dart';
 
 class MockSpiritualNotebookBootstrapCubit
     extends MockCubit<SpiritualNotebookBootstrapState>
@@ -63,7 +64,11 @@ void main() {
     await SpiritualNotebookTestApp.pump(
       tester,
       ServantMemberRuleView(
-        state: const ServantMemberRuleLoaded(rule: rule, canSetRule: false),
+        state: const ServantMemberRuleLoaded(
+          today: CairoDay(year: 2026, month: 12, day: 1),
+          rule: rule,
+          canSetRule: false,
+        ),
         displayName: person.displayName,
         knownCohorts: const [classCohort],
       ),
@@ -158,9 +163,7 @@ void main() {
       const ServantMemberRuleScreen(person: person, cohort: classCohort),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(ServantRuleEditorKeys.saveButton));
-    await tester.tap(find.byKey(ServantRuleEditorKeys.saveButton));
-    await tester.pumpAndSettle();
+    await tester.tapKey(RuleSaveBarKeys.save);
 
     final sent = server
         .requestsTo(rulePath)

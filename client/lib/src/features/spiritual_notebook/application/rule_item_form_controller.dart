@@ -6,7 +6,7 @@ class RuleItemFormController extends AdvancedFormController {
 
   late final AdvancedMultiSelectFieldController<int, RuleItemError> days =
       AdvancedMultiSelectFieldController(
-        initialValue: _held?.days ?? WeekdaySet.everyDay.days,
+        initialValue: entry.lastHeld?.days ?? WeekdaySet.everyDay.days,
         options: [...WeekdaySet.everyDay.days],
         validator: (days) => days.isEmpty ? RuleItemError.noDay : null,
       );
@@ -17,13 +17,8 @@ class RuleItemFormController extends AdvancedFormController {
         validator: _validateTarget,
       );
 
-  GroupedRuleItem? get _held => switch (entry) {
-    HeldRuleEntry(:final held) => held,
-    OfferedRuleEntry() => null,
-  };
-
-  String get _initialTarget => switch (_held) {
-    final held? => held.target?.inArabicDigits ?? '',
+  String get _initialTarget => switch (entry.lastHeld) {
+    final from? => from.target?.inArabicDigits ?? '',
     null => entry.item.target.inArabicDigits,
   };
 

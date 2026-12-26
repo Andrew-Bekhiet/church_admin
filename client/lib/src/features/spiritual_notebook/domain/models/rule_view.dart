@@ -61,14 +61,24 @@ class RuleView with _$RuleView {
         ),
   ).length;
 
-  /// The items classes' and services' rules put in his rule, each once, in
-  /// the order the week first has them.
-  List<RuleItem> get groupItems => EqualitySet<RuleItem>.from(
-    EqualityBy<RuleItem, String>((item) => item.key),
-    weekdays
-        .expand((day) => day.items)
-        .where((item) => item.source?.kind == RuleSource.cohort),
-  ).toList();
+  /// The items classes' and services' rules put in his rule, each once with
+  /// its days, in the order the week first has them.
+  List<HeldRuleEntry> get groupEntries => RuleWeek.of([
+    for (final day in weekdays)
+      RuleWeekday(
+        weekday: day.weekday,
+        items: [
+          for (final item in day.items)
+            if (item.source?.kind == RuleSource.cohort) item,
+        ],
+      ),
+  ]).entries;
+
+  /// An item is here once for each day that has it, as its days may come
+  /// from different rules.
+  Iterable<RuleItem> get _cohortItemsOfEveryDay => weekdays
+      .expand((day) => day.items)
+      .where((item) => item.source?.kind == RuleSource.cohort);
 
   /// Whether a class's or service's `replace` rule is his full rule.
   bool get isGroupRuleFull => fullRuleSource?.kind == RuleSource.cohort;
@@ -142,6 +152,40 @@ class RuleView with _$RuleView {
   });
 
   factory RuleView.fromJson(Json json) => _$RuleViewFromJson(json);
+
+  /// The coming rule's first day, when it has started by [day]; none while
+  /// this one is in force.
+  CairoDay? comingRuleSince(CairoDay day) =>
+      switch (CairoDay.tryParseWire(upcoming?.effectiveDate)) {
+        final since? when day.daysSince(since) >= 0 => since,
+        _ => null,
+      };
+
+  /// His own week as a rule from [day] finds it: the coming rule's once it
+  /// has started by then.
+  RuleWeek ownWeekFrom(CairoDay day) {
+    final next = upcoming;
+    final inForce = next != null && comingRuleSince(day) != null ? next : this;
+
+    return RuleWeek.of(inForce.ownPart.weekdays);
+  }
+
+  /// A title true for all of [groupEntries], whose rules may be a class's and
+  /// a service's.
+  String groupItemsTitle({Iterable<CoreCohort> known = const []}) =>
+      switch (_groupTags(known).toList()) {
+        [final tag?] => tag,
+        _ => 'من قوانين جماعية',
+      };
+
+  /// Whether [groupEntries] come from rules that are not all named alike.
+  bool groupRulesDiffer({Iterable<CoreCohort> known = const []}) =>
+      _groupTags(known).length > 1;
+
+  Set<String?> _groupTags(Iterable<CoreCohort> known) => {
+    for (final item in _cohortItemsOfEveryDay)
+      item.source?.tagInWords(known: known),
+  };
 
   /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule of
   /// the program reads «من البرنامج». An account the Core cannot name names

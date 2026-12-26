@@ -110,7 +110,7 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
     setState(() => _choice = choice);
   }
 
-  void _add(NewRuleItem item) => Navigator.of(context).pop(item);
+  void _add(NewRuleItem item) => context.popIfCurrent(item);
 }
 
 abstract final class AddRuleItemSheetKeys extends WidgetKeys {

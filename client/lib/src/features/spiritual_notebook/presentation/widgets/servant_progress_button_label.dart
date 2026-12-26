@@ -10,6 +10,9 @@ class ServantProgressButtonLabel extends StatelessWidget {
   final String label;
   final bool isInProgress;
 
+  /// Null wraps as far as the label needs.
+  final int? maxLines;
+
   /// The spinner's key.
   final Key progressKey;
 
@@ -20,6 +23,7 @@ class ServantProgressButtonLabel extends StatelessWidget {
     required this.label,
     required this.isInProgress,
     required this.progressKey,
+    this.maxLines = 1,
     this.progressColor,
     super.key,
   });
@@ -41,7 +45,12 @@ class ServantProgressButtonLabel extends StatelessWidget {
             ),
           ),
         Flexible(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
+          ),
         ),
       ],
     );

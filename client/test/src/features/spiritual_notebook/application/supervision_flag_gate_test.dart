@@ -45,6 +45,7 @@ void main() {
     medals: MedalCollection(earned: [], locked: []),
   );
   final loadedRule = ServantMemberRuleLoaded(
+    today: const CairoDay(year: 2026, month: 12, day: 22),
     rule: RuleView.fromJson(const {}),
     canSetRule: true,
     level: 1,
@@ -190,10 +191,7 @@ void main() {
       ),
       seed: () => loadedRule,
       act: (cubit) async {
-        await cubit.saveRule(
-          effectiveDate: const CairoDay(year: 2026, month: 12, day: 2),
-          weekdays: const [],
-        );
+        await cubit.saveRule();
         await cubit.setLevel(level: 2, part: 1);
       },
       verify: (_) => expect(server.requests, isEmpty),

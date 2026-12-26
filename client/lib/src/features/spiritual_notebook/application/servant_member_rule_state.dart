@@ -2,6 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class ServantMemberRuleState extends Equatable {
+  /// Whether the Core said the servant may not.
+  bool get isRefused => false;
+
   const ServantMemberRuleState();
 }
 
@@ -25,6 +28,9 @@ final class ServantMemberRuleLoadFailed extends ServantMemberRuleState {
   final CoreApiException error;
 
   @override
+  bool get isRefused => error is CoreForbiddenException;
+
+  @override
   List<Object?> get props => [error];
 
   const ServantMemberRuleLoadFailed(this.error);
@@ -41,14 +47,39 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   /// Whether the servant may change the rule and the level (`set_rule`).
   final bool canSetRule;
 
-  /// The free items and readings «+ بند» added since the rule was read,
-  /// each with its key; the editor puts each on every day of the week.
-  final List<RuleItem> addedItems;
+  final MemberRuleChanges changes;
 
-  /// The books a reading can take, once read.
-  final List<BibleBook>? books;
-  final bool isLoadingBooks;
-  final CoreApiException? booksError;
+  /// The day in Cairo as last read: when the rule was read, a first day
+  /// chosen or the rule saved.
+  final CairoDay today;
+
+  final BibleBooksState bibleBooks;
+
+  /// Why the last save of the rule failed, until the next edit or try.
+  final CoreApiException? ruleSaveError;
+
+  /// The chosen first day, else today.
+  CairoDay get firstDay => changes.firstDayFrom(today);
+
+  /// The day the coming rule starts, when the draft stands on it.
+  CairoDay? get comingRuleSince => rule.comingRuleSince(firstDay);
+
+  /// His own rule as the Core has it from the chosen first day: what classes'
+  /// and services' rules add is not in it.
+  RuleWeek get savedWeek => rule.ownWeekFrom(firstDay);
+
+  RuleWeek get draft => changes.edits.applyTo(savedWeek);
+
+  bool get hasUnsavedChanges =>
+      changes.startsOn != changes.savedStartsOn || draft != savedWeek;
+
+  List<RuleEntry> get entries =>
+      draft.entriesAsDraftOf(savedWeek, offered: rule.offeredItems);
+
+  List<RuleItem> get programItemsToAdd => [
+    for (final item in rule.offeredItems)
+      if (draft.itemWith(item.key) == null) item,
+  ];
 
   @override
   List<Object?> get props => [
@@ -56,82 +87,105 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
     level,
     part,
     canSetRule,
-    addedItems,
-    books,
-    isLoadingBooks,
-    booksError,
+    changes,
+    bibleBooks,
+    ruleSaveError,
+    today,
   ];
 
   const ServantMemberRuleLoaded({
     required this.rule,
     required this.canSetRule,
-    this.addedItems = const [],
-    this.isLoadingBooks = false,
+    required this.today,
+    this.changes = const MemberRuleChanges(),
+    this.bibleBooks = const BibleBooksNotAsked(),
+    this.ruleSaveError,
     this.level,
     this.part,
-    this.books,
-    this.booksError,
   });
 
-  ServantMemberRuleLoaded.from(ServantMemberRuleLoaded loaded)
-    : this(
-        rule: loaded.rule,
-        level: loaded.level,
-        part: loaded.part,
-        canSetRule: loaded.canSetRule,
-        addedItems: loaded.addedItems,
-        books: loaded.books,
-        isLoadingBooks: loaded.isLoadingBooks,
-        booksError: loaded.booksError,
-      );
+  ServantMemberRuleLoaded.from(
+    ServantMemberRuleLoaded loaded, {
+    CoreApiException? ruleSaveError,
+  }) : this(
+         rule: loaded.rule,
+         level: loaded.level,
+         part: loaded.part,
+         canSetRule: loaded.canSetRule,
+         changes: loaded.changes,
+         bibleBooks: loaded.bibleBooks,
+         ruleSaveError: ruleSaveError ?? loaded.ruleSaveError,
+         today: loaded.today,
+       );
 
   ServantMemberRuleLoaded copyWith({
     RuleView? rule,
     int? level,
     int? part,
     bool? canSetRule,
-    List<RuleItem>? addedItems,
+    BibleBooksState? bibleBooks,
+    CairoDay? today,
   }) => ServantMemberRuleLoaded(
     rule: rule ?? this.rule,
     level: level ?? this.level,
     part: part ?? this.part,
     canSetRule: canSetRule ?? this.canSetRule,
-    addedItems: addedItems ?? this.addedItems,
-    books: books,
-    isLoadingBooks: isLoadingBooks,
-    booksError: booksError,
+    changes: changes,
+    bibleBooks: bibleBooks ?? this.bibleBooks,
+    ruleSaveError: ruleSaveError,
+    today: today ?? this.today,
   );
 
-  /// The same rule with the book list as it now stands.
-  ServantMemberRuleLoaded withBooks({
-    bool isLoading = false,
-    List<BibleBook>? books,
-    CoreApiException? error,
-  }) => ServantMemberRuleLoaded(
-    rule: rule,
-    level: level,
-    part: part,
-    canSetRule: canSetRule,
-    addedItems: addedItems,
-    books: books ?? this.books,
-    isLoadingBooks: isLoading,
-    booksError: error,
-  );
+  ServantMemberRuleLoaded withSavedRule(RuleView rule) =>
+      copyWith(rule: rule).withChanges(changes.saved());
+
+  ServantMemberRuleLoaded withoutSaveError() => withChanges(changes);
+
+  /// With [changes], and nothing said any more about an earlier save.
+  ServantMemberRuleLoaded withChanges(MemberRuleChanges changes) =>
+      ServantMemberRuleLoaded(
+        rule: rule,
+        level: level,
+        part: part,
+        canSetRule: canSetRule,
+        changes: changes,
+        bibleBooks: bibleBooks,
+        today: today,
+      );
+
+  /// The same state on [day], read now.
+  ServantMemberRuleLoaded seenOn(CairoDay day) => copyWith(today: day);
+
+  ServantMemberRuleLoaded withoutEditing() =>
+      withChanges(const MemberRuleChanges()).copyWith(canSetRule: false);
+
+  ServantMemberRuleLoaded withBooks(BibleBooksState books) =>
+      copyWith(bibleBooks: books);
 }
 
-/// A rule or a level is on its way: every change waits for it.
-final class ServantMemberRuleSaving extends ServantMemberRuleLoaded {
-  ServantMemberRuleSaving.from(super.loaded) : super.from();
+/// A save is on its way: every change waits for it.
+sealed class ServantMemberSaving extends ServantMemberRuleLoaded {
+  ServantMemberSaving.from(super.loaded) : super.from();
 
   /// Still on its way: books that arrive meanwhile do not end it.
   @override
-  ServantMemberRuleSaving withBooks({
-    bool isLoading = false,
-    List<BibleBook>? books,
-    CoreApiException? error,
-  }) => ServantMemberRuleSaving.from(
-    super.withBooks(isLoading: isLoading, books: books, error: error),
-  );
+  ServantMemberSaving withBooks(BibleBooksState books);
+}
+
+final class ServantMemberRuleSaving extends ServantMemberSaving {
+  ServantMemberRuleSaving.from(super.loaded) : super.from();
+
+  @override
+  ServantMemberRuleSaving withBooks(BibleBooksState books) =>
+      ServantMemberRuleSaving.from(copyWith(bibleBooks: books));
+}
+
+final class ServantMemberRuleLevelSaving extends ServantMemberSaving {
+  ServantMemberRuleLevelSaving.from(super.loaded) : super.from();
+
+  @override
+  ServantMemberRuleLevelSaving withBooks(BibleBooksState books) =>
+      ServantMemberRuleLevelSaving.from(copyWith(bibleBooks: books));
 }
 
 final class ServantMemberRuleSaved extends ServantMemberRuleLoaded {
@@ -139,20 +193,33 @@ final class ServantMemberRuleSaved extends ServantMemberRuleLoaded {
 }
 
 /// The new level and part start on [levelSince].
-final class ServantMemberLevelSaved extends ServantMemberRuleLoaded {
+final class ServantMemberRuleLevelSaved extends ServantMemberRuleLoaded {
   final String levelSince;
 
   @override
   List<Object?> get props => [...super.props, levelSince];
 
-  ServantMemberLevelSaved.from(super.loaded, this.levelSince) : super.from();
+  ServantMemberRuleLevelSaved.from(super.loaded, this.levelSince)
+    : super.from();
 }
 
 final class ServantMemberRuleSaveFailed extends ServantMemberRuleLoaded {
+  @override
+  bool get isRefused => ruleSaveError is CoreForbiddenException;
+
+  ServantMemberRuleSaveFailed.from(super.loaded, CoreApiException error)
+    : super.from(ruleSaveError: error);
+}
+
+final class ServantMemberRuleLevelSaveFailed extends ServantMemberRuleLoaded {
   final CoreApiException error;
+
+  @override
+  bool get isRefused => error is CoreForbiddenException;
 
   @override
   List<Object?> get props => [...super.props, error];
 
-  ServantMemberRuleSaveFailed.from(super.loaded, this.error) : super.from();
+  ServantMemberRuleLevelSaveFailed.from(super.loaded, this.error)
+    : super.from();
 }
