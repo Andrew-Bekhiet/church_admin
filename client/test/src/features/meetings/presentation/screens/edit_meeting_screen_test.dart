@@ -30,6 +30,7 @@ void main() {
         uid: 'user-1',
         name: 'خادم',
         permissions: PermissionsSet.fromSet({
+          UserPermission.readAllData,
           UserPermission.recordAllAttendance,
         }),
       )

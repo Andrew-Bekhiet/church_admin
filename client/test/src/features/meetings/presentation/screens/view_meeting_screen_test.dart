@@ -141,7 +141,10 @@ void main() {
     currentUser = const User(
       uid: 'user-1',
       name: 'خادم',
-      permissions: PermissionsSet.fromSet({UserPermission.recordAllAttendance}),
+      permissions: PermissionsSet.fromSet({
+        UserPermission.readAllData,
+        UserPermission.recordAllAttendance,
+      }),
     );
     await pump(tester, openedFrom: sundaySchool);
     expect(editButton, findsOneWidget);

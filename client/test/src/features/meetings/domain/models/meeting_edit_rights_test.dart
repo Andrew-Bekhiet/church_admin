@@ -62,11 +62,27 @@ void main() {
       expect(editableAudiences(rightsOf(adminOn: [onPrimary()])), isEmpty);
     });
 
+    test('are none with church-wide recording that cannot read all data', () {
+      final rights = rightsOf(
+        permissions: {
+          UserPermission.recordAllAttendance,
+          UserPermission.recordAllServantsAttendance,
+        },
+      );
+
+      expect(editableAudiences(rights), isEmpty);
+    });
+
     for (final (recorder, rights) in [
       ('of the service', rightsOf(adminOn: [onPrimary(persons: true)])),
       (
         'of the whole church',
-        rightsOf(permissions: {UserPermission.recordAllAttendance}),
+        rightsOf(
+          permissions: {
+            UserPermission.readAllData,
+            UserPermission.recordAllAttendance,
+          },
+        ),
       ),
     ]) {
       test('are those with persons, for a recorder of persons $recorder', () {
@@ -81,7 +97,12 @@ void main() {
       ('of the service', rightsOf(adminOn: [onPrimary(servants: true)])),
       (
         'of the whole church',
-        rightsOf(permissions: {UserPermission.recordAllServantsAttendance}),
+        rightsOf(
+          permissions: {
+            UserPermission.readAllData,
+            UserPermission.recordAllServantsAttendance,
+          },
+        ),
       ),
     ]) {
       test('are those with servants, for a recorder of servants $recorder', () {
