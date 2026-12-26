@@ -177,6 +177,25 @@ void main() {
   );
 
   RecordAttendanceScreenHarness.testScreen(
+    'a long press on a person today opens their data',
+    (tester) async {
+      harness.install(
+        permissions: RecordAttendanceScreenHarness.recorderPermissions,
+        roster: [mina],
+      );
+      await harness.open(tester, meeting);
+
+      await tester.longPress(RecordAttendanceScreenHarness.cardOf(mina));
+      await tester.pumpAndSettle();
+
+      expect(
+        harness.router.stack.last,
+        ViewPersonRoute(id: mina.id, person: mina),
+      );
+    },
+  );
+
+  RecordAttendanceScreenHarness.testScreen(
     'a long press on the time a person attended changes it',
     (tester) async {
       final attendance = AttendanceRecord(
