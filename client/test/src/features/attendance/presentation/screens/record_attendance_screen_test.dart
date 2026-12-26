@@ -27,6 +27,7 @@ void main() {
     name: 'اجتماع',
     audience: MeetingAudience.onlyPersons,
     isArchived: false,
+    serviceId: 'service-1',
   );
   final mina = Person(id: 'mina', name: 'مينا');
   const query = 'مين';
@@ -42,12 +43,13 @@ void main() {
   late _MockFingerprintSyncStatusDAO fingerprintSyncStatus;
   late MockAuthBloc authBloc;
 
-  void signInWith(Set<UserPermission> permissions) =>
+  void signInWith(Set<UserPermission> permissions, {AdminOnData? adminOn}) =>
       when(() => authBloc.currentUserData).thenReturn(
         User(
           uid: 'uid',
           name: 'مستخدم',
           permissions: PermissionsSet.fromSet(permissions),
+          adminOn: [?adminOn],
         ),
       );
 
@@ -229,15 +231,28 @@ void main() {
     },
   );
 
-  for (final (description, permissions, expectation) in [
+  for (final (description, permissions, adminOn, expectation) in [
     (
       'may record the persons of a meeting is offered to change',
       {UserPermission.readAllData, UserPermission.recordAllAttendance},
+      null,
       findsOneWidget,
     ),
     (
       'may only view a meeting is not offered to change',
       {UserPermission.readAllData},
+      null,
+      findsNothing,
+    ),
+    (
+      'records one study year of the meeting is not offered to change',
+      <UserPermission>{},
+      AdminOnData(
+        permissionId: 'assignment-1',
+        service: const Service(id: 'service-1', name: 'خدمة ابتدائي'),
+        serviceStudyYearData: StudyYear(order: 4, name: 'رابعة ابتدائي'),
+        serviceAllowRecordAttendance: true,
+      ),
       findsNothing,
     ),
   ]) {
@@ -245,7 +260,7 @@ void main() {
       'a servant who $description whether communion is recorded beside '
       'attendance',
       (tester) async {
-        signInWith(permissions);
+        signInWith(permissions, adminOn: adminOn);
         await openScreenOf(tester, meeting);
 
         await tester.tap(find.byKey(AttendanceAppBarKeys.overflowMenu));

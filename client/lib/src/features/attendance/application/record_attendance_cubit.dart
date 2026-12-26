@@ -440,9 +440,9 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       selectedDate: _selectedDate,
       audienceView: _audienceView,
       canToggleAudience: _canToggleAudience,
-      canChangeKodasVisibility: _recordAttendanceRights.canRecordSomeoneAt(
-        _meeting,
-      ),
+      canChangeKodasVisibility: MeetingEditRights.of(
+        _authBloc.currentUserData,
+      ).mayEdit(_meeting),
       presenceFilter: _presenceFilter,
       grouping: _grouping,
       sort: _sort,
