@@ -209,14 +209,17 @@ final class RecordAttendanceFixture {
     phones: phones,
   );
 
-  static AttendanceRecord makeRecord(String personId, {String id = 'att-1'}) =>
-      AttendanceRecord(
-        id: id,
-        meetingId: meetingId,
-        personId: personId,
-        datetime: DateTime(2026, 7, 2, 10),
-        asServant: false,
-      );
+  static AttendanceRecord makeRecord(
+    String personId, {
+    String id = 'att-1',
+    bool asServant = false,
+  }) => AttendanceRecord(
+    id: id,
+    meetingId: meetingId,
+    personId: personId,
+    datetime: DateTime(2026, 7, 2, 10),
+    asServant: asServant,
+  );
 
   static User userWithoutRecordRights() => userWithPermissions({
     UserPermission.readAllData,

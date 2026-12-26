@@ -34,6 +34,7 @@ final class RecordAttendanceScreenHarness {
 
   static const String _recordedCommunionId = 'kodas-1';
 
+  static final DateTime today = DateTime(2026, 12, 26);
   static final DateTime oldDay = DateTime(2026, 12, 5);
   static final DateTime _now = DateTime.utc(2026, 12, 26, 10);
 
@@ -183,11 +184,11 @@ final class RecordAttendanceScreenHarness {
     await tester.pumpAndSettle();
   }
 
-  void verifyMarkedPresent(Person person) => verify(
+  void verifyMarkedPresent(Person person, {required DateTime on}) => verify(
     () => meetings.markAttendance(
       meetingId: any(named: 'meetingId'),
       personId: person.id,
-      datetime: any(named: 'datetime'),
+      datetime: any(named: 'datetime', that: _isOnDay(on)),
     ),
   );
 
@@ -200,10 +201,10 @@ final class RecordAttendanceScreenHarness {
     ),
   );
 
-  void verifyCommunionRecorded(Person person) => verify(
+  void verifyCommunionRecorded(Person person, {required DateTime on}) => verify(
     () => history.recordKodas(
       personId: person.id,
-      day: any(named: 'day'),
+      day: any(named: 'day', that: _isOnDay(on)),
     ),
   );
 
@@ -216,6 +217,11 @@ final class RecordAttendanceScreenHarness {
       personId: any(named: 'personId'),
       day: any(named: 'day'),
     ),
+  );
+
+  Matcher _isOnDay(DateTime day) => predicate<DateTime>(
+    (recorded) => DateUtils.isSameDay(recorded, day),
+    'is on $day',
   );
 
   User _userWith(Set<UserPermission> permissions) => User(

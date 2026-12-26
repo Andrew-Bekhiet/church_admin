@@ -247,7 +247,11 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     TimeOfDay time,
   ) async {
     final record = entry.attendance;
-    if (record == null || !_access.mode.canRecordAttendance) return;
+    if (record == null ||
+        !_access.mode.canRecordAttendance ||
+        !_access.audienceView.matches(entry)) {
+      return;
+    }
 
     final newDatetime = _selectedDate.replaceTimeOfDay(time);
     if (newDatetime == record.datetime) return;
@@ -443,6 +447,11 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       _gutterIndex.keys.toList(),
     );
 
+    final isPresenceFilterWaitingForRecords =
+        _rosterStatus == RosterStatus.ready &&
+        _presenceFilter != AttendancePresenceFilter.all &&
+        !_liveAttendance.haveServerRecordsArrived;
+
     final loaded = RecordAttendanceLoaded(
       meeting: _meeting,
       selectedDate: _selectedDate,
@@ -450,7 +459,9 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       presenceFilter: _presenceFilter,
       grouping: _grouping,
       sort: _sort,
-      rosterStatus: _rosterStatus,
+      rosterStatus: isPresenceFilterWaitingForRecords
+          ? RosterStatus.loading
+          : _rosterStatus,
       searchQuery: _searchQuery,
       recordedDays: _recordedDays,
       entries: sorted,

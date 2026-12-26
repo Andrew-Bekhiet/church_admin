@@ -322,15 +322,17 @@ void main() {
       ),
     ];
 
+    void seedPersonAndServant() => f
+      ..meeting = RecordAttendanceFixture.makeMeeting(
+        audience: MeetingAudience.personsAndServants,
+      )
+      ..user = recordsBoth
+      ..rosterPersons = roster;
+
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'losing the servants right while viewing the servants returns to the '
       'persons',
-      setUp: () => f
-        ..meeting = RecordAttendanceFixture.makeMeeting(
-          audience: MeetingAudience.personsAndServants,
-        )
-        ..user = recordsBoth
-        ..rosterPersons = roster,
+      setUp: seedPersonAndServant,
       build: () => f.createCubit(),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
@@ -344,13 +346,36 @@ void main() {
     );
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+      'losing the servants right while picking a time saves no time',
+      setUp: () {
+        seedPersonAndServant();
+        f.attendanceRecords = [
+          RecordAttendanceFixture.makeRecord('s1', asServant: true),
+        ];
+      },
+      build: () => f.createCubit(),
+      act: (cubit) async {
+        await RecordAttendanceFixture.readyRoster(cubit);
+        final attended = RecordAttendanceFixture.attendedRoster(cubit);
+        cubit.toggleAudience();
+        final servant = (await attended).entries.single;
+        await f.refreshUser(recordsPersons);
+        await cubit.updateEntryAttendanceTime(
+          servant,
+          const TimeOfDay(hour: 9, minute: 0),
+        );
+      },
+      verify: (_) => verifyNever(
+        () => f.dao.updateAttendanceTime(
+          attendanceRecordId: any(named: 'attendanceRecordId'),
+          datetime: any(named: 'datetime'),
+        ),
+      ),
+    );
+
+    blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'an unrelated change to the user keeps showing the servants',
-      setUp: () => f
-        ..meeting = RecordAttendanceFixture.makeMeeting(
-          audience: MeetingAudience.personsAndServants,
-        )
-        ..user = recordsBoth
-        ..rosterPersons = roster,
+      setUp: seedPersonAndServant,
       build: () => f.createCubit(),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);

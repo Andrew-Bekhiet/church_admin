@@ -172,7 +172,10 @@ void main() {
       await tester.tap(RecordAttendanceScreenHarness.cardOf(mina));
       await tester.pumpAndSettle();
 
-      harness.verifyMarkedPresent(mina);
+      harness.verifyMarkedPresent(
+        mina,
+        on: RecordAttendanceScreenHarness.today,
+      );
     },
   );
 
@@ -314,7 +317,10 @@ void main() {
       await tester.tap(RecordAttendanceScreenHarness.cardOf(mina));
       await tester.pumpAndSettle();
 
-      harness.verifyMarkedPresent(mina);
+      harness.verifyMarkedPresent(
+        mina,
+        on: RecordAttendanceScreenHarness.oldDay,
+      );
     },
   );
 

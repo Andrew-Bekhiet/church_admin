@@ -126,7 +126,10 @@ void main() {
         await tester.tap(RecordAttendanceScreenHarness.communionOf(mina));
         await tester.pumpAndSettle();
 
-        harness.verifyCommunionRecorded(mina);
+        harness.verifyCommunionRecorded(
+          mina,
+          on: RecordAttendanceScreenHarness.today,
+        );
       },
     );
 
@@ -208,6 +211,50 @@ void main() {
       },
     );
 
+    for (final filter in [
+      AttendancePresenceFilter.present,
+      AttendancePresenceFilter.absent,
+    ]) {
+      RecordAttendanceScreenHarness.testScreen(
+        'the «${filter.label}» filter waits for the records of the day',
+        (tester) async {
+          harness.install(
+            permissions: RecordAttendanceScreenHarness.viewerPermissions,
+            roster: [mina],
+          );
+          final dayRecords = StreamController<List<AttendanceRecord>>();
+          addTearDown(dayRecords.close);
+          when(
+            () => harness.meetings.streamAttendanceHistory(
+              meetingId: any(named: 'meetingId'),
+              fromDate: any(named: 'fromDate'),
+              toDate: any(named: 'toDate'),
+            ),
+          ).thenAnswer((_) => dayRecords.stream);
+          await harness.open(tester, meeting);
+
+          await tester.tap(
+            find.byKey(AttendanceSummaryBarKeys.segmentFor(filter)),
+          );
+          await tester.pump();
+
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
+          expect(RecordAttendanceScreenHarness.cardOf(mina), findsNothing);
+
+          dayRecords.add(const []);
+          await tester.pumpAndSettle();
+
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          expect(
+            RecordAttendanceScreenHarness.cardOf(mina),
+            filter == AttendancePresenceFilter.absent
+                ? findsOneWidget
+                : findsNothing,
+          );
+        },
+      );
+    }
+
     RecordAttendanceScreenHarness.testScreen(
       'the view-only chip blames the missing right',
       (tester) async {
@@ -237,7 +284,10 @@ void main() {
 
         await tester.tap(RecordAttendanceScreenHarness.communionOf(mina));
         await tester.pumpAndSettle();
-        harness.verifyCommunionRecorded(mina);
+        harness.verifyCommunionRecorded(
+          mina,
+          on: RecordAttendanceScreenHarness.oldDay,
+        );
 
         await tester.tap(find.byType(SnackBarAction));
         await tester.pumpAndSettle();
@@ -264,7 +314,7 @@ void main() {
       await tester.pumpAndSettle();
 
       harness
-        ..verifyCommunionRecorded(mina)
+        ..verifyCommunionRecorded(mina, on: RecordAttendanceScreenHarness.today)
         ..verifyNobodyMarkedPresent();
     },
   );
