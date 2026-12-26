@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +60,11 @@ class ServantCohortHeader extends StatelessWidget {
               Text(
                 [
                   cohort.kind.label,
-                  if (memberCount case final count?) _membersCounted(count),
+                  if (memberCount case final count?)
+                    count.peopleInWords(
+                      members: !cohort.isServantsCohort,
+                      servants: cohort.isServantsCohort,
+                    ),
                 ].join('، '),
                 key: ServantCohortHeaderKeys.kindLine,
                 style: textTheme.bodyMedium?.copyWith(
@@ -92,19 +95,6 @@ class ServantCohortHeader extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  String _membersCounted(int count) {
-    final digits = count.inArabicDigits;
-
-    return Intl.plural(
-      count,
-      one: '$digits مخدوم',
-      two: '$digits مخدومين',
-      few: '$digits مخدومين',
-      other: '$digits مخدوم',
-      locale: 'ar_EG',
     );
   }
 }

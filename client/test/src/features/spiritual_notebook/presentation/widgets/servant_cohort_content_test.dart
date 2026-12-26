@@ -49,6 +49,33 @@ void main() {
       expect(find.byKey(ServantCohortContentKeys.loading), findsOneWidget);
     });
 
+    testWidgets('no figure stands as a real one while it is read', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.byKey(ServantCohortContentKeys.figuresLoading),
+        findsOneWidget,
+      );
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
+    });
+
     testWidgets('a class shows its board and «شجّع المحتاجين»', (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,
@@ -294,7 +321,7 @@ void main() {
         tester,
         ServantCohortContent(
           cohort: classCohort,
-          state: const ServantCohortLoading(),
+          state: _ContentFixtures.loaded(classCohort, const [member]),
           onRefresh: () async {},
           onFilterSelected: picked.add,
           onMemberTap: (_) {},
@@ -314,7 +341,7 @@ void main() {
         tester,
         ServantCohortContent(
           cohort: classCohort,
-          state: const ServantCohortLoading(),
+          state: _ContentFixtures.loaded(classCohort, const [member]),
           onRefresh: () async {},
           onFilterSelected: picked.add,
           onMemberTap: (_) {},
