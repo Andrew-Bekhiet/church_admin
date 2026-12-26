@@ -83,6 +83,17 @@ void main() {
       });
     }
 
+    testWidgets('a short explanation starts where the title does', (
+      tester,
+    ) async {
+      await pumpDialog(tester);
+
+      expect(
+        tester.getTopRight(find.byKey(ConfirmationDialogKeys.explanation)).dx,
+        tester.getTopRight(find.byKey(ConfirmationDialogKeys.title)).dx,
+      );
+    });
+
     testWidgets('a long explanation with large letters scrolls', (
       tester,
     ) async {
@@ -103,6 +114,55 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.getTopLeft(explanationText).dy, lessThan(top));
+    });
+
+    testWidgets('confirming a form gives its answer, and no answer keeps the '
+        'dialog open', (tester) async {
+      const field = ValueKey('the field');
+      final given = <Object?>[];
+      Object? next;
+      await tester.pumpWidget(
+        MaterialUiTestApp.withThemeAndLocale(
+          child: Builder(
+            builder: (context) => TextButton(
+              key: openDialog,
+              onPressed: () async => given.add(
+                await showDialog<Object>(
+                  context: context,
+                  builder: (context) => ConfirmationDialog(
+                    title: 'ترفض التعديل؟',
+                    confirmLabel: 'ارفض',
+                    form: (
+                      const SizedBox.square(key: field, dimension: 48),
+                      () async => next,
+                    ),
+                  ),
+                ),
+              ),
+              child: const SizedBox.square(dimension: 48),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(openDialog));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(field), findsOneWidget);
+      expect(given, isEmpty);
+
+      next = 'السبب';
+      await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
+      await tester.tap(
+        find.byKey(ConfirmationDialogKeys.confirmButton),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(given, ['السبب']);
+      expect(find.byKey(openDialog), findsOneWidget);
     });
   });
 }

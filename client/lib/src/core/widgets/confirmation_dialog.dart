@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,12 +12,17 @@ class ConfirmationDialog extends StatelessWidget {
   final String cancelLabel;
   final bool isDestructive;
 
+  /// What stands under the explanation, and what confirming gives back in
+  /// place of true. A null answer keeps the dialog open.
+  final (Widget, Future<Object?> Function())? form;
+
   const ConfirmationDialog({
     required this.title,
     required this.confirmLabel,
     this.cancelLabel = defaultCancelLabel,
     this.isDestructive = false,
     this.explanation,
+    this.form,
     super.key,
   });
 
@@ -26,12 +33,18 @@ class ConfirmationDialog extends StatelessWidget {
     return AlertDialog(
       scrollable: true,
       title: Text(title, key: ConfirmationDialogKeys.title),
-      content: switch (explanation) {
-        final explanation? => Text(
-          explanation,
-          key: ConfirmationDialogKeys.explanation,
+      content: switch ((explanation, form)) {
+        (null, null) => null,
+        _ => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            if (explanation case final explanation?)
+              Text(explanation, key: ConfirmationDialogKeys.explanation),
+            if (form case (final field, _)) field,
+          ],
         ),
-        null => null,
       },
       actions: [
         TextButton(
@@ -47,11 +60,19 @@ class ConfirmationDialog extends StatelessWidget {
                   foregroundColor: colorScheme.onError,
                 )
               : null,
-          onPressed: () => context.popIfCurrent(true),
+          onPressed: () => unawaited(_confirm(context)),
           child: Text(confirmLabel),
         ),
       ],
     );
+  }
+
+  Future<void> _confirm(BuildContext context) async {
+    final answer = switch (form) {
+      (_, final read) => await read(),
+      null => true,
+    };
+    if (answer != null && context.mounted) context.popIfCurrent(answer);
   }
 }
 
