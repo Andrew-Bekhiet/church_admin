@@ -45,6 +45,8 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   /// each slice. Empty when the scope can't be mapped to classes (e.g. groups).
   final List<Class> classes;
 
+  final WholeScopeServants wholeScopeServants;
+
   late final int rosterSize = rosterMembers
       .map((member) => member.personId)
       .toSet()
@@ -73,13 +75,14 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   late final List<StudyYearServantsAttendance> servantsAttendanceByStudyYear =
       _computeServantsAttendanceByStudyYear();
 
+  /// Empty when a single row would only repeat the whole day's counts.
+  late final List<AttendanceBreakdown> breakdowns = _computeBreakdowns();
+
   double? get overallAttendanceRate =>
       rosterSize == 0 ? null : attendedPersonsCount / rosterSize;
 
   String get overallAttendanceRateLabel =>
       ClassAttendanceRate.formatRate(overallAttendanceRate);
-
-  bool get hasDemographicBreakdown => classAttendanceRates.length > 1;
 
   bool get hasClassRanking => _ratedClasses.length >= 2;
 
@@ -90,11 +93,55 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,
+    required this.wholeScopeServants,
     required super.title,
     required super.meetings,
     this.classes = const [],
     super.color,
   });
+
+  List<AttendanceBreakdown> _computeBreakdowns() {
+    final breakdowns = [
+      if (classAttendanceRates.isNotEmpty)
+        AttendanceBreakdown(
+          audience: AttendanceRosterAudienceView.persons,
+          counts: AttendanceCounts.ofDistinctPersons(
+            rosterMembers.whereNot((member) => member.asServant),
+          ),
+          rows: [
+            for (final rate in classAttendanceRates)
+              AttendanceBreakdownRow(
+                name: rate.displayName,
+                counts: AttendanceCounts(
+                  attended: rate.attendedCount,
+                  expected: rate.rosterCount,
+                ),
+                color: rate.classColor,
+              ),
+          ],
+        ),
+      if (servants.isNotEmpty)
+        AttendanceBreakdown(
+          audience: AttendanceRosterAudienceView.servants,
+          counts: AttendanceCounts.ofDistinctPersons(servants),
+          rows: [
+            for (final attendance in servantsAttendanceByStudyYear)
+              AttendanceBreakdownRow(
+                name: attendance.studyYear?.name ?? wholeScopeServants.label,
+                counts: AttendanceCounts(
+                  attended: attendance.attendedCount,
+                  expected: attendance.rosterCount,
+                ),
+                countsByGenderLabel: attendance.countsByGenderLabel,
+              ),
+          ],
+        ),
+    ];
+
+    return breakdowns.expand((breakdown) => breakdown.rows).length > 1
+        ? breakdowns
+        : const [];
+  }
 
   /// A row that covers the whole service wins over rows that name study years.
   SingleDayRosterMember _mergeRowsOfServant(List<SingleDayRosterMember> rows) {

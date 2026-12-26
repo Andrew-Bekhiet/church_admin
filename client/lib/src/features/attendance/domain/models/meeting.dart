@@ -63,6 +63,10 @@ class Meeting extends ViewableWithID
 
   bool get hasAutoAttendanceSchedule => autoAttendanceWeekday != null;
 
+  WholeScopeServants get wholeScopeServants => group == null && groupId == null
+      ? WholeScopeServants.ofService
+      : WholeScopeServants.ofGroup;
+
   @override
   String get typeName => AdvancedQueriesMetadata().meeting.name;
 

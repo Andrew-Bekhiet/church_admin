@@ -1,13 +1,14 @@
 export 'widgets/attendance_analysis_content.dart';
 export 'widgets/attendance_analysis_error_view.dart';
 export 'widgets/attendance_analysis_scaffold.dart';
+export 'widgets/attendance_breakdown_card.dart';
+export 'widgets/attendance_breakdown_pie.dart';
+export 'widgets/attendance_breakdown_row_tile.dart';
 export 'widgets/attendance_calendar_day_cell.dart';
 export 'widgets/attendance_kpi_grid.dart';
 export 'widgets/attendance_kpi_tile.dart';
 export 'widgets/attendance_range_selector_tile.dart';
 export 'widgets/attendance_trend_chart.dart';
-export 'widgets/class_attendance_legend.dart';
-export 'widgets/class_attendance_pie_chart.dart';
 export 'widgets/empty_attendance_message.dart';
 export 'widgets/meeting_attendance_trend_chart.dart';
 export 'widgets/meeting_breakdown_tile.dart';
