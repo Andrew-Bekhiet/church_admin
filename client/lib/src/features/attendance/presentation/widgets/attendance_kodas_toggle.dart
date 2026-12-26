@@ -1,16 +1,15 @@
-import 'dart:async';
-
 import 'package:church_admin/church_admin.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceKodasToggle extends StatelessWidget {
   final Person person;
   final bool? tookCommunion;
+  final VoidCallback onToggle;
 
   const AttendanceKodasToggle({
     required this.person,
     required this.tookCommunion,
+    required this.onToggle,
     super.key,
   });
 
@@ -26,15 +25,7 @@ class AttendanceKodasToggle extends StatelessWidget {
       fillColor: colorScheme.primary,
       iconColor: colorScheme.onPrimary,
       selectedLabelColor: colorScheme.primary,
-      onTap: switch (tookCommunion) {
-        null => null,
-        _ => () => _toggle(context),
-      },
+      onTap: tookCommunion == null ? null : onToggle,
     );
-  }
-
-  void _toggle(BuildContext context) {
-    unawaited(context.read<RecordKodasCubit>().toggleKodas(person));
-    const AttendanceMarkedNotification().dispatch(context);
   }
 }

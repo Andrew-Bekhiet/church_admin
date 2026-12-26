@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../support/record_attendance_screen_harness.dart';
 
@@ -172,6 +173,46 @@ void main() {
       await tester.pumpAndSettle();
 
       harness.verifyMarkedPresent(mina);
+    },
+  );
+
+  RecordAttendanceScreenHarness.testScreen(
+    'a long press on the time a person attended changes it',
+    (tester) async {
+      final attendance = AttendanceRecord(
+        id: 'attendance-mina',
+        meetingId: meeting.id,
+        personId: mina.id,
+        datetime: DateTime(2026, 12, 26, 9, 30),
+        asServant: false,
+      );
+      harness.install(
+        permissions: RecordAttendanceScreenHarness.recorderPermissions,
+        roster: [mina],
+        attendance: [attendance],
+      );
+      when(
+        () => harness.meetings.updateAttendanceTime(
+          attendanceRecordId: any(named: 'attendanceRecordId'),
+          datetime: any(named: 'datetime'),
+        ),
+      ).thenAnswer((_) async => attendance);
+      await harness.open(tester, meeting);
+
+      await tester.longPress(find.byType(AttendancePresenceToggle));
+      await tester.pumpAndSettle();
+      Navigator.pop(
+        tester.element(find.byType(TimePickerDialog)),
+        const TimeOfDay(hour: 8, minute: 15),
+      );
+      await tester.pumpAndSettle();
+
+      verify(
+        () => harness.meetings.updateAttendanceTime(
+          attendanceRecordId: attendance.id,
+          datetime: DateTime(2026, 12, 26, 8, 15),
+        ),
+      );
     },
   );
 
