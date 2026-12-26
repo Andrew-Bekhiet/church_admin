@@ -339,25 +339,65 @@ void main() {
       ).called(1),
     );
 
+    const forecastByServerReason = {
+      'no-attendance-days': AttendanceExportWithoutDays(),
+      'no-matching-people': AttendanceExportWithoutPeople(),
+    };
+    for (final MapEntry(key: reason, value: forecast)
+        in forecastByServerReason.entries) {
+      blocTest<AttendanceExportCubit, AttendanceExportState>(
+        'returns to the options when the server answers $reason',
+        setUp: () {
+          fixture.heldDays = heldDays;
+          stubExport(
+            () async => throw FirebaseFunctionsException(
+              code: 'failed-precondition',
+              message: '',
+              details: {'reason': reason},
+            ),
+          );
+        },
+        build: createCubit,
+        act: (cubit) async {
+          await pumpEventQueue();
+          await cubit.startExport();
+        },
+        verify: (cubit) => expect(forecastIn(cubit), forecast),
+      );
+    }
+
     blocTest<AttendanceExportCubit, AttendanceExportState>(
-      'returns to the options when the server finds nobody to export',
+      'goes back from a failure to the same options, where a chosen year can '
+      'be removed',
       setUp: () {
         fixture.heldDays = heldDays;
         stubExport(
           () async => throw FirebaseFunctionsException(
-            code: 'failed-precondition',
+            code: 'permission-denied',
             message: '',
-            details: const {'reason': 'no-matching-people'},
           ),
         );
       },
       build: createCubit,
       act: (cubit) async {
         await pumpEventQueue();
+        cubit
+          ..toggleStudyYear(fourthYear)
+          ..toggleStudyYear(fifthYear);
+        await pumpEventQueue();
         await cubit.startExport();
+        cubit
+          ..editOptions()
+          ..toggleStudyYear(fourthYear);
       },
-      verify: (cubit) =>
-          expect(forecastIn(cubit), const AttendanceExportWithoutPeople()),
+      verify: (cubit) => expect(
+        cubit.state,
+        isA<AttendanceExportChoosing>().having(
+          (state) => state.options.studyYears,
+          'studyYears',
+          {fifthYear.order},
+        ),
+      ),
     );
 
     blocTest<AttendanceExportCubit, AttendanceExportState>(
