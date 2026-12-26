@@ -11,7 +11,7 @@ export 'widgets/meeting_recording_card.dart';
 export 'widgets/meeting_setting.dart';
 export 'widgets/meeting_summary_tile.dart';
 export 'widgets/meetings_bar.dart';
+export 'widgets/meetings_bar_attendance_button.dart';
 export 'widgets/meetings_bar_header.dart';
 export 'widgets/meetings_bar_list.dart';
 export 'widgets/meetings_bar_part.dart';
-export 'widgets/meetings_bar_attendance_button.dart';

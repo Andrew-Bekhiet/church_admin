@@ -307,7 +307,10 @@ void main() {
         'them', () {
       final form = formFor(
         editing,
-        permissions: {UserPermission.recordAllAttendance},
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        },
       );
 
       expect(form.mayRecordServantsFromPunches, isFalse);
@@ -325,7 +328,10 @@ void main() {
             autoAttendanceRecordsServants: true,
           ),
         ),
-        permissions: {UserPermission.recordAllAttendance},
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        },
       );
 
       (bool weekday, bool attendance, bool communion) movable(
@@ -392,7 +398,10 @@ void main() {
         'all who attend', () {
       bool mayRecordCommunion(MeetingAudience audience) => formFor(
         UpdateMeeting(meeting: sundaySchool.copyWith(audience: audience)),
-        permissions: {UserPermission.recordAllAttendance},
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        },
       ).mayRecordCommunionFromPunches;
 
       expect(
@@ -412,7 +421,10 @@ void main() {
             audience: MeetingAudience.onlyServants,
           ),
         ),
-        permissions: {UserPermission.recordAllServantsAttendance},
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllServantsAttendance,
+        },
       );
       expect(
         form.mayChooseAudience(MeetingAudience.personsAndServants),
