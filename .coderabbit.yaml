@@ -56,7 +56,7 @@ reviews:
     - label: "risk: high"
       instructions: >-
         Apply when the PR changes anything under server/hasura/ (migrations or metadata permissions), server/firebase/functions/,
-        server/postgres/, server/postgres-18/, .railway/, .github/workflows/, client/lib/src/features/auth/,
+        server/postgres-18/, .railway/, .github/workflows/, client/lib/src/features/auth/,
         or the release and signing setup (client/android/, client/ios/ build files).
         These deploy on merge or guard access to real users' data.
     - label: "risk: medium"
