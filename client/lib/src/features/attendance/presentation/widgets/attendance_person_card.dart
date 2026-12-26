@@ -26,14 +26,14 @@ class AttendancePersonCard extends StatelessWidget {
 
   /// Drawn only where the text size lets a third line fit in [kCardExtent], and
   /// always read out.
-  final String? otherServedStudyYearsLabel;
+  final String? severalServedStudyYearsLabel;
 
   const AttendancePersonCard({
     required this.entry,
     required this.onToggle,
     required this.onChangeAttendanceTime,
     this.removeEndPadding = false,
-    this.otherServedStudyYearsLabel,
+    this.severalServedStudyYearsLabel,
     super.key,
   });
 
@@ -49,7 +49,7 @@ class AttendancePersonCard extends StatelessWidget {
     final thirdLineFits =
         MediaQuery.textScalerOf(context).scale(1) * _threeLinesHeight <=
         _minTileHeight;
-    final thirdLine = thirdLineFits ? otherServedStudyYearsLabel : null;
+    final thirdLine = thirdLineFits ? severalServedStudyYearsLabel : null;
 
     return Card(
       margin: const EdgeInsetsDirectional.symmetric(
@@ -80,7 +80,7 @@ class AttendancePersonCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Semantics(
-              label: thirdLineFits ? null : otherServedStudyYearsLabel,
+              label: thirdLineFits ? null : severalServedStudyYearsLabel,
               child: AttendancePersonTrackRecordLine(
                 analysis: entry.personAttendanceAnalysis,
                 staleWeeks: _staleWeeks,
@@ -88,7 +88,7 @@ class AttendancePersonCard extends StatelessWidget {
             ),
             if (thirdLine != null)
               Row(
-                key: AttendancePersonCardKeys.otherServedStudyYears,
+                key: AttendancePersonCardKeys.severalServedStudyYears,
                 spacing: 4,
                 children: [
                   Icon(
@@ -171,9 +171,9 @@ abstract final class AttendancePersonCardKeys extends WidgetKeys {
     AttendancePersonCardKeys,
     #attendanceToggle,
   ));
-  static const Key otherServedStudyYears = ValueKey((
+  static const Key severalServedStudyYears = ValueKey((
     AttendancePersonCardKeys,
-    #otherServedStudyYears,
+    #severalServedStudyYears,
   ));
   static Key entry(String personId, {required bool asServant}) =>
       ValueKey('Attendance Person Card $personId $asServant Key');

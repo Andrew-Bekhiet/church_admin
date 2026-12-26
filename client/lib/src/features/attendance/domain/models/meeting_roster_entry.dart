@@ -71,8 +71,7 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
     );
   }
 
-  /// Null for a servant who is listed only once.
-  String? otherServedStudyYearsLabel({required StudyYear? listedUnder}) {
+  String? severalServedStudyYearsLabel({required StudyYear? listedUnder}) {
     if (servedStudyYears.length < 2) return null;
 
     final others = servedStudyYears.whereNot((year) => year == listedUnder);

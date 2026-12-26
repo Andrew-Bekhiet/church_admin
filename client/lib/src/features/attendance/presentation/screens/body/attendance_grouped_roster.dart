@@ -5,11 +5,13 @@ import 'package:sliver_tools/sliver_tools.dart';
 
 class AttendanceGroupedRoster extends StatefulWidget {
   final List<AttendanceRosterSection> sections;
+  final bool isSearching;
   final ValueChanged<MeetingRosterEntry> onToggle;
   final void Function(MeetingRosterEntry, TimeOfDay) onChangeAttendanceTime;
 
   const AttendanceGroupedRoster({
     required this.sections,
+    required this.isSearching,
     required this.onToggle,
     required this.onChangeAttendanceTime,
     super.key,
@@ -53,27 +55,32 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
                   presentCount: presentCount,
                   absentCount: entries.length - presentCount,
                   totalCount: entries.length,
-                  collapsed: _collapsedKeys.contains(key),
-                  onTap: () => _toggleSection(key, entries.length),
+                  collapsed: _isCollapsed(key),
+                  onTap: widget.isSearching
+                      ? null
+                      : () => _toggleSection(key, entries.length),
                 ),
               ),
               SliverFixedExtentList.builder(
                 itemExtent: AttendancePersonCard.kCardExtent,
-                itemCount: _collapsedKeys.contains(key) ? 0 : entries.length,
+                itemCount: _isCollapsed(key) ? 0 : entries.length,
                 itemBuilder: (context, index) {
                   final entry = entries[index];
 
-                  return AttendancePersonCard(
-                    key: AttendancePersonCardKeys.entry(
-                      entry.person.id,
-                      asServant: entry.asServant,
+                  return HeroMode(
+                    enabled: entry.servedStudyYears.length < 2,
+                    child: AttendancePersonCard(
+                      key: AttendancePersonCardKeys.entry(
+                        entry.person.id,
+                        asServant: entry.asServant,
+                      ),
+                      entry: entry,
+                      severalServedStudyYearsLabel: entry
+                          .severalServedStudyYearsLabel(listedUnder: studyYear),
+                      onToggle: widget.onToggle,
+                      onChangeAttendanceTime: (time) =>
+                          widget.onChangeAttendanceTime(entry, time),
                     ),
-                    entry: entry,
-                    otherServedStudyYearsLabel: entry
-                        .otherServedStudyYearsLabel(listedUnder: studyYear),
-                    onToggle: widget.onToggle,
-                    onChangeAttendanceTime: (time) =>
-                        widget.onChangeAttendanceTime(entry, time),
                   );
                 },
               ),
@@ -82,6 +89,9 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
       ],
     );
   }
+
+  bool _isCollapsed(AttendanceRosterSectionKey key) =>
+      !widget.isSearching && _collapsedKeys.contains(key);
 
   void _toggleSection(AttendanceRosterSectionKey key, int sectionPersonCount) {
     final isCollapsed = !_collapsedKeys.contains(key);

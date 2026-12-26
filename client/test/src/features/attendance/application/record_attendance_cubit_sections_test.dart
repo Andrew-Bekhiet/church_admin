@@ -339,12 +339,16 @@ void main() {
       setUp: () => f
         ..meeting = RecordAttendanceFixture.makeMeeting()
         ..rosterPersons = [
-          for (final studyYear in [null, fourth, third])
+          for (final (name, studyYear) in [
+            ('أبانوب', null),
+            ('بيتر', fourth),
+            ('مينا', third),
+          ])
             MeetingRosterEntry(
               asServant: false,
               person: Person(
-                id: '${studyYear?.order}',
-                name: 'مينا',
+                id: name,
+                name: name,
                 studyYear: studyYear,
               ),
               attendanceRecord: null,
