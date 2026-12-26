@@ -1,4 +1,7 @@
 import 'package:church_admin/church_admin.dart';
+// table_calendar's month arrows need the framework's own Material above them
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as framework show Material, MaterialType;
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -44,42 +47,46 @@ class _PersonMeetingAttendanceCalendarState
     final primaryColor = analysis.meeting.color ?? colorScheme.primary;
     final errorColor = colorScheme.error;
 
-    return TableCalendar<void>(
-      locale: 'ar_EG',
-      availableCalendarFormats: const {CalendarFormat.month: 'شهر'},
-      firstDay: range.start,
-      lastDay: range.end,
-      focusedDay: range.end,
-      headerStyle: const HeaderStyle(formatButtonVisible: false),
-      enabledDayPredicate: _isHeld,
-      selectedDayPredicate: _isAttended,
-      calendarBuilders: CalendarBuilders(
-        selectedBuilder: (context, day, focusedDay) =>
-            AttendanceCalendarDayCell(
-              day: day,
-              attended: _isAttended(day),
-              fillColor: primaryColor,
-              outlineColor: errorColor,
-            ),
-        defaultBuilder: (context, day, focusedDay) => AttendanceCalendarDayCell(
-          day: day,
-          attended: _isAttended(day),
-          fillColor: primaryColor,
-          outlineColor: errorColor,
-        ),
-        disabledBuilder: (context, day, focusedDay) => Container(
-          margin: const EdgeInsets.all(4),
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(shape: BoxShape.circle),
-          child: Text(
-            day.day.toString(),
-            style: themeData.textTheme.bodyMedium?.copyWith(
-              color: themeData.disabledColor,
+    return framework.Material(
+      type: framework.MaterialType.transparency,
+      child: TableCalendar<void>(
+        locale: 'ar_EG',
+        availableCalendarFormats: const {CalendarFormat.month: 'شهر'},
+        firstDay: range.start,
+        lastDay: range.end,
+        focusedDay: range.end,
+        headerStyle: const HeaderStyle(formatButtonVisible: false),
+        enabledDayPredicate: _isHeld,
+        selectedDayPredicate: _isAttended,
+        calendarBuilders: CalendarBuilders(
+          selectedBuilder: (context, day, focusedDay) =>
+              AttendanceCalendarDayCell(
+                day: day,
+                attended: _isAttended(day),
+                fillColor: primaryColor,
+                outlineColor: errorColor,
+              ),
+          defaultBuilder: (context, day, focusedDay) =>
+              AttendanceCalendarDayCell(
+                day: day,
+                attended: _isAttended(day),
+                fillColor: primaryColor,
+                outlineColor: errorColor,
+              ),
+          disabledBuilder: (context, day, focusedDay) => Container(
+            margin: const EdgeInsets.all(4),
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(shape: BoxShape.circle),
+            child: Text(
+              day.day.toString(),
+              style: themeData.textTheme.bodyMedium?.copyWith(
+                color: themeData.disabledColor,
+              ),
             ),
           ),
         ),
+        weekendDays: const [DateTime.friday, DateTime.saturday],
       ),
-      weekendDays: const [DateTime.friday, DateTime.saturday],
     );
   }
 

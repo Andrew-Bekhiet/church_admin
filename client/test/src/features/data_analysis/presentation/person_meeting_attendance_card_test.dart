@@ -1,7 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-// table_calendar's month arrows need the framework's own Material above them
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' as framework show Material;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
@@ -26,8 +23,13 @@ void main() {
   }) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: framework.Material(
-          child: SingleChildScrollView(
+        // The bridge the app itself puts above its screens
+        // ignore: deprecated_member_use
+        builder: (context, child) => MaterialUiCompatibilityBridge(
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: Scaffold(
+          body: SingleChildScrollView(
             child: PersonMeetingAttendanceCard(
               personId: 'person',
               range: DateTimeRange(start: firstFriday, end: fourthFriday),
@@ -56,21 +58,32 @@ void main() {
   }
 
   testWidgets(
+    'the attendance rate is the share of the held days the person came to',
+    (tester) async {
+      await pumpCardOf(
+        tester,
+        attendedDays: {firstFriday, thirdFriday, fourthFriday},
+      );
+
+      final attendanceRate = tileFor(
+        tester,
+        PersonMeetingAttendanceCardKeys.attendanceRate,
+      );
+      expect(attendanceRate.value, '75%');
+    },
+  );
+
+  testWidgets(
     'a person who missed the latest meetings sees since when',
     (tester) async {
       await pumpCardOf(tester, attendedDays: {firstFriday, secondFriday});
 
-      final rate = tileFor(
-        tester,
-        PersonMeetingAttendanceCardKeys.attendanceRate,
-      );
-      final absence = tileFor(
+      final absenceStreak = tileFor(
         tester,
         PersonMeetingAttendanceCardKeys.absenceStreak,
       );
-      expect(rate.value, '50%');
-      expect(absence.value, '2');
-      expect(absence.caption, contains(inArabic(thirdFriday)));
+      expect(absenceStreak.value, '2');
+      expect(absenceStreak.caption, contains(inArabic(thirdFriday)));
       expect(
         find.byKey(PersonMeetingAttendanceCardKeys.attendanceStreak),
         findsNothing,
@@ -79,25 +92,20 @@ void main() {
   );
 
   testWidgets(
-    'a person who came to the latest meetings sees their current run',
+    'a person who came to the latest meetings sees their current attendance streak',
     (tester) async {
       await pumpCardOf(
         tester,
         attendedDays: {firstFriday, thirdFriday, fourthFriday},
       );
 
-      final rate = tileFor(
-        tester,
-        PersonMeetingAttendanceCardKeys.attendanceRate,
-      );
-      final run = tileFor(
+      final attendanceStreak = tileFor(
         tester,
         PersonMeetingAttendanceCardKeys.attendanceStreak,
       );
-      expect(rate.value, '75%');
-      expect(run.value, '2');
+      expect(attendanceStreak.value, '2');
       expect(
-        run.caption,
+        attendanceStreak.caption,
         stringContainsInOrder([inArabic(thirdFriday), inArabic(fourthFriday)]),
       );
       expect(
