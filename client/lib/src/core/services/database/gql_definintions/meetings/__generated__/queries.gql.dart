@@ -594,13 +594,6 @@ const documentNodeQueryhistoryMeetingRoster = DocumentNode(
                   selectionSet: null,
                 ),
                 FieldNode(
-                  name: NameNode(value: 'studyYearName'),
-                  alias: null,
-                  arguments: [],
-                  directives: [],
-                  selectionSet: null,
-                ),
-                FieldNode(
                   name: NameNode(value: 'photoUpdatedAt'),
                   alias: null,
                   arguments: [],
@@ -675,7 +668,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     this.gender,
     this.color,
     this.studyYearId,
-    this.studyYearName,
     this.photoUpdatedAt,
     this.blurhash,
     this.asServant,
@@ -693,7 +685,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     final l$gender = json['gender'];
     final l$color = json['color'];
     final l$studyYearId = json['studyYearId'];
-    final l$studyYearName = json['studyYearName'];
     final l$photoUpdatedAt = json['photoUpdatedAt'];
     final l$blurhash = json['blurhash'];
     final l$asServant = json['asServant'];
@@ -707,7 +698,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
       gender: (l$gender as bool?),
       color: (l$color as int?),
       studyYearId: (l$studyYearId as int?),
-      studyYearName: (l$studyYearName as String?),
       photoUpdatedAt: l$photoUpdatedAt == null
           ? null
           : tstzFromString(l$photoUpdatedAt),
@@ -733,8 +723,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
   final int? color;
 
   final int? studyYearId;
-
-  final String? studyYearName;
 
   final DateTime? photoUpdatedAt;
 
@@ -766,8 +754,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     _resultData['color'] = l$color;
     final l$studyYearId = studyYearId;
     _resultData['studyYearId'] = l$studyYearId;
-    final l$studyYearName = studyYearName;
-    _resultData['studyYearName'] = l$studyYearName;
     final l$photoUpdatedAt = photoUpdatedAt;
     _resultData['photoUpdatedAt'] = l$photoUpdatedAt == null
         ? null
@@ -794,7 +780,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     final l$gender = gender;
     final l$color = color;
     final l$studyYearId = studyYearId;
-    final l$studyYearName = studyYearName;
     final l$photoUpdatedAt = photoUpdatedAt;
     final l$blurhash = blurhash;
     final l$asServant = asServant;
@@ -808,7 +793,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
       l$gender,
       l$color,
       l$studyYearId,
-      l$studyYearName,
       l$photoUpdatedAt,
       l$blurhash,
       l$asServant,
@@ -872,11 +856,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     final l$studyYearId = studyYearId;
     final lOther$studyYearId = other.studyYearId;
     if (l$studyYearId != lOther$studyYearId) {
-      return false;
-    }
-    final l$studyYearName = studyYearName;
-    final lOther$studyYearName = other.studyYearName;
-    if (l$studyYearName != lOther$studyYearName) {
       return false;
     }
     final l$photoUpdatedAt = photoUpdatedAt;
@@ -946,7 +925,6 @@ abstract class CopyWith_Query_historyMeetingRoster_historyMeetingRoster<TRes> {
     bool? gender,
     int? color,
     int? studyYearId,
-    String? studyYearName,
     DateTime? photoUpdatedAt,
     String? blurhash,
     bool? asServant,
@@ -976,7 +954,6 @@ class _CopyWithImpl_Query_historyMeetingRoster_historyMeetingRoster<TRes>
     Object? gender = _undefined,
     Object? color = _undefined,
     Object? studyYearId = _undefined,
-    Object? studyYearName = _undefined,
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
     Object? asServant = _undefined,
@@ -999,9 +976,6 @@ class _CopyWithImpl_Query_historyMeetingRoster_historyMeetingRoster<TRes>
       studyYearId: studyYearId == _undefined
           ? _instance.studyYearId
           : (studyYearId as int?),
-      studyYearName: studyYearName == _undefined
-          ? _instance.studyYearName
-          : (studyYearName as String?),
       photoUpdatedAt: photoUpdatedAt == _undefined
           ? _instance.photoUpdatedAt
           : (photoUpdatedAt as DateTime?),
@@ -1035,7 +1009,6 @@ class _CopyWithStubImpl_Query_historyMeetingRoster_historyMeetingRoster<TRes>
     bool? gender,
     int? color,
     int? studyYearId,
-    String? studyYearName,
     DateTime? photoUpdatedAt,
     String? blurhash,
     bool? asServant,
