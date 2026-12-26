@@ -10,6 +10,7 @@ setGlobalOptions({
   secrets: [hasuraAdminSecret],
 });
 
+export * from "./attendance_export/export_attendance";
 export * from "./auth/apply_invitation_code";
 export * from "./auth/create_user";
 export * from "./auth/delete_my_account";

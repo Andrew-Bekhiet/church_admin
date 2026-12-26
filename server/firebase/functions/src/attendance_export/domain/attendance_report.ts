@@ -1,0 +1,204 @@
+import { AttendanceExportRequest, scopesFilteredTo } from "./attendance_export_request";
+import {
+  AttendanceRecords,
+  AttendanceRow,
+  RosterRow,
+  ServantAccountRow,
+  StudyYear,
+  VisiblePersonRow,
+} from "./attendance_records";
+import { ExportedMeeting, scopeOf } from "./exported_meeting";
+import {
+  isInAnyScope,
+  overlapsAnyScope,
+  StudyYearGenderScope,
+} from "./study_year_gender_scope";
+
+export interface AttendanceMark {
+  datetime: string;
+  recordedBy: string | null;
+}
+
+export interface Attendee {
+  personId: string;
+  name: string;
+  studyYear: StudyYear | null;
+  isMale: boolean | null;
+  isOnRoster: boolean;
+  attendanceByDay: Map<string, AttendanceMark>;
+  /** Null when the caller may not see this servant's communions, which is not the same as having none. */
+  communionDays: Set<string> | null;
+}
+
+export interface Servant extends Attendee {
+  /** The part of his service this servant administers within the meeting; empty for a group meeting. */
+  servedScopes: StudyYearGenderScope[];
+}
+
+export interface AttendanceReport {
+  meeting: ExportedMeeting;
+  request: AttendanceExportRequest;
+  heldDays: string[];
+  studyYears: StudyYear[];
+  exportableScopes: StudyYearGenderScope[];
+  persons: Attendee[];
+  servants: Servant[];
+  /** Attendance of people who were deleted, or whose name the caller may not see. */
+  unnamedAttendanceCount: number;
+}
+
+export function attendanceReportOf({
+  meeting,
+  request,
+  exportableScopes,
+  records,
+}: {
+  meeting: ExportedMeeting;
+  request: AttendanceExportRequest;
+  exportableScopes: StudyYearGenderScope[];
+  records: AttendanceRecords;
+}): AttendanceReport {
+  const rosterRowsOfPersons = records.roster.filter((row) => !row.asServant);
+  const rosterRowsOfServants = records.roster.filter((row) => row.asServant);
+  const attendanceOfPersons = records.attendance.filter((row) => !row.asServant);
+  const attendanceOfServants = records.attendance.filter((row) => row.asServant);
+  const accountByPersonId = new Map(
+    records.servantAccounts.map((account) => [account.personId, account]),
+  );
+  const filteredScopes = scopesFilteredTo(request);
+
+  const persons = namedAttendeesOf(
+    rosterRowsOfPersons,
+    attendanceOfPersons,
+    records,
+  );
+  const servants = namedAttendeesOf(
+    rosterRowsOfServants,
+    attendanceOfServants,
+    records,
+  ).map((servant) => ({
+    ...servant,
+    servedScopes: scopesServedInMeeting(
+      accountByPersonId.get(servant.personId),
+      meeting,
+    ),
+  }));
+
+  return {
+    meeting,
+    request,
+    heldDays: records.heldDays,
+    studyYears: records.studyYears,
+    exportableScopes,
+    persons: persons
+      .filter((person) =>
+        isInAnyScope(scopeOfPerson(person), exportableScopes) &&
+        isInAnyScope(scopeOfPerson(person), filteredScopes)
+      )
+      .sort((a, b) =>
+        byRosterMembersFirst(a, b) || byStudyYear(a, b) || byName(a, b)
+      ),
+    servants: servants
+      .filter(({ servedScopes }) =>
+        meeting.groupId !== null || isUnfiltered(request) ||
+        servedScopes.some((scope) => overlapsAnyScope(scope, filteredScopes))
+      )
+      .sort((a, b) => byRosterMembersFirst(a, b) || byName(a, b)),
+    unnamedAttendanceCount:
+      records.attendance.length - attendanceCountOf([...persons, ...servants]),
+  };
+}
+
+export function attendanceCountOf(attendees: Attendee[]): number {
+  return attendees.reduce(
+    (count, { attendanceByDay }) => count + attendanceByDay.size,
+    0,
+  );
+}
+
+function namedAttendeesOf(
+  rosterRows: RosterRow[],
+  attendanceRows: AttendanceRow[],
+  { visiblePersons, servantAccounts, studyYears }: AttendanceRecords,
+): Attendee[] {
+  const rosterRowByPersonId = new Map(
+    rosterRows.map((row) => [row.personId, row]),
+  );
+  const personById = new Map(visiblePersons.map((person) => [person.id, person]));
+  const accountByPersonId = new Map(
+    servantAccounts.map((account) => [account.personId, account]),
+  );
+  const attendanceByPersonId = attendanceRows.reduce(
+    (byPersonId, { personId, day, datetime, recordedByUser }) =>
+      byPersonId.set(
+        personId,
+        (byPersonId.get(personId) ?? new Map<string, AttendanceMark>())
+          .set(day, { datetime, recordedBy: recordedByUser?.name ?? null }),
+      ),
+    new Map<string, Map<string, AttendanceMark>>(),
+  );
+  const personsIds = new Set([
+    ...rosterRowByPersonId.keys(),
+    ...attendanceByPersonId.keys(),
+  ]);
+
+  return [...personsIds].flatMap((personId) => {
+    const rosterRow = rosterRowByPersonId.get(personId);
+    const person = personById.get(personId);
+    const name = rosterRow?.name ?? person?.name ??
+      accountByPersonId.get(personId)?.name;
+    if (name === undefined) return [];
+
+    const studyYearId = (rosterRow ?? person)?.studyYearId ?? null;
+
+    return [{
+      personId,
+      name,
+      studyYear: studyYears.find(({ order }) => order === studyYearId) ?? null,
+      isMale: (rosterRow ?? person)?.gender ?? null,
+      isOnRoster: rosterRow !== undefined,
+      attendanceByDay: attendanceByPersonId.get(personId) ?? new Map(),
+      communionDays: communionDaysOf(person),
+    }];
+  });
+}
+
+function communionDaysOf(person: VisiblePersonRow | undefined): Set<string> | null {
+  return person
+    ? new Set(person.kodasHistory.map(({ dayId }) => dayId))
+    : null;
+}
+
+function scopesServedInMeeting(
+  account: ServantAccountRow | undefined,
+  meeting: ExportedMeeting,
+): StudyYearGenderScope[] {
+  return (account?.adminOn ?? [])
+    .map(({ serviceStudyYear, serviceGender }) => ({
+      studyYear: serviceStudyYear,
+      isMale: serviceGender,
+    }))
+    .filter((scope) => overlapsAnyScope(scope, [scopeOf(meeting)]));
+}
+
+function scopeOfPerson({ studyYear, isMale }: Attendee): StudyYearGenderScope {
+  return { studyYear: studyYear?.order ?? null, isMale };
+}
+
+function isUnfiltered({ studyYears, isMale }: AttendanceExportRequest): boolean {
+  return studyYears.length === 0 && isMale === null;
+}
+
+function byRosterMembersFirst(a: Attendee, b: Attendee): number {
+  return Number(b.isOnRoster) - Number(a.isOnRoster);
+}
+
+function byStudyYear(a: Attendee, b: Attendee): number {
+  const lastPlace = Number.MAX_SAFE_INTEGER;
+
+  return (a.studyYear?.order ?? lastPlace) - (b.studyYear?.order ?? lastPlace);
+}
+
+function byName(a: Attendee, b: Attendee): number {
+  return a.name.localeCompare(b.name, "ar");
+}

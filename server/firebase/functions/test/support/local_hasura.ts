@@ -182,10 +182,11 @@ export async function recordAttendanceByHand(record: {
   personId: string;
   at: string;
   recordedBy: string;
+  asServant?: boolean;
 }): Promise<void> {
   await runSql(
-    `insert into history.attendance_history (meeting_id, person_id, datetime, recorded_by)
-     values ('${record.meetingId}', '${record.personId}', '${record.at}', '${record.recordedBy}');`,
+    `insert into history.attendance_history (meeting_id, person_id, datetime, recorded_by, as_servant)
+     values ('${record.meetingId}', '${record.personId}', '${record.at}', '${record.recordedBy}', ${record.asServant ?? false});`,
   );
 }
 

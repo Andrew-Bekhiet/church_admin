@@ -1,5 +1,3 @@
-import { getStorage } from "firebase-admin/storage";
-import { storageBucket } from "firebase-functions/params";
 import { https } from "firebase-functions/v2";
 import * as fs from "fs";
 import * as path from "path";
@@ -8,8 +6,7 @@ import { assertUserAuthenticatedAndApproved } from "../common";
 import { makeGraphqlRequest } from "../hasura_interface";
 import { buildExportVariables } from "./build_export_variables";
 import { buildWorkbookBuffer, type ExportPayload } from "./to_excel";
-
-const EXPORT_DOWNLOAD_URL_EXPIRY_MS = 1000 * 60 * 10; // 10 minutes
+import { uploadExportAndSignDownloadUrl } from "./upload_export_and_sign_download_url";
 
 const ExportDataRequestData = z
   .object({
@@ -101,20 +98,10 @@ export async function exportDataHandler(
 
   const workbookDataBuffer = buildWorkbookBuffer(payload);
 
-  const file = getStorage()
-    .bucket(storageBucket.value())
-    .file(`exports/${hasuraUID}/${exportId}.xlsx`);
-  await file.save(workbookDataBuffer, {
-    metadata: {
-      contentType:
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    },
-  });
-
-  const [downloadUrl] = await file.getSignedUrl({
-    version: "v4",
-    action: "read",
-    expires: Date.now() + EXPORT_DOWNLOAD_URL_EXPIRY_MS,
+  const downloadUrl = await uploadExportAndSignDownloadUrl({
+    hasuraUID,
+    fileName: `${exportId}.xlsx`,
+    content: workbookDataBuffer,
   });
 
   return { downloadUrl };
