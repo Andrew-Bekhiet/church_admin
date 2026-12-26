@@ -213,14 +213,12 @@ void main() {
     testWidgets('leaves the drawer whole on a small phone with large text', (
       tester,
     ) async {
-      tester.view
-        ..physicalSize = const Size(320, 568)
-        ..devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
       await openOnSecondClass(tester);
+
+      tester.view.physicalSize = const Size(300, 568);
+      await tester.pumpAndSettle();
 
       expect(find.byKey(FollowServantsDrawerEntryKeys.self), findsOneWidget);
       expect(tester.takeException(), isNull);
