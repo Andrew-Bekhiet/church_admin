@@ -58,9 +58,6 @@ class FakePersonsDAO extends Fake implements PersonsDAO {
         .toList();
   }
 
-  PersonsGeolocationsResponse geolocations =
-      const PersonsGeolocationsResponse();
-
   @override
   Future<PersonsGeolocationsResponse?> personsGeolocations({
     List<UuidValue> areasIds = const [],
@@ -76,7 +73,7 @@ class FakePersonsDAO extends Fake implements PersonsDAO {
     bool getStores = false,
     bool getPersons = false,
     String? personId,
-  }) async => geolocations;
+  }) async => const PersonsGeolocationsResponse();
 
   @override
   Future<Person?> deleteById({required String id}) async {

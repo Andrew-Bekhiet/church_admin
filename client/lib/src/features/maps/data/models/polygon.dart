@@ -1,6 +1,8 @@
 part of 'spatial.dart';
 
 class Polygon extends Spatial {
+  static const int _minPoints = 3;
+
   static List<Point> _withoutClosingPoints(Iterable<Point> closedRing) {
     final ring = closedRing.toList();
     while (ring.length > 1 && ring.last == ring.first) {
@@ -11,6 +13,9 @@ class Polygon extends Spatial {
   }
 
   final List<Point> coordinates;
+
+  bool get hasTooFewPoints =>
+      coordinates.isNotEmpty && coordinates.length < _minPoints;
 
   @override
   List<Object?> get props => coordinates;

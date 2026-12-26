@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/church_admin.dart' as ca show Polygon;
 import 'package:church_admin/church_admin.dart' hide Polygon;
 import 'package:collection/collection.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -42,8 +43,6 @@ class EditObjectPointsMap<T extends ViewableWithID> extends StatefulWidget {
 class _EditObjectPointsMap<T extends ViewableWithID>
     extends State<EditObjectPointsMap<T>>
     with TickerProviderStateMixin {
-  static const _minPointsOfClosedShape = 3;
-
   final _sheetScrollController = ScrollController();
 
   late final BehaviorSubject<T> resultObject = BehaviorSubject.seeded(
@@ -228,11 +227,9 @@ class _EditObjectPointsMap<T extends ViewableWithID>
 
   void _save() {
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
-    final pointsCount = widget.getObjectPoints(resultObject.value)?.length ?? 0;
+    final drawnPoints = widget.getObjectPoints(resultObject.value) ?? [];
     final hasTooFewPoints =
-        widget.closedShape &&
-        pointsCount > 0 &&
-        pointsCount < _minPointsOfClosedShape;
+        widget.closedShape && ca.Polygon(drawnPoints).hasTooFewPoints;
 
     if (hasTooFewPoints) {
       messenger.showSnackBar(
