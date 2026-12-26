@@ -291,7 +291,7 @@ void main() {
     test('may be scheduled only by someone who records its persons', () {
       bool mayTurnOnAutoAttendance(UserPermission permission) => formFor(
         editing,
-        permissions: {permission},
+        permissions: {UserPermission.readAllData, permission},
       ).mayTurnOnAutoAttendance;
 
       expect(
