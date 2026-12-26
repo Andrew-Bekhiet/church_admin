@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -110,7 +111,12 @@ class _ViewGroupState extends State<ViewGroup> {
                 child: FilledButton.icon(
                   style: Theme.of(context).largeFilledButtonStyle,
                   icon: const Icon(Symbols.productivity),
-                  label: Text('تسجيل الحضور ل${defaultMeeting.name}'),
+                  label: Text(
+                    AttendanceRecordRights.resolve(
+                      user: AuthBloc.I.currentUserData,
+                      meeting: defaultMeeting,
+                    ).openRosterLabelFor(defaultMeeting),
+                  ),
                   onPressed: () {
                     AnalyticsService.I.track(EntityAttendanceRecordOpen(group));
                     unawaited(
