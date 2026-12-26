@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter/foundation.dart';
 import 'package:graphql/client.dart';
 
 class AdvancedQueryCase {
@@ -12,13 +15,18 @@ class AdvancedQueryCase {
 
   /// Runs [query] the way the results screen does and returns why it failed,
   /// or null when the backend answered with results (an empty page counts).
+  ///
+  /// Hasura can leave a subscription without its first result when many start
+  /// and stop together, so an unanswered query is asked once more, after the
+  /// rest of its batch has finished.
   Future<String?> failureAgainstBackend() async {
-    PaginatableStreamBase<ViewableWithID>? results;
     try {
-      results = DatabaseService.I.advancedQueryParser.createPaginatableStream(
-        query,
-      );
-      await results.first.timeout(_firstResultsTimeout);
+      try {
+        await _receiveFirstResults();
+      } on TimeoutException {
+        debugPrint('E2E unanswered query, asking again: $description');
+        await _receiveFirstResults();
+      }
 
       return null;
     } on OperationException catch (error) {
@@ -30,8 +38,16 @@ class AdvancedQueryCase {
       return '$description: ${reasons.join('; ')}';
     } on Object catch (error) {
       return '$description: $error';
+    }
+  }
+
+  Future<void> _receiveFirstResults() async {
+    final results = DatabaseService.I.advancedQueryParser
+        .createPaginatableStream(query);
+    try {
+      await results.first.timeout(_firstResultsTimeout);
     } finally {
-      await results?.dispose();
+      await results.dispose();
     }
   }
 }

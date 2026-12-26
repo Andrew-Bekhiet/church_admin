@@ -1,11 +1,12 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../fakes/fake_object_icons.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../utils.dart';
+import '../../support/admin_scope_fixture.dart';
 
 void main() {
   const permissionId = 'permission-id';
@@ -14,7 +15,7 @@ void main() {
 
   setUp(
     () => initGlobalProviderContainer([
-      viewableObjectServiceProvider.overrideWithValue(_FakeObjectIcons()),
+      viewableObjectServiceProvider.overrideWithValue(FakeObjectIcons()),
       imageUrlCacheServiceProvider.overrideWithValue(
         MockImageUrlCacheService(),
       ),
@@ -29,6 +30,9 @@ void main() {
       UserPermission.readAllData,
       UserPermission.exportAllAttendance,
     };
+    final everyPermission = AdminScopeFixture.withEveryPermission(
+      service,
+    ).toAdminOnData(permissionId: permissionId);
     final iconsByScope = <AdminOnData, Set<UserPermission>>{
       const AdminOnData(permissionId: permissionId, service: service):
           onlySeesData,
@@ -44,9 +48,7 @@ void main() {
         group: group$,
         groupAllowExportAttendance: true,
       ): seesDataAndExportsAttendance,
-      _everyPermissionOn(
-        service,
-      ).toAdminOnData(permissionId: permissionId): const {
+      everyPermission: const {
         UserPermission.readAllData,
         UserPermission.writeAllData,
         UserPermission.manageAllUsers,
@@ -70,10 +72,14 @@ void main() {
         expect(
           UserPermission.values.where(
             (permission) => tester.any(
-              find.byKey(AdminOnDataIndicatorKeys.permission(permission)),
+              find.byKey(AdminOnDataIndicatorKeys.permissionFor(permission)),
             ),
           ),
           unorderedEquals(permissions),
+        );
+        expect(
+          find.byKey(AdminOnDataIndicatorKeys.relatedFamilies),
+          scope == everyPermission ? findsOneWidget : findsNothing,
         );
       });
     }
@@ -92,7 +98,7 @@ void main() {
           body: Directionality(
             textDirection: TextDirection.rtl,
             child: EditUserAdminScopeWidget(
-              userAdminScope: _everyPermissionOn(service),
+              userAdminScope: AdminScopeFixture.withEveryPermission(service),
               onChanged: (_) {},
               onDelete: () {},
             ),
@@ -117,27 +123,4 @@ void main() {
       ),
     );
   });
-}
-
-UserAdminScope _everyPermissionOn(Service service) => UserAdminScope<Service>(
-  object: service,
-  canManageUsers: true,
-  canWriteData: true,
-  canExportData: true,
-  canExportAttendance: true,
-  canRecordAttendance: true,
-  canRecordServantsAttendance: true,
-  canWriteRelatedFamilies: true,
-);
-
-class _FakeObjectIcons extends Fake implements ViewableObjectService {
-  @override
-  void onTap(Viewable object) {}
-
-  @override
-  String? getFormattedValue(Viewable object, FieldMetadata? field) => null;
-
-  @override
-  IconData getDefaultIconFor<T extends Object>([T? imageObject]) =>
-      Symbols.category;
 }
