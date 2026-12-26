@@ -46,7 +46,13 @@ void main() {
         ),
       );
 
-      expect(find.byKey(ServantCohortContentKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantCohortContentKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('no figure stands as a real one while it is read', (
@@ -64,7 +70,10 @@ void main() {
       );
 
       expect(
-        find.byKey(ServantCohortContentKeys.figuresLoading),
+        find.descendant(
+          of: find.byKey(ServantCohortContentKeys.figuresLoading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
         findsOneWidget,
       );
       for (final figure in [

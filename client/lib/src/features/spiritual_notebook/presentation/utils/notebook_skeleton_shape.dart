@@ -24,6 +24,14 @@ enum NotebookSkeletonShape {
     (count: 1, height: 72),
   ]),
 
+  library([
+    (count: 3, height: 72),
+    (count: 1, height: 72),
+    (count: 1, height: 72),
+    (count: 1, height: 72),
+    (count: 1, height: 72),
+  ]),
+
   figures([(count: 3, height: 96)]),
 
   cards([

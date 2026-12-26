@@ -12,6 +12,7 @@ class ServantNotebookRoute extends HomeChildRoute {
   @override
   Widget build(BuildContext context) {
     return const CoreSessionGate(
+      loadingShape: NotebookSkeletonShape.notebook,
       title: 'نوتتي',
       child: ServantNotebookScreen(),
     );

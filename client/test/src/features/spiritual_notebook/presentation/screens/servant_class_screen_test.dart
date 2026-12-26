@@ -90,7 +90,13 @@ void main() {
 
     await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
 
-    expect(find.byKey(ServantClassScreenKeys.loading), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ServantClassScreenKeys.loading),
+        matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('while follow-up is on, «فصلي» opens on «المتابعة» with each '
