@@ -7,9 +7,6 @@ class DisciplineLinks with Equatable {
 
   bool get isEmpty => qualification == null && college == null;
 
-  bool get canMatchRepeatedNames =>
-      (qualification == null) == (college == null);
-
   List<Filter> get filters => [
     if (!isEmpty)
       Filter(const DotField(), LogicalOperator.or, [

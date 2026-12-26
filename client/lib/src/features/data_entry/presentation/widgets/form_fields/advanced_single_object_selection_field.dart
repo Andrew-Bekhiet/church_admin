@@ -17,7 +17,6 @@ class AdvancedSingleObjectSelectionField<
   final ValueChanged<T?>? onChanged;
   final Future<T> Function(String)? onCreateCustom;
   final bool clearable;
-  final bool showDistinguishingDetail;
   final int? errorMaxLines;
 
   const AdvancedSingleObjectSelectionField({
@@ -27,7 +26,6 @@ class AdvancedSingleObjectSelectionField<
     required this.listController,
     required this.previewBuilder,
     this.clearable = true,
-    this.showDistinguishingDetail = false,
     this.onChanged,
     this.onCreateCustom,
     this.errorMaxLines,
@@ -79,7 +77,6 @@ class AdvancedSingleObjectSelectionField<
         fieldLabel: label,
         listController: listController,
         canCreateFromSearch: canCreate,
-        showDistinguishingDetail: showDistinguishingDetail,
       ),
     );
 

@@ -53,26 +53,24 @@ void main() {
   });
 
   testWidgets('the discipline picker tells two disciplines of one name apart '
-      'by what they are linked to', (tester) async {
+      'when they share the qualification and only one names a college', (
+    tester,
+  ) async {
     const ofBachelor = Discipline(
       id: 'of-bachelor',
       name: 'محاسبة',
       qualification: bachelor,
     );
-    const ofEngineering = Discipline(
-      id: 'of-engineering',
+    const ofBachelorOfEngineering = Discipline(
+      id: 'of-bachelor-of-engineering',
       name: 'محاسبة',
+      qualification: bachelor,
       college: engineering,
     );
-    harness.disciplines.disciplines = [ofBachelor, ofEngineering];
+    harness.disciplines.disciplines = [ofBachelor, ofBachelorOfEngineering];
     await harness.open(
       tester,
-      UpdatePerson(
-        person: employed.copyWith(
-          qualification: bachelor,
-          college: engineering,
-        ),
-      ),
+      UpdatePerson(person: employed.copyWith(qualification: bachelor)),
     );
 
     await harness.openPicker(
@@ -89,8 +87,8 @@ void main() {
     );
     expect(
       find.descendant(
-        of: harness.optionFor(ofEngineering),
-        matching: find.text(engineering.name),
+        of: harness.optionFor(ofBachelorOfEngineering),
+        matching: find.text('${bachelor.name}، ${engineering.name}'),
       ),
       findsOneWidget,
     );

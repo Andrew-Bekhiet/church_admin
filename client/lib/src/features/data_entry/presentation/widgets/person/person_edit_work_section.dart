@@ -80,8 +80,6 @@ class PersonEditWorkSection extends StatelessWidget {
               listController: metadata.disciplinesMatching(
                 form.offeredDisciplineLinks,
               ),
-              showDistinguishingDetail:
-                  form.offeredDisciplineLinks.canMatchRepeatedNames,
               onCreateCustom: switch (form.newDisciplineLinks) {
                 DisciplineLinks(isEmpty: true) => null,
                 final links => (name) => metadata.createDiscipline(
