@@ -13,7 +13,7 @@ select
     split.parts[1] as qualification_name,
     split.parts[2] as discipline_name
 from public.qualifications
-cross join lateral regexp_match(qualifications.name, '^\s*(.+?)\s+[-‐‑‒–—―−﹣－ـ]+\s+(.+?)\s*$') as split (parts)
+cross join lateral regexp_match(qualifications.name, '^\s*(\S.*?)\s+[-‐‑‒–—―−﹣－ـ]+\s+(\S.*?)\s*$') as split (parts)
 where split.parts is not null;
 
 insert into public.qualifications ("name")
