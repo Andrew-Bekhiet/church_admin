@@ -151,6 +151,33 @@ void main() {
       expect(await results.single, 'left');
     });
 
+    testWidgets('leaving a save that has since failed asks about the changes', (
+      tester,
+    ) async {
+      final isSaving = ValueNotifier(true);
+      addTearDown(isSaving.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder<bool>(
+            valueListenable: isSaving,
+            builder: (context, saving, _) => UnsavedChangesGuard(
+              hasUnsavedChanges: true,
+              isSaving: saving,
+              child: const Scaffold(key: editor),
+            ),
+          ),
+        ),
+      );
+      await goBack(tester);
+      isSaving.value = false;
+      await tester.pump();
+
+      await tester.tapKey(ConfirmationDialogKeys.confirmButton);
+
+      expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsOneWidget);
+      expect(find.byKey(editor), findsOneWidget);
+    });
+
     testWidgets('leaving during a save is not offered as destroying anything', (
       tester,
     ) async {
