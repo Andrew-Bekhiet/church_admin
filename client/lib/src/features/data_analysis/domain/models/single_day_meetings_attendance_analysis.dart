@@ -75,7 +75,8 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   late final List<StudyYearServantsAttendance> servantsAttendanceByStudyYear =
       _computeServantsAttendanceByStudyYear();
 
-  /// Empty when a single row would only repeat the whole day's counts.
+  /// Empty when the only row would repeat the whole day's counts without
+  /// telling men from women.
   late final List<AttendanceBreakdown> breakdowns = _computeBreakdowns();
 
   double? get overallAttendanceRate =>
@@ -138,9 +139,14 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
         ),
     ];
 
-    return breakdowns.expand((breakdown) => breakdown.rows).length > 1
-        ? breakdowns
-        : const [];
+    final hasSeveralRows =
+        breakdowns.expand((breakdown) => breakdown.rows).length > 1;
+    final servantsAreMenAndWomen = servants
+        .map((servant) => servant.gender)
+        .toSet()
+        .containsAll([Gender.male, Gender.female]);
+
+    return hasSeveralRows || servantsAreMenAndWomen ? breakdowns : const [];
   }
 
   SingleDayRosterMember _mergeRowsOfServant(List<SingleDayRosterMember> rows) {
