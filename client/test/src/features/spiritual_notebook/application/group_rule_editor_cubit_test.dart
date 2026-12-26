@@ -144,6 +144,23 @@ void main() {
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'a program item raised in a full rule stays, raised, in «زوّد بنود»',
+      build: buildCubit,
+      act: (cubit) => cubit
+        ..chooseMode(GroupRuleMode.replace)
+        ..editItem(bible, SetRuleItem(null, target: bible.target + 1))
+        ..chooseMode(GroupRuleMode.add),
+      verify: (cubit) {
+        final held = cubit.state.draft.week.items.single;
+        expect(
+          (held.first.key, held.target),
+          (bible.key, bible.target + 1),
+        );
+        expect(held.days, WeekdaySet.everyDay.days);
+      },
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'a free item gets a c_ key of 8 lowercase hex',
       build: buildCubit,
       act: (cubit) => cubit.addItem(praying),

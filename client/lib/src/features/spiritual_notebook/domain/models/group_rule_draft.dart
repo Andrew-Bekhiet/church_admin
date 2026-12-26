@@ -128,8 +128,20 @@ sealed class GroupRuleDraft extends Equatable {
       ) ||
       week != opened.week;
 
+  /// Days left as they were are written out: the other kind's week may not have
+  /// [item] at all.
   GroupRuleDraft withItemEdit(RuleItem item, RuleItemEdit edit) => copyWith(
-    edits: edits.withEdit(item, edit, saved: _startingWeek),
+    edits: edits.withEdit(
+      item,
+      switch (edit) {
+        SetRuleItem(days: null, :final target) => SetRuleItem(
+          week.itemWith(item.key)?.days,
+          target: target,
+        ),
+        _ => edit,
+      },
+      saved: _startingWeek,
+    ),
     addedItems: _listing(item),
   );
 
