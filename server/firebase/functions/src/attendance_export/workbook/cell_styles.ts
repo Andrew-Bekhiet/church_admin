@@ -13,6 +13,7 @@ export const HEADER_FILL = "#D9E1EC";
 export const PRESENT_FILL = "#E3F1E4";
 export const HIDDEN_FILL = "#E6E6E6";
 export const MUTED_TEXT = "#595F69";
+export const LINK_TEXT = "#0B57A4";
 
 const LINE = "#BFC5CE";
 const STRONG_LINE = "#5F6772";
@@ -44,6 +45,16 @@ export const HEADER_CELL = {
   backgroundColor: HEADER_FILL,
   fontWeight: "bold",
   wrap: true,
+} as const satisfies CellObject;
+
+export const LINK_CELL = {
+  ...BODY_CELL,
+  backgroundColor: BAND_FILL,
+  textColor: LINK_TEXT,
+  textDecoration: { underline: true },
+  fontSize: 13,
+  fontWeight: "bold",
+  height: 28,
 } as const satisfies CellObject;
 
 export const LAST_HEADER_ROW_CELL = {

@@ -20,9 +20,8 @@ import {
 } from "./cell_styles";
 import { excelSerialOfDay, excelTimeOfDay } from "./excel_date_time";
 import { printedHeaderAndFooterOf } from "./printed_header_and_footer";
-import { type WorkbookSheet } from "./workbook_sheet";
+import { LOG_SHEET, type WorkbookSheet } from "./workbook_sheet";
 
-const SHEET_NAME = "سجل الحضور";
 const COLUMNS = [
   { header: "التاريخ", width: 24 },
   { header: "وقت الحضور", width: 12 },
@@ -61,7 +60,7 @@ export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
   return {
     headerRowsRepeatedOnEachPage: 1,
     sheet: {
-      sheet: SHEET_NAME,
+      sheet: LOG_SHEET,
       data: [
         COLUMNS.map(({ header }) => ({ ...LAST_HEADER_ROW_CELL, value: header })),
         ...rows,
@@ -74,7 +73,7 @@ export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
         from: { row: 1, column: 1 },
         to: { row: rows.length + 1, column: COLUMNS.length },
       },
-      ...printedHeaderAndFooterOf(report, SHEET_NAME),
+      ...printedHeaderAndFooterOf(report, LOG_SHEET),
     },
   };
 }

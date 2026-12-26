@@ -16,10 +16,14 @@ import { peopleSheet } from "./people_sheet";
 import { type IdentityColumn } from "./people_sheet_header";
 import { summarySheet } from "./summary_sheet";
 import {
+  activePaneBelowFrozenRows,
   cachedFormulaResults,
   headersRepeatedOnEachPage,
+  linksToOtherSheets,
   pageScaling,
+  PERSONS_SHEET,
   rightToLeftText,
+  SERVANTS_SHEET,
   type WorkbookSheet,
 } from "./workbook_sheet";
 
@@ -40,13 +44,13 @@ export async function buildAttendanceWorkbook(
   const sheets: WorkbookSheet[] = [
     summarySheet(report, exportedAt),
     ...(persons.length === 0 ? [] : [peopleSheet(report, {
-      sheetName: "المخدومين",
+      sheetName: PERSONS_SHEET,
       identityBand: "بيانات المخدوم",
       columnsAfterName: PERSON_COLUMNS,
       people: persons,
     })]),
     ...(servants.length === 0 ? [] : [peopleSheet(report, {
-      sheetName: "الخدام",
+      sheetName: SERVANTS_SHEET,
       identityBand: "المسؤول عنه في هذا الاجتماع",
       columnsAfterName: servedScopeColumnsOf(report),
       people: servants,
@@ -59,10 +63,12 @@ export async function buildAttendanceWorkbook(
     fontSize: 11,
     features: [
       cachedFormulaResults(sheets),
+      linksToOtherSheets(sheets),
       pageScaling(sheets),
       headersRepeatedOnEachPage(sheets),
       printedPageHeaderFooter,
       rightToLeftText,
+      activePaneBelowFrozenRows,
     ],
   }).toBuffer();
 }

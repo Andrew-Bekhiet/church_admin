@@ -11,13 +11,24 @@ export interface LiveCount {
   result: number;
 }
 
+export interface SheetLink {
+  /** The cells that open the sheet, such as "A2:E2". */
+  range: string;
+  targetSheet: string;
+}
+
 export interface WorkbookSheet {
   sheet: Sheet<FileContent> & { sheet: string };
   liveCounts?: LiveCount[];
+  links?: SheetLink[];
   headerRowsRepeatedOnEachPage?: number;
   /** Percent; a sheet without one is scaled to the width of a single page. */
   printScale?: number;
 }
+
+export const PERSONS_SHEET = "المخدومين";
+export const SERVANTS_SHEET = "الخدام";
+export const LOG_SHEET = "سجل الحضور";
 
 type WorkbookFeature = Feature<FileContent | string>;
 
@@ -60,6 +71,51 @@ export const rightToLeftText: WorkbookFeature = {
     },
   },
 };
+
+/**
+ * The library always marks the bottom-right pane active. A sheet that freezes rows alone has no such pane,
+ * and a right-to-left one then opens stuck away from its first columns.
+ */
+export const activePaneBelowFrozenRows: WorkbookFeature = {
+  files: {
+    transform: {
+      [SHEET_FILE]: {
+        transform: (xml) =>
+          xml.replace(
+            / xSplit="0"( topLeftCell="[A-Z]+\d+") activePane="bottomRight"/,
+            "$1 activePane=\"bottomLeft\"",
+          ),
+      },
+    },
+  },
+};
+
+/** Real links instead of the HYPERLINK function, which some viewers show as plain text. */
+export function linksToOtherSheets(sheets: WorkbookSheet[]): WorkbookFeature {
+  return {
+    files: {
+      transform: {
+        [SHEET_FILE]: {
+          transform: (xml, _options, { sheetIndex }) => {
+            const { links = [] } = sheets[sheetIndex];
+            if (links.length === 0) return xml;
+
+            const markup = links.map(({ range, targetSheet }) =>
+              `<hyperlink ref="${range}" location="${sanitizeTextContent(`'${targetSheet}'!A1`)}"/>`
+            );
+
+            return insertElementMarkupAccordingToOrderOfSiblings(
+              xml,
+              SHEET_FILE,
+              "worksheet",
+              `<hyperlinks>${markup.join("")}</hyperlinks>`,
+            );
+          },
+        },
+      },
+    },
+  };
+}
 
 export function pageScaling(sheets: WorkbookSheet[]): WorkbookFeature {
   return {

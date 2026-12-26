@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { utils, type WorkBook, type WorkSheet } from "xlsx";
+import { type CellObject, utils, type WorkBook, type WorkSheet } from "xlsx";
 import {
   seedChurchWideExporter,
   seedExporterOf,
@@ -144,6 +144,16 @@ describe("the attendance workbook", () => {
       const personsSheetXml = sheetXmlOf(workbook, PERSONS_SHEET);
       assert.match(personsSheetXml, /rightToLeft="1"/);
       assert.match(personsSheetXml, /<pane[^>]*topLeftCell="B4"/);
+    });
+
+    it("freezes only the header of the raw rows, in the pane that exists", async () => {
+      const personId = await seedPersonInService(serviceId, { name: "مينا عادل" });
+      await attend(personId, attendAt(SECOND_OF_OCTOBER));
+
+      const workbook = await openExportAs(exporter, { meetingId });
+
+      const [pane] = sheetXmlOf(workbook, LOG_SHEET).match(/<pane[^>]*>/) ?? [];
+      assert.equal(pane, '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>');
     });
   });
 
@@ -432,6 +442,17 @@ describe("the attendance workbook", () => {
 
         assert.deepEqual(workbook.SheetNames, sheets);
       });
+
+      it(`links the summary to every other sheet of ${audience}`, async () => {
+        await seedAttendingPersonsAndServants();
+
+        const workbook = await openExportAs(exporter, { meetingId, audience });
+
+        assert.deepEqual(
+          linkTargetsIn(workbook, SUMMARY_SHEET),
+          sheets.slice(1).map((sheet) => `#'${sheet}'!A1`),
+        );
+      });
     }
 
     it("shows a day everyone chosen was absent from, because the meeting was held", async () => {
@@ -678,6 +699,14 @@ function printedTitlesOf(workbook: WorkBook, sheet: string): string[] {
       Name === "_xlnm.Print_Titles" && Sheet === workbook.SheetNames.indexOf(sheet)
     )
     .map(({ Ref }) => Ref);
+}
+
+function linkTargetsIn(workbook: WorkBook, sheet: string): string[] {
+  const targets = Object.values(workbook.Sheets[sheet])
+    .map((cell: CellObject) => cell.l?.Target)
+    .filter((target) => target !== undefined);
+
+  return [...new Set(targets)];
 }
 
 function sheetXmlOf(workbook: WorkBook, sheet: string): string {
