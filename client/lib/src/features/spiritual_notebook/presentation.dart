@@ -47,6 +47,7 @@ export 'presentation/utils/group_rule_draft_words.dart';
 export 'presentation/utils/group_rule_end_words.dart';
 export 'presentation/utils/level_saved_words.dart';
 export 'presentation/utils/notebook_skeleton_shape.dart';
+export 'presentation/utils/people_counted_words.dart';
 export 'presentation/utils/requests_in_words.dart';
 export 'presentation/utils/servant_notice_message.dart';
 export 'presentation/utils/streak_in_words.dart';

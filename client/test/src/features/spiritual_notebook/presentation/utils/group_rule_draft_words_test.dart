@@ -77,6 +77,16 @@ void main() {
       });
     }
 
+    test('2 servants take the dual', () {
+      expect(
+        editReaching(
+          2,
+          audiences: [GroupAudience.servants],
+        ).reachInWords(classCohort),
+        'هيوصل لـ ٢ خادمين',
+      );
+    });
+
     for (final (cohort, words) in [
       (classCohort, 'هيوصل للفصل كله'),
       (service, 'هيوصل للخدمة كلها'),
