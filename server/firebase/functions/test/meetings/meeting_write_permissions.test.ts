@@ -77,7 +77,10 @@ async function seedAssignedUser(assignment: Assignment): Promise<string> {
 
 async function grant(uid: string, ...permissions: string[]): Promise<void> {
   await runSql(
-    `insert into auth.users_permissions (uid, permission)
+    `insert into auth.permissions (name)
+     values ${permissions.map((permission) => `('${permission}')`).join(", ")}
+     on conflict do nothing;
+     insert into auth.users_permissions (uid, permission)
      values ${permissions.map((permission) => `('${uid}', '${permission}')`).join(", ")};`,
   );
 }
