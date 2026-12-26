@@ -1,6 +1,6 @@
 lock table public.persons, public.qualifications, public.disciplines in share row exclusive mode;
 
-create table if not exists operations.qualification_splits (
+create table if not exists operations.persons_with_split_qualification (
     person_id uuid primary key references public.persons (id) on update cascade on delete cascade,
     old_qualification_id uuid not null references public.qualifications (id) on update restrict on delete restrict,
     new_qualification_id uuid not null references public.qualifications (id) on update restrict on delete restrict,
@@ -28,7 +28,7 @@ from qualification_name_parts
 inner join public.qualifications on qualification_name_parts.qualification_name = qualifications.name
 on conflict on constraint disciplines_name_qualification_id_college_id_key do nothing;
 
-insert into operations.qualification_splits (
+insert into operations.persons_with_split_qualification (
     person_id, old_qualification_id, new_qualification_id, discipline_id
 )
 select
@@ -45,7 +45,9 @@ inner join public.disciplines
         qualification_name_parts.discipline_name = disciplines.name
         and qualifications.id = disciplines.qualification_id
         and disciplines.college_id is null
-where persons.discipline_id is null;
+where
+    persons.discipline_id is null
+    and persons.work_status is distinct from 'student';
 
 alter table public.persons disable trigger edit_history;
 alter table public.persons disable trigger persons_container_check;
@@ -53,10 +55,10 @@ alter table public.persons disable trigger sync_user_with_person;
 
 update public.persons
 set
-    qualification_id = qualification_splits.new_qualification_id,
-    discipline_id = qualification_splits.discipline_id
-from operations.qualification_splits
-where persons.id = qualification_splits.person_id;
+    qualification_id = persons_with_split_qualification.new_qualification_id,
+    discipline_id = persons_with_split_qualification.discipline_id
+from operations.persons_with_split_qualification
+where persons.id = persons_with_split_qualification.person_id;
 
 set constraints all immediate;
 
