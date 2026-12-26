@@ -10,11 +10,11 @@ create table if not exists operations.qualification_splits (
 create temporary table qualification_name_parts on commit drop as
 select
     qualifications.id as old_qualification_id,
-    parts[1] as qualification_name,
-    parts[2] as discipline_name
+    split.parts[1] as qualification_name,
+    split.parts[2] as discipline_name
 from public.qualifications
-cross join lateral regexp_match(qualifications.name, '^\s*(.+?)\s+[-‐‑‒–—―−﹣－ـ]+\s+(.+?)\s*$') as parts
-where parts is not null;
+cross join lateral regexp_match(qualifications.name, '^\s*(.+?)\s+[-‐‑‒–—―−﹣－ـ]+\s+(.+?)\s*$') as split (parts)
+where split.parts is not null;
 
 insert into public.qualifications ("name")
 select distinct qualification_name from qualification_name_parts
@@ -28,10 +28,9 @@ from qualification_name_parts
 inner join public.qualifications on qualification_name_parts.qualification_name = qualifications.name
 on conflict on constraint disciplines_name_qualification_id_college_id_key do nothing;
 
-insert into
-    operations.qualification_splits (
-        person_id, old_qualification_id, new_qualification_id, discipline_id
-    )
+insert into operations.qualification_splits (
+    person_id, old_qualification_id, new_qualification_id, discipline_id
+)
 select
     persons.id as person_id,
     qualification_name_parts.old_qualification_id,
