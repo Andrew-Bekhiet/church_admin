@@ -101,6 +101,7 @@ class AdvancedSingleObjectSelectionField<
     Future<T> Function(String) createCustom,
     String newName,
   ) async {
+    final valueBeforeCreating = field.fieldValue;
     final T created;
     try {
       created = await createCustom(newName);
@@ -118,7 +119,7 @@ class AdvancedSingleObjectSelectionField<
 
       return;
     }
-    if (field.isDisposed) return;
+    if (field.isDisposed || field.fieldValue != valueBeforeCreating) return;
 
     _change(created);
   }
