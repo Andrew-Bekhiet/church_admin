@@ -138,7 +138,7 @@ void main() {
         ..devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
       await SpiritualNotebookTestApp.pump(
         tester,

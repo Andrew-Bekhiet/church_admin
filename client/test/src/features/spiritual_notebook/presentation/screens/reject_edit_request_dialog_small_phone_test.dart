@@ -13,7 +13,7 @@ void main() {
       ..viewInsets = const FakeViewPadding(bottom: 260);
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     const opener = ValueKey(#opener);
     final answers = <EditRequestRejection?>[];
     await SpiritualNotebookTestApp.pump(
