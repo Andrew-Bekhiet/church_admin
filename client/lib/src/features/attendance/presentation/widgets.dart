@@ -2,6 +2,7 @@ export 'widgets/attendance_app_bar.dart';
 export 'widgets/attendance_audience_toggle.dart';
 export 'widgets/attendance_check_icon.dart';
 export 'widgets/attendance_date_chip.dart';
+export 'widgets/attendance_day_picker.dart';
 export 'widgets/attendance_group_header.dart';
 export 'widgets/attendance_kodas_toggle.dart';
 export 'widgets/attendance_labelled_toggle.dart';
