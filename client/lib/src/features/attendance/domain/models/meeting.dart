@@ -142,6 +142,16 @@ class Meeting extends ViewableWithID
   @override
   Json toJson() => _$MeetingToJson(this);
 
+  Meeting withAutoAttendanceSchedule(AutoAttendanceSchedule? schedule) =>
+      copyWith(
+        autoAttendanceWeekday: schedule?.weekday,
+        autoAttendanceStartTime: schedule?.attendanceWindow.start,
+        autoAttendanceEndTime: schedule?.attendanceWindow.end,
+        autoCommunionStartTime: schedule?.communionWindow?.start,
+        autoCommunionEndTime: schedule?.communionWindow?.end,
+        autoAttendanceRecordsServants: schedule?.recordsServants ?? false,
+      );
+
   Input_HistoryMeetingsInsertInput toInsertInput() {
     return Input_HistoryMeetingsInsertInput(
       name: name,
@@ -153,6 +163,12 @@ class Meeting extends ViewableWithID
       serviceStudyYear: serviceStudyYear,
       serviceGender: serviceGender.isMale,
       groupId: group?.id.toUuid() ?? groupId?.toUuid(),
+      autoAttendanceWeekday: autoAttendanceWeekday,
+      autoAttendanceStartTime: autoAttendanceStartTime,
+      autoAttendanceEndTime: autoAttendanceEndTime,
+      autoCommunionStartTime: autoCommunionStartTime,
+      autoCommunionEndTime: autoCommunionEndTime,
+      autoAttendanceRecordsServants: autoAttendanceRecordsServants,
     );
   }
 
@@ -172,6 +188,16 @@ class Meeting extends ViewableWithID
     }
     if (showKodasCheckbox != oldMeeting.showKodasCheckbox) {
       result = result.copyWith(showKodasCheckbox: showKodasCheckbox);
+    }
+    if (autoAttendanceSchedule != oldMeeting.autoAttendanceSchedule) {
+      result = result.copyWith(
+        autoAttendanceWeekday: autoAttendanceWeekday,
+        autoAttendanceStartTime: autoAttendanceStartTime,
+        autoAttendanceEndTime: autoAttendanceEndTime,
+        autoCommunionStartTime: autoCommunionStartTime,
+        autoCommunionEndTime: autoCommunionEndTime,
+        autoAttendanceRecordsServants: autoAttendanceRecordsServants,
+      );
     }
 
     return result;

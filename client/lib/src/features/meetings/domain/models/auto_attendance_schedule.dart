@@ -10,16 +10,28 @@ typedef PunchRecording = ({
 });
 
 class AutoAttendanceSchedule extends Equatable {
+  static const List<int> weekdaysFromSunday = [
+    DateTime.sunday,
+    DateTime.monday,
+    DateTime.tuesday,
+    DateTime.wednesday,
+    DateTime.thursday,
+    DateTime.friday,
+    DateTime.saturday,
+  ];
+
   static final DateTime _lastDayBeforeAnIsoWeek = DateTime.utc(2023, 12, 31);
+
+  static String nameOfWeekday(int weekday) => DateFormat.EEEE(
+    'ar',
+  ).format(_lastDayBeforeAnIsoWeek.add(Duration(days: weekday)));
 
   final int weekday;
   final PunchWindow attendanceWindow;
   final PunchWindow? communionWindow;
   final bool recordsServants;
 
-  String get weekdayName => DateFormat.EEEE(
-    'ar',
-  ).format(_lastDayBeforeAnIsoWeek.add(Duration(days: weekday)));
+  String get weekdayName => nameOfWeekday(weekday);
 
   @override
   List<Object?> get props => [
@@ -35,6 +47,18 @@ class AutoAttendanceSchedule extends Equatable {
     required this.recordsServants,
     this.communionWindow,
   });
+
+  AutoAttendanceSchedule copyWith({
+    int? weekday,
+    PunchWindow? attendanceWindow,
+    PunchWindow? communionWindow,
+    bool? recordsServants,
+  }) => AutoAttendanceSchedule(
+    weekday: weekday ?? this.weekday,
+    attendanceWindow: attendanceWindow ?? this.attendanceWindow,
+    communionWindow: communionWindow ?? this.communionWindow,
+    recordsServants: recordsServants ?? this.recordsServants,
+  );
 
   Set<PunchRecording> recordingsAmong(MeetingAudience audience) => {
     for (final ofServants in [

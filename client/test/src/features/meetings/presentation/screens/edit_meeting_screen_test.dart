@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
 import '../../../data_entry/presentation/screens/edit_object/edit_object_screen_harness.dart';
@@ -35,6 +36,31 @@ void main() {
       ..install();
   });
   tearDown(defaultTearDown);
+
+  Future<void> confirmTime(WidgetTester tester) async {
+    final localizations = MaterialLocalizations.of(
+      tester.element(find.byType(TimePickerDialog)),
+    );
+    await tester.tap(find.text(localizations.okButtonLabel));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pickSuggestedTime(WidgetTester tester, Key time) async {
+    await tester.tap(find.byKey(time));
+    await tester.pumpAndSettle();
+    await confirmTime(tester);
+  }
+
+  Future<void> pickLaterTime(WidgetTester tester, Key time) async {
+    await tester.tap(find.byKey(time));
+    await tester.pumpAndSettle();
+    final localizations = MaterialLocalizations.of(
+      tester.element(find.byType(TimePickerDialog)),
+    );
+    await tester.tap(find.text(localizations.postMeridiemAbbreviation));
+    await tester.pumpAndSettle();
+    await confirmTime(tester);
+  }
 
   testWidgets('a new meeting opens its own page once saved', (tester) async {
     await harness.open(tester, createInPrimary);
@@ -101,6 +127,118 @@ void main() {
     await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
     expect(harness.routeStack.last, const HomeScreenRoute());
+  });
+
+  testWidgets('a schedule chosen in the form is saved with the meeting', (
+    tester,
+  ) async {
+    await harness.open(tester, editSundaySchool);
+
+    await tester.tap(find.byKey(AutoAttendanceFieldsKeys.isEnabled));
+    await tester.pumpAndSettle();
+    final friday = find.byKey(
+      AdvancedWeekdayFieldKeys.chipFor(DateTime.friday),
+    );
+    await harness.scrollTo(tester, friday);
+    await tester.tap(friday);
+    await tester.pump();
+    await harness.scrollTo(
+      tester,
+      find.byKey(AdvancedPunchWindowFieldKeys.end),
+    );
+    await pickSuggestedTime(tester, AdvancedPunchWindowFieldKeys.start);
+    await harness.tapSave(tester);
+    await tester.pumpAndSettle();
+    expect(harness.meetingsDAO.updatedMeetings, isEmpty);
+
+    await pickLaterTime(tester, AdvancedPunchWindowFieldKeys.end);
+    await harness.tapSave(tester);
+    await tester.pumpAndSettle();
+
+    final schedule =
+        harness.meetingsDAO.updatedMeetings.single.autoAttendanceSchedule;
+    expect(schedule?.weekday, DateTime.friday);
+    expect(schedule?.attendanceWindow.endsAfterItStarts, isTrue);
+  });
+
+  testWidgets('a schedule that also records servants cannot be moved by a '
+      'recorder of persons', (tester) async {
+    await harness.open(
+      tester,
+      EditMeetingRoute(
+        intent: UpdateMeeting(
+          meeting: sundaySchool.copyWith(
+            autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+            autoAttendanceRecordsServants: true,
+          ),
+        ),
+      ),
+    );
+    final monday = find.byKey(
+      AdvancedWeekdayFieldKeys.chipFor(DateTime.monday),
+    );
+    await harness.scrollTo(tester, monday);
+
+    expect(tester.widget<ChoiceChip>(monday).onSelected, isNull);
+    await tester.tap(find.byKey(AdvancedPunchWindowFieldKeys.start));
+    await tester.pumpAndSettle();
+    expect(find.byType(TimePickerDialog), findsNothing);
+  });
+
+  testWidgets('a schedule for servants alone that does not record them can be '
+      'made to', (tester) async {
+    harness
+      ..currentUser = const User(
+        uid: 'user-1',
+        name: 'خادم',
+        permissions: PermissionsSet.fromSet({
+          UserPermission.recordAllServantsAttendance,
+        }),
+      )
+      ..install();
+    await harness.open(
+      tester,
+      EditMeetingRoute(
+        intent: UpdateMeeting(
+          meeting: sundaySchool.copyWith(
+            audience: MeetingAudience.onlyServants,
+            autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+          ),
+        ),
+      ),
+    );
+    final recordsServants = find.byKey(
+      AutoAttendanceScheduleFieldsKeys.recordsServants,
+    );
+    await harness.scrollTo(tester, recordsServants);
+
+    await tester.tap(recordsServants);
+    await harness.tapSave(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      harness.meetingsDAO.updatedMeetings.single.autoAttendanceRecordsServants,
+      isTrue,
+    );
+  });
+
+  testWidgets('the schedule is offered only while automatic attendance is on', (
+    tester,
+  ) async {
+    final attendanceWindow = find.byKey(
+      AutoAttendanceScheduleFieldsKeys.attendanceWindow,
+    );
+    await harness.open(tester, editSundaySchool);
+    expect(attendanceWindow, findsNothing);
+
+    await tester.tap(find.byKey(AutoAttendanceFieldsKeys.isEnabled));
+    await tester.pumpAndSettle();
+
+    expect(attendanceWindow, findsOneWidget);
   });
 
   testWidgets('study year and gender are offered for a new meeting of a '

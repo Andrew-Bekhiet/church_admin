@@ -8,10 +8,15 @@ class PunchWindow extends Equatable {
 
   String get label => 'من ${_inArabic(start)} إلى ${_inArabic(end)}';
 
+  bool get endsAfterItStarts => end.isAfter(start);
+
   @override
   List<Object?> get props => [start, end];
 
   const PunchWindow({required this.start, required this.end});
+
+  bool overlaps(PunchWindow other) =>
+      start.isBefore(other.end) && other.start.isBefore(end);
 
   String _inArabic(TimeOfDay time) => DateFormat.jm(
     'ar_EG',
