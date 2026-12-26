@@ -113,7 +113,7 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
   Exception? _validationErrorOf(UserDraft draft) {
     if (!draft.isValid) return const UserFormValidationError();
 
-    return switch (editableAdminOnOf(draft).servicesWithMixedScopes) {
+    return switch (mixedServicesToCorrectIn(draft)) {
       [] => null,
       final services => MixedServiceScopesException(services),
     };
@@ -125,9 +125,9 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
     emit(UserFormEditing(draft));
   }
 
-  /// The scopes the current user may change, and so can be asked to correct.
   @protected
-  Iterable<AdminOnData> editableAdminOnOf(UserDraft draft) => draft.adminOn;
+  List<Service> mixedServicesToCorrectIn(UserDraft draft) =>
+      draft.adminOn.servicesCoveredAsWholeAndByStudyYear;
 
   @protected
   Future<String> persist(UserDraft draft);

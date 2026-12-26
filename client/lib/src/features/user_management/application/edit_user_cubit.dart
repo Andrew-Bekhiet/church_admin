@@ -28,8 +28,26 @@ class EditUserCubit extends UserFormCubit {
 
   @override
   @protected
-  Iterable<AdminOnData> editableAdminOnOf(UserDraft draft) =>
-      draft.adminOn.where(_callerCanManage);
+  List<Service> mixedServicesToCorrectIn(UserDraft draft) {
+    final servicesMixedBefore = {
+      for (final service
+          in (_persistedUser.adminOn ?? const <AdminOnData>[])
+              .servicesCoveredAsWholeAndByStudyYear)
+        service.id,
+    };
+
+    return [
+      for (final service
+          in draft.adminOn
+              .where(_callerCanManage)
+              .servicesCoveredAsWholeAndByStudyYear)
+        if (!servicesMixedBefore.contains(service.id) ||
+            draft.adminOn
+                .where((scope) => scope.service?.id == service.id)
+                .every(_callerScopesCover))
+          service,
+    ];
+  }
 
   @override
   @protected
@@ -101,6 +119,22 @@ class EditUserCubit extends UserFormCubit {
           (data.group != null &&
               scope.group?.id == data.group?.id &&
               (scope.groupAdminOnUsers ?? false)),
+    );
+  }
+
+  bool _callerScopesCover(AdminOnData serviceScope) {
+    final caller = _authBloc.currentUserData;
+    if (caller?.permissions.manageAllUsers ?? false) return true;
+
+    return (caller?.adminOn ?? []).any(
+      (scope) =>
+          scope.service?.id == serviceScope.service?.id &&
+          (scope.serviceAdminOnUsers ?? false) &&
+          (scope.serviceStudyYearData == null ||
+              scope.serviceStudyYearData?.order ==
+                  serviceScope.serviceStudyYearData?.order) &&
+          (scope.serviceGender == Gender.any ||
+              scope.serviceGender == serviceScope.serviceGender),
     );
   }
 

@@ -1,9 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 
-extension ServiceScopes on Iterable<AdminOnData> {
-  /// The services covered both as a whole and by study year.
-  List<Service> get servicesWithMixedScopes => [
+extension MixedServiceScopes on Iterable<AdminOnData> {
+  List<Service> get servicesCoveredAsWholeAndByStudyYear => [
     for (final scopes in where(
       (scope) => scope.service != null,
     ).groupListsBy((scope) => scope.service?.id).values)

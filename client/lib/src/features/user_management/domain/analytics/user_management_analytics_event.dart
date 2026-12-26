@@ -4,10 +4,7 @@ sealed class UserManagementAnalyticsEvent extends AnalyticsEvent {
   static AttemptFailed failedOutcomeOf(Object error) => AttemptFailed(
     switch (error) {
       UserFormValidationError() => 'validation',
-      MixedServiceScopesException() ||
-      FirebaseFunctionsException(
-        message: 'user/mixed-service-scopes',
-      ) => 'mixed_service_scopes',
+      MixedServiceScopesException() => 'mixed_service_scopes',
       PersonAlreadyLinkedException() ||
       FirebaseFunctionsException(
         message: 'user/person-already-linked',
