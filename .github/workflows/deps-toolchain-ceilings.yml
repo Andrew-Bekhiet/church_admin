@@ -5,52 +5,175 @@ on:
     - cron: "0 6 1,15 * *"
   workflow_dispatch:
 
+permissions: {}
+
 defaults:
   run:
+    shell: bash
     working-directory: server/firebase/functions
 
 jobs:
-  check:
+  node:
+    name: Node runtime
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      issues: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      ISSUE_TITLE: "Toolchain major held back by Dependabot can be lifted"
+    outputs:
+      finding: ${{ steps.report.outputs.finding }}
+
     steps:
-      - name: Checkout repository
+      - name: 📥 Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
 
-      - name: Find liftable majors
-        id: check
+      - name: 📌 Read the Node major the functions run on
+        id: pinned
         run: |
-          {
-            echo "findings<<EOF"
-            ./scripts/check_toolchain_ceilings.sh
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
+          major=$(jq -er '.engines.node | capture("(?<major>[0-9]+)").major' package.json)
+          echo "major=$major" >> "$GITHUB_OUTPUT"
 
-      - name: Open or update the tracking issue
+      - name: 🔎 Find the newest Node runtime Cloud Functions lists as GA
+        id: newest
+        run: |
+          major=$(curl -fsSL https://cdn.jsdelivr.net/npm/firebase-tools@latest/lib/deploy/functions/runtimes/supported/types.js |
+            awk '/^ *[a-z0-9]+: \{/ { major = "" }
+                 /^ *nodejs[0-9]+: \{/ { match($0, /nodejs[0-9]+/); major = substr($0, RSTART + 6, RLENGTH - 6) }
+                 /status: "GA"/ && major { print major; major = "" }' |
+            sort -n | tail -1)
+          if [ -z "$major" ]; then
+            echo "::error::Could not read the Cloud Functions runtime list from firebase-tools."
+            exit 1
+          fi
+          echo "major=$major" >> "$GITHUB_OUTPUT"
+
+      - name: 📝 Report a newer runtime
+        id: report
+        if: fromJSON(steps.newest.outputs.major) > fromJSON(steps.pinned.outputs.major)
         env:
-          FINDINGS: ${{ steps.check.outputs.findings }}
-        run: |
-          existing=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title \
-            --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          FINDING: "- **Node ${{ steps.pinned.outputs.major }} → ${{ steps.newest.outputs.major }}**: Cloud Functions lists `nodejs${{ steps.newest.outputs.major }}` as GA. Bump `engines.node`, `.nvmrc`, `server/firebase/Dockerfile.emulators` and `@types/node` by hand; the major ignores in `.github/dependabot.yml` keep holding at the new major."
+        run: echo "finding=$FINDING" | tee -a "$GITHUB_OUTPUT"
 
-          if [ -z "$FINDINGS" ]; then
-            [ -n "$existing" ] && gh issue close "$existing" --comment "Every ceiling holds again; nothing to lift."
-            exit 0
+  npm:
+    name: npm (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: typescript
+          - package: eslint
+            bumped-with: "@eslint/js"
+    outputs:
+      typescript-finding: ${{ steps.report.outputs.typescript-finding }}
+      eslint-finding: ${{ steps.report.outputs.eslint-finding }}
+    env:
+      PACKAGE: ${{ matrix.package }}
+      BUMPED_WITH: ${{ matrix.bumped-with }}
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: 📌 Read the locked version and the first version Dependabot holds back
+        id: held
+        run: |
+          locked=$(jq -er '.packages["node_modules/" + env.PACKAGE].version' package-lock.json)
+          ceiling=$(yq -o=json '.updates' "$GITHUB_WORKSPACE/.github/dependabot.yml" |
+            jq -r --arg locked "$locked" '
+              .[] | select(."package-ecosystem" == "npm") | .ignore[] | select(."dependency-name" == env.PACKAGE)
+              | first(.versions // [] | .[] | capture(">= *(?<floor>[0-9.]+)").floor)
+                // if ."update-types" // [] | index("version-update:semver-major")
+                   then "\($locked | split(".")[0] | tonumber + 1).0.0"
+                   else empty end')
+          echo "locked=$locked" | tee -a "$GITHUB_OUTPUT"
+          echo "ceiling=$ceiling" | tee -a "$GITHUB_OUTPUT"
+
+      - name: 🔎 Find the newest version every other dependency accepts
+        id: accepted
+        if: steps.held.outputs.ceiling
+        run: |
+          candidates=$(npm view "$PACKAGE" versions --json | jq -r '.[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))')
+          dependencies=$(jq -r '
+            .packages as $locked_packages
+            | .packages[""] | .dependencies + .devDependencies | del(.[env.PACKAGE, env.BUMPED_WITH]) | keys[]
+            | . as $name | $locked_packages["node_modules/" + $name]
+            | select(.resolved | startswith("https://registry.npmjs.org/"))
+            | "\($name)@^\(.version)"' package-lock.json)
+
+          for dependency in $dependencies; do
+            range=$(npm view "$dependency" version peerDependencies --json |
+              jq -r 'if type == "array" then last else . end | objects | .peerDependencies[env.PACKAGE] // empty')
+            [ -n "$range" ] || continue
+            echo "$dependency accepts $PACKAGE $range"
+            in_range=$(npm view "$PACKAGE@$range" version --json | jq -r 'if type == "array" then .[] else . end')
+            if ! candidates=$(grep -Fxf <(echo "$in_range") <<< "$candidates"); then
+              echo "::error::No $PACKAGE version satisfies every peer range; $dependency wants $range."
+              exit 1
+            fi
+          done
+
+          echo "version=$(sort -V <<< "$candidates" | tail -1)" | tee -a "$GITHUB_OUTPUT"
+
+      - name: 📝 Report a ceiling that can be lifted
+        id: report
+        if: steps.held.outputs.ceiling
+        env:
+          ACCEPTED: ${{ steps.accepted.outputs.version }}
+          CEILING: ${{ steps.held.outputs.ceiling }}
+          FINDING: "- **${{ matrix.package }} ${{ steps.held.outputs.locked }} → ${{ steps.accepted.outputs.version }}**: every dependency that peers on ${{ matrix.package }} accepts it, but Dependabot holds ${{ matrix.package }} below ${{ steps.held.outputs.ceiling }}. Bump it${{ matrix.bumped-with && format(' together with `{0}`', matrix.bumped-with) }} and raise or keep its ignore in `.github/dependabot.yml` to match the new ceiling."
+        run: |
+          newer=$(printf '%s\n' "$CEILING" "$ACCEPTED" | sort -V | tail -1)
+          if [ "$newer" = "$ACCEPTED" ]; then
+            echo "$PACKAGE-finding=$FINDING" | tee -a "$GITHUB_OUTPUT"
           fi
 
-          body=$(printf '%s\n\n%s\n' \
-            "Dependabot ignores these majors in \`.github/dependabot.yml\` while the toolchain does not support them. They are supported now:" \
-            "$FINDINGS")
+  tracking-issue:
+    name: Tracking issue
+    needs: [node, npm]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    defaults:
+      run:
+        working-directory: .
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE_TITLE: "Toolchain major held back by Dependabot can be lifted"
+      ANY_FINDING: ${{ needs.node.outputs.finding || needs.npm.outputs.typescript-finding || needs.npm.outputs.eslint-finding }}
 
-          if [ -n "$existing" ]; then
-            gh issue edit "$existing" --body "$body"
+    steps:
+      - name: 🔎 Look for the open tracking issue
+        id: existing
+        run: |
+          number=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title \
+            --jq 'map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty')
+          echo "number=$number" | tee -a "$GITHUB_OUTPUT"
+
+      - name: ✅ Close it when every ceiling holds
+        if: env.ANY_FINDING == '' && steps.existing.outputs.number
+        env:
+          NUMBER: ${{ steps.existing.outputs.number }}
+        run: gh issue close "$NUMBER" --comment "Every ceiling holds again; nothing to lift."
+
+      - name: 📣 Open or update it with the majors to lift
+        if: env.ANY_FINDING != ''
+        env:
+          NUMBER: ${{ steps.existing.outputs.number }}
+          BODY: |
+            Dependabot ignores these majors in `.github/dependabot.yml` while the toolchain does not support them. They are supported now:
+
+            ${{ needs.node.outputs.finding }}
+            ${{ needs.npm.outputs.typescript-finding }}
+            ${{ needs.npm.outputs.eslint-finding }}
+        run: |
+          if [ -n "$NUMBER" ]; then
+            gh issue edit "$NUMBER" --body "$BODY"
           else
-            gh issue create --title "$ISSUE_TITLE" --body "$body" --label dependencies
+            gh issue create --title "$ISSUE_TITLE" --body "$BODY" --label dependencies
           fi
