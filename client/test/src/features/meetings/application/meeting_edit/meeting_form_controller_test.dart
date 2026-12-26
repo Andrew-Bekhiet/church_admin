@@ -57,6 +57,7 @@ void main() {
   }
 
   const recordsEveryone = {
+    UserPermission.readAllData,
     UserPermission.recordAllAttendance,
     UserPermission.recordAllServantsAttendance,
   };
@@ -230,7 +231,10 @@ void main() {
     test('does not offer an audience its editor may not record', () {
       final form = formFor(
         editing,
-        permissions: {UserPermission.recordAllAttendance},
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        },
       );
 
       expect(form.mayChooseAudience(MeetingAudience.onlyServants), isFalse);
