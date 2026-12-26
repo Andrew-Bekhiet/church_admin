@@ -30,17 +30,7 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
   late final PaginatableStreamBase<Meeting> _meetingsStream = DatabaseService
       .I
       .meetings
-      .streamAll(
-        orderBy: Stream.value([
-          OrderBy(field: MeetingFields().serviceStudyYear),
-          OrderBy(
-            field: MeetingFields().service.redirectTo(ServiceFields().name),
-          ),
-          OrderBy(
-            field: MeetingFields().group.redirectTo(GroupFields().name),
-          ),
-        ]),
-      );
+      .streamAllByServiceStudyYearAndGender();
 
   @override
   Widget build(BuildContext context) {

@@ -2,10 +2,39 @@ import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
+import 'package:collection/collection.dart';
 import 'package:graphql/client.dart';
 
 class MeetingsDAO extends DAOBase<Meeting>
     with StreamableDAO<Meeting>, CreatableDAO<Meeting>, UpdatableDAO<Meeting> {
+  static const int _allMeetingsLimit = 500;
+
+  static final List<Input_HistoryMeetingsOrderBy>
+  _byServiceStudyYearAndGenderThenGroups = [
+    Input_HistoryMeetingsOrderBy(
+      group: Input_GroupsOrderBy(name: Enum_OrderBy.ASC_NULLS_FIRST),
+    ),
+    Input_HistoryMeetingsOrderBy(
+      service: Input_ServicesOrderBy(
+        studyYearFromId: Enum_OrderBy.ASC_NULLS_LAST,
+      ),
+    ),
+    Input_HistoryMeetingsOrderBy(
+      service: Input_ServicesOrderBy(
+        studyYearToId: Enum_OrderBy.ASC_NULLS_LAST,
+      ),
+    ),
+    Input_HistoryMeetingsOrderBy(
+      service: Input_ServicesOrderBy(name: Enum_OrderBy.ASC_NULLS_LAST),
+    ),
+    Input_HistoryMeetingsOrderBy(
+      serviceStudyYear: Enum_OrderBy.ASC_NULLS_FIRST,
+    ),
+    Input_HistoryMeetingsOrderBy(serviceGender: Enum_OrderBy.DESC_NULLS_FIRST),
+    Input_HistoryMeetingsOrderBy(name: Enum_OrderBy.ASC),
+    Input_HistoryMeetingsOrderBy(id: Enum_OrderBy.ASC),
+  ];
+
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
       const StreamAllConfig(
@@ -129,6 +158,18 @@ class MeetingsDAO extends DAOBase<Meeting>
       ],
     );
   }
+
+  PaginatableStreamBase<Meeting> streamAllByServiceStudyYearAndGender() =>
+      streamAllWithConfig(
+        streamAllConfig: baseStreamAllConfig.copyWith(
+          transformRequest: (request) =>
+              Variables_Subscription_watchAllMeetings(
+                orderBy: _byServiceStudyYearAndGenderThenGroups,
+                limit: request.pageSize + 1,
+              ).toJson(),
+        ),
+        overrideTotalLimit: _allMeetingsLimit,
+      );
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchMeeting(id: id).toJson();
@@ -289,19 +330,20 @@ class MeetingsDAO extends DAOBase<Meeting>
       meetingIds: meetings.map((e) => e.id.toUuid()).toList(),
     );
 
-    final heldDaysByMeetingId = {
-      for (final meeting in result.historyMeetings)
-        meeting.id.uuid: meeting.days.map((d) => d.day).nonNulls.toList(),
-    };
+    final rosterRowsByMeetingId = result.historyMeetingRoster.groupListsBy(
+      (row) => row.meetingId,
+    );
 
     return [
-      for (final row in result.historyMeetingRoster)
-        if (row.meetingId?.uuid case final meetingId?)
-          PersonMeetingAttendanceAnalysis.fromQueryResult(
-            row,
-            meetingsById[meetingId]!,
-            heldDaysByMeetingId[meetingId] ?? const [],
-          ),
+      for (final Query_attendanceAnalysis_historyMeetings(:id, :days)
+          in result.historyMeetings)
+        if (meetingsById[id.uuid] case final meeting?)
+          for (final row in rosterRowsByMeetingId[id] ?? const [])
+            PersonMeetingAttendanceAnalysis.fromQueryResult(
+              row,
+              meeting,
+              days.map((d) => d.day).nonNulls.toList(),
+            ),
     ];
   }
 
@@ -320,6 +362,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           dayTo: range.end,
           where: filters.where,
           demographicsWhere: filters.demographicsWhere,
+          orderBy: _byServiceStudyYearAndGenderThenGroups,
         ).toJson(),
         parserFn: Query_meetingsAttendanceAnalysis.fromJson,
       ),
@@ -412,6 +455,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           dayTo: range.end,
           meetingIds: meetingIds,
           where: where,
+          meetingsOrderBy: _byServiceStudyYearAndGenderThenGroups,
         ).toJson(),
         parserFn: Query_attendanceAnalysis.fromJson,
       ),
@@ -436,6 +480,10 @@ class MeetingsDAO extends DAOBase<Meeting>
         variables: Variables_Query_personMeetings(
           personId: personId.toUuid(),
           where: where,
+          orderBy: [
+            for (final meetingOrder in _byServiceStudyYearAndGenderThenGroups)
+              Input_HistoryMeetingRosterOrderBy(meeting: meetingOrder),
+          ],
         ).toJson(),
         parserFn: Query_personMeetings.fromJson,
       ),
