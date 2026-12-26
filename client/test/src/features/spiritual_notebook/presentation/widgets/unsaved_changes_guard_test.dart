@@ -178,6 +178,17 @@ void main() {
       expect(find.byKey(editor), findsOneWidget);
     });
 
+    testWidgets('back during a save asks even with nothing changed', (
+      tester,
+    ) async {
+      await openEditor(tester, hasUnsavedChanges: false, isSaving: true);
+
+      await goBack(tester);
+
+      expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsOneWidget);
+      expect(find.byKey(editor), findsOneWidget);
+    });
+
     testWidgets('leaving during a save is not offered as destroying anything', (
       tester,
     ) async {
