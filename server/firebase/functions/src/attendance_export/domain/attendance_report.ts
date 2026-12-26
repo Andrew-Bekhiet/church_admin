@@ -64,10 +64,8 @@ export function attendanceReportOf({
   exportableScopes: StudyYearGenderScope[];
   records: AttendanceRecords;
 }): AttendanceReport {
-  const rosterRowsOfPersons = records.roster.filter((row) => !row.asServant);
-  const rosterRowsOfServants = records.roster.filter((row) => row.asServant);
-  const attendanceOfPersons = records.attendance.filter((row) => !row.asServant);
-  const attendanceOfServants = records.attendance.filter((row) => row.asServant);
+  const roster = splitByRole(records.roster);
+  const attendance = splitByRole(records.attendance);
   const accountByPersonId = new Map(
     records.servantAccounts.map((account) => [account.personId, account]),
   );
@@ -77,13 +75,13 @@ export function attendanceReportOf({
     isInAnyScope(person, exportableScopes) && isInAnyScope(person, filteredScopes);
 
   const persons = namedPeopleIn(
-    rosterRowsOfPersons,
-    attendanceOfPersons,
+    roster.persons,
+    attendance.persons,
     records,
   ).filter((person) => isAskedFor(scopeOfPerson(person)));
   const servants = namedPeopleIn(
-    rosterRowsOfServants,
-    attendanceOfServants,
+    roster.servants,
+    attendance.servants,
     records,
   ).map((servant) => ({
     ...servant,
@@ -117,8 +115,18 @@ export function attendanceReportOf({
       .sort((a, b) => byRosterMembersFirst(a, b) || byName(a, b)),
     unlistedAttendanceCount:
       personsAttendanceAskedFor - attendanceCountOf(persons) +
-      attendanceOfServants.length - attendanceCountOf(servants),
+      attendance.servants.length - attendanceCountOf(servants),
   };
+}
+
+function splitByRole<T extends { asServant: boolean }>(
+  rows: T[],
+): { persons: T[]; servants: T[] } {
+  const persons: T[] = [];
+  const servants: T[] = [];
+  for (const row of rows) (row.asServant ? servants : persons).push(row);
+
+  return { persons, servants };
 }
 
 function attendanceCountOf(people: ReportedPerson[]): number {
