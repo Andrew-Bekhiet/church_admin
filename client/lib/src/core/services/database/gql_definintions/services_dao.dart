@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/services/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/services/__generated__/subscriptions.gql.dart';
 
@@ -110,7 +111,7 @@ class ServicesDAO extends FullCRUDDAO<Service> {
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchService(
         id: id,
-        meetingsOrderBy: MeetingsDAO.byServiceStudyYearAndGenderThenGroups,
+        meetingsOrderBy: MeetingsListingOrder.forMeetings,
       ).toJson();
 
   Json _createServiceVarsConstructor({required Service newObject}) =>

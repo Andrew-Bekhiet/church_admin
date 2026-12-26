@@ -188,11 +188,19 @@ describe("who may edit a meeting", () => {
   ] as const) {
     it(`a user holding ${permission} ${isAllowed ? "may" : "may not"} edit a meeting for ${audience}`, async () => {
       const meetingId = await seedMeetingFor(audience, await seedService());
-      const uid = await seedUserHolding(permission);
+      const uid = await seedUserHolding("readAllData", permission);
 
       assert.equal(await saveAs(uid, meetingId, { name: "renamed" }), isAllowed);
     });
   }
+
+  it("a church-wide recording permission without readAllData edits and schedules nothing, as it records nothing", async () => {
+    const meetingId = await seedMeetingFor("personsAndServants", await seedService());
+    const uid = await seedUserHolding("recordAllAttendance", "recordAllServantsAttendance");
+
+    assert.equal(await saveAs(uid, meetingId, { name: "renamed" }), false);
+    assert.equal(await saveAs(uid, meetingId, FRIDAY_MORNING), false);
+  });
 
   it("an unapproved user may not, whatever their assignment records", async () => {
     const serviceId = await seedService();

@@ -9,34 +9,36 @@ class MeetingFactsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final audience = MeetingFact(
+      key: MeetingFactsCardKeys.audience,
+      icon: Symbols.person,
+      label: 'من يحضر الاجتماع',
+      value: meeting.audience.label,
+    );
+
     return Card.outlined(
       margin: EdgeInsets.zero,
       color: ColorScheme.of(context).surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: HalfWidthWrap(
+        child: AtLeastHalfWidthWrap(
           children: [
-            if (meeting.group case final group?)
+            if (meeting.isOfGroup) ...[
               MeetingFact(
                 key: MeetingFactsCardKeys.owner,
                 icon: Symbols.groups,
                 label: 'المجموعة',
-                value: group.name,
-              )
-            else
+                value: meeting.group?.name ?? 'لا يوجد',
+              ),
+              audience,
+            ] else ...[
               MeetingFact(
                 key: MeetingFactsCardKeys.owner,
                 icon: Symbols.volunteer_activism,
                 label: 'الخدمة',
                 value: meeting.service?.name ?? 'لا يوجد',
               ),
-            MeetingFact(
-              key: MeetingFactsCardKeys.audience,
-              icon: Symbols.person,
-              label: 'من يحضر الاجتماع',
-              value: meeting.audience.label,
-            ),
-            if (meeting.group == null) ...[
+              audience,
               MeetingFact(
                 key: MeetingFactsCardKeys.studyYear,
                 icon: Symbols.school,

@@ -31,6 +31,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   final int? eligibleCount;
 
   final bool canToggleAudience;
+  final bool canChangeKodasVisibility;
   final Set<DateTime> recordedDays;
 
   int? get absentCount => (presentCount != null && eligibleCount != null)
@@ -48,6 +49,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
     rosterStatus,
     searchQuery,
     canToggleAudience,
+    canChangeKodasVisibility,
     recordedDays,
     entries,
     gutterLetters,
@@ -61,6 +63,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
     required this.selectedDate,
     required this.audienceView,
     required this.canToggleAudience,
+    required this.canChangeKodasVisibility,
     required this.presenceFilter,
     required this.grouping,
     required this.sort,

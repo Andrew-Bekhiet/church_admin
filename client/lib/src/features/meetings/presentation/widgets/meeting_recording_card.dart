@@ -21,14 +21,14 @@ class MeetingRecordingCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            MeetingSetting(
+            MeetingFactRow(
               key: MeetingRecordingCardKeys.showsCommunionCheckbox,
               icon: const KodasChaliceIcon(),
               label: 'تسجيل التناول بجانب الحضور',
               value: _yesOrNo(meeting.showKodasCheckbox),
             ),
             const Divider(indent: 0, endIndent: 0),
-            MeetingSetting(
+            MeetingFactRow(
               key: MeetingRecordingCardKeys.autoAttendance,
               icon: const Icon(Symbols.fingerprint),
               label: 'التسجيل التلقائي بالبصمة',
@@ -39,7 +39,7 @@ class MeetingRecordingCard extends StatelessWidget {
               },
             ),
             if (schedule != null)
-              HalfWidthWrap(
+              AtLeastHalfWidthWrap(
                 children: [
                   MeetingFact(
                     key: MeetingRecordingCardKeys.attendanceWindow,
@@ -54,7 +54,7 @@ class MeetingRecordingCard extends StatelessWidget {
                 ],
               ),
             if (schedule != null && meeting.audience.includesServants)
-              MeetingSetting(
+              MeetingFactRow(
                 key: MeetingRecordingCardKeys.recordsServants,
                 label: 'تسجيل حضور الخدام بالبصمة',
                 value: _yesOrNo(schedule.recordsServants),
