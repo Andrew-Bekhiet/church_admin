@@ -147,10 +147,10 @@ void main() {
         ..chooseQualification(bachelor);
 
       expect(
-        form.offeredDisciplineLinks.matches(engineeringDiscipline),
+        form.heldLinks.matches(engineeringDiscipline),
         isTrue,
       );
-      expect(form.offeredDisciplineLinks.matches(bachelorDiscipline), isTrue);
+      expect(form.heldLinks.matches(bachelorDiscipline), isTrue);
     });
   });
 
@@ -159,7 +159,7 @@ void main() {
       final form = formOf(universityStudent.copyWith(qualification: bachelor));
 
       expect(
-        form.newDisciplineLinks,
+        form.linksForNewDiscipline,
         const DisciplineLinks(college: engineering),
       );
     });
@@ -168,7 +168,7 @@ void main() {
       final form = formOf(graduate.copyWith(college: engineering));
 
       expect(
-        form.newDisciplineLinks,
+        form.linksForNewDiscipline,
         const DisciplineLinks(qualification: bachelor),
       );
     });
@@ -178,7 +178,7 @@ void main() {
         universityStudent.copyWith(college: null, qualification: bachelor),
       );
 
-      expect(form.newDisciplineLinks.isEmpty, isTrue);
+      expect(form.linksForNewDiscipline.isEmpty, isTrue);
     });
   });
 }
