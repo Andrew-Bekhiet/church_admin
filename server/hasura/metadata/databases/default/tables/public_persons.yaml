@@ -26,6 +26,9 @@ object_relationships:
         remote_table:
           name: data_checks
           schema: public
+  - name: discipline
+    using:
+      foreign_key_constraint_on: discipline_id
   - name: family
     using:
       foreign_key_constraint_on: family_id
@@ -263,6 +266,7 @@ insert_permissions:
         - church_id
         - college_id
         - color
+        - discipline_id
         - family_id
         - father_id
         - gender
@@ -295,6 +299,7 @@ select_permissions:
         - church_id
         - college_id
         - color
+        - discipline_id
         - family_id
         - father_id
         - gender
@@ -361,6 +366,7 @@ update_permissions:
         - church_id
         - college_id
         - color
+        - discipline_id
         - family_id
         - father_id
         - gender

@@ -91,6 +91,11 @@ class Person extends ViewableWithIDAndImage
 
   final String? qualificationId;
 
+  @QueryableField(label: 'التخصص')
+  final Discipline? discipline;
+
+  final String? disciplineId;
+
   @QueryableField(label: 'الحالة الاجتماعية')
   final MartialStatus? martialStatus;
 
@@ -235,6 +240,19 @@ class Person extends ViewableWithIDAndImage
 
   bool get isStudent => workStatus == WorkStatus.student;
 
+  bool get isUniversityStudent =>
+      isStudent && (_studyYearOrder ?? 0) >= StudyYear.firstUniversityOrder;
+
+  bool get canHaveDiscipline => !isStudent || isUniversityStudent;
+
+  int? get _studyYearOrder => studyYear?.order ?? studyYearId;
+
+  bool get _isInKnownSchoolYear =>
+      isStudent && !isUniversityStudent && _studyYearOrder != null;
+
+  Discipline? get _disciplineUnlessInKnownSchoolYear =>
+      _isInKnownSchoolYear ? null : discipline;
+
   List<FamilyPhoneContact> get visibleFamilyContacts => switch (personType) {
     PersonType(isFamilyAdmin: true) => const [],
     _ => familyContacts,
@@ -276,6 +294,8 @@ class Person extends ViewableWithIDAndImage
     this.jobDescription,
     this.qualification,
     this.qualificationId,
+    this.discipline,
+    this.disciplineId,
     this.personType,
     this.personTypeId,
     this.state,
@@ -375,6 +395,7 @@ class Person extends ViewableWithIDAndImage
     jobId: job?.id.toUuid(),
     jobDescription: jobDescription,
     qualificationId: qualification?.id.toUuid(),
+    disciplineId: _disciplineUnlessInKnownSchoolYear?.id.toUuid(),
     martialStatus: martialStatus?.name,
     personTypeId: personType?.id.toUuid(),
     stateId: state?.id.toUuid(),
@@ -567,7 +588,9 @@ class Person extends ViewableWithIDAndImage
     if (studyYear?.order != oldPerson.studyYear?.order) {
       result = result.copyWith(
         studyYearId: studyYear?.order,
-        schoolId: (studyYear?.order ?? 0) <= 12 ? school?.id.toUuid() : null,
+        schoolId: (studyYear?.order ?? 0) < StudyYear.firstUniversityOrder
+            ? school?.id.toUuid()
+            : null,
         collegeId: (studyYear?.order ?? 12) >= 12 ? college?.id.toUuid() : null,
       );
     }
@@ -586,6 +609,12 @@ class Person extends ViewableWithIDAndImage
 
     if (qualification?.id != oldPerson.qualification?.id) {
       result = result.copyWith(qualificationId: qualification?.id.toUuid());
+    }
+
+    if (_disciplineUnlessInKnownSchoolYear?.id != oldPerson.discipline?.id) {
+      result = result.copyWith(
+        disciplineId: _disciplineUnlessInKnownSchoolYear?.id.toUuid(),
+      );
     }
 
     if (martialStatus != oldPerson.martialStatus) {
@@ -615,7 +644,8 @@ class Person extends ViewableWithIDAndImage
             ? result.studyYearId
             : null,
         schoolId:
-            workStatus == WorkStatus.student && (studyYear?.order ?? 0) <= 12
+            workStatus == WorkStatus.student &&
+                (studyYear?.order ?? 0) < StudyYear.firstUniversityOrder
             ? result.schoolId
             : null,
         collegeId:
@@ -719,6 +749,7 @@ class PersonFields extends _PersonFields {
     school,
     college,
     qualification,
+    discipline,
     job,
     jobDescription,
     martialStatus,

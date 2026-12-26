@@ -1,0 +1,12 @@
+fragment Discipline on Disciplines {
+  id
+  name
+  qualification {
+    id
+    name
+  }
+  college {
+    id
+    name
+  }
+}

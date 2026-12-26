@@ -59,6 +59,7 @@ class DatabaseService {
     Meeting: meetings,
     Church: metadata.churches,
     College: metadata.colleges,
+    Discipline: metadata.disciplines,
     District: metadata.districts,
     Father: metadata.fathers,
     Hobby: metadata.hobbies,

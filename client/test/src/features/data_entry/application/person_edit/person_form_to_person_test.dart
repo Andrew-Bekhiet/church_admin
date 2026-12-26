@@ -26,6 +26,7 @@ void main() {
     workStatus: WorkStatus.student,
     studyYear: studyYear,
     college: const College(id: 'college', name: 'هندسة'),
+    discipline: const Discipline(id: 'discipline', name: 'هندسة مدنية'),
     job: const Job(id: 'job', name: 'مهندس'),
     jobDescription: 'برمجة',
     gender: Gender.female,
@@ -171,6 +172,16 @@ void main() {
 
       expect(controller.toPerson().job, newJob);
       expect(controller.toPerson().jobId, newJob.id);
+    });
+
+    test('carry the chosen discipline along with its id', () {
+      final controller = fixture.controllerOfUpdate(fullPerson);
+      const architecture = Discipline(id: 'architecture', name: 'عمارة');
+
+      controller.work.discipline.setValue(architecture);
+
+      expect(controller.toPerson().discipline, architecture);
+      expect(controller.toPerson().disciplineId, architecture.id);
     });
 
     test('carry the study year order as its id', () {

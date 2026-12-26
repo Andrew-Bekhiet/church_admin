@@ -2,8 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonEditWorkSection extends StatelessWidget {
-  static const int firstUniversityStudyYear = 13;
-
   final PersonWorkFormController form;
   final PersonMetadataCatalog metadata;
 
@@ -16,7 +14,13 @@ class PersonEditWorkSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([form.workStatus, form.studyYear]),
+      listenable: Listenable.merge([
+        form.workStatus,
+        form.studyYear,
+        form.college,
+        form.qualification,
+        form.discipline,
+      ]),
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -28,16 +32,18 @@ class PersonEditWorkSection extends StatelessWidget {
           ),
           if (form.isStudent) ...[
             AdvancedSingleObjectSelectionField<StudyYear, PersonEditError>(
+              key: PersonEditWorkSectionKeys.studyYear,
               field: form.studyYear,
               label: 'السنة الدراسية',
               translateError: PersonEditError.messageOf,
               listController: metadata.studyYears,
               previewBuilder: (studyYear) => Text(studyYear.name),
             ),
-            if ((form.studyYear.fieldValue?.order ?? 0) >=
-                firstUniversityStudyYear)
+            if (form.isUniversityStudent)
               AdvancedSingleObjectSelectionField<College, PersonEditError>(
+                key: PersonEditWorkSectionKeys.college,
                 field: form.college,
+                onChanged: form.chooseCollege,
                 label: 'الكلية',
                 translateError: PersonEditError.messageOf,
                 listController: metadata.colleges,
@@ -46,6 +52,7 @@ class PersonEditWorkSection extends StatelessWidget {
               )
             else
               AdvancedSingleObjectSelectionField<School, PersonEditError>(
+                key: PersonEditWorkSectionKeys.school,
                 field: form.school,
                 label: 'المدرسة',
                 translateError: PersonEditError.messageOf,
@@ -55,12 +62,30 @@ class PersonEditWorkSection extends StatelessWidget {
               ),
           ] else
             AdvancedSingleObjectSelectionField<Qualification, PersonEditError>(
+              key: PersonEditWorkSectionKeys.qualification,
               field: form.qualification,
+              onChanged: form.chooseQualification,
               label: 'المؤهل',
               translateError: PersonEditError.messageOf,
               listController: metadata.qualifications,
               onCreateCustom: metadata.createQualification,
               previewBuilder: (qualification) => Text(qualification.name),
+            ),
+          if (form.asksForDiscipline)
+            AdvancedSingleObjectSelectionField<Discipline, PersonEditError>(
+              key: PersonEditWorkSectionKeys.discipline,
+              field: form.discipline,
+              label: 'التخصص',
+              translateError: PersonEditError.messageOf,
+              listController: metadata.disciplinesMatching(form.heldLinks),
+              onCreateCustom: switch (form.linksForNewDiscipline) {
+                DisciplineLinks(isEmpty: true) => null,
+                final links => (name) => metadata.createDiscipline(
+                  name,
+                  linkedTo: links,
+                ),
+              },
+              previewBuilder: (discipline) => Text(discipline.name),
             ),
           if (form.workStatus.fieldValue
               case WorkStatus.employed || WorkStatus.retired) ...[
@@ -85,4 +110,18 @@ class PersonEditWorkSection extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class PersonEditWorkSectionKeys extends WidgetKeys {
+  static const Key studyYear = ValueKey(
+    (PersonEditWorkSectionKeys, #studyYear),
+  );
+  static const Key college = ValueKey((PersonEditWorkSectionKeys, #college));
+  static const Key qualification = ValueKey(
+    (PersonEditWorkSectionKeys, #qualification),
+  );
+  static const Key school = ValueKey((PersonEditWorkSectionKeys, #school));
+  static const Key discipline = ValueKey(
+    (PersonEditWorkSectionKeys, #discipline),
+  );
 }

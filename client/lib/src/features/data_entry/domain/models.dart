@@ -11,6 +11,8 @@ export 'models/contact_call_prompt_choice.dart';
 export 'models/copied_entity_property.dart';
 export 'models/device_contact_create_outcome.dart';
 export 'models/device_contacts_import_outcome.dart';
+export 'models/discipline.dart';
+export 'models/discipline_links.dart';
 export 'models/district.dart';
 export 'models/entity_relation.dart';
 export 'models/family.dart';

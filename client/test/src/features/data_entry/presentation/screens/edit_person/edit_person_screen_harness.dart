@@ -1,8 +1,12 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/colleges_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/disciplines_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/hobbies_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/person_types_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/qualifications_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years_dao.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -10,6 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../fakes/fake_areas_dao.dart';
+import '../../../../../fakes/fake_colleges_dao.dart';
+import '../../../../../fakes/fake_disciplines_dao.dart';
 import '../../../../../fakes/fake_districts_dao.dart';
 import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_geocoder.dart';
@@ -17,8 +23,10 @@ import '../../../../../fakes/fake_logging_service.dart';
 import '../../../../../fakes/fake_person_types_dao.dart';
 import '../../../../../fakes/fake_persons_dao.dart';
 import '../../../../../fakes/fake_photo_uploader.dart';
+import '../../../../../fakes/fake_qualifications_dao.dart';
 import '../../../../../fakes/fake_services_dao.dart';
 import '../../../../../fakes/fake_streets_dao.dart';
+import '../../../../../fakes/fake_study_years_dao.dart';
 import '../../../../../fakes/in_memory_families_dao.dart';
 import '../../../../../fakes/mock_auth_bloc.dart';
 import '../../../../../fakes/mock_database_service.dart';
@@ -44,12 +52,20 @@ class FakeMetadataDAO extends MetadataDAO {
   final FakePersonTypesDAO fakePersonTypes;
   final FakeHobbiesDAO fakeHobbies;
   final FakeDistrictsDAO fakeDistricts;
+  final FakeStudyYearsDAO fakeStudyYears;
+  final FakeQualificationsDAO fakeQualifications;
+  final FakeCollegesDAO fakeColleges;
+  final FakeDisciplinesDAO fakeDisciplines;
 
   FakeMetadataDAO({
     required super.db,
     required this.fakePersonTypes,
     required this.fakeHobbies,
     required this.fakeDistricts,
+    required this.fakeStudyYears,
+    required this.fakeQualifications,
+    required this.fakeColleges,
+    required this.fakeDisciplines,
   });
 
   @override
@@ -60,6 +76,18 @@ class FakeMetadataDAO extends MetadataDAO {
 
   @override
   DistrictsDAO get districts => fakeDistricts;
+
+  @override
+  StudyYearsDAO get studyYears => fakeStudyYears;
+
+  @override
+  QualificationsDAO get qualifications => fakeQualifications;
+
+  @override
+  CollegesDAO get colleges => fakeColleges;
+
+  @override
+  DisciplinesDAO get disciplines => fakeDisciplines;
 }
 
 class FakeFunctionsService extends Fake implements FunctionsService {
@@ -82,6 +110,10 @@ class EditPersonScreenHarness {
   final InMemoryFamiliesDAO families = InMemoryFamiliesDAO();
   final FakePersonTypesDAO personTypes = FakePersonTypesDAO();
   final FakeHobbiesDAO hobbies = FakeHobbiesDAO();
+  final FakeStudyYearsDAO studyYears = FakeStudyYearsDAO();
+  final FakeQualificationsDAO qualifications = FakeQualificationsDAO();
+  final FakeCollegesDAO colleges = FakeCollegesDAO();
+  final FakeDisciplinesDAO disciplines = FakeDisciplinesDAO();
   final FakePhotoUploader photos = FakePhotoUploader();
   final FakeLoggingService logging = FakeLoggingService();
   final FakeFunctionsService functions = FakeFunctionsService();
@@ -108,6 +140,10 @@ class EditPersonScreenHarness {
         fakePersonTypes: personTypes,
         fakeHobbies: hobbies,
         fakeDistricts: FakeDistrictsDAO(),
+        fakeStudyYears: studyYears,
+        fakeQualifications: qualifications,
+        fakeColleges: colleges,
+        fakeDisciplines: disciplines,
       ),
     );
 
@@ -209,6 +245,30 @@ class EditPersonScreenHarness {
       await tester.drag(scrollable, Offset(0, -distance.clamp(-300.0, 300.0)));
       await tester.pumpAndSettle();
     }
+  }
+
+  Future<void> openPicker(WidgetTester tester, Finder field) async {
+    await scrollTo(tester, field);
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+  }
+
+  Finder optionFor(ViewableWithID object) => find.byWidgetPredicate(
+    (widget) => switch (widget) {
+      ViewableObjectWidget(object: ViewableWithID(:final id)) =>
+        id == object.id,
+      _ => false,
+    },
+  );
+
+  Future<void> chooseFrom(
+    WidgetTester tester,
+    Finder field,
+    ViewableWithID option,
+  ) async {
+    await openPicker(tester, field);
+    await tester.tap(optionFor(option));
+    await tester.pumpAndSettle();
   }
 
   Future<void> pressBack(WidgetTester tester) async {

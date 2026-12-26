@@ -145,6 +145,10 @@ query exportData(
       name
       order
     }
+    discipline {
+      id
+      name
+    }
     qualification {
       id
       name

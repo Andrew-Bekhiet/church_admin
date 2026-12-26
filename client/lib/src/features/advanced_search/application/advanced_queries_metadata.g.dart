@@ -100,6 +100,15 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: CollegeFields().id,
   );
 
+  final discipline = QueryableType<Discipline>(
+    name: 'Discipline',
+    label: 'التخصصات',
+    fieldsMetadata: DisciplineFields().allFields,
+    fieldsMetadataByName: DisciplineFields().allFieldsByName,
+    fromJson: Discipline.fromJson,
+    keyField: DisciplineFields().id,
+  );
+
   final district = QueryableType<District>(
     name: 'District',
     label: 'الأحياء السكنية',
@@ -374,6 +383,7 @@ abstract final class _$AdvancedQueriesMetadata {
     church,
     $class,
     college,
+    discipline,
     district,
     family,
     father,
@@ -418,6 +428,7 @@ abstract final class _$AdvancedQueriesMetadata {
     Church: church,
     Class: $class,
     College: college,
+    Discipline: discipline,
     District: district,
     Family: family,
     Father: father,

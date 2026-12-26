@@ -2136,6 +2136,107 @@ input DaterangeComparisonExp {
   _nin: [daterange!]
 }
 
+type Disciplines {
+  college: Colleges
+  collegeId: uuid
+  id: uuid!
+  name: String!
+  persons(distinctOn: [PersonsSelectColumn!], limit: Int, offset: Int, orderBy: [PersonsOrderBy!], where: PersonsBoolExp): [Persons!]!
+  personsAggregate(distinctOn: [PersonsSelectColumn!], limit: Int, offset: Int, orderBy: [PersonsOrderBy!], where: PersonsBoolExp): PersonsAggregate!
+  qualification: Qualifications
+  qualificationId: uuid
+}
+
+input DisciplinesBoolExp {
+  _and: [DisciplinesBoolExp!]
+  _not: DisciplinesBoolExp
+  _or: [DisciplinesBoolExp!]
+  college: CollegesBoolExp
+  collegeId: UuidComparisonExp
+  id: UuidComparisonExp
+  name: StringComparisonExp
+  persons: PersonsBoolExp
+  personsAggregate: PersonsAggregateBoolExp
+  qualification: QualificationsBoolExp
+  qualificationId: UuidComparisonExp
+}
+
+enum DisciplinesConstraint {
+  disciplines_name_qualification_id_college_id_key
+  disciplines_pkey
+}
+
+input DisciplinesInsertInput {
+  college: CollegesObjRelInsertInput
+  collegeId: uuid
+  name: String
+  persons: PersonsArrRelInsertInput
+  qualification: QualificationsObjRelInsertInput
+  qualificationId: uuid
+}
+
+type DisciplinesMutationResponse {
+  affectedRows: Int!
+  returning: [Disciplines!]!
+}
+
+input DisciplinesObjRelInsertInput {
+  data: DisciplinesInsertInput!
+  onConflict: DisciplinesOnConflict
+}
+
+input DisciplinesOnConflict {
+  constraint: DisciplinesConstraint!
+  updateColumns: [DisciplinesUpdateColumn!]! = []
+  where: DisciplinesBoolExp
+}
+
+input DisciplinesOrderBy {
+  college: CollegesOrderBy
+  collegeId: OrderBy
+  id: OrderBy
+  name: OrderBy
+  personsAggregate: PersonsAggregateOrderBy
+  qualification: QualificationsOrderBy
+  qualificationId: OrderBy
+}
+
+input DisciplinesPkColumnsInput {
+  id: uuid!
+}
+
+enum DisciplinesSelectColumn {
+  collegeId
+  id
+  name
+  qualificationId
+}
+
+input DisciplinesSetInput {
+  name: String
+}
+
+input DisciplinesStreamCursorInput {
+  initialValue: DisciplinesStreamCursorValueInput!
+  ordering: CursorOrdering
+}
+
+input DisciplinesStreamCursorValueInput {
+  collegeId: uuid
+  id: uuid
+  name: String
+  qualificationId: uuid
+}
+
+enum DisciplinesUpdateColumn {
+  name
+}
+
+input DisciplinesUpdates {
+  _set: DisciplinesSetInput
+  where: DisciplinesBoolExp!
+}
+
 type Districts {
   id: uuid!
   name: String!
@@ -5329,6 +5430,8 @@ type Persons {
   confessionHistoryAggregate(distinctOn: [HistoryConfessionHistorySelectColumn!], limit: Int, offset: Int, orderBy: [HistoryConfessionHistoryOrderBy!], where: HistoryConfessionHistoryBoolExp): HistoryConfessionHistoryAggregate!
   contacts(distinctOn: [ContactsSelectColumn!], limit: Int, offset: Int, orderBy: [ContactsOrderBy!], where: ContactsBoolExp): [Contacts!]!
   dataCheck: DataChecks
+  discipline: Disciplines
+  disciplineId: uuid
   editHistory(distinctOn: [HistoryEditHistorySelectColumn!], limit: Int, offset: Int, orderBy: [HistoryEditHistoryOrderBy!], where: HistoryEditHistoryBoolExp): [HistoryEditHistory!]!
   editHistoryAggregate(distinctOn: [HistoryEditHistorySelectColumn!], limit: Int, offset: Int, orderBy: [HistoryEditHistoryOrderBy!], where: HistoryEditHistoryBoolExp): HistoryEditHistoryAggregate!
   family: Families
@@ -5464,6 +5567,8 @@ input PersonsBoolExp {
   confessionHistoryAggregate: HistoryConfessionHistoryAggregateBoolExp
   contacts: ContactsBoolExp
   dataCheck: DataChecksBoolExp
+  discipline: DisciplinesBoolExp
+  disciplineId: UuidComparisonExp
   editHistory: HistoryEditHistoryBoolExp
   editHistoryAggregate: HistoryEditHistoryAggregateBoolExp
   family: FamiliesBoolExp
@@ -5798,6 +5903,8 @@ input PersonsInsertInput {
   color: bigint
   confessionHistory: HistoryConfessionHistoryArrRelInsertInput
   contacts: ContactsArrRelInsertInput
+  discipline: DisciplinesObjRelInsertInput
+  disciplineId: uuid
   family: FamiliesObjRelInsertInput
   familyId: uuid
   father: FathersObjRelInsertInput
@@ -5890,6 +5997,7 @@ type PersonsMaxFields {
   churchId: uuid
   collegeId: uuid
   color: bigint
+  disciplineId: uuid
   familyId: uuid
   fatherId: uuid
   id: uuid
@@ -5919,6 +6027,7 @@ input PersonsMaxOrderBy {
   churchId: OrderBy
   collegeId: OrderBy
   color: OrderBy
+  disciplineId: OrderBy
   familyId: OrderBy
   fatherId: OrderBy
   id: OrderBy
@@ -5949,6 +6058,7 @@ type PersonsMinFields {
   churchId: uuid
   collegeId: uuid
   color: bigint
+  disciplineId: uuid
   familyId: uuid
   fatherId: uuid
   id: uuid
@@ -5978,6 +6088,7 @@ input PersonsMinOrderBy {
   churchId: OrderBy
   collegeId: OrderBy
   color: OrderBy
+  disciplineId: OrderBy
   familyId: OrderBy
   fatherId: OrderBy
   id: OrderBy
@@ -6033,6 +6144,8 @@ input PersonsOrderBy {
   confessionHistoryAggregate: HistoryConfessionHistoryAggregateOrderBy
   contactsAggregate: ContactsAggregateOrderBy
   dataCheck: DataChecksOrderBy
+  discipline: DisciplinesOrderBy
+  disciplineId: OrderBy
   editHistoryAggregate: HistoryEditHistoryAggregateOrderBy
   family: FamiliesOrderBy
   familyContactsAggregate: ResolvedContactsAggregateOrderBy
@@ -6097,6 +6210,7 @@ enum PersonsSelectColumn {
   churchId
   collegeId
   color
+  disciplineId
   familyId
   fatherId
   gender
@@ -6241,6 +6355,7 @@ input PersonsSetInput {
   churchId: uuid
   collegeId: uuid
   color: bigint
+  disciplineId: uuid
   familyId: uuid
   fatherId: uuid
   gender: Boolean
@@ -6313,6 +6428,7 @@ input PersonsStreamCursorValueInput {
   churchId: uuid
   collegeId: uuid
   color: bigint
+  disciplineId: uuid
   familyId: uuid
   fatherId: uuid
   gender: Boolean
@@ -6447,6 +6563,7 @@ enum PersonsUpdateColumn {
   churchId
   collegeId
   color
+  disciplineId
   familyId
   fatherId
   gender
@@ -8371,6 +8488,8 @@ type mutation_root {
   insertContactsOne(object: ContactsInsertInput!, onConflict: ContactsOnConflict): Contacts
   insertDataCheckOverrides(objects: [DataCheckOverridesInsertInput!]!, onConflict: DataCheckOverridesOnConflict): DataCheckOverridesMutationResponse
   insertDataCheckOverridesOne(object: DataCheckOverridesInsertInput!, onConflict: DataCheckOverridesOnConflict): DataCheckOverrides
+  insertDisciplines(objects: [DisciplinesInsertInput!]!, onConflict: DisciplinesOnConflict): DisciplinesMutationResponse
+  insertDisciplinesOne(object: DisciplinesInsertInput!, onConflict: DisciplinesOnConflict): Disciplines
   insertDistricts(objects: [DistrictsInsertInput!]!, onConflict: DistrictsOnConflict): DistrictsMutationResponse
   insertDistrictsOne(object: DistrictsInsertInput!, onConflict: DistrictsOnConflict): Districts
   insertFamilies(objects: [FamiliesInsertInput!]!, onConflict: FamiliesOnConflict): FamiliesMutationResponse
@@ -8461,6 +8580,9 @@ type mutation_root {
   updateDataCheckOverrides(_set: DataCheckOverridesSetInput, where: DataCheckOverridesBoolExp!): DataCheckOverridesMutationResponse
   updateDataCheckOverridesByPk(_set: DataCheckOverridesSetInput, pkColumns: DataCheckOverridesPkColumnsInput!): DataCheckOverrides
   updateDataCheckOverridesMany(updates: [DataCheckOverridesUpdates!]!): [DataCheckOverridesMutationResponse]
+  updateDisciplines(_set: DisciplinesSetInput, where: DisciplinesBoolExp!): DisciplinesMutationResponse
+  updateDisciplinesByPk(_set: DisciplinesSetInput, pkColumns: DisciplinesPkColumnsInput!): Disciplines
+  updateDisciplinesMany(updates: [DisciplinesUpdates!]!): [DisciplinesMutationResponse]
   updateDistricts(_set: DistrictsSetInput, where: DistrictsBoolExp!): DistrictsMutationResponse
   updateDistrictsByPk(_set: DistrictsSetInput, pkColumns: DistrictsPkColumnsInput!): Districts
   updateDistrictsMany(updates: [DistrictsUpdates!]!): [DistrictsMutationResponse]
@@ -8587,6 +8709,8 @@ type query_root {
   contactsByPk(id: uuid!): Contacts
   dataCheckOverrides(distinctOn: [DataCheckOverridesSelectColumn!], limit: Int, offset: Int, orderBy: [DataCheckOverridesOrderBy!], where: DataCheckOverridesBoolExp): [DataCheckOverrides!]!
   dataCheckOverridesByPk(familyId: uuid!): DataCheckOverrides
+  disciplines(distinctOn: [DisciplinesSelectColumn!], limit: Int, offset: Int, orderBy: [DisciplinesOrderBy!], where: DisciplinesBoolExp): [Disciplines!]!
+  disciplinesByPk(id: uuid!): Disciplines
   districts(distinctOn: [DistrictsSelectColumn!], limit: Int, offset: Int, orderBy: [DistrictsOrderBy!], where: DistrictsBoolExp): [Districts!]!
   districtsByPk(id: uuid!): Districts
   families(distinctOn: [FamiliesSelectColumn!], limit: Int, offset: Int, orderBy: [FamiliesOrderBy!], where: FamiliesBoolExp): [Families!]!
@@ -8732,6 +8856,9 @@ type subscription_root {
   dataCheckOverrides(distinctOn: [DataCheckOverridesSelectColumn!], limit: Int, offset: Int, orderBy: [DataCheckOverridesOrderBy!], where: DataCheckOverridesBoolExp): [DataCheckOverrides!]!
   dataCheckOverridesByPk(familyId: uuid!): DataCheckOverrides
   dataCheckOverridesStream(batchSize: Int!, cursor: [DataCheckOverridesStreamCursorInput]!, where: DataCheckOverridesBoolExp): [DataCheckOverrides!]!
+  disciplines(distinctOn: [DisciplinesSelectColumn!], limit: Int, offset: Int, orderBy: [DisciplinesOrderBy!], where: DisciplinesBoolExp): [Disciplines!]!
+  disciplinesByPk(id: uuid!): Disciplines
+  disciplinesStream(batchSize: Int!, cursor: [DisciplinesStreamCursorInput]!, where: DisciplinesBoolExp): [Disciplines!]!
   districts(distinctOn: [DistrictsSelectColumn!], limit: Int, offset: Int, orderBy: [DistrictsOrderBy!], where: DistrictsBoolExp): [Districts!]!
   districtsByPk(id: uuid!): Districts
   districtsStream(batchSize: Int!, cursor: [DistrictsStreamCursorInput]!, where: DistrictsBoolExp): [Districts!]!

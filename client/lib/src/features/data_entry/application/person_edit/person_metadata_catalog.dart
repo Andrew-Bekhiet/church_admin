@@ -46,6 +46,13 @@ class PersonMetadataCatalog {
 
   const PersonMetadataCatalog(this._metadata, this._analyticsService);
 
+  MetadataListController<Discipline> disciplinesMatching(
+    DisciplineLinks links,
+  ) => SearchableDaoListController.over(
+    _metadata.disciplines,
+    where: links.filters,
+  );
+
   Future<College> createCollege(String name) => _trackOnceCreated(
     PickerObjectType.college,
     _metadata.colleges.createObject(
@@ -64,6 +71,21 @@ class PersonMetadataCatalog {
     PickerObjectType.qualification,
     _metadata.qualifications.createObject(
       newObject: Qualification(id: const Uuid().v4(), name: name),
+    ),
+  );
+
+  Future<Discipline> createDiscipline(
+    String name, {
+    required DisciplineLinks linkedTo,
+  }) => _trackOnceCreated(
+    PickerObjectType.discipline,
+    _metadata.disciplines.createObject(
+      newObject: Discipline(
+        id: const Uuid().v4(),
+        name: name,
+        qualification: linkedTo.qualification,
+        college: linkedTo.college,
+      ),
     ),
   );
 

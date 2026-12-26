@@ -159,6 +159,7 @@ class FeatureFlagsRepository {
         advancedQueriesMetadata.college.name,
         advancedQueriesMetadata.school.name,
         advancedQueriesMetadata.qualification.name,
+        advancedQueriesMetadata.discipline.name,
         advancedQueriesMetadata.job.name,
         advancedQueriesMetadata.personType.name,
         advancedQueriesMetadata.church.name,

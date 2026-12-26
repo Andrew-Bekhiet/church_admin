@@ -110,6 +110,9 @@ subscription watchPerson(
       name
       isFamilyAdmin
     }
+    discipline {
+      ...Discipline
+    }
     qualification {
       id
       name

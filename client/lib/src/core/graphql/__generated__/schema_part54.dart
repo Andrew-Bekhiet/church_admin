@@ -1,137 +1,644 @@
 // Part 54 of the schema
 part of "schema.graphql.dart";
 
-abstract class CopyWith_Input_ResolvedContactsAggregateOrderBy<TRes> {
-  factory CopyWith_Input_ResolvedContactsAggregateOrderBy(
-    Input_ResolvedContactsAggregateOrderBy instance,
-    TRes Function(Input_ResolvedContactsAggregateOrderBy) then,
-  ) = _CopyWithImpl_Input_ResolvedContactsAggregateOrderBy;
+abstract class CopyWith_Input_PersonsUpdates<TRes> {
+  factory CopyWith_Input_PersonsUpdates(
+    Input_PersonsUpdates instance,
+    TRes Function(Input_PersonsUpdates) then,
+  ) = _CopyWithImpl_Input_PersonsUpdates;
 
-  factory CopyWith_Input_ResolvedContactsAggregateOrderBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_ResolvedContactsAggregateOrderBy;
+  factory CopyWith_Input_PersonsUpdates.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonsUpdates;
 
   TRes call({
-    Enum_OrderBy? count,
-    Input_ResolvedContactsMaxOrderBy? max,
-    Input_ResolvedContactsMinOrderBy? min,
+    Input_PersonsIncInput? $_inc,
+    Input_PersonsSetInput? $_set,
+    Input_PersonsBoolExp? where,
   });
-  CopyWith_Input_ResolvedContactsMaxOrderBy<TRes> get max;
-  CopyWith_Input_ResolvedContactsMinOrderBy<TRes> get min;
+  CopyWith_Input_PersonsIncInput<TRes> get $_inc;
+  CopyWith_Input_PersonsSetInput<TRes> get $_set;
+  CopyWith_Input_PersonsBoolExp<TRes> get where;
 }
 
-class _CopyWithImpl_Input_ResolvedContactsAggregateOrderBy<TRes>
-    implements CopyWith_Input_ResolvedContactsAggregateOrderBy<TRes> {
-  _CopyWithImpl_Input_ResolvedContactsAggregateOrderBy(
-    this._instance,
-    this._then,
-  );
+class _CopyWithImpl_Input_PersonsUpdates<TRes>
+    implements CopyWith_Input_PersonsUpdates<TRes> {
+  _CopyWithImpl_Input_PersonsUpdates(this._instance, this._then);
 
-  final Input_ResolvedContactsAggregateOrderBy _instance;
+  final Input_PersonsUpdates _instance;
 
-  final TRes Function(Input_ResolvedContactsAggregateOrderBy) _then;
+  final TRes Function(Input_PersonsUpdates) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({
-    Object? count = _undefined,
-    Object? max = _undefined,
-    Object? min = _undefined,
+    Object? $_inc = _undefined,
+    Object? $_set = _undefined,
+    Object? where = _undefined,
   }) => _then(
-    Input_ResolvedContactsAggregateOrderBy._({
+    Input_PersonsUpdates._({
       ..._instance._$data,
-      if (count != _undefined) 'count': (count as Enum_OrderBy?),
-      if (max != _undefined) 'max': (max as Input_ResolvedContactsMaxOrderBy?),
-      if (min != _undefined) 'min': (min as Input_ResolvedContactsMinOrderBy?),
+      if ($_inc != _undefined) '_inc': ($_inc as Input_PersonsIncInput?),
+      if ($_set != _undefined) '_set': ($_set as Input_PersonsSetInput?),
+      if (where != _undefined && where != null)
+        'where': (where as Input_PersonsBoolExp),
     }),
   );
 
-  CopyWith_Input_ResolvedContactsMaxOrderBy<TRes> get max {
-    final local$max = _instance.max;
-    return local$max == null
-        ? CopyWith_Input_ResolvedContactsMaxOrderBy.stub(_then(_instance))
-        : CopyWith_Input_ResolvedContactsMaxOrderBy(
-            local$max,
-            (e) => call(max: e),
-          );
+  CopyWith_Input_PersonsIncInput<TRes> get $_inc {
+    final local$$_inc = _instance.$_inc;
+    return local$$_inc == null
+        ? CopyWith_Input_PersonsIncInput.stub(_then(_instance))
+        : CopyWith_Input_PersonsIncInput(local$$_inc, (e) => call($_inc: e));
   }
 
-  CopyWith_Input_ResolvedContactsMinOrderBy<TRes> get min {
-    final local$min = _instance.min;
-    return local$min == null
-        ? CopyWith_Input_ResolvedContactsMinOrderBy.stub(_then(_instance))
-        : CopyWith_Input_ResolvedContactsMinOrderBy(
-            local$min,
-            (e) => call(min: e),
-          );
+  CopyWith_Input_PersonsSetInput<TRes> get $_set {
+    final local$$_set = _instance.$_set;
+    return local$$_set == null
+        ? CopyWith_Input_PersonsSetInput.stub(_then(_instance))
+        : CopyWith_Input_PersonsSetInput(local$$_set, (e) => call($_set: e));
+  }
+
+  CopyWith_Input_PersonsBoolExp<TRes> get where {
+    final local$where = _instance.where;
+    return CopyWith_Input_PersonsBoolExp(local$where, (e) => call(where: e));
   }
 }
 
-class _CopyWithStubImpl_Input_ResolvedContactsAggregateOrderBy<TRes>
-    implements CopyWith_Input_ResolvedContactsAggregateOrderBy<TRes> {
-  _CopyWithStubImpl_Input_ResolvedContactsAggregateOrderBy(this._res);
+class _CopyWithStubImpl_Input_PersonsUpdates<TRes>
+    implements CopyWith_Input_PersonsUpdates<TRes> {
+  _CopyWithStubImpl_Input_PersonsUpdates(this._res);
 
   TRes _res;
 
   call({
-    Enum_OrderBy? count,
-    Input_ResolvedContactsMaxOrderBy? max,
-    Input_ResolvedContactsMinOrderBy? min,
+    Input_PersonsIncInput? $_inc,
+    Input_PersonsSetInput? $_set,
+    Input_PersonsBoolExp? where,
   }) => _res;
 
-  CopyWith_Input_ResolvedContactsMaxOrderBy<TRes> get max =>
-      CopyWith_Input_ResolvedContactsMaxOrderBy.stub(_res);
+  CopyWith_Input_PersonsIncInput<TRes> get $_inc =>
+      CopyWith_Input_PersonsIncInput.stub(_res);
 
-  CopyWith_Input_ResolvedContactsMinOrderBy<TRes> get min =>
-      CopyWith_Input_ResolvedContactsMinOrderBy.stub(_res);
+  CopyWith_Input_PersonsSetInput<TRes> get $_set =>
+      CopyWith_Input_PersonsSetInput.stub(_res);
+
+  CopyWith_Input_PersonsBoolExp<TRes> get where =>
+      CopyWith_Input_PersonsBoolExp.stub(_res);
 }
 
-class Input_ResolvedContactsBoolExp {
-  factory Input_ResolvedContactsBoolExp({
-    List<Input_ResolvedContactsBoolExp>? $_and,
-    Input_ResolvedContactsBoolExp? $_not,
-    List<Input_ResolvedContactsBoolExp>? $_or,
-    Input_TimestamptzComparisonExp? createdAt,
-    Input_UuidComparisonExp? effectiveFamilyId,
-    Input_UuidComparisonExp? effectivePersonTypeId,
-    Input_UuidComparisonExp? familyId,
+class Input_PersonsVarPopOrderBy {
+  factory Input_PersonsVarPopOrderBy({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  }) => Input_PersonsVarPopOrderBy._({
+    if (color != null) r'color': color,
+    if (nationalId != null) r'nationalId': nationalId,
+    if (studyYearId != null) r'studyYearId': studyYearId,
+  });
+
+  Input_PersonsVarPopOrderBy._(this._$data);
+
+  factory Input_PersonsVarPopOrderBy.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : fromJson_Enum_OrderBy((l$color as String));
+    }
+    if (data.containsKey('nationalId')) {
+      final l$nationalId = data['nationalId'];
+      result$data['nationalId'] = l$nationalId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$nationalId as String));
+    }
+    if (data.containsKey('studyYearId')) {
+      final l$studyYearId = data['studyYearId'];
+      result$data['studyYearId'] = l$studyYearId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$studyYearId as String));
+    }
+    return Input_PersonsVarPopOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get nationalId => (_$data['nationalId'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get studyYearId => (_$data['studyYearId'] as Enum_OrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color == null
+          ? null
+          : toJson_Enum_OrderBy(l$color);
+    }
+    if (_$data.containsKey('nationalId')) {
+      final l$nationalId = nationalId;
+      result$data['nationalId'] = l$nationalId == null
+          ? null
+          : toJson_Enum_OrderBy(l$nationalId);
+    }
+    if (_$data.containsKey('studyYearId')) {
+      final l$studyYearId = studyYearId;
+      result$data['studyYearId'] = l$studyYearId == null
+          ? null
+          : toJson_Enum_OrderBy(l$studyYearId);
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonsVarPopOrderBy<Input_PersonsVarPopOrderBy>
+  get copyWith => CopyWith_Input_PersonsVarPopOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonsVarPopOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$nationalId = nationalId;
+    final lOther$nationalId = other.nationalId;
+    if (_$data.containsKey('nationalId') !=
+        other._$data.containsKey('nationalId')) {
+      return false;
+    }
+    if (l$nationalId != lOther$nationalId) {
+      return false;
+    }
+    final l$studyYearId = studyYearId;
+    final lOther$studyYearId = other.studyYearId;
+    if (_$data.containsKey('studyYearId') !=
+        other._$data.containsKey('studyYearId')) {
+      return false;
+    }
+    if (l$studyYearId != lOther$studyYearId) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$color = color;
+    final l$nationalId = nationalId;
+    final l$studyYearId = studyYearId;
+    return Object.hashAll([
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('nationalId') ? l$nationalId : const {},
+      _$data.containsKey('studyYearId') ? l$studyYearId : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_PersonsVarPopOrderBy<TRes> {
+  factory CopyWith_Input_PersonsVarPopOrderBy(
+    Input_PersonsVarPopOrderBy instance,
+    TRes Function(Input_PersonsVarPopOrderBy) then,
+  ) = _CopyWithImpl_Input_PersonsVarPopOrderBy;
+
+  factory CopyWith_Input_PersonsVarPopOrderBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonsVarPopOrderBy;
+
+  TRes call({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  });
+}
+
+class _CopyWithImpl_Input_PersonsVarPopOrderBy<TRes>
+    implements CopyWith_Input_PersonsVarPopOrderBy<TRes> {
+  _CopyWithImpl_Input_PersonsVarPopOrderBy(this._instance, this._then);
+
+  final Input_PersonsVarPopOrderBy _instance;
+
+  final TRes Function(Input_PersonsVarPopOrderBy) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? color = _undefined,
+    Object? nationalId = _undefined,
+    Object? studyYearId = _undefined,
+  }) => _then(
+    Input_PersonsVarPopOrderBy._({
+      ..._instance._$data,
+      if (color != _undefined) 'color': (color as Enum_OrderBy?),
+      if (nationalId != _undefined) 'nationalId': (nationalId as Enum_OrderBy?),
+      if (studyYearId != _undefined)
+        'studyYearId': (studyYearId as Enum_OrderBy?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_PersonsVarPopOrderBy<TRes>
+    implements CopyWith_Input_PersonsVarPopOrderBy<TRes> {
+  _CopyWithStubImpl_Input_PersonsVarPopOrderBy(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  }) => _res;
+}
+
+class Input_PersonsVarSampOrderBy {
+  factory Input_PersonsVarSampOrderBy({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  }) => Input_PersonsVarSampOrderBy._({
+    if (color != null) r'color': color,
+    if (nationalId != null) r'nationalId': nationalId,
+    if (studyYearId != null) r'studyYearId': studyYearId,
+  });
+
+  Input_PersonsVarSampOrderBy._(this._$data);
+
+  factory Input_PersonsVarSampOrderBy.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : fromJson_Enum_OrderBy((l$color as String));
+    }
+    if (data.containsKey('nationalId')) {
+      final l$nationalId = data['nationalId'];
+      result$data['nationalId'] = l$nationalId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$nationalId as String));
+    }
+    if (data.containsKey('studyYearId')) {
+      final l$studyYearId = data['studyYearId'];
+      result$data['studyYearId'] = l$studyYearId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$studyYearId as String));
+    }
+    return Input_PersonsVarSampOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get nationalId => (_$data['nationalId'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get studyYearId => (_$data['studyYearId'] as Enum_OrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color == null
+          ? null
+          : toJson_Enum_OrderBy(l$color);
+    }
+    if (_$data.containsKey('nationalId')) {
+      final l$nationalId = nationalId;
+      result$data['nationalId'] = l$nationalId == null
+          ? null
+          : toJson_Enum_OrderBy(l$nationalId);
+    }
+    if (_$data.containsKey('studyYearId')) {
+      final l$studyYearId = studyYearId;
+      result$data['studyYearId'] = l$studyYearId == null
+          ? null
+          : toJson_Enum_OrderBy(l$studyYearId);
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonsVarSampOrderBy<Input_PersonsVarSampOrderBy>
+  get copyWith => CopyWith_Input_PersonsVarSampOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonsVarSampOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$nationalId = nationalId;
+    final lOther$nationalId = other.nationalId;
+    if (_$data.containsKey('nationalId') !=
+        other._$data.containsKey('nationalId')) {
+      return false;
+    }
+    if (l$nationalId != lOther$nationalId) {
+      return false;
+    }
+    final l$studyYearId = studyYearId;
+    final lOther$studyYearId = other.studyYearId;
+    if (_$data.containsKey('studyYearId') !=
+        other._$data.containsKey('studyYearId')) {
+      return false;
+    }
+    if (l$studyYearId != lOther$studyYearId) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$color = color;
+    final l$nationalId = nationalId;
+    final l$studyYearId = studyYearId;
+    return Object.hashAll([
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('nationalId') ? l$nationalId : const {},
+      _$data.containsKey('studyYearId') ? l$studyYearId : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_PersonsVarSampOrderBy<TRes> {
+  factory CopyWith_Input_PersonsVarSampOrderBy(
+    Input_PersonsVarSampOrderBy instance,
+    TRes Function(Input_PersonsVarSampOrderBy) then,
+  ) = _CopyWithImpl_Input_PersonsVarSampOrderBy;
+
+  factory CopyWith_Input_PersonsVarSampOrderBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonsVarSampOrderBy;
+
+  TRes call({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  });
+}
+
+class _CopyWithImpl_Input_PersonsVarSampOrderBy<TRes>
+    implements CopyWith_Input_PersonsVarSampOrderBy<TRes> {
+  _CopyWithImpl_Input_PersonsVarSampOrderBy(this._instance, this._then);
+
+  final Input_PersonsVarSampOrderBy _instance;
+
+  final TRes Function(Input_PersonsVarSampOrderBy) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? color = _undefined,
+    Object? nationalId = _undefined,
+    Object? studyYearId = _undefined,
+  }) => _then(
+    Input_PersonsVarSampOrderBy._({
+      ..._instance._$data,
+      if (color != _undefined) 'color': (color as Enum_OrderBy?),
+      if (nationalId != _undefined) 'nationalId': (nationalId as Enum_OrderBy?),
+      if (studyYearId != _undefined)
+        'studyYearId': (studyYearId as Enum_OrderBy?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_PersonsVarSampOrderBy<TRes>
+    implements CopyWith_Input_PersonsVarSampOrderBy<TRes> {
+  _CopyWithStubImpl_Input_PersonsVarSampOrderBy(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  }) => _res;
+}
+
+class Input_PersonsVarianceOrderBy {
+  factory Input_PersonsVarianceOrderBy({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  }) => Input_PersonsVarianceOrderBy._({
+    if (color != null) r'color': color,
+    if (nationalId != null) r'nationalId': nationalId,
+    if (studyYearId != null) r'studyYearId': studyYearId,
+  });
+
+  Input_PersonsVarianceOrderBy._(this._$data);
+
+  factory Input_PersonsVarianceOrderBy.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : fromJson_Enum_OrderBy((l$color as String));
+    }
+    if (data.containsKey('nationalId')) {
+      final l$nationalId = data['nationalId'];
+      result$data['nationalId'] = l$nationalId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$nationalId as String));
+    }
+    if (data.containsKey('studyYearId')) {
+      final l$studyYearId = data['studyYearId'];
+      result$data['studyYearId'] = l$studyYearId == null
+          ? null
+          : fromJson_Enum_OrderBy((l$studyYearId as String));
+    }
+    return Input_PersonsVarianceOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get nationalId => (_$data['nationalId'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get studyYearId => (_$data['studyYearId'] as Enum_OrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color == null
+          ? null
+          : toJson_Enum_OrderBy(l$color);
+    }
+    if (_$data.containsKey('nationalId')) {
+      final l$nationalId = nationalId;
+      result$data['nationalId'] = l$nationalId == null
+          ? null
+          : toJson_Enum_OrderBy(l$nationalId);
+    }
+    if (_$data.containsKey('studyYearId')) {
+      final l$studyYearId = studyYearId;
+      result$data['studyYearId'] = l$studyYearId == null
+          ? null
+          : toJson_Enum_OrderBy(l$studyYearId);
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonsVarianceOrderBy<Input_PersonsVarianceOrderBy>
+  get copyWith => CopyWith_Input_PersonsVarianceOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonsVarianceOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$nationalId = nationalId;
+    final lOther$nationalId = other.nationalId;
+    if (_$data.containsKey('nationalId') !=
+        other._$data.containsKey('nationalId')) {
+      return false;
+    }
+    if (l$nationalId != lOther$nationalId) {
+      return false;
+    }
+    final l$studyYearId = studyYearId;
+    final lOther$studyYearId = other.studyYearId;
+    if (_$data.containsKey('studyYearId') !=
+        other._$data.containsKey('studyYearId')) {
+      return false;
+    }
+    if (l$studyYearId != lOther$studyYearId) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$color = color;
+    final l$nationalId = nationalId;
+    final l$studyYearId = studyYearId;
+    return Object.hashAll([
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('nationalId') ? l$nationalId : const {},
+      _$data.containsKey('studyYearId') ? l$studyYearId : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_PersonsVarianceOrderBy<TRes> {
+  factory CopyWith_Input_PersonsVarianceOrderBy(
+    Input_PersonsVarianceOrderBy instance,
+    TRes Function(Input_PersonsVarianceOrderBy) then,
+  ) = _CopyWithImpl_Input_PersonsVarianceOrderBy;
+
+  factory CopyWith_Input_PersonsVarianceOrderBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonsVarianceOrderBy;
+
+  TRes call({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  });
+}
+
+class _CopyWithImpl_Input_PersonsVarianceOrderBy<TRes>
+    implements CopyWith_Input_PersonsVarianceOrderBy<TRes> {
+  _CopyWithImpl_Input_PersonsVarianceOrderBy(this._instance, this._then);
+
+  final Input_PersonsVarianceOrderBy _instance;
+
+  final TRes Function(Input_PersonsVarianceOrderBy) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? color = _undefined,
+    Object? nationalId = _undefined,
+    Object? studyYearId = _undefined,
+  }) => _then(
+    Input_PersonsVarianceOrderBy._({
+      ..._instance._$data,
+      if (color != _undefined) 'color': (color as Enum_OrderBy?),
+      if (nationalId != _undefined) 'nationalId': (nationalId as Enum_OrderBy?),
+      if (studyYearId != _undefined)
+        'studyYearId': (studyYearId as Enum_OrderBy?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_PersonsVarianceOrderBy<TRes>
+    implements CopyWith_Input_PersonsVarianceOrderBy<TRes> {
+  _CopyWithStubImpl_Input_PersonsVarianceOrderBy(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_OrderBy? color,
+    Enum_OrderBy? nationalId,
+    Enum_OrderBy? studyYearId,
+  }) => _res;
+}
+
+class Input_QualificationsBoolExp {
+  factory Input_QualificationsBoolExp({
+    List<Input_QualificationsBoolExp>? $_and,
+    Input_QualificationsBoolExp? $_not,
+    List<Input_QualificationsBoolExp>? $_or,
     Input_UuidComparisonExp? id,
-    Input_BooleanComparisonExp? isMainPhone,
-    Input_StringComparisonExp? label,
-    Input_PersonsBoolExp? person,
-    Input_UuidComparisonExp? personId,
-    Input_PersonTypesBoolExp? personType,
-    Input_UuidComparisonExp? personTypeId,
-    Input_StringComparisonExp? phone,
-    Input_TimestamptzComparisonExp? updatedAt,
-  }) => Input_ResolvedContactsBoolExp._({
+    Input_StringComparisonExp? name,
+    Input_PersonsBoolExp? persons,
+    Input_PersonsAggregateBoolExp? personsAggregate,
+  }) => Input_QualificationsBoolExp._({
     if ($_and != null) r'_and': $_and,
     if ($_not != null) r'_not': $_not,
     if ($_or != null) r'_or': $_or,
-    if (createdAt != null) r'createdAt': createdAt,
-    if (effectiveFamilyId != null) r'effectiveFamilyId': effectiveFamilyId,
-    if (effectivePersonTypeId != null)
-      r'effectivePersonTypeId': effectivePersonTypeId,
-    if (familyId != null) r'familyId': familyId,
     if (id != null) r'id': id,
-    if (isMainPhone != null) r'isMainPhone': isMainPhone,
-    if (label != null) r'label': label,
-    if (person != null) r'person': person,
-    if (personId != null) r'personId': personId,
-    if (personType != null) r'personType': personType,
-    if (personTypeId != null) r'personTypeId': personTypeId,
-    if (phone != null) r'phone': phone,
-    if (updatedAt != null) r'updatedAt': updatedAt,
+    if (name != null) r'name': name,
+    if (persons != null) r'persons': persons,
+    if (personsAggregate != null) r'personsAggregate': personsAggregate,
   });
 
-  Input_ResolvedContactsBoolExp._(this._$data);
+  Input_QualificationsBoolExp._(this._$data);
 
-  factory Input_ResolvedContactsBoolExp.fromJson(Map<String, dynamic> data) {
+  factory Input_QualificationsBoolExp.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('_and')) {
       final l$$_and = data['_and'];
       result$data['_and'] = (l$$_and as List<dynamic>?)
           ?.map(
-            (e) => Input_ResolvedContactsBoolExp.fromJson(
+            (e) => Input_QualificationsBoolExp.fromJson(
               (e as Map<String, dynamic>),
             ),
           )
@@ -141,7 +648,7 @@ class Input_ResolvedContactsBoolExp {
       final l$$_not = data['_not'];
       result$data['_not'] = l$$_not == null
           ? null
-          : Input_ResolvedContactsBoolExp.fromJson(
+          : Input_QualificationsBoolExp.fromJson(
               (l$$_not as Map<String, dynamic>),
             );
     }
@@ -149,43 +656,11 @@ class Input_ResolvedContactsBoolExp {
       final l$$_or = data['_or'];
       result$data['_or'] = (l$$_or as List<dynamic>?)
           ?.map(
-            (e) => Input_ResolvedContactsBoolExp.fromJson(
+            (e) => Input_QualificationsBoolExp.fromJson(
               (e as Map<String, dynamic>),
             ),
           )
           .toList();
-    }
-    if (data.containsKey('createdAt')) {
-      final l$createdAt = data['createdAt'];
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : Input_TimestamptzComparisonExp.fromJson(
-              (l$createdAt as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = data['effectiveFamilyId'];
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : Input_UuidComparisonExp.fromJson(
-              (l$effectiveFamilyId as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = data['effectivePersonTypeId'];
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : Input_UuidComparisonExp.fromJson(
-              (l$effectivePersonTypeId as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('familyId')) {
-      final l$familyId = data['familyId'];
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : Input_UuidComparisonExp.fromJson(
-              (l$familyId as Map<String, dynamic>),
-            );
     }
     if (data.containsKey('id')) {
       final l$id = data['id'];
@@ -193,119 +668,52 @@ class Input_ResolvedContactsBoolExp {
           ? null
           : Input_UuidComparisonExp.fromJson((l$id as Map<String, dynamic>));
     }
-    if (data.containsKey('isMainPhone')) {
-      final l$isMainPhone = data['isMainPhone'];
-      result$data['isMainPhone'] = l$isMainPhone == null
-          ? null
-          : Input_BooleanComparisonExp.fromJson(
-              (l$isMainPhone as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('label')) {
-      final l$label = data['label'];
-      result$data['label'] = l$label == null
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = l$name == null
           ? null
           : Input_StringComparisonExp.fromJson(
-              (l$label as Map<String, dynamic>),
+              (l$name as Map<String, dynamic>),
             );
     }
-    if (data.containsKey('person')) {
-      final l$person = data['person'];
-      result$data['person'] = l$person == null
+    if (data.containsKey('persons')) {
+      final l$persons = data['persons'];
+      result$data['persons'] = l$persons == null
           ? null
-          : Input_PersonsBoolExp.fromJson((l$person as Map<String, dynamic>));
+          : Input_PersonsBoolExp.fromJson((l$persons as Map<String, dynamic>));
     }
-    if (data.containsKey('personId')) {
-      final l$personId = data['personId'];
-      result$data['personId'] = l$personId == null
+    if (data.containsKey('personsAggregate')) {
+      final l$personsAggregate = data['personsAggregate'];
+      result$data['personsAggregate'] = l$personsAggregate == null
           ? null
-          : Input_UuidComparisonExp.fromJson(
-              (l$personId as Map<String, dynamic>),
+          : Input_PersonsAggregateBoolExp.fromJson(
+              (l$personsAggregate as Map<String, dynamic>),
             );
     }
-    if (data.containsKey('personType')) {
-      final l$personType = data['personType'];
-      result$data['personType'] = l$personType == null
-          ? null
-          : Input_PersonTypesBoolExp.fromJson(
-              (l$personType as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('personTypeId')) {
-      final l$personTypeId = data['personTypeId'];
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : Input_UuidComparisonExp.fromJson(
-              (l$personTypeId as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('phone')) {
-      final l$phone = data['phone'];
-      result$data['phone'] = l$phone == null
-          ? null
-          : Input_StringComparisonExp.fromJson(
-              (l$phone as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('updatedAt')) {
-      final l$updatedAt = data['updatedAt'];
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : Input_TimestamptzComparisonExp.fromJson(
-              (l$updatedAt as Map<String, dynamic>),
-            );
-    }
-    return Input_ResolvedContactsBoolExp._(result$data);
+    return Input_QualificationsBoolExp._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  List<Input_ResolvedContactsBoolExp>? get $_and =>
-      (_$data['_and'] as List<Input_ResolvedContactsBoolExp>?);
+  List<Input_QualificationsBoolExp>? get $_and =>
+      (_$data['_and'] as List<Input_QualificationsBoolExp>?);
 
-  Input_ResolvedContactsBoolExp? get $_not =>
-      (_$data['_not'] as Input_ResolvedContactsBoolExp?);
+  Input_QualificationsBoolExp? get $_not =>
+      (_$data['_not'] as Input_QualificationsBoolExp?);
 
-  List<Input_ResolvedContactsBoolExp>? get $_or =>
-      (_$data['_or'] as List<Input_ResolvedContactsBoolExp>?);
-
-  Input_TimestamptzComparisonExp? get createdAt =>
-      (_$data['createdAt'] as Input_TimestamptzComparisonExp?);
-
-  Input_UuidComparisonExp? get effectiveFamilyId =>
-      (_$data['effectiveFamilyId'] as Input_UuidComparisonExp?);
-
-  Input_UuidComparisonExp? get effectivePersonTypeId =>
-      (_$data['effectivePersonTypeId'] as Input_UuidComparisonExp?);
-
-  Input_UuidComparisonExp? get familyId =>
-      (_$data['familyId'] as Input_UuidComparisonExp?);
+  List<Input_QualificationsBoolExp>? get $_or =>
+      (_$data['_or'] as List<Input_QualificationsBoolExp>?);
 
   Input_UuidComparisonExp? get id => (_$data['id'] as Input_UuidComparisonExp?);
 
-  Input_BooleanComparisonExp? get isMainPhone =>
-      (_$data['isMainPhone'] as Input_BooleanComparisonExp?);
+  Input_StringComparisonExp? get name =>
+      (_$data['name'] as Input_StringComparisonExp?);
 
-  Input_StringComparisonExp? get label =>
-      (_$data['label'] as Input_StringComparisonExp?);
+  Input_PersonsBoolExp? get persons =>
+      (_$data['persons'] as Input_PersonsBoolExp?);
 
-  Input_PersonsBoolExp? get person =>
-      (_$data['person'] as Input_PersonsBoolExp?);
-
-  Input_UuidComparisonExp? get personId =>
-      (_$data['personId'] as Input_UuidComparisonExp?);
-
-  Input_PersonTypesBoolExp? get personType =>
-      (_$data['personType'] as Input_PersonTypesBoolExp?);
-
-  Input_UuidComparisonExp? get personTypeId =>
-      (_$data['personTypeId'] as Input_UuidComparisonExp?);
-
-  Input_StringComparisonExp? get phone =>
-      (_$data['phone'] as Input_StringComparisonExp?);
-
-  Input_TimestamptzComparisonExp? get updatedAt =>
-      (_$data['updatedAt'] as Input_TimestamptzComparisonExp?);
+  Input_PersonsAggregateBoolExp? get personsAggregate =>
+      (_$data['personsAggregate'] as Input_PersonsAggregateBoolExp?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -321,70 +729,34 @@ class Input_ResolvedContactsBoolExp {
       final l$$_or = $_or;
       result$data['_or'] = l$$_or?.map((e) => e.toJson()).toList();
     }
-    if (_$data.containsKey('createdAt')) {
-      final l$createdAt = createdAt;
-      result$data['createdAt'] = l$createdAt?.toJson();
-    }
-    if (_$data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = effectiveFamilyId;
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId?.toJson();
-    }
-    if (_$data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = effectivePersonTypeId;
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId?.toJson();
-    }
-    if (_$data.containsKey('familyId')) {
-      final l$familyId = familyId;
-      result$data['familyId'] = l$familyId?.toJson();
-    }
     if (_$data.containsKey('id')) {
       final l$id = id;
       result$data['id'] = l$id?.toJson();
     }
-    if (_$data.containsKey('isMainPhone')) {
-      final l$isMainPhone = isMainPhone;
-      result$data['isMainPhone'] = l$isMainPhone?.toJson();
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name?.toJson();
     }
-    if (_$data.containsKey('label')) {
-      final l$label = label;
-      result$data['label'] = l$label?.toJson();
+    if (_$data.containsKey('persons')) {
+      final l$persons = persons;
+      result$data['persons'] = l$persons?.toJson();
     }
-    if (_$data.containsKey('person')) {
-      final l$person = person;
-      result$data['person'] = l$person?.toJson();
-    }
-    if (_$data.containsKey('personId')) {
-      final l$personId = personId;
-      result$data['personId'] = l$personId?.toJson();
-    }
-    if (_$data.containsKey('personType')) {
-      final l$personType = personType;
-      result$data['personType'] = l$personType?.toJson();
-    }
-    if (_$data.containsKey('personTypeId')) {
-      final l$personTypeId = personTypeId;
-      result$data['personTypeId'] = l$personTypeId?.toJson();
-    }
-    if (_$data.containsKey('phone')) {
-      final l$phone = phone;
-      result$data['phone'] = l$phone?.toJson();
-    }
-    if (_$data.containsKey('updatedAt')) {
-      final l$updatedAt = updatedAt;
-      result$data['updatedAt'] = l$updatedAt?.toJson();
+    if (_$data.containsKey('personsAggregate')) {
+      final l$personsAggregate = personsAggregate;
+      result$data['personsAggregate'] = l$personsAggregate?.toJson();
     }
     return result$data;
   }
 
-  CopyWith_Input_ResolvedContactsBoolExp<Input_ResolvedContactsBoolExp>
-  get copyWith => CopyWith_Input_ResolvedContactsBoolExp(this, (i) => i);
+  CopyWith_Input_QualificationsBoolExp<Input_QualificationsBoolExp>
+  get copyWith => CopyWith_Input_QualificationsBoolExp(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ResolvedContactsBoolExp ||
+    if (other is! Input_QualificationsBoolExp ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -434,42 +806,6 @@ class Input_ResolvedContactsBoolExp {
     } else if (l$$_or != lOther$$_or) {
       return false;
     }
-    final l$createdAt = createdAt;
-    final lOther$createdAt = other.createdAt;
-    if (_$data.containsKey('createdAt') !=
-        other._$data.containsKey('createdAt')) {
-      return false;
-    }
-    if (l$createdAt != lOther$createdAt) {
-      return false;
-    }
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final lOther$effectiveFamilyId = other.effectiveFamilyId;
-    if (_$data.containsKey('effectiveFamilyId') !=
-        other._$data.containsKey('effectiveFamilyId')) {
-      return false;
-    }
-    if (l$effectiveFamilyId != lOther$effectiveFamilyId) {
-      return false;
-    }
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final lOther$effectivePersonTypeId = other.effectivePersonTypeId;
-    if (_$data.containsKey('effectivePersonTypeId') !=
-        other._$data.containsKey('effectivePersonTypeId')) {
-      return false;
-    }
-    if (l$effectivePersonTypeId != lOther$effectivePersonTypeId) {
-      return false;
-    }
-    final l$familyId = familyId;
-    final lOther$familyId = other.familyId;
-    if (_$data.containsKey('familyId') !=
-        other._$data.containsKey('familyId')) {
-      return false;
-    }
-    if (l$familyId != lOther$familyId) {
-      return false;
-    }
     final l$id = id;
     final lOther$id = other.id;
     if (_$data.containsKey('id') != other._$data.containsKey('id')) {
@@ -478,73 +814,29 @@ class Input_ResolvedContactsBoolExp {
     if (l$id != lOther$id) {
       return false;
     }
-    final l$isMainPhone = isMainPhone;
-    final lOther$isMainPhone = other.isMainPhone;
-    if (_$data.containsKey('isMainPhone') !=
-        other._$data.containsKey('isMainPhone')) {
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
       return false;
     }
-    if (l$isMainPhone != lOther$isMainPhone) {
+    if (l$name != lOther$name) {
       return false;
     }
-    final l$label = label;
-    final lOther$label = other.label;
-    if (_$data.containsKey('label') != other._$data.containsKey('label')) {
+    final l$persons = persons;
+    final lOther$persons = other.persons;
+    if (_$data.containsKey('persons') != other._$data.containsKey('persons')) {
       return false;
     }
-    if (l$label != lOther$label) {
+    if (l$persons != lOther$persons) {
       return false;
     }
-    final l$person = person;
-    final lOther$person = other.person;
-    if (_$data.containsKey('person') != other._$data.containsKey('person')) {
+    final l$personsAggregate = personsAggregate;
+    final lOther$personsAggregate = other.personsAggregate;
+    if (_$data.containsKey('personsAggregate') !=
+        other._$data.containsKey('personsAggregate')) {
       return false;
     }
-    if (l$person != lOther$person) {
-      return false;
-    }
-    final l$personId = personId;
-    final lOther$personId = other.personId;
-    if (_$data.containsKey('personId') !=
-        other._$data.containsKey('personId')) {
-      return false;
-    }
-    if (l$personId != lOther$personId) {
-      return false;
-    }
-    final l$personType = personType;
-    final lOther$personType = other.personType;
-    if (_$data.containsKey('personType') !=
-        other._$data.containsKey('personType')) {
-      return false;
-    }
-    if (l$personType != lOther$personType) {
-      return false;
-    }
-    final l$personTypeId = personTypeId;
-    final lOther$personTypeId = other.personTypeId;
-    if (_$data.containsKey('personTypeId') !=
-        other._$data.containsKey('personTypeId')) {
-      return false;
-    }
-    if (l$personTypeId != lOther$personTypeId) {
-      return false;
-    }
-    final l$phone = phone;
-    final lOther$phone = other.phone;
-    if (_$data.containsKey('phone') != other._$data.containsKey('phone')) {
-      return false;
-    }
-    if (l$phone != lOther$phone) {
-      return false;
-    }
-    final l$updatedAt = updatedAt;
-    final lOther$updatedAt = other.updatedAt;
-    if (_$data.containsKey('updatedAt') !=
-        other._$data.containsKey('updatedAt')) {
-      return false;
-    }
-    if (l$updatedAt != lOther$updatedAt) {
+    if (l$personsAggregate != lOther$personsAggregate) {
       return false;
     }
     return true;
@@ -555,19 +847,10 @@ class Input_ResolvedContactsBoolExp {
     final l$$_and = $_and;
     final l$$_not = $_not;
     final l$$_or = $_or;
-    final l$createdAt = createdAt;
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final l$familyId = familyId;
     final l$id = id;
-    final l$isMainPhone = isMainPhone;
-    final l$label = label;
-    final l$person = person;
-    final l$personId = personId;
-    final l$personType = personType;
-    final l$personTypeId = personTypeId;
-    final l$phone = phone;
-    final l$updatedAt = updatedAt;
+    final l$name = name;
+    final l$persons = persons;
+    final l$personsAggregate = personsAggregate;
     return Object.hashAll([
       _$data.containsKey('_and')
           ? l$$_and == null
@@ -580,91 +863,62 @@ class Input_ResolvedContactsBoolExp {
                 ? null
                 : Object.hashAll(l$$_or.map((v) => v))
           : const {},
-      _$data.containsKey('createdAt') ? l$createdAt : const {},
-      _$data.containsKey('effectiveFamilyId') ? l$effectiveFamilyId : const {},
-      _$data.containsKey('effectivePersonTypeId')
-          ? l$effectivePersonTypeId
-          : const {},
-      _$data.containsKey('familyId') ? l$familyId : const {},
       _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('isMainPhone') ? l$isMainPhone : const {},
-      _$data.containsKey('label') ? l$label : const {},
-      _$data.containsKey('person') ? l$person : const {},
-      _$data.containsKey('personId') ? l$personId : const {},
-      _$data.containsKey('personType') ? l$personType : const {},
-      _$data.containsKey('personTypeId') ? l$personTypeId : const {},
-      _$data.containsKey('phone') ? l$phone : const {},
-      _$data.containsKey('updatedAt') ? l$updatedAt : const {},
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('persons') ? l$persons : const {},
+      _$data.containsKey('personsAggregate') ? l$personsAggregate : const {},
     ]);
   }
 }
 
-abstract class CopyWith_Input_ResolvedContactsBoolExp<TRes> {
-  factory CopyWith_Input_ResolvedContactsBoolExp(
-    Input_ResolvedContactsBoolExp instance,
-    TRes Function(Input_ResolvedContactsBoolExp) then,
-  ) = _CopyWithImpl_Input_ResolvedContactsBoolExp;
+abstract class CopyWith_Input_QualificationsBoolExp<TRes> {
+  factory CopyWith_Input_QualificationsBoolExp(
+    Input_QualificationsBoolExp instance,
+    TRes Function(Input_QualificationsBoolExp) then,
+  ) = _CopyWithImpl_Input_QualificationsBoolExp;
 
-  factory CopyWith_Input_ResolvedContactsBoolExp.stub(TRes res) =
-      _CopyWithStubImpl_Input_ResolvedContactsBoolExp;
+  factory CopyWith_Input_QualificationsBoolExp.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsBoolExp;
 
   TRes call({
-    List<Input_ResolvedContactsBoolExp>? $_and,
-    Input_ResolvedContactsBoolExp? $_not,
-    List<Input_ResolvedContactsBoolExp>? $_or,
-    Input_TimestamptzComparisonExp? createdAt,
-    Input_UuidComparisonExp? effectiveFamilyId,
-    Input_UuidComparisonExp? effectivePersonTypeId,
-    Input_UuidComparisonExp? familyId,
+    List<Input_QualificationsBoolExp>? $_and,
+    Input_QualificationsBoolExp? $_not,
+    List<Input_QualificationsBoolExp>? $_or,
     Input_UuidComparisonExp? id,
-    Input_BooleanComparisonExp? isMainPhone,
-    Input_StringComparisonExp? label,
-    Input_PersonsBoolExp? person,
-    Input_UuidComparisonExp? personId,
-    Input_PersonTypesBoolExp? personType,
-    Input_UuidComparisonExp? personTypeId,
-    Input_StringComparisonExp? phone,
-    Input_TimestamptzComparisonExp? updatedAt,
+    Input_StringComparisonExp? name,
+    Input_PersonsBoolExp? persons,
+    Input_PersonsAggregateBoolExp? personsAggregate,
   });
   TRes $_and(
-    Iterable<Input_ResolvedContactsBoolExp>? Function(
+    Iterable<Input_QualificationsBoolExp>? Function(
       Iterable<
-        CopyWith_Input_ResolvedContactsBoolExp<Input_ResolvedContactsBoolExp>
+        CopyWith_Input_QualificationsBoolExp<Input_QualificationsBoolExp>
       >?,
     )
     _fn,
   );
-  CopyWith_Input_ResolvedContactsBoolExp<TRes> get $_not;
+  CopyWith_Input_QualificationsBoolExp<TRes> get $_not;
   TRes $_or(
-    Iterable<Input_ResolvedContactsBoolExp>? Function(
+    Iterable<Input_QualificationsBoolExp>? Function(
       Iterable<
-        CopyWith_Input_ResolvedContactsBoolExp<Input_ResolvedContactsBoolExp>
+        CopyWith_Input_QualificationsBoolExp<Input_QualificationsBoolExp>
       >?,
     )
     _fn,
   );
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get createdAt;
-  CopyWith_Input_UuidComparisonExp<TRes> get effectiveFamilyId;
-  CopyWith_Input_UuidComparisonExp<TRes> get effectivePersonTypeId;
-  CopyWith_Input_UuidComparisonExp<TRes> get familyId;
   CopyWith_Input_UuidComparisonExp<TRes> get id;
-  CopyWith_Input_BooleanComparisonExp<TRes> get isMainPhone;
-  CopyWith_Input_StringComparisonExp<TRes> get label;
-  CopyWith_Input_PersonsBoolExp<TRes> get person;
-  CopyWith_Input_UuidComparisonExp<TRes> get personId;
-  CopyWith_Input_PersonTypesBoolExp<TRes> get personType;
-  CopyWith_Input_UuidComparisonExp<TRes> get personTypeId;
-  CopyWith_Input_StringComparisonExp<TRes> get phone;
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get updatedAt;
+  CopyWith_Input_StringComparisonExp<TRes> get name;
+  CopyWith_Input_PersonsBoolExp<TRes> get persons;
+  CopyWith_Input_PersonsAggregateBoolExp<TRes> get personsAggregate;
 }
 
-class _CopyWithImpl_Input_ResolvedContactsBoolExp<TRes>
-    implements CopyWith_Input_ResolvedContactsBoolExp<TRes> {
-  _CopyWithImpl_Input_ResolvedContactsBoolExp(this._instance, this._then);
+class _CopyWithImpl_Input_QualificationsBoolExp<TRes>
+    implements CopyWith_Input_QualificationsBoolExp<TRes> {
+  _CopyWithImpl_Input_QualificationsBoolExp(this._instance, this._then);
 
-  final Input_ResolvedContactsBoolExp _instance;
+  final Input_QualificationsBoolExp _instance;
 
-  final TRes Function(Input_ResolvedContactsBoolExp) _then;
+  final TRes Function(Input_QualificationsBoolExp) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -672,133 +926,66 @@ class _CopyWithImpl_Input_ResolvedContactsBoolExp<TRes>
     Object? $_and = _undefined,
     Object? $_not = _undefined,
     Object? $_or = _undefined,
-    Object? createdAt = _undefined,
-    Object? effectiveFamilyId = _undefined,
-    Object? effectivePersonTypeId = _undefined,
-    Object? familyId = _undefined,
     Object? id = _undefined,
-    Object? isMainPhone = _undefined,
-    Object? label = _undefined,
-    Object? person = _undefined,
-    Object? personId = _undefined,
-    Object? personType = _undefined,
-    Object? personTypeId = _undefined,
-    Object? phone = _undefined,
-    Object? updatedAt = _undefined,
+    Object? name = _undefined,
+    Object? persons = _undefined,
+    Object? personsAggregate = _undefined,
   }) => _then(
-    Input_ResolvedContactsBoolExp._({
+    Input_QualificationsBoolExp._({
       ..._instance._$data,
       if ($_and != _undefined)
-        '_and': ($_and as List<Input_ResolvedContactsBoolExp>?),
-      if ($_not != _undefined)
-        '_not': ($_not as Input_ResolvedContactsBoolExp?),
+        '_and': ($_and as List<Input_QualificationsBoolExp>?),
+      if ($_not != _undefined) '_not': ($_not as Input_QualificationsBoolExp?),
       if ($_or != _undefined)
-        '_or': ($_or as List<Input_ResolvedContactsBoolExp>?),
-      if (createdAt != _undefined)
-        'createdAt': (createdAt as Input_TimestamptzComparisonExp?),
-      if (effectiveFamilyId != _undefined)
-        'effectiveFamilyId': (effectiveFamilyId as Input_UuidComparisonExp?),
-      if (effectivePersonTypeId != _undefined)
-        'effectivePersonTypeId':
-            (effectivePersonTypeId as Input_UuidComparisonExp?),
-      if (familyId != _undefined)
-        'familyId': (familyId as Input_UuidComparisonExp?),
+        '_or': ($_or as List<Input_QualificationsBoolExp>?),
       if (id != _undefined) 'id': (id as Input_UuidComparisonExp?),
-      if (isMainPhone != _undefined)
-        'isMainPhone': (isMainPhone as Input_BooleanComparisonExp?),
-      if (label != _undefined) 'label': (label as Input_StringComparisonExp?),
-      if (person != _undefined) 'person': (person as Input_PersonsBoolExp?),
-      if (personId != _undefined)
-        'personId': (personId as Input_UuidComparisonExp?),
-      if (personType != _undefined)
-        'personType': (personType as Input_PersonTypesBoolExp?),
-      if (personTypeId != _undefined)
-        'personTypeId': (personTypeId as Input_UuidComparisonExp?),
-      if (phone != _undefined) 'phone': (phone as Input_StringComparisonExp?),
-      if (updatedAt != _undefined)
-        'updatedAt': (updatedAt as Input_TimestamptzComparisonExp?),
+      if (name != _undefined) 'name': (name as Input_StringComparisonExp?),
+      if (persons != _undefined) 'persons': (persons as Input_PersonsBoolExp?),
+      if (personsAggregate != _undefined)
+        'personsAggregate':
+            (personsAggregate as Input_PersonsAggregateBoolExp?),
     }),
   );
 
   TRes $_and(
-    Iterable<Input_ResolvedContactsBoolExp>? Function(
+    Iterable<Input_QualificationsBoolExp>? Function(
       Iterable<
-        CopyWith_Input_ResolvedContactsBoolExp<Input_ResolvedContactsBoolExp>
+        CopyWith_Input_QualificationsBoolExp<Input_QualificationsBoolExp>
       >?,
     )
     _fn,
   ) => call(
     $_and: _fn(
       _instance.$_and?.map(
-        (e) => CopyWith_Input_ResolvedContactsBoolExp(e, (i) => i),
+        (e) => CopyWith_Input_QualificationsBoolExp(e, (i) => i),
       ),
     )?.toList(),
   );
 
-  CopyWith_Input_ResolvedContactsBoolExp<TRes> get $_not {
+  CopyWith_Input_QualificationsBoolExp<TRes> get $_not {
     final local$$_not = _instance.$_not;
     return local$$_not == null
-        ? CopyWith_Input_ResolvedContactsBoolExp.stub(_then(_instance))
-        : CopyWith_Input_ResolvedContactsBoolExp(
+        ? CopyWith_Input_QualificationsBoolExp.stub(_then(_instance))
+        : CopyWith_Input_QualificationsBoolExp(
             local$$_not,
             (e) => call($_not: e),
           );
   }
 
   TRes $_or(
-    Iterable<Input_ResolvedContactsBoolExp>? Function(
+    Iterable<Input_QualificationsBoolExp>? Function(
       Iterable<
-        CopyWith_Input_ResolvedContactsBoolExp<Input_ResolvedContactsBoolExp>
+        CopyWith_Input_QualificationsBoolExp<Input_QualificationsBoolExp>
       >?,
     )
     _fn,
   ) => call(
     $_or: _fn(
       _instance.$_or?.map(
-        (e) => CopyWith_Input_ResolvedContactsBoolExp(e, (i) => i),
+        (e) => CopyWith_Input_QualificationsBoolExp(e, (i) => i),
       ),
     )?.toList(),
   );
-
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get createdAt {
-    final local$createdAt = _instance.createdAt;
-    return local$createdAt == null
-        ? CopyWith_Input_TimestamptzComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_TimestamptzComparisonExp(
-            local$createdAt,
-            (e) => call(createdAt: e),
-          );
-  }
-
-  CopyWith_Input_UuidComparisonExp<TRes> get effectiveFamilyId {
-    final local$effectiveFamilyId = _instance.effectiveFamilyId;
-    return local$effectiveFamilyId == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$effectiveFamilyId,
-            (e) => call(effectiveFamilyId: e),
-          );
-  }
-
-  CopyWith_Input_UuidComparisonExp<TRes> get effectivePersonTypeId {
-    final local$effectivePersonTypeId = _instance.effectivePersonTypeId;
-    return local$effectivePersonTypeId == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$effectivePersonTypeId,
-            (e) => call(effectivePersonTypeId: e),
-          );
-  }
-
-  CopyWith_Input_UuidComparisonExp<TRes> get familyId {
-    final local$familyId = _instance.familyId;
-    return local$familyId == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$familyId,
-            (e) => call(familyId: e),
-          );
-  }
 
   CopyWith_Input_UuidComparisonExp<TRes> get id {
     final local$id = _instance.id;
@@ -807,1297 +994,141 @@ class _CopyWithImpl_Input_ResolvedContactsBoolExp<TRes>
         : CopyWith_Input_UuidComparisonExp(local$id, (e) => call(id: e));
   }
 
-  CopyWith_Input_BooleanComparisonExp<TRes> get isMainPhone {
-    final local$isMainPhone = _instance.isMainPhone;
-    return local$isMainPhone == null
-        ? CopyWith_Input_BooleanComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_BooleanComparisonExp(
-            local$isMainPhone,
-            (e) => call(isMainPhone: e),
-          );
-  }
-
-  CopyWith_Input_StringComparisonExp<TRes> get label {
-    final local$label = _instance.label;
-    return local$label == null
+  CopyWith_Input_StringComparisonExp<TRes> get name {
+    final local$name = _instance.name;
+    return local$name == null
         ? CopyWith_Input_StringComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_StringComparisonExp(
-            local$label,
-            (e) => call(label: e),
-          );
+        : CopyWith_Input_StringComparisonExp(local$name, (e) => call(name: e));
   }
 
-  CopyWith_Input_PersonsBoolExp<TRes> get person {
-    final local$person = _instance.person;
-    return local$person == null
+  CopyWith_Input_PersonsBoolExp<TRes> get persons {
+    final local$persons = _instance.persons;
+    return local$persons == null
         ? CopyWith_Input_PersonsBoolExp.stub(_then(_instance))
-        : CopyWith_Input_PersonsBoolExp(local$person, (e) => call(person: e));
+        : CopyWith_Input_PersonsBoolExp(local$persons, (e) => call(persons: e));
   }
 
-  CopyWith_Input_UuidComparisonExp<TRes> get personId {
-    final local$personId = _instance.personId;
-    return local$personId == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$personId,
-            (e) => call(personId: e),
-          );
-  }
-
-  CopyWith_Input_PersonTypesBoolExp<TRes> get personType {
-    final local$personType = _instance.personType;
-    return local$personType == null
-        ? CopyWith_Input_PersonTypesBoolExp.stub(_then(_instance))
-        : CopyWith_Input_PersonTypesBoolExp(
-            local$personType,
-            (e) => call(personType: e),
-          );
-  }
-
-  CopyWith_Input_UuidComparisonExp<TRes> get personTypeId {
-    final local$personTypeId = _instance.personTypeId;
-    return local$personTypeId == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$personTypeId,
-            (e) => call(personTypeId: e),
-          );
-  }
-
-  CopyWith_Input_StringComparisonExp<TRes> get phone {
-    final local$phone = _instance.phone;
-    return local$phone == null
-        ? CopyWith_Input_StringComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_StringComparisonExp(
-            local$phone,
-            (e) => call(phone: e),
-          );
-  }
-
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get updatedAt {
-    final local$updatedAt = _instance.updatedAt;
-    return local$updatedAt == null
-        ? CopyWith_Input_TimestamptzComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_TimestamptzComparisonExp(
-            local$updatedAt,
-            (e) => call(updatedAt: e),
+  CopyWith_Input_PersonsAggregateBoolExp<TRes> get personsAggregate {
+    final local$personsAggregate = _instance.personsAggregate;
+    return local$personsAggregate == null
+        ? CopyWith_Input_PersonsAggregateBoolExp.stub(_then(_instance))
+        : CopyWith_Input_PersonsAggregateBoolExp(
+            local$personsAggregate,
+            (e) => call(personsAggregate: e),
           );
   }
 }
 
-class _CopyWithStubImpl_Input_ResolvedContactsBoolExp<TRes>
-    implements CopyWith_Input_ResolvedContactsBoolExp<TRes> {
-  _CopyWithStubImpl_Input_ResolvedContactsBoolExp(this._res);
+class _CopyWithStubImpl_Input_QualificationsBoolExp<TRes>
+    implements CopyWith_Input_QualificationsBoolExp<TRes> {
+  _CopyWithStubImpl_Input_QualificationsBoolExp(this._res);
 
   TRes _res;
 
   call({
-    List<Input_ResolvedContactsBoolExp>? $_and,
-    Input_ResolvedContactsBoolExp? $_not,
-    List<Input_ResolvedContactsBoolExp>? $_or,
-    Input_TimestamptzComparisonExp? createdAt,
-    Input_UuidComparisonExp? effectiveFamilyId,
-    Input_UuidComparisonExp? effectivePersonTypeId,
-    Input_UuidComparisonExp? familyId,
+    List<Input_QualificationsBoolExp>? $_and,
+    Input_QualificationsBoolExp? $_not,
+    List<Input_QualificationsBoolExp>? $_or,
     Input_UuidComparisonExp? id,
-    Input_BooleanComparisonExp? isMainPhone,
-    Input_StringComparisonExp? label,
-    Input_PersonsBoolExp? person,
-    Input_UuidComparisonExp? personId,
-    Input_PersonTypesBoolExp? personType,
-    Input_UuidComparisonExp? personTypeId,
-    Input_StringComparisonExp? phone,
-    Input_TimestamptzComparisonExp? updatedAt,
+    Input_StringComparisonExp? name,
+    Input_PersonsBoolExp? persons,
+    Input_PersonsAggregateBoolExp? personsAggregate,
   }) => _res;
 
   $_and(_fn) => _res;
 
-  CopyWith_Input_ResolvedContactsBoolExp<TRes> get $_not =>
-      CopyWith_Input_ResolvedContactsBoolExp.stub(_res);
+  CopyWith_Input_QualificationsBoolExp<TRes> get $_not =>
+      CopyWith_Input_QualificationsBoolExp.stub(_res);
 
   $_or(_fn) => _res;
-
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get createdAt =>
-      CopyWith_Input_TimestamptzComparisonExp.stub(_res);
-
-  CopyWith_Input_UuidComparisonExp<TRes> get effectiveFamilyId =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
-
-  CopyWith_Input_UuidComparisonExp<TRes> get effectivePersonTypeId =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
-
-  CopyWith_Input_UuidComparisonExp<TRes> get familyId =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
 
   CopyWith_Input_UuidComparisonExp<TRes> get id =>
       CopyWith_Input_UuidComparisonExp.stub(_res);
 
-  CopyWith_Input_BooleanComparisonExp<TRes> get isMainPhone =>
-      CopyWith_Input_BooleanComparisonExp.stub(_res);
-
-  CopyWith_Input_StringComparisonExp<TRes> get label =>
+  CopyWith_Input_StringComparisonExp<TRes> get name =>
       CopyWith_Input_StringComparisonExp.stub(_res);
 
-  CopyWith_Input_PersonsBoolExp<TRes> get person =>
+  CopyWith_Input_PersonsBoolExp<TRes> get persons =>
       CopyWith_Input_PersonsBoolExp.stub(_res);
 
-  CopyWith_Input_UuidComparisonExp<TRes> get personId =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
-
-  CopyWith_Input_PersonTypesBoolExp<TRes> get personType =>
-      CopyWith_Input_PersonTypesBoolExp.stub(_res);
-
-  CopyWith_Input_UuidComparisonExp<TRes> get personTypeId =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
-
-  CopyWith_Input_StringComparisonExp<TRes> get phone =>
-      CopyWith_Input_StringComparisonExp.stub(_res);
-
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get updatedAt =>
-      CopyWith_Input_TimestamptzComparisonExp.stub(_res);
+  CopyWith_Input_PersonsAggregateBoolExp<TRes> get personsAggregate =>
+      CopyWith_Input_PersonsAggregateBoolExp.stub(_res);
 }
 
-class Input_ResolvedContactsMaxOrderBy {
-  factory Input_ResolvedContactsMaxOrderBy({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? label,
-    Enum_OrderBy? personId,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
-  }) => Input_ResolvedContactsMaxOrderBy._({
-    if (createdAt != null) r'createdAt': createdAt,
-    if (effectiveFamilyId != null) r'effectiveFamilyId': effectiveFamilyId,
-    if (effectivePersonTypeId != null)
-      r'effectivePersonTypeId': effectivePersonTypeId,
-    if (familyId != null) r'familyId': familyId,
-    if (id != null) r'id': id,
-    if (label != null) r'label': label,
-    if (personId != null) r'personId': personId,
-    if (personTypeId != null) r'personTypeId': personTypeId,
-    if (phone != null) r'phone': phone,
-    if (updatedAt != null) r'updatedAt': updatedAt,
+class Input_QualificationsInsertInput {
+  factory Input_QualificationsInsertInput({
+    String? name,
+    Input_PersonsArrRelInsertInput? persons,
+  }) => Input_QualificationsInsertInput._({
+    if (name != null) r'name': name,
+    if (persons != null) r'persons': persons,
   });
 
-  Input_ResolvedContactsMaxOrderBy._(this._$data);
+  Input_QualificationsInsertInput._(this._$data);
 
-  factory Input_ResolvedContactsMaxOrderBy.fromJson(Map<String, dynamic> data) {
+  factory Input_QualificationsInsertInput.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
-    if (data.containsKey('createdAt')) {
-      final l$createdAt = data['createdAt'];
-      result$data['createdAt'] = l$createdAt == null
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = (l$name as String?);
+    }
+    if (data.containsKey('persons')) {
+      final l$persons = data['persons'];
+      result$data['persons'] = l$persons == null
           ? null
-          : fromJson_Enum_OrderBy((l$createdAt as String));
-    }
-    if (data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = data['effectiveFamilyId'];
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$effectiveFamilyId as String));
-    }
-    if (data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = data['effectivePersonTypeId'];
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$effectivePersonTypeId as String));
-    }
-    if (data.containsKey('familyId')) {
-      final l$familyId = data['familyId'];
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$familyId as String));
-    }
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : fromJson_Enum_OrderBy((l$id as String));
-    }
-    if (data.containsKey('label')) {
-      final l$label = data['label'];
-      result$data['label'] = l$label == null
-          ? null
-          : fromJson_Enum_OrderBy((l$label as String));
-    }
-    if (data.containsKey('personId')) {
-      final l$personId = data['personId'];
-      result$data['personId'] = l$personId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$personId as String));
-    }
-    if (data.containsKey('personTypeId')) {
-      final l$personTypeId = data['personTypeId'];
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$personTypeId as String));
-    }
-    if (data.containsKey('phone')) {
-      final l$phone = data['phone'];
-      result$data['phone'] = l$phone == null
-          ? null
-          : fromJson_Enum_OrderBy((l$phone as String));
-    }
-    if (data.containsKey('updatedAt')) {
-      final l$updatedAt = data['updatedAt'];
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : fromJson_Enum_OrderBy((l$updatedAt as String));
-    }
-    return Input_ResolvedContactsMaxOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get createdAt => (_$data['createdAt'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get effectiveFamilyId =>
-      (_$data['effectiveFamilyId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get effectivePersonTypeId =>
-      (_$data['effectivePersonTypeId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get familyId => (_$data['familyId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get id => (_$data['id'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get label => (_$data['label'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get personId => (_$data['personId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get personTypeId => (_$data['personTypeId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get phone => (_$data['phone'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get updatedAt => (_$data['updatedAt'] as Enum_OrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('createdAt')) {
-      final l$createdAt = createdAt;
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : toJson_Enum_OrderBy(l$createdAt);
-    }
-    if (_$data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = effectiveFamilyId;
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : toJson_Enum_OrderBy(l$effectiveFamilyId);
-    }
-    if (_$data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = effectivePersonTypeId;
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : toJson_Enum_OrderBy(l$effectivePersonTypeId);
-    }
-    if (_$data.containsKey('familyId')) {
-      final l$familyId = familyId;
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : toJson_Enum_OrderBy(l$familyId);
-    }
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id == null ? null : toJson_Enum_OrderBy(l$id);
-    }
-    if (_$data.containsKey('label')) {
-      final l$label = label;
-      result$data['label'] = l$label == null
-          ? null
-          : toJson_Enum_OrderBy(l$label);
-    }
-    if (_$data.containsKey('personId')) {
-      final l$personId = personId;
-      result$data['personId'] = l$personId == null
-          ? null
-          : toJson_Enum_OrderBy(l$personId);
-    }
-    if (_$data.containsKey('personTypeId')) {
-      final l$personTypeId = personTypeId;
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : toJson_Enum_OrderBy(l$personTypeId);
-    }
-    if (_$data.containsKey('phone')) {
-      final l$phone = phone;
-      result$data['phone'] = l$phone == null
-          ? null
-          : toJson_Enum_OrderBy(l$phone);
-    }
-    if (_$data.containsKey('updatedAt')) {
-      final l$updatedAt = updatedAt;
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : toJson_Enum_OrderBy(l$updatedAt);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_ResolvedContactsMaxOrderBy<Input_ResolvedContactsMaxOrderBy>
-  get copyWith => CopyWith_Input_ResolvedContactsMaxOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_ResolvedContactsMaxOrderBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$createdAt = createdAt;
-    final lOther$createdAt = other.createdAt;
-    if (_$data.containsKey('createdAt') !=
-        other._$data.containsKey('createdAt')) {
-      return false;
-    }
-    if (l$createdAt != lOther$createdAt) {
-      return false;
-    }
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final lOther$effectiveFamilyId = other.effectiveFamilyId;
-    if (_$data.containsKey('effectiveFamilyId') !=
-        other._$data.containsKey('effectiveFamilyId')) {
-      return false;
-    }
-    if (l$effectiveFamilyId != lOther$effectiveFamilyId) {
-      return false;
-    }
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final lOther$effectivePersonTypeId = other.effectivePersonTypeId;
-    if (_$data.containsKey('effectivePersonTypeId') !=
-        other._$data.containsKey('effectivePersonTypeId')) {
-      return false;
-    }
-    if (l$effectivePersonTypeId != lOther$effectivePersonTypeId) {
-      return false;
-    }
-    final l$familyId = familyId;
-    final lOther$familyId = other.familyId;
-    if (_$data.containsKey('familyId') !=
-        other._$data.containsKey('familyId')) {
-      return false;
-    }
-    if (l$familyId != lOther$familyId) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$label = label;
-    final lOther$label = other.label;
-    if (_$data.containsKey('label') != other._$data.containsKey('label')) {
-      return false;
-    }
-    if (l$label != lOther$label) {
-      return false;
-    }
-    final l$personId = personId;
-    final lOther$personId = other.personId;
-    if (_$data.containsKey('personId') !=
-        other._$data.containsKey('personId')) {
-      return false;
-    }
-    if (l$personId != lOther$personId) {
-      return false;
-    }
-    final l$personTypeId = personTypeId;
-    final lOther$personTypeId = other.personTypeId;
-    if (_$data.containsKey('personTypeId') !=
-        other._$data.containsKey('personTypeId')) {
-      return false;
-    }
-    if (l$personTypeId != lOther$personTypeId) {
-      return false;
-    }
-    final l$phone = phone;
-    final lOther$phone = other.phone;
-    if (_$data.containsKey('phone') != other._$data.containsKey('phone')) {
-      return false;
-    }
-    if (l$phone != lOther$phone) {
-      return false;
-    }
-    final l$updatedAt = updatedAt;
-    final lOther$updatedAt = other.updatedAt;
-    if (_$data.containsKey('updatedAt') !=
-        other._$data.containsKey('updatedAt')) {
-      return false;
-    }
-    if (l$updatedAt != lOther$updatedAt) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$createdAt = createdAt;
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final l$familyId = familyId;
-    final l$id = id;
-    final l$label = label;
-    final l$personId = personId;
-    final l$personTypeId = personTypeId;
-    final l$phone = phone;
-    final l$updatedAt = updatedAt;
-    return Object.hashAll([
-      _$data.containsKey('createdAt') ? l$createdAt : const {},
-      _$data.containsKey('effectiveFamilyId') ? l$effectiveFamilyId : const {},
-      _$data.containsKey('effectivePersonTypeId')
-          ? l$effectivePersonTypeId
-          : const {},
-      _$data.containsKey('familyId') ? l$familyId : const {},
-      _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('label') ? l$label : const {},
-      _$data.containsKey('personId') ? l$personId : const {},
-      _$data.containsKey('personTypeId') ? l$personTypeId : const {},
-      _$data.containsKey('phone') ? l$phone : const {},
-      _$data.containsKey('updatedAt') ? l$updatedAt : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_ResolvedContactsMaxOrderBy<TRes> {
-  factory CopyWith_Input_ResolvedContactsMaxOrderBy(
-    Input_ResolvedContactsMaxOrderBy instance,
-    TRes Function(Input_ResolvedContactsMaxOrderBy) then,
-  ) = _CopyWithImpl_Input_ResolvedContactsMaxOrderBy;
-
-  factory CopyWith_Input_ResolvedContactsMaxOrderBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_ResolvedContactsMaxOrderBy;
-
-  TRes call({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? label,
-    Enum_OrderBy? personId,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
-  });
-}
-
-class _CopyWithImpl_Input_ResolvedContactsMaxOrderBy<TRes>
-    implements CopyWith_Input_ResolvedContactsMaxOrderBy<TRes> {
-  _CopyWithImpl_Input_ResolvedContactsMaxOrderBy(this._instance, this._then);
-
-  final Input_ResolvedContactsMaxOrderBy _instance;
-
-  final TRes Function(Input_ResolvedContactsMaxOrderBy) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? createdAt = _undefined,
-    Object? effectiveFamilyId = _undefined,
-    Object? effectivePersonTypeId = _undefined,
-    Object? familyId = _undefined,
-    Object? id = _undefined,
-    Object? label = _undefined,
-    Object? personId = _undefined,
-    Object? personTypeId = _undefined,
-    Object? phone = _undefined,
-    Object? updatedAt = _undefined,
-  }) => _then(
-    Input_ResolvedContactsMaxOrderBy._({
-      ..._instance._$data,
-      if (createdAt != _undefined) 'createdAt': (createdAt as Enum_OrderBy?),
-      if (effectiveFamilyId != _undefined)
-        'effectiveFamilyId': (effectiveFamilyId as Enum_OrderBy?),
-      if (effectivePersonTypeId != _undefined)
-        'effectivePersonTypeId': (effectivePersonTypeId as Enum_OrderBy?),
-      if (familyId != _undefined) 'familyId': (familyId as Enum_OrderBy?),
-      if (id != _undefined) 'id': (id as Enum_OrderBy?),
-      if (label != _undefined) 'label': (label as Enum_OrderBy?),
-      if (personId != _undefined) 'personId': (personId as Enum_OrderBy?),
-      if (personTypeId != _undefined)
-        'personTypeId': (personTypeId as Enum_OrderBy?),
-      if (phone != _undefined) 'phone': (phone as Enum_OrderBy?),
-      if (updatedAt != _undefined) 'updatedAt': (updatedAt as Enum_OrderBy?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_ResolvedContactsMaxOrderBy<TRes>
-    implements CopyWith_Input_ResolvedContactsMaxOrderBy<TRes> {
-  _CopyWithStubImpl_Input_ResolvedContactsMaxOrderBy(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? label,
-    Enum_OrderBy? personId,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
-  }) => _res;
-}
-
-class Input_ResolvedContactsMinOrderBy {
-  factory Input_ResolvedContactsMinOrderBy({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? label,
-    Enum_OrderBy? personId,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
-  }) => Input_ResolvedContactsMinOrderBy._({
-    if (createdAt != null) r'createdAt': createdAt,
-    if (effectiveFamilyId != null) r'effectiveFamilyId': effectiveFamilyId,
-    if (effectivePersonTypeId != null)
-      r'effectivePersonTypeId': effectivePersonTypeId,
-    if (familyId != null) r'familyId': familyId,
-    if (id != null) r'id': id,
-    if (label != null) r'label': label,
-    if (personId != null) r'personId': personId,
-    if (personTypeId != null) r'personTypeId': personTypeId,
-    if (phone != null) r'phone': phone,
-    if (updatedAt != null) r'updatedAt': updatedAt,
-  });
-
-  Input_ResolvedContactsMinOrderBy._(this._$data);
-
-  factory Input_ResolvedContactsMinOrderBy.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('createdAt')) {
-      final l$createdAt = data['createdAt'];
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : fromJson_Enum_OrderBy((l$createdAt as String));
-    }
-    if (data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = data['effectiveFamilyId'];
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$effectiveFamilyId as String));
-    }
-    if (data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = data['effectivePersonTypeId'];
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$effectivePersonTypeId as String));
-    }
-    if (data.containsKey('familyId')) {
-      final l$familyId = data['familyId'];
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$familyId as String));
-    }
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : fromJson_Enum_OrderBy((l$id as String));
-    }
-    if (data.containsKey('label')) {
-      final l$label = data['label'];
-      result$data['label'] = l$label == null
-          ? null
-          : fromJson_Enum_OrderBy((l$label as String));
-    }
-    if (data.containsKey('personId')) {
-      final l$personId = data['personId'];
-      result$data['personId'] = l$personId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$personId as String));
-    }
-    if (data.containsKey('personTypeId')) {
-      final l$personTypeId = data['personTypeId'];
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$personTypeId as String));
-    }
-    if (data.containsKey('phone')) {
-      final l$phone = data['phone'];
-      result$data['phone'] = l$phone == null
-          ? null
-          : fromJson_Enum_OrderBy((l$phone as String));
-    }
-    if (data.containsKey('updatedAt')) {
-      final l$updatedAt = data['updatedAt'];
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : fromJson_Enum_OrderBy((l$updatedAt as String));
-    }
-    return Input_ResolvedContactsMinOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get createdAt => (_$data['createdAt'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get effectiveFamilyId =>
-      (_$data['effectiveFamilyId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get effectivePersonTypeId =>
-      (_$data['effectivePersonTypeId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get familyId => (_$data['familyId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get id => (_$data['id'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get label => (_$data['label'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get personId => (_$data['personId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get personTypeId => (_$data['personTypeId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get phone => (_$data['phone'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get updatedAt => (_$data['updatedAt'] as Enum_OrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('createdAt')) {
-      final l$createdAt = createdAt;
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : toJson_Enum_OrderBy(l$createdAt);
-    }
-    if (_$data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = effectiveFamilyId;
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : toJson_Enum_OrderBy(l$effectiveFamilyId);
-    }
-    if (_$data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = effectivePersonTypeId;
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : toJson_Enum_OrderBy(l$effectivePersonTypeId);
-    }
-    if (_$data.containsKey('familyId')) {
-      final l$familyId = familyId;
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : toJson_Enum_OrderBy(l$familyId);
-    }
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id == null ? null : toJson_Enum_OrderBy(l$id);
-    }
-    if (_$data.containsKey('label')) {
-      final l$label = label;
-      result$data['label'] = l$label == null
-          ? null
-          : toJson_Enum_OrderBy(l$label);
-    }
-    if (_$data.containsKey('personId')) {
-      final l$personId = personId;
-      result$data['personId'] = l$personId == null
-          ? null
-          : toJson_Enum_OrderBy(l$personId);
-    }
-    if (_$data.containsKey('personTypeId')) {
-      final l$personTypeId = personTypeId;
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : toJson_Enum_OrderBy(l$personTypeId);
-    }
-    if (_$data.containsKey('phone')) {
-      final l$phone = phone;
-      result$data['phone'] = l$phone == null
-          ? null
-          : toJson_Enum_OrderBy(l$phone);
-    }
-    if (_$data.containsKey('updatedAt')) {
-      final l$updatedAt = updatedAt;
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : toJson_Enum_OrderBy(l$updatedAt);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_ResolvedContactsMinOrderBy<Input_ResolvedContactsMinOrderBy>
-  get copyWith => CopyWith_Input_ResolvedContactsMinOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_ResolvedContactsMinOrderBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$createdAt = createdAt;
-    final lOther$createdAt = other.createdAt;
-    if (_$data.containsKey('createdAt') !=
-        other._$data.containsKey('createdAt')) {
-      return false;
-    }
-    if (l$createdAt != lOther$createdAt) {
-      return false;
-    }
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final lOther$effectiveFamilyId = other.effectiveFamilyId;
-    if (_$data.containsKey('effectiveFamilyId') !=
-        other._$data.containsKey('effectiveFamilyId')) {
-      return false;
-    }
-    if (l$effectiveFamilyId != lOther$effectiveFamilyId) {
-      return false;
-    }
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final lOther$effectivePersonTypeId = other.effectivePersonTypeId;
-    if (_$data.containsKey('effectivePersonTypeId') !=
-        other._$data.containsKey('effectivePersonTypeId')) {
-      return false;
-    }
-    if (l$effectivePersonTypeId != lOther$effectivePersonTypeId) {
-      return false;
-    }
-    final l$familyId = familyId;
-    final lOther$familyId = other.familyId;
-    if (_$data.containsKey('familyId') !=
-        other._$data.containsKey('familyId')) {
-      return false;
-    }
-    if (l$familyId != lOther$familyId) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$label = label;
-    final lOther$label = other.label;
-    if (_$data.containsKey('label') != other._$data.containsKey('label')) {
-      return false;
-    }
-    if (l$label != lOther$label) {
-      return false;
-    }
-    final l$personId = personId;
-    final lOther$personId = other.personId;
-    if (_$data.containsKey('personId') !=
-        other._$data.containsKey('personId')) {
-      return false;
-    }
-    if (l$personId != lOther$personId) {
-      return false;
-    }
-    final l$personTypeId = personTypeId;
-    final lOther$personTypeId = other.personTypeId;
-    if (_$data.containsKey('personTypeId') !=
-        other._$data.containsKey('personTypeId')) {
-      return false;
-    }
-    if (l$personTypeId != lOther$personTypeId) {
-      return false;
-    }
-    final l$phone = phone;
-    final lOther$phone = other.phone;
-    if (_$data.containsKey('phone') != other._$data.containsKey('phone')) {
-      return false;
-    }
-    if (l$phone != lOther$phone) {
-      return false;
-    }
-    final l$updatedAt = updatedAt;
-    final lOther$updatedAt = other.updatedAt;
-    if (_$data.containsKey('updatedAt') !=
-        other._$data.containsKey('updatedAt')) {
-      return false;
-    }
-    if (l$updatedAt != lOther$updatedAt) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$createdAt = createdAt;
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final l$familyId = familyId;
-    final l$id = id;
-    final l$label = label;
-    final l$personId = personId;
-    final l$personTypeId = personTypeId;
-    final l$phone = phone;
-    final l$updatedAt = updatedAt;
-    return Object.hashAll([
-      _$data.containsKey('createdAt') ? l$createdAt : const {},
-      _$data.containsKey('effectiveFamilyId') ? l$effectiveFamilyId : const {},
-      _$data.containsKey('effectivePersonTypeId')
-          ? l$effectivePersonTypeId
-          : const {},
-      _$data.containsKey('familyId') ? l$familyId : const {},
-      _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('label') ? l$label : const {},
-      _$data.containsKey('personId') ? l$personId : const {},
-      _$data.containsKey('personTypeId') ? l$personTypeId : const {},
-      _$data.containsKey('phone') ? l$phone : const {},
-      _$data.containsKey('updatedAt') ? l$updatedAt : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_ResolvedContactsMinOrderBy<TRes> {
-  factory CopyWith_Input_ResolvedContactsMinOrderBy(
-    Input_ResolvedContactsMinOrderBy instance,
-    TRes Function(Input_ResolvedContactsMinOrderBy) then,
-  ) = _CopyWithImpl_Input_ResolvedContactsMinOrderBy;
-
-  factory CopyWith_Input_ResolvedContactsMinOrderBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_ResolvedContactsMinOrderBy;
-
-  TRes call({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? label,
-    Enum_OrderBy? personId,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
-  });
-}
-
-class _CopyWithImpl_Input_ResolvedContactsMinOrderBy<TRes>
-    implements CopyWith_Input_ResolvedContactsMinOrderBy<TRes> {
-  _CopyWithImpl_Input_ResolvedContactsMinOrderBy(this._instance, this._then);
-
-  final Input_ResolvedContactsMinOrderBy _instance;
-
-  final TRes Function(Input_ResolvedContactsMinOrderBy) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? createdAt = _undefined,
-    Object? effectiveFamilyId = _undefined,
-    Object? effectivePersonTypeId = _undefined,
-    Object? familyId = _undefined,
-    Object? id = _undefined,
-    Object? label = _undefined,
-    Object? personId = _undefined,
-    Object? personTypeId = _undefined,
-    Object? phone = _undefined,
-    Object? updatedAt = _undefined,
-  }) => _then(
-    Input_ResolvedContactsMinOrderBy._({
-      ..._instance._$data,
-      if (createdAt != _undefined) 'createdAt': (createdAt as Enum_OrderBy?),
-      if (effectiveFamilyId != _undefined)
-        'effectiveFamilyId': (effectiveFamilyId as Enum_OrderBy?),
-      if (effectivePersonTypeId != _undefined)
-        'effectivePersonTypeId': (effectivePersonTypeId as Enum_OrderBy?),
-      if (familyId != _undefined) 'familyId': (familyId as Enum_OrderBy?),
-      if (id != _undefined) 'id': (id as Enum_OrderBy?),
-      if (label != _undefined) 'label': (label as Enum_OrderBy?),
-      if (personId != _undefined) 'personId': (personId as Enum_OrderBy?),
-      if (personTypeId != _undefined)
-        'personTypeId': (personTypeId as Enum_OrderBy?),
-      if (phone != _undefined) 'phone': (phone as Enum_OrderBy?),
-      if (updatedAt != _undefined) 'updatedAt': (updatedAt as Enum_OrderBy?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_ResolvedContactsMinOrderBy<TRes>
-    implements CopyWith_Input_ResolvedContactsMinOrderBy<TRes> {
-  _CopyWithStubImpl_Input_ResolvedContactsMinOrderBy(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? label,
-    Enum_OrderBy? personId,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
-  }) => _res;
-}
-
-class Input_ResolvedContactsOrderBy {
-  factory Input_ResolvedContactsOrderBy({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? isMainPhone,
-    Enum_OrderBy? label,
-    Input_PersonsOrderBy? person,
-    Enum_OrderBy? personId,
-    Input_PersonTypesOrderBy? personType,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
-  }) => Input_ResolvedContactsOrderBy._({
-    if (createdAt != null) r'createdAt': createdAt,
-    if (effectiveFamilyId != null) r'effectiveFamilyId': effectiveFamilyId,
-    if (effectivePersonTypeId != null)
-      r'effectivePersonTypeId': effectivePersonTypeId,
-    if (familyId != null) r'familyId': familyId,
-    if (id != null) r'id': id,
-    if (isMainPhone != null) r'isMainPhone': isMainPhone,
-    if (label != null) r'label': label,
-    if (person != null) r'person': person,
-    if (personId != null) r'personId': personId,
-    if (personType != null) r'personType': personType,
-    if (personTypeId != null) r'personTypeId': personTypeId,
-    if (phone != null) r'phone': phone,
-    if (updatedAt != null) r'updatedAt': updatedAt,
-  });
-
-  Input_ResolvedContactsOrderBy._(this._$data);
-
-  factory Input_ResolvedContactsOrderBy.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('createdAt')) {
-      final l$createdAt = data['createdAt'];
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : fromJson_Enum_OrderBy((l$createdAt as String));
-    }
-    if (data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = data['effectiveFamilyId'];
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$effectiveFamilyId as String));
-    }
-    if (data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = data['effectivePersonTypeId'];
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$effectivePersonTypeId as String));
-    }
-    if (data.containsKey('familyId')) {
-      final l$familyId = data['familyId'];
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$familyId as String));
-    }
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : fromJson_Enum_OrderBy((l$id as String));
-    }
-    if (data.containsKey('isMainPhone')) {
-      final l$isMainPhone = data['isMainPhone'];
-      result$data['isMainPhone'] = l$isMainPhone == null
-          ? null
-          : fromJson_Enum_OrderBy((l$isMainPhone as String));
-    }
-    if (data.containsKey('label')) {
-      final l$label = data['label'];
-      result$data['label'] = l$label == null
-          ? null
-          : fromJson_Enum_OrderBy((l$label as String));
-    }
-    if (data.containsKey('person')) {
-      final l$person = data['person'];
-      result$data['person'] = l$person == null
-          ? null
-          : Input_PersonsOrderBy.fromJson((l$person as Map<String, dynamic>));
-    }
-    if (data.containsKey('personId')) {
-      final l$personId = data['personId'];
-      result$data['personId'] = l$personId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$personId as String));
-    }
-    if (data.containsKey('personType')) {
-      final l$personType = data['personType'];
-      result$data['personType'] = l$personType == null
-          ? null
-          : Input_PersonTypesOrderBy.fromJson(
-              (l$personType as Map<String, dynamic>),
+          : Input_PersonsArrRelInsertInput.fromJson(
+              (l$persons as Map<String, dynamic>),
             );
     }
-    if (data.containsKey('personTypeId')) {
-      final l$personTypeId = data['personTypeId'];
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$personTypeId as String));
-    }
-    if (data.containsKey('phone')) {
-      final l$phone = data['phone'];
-      result$data['phone'] = l$phone == null
-          ? null
-          : fromJson_Enum_OrderBy((l$phone as String));
-    }
-    if (data.containsKey('updatedAt')) {
-      final l$updatedAt = data['updatedAt'];
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : fromJson_Enum_OrderBy((l$updatedAt as String));
-    }
-    return Input_ResolvedContactsOrderBy._(result$data);
+    return Input_QualificationsInsertInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  Enum_OrderBy? get createdAt => (_$data['createdAt'] as Enum_OrderBy?);
+  String? get name => (_$data['name'] as String?);
 
-  Enum_OrderBy? get effectiveFamilyId =>
-      (_$data['effectiveFamilyId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get effectivePersonTypeId =>
-      (_$data['effectivePersonTypeId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get familyId => (_$data['familyId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get id => (_$data['id'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get isMainPhone => (_$data['isMainPhone'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get label => (_$data['label'] as Enum_OrderBy?);
-
-  Input_PersonsOrderBy? get person =>
-      (_$data['person'] as Input_PersonsOrderBy?);
-
-  Enum_OrderBy? get personId => (_$data['personId'] as Enum_OrderBy?);
-
-  Input_PersonTypesOrderBy? get personType =>
-      (_$data['personType'] as Input_PersonTypesOrderBy?);
-
-  Enum_OrderBy? get personTypeId => (_$data['personTypeId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get phone => (_$data['phone'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get updatedAt => (_$data['updatedAt'] as Enum_OrderBy?);
+  Input_PersonsArrRelInsertInput? get persons =>
+      (_$data['persons'] as Input_PersonsArrRelInsertInput?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
-    if (_$data.containsKey('createdAt')) {
-      final l$createdAt = createdAt;
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : toJson_Enum_OrderBy(l$createdAt);
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name;
     }
-    if (_$data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = effectiveFamilyId;
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : toJson_Enum_OrderBy(l$effectiveFamilyId);
-    }
-    if (_$data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = effectivePersonTypeId;
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : toJson_Enum_OrderBy(l$effectivePersonTypeId);
-    }
-    if (_$data.containsKey('familyId')) {
-      final l$familyId = familyId;
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : toJson_Enum_OrderBy(l$familyId);
-    }
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id == null ? null : toJson_Enum_OrderBy(l$id);
-    }
-    if (_$data.containsKey('isMainPhone')) {
-      final l$isMainPhone = isMainPhone;
-      result$data['isMainPhone'] = l$isMainPhone == null
-          ? null
-          : toJson_Enum_OrderBy(l$isMainPhone);
-    }
-    if (_$data.containsKey('label')) {
-      final l$label = label;
-      result$data['label'] = l$label == null
-          ? null
-          : toJson_Enum_OrderBy(l$label);
-    }
-    if (_$data.containsKey('person')) {
-      final l$person = person;
-      result$data['person'] = l$person?.toJson();
-    }
-    if (_$data.containsKey('personId')) {
-      final l$personId = personId;
-      result$data['personId'] = l$personId == null
-          ? null
-          : toJson_Enum_OrderBy(l$personId);
-    }
-    if (_$data.containsKey('personType')) {
-      final l$personType = personType;
-      result$data['personType'] = l$personType?.toJson();
-    }
-    if (_$data.containsKey('personTypeId')) {
-      final l$personTypeId = personTypeId;
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : toJson_Enum_OrderBy(l$personTypeId);
-    }
-    if (_$data.containsKey('phone')) {
-      final l$phone = phone;
-      result$data['phone'] = l$phone == null
-          ? null
-          : toJson_Enum_OrderBy(l$phone);
-    }
-    if (_$data.containsKey('updatedAt')) {
-      final l$updatedAt = updatedAt;
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : toJson_Enum_OrderBy(l$updatedAt);
+    if (_$data.containsKey('persons')) {
+      final l$persons = persons;
+      result$data['persons'] = l$persons?.toJson();
     }
     return result$data;
   }
 
-  CopyWith_Input_ResolvedContactsOrderBy<Input_ResolvedContactsOrderBy>
-  get copyWith => CopyWith_Input_ResolvedContactsOrderBy(this, (i) => i);
+  CopyWith_Input_QualificationsInsertInput<Input_QualificationsInsertInput>
+  get copyWith => CopyWith_Input_QualificationsInsertInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ResolvedContactsOrderBy ||
+    if (other is! Input_QualificationsInsertInput ||
         runtimeType != other.runtimeType) {
       return false;
     }
-    final l$createdAt = createdAt;
-    final lOther$createdAt = other.createdAt;
-    if (_$data.containsKey('createdAt') !=
-        other._$data.containsKey('createdAt')) {
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
       return false;
     }
-    if (l$createdAt != lOther$createdAt) {
+    if (l$name != lOther$name) {
       return false;
     }
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final lOther$effectiveFamilyId = other.effectiveFamilyId;
-    if (_$data.containsKey('effectiveFamilyId') !=
-        other._$data.containsKey('effectiveFamilyId')) {
+    final l$persons = persons;
+    final lOther$persons = other.persons;
+    if (_$data.containsKey('persons') != other._$data.containsKey('persons')) {
       return false;
     }
-    if (l$effectiveFamilyId != lOther$effectiveFamilyId) {
-      return false;
-    }
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final lOther$effectivePersonTypeId = other.effectivePersonTypeId;
-    if (_$data.containsKey('effectivePersonTypeId') !=
-        other._$data.containsKey('effectivePersonTypeId')) {
-      return false;
-    }
-    if (l$effectivePersonTypeId != lOther$effectivePersonTypeId) {
-      return false;
-    }
-    final l$familyId = familyId;
-    final lOther$familyId = other.familyId;
-    if (_$data.containsKey('familyId') !=
-        other._$data.containsKey('familyId')) {
-      return false;
-    }
-    if (l$familyId != lOther$familyId) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$isMainPhone = isMainPhone;
-    final lOther$isMainPhone = other.isMainPhone;
-    if (_$data.containsKey('isMainPhone') !=
-        other._$data.containsKey('isMainPhone')) {
-      return false;
-    }
-    if (l$isMainPhone != lOther$isMainPhone) {
-      return false;
-    }
-    final l$label = label;
-    final lOther$label = other.label;
-    if (_$data.containsKey('label') != other._$data.containsKey('label')) {
-      return false;
-    }
-    if (l$label != lOther$label) {
-      return false;
-    }
-    final l$person = person;
-    final lOther$person = other.person;
-    if (_$data.containsKey('person') != other._$data.containsKey('person')) {
-      return false;
-    }
-    if (l$person != lOther$person) {
-      return false;
-    }
-    final l$personId = personId;
-    final lOther$personId = other.personId;
-    if (_$data.containsKey('personId') !=
-        other._$data.containsKey('personId')) {
-      return false;
-    }
-    if (l$personId != lOther$personId) {
-      return false;
-    }
-    final l$personType = personType;
-    final lOther$personType = other.personType;
-    if (_$data.containsKey('personType') !=
-        other._$data.containsKey('personType')) {
-      return false;
-    }
-    if (l$personType != lOther$personType) {
-      return false;
-    }
-    final l$personTypeId = personTypeId;
-    final lOther$personTypeId = other.personTypeId;
-    if (_$data.containsKey('personTypeId') !=
-        other._$data.containsKey('personTypeId')) {
-      return false;
-    }
-    if (l$personTypeId != lOther$personTypeId) {
-      return false;
-    }
-    final l$phone = phone;
-    final lOther$phone = other.phone;
-    if (_$data.containsKey('phone') != other._$data.containsKey('phone')) {
-      return false;
-    }
-    if (l$phone != lOther$phone) {
-      return false;
-    }
-    final l$updatedAt = updatedAt;
-    final lOther$updatedAt = other.updatedAt;
-    if (_$data.containsKey('updatedAt') !=
-        other._$data.containsKey('updatedAt')) {
-      return false;
-    }
-    if (l$updatedAt != lOther$updatedAt) {
+    if (l$persons != lOther$persons) {
       return false;
     }
     return true;
@@ -2105,180 +1136,837 @@ class Input_ResolvedContactsOrderBy {
 
   @override
   int get hashCode {
-    final l$createdAt = createdAt;
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final l$familyId = familyId;
-    final l$id = id;
-    final l$isMainPhone = isMainPhone;
-    final l$label = label;
-    final l$person = person;
-    final l$personId = personId;
-    final l$personType = personType;
-    final l$personTypeId = personTypeId;
-    final l$phone = phone;
-    final l$updatedAt = updatedAt;
+    final l$name = name;
+    final l$persons = persons;
     return Object.hashAll([
-      _$data.containsKey('createdAt') ? l$createdAt : const {},
-      _$data.containsKey('effectiveFamilyId') ? l$effectiveFamilyId : const {},
-      _$data.containsKey('effectivePersonTypeId')
-          ? l$effectivePersonTypeId
-          : const {},
-      _$data.containsKey('familyId') ? l$familyId : const {},
-      _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('isMainPhone') ? l$isMainPhone : const {},
-      _$data.containsKey('label') ? l$label : const {},
-      _$data.containsKey('person') ? l$person : const {},
-      _$data.containsKey('personId') ? l$personId : const {},
-      _$data.containsKey('personType') ? l$personType : const {},
-      _$data.containsKey('personTypeId') ? l$personTypeId : const {},
-      _$data.containsKey('phone') ? l$phone : const {},
-      _$data.containsKey('updatedAt') ? l$updatedAt : const {},
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('persons') ? l$persons : const {},
     ]);
   }
 }
 
-abstract class CopyWith_Input_ResolvedContactsOrderBy<TRes> {
-  factory CopyWith_Input_ResolvedContactsOrderBy(
-    Input_ResolvedContactsOrderBy instance,
-    TRes Function(Input_ResolvedContactsOrderBy) then,
-  ) = _CopyWithImpl_Input_ResolvedContactsOrderBy;
+abstract class CopyWith_Input_QualificationsInsertInput<TRes> {
+  factory CopyWith_Input_QualificationsInsertInput(
+    Input_QualificationsInsertInput instance,
+    TRes Function(Input_QualificationsInsertInput) then,
+  ) = _CopyWithImpl_Input_QualificationsInsertInput;
 
-  factory CopyWith_Input_ResolvedContactsOrderBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_ResolvedContactsOrderBy;
+  factory CopyWith_Input_QualificationsInsertInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsInsertInput;
 
-  TRes call({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? isMainPhone,
-    Enum_OrderBy? label,
-    Input_PersonsOrderBy? person,
-    Enum_OrderBy? personId,
-    Input_PersonTypesOrderBy? personType,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
-  });
-  CopyWith_Input_PersonsOrderBy<TRes> get person;
-  CopyWith_Input_PersonTypesOrderBy<TRes> get personType;
+  TRes call({String? name, Input_PersonsArrRelInsertInput? persons});
+  CopyWith_Input_PersonsArrRelInsertInput<TRes> get persons;
 }
 
-class _CopyWithImpl_Input_ResolvedContactsOrderBy<TRes>
-    implements CopyWith_Input_ResolvedContactsOrderBy<TRes> {
-  _CopyWithImpl_Input_ResolvedContactsOrderBy(this._instance, this._then);
+class _CopyWithImpl_Input_QualificationsInsertInput<TRes>
+    implements CopyWith_Input_QualificationsInsertInput<TRes> {
+  _CopyWithImpl_Input_QualificationsInsertInput(this._instance, this._then);
 
-  final Input_ResolvedContactsOrderBy _instance;
+  final Input_QualificationsInsertInput _instance;
 
-  final TRes Function(Input_ResolvedContactsOrderBy) _then;
+  final TRes Function(Input_QualificationsInsertInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({
-    Object? createdAt = _undefined,
-    Object? effectiveFamilyId = _undefined,
-    Object? effectivePersonTypeId = _undefined,
-    Object? familyId = _undefined,
-    Object? id = _undefined,
-    Object? isMainPhone = _undefined,
-    Object? label = _undefined,
-    Object? person = _undefined,
-    Object? personId = _undefined,
-    Object? personType = _undefined,
-    Object? personTypeId = _undefined,
-    Object? phone = _undefined,
-    Object? updatedAt = _undefined,
-  }) => _then(
-    Input_ResolvedContactsOrderBy._({
+  TRes call({Object? name = _undefined, Object? persons = _undefined}) => _then(
+    Input_QualificationsInsertInput._({
       ..._instance._$data,
-      if (createdAt != _undefined) 'createdAt': (createdAt as Enum_OrderBy?),
-      if (effectiveFamilyId != _undefined)
-        'effectiveFamilyId': (effectiveFamilyId as Enum_OrderBy?),
-      if (effectivePersonTypeId != _undefined)
-        'effectivePersonTypeId': (effectivePersonTypeId as Enum_OrderBy?),
-      if (familyId != _undefined) 'familyId': (familyId as Enum_OrderBy?),
-      if (id != _undefined) 'id': (id as Enum_OrderBy?),
-      if (isMainPhone != _undefined)
-        'isMainPhone': (isMainPhone as Enum_OrderBy?),
-      if (label != _undefined) 'label': (label as Enum_OrderBy?),
-      if (person != _undefined) 'person': (person as Input_PersonsOrderBy?),
-      if (personId != _undefined) 'personId': (personId as Enum_OrderBy?),
-      if (personType != _undefined)
-        'personType': (personType as Input_PersonTypesOrderBy?),
-      if (personTypeId != _undefined)
-        'personTypeId': (personTypeId as Enum_OrderBy?),
-      if (phone != _undefined) 'phone': (phone as Enum_OrderBy?),
-      if (updatedAt != _undefined) 'updatedAt': (updatedAt as Enum_OrderBy?),
+      if (name != _undefined) 'name': (name as String?),
+      if (persons != _undefined)
+        'persons': (persons as Input_PersonsArrRelInsertInput?),
     }),
   );
 
-  CopyWith_Input_PersonsOrderBy<TRes> get person {
-    final local$person = _instance.person;
-    return local$person == null
-        ? CopyWith_Input_PersonsOrderBy.stub(_then(_instance))
-        : CopyWith_Input_PersonsOrderBy(local$person, (e) => call(person: e));
-  }
-
-  CopyWith_Input_PersonTypesOrderBy<TRes> get personType {
-    final local$personType = _instance.personType;
-    return local$personType == null
-        ? CopyWith_Input_PersonTypesOrderBy.stub(_then(_instance))
-        : CopyWith_Input_PersonTypesOrderBy(
-            local$personType,
-            (e) => call(personType: e),
+  CopyWith_Input_PersonsArrRelInsertInput<TRes> get persons {
+    final local$persons = _instance.persons;
+    return local$persons == null
+        ? CopyWith_Input_PersonsArrRelInsertInput.stub(_then(_instance))
+        : CopyWith_Input_PersonsArrRelInsertInput(
+            local$persons,
+            (e) => call(persons: e),
           );
   }
 }
 
-class _CopyWithStubImpl_Input_ResolvedContactsOrderBy<TRes>
-    implements CopyWith_Input_ResolvedContactsOrderBy<TRes> {
-  _CopyWithStubImpl_Input_ResolvedContactsOrderBy(this._res);
+class _CopyWithStubImpl_Input_QualificationsInsertInput<TRes>
+    implements CopyWith_Input_QualificationsInsertInput<TRes> {
+  _CopyWithStubImpl_Input_QualificationsInsertInput(this._res);
+
+  TRes _res;
+
+  call({String? name, Input_PersonsArrRelInsertInput? persons}) => _res;
+
+  CopyWith_Input_PersonsArrRelInsertInput<TRes> get persons =>
+      CopyWith_Input_PersonsArrRelInsertInput.stub(_res);
+}
+
+class Input_QualificationsObjRelInsertInput {
+  factory Input_QualificationsObjRelInsertInput({
+    required Input_QualificationsInsertInput data,
+    Input_QualificationsOnConflict? onConflict,
+  }) => Input_QualificationsObjRelInsertInput._({
+    r'data': data,
+    if (onConflict != null) r'onConflict': onConflict,
+  });
+
+  Input_QualificationsObjRelInsertInput._(this._$data);
+
+  factory Input_QualificationsObjRelInsertInput.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    final l$data = data['data'];
+    result$data['data'] = Input_QualificationsInsertInput.fromJson(
+      (l$data as Map<String, dynamic>),
+    );
+    if (data.containsKey('onConflict')) {
+      final l$onConflict = data['onConflict'];
+      result$data['onConflict'] = l$onConflict == null
+          ? null
+          : Input_QualificationsOnConflict.fromJson(
+              (l$onConflict as Map<String, dynamic>),
+            );
+    }
+    return Input_QualificationsObjRelInsertInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Input_QualificationsInsertInput get data =>
+      (_$data['data'] as Input_QualificationsInsertInput);
+
+  Input_QualificationsOnConflict? get onConflict =>
+      (_$data['onConflict'] as Input_QualificationsOnConflict?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    final l$data = data;
+    result$data['data'] = l$data.toJson();
+    if (_$data.containsKey('onConflict')) {
+      final l$onConflict = onConflict;
+      result$data['onConflict'] = l$onConflict?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_QualificationsObjRelInsertInput<
+    Input_QualificationsObjRelInsertInput
+  >
+  get copyWith =>
+      CopyWith_Input_QualificationsObjRelInsertInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_QualificationsObjRelInsertInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$data = data;
+    final lOther$data = other.data;
+    if (l$data != lOther$data) {
+      return false;
+    }
+    final l$onConflict = onConflict;
+    final lOther$onConflict = other.onConflict;
+    if (_$data.containsKey('onConflict') !=
+        other._$data.containsKey('onConflict')) {
+      return false;
+    }
+    if (l$onConflict != lOther$onConflict) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$data = data;
+    final l$onConflict = onConflict;
+    return Object.hashAll([
+      l$data,
+      _$data.containsKey('onConflict') ? l$onConflict : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_QualificationsObjRelInsertInput<TRes> {
+  factory CopyWith_Input_QualificationsObjRelInsertInput(
+    Input_QualificationsObjRelInsertInput instance,
+    TRes Function(Input_QualificationsObjRelInsertInput) then,
+  ) = _CopyWithImpl_Input_QualificationsObjRelInsertInput;
+
+  factory CopyWith_Input_QualificationsObjRelInsertInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsObjRelInsertInput;
+
+  TRes call({
+    Input_QualificationsInsertInput? data,
+    Input_QualificationsOnConflict? onConflict,
+  });
+  CopyWith_Input_QualificationsInsertInput<TRes> get data;
+  CopyWith_Input_QualificationsOnConflict<TRes> get onConflict;
+}
+
+class _CopyWithImpl_Input_QualificationsObjRelInsertInput<TRes>
+    implements CopyWith_Input_QualificationsObjRelInsertInput<TRes> {
+  _CopyWithImpl_Input_QualificationsObjRelInsertInput(
+    this._instance,
+    this._then,
+  );
+
+  final Input_QualificationsObjRelInsertInput _instance;
+
+  final TRes Function(Input_QualificationsObjRelInsertInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? data = _undefined, Object? onConflict = _undefined}) =>
+      _then(
+        Input_QualificationsObjRelInsertInput._({
+          ..._instance._$data,
+          if (data != _undefined && data != null)
+            'data': (data as Input_QualificationsInsertInput),
+          if (onConflict != _undefined)
+            'onConflict': (onConflict as Input_QualificationsOnConflict?),
+        }),
+      );
+
+  CopyWith_Input_QualificationsInsertInput<TRes> get data {
+    final local$data = _instance.data;
+    return CopyWith_Input_QualificationsInsertInput(
+      local$data,
+      (e) => call(data: e),
+    );
+  }
+
+  CopyWith_Input_QualificationsOnConflict<TRes> get onConflict {
+    final local$onConflict = _instance.onConflict;
+    return local$onConflict == null
+        ? CopyWith_Input_QualificationsOnConflict.stub(_then(_instance))
+        : CopyWith_Input_QualificationsOnConflict(
+            local$onConflict,
+            (e) => call(onConflict: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_QualificationsObjRelInsertInput<TRes>
+    implements CopyWith_Input_QualificationsObjRelInsertInput<TRes> {
+  _CopyWithStubImpl_Input_QualificationsObjRelInsertInput(this._res);
 
   TRes _res;
 
   call({
-    Enum_OrderBy? createdAt,
-    Enum_OrderBy? effectiveFamilyId,
-    Enum_OrderBy? effectivePersonTypeId,
-    Enum_OrderBy? familyId,
-    Enum_OrderBy? id,
-    Enum_OrderBy? isMainPhone,
-    Enum_OrderBy? label,
-    Input_PersonsOrderBy? person,
-    Enum_OrderBy? personId,
-    Input_PersonTypesOrderBy? personType,
-    Enum_OrderBy? personTypeId,
-    Enum_OrderBy? phone,
-    Enum_OrderBy? updatedAt,
+    Input_QualificationsInsertInput? data,
+    Input_QualificationsOnConflict? onConflict,
   }) => _res;
 
-  CopyWith_Input_PersonsOrderBy<TRes> get person =>
-      CopyWith_Input_PersonsOrderBy.stub(_res);
+  CopyWith_Input_QualificationsInsertInput<TRes> get data =>
+      CopyWith_Input_QualificationsInsertInput.stub(_res);
 
-  CopyWith_Input_PersonTypesOrderBy<TRes> get personType =>
-      CopyWith_Input_PersonTypesOrderBy.stub(_res);
+  CopyWith_Input_QualificationsOnConflict<TRes> get onConflict =>
+      CopyWith_Input_QualificationsOnConflict.stub(_res);
 }
 
-class Input_ResolvedContactsStreamCursorInput {
-  factory Input_ResolvedContactsStreamCursorInput({
-    required Input_ResolvedContactsStreamCursorValueInput initialValue,
+class Input_QualificationsOnConflict {
+  factory Input_QualificationsOnConflict({
+    required Enum_QualificationsConstraint constraint,
+    List<Enum_QualificationsUpdateColumn>? updateColumns,
+    Input_QualificationsBoolExp? where,
+  }) => Input_QualificationsOnConflict._({
+    r'constraint': constraint,
+    if (updateColumns != null) r'updateColumns': updateColumns,
+    if (where != null) r'where': where,
+  });
+
+  Input_QualificationsOnConflict._(this._$data);
+
+  factory Input_QualificationsOnConflict.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    final l$constraint = data['constraint'];
+    result$data['constraint'] = fromJson_Enum_QualificationsConstraint(
+      (l$constraint as String),
+    );
+    if (data.containsKey('updateColumns')) {
+      final l$updateColumns = data['updateColumns'];
+      result$data['updateColumns'] = (l$updateColumns as List<dynamic>)
+          .map((e) => fromJson_Enum_QualificationsUpdateColumn((e as String)))
+          .toList();
+    }
+    if (data.containsKey('where')) {
+      final l$where = data['where'];
+      result$data['where'] = l$where == null
+          ? null
+          : Input_QualificationsBoolExp.fromJson(
+              (l$where as Map<String, dynamic>),
+            );
+    }
+    return Input_QualificationsOnConflict._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_QualificationsConstraint get constraint =>
+      (_$data['constraint'] as Enum_QualificationsConstraint);
+
+  List<Enum_QualificationsUpdateColumn>? get updateColumns =>
+      (_$data['updateColumns'] as List<Enum_QualificationsUpdateColumn>?);
+
+  Input_QualificationsBoolExp? get where =>
+      (_$data['where'] as Input_QualificationsBoolExp?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    final l$constraint = constraint;
+    result$data['constraint'] = toJson_Enum_QualificationsConstraint(
+      l$constraint,
+    );
+    if (_$data.containsKey('updateColumns')) {
+      final l$updateColumns = updateColumns;
+      result$data['updateColumns'] =
+          (l$updateColumns as List<Enum_QualificationsUpdateColumn>)
+              .map((e) => toJson_Enum_QualificationsUpdateColumn(e))
+              .toList();
+    }
+    if (_$data.containsKey('where')) {
+      final l$where = where;
+      result$data['where'] = l$where?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_QualificationsOnConflict<Input_QualificationsOnConflict>
+  get copyWith => CopyWith_Input_QualificationsOnConflict(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_QualificationsOnConflict ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$constraint = constraint;
+    final lOther$constraint = other.constraint;
+    if (l$constraint != lOther$constraint) {
+      return false;
+    }
+    final l$updateColumns = updateColumns;
+    final lOther$updateColumns = other.updateColumns;
+    if (_$data.containsKey('updateColumns') !=
+        other._$data.containsKey('updateColumns')) {
+      return false;
+    }
+    if (l$updateColumns != null && lOther$updateColumns != null) {
+      if (l$updateColumns.length != lOther$updateColumns.length) {
+        return false;
+      }
+      for (int i = 0; i < l$updateColumns.length; i++) {
+        final l$updateColumns$entry = l$updateColumns[i];
+        final lOther$updateColumns$entry = lOther$updateColumns[i];
+        if (l$updateColumns$entry != lOther$updateColumns$entry) {
+          return false;
+        }
+      }
+    } else if (l$updateColumns != lOther$updateColumns) {
+      return false;
+    }
+    final l$where = where;
+    final lOther$where = other.where;
+    if (_$data.containsKey('where') != other._$data.containsKey('where')) {
+      return false;
+    }
+    if (l$where != lOther$where) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$constraint = constraint;
+    final l$updateColumns = updateColumns;
+    final l$where = where;
+    return Object.hashAll([
+      l$constraint,
+      _$data.containsKey('updateColumns')
+          ? l$updateColumns == null
+                ? null
+                : Object.hashAll(l$updateColumns.map((v) => v))
+          : const {},
+      _$data.containsKey('where') ? l$where : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_QualificationsOnConflict<TRes> {
+  factory CopyWith_Input_QualificationsOnConflict(
+    Input_QualificationsOnConflict instance,
+    TRes Function(Input_QualificationsOnConflict) then,
+  ) = _CopyWithImpl_Input_QualificationsOnConflict;
+
+  factory CopyWith_Input_QualificationsOnConflict.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsOnConflict;
+
+  TRes call({
+    Enum_QualificationsConstraint? constraint,
+    List<Enum_QualificationsUpdateColumn>? updateColumns,
+    Input_QualificationsBoolExp? where,
+  });
+  CopyWith_Input_QualificationsBoolExp<TRes> get where;
+}
+
+class _CopyWithImpl_Input_QualificationsOnConflict<TRes>
+    implements CopyWith_Input_QualificationsOnConflict<TRes> {
+  _CopyWithImpl_Input_QualificationsOnConflict(this._instance, this._then);
+
+  final Input_QualificationsOnConflict _instance;
+
+  final TRes Function(Input_QualificationsOnConflict) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? constraint = _undefined,
+    Object? updateColumns = _undefined,
+    Object? where = _undefined,
+  }) => _then(
+    Input_QualificationsOnConflict._({
+      ..._instance._$data,
+      if (constraint != _undefined && constraint != null)
+        'constraint': (constraint as Enum_QualificationsConstraint),
+      if (updateColumns != _undefined && updateColumns != null)
+        'updateColumns':
+            (updateColumns as List<Enum_QualificationsUpdateColumn>),
+      if (where != _undefined) 'where': (where as Input_QualificationsBoolExp?),
+    }),
+  );
+
+  CopyWith_Input_QualificationsBoolExp<TRes> get where {
+    final local$where = _instance.where;
+    return local$where == null
+        ? CopyWith_Input_QualificationsBoolExp.stub(_then(_instance))
+        : CopyWith_Input_QualificationsBoolExp(
+            local$where,
+            (e) => call(where: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_QualificationsOnConflict<TRes>
+    implements CopyWith_Input_QualificationsOnConflict<TRes> {
+  _CopyWithStubImpl_Input_QualificationsOnConflict(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_QualificationsConstraint? constraint,
+    List<Enum_QualificationsUpdateColumn>? updateColumns,
+    Input_QualificationsBoolExp? where,
+  }) => _res;
+
+  CopyWith_Input_QualificationsBoolExp<TRes> get where =>
+      CopyWith_Input_QualificationsBoolExp.stub(_res);
+}
+
+class Input_QualificationsOrderBy {
+  factory Input_QualificationsOrderBy({
+    Enum_OrderBy? id,
+    Enum_OrderBy? name,
+    Input_PersonsAggregateOrderBy? personsAggregate,
+  }) => Input_QualificationsOrderBy._({
+    if (id != null) r'id': id,
+    if (name != null) r'name': name,
+    if (personsAggregate != null) r'personsAggregate': personsAggregate,
+  });
+
+  Input_QualificationsOrderBy._(this._$data);
+
+  factory Input_QualificationsOrderBy.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('id')) {
+      final l$id = data['id'];
+      result$data['id'] = l$id == null
+          ? null
+          : fromJson_Enum_OrderBy((l$id as String));
+    }
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = l$name == null
+          ? null
+          : fromJson_Enum_OrderBy((l$name as String));
+    }
+    if (data.containsKey('personsAggregate')) {
+      final l$personsAggregate = data['personsAggregate'];
+      result$data['personsAggregate'] = l$personsAggregate == null
+          ? null
+          : Input_PersonsAggregateOrderBy.fromJson(
+              (l$personsAggregate as Map<String, dynamic>),
+            );
+    }
+    return Input_QualificationsOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get id => (_$data['id'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get name => (_$data['name'] as Enum_OrderBy?);
+
+  Input_PersonsAggregateOrderBy? get personsAggregate =>
+      (_$data['personsAggregate'] as Input_PersonsAggregateOrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('id')) {
+      final l$id = id;
+      result$data['id'] = l$id == null ? null : toJson_Enum_OrderBy(l$id);
+    }
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name == null ? null : toJson_Enum_OrderBy(l$name);
+    }
+    if (_$data.containsKey('personsAggregate')) {
+      final l$personsAggregate = personsAggregate;
+      result$data['personsAggregate'] = l$personsAggregate?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_QualificationsOrderBy<Input_QualificationsOrderBy>
+  get copyWith => CopyWith_Input_QualificationsOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_QualificationsOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
+      return false;
+    }
+    if (l$id != lOther$id) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$personsAggregate = personsAggregate;
+    final lOther$personsAggregate = other.personsAggregate;
+    if (_$data.containsKey('personsAggregate') !=
+        other._$data.containsKey('personsAggregate')) {
+      return false;
+    }
+    if (l$personsAggregate != lOther$personsAggregate) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$id = id;
+    final l$name = name;
+    final l$personsAggregate = personsAggregate;
+    return Object.hashAll([
+      _$data.containsKey('id') ? l$id : const {},
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('personsAggregate') ? l$personsAggregate : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_QualificationsOrderBy<TRes> {
+  factory CopyWith_Input_QualificationsOrderBy(
+    Input_QualificationsOrderBy instance,
+    TRes Function(Input_QualificationsOrderBy) then,
+  ) = _CopyWithImpl_Input_QualificationsOrderBy;
+
+  factory CopyWith_Input_QualificationsOrderBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsOrderBy;
+
+  TRes call({
+    Enum_OrderBy? id,
+    Enum_OrderBy? name,
+    Input_PersonsAggregateOrderBy? personsAggregate,
+  });
+  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate;
+}
+
+class _CopyWithImpl_Input_QualificationsOrderBy<TRes>
+    implements CopyWith_Input_QualificationsOrderBy<TRes> {
+  _CopyWithImpl_Input_QualificationsOrderBy(this._instance, this._then);
+
+  final Input_QualificationsOrderBy _instance;
+
+  final TRes Function(Input_QualificationsOrderBy) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? id = _undefined,
+    Object? name = _undefined,
+    Object? personsAggregate = _undefined,
+  }) => _then(
+    Input_QualificationsOrderBy._({
+      ..._instance._$data,
+      if (id != _undefined) 'id': (id as Enum_OrderBy?),
+      if (name != _undefined) 'name': (name as Enum_OrderBy?),
+      if (personsAggregate != _undefined)
+        'personsAggregate':
+            (personsAggregate as Input_PersonsAggregateOrderBy?),
+    }),
+  );
+
+  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate {
+    final local$personsAggregate = _instance.personsAggregate;
+    return local$personsAggregate == null
+        ? CopyWith_Input_PersonsAggregateOrderBy.stub(_then(_instance))
+        : CopyWith_Input_PersonsAggregateOrderBy(
+            local$personsAggregate,
+            (e) => call(personsAggregate: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_QualificationsOrderBy<TRes>
+    implements CopyWith_Input_QualificationsOrderBy<TRes> {
+  _CopyWithStubImpl_Input_QualificationsOrderBy(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_OrderBy? id,
+    Enum_OrderBy? name,
+    Input_PersonsAggregateOrderBy? personsAggregate,
+  }) => _res;
+
+  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate =>
+      CopyWith_Input_PersonsAggregateOrderBy.stub(_res);
+}
+
+class Input_QualificationsPkColumnsInput {
+  factory Input_QualificationsPkColumnsInput({required UuidValue id}) =>
+      Input_QualificationsPkColumnsInput._({r'id': id});
+
+  Input_QualificationsPkColumnsInput._(this._$data);
+
+  factory Input_QualificationsPkColumnsInput.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    final l$id = data['id'];
+    result$data['id'] = stringToUuid(l$id);
+    return Input_QualificationsPkColumnsInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  UuidValue get id => (_$data['id'] as UuidValue);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    final l$id = id;
+    result$data['id'] = uuidToString(l$id);
+    return result$data;
+  }
+
+  CopyWith_Input_QualificationsPkColumnsInput<
+    Input_QualificationsPkColumnsInput
+  >
+  get copyWith => CopyWith_Input_QualificationsPkColumnsInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_QualificationsPkColumnsInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (l$id != lOther$id) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$id = id;
+    return Object.hashAll([l$id]);
+  }
+}
+
+abstract class CopyWith_Input_QualificationsPkColumnsInput<TRes> {
+  factory CopyWith_Input_QualificationsPkColumnsInput(
+    Input_QualificationsPkColumnsInput instance,
+    TRes Function(Input_QualificationsPkColumnsInput) then,
+  ) = _CopyWithImpl_Input_QualificationsPkColumnsInput;
+
+  factory CopyWith_Input_QualificationsPkColumnsInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsPkColumnsInput;
+
+  TRes call({UuidValue? id});
+}
+
+class _CopyWithImpl_Input_QualificationsPkColumnsInput<TRes>
+    implements CopyWith_Input_QualificationsPkColumnsInput<TRes> {
+  _CopyWithImpl_Input_QualificationsPkColumnsInput(this._instance, this._then);
+
+  final Input_QualificationsPkColumnsInput _instance;
+
+  final TRes Function(Input_QualificationsPkColumnsInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? id = _undefined}) => _then(
+    Input_QualificationsPkColumnsInput._({
+      ..._instance._$data,
+      if (id != _undefined && id != null) 'id': (id as UuidValue),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_QualificationsPkColumnsInput<TRes>
+    implements CopyWith_Input_QualificationsPkColumnsInput<TRes> {
+  _CopyWithStubImpl_Input_QualificationsPkColumnsInput(this._res);
+
+  TRes _res;
+
+  call({UuidValue? id}) => _res;
+}
+
+class Input_QualificationsSetInput {
+  factory Input_QualificationsSetInput({String? name}) =>
+      Input_QualificationsSetInput._({if (name != null) r'name': name});
+
+  Input_QualificationsSetInput._(this._$data);
+
+  factory Input_QualificationsSetInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = (l$name as String?);
+    }
+    return Input_QualificationsSetInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  String? get name => (_$data['name'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_QualificationsSetInput<Input_QualificationsSetInput>
+  get copyWith => CopyWith_Input_QualificationsSetInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_QualificationsSetInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$name = name;
+    return Object.hashAll([_$data.containsKey('name') ? l$name : const {}]);
+  }
+}
+
+abstract class CopyWith_Input_QualificationsSetInput<TRes> {
+  factory CopyWith_Input_QualificationsSetInput(
+    Input_QualificationsSetInput instance,
+    TRes Function(Input_QualificationsSetInput) then,
+  ) = _CopyWithImpl_Input_QualificationsSetInput;
+
+  factory CopyWith_Input_QualificationsSetInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsSetInput;
+
+  TRes call({String? name});
+}
+
+class _CopyWithImpl_Input_QualificationsSetInput<TRes>
+    implements CopyWith_Input_QualificationsSetInput<TRes> {
+  _CopyWithImpl_Input_QualificationsSetInput(this._instance, this._then);
+
+  final Input_QualificationsSetInput _instance;
+
+  final TRes Function(Input_QualificationsSetInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? name = _undefined}) => _then(
+    Input_QualificationsSetInput._({
+      ..._instance._$data,
+      if (name != _undefined) 'name': (name as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_QualificationsSetInput<TRes>
+    implements CopyWith_Input_QualificationsSetInput<TRes> {
+  _CopyWithStubImpl_Input_QualificationsSetInput(this._res);
+
+  TRes _res;
+
+  call({String? name}) => _res;
+}
+
+class Input_QualificationsStreamCursorInput {
+  factory Input_QualificationsStreamCursorInput({
+    required Input_QualificationsStreamCursorValueInput initialValue,
     Enum_CursorOrdering? ordering,
-  }) => Input_ResolvedContactsStreamCursorInput._({
+  }) => Input_QualificationsStreamCursorInput._({
     r'initialValue': initialValue,
     if (ordering != null) r'ordering': ordering,
   });
 
-  Input_ResolvedContactsStreamCursorInput._(this._$data);
+  Input_QualificationsStreamCursorInput._(this._$data);
 
-  factory Input_ResolvedContactsStreamCursorInput.fromJson(
+  factory Input_QualificationsStreamCursorInput.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
     final l$initialValue = data['initialValue'];
     result$data['initialValue'] =
-        Input_ResolvedContactsStreamCursorValueInput.fromJson(
+        Input_QualificationsStreamCursorValueInput.fromJson(
           (l$initialValue as Map<String, dynamic>),
         );
     if (data.containsKey('ordering')) {
@@ -2287,13 +1975,13 @@ class Input_ResolvedContactsStreamCursorInput {
           ? null
           : fromJson_Enum_CursorOrdering((l$ordering as String));
     }
-    return Input_ResolvedContactsStreamCursorInput._(result$data);
+    return Input_QualificationsStreamCursorInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  Input_ResolvedContactsStreamCursorValueInput get initialValue =>
-      (_$data['initialValue'] as Input_ResolvedContactsStreamCursorValueInput);
+  Input_QualificationsStreamCursorValueInput get initialValue =>
+      (_$data['initialValue'] as Input_QualificationsStreamCursorValueInput);
 
   Enum_CursorOrdering? get ordering =>
       (_$data['ordering'] as Enum_CursorOrdering?);
@@ -2311,18 +1999,18 @@ class Input_ResolvedContactsStreamCursorInput {
     return result$data;
   }
 
-  CopyWith_Input_ResolvedContactsStreamCursorInput<
-    Input_ResolvedContactsStreamCursorInput
+  CopyWith_Input_QualificationsStreamCursorInput<
+    Input_QualificationsStreamCursorInput
   >
   get copyWith =>
-      CopyWith_Input_ResolvedContactsStreamCursorInput(this, (i) => i);
+      CopyWith_Input_QualificationsStreamCursorInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ResolvedContactsStreamCursorInput ||
+    if (other is! Input_QualificationsStreamCursorInput ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -2354,32 +2042,32 @@ class Input_ResolvedContactsStreamCursorInput {
   }
 }
 
-abstract class CopyWith_Input_ResolvedContactsStreamCursorInput<TRes> {
-  factory CopyWith_Input_ResolvedContactsStreamCursorInput(
-    Input_ResolvedContactsStreamCursorInput instance,
-    TRes Function(Input_ResolvedContactsStreamCursorInput) then,
-  ) = _CopyWithImpl_Input_ResolvedContactsStreamCursorInput;
+abstract class CopyWith_Input_QualificationsStreamCursorInput<TRes> {
+  factory CopyWith_Input_QualificationsStreamCursorInput(
+    Input_QualificationsStreamCursorInput instance,
+    TRes Function(Input_QualificationsStreamCursorInput) then,
+  ) = _CopyWithImpl_Input_QualificationsStreamCursorInput;
 
-  factory CopyWith_Input_ResolvedContactsStreamCursorInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_ResolvedContactsStreamCursorInput;
+  factory CopyWith_Input_QualificationsStreamCursorInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsStreamCursorInput;
 
   TRes call({
-    Input_ResolvedContactsStreamCursorValueInput? initialValue,
+    Input_QualificationsStreamCursorValueInput? initialValue,
     Enum_CursorOrdering? ordering,
   });
-  CopyWith_Input_ResolvedContactsStreamCursorValueInput<TRes> get initialValue;
+  CopyWith_Input_QualificationsStreamCursorValueInput<TRes> get initialValue;
 }
 
-class _CopyWithImpl_Input_ResolvedContactsStreamCursorInput<TRes>
-    implements CopyWith_Input_ResolvedContactsStreamCursorInput<TRes> {
-  _CopyWithImpl_Input_ResolvedContactsStreamCursorInput(
+class _CopyWithImpl_Input_QualificationsStreamCursorInput<TRes>
+    implements CopyWith_Input_QualificationsStreamCursorInput<TRes> {
+  _CopyWithImpl_Input_QualificationsStreamCursorInput(
     this._instance,
     this._then,
   );
 
-  final Input_ResolvedContactsStreamCursorInput _instance;
+  final Input_QualificationsStreamCursorInput _instance;
 
-  final TRes Function(Input_ResolvedContactsStreamCursorInput) _then;
+  final TRes Function(Input_QualificationsStreamCursorInput) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -2387,274 +2075,98 @@ class _CopyWithImpl_Input_ResolvedContactsStreamCursorInput<TRes>
     Object? initialValue = _undefined,
     Object? ordering = _undefined,
   }) => _then(
-    Input_ResolvedContactsStreamCursorInput._({
+    Input_QualificationsStreamCursorInput._({
       ..._instance._$data,
       if (initialValue != _undefined && initialValue != null)
         'initialValue':
-            (initialValue as Input_ResolvedContactsStreamCursorValueInput),
+            (initialValue as Input_QualificationsStreamCursorValueInput),
       if (ordering != _undefined)
         'ordering': (ordering as Enum_CursorOrdering?),
     }),
   );
 
-  CopyWith_Input_ResolvedContactsStreamCursorValueInput<TRes> get initialValue {
+  CopyWith_Input_QualificationsStreamCursorValueInput<TRes> get initialValue {
     final local$initialValue = _instance.initialValue;
-    return CopyWith_Input_ResolvedContactsStreamCursorValueInput(
+    return CopyWith_Input_QualificationsStreamCursorValueInput(
       local$initialValue,
       (e) => call(initialValue: e),
     );
   }
 }
 
-class _CopyWithStubImpl_Input_ResolvedContactsStreamCursorInput<TRes>
-    implements CopyWith_Input_ResolvedContactsStreamCursorInput<TRes> {
-  _CopyWithStubImpl_Input_ResolvedContactsStreamCursorInput(this._res);
+class _CopyWithStubImpl_Input_QualificationsStreamCursorInput<TRes>
+    implements CopyWith_Input_QualificationsStreamCursorInput<TRes> {
+  _CopyWithStubImpl_Input_QualificationsStreamCursorInput(this._res);
 
   TRes _res;
 
   call({
-    Input_ResolvedContactsStreamCursorValueInput? initialValue,
+    Input_QualificationsStreamCursorValueInput? initialValue,
     Enum_CursorOrdering? ordering,
   }) => _res;
 
-  CopyWith_Input_ResolvedContactsStreamCursorValueInput<TRes>
-  get initialValue =>
-      CopyWith_Input_ResolvedContactsStreamCursorValueInput.stub(_res);
+  CopyWith_Input_QualificationsStreamCursorValueInput<TRes> get initialValue =>
+      CopyWith_Input_QualificationsStreamCursorValueInput.stub(_res);
 }
 
-class Input_ResolvedContactsStreamCursorValueInput {
-  factory Input_ResolvedContactsStreamCursorValueInput({
-    DateTime? createdAt,
-    UuidValue? effectiveFamilyId,
-    UuidValue? effectivePersonTypeId,
-    UuidValue? familyId,
+class Input_QualificationsStreamCursorValueInput {
+  factory Input_QualificationsStreamCursorValueInput({
     UuidValue? id,
-    bool? isMainPhone,
-    String? label,
-    UuidValue? personId,
-    UuidValue? personTypeId,
-    String? phone,
-    DateTime? updatedAt,
-  }) => Input_ResolvedContactsStreamCursorValueInput._({
-    if (createdAt != null) r'createdAt': createdAt,
-    if (effectiveFamilyId != null) r'effectiveFamilyId': effectiveFamilyId,
-    if (effectivePersonTypeId != null)
-      r'effectivePersonTypeId': effectivePersonTypeId,
-    if (familyId != null) r'familyId': familyId,
+    String? name,
+  }) => Input_QualificationsStreamCursorValueInput._({
     if (id != null) r'id': id,
-    if (isMainPhone != null) r'isMainPhone': isMainPhone,
-    if (label != null) r'label': label,
-    if (personId != null) r'personId': personId,
-    if (personTypeId != null) r'personTypeId': personTypeId,
-    if (phone != null) r'phone': phone,
-    if (updatedAt != null) r'updatedAt': updatedAt,
+    if (name != null) r'name': name,
   });
 
-  Input_ResolvedContactsStreamCursorValueInput._(this._$data);
+  Input_QualificationsStreamCursorValueInput._(this._$data);
 
-  factory Input_ResolvedContactsStreamCursorValueInput.fromJson(
+  factory Input_QualificationsStreamCursorValueInput.fromJson(
     Map<String, dynamic> data,
   ) {
     final result$data = <String, dynamic>{};
-    if (data.containsKey('createdAt')) {
-      final l$createdAt = data['createdAt'];
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : tstzFromString(l$createdAt);
-    }
-    if (data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = data['effectiveFamilyId'];
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : stringToUuid(l$effectiveFamilyId);
-    }
-    if (data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = data['effectivePersonTypeId'];
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : stringToUuid(l$effectivePersonTypeId);
-    }
-    if (data.containsKey('familyId')) {
-      final l$familyId = data['familyId'];
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : stringToUuid(l$familyId);
-    }
     if (data.containsKey('id')) {
       final l$id = data['id'];
       result$data['id'] = l$id == null ? null : stringToUuid(l$id);
     }
-    if (data.containsKey('isMainPhone')) {
-      final l$isMainPhone = data['isMainPhone'];
-      result$data['isMainPhone'] = (l$isMainPhone as bool?);
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = (l$name as String?);
     }
-    if (data.containsKey('label')) {
-      final l$label = data['label'];
-      result$data['label'] = (l$label as String?);
-    }
-    if (data.containsKey('personId')) {
-      final l$personId = data['personId'];
-      result$data['personId'] = l$personId == null
-          ? null
-          : stringToUuid(l$personId);
-    }
-    if (data.containsKey('personTypeId')) {
-      final l$personTypeId = data['personTypeId'];
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : stringToUuid(l$personTypeId);
-    }
-    if (data.containsKey('phone')) {
-      final l$phone = data['phone'];
-      result$data['phone'] = (l$phone as String?);
-    }
-    if (data.containsKey('updatedAt')) {
-      final l$updatedAt = data['updatedAt'];
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : tstzFromString(l$updatedAt);
-    }
-    return Input_ResolvedContactsStreamCursorValueInput._(result$data);
+    return Input_QualificationsStreamCursorValueInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  DateTime? get createdAt => (_$data['createdAt'] as DateTime?);
-
-  UuidValue? get effectiveFamilyId =>
-      (_$data['effectiveFamilyId'] as UuidValue?);
-
-  UuidValue? get effectivePersonTypeId =>
-      (_$data['effectivePersonTypeId'] as UuidValue?);
-
-  UuidValue? get familyId => (_$data['familyId'] as UuidValue?);
-
   UuidValue? get id => (_$data['id'] as UuidValue?);
 
-  bool? get isMainPhone => (_$data['isMainPhone'] as bool?);
-
-  String? get label => (_$data['label'] as String?);
-
-  UuidValue? get personId => (_$data['personId'] as UuidValue?);
-
-  UuidValue? get personTypeId => (_$data['personTypeId'] as UuidValue?);
-
-  String? get phone => (_$data['phone'] as String?);
-
-  DateTime? get updatedAt => (_$data['updatedAt'] as DateTime?);
+  String? get name => (_$data['name'] as String?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
-    if (_$data.containsKey('createdAt')) {
-      final l$createdAt = createdAt;
-      result$data['createdAt'] = l$createdAt == null
-          ? null
-          : tstzToString(l$createdAt);
-    }
-    if (_$data.containsKey('effectiveFamilyId')) {
-      final l$effectiveFamilyId = effectiveFamilyId;
-      result$data['effectiveFamilyId'] = l$effectiveFamilyId == null
-          ? null
-          : uuidToString(l$effectiveFamilyId);
-    }
-    if (_$data.containsKey('effectivePersonTypeId')) {
-      final l$effectivePersonTypeId = effectivePersonTypeId;
-      result$data['effectivePersonTypeId'] = l$effectivePersonTypeId == null
-          ? null
-          : uuidToString(l$effectivePersonTypeId);
-    }
-    if (_$data.containsKey('familyId')) {
-      final l$familyId = familyId;
-      result$data['familyId'] = l$familyId == null
-          ? null
-          : uuidToString(l$familyId);
-    }
     if (_$data.containsKey('id')) {
       final l$id = id;
       result$data['id'] = l$id == null ? null : uuidToString(l$id);
     }
-    if (_$data.containsKey('isMainPhone')) {
-      final l$isMainPhone = isMainPhone;
-      result$data['isMainPhone'] = l$isMainPhone;
-    }
-    if (_$data.containsKey('label')) {
-      final l$label = label;
-      result$data['label'] = l$label;
-    }
-    if (_$data.containsKey('personId')) {
-      final l$personId = personId;
-      result$data['personId'] = l$personId == null
-          ? null
-          : uuidToString(l$personId);
-    }
-    if (_$data.containsKey('personTypeId')) {
-      final l$personTypeId = personTypeId;
-      result$data['personTypeId'] = l$personTypeId == null
-          ? null
-          : uuidToString(l$personTypeId);
-    }
-    if (_$data.containsKey('phone')) {
-      final l$phone = phone;
-      result$data['phone'] = l$phone;
-    }
-    if (_$data.containsKey('updatedAt')) {
-      final l$updatedAt = updatedAt;
-      result$data['updatedAt'] = l$updatedAt == null
-          ? null
-          : tstzToString(l$updatedAt);
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name;
     }
     return result$data;
   }
 
-  CopyWith_Input_ResolvedContactsStreamCursorValueInput<
-    Input_ResolvedContactsStreamCursorValueInput
+  CopyWith_Input_QualificationsStreamCursorValueInput<
+    Input_QualificationsStreamCursorValueInput
   >
   get copyWith =>
-      CopyWith_Input_ResolvedContactsStreamCursorValueInput(this, (i) => i);
+      CopyWith_Input_QualificationsStreamCursorValueInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_ResolvedContactsStreamCursorValueInput ||
+    if (other is! Input_QualificationsStreamCursorValueInput ||
         runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$createdAt = createdAt;
-    final lOther$createdAt = other.createdAt;
-    if (_$data.containsKey('createdAt') !=
-        other._$data.containsKey('createdAt')) {
-      return false;
-    }
-    if (l$createdAt != lOther$createdAt) {
-      return false;
-    }
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final lOther$effectiveFamilyId = other.effectiveFamilyId;
-    if (_$data.containsKey('effectiveFamilyId') !=
-        other._$data.containsKey('effectiveFamilyId')) {
-      return false;
-    }
-    if (l$effectiveFamilyId != lOther$effectiveFamilyId) {
-      return false;
-    }
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final lOther$effectivePersonTypeId = other.effectivePersonTypeId;
-    if (_$data.containsKey('effectivePersonTypeId') !=
-        other._$data.containsKey('effectivePersonTypeId')) {
-      return false;
-    }
-    if (l$effectivePersonTypeId != lOther$effectivePersonTypeId) {
-      return false;
-    }
-    final l$familyId = familyId;
-    final lOther$familyId = other.familyId;
-    if (_$data.containsKey('familyId') !=
-        other._$data.containsKey('familyId')) {
-      return false;
-    }
-    if (l$familyId != lOther$familyId) {
       return false;
     }
     final l$id = id;
@@ -2665,56 +2177,12 @@ class Input_ResolvedContactsStreamCursorValueInput {
     if (l$id != lOther$id) {
       return false;
     }
-    final l$isMainPhone = isMainPhone;
-    final lOther$isMainPhone = other.isMainPhone;
-    if (_$data.containsKey('isMainPhone') !=
-        other._$data.containsKey('isMainPhone')) {
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
       return false;
     }
-    if (l$isMainPhone != lOther$isMainPhone) {
-      return false;
-    }
-    final l$label = label;
-    final lOther$label = other.label;
-    if (_$data.containsKey('label') != other._$data.containsKey('label')) {
-      return false;
-    }
-    if (l$label != lOther$label) {
-      return false;
-    }
-    final l$personId = personId;
-    final lOther$personId = other.personId;
-    if (_$data.containsKey('personId') !=
-        other._$data.containsKey('personId')) {
-      return false;
-    }
-    if (l$personId != lOther$personId) {
-      return false;
-    }
-    final l$personTypeId = personTypeId;
-    final lOther$personTypeId = other.personTypeId;
-    if (_$data.containsKey('personTypeId') !=
-        other._$data.containsKey('personTypeId')) {
-      return false;
-    }
-    if (l$personTypeId != lOther$personTypeId) {
-      return false;
-    }
-    final l$phone = phone;
-    final lOther$phone = other.phone;
-    if (_$data.containsKey('phone') != other._$data.containsKey('phone')) {
-      return false;
-    }
-    if (l$phone != lOther$phone) {
-      return false;
-    }
-    final l$updatedAt = updatedAt;
-    final lOther$updatedAt = other.updatedAt;
-    if (_$data.containsKey('updatedAt') !=
-        other._$data.containsKey('updatedAt')) {
-      return false;
-    }
-    if (l$updatedAt != lOther$updatedAt) {
+    if (l$name != lOther$name) {
       return false;
     }
     return true;
@@ -2722,31 +2190,339 @@ class Input_ResolvedContactsStreamCursorValueInput {
 
   @override
   int get hashCode {
-    final l$createdAt = createdAt;
-    final l$effectiveFamilyId = effectiveFamilyId;
-    final l$effectivePersonTypeId = effectivePersonTypeId;
-    final l$familyId = familyId;
     final l$id = id;
-    final l$isMainPhone = isMainPhone;
-    final l$label = label;
-    final l$personId = personId;
-    final l$personTypeId = personTypeId;
-    final l$phone = phone;
-    final l$updatedAt = updatedAt;
+    final l$name = name;
     return Object.hashAll([
-      _$data.containsKey('createdAt') ? l$createdAt : const {},
-      _$data.containsKey('effectiveFamilyId') ? l$effectiveFamilyId : const {},
-      _$data.containsKey('effectivePersonTypeId')
-          ? l$effectivePersonTypeId
-          : const {},
-      _$data.containsKey('familyId') ? l$familyId : const {},
       _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('isMainPhone') ? l$isMainPhone : const {},
-      _$data.containsKey('label') ? l$label : const {},
-      _$data.containsKey('personId') ? l$personId : const {},
-      _$data.containsKey('personTypeId') ? l$personTypeId : const {},
-      _$data.containsKey('phone') ? l$phone : const {},
-      _$data.containsKey('updatedAt') ? l$updatedAt : const {},
+      _$data.containsKey('name') ? l$name : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_QualificationsStreamCursorValueInput<TRes> {
+  factory CopyWith_Input_QualificationsStreamCursorValueInput(
+    Input_QualificationsStreamCursorValueInput instance,
+    TRes Function(Input_QualificationsStreamCursorValueInput) then,
+  ) = _CopyWithImpl_Input_QualificationsStreamCursorValueInput;
+
+  factory CopyWith_Input_QualificationsStreamCursorValueInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsStreamCursorValueInput;
+
+  TRes call({UuidValue? id, String? name});
+}
+
+class _CopyWithImpl_Input_QualificationsStreamCursorValueInput<TRes>
+    implements CopyWith_Input_QualificationsStreamCursorValueInput<TRes> {
+  _CopyWithImpl_Input_QualificationsStreamCursorValueInput(
+    this._instance,
+    this._then,
+  );
+
+  final Input_QualificationsStreamCursorValueInput _instance;
+
+  final TRes Function(Input_QualificationsStreamCursorValueInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? id = _undefined, Object? name = _undefined}) => _then(
+    Input_QualificationsStreamCursorValueInput._({
+      ..._instance._$data,
+      if (id != _undefined) 'id': (id as UuidValue?),
+      if (name != _undefined) 'name': (name as String?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_QualificationsStreamCursorValueInput<TRes>
+    implements CopyWith_Input_QualificationsStreamCursorValueInput<TRes> {
+  _CopyWithStubImpl_Input_QualificationsStreamCursorValueInput(this._res);
+
+  TRes _res;
+
+  call({UuidValue? id, String? name}) => _res;
+}
+
+class Input_QualificationsUpdates {
+  factory Input_QualificationsUpdates({
+    Input_QualificationsSetInput? $_set,
+    required Input_QualificationsBoolExp where,
+  }) => Input_QualificationsUpdates._({
+    if ($_set != null) r'_set': $_set,
+    r'where': where,
+  });
+
+  Input_QualificationsUpdates._(this._$data);
+
+  factory Input_QualificationsUpdates.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('_set')) {
+      final l$$_set = data['_set'];
+      result$data['_set'] = l$$_set == null
+          ? null
+          : Input_QualificationsSetInput.fromJson(
+              (l$$_set as Map<String, dynamic>),
+            );
+    }
+    final l$where = data['where'];
+    result$data['where'] = Input_QualificationsBoolExp.fromJson(
+      (l$where as Map<String, dynamic>),
+    );
+    return Input_QualificationsUpdates._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Input_QualificationsSetInput? get $_set =>
+      (_$data['_set'] as Input_QualificationsSetInput?);
+
+  Input_QualificationsBoolExp get where =>
+      (_$data['where'] as Input_QualificationsBoolExp);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('_set')) {
+      final l$$_set = $_set;
+      result$data['_set'] = l$$_set?.toJson();
+    }
+    final l$where = where;
+    result$data['where'] = l$where.toJson();
+    return result$data;
+  }
+
+  CopyWith_Input_QualificationsUpdates<Input_QualificationsUpdates>
+  get copyWith => CopyWith_Input_QualificationsUpdates(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_QualificationsUpdates ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$$_set = $_set;
+    final lOther$$_set = other.$_set;
+    if (_$data.containsKey('_set') != other._$data.containsKey('_set')) {
+      return false;
+    }
+    if (l$$_set != lOther$$_set) {
+      return false;
+    }
+    final l$where = where;
+    final lOther$where = other.where;
+    if (l$where != lOther$where) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$$_set = $_set;
+    final l$where = where;
+    return Object.hashAll([
+      _$data.containsKey('_set') ? l$$_set : const {},
+      l$where,
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_QualificationsUpdates<TRes> {
+  factory CopyWith_Input_QualificationsUpdates(
+    Input_QualificationsUpdates instance,
+    TRes Function(Input_QualificationsUpdates) then,
+  ) = _CopyWithImpl_Input_QualificationsUpdates;
+
+  factory CopyWith_Input_QualificationsUpdates.stub(TRes res) =
+      _CopyWithStubImpl_Input_QualificationsUpdates;
+
+  TRes call({
+    Input_QualificationsSetInput? $_set,
+    Input_QualificationsBoolExp? where,
+  });
+  CopyWith_Input_QualificationsSetInput<TRes> get $_set;
+  CopyWith_Input_QualificationsBoolExp<TRes> get where;
+}
+
+class _CopyWithImpl_Input_QualificationsUpdates<TRes>
+    implements CopyWith_Input_QualificationsUpdates<TRes> {
+  _CopyWithImpl_Input_QualificationsUpdates(this._instance, this._then);
+
+  final Input_QualificationsUpdates _instance;
+
+  final TRes Function(Input_QualificationsUpdates) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? $_set = _undefined, Object? where = _undefined}) => _then(
+    Input_QualificationsUpdates._({
+      ..._instance._$data,
+      if ($_set != _undefined) '_set': ($_set as Input_QualificationsSetInput?),
+      if (where != _undefined && where != null)
+        'where': (where as Input_QualificationsBoolExp),
+    }),
+  );
+
+  CopyWith_Input_QualificationsSetInput<TRes> get $_set {
+    final local$$_set = _instance.$_set;
+    return local$$_set == null
+        ? CopyWith_Input_QualificationsSetInput.stub(_then(_instance))
+        : CopyWith_Input_QualificationsSetInput(
+            local$$_set,
+            (e) => call($_set: e),
+          );
+  }
+
+  CopyWith_Input_QualificationsBoolExp<TRes> get where {
+    final local$where = _instance.where;
+    return CopyWith_Input_QualificationsBoolExp(
+      local$where,
+      (e) => call(where: e),
+    );
+  }
+}
+
+class _CopyWithStubImpl_Input_QualificationsUpdates<TRes>
+    implements CopyWith_Input_QualificationsUpdates<TRes> {
+  _CopyWithStubImpl_Input_QualificationsUpdates(this._res);
+
+  TRes _res;
+
+  call({
+    Input_QualificationsSetInput? $_set,
+    Input_QualificationsBoolExp? where,
+  }) => _res;
+
+  CopyWith_Input_QualificationsSetInput<TRes> get $_set =>
+      CopyWith_Input_QualificationsSetInput.stub(_res);
+
+  CopyWith_Input_QualificationsBoolExp<TRes> get where =>
+      CopyWith_Input_QualificationsBoolExp.stub(_res);
+}
+
+class Input_ResolvedContactsAggregateOrderBy {
+  factory Input_ResolvedContactsAggregateOrderBy({
+    Enum_OrderBy? count,
+    Input_ResolvedContactsMaxOrderBy? max,
+    Input_ResolvedContactsMinOrderBy? min,
+  }) => Input_ResolvedContactsAggregateOrderBy._({
+    if (count != null) r'count': count,
+    if (max != null) r'max': max,
+    if (min != null) r'min': min,
+  });
+
+  Input_ResolvedContactsAggregateOrderBy._(this._$data);
+
+  factory Input_ResolvedContactsAggregateOrderBy.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('count')) {
+      final l$count = data['count'];
+      result$data['count'] = l$count == null
+          ? null
+          : fromJson_Enum_OrderBy((l$count as String));
+    }
+    if (data.containsKey('max')) {
+      final l$max = data['max'];
+      result$data['max'] = l$max == null
+          ? null
+          : Input_ResolvedContactsMaxOrderBy.fromJson(
+              (l$max as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('min')) {
+      final l$min = data['min'];
+      result$data['min'] = l$min == null
+          ? null
+          : Input_ResolvedContactsMinOrderBy.fromJson(
+              (l$min as Map<String, dynamic>),
+            );
+    }
+    return Input_ResolvedContactsAggregateOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get count => (_$data['count'] as Enum_OrderBy?);
+
+  Input_ResolvedContactsMaxOrderBy? get max =>
+      (_$data['max'] as Input_ResolvedContactsMaxOrderBy?);
+
+  Input_ResolvedContactsMinOrderBy? get min =>
+      (_$data['min'] as Input_ResolvedContactsMinOrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('count')) {
+      final l$count = count;
+      result$data['count'] = l$count == null
+          ? null
+          : toJson_Enum_OrderBy(l$count);
+    }
+    if (_$data.containsKey('max')) {
+      final l$max = max;
+      result$data['max'] = l$max?.toJson();
+    }
+    if (_$data.containsKey('min')) {
+      final l$min = min;
+      result$data['min'] = l$min?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_ResolvedContactsAggregateOrderBy<
+    Input_ResolvedContactsAggregateOrderBy
+  >
+  get copyWith =>
+      CopyWith_Input_ResolvedContactsAggregateOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_ResolvedContactsAggregateOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$count = count;
+    final lOther$count = other.count;
+    if (_$data.containsKey('count') != other._$data.containsKey('count')) {
+      return false;
+    }
+    if (l$count != lOther$count) {
+      return false;
+    }
+    final l$max = max;
+    final lOther$max = other.max;
+    if (_$data.containsKey('max') != other._$data.containsKey('max')) {
+      return false;
+    }
+    if (l$max != lOther$max) {
+      return false;
+    }
+    final l$min = min;
+    final lOther$min = other.min;
+    if (_$data.containsKey('min') != other._$data.containsKey('min')) {
+      return false;
+    }
+    if (l$min != lOther$min) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$count = count;
+    final l$max = max;
+    final l$min = min;
+    return Object.hashAll([
+      _$data.containsKey('count') ? l$count : const {},
+      _$data.containsKey('max') ? l$max : const {},
+      _$data.containsKey('min') ? l$min : const {},
     ]);
   }
 }
