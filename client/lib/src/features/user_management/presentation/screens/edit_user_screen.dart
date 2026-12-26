@@ -15,11 +15,16 @@ class EditUserScreen extends StatefulWidget {
   State<EditUserScreen> createState() => _EditUserScreenState();
 }
 
-abstract final class EditUserScreenKeys {
-  static const Key saveButton = ValueKey('Save User Button Key');
+abstract final class EditUserScreenKeys extends WidgetKeys {
+  static const Key saveButton = ValueKey((EditUserScreenKeys, #saveButton));
+  static const Key errorMessage = ValueKey((EditUserScreenKeys, #errorMessage));
 }
 
 class _EditUserScreenState extends State<EditUserScreen> {
+  static const String _mixedServiceScopesMessage =
+      'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة '
+      'في نفس الخدمة. احذف إحداهما';
+
   late final UserFormCubit _cubit = switch (widget.intent) {
     CreateUser() => CreateUserCubit(
       initial: UserDraft.forNewUser(DateTime.now()),
@@ -83,7 +88,14 @@ class _EditUserScreenState extends State<EditUserScreen> {
       case UserFormEditing(error: final error?):
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(_messageFor(error))));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                _messageFor(error),
+                key: EditUserScreenKeys.errorMessage,
+              ),
+            ),
+          );
 
       case UserFormEditing() || UserFormSaving():
         return;
@@ -92,6 +104,11 @@ class _EditUserScreenState extends State<EditUserScreen> {
 
   String _messageFor(Object error) => switch (error) {
     UserFormValidationError() => 'برجاء إكمال البيانات المطلوبة',
+    MixedServiceScopesException(:final services) =>
+      '$_mixedServiceScopesMessage من: '
+          '${services.map((service) => service.name).join('، ')}',
+    FirebaseFunctionsException(message: 'user/mixed-service-scopes') =>
+      _mixedServiceScopesMessage,
     PersonAlreadyLinkedException() => 'هذا المخدوم مرتبط بحساب آخر بالفعل',
     FirebaseFunctionsException(message: 'user/person-already-linked') =>
       'هذا المخدوم مرتبط بحساب آخر بالفعل',

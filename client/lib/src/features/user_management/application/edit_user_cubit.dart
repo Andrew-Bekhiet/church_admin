@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 class EditUserCubit extends UserFormCubit {
@@ -24,6 +25,11 @@ class EditUserCubit extends UserFormCubit {
        _invitationsDao = invitationsDao ?? DatabaseService.I.invitations,
        _authBloc = authBloc ?? AuthBloc.I,
        super(UserDraft.fromUser(user));
+
+  @override
+  @protected
+  Iterable<AdminOnData> editableAdminOnOf(UserDraft draft) =>
+      draft.adminOn.where(_callerCanManage);
 
   @override
   @protected
@@ -75,13 +81,16 @@ class EditUserCubit extends UserFormCubit {
 
   List<AdminOnData> _restrictAdminOnToCallerScopes(
     List<AdminOnData> newAdminOn,
-  ) {
+  ) => [
+    ...(_persistedUser.adminOn ?? []).whereNot(_callerCanManage),
+    ...newAdminOn.where(_callerCanManage),
+  ];
+
+  bool _callerCanManage(AdminOnData data) {
     final caller = _authBloc.currentUserData;
-    if (caller?.permissions.manageAllUsers ?? false) return newAdminOn;
+    if (caller?.permissions.manageAllUsers ?? false) return true;
 
-    final callerAdminOn = caller?.adminOn ?? [];
-
-    bool callerCanManage(AdminOnData data) => callerAdminOn.any(
+    return (caller?.adminOn ?? []).any(
       (scope) =>
           (data.area != null &&
               scope.area?.id == data.area?.id &&
@@ -93,11 +102,6 @@ class EditUserCubit extends UserFormCubit {
               scope.group?.id == data.group?.id &&
               (scope.groupAdminOnUsers ?? false)),
     );
-
-    return [
-      ...(_persistedUser.adminOn ?? []).where((a) => !callerCanManage(a)),
-      ...newAdminOn.where(callerCanManage),
-    ];
   }
 
   UserUpdate _buildUserUpdate(UserDraft draft) {

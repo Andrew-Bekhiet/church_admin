@@ -161,6 +161,17 @@ void main() {
         ),
       ),
       (
+        'a service held both as a whole and by study year fails as '
+            'mixed_service_scopes',
+        UserCreate(
+          draft,
+          UserManagementAnalyticsEvent.failedOutcomeOf(
+            const MixedServiceScopesException([]),
+          ),
+        ),
+        containsPair('failure_kind', 'mixed_service_scopes'),
+      ),
+      (
         'a person linked elsewhere fails as person_already_linked',
         UserCreate(
           draft,
