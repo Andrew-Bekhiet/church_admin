@@ -31,8 +31,12 @@ query attendanceAnalysis(
   $dayTo: date!
   $meetingIds: [uuid!]!
   $where: [HistoryMeetingRosterBoolExp!] = []
+  $meetingsOrderBy: [HistoryMeetingsOrderBy!]!
 ) {
-  historyMeetings(where: { id: { _in: $meetingIds } }) {
+  historyMeetings(
+    where: { id: { _in: $meetingIds } }
+    orderBy: $meetingsOrderBy
+  ) {
     id
     days(
       where: { day: { _gte: $dayFrom, _lte: $dayTo } }
@@ -65,8 +69,9 @@ query meetingsAttendanceAnalysis(
   $dayTo: date!
   $where: [HistoryMeetingsBoolExp!] = []
   $demographicsWhere: [HistoryMeetingDaysBoolExp!] = []
+  $orderBy: [HistoryMeetingsOrderBy!]!
 ) {
-  historyMeetings(where: { _and: $where }, orderBy: [{ name: ASC }]) {
+  historyMeetings(where: { _and: $where }, orderBy: $orderBy) {
     ...Meeting
     days(
       where: { day: { _gte: $dayFrom, _lte: $dayTo }, _and: $demographicsWhere }
@@ -111,11 +116,11 @@ query meetingsRosterDemographics(
 query personMeetings(
   $personId: uuid!
   $where: [HistoryMeetingRosterBoolExp!] = []
+  $orderBy: [HistoryMeetingRosterOrderBy!]!
 ) {
   historyMeetingRoster(
     where: { personId: { _eq: $personId }, _and: $where }
-    orderBy: [{ asServant: ASC }, { meetingId: ASC }]
-    distinctOn: [asServant, meetingId]
+    orderBy: $orderBy
   ) {
     personId
     asServant

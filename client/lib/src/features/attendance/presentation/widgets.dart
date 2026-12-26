@@ -18,6 +18,7 @@ export 'widgets/calendar_day_with_indicator_widget.dart';
 export 'widgets/centered_unless_crowded_title_row.dart';
 export 'widgets/kodas_chalice_icon.dart';
 export 'widgets/meeting_avatar.dart';
+export 'widgets/meeting_color_stripe.dart';
 export 'widgets/meeting_list_tile.dart';
 export 'widgets/meeting_selector_button.dart';
 export 'widgets/select_meeting_bottom_sheet.dart';

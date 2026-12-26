@@ -2,10 +2,14 @@ import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
+import 'package:collection/collection.dart';
 import 'package:graphql/client.dart';
 
 class MeetingsDAO extends DAOBase<Meeting>
     with StreamableDAO<Meeting>, CreatableDAO<Meeting>, UpdatableDAO<Meeting> {
+  static const int _listedMeetingsLimit = 500;
+
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
       const StreamAllConfig(
@@ -127,6 +131,20 @@ class MeetingsDAO extends DAOBase<Meeting>
           },
         ),
       ],
+    );
+  }
+
+  Stream<List<Meeting>> streamInListingOrder() {
+    return graphQLClient.subscribeAndReturnParsed(
+      SubscriptionOptions(
+        document: documentNodeSubscriptionwatchAllMeetings,
+        operationName: 'watchAllMeetings',
+        variables: Variables_Subscription_watchAllMeetings(
+          orderBy: MeetingsListingOrder.forMeetings,
+          limit: _listedMeetingsLimit,
+        ).toJson(),
+        parserFn: db.parser.listParser(Meeting.fromJson),
+      ),
     );
   }
 
@@ -289,19 +307,21 @@ class MeetingsDAO extends DAOBase<Meeting>
       meetingIds: meetings.map((e) => e.id.toUuid()).toList(),
     );
 
-    final heldDaysByMeetingId = {
-      for (final meeting in result.historyMeetings)
-        meeting.id.uuid: meeting.days.map((d) => d.day).nonNulls.toList(),
-    };
+    final rosterRowsByMeetingId = result.historyMeetingRoster.groupListsBy(
+      (row) => row.meetingId,
+    );
 
     return [
-      for (final row in result.historyMeetingRoster)
-        if (row.meetingId?.uuid case final meetingId?)
-          PersonMeetingAttendanceAnalysis.fromQueryResult(
-            row,
-            meetingsById[meetingId]!,
-            heldDaysByMeetingId[meetingId] ?? const [],
-          ),
+      for (final Query_attendanceAnalysis_historyMeetings(:id, :days)
+          in result.historyMeetings)
+        if (meetingsById[id.uuid] case final meeting?)
+          if (rosterRowsByMeetingId[id] case final rows?)
+            for (final row in rows)
+              PersonMeetingAttendanceAnalysis.fromQueryResult(
+                row,
+                meeting,
+                days.map((d) => d.day).nonNulls.toList(),
+              ),
     ];
   }
 
@@ -320,6 +340,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           dayTo: range.end,
           where: filters.where,
           demographicsWhere: filters.demographicsWhere,
+          orderBy: MeetingsListingOrder.forMeetings,
         ).toJson(),
         parserFn: Query_meetingsAttendanceAnalysis.fromJson,
       ),
@@ -412,6 +433,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           dayTo: range.end,
           meetingIds: meetingIds,
           where: where,
+          meetingsOrderBy: MeetingsListingOrder.forMeetings,
         ).toJson(),
         parserFn: Query_attendanceAnalysis.fromJson,
       ),
@@ -436,6 +458,7 @@ class MeetingsDAO extends DAOBase<Meeting>
         variables: Variables_Query_personMeetings(
           personId: personId.toUuid(),
           where: where,
+          orderBy: MeetingsListingOrder.forRoster,
         ).toJson(),
         parserFn: Query_personMeetings.fromJson,
       ),

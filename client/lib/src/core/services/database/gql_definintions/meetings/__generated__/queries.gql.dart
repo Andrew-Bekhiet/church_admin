@@ -932,11 +932,13 @@ class Variables_Query_attendanceAnalysis {
     required DateTime dayTo,
     required List<UuidValue> meetingIds,
     List<Input_HistoryMeetingRosterBoolExp>? where,
+    required List<Input_HistoryMeetingsOrderBy> meetingsOrderBy,
   }) => Variables_Query_attendanceAnalysis._({
     r'dayFrom': dayFrom,
     r'dayTo': dayTo,
     r'meetingIds': meetingIds,
     if (where != null) r'where': where,
+    r'meetingsOrderBy': meetingsOrderBy,
   });
 
   Variables_Query_attendanceAnalysis._(this._$data);
@@ -963,6 +965,14 @@ class Variables_Query_attendanceAnalysis {
           )
           .toList();
     }
+    final l$meetingsOrderBy = data['meetingsOrderBy'];
+    result$data['meetingsOrderBy'] = (l$meetingsOrderBy as List<dynamic>)
+        .map(
+          (e) => Input_HistoryMeetingsOrderBy.fromJson(
+            (e as Map<String, dynamic>),
+          ),
+        )
+        .toList();
     return Variables_Query_attendanceAnalysis._(result$data);
   }
 
@@ -976,6 +986,9 @@ class Variables_Query_attendanceAnalysis {
 
   List<Input_HistoryMeetingRosterBoolExp>? get where =>
       (_$data['where'] as List<Input_HistoryMeetingRosterBoolExp>?);
+
+  List<Input_HistoryMeetingsOrderBy> get meetingsOrderBy =>
+      (_$data['meetingsOrderBy'] as List<Input_HistoryMeetingsOrderBy>);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -991,6 +1004,10 @@ class Variables_Query_attendanceAnalysis {
       final l$where = where;
       result$data['where'] = l$where?.map((e) => e.toJson()).toList();
     }
+    final l$meetingsOrderBy = meetingsOrderBy;
+    result$data['meetingsOrderBy'] = l$meetingsOrderBy
+        .map((e) => e.toJson())
+        .toList();
     return result$data;
   }
 
@@ -1049,6 +1066,18 @@ class Variables_Query_attendanceAnalysis {
     } else if (l$where != lOther$where) {
       return false;
     }
+    final l$meetingsOrderBy = meetingsOrderBy;
+    final lOther$meetingsOrderBy = other.meetingsOrderBy;
+    if (l$meetingsOrderBy.length != lOther$meetingsOrderBy.length) {
+      return false;
+    }
+    for (int i = 0; i < l$meetingsOrderBy.length; i++) {
+      final l$meetingsOrderBy$entry = l$meetingsOrderBy[i];
+      final lOther$meetingsOrderBy$entry = lOther$meetingsOrderBy[i];
+      if (l$meetingsOrderBy$entry != lOther$meetingsOrderBy$entry) {
+        return false;
+      }
+    }
     return true;
   }
 
@@ -1058,6 +1087,7 @@ class Variables_Query_attendanceAnalysis {
     final l$dayTo = dayTo;
     final l$meetingIds = meetingIds;
     final l$where = where;
+    final l$meetingsOrderBy = meetingsOrderBy;
     return Object.hashAll([
       l$dayFrom,
       l$dayTo,
@@ -1067,6 +1097,7 @@ class Variables_Query_attendanceAnalysis {
                 ? null
                 : Object.hashAll(l$where.map((v) => v))
           : const {},
+      Object.hashAll(l$meetingsOrderBy.map((v) => v)),
     ]);
   }
 }
@@ -1085,6 +1116,7 @@ abstract class CopyWith_Variables_Query_attendanceAnalysis<TRes> {
     DateTime? dayTo,
     List<UuidValue>? meetingIds,
     List<Input_HistoryMeetingRosterBoolExp>? where,
+    List<Input_HistoryMeetingsOrderBy>? meetingsOrderBy,
   });
 }
 
@@ -1103,6 +1135,7 @@ class _CopyWithImpl_Variables_Query_attendanceAnalysis<TRes>
     Object? dayTo = _undefined,
     Object? meetingIds = _undefined,
     Object? where = _undefined,
+    Object? meetingsOrderBy = _undefined,
   }) => _then(
     Variables_Query_attendanceAnalysis._({
       ..._instance._$data,
@@ -1113,6 +1146,9 @@ class _CopyWithImpl_Variables_Query_attendanceAnalysis<TRes>
         'meetingIds': (meetingIds as List<UuidValue>),
       if (where != _undefined)
         'where': (where as List<Input_HistoryMeetingRosterBoolExp>?),
+      if (meetingsOrderBy != _undefined && meetingsOrderBy != null)
+        'meetingsOrderBy':
+            (meetingsOrderBy as List<Input_HistoryMeetingsOrderBy>),
     }),
   );
 }
@@ -1128,6 +1164,7 @@ class _CopyWithStubImpl_Variables_Query_attendanceAnalysis<TRes>
     DateTime? dayTo,
     List<UuidValue>? meetingIds,
     List<Input_HistoryMeetingRosterBoolExp>? where,
+    List<Input_HistoryMeetingsOrderBy>? meetingsOrderBy,
   }) => _res;
 }
 
@@ -1381,6 +1418,18 @@ const documentNodeQueryattendanceAnalysis = DocumentNode(
           defaultValue: DefaultValueNode(value: ListValueNode(values: [])),
           directives: [],
         ),
+        VariableDefinitionNode(
+          variable: VariableNode(name: NameNode(value: 'meetingsOrderBy')),
+          type: ListTypeNode(
+            type: NamedTypeNode(
+              name: NameNode(value: 'HistoryMeetingsOrderBy'),
+              isNonNull: true,
+            ),
+            isNonNull: true,
+          ),
+          defaultValue: DefaultValueNode(value: null),
+          directives: [],
+        ),
       ],
       directives: [],
       selectionSet: SelectionSetNode(
@@ -1408,6 +1457,10 @@ const documentNodeQueryattendanceAnalysis = DocumentNode(
                     ),
                   ],
                 ),
+              ),
+              ArgumentNode(
+                name: NameNode(value: 'orderBy'),
+                value: VariableNode(name: NameNode(value: 'meetingsOrderBy')),
               ),
             ],
             directives: [],
@@ -2410,11 +2463,13 @@ class Variables_Query_meetingsAttendanceAnalysis {
     required DateTime dayTo,
     List<Input_HistoryMeetingsBoolExp>? where,
     List<Input_HistoryMeetingDaysBoolExp>? demographicsWhere,
+    required List<Input_HistoryMeetingsOrderBy> orderBy,
   }) => Variables_Query_meetingsAttendanceAnalysis._({
     r'dayFrom': dayFrom,
     r'dayTo': dayTo,
     if (where != null) r'where': where,
     if (demographicsWhere != null) r'demographicsWhere': demographicsWhere,
+    r'orderBy': orderBy,
   });
 
   Variables_Query_meetingsAttendanceAnalysis._(this._$data);
@@ -2447,6 +2502,14 @@ class Variables_Query_meetingsAttendanceAnalysis {
           )
           .toList();
     }
+    final l$orderBy = data['orderBy'];
+    result$data['orderBy'] = (l$orderBy as List<dynamic>)
+        .map(
+          (e) => Input_HistoryMeetingsOrderBy.fromJson(
+            (e as Map<String, dynamic>),
+          ),
+        )
+        .toList();
     return Variables_Query_meetingsAttendanceAnalysis._(result$data);
   }
 
@@ -2461,6 +2524,9 @@ class Variables_Query_meetingsAttendanceAnalysis {
 
   List<Input_HistoryMeetingDaysBoolExp>? get demographicsWhere =>
       (_$data['demographicsWhere'] as List<Input_HistoryMeetingDaysBoolExp>?);
+
+  List<Input_HistoryMeetingsOrderBy> get orderBy =>
+      (_$data['orderBy'] as List<Input_HistoryMeetingsOrderBy>);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -2478,6 +2544,8 @@ class Variables_Query_meetingsAttendanceAnalysis {
           ?.map((e) => e.toJson())
           .toList();
     }
+    final l$orderBy = orderBy;
+    result$data['orderBy'] = l$orderBy.map((e) => e.toJson()).toList();
     return result$data;
   }
 
@@ -2545,6 +2613,18 @@ class Variables_Query_meetingsAttendanceAnalysis {
     } else if (l$demographicsWhere != lOther$demographicsWhere) {
       return false;
     }
+    final l$orderBy = orderBy;
+    final lOther$orderBy = other.orderBy;
+    if (l$orderBy.length != lOther$orderBy.length) {
+      return false;
+    }
+    for (int i = 0; i < l$orderBy.length; i++) {
+      final l$orderBy$entry = l$orderBy[i];
+      final lOther$orderBy$entry = lOther$orderBy[i];
+      if (l$orderBy$entry != lOther$orderBy$entry) {
+        return false;
+      }
+    }
     return true;
   }
 
@@ -2554,6 +2634,7 @@ class Variables_Query_meetingsAttendanceAnalysis {
     final l$dayTo = dayTo;
     final l$where = where;
     final l$demographicsWhere = demographicsWhere;
+    final l$orderBy = orderBy;
     return Object.hashAll([
       l$dayFrom,
       l$dayTo,
@@ -2567,6 +2648,7 @@ class Variables_Query_meetingsAttendanceAnalysis {
                 ? null
                 : Object.hashAll(l$demographicsWhere.map((v) => v))
           : const {},
+      Object.hashAll(l$orderBy.map((v) => v)),
     ]);
   }
 }
@@ -2585,6 +2667,7 @@ abstract class CopyWith_Variables_Query_meetingsAttendanceAnalysis<TRes> {
     DateTime? dayTo,
     List<Input_HistoryMeetingsBoolExp>? where,
     List<Input_HistoryMeetingDaysBoolExp>? demographicsWhere,
+    List<Input_HistoryMeetingsOrderBy>? orderBy,
   });
 }
 
@@ -2606,6 +2689,7 @@ class _CopyWithImpl_Variables_Query_meetingsAttendanceAnalysis<TRes>
     Object? dayTo = _undefined,
     Object? where = _undefined,
     Object? demographicsWhere = _undefined,
+    Object? orderBy = _undefined,
   }) => _then(
     Variables_Query_meetingsAttendanceAnalysis._({
       ..._instance._$data,
@@ -2617,6 +2701,8 @@ class _CopyWithImpl_Variables_Query_meetingsAttendanceAnalysis<TRes>
       if (demographicsWhere != _undefined)
         'demographicsWhere':
             (demographicsWhere as List<Input_HistoryMeetingDaysBoolExp>?),
+      if (orderBy != _undefined && orderBy != null)
+        'orderBy': (orderBy as List<Input_HistoryMeetingsOrderBy>),
     }),
   );
 }
@@ -2632,6 +2718,7 @@ class _CopyWithStubImpl_Variables_Query_meetingsAttendanceAnalysis<TRes>
     DateTime? dayTo,
     List<Input_HistoryMeetingsBoolExp>? where,
     List<Input_HistoryMeetingDaysBoolExp>? demographicsWhere,
+    List<Input_HistoryMeetingsOrderBy>? orderBy,
   }) => _res;
 }
 
@@ -2818,6 +2905,18 @@ const documentNodeQuerymeetingsAttendanceAnalysis = DocumentNode(
           defaultValue: DefaultValueNode(value: ListValueNode(values: [])),
           directives: [],
         ),
+        VariableDefinitionNode(
+          variable: VariableNode(name: NameNode(value: 'orderBy')),
+          type: ListTypeNode(
+            type: NamedTypeNode(
+              name: NameNode(value: 'HistoryMeetingsOrderBy'),
+              isNonNull: true,
+            ),
+            isNonNull: true,
+          ),
+          defaultValue: DefaultValueNode(value: null),
+          directives: [],
+        ),
       ],
       directives: [],
       selectionSet: SelectionSetNode(
@@ -2839,18 +2938,7 @@ const documentNodeQuerymeetingsAttendanceAnalysis = DocumentNode(
               ),
               ArgumentNode(
                 name: NameNode(value: 'orderBy'),
-                value: ListValueNode(
-                  values: [
-                    ObjectValueNode(
-                      fields: [
-                        ObjectFieldNode(
-                          name: NameNode(value: 'name'),
-                          value: EnumValueNode(name: NameNode(value: 'ASC')),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                value: VariableNode(name: NameNode(value: 'orderBy')),
               ),
             ],
             directives: [],
@@ -4850,9 +4938,11 @@ class Variables_Query_personMeetings {
   factory Variables_Query_personMeetings({
     required UuidValue personId,
     List<Input_HistoryMeetingRosterBoolExp>? where,
+    required List<Input_HistoryMeetingRosterOrderBy> orderBy,
   }) => Variables_Query_personMeetings._({
     r'personId': personId,
     if (where != null) r'where': where,
+    r'orderBy': orderBy,
   });
 
   Variables_Query_personMeetings._(this._$data);
@@ -4871,6 +4961,14 @@ class Variables_Query_personMeetings {
           )
           .toList();
     }
+    final l$orderBy = data['orderBy'];
+    result$data['orderBy'] = (l$orderBy as List<dynamic>)
+        .map(
+          (e) => Input_HistoryMeetingRosterOrderBy.fromJson(
+            (e as Map<String, dynamic>),
+          ),
+        )
+        .toList();
     return Variables_Query_personMeetings._(result$data);
   }
 
@@ -4881,6 +4979,9 @@ class Variables_Query_personMeetings {
   List<Input_HistoryMeetingRosterBoolExp>? get where =>
       (_$data['where'] as List<Input_HistoryMeetingRosterBoolExp>?);
 
+  List<Input_HistoryMeetingRosterOrderBy> get orderBy =>
+      (_$data['orderBy'] as List<Input_HistoryMeetingRosterOrderBy>);
+
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
     final l$personId = personId;
@@ -4889,6 +4990,8 @@ class Variables_Query_personMeetings {
       final l$where = where;
       result$data['where'] = l$where?.map((e) => e.toJson()).toList();
     }
+    final l$orderBy = orderBy;
+    result$data['orderBy'] = l$orderBy.map((e) => e.toJson()).toList();
     return result$data;
   }
 
@@ -4928,6 +5031,18 @@ class Variables_Query_personMeetings {
     } else if (l$where != lOther$where) {
       return false;
     }
+    final l$orderBy = orderBy;
+    final lOther$orderBy = other.orderBy;
+    if (l$orderBy.length != lOther$orderBy.length) {
+      return false;
+    }
+    for (int i = 0; i < l$orderBy.length; i++) {
+      final l$orderBy$entry = l$orderBy[i];
+      final lOther$orderBy$entry = lOther$orderBy[i];
+      if (l$orderBy$entry != lOther$orderBy$entry) {
+        return false;
+      }
+    }
     return true;
   }
 
@@ -4935,6 +5050,7 @@ class Variables_Query_personMeetings {
   int get hashCode {
     final l$personId = personId;
     final l$where = where;
+    final l$orderBy = orderBy;
     return Object.hashAll([
       l$personId,
       _$data.containsKey('where')
@@ -4942,6 +5058,7 @@ class Variables_Query_personMeetings {
                 ? null
                 : Object.hashAll(l$where.map((v) => v))
           : const {},
+      Object.hashAll(l$orderBy.map((v) => v)),
     ]);
   }
 }
@@ -4958,6 +5075,7 @@ abstract class CopyWith_Variables_Query_personMeetings<TRes> {
   TRes call({
     UuidValue? personId,
     List<Input_HistoryMeetingRosterBoolExp>? where,
+    List<Input_HistoryMeetingRosterOrderBy>? orderBy,
   });
 }
 
@@ -4971,16 +5089,21 @@ class _CopyWithImpl_Variables_Query_personMeetings<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? personId = _undefined, Object? where = _undefined}) =>
-      _then(
-        Variables_Query_personMeetings._({
-          ..._instance._$data,
-          if (personId != _undefined && personId != null)
-            'personId': (personId as UuidValue),
-          if (where != _undefined)
-            'where': (where as List<Input_HistoryMeetingRosterBoolExp>?),
-        }),
-      );
+  TRes call({
+    Object? personId = _undefined,
+    Object? where = _undefined,
+    Object? orderBy = _undefined,
+  }) => _then(
+    Variables_Query_personMeetings._({
+      ..._instance._$data,
+      if (personId != _undefined && personId != null)
+        'personId': (personId as UuidValue),
+      if (where != _undefined)
+        'where': (where as List<Input_HistoryMeetingRosterBoolExp>?),
+      if (orderBy != _undefined && orderBy != null)
+        'orderBy': (orderBy as List<Input_HistoryMeetingRosterOrderBy>),
+    }),
+  );
 }
 
 class _CopyWithStubImpl_Variables_Query_personMeetings<TRes>
@@ -4989,8 +5112,11 @@ class _CopyWithStubImpl_Variables_Query_personMeetings<TRes>
 
   TRes _res;
 
-  call({UuidValue? personId, List<Input_HistoryMeetingRosterBoolExp>? where}) =>
-      _res;
+  call({
+    UuidValue? personId,
+    List<Input_HistoryMeetingRosterBoolExp>? where,
+    List<Input_HistoryMeetingRosterOrderBy>? orderBy,
+  }) => _res;
 }
 
 class Query_personMeetings {
@@ -5156,6 +5282,18 @@ const documentNodeQuerypersonMeetings = DocumentNode(
           defaultValue: DefaultValueNode(value: ListValueNode(values: [])),
           directives: [],
         ),
+        VariableDefinitionNode(
+          variable: VariableNode(name: NameNode(value: 'orderBy')),
+          type: ListTypeNode(
+            type: NamedTypeNode(
+              name: NameNode(value: 'HistoryMeetingRosterOrderBy'),
+              isNonNull: true,
+            ),
+            isNonNull: true,
+          ),
+          defaultValue: DefaultValueNode(value: null),
+          directives: [],
+        ),
       ],
       directives: [],
       selectionSet: SelectionSetNode(
@@ -5190,35 +5328,7 @@ const documentNodeQuerypersonMeetings = DocumentNode(
               ),
               ArgumentNode(
                 name: NameNode(value: 'orderBy'),
-                value: ListValueNode(
-                  values: [
-                    ObjectValueNode(
-                      fields: [
-                        ObjectFieldNode(
-                          name: NameNode(value: 'asServant'),
-                          value: EnumValueNode(name: NameNode(value: 'ASC')),
-                        ),
-                      ],
-                    ),
-                    ObjectValueNode(
-                      fields: [
-                        ObjectFieldNode(
-                          name: NameNode(value: 'meetingId'),
-                          value: EnumValueNode(name: NameNode(value: 'ASC')),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              ArgumentNode(
-                name: NameNode(value: 'distinctOn'),
-                value: ListValueNode(
-                  values: [
-                    EnumValueNode(name: NameNode(value: 'asServant')),
-                    EnumValueNode(name: NameNode(value: 'meetingId')),
-                  ],
-                ),
+                value: VariableNode(name: NameNode(value: 'orderBy')),
               ),
             ],
             directives: [],

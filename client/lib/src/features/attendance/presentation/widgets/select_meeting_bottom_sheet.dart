@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,20 +25,8 @@ class SelectMeetingBottomSheet extends StatefulWidget {
 }
 
 class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
-  late final PaginatableStreamBase<Meeting> _meetingsStream = DatabaseService
-      .I
-      .meetings
-      .streamAll(
-        orderBy: Stream.value([
-          OrderBy(field: MeetingFields().serviceStudyYear),
-          OrderBy(
-            field: MeetingFields().service.redirectTo(ServiceFields().name),
-          ),
-          OrderBy(
-            field: MeetingFields().group.redirectTo(GroupFields().name),
-          ),
-        ]),
-      );
+  late final Stream<List<Meeting>> _meetingsStream = DatabaseService.I.meetings
+      .streamInListingOrder();
 
   @override
   Widget build(BuildContext context) {
@@ -102,12 +88,6 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
         ],
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    unawaited(_meetingsStream.dispose());
-    super.dispose();
   }
 }
 
