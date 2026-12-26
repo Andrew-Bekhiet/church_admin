@@ -7,7 +7,7 @@ import { createAttendanceExportAsUser } from "./application/create_attendance_ex
 import { AttendanceExportRequestSchema } from "./domain/attendance_export_request";
 
 export const exportAttendance = https.onCall(
-  { memory: "2GiB", timeoutSeconds: 180 },
+  { memory: "2GiB", timeoutSeconds: 180, concurrency: 1, maxInstances: 3 },
   async ({ auth, data }) => {
     await assertUserAuthenticatedAndApproved(auth);
 

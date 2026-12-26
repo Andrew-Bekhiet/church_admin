@@ -20,22 +20,39 @@ final class AttendanceExportCounting extends AttendanceExportForecast {
 final class AttendanceExportCounted extends AttendanceExportForecast {
   final int heldDaysCount;
 
-  /// Null when persons were not asked for or cannot be counted.
-  final int? personsCount;
+  /// The matching persons on today's roster; the file also holds whoever
+  /// attended and left. Null when persons were not asked for or an archived
+  /// meeting has no roster.
+  final int? rosterPersonsCount;
 
-  /// Null when servants were not asked for or cannot be counted.
-  final int? servantsCount;
+  /// The servants on today's roster; null when they were not asked for or
+  /// cannot be counted.
+  final int? rosterServantsCount;
+
+  /// Servants are in the file, but nobody can tell yet how many match.
+  final bool hasUncountedServants;
+
+  /// Every matching person attended in the period and has left the roster.
+  final bool hasOnlyFormerPersons;
 
   @override
   bool get canExport => true;
 
   @override
-  List<Object?> get props => [heldDaysCount, personsCount, servantsCount];
+  List<Object?> get props => [
+    heldDaysCount,
+    rosterPersonsCount,
+    rosterServantsCount,
+    hasUncountedServants,
+    hasOnlyFormerPersons,
+  ];
 
   const AttendanceExportCounted({
     required this.heldDaysCount,
-    this.personsCount,
-    this.servantsCount,
+    this.hasUncountedServants = false,
+    this.hasOnlyFormerPersons = false,
+    this.rosterPersonsCount,
+    this.rosterServantsCount,
   });
 }
 
@@ -61,8 +78,14 @@ final class AttendanceExportWithoutDays extends AttendanceExportForecast {
 }
 
 final class AttendanceExportWithoutPeople extends AttendanceExportForecast {
+  /// Whether a study year or gender was chosen, which another choice can widen.
+  final bool isFiltered;
+
   @override
   bool get canExport => false;
 
-  const AttendanceExportWithoutPeople();
+  @override
+  List<Object?> get props => [isFiltered];
+
+  const AttendanceExportWithoutPeople({required this.isFiltered});
 }

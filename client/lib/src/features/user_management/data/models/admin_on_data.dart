@@ -84,6 +84,37 @@ class AdminOnData with _$AdminOnData implements ToJson {
   @QueryableField(label: 'بيانات الخادم')
   final User? user;
 
+  bool get allowsManagingUsers =>
+      (serviceAdminOnUsers ?? false) ||
+      (groupAdminOnUsers ?? false) ||
+      (areaAdminOnUsers ?? false);
+
+  bool get allowsWritingRelatedFamilies =>
+      (serviceWriteRelatedFamilies ?? false) ||
+      (groupWriteRelatedFamilies ?? false);
+
+  bool get allowsEditing =>
+      (serviceAllowEdit ?? false) ||
+      (groupAllowEdit ?? false) ||
+      (areaAllowEdit ?? false);
+
+  bool get allowsExporting =>
+      (serviceAllowExport ?? false) ||
+      (groupAllowExport ?? false) ||
+      (areaAllowExport ?? false);
+
+  bool get allowsExportingAttendance =>
+      (serviceAllowExportAttendance ?? false) ||
+      (groupAllowExportAttendance ?? false);
+
+  bool get allowsRecordingAttendance =>
+      (serviceAllowRecordAttendance ?? false) ||
+      (groupAllowRecordAttendance ?? false);
+
+  bool get allowsRecordingServantsAttendance =>
+      (serviceAllowRecordServantsAttendance ?? false) ||
+      (groupAllowRecordServantsAttendance ?? false);
+
   const AdminOnData({
     required this.permissionId,
     this.classes = const [],

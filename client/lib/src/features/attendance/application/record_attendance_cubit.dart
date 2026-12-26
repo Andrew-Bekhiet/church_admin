@@ -302,18 +302,10 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
 
   Future<void> _loadRecordedDays() async {
     try {
-      final analysis = await _dao.getMeetingsAttendanceAnalysis(
-        subject: MeetingAnalysisSubject(_meeting),
-        range: DateTimeRange(start: DateTime(2019), end: DateTime.now()),
-      );
+      final analysis = await _dao.getFullAttendanceAnalysis(_meeting);
       if (isClosed) return;
 
-      final days = analysis.aggregateDays
-          .where((d) => d.totalCount > 0)
-          .map((d) => DateUtils.dateOnly(d.day))
-          .toSet();
-
-      final merged = {...days, ..._recordedDays};
+      final merged = {...analysis.heldDays, ..._recordedDays};
       if (const SetEquality<DateTime>().equals(merged, _recordedDays)) return;
 
       _recordedDays = merged;

@@ -3,35 +3,35 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
 import 'package:clock/clock.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart' show DateTimeRange, DateUtils;
 import 'package:open_file/open_file.dart';
 
 class AttendanceExportCubit extends Cubit<AttendanceExportState> {
-  static final DateTime _beforeAnyAttendance = DateTime(2019);
-
   final Meeting meeting;
 
   final MeetingsDAO _meetingsDao;
   final FunctionsService _functionsService;
   final ExportOperationsStorage _exportOperationsStorage;
+  final ConnectivityService _connectivityService;
   final AnalyticsService _analyticsService;
   final AttendanceExportRights _rights;
 
   AttendanceExportOptions _options;
-  late AttendanceExportForecast _forecast = _forecastFromCounts();
-
-  /// Stays null for an archived meeting, which has no roster to count.
-  List<MeetingRosterEntry>? _roster;
-  Set<DateTime>? _heldDays;
   bool _hasLoadFailed = false;
 
-  Iterable<Person> get _exportablePersons =>
-      (_roster ?? const <MeetingRosterEntry>[])
-          .where((entry) => !entry.asServant)
-          .map((entry) => entry.person)
-          .where(_rights.includesPerson);
+  /// Null until it loads.
+  ExportableAttendance? _exportable;
+
+  AttendanceExportForecast get _forecast {
+    if (_options.isPeriodTooLong) return const AttendanceExportPeriodTooLong();
+    if (_exportable case final exportable?) {
+      return exportable.forecastFor(_options);
+    }
+
+    return _hasLoadFailed
+        ? const AttendanceExportCountFailed()
+        : const AttendanceExportCounting();
+  }
 
   AttendanceExportCubit({
     required this.meeting,
@@ -39,6 +39,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     MeetingsDAO? meetingsDao,
     FunctionsService? functionsService,
     ExportOperationsStorage? exportOperationsStorage,
+    ConnectivityService? connectivityService,
     AuthBloc? authBloc,
     AnalyticsService? analyticsService,
   }) : _options = initialOptions,
@@ -46,6 +47,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
        _functionsService = functionsService ?? FunctionsService.I,
        _exportOperationsStorage =
            exportOperationsStorage ?? ExportOperationsStorage.I,
+       _connectivityService = connectivityService ?? ConnectivityService.I,
        _analyticsService = analyticsService ?? AnalyticsService.I,
        _rights = AttendanceExportRights.resolve(
          user: (authBloc ?? AuthBloc.I).currentUserData,
@@ -58,12 +60,12 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
          ),
        ) {
     if (!_forecast.canExport) _emitChoosing();
-    unawaited(_loadHeldDaysAndRoster());
+    unawaited(_loadExportable());
   }
 
   void changePeriod(DateTimeRangePreset period) {
+    if (_hasLoadFailed) unawaited(_loadExportable());
     _changeOptions(_options.copyWith(period: period));
-    if (_hasLoadFailed) unawaited(_loadHeldDaysAndRoster());
   }
 
   void changeAudience(MeetingAudience audience) =>
@@ -88,7 +90,12 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   }
 
   Future<void> startExport() async {
-    if (state is AttendanceExportInProgress || !_forecast.canExport) return;
+    final canExport = switch (state) {
+      AttendanceExportChoosing(:final forecast) => forecast.canExport,
+      AttendanceExportInProgress() => false,
+      AttendanceExportCompleted() || AttendanceExportFailed() => true,
+    };
+    if (!canExport) return;
 
     final options = _options;
     final startedAt = clock.now();
@@ -112,14 +119,19 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
           );
         },
       );
-      _trackFinish(startedAt);
+      _trackFinish(clock.now().difference(startedAt));
       if (isClosed) return;
 
       emit(AttendanceExportCompleted(options: options, file: file));
     } catch (error, stackTrace) {
-      final failure = AttendanceExportFailure.of(error);
-      _trackFinish(startedAt, failure: failure);
-      if (failure == AttendanceExportFailure.unknown) _log(error, stackTrace);
+      final duration = clock.now().difference(startedAt);
+      final failure = await _failureBehind(error);
+      _trackFinish(duration, failure: failure);
+      if (failure
+          case AttendanceExportFailure.timedOut ||
+              AttendanceExportFailure.unknown) {
+        _log(error, stackTrace);
+      }
       if (isClosed) return;
 
       _showFailure(failure);
@@ -133,34 +145,48 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     unawaited(OpenFile.open(file.path));
   }
 
+  Future<AttendanceExportFailure> _failureBehind(Object error) async {
+    final failure = AttendanceExportFailure.of(error);
+    if (failure != AttendanceExportFailure.unknown) return failure;
+
+    try {
+      return await _connectivityService.isConnected()
+          ? failure
+          : AttendanceExportFailure.offline;
+    } catch (error, stackTrace) {
+      _log(error, stackTrace);
+
+      return failure;
+    }
+  }
+
   void _changeOptions(AttendanceExportOptions options) {
-    _options = options;
-    _forecast = _forecastFromCounts();
+    _options = options.canBeFilteredIn(meeting)
+        ? options
+        : options.copyWith(studyYears: const {}, gender: Gender.any);
     _emitChoosing();
   }
 
-  Future<void> _loadHeldDaysAndRoster() async {
+  Future<void> _loadExportable() async {
     _hasLoadFailed = false;
 
     try {
-      final (analysis, roster) = await (
-        _meetingsDao.getMeetingsAttendanceAnalysis(
-          subject: MeetingAnalysisSubject(meeting),
-          range: DateTimeRange(start: _beforeAnyAttendance, end: clock.now()),
-        ),
+      final (attendance, roster) = await (
+        _meetingsDao.getFullAttendanceAnalysis(meeting),
         _rosterUnlessArchived(),
       ).wait;
 
-      _heldDays = analysis.aggregateDays
-          .map((heldDay) => DateUtils.dateOnly(heldDay.day))
-          .toSet();
-      _roster = roster;
+      _exportable = ExportableAttendance(
+        meeting: meeting,
+        attendance: attendance,
+        roster: roster,
+        rights: _rights,
+      );
     } catch (error, stackTrace) {
       _hasLoadFailed = true;
       _log(error, stackTrace);
     }
 
-    _forecast = _forecastFromCounts();
     if (!isClosed && state is AttendanceExportChoosing) _emitChoosing();
   }
 
@@ -173,76 +199,37 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     );
   }
 
-  AttendanceExportForecast _forecastFromCounts() {
-    if (_options.isPeriodTooLong) return const AttendanceExportPeriodTooLong();
-    if (_hasLoadFailed) return const AttendanceExportCountFailed();
-
-    final heldDays = _heldDays;
-    if (heldDays == null) return const AttendanceExportCounting();
-
-    final heldDaysCount = heldDays.where(_options.includesDay).length;
-    if (heldDaysCount == 0) return const AttendanceExportWithoutDays();
-
-    final roster = _roster;
-    if (roster == null) {
-      return AttendanceExportCounted(heldDaysCount: heldDaysCount);
-    }
-
-    final MeetingAudience(:includesPersons, :includesServants) =
-        _options.audience;
-    final personsCount = includesPersons
-        ? _exportablePersons.where(_options.includesPerson).length
-        : null;
-    if (personsCount == 0 && !includesServants) {
-      return const AttendanceExportWithoutPeople();
-    }
-
-    return AttendanceExportCounted(
-      heldDaysCount: heldDaysCount,
-      personsCount: personsCount,
-      // The roster does not tell which study years a servant administers.
-      servantsCount: includesServants && !_options.isFiltered
-          ? roster.where((entry) => entry.asServant).length
-          : null,
-    );
-  }
-
   void _showFailure(AttendanceExportFailure failure) {
     switch (failure) {
       case AttendanceExportFailure.noAttendanceDays:
-        _forecast = const AttendanceExportWithoutDays();
-        _emitChoosing();
+        _emitChoosing(const AttendanceExportWithoutDays());
 
       case AttendanceExportFailure.noMatchingPeople:
-        _forecast = const AttendanceExportWithoutPeople();
-        _emitChoosing();
+        _emitChoosing(
+          AttendanceExportWithoutPeople(isFiltered: _options.isFiltered),
+        );
 
       case AttendanceExportFailure.offline ||
+          AttendanceExportFailure.timedOut ||
           AttendanceExportFailure.permissionDenied ||
           AttendanceExportFailure.unknown:
         emit(AttendanceExportFailed(options: _options, failure: failure));
     }
   }
 
-  void _emitChoosing() => emit(
+  /// The server's [refusal] stands in for the forecast it proved wrong.
+  void _emitChoosing([AttendanceExportForecast? refusal]) => emit(
     AttendanceExportChoosing(
       options: _options,
-      studyYears: _exportablePersons
-          .map((person) => person.studyYear)
-          .nonNulls
-          .toSet()
-          .sortedBy((studyYear) => studyYear.order),
-      heldDays: _heldDays ?? const {},
-      forecast: _forecast,
+      studyYears: _exportable?.studyYears ?? const [],
+      heldDays: _exportable?.heldDays ?? const {},
+      forecast: refusal ?? _forecast,
     ),
   );
 
-  void _trackFinish(DateTime startedAt, {AttendanceExportFailure? failure}) =>
+  void _trackFinish(Duration duration, {AttendanceExportFailure? failure}) =>
       _analyticsService.track(
-        AttendanceExportFinish(
-          duration: clock.now().difference(startedAt),
-          failure: failure,
-        ),
+        AttendanceExportFinish(duration: duration, failure: failure),
       );
 
   void _log(Object error, StackTrace stackTrace) => unawaited(

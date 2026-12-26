@@ -1,11 +1,7 @@
 import { type CellObject, type Row } from "write-excel-file/node";
 import { getCellAddress } from "write-excel-file/utility";
-import {
-  attendanceCountOn,
-  communionCountOn,
-  type ReportedPerson,
-} from "../domain/attendance_report";
-import { NOT_VISIBLE } from "../domain/attendance_wording";
+import { type ReportedPerson } from "../domain/attendance_report";
+import { longArabicDate, NOT_VISIBLE } from "./attendance_wording";
 import {
   BAND_CELL,
   DAY_FORMAT,
@@ -16,7 +12,7 @@ import {
   WRAPPED_TEXT,
 } from "./cell_styles";
 import { excelSerialOfDay } from "./excel_date_time";
-import { longArabicDate } from "./printed_header_and_footer";
+import { dayCells, type PeopleColumns } from "./people_columns";
 import { type LiveCount } from "./workbook_sheet";
 
 const COUNT_OF_VISIBLE_NUMBERS = 102;
@@ -24,96 +20,15 @@ const COUNT_OF_VISIBLE_NON_EMPTY = 103;
 const COUNTS_ROW_HEIGHT = 22;
 const COLUMN_HEADERS_ROW_HEIGHT = 34;
 
-const TOTALS: Column[] = [
-  { header: "أيام الحضور", width: 10 },
-  { header: "نسبة الحضور", width: 10 },
-  { header: "أيام التناول", width: 10 },
-];
-const NARROWEST_NAME = 24;
-const WIDEST_NAME = 30;
-
-export interface Column {
-  header: string;
-  width: number;
-}
-
-export interface IdentityColumn<T extends ReportedPerson> extends Column {
-  textOf: (person: T) => string;
-  isWrapped?: boolean;
-}
-
-export interface PeopleColumns<T extends ReportedPerson> {
-  identity: IdentityColumn<T>[];
-  totals: Column[];
-  ofEachDay: Column[];
-  isSingleDay: boolean;
-  headerRowsCount: number;
-}
-
-export function peopleColumnsOf<T extends ReportedPerson>(
-  people: T[],
-  columnsAfterName: IdentityColumn<T>[],
-  isSingleDay: boolean,
-): PeopleColumns<T> {
-  const identity = [nameColumnFitting(people), ...columnsAfterName];
-
-  if (isSingleDay) {
-    return {
-      identity,
-      totals: [],
-      ofEachDay: [
-        { header: "وقت الحضور", width: 14 },
-        { header: "التناول", width: 11 },
-      ],
-      isSingleDay,
-      headerRowsCount: 2,
-    };
-  }
-
-  return {
-    identity,
-    totals: TOTALS,
-    ofEachDay: [
-      { header: "الحضور", width: 10.5 },
-      { header: "التناول", width: 8.5 },
-    ],
-    isSingleDay,
-    headerRowsCount: 3,
-  };
-}
-
-function firstDayColumnIndexIn<T extends ReportedPerson>({
-  identity,
-  totals,
-}: PeopleColumns<T>): number {
-  return identity.length + totals.length;
-}
-
-export function allColumnsOf<T extends ReportedPerson>(
-  { identity, totals, ofEachDay }: PeopleColumns<T>,
-  daysCount: number,
-): Column[] {
-  return [
-    ...identity,
-    ...totals,
-    ...Array.from({ length: daysCount }, () => ofEachDay).flat(),
-  ];
-}
-
-function nameColumnFitting<T extends ReportedPerson>(people: T[]): IdentityColumn<T> {
-  const longestName = Math.max(0, ...people.map(({ name }) => name.length));
-
-  return {
-    header: "الاسم",
-    width: Math.min(WIDEST_NAME, Math.max(NARROWEST_NAME, longestName + 3)),
-    textOf: ({ name }) => name,
-    isWrapped: true,
-  };
+interface DayColumnLiveCount {
+  format: string;
+  /** Null when the caller may not see it for any of these people. */
+  liveCount: LiveCount | null;
 }
 
 export interface PeopleLiveCounts {
   people: LiveCount;
-  days: { attendance: LiveCount; communion: LiveCount | null }[];
+  days: DayColumnLiveCount[][];
 }
 
 export function peopleLiveCounts<T extends ReportedPerson>(
@@ -136,23 +51,28 @@ export function peopleLiveCounts<T extends ReportedPerson>(
 
   return {
     people: liveCount(COUNT_OF_VISIBLE_NON_EMPTY, 0, people.length),
-    days: heldDays.map((day, index) => {
-      const attendanceColumnIndex = firstDayColumnIndexIn(columns) +
-        index * columns.ofEachDay.length;
-      const communionCount = communionCountOn(day, people);
+    days: heldDays.map((day, dayIndex) =>
+      columns.ofEachDay.map(({ countOn, countFormat }, columnIndex) => {
+        const count = countOn(day, people);
 
-      return {
-        attendance: liveCount(
-          COUNT_OF_VISIBLE_NUMBERS,
-          attendanceColumnIndex,
-          attendanceCountOn(day, people),
-        ),
-        communion: communionCount === null
-          ? null
-          : liveCount(COUNT_OF_VISIBLE_NUMBERS, attendanceColumnIndex + 1, communionCount),
-      };
-    }),
+        return {
+          format: countFormat,
+          liveCount: count === null ? null : liveCount(
+            COUNT_OF_VISIBLE_NUMBERS,
+            firstDayColumnIndexIn(columns) + dayIndex * columns.ofEachDay.length + columnIndex,
+            count,
+          ),
+        };
+      })
+    ),
   };
+}
+
+function firstDayColumnIndexIn<T extends ReportedPerson>({
+  identity,
+  totals,
+}: PeopleColumns<T>): number {
+  return identity.length + totals.length;
 }
 
 export function peopleHeaderRows<T extends ReportedPerson>({
@@ -202,19 +122,12 @@ function countsRow<T extends ReportedPerson>(
       ...liveCountCell(people, peopleCountFormat),
     },
     ...cellsBetweenNameAndDays,
-    ...days.flatMap(({ attendance, communion }): CellObject[] => [
-      {
+    ...days.flatMap((columnsOfDay) =>
+      dayCells(columnsOfDay, ({ liveCount, format }) => ({
         ...BAND_CELL,
-        ...FIRST_CELL_OF_DAY,
-        ...liveCountCell(attendance, "0\" حاضر\""),
-      },
-      {
-        ...BAND_CELL,
-        ...(communion
-          ? liveCountCell(communion, "0\" تناول\"")
-          : { value: NOT_VISIBLE }),
-      },
-    ]),
+        ...(liveCount ? liveCountCell(liveCount, format) : { value: NOT_VISIBLE }),
+      }))
+    ),
   ];
 }
 
@@ -261,13 +174,11 @@ function columnHeadersRow<T extends ReportedPerson>(
     ...LAST_HEADER_ROW_CELL,
     height: COLUMN_HEADERS_ROW_HEIGHT,
   };
-  const [attendanceColumn, communionColumn] = ofEachDay;
 
   return [
     ...[...identity, ...totals].map(({ header }) => ({ ...headerCell, value: header })),
-    ...heldDays.flatMap(() => [
-      { ...headerCell, ...FIRST_CELL_OF_DAY, value: attendanceColumn.header },
-      { ...headerCell, value: communionColumn.header },
-    ]),
+    ...heldDays.flatMap(() =>
+      dayCells(ofEachDay, ({ header }) => ({ ...headerCell, value: header }))
+    ),
   ];
 }
