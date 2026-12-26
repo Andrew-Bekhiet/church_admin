@@ -113,6 +113,7 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
                         selection: selection,
                         viewableObjectWidgetConfig: ViewableObjectWidgetConfig(
                           forceShowSecondLine: false,
+                          showDistinguishingDetail: true,
                           isDense: true,
                         ),
                         itemBuilder: itemBuilder,

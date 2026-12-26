@@ -38,6 +38,9 @@ class ViewableEnumWithID<T extends LabeledEnum> implements ViewableWithID {
   @override
   Color? get color => null;
 
+  @override
+  String? get distinguishingDetail => null;
+
   const ViewableEnumWithID.wrap(this.enumValue);
 
   @override

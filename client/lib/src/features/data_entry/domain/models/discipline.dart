@@ -20,12 +20,29 @@ class Discipline extends ViewableWithID
   @QueryableField(label: 'الاسم')
   final String name;
 
+  @QueryableField(label: 'المؤهل')
+  final Qualification? qualification;
+
+  @QueryableField(label: 'الكلية')
+  final College? college;
+
+  @override
+  String? get distinguishingDetail => switch ((qualification, college)) {
+    (final qualification?, final college?) =>
+      '${qualification.name}، ${college.name}',
+    (final qualification?, null) => qualification.name,
+    (null, final college?) => college.name,
+    (null, null) => null,
+  };
+
   @override
   String get typeName => AdvancedQueriesMetadata().discipline.name;
 
   const Discipline({
     required this.id,
     required this.name,
+    this.qualification,
+    this.college,
   });
 
   factory Discipline.fromJson(Map<String, Object?> json) =>

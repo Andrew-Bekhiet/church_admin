@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/hobbies_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/person_types_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/qualifications_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years_dao.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
@@ -18,6 +19,7 @@ import '../../../../../fakes/fake_logging_service.dart';
 import '../../../../../fakes/fake_person_types_dao.dart';
 import '../../../../../fakes/fake_persons_dao.dart';
 import '../../../../../fakes/fake_photo_uploader.dart';
+import '../../../../../fakes/fake_qualifications_dao.dart';
 import '../../../../../fakes/fake_services_dao.dart';
 import '../../../../../fakes/fake_streets_dao.dart';
 import '../../../../../fakes/fake_study_years_dao.dart';
@@ -47,6 +49,7 @@ class FakeMetadataDAO extends MetadataDAO {
   final FakeHobbiesDAO fakeHobbies;
   final FakeDistrictsDAO fakeDistricts;
   final FakeStudyYearsDAO fakeStudyYears;
+  final FakeQualificationsDAO fakeQualifications;
 
   FakeMetadataDAO({
     required super.db,
@@ -54,6 +57,7 @@ class FakeMetadataDAO extends MetadataDAO {
     required this.fakeHobbies,
     required this.fakeDistricts,
     required this.fakeStudyYears,
+    required this.fakeQualifications,
   });
 
   @override
@@ -67,6 +71,9 @@ class FakeMetadataDAO extends MetadataDAO {
 
   @override
   StudyYearsDAO get studyYears => fakeStudyYears;
+
+  @override
+  QualificationsDAO get qualifications => fakeQualifications;
 }
 
 class FakeFunctionsService extends Fake implements FunctionsService {
@@ -90,6 +97,7 @@ class EditPersonScreenHarness {
   final FakePersonTypesDAO personTypes = FakePersonTypesDAO();
   final FakeHobbiesDAO hobbies = FakeHobbiesDAO();
   final FakeStudyYearsDAO studyYears = FakeStudyYearsDAO();
+  final FakeQualificationsDAO qualifications = FakeQualificationsDAO();
   final FakePhotoUploader photos = FakePhotoUploader();
   final FakeLoggingService logging = FakeLoggingService();
   final FakeFunctionsService functions = FakeFunctionsService();
@@ -117,6 +125,7 @@ class EditPersonScreenHarness {
         fakeHobbies: hobbies,
         fakeDistricts: FakeDistrictsDAO(),
         fakeStudyYears: studyYears,
+        fakeQualifications: qualifications,
       ),
     );
 

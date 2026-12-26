@@ -7,6 +7,7 @@ class ViewableObjectWidgetConfig<T extends Viewable> {
 
   final bool selected;
   final bool forceShowSecondLine;
+  final bool showDistinguishingDetail;
   final bool wrapInCard;
   final bool isThreeLine;
   final bool isDense;
@@ -27,6 +28,7 @@ class ViewableObjectWidgetConfig<T extends Viewable> {
     this.isDense = false,
     this.enabled = true,
     this.forceShowSecondLine = true,
+    this.showDistinguishingDetail = false,
     this.isThreeLine = false,
     this.shouldCircleCrop = _defaultShouldCircleCrop,
     this.photo,
@@ -42,6 +44,7 @@ class ViewableObjectWidgetConfig<T extends Viewable> {
     bool? isDense,
     bool? enabled,
     bool? forceShowSecondLine,
+    bool? showDistinguishingDetail,
     bool? isThreeLine,
     bool Function(IImage)? shouldCircleCrop,
     Widget? photo,
@@ -55,6 +58,8 @@ class ViewableObjectWidgetConfig<T extends Viewable> {
     isDense: isDense ?? this.isDense,
     enabled: enabled ?? this.enabled,
     forceShowSecondLine: forceShowSecondLine ?? this.forceShowSecondLine,
+    showDistinguishingDetail:
+        showDistinguishingDetail ?? this.showDistinguishingDetail,
     isThreeLine: isThreeLine ?? this.isThreeLine,
     shouldCircleCrop: shouldCircleCrop ?? this.shouldCircleCrop,
     photo: photo ?? this.photo,

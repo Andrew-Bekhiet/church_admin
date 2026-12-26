@@ -5,6 +5,9 @@ class PersonWorkFormController extends AdvancedFormController
     implements PersonFormSection {
   final Person _person;
 
+  late Qualification? _lastQualification = _person.qualification;
+  late College? _lastCollege = _person.college;
+
   late final workStatus = AdvancedFieldController<WorkStatus?, PersonEditError>(
     initialValue: _person.workStatus,
   );
@@ -35,7 +38,19 @@ class PersonWorkFormController extends AdvancedFormController
 
   bool get isUniversityStudent => _editedPerson.isUniversityStudent;
 
-  bool get canHaveDiscipline => _editedPerson.canHaveDiscipline;
+  DisciplineLinks get offeredDisciplineLinks => DisciplineLinks(
+    qualification: qualification.fieldValue,
+    college: college.fieldValue,
+  );
+
+  DisciplineLinks get newDisciplineLinks => DisciplineLinks(
+    qualification: isStudent ? null : qualification.fieldValue,
+    college: isUniversityStudent ? college.fieldValue : null,
+  );
+
+  bool get asksForDiscipline =>
+      _editedPerson.canHaveDiscipline &&
+      (!offeredDisciplineLinks.isEmpty || discipline.fieldValue != null);
 
   Person get _editedPerson => editedVersionOf(_person);
 
@@ -50,6 +65,34 @@ class PersonWorkFormController extends AdvancedFormController
       job,
       jobDescription,
     ]);
+  }
+
+  void chooseQualification(Qualification? chosen) {
+    qualification.setValue(chosen);
+    if (chosen == null) return;
+
+    _clearDisciplineIfOnlyMatching(
+      DisciplineLinks(qualification: _lastQualification),
+    );
+    _lastQualification = chosen;
+  }
+
+  void chooseCollege(College? chosen) {
+    college.setValue(chosen);
+    if (chosen == null) return;
+
+    _clearDisciplineIfOnlyMatching(DisciplineLinks(college: _lastCollege));
+    _lastCollege = chosen;
+  }
+
+  void _clearDisciplineIfOnlyMatching(DisciplineLinks replacedLinks) {
+    final chosen = discipline.fieldValue;
+    if (chosen == null) return;
+
+    if (replacedLinks.matches(chosen) &&
+        !offeredDisciplineLinks.matches(chosen)) {
+      discipline.setValue(null);
+    }
   }
 
   @override

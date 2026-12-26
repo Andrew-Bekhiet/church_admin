@@ -16,6 +16,7 @@ import '../../../../../fakes/fake_groups_dao.dart';
 import '../../../../../fakes/fake_logging_service.dart';
 import '../../../../../fakes/fake_meetings_dao.dart';
 import '../../../../../fakes/fake_person_types_dao.dart';
+import '../../../../../fakes/fake_qualifications_dao.dart';
 import '../../../../../fakes/fake_services_dao.dart';
 import '../../../../../fakes/fake_stores_dao.dart';
 import '../../../../../fakes/fake_streets_dao.dart';
@@ -81,6 +82,7 @@ class EditObjectScreenHarness {
         fakeHobbies: FakeHobbiesDAO(),
         fakeDistricts: FakeDistrictsDAO(),
         fakeStudyYears: studyYearsDAO,
+        fakeQualifications: FakeQualificationsDAO(),
       ),
     );
 

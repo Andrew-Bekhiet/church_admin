@@ -14,7 +14,13 @@ class PersonEditWorkSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([form.workStatus, form.studyYear]),
+      listenable: Listenable.merge([
+        form.workStatus,
+        form.studyYear,
+        form.college,
+        form.qualification,
+        form.discipline,
+      ]),
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -35,7 +41,9 @@ class PersonEditWorkSection extends StatelessWidget {
             ),
             if (form.isUniversityStudent)
               AdvancedSingleObjectSelectionField<College, PersonEditError>(
+                key: PersonEditWorkSectionKeys.college,
                 field: form.college,
+                onChanged: form.chooseCollege,
                 label: 'الكلية',
                 translateError: PersonEditError.messageOf,
                 listController: metadata.colleges,
@@ -54,21 +62,33 @@ class PersonEditWorkSection extends StatelessWidget {
               ),
           ] else
             AdvancedSingleObjectSelectionField<Qualification, PersonEditError>(
+              key: PersonEditWorkSectionKeys.qualification,
               field: form.qualification,
+              onChanged: form.chooseQualification,
               label: 'المؤهل',
               translateError: PersonEditError.messageOf,
               listController: metadata.qualifications,
               onCreateCustom: metadata.createQualification,
               previewBuilder: (qualification) => Text(qualification.name),
             ),
-          if (form.canHaveDiscipline)
+          if (form.asksForDiscipline)
             AdvancedSingleObjectSelectionField<Discipline, PersonEditError>(
               key: PersonEditWorkSectionKeys.discipline,
               field: form.discipline,
               label: 'التخصص',
               translateError: PersonEditError.messageOf,
-              listController: metadata.disciplines,
-              onCreateCustom: metadata.createDiscipline,
+              listController: metadata.disciplinesMatching(
+                form.offeredDisciplineLinks,
+              ),
+              showDistinguishingDetail:
+                  form.offeredDisciplineLinks.canMatchRepeatedNames,
+              onCreateCustom: switch (form.newDisciplineLinks) {
+                DisciplineLinks(isEmpty: true) => null,
+                final links => (name) => metadata.createDiscipline(
+                  name,
+                  linkedTo: links,
+                ),
+              },
               previewBuilder: (discipline) => Text(discipline.name),
             ),
           if (form.workStatus.fieldValue
@@ -99,6 +119,10 @@ class PersonEditWorkSection extends StatelessWidget {
 abstract final class PersonEditWorkSectionKeys extends WidgetKeys {
   static const Key studyYear = ValueKey(
     (PersonEditWorkSectionKeys, #studyYear),
+  );
+  static const Key college = ValueKey((PersonEditWorkSectionKeys, #college));
+  static const Key qualification = ValueKey(
+    (PersonEditWorkSectionKeys, #qualification),
   );
   static const Key school = ValueKey((PersonEditWorkSectionKeys, #school));
   static const Key discipline = ValueKey(

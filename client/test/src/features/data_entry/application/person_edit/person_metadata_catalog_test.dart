@@ -124,7 +124,12 @@ void main() {
         ),
         (
           item: 'discipline',
-          create: (catalog) => catalog.createDiscipline('هندسة مدنية'),
+          create: (catalog) => catalog.createDiscipline(
+            'هندسة مدنية',
+            linkedTo: const DisciplineLinks(
+              college: College(id: 'college', name: 'هندسة'),
+            ),
+          ),
           type: PickerObjectType.discipline,
         ),
         (

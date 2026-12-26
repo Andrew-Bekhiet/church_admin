@@ -27,6 +27,10 @@ class DisciplinesDAO extends DAOBase<Discipline>
   Json _createDisciplineVarsConstructor({
     required Discipline newObject,
   }) => {
-    'object': {'name': newObject.name},
+    'object': Input_DisciplinesInsertInput(
+      name: newObject.name,
+      qualificationId: newObject.qualification?.id.toUuid(),
+      collegeId: newObject.college?.id.toUuid(),
+    ).toJson(),
   };
 }

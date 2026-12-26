@@ -10,11 +10,13 @@ class ObjectSelectionDialog<T extends ViewableWithID> extends StatefulWidget {
   final ViewableObjectListController<T> Function(Stream<String?>)
   listController;
   final bool canCreateFromSearch;
+  final bool showDistinguishingDetail;
 
   const ObjectSelectionDialog({
     required this.fieldLabel,
     required this.listController,
     required this.canCreateFromSearch,
+    this.showDistinguishingDetail = false,
     super.key,
   });
 
@@ -65,6 +67,7 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
                   onTap: (object) =>
                       Navigator.of(context).pop(ObjectSelected<T>(object)),
                   forceShowSecondLine: false,
+                  showDistinguishingDetail: widget.showDistinguishingDetail,
                   isDense: true,
                 ),
               ),

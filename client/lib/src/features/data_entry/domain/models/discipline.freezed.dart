@@ -28,20 +28,30 @@ mixin _$Discipline {
         (other.runtimeType == runtimeType &&
             other is Discipline &&
             (identical(other.id, _this.id) || other.id == _this.id) &&
-            (identical(other.name, _this.name) || other.name == _this.name));
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.qualification, _this.qualification) ||
+                other.qualification == _this.qualification) &&
+            (identical(other.college, _this.college) ||
+                other.college == _this.college));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode {
     final _this = this as Discipline;
-    return Object.hash(runtimeType, _this.id, _this.name);
+    return Object.hash(
+      runtimeType,
+      _this.id,
+      _this.name,
+      _this.qualification,
+      _this.college,
+    );
   }
 
   @override
   String toString() {
     final _this = this as Discipline;
-    return 'Discipline(id: ${_this.id}, name: ${_this.name})';
+    return 'Discipline(id: ${_this.id}, name: ${_this.name}, qualification: ${_this.qualification}, college: ${_this.college})';
   }
 }
 
@@ -52,7 +62,15 @@ abstract mixin class $DisciplineCopyWith<$Res> {
     $Res Function(Discipline) _then,
   ) = _$DisciplineCopyWithImpl;
   @useResult
-  $Res call({String id, String name});
+  $Res call({
+    String id,
+    String name,
+    Qualification? qualification,
+    College? college,
+  });
+
+  $QualificationCopyWith<$Res>? get qualification;
+  $CollegeCopyWith<$Res>? get college;
 }
 
 /// @nodoc
@@ -66,7 +84,12 @@ class _$DisciplineCopyWithImpl<$Res> implements $DisciplineCopyWith<$Res> {
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? id = null, Object? name = null}) {
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? qualification = freezed,
+    Object? college = freezed,
+  }) {
     return _then(
       Discipline(
         id: null == id
@@ -77,7 +100,43 @@ class _$DisciplineCopyWithImpl<$Res> implements $DisciplineCopyWith<$Res> {
             ? _self.name
             : name // ignore: cast_nullable_to_non_nullable
                   as String,
+        qualification: freezed == qualification
+            ? _self.qualification
+            : qualification // ignore: cast_nullable_to_non_nullable
+                  as Qualification?,
+        college: freezed == college
+            ? _self.college
+            : college // ignore: cast_nullable_to_non_nullable
+                  as College?,
       ),
     );
+  }
+
+  /// Create a copy of Discipline
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $QualificationCopyWith<$Res>? get qualification {
+    if (_self.qualification == null) {
+      return null;
+    }
+
+    return $QualificationCopyWith<$Res>(_self.qualification!, (value) {
+      return _then(_self.copyWith(qualification: value));
+    });
+  }
+
+  /// Create a copy of Discipline
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $CollegeCopyWith<$Res>? get college {
+    if (_self.college == null) {
+      return null;
+    }
+
+    return $CollegeCopyWith<$Res>(_self.college!, (value) {
+      return _then(_self.copyWith(college: value));
+    });
   }
 }

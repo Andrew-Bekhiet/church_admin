@@ -45,7 +45,7 @@ The degree or certificate a person holds («المؤهل»), such as a bachelor'
 The faculty a university student attends («الكلية»).
 
 **Discipline**:
-The field a person studied or is studying («التخصص»), recorded for everyone who is not a student and for university students. A school student has none.
+The field a person studied or is studying («التخصص»), recorded for everyone who is not a student and for university students. A school student has none. Every discipline is linked to a qualification, a college or both, and a person is offered the disciplines linked to either of theirs.
 _Avoid_: major, specialization
 
 ### Access

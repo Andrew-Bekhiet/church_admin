@@ -61,10 +61,12 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
             ? CardTheme.of(context).color?.findInvert()
             : ListTileTheme.of(context).textColor);
 
-    final secondLine = viewableObjectService.getFormattedValue(
-      object,
-      config.secondLineField,
-    );
+    final secondLine = config.showDistinguishingDetail
+        ? object.distinguishingDetail
+        : viewableObjectService.getFormattedValue(
+            object,
+            config.secondLineField,
+          );
 
     final tile = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),

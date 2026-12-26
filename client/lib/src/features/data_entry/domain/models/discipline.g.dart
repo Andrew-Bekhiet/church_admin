@@ -34,11 +34,45 @@ class DisciplineFields {
     operators: {...StringOperator.values},
   );
 
-  late final List<FieldMetadata<Object>> allFields = [id, name];
+  final FieldMetadata<Qualification> qualification =
+      FieldMetadata<Qualification>(
+        getValue: (obj) => obj is Discipline ? obj.qualification : null,
+        parentType: Discipline,
+        name: 'qualification',
+        label: 'المؤهل',
+        isCodeOnly: false,
+        operators: {
+          ...MultiSelectOperator.values,
+          PrimitiveOperator.isNull,
+          PrimitiveOperator.isNotNull,
+        },
+      );
+
+  final FieldMetadata<College> college = FieldMetadata<College>(
+    getValue: (obj) => obj is Discipline ? obj.college : null,
+    parentType: Discipline,
+    name: 'college',
+    label: 'الكلية',
+    isCodeOnly: false,
+    operators: {
+      ...MultiSelectOperator.values,
+      PrimitiveOperator.isNull,
+      PrimitiveOperator.isNotNull,
+    },
+  );
+
+  late final List<FieldMetadata<Object>> allFields = [
+    id,
+    name,
+    qualification,
+    college,
+  ];
 
   late final Map<String, FieldMetadata<Object>> allFieldsByName = {
     'id': id,
     'name': name,
+    'qualification': qualification,
+    'college': college,
   };
 }
 
@@ -49,7 +83,20 @@ class DisciplineFields {
 Discipline _$DisciplineFromJson(Map json) => Discipline(
   id: json['id'] as String? ?? '',
   name: json['name'] as String? ?? '',
+  qualification: json['qualification'] == null
+      ? null
+      : Qualification.fromJson(
+          Map<String, Object?>.from(json['qualification'] as Map),
+        ),
+  college: json['college'] == null
+      ? null
+      : College.fromJson(Map<String, Object?>.from(json['college'] as Map)),
 );
 
 Map<String, dynamic> _$DisciplineToJson(Discipline instance) =>
-    <String, dynamic>{'id': instance.id, 'name': instance.name};
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'qualification': instance.qualification?.toJson(),
+      'college': instance.college?.toJson(),
+    };
