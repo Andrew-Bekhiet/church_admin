@@ -19,6 +19,7 @@ class MeetingFact extends StatelessWidget {
 
     return MergeSemantics(
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
           if (icon case final icon?) Icon(icon, color: secondaryColor),

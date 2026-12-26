@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-class HalfWidthWrap extends StatelessWidget {
+class AtLeastHalfWidthWrap extends StatelessWidget {
   static const double _gap = 12;
 
   final List<Widget> children;
 
-  const HalfWidthWrap({required this.children, super.key});
+  const AtLeastHalfWidthWrap({required this.children, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +20,7 @@ class HalfWidthWrap extends StatelessWidget {
                 minWidth: (constraints.maxWidth - _gap) / 2,
                 maxWidth: constraints.maxWidth,
               ),
-              child: IntrinsicWidth(child: child),
+              child: child,
             ),
         ],
       ),

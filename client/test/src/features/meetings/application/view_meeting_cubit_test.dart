@@ -91,7 +91,8 @@ void main() {
       serverSubscriptions.single.addError(offline);
       await pumpEventQueue();
       cubit.retry();
-      serverSubscriptions.last.add(meeting);
+      final [_, afterRetry] = serverSubscriptions;
+      afterRetry.add(meeting);
     },
     expect: () => [
       const ViewMeetingLoadFailed(),
