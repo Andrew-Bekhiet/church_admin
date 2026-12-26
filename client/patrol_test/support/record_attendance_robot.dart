@@ -18,6 +18,9 @@ class RecordAttendanceRobot {
   bool get canSwitchAudience =>
       find.byKey(AttendanceAppBarKeys.audienceToggle).evaluate().isNotEmpty;
 
+  bool get isViewOnly =>
+      find.byKey(AttendanceViewOnlyChipKeys.self).evaluate().isNotEmpty;
+
   bool get canShowNextMonth =>
       tester
           .widget<IconButton>(
@@ -51,7 +54,7 @@ class RecordAttendanceRobot {
         },
       ),
     );
-    await tester.tapOn(find.byKey(ViewServiceKeys.recordAttendanceButton));
+    await tester.tapOn(find.byKey(ViewServiceKeys.openRosterButton));
     await tester.waitFor(find.byType(RecordAttendanceLoadedView));
   }
 
@@ -135,22 +138,17 @@ class RecordAttendanceRobot {
     );
   }
 
-  /// Ends once the optimistic mark, applied before the save is sent, has been
-  /// rolled back, so the save has been answered.
-  Future<void> tryMarkingPresentAndWaitForRefusal(
+  Future<void> roundTripThroughPerson(
     String personId, {
     required bool asServant,
   }) async {
-    await tester.tapOn(_cardOf(personId, asServant: asServant));
-    await tester.waitFor(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AttendancePersonCard &&
-            widget.entry.person.id == personId &&
-            widget.entry.asServant == asServant &&
-            !widget.entry.attended,
-      ),
+    final personScreen = find.byWidgetPredicate(
+      (widget) => widget is ViewPerson && widget.personId == personId,
     );
+    await tester.tapOn(_cardOf(personId, asServant: asServant));
+    await tester.waitFor(personScreen);
+    await tester.tapOn(find.byType(BackButton).hitTestable());
+    await tester.waitForAbsent(personScreen);
   }
 
   Future<void> openDatePicker() async {

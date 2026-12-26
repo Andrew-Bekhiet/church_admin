@@ -1,17 +1,36 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:equatable/equatable.dart';
 
-final class AttendanceRecordRights {
-  static const AttendanceRecordRights none = AttendanceRecordRights(
-    canRecordPersons: false,
-    canRecordServants: false,
-  );
-
+final class AttendanceRecordRights with Equatable {
+  final Meeting _meeting;
   final bool canRecordPersons;
   final bool canRecordServants;
 
-  bool get canToggleAudience => canRecordPersons && canRecordServants;
+  bool get canToggleAudience =>
+      _meeting.audience == MeetingAudience.personsAndServants &&
+      canRecordPersons &&
+      canRecordServants;
+
+  AttendanceRosterAudienceView get initialView {
+    if (_meeting.audience != MeetingAudience.personsAndServants) {
+      return AttendanceRosterAudienceView.defaultFor(_meeting.audience);
+    }
+
+    if (canRecordServants && !canRecordPersons) {
+      return AttendanceRosterAudienceView.servants;
+    }
+
+    return AttendanceRosterAudienceView.persons;
+  }
+
+  String get openRosterLabel =>
+      '${canRecord(initialView) ? 'تسجيل' : 'عرض'} الحضور ل${_meeting.name}';
+
+  @override
+  List<Object?> get props => [_meeting, canRecordPersons, canRecordServants];
 
   const AttendanceRecordRights({
+    required this._meeting,
     required this.canRecordPersons,
     required this.canRecordServants,
   });
@@ -37,20 +56,17 @@ final class AttendanceRecordRights {
     }
 
     return AttendanceRecordRights(
+      meeting: meeting,
       canRecordPersons: canRecordPersons,
       canRecordServants: canRecordServants,
     );
   }
 
-  AttendanceRosterAudienceView initialViewFor(Meeting meeting) {
-    if (meeting.audience != MeetingAudience.personsAndServants) {
-      return AttendanceRosterAudienceView.defaultFor(meeting.audience);
-    }
+  AttendanceRecordRights resolvedAgainFor(User? user) =>
+      AttendanceRecordRights.resolve(user: user, meeting: _meeting);
 
-    if (canRecordServants && !canRecordPersons) {
-      return AttendanceRosterAudienceView.servants;
-    }
-
-    return AttendanceRosterAudienceView.persons;
-  }
+  bool canRecord(AttendanceRosterAudienceView audience) => switch (audience) {
+    AttendanceRosterAudienceView.persons => canRecordPersons,
+    AttendanceRosterAudienceView.servants => canRecordServants,
+  };
 }

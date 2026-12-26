@@ -16,7 +16,7 @@ enum RosterStatus { loading, ready, error }
 final class RecordAttendanceLoaded extends RecordAttendanceState {
   final Meeting meeting;
   final DateTime selectedDate;
-  final AttendanceRosterAudienceView audienceView;
+  final AttendanceRosterAccess access;
   final AttendancePresenceFilter presenceFilter;
   final AttendanceGrouping grouping;
   final AttendanceSorting sort;
@@ -30,8 +30,13 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   final int? presentCount;
   final int? eligibleCount;
 
-  final bool canToggleAudience;
   final Set<DateTime> recordedDays;
+
+  AttendanceRosterAudienceView get audienceView => access.audienceView;
+  bool get canToggleAudience => access.canToggleAudience;
+  AttendanceRecordingMode get mode => access.mode;
+
+  bool get haveDayRecordsArrived => presentCount != null;
 
   int? get absentCount => (presentCount != null && eligibleCount != null)
       ? (eligibleCount! - presentCount!).clamp(0, eligibleCount!)
@@ -41,13 +46,12 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   List<Object?> get props => [
     meeting,
     selectedDate,
-    audienceView,
+    access,
     presenceFilter,
     grouping,
     sort,
     rosterStatus,
     searchQuery,
-    canToggleAudience,
     recordedDays,
     entries,
     gutterLetters,
@@ -59,8 +63,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   const RecordAttendanceLoaded({
     required this.meeting,
     required this.selectedDate,
-    required this.audienceView,
-    required this.canToggleAudience,
+    required this.access,
     required this.presenceFilter,
     required this.grouping,
     required this.sort,

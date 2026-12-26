@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 class AttendanceSummarySegment extends StatelessWidget {
   final String label;
-  final int count;
+  final int? count;
   final bool selected;
   final VoidCallback onTap;
 
@@ -22,7 +22,7 @@ class AttendanceSummarySegment extends StatelessWidget {
       onTap: onTap,
       child: Center(
         child: Text(
-          '$count $label',
+          '${count ?? '–'} $label',
           style: theme.textTheme.titleMedium?.copyWith(
             color: selected
                 ? theme.colorScheme.primary

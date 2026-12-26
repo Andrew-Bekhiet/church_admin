@@ -50,51 +50,59 @@ class AttendanceLabelledToggle extends StatelessWidget {
       toggled: selected,
       enabled: enabled,
       label: semanticsLabel,
+      onTap: onTap,
+      onLongPress: onLongPress,
       excludeSemantics: true,
-      child: SizedBox(
-        width: totalWidth,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 1,
-          children: [
-            InkWell(
-              onTap: onTap,
-              onLongPress: onLongPress,
-              customBorder: const CircleBorder(),
-              child: AnimatedContainer(
-                duration: Durations.short4,
-                curve: Curves.easeOut,
-                width: _circleSize,
-                height: _circleSize,
-                decoration: ShapeDecoration(
-                  shape: CircleBorder(
-                    side: selected
-                        ? BorderSide.none
-                        : BorderSide(color: outlineColor, width: _outlineWidth),
-                  ),
-                  color: selected ? fillColor : fillColor.withValues(alpha: 0),
-                ),
-                child: AnimatedSwitcher(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 1,
+            children: [
+              InkWell(
+                onTap: onTap,
+                onLongPress: onLongPress,
+                customBorder: const CircleBorder(),
+                child: AnimatedContainer(
                   duration: Durations.short4,
-                  transitionBuilder: (child, animation) =>
-                      ScaleTransition(scale: animation, child: child),
-                  child: selected
-                      ? IconTheme.merge(
-                          key: const ValueKey(true),
-                          data: IconThemeData(
-                            color: iconColor,
-                            size: _iconSize,
-                          ),
-                          child: Center(child: icon),
-                        )
-                      : const SizedBox.shrink(key: ValueKey(false)),
+                  curve: Curves.easeOut,
+                  width: _circleSize,
+                  height: _circleSize,
+                  decoration: ShapeDecoration(
+                    shape: CircleBorder(
+                      side: selected
+                          ? BorderSide.none
+                          : BorderSide(
+                              color: outlineColor,
+                              width: _outlineWidth,
+                            ),
+                    ),
+                    color: selected
+                        ? fillColor
+                        : fillColor.withValues(alpha: 0),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: Durations.short4,
+                    transitionBuilder: (child, animation) =>
+                        ScaleTransition(scale: animation, child: child),
+                    child: selected
+                        ? IconTheme.merge(
+                            key: const ValueKey(true),
+                            data: IconThemeData(
+                              color: iconColor,
+                              size: _iconSize,
+                            ),
+                            child: Center(child: icon),
+                          )
+                        : const SizedBox.shrink(key: ValueKey(false)),
+                  ),
                 ),
               ),
-            ),
-            GestureDetector(
-              onTap: onTap,
-              onLongPress: onLongPress,
-              child: Text(
+              Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.fade,
@@ -105,8 +113,8 @@ class AttendanceLabelledToggle extends StatelessWidget {
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

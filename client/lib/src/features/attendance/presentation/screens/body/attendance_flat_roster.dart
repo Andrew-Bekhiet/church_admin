@@ -1,17 +1,14 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_roster_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceFlatRoster extends StatelessWidget {
   final bool removeEndPadding;
   final List<MeetingRosterEntry> entries;
   final Map<String, PersonMeetingAttendanceAnalysis> trackRecords;
-  final ValueChanged<MeetingRosterEntry> onToggle;
-  final void Function(MeetingRosterEntry, TimeOfDay) onChangeAttendanceTime;
 
   const AttendanceFlatRoster({
     required this.entries,
-    required this.onToggle,
-    required this.onChangeAttendanceTime,
     this.removeEndPadding = false,
     this.trackRecords = const {},
     super.key,
@@ -25,14 +22,9 @@ class AttendanceFlatRoster extends StatelessWidget {
       itemBuilder: (context, index) {
         final entry = entries[index];
 
-        return AttendancePersonCard(
-          key: AttendancePersonCardKeys.entry(
-            entry.person.id,
-            asServant: entry.asServant,
-          ),
+        return AttendanceRosterRow(
+          key: ValueKey((entry.person.id, entry.asServant)),
           entry: entry,
-          onToggle: onToggle,
-          onChangeAttendanceTime: (time) => onChangeAttendanceTime(entry, time),
           removeEndPadding: removeEndPadding,
         );
       },

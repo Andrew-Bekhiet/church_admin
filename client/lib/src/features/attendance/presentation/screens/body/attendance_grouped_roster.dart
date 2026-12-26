@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_roster_row.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,15 +7,8 @@ import 'package:sliver_tools/sliver_tools.dart';
 
 class AttendanceGroupedRoster extends StatefulWidget {
   final List<MeetingRosterEntry> entries;
-  final ValueChanged<MeetingRosterEntry> onToggle;
-  final void Function(MeetingRosterEntry, TimeOfDay) onChangeAttendanceTime;
 
-  const AttendanceGroupedRoster({
-    required this.entries,
-    required this.onToggle,
-    required this.onChangeAttendanceTime,
-    super.key,
-  });
+  const AttendanceGroupedRoster({required this.entries, super.key});
 
   @override
   State<AttendanceGroupedRoster> createState() =>
@@ -26,6 +20,13 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
 
   @override
   Widget build(BuildContext context) {
+    final haveDayRecordsArrived = context.select<RecordAttendanceCubit, bool>(
+      (cubit) => switch (cubit.state) {
+        RecordAttendanceLoaded(:final haveDayRecordsArrived) =>
+          haveDayRecordsArrived,
+        RecordAttendanceLoading() => false,
+      },
+    );
     final sections = widget.entries.groupListsBy((e) => e.person.studyYear);
 
     return SliverMainAxisGroup(
@@ -34,7 +35,9 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
 
         final key = studyYear?.order;
         final collapsed = _collapsedKeys.contains(key);
-        final presentCount = entries.where((e) => e.attended).length;
+        final presentCount = haveDayRecordsArrived
+            ? entries.where((e) => e.attended).length
+            : null;
 
         return MultiSliver(
           pushPinnedChildren: true,
@@ -43,7 +46,10 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
               child: AttendanceGroupHeader(
                 groupName: studyYear?.name ?? 'بدون سنة دراسية',
                 presentCount: presentCount,
-                absentCount: entries.length - presentCount,
+                absentCount: switch (presentCount) {
+                  final presentCount? => entries.length - presentCount,
+                  null => null,
+                },
                 totalCount: entries.length,
                 collapsed: collapsed,
                 onTap: () => _toggleSection(key, entries.length),
@@ -55,15 +61,9 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
               itemBuilder: (context, index) {
                 final entry = entries[index];
 
-                return AttendancePersonCard(
-                  key: AttendancePersonCardKeys.entry(
-                    entry.person.id,
-                    asServant: entry.asServant,
-                  ),
+                return AttendanceRosterRow(
+                  key: ValueKey((entry.person.id, entry.asServant)),
                   entry: entry,
-                  onToggle: widget.onToggle,
-                  onChangeAttendanceTime: (time) =>
-                      widget.onChangeAttendanceTime(entry, time),
                 );
               },
             ),

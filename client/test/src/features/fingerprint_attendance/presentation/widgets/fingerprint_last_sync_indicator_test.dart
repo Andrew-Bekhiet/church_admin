@@ -103,10 +103,10 @@ void main() {
 
         expect(
           tester
-              .widget<Tooltip>(
+              .widget<TooltipChip>(
                 find.byKey(FingerprintLastSyncIndicatorKeys.self),
               )
-              .message,
+              .tooltip,
           contains(lastSyncedAt.toLocalArabicWeekdayDateAndTime()),
         );
       },

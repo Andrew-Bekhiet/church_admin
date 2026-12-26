@@ -74,6 +74,7 @@ class _RecordAttendanceLoadedViewState
           streakWindowDays: state.streakWindowDays,
           canToggleAudience: state.canToggleAudience,
           recordedDays: state.recordedDays,
+          mode: state.mode,
         ),
       ],
       body: Builder(
@@ -88,8 +89,8 @@ class _RecordAttendanceLoadedViewState
                 child: CustomScrollView(
                   slivers: [
                     AttendanceSummaryBar(
-                      presentCount: state.presentCount ?? 0,
-                      absentCount: state.absentCount ?? 0,
+                      presentCount: state.presentCount,
+                      absentCount: state.absentCount,
                       totalCount: state.eligibleCount ?? 0,
                       filter: state.presenceFilter,
                       onFilterTapped: cubit.togglePresenceFilter,
@@ -118,15 +119,9 @@ class _RecordAttendanceLoadedViewState
                         AttendanceGrouping.none => AttendanceFlatRoster(
                           removeEndPadding: showGutter,
                           entries: state.entries,
-                          onToggle: cubit.toggleAttendance,
-                          onChangeAttendanceTime:
-                              cubit.updateEntryAttendanceTime,
                         ),
                         AttendanceGrouping.studyYear => AttendanceGroupedRoster(
                           entries: state.entries,
-                          onToggle: cubit.toggleAttendance,
-                          onChangeAttendanceTime:
-                              cubit.updateEntryAttendanceTime,
                         ),
                       },
                     },

@@ -22,6 +22,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
 
   Meeting? _meeting;
   DateTime? _day;
+  AttendanceRecordingMode _mode = AttendanceRecordingMode.recording;
   int _sessionId = 0;
   StreamSubscription<List<KodasRecord>>? _kodasSub;
 
@@ -42,7 +43,12 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
        _analyticsService = analyticsService ?? AnalyticsService.I,
        super(const RecordKodasHidden());
 
-  void follow({required Meeting meeting, required DateTime day}) {
+  void follow({
+    required Meeting meeting,
+    required DateTime day,
+    required AttendanceRecordingMode mode,
+  }) {
+    _mode = mode;
     final dayOnly = DateUtils.dateOnly(day);
     if (meeting.id == _meeting?.id && dayOnly == _day) return;
 
@@ -56,7 +62,11 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
 
   Future<void> changeVisibility({required bool visible}) async {
     final meeting = _meeting;
-    if (meeting == null || visible == _isVisible) return;
+    if (meeting == null ||
+        visible == _isVisible ||
+        !_mode.canRecordAttendance) {
+      return;
+    }
 
     final previous = meeting.copyWith(showKodasCheckbox: _isVisible);
     _savedShowKodasByMeetingId[meeting.id] = visible;
@@ -87,6 +97,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
     final personId = person.id;
     if (day == null ||
         meeting == null ||
+        !_mode.canRecordCommunion ||
         state is! RecordKodasReady ||
         _liveKodasRecords.isPending(personId)) {
       return;

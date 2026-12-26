@@ -6,12 +6,16 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceOverflowMenu extends StatelessWidget {
+  static const String startOldDayEditingLabel = 'تعديل حضور هذا اليوم';
+
   static const List<int> _streakWindowOptions = [30, 60, 90];
 
   final VoidCallback openAnalysis;
   final AttendanceSorting sorting;
   final AttendanceGrouping grouping;
   final int streakWindowDays;
+  final AttendanceRecordingMode mode;
+  final ValueChanged<bool> onOldDayEditingChanged;
   final ValueChanged<AttendanceSorting> onSortChanged;
   final ValueChanged<AttendanceGrouping> onGroupingChanged;
   final ValueChanged<int> onStreakWindowChanged;
@@ -21,6 +25,8 @@ class AttendanceOverflowMenu extends StatelessWidget {
     required this.sorting,
     required this.grouping,
     required this.streakWindowDays,
+    required this.mode,
+    required this.onOldDayEditingChanged,
     required this.onSortChanged,
     required this.onGroupingChanged,
     required this.onStreakWindowChanged,
@@ -35,28 +41,56 @@ class AttendanceOverflowMenu extends StatelessWidget {
       icon: const Icon(Symbols.more_vert),
       itemBuilder: (context) {
         final kodasState = context.read<RecordKodasCubit>().state;
+        final isEditingOldDay = mode == AttendanceRecordingMode.editingOldDay;
 
         return [
-          PopupMenuItem(
-            onTap: () => unawaited(
-              context.read<RecordKodasCubit>().changeVisibility(
-                visible: !kodasState.isVisible,
+          if (mode.offersOldDayEditing) ...[
+            PopupMenuItem(
+              key: AttendanceOverflowMenuKeys.oldDayEditing,
+              onTap: () => onOldDayEditingChanged(!isEditingOldDay),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  isEditingOldDay ? Symbols.edit_off : Symbols.edit,
+                ),
+                title: Text(
+                  isEditingOldDay ? 'إنهاء التعديل' : startOldDayEditingLabel,
+                ),
               ),
             ),
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const KodasChaliceIcon(),
-              title: const Text('تسجيل التناول'),
-              subtitle: const Text('بجانب الحضور لهذا الاجتماع'),
-              trailing: Visibility(
-                visible: kodasState.isVisible,
-                maintainAnimation: true,
-                maintainSize: true,
-                maintainState: true,
-                child: const Icon(Symbols.check),
+            const PopupMenuDivider(),
+          ],
+          if (mode != AttendanceRecordingMode.withoutRight)
+            PopupMenuItem(
+              key: AttendanceOverflowMenuKeys.communionSetting,
+              enabled: mode.canRecordAttendance,
+              onTap: () => unawaited(
+                context.read<RecordKodasCubit>().changeVisibility(
+                  visible: !kodasState.isVisible,
+                ),
+              ),
+              child: ListTile(
+                enabled: mode.canRecordAttendance,
+                contentPadding: EdgeInsets.zero,
+                leading: const KodasChaliceIcon(),
+                title: const Text('تسجيل التناول'),
+                subtitle: mode.canRecordAttendance
+                    ? const Text('بجانب الحضور لهذا الاجتماع')
+                    : Text(
+                        'اختر «$startOldDayEditingLabel» أولًا لتغييره',
+                        style: TextStyle(
+                          color: ColorScheme.of(context).onSurfaceVariant,
+                        ),
+                      ),
+                trailing: Visibility(
+                  visible: kodasState.isVisible,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  maintainState: true,
+                  child: const Icon(Symbols.check),
+                ),
               ),
             ),
-          ),
           PopupMenuItem(
             onTap: () => onGroupingChanged(grouping.toggled),
             child: ListTile(
@@ -159,4 +193,15 @@ class AttendanceOverflowMenu extends StatelessWidget {
       },
     );
   }
+}
+
+abstract final class AttendanceOverflowMenuKeys extends WidgetKeys {
+  static const Key communionSetting = ValueKey((
+    AttendanceOverflowMenuKeys,
+    #communionSetting,
+  ));
+  static const Key oldDayEditing = ValueKey((
+    AttendanceOverflowMenuKeys,
+    #oldDayEditing,
+  ));
 }

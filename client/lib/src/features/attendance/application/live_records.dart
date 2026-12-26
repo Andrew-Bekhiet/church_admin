@@ -3,7 +3,10 @@ final class LiveRecords<K, R> {
 
   Set<K> _inFlight = {};
   Map<K, R> _serverRecords = {};
+  bool _haveServerRecordsArrived = false;
   Map<K, R?> _optimisticRecords = {};
+
+  bool get haveServerRecordsArrived => _haveServerRecordsArrived;
 
   Set<K> get effectiveKeys => {
     ..._serverRecords.keys,
@@ -31,6 +34,7 @@ final class LiveRecords<K, R> {
 
   void refreshWithServerRecords(Iterable<R> records) {
     _serverRecords = {for (final record in records) _keyOf(record): record};
+    _haveServerRecordsArrived = true;
     _dropConfirmedOptimisticRecords();
   }
 
@@ -40,6 +44,7 @@ final class LiveRecords<K, R> {
 
   void reset() {
     _serverRecords = {};
+    _haveServerRecordsArrived = false;
     _optimisticRecords = {};
     _inFlight = {};
   }

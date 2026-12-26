@@ -191,5 +191,59 @@ void main() {
         ],
       ),
     );
+
+    group('the audience shown', () {
+      setUp(
+        () => f
+          ..meeting = RecordAttendanceFixture.makeMeeting(
+            audience: MeetingAudience.personsAndServants,
+          )
+          ..user = RecordAttendanceFixture.userWithBothRecordRights(),
+      );
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'is tracked when the servant switches it',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          cubit.toggleAudience();
+        },
+        verify: (_) => expect(
+          f.analytics.trackedEventsOf<AttendanceAudienceViewToggle>(),
+          [
+            isA<AttendanceAudienceViewToggle>().having(
+              (event) => event.properties,
+              'properties',
+              AttendanceAudienceViewToggle(
+                f.meeting,
+                AttendanceRosterAudienceView.servants,
+              ).properties,
+            ),
+          ],
+        ),
+      );
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'is not tracked as switched when losing a right changes it',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          cubit.toggleAudience();
+          await f.refreshUser(
+            RecordAttendanceFixture.userWithPersonsOnlyRecordRights(),
+          );
+        },
+        verify: (cubit) {
+          expect(
+            (cubit.state as RecordAttendanceLoaded).audienceView,
+            AttendanceRosterAudienceView.persons,
+          );
+          expect(
+            f.analytics.trackedEventsOf<AttendanceAudienceViewToggle>(),
+            hasLength(1),
+          );
+        },
+      );
+    });
   });
 }

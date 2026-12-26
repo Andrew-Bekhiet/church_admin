@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:collection/collection.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -135,10 +136,15 @@ class _ViewServiceState extends State<ViewService> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: FilledButton.icon(
-                  key: ViewServiceKeys.recordAttendanceButton,
+                  key: ViewServiceKeys.openRosterButton,
                   style: Theme.of(context).largeFilledButtonStyle,
                   icon: const Icon(Symbols.productivity),
-                  label: Text('تسجيل الحضور ل${defaultMeeting.name}'),
+                  label: Text(
+                    AttendanceRecordRights.resolve(
+                      user: AuthBloc.I.currentUserData,
+                      meeting: defaultMeeting,
+                    ).openRosterLabel,
+                  ),
                   onPressed: () {
                     AnalyticsService.I.track(
                       EntityAttendanceRecordOpen(service),
@@ -334,8 +340,9 @@ class _ViewServiceState extends State<ViewService> {
   }
 }
 
-abstract final class ViewServiceKeys {
-  static const Key recordAttendanceButton = ValueKey(
-    'View Service Record Attendance Button Key',
-  );
+abstract final class ViewServiceKeys extends WidgetKeys {
+  static const Key openRosterButton = ValueKey((
+    ViewServiceKeys,
+    #openRosterButton,
+  ));
 }

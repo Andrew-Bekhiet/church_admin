@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,8 +42,15 @@ void main() {
       RecordAttendanceLoaded(
         meeting: serviceMeeting,
         selectedDate: DateTime(2026, 10, 23),
-        audienceView: AttendanceRosterAudienceView.servants,
-        canToggleAudience: true,
+        access: const AttendanceRosterAccess(
+          rights: AttendanceRecordRights(
+            meeting: serviceMeeting,
+            canRecordPersons: true,
+            canRecordServants: true,
+          ),
+          audienceView: AttendanceRosterAudienceView.servants,
+          isDayOld: false,
+        ),
         presenceFilter: AttendancePresenceFilter.absent,
         grouping: AttendanceGrouping.studyYear,
         sort: AttendanceSorting.byAttendanceTime(),

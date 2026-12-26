@@ -56,4 +56,15 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
       phones: row.phones ?? const [],
     );
   }
+
+  bool matchesSearch(String query) {
+    if (query.isEmpty) return true;
+
+    final personName = person.name.toLowerCase().trim();
+    final phoneFragment = PhoneNumberFormat.normalizeForSearch(query);
+
+    return personName.contains(query) ||
+        phoneFragment.isNotEmpty &&
+            phones.any((phone) => phone.contains(phoneFragment));
+  }
 }
