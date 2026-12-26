@@ -90,7 +90,6 @@ void main() {
       meetingId: meeting.id,
       personId: person.id,
       datetime: any(named: 'datetime'),
-      asServant: false,
     ),
   );
 
