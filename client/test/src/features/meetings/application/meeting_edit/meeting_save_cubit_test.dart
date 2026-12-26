@@ -1,0 +1,146 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../fakes/fake_logging_service.dart';
+import '../../../../fakes/fake_meetings_dao.dart';
+import '../../../../fakes/fake_study_years_dao.dart';
+
+void main() {
+  const primary = Service(id: 'primary', name: 'خدمة ابتدائي');
+  const sundaySchool = Meeting(
+    id: 'meeting-1',
+    name: 'مدارس الأحد',
+    audience: MeetingAudience.personsAndServants,
+    isArchived: false,
+    service: primary,
+    serviceId: 'primary',
+  );
+
+  late FakeMeetingsDAO meetings;
+  late MeetingFormController form;
+  late ObjectSaveOutcome<Meeting> outcome;
+
+  setUp(() => meetings = FakeMeetingsDAO());
+
+  MeetingSaveCubit cubitFor(MeetingEditIntent intent) {
+    form = MeetingFormController(
+      intent: intent,
+      rights: MeetingEditRights.of(
+        const User(
+          uid: 'user-1',
+          name: 'خادم',
+          permissions: PermissionsSet.fromSet({
+            UserPermission.recordAllAttendance,
+          }),
+        ),
+      ),
+      studyYearsDAO: FakeStudyYearsDAO(),
+    );
+    addTearDown(form.dispose);
+
+    return MeetingSaveCubit(
+      form: form,
+      meetings: meetings,
+      analyticsService: AnalyticsService(const [], FakeLoggingService()),
+    );
+  }
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'a named new meeting is saved in its service',
+    build: () => cubitFor(const CreateMeetingInService(service: primary)),
+    act: (cubit) async {
+      form.name.setValue('اجتماع جديد');
+      outcome = await cubit.submit();
+    },
+    expect: () => const [SavingObject(), NotSavingObject()],
+    verify: (_) {
+      expect(outcome, isA<ObjectSaved<Meeting>>());
+      expect(
+        meetings.createdMeetings.single,
+        isA<Meeting>()
+            .having((m) => m.name, 'name', 'اجتماع جديد')
+            .having((m) => m.serviceId, 'serviceId', primary.id),
+      );
+    },
+  );
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'a new meeting without a name is not saved',
+    build: () => cubitFor(const CreateMeetingInService(service: primary)),
+    act: (cubit) async => outcome = await cubit.submit(),
+    verify: (_) {
+      expect(outcome, isA<InvalidObject<Meeting>>());
+      expect(meetings.createdMeetings, isEmpty);
+    },
+  );
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'an edited meeting is updated',
+    build: () => cubitFor(const UpdateMeeting(meeting: sundaySchool)),
+    act: (cubit) async {
+      form.name.setValue('اجتماع الجمعة');
+      outcome = await cubit.submit();
+    },
+    verify: (_) => expect(meetings.updatedMeetings, [
+      sundaySchool.copyWith(name: 'اجتماع الجمعة'),
+    ]),
+  );
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'an update the server applied to nothing is reported as failed',
+    setUp: () => meetings.updatesFindNothing = true,
+    build: () => cubitFor(const UpdateMeeting(meeting: sundaySchool)),
+    act: (cubit) async {
+      form.name.setValue('اجتماع الجمعة');
+      outcome = await cubit.submit();
+    },
+    verify: (cubit) {
+      expect(
+        outcome,
+        isA<ObjectSaveFailed<Meeting>>().having(
+          (failure) => failure.error,
+          'error',
+          isA<ObjectUpdateNotSavedException>(),
+        ),
+      );
+      expect(cubit.state, const NotSavingObject());
+    },
+  );
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'a second save while the first is running saves nothing more',
+    setUp: () => meetings.saveGate = Completer(),
+    build: () => cubitFor(const CreateMeetingInService(service: primary)),
+    act: (cubit) async {
+      form.name.setValue('اجتماع جديد');
+      final first = cubit.submit();
+      outcome = await cubit.submit();
+      meetings.saveGate?.complete();
+      await first;
+    },
+    verify: (_) {
+      expect(outcome, isA<ObjectSaveAlreadyInProgress<Meeting>>());
+      expect(meetings.createdMeetings, hasLength(1));
+    },
+  );
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'a save that finishes after its editor closed leaves the state alone',
+    setUp: () => meetings.saveGate = Completer(),
+    build: () => cubitFor(const CreateMeetingInService(service: primary)),
+    act: (cubit) async {
+      form.name.setValue('اجتماع جديد');
+      final save = cubit.submit();
+      await pumpEventQueue();
+      await cubit.close();
+      meetings.saveGate?.complete();
+      outcome = await save;
+    },
+    expect: () => const [SavingObject()],
+    verify: (_) =>
+        expect(outcome, isA<ObjectSaveAbandonedBecauseEditorClosed<Meeting>>()),
+  );
+}

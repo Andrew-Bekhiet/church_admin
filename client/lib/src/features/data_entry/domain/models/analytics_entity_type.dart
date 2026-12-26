@@ -9,7 +9,8 @@ enum AnalyticsEntityType {
   service(key: 'service', idProperty: 'service_id'),
   group(key: 'group', idProperty: 'group_id'),
   class$(key: 'class', idProperty: 'class_id'),
-  user(key: 'user', idProperty: 'user_id');
+  user(key: 'user', idProperty: 'user_id'),
+  meeting(key: 'meeting', idProperty: 'meeting_id');
 
   static AnalyticsEntityType? of(Object? entity) => switch (entity) {
     Person() => person,
@@ -21,6 +22,7 @@ enum AnalyticsEntityType {
     Group() => group,
     Class() => class$,
     User() => user,
+    Meeting() => meeting,
     _ => null,
   };
 

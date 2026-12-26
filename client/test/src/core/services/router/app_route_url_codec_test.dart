@@ -99,6 +99,27 @@ void main() {
       ]);
     });
 
+    test('an edited meeting opens the page of that meeting', () {
+      expect(
+        reopen(const EditMeetingRoute(intent: UpdateMeeting(meeting: meeting))),
+        [home, ViewMeetingRoute(id: meeting.id)],
+      );
+    });
+
+    test('a new meeting returns home, as the address does not name whose it '
+        'is', () {
+      const service = Service(id: 'service-id', name: 'خدمة');
+
+      expect(
+        reopen(
+          const EditMeetingRoute(
+            intent: CreateMeetingInService(service: service),
+          ),
+        ),
+        [home],
+      );
+    });
+
     test('an edit screen opens the page of the record being edited', () {
       expect(reopen(const EditAreaRoute(intent: UpdateArea(area: area))), [
         home,

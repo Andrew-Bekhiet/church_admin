@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ViewMeetingScreen extends StatelessWidget {
@@ -12,10 +15,29 @@ class ViewMeetingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => ViewMeetingCubit(meetingId: meetingId, meeting: meeting),
-      child: Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل الاجتماع')),
-        body: BlocBuilder<ViewMeetingCubit, ViewMeetingState>(
-          builder: (context, state) => switch (state) {
+      child: BlocBuilder<ViewMeetingCubit, ViewMeetingState>(
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(
+            title: const Text('تفاصيل الاجتماع'),
+            actions: [
+              if (state case ViewMeetingShown(:final meeting)
+                  when !meeting.isArchived &&
+                      MeetingEditRights.of(
+                        AuthBloc.I.currentUserData,
+                      ).mayEdit(meeting))
+                IconButton(
+                  key: ViewMeetingScreenKeys.editButton,
+                  tooltip: 'تعديل',
+                  onPressed: () => unawaited(
+                    EditMeetingRoute(
+                      intent: UpdateMeeting(meeting: meeting),
+                    ).push(context),
+                  ),
+                  icon: const Icon(Symbols.edit),
+                ),
+            ],
+          ),
+          body: switch (state) {
             ViewMeetingLoading() => const Center(
               child: CircularProgressIndicator(
                 key: ViewMeetingScreenKeys.loading,
@@ -55,6 +77,7 @@ class ViewMeetingScreen extends StatelessWidget {
 }
 
 abstract final class ViewMeetingScreenKeys extends WidgetKeys {
+  static const Key editButton = ValueKey((ViewMeetingScreenKeys, #editButton));
   static const Key loading = ValueKey((ViewMeetingScreenKeys, #loading));
   static const Key notFound = ValueKey((ViewMeetingScreenKeys, #notFound));
   static const Key retryButton = ValueKey((

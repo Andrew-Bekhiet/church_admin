@@ -43,6 +43,8 @@ sealed class RecordAttendanceScope {
   });
 
   bool coversMeeting(Meeting meeting);
+
+  bool coversEveryoneIn(Meeting meeting);
 }
 
 final class ServiceAttendanceScope extends RecordAttendanceScope {
@@ -72,6 +74,12 @@ final class ServiceAttendanceScope extends RecordAttendanceScope {
 
     return studyYearsMatch && gender.overlaps(meeting.serviceGender);
   }
+
+  @override
+  bool coversEveryoneIn(Meeting meeting) =>
+      service.id == meeting.serviceId &&
+      (studyYear == null || studyYear?.order == meeting.serviceStudyYear) &&
+      (gender == Gender.any || gender == meeting.serviceGender);
 }
 
 final class GroupAttendanceScope extends RecordAttendanceScope {
@@ -85,4 +93,7 @@ final class GroupAttendanceScope extends RecordAttendanceScope {
 
   @override
   bool coversMeeting(Meeting meeting) => group.id == meeting.groupId;
+
+  @override
+  bool coversEveryoneIn(Meeting meeting) => coversMeeting(meeting);
 }

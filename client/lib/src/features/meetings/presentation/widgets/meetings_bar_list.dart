@@ -8,11 +8,13 @@ class MeetingsBarList extends StatelessWidget {
   final List<Meeting> active;
   final List<Meeting> archived;
   final ValueChanged<Meeting> onMeetingTap;
+  final VoidCallback? onAddMeeting;
 
   const MeetingsBarList({
     required this.active,
     required this.archived,
     required this.onMeetingTap,
+    required this.onAddMeeting,
     super.key,
   });
 
@@ -33,8 +35,21 @@ class MeetingsBarList extends StatelessWidget {
             onTap: () => onMeetingTap(meeting),
           ),
         ],
-        if (archived.isNotEmpty) ...[
+        if (onAddMeeting != null) ...[
           if (active.isNotEmpty) const Divider(),
+          ListTile(
+            key: MeetingsBarListKeys.addButton,
+            contentPadding: _tilePadding,
+            leading: const Icon(Symbols.add),
+            title: Text(
+              'إضافة اجتماع',
+              style: TextTheme.of(context).titleMedium,
+            ),
+            onTap: onAddMeeting,
+          ),
+        ],
+        if (archived.isNotEmpty) ...[
+          if (active.isNotEmpty || onAddMeeting != null) const Divider(),
           ExpansionTile(
             key: MeetingsBarListKeys.archivedHeader,
             shape: const Border(),
@@ -65,6 +80,7 @@ class MeetingsBarList extends StatelessWidget {
 }
 
 abstract final class MeetingsBarListKeys extends WidgetKeys {
+  static const Key addButton = ValueKey((MeetingsBarListKeys, #addButton));
   static const Key archivedHeader = PageStorageKey((
     MeetingsBarListKeys,
     #archivedHeader,
