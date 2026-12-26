@@ -9,6 +9,7 @@ import {
   insertUserWithPermissionsAndAdminOn,
 } from "../hasura_interface";
 import { hasuraAdminSecret } from "../secrets";
+import { assertNoMixedServiceScopes } from "./assert_no_mixed_service_scopes";
 import {
   AdminOnInput,
   assertCallerHoldsPermissions,
@@ -73,6 +74,8 @@ export const createUser = https.onCall<z.infer<typeof CreateUserRequest>>(
     if (!permissions.includes("manageAllUsers")) {
       assertCallerManagesScopes(adminOn, requestData.data.adminOn);
     }
+
+    assertNoMixedServiceScopes(requestData.data.adminOn);
 
     const { person, invitation } = requestData.data;
 

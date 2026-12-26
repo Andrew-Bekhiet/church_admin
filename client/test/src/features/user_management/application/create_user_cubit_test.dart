@@ -105,6 +105,67 @@ void main() {
       ],
     );
 
+    group('a new servant on a service', () {
+      const sundaySchool = Service(id: 's1', name: 'مدارس الأحد');
+      const youth = Service(id: 's2', name: 'خدمة الشباب');
+      final third = StudyYear(order: 3, name: 'ثالثة ابتدائي');
+      final fourth = StudyYear(order: 4, name: 'رابعة ابتدائي');
+
+      UserFormCubit cubitWith(List<AdminOnData> adminOn) =>
+          buildCubit(initial: validDraft.copyWith(adminOn: adminOn));
+
+      setUp(
+        () => when(
+          () => functions.createUser(any()),
+        ).thenAnswer((_) async => 'new-uid'),
+      );
+
+      blocTest<UserFormCubit, UserFormState>(
+        'and one of its study years is refused, naming that service only',
+        build: () => cubitWith([
+          AdminOnData(
+            permissionId: '',
+            service: sundaySchool,
+            serviceStudyYearData: third,
+            serviceGender: Gender.male,
+          ),
+          const AdminOnData(
+            permissionId: '',
+            service: sundaySchool,
+            serviceGender: Gender.female,
+          ),
+          const AdminOnData(permissionId: '', service: youth),
+        ]),
+        act: (cubit) => cubit.save(),
+        expect: () => [
+          isA<UserFormEditing>().having(
+            (state) => state.error,
+            'error',
+            isA<MixedServiceScopesException>().having(
+              (error) => error.services,
+              'services',
+              [sundaySchool],
+            ),
+          ),
+        ],
+      );
+
+      blocTest<UserFormCubit, UserFormState>(
+        'may serve several of its study years and the whole of another',
+        build: () => cubitWith([
+          for (final studyYear in [third, fourth])
+            AdminOnData(
+              permissionId: '',
+              service: sundaySchool,
+              serviceStudyYearData: studyYear,
+            ),
+          const AdminOnData(permissionId: '', service: youth),
+        ]),
+        act: (cubit) => cubit.save(),
+        expect: () => [isA<UserFormSaving>(), isA<UserFormSaved>()],
+      );
+    });
+
     blocTest<CreateUserCubit, UserFormState>(
       'saving a complete form creates the user and reports the new uid',
       setUp: () => when(

@@ -381,5 +381,121 @@ void main() {
         },
       );
     });
+
+    group('a servant who already has a service both as a whole and by study '
+        'year', () {
+      const service = Service(id: 's1', name: 'مدارس الأحد');
+      const wholeService = AdminOnData(permissionId: 'whole', service: service);
+      final thirdYear = AdminOnData(
+        permissionId: 'third',
+        service: service,
+        serviceStudyYearData: StudyYear(order: 3, name: 'ثالثة ابتدائي'),
+      );
+      final servant = User(
+        uid: 'u1',
+        name: 'مينا',
+        person: person1,
+        adminOn: [wholeService, thirdYear],
+      );
+
+      void signInAsManagerOf(Service managedService) =>
+          when(() => authBloc.currentUserData).thenReturn(
+            User(
+              uid: 'manager',
+              name: 'أمين',
+              adminOn: [
+                AdminOnData(
+                  permissionId: 'manager',
+                  service: managedService,
+                  serviceAdminOnUsers: true,
+                ),
+              ],
+            ),
+          );
+
+      blocTest<EditUserCubit, UserFormState>(
+        'cannot have anything else saved, and nothing is written, until it is '
+        'corrected',
+        build: () => buildCubit(servant),
+        act: (cubit) {
+          cubit.setName('مينا سمير');
+
+          return cubit.save();
+        },
+        verify: (cubit) {
+          expect(
+            cubit.state,
+            isA<UserFormEditing>().having(
+              (state) => state.error,
+              'error',
+              isA<MixedServiceScopesException>().having(
+                (error) => error.services,
+                'services',
+                [service],
+              ),
+            ),
+          );
+          expect(usersDao.lastUpdate, isNull);
+        },
+      );
+
+      blocTest<EditUserCubit, UserFormState>(
+        'is saved once one of the two is removed',
+        build: () => buildCubit(servant),
+        act: (cubit) async {
+          await cubit.save();
+          cubit.setAdminOn([thirdYear]);
+          await cubit.save();
+        },
+        verify: (cubit) {
+          expect(cubit.state, isA<UserFormSaved>());
+          expect(
+            verify(
+              () => permissionsDao.updateUserPermissions(
+                userId: servant.uid,
+                newPermissions: any(named: 'newPermissions'),
+                oldPermissions: any(named: 'oldPermissions'),
+                newAdminOn: captureAny(named: 'newAdminOn'),
+                oldAdminOn: any(named: 'oldAdminOn'),
+              ),
+            ).captured,
+            [
+              [thirdYear],
+            ],
+          );
+        },
+      );
+
+      blocTest<EditUserCubit, UserFormState>(
+        'must be corrected by someone who manages the servants of that service',
+        setUp: () => signInAsManagerOf(service),
+        build: () => buildCubit(servant),
+        act: (cubit) => cubit.save(),
+        verify: (cubit) => expect(
+          cubit.state,
+          isA<UserFormEditing>().having(
+            (state) => state.error,
+            'error',
+            isA<MixedServiceScopesException>(),
+          ),
+        ),
+      );
+
+      blocTest<EditUserCubit, UserFormState>(
+        'can have other changes saved by someone who cannot correct it',
+        setUp: () =>
+            signInAsManagerOf(const Service(id: 's2', name: 'خدمة الشباب')),
+        build: () => buildCubit(servant),
+        act: (cubit) {
+          cubit.setName('مينا سمير');
+
+          return cubit.save();
+        },
+        verify: (cubit) {
+          expect(cubit.state, isA<UserFormSaved>());
+          expect(usersDao.storedName, 'مينا سمير');
+        },
+      );
+    });
   });
 }
