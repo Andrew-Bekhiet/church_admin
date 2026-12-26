@@ -245,6 +245,21 @@ describe("who may edit a meeting", () => {
     assert.equal(await saveAs(recorder, meetingId, { name: "renamed" }), true);
     assert.equal(await saveAs(servant, meetingId, { name: "renamed" }), false);
   });
+
+  it("a recorder may archive the default meeting, which leaves the service without one", async () => {
+    const serviceId = await seedService();
+    const meetingId = await seedMeetingFor("onlyPersons", serviceId);
+    await runSql(
+      `update public.services set default_meeting_id = '${meetingId}' where id = '${serviceId}';`,
+    );
+    const uid = await seedAssignedUser({ toService: serviceId, recordsPersons: true });
+
+    assert.equal(await saveAs(uid, meetingId, { isArchived: true }), true);
+    assert.equal(
+      (await tableRowOf("public.services", serviceId)).default_meeting_id,
+      null,
+    );
+  });
 });
 
 describe("changing who a meeting is for", () => {

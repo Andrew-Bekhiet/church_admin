@@ -10,7 +10,7 @@ class MeetingsDAO extends DAOBase<Meeting>
   static const int _allMeetingsLimit = 500;
 
   static final List<Input_HistoryMeetingsOrderBy>
-  _byServiceStudyYearAndGenderThenGroups = [
+  byServiceStudyYearAndGenderThenGroups = [
     Input_HistoryMeetingsOrderBy(
       group: Input_GroupsOrderBy(name: Enum_OrderBy.ASC_NULLS_FIRST),
     ),
@@ -166,7 +166,7 @@ class MeetingsDAO extends DAOBase<Meeting>
         document: documentNodeSubscriptionwatchAllMeetings,
         operationName: 'watchAllMeetings',
         variables: Variables_Subscription_watchAllMeetings(
-          orderBy: _byServiceStudyYearAndGenderThenGroups,
+          orderBy: byServiceStudyYearAndGenderThenGroups,
           limit: _allMeetingsLimit,
         ).toJson(),
         parserFn: db.parser.listParser(Meeting.fromJson),
@@ -365,7 +365,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           dayTo: range.end,
           where: filters.where,
           demographicsWhere: filters.demographicsWhere,
-          orderBy: _byServiceStudyYearAndGenderThenGroups,
+          orderBy: byServiceStudyYearAndGenderThenGroups,
         ).toJson(),
         parserFn: Query_meetingsAttendanceAnalysis.fromJson,
       ),
@@ -458,7 +458,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           dayTo: range.end,
           meetingIds: meetingIds,
           where: where,
-          meetingsOrderBy: _byServiceStudyYearAndGenderThenGroups,
+          meetingsOrderBy: byServiceStudyYearAndGenderThenGroups,
         ).toJson(),
         parserFn: Query_attendanceAnalysis.fromJson,
       ),
@@ -484,7 +484,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           personId: personId.toUuid(),
           where: where,
           orderBy: [
-            for (final meetingOrder in _byServiceStudyYearAndGenderThenGroups)
+            for (final meetingOrder in byServiceStudyYearAndGenderThenGroups)
               Input_HistoryMeetingRosterOrderBy(meeting: meetingOrder),
           ],
         ).toJson(),

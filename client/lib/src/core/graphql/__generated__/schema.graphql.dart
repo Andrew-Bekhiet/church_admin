@@ -1,5 +1,6 @@
 // Auto-generated schema file - includes all parts
 import 'package:church_admin/src/core/graphql/scalars.dart';
+import 'package:church_admin/src/core/graphql/scalars/time.dart';
 
 part "schema_part1.dart";
 part "schema_part2.dart";

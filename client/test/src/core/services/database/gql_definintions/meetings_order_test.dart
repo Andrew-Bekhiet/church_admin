@@ -65,18 +65,23 @@ void main() {
     resetGlobalProviderContainer();
   });
 
+  DatabaseService databaseServing({
+    List<Meeting> meetings = const [],
+    List<OrderingMeetingsRosterRow> rosterRows = const [],
+  }) => DatabaseService(
+    DBGraphQLClient(
+      connectivityStream: connectivity,
+      link: OrderingMeetingsLink(meetings: meetings, rosterRows: rosterRows),
+      cache: GraphQLCache(),
+      autoChangeFetchPolicy: false,
+    ),
+  );
+
   MeetingsDAO daoServing({
     List<Meeting> meetings = const [],
     List<OrderingMeetingsRosterRow> rosterRows = const [],
   }) => MeetingsDAO(
-    db: DatabaseService(
-      DBGraphQLClient(
-        connectivityStream: connectivity,
-        link: OrderingMeetingsLink(meetings: meetings, rosterRows: rosterRows),
-        cache: GraphQLCache(),
-        autoChangeFetchPolicy: false,
-      ),
-    ),
+    db: databaseServing(meetings: meetings, rosterRows: rosterRows),
   );
 
   Future<List<String>> listedNames(List<Meeting> storedMeetings) async {
@@ -266,6 +271,39 @@ void main() {
       );
     },
   );
+
+  test("a service's own meetings are listed in the same order", () async {
+    final preparatory = service('خدمة إعدادي', studyYears: (7, 9));
+    final expected = [
+      serviceMeeting('اجتماع إعدادي', preparatory),
+      serviceMeeting('بنين إعدادي', preparatory, gender: Gender.male),
+      serviceMeeting('بنات إعدادي', preparatory, gender: Gender.female),
+      serviceMeeting('أولى إعدادي', preparatory, studyYear: 7),
+    ];
+
+    final shown = await ServicesDAO(
+      db: databaseServing(meetings: expected.reversed.toList()),
+    ).streamSingleById(id: preparatory.id).first;
+
+    expect(
+      [for (final meeting in shown!.meetings!) meeting.name],
+      [for (final meeting in expected) meeting.name],
+    );
+  });
+
+  test("a group's own meetings are listed by name", () async {
+    final choir = group('كورال');
+    final expected = [groupMeeting('أ', choir), groupMeeting('ب', choir)];
+
+    final shown = await GroupsDAO(
+      db: databaseServing(meetings: expected.reversed.toList()),
+    ).streamSingleById(id: choir.id).first;
+
+    expect(
+      [for (final meeting in shown!.meetings!) meeting.name],
+      [for (final meeting in expected) meeting.name],
+    );
+  });
 
   test('the meetings of an analysis are listed in the same order', () async {
     final elementary = service('خدمة إعدادي', studyYears: (7, 9));

@@ -42,6 +42,8 @@ class Group extends ViewableWithIDAndImage
   @QueryableField(label: 'الاجتماع الافتراضي')
   final Meeting? defaultMeeting;
 
+  final String? defaultMeetingId;
+
   @QueryableField(label: 'meetings')
   final List<Meeting>? meetings;
 
@@ -76,6 +78,7 @@ class Group extends ViewableWithIDAndImage
     this.serviceId,
     this.service,
     this.defaultMeeting,
+    this.defaultMeetingId,
     this.validity,
     this.meetings,
     this.lastEdit,
