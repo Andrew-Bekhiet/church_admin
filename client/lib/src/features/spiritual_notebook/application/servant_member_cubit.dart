@@ -114,8 +114,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     required String personRef,
     String? text,
   }) => _write(
-    action: (#sendEncouragement, cohortId, personRef),
-    content: text,
+    action: (#sendEncouragement, cohortId, personRef, text),
     start: ServantMemberEncouraging.from,
     write: (opId) => _supervisionApi.encourage(
       cohortId: cohortId,

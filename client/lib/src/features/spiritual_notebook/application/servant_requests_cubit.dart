@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -155,7 +156,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     emit(ServantRequestsSubmitting.from(loaded));
 
     final (:approved, :failure, :isCountUnknown) = await _approveAllIn(
-      loaded.cohortsToApproveAll,
+      loaded,
     );
     _tellDecided(approved, isCountUnknown: isCountUnknown);
     if (!_isSubmittingOn(loadId)) {
@@ -220,14 +221,19 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// Sends approve-all to each class, each with its own `op_id`, and adds
   /// up what they confirmed; the first failure is kept.
   Future<({int approved, CoreApiException? failure, bool isCountUnknown})>
-  _approveAllIn(Set<CoreCohort> cohorts) async {
+  _approveAllIn(ServantRequestsLoaded loaded) async {
     int approved = 0;
     CoreApiException? failure;
     bool isCountUnknown = false;
-    for (final cohort in cohorts) {
+    for (final cohort in loaded.cohortsToApproveAll) {
       await runCoreWrite<int>(
         action: (#approveAllLinks, cohort.id),
-        content: null,
+        content: [
+          for (final listed in loaded.linkRequests)
+            if (listed.cohort == cohort &&
+                listed.request.isApprovedByApproveAll)
+              listed.request.id,
+        ].sorted().join(','),
         write: (opId) => _supervisionApi.approveAllLinkRequests(
           cohortId: cohort.id,
           opId: opId,
