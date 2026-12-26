@@ -83,6 +83,17 @@ void main() {
       });
     }
 
+    testWidgets('a short explanation starts where the title does', (
+      tester,
+    ) async {
+      await pumpDialog(tester);
+
+      expect(
+        tester.getTopRight(find.byKey(ConfirmationDialogKeys.explanation)).dx,
+        tester.getTopRight(find.byKey(ConfirmationDialogKeys.title)).dx,
+      );
+    });
+
     testWidgets('a long explanation with large letters scrolls', (
       tester,
     ) async {

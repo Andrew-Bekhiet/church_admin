@@ -37,6 +37,7 @@ class ConfirmationDialog extends StatelessWidget {
         (null, null) => null,
         _ => Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 16,
           children: [
             if (explanation case final explanation?)
