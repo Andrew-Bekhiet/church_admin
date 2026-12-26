@@ -30,6 +30,15 @@ final class HeldRuleEntry extends RuleEntry {
   /// None for an item that is only done or not done.
   String? get numberInWords => item.isCheck ? null : held.targetInWords;
 
+  /// The daily number, or each number with its days where they differ; none
+  /// for an item only done or not done, or a reading that is the same each day.
+  List<String> get targetsInWords => switch (held.target) {
+    _ when item.isCheck => const [],
+    null => held.targetsWithDaysInWords,
+    _ when item.reading != null => const [],
+    _ => ['×${held.targetInWords}'],
+  };
+
   /// Under a number, what the number counts.
   @override
   String get tileName =>

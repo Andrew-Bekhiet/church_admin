@@ -5,6 +5,8 @@ class SpiritualNotebookTag extends StatelessWidget {
   static const double _pillSidePadding = 10;
 
   final String label;
+
+  final IconData? icon;
   final SpiritualNotebookTagTone tone;
   final OutlinedBorder shape;
   final double sidePadding;
@@ -18,11 +20,13 @@ class SpiritualNotebookTag extends StatelessWidget {
     required this.shape,
     required this.sidePadding,
     required this.maxLines,
+    this.icon,
     super.key,
   });
 
   const SpiritualNotebookTag.beta({super.key})
     : label = 'بيتا',
+      icon = null,
       tone = SpiritualNotebookTagTone.primary,
       shape = const StadiumBorder(),
       sidePadding = _pillSidePadding,
@@ -30,6 +34,7 @@ class SpiritualNotebookTag extends StatelessWidget {
 
   const SpiritualNotebookTag.comingSoon({super.key})
     : label = 'قريبا',
+      icon = null,
       tone = SpiritualNotebookTagTone.outlinedNeutral,
       shape = const StadiumBorder(),
       sidePadding = _pillSidePadding,
@@ -70,16 +75,25 @@ class SpiritualNotebookTag extends StatelessWidget {
           horizontal: sidePadding,
           vertical: 2,
         ),
-        child: Text(
-          label,
-          key: SpiritualNotebookTagKeys.label,
-          style: TextTheme.of(context).labelSmall?.copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w700,
-          ),
-          textAlign: TextAlign.center,
-          maxLines: maxLines,
-          overflow: maxLines == null ? null : TextOverflow.ellipsis,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            if (icon case final icon?) Icon(icon, size: 12, color: foreground),
+            Flexible(
+              child: Text(
+                label,
+                key: SpiritualNotebookTagKeys.label,
+                style: TextTheme.of(context).labelSmall?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: maxLines,
+                overflow: maxLines == null ? null : TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
       ),
     );
