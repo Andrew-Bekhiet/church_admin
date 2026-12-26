@@ -12,11 +12,11 @@ extension GroupRuleDraftWords on GroupRuleDraft {
     final start = switch (startsOn.daysSince(today)) {
       0 => 'من النهارده',
       1 => 'من بكرة',
-      _ => 'من ${startsOn.dayAndMonth}',
+      _ => 'من ${startsOn.dayInWordsFrom(today)}',
     };
 
     return switch (endsOn) {
-      final end? => '$start لحد ${end.dayAndMonth}',
+      final end? => '$start لحد ${end.dayInWordsFrom(today)}',
       null => '$start، مفتوح',
     };
   }

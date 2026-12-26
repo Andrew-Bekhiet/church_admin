@@ -48,7 +48,7 @@ class RuleStartChips extends StatelessWidget {
           ),
         NotebookChoiceChip(
           key: RuleStartChipsKeys.otherDay,
-          label: isOtherDay ? startsOn.dayAndMonth : 'تاريخ',
+          label: isOtherDay ? startsOn.dayInWordsFrom(today) : 'تاريخ',
           isSelected: isOtherDay,
           onSelected: onChosen == null
               ? null

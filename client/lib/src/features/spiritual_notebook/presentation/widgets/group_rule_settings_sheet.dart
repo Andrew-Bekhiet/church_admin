@@ -106,7 +106,7 @@ class GroupRuleSettingsSheet extends StatelessWidget {
               ),
               NotebookChoiceChip(
                 key: GroupRuleSettingsSheetKeys.endOnDay,
-                label: endsOn?.dayAndMonth ?? 'تاريخ',
+                label: endsOn?.dayInWordsFrom(draft.today) ?? 'تاريخ',
                 isSelected: endsOn != null,
                 onSelected: (_) => unawaited(_pickEnd(context)),
               ),
