@@ -1,7 +1,6 @@
 import { StudyYear } from "./attendance_records";
-import { StudyYearGenderScope } from "./study_year_gender_scope";
 
-export const ABSENT = "غ";
+export const NOT_RECORDED = "-";
 export const COMMUNION = "✓";
 export const NOT_VISIBLE = "غير متاح";
 export const ALL_STUDY_YEARS = "كل السنوات الدراسية";
@@ -13,31 +12,29 @@ export function personGenderLabel(isMale: boolean | null): string {
   return isMale ? "ذكر" : "أنثى";
 }
 
-export function servedGenderLabel(isMale: boolean | null): string {
+export function groupGenderLabel(isMale: boolean | null): string {
   if (isMale === null) return "بنين و بنات";
 
   return isMale ? "بنين" : "بنات";
 }
 
-export function servedStudyYearsLabel(
-  scopes: StudyYearGenderScope[],
-  studyYears: StudyYear[],
-): string {
-  if (scopes.length === 0) return "";
-  if (scopes.some(({ studyYear }) => studyYear === null)) return ALL_STUDY_YEARS;
+export function groupGendersLabel(genders: (boolean | null)[]): string {
+  if (genders.length === 0) return "";
 
-  return studyYears
-    .filter(({ order }) => scopes.some(({ studyYear }) => studyYear === order))
-    .map(({ name }) => name)
-    .join("، ");
+  const [firstGender, ...otherGenders] = new Set(genders);
+
+  return groupGenderLabel(otherGenders.length === 0 ? firstGender : null);
 }
 
-export function servedGendersLabel(scopes: StudyYearGenderScope[]): string {
-  if (scopes.length === 0) return "";
+/** A null order stands for every study year. */
+export function studyYearNamesLabel(
+  orders: (number | null)[],
+  studyYears: StudyYear[],
+): string {
+  if (orders.includes(null)) return ALL_STUDY_YEARS;
 
-  const [firstGender, ...otherGenders] = new Set(
-    scopes.map(({ isMale }) => isMale),
-  );
-
-  return servedGenderLabel(otherGenders.length === 0 ? firstGender : null);
+  return studyYears
+    .filter(({ order }) => orders.includes(order))
+    .map(({ name }) => name)
+    .join("، ");
 }

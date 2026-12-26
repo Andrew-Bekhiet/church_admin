@@ -1,21 +1,29 @@
 import { printedPageHeaderFooter } from "write-excel-file/features";
 import writeExcelFile from "write-excel-file/node";
-import { type Attendee, type AttendanceReport, type Servant } from "../domain/attendance_report";
 import {
+  type AttendanceReport,
+  type ReportedPerson,
+  type Servant,
+} from "../domain/attendance_report";
+import {
+  groupGendersLabel,
   NO_STUDY_YEAR,
   personGenderLabel,
-  servedGendersLabel,
-  servedStudyYearsLabel,
+  studyYearNamesLabel,
 } from "../domain/attendance_wording";
 import { attendanceLogSheet } from "./attendance_log_sheet";
-import { type IdentityColumn } from "./attendee_columns";
-import { attendeeSheet } from "./attendee_sheet";
-import { cachedFormulaResults } from "./cached_formula_results";
-import { printLayouts } from "./print_layout";
-import { rightToLeftText } from "./right_to_left_text";
+import { peopleSheet } from "./people_sheet";
+import { type IdentityColumn } from "./people_sheet_header";
 import { summarySheet } from "./summary_sheet";
+import {
+  cachedFormulaResults,
+  headersRepeatedOnEachPage,
+  pageScaling,
+  rightToLeftText,
+  type WorkbookSheet,
+} from "./workbook_sheet";
 
-const PERSON_COLUMNS: IdentityColumn<Attendee>[] = [
+const PERSON_COLUMNS: IdentityColumn<ReportedPerson>[] = [
   {
     header: "السنة الدراسية",
     width: 17,
@@ -29,19 +37,19 @@ export async function buildAttendanceWorkbook(
   exportedAt: string,
 ): Promise<Buffer> {
   const { persons, servants } = report;
-  const sheets = [
+  const sheets: WorkbookSheet[] = [
     summarySheet(report, exportedAt),
-    ...(persons.length === 0 ? [] : [attendeeSheet(report, {
+    ...(persons.length === 0 ? [] : [peopleSheet(report, {
       sheetName: "المخدومين",
       identityBand: "بيانات المخدوم",
       columnsAfterName: PERSON_COLUMNS,
-      attendees: persons,
+      people: persons,
     })]),
-    ...(servants.length === 0 ? [] : [attendeeSheet(report, {
+    ...(servants.length === 0 ? [] : [peopleSheet(report, {
       sheetName: "الخدام",
       identityBand: "المسؤول عنه في هذا الاجتماع",
       columnsAfterName: servedScopeColumnsOf(report),
-      attendees: servants,
+      people: servants,
     })]),
     attendanceLogSheet(report),
   ];
@@ -50,10 +58,9 @@ export async function buildAttendanceWorkbook(
     fontFamily: "Arial",
     fontSize: 11,
     features: [
-      cachedFormulaResults(sheets.map(({ liveCounts }) => liveCounts)),
-      printLayouts(
-        sheets.map(({ sheet, printLayout }) => ({ sheetName: sheet.sheet, printLayout })),
-      ),
+      cachedFormulaResults(sheets),
+      pageScaling(sheets),
+      headersRepeatedOnEachPage(sheets),
       printedPageHeaderFooter,
       rightToLeftText,
     ],
@@ -70,13 +77,18 @@ function servedScopeColumnsOf({
     {
       header: "السنة الدراسية المسؤول عنها",
       width: 31,
-      textOf: ({ servedScopes }) => servedStudyYearsLabel(servedScopes, studyYears),
+      textOf: ({ servedScopes }) =>
+        studyYearNamesLabel(
+          servedScopes.map(({ studyYear }) => studyYear),
+          studyYears,
+        ),
       isWrapped: true,
     },
     {
       header: "نوع المخدومين المسؤول عنهم",
       width: 15,
-      textOf: ({ servedScopes }) => servedGendersLabel(servedScopes),
+      textOf: ({ servedScopes }) =>
+        groupGendersLabel(servedScopes.map(({ isMale }) => isMale)),
     },
   ];
 }

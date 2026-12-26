@@ -1,8 +1,11 @@
 import { type CellObject, type Row } from "write-excel-file/node";
+import { COMMUNION } from "../domain/attendance_wording";
 
 export const DAY_FORMAT = "[$-C01]d mmmm yyyy";
 export const DAY_WITH_WEEKDAY_FORMAT = "[$-C01]dddd d mmmm yyyy";
 export const TIME_FORMAT = "[$-C01]h:mm AM/PM";
+/** A communion is the number 1 shown as a check mark, so a live count can tell it from "-". */
+export const COMMUNION_FORMAT = `"${COMMUNION}"`;
 export const DAY_AND_TIME_FORMAT = "[$-C01]d mmmm yyyy h:mm AM/PM";
 
 export const BAND_FILL = "#EEF2F7";
@@ -24,7 +27,7 @@ export const BODY_CELL = {
   height: DEFAULT_ROW_HEIGHT,
 } as const satisfies CellObject;
 
-export const TEXT_ALIGNMENT = {
+export const WRAPPED_TEXT = {
   align: "right",
   indent: 1,
   wrap: true,

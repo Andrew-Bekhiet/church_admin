@@ -20,9 +20,3 @@ export function excelSerialOfInstant(isoInstant: string): number {
   return excelSerialOfDay(cairoTimeOf(isoInstant).toISODate()) +
     excelTimeOfDay(isoInstant);
 }
-
-export function longArabicDate(isoDay: string): string {
-  return DateTime.fromISO(isoDay, { zone: "utc" })
-    .reconfigure({ locale: "ar-EG", numberingSystem: "latn" })
-    .toFormat("d MMMM yyyy");
-}

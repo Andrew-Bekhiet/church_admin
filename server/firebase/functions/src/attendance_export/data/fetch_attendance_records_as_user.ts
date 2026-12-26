@@ -7,16 +7,43 @@ import {
 import {
   AttendanceRecords,
   AttendanceRow,
+  ExportedMeeting,
   RosterRow,
   ServantAccountRow,
   VisiblePersonRow,
 } from "../domain/attendance_records";
-import { ExportedMeeting } from "../domain/exported_meeting";
 
 type MeetingRecords = Pick<
   AttendanceRecords,
   "heldDays" | "roster" | "attendance" | "studyYears"
 >;
+
+export async function fetchExportedMeetingAsUser(
+  uid: string,
+  meetingId: string,
+): Promise<ExportedMeeting | null> {
+  const response = await makeGraphqlRequest({
+    query: `
+      query attendanceExportMeeting($meetingId: uuid!) {
+        historyMeetingsByPk(id: $meetingId) {
+          id
+          name
+          isArchived
+          groupId
+          serviceId
+          serviceStudyYear
+          serviceGender
+        }
+      }
+    `,
+    variables: { meetingId },
+    operationName: "attendanceExportMeeting",
+    asUser: uid,
+    asRole: "user",
+  });
+
+  return dataOrThrow(response).historyMeetingsByPk;
+}
 
 export async function fetchAttendanceRecordsAsUser(
   uid: string,
@@ -24,15 +51,15 @@ export async function fetchAttendanceRecordsAsUser(
   request: AttendanceExportRequest,
 ): Promise<AttendanceRecords> {
   const meetingRecords = await fetchMeetingRecordsAsUser(uid, request);
-  const attendees = [...meetingRecords.roster, ...meetingRecords.attendance];
+  const people = [...meetingRecords.roster, ...meetingRecords.attendance];
   const servantsIds = distinctPersonsIds(
-    attendees.filter(({ asServant }) => asServant),
+    people.filter(({ asServant }) => asServant),
   );
 
   const [visiblePersons, servantAccounts] = await Promise.all([
     fetchPersonsAsUser(
       uid,
-      distinctPersonsIds(attendees),
+      distinctPersonsIds(people),
       meetingRecords.heldDays,
     ),
     fetchServantAccountsAsUser(uid, servantsIds, meeting.serviceId),
@@ -156,7 +183,9 @@ async function fetchServantAccountsAsUser(
   servantsIds: string[],
   serviceId: string | null,
 ): Promise<ServantAccountRow[]> {
-  const personIdByAccountUid = await linkServantsToTheirAccountsAsAdmin(
+  if (servantsIds.length === 0) return [];
+
+  const personIdByAccountUid = await fetchPersonIdsByAccountUidAsAdmin(
     servantsIds,
   );
   const response = await makeGraphqlRequest({
@@ -193,7 +222,7 @@ async function fetchServantAccountsAsUser(
 }
 
 /** The roster shows a servant the caller cannot open as a person, so only an admin can tell which account is his. */
-async function linkServantsToTheirAccountsAsAdmin(
+async function fetchPersonIdsByAccountUidAsAdmin(
   servantsIds: string[],
 ): Promise<Map<string, string>> {
   const response = await makeGraphqlRequest({

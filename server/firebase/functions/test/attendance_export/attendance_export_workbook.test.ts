@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { type WorkBook } from "xlsx";
+import { utils, type WorkBook, type WorkSheet } from "xlsx";
 import {
   seedChurchWideExporter,
   seedMeetingOf,
@@ -80,8 +80,30 @@ describe("the attendance workbook", () => {
       );
     });
 
+    it("leaves out attendance and communion outside the period and the days of the meeting", async () => {
+      const personId = await seedPersonInService(serviceId, { name: "مينا عادل" });
+      for (const day of ["2026-09-25", SECOND_OF_OCTOBER, NINTH_OF_OCTOBER, "2026-10-16"]) {
+        await attend(personId, attendAt(day));
+      }
+      const dayWithoutMeeting = "2026-10-04";
+      await takeCommunion(personId, dayWithoutMeeting);
+
+      const workbook = await openExportAs(exporter, {
+        meetingId, dayFrom: SECOND_OF_OCTOBER, dayTo: NINTH_OF_OCTOBER,
+      });
+
+      assert.deepEqual(
+        displayedRowOf(workbook, PERSONS_SHEET, "مينا عادل").slice(3),
+        ["2", "100%", "0", "6:05 PM", "-", "6:05 PM", "-"],
+      );
+      const [, ...logRows] = displayedRowsOf(workbook, LOG_SHEET);
+      assert.equal(logRows.length, 2);
+    });
+
     it("shows a single day as two plain columns", async () => {
-      const personId = await seedPersonInService(serviceId, { name: "مينا عادل", studyYear: 4 });
+      const personId = await seedPersonInService(serviceId, {
+        name: "مينا عادل", studyYear: 4, gender: true,
+      });
       await attend(personId, attendAt(SECOND_OF_OCTOBER));
       await takeCommunion(personId, SECOND_OF_OCTOBER);
 
@@ -126,10 +148,10 @@ describe("the attendance workbook", () => {
 
   describe("people", () => {
     it("lists persons by study year and then by name, with their year and gender", async () => {
-      const attended = await seedPersonInService(serviceId, { name: "مينا", studyYear: 5 });
-      await seedPersonInService(serviceId, { name: "يوسف", studyYear: 4 });
+      const attended = await seedPersonInService(serviceId, { name: "مينا", studyYear: 5, gender: true });
+      await seedPersonInService(serviceId, { name: "يوسف", studyYear: 4, gender: true });
       await seedPersonInService(serviceId, { name: "أغابي", studyYear: 4, gender: false });
-      await seedPersonInService(serviceId, { name: "بولا", studyYear: null });
+      await seedPersonInService(serviceId, { name: "بولا", studyYear: null, gender: true });
       await attend(attended, attendAt(SECOND_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId });
@@ -156,7 +178,7 @@ describe("the attendance workbook", () => {
 
       assert.deepEqual(
         displayedRowOf(workbook, PERSONS_SHEET, "يوسف").slice(3),
-        ["0", "0%", "1", "غ", "", "غ", "✓"],
+        ["0", "0%", "1", "-", "-", "-", "✓"],
       );
     });
 
@@ -206,6 +228,18 @@ describe("the attendance workbook", () => {
         displayedRowOf(workbook, SUMMARY_SHEET, "سجلات حضور غير مدرجة")[1],
         /^2 /,
       );
+    });
+
+    it("does not count people left out by a filter as deleted", async () => {
+      const chosen = await seedPersonInService(serviceId, { name: "مينا", studyYear: 4 });
+      const leftOut = await seedPersonInService(serviceId, { name: "يوسف", studyYear: 5 });
+      await attend(chosen, attendAt(SECOND_OF_OCTOBER));
+      await attend(leftOut, attendAt(SECOND_OF_OCTOBER));
+
+      const workbook = await openExportAs(exporter, { meetingId, studyYears: [4] });
+
+      const labels = displayedRowsOf(workbook, SUMMARY_SHEET).map(([label]) => label);
+      assert.ok(!labels.includes("سجلات حضور غير مدرجة"));
     });
 
     it("writes a name that looks like a formula as text", async () => {
@@ -279,6 +313,31 @@ describe("the attendance workbook", () => {
       assert.deepEqual(headersRow, ["الاسم", "وقت الحضور", "التناول"]);
     });
 
+    it("lists servants by name", async () => {
+      const [yousef, abanoub] = [
+        await seedServant("يوسف", { serviceId }),
+        await seedServant("أبانوب", { serviceId }),
+      ];
+      await attend(yousef.personId, attendAt(SECOND_OF_OCTOBER), true);
+
+      const workbook = await openExportAs(exporter, { meetingId });
+
+      assert.deepEqual(namesIn(workbook, SERVANTS_SHEET), [abanoub.name, yousef.name]);
+    });
+
+    it("keeps every servant of a group whatever study year or gender is chosen", async () => {
+      const groupId = await seedGroup(serviceId);
+      meetingId = await seedMeetingOf({ groupId });
+      const servant = await seedServant("كيرلس", { groupId });
+      await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
+
+      const workbook = await openExportAs(exporter, {
+        meetingId, studyYears: [4], isMale: false,
+      });
+
+      assert.deepEqual(namesIn(workbook, SERVANTS_SHEET), [servant.name]);
+    });
+
     it("keeps a servant who no longer serves in the meeting", async () => {
       const servant = await seedServant("كيرلس", { serviceId });
       await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
@@ -341,7 +400,7 @@ describe("the attendance workbook", () => {
 
       assert.deepEqual(
         displayedRowOf(workbook, PERSONS_SHEET, "مريم").slice(6),
-        ["6:05 PM", "", "غ", ""],
+        ["6:05 PM", "-", "-", "-"],
       );
     });
 
@@ -389,10 +448,15 @@ describe("the attendance workbook", () => {
       );
     });
 
-    it("recounts what a filter leaves visible", async () => {
+    it("recounts, when filtered, only the numbers in the rows of the people", async () => {
       const { workbook } = await openExportWithTwoDays();
 
-      assert.equal(workbook.Sheets[PERSONS_SHEET]["G1"].f, "SUBTOTAL(102,G4:G5)");
+      const sheet = workbook.Sheets[PERSONS_SHEET];
+      for (const [address, count] of [["G1", 2], ["H1", 1], ["I1", 1], ["J1", 1]] as const) {
+        const [, rangeOfVisibleNumbers] = sheet[address].f!
+          .match(/^SUBTOTAL\(102,([A-Z]+\d+:[A-Z]+\d+)\)$/)!;
+        assert.equal(numbersIn(sheet, rangeOfVisibleNumbers), count);
+      }
     });
 
     it("counts each person's days", async () => {
@@ -440,6 +504,27 @@ describe("the attendance workbook", () => {
     });
   });
 
+  it("logs servants after persons, with the year and gender they serve", async () => {
+    const personId = await seedPersonInService(serviceId, {
+      name: "مينا", studyYear: 5, gender: true,
+    });
+    const servant = await seedServant("مارينا", {
+      serviceId, serviceStudyYear: 4, serviceGender: false,
+    });
+    await attend(servant.personId, attendAt(SECOND_OF_OCTOBER, "14:00:00"), true);
+    await attend(personId, attendAt(SECOND_OF_OCTOBER, "15:00:00"));
+
+    const workbook = await openExportAs(exporter, { meetingId });
+
+    const [headersRow, ...rows] = displayedRowsOf(workbook, LOG_SHEET);
+    const columns = ["الاسم", "الفئة", "السنة الدراسية", "النوع", "وقت الحضور"]
+      .map((header) => headersRow.indexOf(header));
+    assert.deepEqual(rows.map((row) => columns.map((column) => row[column])), [
+      ["مينا", "مخدوم", "خامسة ابتدائي", "ذكر", "6:00 PM"],
+      [servant.name, "خادم", "رابعة ابتدائي", "بنات", "5:00 PM"],
+    ]);
+  });
+
   describe("printing", () => {
     it("fits a single day to the page's width on as many pages as it needs, under the same headers", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا" });
@@ -447,9 +532,9 @@ describe("the attendance workbook", () => {
 
       const workbook = await openExportAs(exporter, { meetingId });
 
-      const xml = sheetXmlOf(workbook, PERSONS_SHEET);
-      assert.match(xml, /<pageSetUpPr fitToPage="1"\/>/);
-      assert.match(xml, /<pageSetup [^>]*orientation="portrait"[^>]*fitToWidth="1"[^>]*fitToHeight="0"/);
+      assert.match(sheetXmlOf(workbook, PERSONS_SHEET), /<pageSetUpPr fitToPage="1"\/>/);
+      assertPageSetup(workbook, { orientation: "portrait", fitToWidth: "1", fitToHeight: "0" });
+      assert.ok(Number(attributesOf(workbook, PERSONS_SHEET, "pageMargins").top) > 0);
       assert.deepEqual(printedTitlesOf(workbook, PERSONS_SHEET), [
         `'${PERSONS_SHEET}'!$A:$A,'${PERSONS_SHEET}'!$1:$2`,
       ]);
@@ -463,9 +548,8 @@ describe("the attendance workbook", () => {
 
       const workbook = await openExportAs(exporter, { meetingId });
 
-      const xml = sheetXmlOf(workbook, PERSONS_SHEET);
-      assert.match(xml, /<pageSetup [^>]*orientation="landscape"[^>]*scale="80"/);
-      assert.doesNotMatch(xml, /fitToPage/);
+      assertPageSetup(workbook, { orientation: "landscape", scale: "80" });
+      assert.doesNotMatch(sheetXmlOf(workbook, PERSONS_SHEET), /fitToPage/);
       assert.deepEqual(printedTitlesOf(workbook, PERSONS_SHEET), [
         `'${PERSONS_SHEET}'!$A:$A,'${PERSONS_SHEET}'!$1:$3`,
       ]);
@@ -477,7 +561,9 @@ describe("the attendance workbook", () => {
     const personId = await seedPersonInService(serviceId, { name: "مينا" });
     await attend(personId, attendAt(SECOND_OF_OCTOBER));
 
-    const { fileName } = await exportAs(exporter, { meetingId });
+    const { fileName } = await exportAs(exporter, {
+      meetingId, dayFrom: "2026-10-01", dayTo: "2026-10-31",
+    });
 
     assert.equal(
       fileName,
@@ -503,6 +589,32 @@ function mergedRangesIn(workbook: WorkBook, sheet: string): string[] {
   return (workbook.Sheets[sheet]["!merges"] ?? []).map(({ s, e }) =>
     `${columnName(s.c)}${s.r + 1}:${columnName(e.c)}${e.r + 1}`
   );
+}
+
+function numbersIn(sheet: WorkSheet, range: string): number {
+  const { s, e } = utils.decode_range(range);
+  const rows = Array.from({ length: e.r - s.r + 1 }, (_, index) => s.r + index);
+
+  return rows.filter((r) => sheet[utils.encode_cell({ r, c: s.c })]?.t === "n").length;
+}
+
+function attributesOf(
+  workbook: WorkBook,
+  sheet: string,
+  tag: string,
+): Record<string, string> {
+  const [element] = sheetXmlOf(workbook, sheet).match(new RegExp(`<${tag} [^>]*>`))!;
+
+  return Object.fromEntries(
+    [...element.matchAll(/(\w+)="([^"]*)"/g)].map(([, name, value]) => [name, value]),
+  );
+}
+
+function assertPageSetup(workbook: WorkBook, expected: Record<string, string>): void {
+  assert.deepEqual(attributesOf(workbook, PERSONS_SHEET, "pageSetup"), {
+    paperSize: "9",
+    ...expected,
+  });
 }
 
 function printedTitlesOf(workbook: WorkBook, sheet: string): string[] {

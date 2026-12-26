@@ -124,6 +124,22 @@ describe("who may export the attendance of a meeting", () => {
     );
   });
 
+  it("leaves out the gender the servant can see but may not export", async () => {
+    const serviceId = await seedService();
+    const meetingId = await seedMeetingOf({ serviceId });
+    const boyId = await seedPersonInService(serviceId, { name: "مينا", gender: true });
+    await seedPersonInService(serviceId, { name: "مريم", gender: false });
+    await recordAttendanceByHand({
+      meetingId, personId: boyId, at: FRIDAY_EVENING, recordedBy: await seedHumanUser(),
+    });
+    const uid = await seedExporterOf({ serviceId, serviceGender: true });
+    await seedServantAssignment(uid, { serviceId, serviceGender: false });
+
+    const workbook = await openExportAs(uid, { meetingId });
+
+    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["مينا"]);
+  });
+
   it("does not let a church-wide reader's export permission on one study year reach the others", async () => {
     const { serviceId, meetingId } = await seedMeetingWithTwoStudyYears();
     const uid = await seedExporterOf({ serviceId, serviceStudyYear: 5 });
@@ -137,6 +153,15 @@ describe("who may export the attendance of a meeting", () => {
   it("refuses a group's servant who holds no export permission on it", async () => {
     const groupId = await seedGroup(await seedService());
     const uid = await seedHumanUser();
+    await seedServantAssignment(uid, { groupId });
+
+    await assertPermissionDenied(uid, await seedMeetingOf({ groupId }));
+  });
+
+  it("refuses an export permission that is on another group", async () => {
+    const serviceId = await seedService();
+    const [groupId, otherGroupId] = [await seedGroup(serviceId), await seedGroup(serviceId)];
+    const uid = await seedExporterOf({ groupId: otherGroupId });
     await seedServantAssignment(uid, { groupId });
 
     await assertPermissionDenied(uid, await seedMeetingOf({ groupId }));

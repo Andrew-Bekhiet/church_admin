@@ -1,5 +1,5 @@
 import { AdminOnEntry } from "../../auth/caller_manages_scopes";
-import { ExportedMeeting, scopeOf } from "./exported_meeting";
+import { ExportedMeeting, scopeOf } from "./attendance_records";
 import {
   overlapsAnyScope,
   StudyYearGenderScope,

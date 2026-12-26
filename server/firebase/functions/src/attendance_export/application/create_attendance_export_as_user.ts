@@ -1,14 +1,21 @@
 import { https } from "firebase-functions/v2";
 import { type DateTime } from "luxon";
 import { getCallerScopeInfo } from "../../hasura_interface";
-import { fetchAttendanceRecordsAsUser } from "../data/fetch_attendance_records_as_user";
-import { fetchExportedMeetingAsUser } from "../data/fetch_exported_meeting_as_user";
-import { attendanceExportFileName } from "../domain/attendance_export_file_name";
+import {
+  fetchAttendanceRecordsAsUser,
+  fetchExportedMeetingAsUser,
+} from "../data/fetch_attendance_records_as_user";
 import { AttendanceExportRequest } from "../domain/attendance_export_request";
-import { attendanceReportOf } from "../domain/attendance_report";
-import { nothingToExportReasonIn } from "../domain/nothing_to_export_reason";
+import {
+  attendanceReportOf,
+  nothingToExportReasonIn,
+} from "../domain/attendance_report";
 import { scopesExportableBy } from "../domain/scopes_exportable_by";
 import { buildAttendanceWorkbook } from "../workbook/attendance_workbook";
+
+const CHARACTERS_NOT_ALLOWED_IN_FILE_NAMES = /[\\/:*?"<>|\p{Cc}]/gu;
+/** Arabic letters take two bytes and file systems stop at 255, so the dates always fit. */
+const LONGEST_MEETING_NAME = 60;
 
 export interface AttendanceExport {
   fileName: string;
@@ -55,4 +62,23 @@ export async function createAttendanceExportAsUser(
     fileName: attendanceExportFileName(meeting.name, request),
     content: await buildAttendanceWorkbook(report, exportedAt.toISO()),
   };
+}
+
+function attendanceExportFileName(
+  meetingName: string,
+  { audience, dayFrom, dayTo }: AttendanceExportRequest,
+): string {
+  const attendees = {
+    onlyPersons: "حضور مخدومين",
+    onlyServants: "حضور خدام",
+    personsAndServants: "حضور",
+  }[audience];
+  const fileSafeMeetingName = meetingName
+    .replace(CHARACTERS_NOT_ALLOWED_IN_FILE_NAMES, " ")
+    .replace(/\s+/g, " ")
+    .slice(0, LONGEST_MEETING_NAME)
+    .trim();
+  const period = dayFrom === dayTo ? dayFrom : `${dayFrom} إلى ${dayTo}`;
+
+  return `${attendees} ${fileSafeMeetingName} ${period}.xlsx`;
 }

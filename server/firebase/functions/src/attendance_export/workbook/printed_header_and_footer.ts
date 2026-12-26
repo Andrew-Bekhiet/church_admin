@@ -1,13 +1,15 @@
+import { DateTime } from "luxon";
 import { type FileContent, type SheetOptions } from "write-excel-file/node";
 import { type AttendanceReport } from "../domain/attendance_report";
-import { longArabicDate } from "./excel_date_time";
 
 const LONGEST_PRINTED_MEETING_NAME = 100;
 
-export function periodLabelOf({ request, heldDays }: AttendanceReport): string {
-  return request.dayFrom === request.dayTo
-    ? longArabicDate(heldDays[0])
-    : `من ${longArabicDate(request.dayFrom)} إلى ${longArabicDate(request.dayTo)}`;
+export function periodLabelOf({
+  request: { dayFrom, dayTo },
+}: AttendanceReport): string {
+  return dayFrom === dayTo
+    ? longArabicDate(dayFrom)
+    : `من ${longArabicDate(dayFrom)} إلى ${longArabicDate(dayTo)}`;
 }
 
 export function printedHeaderAndFooterOf(
@@ -24,4 +26,10 @@ export function printedHeaderAndFooterOf(
     },
     printedPageFooter: { center: "&P / &N" },
   };
+}
+
+function longArabicDate(isoDay: string): string {
+  return DateTime.fromISO(isoDay, { zone: "utc" })
+    .reconfigure({ locale: "ar-EG", numberingSystem: "latn" })
+    .toFormat("d MMMM yyyy");
 }

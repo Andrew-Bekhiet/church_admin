@@ -1,22 +1,22 @@
-import { type CellObject, type Row } from "write-excel-file/node";
+import { type Row } from "write-excel-file/node";
 import {
-  type Attendee,
   type AttendanceReport,
+  type ReportedPerson,
   type Servant,
 } from "../domain/attendance_report";
 import {
+  groupGendersLabel,
   NO_STUDY_YEAR,
   personGenderLabel,
-  servedGendersLabel,
-  servedStudyYearsLabel,
+  studyYearNamesLabel,
 } from "../domain/attendance_wording";
 import {
   BODY_CELL,
   DAY_WITH_WEEKDAY_FORMAT,
   LAST_HEADER_ROW_CELL,
   MUTED_TEXT,
-  TEXT_ALIGNMENT,
   TIME_FORMAT,
+  WRAPPED_TEXT,
 } from "./cell_styles";
 import { excelSerialOfDay, excelTimeOfDay } from "./excel_date_time";
 import { printedHeaderAndFooterOf } from "./printed_header_and_footer";
@@ -37,30 +37,29 @@ const COLUMNS = [
   { header: "id", width: 38 },
 ];
 
-interface LoggedAttendee {
-  attendee: Attendee;
+interface LoggedPerson {
+  person: ReportedPerson;
   category: "مخدوم" | "خادم";
   studyYears: string;
   gender: string;
 }
 
 export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
-  const attendees = [
+  const people = [
     ...report.persons.map(loggedPerson),
     ...report.servants.map((servant) => loggedServant(servant, report)),
   ];
   const rows = report.heldDays.flatMap((day) =>
-    attendees
-      .filter(({ attendee: { attendanceByDay, communionDays } }) =>
+    people
+      .filter(({ person: { attendanceByDay, communionDays } }) =>
         attendanceByDay.has(day) || communionDays?.has(day)
       )
-      .sort((a, b) => byCategoryThenAttendanceTimeOn(day, a, b))
-      .map((attendee) => logRow(attendee, day, report.meeting.name))
+      .sort((a, b) => byCategory(a, b) || byAttendanceTimeOn(day, a, b))
+      .map((person) => logRow(person, day, report.meeting.name))
   );
 
   return {
-    printLayout: { orientation: "landscape", repeatedRowsCount: 1 },
-    liveCounts: [],
+    headerRowsRepeatedOnEachPage: 1,
     sheet: {
       sheet: SHEET_NAME,
       data: [
@@ -68,6 +67,7 @@ export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
         ...rows,
       ],
       columns: COLUMNS.map(({ width }) => ({ width })),
+      orientation: "landscape",
       rightToLeft: true,
       stickyRowsCount: 1,
       autoFilter: {
@@ -79,61 +79,54 @@ export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
   };
 }
 
-function loggedPerson(attendee: Attendee): LoggedAttendee {
+function loggedPerson(person: ReportedPerson): LoggedPerson {
   return {
-    attendee,
+    person,
     category: "مخدوم",
-    studyYears: attendee.studyYear?.name ?? NO_STUDY_YEAR,
-    gender: personGenderLabel(attendee.isMale),
+    studyYears: person.studyYear?.name ?? NO_STUDY_YEAR,
+    gender: personGenderLabel(person.isMale),
   };
 }
 
 function loggedServant(
-  attendee: Servant,
+  person: Servant,
   { studyYears }: AttendanceReport,
-): LoggedAttendee {
+): LoggedPerson {
   return {
-    attendee,
+    person,
     category: "خادم",
-    studyYears: servedStudyYearsLabel(attendee.servedScopes, studyYears),
-    gender: servedGendersLabel(attendee.servedScopes),
+    studyYears: studyYearNamesLabel(
+      person.servedScopes.map(({ studyYear }) => studyYear),
+      studyYears,
+    ),
+    gender: groupGendersLabel(person.servedScopes.map(({ isMale }) => isMale)),
   };
 }
 
-function byCategoryThenAttendanceTimeOn(
-  day: string,
-  a: LoggedAttendee,
-  b: LoggedAttendee,
-): number {
-  if (a.category !== b.category) return a.category === "مخدوم" ? -1 : 1;
+function byCategory(a: LoggedPerson, b: LoggedPerson): number {
+  return Number(a.category === "خادم") - Number(b.category === "خادم");
+}
 
+function byAttendanceTimeOn(day: string, a: LoggedPerson, b: LoggedPerson): number {
   return attendanceMillisOn(day, a) - attendanceMillisOn(day, b);
 }
 
-function attendanceMillisOn(day: string, { attendee }: LoggedAttendee): number {
-  const attendance = attendee.attendanceByDay.get(day);
+function attendanceMillisOn(day: string, { person }: LoggedPerson): number {
+  const attendance = person.attendanceByDay.get(day);
 
   return attendance ? Date.parse(attendance.datetime) : Number.MAX_SAFE_INTEGER;
 }
 
 function logRow(
-  { attendee, category, studyYears, gender }: LoggedAttendee,
+  { person, category, studyYears, gender }: LoggedPerson,
   day: string,
   meetingName: string,
 ): Row {
-  const attendance = attendee.attendanceByDay.get(day);
-  const centered = (value: string | number): CellObject =>
-    ({ ...BODY_CELL, value }) as CellObject;
-  const text = (value: string): CellObject => ({
-    ...BODY_CELL,
-    ...TEXT_ALIGNMENT,
-    wrap: false,
-    value,
-    type: String,
-  });
+  const attendance = person.attendanceByDay.get(day);
+  const textCell = { ...BODY_CELL, ...WRAPPED_TEXT, wrap: false };
 
   return [
-    { ...text(""), value: excelSerialOfDay(day), type: Number, format: DAY_WITH_WEEKDAY_FORMAT },
+    { ...textCell, value: excelSerialOfDay(day), format: DAY_WITH_WEEKDAY_FORMAT },
     attendance
       ? {
         ...BODY_CELL,
@@ -141,16 +134,18 @@ function logRow(
         format: TIME_FORMAT,
       }
       : BODY_CELL,
-    text(attendee.name),
-    centered(category),
-    text(studyYears),
-    centered(gender),
-    centered(attendance ? 1 : 0),
-    attendee.communionDays === null
+    { ...textCell, value: person.name },
+    { ...BODY_CELL, value: category },
+    { ...textCell, value: studyYears },
+    { ...BODY_CELL, value: gender },
+    { ...BODY_CELL, value: attendance ? 1 : 0 },
+    person.communionDays === null
       ? BODY_CELL
-      : centered(attendee.communionDays.has(day) ? 1 : 0),
-    text(meetingName),
-    attendance?.recordedBy ? text(attendance.recordedBy) : BODY_CELL,
-    { ...BODY_CELL, fontSize: 9, textColor: MUTED_TEXT, value: attendee.personId },
+      : { ...BODY_CELL, value: person.communionDays.has(day) ? 1 : 0 },
+    { ...textCell, value: meetingName },
+    attendance?.recordedBy
+      ? { ...textCell, value: attendance.recordedBy }
+      : BODY_CELL,
+    { ...BODY_CELL, fontSize: 9, textColor: MUTED_TEXT, value: person.personId },
   ];
 }
