@@ -60,7 +60,6 @@ void main() {
         presentCount: 3,
         eligibleCount: 10,
         streakWindowDays: 28,
-        haveDayRecordsArrived: true,
         searchQuery: 'min',
       ),
     ),

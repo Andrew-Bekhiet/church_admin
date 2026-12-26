@@ -31,11 +31,12 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   final int? eligibleCount;
 
   final Set<DateTime> recordedDays;
-  final bool haveDayRecordsArrived;
 
   AttendanceRosterAudienceView get audienceView => access.audienceView;
   bool get canToggleAudience => access.canToggleAudience;
   AttendanceRecordingMode get mode => access.mode;
+
+  bool get haveDayRecordsArrived => presentCount != null;
 
   int? get absentCount => (presentCount != null && eligibleCount != null)
       ? (eligibleCount! - presentCount!).clamp(0, eligibleCount!)
@@ -52,7 +53,6 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
     rosterStatus,
     searchQuery,
     recordedDays,
-    haveDayRecordsArrived,
     entries,
     gutterLetters,
     streakWindowDays,
@@ -73,7 +73,6 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
     required this.presentCount,
     required this.eligibleCount,
     required this.streakWindowDays,
-    required this.haveDayRecordsArrived,
     this.recordedDays = const {},
     this.searchQuery,
   });

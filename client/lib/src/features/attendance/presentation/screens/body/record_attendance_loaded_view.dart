@@ -89,8 +89,8 @@ class _RecordAttendanceLoadedViewState
                 child: CustomScrollView(
                   slivers: [
                     AttendanceSummaryBar(
-                      presentCount: state.presentCount ?? 0,
-                      absentCount: state.absentCount ?? 0,
+                      presentCount: state.presentCount,
+                      absentCount: state.absentCount,
                       totalCount: state.eligibleCount ?? 0,
                       filter: state.presenceFilter,
                       onFilterTapped: cubit.togglePresenceFilter,

@@ -29,6 +29,19 @@ void main() {
       )
       .explanation;
 
+  String? summaryOf(WidgetTester tester, AttendancePresenceFilter filter) =>
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(AttendanceSummaryBarKeys.segmentFor(filter)),
+              matching: find.byType(Text),
+            ),
+          )
+          .data;
+
+  String? studyYearCountsOf(WidgetTester tester) =>
+      tester.widget<Text>(find.byKey(AttendanceGroupHeaderKeys.counts)).data;
+
   group('without the recording right', () {
     RecordAttendanceScreenHarness.testScreen(
       "tapping a person opens that person's data",
@@ -178,6 +191,9 @@ void main() {
           tester.getSemantics(RecordAttendanceScreenHarness.cardOf(mina)),
           isSemantics(label: mina.name),
         );
+        expect(summaryOf(tester, AttendancePresenceFilter.present), '– حاضر');
+        expect(summaryOf(tester, AttendancePresenceFilter.absent), '– غائب');
+        expect(studyYearCountsOf(tester), '– حاضر | – غائب | 1 الكل');
 
         dayRecords.add(const []);
         await tester.pumpAndSettle();
@@ -186,6 +202,9 @@ void main() {
           tester.getSemantics(RecordAttendanceScreenHarness.cardOf(mina)),
           isSemantics(label: '${mina.name}\nغائب'),
         );
+        expect(summaryOf(tester, AttendancePresenceFilter.present), '0 حاضر');
+        expect(summaryOf(tester, AttendancePresenceFilter.absent), '1 غائب');
+        expect(studyYearCountsOf(tester), '0 حاضر | 1 غائب | 1 الكل');
       },
     );
 

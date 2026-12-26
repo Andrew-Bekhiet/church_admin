@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 const double kAttendanceSummaryHeight = 48;
 
 class AttendanceSummaryBar extends StatelessWidget {
-  final int presentCount;
-  final int absentCount;
+  final int? presentCount;
+  final int? absentCount;
   final int totalCount;
   final AttendancePresenceFilter filter;
   final ValueChanged<AttendancePresenceFilter> onFilterTapped;
@@ -37,6 +37,9 @@ class AttendanceSummaryBar extends StatelessWidget {
             children: [
               Expanded(
                 child: AttendanceSummarySegment(
+                  key: AttendanceSummaryBarKeys.segmentFor(
+                    AttendancePresenceFilter.present,
+                  ),
                   label: AttendancePresenceFilter.present.label,
                   count: presentCount,
                   selected: filter == AttendancePresenceFilter.present,
@@ -51,6 +54,9 @@ class AttendanceSummaryBar extends StatelessWidget {
               ),
               Expanded(
                 child: AttendanceSummarySegment(
+                  key: AttendanceSummaryBarKeys.segmentFor(
+                    AttendancePresenceFilter.absent,
+                  ),
                   label: AttendancePresenceFilter.absent.label,
                   count: absentCount,
                   selected: filter == AttendancePresenceFilter.absent,
@@ -65,6 +71,9 @@ class AttendanceSummaryBar extends StatelessWidget {
               ),
               Expanded(
                 child: AttendanceSummarySegment(
+                  key: AttendanceSummaryBarKeys.segmentFor(
+                    AttendancePresenceFilter.all,
+                  ),
                   label: AttendancePresenceFilter.all.label,
                   count: totalCount,
                   selected: filter == AttendancePresenceFilter.all,
@@ -77,4 +86,9 @@ class AttendanceSummaryBar extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AttendanceSummaryBarKeys extends WidgetKeys {
+  static Key segmentFor(AttendancePresenceFilter filter) =>
+      ValueKey((AttendanceSummaryBarKeys, #segmentFor, filter));
 }

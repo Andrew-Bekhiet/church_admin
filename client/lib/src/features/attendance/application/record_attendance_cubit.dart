@@ -453,11 +453,12 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       rosterStatus: _rosterStatus,
       searchQuery: _searchQuery,
       recordedDays: _recordedDays,
-      haveDayRecordsArrived: _liveAttendance.haveServerRecordsArrived,
       entries: sorted,
       gutterLetters: sortedGutterLetters,
       streakWindowDays: _streakWindowDays,
-      presentCount: allEligibleEntries.where((e) => e.attended).length,
+      presentCount: _liveAttendance.haveServerRecordsArrived
+          ? allEligibleEntries.where((e) => e.attended).length
+          : null,
       eligibleCount: allEligibleEntries.length,
     );
     _analytics.maybeTrackRosterChange(state, loaded);

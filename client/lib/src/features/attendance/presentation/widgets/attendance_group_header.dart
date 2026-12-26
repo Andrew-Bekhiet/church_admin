@@ -1,17 +1,18 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceGroupHeader extends StatelessWidget {
   final String groupName;
-  final int presentCount;
-  final int absentCount;
+  final int? presentCount;
+  final int? absentCount;
   final int totalCount;
   final bool collapsed;
   final VoidCallback? onTap;
 
   const AttendanceGroupHeader({
     required this.groupName,
-    this.presentCount = 0,
-    this.absentCount = 0,
+    required this.presentCount,
+    required this.absentCount,
     this.totalCount = 0,
     this.collapsed = false,
     this.onTap,
@@ -40,7 +41,9 @@ class AttendanceGroupHeader extends StatelessWidget {
                 child: Text(groupName, style: theme.textTheme.titleSmall),
               ),
               Text(
-                '$presentCount حاضر | $absentCount غائب | $totalCount الكل',
+                key: AttendanceGroupHeaderKeys.counts,
+                '${presentCount ?? '–'} حاضر | ${absentCount ?? '–'} غائب '
+                '| $totalCount الكل',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),
@@ -51,4 +54,8 @@ class AttendanceGroupHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AttendanceGroupHeaderKeys extends WidgetKeys {
+  static const Key counts = ValueKey((AttendanceGroupHeaderKeys, #counts));
 }

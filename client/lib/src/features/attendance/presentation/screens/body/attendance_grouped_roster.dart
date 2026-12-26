@@ -38,7 +38,9 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
 
         final key = studyYear?.order;
         final collapsed = _collapsedKeys.contains(key);
-        final presentCount = entries.where((e) => e.attended).length;
+        final presentCount = widget.haveDayRecordsArrived
+            ? entries.where((e) => e.attended).length
+            : null;
 
         return MultiSliver(
           pushPinnedChildren: true,
@@ -47,7 +49,10 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
               child: AttendanceGroupHeader(
                 groupName: studyYear?.name ?? 'بدون سنة دراسية',
                 presentCount: presentCount,
-                absentCount: entries.length - presentCount,
+                absentCount: switch (presentCount) {
+                  final presentCount? => entries.length - presentCount,
+                  null => null,
+                },
                 totalCount: entries.length,
                 collapsed: collapsed,
                 onTap: () => _toggleSection(key, entries.length),
