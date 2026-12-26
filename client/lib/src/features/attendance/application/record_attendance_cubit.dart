@@ -191,7 +191,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     final presenter = _analytics.withUndoTracking(
       RightGuardedUndoPresenter(
         _presenter,
-        hasRight: () => access.isRecordableBy(_authBloc.currentUserData),
+        hasRight: () => access.hasRecordingRight(_authBloc.currentUserData),
       ),
       _meeting,
       entry,

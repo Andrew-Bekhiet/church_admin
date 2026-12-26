@@ -2,20 +2,35 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 final class AttendanceRecordRights with Equatable {
-  static const AttendanceRecordRights none = AttendanceRecordRights(
-    canRecordPersons: false,
-    canRecordServants: false,
-  );
-
+  final Meeting _meeting;
   final bool canRecordPersons;
   final bool canRecordServants;
 
-  bool get canToggleAudience => canRecordPersons && canRecordServants;
+  bool get canToggleAudience =>
+      _meeting.audience == MeetingAudience.personsAndServants &&
+      canRecordPersons &&
+      canRecordServants;
+
+  AttendanceRosterAudienceView get initialView {
+    if (_meeting.audience != MeetingAudience.personsAndServants) {
+      return AttendanceRosterAudienceView.defaultFor(_meeting.audience);
+    }
+
+    if (canRecordServants && !canRecordPersons) {
+      return AttendanceRosterAudienceView.servants;
+    }
+
+    return AttendanceRosterAudienceView.persons;
+  }
+
+  String get openRosterLabel =>
+      '${canRecord(initialView) ? 'تسجيل' : 'عرض'} الحضور ل${_meeting.name}';
 
   @override
-  List<Object?> get props => [canRecordPersons, canRecordServants];
+  List<Object?> get props => [_meeting, canRecordPersons, canRecordServants];
 
   const AttendanceRecordRights({
+    required this._meeting,
     required this.canRecordPersons,
     required this.canRecordServants,
   });
@@ -41,32 +56,17 @@ final class AttendanceRecordRights with Equatable {
     }
 
     return AttendanceRecordRights(
+      meeting: meeting,
       canRecordPersons: canRecordPersons,
       canRecordServants: canRecordServants,
     );
   }
 
+  AttendanceRecordRights resolvedAgainFor(User? user) =>
+      AttendanceRecordRights.resolve(user: user, meeting: _meeting);
+
   bool canRecord(AttendanceRosterAudienceView audience) => switch (audience) {
     AttendanceRosterAudienceView.persons => canRecordPersons,
     AttendanceRosterAudienceView.servants => canRecordServants,
   };
-
-  bool canRecordSomeoneAt(Meeting meeting) =>
-      meeting.audience.includesPersons && canRecordPersons ||
-      meeting.audience.includesServants && canRecordServants;
-
-  String openRosterLabelFor(Meeting meeting) =>
-      '${canRecordSomeoneAt(meeting) ? 'تسجيل' : 'عرض'} الحضور ل${meeting.name}';
-
-  AttendanceRosterAudienceView initialViewFor(Meeting meeting) {
-    if (meeting.audience != MeetingAudience.personsAndServants) {
-      return AttendanceRosterAudienceView.defaultFor(meeting.audience);
-    }
-
-    if (canRecordServants && !canRecordPersons) {
-      return AttendanceRosterAudienceView.servants;
-    }
-
-    return AttendanceRosterAudienceView.persons;
-  }
 }

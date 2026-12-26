@@ -11,15 +11,12 @@ final class AttendanceRosterAccess with Equatable {
       ) >
       _lastDayAgeOpenForRecording;
 
-  final Meeting _meeting;
   final AttendanceRecordRights _rights;
   final AttendanceRosterAudienceView audienceView;
   final bool _isDayOld;
   final bool _isOldDayEditingOn;
 
-  bool get canToggleAudience =>
-      _meeting.audience == MeetingAudience.personsAndServants &&
-      _rights.canToggleAudience;
+  bool get canToggleAudience => _rights.canToggleAudience;
 
   AttendanceRecordingMode get mode {
     if (!_rights.canRecord(audienceView)) {
@@ -34,7 +31,6 @@ final class AttendanceRosterAccess with Equatable {
 
   @override
   List<Object?> get props => [
-    _meeting,
     _rights,
     audienceView,
     _isDayOld,
@@ -42,7 +38,6 @@ final class AttendanceRosterAccess with Equatable {
   ];
 
   const AttendanceRosterAccess({
-    required this._meeting,
     required this._rights,
     required this.audienceView,
     required this._isDayOld,
@@ -57,33 +52,28 @@ final class AttendanceRosterAccess with Equatable {
     final rights = AttendanceRecordRights.resolve(user: user, meeting: meeting);
 
     return AttendanceRosterAccess(
-      meeting: meeting,
       rights: rights,
-      audienceView: rights.initialViewFor(meeting),
+      audienceView: rights.initialView,
       isDayOld: _isOldDay(day),
     );
   }
 
   AttendanceRosterAccess withUser(User? user) {
-    final refreshed = _copyWith(
-      rights: AttendanceRecordRights.resolve(user: user, meeting: _meeting),
-    );
+    final rights = _rights.resolvedAgainFor(user);
+    final audienceView = rights.canToggleAudience
+        ? this.audienceView
+        : rights.initialView;
 
-    final audienceView = refreshed.canToggleAudience
-        ? refreshed.audienceView
-        : refreshed._rights.initialViewFor(_meeting);
-
-    return refreshed._copyWith(
+    return _copyWith(
+      rights: rights,
       audienceView: audienceView,
       isOldDayEditingOn:
-          _isOldDayEditingOn && refreshed._rights.canRecord(audienceView),
+          _isOldDayEditingOn && rights.canRecord(audienceView),
     );
   }
 
-  bool isRecordableBy(User? user) => AttendanceRecordRights.resolve(
-    user: user,
-    meeting: _meeting,
-  ).canRecord(audienceView);
+  bool hasRecordingRight(User? user) =>
+      _rights.resolvedAgainFor(user).canRecord(audienceView);
 
   AttendanceRosterAccess withDay(DateTime day) =>
       _copyWith(isDayOld: _isOldDay(day), isOldDayEditingOn: false);
@@ -100,7 +90,6 @@ final class AttendanceRosterAccess with Equatable {
     bool? isDayOld,
     bool? isOldDayEditingOn,
   }) => AttendanceRosterAccess(
-    meeting: _meeting,
     rights: rights ?? _rights,
     audienceView: audienceView ?? this.audienceView,
     isDayOld: isDayOld ?? _isDayOld,

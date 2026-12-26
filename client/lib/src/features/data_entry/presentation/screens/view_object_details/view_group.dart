@@ -116,7 +116,7 @@ class _ViewGroupState extends State<ViewGroup> {
                     AttendanceRecordRights.resolve(
                       user: AuthBloc.I.currentUserData,
                       meeting: defaultMeeting,
-                    ).openRosterLabelFor(defaultMeeting),
+                    ).openRosterLabel,
                   ),
                   onPressed: () {
                     AnalyticsService.I.track(EntityAttendanceRecordOpen(group));

@@ -143,7 +143,7 @@ class _ViewServiceState extends State<ViewService> {
                     AttendanceRecordRights.resolve(
                       user: AuthBloc.I.currentUserData,
                       meeting: defaultMeeting,
-                    ).openRosterLabelFor(defaultMeeting),
+                    ).openRosterLabel,
                   ),
                   onPressed: () {
                     AnalyticsService.I.track(

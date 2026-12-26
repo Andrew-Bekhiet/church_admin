@@ -43,8 +43,8 @@ void main() {
         meeting: serviceMeeting,
         selectedDate: DateTime(2026, 10, 23),
         access: const AttendanceRosterAccess(
-          meeting: serviceMeeting,
           rights: AttendanceRecordRights(
+            meeting: serviceMeeting,
             canRecordPersons: true,
             canRecordServants: true,
           ),
