@@ -59,11 +59,37 @@ createdb --template=template0 "$target_db"
 # The archive emits ALTER DATABASE/ROLE ... SET (search_path, jit) only under --create, which would also copy the source's locale.
 { pg_restore --create --schema-only --file=- "$work_dir/db.dump" | grep -E '^ALTER (DATABASE|ROLE) .* SET ' || true; } > "$work_dir/database_and_role_settings.sql"
 psql -X -q -v ON_ERROR_STOP=1 -d "$target_db" -f "$work_dir/database_and_role_settings.sql"
-pg_restore --dbname="$target_db" --exit-on-error --single-transaction "$work_dir/db.dump"
+pg_restore --dbname="$target_db" --exit-on-error --single-transaction --section=pre-data --section=data "$work_dir/db.dump"
+# Rows written on the source while its triggers were off can violate a foreign key, and ADD CONSTRAINT rejects them unless it is NOT VALID.
+pg_restore --section=post-data --file=- "$work_dir/db.dump" |
+  sed -E '/^    ADD CONSTRAINT .* FOREIGN KEY .*;$/{/ NOT VALID;$/!s/;$/ NOT VALID;/;}' > "$work_dir/post_data.sql"
+psql -X -q -v ON_ERROR_STOP=1 --single-transaction -d "$target_db" -f "$work_dir/post_data.sql" > /dev/null
+
+step "Validating foreign keys"
+psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -d "$target_db" <<'SQL'
+do $$
+declare
+  foreign_key record;
+begin
+  for foreign_key in
+    select conrelid::regclass as table_name, conname
+    from pg_constraint
+    where contype = 'f' and not convalidated and conparentid = 0
+    order by 1, 2
+  loop
+    begin
+      execute format('alter table %s validate constraint %I', foreign_key.table_name, foreign_key.conname);
+    exception when foreign_key_violation then
+      raise warning 'Left NOT VALID, because the source has rows that break it: % on %', foreign_key.conname, foreign_key.table_name;
+    end;
+  end loop;
+end $$;
+SQL
+
 vacuumdb --analyze-only --quiet --dbname="$target_db"
 
 step "Printing the catalog of $target_db"
-psql -X -q -d "$target_db" -f "$scripts_dir/catalog-summary.sql"
+psql -X -q -P pager=off -d "$target_db" -f "$scripts_dir/catalog-summary.sql"
 
 step "Comparing per-table row counts"
 psql -X -q -At -F $'\t' -v ON_ERROR_STOP=1 -d "$source_url" -f "$scripts_dir/table-row-counts.sql" > "$work_dir/source_counts.tsv"
