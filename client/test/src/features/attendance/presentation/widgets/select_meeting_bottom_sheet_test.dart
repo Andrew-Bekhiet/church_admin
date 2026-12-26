@@ -32,11 +32,7 @@ void main() {
   }) async {
     when(
       meetingsDAO.streamAllByServiceStudyYearAndGender,
-    ).thenAnswer(
-      (_) => PaginatableStream<Meeting, void>.simple(
-        factory: (_) => Stream.value(PaginatableStreamResponse(data: meetings)),
-      ),
-    );
+    ).thenAnswer((_) => Stream.value(meetings));
 
     await tester.pumpWidget(
       MaterialApp(
@@ -81,12 +77,12 @@ void main() {
       currentMeeting: redCurrentMeeting,
     );
 
-    Color? shownColorOf(Meeting meeting) => tester
-        .widget<CircleAvatar>(inCardOf(meeting, find.byType(CircleAvatar)))
-        .backgroundColor;
-
-    expect(shownColorOf(blueMeeting), blueMeeting.color);
-    expect(shownColorOf(redCurrentMeeting), redCurrentMeeting.color);
+    for (final meeting in [blueMeeting, redCurrentMeeting]) {
+      expect(
+        inCardOf(meeting, find.byType(MeetingColorStripe)),
+        paints..path(color: meeting.color),
+      );
+    }
   });
 
   for (final isDark in [false, true]) {
@@ -144,52 +140,6 @@ void main() {
     );
   }
 
-  for (final isDark in [false, true]) {
-    final themeName = isDark ? 'dark' : 'light';
-
-    testWidgets(
-      'in the $themeName theme, a meeting colored like the card under it still '
-      'shows the edge of its avatar',
-      (tester) async {
-        final cardColor = ThemingService.getDefault(
-          isDarkOverride: isDark,
-          greatFeastThemeOverride: false,
-        ).colorScheme.surfaceContainerHigh;
-        final cardColoredMeeting = Meeting(
-          id: 'card-colored-meeting',
-          name: 'مدارس الأحد',
-          audience: MeetingAudience.onlyPersons,
-          isArchived: false,
-          color: cardColor,
-        );
-        const currentMeeting = Meeting(
-          id: 'current-meeting',
-          name: 'اجتماع الخدام',
-          audience: MeetingAudience.onlyServants,
-          isArchived: false,
-        );
-        await openSelector(
-          tester,
-          meetings: [cardColoredMeeting, currentMeeting],
-          currentMeeting: currentMeeting,
-          isDark: isDark,
-        );
-
-        final ring = tester.widget<DecoratedBox>(
-          inCardOf(cardColoredMeeting, find.byKey(MeetingAvatarKeys.ring)),
-        );
-        final ringShape =
-            (ring.decoration as ShapeDecoration).shape as CircleBorder;
-
-        expect(cardColorOf(tester, cardColoredMeeting), cardColor);
-        expect(
-          ringShape.side.color.contrastAgainst(cardColor),
-          greaterThanOrEqualTo(ContrastRatio.distinguishableGraphicRatio),
-        );
-      },
-    );
-  }
-
   testWidgets('only the current meeting has a check', (tester) async {
     const currentMeeting = Meeting(
       id: 'current-meeting',
@@ -214,31 +164,4 @@ void main() {
     expect(inCardOf(currentMeeting, check), findsOneWidget);
     expect(inCardOf(otherMeeting, check), findsNothing);
   });
-
-  testWidgets(
-    'a screen reader reads a meeting by its name, without the initial in its '
-    'avatar',
-    (tester) async {
-      const meeting = Meeting(
-        id: 'other-meeting',
-        name: 'مدارس الأحد',
-        audience: MeetingAudience.onlyPersons,
-        isArchived: false,
-        service: Service(id: 'primary', name: 'خدمة ابتدائي'),
-      );
-      await openSelector(
-        tester,
-        meetings: [meeting],
-        currentMeeting: meeting,
-      );
-
-      expect(
-        tester
-            .getSemantics(inCardOf(meeting, find.byType(ListTile)))
-            .label
-            .split('\n'),
-        [meeting.name, meeting.service!.name],
-      );
-    },
-  );
 }

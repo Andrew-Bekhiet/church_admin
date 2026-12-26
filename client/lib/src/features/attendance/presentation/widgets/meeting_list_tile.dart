@@ -35,29 +35,29 @@ class MeetingListTile extends StatelessWidget {
               side: BorderSide(color: selectedForeground, width: 2),
             )
           : null,
-      child: ListTile(
-        onTap: onTap,
-        selected: selected,
-        selectedColor: selectedForeground,
-        leading: ExcludeSemantics(
-          child: MeetingAvatar(meeting: meeting, radius: 18),
-        ),
-        title: Text(
-          meeting.name,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+      child: MeetingColorStripe(
+        color: meeting.color,
+        child: ListTile(
+          onTap: onTap,
+          selected: selected,
+          selectedColor: selectedForeground,
+          title: Text(
+            meeting.name,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
+          subtitle: Text(subtitle, key: MeetingListTileKeys.secondLine),
+          trailing: selected
+              ? const Icon(
+                  Symbols.check_circle,
+                  key: MeetingListTileKeys.selectedCheck,
+                  size: 30,
+                  fill: 1,
+                  opticalSize: 40,
+                )
+              : null,
         ),
-        subtitle: Text(subtitle, key: MeetingListTileKeys.secondLine),
-        trailing: selected
-            ? const Icon(
-                Symbols.check_circle,
-                key: MeetingListTileKeys.selectedCheck,
-                size: 30,
-                fill: 1,
-                opticalSize: 40,
-              )
-            : null,
       ),
     );
   }
