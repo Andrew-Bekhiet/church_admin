@@ -1,0 +1,177 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../../utils.dart';
+import 'edit_person_screen_harness.dart';
+
+void main() {
+  const family = Family(id: 'family-id', name: 'أسرة');
+  final employed = Person(
+    id: 'person-id',
+    name: 'مينا',
+    family: family,
+    familyId: family.id,
+  );
+
+  const bachelor = Qualification(id: 'bachelor', name: 'بكالوريوس');
+  const engineering = College(id: 'engineering', name: 'هندسة');
+
+  late EditPersonScreenHarness harness;
+
+  setUp(() {
+    harness = EditPersonScreenHarness()..install();
+  });
+
+  tearDown(defaultTearDown);
+
+  testWidgets('the discipline picker offers only the disciplines linked to the '
+      "person's qualification", (tester) async {
+    const accounting = Discipline(
+      id: 'accounting',
+      name: 'محاسبة',
+      qualification: bachelor,
+    );
+    const nursing = Discipline(
+      id: 'nursing',
+      name: 'تمريض',
+      qualification: Qualification(id: 'diploma', name: 'دبلوم'),
+    );
+    harness.disciplines.disciplines = [accounting, nursing];
+    await harness.open(
+      tester,
+      UpdatePerson(person: employed.copyWith(qualification: bachelor)),
+    );
+
+    await harness.openPicker(
+      tester,
+      find.byKey(PersonEditWorkSectionKeys.discipline),
+    );
+
+    expect(harness.optionFor(accounting), findsOneWidget);
+    expect(harness.optionFor(nursing), findsNothing);
+  });
+
+  testWidgets('the discipline picker tells two disciplines of one name apart '
+      'by what they are linked to', (tester) async {
+    const ofBachelor = Discipline(
+      id: 'of-bachelor',
+      name: 'محاسبة',
+      qualification: bachelor,
+    );
+    const ofEngineering = Discipline(
+      id: 'of-engineering',
+      name: 'محاسبة',
+      college: engineering,
+    );
+    harness.disciplines.disciplines = [ofBachelor, ofEngineering];
+    await harness.open(
+      tester,
+      UpdatePerson(
+        person: employed.copyWith(
+          qualification: bachelor,
+          college: engineering,
+        ),
+      ),
+    );
+
+    await harness.openPicker(
+      tester,
+      find.byKey(PersonEditWorkSectionKeys.discipline),
+    );
+
+    expect(
+      find.descendant(
+        of: harness.optionFor(ofBachelor),
+        matching: find.text(bachelor.name),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: harness.optionFor(ofEngineering),
+        matching: find.text(engineering.name),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a discipline added for a graduate who still holds a college is '
+      'linked to the qualification only', (tester) async {
+    await harness.open(
+      tester,
+      UpdatePerson(
+        person: employed.copyWith(
+          qualification: bachelor,
+          college: engineering,
+        ),
+      ),
+    );
+
+    await harness.openPicker(
+      tester,
+      find.byKey(PersonEditWorkSectionKeys.discipline),
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(ObjectSelectionDialog<Discipline>),
+        matching: find.byType(TextField),
+      ),
+      'محاسبة',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ObjectSelectionDialogKeys.createFromSearch));
+    await tester.pumpAndSettle();
+
+    final added = harness.disciplines.createdObjects.single;
+    expect((added.qualification, added.college), (bachelor, null));
+  });
+
+  testWidgets('a university student who chooses a college is asked for the '
+      'discipline', (tester) async {
+    final student = employed.copyWith(
+      workStatus: WorkStatus.student,
+      studyYear: StudyYear(order: 13, name: 'أولى جامعة'),
+    );
+    harness.colleges.colleges = [engineering];
+    await harness.open(tester, UpdatePerson(person: student));
+    final disciplineField = find.byKey(PersonEditWorkSectionKeys.discipline);
+    expect(disciplineField, findsNothing);
+
+    await harness.chooseFrom(
+      tester,
+      find.byKey(PersonEditWorkSectionKeys.college),
+      engineering,
+    );
+
+    expect(disciplineField, findsOneWidget);
+  });
+
+  testWidgets('a discipline linked only to the replaced college is not saved', (
+    tester,
+  ) async {
+    const commerce = College(id: 'commerce', name: 'تجارة');
+    final student = employed.copyWith(
+      workStatus: WorkStatus.student,
+      studyYear: StudyYear(order: 13, name: 'أولى جامعة'),
+      college: engineering,
+      discipline: const Discipline(
+        id: 'civil',
+        name: 'هندسة مدنية',
+        college: engineering,
+      ),
+    );
+    harness.colleges.colleges = [commerce];
+    await harness.open(tester, UpdatePerson(person: student));
+
+    await harness.chooseFrom(
+      tester,
+      find.byKey(PersonEditWorkSectionKeys.college),
+      commerce,
+    );
+    await harness.tapSave(tester);
+
+    final saved = harness.persons.updatedPeople.single;
+    expect((saved.college, saved.discipline), (commerce, null));
+  });
+}

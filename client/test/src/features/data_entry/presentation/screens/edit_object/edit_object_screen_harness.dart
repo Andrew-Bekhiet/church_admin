@@ -9,6 +9,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../fakes/fake_areas_dao.dart';
 import '../../../../../fakes/fake_classes_dao.dart';
+import '../../../../../fakes/fake_colleges_dao.dart';
+import '../../../../../fakes/fake_disciplines_dao.dart';
 import '../../../../../fakes/fake_districts_dao.dart';
 import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_geocoder.dart';
@@ -83,6 +85,8 @@ class EditObjectScreenHarness {
         fakeDistricts: FakeDistrictsDAO(),
         fakeStudyYears: studyYearsDAO,
         fakeQualifications: FakeQualificationsDAO(),
+        fakeColleges: FakeCollegesDAO(),
+        fakeDisciplines: FakeDisciplinesDAO(),
       ),
     );
 

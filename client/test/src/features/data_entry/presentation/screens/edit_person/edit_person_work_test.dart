@@ -26,26 +26,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> chooseFrom(
-    WidgetTester tester,
-    Finder field,
-    ViewableWithID option,
-  ) async {
-    await harness.scrollTo(tester, field);
-    await tester.tap(field);
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) => switch (widget) {
-          ViewableObjectWidget(object: ViewableWithID(:final id)) =>
-            id == option.id,
-          _ => false,
-        },
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
-
   setUp(() {
     harness = EditPersonScreenHarness()..install();
   });
@@ -203,7 +183,7 @@ void main() {
     await harness.open(tester, UpdatePerson(person: schoolStudent));
     final studyYearField = find.byKey(PersonEditWorkSectionKeys.studyYear);
 
-    await chooseFrom(tester, studyYearField, firstUniversity);
+    await harness.chooseFrom(tester, studyYearField, firstUniversity);
 
     expect(find.byKey(PersonEditWorkSectionKeys.discipline), findsOneWidget);
   });
@@ -222,7 +202,7 @@ void main() {
     harness.qualifications.qualifications = [diploma];
     await harness.open(tester, UpdatePerson(person: graduate));
 
-    await chooseFrom(
+    await harness.chooseFrom(
       tester,
       find.byKey(PersonEditWorkSectionKeys.qualification),
       diploma,
