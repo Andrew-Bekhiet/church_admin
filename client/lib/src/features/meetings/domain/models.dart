@@ -1,5 +1,7 @@
 export 'models/auto_attendance_schedule.dart';
+export 'models/meeting.dart';
 export 'models/meeting_action.dart';
+export 'models/meeting_audience.dart';
 export 'models/meeting_edit_error.dart';
 export 'models/meeting_edit_intent.dart';
 export 'models/meeting_edit_rights.dart';

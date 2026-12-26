@@ -1913,6 +1913,19 @@ class MockServicesDAO extends _i1.Mock implements _i4.ServicesDAO {
   ) as _i4.DBGraphQLClient);
 
   @override
+  _i9.Future<void> changeDefaultMeeting({
+    required String? serviceId,
+    required String? defaultMeetingId,
+  }) => (super.noSuchMethod(
+    Invocation.method(#changeDefaultMeeting, [], {
+      #serviceId: serviceId,
+      #defaultMeetingId: defaultMeetingId,
+    }),
+    returnValue: _i9.Future<void>.value(),
+    returnValueForMissingStub: _i9.Future<void>.value(),
+  ) as _i9.Future<void>);
+
+  @override
   _i5.DocumentNode transformDocument(
     _i5.DocumentNode? document, {
     _i4.StreamableDAOParameters<_i4.Service>? parameters,

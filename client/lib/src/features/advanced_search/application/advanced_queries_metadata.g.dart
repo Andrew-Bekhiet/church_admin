@@ -21,15 +21,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: AttendanceRecordFields().id,
   );
 
-  final meeting = QueryableType<Meeting>(
-    name: 'Meeting',
-    label: 'اجتماع',
-    fieldsMetadata: MeetingFields().allFields,
-    fieldsMetadataByName: MeetingFields().allFieldsByName,
-    fromJson: Meeting.fromJson,
-    keyField: MeetingFields().id,
-  );
-
   final aggregateData = QueryableType<AggregateData>(
     name: 'AggregateData',
     label: 'الإحصائيات',
@@ -331,6 +322,15 @@ abstract final class _$AdvancedQueriesMetadata {
     fromJson: LastRecordedByInfo.fromJson,
   );
 
+  final meeting = QueryableType<Meeting>(
+    name: 'Meeting',
+    label: 'اجتماع',
+    fieldsMetadata: MeetingFields().allFields,
+    fieldsMetadataByName: MeetingFields().allFieldsByName,
+    fromJson: Meeting.fromJson,
+    keyField: MeetingFields().id,
+  );
+
   final adminOnData = QueryableType<AdminOnData>(
     name: 'AdminOnData',
     label: 'صلاحيات الإدارة على البيانات',
@@ -365,7 +365,6 @@ abstract final class _$AdvancedQueriesMetadata {
 
   late final allQueryables = <QueryableType<Object>>[
     attendanceRecord,
-    meeting,
     aggregateData,
     historyAggregateData,
     dataCheck,
@@ -401,6 +400,7 @@ abstract final class _$AdvancedQueriesMetadata {
     tag,
     workStatus,
     lastRecordedByInfo,
+    meeting,
     adminOnData,
     usersPermissionsRel,
     user,
@@ -409,7 +409,6 @@ abstract final class _$AdvancedQueriesMetadata {
 
   late final allQueryablesByType = <Type, QueryableType<Object>>{
     AttendanceRecord: attendanceRecord,
-    Meeting: meeting,
     AggregateData: aggregateData,
     HistoryAggregateData: historyAggregateData,
     DataCheck: dataCheck,
@@ -445,6 +444,7 @@ abstract final class _$AdvancedQueriesMetadata {
     Tag: tag,
     WorkStatus: workStatus,
     LastRecordedByInfo: lastRecordedByInfo,
+    Meeting: meeting,
     AdminOnData: adminOnData,
     UsersPermissionsRel: usersPermissionsRel,
     User: user,
