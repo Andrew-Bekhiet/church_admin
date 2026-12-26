@@ -48,6 +48,8 @@ select_permissions:
         - blurhash
         - phones
         - served_study_years
+        - study_years_of_served_males
+        - study_years_of_served_females
       filter:
         _and:
           - _exists:

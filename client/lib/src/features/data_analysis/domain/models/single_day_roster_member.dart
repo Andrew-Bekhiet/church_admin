@@ -12,11 +12,17 @@ class SingleDayRosterMember {
   final String? studyYearName;
   final Gender gender;
   final bool attended;
+  final bool asServant;
+
+  /// Empty for a servant means the whole service, or a group.
+  final List<StudyYear> servedStudyYears;
 
   const SingleDayRosterMember({
     required this.personId,
     required this.attended,
     this.gender = Gender.any,
+    this.asServant = false,
+    this.servedStudyYears = const [],
     this.studyYearId,
     this.studyYearName,
   });

@@ -282,7 +282,10 @@ enum Enum_HistoryMeetingDaysSelectColumn {
   meetingId,
   personsCount,
   servantsCount,
+  servedStudyYears,
   studyYearId,
+  studyYearsOfServedFemales,
+  studyYearsOfServedMales,
   totalCount,
   $unknown;
 
@@ -306,8 +309,14 @@ String toJson_Enum_HistoryMeetingDaysSelectColumn(
       return r'personsCount';
     case Enum_HistoryMeetingDaysSelectColumn.servantsCount:
       return r'servantsCount';
+    case Enum_HistoryMeetingDaysSelectColumn.servedStudyYears:
+      return r'servedStudyYears';
     case Enum_HistoryMeetingDaysSelectColumn.studyYearId:
       return r'studyYearId';
+    case Enum_HistoryMeetingDaysSelectColumn.studyYearsOfServedFemales:
+      return r'studyYearsOfServedFemales';
+    case Enum_HistoryMeetingDaysSelectColumn.studyYearsOfServedMales:
+      return r'studyYearsOfServedMales';
     case Enum_HistoryMeetingDaysSelectColumn.totalCount:
       return r'totalCount';
     case Enum_HistoryMeetingDaysSelectColumn.$unknown:
@@ -328,8 +337,14 @@ fromJson_Enum_HistoryMeetingDaysSelectColumn(String value) {
       return Enum_HistoryMeetingDaysSelectColumn.personsCount;
     case r'servantsCount':
       return Enum_HistoryMeetingDaysSelectColumn.servantsCount;
+    case r'servedStudyYears':
+      return Enum_HistoryMeetingDaysSelectColumn.servedStudyYears;
     case r'studyYearId':
       return Enum_HistoryMeetingDaysSelectColumn.studyYearId;
+    case r'studyYearsOfServedFemales':
+      return Enum_HistoryMeetingDaysSelectColumn.studyYearsOfServedFemales;
+    case r'studyYearsOfServedMales':
+      return Enum_HistoryMeetingDaysSelectColumn.studyYearsOfServedMales;
     case r'totalCount':
       return Enum_HistoryMeetingDaysSelectColumn.totalCount;
     default:
@@ -442,6 +457,8 @@ enum Enum_HistoryMeetingRosterSelectColumn {
   servedStudyYears,
   studyYearId,
   studyYearName,
+  studyYearsOfServedFemales,
+  studyYearsOfServedMales,
   $unknown;
 
   factory Enum_HistoryMeetingRosterSelectColumn.fromJson(String value) =>
@@ -478,6 +495,10 @@ String toJson_Enum_HistoryMeetingRosterSelectColumn(
       return r'studyYearId';
     case Enum_HistoryMeetingRosterSelectColumn.studyYearName:
       return r'studyYearName';
+    case Enum_HistoryMeetingRosterSelectColumn.studyYearsOfServedFemales:
+      return r'studyYearsOfServedFemales';
+    case Enum_HistoryMeetingRosterSelectColumn.studyYearsOfServedMales:
+      return r'studyYearsOfServedMales';
     case Enum_HistoryMeetingRosterSelectColumn.$unknown:
       return r'$unknown';
   }
@@ -510,6 +531,10 @@ fromJson_Enum_HistoryMeetingRosterSelectColumn(String value) {
       return Enum_HistoryMeetingRosterSelectColumn.studyYearId;
     case r'studyYearName':
       return Enum_HistoryMeetingRosterSelectColumn.studyYearName;
+    case r'studyYearsOfServedFemales':
+      return Enum_HistoryMeetingRosterSelectColumn.studyYearsOfServedFemales;
+    case r'studyYearsOfServedMales':
+      return Enum_HistoryMeetingRosterSelectColumn.studyYearsOfServedMales;
     default:
       return Enum_HistoryMeetingRosterSelectColumn.$unknown;
   }
