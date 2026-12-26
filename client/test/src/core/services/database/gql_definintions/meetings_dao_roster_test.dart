@@ -11,13 +11,13 @@ void main() {
   group('the roster of a meeting', () {
     const meetingId = '00000000-0000-0000-0000-0000000000c1';
     const rosterPersonId = '00000000-0000-0000-0000-0000000000e1';
-    final firstYear = StudyYear(order: 1, name: 'أولى ابتدائي');
-    final secondYear = StudyYear(order: 2, name: 'ثانية ابتدائي');
-    final thirdYear = StudyYear(order: 3, name: 'ثالثة ابتدائي');
+    final secondPrimary = StudyYear(order: 2, name: 'ثانية ابتدائي');
+    final fifthPrimary = StudyYear(order: 5, name: 'خامسة ابتدائي');
+    final secondPreparatory = StudyYear(order: 8, name: 'ثانية إعدادي');
 
     Query_historyMeetingRoster_historyMeetingRoster rosterRow({
       required bool asServant,
-      List<int>? servedStudyYears,
+      required List<int>? servedStudyYears,
     }) => Query_historyMeetingRoster_historyMeetingRoster(
       meetingId: meetingId.toUuid(),
       personId: rosterPersonId.toUuid(),
@@ -27,9 +27,10 @@ void main() {
       servedStudyYears: servedStudyYears,
     );
 
-    MeetingsDAO daoServing(
-      Query_historyMeetingRoster_historyMeetingRoster row,
-    ) {
+    MeetingsDAO daoAnswering({
+      required Query_historyMeetingRoster_historyMeetingRoster row,
+      required List<StudyYear> studyYears,
+    }) {
       final connectivity = BehaviorSubject.seeded(true);
       addTearDown(connectivity.close);
 
@@ -41,7 +42,7 @@ void main() {
               Query_historyMeetingRoster(
                 historyMeetingRoster: [row],
                 studyYears: [
-                  for (final studyYear in [firstYear, secondYear, thirdYear])
+                  for (final studyYear in studyYears)
                     Fragment_StudyYear(
                       order: studyYear.order,
                       name: studyYear.name,
@@ -58,11 +59,12 @@ void main() {
 
     test('a servant of two study years comes with both of them, '
         'named', () async {
-      final dao = daoServing(
-        rosterRow(
+      final dao = daoAnswering(
+        row: rosterRow(
           asServant: true,
-          servedStudyYears: [firstYear.order, thirdYear.order],
+          servedStudyYears: [secondPrimary.order, secondPreparatory.order],
         ),
+        studyYears: [secondPrimary, fifthPrimary, secondPreparatory],
       );
 
       final roster = await dao.getMeetingRoster(
@@ -70,14 +72,35 @@ void main() {
         groupByStudyYear: true,
       );
 
-      expect(roster.single.servedStudyYears, [firstYear, thirdYear]);
+      expect(roster.single.servedStudyYears, [
+        secondPrimary,
+        secondPreparatory,
+      ]);
+    });
+
+    test('a servant of the whole service comes with no study years', () async {
+      final dao = daoAnswering(
+        row: rosterRow(asServant: true, servedStudyYears: const []),
+        studyYears: [secondPrimary],
+      );
+
+      final roster = await dao.getMeetingRoster(
+        meetingId: meetingId,
+        groupByStudyYear: true,
+      );
+
+      expect(roster.single.servedStudyYears, isEmpty);
     });
 
     test('a servant of a study year that no longer exists still comes with '
-        'that study year', () async {
+        'that study year, unnamed', () async {
       const removedStudyYearOrder = 9;
-      final dao = daoServing(
-        rosterRow(asServant: true, servedStudyYears: [removedStudyYearOrder]),
+      final dao = daoAnswering(
+        row: rosterRow(
+          asServant: true,
+          servedStudyYears: [removedStudyYearOrder],
+        ),
+        studyYears: [secondPrimary],
       );
 
       final roster = await dao.getMeetingRoster(
@@ -85,14 +108,16 @@ void main() {
         groupByStudyYear: true,
       );
 
-      expect(
-        roster.single.servedStudyYears.map((studyYear) => studyYear.order),
-        [removedStudyYearOrder],
-      );
+      expect(roster.single.servedStudyYears, [
+        StudyYear(order: removedStudyYearOrder, name: ''),
+      ]);
     });
 
     test('a person on the roster comes with no served study years', () async {
-      final dao = daoServing(rosterRow(asServant: false));
+      final dao = daoAnswering(
+        row: rosterRow(asServant: false, servedStudyYears: null),
+        studyYears: [secondPrimary],
+      );
 
       final roster = await dao.getMeetingRoster(
         meetingId: meetingId,

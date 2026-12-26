@@ -14,7 +14,8 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
 
   final List<String> phones;
 
-  /// Empty for a servant means the whole service, or a group.
+  /// Empty for a servant who serves the whole service, and on a group's
+  /// meeting.
   final List<StudyYear> servedStudyYears;
 
   final PersonMeetingAttendanceAnalysis? personAttendanceAnalysis;

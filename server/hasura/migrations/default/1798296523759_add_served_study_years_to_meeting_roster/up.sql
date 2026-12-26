@@ -1,4 +1,4 @@
-create view history.meeting_servants (
+create or replace view history.meeting_servants (
     meeting_id,
     person_id,
     served_study_years
@@ -114,8 +114,8 @@ served_in_services as (
 
 servants as (
     select
-        m.id as meeting_id,
-        p.id as person_id,
+        ms.meeting_id,
+        ms.person_id,
         true as as_servant,
         m.service_id,
         m.group_id,

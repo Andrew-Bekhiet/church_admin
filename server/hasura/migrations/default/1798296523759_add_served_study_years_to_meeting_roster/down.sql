@@ -1,8 +1,8 @@
-drop view history.meeting_auto_presence_candidates;
+drop view if exists history.meeting_auto_presence_candidates;
 
-drop view history.meeting_roster;
+drop view if exists history.meeting_roster;
 
-drop view history.meeting_servants;
+drop view if exists history.meeting_servants;
 
 create or replace view history.meeting_roster (
     meeting_id,
