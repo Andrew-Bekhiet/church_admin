@@ -1,6 +1,6 @@
 import '../../../../../../graphql/__generated__/schema.graphql.dart';
+import 'fragments.gql.dart';
 
-import 'package:church_admin/src/core/graphql/scalars.dart';
 import 'package:gql/ast.dart';
 
 class Variables_Mutation_createDiscipline {
@@ -110,13 +110,13 @@ class Mutation_createDiscipline {
     return Mutation_createDiscipline(
       insertDisciplinesOne: l$insertDisciplinesOne == null
           ? null
-          : Mutation_createDiscipline_insertDisciplinesOne.fromJson(
+          : Fragment_Discipline.fromJson(
               (l$insertDisciplinesOne as Map<String, dynamic>),
             ),
     );
   }
 
-  final Mutation_createDiscipline_insertDisciplinesOne? insertDisciplinesOne;
+  final Fragment_Discipline? insertDisciplinesOne;
 
   Map<String, dynamic> toJson() {
     final _resultData = <String, dynamic>{};
@@ -164,11 +164,8 @@ abstract class CopyWith_Mutation_createDiscipline<TRes> {
   factory CopyWith_Mutation_createDiscipline.stub(TRes res) =
       _CopyWithStubImpl_Mutation_createDiscipline;
 
-  TRes call({
-    Mutation_createDiscipline_insertDisciplinesOne? insertDisciplinesOne,
-  });
-  CopyWith_Mutation_createDiscipline_insertDisciplinesOne<TRes>
-  get insertDisciplinesOne;
+  TRes call({Fragment_Discipline? insertDisciplinesOne});
+  CopyWith_Fragment_Discipline<TRes> get insertDisciplinesOne;
 }
 
 class _CopyWithImpl_Mutation_createDiscipline<TRes>
@@ -185,19 +182,15 @@ class _CopyWithImpl_Mutation_createDiscipline<TRes>
     Mutation_createDiscipline(
       insertDisciplinesOne: insertDisciplinesOne == _undefined
           ? _instance.insertDisciplinesOne
-          : (insertDisciplinesOne
-                as Mutation_createDiscipline_insertDisciplinesOne?),
+          : (insertDisciplinesOne as Fragment_Discipline?),
     ),
   );
 
-  CopyWith_Mutation_createDiscipline_insertDisciplinesOne<TRes>
-  get insertDisciplinesOne {
+  CopyWith_Fragment_Discipline<TRes> get insertDisciplinesOne {
     final local$insertDisciplinesOne = _instance.insertDisciplinesOne;
     return local$insertDisciplinesOne == null
-        ? CopyWith_Mutation_createDiscipline_insertDisciplinesOne.stub(
-            _then(_instance),
-          )
-        : CopyWith_Mutation_createDiscipline_insertDisciplinesOne(
+        ? CopyWith_Fragment_Discipline.stub(_then(_instance))
+        : CopyWith_Fragment_Discipline(
             local$insertDisciplinesOne,
             (e) => call(insertDisciplinesOne: e),
           );
@@ -210,13 +203,10 @@ class _CopyWithStubImpl_Mutation_createDiscipline<TRes>
 
   TRes _res;
 
-  call({
-    Mutation_createDiscipline_insertDisciplinesOne? insertDisciplinesOne,
-  }) => _res;
+  call({Fragment_Discipline? insertDisciplinesOne}) => _res;
 
-  CopyWith_Mutation_createDiscipline_insertDisciplinesOne<TRes>
-  get insertDisciplinesOne =>
-      CopyWith_Mutation_createDiscipline_insertDisciplinesOne.stub(_res);
+  CopyWith_Fragment_Discipline<TRes> get insertDisciplinesOne =>
+      CopyWith_Fragment_Discipline.stub(_res);
 }
 
 const documentNodeMutationcreateDiscipline = DocumentNode(
@@ -253,7 +243,9 @@ const documentNodeMutationcreateDiscipline = DocumentNode(
                     ObjectFieldNode(
                       name: NameNode(value: 'constraint'),
                       value: EnumValueNode(
-                        name: NameNode(value: 'disciplines_name_key'),
+                        name: NameNode(
+                          value: 'disciplines_name_qualification_id_college_id_key',
+                        ),
                       ),
                     ),
                     ObjectFieldNode(
@@ -267,19 +259,9 @@ const documentNodeMutationcreateDiscipline = DocumentNode(
             directives: [],
             selectionSet: SelectionSetNode(
               selections: [
-                FieldNode(
-                  name: NameNode(value: 'id'),
-                  alias: null,
-                  arguments: [],
+                FragmentSpreadNode(
+                  name: NameNode(value: 'Discipline'),
                   directives: [],
-                  selectionSet: null,
-                ),
-                FieldNode(
-                  name: NameNode(value: 'name'),
-                  alias: null,
-                  arguments: [],
-                  directives: [],
-                  selectionSet: null,
                 ),
                 FieldNode(
                   name: NameNode(value: '__typename'),
@@ -294,139 +276,6 @@ const documentNodeMutationcreateDiscipline = DocumentNode(
         ],
       ),
     ),
+    fragmentDefinitionDiscipline,
   ],
 );
-
-class Mutation_createDiscipline_insertDisciplinesOne {
-  Mutation_createDiscipline_insertDisciplinesOne({
-    required this.id,
-    required this.name,
-    this.$__typename = 'Disciplines',
-  });
-
-  factory Mutation_createDiscipline_insertDisciplinesOne.fromJson(
-    Map<String, dynamic> json,
-  ) {
-    final l$id = json['id'];
-    final l$name = json['name'];
-    final l$$__typename = json['__typename'];
-    return Mutation_createDiscipline_insertDisciplinesOne(
-      id: stringToUuid(l$id),
-      name: (l$name as String),
-      $__typename: (l$$__typename as String),
-    );
-  }
-
-  final UuidValue id;
-
-  final String name;
-
-  final String $__typename;
-
-  Map<String, dynamic> toJson() {
-    final _resultData = <String, dynamic>{};
-    final l$id = id;
-    _resultData['id'] = uuidToString(l$id);
-    final l$name = name;
-    _resultData['name'] = l$name;
-    final l$$__typename = $__typename;
-    _resultData['__typename'] = l$$__typename;
-    return _resultData;
-  }
-
-  @override
-  int get hashCode {
-    final l$id = id;
-    final l$name = name;
-    final l$$__typename = $__typename;
-    return Object.hashAll([l$id, l$name, l$$__typename]);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Mutation_createDiscipline_insertDisciplinesOne ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$$__typename = $__typename;
-    final lOther$$__typename = other.$__typename;
-    if (l$$__typename != lOther$$__typename) {
-      return false;
-    }
-    return true;
-  }
-}
-
-extension UtilityExtension_Mutation_createDiscipline_insertDisciplinesOne
-    on Mutation_createDiscipline_insertDisciplinesOne {
-  CopyWith_Mutation_createDiscipline_insertDisciplinesOne<
-    Mutation_createDiscipline_insertDisciplinesOne
-  >
-  get copyWith =>
-      CopyWith_Mutation_createDiscipline_insertDisciplinesOne(this, (i) => i);
-}
-
-abstract class CopyWith_Mutation_createDiscipline_insertDisciplinesOne<TRes> {
-  factory CopyWith_Mutation_createDiscipline_insertDisciplinesOne(
-    Mutation_createDiscipline_insertDisciplinesOne instance,
-    TRes Function(Mutation_createDiscipline_insertDisciplinesOne) then,
-  ) = _CopyWithImpl_Mutation_createDiscipline_insertDisciplinesOne;
-
-  factory CopyWith_Mutation_createDiscipline_insertDisciplinesOne.stub(
-    TRes res,
-  ) = _CopyWithStubImpl_Mutation_createDiscipline_insertDisciplinesOne;
-
-  TRes call({UuidValue? id, String? name, String? $__typename});
-}
-
-class _CopyWithImpl_Mutation_createDiscipline_insertDisciplinesOne<TRes>
-    implements CopyWith_Mutation_createDiscipline_insertDisciplinesOne<TRes> {
-  _CopyWithImpl_Mutation_createDiscipline_insertDisciplinesOne(
-    this._instance,
-    this._then,
-  );
-
-  final Mutation_createDiscipline_insertDisciplinesOne _instance;
-
-  final TRes Function(Mutation_createDiscipline_insertDisciplinesOne) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? id = _undefined,
-    Object? name = _undefined,
-    Object? $__typename = _undefined,
-  }) => _then(
-    Mutation_createDiscipline_insertDisciplinesOne(
-      id: id == _undefined || id == null ? _instance.id : (id as UuidValue),
-      name: name == _undefined || name == null
-          ? _instance.name
-          : (name as String),
-      $__typename: $__typename == _undefined || $__typename == null
-          ? _instance.$__typename
-          : ($__typename as String),
-    ),
-  );
-}
-
-class _CopyWithStubImpl_Mutation_createDiscipline_insertDisciplinesOne<TRes>
-    implements CopyWith_Mutation_createDiscipline_insertDisciplinesOne<TRes> {
-  _CopyWithStubImpl_Mutation_createDiscipline_insertDisciplinesOne(this._res);
-
-  TRes _res;
-
-  call({UuidValue? id, String? name, String? $__typename}) => _res;
-}

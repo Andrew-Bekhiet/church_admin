@@ -4,7 +4,6 @@ subscription watchAllDisciplines(
   $limit: Int = 25
 ) {
   disciplines(where: { _and: $where }, orderBy: $orderBy, limit: $limit) {
-    id
-    name
+    ...Discipline
   }
 }

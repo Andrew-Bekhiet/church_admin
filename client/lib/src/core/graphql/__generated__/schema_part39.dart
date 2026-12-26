@@ -1,6 +1,1358 @@
 // Part 39 of the schema
 part of "schema.graphql.dart";
 
+abstract class CopyWith_Input_HistoryMeetingsStreamCursorInput<TRes> {
+  factory CopyWith_Input_HistoryMeetingsStreamCursorInput(
+    Input_HistoryMeetingsStreamCursorInput instance,
+    TRes Function(Input_HistoryMeetingsStreamCursorInput) then,
+  ) = _CopyWithImpl_Input_HistoryMeetingsStreamCursorInput;
+
+  factory CopyWith_Input_HistoryMeetingsStreamCursorInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_HistoryMeetingsStreamCursorInput;
+
+  TRes call({
+    Input_HistoryMeetingsStreamCursorValueInput? initialValue,
+    Enum_CursorOrdering? ordering,
+  });
+  CopyWith_Input_HistoryMeetingsStreamCursorValueInput<TRes> get initialValue;
+}
+
+class _CopyWithImpl_Input_HistoryMeetingsStreamCursorInput<TRes>
+    implements CopyWith_Input_HistoryMeetingsStreamCursorInput<TRes> {
+  _CopyWithImpl_Input_HistoryMeetingsStreamCursorInput(
+    this._instance,
+    this._then,
+  );
+
+  final Input_HistoryMeetingsStreamCursorInput _instance;
+
+  final TRes Function(Input_HistoryMeetingsStreamCursorInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? initialValue = _undefined,
+    Object? ordering = _undefined,
+  }) => _then(
+    Input_HistoryMeetingsStreamCursorInput._({
+      ..._instance._$data,
+      if (initialValue != _undefined && initialValue != null)
+        'initialValue':
+            (initialValue as Input_HistoryMeetingsStreamCursorValueInput),
+      if (ordering != _undefined)
+        'ordering': (ordering as Enum_CursorOrdering?),
+    }),
+  );
+
+  CopyWith_Input_HistoryMeetingsStreamCursorValueInput<TRes> get initialValue {
+    final local$initialValue = _instance.initialValue;
+    return CopyWith_Input_HistoryMeetingsStreamCursorValueInput(
+      local$initialValue,
+      (e) => call(initialValue: e),
+    );
+  }
+}
+
+class _CopyWithStubImpl_Input_HistoryMeetingsStreamCursorInput<TRes>
+    implements CopyWith_Input_HistoryMeetingsStreamCursorInput<TRes> {
+  _CopyWithStubImpl_Input_HistoryMeetingsStreamCursorInput(this._res);
+
+  TRes _res;
+
+  call({
+    Input_HistoryMeetingsStreamCursorValueInput? initialValue,
+    Enum_CursorOrdering? ordering,
+  }) => _res;
+
+  CopyWith_Input_HistoryMeetingsStreamCursorValueInput<TRes> get initialValue =>
+      CopyWith_Input_HistoryMeetingsStreamCursorValueInput.stub(_res);
+}
+
+class Input_HistoryMeetingsStreamCursorValueInput {
+  factory Input_HistoryMeetingsStreamCursorValueInput({
+    String? audience,
+    DateTime? autoAttendanceEndTime,
+    bool? autoAttendanceRecordsServants,
+    DateTime? autoAttendanceStartTime,
+    int? autoAttendanceWeekday,
+    DateTime? autoCommunionEndTime,
+    DateTime? autoCommunionStartTime,
+    int? color,
+    UuidValue? groupId,
+    UuidValue? id,
+    bool? isArchived,
+    String? name,
+    bool? serviceGender,
+    UuidValue? serviceId,
+    int? serviceStudyYear,
+    bool? showKodasCheckbox,
+  }) => Input_HistoryMeetingsStreamCursorValueInput._({
+    if (audience != null) r'audience': audience,
+    if (autoAttendanceEndTime != null)
+      r'autoAttendanceEndTime': autoAttendanceEndTime,
+    if (autoAttendanceRecordsServants != null)
+      r'autoAttendanceRecordsServants': autoAttendanceRecordsServants,
+    if (autoAttendanceStartTime != null)
+      r'autoAttendanceStartTime': autoAttendanceStartTime,
+    if (autoAttendanceWeekday != null)
+      r'autoAttendanceWeekday': autoAttendanceWeekday,
+    if (autoCommunionEndTime != null)
+      r'autoCommunionEndTime': autoCommunionEndTime,
+    if (autoCommunionStartTime != null)
+      r'autoCommunionStartTime': autoCommunionStartTime,
+    if (color != null) r'color': color,
+    if (groupId != null) r'groupId': groupId,
+    if (id != null) r'id': id,
+    if (isArchived != null) r'isArchived': isArchived,
+    if (name != null) r'name': name,
+    if (serviceGender != null) r'serviceGender': serviceGender,
+    if (serviceId != null) r'serviceId': serviceId,
+    if (serviceStudyYear != null) r'serviceStudyYear': serviceStudyYear,
+    if (showKodasCheckbox != null) r'showKodasCheckbox': showKodasCheckbox,
+  });
+
+  Input_HistoryMeetingsStreamCursorValueInput._(this._$data);
+
+  factory Input_HistoryMeetingsStreamCursorValueInput.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('audience')) {
+      final l$audience = data['audience'];
+      result$data['audience'] = (l$audience as String?);
+    }
+    if (data.containsKey('autoAttendanceEndTime')) {
+      final l$autoAttendanceEndTime = data['autoAttendanceEndTime'];
+      result$data['autoAttendanceEndTime'] = l$autoAttendanceEndTime == null
+          ? null
+          : tstzFromString(l$autoAttendanceEndTime);
+    }
+    if (data.containsKey('autoAttendanceRecordsServants')) {
+      final l$autoAttendanceRecordsServants =
+          data['autoAttendanceRecordsServants'];
+      result$data['autoAttendanceRecordsServants'] =
+          (l$autoAttendanceRecordsServants as bool?);
+    }
+    if (data.containsKey('autoAttendanceStartTime')) {
+      final l$autoAttendanceStartTime = data['autoAttendanceStartTime'];
+      result$data['autoAttendanceStartTime'] = l$autoAttendanceStartTime == null
+          ? null
+          : tstzFromString(l$autoAttendanceStartTime);
+    }
+    if (data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = data['autoAttendanceWeekday'];
+      result$data['autoAttendanceWeekday'] = (l$autoAttendanceWeekday as int?);
+    }
+    if (data.containsKey('autoCommunionEndTime')) {
+      final l$autoCommunionEndTime = data['autoCommunionEndTime'];
+      result$data['autoCommunionEndTime'] = l$autoCommunionEndTime == null
+          ? null
+          : tstzFromString(l$autoCommunionEndTime);
+    }
+    if (data.containsKey('autoCommunionStartTime')) {
+      final l$autoCommunionStartTime = data['autoCommunionStartTime'];
+      result$data['autoCommunionStartTime'] = l$autoCommunionStartTime == null
+          ? null
+          : tstzFromString(l$autoCommunionStartTime);
+    }
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = (l$color as int?);
+    }
+    if (data.containsKey('groupId')) {
+      final l$groupId = data['groupId'];
+      result$data['groupId'] = l$groupId == null
+          ? null
+          : stringToUuid(l$groupId);
+    }
+    if (data.containsKey('id')) {
+      final l$id = data['id'];
+      result$data['id'] = l$id == null ? null : stringToUuid(l$id);
+    }
+    if (data.containsKey('isArchived')) {
+      final l$isArchived = data['isArchived'];
+      result$data['isArchived'] = (l$isArchived as bool?);
+    }
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = (l$name as String?);
+    }
+    if (data.containsKey('serviceGender')) {
+      final l$serviceGender = data['serviceGender'];
+      result$data['serviceGender'] = (l$serviceGender as bool?);
+    }
+    if (data.containsKey('serviceId')) {
+      final l$serviceId = data['serviceId'];
+      result$data['serviceId'] = l$serviceId == null
+          ? null
+          : stringToUuid(l$serviceId);
+    }
+    if (data.containsKey('serviceStudyYear')) {
+      final l$serviceStudyYear = data['serviceStudyYear'];
+      result$data['serviceStudyYear'] = (l$serviceStudyYear as int?);
+    }
+    if (data.containsKey('showKodasCheckbox')) {
+      final l$showKodasCheckbox = data['showKodasCheckbox'];
+      result$data['showKodasCheckbox'] = (l$showKodasCheckbox as bool?);
+    }
+    return Input_HistoryMeetingsStreamCursorValueInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  String? get audience => (_$data['audience'] as String?);
+
+  DateTime? get autoAttendanceEndTime =>
+      (_$data['autoAttendanceEndTime'] as DateTime?);
+
+  bool? get autoAttendanceRecordsServants =>
+      (_$data['autoAttendanceRecordsServants'] as bool?);
+
+  DateTime? get autoAttendanceStartTime =>
+      (_$data['autoAttendanceStartTime'] as DateTime?);
+
+  int? get autoAttendanceWeekday => (_$data['autoAttendanceWeekday'] as int?);
+
+  DateTime? get autoCommunionEndTime =>
+      (_$data['autoCommunionEndTime'] as DateTime?);
+
+  DateTime? get autoCommunionStartTime =>
+      (_$data['autoCommunionStartTime'] as DateTime?);
+
+  int? get color => (_$data['color'] as int?);
+
+  UuidValue? get groupId => (_$data['groupId'] as UuidValue?);
+
+  UuidValue? get id => (_$data['id'] as UuidValue?);
+
+  bool? get isArchived => (_$data['isArchived'] as bool?);
+
+  String? get name => (_$data['name'] as String?);
+
+  bool? get serviceGender => (_$data['serviceGender'] as bool?);
+
+  UuidValue? get serviceId => (_$data['serviceId'] as UuidValue?);
+
+  int? get serviceStudyYear => (_$data['serviceStudyYear'] as int?);
+
+  bool? get showKodasCheckbox => (_$data['showKodasCheckbox'] as bool?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('audience')) {
+      final l$audience = audience;
+      result$data['audience'] = l$audience;
+    }
+    if (_$data.containsKey('autoAttendanceEndTime')) {
+      final l$autoAttendanceEndTime = autoAttendanceEndTime;
+      result$data['autoAttendanceEndTime'] = l$autoAttendanceEndTime == null
+          ? null
+          : tstzToString(l$autoAttendanceEndTime);
+    }
+    if (_$data.containsKey('autoAttendanceRecordsServants')) {
+      final l$autoAttendanceRecordsServants = autoAttendanceRecordsServants;
+      result$data['autoAttendanceRecordsServants'] =
+          l$autoAttendanceRecordsServants;
+    }
+    if (_$data.containsKey('autoAttendanceStartTime')) {
+      final l$autoAttendanceStartTime = autoAttendanceStartTime;
+      result$data['autoAttendanceStartTime'] = l$autoAttendanceStartTime == null
+          ? null
+          : tstzToString(l$autoAttendanceStartTime);
+    }
+    if (_$data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = autoAttendanceWeekday;
+      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday;
+    }
+    if (_$data.containsKey('autoCommunionEndTime')) {
+      final l$autoCommunionEndTime = autoCommunionEndTime;
+      result$data['autoCommunionEndTime'] = l$autoCommunionEndTime == null
+          ? null
+          : tstzToString(l$autoCommunionEndTime);
+    }
+    if (_$data.containsKey('autoCommunionStartTime')) {
+      final l$autoCommunionStartTime = autoCommunionStartTime;
+      result$data['autoCommunionStartTime'] = l$autoCommunionStartTime == null
+          ? null
+          : tstzToString(l$autoCommunionStartTime);
+    }
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color;
+    }
+    if (_$data.containsKey('groupId')) {
+      final l$groupId = groupId;
+      result$data['groupId'] = l$groupId == null
+          ? null
+          : uuidToString(l$groupId);
+    }
+    if (_$data.containsKey('id')) {
+      final l$id = id;
+      result$data['id'] = l$id == null ? null : uuidToString(l$id);
+    }
+    if (_$data.containsKey('isArchived')) {
+      final l$isArchived = isArchived;
+      result$data['isArchived'] = l$isArchived;
+    }
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name;
+    }
+    if (_$data.containsKey('serviceGender')) {
+      final l$serviceGender = serviceGender;
+      result$data['serviceGender'] = l$serviceGender;
+    }
+    if (_$data.containsKey('serviceId')) {
+      final l$serviceId = serviceId;
+      result$data['serviceId'] = l$serviceId == null
+          ? null
+          : uuidToString(l$serviceId);
+    }
+    if (_$data.containsKey('serviceStudyYear')) {
+      final l$serviceStudyYear = serviceStudyYear;
+      result$data['serviceStudyYear'] = l$serviceStudyYear;
+    }
+    if (_$data.containsKey('showKodasCheckbox')) {
+      final l$showKodasCheckbox = showKodasCheckbox;
+      result$data['showKodasCheckbox'] = l$showKodasCheckbox;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_HistoryMeetingsStreamCursorValueInput<
+    Input_HistoryMeetingsStreamCursorValueInput
+  >
+  get copyWith =>
+      CopyWith_Input_HistoryMeetingsStreamCursorValueInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HistoryMeetingsStreamCursorValueInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$audience = audience;
+    final lOther$audience = other.audience;
+    if (_$data.containsKey('audience') !=
+        other._$data.containsKey('audience')) {
+      return false;
+    }
+    if (l$audience != lOther$audience) {
+      return false;
+    }
+    final l$autoAttendanceEndTime = autoAttendanceEndTime;
+    final lOther$autoAttendanceEndTime = other.autoAttendanceEndTime;
+    if (_$data.containsKey('autoAttendanceEndTime') !=
+        other._$data.containsKey('autoAttendanceEndTime')) {
+      return false;
+    }
+    if (l$autoAttendanceEndTime != lOther$autoAttendanceEndTime) {
+      return false;
+    }
+    final l$autoAttendanceRecordsServants = autoAttendanceRecordsServants;
+    final lOther$autoAttendanceRecordsServants =
+        other.autoAttendanceRecordsServants;
+    if (_$data.containsKey('autoAttendanceRecordsServants') !=
+        other._$data.containsKey('autoAttendanceRecordsServants')) {
+      return false;
+    }
+    if (l$autoAttendanceRecordsServants !=
+        lOther$autoAttendanceRecordsServants) {
+      return false;
+    }
+    final l$autoAttendanceStartTime = autoAttendanceStartTime;
+    final lOther$autoAttendanceStartTime = other.autoAttendanceStartTime;
+    if (_$data.containsKey('autoAttendanceStartTime') !=
+        other._$data.containsKey('autoAttendanceStartTime')) {
+      return false;
+    }
+    if (l$autoAttendanceStartTime != lOther$autoAttendanceStartTime) {
+      return false;
+    }
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final lOther$autoAttendanceWeekday = other.autoAttendanceWeekday;
+    if (_$data.containsKey('autoAttendanceWeekday') !=
+        other._$data.containsKey('autoAttendanceWeekday')) {
+      return false;
+    }
+    if (l$autoAttendanceWeekday != lOther$autoAttendanceWeekday) {
+      return false;
+    }
+    final l$autoCommunionEndTime = autoCommunionEndTime;
+    final lOther$autoCommunionEndTime = other.autoCommunionEndTime;
+    if (_$data.containsKey('autoCommunionEndTime') !=
+        other._$data.containsKey('autoCommunionEndTime')) {
+      return false;
+    }
+    if (l$autoCommunionEndTime != lOther$autoCommunionEndTime) {
+      return false;
+    }
+    final l$autoCommunionStartTime = autoCommunionStartTime;
+    final lOther$autoCommunionStartTime = other.autoCommunionStartTime;
+    if (_$data.containsKey('autoCommunionStartTime') !=
+        other._$data.containsKey('autoCommunionStartTime')) {
+      return false;
+    }
+    if (l$autoCommunionStartTime != lOther$autoCommunionStartTime) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$groupId = groupId;
+    final lOther$groupId = other.groupId;
+    if (_$data.containsKey('groupId') != other._$data.containsKey('groupId')) {
+      return false;
+    }
+    if (l$groupId != lOther$groupId) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
+      return false;
+    }
+    if (l$id != lOther$id) {
+      return false;
+    }
+    final l$isArchived = isArchived;
+    final lOther$isArchived = other.isArchived;
+    if (_$data.containsKey('isArchived') !=
+        other._$data.containsKey('isArchived')) {
+      return false;
+    }
+    if (l$isArchived != lOther$isArchived) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$serviceGender = serviceGender;
+    final lOther$serviceGender = other.serviceGender;
+    if (_$data.containsKey('serviceGender') !=
+        other._$data.containsKey('serviceGender')) {
+      return false;
+    }
+    if (l$serviceGender != lOther$serviceGender) {
+      return false;
+    }
+    final l$serviceId = serviceId;
+    final lOther$serviceId = other.serviceId;
+    if (_$data.containsKey('serviceId') !=
+        other._$data.containsKey('serviceId')) {
+      return false;
+    }
+    if (l$serviceId != lOther$serviceId) {
+      return false;
+    }
+    final l$serviceStudyYear = serviceStudyYear;
+    final lOther$serviceStudyYear = other.serviceStudyYear;
+    if (_$data.containsKey('serviceStudyYear') !=
+        other._$data.containsKey('serviceStudyYear')) {
+      return false;
+    }
+    if (l$serviceStudyYear != lOther$serviceStudyYear) {
+      return false;
+    }
+    final l$showKodasCheckbox = showKodasCheckbox;
+    final lOther$showKodasCheckbox = other.showKodasCheckbox;
+    if (_$data.containsKey('showKodasCheckbox') !=
+        other._$data.containsKey('showKodasCheckbox')) {
+      return false;
+    }
+    if (l$showKodasCheckbox != lOther$showKodasCheckbox) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$audience = audience;
+    final l$autoAttendanceEndTime = autoAttendanceEndTime;
+    final l$autoAttendanceRecordsServants = autoAttendanceRecordsServants;
+    final l$autoAttendanceStartTime = autoAttendanceStartTime;
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final l$autoCommunionEndTime = autoCommunionEndTime;
+    final l$autoCommunionStartTime = autoCommunionStartTime;
+    final l$color = color;
+    final l$groupId = groupId;
+    final l$id = id;
+    final l$isArchived = isArchived;
+    final l$name = name;
+    final l$serviceGender = serviceGender;
+    final l$serviceId = serviceId;
+    final l$serviceStudyYear = serviceStudyYear;
+    final l$showKodasCheckbox = showKodasCheckbox;
+    return Object.hashAll([
+      _$data.containsKey('audience') ? l$audience : const {},
+      _$data.containsKey('autoAttendanceEndTime')
+          ? l$autoAttendanceEndTime
+          : const {},
+      _$data.containsKey('autoAttendanceRecordsServants')
+          ? l$autoAttendanceRecordsServants
+          : const {},
+      _$data.containsKey('autoAttendanceStartTime')
+          ? l$autoAttendanceStartTime
+          : const {},
+      _$data.containsKey('autoAttendanceWeekday')
+          ? l$autoAttendanceWeekday
+          : const {},
+      _$data.containsKey('autoCommunionEndTime')
+          ? l$autoCommunionEndTime
+          : const {},
+      _$data.containsKey('autoCommunionStartTime')
+          ? l$autoCommunionStartTime
+          : const {},
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('groupId') ? l$groupId : const {},
+      _$data.containsKey('id') ? l$id : const {},
+      _$data.containsKey('isArchived') ? l$isArchived : const {},
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('serviceGender') ? l$serviceGender : const {},
+      _$data.containsKey('serviceId') ? l$serviceId : const {},
+      _$data.containsKey('serviceStudyYear') ? l$serviceStudyYear : const {},
+      _$data.containsKey('showKodasCheckbox') ? l$showKodasCheckbox : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_HistoryMeetingsStreamCursorValueInput<TRes> {
+  factory CopyWith_Input_HistoryMeetingsStreamCursorValueInput(
+    Input_HistoryMeetingsStreamCursorValueInput instance,
+    TRes Function(Input_HistoryMeetingsStreamCursorValueInput) then,
+  ) = _CopyWithImpl_Input_HistoryMeetingsStreamCursorValueInput;
+
+  factory CopyWith_Input_HistoryMeetingsStreamCursorValueInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_HistoryMeetingsStreamCursorValueInput;
+
+  TRes call({
+    String? audience,
+    DateTime? autoAttendanceEndTime,
+    bool? autoAttendanceRecordsServants,
+    DateTime? autoAttendanceStartTime,
+    int? autoAttendanceWeekday,
+    DateTime? autoCommunionEndTime,
+    DateTime? autoCommunionStartTime,
+    int? color,
+    UuidValue? groupId,
+    UuidValue? id,
+    bool? isArchived,
+    String? name,
+    bool? serviceGender,
+    UuidValue? serviceId,
+    int? serviceStudyYear,
+    bool? showKodasCheckbox,
+  });
+}
+
+class _CopyWithImpl_Input_HistoryMeetingsStreamCursorValueInput<TRes>
+    implements CopyWith_Input_HistoryMeetingsStreamCursorValueInput<TRes> {
+  _CopyWithImpl_Input_HistoryMeetingsStreamCursorValueInput(
+    this._instance,
+    this._then,
+  );
+
+  final Input_HistoryMeetingsStreamCursorValueInput _instance;
+
+  final TRes Function(Input_HistoryMeetingsStreamCursorValueInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? audience = _undefined,
+    Object? autoAttendanceEndTime = _undefined,
+    Object? autoAttendanceRecordsServants = _undefined,
+    Object? autoAttendanceStartTime = _undefined,
+    Object? autoAttendanceWeekday = _undefined,
+    Object? autoCommunionEndTime = _undefined,
+    Object? autoCommunionStartTime = _undefined,
+    Object? color = _undefined,
+    Object? groupId = _undefined,
+    Object? id = _undefined,
+    Object? isArchived = _undefined,
+    Object? name = _undefined,
+    Object? serviceGender = _undefined,
+    Object? serviceId = _undefined,
+    Object? serviceStudyYear = _undefined,
+    Object? showKodasCheckbox = _undefined,
+  }) => _then(
+    Input_HistoryMeetingsStreamCursorValueInput._({
+      ..._instance._$data,
+      if (audience != _undefined) 'audience': (audience as String?),
+      if (autoAttendanceEndTime != _undefined)
+        'autoAttendanceEndTime': (autoAttendanceEndTime as DateTime?),
+      if (autoAttendanceRecordsServants != _undefined)
+        'autoAttendanceRecordsServants':
+            (autoAttendanceRecordsServants as bool?),
+      if (autoAttendanceStartTime != _undefined)
+        'autoAttendanceStartTime': (autoAttendanceStartTime as DateTime?),
+      if (autoAttendanceWeekday != _undefined)
+        'autoAttendanceWeekday': (autoAttendanceWeekday as int?),
+      if (autoCommunionEndTime != _undefined)
+        'autoCommunionEndTime': (autoCommunionEndTime as DateTime?),
+      if (autoCommunionStartTime != _undefined)
+        'autoCommunionStartTime': (autoCommunionStartTime as DateTime?),
+      if (color != _undefined) 'color': (color as int?),
+      if (groupId != _undefined) 'groupId': (groupId as UuidValue?),
+      if (id != _undefined) 'id': (id as UuidValue?),
+      if (isArchived != _undefined) 'isArchived': (isArchived as bool?),
+      if (name != _undefined) 'name': (name as String?),
+      if (serviceGender != _undefined)
+        'serviceGender': (serviceGender as bool?),
+      if (serviceId != _undefined) 'serviceId': (serviceId as UuidValue?),
+      if (serviceStudyYear != _undefined)
+        'serviceStudyYear': (serviceStudyYear as int?),
+      if (showKodasCheckbox != _undefined)
+        'showKodasCheckbox': (showKodasCheckbox as bool?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_HistoryMeetingsStreamCursorValueInput<TRes>
+    implements CopyWith_Input_HistoryMeetingsStreamCursorValueInput<TRes> {
+  _CopyWithStubImpl_Input_HistoryMeetingsStreamCursorValueInput(this._res);
+
+  TRes _res;
+
+  call({
+    String? audience,
+    DateTime? autoAttendanceEndTime,
+    bool? autoAttendanceRecordsServants,
+    DateTime? autoAttendanceStartTime,
+    int? autoAttendanceWeekday,
+    DateTime? autoCommunionEndTime,
+    DateTime? autoCommunionStartTime,
+    int? color,
+    UuidValue? groupId,
+    UuidValue? id,
+    bool? isArchived,
+    String? name,
+    bool? serviceGender,
+    UuidValue? serviceId,
+    int? serviceStudyYear,
+    bool? showKodasCheckbox,
+  }) => _res;
+}
+
+class Input_HistoryMeetingsSumOrderBy {
+  factory Input_HistoryMeetingsSumOrderBy({
+    Enum_OrderBy? autoAttendanceWeekday,
+    Enum_OrderBy? color,
+    Enum_OrderBy? serviceStudyYear,
+  }) => Input_HistoryMeetingsSumOrderBy._({
+    if (autoAttendanceWeekday != null)
+      r'autoAttendanceWeekday': autoAttendanceWeekday,
+    if (color != null) r'color': color,
+    if (serviceStudyYear != null) r'serviceStudyYear': serviceStudyYear,
+  });
+
+  Input_HistoryMeetingsSumOrderBy._(this._$data);
+
+  factory Input_HistoryMeetingsSumOrderBy.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = data['autoAttendanceWeekday'];
+      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday == null
+          ? null
+          : fromJson_Enum_OrderBy((l$autoAttendanceWeekday as String));
+    }
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : fromJson_Enum_OrderBy((l$color as String));
+    }
+    if (data.containsKey('serviceStudyYear')) {
+      final l$serviceStudyYear = data['serviceStudyYear'];
+      result$data['serviceStudyYear'] = l$serviceStudyYear == null
+          ? null
+          : fromJson_Enum_OrderBy((l$serviceStudyYear as String));
+    }
+    return Input_HistoryMeetingsSumOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get autoAttendanceWeekday =>
+      (_$data['autoAttendanceWeekday'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get serviceStudyYear =>
+      (_$data['serviceStudyYear'] as Enum_OrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = autoAttendanceWeekday;
+      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday == null
+          ? null
+          : toJson_Enum_OrderBy(l$autoAttendanceWeekday);
+    }
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color == null
+          ? null
+          : toJson_Enum_OrderBy(l$color);
+    }
+    if (_$data.containsKey('serviceStudyYear')) {
+      final l$serviceStudyYear = serviceStudyYear;
+      result$data['serviceStudyYear'] = l$serviceStudyYear == null
+          ? null
+          : toJson_Enum_OrderBy(l$serviceStudyYear);
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_HistoryMeetingsSumOrderBy<Input_HistoryMeetingsSumOrderBy>
+  get copyWith => CopyWith_Input_HistoryMeetingsSumOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HistoryMeetingsSumOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final lOther$autoAttendanceWeekday = other.autoAttendanceWeekday;
+    if (_$data.containsKey('autoAttendanceWeekday') !=
+        other._$data.containsKey('autoAttendanceWeekday')) {
+      return false;
+    }
+    if (l$autoAttendanceWeekday != lOther$autoAttendanceWeekday) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$serviceStudyYear = serviceStudyYear;
+    final lOther$serviceStudyYear = other.serviceStudyYear;
+    if (_$data.containsKey('serviceStudyYear') !=
+        other._$data.containsKey('serviceStudyYear')) {
+      return false;
+    }
+    if (l$serviceStudyYear != lOther$serviceStudyYear) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final l$color = color;
+    final l$serviceStudyYear = serviceStudyYear;
+    return Object.hashAll([
+      _$data.containsKey('autoAttendanceWeekday')
+          ? l$autoAttendanceWeekday
+          : const {},
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('serviceStudyYear') ? l$serviceStudyYear : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_HistoryMeetingsSumOrderBy<TRes> {
+  factory CopyWith_Input_HistoryMeetingsSumOrderBy(
+    Input_HistoryMeetingsSumOrderBy instance,
+    TRes Function(Input_HistoryMeetingsSumOrderBy) then,
+  ) = _CopyWithImpl_Input_HistoryMeetingsSumOrderBy;
+
+  factory CopyWith_Input_HistoryMeetingsSumOrderBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_HistoryMeetingsSumOrderBy;
+
+  TRes call({
+    Enum_OrderBy? autoAttendanceWeekday,
+    Enum_OrderBy? color,
+    Enum_OrderBy? serviceStudyYear,
+  });
+}
+
+class _CopyWithImpl_Input_HistoryMeetingsSumOrderBy<TRes>
+    implements CopyWith_Input_HistoryMeetingsSumOrderBy<TRes> {
+  _CopyWithImpl_Input_HistoryMeetingsSumOrderBy(this._instance, this._then);
+
+  final Input_HistoryMeetingsSumOrderBy _instance;
+
+  final TRes Function(Input_HistoryMeetingsSumOrderBy) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? autoAttendanceWeekday = _undefined,
+    Object? color = _undefined,
+    Object? serviceStudyYear = _undefined,
+  }) => _then(
+    Input_HistoryMeetingsSumOrderBy._({
+      ..._instance._$data,
+      if (autoAttendanceWeekday != _undefined)
+        'autoAttendanceWeekday': (autoAttendanceWeekday as Enum_OrderBy?),
+      if (color != _undefined) 'color': (color as Enum_OrderBy?),
+      if (serviceStudyYear != _undefined)
+        'serviceStudyYear': (serviceStudyYear as Enum_OrderBy?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_HistoryMeetingsSumOrderBy<TRes>
+    implements CopyWith_Input_HistoryMeetingsSumOrderBy<TRes> {
+  _CopyWithStubImpl_Input_HistoryMeetingsSumOrderBy(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_OrderBy? autoAttendanceWeekday,
+    Enum_OrderBy? color,
+    Enum_OrderBy? serviceStudyYear,
+  }) => _res;
+}
+
+class Input_HistoryMeetingsUpdates {
+  factory Input_HistoryMeetingsUpdates({
+    Input_HistoryMeetingsIncInput? $_inc,
+    Input_HistoryMeetingsSetInput? $_set,
+    required Input_HistoryMeetingsBoolExp where,
+  }) => Input_HistoryMeetingsUpdates._({
+    if ($_inc != null) r'_inc': $_inc,
+    if ($_set != null) r'_set': $_set,
+    r'where': where,
+  });
+
+  Input_HistoryMeetingsUpdates._(this._$data);
+
+  factory Input_HistoryMeetingsUpdates.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('_inc')) {
+      final l$$_inc = data['_inc'];
+      result$data['_inc'] = l$$_inc == null
+          ? null
+          : Input_HistoryMeetingsIncInput.fromJson(
+              (l$$_inc as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('_set')) {
+      final l$$_set = data['_set'];
+      result$data['_set'] = l$$_set == null
+          ? null
+          : Input_HistoryMeetingsSetInput.fromJson(
+              (l$$_set as Map<String, dynamic>),
+            );
+    }
+    final l$where = data['where'];
+    result$data['where'] = Input_HistoryMeetingsBoolExp.fromJson(
+      (l$where as Map<String, dynamic>),
+    );
+    return Input_HistoryMeetingsUpdates._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Input_HistoryMeetingsIncInput? get $_inc =>
+      (_$data['_inc'] as Input_HistoryMeetingsIncInput?);
+
+  Input_HistoryMeetingsSetInput? get $_set =>
+      (_$data['_set'] as Input_HistoryMeetingsSetInput?);
+
+  Input_HistoryMeetingsBoolExp get where =>
+      (_$data['where'] as Input_HistoryMeetingsBoolExp);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('_inc')) {
+      final l$$_inc = $_inc;
+      result$data['_inc'] = l$$_inc?.toJson();
+    }
+    if (_$data.containsKey('_set')) {
+      final l$$_set = $_set;
+      result$data['_set'] = l$$_set?.toJson();
+    }
+    final l$where = where;
+    result$data['where'] = l$where.toJson();
+    return result$data;
+  }
+
+  CopyWith_Input_HistoryMeetingsUpdates<Input_HistoryMeetingsUpdates>
+  get copyWith => CopyWith_Input_HistoryMeetingsUpdates(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HistoryMeetingsUpdates ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$$_inc = $_inc;
+    final lOther$$_inc = other.$_inc;
+    if (_$data.containsKey('_inc') != other._$data.containsKey('_inc')) {
+      return false;
+    }
+    if (l$$_inc != lOther$$_inc) {
+      return false;
+    }
+    final l$$_set = $_set;
+    final lOther$$_set = other.$_set;
+    if (_$data.containsKey('_set') != other._$data.containsKey('_set')) {
+      return false;
+    }
+    if (l$$_set != lOther$$_set) {
+      return false;
+    }
+    final l$where = where;
+    final lOther$where = other.where;
+    if (l$where != lOther$where) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$$_inc = $_inc;
+    final l$$_set = $_set;
+    final l$where = where;
+    return Object.hashAll([
+      _$data.containsKey('_inc') ? l$$_inc : const {},
+      _$data.containsKey('_set') ? l$$_set : const {},
+      l$where,
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_HistoryMeetingsUpdates<TRes> {
+  factory CopyWith_Input_HistoryMeetingsUpdates(
+    Input_HistoryMeetingsUpdates instance,
+    TRes Function(Input_HistoryMeetingsUpdates) then,
+  ) = _CopyWithImpl_Input_HistoryMeetingsUpdates;
+
+  factory CopyWith_Input_HistoryMeetingsUpdates.stub(TRes res) =
+      _CopyWithStubImpl_Input_HistoryMeetingsUpdates;
+
+  TRes call({
+    Input_HistoryMeetingsIncInput? $_inc,
+    Input_HistoryMeetingsSetInput? $_set,
+    Input_HistoryMeetingsBoolExp? where,
+  });
+  CopyWith_Input_HistoryMeetingsIncInput<TRes> get $_inc;
+  CopyWith_Input_HistoryMeetingsSetInput<TRes> get $_set;
+  CopyWith_Input_HistoryMeetingsBoolExp<TRes> get where;
+}
+
+class _CopyWithImpl_Input_HistoryMeetingsUpdates<TRes>
+    implements CopyWith_Input_HistoryMeetingsUpdates<TRes> {
+  _CopyWithImpl_Input_HistoryMeetingsUpdates(this._instance, this._then);
+
+  final Input_HistoryMeetingsUpdates _instance;
+
+  final TRes Function(Input_HistoryMeetingsUpdates) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? $_inc = _undefined,
+    Object? $_set = _undefined,
+    Object? where = _undefined,
+  }) => _then(
+    Input_HistoryMeetingsUpdates._({
+      ..._instance._$data,
+      if ($_inc != _undefined)
+        '_inc': ($_inc as Input_HistoryMeetingsIncInput?),
+      if ($_set != _undefined)
+        '_set': ($_set as Input_HistoryMeetingsSetInput?),
+      if (where != _undefined && where != null)
+        'where': (where as Input_HistoryMeetingsBoolExp),
+    }),
+  );
+
+  CopyWith_Input_HistoryMeetingsIncInput<TRes> get $_inc {
+    final local$$_inc = _instance.$_inc;
+    return local$$_inc == null
+        ? CopyWith_Input_HistoryMeetingsIncInput.stub(_then(_instance))
+        : CopyWith_Input_HistoryMeetingsIncInput(
+            local$$_inc,
+            (e) => call($_inc: e),
+          );
+  }
+
+  CopyWith_Input_HistoryMeetingsSetInput<TRes> get $_set {
+    final local$$_set = _instance.$_set;
+    return local$$_set == null
+        ? CopyWith_Input_HistoryMeetingsSetInput.stub(_then(_instance))
+        : CopyWith_Input_HistoryMeetingsSetInput(
+            local$$_set,
+            (e) => call($_set: e),
+          );
+  }
+
+  CopyWith_Input_HistoryMeetingsBoolExp<TRes> get where {
+    final local$where = _instance.where;
+    return CopyWith_Input_HistoryMeetingsBoolExp(
+      local$where,
+      (e) => call(where: e),
+    );
+  }
+}
+
+class _CopyWithStubImpl_Input_HistoryMeetingsUpdates<TRes>
+    implements CopyWith_Input_HistoryMeetingsUpdates<TRes> {
+  _CopyWithStubImpl_Input_HistoryMeetingsUpdates(this._res);
+
+  TRes _res;
+
+  call({
+    Input_HistoryMeetingsIncInput? $_inc,
+    Input_HistoryMeetingsSetInput? $_set,
+    Input_HistoryMeetingsBoolExp? where,
+  }) => _res;
+
+  CopyWith_Input_HistoryMeetingsIncInput<TRes> get $_inc =>
+      CopyWith_Input_HistoryMeetingsIncInput.stub(_res);
+
+  CopyWith_Input_HistoryMeetingsSetInput<TRes> get $_set =>
+      CopyWith_Input_HistoryMeetingsSetInput.stub(_res);
+
+  CopyWith_Input_HistoryMeetingsBoolExp<TRes> get where =>
+      CopyWith_Input_HistoryMeetingsBoolExp.stub(_res);
+}
+
+class Input_HistoryMeetingsVarPopOrderBy {
+  factory Input_HistoryMeetingsVarPopOrderBy({
+    Enum_OrderBy? autoAttendanceWeekday,
+    Enum_OrderBy? color,
+    Enum_OrderBy? serviceStudyYear,
+  }) => Input_HistoryMeetingsVarPopOrderBy._({
+    if (autoAttendanceWeekday != null)
+      r'autoAttendanceWeekday': autoAttendanceWeekday,
+    if (color != null) r'color': color,
+    if (serviceStudyYear != null) r'serviceStudyYear': serviceStudyYear,
+  });
+
+  Input_HistoryMeetingsVarPopOrderBy._(this._$data);
+
+  factory Input_HistoryMeetingsVarPopOrderBy.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = data['autoAttendanceWeekday'];
+      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday == null
+          ? null
+          : fromJson_Enum_OrderBy((l$autoAttendanceWeekday as String));
+    }
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : fromJson_Enum_OrderBy((l$color as String));
+    }
+    if (data.containsKey('serviceStudyYear')) {
+      final l$serviceStudyYear = data['serviceStudyYear'];
+      result$data['serviceStudyYear'] = l$serviceStudyYear == null
+          ? null
+          : fromJson_Enum_OrderBy((l$serviceStudyYear as String));
+    }
+    return Input_HistoryMeetingsVarPopOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get autoAttendanceWeekday =>
+      (_$data['autoAttendanceWeekday'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get serviceStudyYear =>
+      (_$data['serviceStudyYear'] as Enum_OrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = autoAttendanceWeekday;
+      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday == null
+          ? null
+          : toJson_Enum_OrderBy(l$autoAttendanceWeekday);
+    }
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color == null
+          ? null
+          : toJson_Enum_OrderBy(l$color);
+    }
+    if (_$data.containsKey('serviceStudyYear')) {
+      final l$serviceStudyYear = serviceStudyYear;
+      result$data['serviceStudyYear'] = l$serviceStudyYear == null
+          ? null
+          : toJson_Enum_OrderBy(l$serviceStudyYear);
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_HistoryMeetingsVarPopOrderBy<
+    Input_HistoryMeetingsVarPopOrderBy
+  >
+  get copyWith => CopyWith_Input_HistoryMeetingsVarPopOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HistoryMeetingsVarPopOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final lOther$autoAttendanceWeekday = other.autoAttendanceWeekday;
+    if (_$data.containsKey('autoAttendanceWeekday') !=
+        other._$data.containsKey('autoAttendanceWeekday')) {
+      return false;
+    }
+    if (l$autoAttendanceWeekday != lOther$autoAttendanceWeekday) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$serviceStudyYear = serviceStudyYear;
+    final lOther$serviceStudyYear = other.serviceStudyYear;
+    if (_$data.containsKey('serviceStudyYear') !=
+        other._$data.containsKey('serviceStudyYear')) {
+      return false;
+    }
+    if (l$serviceStudyYear != lOther$serviceStudyYear) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final l$color = color;
+    final l$serviceStudyYear = serviceStudyYear;
+    return Object.hashAll([
+      _$data.containsKey('autoAttendanceWeekday')
+          ? l$autoAttendanceWeekday
+          : const {},
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('serviceStudyYear') ? l$serviceStudyYear : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_HistoryMeetingsVarPopOrderBy<TRes> {
+  factory CopyWith_Input_HistoryMeetingsVarPopOrderBy(
+    Input_HistoryMeetingsVarPopOrderBy instance,
+    TRes Function(Input_HistoryMeetingsVarPopOrderBy) then,
+  ) = _CopyWithImpl_Input_HistoryMeetingsVarPopOrderBy;
+
+  factory CopyWith_Input_HistoryMeetingsVarPopOrderBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_HistoryMeetingsVarPopOrderBy;
+
+  TRes call({
+    Enum_OrderBy? autoAttendanceWeekday,
+    Enum_OrderBy? color,
+    Enum_OrderBy? serviceStudyYear,
+  });
+}
+
+class _CopyWithImpl_Input_HistoryMeetingsVarPopOrderBy<TRes>
+    implements CopyWith_Input_HistoryMeetingsVarPopOrderBy<TRes> {
+  _CopyWithImpl_Input_HistoryMeetingsVarPopOrderBy(this._instance, this._then);
+
+  final Input_HistoryMeetingsVarPopOrderBy _instance;
+
+  final TRes Function(Input_HistoryMeetingsVarPopOrderBy) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? autoAttendanceWeekday = _undefined,
+    Object? color = _undefined,
+    Object? serviceStudyYear = _undefined,
+  }) => _then(
+    Input_HistoryMeetingsVarPopOrderBy._({
+      ..._instance._$data,
+      if (autoAttendanceWeekday != _undefined)
+        'autoAttendanceWeekday': (autoAttendanceWeekday as Enum_OrderBy?),
+      if (color != _undefined) 'color': (color as Enum_OrderBy?),
+      if (serviceStudyYear != _undefined)
+        'serviceStudyYear': (serviceStudyYear as Enum_OrderBy?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_HistoryMeetingsVarPopOrderBy<TRes>
+    implements CopyWith_Input_HistoryMeetingsVarPopOrderBy<TRes> {
+  _CopyWithStubImpl_Input_HistoryMeetingsVarPopOrderBy(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_OrderBy? autoAttendanceWeekday,
+    Enum_OrderBy? color,
+    Enum_OrderBy? serviceStudyYear,
+  }) => _res;
+}
+
+class Input_HistoryMeetingsVarSampOrderBy {
+  factory Input_HistoryMeetingsVarSampOrderBy({
+    Enum_OrderBy? autoAttendanceWeekday,
+    Enum_OrderBy? color,
+    Enum_OrderBy? serviceStudyYear,
+  }) => Input_HistoryMeetingsVarSampOrderBy._({
+    if (autoAttendanceWeekday != null)
+      r'autoAttendanceWeekday': autoAttendanceWeekday,
+    if (color != null) r'color': color,
+    if (serviceStudyYear != null) r'serviceStudyYear': serviceStudyYear,
+  });
+
+  Input_HistoryMeetingsVarSampOrderBy._(this._$data);
+
+  factory Input_HistoryMeetingsVarSampOrderBy.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = data['autoAttendanceWeekday'];
+      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday == null
+          ? null
+          : fromJson_Enum_OrderBy((l$autoAttendanceWeekday as String));
+    }
+    if (data.containsKey('color')) {
+      final l$color = data['color'];
+      result$data['color'] = l$color == null
+          ? null
+          : fromJson_Enum_OrderBy((l$color as String));
+    }
+    if (data.containsKey('serviceStudyYear')) {
+      final l$serviceStudyYear = data['serviceStudyYear'];
+      result$data['serviceStudyYear'] = l$serviceStudyYear == null
+          ? null
+          : fromJson_Enum_OrderBy((l$serviceStudyYear as String));
+    }
+    return Input_HistoryMeetingsVarSampOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get autoAttendanceWeekday =>
+      (_$data['autoAttendanceWeekday'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get serviceStudyYear =>
+      (_$data['serviceStudyYear'] as Enum_OrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = autoAttendanceWeekday;
+      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday == null
+          ? null
+          : toJson_Enum_OrderBy(l$autoAttendanceWeekday);
+    }
+    if (_$data.containsKey('color')) {
+      final l$color = color;
+      result$data['color'] = l$color == null
+          ? null
+          : toJson_Enum_OrderBy(l$color);
+    }
+    if (_$data.containsKey('serviceStudyYear')) {
+      final l$serviceStudyYear = serviceStudyYear;
+      result$data['serviceStudyYear'] = l$serviceStudyYear == null
+          ? null
+          : toJson_Enum_OrderBy(l$serviceStudyYear);
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_HistoryMeetingsVarSampOrderBy<
+    Input_HistoryMeetingsVarSampOrderBy
+  >
+  get copyWith => CopyWith_Input_HistoryMeetingsVarSampOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_HistoryMeetingsVarSampOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final lOther$autoAttendanceWeekday = other.autoAttendanceWeekday;
+    if (_$data.containsKey('autoAttendanceWeekday') !=
+        other._$data.containsKey('autoAttendanceWeekday')) {
+      return false;
+    }
+    if (l$autoAttendanceWeekday != lOther$autoAttendanceWeekday) {
+      return false;
+    }
+    final l$color = color;
+    final lOther$color = other.color;
+    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
+      return false;
+    }
+    if (l$color != lOther$color) {
+      return false;
+    }
+    final l$serviceStudyYear = serviceStudyYear;
+    final lOther$serviceStudyYear = other.serviceStudyYear;
+    if (_$data.containsKey('serviceStudyYear') !=
+        other._$data.containsKey('serviceStudyYear')) {
+      return false;
+    }
+    if (l$serviceStudyYear != lOther$serviceStudyYear) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final l$color = color;
+    final l$serviceStudyYear = serviceStudyYear;
+    return Object.hashAll([
+      _$data.containsKey('autoAttendanceWeekday')
+          ? l$autoAttendanceWeekday
+          : const {},
+      _$data.containsKey('color') ? l$color : const {},
+      _$data.containsKey('serviceStudyYear') ? l$serviceStudyYear : const {},
+    ]);
+  }
+}
+
 abstract class CopyWith_Input_HistoryMeetingsVarSampOrderBy<TRes> {
   factory CopyWith_Input_HistoryMeetingsVarSampOrderBy(
     Input_HistoryMeetingsVarSampOrderBy instance,
@@ -1229,1350 +2581,6 @@ class Input_HistoryVisitHistoryBoolExp {
                 ? null
                 : Object.hashAll(l$$_or.map((v) => v))
           : const {},
-      _$data.containsKey('isFatherVisit') ? l$isFatherVisit : const {},
-      _$data.containsKey('recordId') ? l$recordId : const {},
-      _$data.containsKey('recordedBy') ? l$recordedBy : const {},
-      _$data.containsKey('table') ? l$table : const {},
-      _$data.containsKey('time') ? l$time : const {},
-      _$data.containsKey('user') ? l$user : const {},
-      _$data.containsKey('visitId') ? l$visitId : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> {
-  factory CopyWith_Input_HistoryVisitHistoryBoolExp(
-    Input_HistoryVisitHistoryBoolExp instance,
-    TRes Function(Input_HistoryVisitHistoryBoolExp) then,
-  ) = _CopyWithImpl_Input_HistoryVisitHistoryBoolExp;
-
-  factory CopyWith_Input_HistoryVisitHistoryBoolExp.stub(TRes res) =
-      _CopyWithStubImpl_Input_HistoryVisitHistoryBoolExp;
-
-  TRes call({
-    List<Input_HistoryVisitHistoryBoolExp>? $_and,
-    Input_HistoryVisitHistoryBoolExp? $_not,
-    List<Input_HistoryVisitHistoryBoolExp>? $_or,
-    Input_BooleanComparisonExp? isFatherVisit,
-    Input_UuidComparisonExp? recordId,
-    Input_UuidComparisonExp? recordedBy,
-    Input_NameComparisonExp? table,
-    Input_TimestamptzComparisonExp? time,
-    Input_AuthUsersDataBoolExp? user,
-    Input_UuidComparisonExp? visitId,
-  });
-  TRes $_and(
-    Iterable<Input_HistoryVisitHistoryBoolExp>? Function(
-      Iterable<
-        CopyWith_Input_HistoryVisitHistoryBoolExp<
-          Input_HistoryVisitHistoryBoolExp
-        >
-      >?,
-    )
-    _fn,
-  );
-  CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> get $_not;
-  TRes $_or(
-    Iterable<Input_HistoryVisitHistoryBoolExp>? Function(
-      Iterable<
-        CopyWith_Input_HistoryVisitHistoryBoolExp<
-          Input_HistoryVisitHistoryBoolExp
-        >
-      >?,
-    )
-    _fn,
-  );
-  CopyWith_Input_BooleanComparisonExp<TRes> get isFatherVisit;
-  CopyWith_Input_UuidComparisonExp<TRes> get recordId;
-  CopyWith_Input_UuidComparisonExp<TRes> get recordedBy;
-  CopyWith_Input_NameComparisonExp<TRes> get table;
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get time;
-  CopyWith_Input_AuthUsersDataBoolExp<TRes> get user;
-  CopyWith_Input_UuidComparisonExp<TRes> get visitId;
-}
-
-class _CopyWithImpl_Input_HistoryVisitHistoryBoolExp<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> {
-  _CopyWithImpl_Input_HistoryVisitHistoryBoolExp(this._instance, this._then);
-
-  final Input_HistoryVisitHistoryBoolExp _instance;
-
-  final TRes Function(Input_HistoryVisitHistoryBoolExp) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? $_and = _undefined,
-    Object? $_not = _undefined,
-    Object? $_or = _undefined,
-    Object? isFatherVisit = _undefined,
-    Object? recordId = _undefined,
-    Object? recordedBy = _undefined,
-    Object? table = _undefined,
-    Object? time = _undefined,
-    Object? user = _undefined,
-    Object? visitId = _undefined,
-  }) => _then(
-    Input_HistoryVisitHistoryBoolExp._({
-      ..._instance._$data,
-      if ($_and != _undefined)
-        '_and': ($_and as List<Input_HistoryVisitHistoryBoolExp>?),
-      if ($_not != _undefined)
-        '_not': ($_not as Input_HistoryVisitHistoryBoolExp?),
-      if ($_or != _undefined)
-        '_or': ($_or as List<Input_HistoryVisitHistoryBoolExp>?),
-      if (isFatherVisit != _undefined)
-        'isFatherVisit': (isFatherVisit as Input_BooleanComparisonExp?),
-      if (recordId != _undefined)
-        'recordId': (recordId as Input_UuidComparisonExp?),
-      if (recordedBy != _undefined)
-        'recordedBy': (recordedBy as Input_UuidComparisonExp?),
-      if (table != _undefined) 'table': (table as Input_NameComparisonExp?),
-      if (time != _undefined) 'time': (time as Input_TimestamptzComparisonExp?),
-      if (user != _undefined) 'user': (user as Input_AuthUsersDataBoolExp?),
-      if (visitId != _undefined)
-        'visitId': (visitId as Input_UuidComparisonExp?),
-    }),
-  );
-
-  TRes $_and(
-    Iterable<Input_HistoryVisitHistoryBoolExp>? Function(
-      Iterable<
-        CopyWith_Input_HistoryVisitHistoryBoolExp<
-          Input_HistoryVisitHistoryBoolExp
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    $_and: _fn(
-      _instance.$_and?.map(
-        (e) => CopyWith_Input_HistoryVisitHistoryBoolExp(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> get $_not {
-    final local$$_not = _instance.$_not;
-    return local$$_not == null
-        ? CopyWith_Input_HistoryVisitHistoryBoolExp.stub(_then(_instance))
-        : CopyWith_Input_HistoryVisitHistoryBoolExp(
-            local$$_not,
-            (e) => call($_not: e),
-          );
-  }
-
-  TRes $_or(
-    Iterable<Input_HistoryVisitHistoryBoolExp>? Function(
-      Iterable<
-        CopyWith_Input_HistoryVisitHistoryBoolExp<
-          Input_HistoryVisitHistoryBoolExp
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    $_or: _fn(
-      _instance.$_or?.map(
-        (e) => CopyWith_Input_HistoryVisitHistoryBoolExp(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_BooleanComparisonExp<TRes> get isFatherVisit {
-    final local$isFatherVisit = _instance.isFatherVisit;
-    return local$isFatherVisit == null
-        ? CopyWith_Input_BooleanComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_BooleanComparisonExp(
-            local$isFatherVisit,
-            (e) => call(isFatherVisit: e),
-          );
-  }
-
-  CopyWith_Input_UuidComparisonExp<TRes> get recordId {
-    final local$recordId = _instance.recordId;
-    return local$recordId == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$recordId,
-            (e) => call(recordId: e),
-          );
-  }
-
-  CopyWith_Input_UuidComparisonExp<TRes> get recordedBy {
-    final local$recordedBy = _instance.recordedBy;
-    return local$recordedBy == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$recordedBy,
-            (e) => call(recordedBy: e),
-          );
-  }
-
-  CopyWith_Input_NameComparisonExp<TRes> get table {
-    final local$table = _instance.table;
-    return local$table == null
-        ? CopyWith_Input_NameComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_NameComparisonExp(local$table, (e) => call(table: e));
-  }
-
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get time {
-    final local$time = _instance.time;
-    return local$time == null
-        ? CopyWith_Input_TimestamptzComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_TimestamptzComparisonExp(
-            local$time,
-            (e) => call(time: e),
-          );
-  }
-
-  CopyWith_Input_AuthUsersDataBoolExp<TRes> get user {
-    final local$user = _instance.user;
-    return local$user == null
-        ? CopyWith_Input_AuthUsersDataBoolExp.stub(_then(_instance))
-        : CopyWith_Input_AuthUsersDataBoolExp(local$user, (e) => call(user: e));
-  }
-
-  CopyWith_Input_UuidComparisonExp<TRes> get visitId {
-    final local$visitId = _instance.visitId;
-    return local$visitId == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$visitId,
-            (e) => call(visitId: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_HistoryVisitHistoryBoolExp<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> {
-  _CopyWithStubImpl_Input_HistoryVisitHistoryBoolExp(this._res);
-
-  TRes _res;
-
-  call({
-    List<Input_HistoryVisitHistoryBoolExp>? $_and,
-    Input_HistoryVisitHistoryBoolExp? $_not,
-    List<Input_HistoryVisitHistoryBoolExp>? $_or,
-    Input_BooleanComparisonExp? isFatherVisit,
-    Input_UuidComparisonExp? recordId,
-    Input_UuidComparisonExp? recordedBy,
-    Input_NameComparisonExp? table,
-    Input_TimestamptzComparisonExp? time,
-    Input_AuthUsersDataBoolExp? user,
-    Input_UuidComparisonExp? visitId,
-  }) => _res;
-
-  $_and(_fn) => _res;
-
-  CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> get $_not =>
-      CopyWith_Input_HistoryVisitHistoryBoolExp.stub(_res);
-
-  $_or(_fn) => _res;
-
-  CopyWith_Input_BooleanComparisonExp<TRes> get isFatherVisit =>
-      CopyWith_Input_BooleanComparisonExp.stub(_res);
-
-  CopyWith_Input_UuidComparisonExp<TRes> get recordId =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
-
-  CopyWith_Input_UuidComparisonExp<TRes> get recordedBy =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
-
-  CopyWith_Input_NameComparisonExp<TRes> get table =>
-      CopyWith_Input_NameComparisonExp.stub(_res);
-
-  CopyWith_Input_TimestamptzComparisonExp<TRes> get time =>
-      CopyWith_Input_TimestamptzComparisonExp.stub(_res);
-
-  CopyWith_Input_AuthUsersDataBoolExp<TRes> get user =>
-      CopyWith_Input_AuthUsersDataBoolExp.stub(_res);
-
-  CopyWith_Input_UuidComparisonExp<TRes> get visitId =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
-}
-
-class Input_HistoryVisitHistoryInsertInput {
-  factory Input_HistoryVisitHistoryInsertInput({
-    bool? isFatherVisit,
-    UuidValue? recordId,
-    String? table,
-    DateTime? time,
-    Input_AuthUsersDataObjRelInsertInput? user,
-  }) => Input_HistoryVisitHistoryInsertInput._({
-    if (isFatherVisit != null) r'isFatherVisit': isFatherVisit,
-    if (recordId != null) r'recordId': recordId,
-    if (table != null) r'table': table,
-    if (time != null) r'time': time,
-    if (user != null) r'user': user,
-  });
-
-  Input_HistoryVisitHistoryInsertInput._(this._$data);
-
-  factory Input_HistoryVisitHistoryInsertInput.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isFatherVisit')) {
-      final l$isFatherVisit = data['isFatherVisit'];
-      result$data['isFatherVisit'] = (l$isFatherVisit as bool?);
-    }
-    if (data.containsKey('recordId')) {
-      final l$recordId = data['recordId'];
-      result$data['recordId'] = l$recordId == null
-          ? null
-          : stringToUuid(l$recordId);
-    }
-    if (data.containsKey('table')) {
-      final l$table = data['table'];
-      result$data['table'] = (l$table as String?);
-    }
-    if (data.containsKey('time')) {
-      final l$time = data['time'];
-      result$data['time'] = l$time == null ? null : tstzFromString(l$time);
-    }
-    if (data.containsKey('user')) {
-      final l$user = data['user'];
-      result$data['user'] = l$user == null
-          ? null
-          : Input_AuthUsersDataObjRelInsertInput.fromJson(
-              (l$user as Map<String, dynamic>),
-            );
-    }
-    return Input_HistoryVisitHistoryInsertInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  bool? get isFatherVisit => (_$data['isFatherVisit'] as bool?);
-
-  UuidValue? get recordId => (_$data['recordId'] as UuidValue?);
-
-  String? get table => (_$data['table'] as String?);
-
-  DateTime? get time => (_$data['time'] as DateTime?);
-
-  Input_AuthUsersDataObjRelInsertInput? get user =>
-      (_$data['user'] as Input_AuthUsersDataObjRelInsertInput?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isFatherVisit')) {
-      final l$isFatherVisit = isFatherVisit;
-      result$data['isFatherVisit'] = l$isFatherVisit;
-    }
-    if (_$data.containsKey('recordId')) {
-      final l$recordId = recordId;
-      result$data['recordId'] = l$recordId == null
-          ? null
-          : uuidToString(l$recordId);
-    }
-    if (_$data.containsKey('table')) {
-      final l$table = table;
-      result$data['table'] = l$table;
-    }
-    if (_$data.containsKey('time')) {
-      final l$time = time;
-      result$data['time'] = l$time == null ? null : tstzToString(l$time);
-    }
-    if (_$data.containsKey('user')) {
-      final l$user = user;
-      result$data['user'] = l$user?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_HistoryVisitHistoryInsertInput<
-    Input_HistoryVisitHistoryInsertInput
-  >
-  get copyWith => CopyWith_Input_HistoryVisitHistoryInsertInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_HistoryVisitHistoryInsertInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isFatherVisit = isFatherVisit;
-    final lOther$isFatherVisit = other.isFatherVisit;
-    if (_$data.containsKey('isFatherVisit') !=
-        other._$data.containsKey('isFatherVisit')) {
-      return false;
-    }
-    if (l$isFatherVisit != lOther$isFatherVisit) {
-      return false;
-    }
-    final l$recordId = recordId;
-    final lOther$recordId = other.recordId;
-    if (_$data.containsKey('recordId') !=
-        other._$data.containsKey('recordId')) {
-      return false;
-    }
-    if (l$recordId != lOther$recordId) {
-      return false;
-    }
-    final l$table = table;
-    final lOther$table = other.table;
-    if (_$data.containsKey('table') != other._$data.containsKey('table')) {
-      return false;
-    }
-    if (l$table != lOther$table) {
-      return false;
-    }
-    final l$time = time;
-    final lOther$time = other.time;
-    if (_$data.containsKey('time') != other._$data.containsKey('time')) {
-      return false;
-    }
-    if (l$time != lOther$time) {
-      return false;
-    }
-    final l$user = user;
-    final lOther$user = other.user;
-    if (_$data.containsKey('user') != other._$data.containsKey('user')) {
-      return false;
-    }
-    if (l$user != lOther$user) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isFatherVisit = isFatherVisit;
-    final l$recordId = recordId;
-    final l$table = table;
-    final l$time = time;
-    final l$user = user;
-    return Object.hashAll([
-      _$data.containsKey('isFatherVisit') ? l$isFatherVisit : const {},
-      _$data.containsKey('recordId') ? l$recordId : const {},
-      _$data.containsKey('table') ? l$table : const {},
-      _$data.containsKey('time') ? l$time : const {},
-      _$data.containsKey('user') ? l$user : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_HistoryVisitHistoryInsertInput<TRes> {
-  factory CopyWith_Input_HistoryVisitHistoryInsertInput(
-    Input_HistoryVisitHistoryInsertInput instance,
-    TRes Function(Input_HistoryVisitHistoryInsertInput) then,
-  ) = _CopyWithImpl_Input_HistoryVisitHistoryInsertInput;
-
-  factory CopyWith_Input_HistoryVisitHistoryInsertInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_HistoryVisitHistoryInsertInput;
-
-  TRes call({
-    bool? isFatherVisit,
-    UuidValue? recordId,
-    String? table,
-    DateTime? time,
-    Input_AuthUsersDataObjRelInsertInput? user,
-  });
-  CopyWith_Input_AuthUsersDataObjRelInsertInput<TRes> get user;
-}
-
-class _CopyWithImpl_Input_HistoryVisitHistoryInsertInput<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryInsertInput<TRes> {
-  _CopyWithImpl_Input_HistoryVisitHistoryInsertInput(
-    this._instance,
-    this._then,
-  );
-
-  final Input_HistoryVisitHistoryInsertInput _instance;
-
-  final TRes Function(Input_HistoryVisitHistoryInsertInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? isFatherVisit = _undefined,
-    Object? recordId = _undefined,
-    Object? table = _undefined,
-    Object? time = _undefined,
-    Object? user = _undefined,
-  }) => _then(
-    Input_HistoryVisitHistoryInsertInput._({
-      ..._instance._$data,
-      if (isFatherVisit != _undefined)
-        'isFatherVisit': (isFatherVisit as bool?),
-      if (recordId != _undefined) 'recordId': (recordId as UuidValue?),
-      if (table != _undefined) 'table': (table as String?),
-      if (time != _undefined) 'time': (time as DateTime?),
-      if (user != _undefined)
-        'user': (user as Input_AuthUsersDataObjRelInsertInput?),
-    }),
-  );
-
-  CopyWith_Input_AuthUsersDataObjRelInsertInput<TRes> get user {
-    final local$user = _instance.user;
-    return local$user == null
-        ? CopyWith_Input_AuthUsersDataObjRelInsertInput.stub(_then(_instance))
-        : CopyWith_Input_AuthUsersDataObjRelInsertInput(
-            local$user,
-            (e) => call(user: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_HistoryVisitHistoryInsertInput<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryInsertInput<TRes> {
-  _CopyWithStubImpl_Input_HistoryVisitHistoryInsertInput(this._res);
-
-  TRes _res;
-
-  call({
-    bool? isFatherVisit,
-    UuidValue? recordId,
-    String? table,
-    DateTime? time,
-    Input_AuthUsersDataObjRelInsertInput? user,
-  }) => _res;
-
-  CopyWith_Input_AuthUsersDataObjRelInsertInput<TRes> get user =>
-      CopyWith_Input_AuthUsersDataObjRelInsertInput.stub(_res);
-}
-
-class Input_HistoryVisitHistoryMaxOrderBy {
-  factory Input_HistoryVisitHistoryMaxOrderBy({
-    Enum_OrderBy? recordId,
-    Enum_OrderBy? recordedBy,
-    Enum_OrderBy? time,
-    Enum_OrderBy? visitId,
-  }) => Input_HistoryVisitHistoryMaxOrderBy._({
-    if (recordId != null) r'recordId': recordId,
-    if (recordedBy != null) r'recordedBy': recordedBy,
-    if (time != null) r'time': time,
-    if (visitId != null) r'visitId': visitId,
-  });
-
-  Input_HistoryVisitHistoryMaxOrderBy._(this._$data);
-
-  factory Input_HistoryVisitHistoryMaxOrderBy.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('recordId')) {
-      final l$recordId = data['recordId'];
-      result$data['recordId'] = l$recordId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$recordId as String));
-    }
-    if (data.containsKey('recordedBy')) {
-      final l$recordedBy = data['recordedBy'];
-      result$data['recordedBy'] = l$recordedBy == null
-          ? null
-          : fromJson_Enum_OrderBy((l$recordedBy as String));
-    }
-    if (data.containsKey('time')) {
-      final l$time = data['time'];
-      result$data['time'] = l$time == null
-          ? null
-          : fromJson_Enum_OrderBy((l$time as String));
-    }
-    if (data.containsKey('visitId')) {
-      final l$visitId = data['visitId'];
-      result$data['visitId'] = l$visitId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$visitId as String));
-    }
-    return Input_HistoryVisitHistoryMaxOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get recordId => (_$data['recordId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get recordedBy => (_$data['recordedBy'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get time => (_$data['time'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get visitId => (_$data['visitId'] as Enum_OrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('recordId')) {
-      final l$recordId = recordId;
-      result$data['recordId'] = l$recordId == null
-          ? null
-          : toJson_Enum_OrderBy(l$recordId);
-    }
-    if (_$data.containsKey('recordedBy')) {
-      final l$recordedBy = recordedBy;
-      result$data['recordedBy'] = l$recordedBy == null
-          ? null
-          : toJson_Enum_OrderBy(l$recordedBy);
-    }
-    if (_$data.containsKey('time')) {
-      final l$time = time;
-      result$data['time'] = l$time == null ? null : toJson_Enum_OrderBy(l$time);
-    }
-    if (_$data.containsKey('visitId')) {
-      final l$visitId = visitId;
-      result$data['visitId'] = l$visitId == null
-          ? null
-          : toJson_Enum_OrderBy(l$visitId);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_HistoryVisitHistoryMaxOrderBy<
-    Input_HistoryVisitHistoryMaxOrderBy
-  >
-  get copyWith => CopyWith_Input_HistoryVisitHistoryMaxOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_HistoryVisitHistoryMaxOrderBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$recordId = recordId;
-    final lOther$recordId = other.recordId;
-    if (_$data.containsKey('recordId') !=
-        other._$data.containsKey('recordId')) {
-      return false;
-    }
-    if (l$recordId != lOther$recordId) {
-      return false;
-    }
-    final l$recordedBy = recordedBy;
-    final lOther$recordedBy = other.recordedBy;
-    if (_$data.containsKey('recordedBy') !=
-        other._$data.containsKey('recordedBy')) {
-      return false;
-    }
-    if (l$recordedBy != lOther$recordedBy) {
-      return false;
-    }
-    final l$time = time;
-    final lOther$time = other.time;
-    if (_$data.containsKey('time') != other._$data.containsKey('time')) {
-      return false;
-    }
-    if (l$time != lOther$time) {
-      return false;
-    }
-    final l$visitId = visitId;
-    final lOther$visitId = other.visitId;
-    if (_$data.containsKey('visitId') != other._$data.containsKey('visitId')) {
-      return false;
-    }
-    if (l$visitId != lOther$visitId) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$recordId = recordId;
-    final l$recordedBy = recordedBy;
-    final l$time = time;
-    final l$visitId = visitId;
-    return Object.hashAll([
-      _$data.containsKey('recordId') ? l$recordId : const {},
-      _$data.containsKey('recordedBy') ? l$recordedBy : const {},
-      _$data.containsKey('time') ? l$time : const {},
-      _$data.containsKey('visitId') ? l$visitId : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_HistoryVisitHistoryMaxOrderBy<TRes> {
-  factory CopyWith_Input_HistoryVisitHistoryMaxOrderBy(
-    Input_HistoryVisitHistoryMaxOrderBy instance,
-    TRes Function(Input_HistoryVisitHistoryMaxOrderBy) then,
-  ) = _CopyWithImpl_Input_HistoryVisitHistoryMaxOrderBy;
-
-  factory CopyWith_Input_HistoryVisitHistoryMaxOrderBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_HistoryVisitHistoryMaxOrderBy;
-
-  TRes call({
-    Enum_OrderBy? recordId,
-    Enum_OrderBy? recordedBy,
-    Enum_OrderBy? time,
-    Enum_OrderBy? visitId,
-  });
-}
-
-class _CopyWithImpl_Input_HistoryVisitHistoryMaxOrderBy<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryMaxOrderBy<TRes> {
-  _CopyWithImpl_Input_HistoryVisitHistoryMaxOrderBy(this._instance, this._then);
-
-  final Input_HistoryVisitHistoryMaxOrderBy _instance;
-
-  final TRes Function(Input_HistoryVisitHistoryMaxOrderBy) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? recordId = _undefined,
-    Object? recordedBy = _undefined,
-    Object? time = _undefined,
-    Object? visitId = _undefined,
-  }) => _then(
-    Input_HistoryVisitHistoryMaxOrderBy._({
-      ..._instance._$data,
-      if (recordId != _undefined) 'recordId': (recordId as Enum_OrderBy?),
-      if (recordedBy != _undefined) 'recordedBy': (recordedBy as Enum_OrderBy?),
-      if (time != _undefined) 'time': (time as Enum_OrderBy?),
-      if (visitId != _undefined) 'visitId': (visitId as Enum_OrderBy?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_HistoryVisitHistoryMaxOrderBy<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryMaxOrderBy<TRes> {
-  _CopyWithStubImpl_Input_HistoryVisitHistoryMaxOrderBy(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_OrderBy? recordId,
-    Enum_OrderBy? recordedBy,
-    Enum_OrderBy? time,
-    Enum_OrderBy? visitId,
-  }) => _res;
-}
-
-class Input_HistoryVisitHistoryMinOrderBy {
-  factory Input_HistoryVisitHistoryMinOrderBy({
-    Enum_OrderBy? recordId,
-    Enum_OrderBy? recordedBy,
-    Enum_OrderBy? time,
-    Enum_OrderBy? visitId,
-  }) => Input_HistoryVisitHistoryMinOrderBy._({
-    if (recordId != null) r'recordId': recordId,
-    if (recordedBy != null) r'recordedBy': recordedBy,
-    if (time != null) r'time': time,
-    if (visitId != null) r'visitId': visitId,
-  });
-
-  Input_HistoryVisitHistoryMinOrderBy._(this._$data);
-
-  factory Input_HistoryVisitHistoryMinOrderBy.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('recordId')) {
-      final l$recordId = data['recordId'];
-      result$data['recordId'] = l$recordId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$recordId as String));
-    }
-    if (data.containsKey('recordedBy')) {
-      final l$recordedBy = data['recordedBy'];
-      result$data['recordedBy'] = l$recordedBy == null
-          ? null
-          : fromJson_Enum_OrderBy((l$recordedBy as String));
-    }
-    if (data.containsKey('time')) {
-      final l$time = data['time'];
-      result$data['time'] = l$time == null
-          ? null
-          : fromJson_Enum_OrderBy((l$time as String));
-    }
-    if (data.containsKey('visitId')) {
-      final l$visitId = data['visitId'];
-      result$data['visitId'] = l$visitId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$visitId as String));
-    }
-    return Input_HistoryVisitHistoryMinOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get recordId => (_$data['recordId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get recordedBy => (_$data['recordedBy'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get time => (_$data['time'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get visitId => (_$data['visitId'] as Enum_OrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('recordId')) {
-      final l$recordId = recordId;
-      result$data['recordId'] = l$recordId == null
-          ? null
-          : toJson_Enum_OrderBy(l$recordId);
-    }
-    if (_$data.containsKey('recordedBy')) {
-      final l$recordedBy = recordedBy;
-      result$data['recordedBy'] = l$recordedBy == null
-          ? null
-          : toJson_Enum_OrderBy(l$recordedBy);
-    }
-    if (_$data.containsKey('time')) {
-      final l$time = time;
-      result$data['time'] = l$time == null ? null : toJson_Enum_OrderBy(l$time);
-    }
-    if (_$data.containsKey('visitId')) {
-      final l$visitId = visitId;
-      result$data['visitId'] = l$visitId == null
-          ? null
-          : toJson_Enum_OrderBy(l$visitId);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_HistoryVisitHistoryMinOrderBy<
-    Input_HistoryVisitHistoryMinOrderBy
-  >
-  get copyWith => CopyWith_Input_HistoryVisitHistoryMinOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_HistoryVisitHistoryMinOrderBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$recordId = recordId;
-    final lOther$recordId = other.recordId;
-    if (_$data.containsKey('recordId') !=
-        other._$data.containsKey('recordId')) {
-      return false;
-    }
-    if (l$recordId != lOther$recordId) {
-      return false;
-    }
-    final l$recordedBy = recordedBy;
-    final lOther$recordedBy = other.recordedBy;
-    if (_$data.containsKey('recordedBy') !=
-        other._$data.containsKey('recordedBy')) {
-      return false;
-    }
-    if (l$recordedBy != lOther$recordedBy) {
-      return false;
-    }
-    final l$time = time;
-    final lOther$time = other.time;
-    if (_$data.containsKey('time') != other._$data.containsKey('time')) {
-      return false;
-    }
-    if (l$time != lOther$time) {
-      return false;
-    }
-    final l$visitId = visitId;
-    final lOther$visitId = other.visitId;
-    if (_$data.containsKey('visitId') != other._$data.containsKey('visitId')) {
-      return false;
-    }
-    if (l$visitId != lOther$visitId) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$recordId = recordId;
-    final l$recordedBy = recordedBy;
-    final l$time = time;
-    final l$visitId = visitId;
-    return Object.hashAll([
-      _$data.containsKey('recordId') ? l$recordId : const {},
-      _$data.containsKey('recordedBy') ? l$recordedBy : const {},
-      _$data.containsKey('time') ? l$time : const {},
-      _$data.containsKey('visitId') ? l$visitId : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_HistoryVisitHistoryMinOrderBy<TRes> {
-  factory CopyWith_Input_HistoryVisitHistoryMinOrderBy(
-    Input_HistoryVisitHistoryMinOrderBy instance,
-    TRes Function(Input_HistoryVisitHistoryMinOrderBy) then,
-  ) = _CopyWithImpl_Input_HistoryVisitHistoryMinOrderBy;
-
-  factory CopyWith_Input_HistoryVisitHistoryMinOrderBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_HistoryVisitHistoryMinOrderBy;
-
-  TRes call({
-    Enum_OrderBy? recordId,
-    Enum_OrderBy? recordedBy,
-    Enum_OrderBy? time,
-    Enum_OrderBy? visitId,
-  });
-}
-
-class _CopyWithImpl_Input_HistoryVisitHistoryMinOrderBy<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryMinOrderBy<TRes> {
-  _CopyWithImpl_Input_HistoryVisitHistoryMinOrderBy(this._instance, this._then);
-
-  final Input_HistoryVisitHistoryMinOrderBy _instance;
-
-  final TRes Function(Input_HistoryVisitHistoryMinOrderBy) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? recordId = _undefined,
-    Object? recordedBy = _undefined,
-    Object? time = _undefined,
-    Object? visitId = _undefined,
-  }) => _then(
-    Input_HistoryVisitHistoryMinOrderBy._({
-      ..._instance._$data,
-      if (recordId != _undefined) 'recordId': (recordId as Enum_OrderBy?),
-      if (recordedBy != _undefined) 'recordedBy': (recordedBy as Enum_OrderBy?),
-      if (time != _undefined) 'time': (time as Enum_OrderBy?),
-      if (visitId != _undefined) 'visitId': (visitId as Enum_OrderBy?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_HistoryVisitHistoryMinOrderBy<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryMinOrderBy<TRes> {
-  _CopyWithStubImpl_Input_HistoryVisitHistoryMinOrderBy(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_OrderBy? recordId,
-    Enum_OrderBy? recordedBy,
-    Enum_OrderBy? time,
-    Enum_OrderBy? visitId,
-  }) => _res;
-}
-
-class Input_HistoryVisitHistoryOnConflict {
-  factory Input_HistoryVisitHistoryOnConflict({
-    required Enum_HistoryVisitHistoryConstraint constraint,
-    List<Enum_HistoryVisitHistoryUpdateColumn>? updateColumns,
-    Input_HistoryVisitHistoryBoolExp? where,
-  }) => Input_HistoryVisitHistoryOnConflict._({
-    r'constraint': constraint,
-    if (updateColumns != null) r'updateColumns': updateColumns,
-    if (where != null) r'where': where,
-  });
-
-  Input_HistoryVisitHistoryOnConflict._(this._$data);
-
-  factory Input_HistoryVisitHistoryOnConflict.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    final l$constraint = data['constraint'];
-    result$data['constraint'] = fromJson_Enum_HistoryVisitHistoryConstraint(
-      (l$constraint as String),
-    );
-    if (data.containsKey('updateColumns')) {
-      final l$updateColumns = data['updateColumns'];
-      result$data['updateColumns'] = (l$updateColumns as List<dynamic>)
-          .map(
-            (e) => fromJson_Enum_HistoryVisitHistoryUpdateColumn((e as String)),
-          )
-          .toList();
-    }
-    if (data.containsKey('where')) {
-      final l$where = data['where'];
-      result$data['where'] = l$where == null
-          ? null
-          : Input_HistoryVisitHistoryBoolExp.fromJson(
-              (l$where as Map<String, dynamic>),
-            );
-    }
-    return Input_HistoryVisitHistoryOnConflict._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_HistoryVisitHistoryConstraint get constraint =>
-      (_$data['constraint'] as Enum_HistoryVisitHistoryConstraint);
-
-  List<Enum_HistoryVisitHistoryUpdateColumn>? get updateColumns =>
-      (_$data['updateColumns'] as List<Enum_HistoryVisitHistoryUpdateColumn>?);
-
-  Input_HistoryVisitHistoryBoolExp? get where =>
-      (_$data['where'] as Input_HistoryVisitHistoryBoolExp?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$constraint = constraint;
-    result$data['constraint'] = toJson_Enum_HistoryVisitHistoryConstraint(
-      l$constraint,
-    );
-    if (_$data.containsKey('updateColumns')) {
-      final l$updateColumns = updateColumns;
-      result$data['updateColumns'] =
-          (l$updateColumns as List<Enum_HistoryVisitHistoryUpdateColumn>)
-              .map((e) => toJson_Enum_HistoryVisitHistoryUpdateColumn(e))
-              .toList();
-    }
-    if (_$data.containsKey('where')) {
-      final l$where = where;
-      result$data['where'] = l$where?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_HistoryVisitHistoryOnConflict<
-    Input_HistoryVisitHistoryOnConflict
-  >
-  get copyWith => CopyWith_Input_HistoryVisitHistoryOnConflict(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_HistoryVisitHistoryOnConflict ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$constraint = constraint;
-    final lOther$constraint = other.constraint;
-    if (l$constraint != lOther$constraint) {
-      return false;
-    }
-    final l$updateColumns = updateColumns;
-    final lOther$updateColumns = other.updateColumns;
-    if (_$data.containsKey('updateColumns') !=
-        other._$data.containsKey('updateColumns')) {
-      return false;
-    }
-    if (l$updateColumns != null && lOther$updateColumns != null) {
-      if (l$updateColumns.length != lOther$updateColumns.length) {
-        return false;
-      }
-      for (int i = 0; i < l$updateColumns.length; i++) {
-        final l$updateColumns$entry = l$updateColumns[i];
-        final lOther$updateColumns$entry = lOther$updateColumns[i];
-        if (l$updateColumns$entry != lOther$updateColumns$entry) {
-          return false;
-        }
-      }
-    } else if (l$updateColumns != lOther$updateColumns) {
-      return false;
-    }
-    final l$where = where;
-    final lOther$where = other.where;
-    if (_$data.containsKey('where') != other._$data.containsKey('where')) {
-      return false;
-    }
-    if (l$where != lOther$where) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$constraint = constraint;
-    final l$updateColumns = updateColumns;
-    final l$where = where;
-    return Object.hashAll([
-      l$constraint,
-      _$data.containsKey('updateColumns')
-          ? l$updateColumns == null
-                ? null
-                : Object.hashAll(l$updateColumns.map((v) => v))
-          : const {},
-      _$data.containsKey('where') ? l$where : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_HistoryVisitHistoryOnConflict<TRes> {
-  factory CopyWith_Input_HistoryVisitHistoryOnConflict(
-    Input_HistoryVisitHistoryOnConflict instance,
-    TRes Function(Input_HistoryVisitHistoryOnConflict) then,
-  ) = _CopyWithImpl_Input_HistoryVisitHistoryOnConflict;
-
-  factory CopyWith_Input_HistoryVisitHistoryOnConflict.stub(TRes res) =
-      _CopyWithStubImpl_Input_HistoryVisitHistoryOnConflict;
-
-  TRes call({
-    Enum_HistoryVisitHistoryConstraint? constraint,
-    List<Enum_HistoryVisitHistoryUpdateColumn>? updateColumns,
-    Input_HistoryVisitHistoryBoolExp? where,
-  });
-  CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> get where;
-}
-
-class _CopyWithImpl_Input_HistoryVisitHistoryOnConflict<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryOnConflict<TRes> {
-  _CopyWithImpl_Input_HistoryVisitHistoryOnConflict(this._instance, this._then);
-
-  final Input_HistoryVisitHistoryOnConflict _instance;
-
-  final TRes Function(Input_HistoryVisitHistoryOnConflict) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? constraint = _undefined,
-    Object? updateColumns = _undefined,
-    Object? where = _undefined,
-  }) => _then(
-    Input_HistoryVisitHistoryOnConflict._({
-      ..._instance._$data,
-      if (constraint != _undefined && constraint != null)
-        'constraint': (constraint as Enum_HistoryVisitHistoryConstraint),
-      if (updateColumns != _undefined && updateColumns != null)
-        'updateColumns':
-            (updateColumns as List<Enum_HistoryVisitHistoryUpdateColumn>),
-      if (where != _undefined)
-        'where': (where as Input_HistoryVisitHistoryBoolExp?),
-    }),
-  );
-
-  CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> get where {
-    final local$where = _instance.where;
-    return local$where == null
-        ? CopyWith_Input_HistoryVisitHistoryBoolExp.stub(_then(_instance))
-        : CopyWith_Input_HistoryVisitHistoryBoolExp(
-            local$where,
-            (e) => call(where: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_HistoryVisitHistoryOnConflict<TRes>
-    implements CopyWith_Input_HistoryVisitHistoryOnConflict<TRes> {
-  _CopyWithStubImpl_Input_HistoryVisitHistoryOnConflict(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_HistoryVisitHistoryConstraint? constraint,
-    List<Enum_HistoryVisitHistoryUpdateColumn>? updateColumns,
-    Input_HistoryVisitHistoryBoolExp? where,
-  }) => _res;
-
-  CopyWith_Input_HistoryVisitHistoryBoolExp<TRes> get where =>
-      CopyWith_Input_HistoryVisitHistoryBoolExp.stub(_res);
-}
-
-class Input_HistoryVisitHistoryOrderBy {
-  factory Input_HistoryVisitHistoryOrderBy({
-    Enum_OrderBy? isFatherVisit,
-    Enum_OrderBy? recordId,
-    Enum_OrderBy? recordedBy,
-    Enum_OrderBy? table,
-    Enum_OrderBy? time,
-    Input_AuthUsersDataOrderBy? user,
-    Enum_OrderBy? visitId,
-  }) => Input_HistoryVisitHistoryOrderBy._({
-    if (isFatherVisit != null) r'isFatherVisit': isFatherVisit,
-    if (recordId != null) r'recordId': recordId,
-    if (recordedBy != null) r'recordedBy': recordedBy,
-    if (table != null) r'table': table,
-    if (time != null) r'time': time,
-    if (user != null) r'user': user,
-    if (visitId != null) r'visitId': visitId,
-  });
-
-  Input_HistoryVisitHistoryOrderBy._(this._$data);
-
-  factory Input_HistoryVisitHistoryOrderBy.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('isFatherVisit')) {
-      final l$isFatherVisit = data['isFatherVisit'];
-      result$data['isFatherVisit'] = l$isFatherVisit == null
-          ? null
-          : fromJson_Enum_OrderBy((l$isFatherVisit as String));
-    }
-    if (data.containsKey('recordId')) {
-      final l$recordId = data['recordId'];
-      result$data['recordId'] = l$recordId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$recordId as String));
-    }
-    if (data.containsKey('recordedBy')) {
-      final l$recordedBy = data['recordedBy'];
-      result$data['recordedBy'] = l$recordedBy == null
-          ? null
-          : fromJson_Enum_OrderBy((l$recordedBy as String));
-    }
-    if (data.containsKey('table')) {
-      final l$table = data['table'];
-      result$data['table'] = l$table == null
-          ? null
-          : fromJson_Enum_OrderBy((l$table as String));
-    }
-    if (data.containsKey('time')) {
-      final l$time = data['time'];
-      result$data['time'] = l$time == null
-          ? null
-          : fromJson_Enum_OrderBy((l$time as String));
-    }
-    if (data.containsKey('user')) {
-      final l$user = data['user'];
-      result$data['user'] = l$user == null
-          ? null
-          : Input_AuthUsersDataOrderBy.fromJson(
-              (l$user as Map<String, dynamic>),
-            );
-    }
-    if (data.containsKey('visitId')) {
-      final l$visitId = data['visitId'];
-      result$data['visitId'] = l$visitId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$visitId as String));
-    }
-    return Input_HistoryVisitHistoryOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get isFatherVisit => (_$data['isFatherVisit'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get recordId => (_$data['recordId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get recordedBy => (_$data['recordedBy'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get table => (_$data['table'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get time => (_$data['time'] as Enum_OrderBy?);
-
-  Input_AuthUsersDataOrderBy? get user =>
-      (_$data['user'] as Input_AuthUsersDataOrderBy?);
-
-  Enum_OrderBy? get visitId => (_$data['visitId'] as Enum_OrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('isFatherVisit')) {
-      final l$isFatherVisit = isFatherVisit;
-      result$data['isFatherVisit'] = l$isFatherVisit == null
-          ? null
-          : toJson_Enum_OrderBy(l$isFatherVisit);
-    }
-    if (_$data.containsKey('recordId')) {
-      final l$recordId = recordId;
-      result$data['recordId'] = l$recordId == null
-          ? null
-          : toJson_Enum_OrderBy(l$recordId);
-    }
-    if (_$data.containsKey('recordedBy')) {
-      final l$recordedBy = recordedBy;
-      result$data['recordedBy'] = l$recordedBy == null
-          ? null
-          : toJson_Enum_OrderBy(l$recordedBy);
-    }
-    if (_$data.containsKey('table')) {
-      final l$table = table;
-      result$data['table'] = l$table == null
-          ? null
-          : toJson_Enum_OrderBy(l$table);
-    }
-    if (_$data.containsKey('time')) {
-      final l$time = time;
-      result$data['time'] = l$time == null ? null : toJson_Enum_OrderBy(l$time);
-    }
-    if (_$data.containsKey('user')) {
-      final l$user = user;
-      result$data['user'] = l$user?.toJson();
-    }
-    if (_$data.containsKey('visitId')) {
-      final l$visitId = visitId;
-      result$data['visitId'] = l$visitId == null
-          ? null
-          : toJson_Enum_OrderBy(l$visitId);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_HistoryVisitHistoryOrderBy<Input_HistoryVisitHistoryOrderBy>
-  get copyWith => CopyWith_Input_HistoryVisitHistoryOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_HistoryVisitHistoryOrderBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$isFatherVisit = isFatherVisit;
-    final lOther$isFatherVisit = other.isFatherVisit;
-    if (_$data.containsKey('isFatherVisit') !=
-        other._$data.containsKey('isFatherVisit')) {
-      return false;
-    }
-    if (l$isFatherVisit != lOther$isFatherVisit) {
-      return false;
-    }
-    final l$recordId = recordId;
-    final lOther$recordId = other.recordId;
-    if (_$data.containsKey('recordId') !=
-        other._$data.containsKey('recordId')) {
-      return false;
-    }
-    if (l$recordId != lOther$recordId) {
-      return false;
-    }
-    final l$recordedBy = recordedBy;
-    final lOther$recordedBy = other.recordedBy;
-    if (_$data.containsKey('recordedBy') !=
-        other._$data.containsKey('recordedBy')) {
-      return false;
-    }
-    if (l$recordedBy != lOther$recordedBy) {
-      return false;
-    }
-    final l$table = table;
-    final lOther$table = other.table;
-    if (_$data.containsKey('table') != other._$data.containsKey('table')) {
-      return false;
-    }
-    if (l$table != lOther$table) {
-      return false;
-    }
-    final l$time = time;
-    final lOther$time = other.time;
-    if (_$data.containsKey('time') != other._$data.containsKey('time')) {
-      return false;
-    }
-    if (l$time != lOther$time) {
-      return false;
-    }
-    final l$user = user;
-    final lOther$user = other.user;
-    if (_$data.containsKey('user') != other._$data.containsKey('user')) {
-      return false;
-    }
-    if (l$user != lOther$user) {
-      return false;
-    }
-    final l$visitId = visitId;
-    final lOther$visitId = other.visitId;
-    if (_$data.containsKey('visitId') != other._$data.containsKey('visitId')) {
-      return false;
-    }
-    if (l$visitId != lOther$visitId) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$isFatherVisit = isFatherVisit;
-    final l$recordId = recordId;
-    final l$recordedBy = recordedBy;
-    final l$table = table;
-    final l$time = time;
-    final l$user = user;
-    final l$visitId = visitId;
-    return Object.hashAll([
       _$data.containsKey('isFatherVisit') ? l$isFatherVisit : const {},
       _$data.containsKey('recordId') ? l$recordId : const {},
       _$data.containsKey('recordedBy') ? l$recordedBy : const {},

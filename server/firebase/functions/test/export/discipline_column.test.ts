@@ -8,8 +8,11 @@ async function seedPersonWithDiscipline(disciplineName: string): Promise<string>
   const personId = await seedPerson({ familyId: await seedFamily() });
 
   await runSql(
-    `with discipline as (
-       insert into public.disciplines (name) values ('${disciplineName}') returning id
+    `with qualification as (
+       insert into public.qualifications (name) values ('qualification of ${disciplineName}') returning id
+     ), discipline as (
+       insert into public.disciplines (name, qualification_id)
+       select '${disciplineName}', id from qualification returning id
      )
      update public.persons set discipline_id = discipline.id
      from discipline where persons.id = '${personId}';`,

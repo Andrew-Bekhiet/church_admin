@@ -1,6 +1,6 @@
 import '../../../../../../graphql/__generated__/schema.graphql.dart';
+import 'fragments.gql.dart';
 
-import 'package:church_admin/src/core/graphql/scalars.dart';
 import 'package:gql/ast.dart';
 
 class Variables_Subscription_watchAllDisciplines {
@@ -222,16 +222,12 @@ class Subscription_watchAllDisciplines {
     final l$disciplines = json['disciplines'];
     return Subscription_watchAllDisciplines(
       disciplines: (l$disciplines as List<dynamic>)
-          .map(
-            (e) => Subscription_watchAllDisciplines_disciplines.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
+          .map((e) => Fragment_Discipline.fromJson((e as Map<String, dynamic>)))
           .toList(),
     );
   }
 
-  final List<Subscription_watchAllDisciplines_disciplines> disciplines;
+  final List<Fragment_Discipline> disciplines;
 
   Map<String, dynamic> toJson() {
     final _resultData = <String, dynamic>{};
@@ -286,14 +282,10 @@ abstract class CopyWith_Subscription_watchAllDisciplines<TRes> {
   factory CopyWith_Subscription_watchAllDisciplines.stub(TRes res) =
       _CopyWithStubImpl_Subscription_watchAllDisciplines;
 
-  TRes call({List<Subscription_watchAllDisciplines_disciplines>? disciplines});
+  TRes call({List<Fragment_Discipline>? disciplines});
   TRes disciplines(
-    Iterable<Subscription_watchAllDisciplines_disciplines> Function(
-      Iterable<
-        CopyWith_Subscription_watchAllDisciplines_disciplines<
-          Subscription_watchAllDisciplines_disciplines
-        >
-      >,
+    Iterable<Fragment_Discipline> Function(
+      Iterable<CopyWith_Fragment_Discipline<Fragment_Discipline>>,
     )
     _fn,
   );
@@ -313,24 +305,19 @@ class _CopyWithImpl_Subscription_watchAllDisciplines<TRes>
     Subscription_watchAllDisciplines(
       disciplines: disciplines == _undefined || disciplines == null
           ? _instance.disciplines
-          : (disciplines as List<Subscription_watchAllDisciplines_disciplines>),
+          : (disciplines as List<Fragment_Discipline>),
     ),
   );
 
   TRes disciplines(
-    Iterable<Subscription_watchAllDisciplines_disciplines> Function(
-      Iterable<
-        CopyWith_Subscription_watchAllDisciplines_disciplines<
-          Subscription_watchAllDisciplines_disciplines
-        >
-      >,
+    Iterable<Fragment_Discipline> Function(
+      Iterable<CopyWith_Fragment_Discipline<Fragment_Discipline>>,
     )
     _fn,
   ) => call(
     disciplines: _fn(
       _instance.disciplines.map(
-        (e) =>
-            CopyWith_Subscription_watchAllDisciplines_disciplines(e, (i) => i),
+        (e) => CopyWith_Fragment_Discipline(e, (i) => i),
       ),
     ).toList(),
   );
@@ -342,8 +329,7 @@ class _CopyWithStubImpl_Subscription_watchAllDisciplines<TRes>
 
   TRes _res;
 
-  call({List<Subscription_watchAllDisciplines_disciplines>? disciplines}) =>
-      _res;
+  call({List<Fragment_Discipline>? disciplines}) => _res;
 
   disciplines(_fn) => _res;
 }
@@ -424,19 +410,9 @@ const documentNodeSubscriptionwatchAllDisciplines = DocumentNode(
             directives: [],
             selectionSet: SelectionSetNode(
               selections: [
-                FieldNode(
-                  name: NameNode(value: 'id'),
-                  alias: null,
-                  arguments: [],
+                FragmentSpreadNode(
+                  name: NameNode(value: 'Discipline'),
                   directives: [],
-                  selectionSet: null,
-                ),
-                FieldNode(
-                  name: NameNode(value: 'name'),
-                  alias: null,
-                  arguments: [],
-                  directives: [],
-                  selectionSet: null,
                 ),
                 FieldNode(
                   name: NameNode(value: '__typename'),
@@ -451,138 +427,6 @@ const documentNodeSubscriptionwatchAllDisciplines = DocumentNode(
         ],
       ),
     ),
+    fragmentDefinitionDiscipline,
   ],
 );
-
-class Subscription_watchAllDisciplines_disciplines {
-  Subscription_watchAllDisciplines_disciplines({
-    required this.id,
-    required this.name,
-    this.$__typename = 'Disciplines',
-  });
-
-  factory Subscription_watchAllDisciplines_disciplines.fromJson(
-    Map<String, dynamic> json,
-  ) {
-    final l$id = json['id'];
-    final l$name = json['name'];
-    final l$$__typename = json['__typename'];
-    return Subscription_watchAllDisciplines_disciplines(
-      id: stringToUuid(l$id),
-      name: (l$name as String),
-      $__typename: (l$$__typename as String),
-    );
-  }
-
-  final UuidValue id;
-
-  final String name;
-
-  final String $__typename;
-
-  Map<String, dynamic> toJson() {
-    final _resultData = <String, dynamic>{};
-    final l$id = id;
-    _resultData['id'] = uuidToString(l$id);
-    final l$name = name;
-    _resultData['name'] = l$name;
-    final l$$__typename = $__typename;
-    _resultData['__typename'] = l$$__typename;
-    return _resultData;
-  }
-
-  @override
-  int get hashCode {
-    final l$id = id;
-    final l$name = name;
-    final l$$__typename = $__typename;
-    return Object.hashAll([l$id, l$name, l$$__typename]);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Subscription_watchAllDisciplines_disciplines ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$$__typename = $__typename;
-    final lOther$$__typename = other.$__typename;
-    if (l$$__typename != lOther$$__typename) {
-      return false;
-    }
-    return true;
-  }
-}
-
-extension UtilityExtension_Subscription_watchAllDisciplines_disciplines
-    on Subscription_watchAllDisciplines_disciplines {
-  CopyWith_Subscription_watchAllDisciplines_disciplines<
-    Subscription_watchAllDisciplines_disciplines
-  >
-  get copyWith =>
-      CopyWith_Subscription_watchAllDisciplines_disciplines(this, (i) => i);
-}
-
-abstract class CopyWith_Subscription_watchAllDisciplines_disciplines<TRes> {
-  factory CopyWith_Subscription_watchAllDisciplines_disciplines(
-    Subscription_watchAllDisciplines_disciplines instance,
-    TRes Function(Subscription_watchAllDisciplines_disciplines) then,
-  ) = _CopyWithImpl_Subscription_watchAllDisciplines_disciplines;
-
-  factory CopyWith_Subscription_watchAllDisciplines_disciplines.stub(TRes res) =
-      _CopyWithStubImpl_Subscription_watchAllDisciplines_disciplines;
-
-  TRes call({UuidValue? id, String? name, String? $__typename});
-}
-
-class _CopyWithImpl_Subscription_watchAllDisciplines_disciplines<TRes>
-    implements CopyWith_Subscription_watchAllDisciplines_disciplines<TRes> {
-  _CopyWithImpl_Subscription_watchAllDisciplines_disciplines(
-    this._instance,
-    this._then,
-  );
-
-  final Subscription_watchAllDisciplines_disciplines _instance;
-
-  final TRes Function(Subscription_watchAllDisciplines_disciplines) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? id = _undefined,
-    Object? name = _undefined,
-    Object? $__typename = _undefined,
-  }) => _then(
-    Subscription_watchAllDisciplines_disciplines(
-      id: id == _undefined || id == null ? _instance.id : (id as UuidValue),
-      name: name == _undefined || name == null
-          ? _instance.name
-          : (name as String),
-      $__typename: $__typename == _undefined || $__typename == null
-          ? _instance.$__typename
-          : ($__typename as String),
-    ),
-  );
-}
-
-class _CopyWithStubImpl_Subscription_watchAllDisciplines_disciplines<TRes>
-    implements CopyWith_Subscription_watchAllDisciplines_disciplines<TRes> {
-  _CopyWithStubImpl_Subscription_watchAllDisciplines_disciplines(this._res);
-
-  TRes _res;
-
-  call({UuidValue? id, String? name, String? $__typename}) => _res;
-}

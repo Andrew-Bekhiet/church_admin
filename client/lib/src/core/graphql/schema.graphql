@@ -2137,30 +2137,42 @@ input DaterangeComparisonExp {
 }
 
 type Disciplines {
+  college: Colleges
+  collegeId: uuid
   id: uuid!
   name: String!
   persons(distinctOn: [PersonsSelectColumn!], limit: Int, offset: Int, orderBy: [PersonsOrderBy!], where: PersonsBoolExp): [Persons!]!
   personsAggregate(distinctOn: [PersonsSelectColumn!], limit: Int, offset: Int, orderBy: [PersonsOrderBy!], where: PersonsBoolExp): PersonsAggregate!
+  qualification: Qualifications
+  qualificationId: uuid
 }
 
 input DisciplinesBoolExp {
   _and: [DisciplinesBoolExp!]
   _not: DisciplinesBoolExp
   _or: [DisciplinesBoolExp!]
+  college: CollegesBoolExp
+  collegeId: UuidComparisonExp
   id: UuidComparisonExp
   name: StringComparisonExp
   persons: PersonsBoolExp
   personsAggregate: PersonsAggregateBoolExp
+  qualification: QualificationsBoolExp
+  qualificationId: UuidComparisonExp
 }
 
 enum DisciplinesConstraint {
-  disciplines_name_key
+  disciplines_name_qualification_id_college_id_key
   disciplines_pkey
 }
 
 input DisciplinesInsertInput {
+  college: CollegesObjRelInsertInput
+  collegeId: uuid
   name: String
   persons: PersonsArrRelInsertInput
+  qualification: QualificationsObjRelInsertInput
+  qualificationId: uuid
 }
 
 type DisciplinesMutationResponse {
@@ -2180,9 +2192,13 @@ input DisciplinesOnConflict {
 }
 
 input DisciplinesOrderBy {
+  college: CollegesOrderBy
+  collegeId: OrderBy
   id: OrderBy
   name: OrderBy
   personsAggregate: PersonsAggregateOrderBy
+  qualification: QualificationsOrderBy
+  qualificationId: OrderBy
 }
 
 input DisciplinesPkColumnsInput {
@@ -2190,8 +2206,10 @@ input DisciplinesPkColumnsInput {
 }
 
 enum DisciplinesSelectColumn {
+  collegeId
   id
   name
+  qualificationId
 }
 
 input DisciplinesSetInput {
@@ -2204,8 +2222,10 @@ input DisciplinesStreamCursorInput {
 }
 
 input DisciplinesStreamCursorValueInput {
+  collegeId: uuid
   id: uuid
   name: String
+  qualificationId: uuid
 }
 
 enum DisciplinesUpdateColumn {

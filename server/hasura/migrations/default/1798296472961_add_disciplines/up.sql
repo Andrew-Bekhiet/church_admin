@@ -4,7 +4,12 @@ constraint discipline_name_not_blank_and_trimmed_check check (value <> '' and va
 create table if not exists public.disciplines (
     id uuid not null default uuidv7() primary key,
     "name" public.discipline_name not null,
-    constraint disciplines_name_key unique ("name")
+    qualification_id uuid references public.qualifications (id) on update restrict on delete restrict,
+    college_id uuid references public.colleges (id) on update restrict on delete restrict,
+    constraint disciplines_linked_to_qualification_or_college_check
+    check (num_nonnulls(qualification_id, college_id) > 0),
+    constraint disciplines_name_qualification_id_college_id_key
+    unique nulls not distinct ("name", qualification_id, college_id)
 );
 
 alter table public.persons
