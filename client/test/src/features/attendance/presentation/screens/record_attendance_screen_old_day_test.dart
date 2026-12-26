@@ -99,6 +99,28 @@ void main() {
   });
 
   RecordAttendanceScreenHarness.testScreen(
+    'switching editing on after losing the right confirms nothing',
+    (tester) async {
+      harness.install(
+        permissions: RecordAttendanceScreenHarness.recorderPermissions,
+        roster: [mina],
+      );
+      await harness.open(tester, meeting);
+      await harness.pickDay(tester, RecordAttendanceScreenHarness.oldDay);
+      await harness.openMenu(tester);
+
+      await harness.changePermissions(
+        tester,
+        RecordAttendanceScreenHarness.viewerPermissions,
+      );
+      await tester.tap(RecordAttendanceScreenHarness.oldDayEditing);
+      await tester.pumpAndSettle();
+
+      expect(editingConfirmation(), findsNothing);
+    },
+  );
+
+  RecordAttendanceScreenHarness.testScreen(
     'ending the editing confirms nothing',
     (tester) async {
       harness.install(

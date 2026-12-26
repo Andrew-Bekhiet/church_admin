@@ -91,6 +91,20 @@ void main() {
     );
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+      'still only views an old day once the right arrives after trying to '
+      'switch editing on',
+      setUp: () => f.user = recordsNobody,
+      build: () => f.createCubit(initialDate: eightDaysAgo),
+      act: (cubit) async {
+        await RecordAttendanceFixture.readyRoster(cubit);
+        cubit.changeOldDayEditing(isOn: true);
+        await f.refreshUser(recordsPersons);
+      },
+      verify: (cubit) =>
+          expect(loaded(cubit).mode, AttendanceRecordingMode.viewingOldDay),
+    );
+
+    blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'views a servants meeting while holding only the persons right',
       setUp: () => f
         ..meeting = RecordAttendanceFixture.makeMeeting(

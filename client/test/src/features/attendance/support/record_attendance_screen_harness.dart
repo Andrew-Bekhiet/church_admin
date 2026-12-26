@@ -9,6 +9,7 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_auth_bloc.dart';
@@ -78,6 +79,7 @@ final class RecordAttendanceScreenHarness {
 
   final MockMeetingsDAO meetings = MockMeetingsDAO();
   final MockHistoryDAO history = MockHistoryDAO();
+  final BehaviorSubject<User?> _signedInUser = BehaviorSubject();
   late final KaiselRouter<AppRoute> router;
 
   void install({
@@ -101,16 +103,13 @@ final class RecordAttendanceScreenHarness {
       () => database.fingerprintSyncStatus,
     ).thenReturn(fingerprintSyncStatus);
 
-    final user = User(
-      uid: 'uid',
-      name: 'خادم',
-      permissions: PermissionsSet.fromSet(permissions),
-    );
+    _signedInUser.add(_userWith(permissions));
+    addTearDown(_signedInUser.close);
     final authBloc = MockAuthBloc();
-    when(() => authBloc.currentUserData).thenReturn(user);
     when(
-      () => authBloc.userDataStream,
-    ).thenAnswer((_) => Stream.value(user));
+      () => authBloc.currentUserData,
+    ).thenAnswer((_) => _signedInUser.value);
+    when(() => authBloc.userDataStream).thenAnswer((_) => _signedInUser);
 
     final viewableObjects = MockViewableObjectService();
     when(
@@ -127,6 +126,14 @@ final class RecordAttendanceScreenHarness {
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
     ]);
     addTearDown(defaultTearDown);
+  }
+
+  Future<void> changePermissions(
+    WidgetTester tester,
+    Set<UserPermission> permissions,
+  ) async {
+    _signedInUser.add(_userWith(permissions));
+    await tester.pumpAndSettle();
   }
 
   Future<void> open(WidgetTester tester, Meeting meeting) async {
@@ -209,6 +216,12 @@ final class RecordAttendanceScreenHarness {
       personId: any(named: 'personId'),
       day: any(named: 'day'),
     ),
+  );
+
+  User _userWith(Set<UserPermission> permissions) => User(
+    uid: 'uid',
+    name: 'خادم',
+    permissions: PermissionsSet.fromSet(permissions),
   );
 
   void _stubMeetings({

@@ -123,7 +123,12 @@ class AttendanceAppBar extends StatelessWidget {
     required bool isOn,
   }) {
     cubit.changeOldDayEditing(isOn: isOn);
-    if (!isOn) return;
+    final isEditingOldDay = switch (cubit.state) {
+      RecordAttendanceLoaded(:final mode) =>
+        mode == AttendanceRecordingMode.editingOldDay,
+      RecordAttendanceLoading() => false,
+    };
+    if (!isEditingOldDay) return;
 
     scaffoldMessenger
       ..clearSnackBars()

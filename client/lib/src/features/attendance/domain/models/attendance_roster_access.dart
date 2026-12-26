@@ -89,7 +89,7 @@ final class AttendanceRosterAccess with Equatable {
       _copyWith(isDayOld: _isOldDay(day), isOldDayEditingOn: false);
 
   AttendanceRosterAccess withOldDayEditing({required bool isOn}) =>
-      _copyWith(isOldDayEditingOn: isOn);
+      _copyWith(isOldDayEditingOn: isOn && mode.offersOldDayEditing);
 
   AttendanceRosterAccess withAudienceToggled() =>
       _copyWith(audienceView: audienceView.toggled);
