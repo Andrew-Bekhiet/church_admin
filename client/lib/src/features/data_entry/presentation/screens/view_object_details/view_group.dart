@@ -109,6 +109,7 @@ class _ViewGroupState extends State<ViewGroup> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: FilledButton.icon(
+                  key: ViewGroupKeys.recordAttendanceButton,
                   style: Theme.of(context).largeFilledButtonStyle,
                   icon: const Icon(Symbols.productivity),
                   label: Text(
@@ -211,4 +212,11 @@ class _ViewGroupState extends State<ViewGroup> {
 
     super.dispose();
   }
+}
+
+abstract final class ViewGroupKeys extends WidgetKeys {
+  static const Key recordAttendanceButton = ValueKey((
+    ViewGroupKeys,
+    #recordAttendanceButton,
+  ));
 }
