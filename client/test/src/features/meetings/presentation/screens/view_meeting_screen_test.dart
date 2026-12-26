@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -38,6 +39,15 @@ void main() {
     autoAttendanceWeekday: DateTime.friday,
     autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
     autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 30),
+  );
+
+  const editor = User(
+    uid: 'user-1',
+    name: 'خادم',
+    permissions: PermissionsSet.fromSet({
+      UserPermission.readAllData,
+      UserPermission.recordAllAttendance,
+    }),
   );
 
   late StreamController<Meeting?> server;
@@ -137,20 +147,33 @@ void main() {
     tester,
   ) async {
     final editButton = find.byKey(ViewMeetingScreenKeys.editButton);
-    currentUser = const User(
-      uid: 'user-1',
-      name: 'خادم',
-      permissions: PermissionsSet.fromSet({
-        UserPermission.readAllData,
-        UserPermission.recordAllAttendance,
-      }),
-    );
+    currentUser = editor;
     await pump(tester, openedFrom: sundaySchool);
     expect(editButton, findsOneWidget);
 
     server.add(sundaySchool.copyWith(isArchived: true));
     await tester.pumpAndSettle();
     expect(editButton, findsNothing);
+  });
+
+  testWidgets('editing opens the form of the meeting shown', (tester) async {
+    currentUser = editor;
+    final router = KaiselRouterConfig<AppRoute>(
+      initial: const HomeScreenRoute(),
+      builder: (_, route) => route is HomeScreenRoute
+          ? ViewMeetingScreen(meetingId: sundaySchool.id, meeting: sundaySchool)
+          : const SizedBox(),
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    await tester.tap(find.byKey(ViewMeetingScreenKeys.editButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.router.stack.last,
+      const EditMeetingRoute(intent: UpdateMeeting(meeting: sundaySchool)),
+    );
   });
 
   testWidgets('a page says the meeting is archived once it is', (tester) async {

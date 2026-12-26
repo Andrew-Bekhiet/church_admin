@@ -35,7 +35,7 @@ class EditMeetingFields extends StatelessWidget {
                 translateError: MeetingEditError.messageOf,
               ),
         ),
-        if (form.serviceToNarrow case final service?) ...[
+        if (form.serviceOfNewMeeting case final service?) ...[
           AdvancedSingleObjectSelectionField<StudyYear, MeetingEditError>(
             key: EditMeetingFieldsKeys.studyYear,
             field: form.studyYear,
@@ -62,6 +62,7 @@ class EditMeetingFields extends StatelessWidget {
           ),
         ],
         AdvancedColorField<MeetingEditError>(
+          key: EditMeetingFieldsKeys.color,
           field: form.color,
           translateError: MeetingEditError.messageOf,
         ),
@@ -80,6 +81,7 @@ abstract final class EditMeetingFieldsKeys extends WidgetKeys {
   static const Key audience = ValueKey((EditMeetingFieldsKeys, #audience));
   static const Key studyYear = ValueKey((EditMeetingFieldsKeys, #studyYear));
   static const Key gender = ValueKey((EditMeetingFieldsKeys, #gender));
+  static const Key color = ValueKey((EditMeetingFieldsKeys, #color));
   static const Key showsCommunionCheckbox = ValueKey((
     EditMeetingFieldsKeys,
     #showsCommunionCheckbox,

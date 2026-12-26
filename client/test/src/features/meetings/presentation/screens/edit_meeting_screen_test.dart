@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
 import '../../../data_entry/presentation/screens/edit_object/edit_object_screen_harness.dart';
@@ -102,6 +103,87 @@ void main() {
     await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
     expect(harness.routeStack.last, const HomeScreenRoute());
+  });
+
+  testWidgets('the edited color and communion setting are saved', (
+    tester,
+  ) async {
+    final colored = sundaySchool.copyWith(color: const Color(0xFFB38A58));
+    await harness.open(
+      tester,
+      EditMeetingRoute(intent: UpdateMeeting(meeting: colored)),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(EditMeetingFieldsKeys.color),
+        matching: find.byType(IconButton),
+      ),
+    );
+    await tester.tap(find.byKey(EditMeetingFieldsKeys.showsCommunionCheckbox));
+    await tester.pump();
+    await harness.tapSave(tester);
+    await tester.pumpAndSettle();
+
+    expect(harness.meetingsDAO.updatedMeetings, [
+      colored.copyWith(color: null, showKodasCheckbox: false),
+    ]);
+  });
+
+  testWidgets('a recorder of persons cannot choose a meeting of servants', (
+    tester,
+  ) async {
+    await harness.open(tester, editSundaySchool);
+
+    await tester.tap(find.byKey(EditMeetingFieldsKeys.audience));
+    await tester.pumpAndSettle();
+
+    expect(
+      {
+        for (final item in tester.widgetList<DropdownMenuItem<MeetingAudience>>(
+          find.byType(DropdownMenuItem<MeetingAudience>),
+        ))
+          item.value: item.enabled,
+      },
+      {
+        MeetingAudience.onlyPersons: true,
+        MeetingAudience.onlyServants: false,
+        MeetingAudience.personsAndServants: true,
+      },
+    );
+  });
+
+  testWidgets('a servant of the boys cannot choose a meeting of girls', (
+    tester,
+  ) async {
+    harness
+      ..currentUser = const User(
+        uid: 'user-1',
+        name: 'خادم',
+        adminOn: [
+          AdminOnData(
+            permissionId: 'assignment-1',
+            service: primary,
+            serviceGender: Gender.male,
+            serviceAllowRecordAttendance: true,
+          ),
+        ],
+      )
+      ..install();
+    await harness.open(tester, createInPrimary);
+
+    expect(
+      {
+        for (final option in tester.widgetList<Radio<Gender>>(
+          find.descendant(
+            of: find.byKey(EditMeetingFieldsKeys.gender),
+            matching: find.byType(Radio<Gender>),
+          ),
+        ))
+          option.value: option.enabled,
+      },
+      {Gender.any: false, Gender.male: true, Gender.female: false},
+    );
   });
 
   testWidgets('study year and gender are offered for a new meeting of a '

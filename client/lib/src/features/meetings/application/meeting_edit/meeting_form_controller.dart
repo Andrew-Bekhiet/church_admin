@@ -22,7 +22,7 @@ class MeetingFormController extends AdvancedFormController {
   final MeetingEditRights _rights;
   final StudyYearsDAO _studyYearsDAO;
 
-  late final List<StudyYear>? _onlyStudyYears = switch (serviceToNarrow) {
+  late final List<StudyYear>? _onlyStudyYears = switch (serviceOfNewMeeting) {
     final service? => _rights.onlyStudyYearsToCreateIn(service),
     null => null,
   };
@@ -49,9 +49,11 @@ class MeetingFormController extends AdvancedFormController {
         initialValue: initialMeeting.showKodasCheckbox,
       );
 
+  Gender? _genderBeforeNarrowing;
+
   bool get isCreate => savedMeeting == null;
 
-  Service? get serviceToNarrow => isCreate ? initialMeeting.service : null;
+  Service? get serviceOfNewMeeting => isCreate ? initialMeeting.service : null;
 
   bool get mustChooseStudyYear => _onlyStudyYears != null;
 
@@ -81,7 +83,7 @@ class MeetingFormController extends AdvancedFormController {
       color,
       showsCommunionCheckbox,
     ]);
-    if (serviceToNarrow == null) return;
+    if (serviceOfNewMeeting == null) return;
 
     addRelation(
       studyYear,
@@ -91,7 +93,10 @@ class MeetingFormController extends AdvancedFormController {
     addRelation(
       gender,
       (gender) => gender,
-      (_) => _keepGenderAndAudienceWithinRights(),
+      (_) {
+        _genderBeforeNarrowing = null;
+        _keepAudienceWithinRights();
+      },
     );
   }
 
@@ -162,9 +167,15 @@ class MeetingFormController extends AdvancedFormController {
       : initialMeeting.audience;
 
   void _keepGenderAndAudienceWithinRights() {
-    gender.setValue(_genderWithinRights(preferred: gender.fieldValue));
-    audience.setValue(_audienceWithinRights(preferred: audience.fieldValue));
+    final wanted = _genderBeforeNarrowing ?? gender.fieldValue;
+    final allowed = _genderWithinRights(preferred: wanted);
+    gender.setValue(allowed);
+    _genderBeforeNarrowing = allowed == wanted ? null : wanted;
+    _keepAudienceWithinRights();
   }
+
+  void _keepAudienceWithinRights() =>
+      audience.setValue(_audienceWithinRights(preferred: audience.fieldValue));
 
   List<Filter> _filtersToYearsOfService() => switch (initialMeeting.service) {
     Service(
