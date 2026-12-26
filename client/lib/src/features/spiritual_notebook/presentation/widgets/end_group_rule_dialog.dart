@@ -15,17 +15,6 @@ class EndGroupRuleDialog extends StatelessWidget {
 
   final GroupRule rule;
 
-  /// The earliest last day the Core takes: today, or the rule's first day
-  /// when it starts later.
-  CairoDay get _firstDay {
-    final today = CairoDay.today();
-
-    return switch (CairoDay.tryParseWire(rule.startsOn)) {
-      final start? when start.daysSince(today) > 0 => start,
-      _ => today,
-    };
-  }
-
   const EndGroupRuleDialog({required this.rule, super.key});
 
   @override
@@ -62,7 +51,10 @@ class EndGroupRuleDialog extends StatelessWidget {
 
   Future<void> _pickDay(BuildContext context) async {
     if (!context.isCurrentRoute) return;
-    final first = _firstDay;
+    final today = CairoDay.today();
+    final first = rule.earliestLastDayOn(today);
+    // The rule is over: whoever opened this says so.
+    if (first == null) return context.popIfCurrent(today);
     final picked = await CairoDayPicker.show(
       context,
       first: first,

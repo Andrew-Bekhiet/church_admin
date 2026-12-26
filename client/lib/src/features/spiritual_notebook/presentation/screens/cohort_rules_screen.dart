@@ -146,21 +146,33 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
 
   Future<void> _endRule(GroupRule rule) async {
     if (!context.isCurrentRoute) return;
+    if (rule.earliestLastDayOn(CairoDay.today()) == null) {
+      return _sayRuleIsOver();
+    }
     var lastDay = await EndGroupRuleDialog.show(context, rule: rule);
     var isDayChanged = false;
     while (lastDay != null) {
       if (!mounted) return;
       final today = CairoDay.today();
+      final earliest = rule.earliestLastDayOn(today);
+      if (earliest == null) return _sayRuleIsOver();
       // A day that has passed meanwhile gives way to today.
-      if (lastDay.daysSince(today) < 0) lastDay = today;
+      if (lastDay.daysSince(earliest) < 0) lastDay = earliest;
+      // What tells a cohort's rules apart: the kind and whom it reaches.
+      final which = [
+        (rule.current.mode ?? rule.mode).label,
+        ?rule.audiencesInWords,
+      ].join('، ');
       final words = rule.endInWords(lastDay, today: today);
       final isConfirmed = await showDialog<bool>(
         context: context,
         builder: (_) => ConfirmationDialog(
           title: 'تنهي ${rule.title}؟',
-          explanation: isDayChanged
-              ? 'اليوم اتغيّر، راجع وأكّد تاني.\n$words'
-              : words,
+          explanation: [
+            which,
+            if (isDayChanged) 'اليوم اتغيّر، راجع وأكّد تاني.',
+            words,
+          ].join('\n'),
           confirmLabel: 'أنهيه',
         ),
       );
@@ -169,6 +181,16 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
       if (CairoDay.today() == today) return _cubit.endRule(rule, lastDay);
       isDayChanged = true;
     }
+  }
+
+  Future<void> _sayRuleIsOver() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('القانون خلص', key: CohortRulesScreenKeys.outcome),
+      ),
+    );
+
+    return _cubit.load();
   }
 
   @override
