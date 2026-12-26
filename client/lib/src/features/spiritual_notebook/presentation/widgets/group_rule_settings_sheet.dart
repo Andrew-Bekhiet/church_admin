@@ -35,7 +35,11 @@ class GroupRuleSettingsSheet extends StatelessWidget {
     };
 
     return SingleChildScrollView(
-      padding: const EdgeInsetsDirectional.only(start: 20, end: 20, bottom: 24),
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
+        bottom: 24 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
