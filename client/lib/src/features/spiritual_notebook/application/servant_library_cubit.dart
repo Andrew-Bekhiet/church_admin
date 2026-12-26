@@ -45,7 +45,8 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
   }
 
   Future<void> addBook(AddBookSheetResult book) => _submit(
-    action: (#addBook, book),
+    action: (#addBook, book.driveUrl),
+    content: book,
     write: (opId) => _supervisionApi.addLibraryBook(
       opId: opId,
       title: book.title,
@@ -66,6 +67,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
 
   Future<void> deleteBook(LibraryBook book) => _submit(
     action: (#deleteBook, book.id),
+    content: null,
     write: (_) => _supervisionApi.deleteLibraryBook(book.id),
     apply: (loaded, _) => ServantLibraryBookDeleted.from(
       loaded.copyWith(
@@ -79,6 +81,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
   /// adding and removing.
   Future<void> _submit<T>({
     required Object action,
+    required Object? content,
     required Future<T> Function(String opId) write,
     required ServantLibraryLoaded Function(ServantLibraryLoaded loaded, T added)
     apply,
@@ -93,6 +96,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
     emit(ServantLibrarySubmitting.from(loaded));
     await runCoreWrite<T>(
       action: action,
+      content: content,
       write: write,
       onSuccess: (result) => apply(loaded, result),
       onFailure: (error) => ServantLibraryActionFailed.from(
