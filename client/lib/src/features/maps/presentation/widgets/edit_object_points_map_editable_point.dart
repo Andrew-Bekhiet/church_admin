@@ -8,6 +8,7 @@ class EditObjectPointsMapEditablePoint extends StatelessWidget {
     required this.markerSize,
     required this.icon,
     this.color,
+    super.key,
   });
 
   @override
