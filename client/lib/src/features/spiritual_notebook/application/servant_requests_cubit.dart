@@ -59,6 +59,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// Lists the same classes' requests again, keeping the list shown
   /// meanwhile.
   Future<void> refresh() async {
+    // A read now would bring back what is being decided.
+    if (state is ServantRequestsSubmitting) return;
     if (state is! ServantRequestsLoaded) emit(const ServantRequestsLoading());
     await _reload();
   }
@@ -152,7 +154,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
       return;
     }
     final loaded = ServantRequestsLoaded.from(current);
-    final loadId = _loadSeq;
+    final loadId = ++_loadSeq;
     emit(ServantRequestsSubmitting.from(loaded));
 
     final (:approved, :failure, :isCountUnknown) = await _approveAllIn(
@@ -226,6 +228,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     CoreApiException? failure;
     bool isCountUnknown = false;
     for (final cohort in loaded.cohortsToApproveAll) {
+      // Noted where the write happens, which runs whether or not the cubit is
+      // still open.
       await runCoreWrite<int>(
         action: (#approveAllLinks, cohort.id),
         content: [
@@ -234,21 +238,23 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
                 listed.request.isApprovedByApproveAll)
               listed.request.id,
         ].sorted().join(','),
-        write: (opId) => _supervisionApi.approveAllLinkRequests(
-          cohortId: cohort.id,
-          opId: opId,
-        ),
-        onSuccess: (count) {
-          approved += count;
+        write: (opId) async {
+          try {
+            final count = await _supervisionApi.approveAllLinkRequests(
+              cohortId: cohort.id,
+              opId: opId,
+            );
+            approved += count;
 
-          return null;
+            return count;
+          } on CoreApiException catch (error) {
+            failure ??= error;
+            isCountUnknown = isCountUnknown || _mayHaveDecided(error);
+            rethrow;
+          }
         },
-        onFailure: (error) {
-          failure ??= error;
-          isCountUnknown = isCountUnknown || _mayHaveDecided(error);
-
-          return null;
-        },
+        onSuccess: (_) => null,
+        onFailure: (_) => null,
       );
     }
 
@@ -304,18 +310,24 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
       return null;
     }
     final loaded = ServantRequestsLoaded.from(current);
-    final loadId = _loadSeq;
+    final loadId = ++_loadSeq;
     emit(ServantRequestsSubmitting.from(loaded));
     CoreApiException? failure;
     bool shouldReload = false;
     await runCoreWrite<T>(
       action: action,
       content: content,
-      write: write,
+      write: (opId) async {
+        try {
+          return await write(opId);
+        } on CoreApiException catch (error) {
+          failure = error;
+          rethrow;
+        }
+      },
       onSuccess: (result) =>
           _isSubmittingOn(loadId) ? apply(loaded, result) : null,
       onFailure: (error) {
-        failure = error;
         if (!_isSubmittingOn(loadId)) {
           _unsaid = error;
 
@@ -351,10 +363,9 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// Whether the Core may have decided, or someone else had, so that only
   /// counting again says how many wait.
   bool _mayHaveDecided(CoreApiException error) =>
+      error.isAnswerLost ||
       error is CoreConflictException ||
-      error is CoreNotFoundException ||
-      error is CoreNetworkException ||
-      error is CoreServerException;
+      error is CoreNotFoundException;
 
   void _tellDecided(int decided, {required bool isCountUnknown}) {
     if (isCountUnknown) {
