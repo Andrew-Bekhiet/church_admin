@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +23,59 @@ class _MockFingerprintSyncStatusDAO extends Mock
     implements FingerprintSyncStatusDAO {}
 
 final class RecordAttendanceScreenHarness {
+  static const Set<UserPermission> viewerPermissions = {
+    UserPermission.readAllData,
+  };
+  static const Set<UserPermission> recorderPermissions = {
+    UserPermission.readAllData,
+    UserPermission.recordAllAttendance,
+  };
+
+  static const String _recordedCommunionId = 'kodas-1';
+
+  static final DateTime oldDay = DateTime(2026, 12, 5);
+  static final DateTime _now = DateTime.utc(2026, 12, 26, 10);
+
+  static Finder get communionSetting =>
+      find.byKey(AttendanceOverflowMenuKeys.communionSetting);
+  static Finder get oldDayEditing =>
+      find.byKey(AttendanceOverflowMenuKeys.oldDayEditing);
+  static Finder get viewOnlyChip => find.byKey(AttendanceViewOnlyChipKeys.self);
+
+  static void testScreen(String description, WidgetTesterCallback body) =>
+      testWidgets(
+        description,
+        (tester) => withClock(Clock.fixed(_now), () => body(tester)),
+      );
+
+  static Finder cardOf(Person person) =>
+      find.byKey(AttendancePersonCardKeys.entry(person.id, asServant: false));
+
+  static Finder communionOf(Person person) =>
+      find.byKey(AttendancePersonCardKeys.communionFor(person.id));
+
+  static Future<void> prepareSuite() async {
+    const meeting = Meeting(
+      id: 'fallback',
+      name: 'اجتماع',
+      audience: MeetingAudience.onlyPersons,
+      isArchived: false,
+    );
+    await initializeDateFormatting('ar');
+    registerFallbackValue(meeting);
+    registerFallbackValue(const MeetingAnalysisSubject(meeting));
+    registerFallbackValue(
+      DateTimeRange(start: DateTime(2026), end: DateTime(2026)),
+    );
+    registerFallbackValue(Person(id: 'fallback', name: 'مخدوم'));
+    for (final MapEntry(key: family, value: asset) in const {
+      AppTypography.cairo: 'assets/fonts/Cairo-VariableFont.ttf',
+      AppTypography.elMessiri: 'assets/fonts/ElMessiri-VariableFont.ttf',
+    }.entries) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+  }
+
   final MockMeetingsDAO meetings = MockMeetingsDAO();
   final MockHistoryDAO history = MockHistoryDAO();
   late final KaiselRouter<AppRoute> router;
@@ -28,9 +84,11 @@ final class RecordAttendanceScreenHarness {
     required Set<UserPermission> permissions,
     required List<Person> roster,
     List<PersonMeetingAttendanceAnalysis> analyses = const [],
+    List<AttendanceRecord> attendance = const [],
+    List<Person> communicants = const [],
   }) {
-    _stubMeetings(roster: roster, analyses: analyses);
-    _stubHistory();
+    _stubMeetings(roster: roster, analyses: analyses, attendance: attendance);
+    _stubHistory(communicants);
 
     final database = MockDatabaseService();
     when(() => database.meetings).thenReturn(meetings);
@@ -107,9 +165,56 @@ final class RecordAttendanceScreenHarness {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.byKey(AttendanceAppBarKeys.overflowMenu));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> toggleOldDayEditingFromMenu(WidgetTester tester) async {
+    await openMenu(tester);
+    await tester.tap(oldDayEditing);
+    await tester.pumpAndSettle();
+  }
+
+  void verifyMarkedPresent(Person person) => verify(
+    () => meetings.markAttendance(
+      meetingId: any(named: 'meetingId'),
+      personId: person.id,
+      datetime: any(named: 'datetime'),
+    ),
+  );
+
+  void verifyNobodyMarkedPresent() => verifyNever(
+    () => meetings.markAttendance(
+      meetingId: any(named: 'meetingId'),
+      personId: any(named: 'personId'),
+      datetime: any(named: 'datetime'),
+      asServant: any(named: 'asServant'),
+    ),
+  );
+
+  void verifyCommunionRecorded(Person person) => verify(
+    () => history.recordKodas(
+      personId: person.id,
+      day: any(named: 'day'),
+    ),
+  );
+
+  void verifyRecordedCommunionTakenBack() => verify(
+    () => history.deleteKodas(kodasRecordId: _recordedCommunionId),
+  );
+
+  void verifyNoCommunionRecorded() => verifyNever(
+    () => history.recordKodas(
+      personId: any(named: 'personId'),
+      day: any(named: 'day'),
+    ),
+  );
+
   void _stubMeetings({
     required List<Person> roster,
     required List<PersonMeetingAttendanceAnalysis> analyses,
+    required List<AttendanceRecord> attendance,
   }) {
     when(
       () => meetings.getMeetingRoster(
@@ -133,7 +238,7 @@ final class RecordAttendanceScreenHarness {
         fromDate: any(named: 'fromDate'),
         toDate: any(named: 'toDate'),
       ),
-    ).thenAnswer((_) => Stream.value(const []));
+    ).thenAnswer((_) => Stream.value(attendance));
     when(
       () => meetings.getAttendanceAnalyses(
         meeting: any(named: 'meeting'),
@@ -167,10 +272,19 @@ final class RecordAttendanceScreenHarness {
     );
   }
 
-  void _stubHistory() {
+  void _stubHistory(List<Person> communicants) {
     when(
       () => history.streamDayKodas(day: any(named: 'day')),
-    ).thenAnswer((_) => Stream.value(const []));
+    ).thenAnswer(
+      (invocation) => Stream.value([
+        for (final person in communicants)
+          KodasRecord(
+            id: 'communion-${person.id}',
+            personId: person.id,
+            day: invocation.namedArguments[#day] as DateTime,
+          ),
+      ]),
+    );
     when(
       () => history.recordKodas(
         personId: any(named: 'personId'),
@@ -178,9 +292,18 @@ final class RecordAttendanceScreenHarness {
       ),
     ).thenAnswer(
       (invocation) async => KodasRecord(
-        id: 'kodas-1',
+        id: _recordedCommunionId,
         personId: invocation.namedArguments[#personId] as String,
         day: invocation.namedArguments[#day] as DateTime,
+      ),
+    );
+    when(
+      () => history.deleteKodas(kodasRecordId: any(named: 'kodasRecordId')),
+    ).thenAnswer(
+      (invocation) async => KodasRecord(
+        id: invocation.namedArguments[#kodasRecordId] as String,
+        personId: '',
+        day: oldDay,
       ),
     );
   }

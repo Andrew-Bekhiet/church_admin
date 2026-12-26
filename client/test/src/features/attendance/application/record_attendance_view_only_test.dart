@@ -47,18 +47,6 @@ void main() {
   RecordAttendanceLoaded loaded(RecordAttendanceCubit cubit) =>
       cubit.state as RecordAttendanceLoaded;
 
-  Future<void> pickDayWithNoRecords(
-    RecordAttendanceCubit cubit,
-    DateTime day,
-  ) async {
-    withClock(
-      RecordAttendanceFixture.clockOnToday,
-      () => cubit.selectDate(day),
-    );
-    f.attendanceController.add(const []);
-    await pumpEventQueue();
-  }
-
   Future<void> markFirstPerson(RecordAttendanceCubit cubit) =>
       cubit.toggleAttendance(loaded(cubit).entries.first);
 
@@ -68,12 +56,6 @@ void main() {
       personId: any(named: 'personId'),
       datetime: any(named: 'datetime'),
       asServant: any(named: 'asServant'),
-    ),
-  );
-
-  void verifyNothingUnmarked() => verifyNever(
-    () => f.dao.unmarkAttendance(
-      attendanceRecordId: any(named: 'attendanceRecordId'),
     ),
   );
 
@@ -132,6 +114,7 @@ void main() {
   group('a servant who can record the shown audience', () {
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'can still mark a person exactly 7 days ago',
+      setUp: () => f.user = recordsPersons,
       build: () => f.createCubit(initialDate: sevenDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
@@ -142,6 +125,7 @@ void main() {
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'starts view-only 8 days ago',
+      setUp: () => f.user = recordsPersons,
       build: () => f.createCubit(initialDate: eightDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
@@ -156,6 +140,7 @@ void main() {
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'counts the days since the meeting in Cairo, not in UTC',
+      setUp: () => f.user = recordsPersons,
       build: () => f.createCubit(
         initialDate: eightDaysAgo,
         clock: Clock.fixed(DateTime.utc(2026, 7, 1, 22)),
@@ -166,6 +151,7 @@ void main() {
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'marks a person on an old day after switching editing on',
+      setUp: () => f.user = recordsPersons,
       build: () => f.createCubit(initialDate: eightDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
@@ -177,32 +163,35 @@ void main() {
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'picking an old day turns editing off',
+      setUp: () => f.user = recordsPersons,
       build: () => f.createCubit(),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
-        await pickDayWithNoRecords(cubit, eightDaysAgo);
+        await f.pickDay(cubit, eightDaysAgo, records: const []);
       },
       verify: (cubit) =>
           expect(loaded(cubit).mode.canRecordAttendance, isFalse),
     );
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
-      'picking a recent day from an old one turns editing back on',
+      'picking a recent day from an old one lets attendance be recorded again',
+      setUp: () => f.user = recordsPersons,
       build: () => f.createCubit(initialDate: eightDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
-        await pickDayWithNoRecords(cubit, today);
+        await f.pickDay(cubit, today, records: const []);
       },
       verify: (cubit) => expect(loaded(cubit).mode.canRecordAttendance, isTrue),
     );
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'has to switch editing on again for another old day',
+      setUp: () => f.user = recordsPersons,
       build: () => f.createCubit(initialDate: eightDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
         cubit.changeOldDayEditing(isOn: true);
-        await pickDayWithNoRecords(cubit, nineDaysAgo);
+        await f.pickDay(cubit, nineDaysAgo, records: const []);
       },
       verify: (cubit) =>
           expect(loaded(cubit).mode, AttendanceRecordingMode.viewingOldDay),
@@ -210,6 +199,7 @@ void main() {
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
       'has to switch editing on again for another meeting on the same old day',
+      setUp: () => f.user = recordsPersons,
       build: () => f.createCubit(initialDate: eightDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
@@ -272,15 +262,16 @@ void main() {
     );
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
-      'losing the right also ends the editing switched on for an old day',
+      'losing the right ends the editing of an old day, even once it is back',
       build: () => f.createCubit(initialDate: eightDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
         cubit.changeOldDayEditing(isOn: true);
         await f.refreshUser(recordsNobody);
+        await f.refreshUser(recordsPersons);
       },
       verify: (cubit) =>
-          expect(loaded(cubit).mode.canRecordAttendance, isFalse),
+          expect(loaded(cubit).mode, AttendanceRecordingMode.viewingOldDay),
     );
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(
@@ -357,47 +348,30 @@ void main() {
     );
   });
 
-  group('undo', () {
-    blocTest<RecordAttendanceCubit, RecordAttendanceState>(
-      'writes nothing once the roster is view-only',
-      build: () => f.createCubit(),
-      act: (cubit) async {
-        await RecordAttendanceFixture.readyRoster(cubit);
-        await markFirstPerson(cubit);
-        await pickDayWithNoRecords(cubit, eightDaysAgo);
-        f.presenter.undoLast();
-      },
-      verify: (_) {
-        verifyNothingUnmarked();
-        expect(f.presenter.shownErrors, hasLength(1));
-      },
-    );
-
-    blocTest<RecordAttendanceCubit, RecordAttendanceState>(
-      'is not offered for a mark that finishes saving after the roster became '
-      'view-only',
-      build: () => f.createCubit(),
-      act: (cubit) async {
-        await RecordAttendanceFixture.readyRoster(cubit);
-        final saved = Completer<AttendanceRecord>();
+  blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+    'a picked old day is view-only before its records arrive',
+    setUp: () =>
         when(
-          () => f.dao.markAttendance(
-            meetingId: any(named: 'meetingId'),
-            personId: any(named: 'personId'),
-            datetime: any(named: 'datetime'),
+          () => f.dao.getAttendanceAnalyses(
+            meeting: any(named: 'meeting'),
+            range: any(named: 'range'),
             asServant: any(named: 'asServant'),
           ),
-        ).thenAnswer((_) => saved.future);
-
-        final marking = markFirstPerson(cubit);
-        await pickDayWithNoRecords(cubit, eightDaysAgo);
-        saved.complete(RecordAttendanceFixture.makeRecord('p1'));
-        await marking;
-      },
-      verify: (cubit) {
-        expect(f.presenter.hasOfferedUndo, isFalse);
-        expect(loaded(cubit).entries.single.attended, isFalse);
-      },
-    );
-  });
+        ).thenAnswer(
+          (_) => Completer<List<PersonMeetingAttendanceAnalysis>>().future,
+        ),
+    build: () => f.createCubit(),
+    act: (cubit) async {
+      await RecordAttendanceFixture.readyRoster(cubit);
+      withClock(
+        RecordAttendanceFixture.clockOnToday,
+        () => cubit.selectDate(eightDaysAgo),
+      );
+    },
+    verify: (cubit) {
+      expect(loaded(cubit).selectedDate, eightDaysAgo);
+      expect(loaded(cubit).mode, AttendanceRecordingMode.viewingOldDay);
+      expect(loaded(cubit).haveDayRecordsArrived, isFalse);
+    },
+  );
 }

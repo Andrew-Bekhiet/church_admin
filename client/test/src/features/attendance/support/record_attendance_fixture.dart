@@ -143,6 +143,16 @@ final class RecordAttendanceFixture {
         ),
       );
 
+  Future<void> pickDay(
+    RecordAttendanceCubit cubit,
+    DateTime day, {
+    required List<AttendanceRecord> records,
+  }) async {
+    withClock(clockOnToday, () => cubit.selectDate(day));
+    attendanceController.add(records);
+    await pumpEventQueue();
+  }
+
   Future<void> refreshUser(User? refreshed) async {
     user = refreshed;
     _userChanges.add(refreshed);
@@ -172,6 +182,7 @@ final class RecordAttendanceFixture {
   static Meeting makeMeeting({
     String id = meetingId,
     MeetingAudience audience = MeetingAudience.onlyPersons,
+    String serviceId = RecordAttendanceFixture.serviceId,
   }) => Meeting(
     id: id,
     name: 'Test Meeting',
@@ -210,6 +221,18 @@ final class RecordAttendanceFixture {
   static User userWithoutRecordRights() => userWithPermissions({
     UserPermission.readAllData,
   });
+
+  static User userRecordingPersonsOf(String serviceId) => User(
+    uid: 'uid',
+    name: 'User',
+    adminOn: [
+      AdminOnData(
+        permissionId: 'scope-$serviceId',
+        service: Service(id: serviceId, name: 'Service'),
+        serviceAllowRecordAttendance: true,
+      ),
+    ],
+  );
 
   static User userWithPermissions(Set<UserPermission> permissions) => User(
     uid: 'uid',

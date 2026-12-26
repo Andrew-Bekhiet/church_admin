@@ -46,6 +46,11 @@ final class AttendanceRecordRights with Equatable {
     );
   }
 
+  bool canRecord(AttendanceRosterAudienceView audience) => switch (audience) {
+    AttendanceRosterAudienceView.persons => canRecordPersons,
+    AttendanceRosterAudienceView.servants => canRecordServants,
+  };
+
   bool canRecordSomeoneAt(Meeting meeting) =>
       meeting.audience.includesPersons && canRecordPersons ||
       meeting.audience.includesServants && canRecordServants;

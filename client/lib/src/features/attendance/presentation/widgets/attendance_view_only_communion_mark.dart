@@ -1,10 +1,10 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AttendanceReadOnlyCommunionMark extends StatelessWidget {
+class AttendanceViewOnlyCommunionMark extends StatelessWidget {
   final bool? tookCommunionOrNullWhileLoading;
 
-  const AttendanceReadOnlyCommunionMark({
+  const AttendanceViewOnlyCommunionMark({
     required this.tookCommunionOrNullWhileLoading,
     super.key,
   });
@@ -16,14 +16,14 @@ class AttendanceReadOnlyCommunionMark extends StatelessWidget {
     return switch (tookCommunionOrNullWhileLoading) {
       null => const SizedBox(width: AttendanceLabelledToggle.totalWidth),
 
-      true => AttendanceReadOnlyMark(
+      true => AttendanceViewOnlyMark(
         iconWhenMarked: const KodasChaliceIcon(filled: true),
         iconColor: iconColor,
         label: 'تناول',
         semanticsLabel: 'تناول',
       ),
 
-      false => AttendanceReadOnlyMark(
+      false => AttendanceViewOnlyMark(
         iconWhenMarked: null,
         iconColor: iconColor,
         label: '',

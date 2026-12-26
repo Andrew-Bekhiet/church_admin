@@ -15,6 +15,7 @@ class AttendancePersonCard extends StatelessWidget {
 
   final MeetingRosterEntry entry;
   final AttendanceRecordingMode mode;
+  final bool haveDayRecordsArrived;
   final ValueChanged<MeetingRosterEntry> onToggle;
   final ValueChanged<TimeOfDay> onChangeAttendanceTime;
   final bool removeEndPadding;
@@ -22,6 +23,7 @@ class AttendancePersonCard extends StatelessWidget {
   const AttendancePersonCard({
     required this.entry,
     required this.mode,
+    required this.haveDayRecordsArrived,
     required this.onToggle,
     required this.onChangeAttendanceTime,
     this.removeEndPadding = false,
@@ -36,12 +38,13 @@ class AttendancePersonCard extends StatelessWidget {
     final recordsKodas = context.select<RecordKodasCubit, bool>(
       (cubit) => cubit.state.isVisible,
     );
-    final tookKodasOrNullWhileLoading = context.select<RecordKodasCubit, bool?>(
-      (cubit) => switch (cubit.state) {
-        final RecordKodasReady ready => ready.tookKodas(entry.person.id),
-        RecordKodasLoading() || RecordKodasHidden() => null,
-      },
-    );
+    final tookCommunionOrNullWhileLoading = context
+        .select<RecordKodasCubit, bool?>(
+          (cubit) => switch (cubit.state) {
+            final RecordKodasReady ready => ready.tookKodas(entry.person.id),
+            RecordKodasLoading() || RecordKodasHidden() => null,
+          },
+        );
     final formattedTime = switch (attendanceTime) {
       final time? => DateFormat.jm('ar').format(time),
       null => null,
@@ -87,13 +90,16 @@ class AttendancePersonCard extends StatelessWidget {
               if (recordsKodas)
                 if (mode.canRecordCommunion)
                   AttendanceKodasToggle(
+                    key: AttendancePersonCardKeys.communionFor(entry.person.id),
                     person: entry.person,
-                    tookKodasOrNullWhileLoading: tookKodasOrNullWhileLoading,
+                    tookCommunionOrNullWhileLoading:
+                        tookCommunionOrNullWhileLoading,
                   )
                 else
-                  AttendanceReadOnlyCommunionMark(
+                  AttendanceViewOnlyCommunionMark(
+                    key: AttendancePersonCardKeys.communionFor(entry.person.id),
                     tookCommunionOrNullWhileLoading:
-                        tookKodasOrNullWhileLoading,
+                        tookCommunionOrNullWhileLoading,
                   ),
               if (mode.canRecordAttendance)
                 AttendanceLabelledToggle(
@@ -109,8 +115,10 @@ class AttendancePersonCard extends StatelessWidget {
                       ? () => _changeAttendanceTime(context)
                       : null,
                 )
+              else if (!haveDayRecordsArrived)
+                const SizedBox(width: AttendanceLabelledToggle.totalWidth)
               else
-                AttendanceReadOnlyMark(
+                AttendanceViewOnlyMark(
                   iconWhenMarked: present ? const AttendanceCheckIcon() : null,
                   iconColor: colorScheme.onSurface,
                   label: formattedTime ?? 'غائب',
@@ -154,7 +162,10 @@ class AttendancePersonCard extends StatelessWidget {
   }
 }
 
-abstract final class AttendancePersonCardKeys {
+abstract final class AttendancePersonCardKeys extends WidgetKeys {
   static Key entry(String personId, {required bool asServant}) =>
       ValueKey('Attendance Person Card $personId $asServant Key');
+
+  static Key communionFor(String personId) =>
+      ValueKey((AttendancePersonCardKeys, #communionFor, personId));
 }

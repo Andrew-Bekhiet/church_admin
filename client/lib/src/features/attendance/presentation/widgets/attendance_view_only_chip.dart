@@ -10,13 +10,11 @@ class AttendanceViewOnlyChip extends StatelessWidget {
   const AttendanceViewOnlyChip({
     required this.icon,
     required this.explanation,
-    super.key,
-  });
+  }) : super(key: AttendanceViewOnlyChipKeys.self);
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      key: AttendanceViewOnlyChipKeys.self,
       container: true,
       liveRegion: true,
       label: explanation,

@@ -4,10 +4,7 @@ enum AttendanceRecordingMode {
   viewingOldDay,
   editingOldDay;
 
-  bool get canRecordAttendance => switch (this) {
-    recording || editingOldDay => true,
-    withoutRight || viewingOldDay => false,
-  };
+  bool get canRecordAttendance => this == recording || this == editingOldDay;
 
   bool get canRecordCommunion => this != viewingOldDay;
 

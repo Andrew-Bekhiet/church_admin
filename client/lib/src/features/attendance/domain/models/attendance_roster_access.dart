@@ -21,13 +21,10 @@ final class AttendanceRosterAccess with Equatable {
       _meeting.audience == MeetingAudience.personsAndServants &&
       _rights.canToggleAudience;
 
-  bool get _hasRecordRight => switch (audienceView) {
-    AttendanceRosterAudienceView.persons => _rights.canRecordPersons,
-    AttendanceRosterAudienceView.servants => _rights.canRecordServants,
-  };
-
   AttendanceRecordingMode get mode {
-    if (!_hasRecordRight) return AttendanceRecordingMode.withoutRight;
+    if (!_rights.canRecord(audienceView)) {
+      return AttendanceRecordingMode.withoutRight;
+    }
     if (!_isDayOld) return AttendanceRecordingMode.recording;
 
     return _isOldDayEditingOn
@@ -72,12 +69,21 @@ final class AttendanceRosterAccess with Equatable {
       rights: AttendanceRecordRights.resolve(user: user, meeting: _meeting),
     );
 
-    return refreshed.canToggleAudience
-        ? refreshed
-        : refreshed._copyWith(
-            audienceView: refreshed._rights.initialViewFor(_meeting),
-          );
+    final audienceView = refreshed.canToggleAudience
+        ? refreshed.audienceView
+        : refreshed._rights.initialViewFor(_meeting);
+
+    return refreshed._copyWith(
+      audienceView: audienceView,
+      isOldDayEditingOn:
+          _isOldDayEditingOn && refreshed._rights.canRecord(audienceView),
+    );
   }
+
+  bool isRecordableBy(User? user) => AttendanceRecordRights.resolve(
+    user: user,
+    meeting: _meeting,
+  ).canRecord(audienceView);
 
   AttendanceRosterAccess withDay(DateTime day) =>
       _copyWith(isDayOld: _isOldDay(day), isOldDayEditingOn: false);
@@ -85,8 +91,8 @@ final class AttendanceRosterAccess with Equatable {
   AttendanceRosterAccess withOldDayEditing({required bool isOn}) =>
       _copyWith(isOldDayEditingOn: isOn);
 
-  AttendanceRosterAccess withAudienceToggledIfAllowed() =>
-      canToggleAudience ? _copyWith(audienceView: audienceView.toggled) : this;
+  AttendanceRosterAccess withAudienceToggled() =>
+      _copyWith(audienceView: audienceView.toggled);
 
   AttendanceRosterAccess _copyWith({
     AttendanceRecordRights? rights,

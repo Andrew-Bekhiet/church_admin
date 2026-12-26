@@ -59,7 +59,7 @@ class AttendanceAppBar extends StatelessWidget {
                   AttendanceRecordingMode.withoutRight =>
                     const AttendanceViewOnlyChip(
                       icon: Symbols.lock,
-                      explanation: 'للعرض فقط، ليس لديك صلاحية تسجيل الحضور',
+                      explanation: 'للعرض فقط، ليست لديك صلاحية تسجيل الحضور',
                     ),
                   AttendanceRecordingMode.viewingOldDay =>
                     const AttendanceViewOnlyChip(
@@ -79,6 +79,7 @@ class AttendanceAppBar extends StatelessWidget {
                   AttendanceRecordingMode.editingOldDay => null,
                 },
                 AttendanceOverflowMenu(
+                  key: AttendanceAppBarKeys.overflowMenu,
                   openAnalysis: () => _openAnalysis(context, cubit),
                   sorting: sorting,
                   grouping: grouping,
@@ -124,12 +125,14 @@ class AttendanceAppBar extends StatelessWidget {
     cubit.changeOldDayEditing(isOn: isOn);
     if (!isOn) return;
 
-    scaffoldMessenger.showSnackBar(
-      const SnackBar(
-        key: AttendanceAppBarKeys.oldDayEditingConfirmation,
-        content: Text('يمكنك الآن تعديل حضور هذا اليوم'),
-      ),
-    );
+    scaffoldMessenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        const SnackBar(
+          key: AttendanceAppBarKeys.oldDayEditingConfirmation,
+          content: Text('يمكنك الآن تعديل حضور هذا اليوم'),
+        ),
+      );
   }
 
   Future<void> _switchMeeting(
@@ -178,6 +181,10 @@ abstract final class AttendanceAppBarKeys extends WidgetKeys {
   static const Key audienceToggle = ValueKey(
     'Attendance App Bar Audience Toggle Key',
   );
+  static const Key overflowMenu = ValueKey((
+    AttendanceAppBarKeys,
+    #overflowMenu,
+  ));
   static const Key oldDayEditingConfirmation = ValueKey((
     AttendanceAppBarKeys,
     #oldDayEditingConfirmation,

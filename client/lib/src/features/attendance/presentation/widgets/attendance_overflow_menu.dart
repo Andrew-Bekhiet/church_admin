@@ -41,21 +41,20 @@ class AttendanceOverflowMenu extends StatelessWidget {
       icon: const Icon(Symbols.more_vert),
       itemBuilder: (context) {
         final kodasState = context.read<RecordKodasCubit>().state;
+        final isEditingOldDay = mode == AttendanceRecordingMode.editingOldDay;
 
         return [
           if (mode.offersOldDayEditing) ...[
             PopupMenuItem(
               key: AttendanceOverflowMenuKeys.oldDayEditing,
-              onTap: () => onOldDayEditingChanged(!mode.canRecordAttendance),
+              onTap: () => onOldDayEditingChanged(!isEditingOldDay),
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
-                  mode.canRecordAttendance ? Symbols.edit_off : Symbols.edit,
+                  isEditingOldDay ? Symbols.edit_off : Symbols.edit,
                 ),
                 title: Text(
-                  mode.canRecordAttendance
-                      ? 'إنهاء التعديل'
-                      : startOldDayEditingLabel,
+                  isEditingOldDay ? 'إنهاء التعديل' : startOldDayEditingLabel,
                 ),
               ),
             ),

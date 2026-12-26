@@ -2,7 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AttendanceReadOnlyMark extends StatelessWidget {
+class AttendanceViewOnlyMark extends StatelessWidget {
   static const double _iconSlotSize = 30;
   static const double _iconSize = 28;
   static const double _dashSize = 20;
@@ -13,7 +13,7 @@ class AttendanceReadOnlyMark extends StatelessWidget {
   final String label;
   final String semanticsLabel;
 
-  const AttendanceReadOnlyMark({
+  const AttendanceViewOnlyMark({
     required this.iconWhenMarked,
     required this.iconColor,
     required this.label,

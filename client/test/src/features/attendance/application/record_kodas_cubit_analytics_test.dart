@@ -27,7 +27,11 @@ void main() {
       'recording kodas is tracked as a successful mark of that person',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
       },
@@ -49,7 +53,11 @@ void main() {
       setUp: () => f.server.rejectWith = const KodasChangeRejectedException(),
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
       },
@@ -66,7 +74,11 @@ void main() {
       'undoing recorded kodas is tracked with the change it undid',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
         f.presenter.undoLast();
@@ -91,7 +103,11 @@ void main() {
       'a saved kodas column change is tracked as successful',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await cubit.changeVisibility(visible: false);
       },
       verify: (_) => expect(f.analytics.trackedEventsOf<KodasColumnToggle>(), [
@@ -111,7 +127,11 @@ void main() {
       setUp: () => f.rejectMeetingUpdates = true,
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await cubit.changeVisibility(visible: false);
       },
       verify: (_) => expect(f.analytics.trackedEventsOf<KodasColumnToggle>(), [

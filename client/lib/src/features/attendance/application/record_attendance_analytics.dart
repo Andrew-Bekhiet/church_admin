@@ -17,9 +17,6 @@ class RecordAttendanceAnalytics {
       return;
     }
 
-    if (next.audienceView != previous.audienceView) {
-      yield AttendanceAudienceViewToggle(meeting, next.audienceView);
-    }
     if (next.grouping != previous.grouping) {
       yield AttendanceGroupingToggle(meeting, next.grouping);
     }

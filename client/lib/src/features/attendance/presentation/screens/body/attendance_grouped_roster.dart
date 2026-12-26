@@ -7,12 +7,14 @@ import 'package:sliver_tools/sliver_tools.dart';
 class AttendanceGroupedRoster extends StatefulWidget {
   final List<MeetingRosterEntry> entries;
   final AttendanceRecordingMode mode;
+  final bool haveDayRecordsArrived;
   final ValueChanged<MeetingRosterEntry> onToggle;
   final void Function(MeetingRosterEntry, TimeOfDay) onChangeAttendanceTime;
 
   const AttendanceGroupedRoster({
     required this.entries,
     required this.mode,
+    required this.haveDayRecordsArrived,
     required this.onToggle,
     required this.onChangeAttendanceTime,
     super.key,
@@ -64,6 +66,7 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
                   ),
                   entry: entry,
                   mode: widget.mode,
+                  haveDayRecordsArrived: widget.haveDayRecordsArrived,
                   onToggle: widget.onToggle,
                   onChangeAttendanceTime: (time) =>
                       widget.onChangeAttendanceTime(entry, time),

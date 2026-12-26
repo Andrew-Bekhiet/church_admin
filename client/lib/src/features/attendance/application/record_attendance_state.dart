@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_access.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class RecordAttendanceState with Equatable {
@@ -32,6 +31,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   final int? eligibleCount;
 
   final Set<DateTime> recordedDays;
+  final bool haveDayRecordsArrived;
 
   AttendanceRosterAudienceView get audienceView => access.audienceView;
   bool get canToggleAudience => access.canToggleAudience;
@@ -52,6 +52,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
     rosterStatus,
     searchQuery,
     recordedDays,
+    haveDayRecordsArrived,
     entries,
     gutterLetters,
     streakWindowDays,
@@ -72,6 +73,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
     required this.presentCount,
     required this.eligibleCount,
     required this.streakWindowDays,
+    required this.haveDayRecordsArrived,
     this.recordedDays = const {},
     this.searchQuery,
   });

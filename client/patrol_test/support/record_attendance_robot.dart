@@ -18,7 +18,8 @@ class RecordAttendanceRobot {
   bool get canSwitchAudience =>
       find.byKey(AttendanceAppBarKeys.audienceToggle).evaluate().isNotEmpty;
 
-  bool get canRecordAttendance => _state.mode.canRecordAttendance;
+  bool get isViewOnly =>
+      find.byKey(AttendanceViewOnlyChipKeys.self).evaluate().isNotEmpty;
 
   bool get canShowNextMonth =>
       tester
@@ -135,6 +136,19 @@ class RecordAttendanceRobot {
             widget.entry.attendance?.id != _state.meeting.id,
       ),
     );
+  }
+
+  Future<void> roundTripThroughPerson(
+    String personId, {
+    required bool asServant,
+  }) async {
+    final personScreen = find.byWidgetPredicate(
+      (widget) => widget is ViewPerson && widget.personId == personId,
+    );
+    await tester.tapOn(_cardOf(personId, asServant: asServant));
+    await tester.waitFor(personScreen);
+    await tester.tapOn(find.byType(BackButton).hitTestable());
+    await tester.waitForAbsent(personScreen);
   }
 
   Future<void> openDatePicker() async {

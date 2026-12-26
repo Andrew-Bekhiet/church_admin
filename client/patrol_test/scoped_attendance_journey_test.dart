@@ -169,7 +169,18 @@ void main() {
         ),
         {seed.notRecordablePersonId},
       );
-      expect(robot.canRecordAttendance, isFalse);
+      expect(robot.isViewOnly, isTrue);
+      await robot.roundTripThroughPerson(
+        seed.notRecordablePersonId,
+        asServant: false,
+      );
+      expect(
+        await AttendanceE2eBackend.attendanceOf(
+          seed.notRecordablePersonId,
+          meetingId: seed.notRecordableMeetingId,
+        ),
+        isEmpty,
+      );
 
       step('a future day cannot be picked');
       await robot.switchToMeeting(seed.personsOnlyMeetingId);

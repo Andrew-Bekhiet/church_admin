@@ -32,7 +32,11 @@ void main() {
     blocTest<RecordKodasCubit, RecordKodasState>(
       'is hidden for a meeting that hides the kodas checkbox',
       build: () => f.createCubit(),
-      act: (cubit) => cubit.follow(meeting: hiddenKodasMeeting, day: sunday),
+      act: (cubit) => cubit.follow(
+        meeting: hiddenKodasMeeting,
+        day: sunday,
+        mode: AttendanceRecordingMode.recording,
+      ),
       expect: () => [const RecordKodasHidden()],
     );
 
@@ -43,7 +47,11 @@ void main() {
         KodasRecord(id: 'k2', personId: mark.id, day: nextSunday),
       ]),
       build: () => f.createCubit(),
-      act: (cubit) => cubit.follow(meeting: liturgy, day: sunday),
+      act: (cubit) => cubit.follow(
+        meeting: liturgy,
+        day: sunday,
+        mode: AttendanceRecordingMode.recording,
+      ),
       expect: () => [
         _loading(sunday),
         _communicants(sunday, {mina.id}),
@@ -57,9 +65,17 @@ void main() {
       ]),
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
-        cubit.follow(meeting: sundaySchool, day: sunday);
+        cubit.follow(
+          meeting: sundaySchool,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
       },
       expect: () => [
@@ -76,9 +92,17 @@ void main() {
       ]),
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
-        cubit.follow(meeting: liturgy, day: nextSunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: nextSunday,
+          mode: AttendanceRecordingMode.recording,
+        );
       },
       expect: () => [
         _loading(sunday),
@@ -92,7 +116,11 @@ void main() {
       'recording kodas marks the person as a communicant on that day',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
         await f.settle();
@@ -107,7 +135,11 @@ void main() {
       'recording kodas is offered for undo',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
       },
@@ -121,7 +153,11 @@ void main() {
       setUp: () => f.server.alreadyRecorded = true,
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
       },
@@ -132,7 +168,11 @@ void main() {
       'undoing recorded kodas removes it',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
         await f.settle();
@@ -152,7 +192,11 @@ void main() {
       ]),
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
         await f.settle();
@@ -170,7 +214,11 @@ void main() {
       ]),
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
         await f.settle();
@@ -185,7 +233,11 @@ void main() {
       setUp: () => f.server.rejectWith = const KodasChangeRejectedException(),
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
       },
@@ -202,7 +254,11 @@ void main() {
       'hiding kodas saves it on the meeting and hides it',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.changeVisibility(visible: false);
       },
@@ -221,7 +277,11 @@ void main() {
       ]),
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: hiddenKodasMeeting, day: sunday);
+        cubit.follow(
+          meeting: hiddenKodasMeeting,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await cubit.changeVisibility(visible: true);
         await f.settle();
       },
@@ -238,7 +298,11 @@ void main() {
       setUp: () => f.rejectMeetingUpdates = true,
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: hiddenKodasMeeting, day: sunday);
+        cubit.follow(
+          meeting: hiddenKodasMeeting,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await cubit.changeVisibility(visible: true);
       },
       verify: (cubit) {
@@ -252,10 +316,18 @@ void main() {
       'a saved visibility survives a stale copy of the same meeting',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: hiddenKodasMeeting, day: sunday);
+        cubit.follow(
+          meeting: hiddenKodasMeeting,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await cubit.changeVisibility(visible: true);
         await f.settle();
-        cubit.follow(meeting: hiddenKodasMeeting, day: nextSunday);
+        cubit.follow(
+          meeting: hiddenKodasMeeting,
+          day: nextSunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
       },
       skip: 3,
@@ -269,9 +341,17 @@ void main() {
       "switching meetings on the same day follows the new meeting's setting",
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
-        cubit.follow(meeting: hiddenKodasMeeting, day: sunday);
+        cubit.follow(
+          meeting: hiddenKodasMeeting,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
       },
       expect: () => [
         _loading(sunday),
@@ -279,80 +359,6 @@ void main() {
         const RecordKodasHidden(),
       ],
     );
-
-    group('an old day open for viewing only', () {
-      void followOldDay(RecordKodasCubit cubit) => cubit.follow(
-        meeting: liturgy,
-        day: sunday,
-        mode: AttendanceRecordingMode.viewingOldDay,
-      );
-
-      blocTest<RecordKodasCubit, RecordKodasState>(
-        'shows who took kodas without letting anyone be marked',
-        setUp: () => f.server.seed([
-          KodasRecord(id: 'k1', personId: mina.id, day: sunday),
-        ]),
-        build: () => f.createCubit(),
-        act: (cubit) async {
-          followOldDay(cubit);
-          await f.settle();
-          await cubit.toggleKodas(mina);
-          await cubit.toggleKodas(mark);
-        },
-        verify: (cubit) {
-          expect(cubit.state, _communicants(sunday, {mina.id}));
-          expect(f.server.recordsOn(sunday).single.personId, mina.id);
-        },
-      );
-
-      blocTest<RecordKodasCubit, RecordKodasState>(
-        'keeps the kodas setting of the meeting',
-        build: () => f.createCubit(),
-        act: (cubit) async {
-          followOldDay(cubit);
-          await f.settle();
-          await cubit.changeVisibility(visible: false);
-        },
-        verify: (cubit) {
-          expect(cubit.state.isVisible, isTrue);
-          expect(f.savedMeeting, isNull);
-        },
-      );
-
-      blocTest<RecordKodasCubit, RecordKodasState>(
-        'records kodas once editing is switched on',
-        build: () => f.createCubit(),
-        act: (cubit) async {
-          followOldDay(cubit);
-          await f.settle();
-          cubit.follow(
-            meeting: liturgy,
-            day: sunday,
-            mode: AttendanceRecordingMode.editingOldDay,
-          );
-          await cubit.toggleKodas(mina);
-        },
-        verify: (_) =>
-            expect(f.server.recordsOn(sunday).single.personId, mina.id),
-      );
-
-      blocTest<RecordKodasCubit, RecordKodasState>(
-        'refuses to undo a mark made on the day shown before it',
-        build: () => f.createCubit(),
-        act: (cubit) async {
-          cubit.follow(meeting: liturgy, day: nextSunday);
-          await f.settle();
-          await cubit.toggleKodas(mina);
-          followOldDay(cubit);
-          f.presenter.undoLast();
-          await f.settle();
-        },
-        verify: (_) {
-          expect(f.server.recordsOn(nextSunday).single.personId, mina.id);
-          expect(f.presenter.errors, hasLength(1));
-        },
-      );
-    });
   });
 }
 

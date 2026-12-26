@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_access.dart';
 import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +60,7 @@ void main() {
         presentCount: 3,
         eligibleCount: 10,
         streakWindowDays: 28,
+        haveDayRecordsArrived: true,
         searchQuery: 'min',
       ),
     ),

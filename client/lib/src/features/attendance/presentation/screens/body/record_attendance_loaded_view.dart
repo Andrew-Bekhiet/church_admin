@@ -120,6 +120,7 @@ class _RecordAttendanceLoadedViewState
                           removeEndPadding: showGutter,
                           entries: state.entries,
                           mode: state.mode,
+                          haveDayRecordsArrived: state.haveDayRecordsArrived,
                           onToggle: cubit.toggleAttendance,
                           onChangeAttendanceTime:
                               cubit.updateEntryAttendanceTime,
@@ -127,6 +128,7 @@ class _RecordAttendanceLoadedViewState
                         AttendanceGrouping.studyYear => AttendanceGroupedRoster(
                           entries: state.entries,
                           mode: state.mode,
+                          haveDayRecordsArrived: state.haveDayRecordsArrived,
                           onToggle: cubit.toggleAttendance,
                           onChangeAttendanceTime:
                               cubit.updateEntryAttendanceTime,
