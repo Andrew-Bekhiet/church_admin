@@ -7,8 +7,10 @@ export type Attendee =
   | "boy in year 5"
   | "boy with no study year"
   | "group member"
+  | "serving member, as a person"
   | "servant of year 5"
-  | "servant of the group";
+  | "servant of the group"
+  | "serving member, as a servant";
 
 export interface RosterEntry {
   meetingId: string;
@@ -32,6 +34,7 @@ export async function seedRoster(): Promise<SeededRoster> {
   const [serviceId, groupId, serviceMeetingId, groupMeetingId] = newIds(4);
   const [boyInYear4, girlInYear4, boyInYear5, boyWithNoStudyYear, groupMember] = newIds(5);
   const [servantOfYear5, servantOfGroup, servantOfYear5Uid, servantOfGroupUid] = newIds(4);
+  const [servingMember, servingMemberUid] = newIds(2);
 
   await runSql(
     `insert into public.services (id, name) values ('${serviceId}', 'service ${serviceId}');
@@ -42,10 +45,12 @@ export async function seedRoster(): Promise<SeededRoster> {
        ('${groupMeetingId}', 'group meeting', null, '${groupId}');
      insert into auth.users_data (uid, name) values
        ('${servantOfYear5Uid}', 'servant ${servantOfYear5Uid}'),
-       ('${servantOfGroupUid}', 'servant ${servantOfGroupUid}');
+       ('${servantOfGroupUid}', 'servant ${servantOfGroupUid}'),
+       ('${servingMemberUid}', 'serving member ${servingMemberUid}');
      insert into auth.users_admin_on (uid, admin_on_service, service_study_year, admin_on_group) values
        ('${servantOfYear5Uid}', '${serviceId}', 5, null),
-       ('${servantOfGroupUid}', null, null, '${groupId}');
+       ('${servantOfGroupUid}', null, null, '${groupId}'),
+       ('${servingMemberUid}', '${serviceId}', 5, null);
      insert into public.persons (id, name, gender, study_year_id, uid) values
        ('${boyInYear4}', 'boy in year 4', true, 4, null),
        ('${girlInYear4}', 'girl in year 4', false, 4, null),
@@ -53,10 +58,11 @@ export async function seedRoster(): Promise<SeededRoster> {
        ('${boyWithNoStudyYear}', 'boy with no study year', true, null, null),
        ('${groupMember}', 'group member', true, 4, null),
        ('${servantOfYear5}', 'servant ${servantOfYear5Uid}', true, null, '${servantOfYear5Uid}'),
-       ('${servantOfGroup}', 'servant ${servantOfGroupUid}', true, null, '${servantOfGroupUid}');
+       ('${servantOfGroup}', 'servant ${servantOfGroupUid}', true, null, '${servantOfGroupUid}'),
+       ('${servingMember}', 'serving member ${servingMemberUid}', true, 6, '${servingMemberUid}');
      insert into public.persons_services (person_id, service_id)
      select unnest(array['${boyInYear4}', '${girlInYear4}', '${boyInYear5}',
-       '${boyWithNoStudyYear}', '${groupMember}']::uuid[]), '${serviceId}';
+       '${boyWithNoStudyYear}', '${groupMember}', '${servingMember}']::uuid[]), '${serviceId}';
      insert into public.persons_groups (person_id, group_id)
      values ('${groupMember}', '${groupId}');`,
   );
@@ -74,6 +80,11 @@ export async function seedRoster(): Promise<SeededRoster> {
         asServant: false,
       },
       "group member": { meetingId: groupMeetingId, personId: groupMember, asServant: false },
+      "serving member, as a person": {
+        meetingId: serviceMeetingId,
+        personId: servingMember,
+        asServant: false,
+      },
       "servant of year 5": {
         meetingId: serviceMeetingId,
         personId: servantOfYear5,
@@ -82,6 +93,11 @@ export async function seedRoster(): Promise<SeededRoster> {
       "servant of the group": {
         meetingId: groupMeetingId,
         personId: servantOfGroup,
+        asServant: true,
+      },
+      "serving member, as a servant": {
+        meetingId: serviceMeetingId,
+        personId: servingMember,
         asServant: true,
       },
     },

@@ -21,8 +21,13 @@ const PERSONS: Attendee[] = [
   "boy in year 5",
   "boy with no study year",
   "group member",
+  "serving member, as a person",
 ];
-const SERVANTS: Attendee[] = ["servant of year 5", "servant of the group"];
+const SERVANTS: Attendee[] = [
+  "servant of year 5",
+  "servant of the group",
+  "serving member, as a servant",
+];
 
 interface RecorderCase {
   recorder: string;
@@ -45,17 +50,28 @@ const RECORDER_CASES: RecorderCase[] = [
   {
     recorder: "a recorder of persons of one gender",
     scopes: [{ on: "service", isMale: true, recordsPersons: true }],
-    recordable: ["boy in year 4", "boy in year 5", "boy with no study year"],
+    recordable: [
+      "boy in year 4",
+      "boy in year 5",
+      "boy with no study year",
+      "serving member, as a person",
+    ],
   },
   {
     recorder: "a recorder of persons in the whole service",
     scopes: [{ on: "service", recordsPersons: true }],
-    recordable: ["boy in year 4", "girl in year 4", "boy in year 5", "boy with no study year"],
+    recordable: [
+      "boy in year 4",
+      "girl in year 4",
+      "boy in year 5",
+      "boy with no study year",
+      "serving member, as a person",
+    ],
   },
   {
     recorder: "a recorder of servants in another study year",
     scopes: [{ on: "service", studyYear: 4, recordsServants: true }],
-    recordable: ["servant of year 5"],
+    recordable: ["servant of year 5", "serving member, as a servant"],
   },
   {
     recorder: "a servant whose scope records nobody",
