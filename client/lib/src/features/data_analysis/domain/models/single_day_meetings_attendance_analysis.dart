@@ -45,23 +45,17 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   /// each slice. Empty when the scope can't be mapped to classes (e.g. groups).
   final List<Class> classes;
 
-  final WholeScopeServants wholeScopeServants;
+  final String wholeScopeServantsLabel;
 
-  late final int rosterSize = rosterMembers
-      .map((member) => member.personId)
-      .toSet()
-      .length;
-
-  late final int attendedPersonsCount = {
-    for (final member in rosterMembers)
-      if (member.attended) member.personId,
-  }.length;
+  late final AttendanceCounts counts = AttendanceCounts.ofDistinctPersons(
+    rosterMembers,
+  );
 
   late final List<ClassAttendanceRate> classAttendanceRates =
       _computeClassAttendanceRates();
 
   late final List<ClassAttendanceRate> _ratedClasses = classAttendanceRates
-      .where((c) => c.rate != null)
+      .where((c) => c.counts.rate != null)
       .toList();
 
   /// Holds each servant once, however many meetings and study years they serve.
@@ -79,22 +73,18 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   /// telling men from women.
   late final List<AttendanceBreakdown> breakdowns = _computeBreakdowns();
 
-  double? get overallAttendanceRate =>
-      rosterSize == 0 ? null : attendedPersonsCount / rosterSize;
-
-  String get overallAttendanceRateLabel =>
-      ClassAttendanceRate.formatRate(overallAttendanceRate);
-
   bool get hasClassRanking => _ratedClasses.length >= 2;
 
-  ClassAttendanceRate? get topClass => maxBy(_ratedClasses, (c) => c.rate!);
+  ClassAttendanceRate? get topClass =>
+      maxBy(_ratedClasses, (c) => c.counts.rate!);
 
-  ClassAttendanceRate? get lowestClass =>
-      _ratedClasses.length < 2 ? null : minBy(_ratedClasses, (c) => c.rate!);
+  ClassAttendanceRate? get lowestClass => _ratedClasses.length < 2
+      ? null
+      : minBy(_ratedClasses, (c) => c.counts.rate!);
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,
-    required this.wholeScopeServants,
+    required this.wholeScopeServantsLabel,
     required super.title,
     required super.meetings,
     this.classes = const [],
@@ -113,10 +103,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
             for (final rate in classAttendanceRates)
               AttendanceBreakdownRow(
                 name: rate.displayName,
-                counts: AttendanceCounts(
-                  attended: rate.attendedCount,
-                  expected: rate.rosterCount,
-                ),
+                counts: rate.counts,
                 color: rate.classColor,
               ),
           ],
@@ -128,11 +115,8 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
           rows: [
             for (final attendance in servantsAttendanceByStudyYear)
               AttendanceBreakdownRow(
-                name: attendance.studyYear?.name ?? wholeScopeServants.label,
-                counts: AttendanceCounts(
-                  attended: attendance.attendedCount,
-                  expected: attendance.rosterCount,
-                ),
+                name: attendance.studyYear?.name ?? wholeScopeServantsLabel,
+                counts: attendance.counts,
                 countsByGenderLabel: attendance.countsByGenderLabel,
               ),
           ],
@@ -224,8 +208,10 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
             studyYearId: key.$1,
             studyYearName: names[key],
             gender: key.$2,
-            attendedCount: attendedCounts[key] ?? 0,
-            rosterCount: rosterCount,
+            counts: AttendanceCounts(
+              attended: attendedCounts[key] ?? 0,
+              expected: rosterCount,
+            ),
             className: class$?.name,
             classColor: class$?.color,
           ),

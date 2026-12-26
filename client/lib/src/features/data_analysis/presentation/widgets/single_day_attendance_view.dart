@@ -1,6 +1,5 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tinycolor2/tinycolor2.dart';
 
 /// Single-day KPIs are roster-derived, so a day with a roster but zero
 /// recorded attendance still shows its 0% KPIs and class breakdown; the empty
@@ -15,7 +14,7 @@ class SingleDayAttendanceView extends StatelessWidget {
     final themeData = Theme.of(context);
     final textTheme = themeData.textTheme;
 
-    if (analysis.rosterSize == 0 && analysis.meetings.isEmpty) {
+    if (analysis.counts.expected == 0 && analysis.meetings.isEmpty) {
       return const EmptyAttendanceMessage();
     }
 
@@ -31,7 +30,6 @@ class SingleDayAttendanceView extends StatelessWidget {
             child: AttendanceBreakdownCard(
               key: SingleDayAttendanceViewKeys.breakdownFor(breakdown.audience),
               breakdown: breakdown,
-              colors: _rowColorsOf(breakdown, context),
             ),
           ),
         if (analysis.hasMeetingBreakdown) ...[
@@ -61,31 +59,6 @@ class SingleDayAttendanceView extends StatelessWidget {
         ],
       ],
     );
-  }
-
-  List<Color> _rowColorsOf(
-    AttendanceBreakdown breakdown,
-    BuildContext context,
-  ) {
-    final colorScheme = ColorScheme.of(context);
-    final rows = breakdown.rows;
-
-    return switch (breakdown.audience) {
-      AttendanceRosterAudienceView.persons => [
-        for (final (index, row) in rows.indexed)
-          switch (row.color) {
-            null || Colors.transparent => colorScheme.primary.spin(
-              index * 360 / rows.length,
-            ),
-            final color => color,
-          },
-      ],
-      AttendanceRosterAudienceView.servants => [
-        for (final index in Iterable<int>.generate(rows.length))
-          ServedStudyYearColors.of(context).colors.elementAtOrNull(index) ??
-              colorScheme.outline,
-      ],
-    };
   }
 }
 

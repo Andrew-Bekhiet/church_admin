@@ -29,7 +29,7 @@ void main() {
     required List<SingleDayRosterMember> rosterMembers,
   }) => SingleDayMeetingsAttendanceAnalysis(
     title: 'خدمة',
-    wholeScopeServants: WholeScopeServants.ofService,
+    wholeScopeServantsLabel: WholeScope.service.servantsLabel,
     rosterMembers: rosterMembers,
     meetings: const [],
   );
@@ -44,8 +44,8 @@ void main() {
       for (final attendance in analysis.servantsAttendanceByStudyYear)
         (
           attendance.studyYear,
-          attended: attendance.attendedCount,
-          roster: attendance.rosterCount,
+          attended: attendance.counts.attended,
+          roster: attendance.counts.expected,
         ),
     ];
 
@@ -91,8 +91,8 @@ void main() {
         ],
       );
 
-      expect(subject.rosterSize, 1);
-      expect(subject.attendedPersonsCount, 1);
+      expect(subject.counts.expected, 1);
+      expect(subject.counts.attended, 1);
     });
 
     test('a servant on the rosters of two meetings counts once, as '
@@ -130,7 +130,7 @@ void main() {
       );
 
       final rate = subject.classAttendanceRates.single;
-      expect((rate.attendedCount, rate.rosterCount), (0, 1));
+      expect((rate.counts.attended, rate.counts.expected), (0, 1));
     });
 
     test('servants leave the rate of the class they serve as it is', () {
@@ -148,7 +148,7 @@ void main() {
       );
 
       final rate = subject.classAttendanceRates.single;
-      expect((rate.attendedCount, rate.rosterCount), (1, 2));
+      expect((rate.counts.attended, rate.counts.expected), (1, 2));
     });
   });
 }

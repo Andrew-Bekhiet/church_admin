@@ -245,7 +245,7 @@ class ThemingService with WidgetsBindingObserver {
     ColorScheme colorScheme,
   ) => [
     DataCheckColors.forScheme(colorScheme),
-    ServedStudyYearColors.forBrightness(colorScheme.brightness),
+    ServantRowColors.forBrightness(colorScheme.brightness),
     SpiritualNotebookColors.from(colorScheme),
   ];
 

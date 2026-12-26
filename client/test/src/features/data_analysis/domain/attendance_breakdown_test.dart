@@ -30,10 +30,10 @@ void main() {
   SingleDayMeetingsAttendanceAnalysis analysis({
     required List<SingleDayRosterMember> rosterMembers,
     List<Class> classes = const [],
-    WholeScopeServants wholeScopeServants = WholeScopeServants.ofService,
+    WholeScope wholeScope = WholeScope.service,
   }) => SingleDayMeetingsAttendanceAnalysis(
     title: 'خدمة',
-    wholeScopeServants: wholeScopeServants,
+    wholeScopeServantsLabel: wholeScope.servantsLabel,
     rosterMembers: rosterMembers,
     classes: classes,
     meetings: const [],
@@ -74,7 +74,7 @@ void main() {
         [
           AttendanceRosterAudienceView.servants,
           '1 من 2',
-          (WholeScopeServants.ofService.label, '0 من 1'),
+          (WholeScope.service.servantsLabel, '0 من 1'),
           (first.name, '1 من 1'),
           (second.name, '1 من 1'),
         ],
@@ -113,25 +113,13 @@ void main() {
           member('p1', studyYearId: 1),
           servant('s1', serves: const []),
         ],
-        wholeScopeServants: WholeScopeServants.ofGroup,
+        wholeScope: WholeScope.group,
       );
 
       expect(
         subject.breakdowns.last.rows.single.name,
-        WholeScopeServants.ofGroup.label,
+        WholeScope.group.servantsLabel,
       );
-    });
-
-    test('are left out when a single row would only repeat the counts of the '
-        'day', () {
-      final subject = analysis(
-        rosterMembers: [
-          servant('s1', serves: [first]),
-          servant('s2', serves: [first], attended: true),
-        ],
-      );
-
-      expect(subject.breakdowns, isEmpty);
     });
 
     test('split the servants of a row into men and women, leaving out a '
@@ -165,8 +153,9 @@ void main() {
       );
     });
 
-    test('are left out for a single row of men, or of women, only', () {
-      for (final gender in [Gender.male, Gender.female]) {
+    test('are left out when a single row would only repeat the counts of the '
+        'day', () {
+      for (final gender in Gender.values) {
         final subject = analysis(
           rosterMembers: [
             servant('s1', serves: const [], gender: gender),

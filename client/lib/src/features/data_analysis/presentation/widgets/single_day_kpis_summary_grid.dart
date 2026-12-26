@@ -18,27 +18,27 @@ class SingleDayKpisSummaryGrid extends StatelessWidget {
         AttendanceKpiTile(
           icon: const Icon(Symbols.percent),
           label: 'نسبة الحضور',
-          value: analysis.overallAttendanceRateLabel,
+          value: analysis.counts.rateLabel,
           emphasized: true,
         ),
         AttendanceKpiTile(
           icon: const Icon(Symbols.groups),
           label: 'إجمالي الحضور',
-          value: analysis.attendedPersonsCount.toString(),
-          caption: 'من أصل ${analysis.rosterSize}',
+          value: analysis.counts.attended.toString(),
+          caption: 'من أصل ${analysis.counts.expected}',
         ),
         if (analysis.hasClassRanking) ...[
           AttendanceKpiTile(
             icon: const Icon(Symbols.workspace_premium),
             label: 'أعلى فصل حضورًا',
             value: topClass?.displayName ?? '—',
-            caption: topClass?.ratePercentLabel,
+            caption: topClass?.counts.rateLabel,
           ),
           AttendanceKpiTile(
             icon: const Icon(Symbols.trending_down),
             label: 'أقل فصل حضورًا',
             value: lowestClass?.displayName ?? '—',
-            caption: lowestClass?.ratePercentLabel,
+            caption: lowestClass?.counts.rateLabel,
           ),
         ],
       ],

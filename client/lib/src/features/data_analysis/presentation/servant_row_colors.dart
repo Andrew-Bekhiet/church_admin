@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Neighbouring colours stay apart for colour-blind readers, and each has a
 /// 3:1 contrast with the card it is drawn on.
-class ServedStudyYearColors extends ThemeExtension<ServedStudyYearColors> {
+class ServantRowColors extends ThemeExtension<ServantRowColors> {
   static const List<Color> _light = [
     Color(0xFF995E1E),
     Color(0xFF714488),
@@ -25,29 +25,29 @@ class ServedStudyYearColors extends ThemeExtension<ServedStudyYearColors> {
 
   final List<Color> colors;
 
-  const ServedStudyYearColors({required this.colors});
+  const ServantRowColors({required this.colors});
 
-  factory ServedStudyYearColors.forBrightness(Brightness brightness) =>
-      ServedStudyYearColors(
+  factory ServantRowColors.forBrightness(Brightness brightness) =>
+      ServantRowColors(
         colors: switch (brightness) {
           Brightness.light => _light,
           Brightness.dark => _dark,
         },
       );
 
-  factory ServedStudyYearColors.of(BuildContext context) =>
-      Theme.of(context).extension<ServedStudyYearColors>() ??
-      ServedStudyYearColors.forBrightness(Theme.of(context).brightness);
+  factory ServantRowColors.of(BuildContext context) =>
+      Theme.of(context).extension<ServantRowColors>() ??
+      ServantRowColors.forBrightness(Theme.of(context).brightness);
 
   @override
-  ServedStudyYearColors copyWith({List<Color>? colors}) =>
-      ServedStudyYearColors(colors: colors ?? this.colors);
+  ServantRowColors copyWith({List<Color>? colors}) =>
+      ServantRowColors(colors: colors ?? this.colors);
 
   @override
-  ServedStudyYearColors lerp(ServedStudyYearColors? other, double t) {
+  ServantRowColors lerp(ServantRowColors? other, double t) {
     if (other == null) return this;
 
-    return ServedStudyYearColors(
+    return ServantRowColors(
       colors: [
         for (final (index, color) in colors.indexed)
           Color.lerp(color, other.colors.elementAtOrNull(index), t) ?? color,
