@@ -32,6 +32,7 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
   static const snapDuration = Duration(milliseconds: 300);
 
   static ListArrangement getLastArrangementFor({
+    required UserPreferencesService preferences,
     required QueryableType type,
     required List<OrderBy> Function() orElse,
     bool inServiceContext = false,
@@ -41,19 +42,20 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
       inServiceContext: inServiceContext,
     );
 
-    final savedOrderBy = UserPreferencesService.I.getLastOrderByFor(key);
+    final savedOrderBy = preferences.getLastOrderByFor(key);
     final orderBy = savedOrderBy ?? orElse();
     if (savedOrderBy == null) {
-      unawaited(UserPreferencesService.I.setLastOrderByFor(key, orderBy));
+      unawaited(preferences.setLastOrderByFor(key, orderBy));
     }
 
     return ListArrangement(
       orderBy: orderBy,
-      secondLineField: UserPreferencesService.I.getLastSecondLineFieldFor(key),
+      secondLineField: preferences.getLastSecondLineFieldFor(key),
     );
   }
 
   static Future<void> saveLastArrangementFor({
+    required UserPreferencesService preferences,
     required QueryableType type,
     required ListArrangement arrangement,
     bool inServiceContext = false,
@@ -63,8 +65,8 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
       inServiceContext: inServiceContext,
     );
 
-    await UserPreferencesService.I.setLastOrderByFor(key, arrangement.orderBy);
-    await UserPreferencesService.I.setLastSecondLineFieldFor(
+    await preferences.setLastOrderByFor(key, arrangement.orderBy);
+    await preferences.setLastSecondLineFieldFor(
       key,
       arrangement.secondLineField,
     );

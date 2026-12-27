@@ -36,6 +36,7 @@ import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/places/domain/street_edit/street_edit_intent.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,6 +70,7 @@ class _ViewStreetState extends State<ViewStreet> {
   );
 
   final _familiesArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().family,
     defaultOrderBy: () => [
       OrderBy(field: FamilyFields().name),
@@ -94,6 +96,7 @@ class _ViewStreetState extends State<ViewStreet> {
   );
 
   final _storesArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().store,
     defaultOrderBy: () => [
       OrderBy(field: StoreFields().name),
@@ -119,6 +122,7 @@ class _ViewStreetState extends State<ViewStreet> {
   );
 
   final _personsArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().person,
     defaultOrderBy: () => [
       OrderBy(field: PersonFields().name),

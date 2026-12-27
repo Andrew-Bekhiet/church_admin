@@ -35,6 +35,7 @@ import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/places/domain/street_edit/street_edit_intent.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_users.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,6 +68,7 @@ class _ViewAreaState extends State<ViewArea> {
   );
 
   final _streetsArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().street,
     defaultOrderBy: () => [
       OrderBy(field: StreetFields().name),
@@ -90,6 +92,7 @@ class _ViewAreaState extends State<ViewArea> {
   );
 
   final _familiesArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().family,
     defaultOrderBy: () => [OrderBy(field: FamilyFields().name)],
   );
@@ -111,6 +114,7 @@ class _ViewAreaState extends State<ViewArea> {
   );
 
   final _storesArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().store,
     defaultOrderBy: () => [
       OrderBy(field: StoreFields().name),
@@ -134,6 +138,7 @@ class _ViewAreaState extends State<ViewArea> {
   );
 
   final _personsArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().person,
     defaultOrderBy: () => [
       OrderBy(field: PersonFields().name),

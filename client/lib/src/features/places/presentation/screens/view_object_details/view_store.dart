@@ -25,6 +25,7 @@ import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,6 +57,7 @@ class _ViewStoreState extends State<ViewStore> {
   );
 
   final _personsArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().person,
     defaultOrderBy: () => [
       OrderBy(field: PersonFields().name),

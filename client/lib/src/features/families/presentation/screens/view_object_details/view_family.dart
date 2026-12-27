@@ -30,6 +30,7 @@ import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,6 +64,7 @@ class _ViewFamilyState extends State<ViewFamily> {
   );
 
   final _personsArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().person,
     defaultOrderBy: () => [
       OrderBy(
@@ -98,6 +100,7 @@ class _ViewFamilyState extends State<ViewFamily> {
   );
 
   final _childrenFamiliesArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().family,
     defaultOrderBy: () => [
       OrderBy(field: FamilyFields().name),
@@ -125,6 +128,7 @@ class _ViewFamilyState extends State<ViewFamily> {
   );
 
   final _parentFamiliesArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().family,
     defaultOrderBy: () => [
       OrderBy(field: FamilyFields().name),
@@ -150,6 +154,7 @@ class _ViewFamilyState extends State<ViewFamily> {
   );
 
   final _storesArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().store,
     defaultOrderBy: () => [
       OrderBy(field: StoreFields().name),

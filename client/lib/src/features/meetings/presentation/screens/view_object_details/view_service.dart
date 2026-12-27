@@ -40,6 +40,7 @@ import 'package:church_admin/src/features/meetings/domain/service_edit/service_e
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/relationships/persons_services.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:collection/collection.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,6 +79,7 @@ class _ViewServiceState extends State<ViewService> {
   );
 
   final _classesArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().$class,
     defaultOrderBy: () => [
       OrderBy(field: ClassFields().studyYear),
@@ -104,6 +106,7 @@ class _ViewServiceState extends State<ViewService> {
   );
 
   final _groupsArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().group,
     defaultOrderBy: () => [
       OrderBy(field: GroupFields().name),
@@ -131,6 +134,7 @@ class _ViewServiceState extends State<ViewService> {
   );
 
   final _personsArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().person,
     inServiceContext: true,
     defaultOrderBy: () => [

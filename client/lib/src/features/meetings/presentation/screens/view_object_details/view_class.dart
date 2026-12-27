@@ -29,6 +29,7 @@ import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/relationships/classes_persons.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,6 +59,7 @@ class _ViewClassState extends State<ViewClass> {
   );
 
   final _personsArrangement = ListArrangementController(
+    preferences: UserPreferencesService.I,
     type: AdvancedQueriesMetadata().person,
     inServiceContext: true,
     defaultOrderBy: () => [

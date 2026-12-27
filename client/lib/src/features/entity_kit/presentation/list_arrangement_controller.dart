@@ -8,6 +8,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/order_by
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/list_arrangement_sheet.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/view_object_details.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:rxdart/rxdart.dart';
@@ -15,6 +16,7 @@ import 'package:rxdart/rxdart.dart';
 class ListArrangementController {
   final QueryableType type;
   final bool inServiceContext;
+  final UserPreferencesService _preferences;
 
   final BehaviorSubject<ListArrangement> _arrangementSubject;
 
@@ -32,10 +34,12 @@ class ListArrangementController {
 
   ListArrangementController({
     required this.type,
+    required this._preferences,
     required List<OrderBy> Function() defaultOrderBy,
     this.inServiceContext = false,
   }) : _arrangementSubject = BehaviorSubject.seeded(
          ViewObjectDetails.getLastArrangementFor(
+           preferences: _preferences,
            type: type,
            orElse: defaultOrderBy,
            inServiceContext: inServiceContext,
@@ -54,6 +58,7 @@ class ListArrangementController {
     _arrangementSubject.add(editedArrangement);
     unawaited(
       ViewObjectDetails.saveLastArrangementFor(
+        preferences: _preferences,
         type: type,
         arrangement: editedArrangement,
         inServiceContext: inServiceContext,
