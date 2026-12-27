@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/history/domain/models/history_kind.dart';
 import 'package:church_admin/src/features/history/domain/models/history_tracking.dart';
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';

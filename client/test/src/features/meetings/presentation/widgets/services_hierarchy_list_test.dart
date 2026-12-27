@@ -6,7 +6,7 @@ import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';

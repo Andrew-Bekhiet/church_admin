@@ -5,7 +5,7 @@ import 'package:church_admin/src/core/services/database/gql_definintions/metadat
 import 'package:church_admin/src/core/services/database/gql_definintions/streets_dao.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/district.dart';
 import 'package:church_admin/src/features/places/domain/models/relationships/areas_streets.dart';

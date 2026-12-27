@@ -51,7 +51,6 @@ import 'package:church_admin/src/features/history/domain/models/history_kind.dar
 import 'package:church_admin/src/features/history/domain/models/history_tracking.dart';
 import 'package:church_admin/src/features/home/application/home_search_state.dart';
 import 'package:church_admin/src/features/home/domain/models/home_daily_data_type.dart';
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_search_section.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/local_auth/domain/models/unlock_outcome.dart';
@@ -75,6 +74,7 @@ import 'package:church_admin/src/features/user_management/application/manage_use
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/user_management/domain/person_already_linked_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/person_link.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';

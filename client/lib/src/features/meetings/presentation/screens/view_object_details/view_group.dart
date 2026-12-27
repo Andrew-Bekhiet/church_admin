@@ -12,11 +12,11 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/list_arrangement_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/view_object_details.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/chip_tab_bar_persistent_header_delegate.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/ordered_viewable_object_list.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/total_count_label.dart';

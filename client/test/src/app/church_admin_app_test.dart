@@ -1,5 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/src/church_admin_app.dart';
+import 'package:church_admin/src/app/church_admin_app.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/controllers/router_refresh_stream.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
@@ -21,11 +21,11 @@ import 'package:church_admin/src/features/home/application/home_cubit.dart';
 import 'package:church_admin/src/features/home/application/home_state.dart';
 import 'package:church_admin/src/features/home/domain/models/home_daily_data.dart';
 import 'package:church_admin/src/features/home/domain/models/home_hero.dart';
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/settings/domain/theme_preferences.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
@@ -36,9 +36,9 @@ import 'package:mocktail/mocktail.dart' as mocktail;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:rxdart_ext/not_replay_value_stream.dart';
 
+import '../fakes/fake_feature_flags_repo.dart';
+import '../features/home/support/home_core_fixture.dart';
 import 'church_admin_app_test.mocks.dart';
-import 'fakes/fake_feature_flags_repo.dart';
-import 'features/home/support/home_core_fixture.dart';
 
 @GenerateNiceMocks([
   MockSpec<LoggingService>(),

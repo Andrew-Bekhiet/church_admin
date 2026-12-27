@@ -1,5 +1,4 @@
 import 'package:church_admin/src/features/home/domain/models/home_daily_data_type.dart';
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_birthdays_card.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_birthdays_section.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_daily_text_rows.dart';
@@ -8,6 +7,7 @@ import 'package:church_admin/src/features/home/presentation/widgets/home_mode_ca
 import 'package:church_admin/src/features/home/presentation/widgets/home_mode_cards.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_my_class_card.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_notebook_today_card.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

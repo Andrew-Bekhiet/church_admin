@@ -2,9 +2,9 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewab
 import 'package:church_admin/src/features/home/domain/models/home_birthdays.dart';
 import 'package:church_admin/src/features/home/domain/models/home_daily_data.dart';
 import 'package:church_admin/src/features/home/domain/models/home_hero.dart';
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 

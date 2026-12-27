@@ -4,8 +4,8 @@ import 'package:church_admin/src/core/services/database/gql_definintions/familie
 import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contacts_form_controller.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_form_controller.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/utils/searchable_dao_list_controller.dart';
 import 'package:church_admin/src/features/families/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/families/domain/models/church.dart';

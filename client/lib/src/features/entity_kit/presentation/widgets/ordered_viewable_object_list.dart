@@ -1,7 +1,7 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/list_arrangement_controller.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:material_ui/material_ui.dart';
 

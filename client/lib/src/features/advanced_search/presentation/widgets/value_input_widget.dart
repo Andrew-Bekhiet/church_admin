@@ -14,9 +14,9 @@ import 'package:church_admin/src/features/advanced_search/domain/models/queryabl
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/birthday_filter.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/select_polygon.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/selected_names_text.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_enum_with_id.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/color_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/date_time_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/date_time_range_field.dart';

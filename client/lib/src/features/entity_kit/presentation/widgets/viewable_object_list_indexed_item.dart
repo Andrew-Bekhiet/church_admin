@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list_item.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

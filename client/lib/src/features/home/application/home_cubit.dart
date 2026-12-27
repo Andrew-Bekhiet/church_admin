@@ -9,7 +9,7 @@ import 'package:church_admin/src/core/services/user_persistence_service.dart';
 import 'package:church_admin/src/core/utils/liturgy_season.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
 import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/home/application/home_list_controllers.dart';
 import 'package:church_admin/src/features/home/application/home_state.dart';
@@ -19,11 +19,11 @@ import 'package:church_admin/src/features/home/domain/models/home_birthdays.dart
 import 'package:church_admin/src/features/home/domain/models/home_daily_data.dart';
 import 'package:church_admin/src/features/home/domain/models/home_daily_data_type.dart';
 import 'package:church_admin/src/features/home/domain/models/home_hero.dart';
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
