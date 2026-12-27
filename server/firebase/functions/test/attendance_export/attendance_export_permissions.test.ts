@@ -10,12 +10,12 @@ import {
   seedServant,
 } from "../support/attendance_export_seeds";
 import {
-  displayedRowOf,
-  displayedRowsOf,
   exportAs,
-  namesIn,
   openExportAs,
   PERSONS_SHEET,
+  readDisplayedRow,
+  readDisplayedRows,
+  readNames,
   SERVANTS_SHEET,
   SUMMARY_SHEET,
 } from "../support/attendance_export_workbook";
@@ -92,8 +92,8 @@ describe("who may export the attendance of a meeting", () => {
 
     const workbook = await openExportAs(uid, { meetingId });
 
-    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["مينا عادل"]);
-    assert.match(displayedRowOf(workbook, SUMMARY_SHEET, "سجلات حضور غير مدرجة")[1], /^1 /);
+    assert.deepEqual(readNames(workbook, PERSONS_SHEET), ["مينا عادل"]);
+    assert.match(readDisplayedRow(workbook, SUMMARY_SHEET, "سجلات حضور غير مدرجة")[1], /^1 /);
   });
 
   it("gives an exporter of one study year every servant of the meeting", async () => {
@@ -107,7 +107,7 @@ describe("who may export the attendance of a meeting", () => {
     const workbook = await openExportAs(uid, { meetingId });
 
     assert.deepEqual(
-      namesIn(workbook, SERVANTS_SHEET).filter((name) => servants.some((servant) => servant.name === name)),
+      readNames(workbook, SERVANTS_SHEET).filter((name) => servants.some((servant) => servant.name === name)),
       servants.map(({ name }) => name),
     );
   });
@@ -143,7 +143,7 @@ describe("who may export the attendance of a meeting", () => {
 
     const workbook = await openExportAs(await seedExporterOf({ serviceId }), { meetingId });
 
-    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["مينا عادل", "مريم سمير"]);
+    assert.deepEqual(readNames(workbook, PERSONS_SHEET), ["مينا عادل", "مريم سمير"]);
   });
 
   it("gives a servant who may export the whole church everyone in the meeting", async () => {
@@ -151,7 +151,7 @@ describe("who may export the attendance of a meeting", () => {
 
     const workbook = await openExportAs(await seedChurchWideExporter(), { meetingId });
 
-    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["مينا عادل", "مريم سمير"]);
+    assert.deepEqual(readNames(workbook, PERSONS_SHEET), ["مينا عادل", "مريم سمير"]);
   });
 
   it("leaves out a study year the servant can see but may not export, and says so", async () => {
@@ -161,9 +161,9 @@ describe("who may export the attendance of a meeting", () => {
 
     const workbook = await openExportAs(uid, { meetingId });
 
-    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["مريم سمير"]);
+    assert.deepEqual(readNames(workbook, PERSONS_SHEET), ["مريم سمير"]);
     assert.equal(
-      displayedRowOf(workbook, SUMMARY_SHEET, "المخدومين المسموح لك بتصديرهم")[1],
+      readDisplayedRow(workbook, SUMMARY_SHEET, "المخدومين المسموح لك بتصديرهم")[1],
       "خامسة ابتدائي (بنين و بنات)",
     );
   });
@@ -181,7 +181,7 @@ describe("who may export the attendance of a meeting", () => {
 
     const workbook = await openExportAs(uid, { meetingId });
 
-    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["مينا"]);
+    assert.deepEqual(readNames(workbook, PERSONS_SHEET), ["مينا"]);
   });
 
   it("does not let a church-wide reader's export permission on one study year reach the others", async () => {
@@ -191,7 +191,7 @@ describe("who may export the attendance of a meeting", () => {
 
     const workbook = await openExportAs(uid, { meetingId });
 
-    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["مريم سمير"]);
+    assert.deepEqual(readNames(workbook, PERSONS_SHEET), ["مريم سمير"]);
   });
 
   it("refuses a group's servant who holds no export permission on it", async () => {
@@ -225,7 +225,7 @@ describe("who may export the attendance of a meeting", () => {
 
     const workbook = await openExportAs(await seedExporterOf({ groupId }), { meetingId });
 
-    assert.deepEqual(namesIn(workbook, PERSONS_SHEET), ["بولا نبيل"]);
+    assert.deepEqual(readNames(workbook, PERSONS_SHEET), ["بولا نبيل"]);
   });
 
   it("marks a servant's communions as unavailable, not as missing, when the exporter may not see them", async () => {
@@ -245,15 +245,15 @@ describe("who may export the attendance of a meeting", () => {
       await openExportAs(await seedChurchWideExporter(), { meetingId }),
     ];
 
-    const communionDaysColumn = displayedRowsOf(seenByServiceExporter, SERVANTS_SHEET)[2]
+    const communionDaysColumn = readDisplayedRows(seenByServiceExporter, SERVANTS_SHEET)[2]
       .indexOf("أيام التناول");
     assert.equal(
-      displayedRowOf(seenByServiceExporter, SERVANTS_SHEET, servant.name)[communionDaysColumn],
+      readDisplayedRow(seenByServiceExporter, SERVANTS_SHEET, servant.name)[communionDaysColumn],
       "غير متاح",
     );
-    assert.ok(displayedRowOf(seenByServiceExporter, SUMMARY_SHEET, "المتوسط").includes("غير متاح"));
+    assert.ok(readDisplayedRow(seenByServiceExporter, SUMMARY_SHEET, "المتوسط").includes("غير متاح"));
     assert.equal(
-      displayedRowOf(seenByChurchWideExporter, SERVANTS_SHEET, servant.name)[communionDaysColumn],
+      readDisplayedRow(seenByChurchWideExporter, SERVANTS_SHEET, servant.name)[communionDaysColumn],
       "1",
     );
   });

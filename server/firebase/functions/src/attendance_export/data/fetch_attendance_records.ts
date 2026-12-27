@@ -188,6 +188,7 @@ async function fetchServantAccounts(
 ): Promise<ServantAccountRow[]> {
   if (servantsIds.length === 0) return [];
 
+  const hasNoService = serviceId === null;
   const personIdByAccountUid = await fetchPersonIdsByAccountUidAsAdmin(
     servantsIds,
   );
@@ -209,7 +210,7 @@ async function fetchServantAccounts(
     `,
     variables: {
       uids: [...personIdByAccountUid.keys()],
-      servicesIds: serviceId === null ? [] : [serviceId],
+      servicesIds: hasNoService ? [] : [serviceId],
     },
     operationName: "attendanceExportServantAccounts",
     asUser: uid,
