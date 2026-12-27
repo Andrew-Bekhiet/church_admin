@@ -23,7 +23,7 @@ void main() {
   );
   tearDown(resetGlobalProviderContainer);
 
-  DatabaseService databaseServing(Meeting meeting) {
+  DatabaseService createDatabaseForMeeting(Meeting meeting) {
     final connectivity = BehaviorSubject.seeded(true);
     addTearDown(connectivity.close);
 
@@ -39,7 +39,7 @@ void main() {
 
   test('a loaded service knows which meeting is its default', () async {
     final loaded = await ServicesDAO(
-      db: databaseServing(
+      db: createDatabaseForMeeting(
         fridayMeeting.copyWith(
           service: const Service(
             id: ownerId,
@@ -55,7 +55,7 @@ void main() {
 
   test('a loaded group knows which meeting is its default', () async {
     final loaded = await GroupsDAO(
-      db: databaseServing(
+      db: createDatabaseForMeeting(
         fridayMeeting.copyWith(
           group: const Group(
             id: ownerId,
