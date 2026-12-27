@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/meetings/domain/group_edit/group_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/edit_group/edit_group_screen.dart';
@@ -50,7 +49,7 @@ void main() {
 
     expect(
       tester.errorIn(find.byKey(EditGroupScreenKeys.serviceField)),
-      ObjectEditError.serviceRequired.message,
+      'يجب اختيار الخدمة',
     );
     expect(harness.groupsDAO.createdObjects, isEmpty);
   });

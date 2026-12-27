@@ -4,8 +4,6 @@ import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
-import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
-import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_progress.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_delete_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_progress_message.dart';
@@ -64,10 +62,7 @@ void main() {
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 
-    expect(
-      tester.errorIn(harness.nameField),
-      ObjectEditError.nameRequired.message,
-    );
+    expect(tester.errorIn(harness.nameField), 'برجاء إدخال الاسم');
     expect(harness.areasDAO.createdObjects, isEmpty);
   });
 
@@ -178,7 +173,7 @@ void main() {
 
     expect(
       tester.textIn(find.byKey(ObjectSaveProgressMessageKeys.message)),
-      const DeletingObject().message,
+      'جار الحذف ...',
     );
     deleteGate.complete();
     await tester.pumpAndSettle();

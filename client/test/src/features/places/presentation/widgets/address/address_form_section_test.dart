@@ -5,7 +5,6 @@ import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart'
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/places/application/address/address_form_controller.dart';
-import 'package:church_admin/src/features/places/domain/address/address_field_error.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
@@ -302,11 +301,11 @@ void main() {
 
     expect(
       tester.errorIn(find.byKey(AddressFormPlaceFieldsKeys.street)),
-      AddressFieldError.streetRequired.message,
+      'يجب إدخال الشارع',
     );
     expect(
       tester.errorIn(find.byKey(AddressFormPlaceFieldsKeys.area)),
-      AddressFieldError.areaRequired.message,
+      'يجب إدخال المنطقة',
     );
   });
 

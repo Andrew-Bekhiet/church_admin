@@ -10,6 +10,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/places/domain/address/place_name_words.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/district.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
@@ -28,10 +29,10 @@ class Address with _$Address implements ToJson {
   static const int houseCodeMaxLength = 5;
 
   static String? _streetNameWithoutPrefix(String? name) =>
-      _withoutPrefix(name, RegExp('شارع|الشارع'));
+      _withoutPrefix(name, PlaceNameWords.street);
 
   static String? _districtNameWithoutPrefix(String? name) =>
-      _withoutPrefix(name, RegExp('حي|الحي|حى|الحى'));
+      _withoutPrefix(name, PlaceNameWords.district);
 
   static String? _withoutPrefix(String? name, RegExp prefix) {
     if (name == null) return null;

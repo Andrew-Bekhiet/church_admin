@@ -25,7 +25,8 @@ class AddressFormUnitFields extends StatelessWidget {
             flex: 3,
             child: AdvancedTextInput<AddressFieldError>(
               field: form.storeyNumber,
-              translateError: AddressFieldError.messageOf,
+              translateError: (error) =>
+                  Translations.of(context).places.fieldError(error: error),
               label: AutoSizeText(
                 texts.addressFields.storeyNumber,
                 maxLines: 1,
@@ -39,7 +40,8 @@ class AddressFormUnitFields extends StatelessWidget {
             flex: 3,
             child: AdvancedTextInput<AddressFieldError>(
               field: form.apartmentNumber,
-              translateError: AddressFieldError.messageOf,
+              translateError: (error) =>
+                  Translations.of(context).places.fieldError(error: error),
               label: AutoSizeText(
                 texts.addressFields.apartmentNumber,
                 maxLines: 1,
@@ -53,7 +55,8 @@ class AddressFormUnitFields extends StatelessWidget {
             flex: 5,
             child: AdvancedTextInput<AddressFieldError>(
               field: form.specialLandmark,
-              translateError: AddressFieldError.messageOf,
+              translateError: (error) =>
+                  Translations.of(context).places.fieldError(error: error),
               labelText: texts.addressFields.specialLandmark,
             ),
           ),

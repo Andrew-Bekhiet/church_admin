@@ -37,7 +37,7 @@ class EditObjectScaffold<T extends ViewableWithIDAndImage>
   final AppRoute Function(T created) detailsRouteOf;
   final Widget fields;
   final String? nameHint;
-  final String movedOutOfSightMessage;
+  final String? movedOutOfSightMessage;
 
   const EditObjectScaffold({
     required this.form,
@@ -45,7 +45,7 @@ class EditObjectScaffold<T extends ViewableWithIDAndImage>
     required this.canDelete,
     required this.detailsRouteOf,
     required this.fields,
-    this.movedOutOfSightMessage = 'تم النقل',
+    this.movedOutOfSightMessage,
     this.nameHint,
     super.key,
   });
@@ -117,7 +117,9 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
                             child: AdvancedTextInput<ObjectEditError>(
                               key: EditObjectScaffoldKeys.nameField,
                               field: _form.name,
-                              translateError: ObjectEditError.messageOf,
+                              translateError: (error) =>
+                                  Translations.of(context).entityKit
+                                      .editError(error: error),
                               labelText: Translations.of(context)
                                   .entityKit
                                   .editObject
@@ -183,7 +185,8 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
         _leaveAfterSave(
           object,
           message: movedOutOfSight
-              ? widget.movedOutOfSightMessage
+              ? widget.movedOutOfSightMessage ??
+                    texts.editObject.movedOutOfSight
               : texts.editObject.saved,
           movedOutOfSight: movedOutOfSight,
         );

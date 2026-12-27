@@ -1,6 +1,5 @@
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
-import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_gender_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/meetings/domain/class_edit/class_edit_intent.dart';
@@ -112,7 +111,7 @@ void main() {
 
     expect(
       studyYearsError(tester),
-      ObjectEditError.studyYearsReversed.message,
+      'السنة الدراسية الأولى لا يمكن أن تكون أكبر من الثانية',
     );
     expect(harness.classesDAO.updates, isEmpty);
   });
@@ -176,7 +175,7 @@ void main() {
 
     expect(
       studyYearsError(tester),
-      ObjectEditError.studyYearsRequired.message,
+      'برجاء ادخال السنتين الدراسيتين',
     );
     expect(harness.classesDAO.createdObjects, isEmpty);
   });

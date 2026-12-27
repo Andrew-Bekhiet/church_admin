@@ -6,7 +6,6 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/move_o
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/families/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
-import 'package:church_admin/src/features/families/presentation/screens/edit_family/edit_family_screen.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
@@ -121,9 +120,6 @@ void main() {
 
     final savedMessage = find.byKey(EditObjectScaffoldKeys.savedMessage);
     expect(savedMessage, findsWidgets);
-    expect(
-      tester.textsIn(savedMessage),
-      everyElement(EditFamilyScreen.movedOutOfSightMessage),
-    );
+    expect(tester.textsIn(savedMessage), everyElement('تم نقل العائلة'));
   });
 }

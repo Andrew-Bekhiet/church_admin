@@ -14,7 +14,7 @@ class DefaultMeetingFormController extends AdvancedFormController {
 
     return switch (trimmed) {
       '' => '',
-      _servicePrefix => _meetingWord,
+      _ when trimmed == _servicePrefix => _meetingWord,
       _ when trimmed.startsWith('$_servicePrefix ') =>
         '$_meetingWord ${trimmed.substring(_servicePrefix.length).trim()}',
       _ => '$_meetingWord $trimmed',

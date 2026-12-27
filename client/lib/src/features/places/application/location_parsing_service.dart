@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:church_admin/src/core/utils/arabic_spelling.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/plus_code.dart';
 import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
@@ -10,7 +11,9 @@ class LocationParsingService {
     r'(?<![0-9A-Z])[23456789CFGHJMPQRVWX0]{2,8}\+[23456789CFGHJMPQRVWX]*(?![0-9A-Z])',
     caseSensitive: false,
   );
-  static final RegExp _localityPadding = RegExp(r'^[\s,،]+|[\s,،]+$');
+  static final RegExp _localityPadding = RegExp(
+    '^[\\s,${ArabicSpelling.comma}]+|[\\s,${ArabicSpelling.comma}]+\$',
+  );
 
   static const _appleMapsLocationParametersByPrecision = [
     'll',

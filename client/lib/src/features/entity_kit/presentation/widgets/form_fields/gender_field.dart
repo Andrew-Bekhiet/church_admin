@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,28 +12,22 @@ class GenderField extends StatelessWidget {
   final FormFieldValidator<Gender>? validator;
   final AutovalidateMode? autovalidateMode;
 
-  final String label;
-  final String maleLabel;
-  final String femaleLabel;
-  final String anyLabel;
+  final String? label;
+  final String? maleLabel;
+  final String? femaleLabel;
+  final String? anyLabel;
 
   final void Function(Gender)? onChanged;
-
-  List<(Gender, String, int)> get _options => [
-    if (allowsAny) (Gender.any, anyLabel, 5),
-    (Gender.male, maleLabel, 4),
-    (Gender.female, femaleLabel, 4),
-  ];
 
   const GenderField({
     this.type = GenderFieldType.radio,
     this.allowsAny = false,
     this.enabled = true,
-    this.label = 'النوع',
-    this.maleLabel = 'ذكر',
-    this.femaleLabel = 'أنثى',
-    this.anyLabel = 'غير معين',
     this.initialValue,
+    this.label,
+    this.maleLabel,
+    this.femaleLabel,
+    this.anyLabel,
     this.onSaved,
     this.onChanged,
     this.validator,
@@ -42,6 +37,13 @@ class GenderField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit.genderField;
+    final options = [
+      if (allowsAny) (Gender.any, anyLabel ?? texts.any, 5),
+      (Gender.male, maleLabel ?? texts.male, 4),
+      (Gender.female, femaleLabel ?? texts.female, 4),
+    ];
+
     switch (type) {
       case GenderFieldType.dropdown:
         return DropdownButtonFormField<Gender>(
@@ -52,10 +54,10 @@ class GenderField extends StatelessWidget {
           onChanged: enabled ? _maybeNotifyChanged : null,
           decoration: InputDecoration(
             enabled: enabled,
-            labelText: label,
+            labelText: label ?? texts.label,
           ),
           items: [
-            for (final (gender, optionLabel, _) in _options)
+            for (final (gender, optionLabel, _) in options)
               DropdownMenuItem(value: gender, child: Text(optionLabel)),
           ],
         );
@@ -72,7 +74,7 @@ class GenderField extends StatelessWidget {
 
             return InputDecorator(
               decoration: InputDecoration(
-                labelText: label,
+                labelText: label ?? texts.label,
                 errorText: state.errorText,
               ),
               child: RadioGroup<Gender>(
@@ -80,7 +82,7 @@ class GenderField extends StatelessWidget {
                 onChanged: (gender) => _maybeChange(state, gender),
                 child: Row(
                   children: [
-                    for (final (gender, optionLabel, flex) in _options)
+                    for (final (gender, optionLabel, flex) in options)
                       Expanded(
                         flex: flex,
                         child: Row(

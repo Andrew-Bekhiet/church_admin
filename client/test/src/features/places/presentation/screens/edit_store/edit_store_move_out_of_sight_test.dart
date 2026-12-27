@@ -8,7 +8,6 @@ import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
-import 'package:church_admin/src/features/places/presentation/screens/edit_store/edit_store_screen.dart';
 import 'package:church_admin/src/features/places/presentation/widgets/address/address_form_place_fields.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
@@ -95,9 +94,6 @@ void main() {
 
     final announcements = find.byKey(EditObjectScaffoldKeys.savedMessage);
     expect(announcements, findsWidgets);
-    expect(
-      tester.textsIn(announcements),
-      everyElement(EditStoreScreen.movedOutOfSightMessage),
-    );
+    expect(tester.textsIn(announcements), everyElement('تم نقل المتجر'));
   });
 }
