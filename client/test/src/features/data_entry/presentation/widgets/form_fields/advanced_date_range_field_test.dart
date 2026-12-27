@@ -31,7 +31,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byType(AdvancedDateRangeField<String>));
+    await tester.tap(find.byKey(AdvancedDateRangeFieldKeys.self));
     await tester.pumpAndSettle();
   }
 

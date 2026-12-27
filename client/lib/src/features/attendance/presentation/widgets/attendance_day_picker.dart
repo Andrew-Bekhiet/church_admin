@@ -12,6 +12,7 @@ abstract final class AttendanceDayPicker {
     Color? indicatorColor,
   }) async {
     final now = clock.now();
+    final localizations = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
@@ -28,6 +29,14 @@ abstract final class AttendanceDayPicker {
         currentDate: now,
         selectedDayHighlightColor: colorScheme.primary,
         controlsHeight: 44,
+        okButton: CalendarDialogAction(
+          key: CalendarDialogActionKeys.confirm,
+          label: localizations.okButtonLabel,
+        ),
+        cancelButton: CalendarDialogAction(
+          key: CalendarDialogActionKeys.cancel,
+          label: localizations.cancelButtonLabel,
+        ),
         controlsTextStyle: textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
           color: colorScheme.onSurface,

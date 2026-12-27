@@ -2,31 +2,57 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final lastDayOfMonth = DateTime(2026, 2, 28);
+  Matcher isStartOfLocalDay(DateTime day, {required String writtenAs}) =>
+      isA<String>()
+          .having(DateTime.parse, 'instant', day.toUtc())
+          .having((bound) => bound, 'calendar day', startsWith(writtenAs));
 
   final filteredFields = <String, FieldMetadata>{
     'a day without a time': PersonFields().birthdate,
     'a moment of a day': PersonFields().photoUpdatedAt,
   };
-  for (final MapEntry(key: name, value: field) in filteredFields.entries) {
-    test('a range of one day matches the whole of that day for $name', () {
-      expect(
-        Filter(
-          field,
-          DateRangeOperator.isBetween,
-          DateTimeRange(start: lastDayOfMonth, end: lastDayOfMonth),
-        ).queryToJson(),
-        {
-          '_and': [
-            {
-              field.name: {'_gte': '2026-02-28'},
-            },
-            {
-              field.name: {'_lt': '2026-03-01'},
-            },
-          ],
-        },
-      );
-    });
+  final days = [
+    (
+      'the last day of a month',
+      DateTime(2026, 2, 28),
+      '2026-02-28',
+      DateTime(2026, 3),
+      '2026-03-01',
+    ),
+    (
+      'the day before summer time starts in Cairo',
+      DateTime(2026, 4, 23),
+      '2026-04-23',
+      DateTime(2026, 4, 24),
+      '2026-04-24',
+    ),
+  ];
+  for (final MapEntry(key: fieldName, value: field) in filteredFields.entries) {
+    for (final (dayName, day, dayText, nextDay, nextDayText) in days) {
+      test('a range of $dayName matches the whole of that day on the phone '
+          'for $fieldName', () {
+        expect(
+          Filter(
+            field,
+            DateRangeOperator.isBetween,
+            DateTimeRange(start: day, end: day),
+          ).queryToJson(),
+          {
+            '_and': [
+              {
+                field.name: {
+                  '_gte': isStartOfLocalDay(day, writtenAs: dayText),
+                },
+              },
+              {
+                field.name: {
+                  '_lt': isStartOfLocalDay(nextDay, writtenAs: nextDayText),
+                },
+              },
+            ],
+          },
+        );
+      });
+    }
   }
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
+import '../../../../support/calendar_dialog_tester.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -32,7 +33,7 @@ void main() {
 
     tearDown(defaultTearDown);
 
-    Future<MaterialLocalizations> openCustomPeriod(WidgetTester tester) async {
+    Future<void> openCustomPeriod(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -49,20 +50,14 @@ void main() {
         find.byKey(AttendanceRangeSelectorTileKeys.optionFor(shown)).last,
       );
       await tester.pumpAndSettle();
-
-      return MaterialLocalizations.of(
-        tester.element(find.byKey(AttendanceRangeSelectorTileKeys.period)),
-      );
     }
 
     testWidgets('shows and tracks one chosen day as a period of that day', (
       tester,
     ) async {
-      final localizations = await openCustomPeriod(tester);
-      await tester.tap(find.text('15'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(localizations.okButtonLabel.toUpperCase()));
-      await tester.pumpAndSettle();
+      await openCustomPeriod(tester);
+      await tester.chooseDays([15]);
+      await tester.confirmCalendar();
 
       final dayRange = DateTimeRange(
         start: DateTime(2026, 2, 15),
@@ -80,11 +75,8 @@ void main() {
     });
 
     testWidgets('keeps the period and tracks the cancelling', (tester) async {
-      final localizations = await openCustomPeriod(tester);
-      await tester.tap(
-        find.text(localizations.cancelButtonLabel.toUpperCase()),
-      );
-      await tester.pumpAndSettle();
+      await openCustomPeriod(tester);
+      await tester.cancelCalendar();
 
       expect(chosenRanges, isEmpty);
       expect(

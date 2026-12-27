@@ -41,7 +41,7 @@ export async function openExportAs(
 }
 
 /** What a reader sees in each cell, row by row. */
-export function displayedRowsOf(workbook: XLSX.WorkBook, sheet: string): string[][] {
+export function readDisplayedRows(workbook: XLSX.WorkBook, sheet: string): string[][] {
   return XLSX.utils.sheet_to_json<string[]>(workbook.Sheets[sheet], {
     header: 1,
     raw: false,
@@ -49,19 +49,19 @@ export function displayedRowsOf(workbook: XLSX.WorkBook, sheet: string): string[
   });
 }
 
-export function displayedRowOf(
+export function readDisplayedRow(
   workbook: XLSX.WorkBook,
   sheet: string,
   name: string,
 ): string[] {
-  const row = displayedRowsOf(workbook, sheet).find((cells) => cells[0] === name);
+  const row = readDisplayedRows(workbook, sheet).find((cells) => cells[0] === name);
   if (!row) throw new Error(`${name} is not in ${sheet}`);
 
   return row;
 }
 
-export function namesIn(workbook: XLSX.WorkBook, sheet: string): string[] {
-  const rows = displayedRowsOf(workbook, sheet);
+export function readNames(workbook: XLSX.WorkBook, sheet: string): string[] {
+  const rows = readDisplayedRows(workbook, sheet);
   const headersRowIndex = rows.findIndex(([firstCell]) => firstCell === "الاسم");
 
   return rows.slice(headersRowIndex + 1).map(([name]) => name);

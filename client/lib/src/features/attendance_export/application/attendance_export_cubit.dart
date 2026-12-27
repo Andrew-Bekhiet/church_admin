@@ -16,7 +16,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   final ExportOperationsStorage _exportOperationsStorage;
   final ShareService _shareService;
   final ConnectivityService _connectivityService;
-  final AuthBloc _authBloc;
+  final User? Function() _readCurrentUser;
   final AnalyticsService _analyticsService;
   final AttendanceExportRights _rights;
 
@@ -40,12 +40,12 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   AttendanceExportCubit({
     required this.meeting,
     required AttendanceExportOptions initialOptions,
+    required this._readCurrentUser,
     MeetingsDAO? meetingsDao,
     FunctionsService? functionsService,
     ExportOperationsStorage? exportOperationsStorage,
     ShareService? shareService,
     ConnectivityService? connectivityService,
-    AuthBloc? authBloc,
     AnalyticsService? analyticsService,
   }) : _options = initialOptions,
        _meetingsDao = meetingsDao ?? DatabaseService.I.meetings,
@@ -54,10 +54,9 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
            exportOperationsStorage ?? ExportOperationsStorage.I,
        _shareService = shareService ?? ShareService.I,
        _connectivityService = connectivityService ?? ConnectivityService.I,
-       _authBloc = authBloc ?? AuthBloc.I,
        _analyticsService = analyticsService ?? AnalyticsService.I,
        _rights = AttendanceExportRights.resolve(
-         user: (authBloc ?? AuthBloc.I).currentUserData,
+         user: _readCurrentUser(),
          meeting: meeting,
        ),
        super(
@@ -106,16 +105,15 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
 
     final options = _options;
     final startedAt = clock.now();
-    final exporterUid = _authBloc.currentUserData?.uid;
+    final exporterUid = _readCurrentUser()?.uid;
     _analyticsService.track(AttendanceExportStart(meeting, options));
     emit(AttendanceExportInProgress(options: options));
 
     try {
       final downloadUrl = await _functionsService.exportAttendance(
-        meeting: meeting,
-        options: options,
+        options.createRequestFor(meeting),
       );
-      final isExporterSignedIn = _authBloc.currentUserData?.uid == exporterUid;
+      final isExporterSignedIn = _readCurrentUser()?.uid == exporterUid;
       if (!isExporterSignedIn) return;
 
       final file = await _exportOperationsStorage.saveFile(
@@ -209,16 +207,16 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     _hasLoadFailed = false;
 
     try {
-      final (analysis, attendingPersons, roster) = await (
+      final (analysis, attendeeDemographicDays, roster) = await (
         _meetingsDao.getFullAttendanceAnalysis(meeting),
-        _meetingsDao.getAttendingPersons(meeting),
+        _meetingsDao.getAttendeeDemographicDays(meeting),
         _rosterUnlessArchived(),
       ).wait;
 
       _exportable = ExportableAttendance(
         meeting: meeting,
         heldDays: analysis.heldDays,
-        attendingPersons: attendingPersons,
+        attendeeDemographicDays: attendeeDemographicDays,
         roster: roster,
         rights: _rights,
       );

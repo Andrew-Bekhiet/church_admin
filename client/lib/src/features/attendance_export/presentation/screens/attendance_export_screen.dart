@@ -22,6 +22,7 @@ class AttendanceExportScreen extends StatelessWidget {
       create: (_) => AttendanceExportCubit(
         meeting: meeting,
         initialOptions: initialOptions,
+        readCurrentUser: () => AuthBloc.I.currentUserData,
       ),
       child: Scaffold(
         appBar: AppBar(title: const Text('تصدير الحضور')),

@@ -18,12 +18,31 @@ enum DateRangeOperator implements Operator<DateTimeRange> {
   Json queryToJson(FieldMetadata field, DateTimeRange filterValue) {
     return {
       '_and': [
-        field.queryToJson({'_gte': dateToString(filterValue.start)}),
+        field.queryToJson({'_gte': _startOfDayWithOffset(filterValue.start)}),
         field.queryToJson({
-          '_lt': dateToString(DateUtils.addDaysToDate(filterValue.end, 1)),
+          '_lt': _startOfDayWithOffset(
+            DateUtils.addDaysToDate(filterValue.end, 1),
+          ),
         }),
       ],
     };
+  }
+
+  /// A `date` column reads the calendar day and drops the offset, where a UTC
+  /// instant would name the day before; a `timestamptz` column reads the
+  /// instant.
+  String _startOfDayWithOffset(DateTime date) {
+    final startOfDay = DateUtils.dateOnly(date);
+    final offset = startOfDay.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final hours = offset.inHours.abs().toString().padLeft(2, '0');
+    final minutes = offset.inMinutes
+        .abs()
+        .remainder(Duration.minutesPerHour)
+        .toString()
+        .padLeft(2, '0');
+
+    return '${startOfDay.toIso8601String()}$sign$hours:$minutes';
   }
 
   @override

@@ -155,23 +155,11 @@ class FunctionsService {
     return _downloadUrlIn(response.data);
   }
 
-  Future<String> exportAttendance({
-    required Meeting meeting,
-    required AttendanceExportOptions options,
-  }) async {
-    final range = options.period.range;
-    final response =
-        await httpsCallable(
-          'exportAttendance',
-          options: HttpsCallableOptions(timeout: _attendanceExportTimeout),
-        ).call({
-          'meetingId': meeting.id,
-          'audience': options.audience.name,
-          'dayFrom': dateToString(range.start),
-          'dayTo': dateToString(range.end),
-          'studyYears': options.studyYears.toList(),
-          'isMale': options.gender.isMale,
-        });
+  Future<String> exportAttendance(AttendanceExportRequest request) async {
+    final response = await httpsCallable(
+      'exportAttendance',
+      options: HttpsCallableOptions(timeout: _attendanceExportTimeout),
+    ).call(request.toJson());
 
     return _downloadUrlIn(response.data);
   }

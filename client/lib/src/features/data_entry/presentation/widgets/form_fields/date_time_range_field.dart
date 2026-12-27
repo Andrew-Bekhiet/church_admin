@@ -34,6 +34,7 @@ class DateTimeRangeField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TappableFormField<DateTimeRange?>(
+      key: DateTimeRangeFieldKeys.self,
       labelText: label,
       initialValue: initialValue,
       focusNode: focusNode,
@@ -89,4 +90,8 @@ class DateTimeRangeField extends StatelessWidget {
           (v) => v == null && !nullable ? 'برجاء ادخال $label' : null,
     );
   }
+}
+
+abstract final class DateTimeRangeFieldKeys extends WidgetKeys {
+  static const Key self = ValueKey((DateTimeRangeFieldKeys, #self));
 }

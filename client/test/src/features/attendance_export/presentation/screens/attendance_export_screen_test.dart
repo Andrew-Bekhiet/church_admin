@@ -49,8 +49,7 @@ void main() {
 
   setUpAll(() async {
     await initializeDateFormatting('ar');
-    registerFallbackValue(meetingOfEveryone);
-    registerFallbackValue(allOfOctober);
+    registerFallbackValue(allOfOctober.createRequestFor(meetingOfEveryone));
   });
 
   setUp(() {
@@ -62,9 +61,15 @@ void main() {
           )
           ..heldDays = {heldDay}
           ..roster = [
-            AttendanceExportFixture.person('mina', studyYear: fourthYear),
-            AttendanceExportFixture.person('marina', studyYear: fifthYear),
-            AttendanceExportFixture.servant('kyrillos'),
+            AttendanceExportFixture.createPersonRosterEntry(
+              'mina',
+              studyYear: fourthYear,
+            ),
+            AttendanceExportFixture.createPersonRosterEntry(
+              'marina',
+              studyYear: fifthYear,
+            ),
+            AttendanceExportFixture.createServantRosterEntry('kyrillos'),
           ];
     initGlobalProviderContainer(fixture.overrides);
     when(
@@ -98,10 +103,7 @@ void main() {
   }
 
   void stubExport(Future<String> Function() answer) => when(
-    () => fixture.functionsService.exportAttendance(
-      meeting: any(named: 'meeting'),
-      options: any(named: 'options'),
-    ),
+    () => fixture.functionsService.exportAttendance(any()),
   ).thenAnswer((_) => answer());
 
   void stubFailedExport() => stubExport(
@@ -109,14 +111,11 @@ void main() {
         throw FirebaseFunctionsException(code: 'unavailable', message: ''),
   );
 
-  AttendanceExportOptions exportedOptions() =>
+  AttendanceExportRequest exportedRequest() =>
       verify(
-            () => fixture.functionsService.exportAttendance(
-              meeting: any(named: 'meeting'),
-              options: captureAny(named: 'options'),
-            ),
+            () => fixture.functionsService.exportAttendance(captureAny()),
           ).captured.single
-          as AttendanceExportOptions;
+          as AttendanceExportRequest;
 
   Future<void> tapKey(WidgetTester tester, Key key) async {
     await tester.ensureVisible(find.byKey(key));
@@ -181,13 +180,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      exportedOptions(),
+      exportedRequest(),
       AttendanceExportOptions(
         period: october,
         audience: MeetingAudience.onlyPersons,
         studyYears: {fifthYear.order},
         gender: Gender.male,
-      ),
+      ).createRequestFor(meetingOfEveryone),
     );
   });
 
@@ -283,7 +282,12 @@ void main() {
     expect(dates.onTap, isNull);
     await tester.tap(startButton);
     await tester.pumpAndSettle();
-    expect(exportedOptions().period, pastYear);
+    expect(
+      exportedRequest(),
+      allOfOctober
+          .copyWith(period: pastYear)
+          .createRequestFor(meetingOfEveryone),
+    );
   });
 
   final periodsByDays = <String, (List<int>, DateTimeRangePreset)>{
@@ -309,7 +313,12 @@ void main() {
       await tester.tap(startButton);
       await tester.pumpAndSettle();
 
-      expect(exportedOptions().period, period);
+      expect(
+        exportedRequest(),
+        allOfOctober
+            .copyWith(period: period)
+            .createRequestFor(meetingOfEveryone),
+      );
     });
   }
 
@@ -395,12 +404,18 @@ void main() {
       await openScreen(tester);
       await tester.tap(startButton);
       await tester.pumpAndSettle();
-      expect(exportedOptions(), allOfOctober);
+      expect(
+        exportedRequest(),
+        allOfOctober.createRequestFor(meetingOfEveryone),
+      );
 
       stubExport(() async => downloadUrl);
       await tapKey(tester, AttendanceExportFailedViewKeys.retry);
 
-      expect(exportedOptions(), allOfOctober);
+      expect(
+        exportedRequest(),
+        allOfOctober.createRequestFor(meetingOfEveryone),
+      );
       expect(
         find.byKey(AttendanceExportCompletedViewKeys.open),
         findsOneWidget,

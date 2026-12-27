@@ -8,8 +8,8 @@ import {
   type PeopleColumns,
   peopleColumnsOf,
 } from "./people_columns";
-import { peopleHeaderRows, peopleLiveCounts } from "./people_sheet_header";
-import { printedHeaderAndFooterOf } from "./printed_header_and_footer";
+import { buildPeopleHeaderRows, buildPeopleLiveCounts } from "./people_sheet_header";
+import { buildPrintedHeaderAndFooter } from "./printed_header_and_footer";
 import { PORTRAIT, type WorkbookSheet } from "./workbook_sheet";
 
 const MOST_DAYS_READABLE_ON_ONE_PAGE = 6;
@@ -17,7 +17,7 @@ const PERCENT_WHEN_SPLIT_OVER_PAGES = 80;
 const HEIGHT_PER_WRAPPED_LINE = 16;
 const CELL_PADDING_IN_CHARACTERS = 2;
 
-export function peopleSheet<T extends ReportedPerson>(
+export function buildPeopleSheet<T extends ReportedPerson>(
   report: AttendanceReport,
   { sheetName, identityBand, columnsAfterName, people }: {
     sheetName: string;
@@ -33,7 +33,7 @@ export function peopleSheet<T extends ReportedPerson>(
     heldDays.length === 1,
   );
   const allColumns = allColumnsOf(columns, heldDays.length);
-  const liveCounts = peopleLiveCounts(people, heldDays, columns);
+  const liveCounts = buildPeopleLiveCounts(people, heldDays, columns);
 
   return {
     headerRowsRepeatedOnEachPage: columns.headerRowsCount,
@@ -47,14 +47,14 @@ export function peopleSheet<T extends ReportedPerson>(
     sheet: {
       sheet: sheetName,
       data: [
-        ...peopleHeaderRows({
+        ...buildPeopleHeaderRows({
           columns,
           liveCounts,
           heldDays,
           identityBand,
           meetingName: meeting.name,
         }),
-        ...people.map((person) => personRow(person, columns, heldDays)),
+        ...people.map((person) => buildPersonRow(person, columns, heldDays)),
       ],
       columns: allColumns.map(({ width }) => ({ width })),
       orientation: columns.isSingleDay ? PORTRAIT : "landscape",
@@ -69,18 +69,18 @@ export function peopleSheet<T extends ReportedPerson>(
           column: allColumns.length,
         },
       },
-      ...printedHeaderAndFooterOf(report, sheetName),
+      ...buildPrintedHeaderAndFooter(report, sheetName),
     },
   };
 }
 
-function personRow<T extends ReportedPerson>(
+function buildPersonRow<T extends ReportedPerson>(
   person: T,
   { identity, totals, ofEachDay }: PeopleColumns<T>,
   heldDays: string[],
 ): Row {
   return [
-    ...identityCells(person, identity),
+    ...buildIdentityCells(person, identity),
     ...totals.map(({ cellOf }) => cellOf(person, heldDays.length)),
     ...heldDays.flatMap((day) =>
       dayCells(ofEachDay, ({ cellOf }) => cellOf(person, day))
@@ -88,11 +88,11 @@ function personRow<T extends ReportedPerson>(
   ];
 }
 
-function identityCells<T extends ReportedPerson>(
+function buildIdentityCells<T extends ReportedPerson>(
   person: T,
   columns: IdentityColumn<T>[],
 ): CellObject[] {
-  const height = heightOfWrappedText(person, columns);
+  const height = estimateWrappedTextHeight(person, columns);
 
   return columns.map(({ isWrapped, textOf }, index): CellObject => ({
     ...BODY_CELL,
@@ -104,7 +104,7 @@ function identityCells<T extends ReportedPerson>(
   }));
 }
 
-function heightOfWrappedText<T extends ReportedPerson>(
+function estimateWrappedTextHeight<T extends ReportedPerson>(
   person: T,
   columns: IdentityColumn<T>[],
 ): number {
