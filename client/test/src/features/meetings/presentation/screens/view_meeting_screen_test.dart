@@ -90,7 +90,7 @@ void main() {
     await tester.pumpWidget(
       MaterialUiTestApp.withThemeAndLocale(
         child: ViewMeetingScreen(
-          meetingId: sundaySchool.id,
+          id: sundaySchool.id,
           meeting: openedFrom,
         ),
       ),
@@ -100,11 +100,21 @@ void main() {
   String textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data!;
 
+  String shownValueIn(WidgetTester tester, Key fact, {required Key value}) =>
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(fact),
+              matching: find.byKey(value),
+            ),
+          )
+          .data!;
+
   String factOf(WidgetTester tester, Key key) =>
-      tester.widget<MeetingFact>(find.byKey(key)).value;
+      shownValueIn(tester, key, value: MeetingFactKeys.value);
 
   String rowOf(WidgetTester tester, Key key) =>
-      tester.widget<MeetingFactRow>(find.byKey(key)).value;
+      shownValueIn(tester, key, value: MeetingFactRowKeys.value);
 
   testWidgets('a meeting renamed on the server is renamed on its open page', (
     tester,
@@ -168,7 +178,7 @@ void main() {
     final router = KaiselRouterConfig<AppRoute>(
       initial: const HomeScreenRoute(),
       builder: (_, route) => route is HomeScreenRoute
-          ? ViewMeetingScreen(meetingId: sundaySchool.id, meeting: sundaySchool)
+          ? ViewMeetingScreen(id: sundaySchool.id, meeting: sundaySchool)
           : const SizedBox(),
     );
     addTearDown(router.dispose);
