@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/features/data_entry/application/location_parsing_service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
     show Point;
@@ -17,6 +16,7 @@ import 'package:church_admin/src/features/maps/presentation/widgets/edit_locatio
 import 'package:church_admin/src/features/maps/presentation/widgets/map_snapping_sheet.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/maps_link_dialog.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/object_marker_widget.dart';
+import 'package:church_admin/src/features/places/application/location_parsing_service.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

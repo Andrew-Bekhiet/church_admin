@@ -6,8 +6,8 @@ import 'package:church_admin/src/features/advanced_search/domain/models/filter.d
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/within_distance_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 

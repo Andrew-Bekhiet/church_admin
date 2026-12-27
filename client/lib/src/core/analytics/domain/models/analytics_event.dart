@@ -36,15 +36,11 @@ import 'package:church_admin/src/features/data_analysis/domain/models/meetings_a
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_section.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/address_autofill_source.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/contact_call_prompt_choice.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/device_contact_create_outcome.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/device_contacts_import_outcome.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/picker_object_type.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_memberships.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_save_outcome.dart';
 import 'package:church_admin/src/features/data_export/domain/models/export_file_open_source.dart';
@@ -69,6 +65,10 @@ import 'package:church_admin/src/features/maps/domain/models/location_link_input
 import 'package:church_admin/src/features/maps/domain/models/location_set_method.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification_open_source.dart';
+import 'package:church_admin/src/features/places/domain/models/address.dart';
+import 'package:church_admin/src/features/places/domain/models/address_autofill_source.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
 import 'package:church_admin/src/features/updates/domain/models/update_prompt_source.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_view.dart';
@@ -94,7 +94,6 @@ part 'package:church_admin/src/features/bulk_actions/domain/analytics/bulk_messa
 part 'package:church_admin/src/features/contacts/domain/analytics/phone_contacts_editor_analytics_event.dart';
 part 'package:church_admin/src/features/data_analysis/domain/analytics/data_analysis_analytics_event.dart';
 part 'package:church_admin/src/features/data_checks/domain/analytics/data_check_analytics_event.dart';
-part 'package:church_admin/src/features/data_entry/domain/analytics/address_analytics_event.dart';
 part 'package:church_admin/src/features/data_entry/domain/analytics/contact_analytics_event.dart';
 part 'package:church_admin/src/features/data_entry/domain/analytics/picker_analytics_event.dart';
 part 'package:church_admin/src/features/data_export/domain/analytics/data_export_analytics_event.dart';
@@ -110,6 +109,7 @@ part 'package:church_admin/src/features/local_auth/domain/analytics/local_auth_a
 part 'package:church_admin/src/features/maps/domain/analytics/location_analytics_event.dart';
 part 'package:church_admin/src/features/maps/domain/analytics/maps_analytics_event.dart';
 part 'package:church_admin/src/features/notifications/domain/analytics/notification_analytics_event.dart';
+part 'package:church_admin/src/features/places/domain/analytics/address_analytics_event.dart';
 part 'package:church_admin/src/features/settings/domain/analytics/settings_analytics_event.dart';
 part 'package:church_admin/src/features/spiritual_notebook/domain/analytics/spiritual_notebook_analytics_event.dart';
 part 'package:church_admin/src/features/updates/domain/analytics/update_analytics_event.dart';

@@ -2,8 +2,6 @@ import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart';
 import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contacts_form_controller.dart';
-import 'package:church_admin/src/features/data_entry/application/address/address_form_controller.dart';
-import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
 import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
@@ -13,6 +11,8 @@ import 'package:church_admin/src/features/entity_kit/application/object_edit/per
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/utils/searchable_dao_list_controller.dart';
+import 'package:church_admin/src/features/places/application/address/address_form_controller.dart';
+import 'package:church_admin/src/features/places/application/address/address_form_services.dart';
 import 'package:collection/collection.dart';
 import 'package:uuid/uuid.dart' show Uuid;
 

@@ -1,7 +1,6 @@
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact_label.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
@@ -18,6 +17,7 @@ import 'package:church_admin/src/features/data_entry/domain/person_edit/person_e
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/photo_change.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart' show XFile;

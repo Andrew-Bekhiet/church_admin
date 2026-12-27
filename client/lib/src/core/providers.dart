@@ -11,8 +11,6 @@ import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/services/device_info_service.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
-import 'package:church_admin/src/core/services/geocoding/geocoder.dart';
-import 'package:church_admin/src/core/services/geocoding/nominatim_geocoder.dart';
 import 'package:church_admin/src/core/services/launcher_service.dart';
 import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:church_admin/src/core/services/post_hog_client.dart';
@@ -29,7 +27,6 @@ import 'package:church_admin/src/features/analytics/application/services/analyti
 import 'package:church_admin/src/features/analytics/data/repos/post_hog_analytics_provider.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/bulk_actions_registry.dart';
 import 'package:church_admin/src/features/data_entry/application/contacts_service.dart';
-import 'package:church_admin/src/features/data_entry/application/location_parsing_service.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_picker_service.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/home/application/home_cubit.dart';
@@ -41,6 +38,9 @@ import 'package:church_admin/src/features/logging/application/services/logging_b
 import 'package:church_admin/src/features/logging/data/repos/post_hog_logging_provider.dart';
 import 'package:church_admin/src/features/logging/data/repos/sentry_logging_provider.dart';
 import 'package:church_admin/src/features/logging/data/repos/shared_preferences_logging_settings_store.dart';
+import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
+import 'package:church_admin/src/features/places/application/geocoding/nominatim_geocoder.dart';
+import 'package:church_admin/src/features/places/application/location_parsing_service.dart';
 import 'package:church_admin/src/features/screen_capture/application/screen_capture_attempts_recorder.dart';
 import 'package:church_admin/src/features/screen_capture/domain/models/screen_capture_kind.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';

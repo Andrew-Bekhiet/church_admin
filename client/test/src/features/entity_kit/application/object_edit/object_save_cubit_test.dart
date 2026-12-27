@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/features/data_entry/application/area_edit/area_form_controller.dart';
-import 'package:church_admin/src/features/data_entry/domain/area_edit/area_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_save_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_outcome.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_progress.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/photo_change.dart';
+import 'package:church_admin/src/features/places/application/area_edit/area_form_controller.dart';
+import 'package:church_admin/src/features/places/domain/area_edit/area_edit_intent.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 

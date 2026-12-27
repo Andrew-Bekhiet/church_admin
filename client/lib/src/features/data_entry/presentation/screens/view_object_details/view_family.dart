@@ -16,9 +16,7 @@ import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/relationships/families_families.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/domain/store_edit/store_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/family_details_list.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
@@ -30,6 +28,8 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/chip_t
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/ordered_viewable_object_list.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/tab_aware_sort_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/tabbed_total_count_label.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
+import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
