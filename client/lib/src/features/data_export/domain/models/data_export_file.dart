@@ -5,6 +5,8 @@ import 'package:universal_io/universal_io.dart';
 
 @immutable
 class DataExportFile with Equatable {
+  static final _copyNumber = RegExp(r' \(\d+\)$');
+
   final String path;
   final DateTime lastModified;
 
@@ -12,7 +14,10 @@ class DataExportFile with Equatable {
   String? get title {
     final name = p.basenameWithoutExtension(path);
 
-    return DateTime.tryParse(name) == null ? name : null;
+    final isNamedAfterMoment =
+        DateTime.tryParse(name.replaceFirst(_copyNumber, '')) != null;
+
+    return isNamedAfterMoment ? null : name;
   }
 
   @override

@@ -156,9 +156,19 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     _emitChoosing();
   }
 
-  void openFile(DataExportFile file) {
+  /// Whether an app opened the file.
+  Future<bool> tryOpenFile(DataExportFile file) async {
     _analyticsService.track(const AttendanceExportFileOpen());
-    unawaited(OpenFile.open(file.path));
+
+    try {
+      final result = await OpenFile.open(file.path);
+
+      return result.type == ResultType.done;
+    } catch (error, stackTrace) {
+      _log(error, stackTrace);
+
+      return false;
+    }
   }
 
   Future<void> shareFile(DataExportFile file) async {

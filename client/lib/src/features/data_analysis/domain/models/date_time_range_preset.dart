@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +14,7 @@ sealed class DateTimeRangePreset with Equatable {
 }
 
 sealed class _PastDateTimeRangePreset extends DateTimeRangePreset {
-  final DateTime today = DateUtils.dateOnly(DateTime.now());
+  final DateTime today = DateUtils.dateOnly(clock.now());
 
   @override
   DateTimeRange get range => DateTimeRange(
@@ -23,7 +24,7 @@ sealed class _PastDateTimeRangePreset extends DateTimeRangePreset {
 }
 
 final class TodayDateTimeRangePreset extends DateTimeRangePreset {
-  final DateTime today = DateUtils.dateOnly(DateTime.now());
+  final DateTime today = DateUtils.dateOnly(clock.now());
 
   @override
   String get label => 'اليوم';

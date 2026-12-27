@@ -19,11 +19,15 @@ void main() {
       path: '/exports/$exportedAt.xlsx',
       lastModified: DateTime(2026, 10, 24),
     );
+    final sameDataExportAgain = DataExportFile(
+      path: '/exports/$exportedAt (2).xlsx',
+      lastModified: DateTime(2026, 10, 25),
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: ExportListSavedFilesBody(
-            files: [attendance, dataExport],
+            files: [attendance, dataExport, sameDataExportAgain],
             onTap: (_) {},
             onNewExport: () {},
           ),
@@ -36,6 +40,7 @@ void main() {
         .data;
 
     expect(titleFor(attendance), attendanceName);
-    expect(titleFor(dataExport), isNot(contains(exportedAt)));
+    expect(titleFor(dataExport), '٢٤ أكتوبر ٢٠٢٦ • ١٢:٠٠ ص');
+    expect(titleFor(sameDataExportAgain), '٢٥ أكتوبر ٢٠٢٦ • ١٢:٠٠ ص');
   });
 }

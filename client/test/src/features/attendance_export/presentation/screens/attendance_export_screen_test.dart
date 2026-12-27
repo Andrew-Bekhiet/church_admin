@@ -7,11 +7,14 @@ import 'package:church_admin/src/features/attendance_export/presentation/screens
 import 'package:church_admin/src/features/attendance_export/presentation/widgets/attendance_export_period_field.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/widgets/attendance_export_start_bar.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_in_progress_body.dart';
+import 'package:clock/clock.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:open_file_platform_interface/open_file_platform_interface.dart';
 
 import '../../../../material_ui_test_app.dart';
 import '../../../../utils.dart';
@@ -23,6 +26,10 @@ void main() {
   final october = AttendanceExportFixture.daysOfOctober(1, 31);
   final heldDay = AttendanceExportFixture.october(9);
   const downloadUrl = 'https://example.com/attendance.xlsx';
+  final savedFile = DataExportFile(
+    path: '/exports/attendance.xlsx',
+    lastModified: DateTime(2026),
+  );
   const meetingOfEveryone = Meeting(
     id: 'meeting',
     name: 'اجتماع',
@@ -37,6 +44,7 @@ void main() {
   );
   final startButton = find.byKey(AttendanceExportStartBarKeys.start);
   late AttendanceExportFixture fixture;
+  late _RecordingFileOpener fileOpener;
 
   setUpAll(() async {
     await initializeDateFormatting('ar');
@@ -58,6 +66,16 @@ void main() {
             AttendanceExportFixture.servant('kyrillos'),
           ];
     initGlobalProviderContainer(fixture.overrides);
+    when(
+      () => fixture.exportOperationsStorage.saveFile(
+        downloadUrl: downloadUrl,
+        onProgress: any(named: 'onProgress'),
+      ),
+    ).thenAnswer((_) async => savedFile);
+    fileOpener = _RecordingFileOpener();
+    final originalFileOpener = OpenFilePlatform.platform;
+    OpenFilePlatform.platform = fileOpener;
+    addTearDown(() => OpenFilePlatform.platform = originalFileOpener);
   });
 
   tearDown(defaultTearDown);
@@ -240,19 +258,25 @@ void main() {
   });
 
   testWidgets('exports a preset period, which needs no dates', (tester) async {
-    stubFailedExport();
-    await openScreen(tester);
+    await withClock(
+      Clock.fixed(AttendanceExportFixture.october(24)),
+      () async {
+        stubFailedExport();
+        await openScreen(tester);
 
-    final pastYear = PastYearDateTimeRangePreset();
-    await choosePeriod(tester, pastYear);
+        final pastYear = PastYearDateTimeRangePreset();
+        expect(pastYear.range.end, AttendanceExportFixture.october(24));
+        await choosePeriod(tester, pastYear);
 
-    final dates = tester.widget<ListTile>(
-      find.byKey(AttendanceExportPeriodFieldKeys.dates),
+        final dates = tester.widget<ListTile>(
+          find.byKey(AttendanceExportPeriodFieldKeys.dates),
+        );
+        expect(dates.onTap, isNull);
+        await tester.tap(startButton);
+        await tester.pumpAndSettle();
+        expect(exportedOptions().period, pastYear);
+      },
     );
-    expect(dates.onTap, isNull);
-    await tester.tap(startButton);
-    await tester.pumpAndSettle();
-    expect(exportedOptions().period, pastYear);
   });
 
   final periodsByDays = <String, (List<int>, DateTimeRangePreset)>{
@@ -287,17 +311,7 @@ void main() {
     tester,
   ) async {
     final url = Completer<String>();
-    final file = DataExportFile(
-      path: '/exports/attendance.xlsx',
-      lastModified: DateTime(2026),
-    );
     stubExport(() => url.future);
-    when(
-      () => fixture.exportOperationsStorage.saveFile(
-        downloadUrl: downloadUrl,
-        onProgress: any(named: 'onProgress'),
-      ),
-    ).thenAnswer((_) async => file);
     await openScreen(tester);
 
     await tester.tap(startButton);
@@ -307,17 +321,37 @@ void main() {
     url.complete(downloadUrl);
     await tester.pumpAndSettle();
     await tapKey(tester, AttendanceExportCompletedViewKeys.open);
+    expect(fileOpener.openedPaths, [savedFile.path]);
+    expect(find.byType(SnackBar), findsNothing);
     expect(
       fixture.analytics.trackedEventsOf<AttendanceExportFileOpen>(),
       hasLength(1),
     );
 
     await tapKey(tester, AttendanceExportCompletedViewKeys.share);
-    expect(fixture.shareService.sharedPaths, [file.path]);
+    expect(fixture.shareService.sharedPaths, [savedFile.path]);
 
     await tapKey(tester, AttendanceExportCompletedViewKeys.exportAnother);
     expect(canStart(tester), isTrue);
   });
+
+  final failedOpenings = <String, Future<OpenResult> Function()>{
+    'no app opens it': () async => OpenResult(type: ResultType.noAppToOpen),
+    'the phone refuses': () async => throw PlatformException(code: 'error'),
+  };
+  for (final MapEntry(key: reason, value: answer) in failedOpenings.entries) {
+    testWidgets('says that the file did not open when $reason', (tester) async {
+      fileOpener.answer = answer;
+      stubExport(() async => downloadUrl);
+      await openScreen(tester);
+      await tester.tap(startButton);
+      await tester.pumpAndSettle();
+
+      await tapKey(tester, AttendanceExportCompletedViewKeys.open);
+
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+  }
 
   group('a failed export', () {
     for (final (code, canRetry) in [
@@ -348,6 +382,23 @@ void main() {
         },
       );
     }
+
+    testWidgets('is retried with the same options', (tester) async {
+      stubFailedExport();
+      await openScreen(tester);
+      await tester.tap(startButton);
+      await tester.pumpAndSettle();
+      expect(exportedOptions(), allOfOctober);
+
+      stubExport(() async => downloadUrl);
+      await tapKey(tester, AttendanceExportFailedViewKeys.retry);
+
+      expect(exportedOptions(), allOfOctober);
+      expect(
+        find.byKey(AttendanceExportCompletedViewKeys.open),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('fits a 360 dp screen with text at twice its size', (
@@ -365,6 +416,25 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(startButton.hitTestable(), findsOneWidget);
   });
+}
+
+class _RecordingFileOpener extends OpenFilePlatform {
+  final openedPaths = <String?>[];
+  Future<OpenResult> Function() answer = () async => OpenResult();
+
+  @override
+  Future<OpenResult> open(
+    String? filePath, {
+    String? type,
+    bool isIOSAppOpen = false,
+    String linuxDesktopName = 'xdg',
+    bool linuxUseGio = false,
+    bool linuxByProcess = false,
+  }) {
+    openedPaths.add(filePath);
+
+    return answer();
+  }
 }
 
 enum _Choice {

@@ -26,7 +26,7 @@ class AttendanceExportCompletedView extends StatelessWidget {
       actions: [
         FilledButton.icon(
           key: AttendanceExportCompletedViewKeys.open,
-          onPressed: () => cubit.openFile(file),
+          onPressed: () => unawaited(_openFile(context)),
           icon: const Icon(Symbols.open_in_new),
           label: const Text('فتح الملف'),
         ),
@@ -47,6 +47,24 @@ class AttendanceExportCompletedView extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _openFile(BuildContext context) async {
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    final hasOpened = await context.read<AttendanceExportCubit>().tryOpenFile(
+      state.file,
+    );
+    if (hasOpened || !context.mounted) return;
+
+    scaffoldMessenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'تعذر فتح الملف. تأكد من وجود تطبيق يفتح ملفات Excel، أو شارك الملف.',
+          ),
+        ),
+      );
   }
 }
 
