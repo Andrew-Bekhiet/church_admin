@@ -1,0 +1,50 @@
+title: حسابي
+loadFailed: تعذر تحميل حسابك
+header:
+  initial: خ
+  subtitle: حساب خادم في النوتة الروحية
+claimCode:
+  title: افتح نوتتي في تطبيق المخدوم
+  explanation: لو عندك تطبيق المخدوم (كولي أمر)، تقدر تفتح نوتتك كخادم هناك بكود صالح ١٠ دقائق.
+  show: اعرض كود الربط
+  showNew: اعرض كود جديد
+  validUntil: "صالح لحد الساعة ${time: String}"
+  copy: نسخ الكود
+  copied: تم نسخ الكود
+followers:
+  title: مين بيتابعني
+  empty: مفيش حد بيتابع نوتتك حالياً.
+  role(context=FollowerRole, param=role):
+    priest: الأب الكاهن
+    serviceLeader: أمين الخدمة
+    servant: خادم
+  permission:
+    view: بيشوف نوتتك
+    setRule: بيحدد قانونك
+    followServants: بيتابع الخدام
+  lastViewed: "آخر مرة بص: ${date: String}"
+  neverViewed: لسه مبصّش على نوتتك
+inbox:
+  title: "الإشعارات (${count: String} غير مقروء)"
+  empty: مفيش إشعارات دلوقتي.
+  loadMore: عرض المزيد
+notifications:
+  title: إعدادات التنبيهات
+  time: "الساعة ${time: String}"
+  kind:
+    treeReminder: تذكير لما شجرتك تعطش
+    levelUp: لما توصل لمستوى جديد
+    medal: لما تاخد وسام
+    link: طلبات الربط
+    encouragement: التشجيع
+    ruleChanged: لما قانونك يتغير
+    levelChanged: لما مستواك يتغير
+    communionReminder: تذكير التناول
+    confessionReminder: تذكير الاعتراف
+    itemReminder: تذكيرات بنود القانون
+    library: الكتب الجديدة في المكتبة
+    editRequest: طلبات تعديل البيانات
+    fastReminder: تذكير الصوم
+  unknownKind: تنبيهات تانية
+itemReminders:
+  title: تذكيرات البنود

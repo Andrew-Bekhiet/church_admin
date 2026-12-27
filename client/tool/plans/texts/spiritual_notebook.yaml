@@ -1,0 +1,88 @@
+keys:
+  domain/models/cairo_day.dart:
+    "يوم {}": notebook.day.onDate
+  domain/models/group_rule.dart:
+    "من {}": notebookRules.groupRuleCard.starts
+  domain/models/item_source.dart:
+    "من {}": notebookRules.origin.from
+    "قانون {}": notebookRules.ruleName.named
+  domain/models/medal_condition_type.dart:
+    "توصل للمستوى {}.": notebookMedals.earnedBy.level
+  domain/models/rule_item.dart:
+    "{}، {}": notebookRules.item.detail
+  presentation/navigation/servant_account_route.dart:
+    حسابي: notebookAccount.title
+  presentation/navigation/servant_own_rule_route.dart:
+    قانوني الروحي: notebookRules.ownRule.title
+  presentation/navigation/servant_requests_route.dart:
+    الطلبات: notebookRequests.title
+  presentation/screens/cohort_rules_screen.dart:
+    "قانون {}": notebookRules.groupRules.title
+    قانون جديد: notebookRules.groupRules.add
+  presentation/screens/group_rule_editor_screen.dart:
+    قانون جديد: notebookRules.groupRuleEditor.createTitle
+  presentation/screens/servant_account_screen.dart:
+    حسابي: notebookAccount.title
+  presentation/screens/servant_class_screen.dart:
+    الطلبات: notebookClass.tabs.requests
+  presentation/screens/servant_member_rule_screen.dart:
+    "قانون {}": notebookRules.memberRule.title
+    تعديل المستوى: notebookRules.memberRule.editLevel
+  presentation/screens/servant_member_screen.dart:
+    لسه مفعّلش الأبلكيشن: notebookClass.member.notLinkedTitle
+  presentation/screens/servant_own_medals_screen.dart:
+    أوسمتي: notebookMedals.ownTitle
+  presentation/screens/servant_own_rule_screen.dart:
+    قانوني الروحي: notebookRules.ownRule.title
+  presentation/widgets/custom_item_form.dart:
+    علامة: notebookRules.customItem.check
+    الهدف اليومي: notebookRules.customItem.dailyTarget
+  presentation/widgets/group_rule_card.dart:
+    "من {}": notebookRules.groupRuleCard.fromNamedService
+  presentation/widgets/reading_item_form.dart:
+    إصحاحات في اليوم: notebookRules.readingItem.chaptersPerDay
+  presentation/widgets/servant_level_dialog.dart:
+    تعديل المستوى: notebookRules.levelDialog.title
+  presentation/widgets/servant_member_content.dart:
+    سلسلة الأيام: notebookClass.memberStats.streak
+  presentation/widgets/servant_member_tile.dart:
+    "{}، {}": notebookClass.memberTile.semantics
+    لسه مفعّلش الأبلكيشن: notebookClass.memberTile.notLinked
+  presentation/widgets/servant_member_tree_state.dart:
+    "{}، {}": notebookClass.memberTree.semantics
+  presentation/widgets/servant_notebook_app_bar.dart:
+    حسابي: notebookDay.appBar.account
+    قانوني الروحي: notebookDay.appBar.ownRule
+    أوسمتي: notebookDay.appBar.medals
+  presentation/widgets/servant_progress_sheet.dart:
+    سلسلة الأيام: notebookDay.progressSheet.streak
+  presentation/widgets/servant_requests_bell.dart:
+    الطلبات: notebookRequests.title
+  presentation/widgets/servant_rule_item_row.dart:
+    علامة: notebookRules.item.check
+  presentation/widgets/servant_rule_item_tile.dart:
+    الهدف اليومي: notebookRules.targetStepper.dailyTarget
+    إصحاحات في اليوم: notebookRules.targetStepper.chaptersPerDay
+  presentation/widgets/servant_water_today.dart:
+    مكتمل: notebookDay.water.full
+  presentation/widgets/servant_week_strip_day.dart:
+    مكتمل: notebookDay.weekStrip.complete
+rewritten:
+  أيام: each plural form is one whole text
+  مراحل: each plural form is one whole text
+  ثمرات: each plural form is one whole text
+  مستويات: each plural form is one whole text
+  شخص: each plural form is one whole text
+  أشخاص: each plural form is one whole text
+  مخدوم: each plural form is one whole text
+  مخدومين: each plural form is one whole text
+  "هيوصل لـ {} {}": each plural form is one whole text
+  "من {} {}": the word for a service is part of the text
+  "{}: {} من {}{}": the complete ring has a text of its own
+  ، مكتمل: the complete ring has a text of its own
+  '[أإآ]': not a text, ArabicSpelling evens out the letters
+  ا: not a text, ArabicSpelling evens out the letters
+  ى: not a text, ArabicSpelling evens out the letters
+  ي: not a text, ArabicSpelling evens out the letters
+  ة: not a text, ArabicSpelling evens out the letters
+  ه: not a text, ArabicSpelling evens out the letters

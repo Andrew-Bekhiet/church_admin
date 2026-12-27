@@ -1,0 +1,104 @@
+ownTitle: أوسمتي
+memberTitle: "أوسمة ${name: String}"
+loadFailed: تعذر تحميل الأوسمة
+name(context=CoreMedal, param=medal):
+  streak7: أسبوع ثبات
+  streak30: ٣٠ يوم ثبات
+  streak100: ١٠٠ يوم ثبات
+  streak365: سنة ثبات
+  complete10: ١٠ أيام كاملة
+  complete50: ٥٠ يوم كامل
+  complete200: ٢٠٠ يوم كامل
+  complete500: ٥٠٠ يوم كامل
+  treeSeedling: شتلة
+  treeBig: شجرة كبيرة
+  fruit1: أول ثمرة
+  fruit10: شجرة معمّرة
+  level2: المستوى التاني
+  level8: الأجبية كاملة
+  unknown: وسام
+description(context=CoreMedal, param=medal):
+  streak7: تكمّل نوتتك ٧ أيام ورا بعض.
+  streak30: تكمّل نوتتك ٣٠ يوم ورا بعض.
+  streak100: تكمّل نوتتك ١٠٠ يوم ورا بعض.
+  streak365: تكمّل نوتتك ٣٦٥ يوم ورا بعض.
+  complete10: تكمّل ١٠ أيام في نوتتك.
+  complete50: تكمّل ٥٠ يوم في نوتتك.
+  complete200: تكمّل ٢٠٠ يوم في نوتتك.
+  complete500: تكمّل ٥٠٠ يوم في نوتتك.
+  treeSeedling: شجرتك تبقى شتلة.
+  treeBig: شجرتك تبقى شجرة كبيرة.
+  fruit1: شجرتك تطرح أول ثمرها.
+  fruit10: شجرتك توصل لآخر مرحلة.
+  level2: توصل للمستوى التاني.
+  level8: توصل للمستوى التامن.
+  unknown: وسام من النوتة الروحية.
+category(context=MedalCategory, param=category):
+  streak: الثبات
+  completeDays: الأيام الكاملة
+  tree: الشجرة
+  fruits: الثمر
+  level: المستوى
+  other: أوسمة تانية
+grade(context=MedalGrade, param=grade):
+  bronze: برونز
+  silver: فضة
+  gold: دهب
+  diamond: ماس
+amount:
+  days(plural, param=count):
+    one: يوم
+    two: يومين
+    few: "${count: wholeNumber} أيام"
+    other: "${count: wholeNumber} يوم"
+  stages(plural, param=count):
+    one: مرحلة
+    two: مرحلتين
+    few: "${count: wholeNumber} مراحل"
+    other: "${count: wholeNumber} مرحلة"
+  fruits(plural, param=count):
+    one: ثمرة
+    two: ثمرتين
+    few: "${count: wholeNumber} ثمرات"
+    other: "${count: wholeNumber} ثمرة"
+  levels(plural, param=count):
+    one: مستوى
+    two: مستويين
+    few: "${count: wholeNumber} مستويات"
+    other: "${count: wholeNumber} مستوى"
+earnedBy:
+  treeStage: "شجرتك توصل للمرحلة ${stage: String}."
+  firstFruit: شجرتك تطرح أول ثمرها.
+  levelOrdinals:
+  - الأول
+  - التاني
+  - التالت
+  - الرابع
+  - الخامس
+  - السادس
+  - السابع
+  - التامن
+  - التاسع
+  - العاشر
+  level: "توصل للمستوى ${ordinal: String}."
+  laterLevel: "توصل للمستوى ${level: String}."
+  longestStreak: "تكمّل نوتتك @:notebookMedals.amount.days ورا بعض."
+  completeDays: "تكمّل @:notebookMedals.amount.days في نوتتك."
+  fruits: "شجرتك تطرح @:notebookMedals.amount.fruits."
+collection:
+  count: "${value: String} من ${goal: String} وسام"
+  next: "الجاي: ${medal: String}"
+  lastEarned: "آخر وسام: ${medal: String}"
+  noneEarned: لسه مفيش أوسمة، وأول وسام قريب
+status:
+  earnedOn: "اتاخد في ${date: String}"
+  left: "فاضل ${amount: String}"
+  soFar: "لحد دلوقتي ${progress: String}"
+tile:
+  earned: "وسام ${medal: String}"
+  locked: "وسام لسه مقفول: ${medal: String}"
+  openHint: اضغط لعرض التفاصيل
+sheet:
+  howToEarn: إزاي يتاخد
+filter:
+  all: الكل
