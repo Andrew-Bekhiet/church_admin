@@ -120,11 +120,10 @@ void main() {
 
     expect(scopeCards, findsOne);
     expect(
-      find.descendant(
-        of: find.byType(ServiceAdminScopeFields),
-        matching: find.text(thirdPrimary.name),
-      ),
-      findsOne,
+      tester
+          .widget<Text>(find.byKey(ServiceAdminScopeFieldsKeys.studyYearLabel))
+          .data,
+      thirdPrimary.name,
     );
   });
 }

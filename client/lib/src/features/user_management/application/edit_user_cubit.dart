@@ -39,7 +39,7 @@ class EditUserCubit extends UserFormCubit {
     return [
       for (final service
           in draft.adminOn
-              .where(_callerCanManage)
+              .where(_callerManagesUsersOfContainerIn)
               .servicesCoveredAsWholeAndByStudyYear)
         if (!servicesMixedBefore.contains(service.id) ||
             draft.adminOn
@@ -100,11 +100,13 @@ class EditUserCubit extends UserFormCubit {
   List<AdminOnData> _restrictAdminOnToCallerScopes(
     List<AdminOnData> newAdminOn,
   ) => [
-    ...(_persistedUser.adminOn ?? []).whereNot(_callerCanManage),
-    ...newAdminOn.where(_callerCanManage),
+    ...(_persistedUser.adminOn ?? []).whereNot(
+      _callerManagesUsersOfContainerIn,
+    ),
+    ...newAdminOn.where(_callerManagesUsersOfContainerIn),
   ];
 
-  bool _callerCanManage(AdminOnData data) {
+  bool _callerManagesUsersOfContainerIn(AdminOnData data) {
     final caller = _authBloc.currentUserData;
     if (caller?.permissions.manageAllUsers ?? false) return true;
 

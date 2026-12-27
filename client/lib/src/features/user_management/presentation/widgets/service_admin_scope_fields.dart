@@ -48,9 +48,10 @@ class ServiceAdminScopeFields extends StatelessWidget {
                     ]),
                   ),
             ),
-            builder: (context, state) => state.value != null
-                ? Text(state.value?.name ?? '')
-                : const Text('جميع السنوات الدراسية في الخدمة'),
+            builder: (context, state) => Text(
+              state.value?.name ?? 'جميع السنوات الدراسية في الخدمة',
+              key: ServiceAdminScopeFieldsKeys.studyYearLabel,
+            ),
             initialValue: userAdminScope.studyYear,
             dialogFieldLabel: 'السنة الدراسية',
             decoration: const InputDecoration(labelText: ''),
@@ -74,4 +75,11 @@ class ServiceAdminScopeFields extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ServiceAdminScopeFieldsKeys extends WidgetKeys {
+  static const Key studyYearLabel = ValueKey((
+    ServiceAdminScopeFieldsKeys,
+    #studyYearLabel,
+  ));
 }

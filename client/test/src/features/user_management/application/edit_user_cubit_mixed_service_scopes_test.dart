@@ -9,18 +9,13 @@ import '../../../fakes/recording_analytics_provider.dart';
 
 class _MockUserPermissionsDAO extends Mock implements UserPermissionsDAO {}
 
-class _FakeUsersDAO extends Fake implements UsersDAO {
-  UserUpdate? lastUpdate;
-
-  @override
-  Future<void> updateUser(UserUpdate update) async => lastUpdate = update;
-}
+class _MockUsersDAO extends Mock implements UsersDAO {}
 
 class _FakeInvitationsDAO extends Fake implements InvitationsDAO {}
 
 void main() {
   late _MockUserPermissionsDAO permissionsDao;
-  late _FakeUsersDAO usersDao;
+  late _MockUsersDAO usersDao;
   late MockAuthBloc authBloc;
 
   EditUserCubit buildCubit(User user) => EditUserCubit(
@@ -37,11 +32,12 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const PermissionsSet.empty());
+    registerFallbackValue(const UserUpdate(uid: ''));
   });
 
   setUp(() {
     permissionsDao = _MockUserPermissionsDAO();
-    usersDao = _FakeUsersDAO();
+    usersDao = _MockUsersDAO();
     authBloc = MockAuthBloc();
 
     when(() => authBloc.currentUserData).thenReturn(
@@ -60,6 +56,7 @@ void main() {
         oldAdminOn: any(named: 'oldAdminOn'),
       ),
     ).thenAnswer((_) async {});
+    when(() => usersDao.updateUser(any())).thenAnswer((_) async {});
   });
 
   const service = Service(id: 's1', name: 'مدارس الأحد');
@@ -122,7 +119,16 @@ void main() {
             ),
           ),
         );
-        expect(usersDao.lastUpdate, isNull);
+        verifyNever(() => usersDao.updateUser(any()));
+        verifyNever(
+          () => permissionsDao.updateUserPermissions(
+            userId: any(named: 'userId'),
+            newPermissions: any(named: 'newPermissions'),
+            oldPermissions: any(named: 'oldPermissions'),
+            newAdminOn: any(named: 'newAdminOn'),
+            oldAdminOn: any(named: 'oldAdminOn'),
+          ),
+        );
       },
     );
 
@@ -217,7 +223,10 @@ void main() {
         },
         verify: (cubit) {
           expect(cubit.state, isA<UserFormSaved>());
-          expect(usersDao.lastUpdate?.name, 'مينا سمير');
+          final update =
+              verify(() => usersDao.updateUser(captureAny())).captured.single
+                  as UserUpdate;
+          expect(update.name, 'مينا سمير');
         },
       );
     }
