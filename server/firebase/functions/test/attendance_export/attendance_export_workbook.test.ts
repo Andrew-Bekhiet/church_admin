@@ -33,7 +33,7 @@ import {
 const SECOND_OF_OCTOBER = "2026-10-02";
 const NINTH_OF_OCTOBER = "2026-10-09";
 
-const attendAt = (day: string, utcTime = "15:05:00") => `${day}T${utcTime}Z`;
+const utcInstantOn = (day: string, utcTime = "15:05:00") => `${day}T${utcTime}Z`;
 
 describe("the attendance workbook", () => {
   let exporter: string;
@@ -59,8 +59,8 @@ describe("the attendance workbook", () => {
   describe("columns", () => {
     it("merges each day the meeting was held over its attendance and communion, and skips every other day", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا عادل", studyYear: 4 });
-      await attend(personId, attendAt(SECOND_OF_OCTOBER));
-      await attend(personId, attendAt(NINTH_OF_OCTOBER));
+      await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
+      await attend(personId, utcInstantOn(NINTH_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -84,7 +84,7 @@ describe("the attendance workbook", () => {
     it("leaves out attendance and communion outside the period and the days of the meeting", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا عادل" });
       for (const day of ["2026-09-25", SECOND_OF_OCTOBER, NINTH_OF_OCTOBER, "2026-10-16"]) {
-        await attend(personId, attendAt(day));
+        await attend(personId, utcInstantOn(day));
       }
       const dayWithoutMeeting = "2026-10-04";
       await takeCommunion(personId, dayWithoutMeeting);
@@ -105,7 +105,7 @@ describe("the attendance workbook", () => {
       const personId = await seedPersonInService(serviceId, {
         name: "مينا عادل", studyYear: 4, gender: true,
       });
-      await attend(personId, attendAt(SECOND_OF_OCTOBER));
+      await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
       await takeCommunion(personId, SECOND_OF_OCTOBER);
 
       const workbook = await openExportAs(exporter, {
@@ -126,7 +126,7 @@ describe("the attendance workbook", () => {
 
     it("puts an attendance after midnight in Cairo under the Cairo day, at the Cairo time", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا عادل" });
-      await attend(personId, attendAt("2026-10-01", "21:30:00"));
+      await attend(personId, utcInstantOn("2026-10-01", "21:30:00"));
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -136,8 +136,8 @@ describe("the attendance workbook", () => {
 
     it("opens right to left with the name and the headers frozen", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا عادل" });
-      await attend(personId, attendAt(SECOND_OF_OCTOBER));
-      await attend(personId, attendAt(NINTH_OF_OCTOBER));
+      await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
+      await attend(personId, utcInstantOn(NINTH_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -148,7 +148,7 @@ describe("the attendance workbook", () => {
 
     it("freezes a column of every sheet that freezes rows, so Excel for Mac can reach its first columns", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا عادل" });
-      await attend(personId, attendAt(SECOND_OF_OCTOBER));
+      await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -164,7 +164,7 @@ describe("the attendance workbook", () => {
       await seedPersonInService(serviceId, { name: "يوسف", studyYear: 4, gender: true });
       await seedPersonInService(serviceId, { name: "أغابي", studyYear: 4, gender: false });
       await seedPersonInService(serviceId, { name: "بولا", studyYear: null, gender: true });
-      await attend(attended, attendAt(SECOND_OF_OCTOBER));
+      await attend(attended, utcInstantOn(SECOND_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -182,8 +182,8 @@ describe("the attendance workbook", () => {
     it("marks an absent person, and still shows a communion he took that day", async () => {
       const present = await seedPersonInService(serviceId, { name: "مينا" });
       const absent = await seedPersonInService(serviceId, { name: "يوسف" });
-      await attend(present, attendAt(SECOND_OF_OCTOBER));
-      await attend(present, attendAt(NINTH_OF_OCTOBER));
+      await attend(present, utcInstantOn(SECOND_OF_OCTOBER));
+      await attend(present, utcInstantOn(NINTH_OF_OCTOBER));
       await takeCommunion(absent, NINTH_OF_OCTOBER);
 
       const workbook = await openExportAs(exporter, { meetingId });
@@ -197,8 +197,8 @@ describe("the attendance workbook", () => {
     it("keeps the attendance of someone who left the meeting without calling him absent", async () => {
       const stayed = await seedPersonInService(serviceId, { name: "يوسف" });
       const left = await seedPersonInService(serviceId, { name: "بولا" });
-      await attend(left, attendAt(SECOND_OF_OCTOBER));
-      await attend(stayed, attendAt(NINTH_OF_OCTOBER));
+      await attend(left, utcInstantOn(SECOND_OF_OCTOBER));
+      await attend(stayed, utcInstantOn(NINTH_OF_OCTOBER));
       await runSql(`delete from public.persons_services where person_id = '${left}';`);
 
       const workbook = await openExportAs(exporter, { meetingId });
@@ -213,7 +213,7 @@ describe("the attendance workbook", () => {
     it("exports an archived meeting with everyone whose attendance was recorded", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا" });
       await seedPersonInService(serviceId, { name: "يوسف" });
-      await attend(personId, attendAt(SECOND_OF_OCTOBER));
+      await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
       await runSql(`update history.meetings set is_archived = true where id = '${meetingId}';`);
 
       const workbook = await openExportAs(exporter, { meetingId });
@@ -228,9 +228,9 @@ describe("the attendance workbook", () => {
     it("says how many attendances belong to deleted people instead of dropping them silently", async () => {
       const kept = await seedPersonInService(serviceId, { name: "مينا" });
       const deleted = await seedPersonInService(serviceId, { name: "يوسف" });
-      await attend(kept, attendAt(SECOND_OF_OCTOBER));
-      await attend(deleted, attendAt(SECOND_OF_OCTOBER));
-      await attend(deleted, attendAt(NINTH_OF_OCTOBER));
+      await attend(kept, utcInstantOn(SECOND_OF_OCTOBER));
+      await attend(deleted, utcInstantOn(SECOND_OF_OCTOBER));
+      await attend(deleted, utcInstantOn(NINTH_OF_OCTOBER));
       await softDeletePerson(deleted);
 
       const workbook = await openExportAs(exporter, { meetingId });
@@ -249,7 +249,7 @@ describe("the attendance workbook", () => {
         await seedPersonInService(serviceId, { name: "بولا", studyYear: 5 }),
       ];
       for (const personId of [stayed, left, leftOfAnotherYear]) {
-        await attend(personId, attendAt(SECOND_OF_OCTOBER));
+        await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
       }
       await runSql(
         `delete from public.persons_services where person_id in ('${left}', '${leftOfAnotherYear}');`,
@@ -270,8 +270,8 @@ describe("the attendance workbook", () => {
     it("does not count people left out by a filter as deleted", async () => {
       const chosen = await seedPersonInService(serviceId, { name: "مينا", studyYear: 4 });
       const leftOut = await seedPersonInService(serviceId, { name: "يوسف", studyYear: 5 });
-      await attend(chosen, attendAt(SECOND_OF_OCTOBER));
-      await attend(leftOut, attendAt(SECOND_OF_OCTOBER));
+      await attend(chosen, utcInstantOn(SECOND_OF_OCTOBER));
+      await attend(leftOut, utcInstantOn(SECOND_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId, studyYears: [4] });
 
@@ -282,7 +282,7 @@ describe("the attendance workbook", () => {
     it("writes a name that looks like a formula as text", async () => {
       const name = "=HYPERLINK(\"https://example.com\",\"مينا\")";
       const personId = await seedPersonInService(serviceId, { name });
-      await attend(personId, attendAt(SECOND_OF_OCTOBER));
+      await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -303,7 +303,7 @@ describe("the attendance workbook", () => {
         { serviceId: await seedService(), serviceStudyYear: 6, serviceGender: false },
       );
       const wholeServiceServant = await seedServant("مارينا", { serviceId });
-      await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(servant.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -329,7 +329,7 @@ describe("the attendance workbook", () => {
         { serviceId, serviceStudyYear: 5 },
       );
       const wholeServiceServant = await seedServant("مارينا", { serviceId });
-      await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(servant.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -342,7 +342,7 @@ describe("the attendance workbook", () => {
       const groupId = await seedGroup(serviceId);
       meetingId = await seedMeetingOf({ groupId });
       const servant = await seedServant("كيرلس", { groupId });
-      await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(servant.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -356,8 +356,8 @@ describe("the attendance workbook", () => {
         await seedServant("كيرلس", { serviceId }),
         await seedServant("مارينا", { serviceId }),
       ];
-      await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
-      await attend(deleted.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(servant.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
+      await attend(deleted.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
       await softDeletePerson(deleted.personId);
 
       const workbook = await openExportAs(exporter, { meetingId });
@@ -371,7 +371,7 @@ describe("the attendance workbook", () => {
         await seedServant("يوسف", { serviceId }),
         await seedServant("أبانوب", { serviceId }),
       ];
-      await attend(yousef.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(yousef.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -382,7 +382,7 @@ describe("the attendance workbook", () => {
       const groupId = await seedGroup(serviceId);
       meetingId = await seedMeetingOf({ groupId });
       const servant = await seedServant("كيرلس", { groupId });
-      await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(servant.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
 
       const workbook = await openExportAs(exporter, {
         meetingId, studyYears: [4], isMale: false,
@@ -393,7 +393,7 @@ describe("the attendance workbook", () => {
 
     it("keeps a servant who no longer serves in the meeting, even when a study year is chosen", async () => {
       const servant = await seedServant("كيرلس", { serviceId });
-      await attend(servant.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(servant.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
       await runSql(`delete from auth.users_admin_on where uid = '${servant.uid}';`);
 
       const workbook = await openExportAs(exporter, { meetingId, studyYears: [4] });
@@ -413,7 +413,7 @@ describe("the attendance workbook", () => {
         ofFourthYear: await seedServant("كيرلس", { serviceId, serviceStudyYear: 4 }),
         ofFifthYear: await seedServant("مارينا", { serviceId, serviceStudyYear: 5 }),
       };
-      await attend(fourthYearGirl, attendAt(SECOND_OF_OCTOBER));
+      await attend(fourthYearGirl, utcInstantOn(SECOND_OF_OCTOBER));
 
       return servants;
     }
@@ -436,7 +436,7 @@ describe("the attendance workbook", () => {
         await seedServant("مارينا", { serviceId, serviceGender: false }),
         await seedServant("كيرلس", { serviceId, serviceGender: true }),
       ];
-      await attend(ofGirls.personId, attendAt(SECOND_OF_OCTOBER), true);
+      await attend(ofGirls.personId, utcInstantOn(SECOND_OF_OCTOBER), true);
 
       const workbook = await openExportAs(exporter, { meetingId, isMale: false });
 
@@ -455,7 +455,7 @@ describe("the attendance workbook", () => {
     it("says that servants were chosen even when none of them matches", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا", studyYear: 6 });
       await seedServant("كيرلس", { serviceId, serviceStudyYear: 4 });
-      await attend(personId, attendAt(SECOND_OF_OCTOBER));
+      await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId, studyYears: [6] });
 
@@ -493,7 +493,7 @@ describe("the attendance workbook", () => {
 
     it("shows a day everyone chosen was absent from, because the meeting was held", async () => {
       const servants = await seedAttendingPersonsAndServants();
-      await attend(servants.ofFifthYear.personId, attendAt(NINTH_OF_OCTOBER), true);
+      await attend(servants.ofFifthYear.personId, utcInstantOn(NINTH_OF_OCTOBER), true);
 
       const workbook = await openExportAs(exporter, { meetingId, audience: "onlyPersons" });
 
@@ -528,9 +528,9 @@ describe("the attendance workbook", () => {
         await seedPersonInService(serviceId, { name: "مينا", studyYear: 4 }),
         await seedPersonInService(serviceId, { name: "يوسف", studyYear: 5 }),
       ];
-      await attend(yousef, attendAt(SECOND_OF_OCTOBER, "15:00:00"));
-      await attend(mina, attendAt(SECOND_OF_OCTOBER, "15:30:00"));
-      await attend(mina, attendAt(NINTH_OF_OCTOBER, "15:15:00"));
+      await attend(yousef, utcInstantOn(SECOND_OF_OCTOBER, "15:00:00"));
+      await attend(mina, utcInstantOn(SECOND_OF_OCTOBER, "15:30:00"));
+      await attend(mina, utcInstantOn(NINTH_OF_OCTOBER, "15:15:00"));
       await takeCommunion(mina, SECOND_OF_OCTOBER);
       await takeCommunion(yousef, NINTH_OF_OCTOBER);
 
@@ -554,7 +554,7 @@ describe("the attendance workbook", () => {
       for (const [address, count] of [["G1", 2], ["H1", 1], ["I1", 1], ["J1", 1]] as const) {
         const [, rangeOfVisibleNumbers] = sheet[address].f!
           .match(/^SUBTOTAL\(102,([A-Z]+\d+:[A-Z]+\d+)\)$/)!;
-        assert.equal(numbersIn(sheet, rangeOfVisibleNumbers), count);
+        assert.equal(countNumbersIn(sheet, rangeOfVisibleNumbers), count);
       }
     });
 
@@ -611,7 +611,7 @@ describe("the attendance workbook", () => {
     const [marina, kyrillos] = [await seedServant("مارينا"), await seedServant("كيرلس")];
     for (const [personId, recorder] of [[mina, marina], [yousef, kyrillos]] as const) {
       await recordAttendanceByHand({
-        meetingId, personId, at: attendAt(SECOND_OF_OCTOBER), recordedBy: recorder.uid,
+        meetingId, personId, at: utcInstantOn(SECOND_OF_OCTOBER), recordedBy: recorder.uid,
       });
     }
 
@@ -633,8 +633,8 @@ describe("the attendance workbook", () => {
     const servant = await seedServant("مارينا", {
       serviceId, serviceStudyYear: 4, serviceGender: false,
     });
-    await attend(servant.personId, attendAt(SECOND_OF_OCTOBER, "14:00:00"), true);
-    await attend(personId, attendAt(SECOND_OF_OCTOBER, "15:00:00"));
+    await attend(servant.personId, utcInstantOn(SECOND_OF_OCTOBER, "14:00:00"), true);
+    await attend(personId, utcInstantOn(SECOND_OF_OCTOBER, "15:00:00"));
 
     const workbook = await openExportAs(exporter, { meetingId });
 
@@ -650,7 +650,7 @@ describe("the attendance workbook", () => {
   describe("printing", () => {
     it("fits a single day to the page's width on as many pages as it needs, under the same headers", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا" });
-      await attend(personId, attendAt(SECOND_OF_OCTOBER));
+      await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
 
       const workbook = await openExportAs(exporter, { meetingId });
 
@@ -665,7 +665,7 @@ describe("the attendance workbook", () => {
     it("spreads more days than one page can show over several readable pages", async () => {
       const personId = await seedPersonInService(serviceId, { name: "مينا" });
       for (const day of ["02", "03", "04", "05", "06", "07", "08"]) {
-        await attend(personId, attendAt(`2026-10-${day}`));
+        await attend(personId, utcInstantOn(`2026-10-${day}`));
       }
 
       const workbook = await openExportAs(exporter, { meetingId });
@@ -678,11 +678,11 @@ describe("the attendance workbook", () => {
     });
   });
 
-  it("cuts a long meeting name between characters, never inside an emoji", async () => {
-    const longestKept = "ا".repeat(59) + "🎉";
+  it("keeps the 120 bytes of a long meeting name that a phone's file system has room for, and never half an emoji", async () => {
+    const longestKept = "ا".repeat(58) + "🎉";
     meetingId = await seedMeetingOf({ serviceId }, { name: `${longestKept}🎉` });
     const personId = await seedPersonInService(serviceId, { name: "مينا" });
-    await attend(personId, attendAt(SECOND_OF_OCTOBER));
+    await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
 
     const { fileName } = await exportAs(exporter, {
       meetingId, dayFrom: SECOND_OF_OCTOBER, dayTo: SECOND_OF_OCTOBER,
@@ -694,7 +694,7 @@ describe("the attendance workbook", () => {
   it("is named after the meeting and the period, without characters a phone cannot save", async () => {
     meetingId = await seedMeetingOf({ serviceId }, { name: "اجتماع أولى/ثانية: بنين" });
     const personId = await seedPersonInService(serviceId, { name: "مينا" });
-    await attend(personId, attendAt(SECOND_OF_OCTOBER));
+    await attend(personId, utcInstantOn(SECOND_OF_OCTOBER));
 
     const { fileName } = await exportAs(exporter, {
       meetingId, dayFrom: "2026-10-01", dayTo: "2026-10-31",
@@ -732,7 +732,7 @@ function mergedRangesIn(workbook: WorkBook, sheet: string): string[] {
   );
 }
 
-function numbersIn(sheet: WorkSheet, range: string): number {
+function countNumbersIn(sheet: WorkSheet, range: string): number {
   const { s, e } = utils.decode_range(range);
   const rows = Array.from({ length: e.r - s.r + 1 }, (_, index) => s.r + index);
 
