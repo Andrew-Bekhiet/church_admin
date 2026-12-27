@@ -63,7 +63,7 @@ class ServiceFormController extends ObjectFormController<Service>
 
   ViewableObjectListController<Service> servicesMatching(
     Stream<String?> search,
-  ) => SearchableDaoListController.over(_servicesDAO)(search);
+  ) => SearchableDaoListController.over(_servicesDAO, search);
 
   @override
   Service toObject() {

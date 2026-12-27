@@ -101,7 +101,7 @@ class FamilyFormController extends ObjectFormController<Family> {
 
   ViewableObjectListController<Family> familiesMatching(
     Stream<String?> search,
-  ) => SearchableDaoListController.over(_familiesDAO)(search);
+  ) => SearchableDaoListController.over(_familiesDAO, search);
 
   void useLoadedRelatives(Family loaded) {
     final saved = savedObject;

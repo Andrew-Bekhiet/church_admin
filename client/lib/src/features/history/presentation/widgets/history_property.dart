@@ -70,7 +70,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
   final ViewableObjectListController<T> Function() getHistoryListController;
   final HistoryTracking trackedAs;
 
-  void Function() _onHistoryTap(BuildContext context) => () {
+  void _openHistory(BuildContext context) {
     _maybeTrack(HistoryDialogOpen.new);
     unawaited(
       showHistoryDialog<T>(
@@ -79,7 +79,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
         showTime: showTime,
       ),
     );
-  };
+  }
 
   final void Function()? onRecordNow;
 
@@ -103,7 +103,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
         style: Theme.of(context).textTheme.headlineSmall,
       ),
       subtitle: InkWell(
-        onTap: _onHistoryTap(context),
+        onTap: () => _openHistory(context),
         child: Row(
           spacing: 10,
           children: [

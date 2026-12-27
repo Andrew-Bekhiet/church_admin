@@ -59,10 +59,12 @@ class _EditObjectPointsMap<T extends ViewableWithID>
   late final BehaviorSubject<GeomapOptions> _mapOptionsStream =
       BehaviorSubject.seeded(widget.geomapOptions);
 
-  List<DragMarker> Function(int i, Point p) _createMarkerFromPoint(
-    double markerSize,
-    List<Point> points,
-  ) => (i, p) {
+  List<DragMarker> _markersOf(
+    Point p, {
+    required int i,
+    required List<Point> points,
+    required double markerSize,
+  }) {
     final nextPoint = i == points.length - 1
         ? widget.closedShape
               ? points.first
@@ -145,7 +147,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
         ),
       ),
     ];
-  };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +196,12 @@ class _EditObjectPointsMap<T extends ViewableWithID>
                   markers:
                       points
                           ?.mapIndexed(
-                            _createMarkerFromPoint(markerSize, points),
+                            (i, p) => _markersOf(
+                              p,
+                              i: i,
+                              points: points,
+                              markerSize: markerSize,
+                            ),
                           )
                           .expand((p) => p)
                           .toList() ??

@@ -6,46 +6,44 @@ import 'package:material_ui/material_ui.dart';
 class AdminUsers extends StatelessWidget {
   final List<User> users;
 
-  Future<void> Function() _onTap(BuildContext context) {
-    return () async {
-      AnalyticsService.I.track(AdminUsersOpen(users.length));
-      await Navigator.of(context).push(
-        PageRouteBuilder(
-          opaque: false,
-          barrierDismissible: true,
-          barrierColor: Colors.black45,
-          allowSnapshotting: false,
-          pageBuilder: (context, animation, secondaryAnimation) => Dialog(
-            backgroundColor: Colors.transparent,
-            surfaceTintColor: Colors.transparent,
-            clipBehavior: Clip.antiAlias,
-            child: const ZoomPageTransitionsBuilder().buildTransitions(
-              MaterialPageRoute(
-                builder: (context) => const SizedBox.shrink(),
-                allowSnapshotting: false,
+  Future<void> _openAll(BuildContext context) async {
+    AnalyticsService.I.track(AdminUsersOpen(users.length));
+    await Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierDismissible: true,
+        barrierColor: Colors.black45,
+        allowSnapshotting: false,
+        pageBuilder: (context, animation, secondaryAnimation) => Dialog(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          clipBehavior: Clip.antiAlias,
+          child: const ZoomPageTransitionsBuilder().buildTransitions(
+            MaterialPageRoute(
+              builder: (context) => const SizedBox.shrink(),
+              allowSnapshotting: false,
+            ),
+            context,
+            animation,
+            secondaryAnimation,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: DialogTheme.of(context).backgroundColor,
               ),
-              context,
-              animation,
-              secondaryAnimation,
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: DialogTheme.of(context).backgroundColor,
-                ),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.all(8),
-                  itemCount: users.length,
-                  itemBuilder: (context, i) => ViewableObjectWidget(
-                    users[i],
-                    wrapInCard: false,
-                  ),
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.all(8),
+                itemCount: users.length,
+                itemBuilder: (context, i) => ViewableObjectWidget(
+                  users[i],
+                  wrapInCard: false,
                 ),
               ),
             ),
           ),
         ),
-      );
-    };
+      ),
+    );
   }
 
   const AdminUsers({
@@ -57,7 +55,7 @@ class AdminUsers extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: const BorderRadius.all(Radius.circular(16)),
-      onTap: _onTap(context),
+      onTap: () => _openAll(context),
       child: GridView.builder(
         padding: const EdgeInsets.symmetric(vertical: 8),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
