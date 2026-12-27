@@ -5,8 +5,8 @@ Usage: python3 tool/l10n/unused_keys.py [file.i18n.yaml ...]   (run from client/
 A key counts as used when some Dart file under lib/ or test/, other than slang's own, mentions
 `.<leaf>`, or
 `<leaf>` alone in a file that extends a generated texts class, or another text links to it with
-`@:`. Keys under a map, context or plural node are skipped: code
-reads those by value. Exits 1 when it lists a key.
+`@:`. Code reads the keys under a context or plural node by value, so there the node itself
+counts. Keys under a map are skipped. Exits 1 when it lists a key.
 """
 
 import pathlib
@@ -54,8 +54,14 @@ def link_targets(path):
             yield parent + target if target.startswith(".") else target
 
 
-def read_by_name_only(key):
-    return key.startswith('"@@types"') or bool(re.search(r"\((map|context=|plural)", key))
+def readable_part(keys):
+    """The keys up to the one that code names, or none when code names no part of them."""
+    for depth, key in enumerate(keys, start=1):
+        if key.startswith('"@@types"') or "(map" in key:
+            return []
+        if re.search(r"\((context=|plural)", key):
+            return keys[:depth]
+    return keys
 
 
 def main():
@@ -74,14 +80,16 @@ def main():
     for source in sources:
         if TEXTS_EXTENSION.search(source):
             read_leaves.update(re.findall(r"\w+", source))
-    unused = [
-        f"{path}: {'.'.join(keys)}"
-        for path in paths
-        for keys, _ in leaves(path)
-        if not any(read_by_name_only(key) for key in keys)
-        and keys[-1] not in read_leaves
+    readable = {
+        (path, tuple(readable_part(keys))) for path in paths for keys, _ in leaves(path)
+    }
+    unused = sorted(
+        full_path(path, keys)
+        for path, keys in readable
+        if keys
+        and re.sub(r"\(.*\)$", "", keys[-1]) not in read_leaves
         and full_path(path, keys) not in linked
-    ]
+    )
     if unused:
         print("\n".join(unused))
         sys.exit("No Dart file or other text uses these texts: use them or delete them.")
