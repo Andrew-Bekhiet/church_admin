@@ -1,26 +1,14 @@
 import { defineSecret } from "firebase-functions/params";
 import { https } from "firebase-functions/v2";
-import { sendPushToHoldersOfAnyPermissionAndPruneUnregistered } from "../push/application/send_push_to_holders_of_any_permission_and_prune_unregistered";
 import { hasuraAdminSecret } from "../platform/secrets";
+import {
+  notifyAppMaintainersOfUnsuccessfulStudyYearRoll,
+} from "./application/notify_app_maintainers_of_unsuccessful_study_year_roll";
+import { StudyYearRollRunRow, isUnsuccessful } from "./domain/study_year_roll_run";
 
 const studyYearRollWebhookSecret = defineSecret(
   "STUDY_YEAR_ROLL_WEBHOOK_SECRET",
 );
-
-const APP_MAINTENANCE_PERMISSION_NAME = "appMaintenance";
-
-const NON_USER_SENDER_UID = "LOCAL_NOTIFICATION_SENDER_UID";
-
-type StudyYearRollRunStatus = "succeeded" | "failed" | "missed";
-
-interface StudyYearRollRunRow {
-  id: number;
-  season_year: number;
-  status: StudyYearRollRunStatus;
-  recorded_at: string;
-  error: string | null;
-  step_counts: Record<string, unknown> | null;
-}
 
 interface StudyYearRollRunInsertEvent {
   event: {
@@ -55,49 +43,14 @@ export const notifyStudyYearRollFailure = https.onRequest(
 
     const run = (req.body as StudyYearRollRunInsertEvent).event?.data?.new;
 
-    if (!run || (run.status !== "failed" && run.status !== "missed")) {
+    if (!run || !isUnsuccessful(run)) {
       res.status(200).send();
 
       return;
     }
 
     try {
-      const errorCode = run.status === "failed"
-        ? "studyYearRollFailed"
-        : "studyYearRollMissed";
-
-      const { targetCount, deliveryErrors } =
-        await sendPushToHoldersOfAnyPermissionAndPruneUnregistered({
-          permissions: [APP_MAINTENANCE_PERMISSION_NAME],
-          buildPayload: () => ({
-            notification: {
-              title: "تنبيه صيانة",
-              body: run.status === "failed"
-                ? "فشلت عملية ترحيل السنة الدراسية، يرجى المراجعة"
-                : "لم يتم تنفيذ عملية ترحيل السنة الدراسية في موعدها، يرجى المراجعة",
-            },
-            data: {
-              senderUID: NON_USER_SENDER_UID,
-              code: errorCode,
-              seasonYear: String(run.season_year),
-              status: run.status,
-            },
-          }),
-        });
-
-      if (targetCount === 0) {
-        console.error(
-          "No app maintenance recipients for study year roll run",
-          run.id,
-        );
-      }
-
-      if (deliveryErrors.length > 0) {
-        console.error(
-          "Failed to deliver some study year roll notifications",
-          deliveryErrors,
-        );
-      }
+      await notifyAppMaintainersOfUnsuccessfulStudyYearRoll(run);
     } catch (e) {
       console.error("Failed to send study year roll failure notification", e);
       res.status(500).send();
