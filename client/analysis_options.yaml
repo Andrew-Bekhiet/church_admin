@@ -1,6 +1,25 @@
 include: ../analysis_options.shared.yaml
 
 church_admin_lints:
+  prefer_enum_over_string_literals:
+    paths:
+      - lib/**
+      - patrol_test/**
+    allowed:
+      # Here the names of the server, of storage and of GraphQL are written down.
+      - lib/src/**/data/**
+      - lib/src/core/graphql/**
+      - lib/src/core/services/database/**
+  copy_every_form_field:
+    copying_methods:
+      - editedVersionOf
+      - toAddress
+      - toObject
+      - toPerson
+      - validatedBook
+    saved_apart:
+      # Uploaded after the object is saved.
+      - photo
   avoid_part_directives:
     allowed:
       # Two sealed families too large for one file: a part per feature.
