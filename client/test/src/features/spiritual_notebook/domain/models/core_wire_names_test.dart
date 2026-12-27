@@ -1,0 +1,87 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('the names the Core sends', () {
+    test('of notebook items', () {
+      expect(NotebookItemKey.values.map((key) => key.wireName), [
+        'prayer_prime',
+        'prayer_terce',
+        'prayer_sext',
+        'prayer_none',
+        'prayer_vespers',
+        'prayer_compline',
+        'prayer_midnight',
+        'bible',
+        'jesus_prayer',
+        'metanoia',
+        'fasting',
+      ]);
+    });
+
+    test('of tree shapes', () {
+      expect(TreeShape.values.map((shape) => shape.wireName), [
+        'seed',
+        'sprout',
+        'seedling',
+        'young_tree',
+        'leafy_tree',
+        'big_tree',
+        'fruiting_tree',
+        'perennial_tree',
+      ]);
+    });
+
+    test('of notification kinds', () {
+      expect(NotificationKind.values.map((kind) => kind.wireName), [
+        'tree_reminder',
+        'level_up',
+        'medal',
+        'link',
+        'encouragement',
+        'rule_changed',
+        'level_changed',
+        'communion_reminder',
+        'confession_reminder',
+        'item_reminder',
+        'library',
+        'edit_request',
+        'fast_reminder',
+      ]);
+    });
+
+    test('of who set a rule', () {
+      expect(RuleSetByKind.values.map((kind) => kind.wireName), [
+        'program',
+        'account',
+      ]);
+    });
+
+    test('of why an encouragement was skipped', () {
+      expect(EncouragementSkipReason.values.map((reason) => reason.wireName), [
+        'not_linked',
+        'outside_assignment',
+      ]);
+    });
+  });
+
+  group('a name the Core added after this app', () {
+    const newName = 'brand_new';
+
+    test('of an item reads as an item of the rule', () {
+      expect(NotebookItemCatalog.labelFor(newName), 'بند في قانونك');
+      expect(NotebookItemCatalog.shortLabelFor(newName), 'بند في قانونك');
+    });
+
+    test('of a tree shape reads as a new tree', () {
+      expect(NotebookItemCatalog.treeShapeLabel(newName), 'شجرة جديدة');
+    });
+
+    test('of a notification kind has a label and is sent back unchanged', () {
+      const pref = NotificationPref(kind: newName, enabled: false);
+
+      expect(pref.label, 'تنبيهات تانية');
+      expect(pref.toWriteJson(), {'kind': newName, 'enabled': false});
+    });
+  });
+}

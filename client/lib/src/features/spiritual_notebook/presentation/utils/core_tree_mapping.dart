@@ -29,47 +29,46 @@ class CoreTreeMapping {
   const CoreTreeMapping({this.stages = const []});
 
   TreeInput inputOf(TreeSnapshot tree) {
-    final namedShape = [
-      tree.shape,
-      stages.firstWhereOrNull((def) => def.stage == tree.stage)?.name,
-    ].firstWhereOrNull((shape) => _stageDrawnFor(shape) != null);
+    final stageDef = stages.firstWhereOrNull((def) => def.stage == tree.stage);
+    final namedShape =
+        TreeShape.maybeFromWire(tree.shape) ??
+        TreeShape.maybeFromWire(stageDef?.name);
     final emptyGround = namedShape == null && tree.stage <= 0;
     final shape = namedShape ?? _shapeAtStage(tree.stage);
     final thirst = _thirstOf(tree);
 
     return TreeInput(
-      stage: _stageDrawnFor(shape) ?? TreeStage.seed,
+      stage: _stageDrawnFor(shape),
       thirst: thirst,
-      fruits: shape == 'fruiting_tree' || shape == 'perennial_tree'
-          ? tree.shapePart ?? 1
-          : 0,
+      fruits: shape.bearsFruit ? tree.shapePart ?? 1 : 0,
       thirstIntensity: _thirstIntensityOf(thirst, tree.thirst.level),
       emptyGround: emptyGround,
     );
   }
 
-  TreeStage? _stageDrawnFor(String? shape) => switch (shape) {
-    'seed' => TreeStage.seed,
-    'sprout' => TreeStage.sprout,
-    'seedling' => TreeStage.sapling,
-    'young_tree' => TreeStage.young,
-    'leafy_tree' => TreeStage.leafy,
-    'big_tree' || 'fruiting_tree' || 'perennial_tree' => TreeStage.big,
-    _ => null,
+  TreeStage _stageDrawnFor(TreeShape shape) => switch (shape) {
+    TreeShape.seed => TreeStage.seed,
+    TreeShape.sprout => TreeStage.sprout,
+    TreeShape.seedling => TreeStage.sapling,
+    TreeShape.youngTree => TreeStage.young,
+    TreeShape.leafyTree => TreeStage.leafy,
+    TreeShape.bigTree ||
+    TreeShape.fruitingTree ||
+    TreeShape.perennialTree => TreeStage.big,
   };
 
   // The shape of each of the program's thirty stages (core-api
   // `program_v5_tree_rules`), for a tree that comes with neither a shape
   // nor its program.
-  String _shapeAtStage(int stage) => switch (stage) {
-    <= _lastSeedStage => 'seed',
-    <= _lastSproutStage => 'sprout',
-    <= _lastSeedlingStage => 'seedling',
-    <= _lastYoungTreeStage => 'young_tree',
-    <= _lastLeafyTreeStage => 'leafy_tree',
-    <= _lastBigTreeStage => 'big_tree',
-    <= _lastFruitingTreeStage => 'fruiting_tree',
-    _ => 'perennial_tree',
+  TreeShape _shapeAtStage(int stage) => switch (stage) {
+    <= _lastSeedStage => TreeShape.seed,
+    <= _lastSproutStage => TreeShape.sprout,
+    <= _lastSeedlingStage => TreeShape.seedling,
+    <= _lastYoungTreeStage => TreeShape.youngTree,
+    <= _lastLeafyTreeStage => TreeShape.leafyTree,
+    <= _lastBigTreeStage => TreeShape.bigTree,
+    <= _lastFruitingTreeStage => TreeShape.fruitingTree,
+    _ => TreeShape.perennialTree,
   };
 
   Thirst _thirstOf(TreeSnapshot tree) {

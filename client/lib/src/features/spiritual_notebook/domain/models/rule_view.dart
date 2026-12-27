@@ -116,6 +116,8 @@ class RuleView with _$RuleView {
           ],
   );
 
+  RuleSetByKind? get setBy => RuleSetByKind.maybeFromWire(setByKind);
+
   String? get _addedItemsInWords {
     final count = addedItemsCount;
     if (count == 0) return null;
@@ -230,7 +232,7 @@ class RuleView with _$RuleView {
     ?switch (this) {
       RuleView(setterName: final name?) => 'حطّه $name',
       RuleView(isGroupRuleFull: true) => null,
-      RuleView(setByKind: 'program') => 'من البرنامج',
+      RuleView(setBy: RuleSetByKind.program) => 'من البرنامج',
       _ when ownRule => 'شخصي',
       _ => null,
     },
