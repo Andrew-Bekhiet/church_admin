@@ -1,17 +1,28 @@
 part of 'spatial.dart';
 
 class Polygon extends Spatial {
+  static const int _minPoints = 3;
+
   final List<Point> coordinates;
+
+  bool get hasTooFewPoints =>
+      coordinates.isNotEmpty && coordinates.length < _minPoints;
 
   @override
   List<Object?> get props => coordinates;
 
   const Polygon(this.coordinates);
 
-  Polygon.fromJson(Json json)
-    : this(
-        (json['coordinates'][0] as List).map((p) => Point(p[1], p[0])).toList(),
-      );
+  factory Polygon.fromJson(Json json) {
+    final ring = (json['coordinates'][0] as List)
+        .map((p) => Point(p[1], p[0]))
+        .toList();
+    while (ring.length > 1 && ring.last == ring.first) {
+      ring.removeLast();
+    }
+
+    return Polygon(ring);
+  }
 
   Json? asPostGISPolygon() {
     if (coordinates.isEmpty) return null;

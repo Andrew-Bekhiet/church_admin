@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/church_admin.dart' as ca show Polygon;
 import 'package:church_admin/church_admin.dart' hide Polygon;
 import 'package:collection/collection.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -73,6 +74,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
         point: LatLng(p.latitude, p.longitude),
         size: Size(markerSize, markerSize),
         builder: (context, pos, isDragging) => EditObjectPointsMapEditablePoint(
+          key: EditObjectPointsMapKeys.pointFor(i),
           markerSize: markerSize,
           color: resultObject.value.color,
           icon: Symbols.circle,
@@ -151,6 +153,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
       appBar: AppBar(
         actions: [
           IconButton(
+            key: EditObjectPointsMapKeys.saveButton,
             onPressed: _save,
             icon: const Icon(Symbols.save),
             tooltip: 'حفظ',
@@ -223,6 +226,22 @@ class _EditObjectPointsMap<T extends ViewableWithID>
   }
 
   void _save() {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final drawnPoints = widget.getObjectPoints(resultObject.value) ?? [];
+    final hasTooFewPoints =
+        widget.closedShape && ca.Polygon(drawnPoints).hasTooFewPoints;
+
+    if (hasTooFewPoints) {
+      messenger.showSnackBar(
+        const SnackBar(
+          key: EditObjectPointsMapKeys.tooFewPointsMessage,
+          content: Text('يجب تحديد ثلاث نقاط على الأقل لرسم مساحة على الخريطة'),
+        ),
+      );
+
+      return;
+    }
+
     widget.onSaved(resultObject.value);
   }
 
@@ -234,4 +253,18 @@ class _EditObjectPointsMap<T extends ViewableWithID>
 
     super.dispose();
   }
+}
+
+abstract final class EditObjectPointsMapKeys extends WidgetKeys {
+  static const Key saveButton = ValueKey((
+    EditObjectPointsMapKeys,
+    #saveButton,
+  ));
+  static const Key tooFewPointsMessage = ValueKey((
+    EditObjectPointsMapKeys,
+    #tooFewPointsMessage,
+  ));
+
+  static Key pointFor(int index) =>
+      ValueKey((EditObjectPointsMapKeys, #pointFor, index));
 }
