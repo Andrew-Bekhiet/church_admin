@@ -1,18 +1,20 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum UserAccountStatus {
-  claimed(Symbols.verified_user, 'حساب مرتبط'),
-  pendingInvitation(Symbols.schedule_send, 'دعوة بانتظار القبول'),
-  expiredInvitation(Symbols.event_busy, 'انتهت صلاحية الدعوة'),
-  noAccount(Symbols.no_accounts, 'لم يسجّل حسابه بعد'),
-  automated(Symbols.smart_toy, 'حساب آلي');
+  claimed(Symbols.verified_user),
+  pendingInvitation(Symbols.schedule_send),
+  expiredInvitation(Symbols.event_busy),
+  noAccount(Symbols.no_accounts),
+  automated(Symbols.smart_toy);
 
   final IconData icon;
-  final String label;
 
-  const UserAccountStatus(this.icon, this.label);
+  String get label => t.userManagement.accountStatus(status: this);
+
+  const UserAccountStatus(this.icon);
 
   static UserAccountStatus of(User user, DateTime now) => switch (user) {
     User(:final userType) when userType.isAutomated => automated,

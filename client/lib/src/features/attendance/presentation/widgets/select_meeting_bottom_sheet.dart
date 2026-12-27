@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
@@ -53,6 +54,7 @@ class _SelectMeetingBottomSheetState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance;
     final theme = Theme.of(context);
     final meetingsStream = _meetingsStream;
 
@@ -66,7 +68,7 @@ class _SelectMeetingBottomSheetState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
             child: Text(
-              'تبديل الاجتماع',
+              texts.meetingPicker.title,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -77,7 +79,7 @@ class _SelectMeetingBottomSheetState
               stream: meetingsStream,
               builder: (_, snapshot) {
                 if (snapshot.hasError) {
-                  return const Center(child: Text('تعذر تحميل الاجتماعات'));
+                  return Center(child: Text(texts.meetingPicker.loadFailed));
                 }
                 final loadedMeetings = snapshot.data;
                 if (loadedMeetings == null) {
@@ -89,7 +91,7 @@ class _SelectMeetingBottomSheetState
                     .toList();
 
                 if (meetings.isEmpty) {
-                  return const Center(child: Text('لا توجد اجتماعات'));
+                  return Center(child: Text(texts.meetingPicker.empty));
                 }
 
                 return ListView.builder(

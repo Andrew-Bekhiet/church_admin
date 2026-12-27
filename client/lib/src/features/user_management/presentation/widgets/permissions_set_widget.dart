@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
@@ -22,7 +23,8 @@ class PermissionsSetWidget extends StatelessWidget {
           UserSectionCard(
             key: PermissionsSetWidgetKeys.sectionFor(section),
             icon: section.icon,
-            title: section.title,
+            title: Translations.of(context).userManagement.permissionSection
+                .title(section: section),
             helper: section.helper,
             child: Column(
               children: [

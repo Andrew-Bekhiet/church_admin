@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
@@ -54,7 +55,7 @@ class MeetingsAttendanceView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'تفاصيل حسب الاجتماعات',
+              Translations.of(context).dataAnalysis.meetingsView.breakdownTitle,
               style: textTheme.titleLarge,
             ),
           ),

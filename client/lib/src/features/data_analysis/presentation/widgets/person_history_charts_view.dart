@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/history_dao.dart';
 import 'package:church_admin/src/features/data_analysis/data/models/history_aggregate_data.dart';
@@ -31,8 +32,8 @@ class PersonHistoryChartsView extends ConsumerStatefulWidget {
           personId: personId,
         ),
       ),
-      title: 'حضور القداس',
-      lastTimeName: 'أخر حضور قداس',
+      title: t.dataAnalysis.section(section: .kodas),
+      lastTimeName: t.dataAnalysis.lastTime.kodas,
     ),
     (
       enabled: (o) => o.confessionAnalysis,
@@ -42,8 +43,8 @@ class PersonHistoryChartsView extends ConsumerStatefulWidget {
           personId: personId,
         ),
       ),
-      title: 'الاعتراف',
-      lastTimeName: 'أخر اعتراف',
+      title: t.dataAnalysis.section(section: .confession),
+      lastTimeName: t.dataAnalysis.lastTime.confession,
     ),
     (
       enabled: (o) => o.callHistoryAnalysis,
@@ -53,8 +54,8 @@ class PersonHistoryChartsView extends ConsumerStatefulWidget {
           personId: personId,
         ),
       ),
-      title: 'خدمة المكالمات',
-      lastTimeName: 'أخر مكالمة',
+      title: t.dataAnalysis.section(section: .calls),
+      lastTimeName: t.dataAnalysis.lastTime.calls,
     ),
     (
       enabled: (o) => o.visitHistoryAnalysis,
@@ -64,8 +65,8 @@ class PersonHistoryChartsView extends ConsumerStatefulWidget {
           personId: personId,
         ),
       ),
-      title: 'الافتقاد',
-      lastTimeName: 'أخر افتقاد',
+      title: t.dataAnalysis.section(section: .visits),
+      lastTimeName: t.dataAnalysis.lastTime.visits,
     ),
     (
       enabled: (o) => o.editHistoryAnalysis,
@@ -75,8 +76,8 @@ class PersonHistoryChartsView extends ConsumerStatefulWidget {
           id: personId,
         ),
       ),
-      title: 'تحديث البيانات',
-      lastTimeName: 'أخر تحديث للبيانات',
+      title: t.dataAnalysis.section(section: .edits),
+      lastTimeName: t.dataAnalysis.lastTime.edits,
     ),
   ];
 

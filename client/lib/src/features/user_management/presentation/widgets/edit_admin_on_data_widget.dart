@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -86,7 +87,9 @@ class EditAdminOnDataWidget extends ConsumerWidget {
           child: ElevatedButton.icon(
             key: EditAdminOnDataWidgetKeys.addScopeButton,
             icon: const Icon(Symbols.add),
-            label: const Text('إضافة أمانة جديدة'),
+            label: Text(
+              Translations.of(context).userManagement.editAdminOnData.add,
+            ),
             onPressed: () => _showAddAdminOnDialog(context, ref),
           ),
         ),
@@ -98,6 +101,7 @@ class EditAdminOnDataWidget extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
+    final texts = Translations.of(context).userManagement;
     final viewableObjectService = ref.read(viewableObjectServiceProvider);
     final databaseService = ref.read(databaseServiceProvider);
 
@@ -142,7 +146,7 @@ class EditAdminOnDataWidget extends ConsumerWidget {
                 appBar: AppBar(
                   title: TitleSearchField(
                     searchStream: search,
-                    title: const Text('إضافة أمانة جديدة'),
+                    title: Text(texts.editAdminOnData.add),
                   ),
                   bottom: TabBar(
                     tabs: [
@@ -150,20 +154,20 @@ class EditAdminOnDataWidget extends ConsumerWidget {
                         icon: Icon(
                           viewableObjectService.getDefaultIconFor<Area>(),
                         ),
-                        text: 'المناطق',
+                        text: texts.editAdminOnData.tabAreas,
                       ),
                       Tab(
                         key: EditAdminOnDataWidgetKeys.servicesTab,
                         icon: Icon(
                           viewableObjectService.getDefaultIconFor<Service>(),
                         ),
-                        text: 'الخدمات',
+                        text: texts.editAdminOnData.tabServices,
                       ),
                       Tab(
                         icon: Icon(
                           viewableObjectService.getDefaultIconFor<Group>(),
                         ),
-                        text: 'المجموعات',
+                        text: texts.editAdminOnData.tabGroups,
                       ),
                     ],
                   ),

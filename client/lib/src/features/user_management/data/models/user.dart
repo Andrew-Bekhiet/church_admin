@@ -181,7 +181,7 @@ class UserFields extends _UserFields {
   FieldMetadata<String> get authId => FieldMetadata<String>(
     parentType: User,
     name: 'authId',
-    label: 'معرف حساب Firebase',
+    label: t.userManagement.userFields.authId,
     operators: {...StringOperator.values},
     isCodeOnly: true,
     getValue: (obj) => obj is User ? obj.authId : null,

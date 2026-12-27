@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_state.dart';
@@ -47,6 +48,7 @@ class _MeetingsAnalysisScreenState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataAnalysis;
     final textTheme = TextTheme.of(context);
 
     return BlocProvider(
@@ -80,7 +82,7 @@ class _MeetingsAnalysisScreenState
                     spacing: 8,
                     children: [
                       Text(
-                        'تقسيم البيانات:',
+                        texts.meetingsScreen.splitBy,
                         style: textTheme.titleMedium,
                       ),
                       Expanded(
@@ -93,7 +95,9 @@ class _MeetingsAnalysisScreenState
                               for (final g in AttendanceGranularity.values)
                                 ChoiceChip(
                                   shape: const StadiumBorder(),
-                                  label: Text(g.label),
+                                  label: Text(
+                                    texts.granularity(granularity: g),
+                                  ),
                                   selected: _granularity == g,
                                   onSelected: (_) =>
                                       _selectGranularityIfChanged(g),
@@ -116,11 +120,11 @@ class _MeetingsAnalysisScreenState
                       spacing: 8,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('تعذر تحميل الاحصائيات: $error'),
+                        Text(texts.meetingsScreen.loadFailed(error: error)),
                         OutlinedButton.icon(
                           onPressed: () => _retry(context),
                           icon: const Icon(Icons.refresh),
-                          label: const Text('إعادة المحاولة'),
+                          label: Text(texts.meetingsScreen.retry),
                         ),
                       ],
                     ),

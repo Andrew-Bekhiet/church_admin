@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
@@ -17,7 +18,10 @@ final class ScaffoldAttendanceUndoPresenter implements AttendanceUndoPresenter {
       ..showSnackBar(
         SnackBar(
           content: Text(change.messageFor(personName)),
-          action: SnackBarAction(label: 'تراجع', onPressed: onUndo),
+          action: SnackBarAction(
+            label: t.attendance.undo.action,
+            onPressed: onUndo,
+          ),
         ),
       );
   }

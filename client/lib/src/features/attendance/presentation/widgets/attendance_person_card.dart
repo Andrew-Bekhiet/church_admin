@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
@@ -48,6 +49,7 @@ class AttendancePersonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance;
     final colorScheme = ColorScheme.of(context);
     final present = entry.attended;
     final attendanceTime = present ? entry.attendance?.datetime : null;
@@ -87,9 +89,11 @@ class AttendancePersonCard extends StatelessWidget {
               selected: present,
               label: switch (attendanceTime) {
                 final time? => DateFormat.jm('ar').format(time),
-                null => 'حضور',
+                null => texts.personCard.label,
               },
-              semanticsLabel: 'حضور ${entry.person.name}',
+              semanticsLabel: texts.personCard.semantics(
+                name: entry.person.name,
+              ),
               icon: const AttendanceCheckIcon(),
               fillColor: colorScheme.inverseSurface,
               iconColor: colorScheme.onInverseSurface,

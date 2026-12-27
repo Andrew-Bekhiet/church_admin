@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_state.dart';
@@ -11,6 +12,8 @@ class ManageUsersViewToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
+
     return BlocBuilder<ManageUsersCubit, ManageUsersState>(
       builder: (context, state) {
         if (state.searchQuery.isNotEmpty) return const SizedBox.shrink();
@@ -20,12 +23,12 @@ class ManageUsersViewToggle extends StatelessWidget {
         return switch (state.preferredView) {
           ManageUsersView.grouped => IconButton(
             key: ManageUsersViewToggleKeys.showFlatListButton,
-            tooltip: 'عرض كقائمة',
+            tooltip: texts.manageUsers.showFlatList,
             icon: const Icon(Symbols.format_list_bulleted),
             onPressed: cubit.showFlat,
           ),
           ManageUsersView.flat => IconButton(
-            tooltip: 'تجميع حسب المسؤولية',
+            tooltip: texts.manageUsers.showGrouped,
             icon: const Icon(Symbols.account_tree),
             onPressed: cubit.showGrouped,
           ),

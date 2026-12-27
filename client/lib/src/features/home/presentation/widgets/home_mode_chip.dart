@@ -16,6 +16,7 @@ class HomeModeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
     final colorScheme = ColorScheme.of(context);
 
     return SizedBox(
@@ -30,7 +31,7 @@ class HomeModeChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
-            Text(mode.label),
+            Text(texts.homeMode(mode: mode)),
             Icon(
               Symbols.swap_horiz,
               size: 18,
@@ -40,7 +41,7 @@ class HomeModeChip extends StatelessWidget {
         ),
         labelStyle: TextTheme.of(context).titleSmall,
         tooltip: Translations.of(context).home
-            .switchMode(mode: mode.other.label),
+            .switchMode(mode: texts.homeMode(mode: mode.other)),
         onPressed: onPressed,
         color: WidgetStatePropertyAll(colorScheme.surfaceContainerHigh),
         side: BorderSide.none,

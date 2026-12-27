@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/data_analysis/data/models/history_aggregate_data.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_trend_chart.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -30,6 +31,7 @@ class PersonAnalysisChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataAnalysis;
     final themeData = Theme.of(context);
     if (analysisData.aggregate.count == 0) {
       return Column(
@@ -42,7 +44,7 @@ class PersonAnalysisChart extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'لا يوجد سجل',
+            texts.analysisChart.noRecords,
             style: themeData.textTheme.titleMedium,
           ),
         ],
@@ -73,7 +75,7 @@ class PersonAnalysisChart extends StatelessWidget {
           ),
         ),
         ListTile(
-          title: const Text('الاجمالي'),
+          title: Text(texts.analysisChart.total),
           trailing: Text(
             analysisData.aggregate.count.toString(),
             style: themeData.textTheme.bodyMedium,

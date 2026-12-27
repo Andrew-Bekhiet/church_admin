@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/copiable_property_widget.dart';
@@ -22,6 +23,8 @@ class UserIdentityFields extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).userManagement;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -32,24 +35,24 @@ class UserIdentityFields extends ConsumerWidget {
             TextFormField(
               key: UserIdentityFieldsKeys.nameField,
               initialValue: draft.name,
-              decoration: const InputDecoration(labelText: 'الاسم'),
+              decoration: InputDecoration(labelText: texts.userFields.name),
               onChanged: cubit.setName,
             ),
           if (existingUser?.authId != null)
-            CopiablePropertyWidget('البريد الإلكتروني', draft.email)
+            CopiablePropertyWidget(texts.userFields.email, draft.email)
           else
             TextFormField(
               key: UserIdentityFieldsKeys.emailField,
               initialValue: draft.email,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
+              decoration: InputDecoration(labelText: texts.userFields.email),
               onChanged: cubit.setEmail,
             ),
           if (existingUser?.authId == null &&
               draft.email.isNotEmpty &&
               ref.read(featureFlagsRepoProvider).enableAccountClaimingByEmail)
             Text(
-              'سيتم ربط هذا الحساب تلقائياً بأول مستخدم يسجل ويؤكد هذا البريد الإلكتروني',
+              texts.identityFields.claimHint,
               style: TextTheme.of(context).bodySmall?.copyWith(
                 color: ColorScheme.of(context).onSurfaceVariant,
               ),

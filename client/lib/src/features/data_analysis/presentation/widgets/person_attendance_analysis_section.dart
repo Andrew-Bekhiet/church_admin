@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_state.dart';
@@ -42,10 +43,18 @@ class PersonAttendanceAnalysisSection extends ConsumerWidget {
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Center(child: CircularProgressIndicator()),
                 ),
-                PersonAttendanceAnalysisEmpty() => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                PersonAttendanceAnalysisEmpty() => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 24,
+                    horizontal: 16,
+                  ),
                   child: Center(
-                    child: Text('لم يتم اختيار اجتماعات للتحليل'),
+                    child: Text(
+                      Translations.of(context)
+                          .dataAnalysis
+                          .personSection
+                          .noMeetingsSelected,
+                    ),
                   ),
                 ),
                 PersonAttendanceAnalysisError(:final error) =>

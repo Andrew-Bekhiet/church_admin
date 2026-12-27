@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
 import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_emblem.dart';
@@ -12,6 +13,7 @@ class DataCheckReportHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataChecks;
     final textTheme = TextTheme.of(context);
 
     return Row(
@@ -25,12 +27,15 @@ class DataCheckReportHeader extends StatelessWidget {
               Text(dataCheck.completenessLabel, style: textTheme.titleMedium),
               Text(
                 dataCheck.userOverride == DataCheckOverride.none
-                    ? 'حسب التحقق التلقائي'
-                    : 'تم تعديلها يدويًا',
+                    ? texts.reportHeader.automaticSource
+                    : texts.reportHeader.manualSource,
                 style: textTheme.bodySmall,
               ),
               Text(
-                'اجتاز ${dataCheck.passedChecksCount} من ${dataCheck.totalChecksCount} فحوصات',
+                texts.reportHeader.passedSummary(
+                  passed: dataCheck.passedChecksCount,
+                  total: dataCheck.totalChecksCount,
+                ),
                 style: textTheme.bodySmall,
               ),
             ],

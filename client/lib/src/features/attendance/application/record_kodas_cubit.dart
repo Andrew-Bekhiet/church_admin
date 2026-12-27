@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/history_dao.dart';
@@ -87,7 +88,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
 
       _savedShowKodasByMeetingId[meeting.id] = previous.showKodasCheckbox;
       if (_meeting?.id == meeting.id) _restartSession();
-      _presenter.showError('تعذر تغيير إعداد تسجيل التناول، حاول مرة أخرى');
+      _presenter.showError(t.attendance.failure.communionSettingNotChanged);
     }
   }
 
@@ -149,7 +150,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
       if (isClosed || sessionId != _sessionId) return;
 
       _liveKodasRecords.rollbackOptimistic(personId);
-      _presenter.showError('تعذر حفظ التناول، حاول مرة أخرى');
+      _presenter.showError(t.attendance.failure.communionNotSaved);
     } finally {
       _analyticsService.track(
         KodasPersonMark(

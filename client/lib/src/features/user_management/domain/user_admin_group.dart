@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
@@ -88,7 +89,9 @@ class UserAdminGroup with Equatable {
             final studyYear = e.value.first.serviceStudyYearData;
 
             return UserAdminSubgroup(
-              title: studyYear?.name ?? 'كل السنوات الدراسية',
+              title:
+                  studyYear?.name ??
+                  t.userManagement.adminGroups.everyStudyYear,
               users: _distinctUsers(e.value),
             );
           },

@@ -1,6 +1,7 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/calendar_dialog_size.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/custom_range_pick_outcome.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
@@ -22,13 +23,17 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataAnalysis;
     final dateFormat = DateFormat.yMMMEd('ar-EG');
     final textTheme = TextTheme.of(context);
 
     return ListTile(
-      title: Text('تحليل الحضور خلال الفترة', style: textTheme.titleMedium),
+      title: Text(texts.rangeSelector.title, style: textTheme.titleMedium),
       subtitle: Text(
-        '${dateFormat.format(_range.start)}\nإلى ${dateFormat.format(_range.end)}',
+        texts.rangeSelector.subtitle(
+          start: dateFormat.format(_range.start),
+          end: dateFormat.format(_range.end),
+        ),
         style: textTheme.bodyMedium,
       ),
       trailing: DropdownMenu<DateTimeRangePreset?>(
@@ -50,25 +55,28 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
           onChanged(selectedPreset);
         },
         dropdownMenuEntries: [
-          DropdownMenuEntry(value: TodayDateTimeRangePreset(), label: 'اليوم'),
+          DropdownMenuEntry(
+            value: TodayDateTimeRangePreset(),
+            label: texts.rangeSelector.today,
+          ),
           DropdownMenuEntry(
             value: PastMonthDateTimeRangePreset(),
-            label: 'الشهر الماضي',
+            label: texts.rangeSelector.pastMonth,
           ),
           DropdownMenuEntry(
             value: PastQuarterDateTimeRangePreset(),
-            label: 'الـ٣ شهور الماضية',
+            label: texts.rangeSelector.pastQuarter,
           ),
           DropdownMenuEntry(
             value: PastYearDateTimeRangePreset(),
-            label: 'العام الماضي',
+            label: texts.rangeSelector.pastYear,
           ),
           DropdownMenuEntry(
             // Carrying the active custom preset makes this entry match
             // `initialSelection` so it renders as selected; a standard preset
             // leaves it null so tapping it opens the picker.
             value: preset is CustomDateTimeRangePreset ? preset : null,
-            label: 'فترة مخصصة',
+            label: texts.rangeSelector.custom,
             leadingIcon: const Icon(Icons.date_range, size: 18),
           ),
         ],

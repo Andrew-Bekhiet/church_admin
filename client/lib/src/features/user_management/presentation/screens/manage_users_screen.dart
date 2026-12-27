@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -51,13 +52,15 @@ class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
+
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
         appBar: AppBar(
           title: TitleSearchField(
             searchStream: _search,
-            title: const Text('إدارة الخدام'),
+            title: Text(texts.manageUsers.title),
           ),
           actions: const [ManageUsersViewToggle()],
         ),
@@ -71,7 +74,7 @@ class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
               return Center(
                 child: state.isLoading
                     ? const CircularProgressIndicator()
-                    : const Text('لا يوجد بيانات'),
+                    : Text(texts.manageUsers.empty),
               );
             }
 
@@ -101,7 +104,7 @@ class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
             return FloatingActionButton.extended(
               key: ManageUsersScreenKeys.addUserButton,
               icon: const Icon(Symbols.person_add),
-              label: const Text('إضافة خادم'),
+              label: Text(texts.manageUsers.addUser),
               onPressed: () {
                 AnalyticsService.I.track(const UserCreateTap());
                 unawaited(

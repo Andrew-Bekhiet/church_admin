@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
@@ -65,6 +66,7 @@ class _RecordAttendanceLoadedViewState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance;
     final cubit = context.read<RecordAttendanceCubit>();
     final state = widget.state;
     final showGutter =
@@ -111,7 +113,7 @@ class _RecordAttendanceLoadedViewState
 
                       RosterStatus.error => SliverFillRemaining(
                         child: AttendanceErrorView(
-                          message: 'تعذر تحميل قائمة الحضور',
+                          message: texts.loadedView.loadFailed,
                           onRetry: () => cubit
                             ..trackForCurrentMeeting(AttendanceRetry.new)
                             ..retry(),
@@ -119,9 +121,11 @@ class _RecordAttendanceLoadedViewState
                       ),
 
                       RosterStatus.ready when state.entries.isEmpty =>
-                        const SliverFillRemaining(
+                        SliverFillRemaining(
                           hasScrollBody: false,
-                          child: Center(child: Text('لا يوجد مخدومين')),
+                          child: Center(
+                            child: Text(texts.loadedView.noPersons),
+                          ),
                         ),
 
                       RosterStatus.ready => switch (state.grouping) {

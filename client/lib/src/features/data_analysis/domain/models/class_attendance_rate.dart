@@ -1,5 +1,6 @@
 import 'dart:ui' show Color;
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 
 /// Attendance for one class (study year + gender) on a single day: how many of
@@ -42,7 +43,9 @@ class ClassAttendanceRate {
 
     final parts = [studyYearName, genderLabel].nonNulls;
 
-    return parts.isEmpty ? 'غير محدد' : parts.join(' - ');
+    return parts.isEmpty
+        ? t.dataAnalysis.classes.unspecified
+        : parts.join(' - ');
   }
 
   const ClassAttendanceRate({

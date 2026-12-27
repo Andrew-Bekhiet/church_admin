@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_type.dart';
 import 'package:church_admin/src/features/user_management/domain/user_account_status.dart';
@@ -31,7 +32,8 @@ class UserAccountStatusBanner extends StatelessWidget {
       ),
       title: Text(status.label, style: textTheme.titleMedium),
       subtitle: Text(
-        descriptionOrEmail ?? 'بدون بريد إلكتروني',
+        descriptionOrEmail ??
+            Translations.of(context).userManagement.accountBanner.noEmail,
         style: textTheme.bodyMedium?.copyWith(
           color: isShowingNoEmailPlaceholder
               ? colorScheme.onSurfaceVariant

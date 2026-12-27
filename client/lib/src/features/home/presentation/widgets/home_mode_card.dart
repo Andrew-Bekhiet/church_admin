@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -37,7 +38,7 @@ class HomeModeCard extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                mode.label,
+                Translations.of(context).userManagement.homeMode(mode: mode),
                 key: HomeModeCardKeys.label,
                 style: textTheme.titleMedium?.copyWith(
                   color: contentColor,
