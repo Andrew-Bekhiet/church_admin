@@ -111,14 +111,6 @@ class _ViewGeodataMapState extends State<ViewGeodataMap>
     );
   }
 
-  @override
-  void dispose() {
-    unawaited(_mapOptions.close());
-    _sheetScrollController.dispose();
-
-    super.dispose();
-  }
-
   void _onSheetMoved(SheetPositionData position) {
     setState(() {
       _fabAlignment = AlignmentDirectional(
@@ -126,5 +118,13 @@ class _ViewGeodataMapState extends State<ViewGeodataMap>
         1 - min(0.5, position.relativeToSnappingPositions) * 2,
       ).resolve(Directionality.of(context));
     });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_mapOptions.close());
+    _sheetScrollController.dispose();
+
+    super.dispose();
   }
 }

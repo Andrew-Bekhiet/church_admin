@@ -57,17 +57,17 @@ class _InvitationCodeFormState extends State<InvitationCodeForm> {
     );
   }
 
-  @override
-  void dispose() {
-    _codeController.dispose();
-    super.dispose();
-  }
-
   void _applyInvitationCode() {
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
     AuthBloc.I.add(ApplyInvitationCode(_codeController.text.trim()));
+  }
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
   }
 }

@@ -72,15 +72,6 @@ class LoggingService {
     }
   }
 
-  Future<void> dispose() async {
-    await _featureFlagsSubscription?.cancel();
-    _featureFlagsSubscription = null;
-
-    if (FlutterError.onError == _onFlutterError) {
-      FlutterError.onError = _previousOnError;
-    }
-  }
-
   Future<void> startSyncingWithFeatureFlags() async {
     await _syncWithFeatureFlags();
 
@@ -213,5 +204,14 @@ class LoggingService {
     );
 
     await error(record);
+  }
+
+  Future<void> dispose() async {
+    await _featureFlagsSubscription?.cancel();
+    _featureFlagsSubscription = null;
+
+    if (FlutterError.onError == _onFlutterError) {
+      FlutterError.onError = _previousOnError;
+    }
   }
 }

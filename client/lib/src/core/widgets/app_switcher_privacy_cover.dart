@@ -54,12 +54,6 @@ class _AppSwitcherPrivacyCoverState extends State<AppSwitcherPrivacyCover>
     setState(() => _isCovered = mustCover);
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
   bool _mustCoverIn(AppLifecycleState? state) {
     if (!CurrentPlatformService.I.isIOS ||
         LocalAuthService.I.isAuthenticationInProgress) {
@@ -72,5 +66,11 @@ class _AppSwitcherPrivacyCoverState extends State<AppSwitcherPrivacyCover>
       AppLifecycleState.paused => true,
       AppLifecycleState.resumed || AppLifecycleState.detached || null => false,
     };
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 }

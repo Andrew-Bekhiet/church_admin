@@ -76,28 +76,6 @@ class TabsHeaderDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(TabsHeaderDelegate oldDelegate) => false;
 }
 
-abstract final class SelectionAwareAppBarTestKeys extends WidgetKeys {
-  static const Key tabsHeader = ValueKey((
-    SelectionAwareAppBarTestKeys,
-    #tabsHeader,
-  ));
-  static const Key screenTitle = ValueKey((
-    SelectionAwareAppBarTestKeys,
-    #screenTitle,
-  ));
-  static const Key shownNames = ValueKey((
-    SelectionAwareAppBarTestKeys,
-    #shownNames,
-  ));
-  static const Key previousScreen = ValueKey((
-    SelectionAwareAppBarTestKeys,
-    #previousScreen,
-  ));
-
-  static Key itemFor(String id) =>
-      ValueKey((SelectionAwareAppBarTestKeys, #itemFor, id));
-}
-
 void main() {
   const screenTitle = 'عنوان الشاشة';
   final persons = [
@@ -758,4 +736,26 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     unawaited(list.dispose());
   });
+}
+
+abstract final class SelectionAwareAppBarTestKeys extends WidgetKeys {
+  static const Key tabsHeader = ValueKey((
+    SelectionAwareAppBarTestKeys,
+    #tabsHeader,
+  ));
+  static const Key screenTitle = ValueKey((
+    SelectionAwareAppBarTestKeys,
+    #screenTitle,
+  ));
+  static const Key shownNames = ValueKey((
+    SelectionAwareAppBarTestKeys,
+    #shownNames,
+  ));
+  static const Key previousScreen = ValueKey((
+    SelectionAwareAppBarTestKeys,
+    #previousScreen,
+  ));
+
+  static Key itemFor(String id) =>
+      ValueKey((SelectionAwareAppBarTestKeys, #itemFor, id));
 }

@@ -286,13 +286,6 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
     );
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    _scrollTimer?.cancel();
-    super.dispose();
-  }
-
   bool _onScrollEnd(ScrollEndNotification _) {
     if (!_scrollController.hasClients) return false;
 
@@ -336,5 +329,12 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
     );
 
     return false;
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _scrollTimer?.cancel();
+    super.dispose();
   }
 }

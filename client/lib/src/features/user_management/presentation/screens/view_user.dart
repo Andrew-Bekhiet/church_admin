@@ -18,14 +18,6 @@ class ViewUser extends StatefulWidget {
   State<ViewUser> createState() => _ViewUserState();
 }
 
-abstract final class ViewUserScreenKeys extends WidgetKeys {
-  static const Key editButton = ValueKey((ViewUserScreenKeys, #editButton));
-  static const Key linkedPerson = ValueKey((ViewUserScreenKeys, #linkedPerson));
-  static const Key approveButton = ValueKey(
-    (ViewUserScreenKeys, #approveButton),
-  );
-}
-
 class _ViewUserState extends State<ViewUser> {
   final scrollController = ScrollController();
 
@@ -175,12 +167,6 @@ class _ViewUserState extends State<ViewUser> {
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    scrollController.dispose();
-    super.dispose();
   }
 
   Future<void> _attendanceAnalysis(User user) async {
@@ -336,4 +322,18 @@ class _ViewUserState extends State<ViewUser> {
 
     AnalyticsService.I.track(eventFor(isSuccess: true));
   }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+}
+
+abstract final class ViewUserScreenKeys extends WidgetKeys {
+  static const Key editButton = ValueKey((ViewUserScreenKeys, #editButton));
+  static const Key linkedPerson = ValueKey((ViewUserScreenKeys, #linkedPerson));
+  static const Key approveButton = ValueKey(
+    (ViewUserScreenKeys, #approveButton),
+  );
 }
