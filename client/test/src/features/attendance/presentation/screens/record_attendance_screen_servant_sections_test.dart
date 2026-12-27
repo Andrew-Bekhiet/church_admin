@@ -15,70 +15,74 @@ import '../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../utils.dart';
 import '../../support/record_attendance_fixture.dart';
 
-MeetingRosterEntry _makeRosterEntry(
-  String name, {
-  required bool asServant,
-  List<StudyYear> serves = const [],
-}) => MeetingRosterEntry(
-  asServant: asServant,
-  person: Person(id: name, name: name),
-  attendanceRecord: null,
-  personAttendanceAnalysis: null,
-  servedStudyYears: serves,
-);
+abstract final class _ServantSectionsScreen {
+  static MeetingRosterEntry makeRosterEntry(
+    String name, {
+    required bool asServant,
+    List<StudyYear> serves = const [],
+  }) => MeetingRosterEntry(
+    asServant: asServant,
+    person: Person(id: name, name: name),
+    attendanceRecord: null,
+    personAttendanceAnalysis: null,
+    servedStudyYears: serves,
+  );
 
-Finder _findRow(AttendanceRosterSectionKey section, MeetingRosterEntry entry) =>
-    find.descendant(
-      of: find.byKey(AttendanceGroupedRosterKeys.sectionFor(section)),
-      matching: find.byKey(
-        AttendancePersonCardKeys.entry(
-          entry.person.id,
-          asServant: entry.asServant,
+  static Finder findRow(
+    AttendanceRosterSectionKey section,
+    MeetingRosterEntry entry,
+  ) => find.descendant(
+    of: find.byKey(AttendanceGroupedRosterKeys.sectionFor(section)),
+    matching: find.byKey(
+      AttendancePersonCardKeys.entry(
+        entry.person.id,
+        asServant: entry.asServant,
+      ),
+    ),
+  );
+
+  static Finder findServedStudyYears(Finder row) => find.descendant(
+    of: row,
+    matching: find.byKey(AttendancePersonCardKeys.severalServedStudyYears),
+  );
+
+  static Future<void> openRosterOf(
+    WidgetTester tester,
+    RecordAttendanceFixture fixture,
+    MeetingAudience audience,
+    List<MeetingRosterEntry> roster,
+  ) async {
+    fixture
+      ..meeting = RecordAttendanceFixture.makeMeeting(audience: audience)
+      ..rosterPersons = roster;
+    await tester.pumpWidget(
+      MaterialApp(
+        scaffoldMessengerKey: scaffoldMessengerKey,
+        locale: const Locale('ar', 'EG'),
+        supportedLocales: const [Locale('ar', 'EG')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: ThemingService.getDefault(
+          isDarkOverride: false,
+          greatFeastThemeOverride: false,
         ),
+        home: RecordAttendanceScreen(meeting: fixture.meeting),
       ),
     );
+    fixture.attendanceController.add(const []);
+    await tester.pumpAndSettle();
+  }
 
-Finder _findServedStudyYears(Finder row) => find.descendant(
-  of: row,
-  matching: find.byKey(AttendancePersonCardKeys.severalServedStudyYears),
-);
-
-Future<void> _openRosterOf(
-  WidgetTester tester,
-  RecordAttendanceFixture fixture,
-  MeetingAudience audience,
-  List<MeetingRosterEntry> roster,
-) async {
-  fixture
-    ..meeting = RecordAttendanceFixture.makeMeeting(audience: audience)
-    ..rosterPersons = roster;
-  await tester.pumpWidget(
-    MaterialApp(
-      scaffoldMessengerKey: scaffoldMessengerKey,
-      locale: const Locale('ar', 'EG'),
-      supportedLocales: const [Locale('ar', 'EG')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemingService.getDefault(
-        isDarkOverride: false,
-        greatFeastThemeOverride: false,
+  static Future<void> searchFor(WidgetTester tester, String query) async {
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AttendanceSearchBar),
+        matching: find.byType(TextField),
       ),
-      home: RecordAttendanceScreen(meeting: fixture.meeting),
-    ),
-  );
-  fixture.attendanceController.add(const []);
-  await tester.pumpAndSettle();
-}
-
-Future<void> _searchFor(WidgetTester tester, String query) async {
-  await tester.enterText(
-    find.descendant(
-      of: find.byType(AttendanceSearchBar),
-      matching: find.byType(TextField),
-    ),
-    query,
-  );
-  await tester.pump(RecordAttendanceCubit.searchDebounce);
-  await tester.pumpAndSettle();
+      query,
+    );
+    await tester.pump(RecordAttendanceCubit.searchDebounce);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -135,33 +139,51 @@ void main() {
 
   testWidgets('a servant of two study years is listed under both, and each '
       'row says that they serve another', (tester) async {
-    final marina = _makeRosterEntry(
+    final marina = _ServantSectionsScreen.makeRosterEntry(
       'مارينا',
       asServant: true,
       serves: [third, fourth],
     );
-    final petra = _makeRosterEntry('بيترا', asServant: true, serves: [third]);
+    final petra = _ServantSectionsScreen.makeRosterEntry(
+      'بيترا',
+      asServant: true,
+      serves: [third],
+    );
 
-    await _openRosterOf(tester, f, MeetingAudience.onlyServants, [
-      marina,
-      petra,
-    ]);
+    await _ServantSectionsScreen.openRosterOf(
+      tester,
+      f,
+      MeetingAudience.onlyServants,
+      [
+        marina,
+        petra,
+      ],
+    );
 
     expect(
       find.descendant(
-        of: _findServedStudyYears(_findRow(thirdKey, marina)),
+        of: _ServantSectionsScreen.findServedStudyYears(
+          _ServantSectionsScreen.findRow(thirdKey, marina),
+        ),
         matching: find.text('أيضًا في ${fourth.name}'),
       ),
       findsOne,
     );
     expect(
       find.descendant(
-        of: _findServedStudyYears(_findRow(fourthKey, marina)),
+        of: _ServantSectionsScreen.findServedStudyYears(
+          _ServantSectionsScreen.findRow(fourthKey, marina),
+        ),
         matching: find.text('أيضًا في ${third.name}'),
       ),
       findsOne,
     );
-    expect(_findServedStudyYears(_findRow(thirdKey, petra)), findsNothing);
+    expect(
+      _ServantSectionsScreen.findServedStudyYears(
+        _ServantSectionsScreen.findRow(thirdKey, petra),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('with larger text the other study year is read out instead of '
@@ -169,13 +191,18 @@ void main() {
     final semantics = tester.ensureSemantics();
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final marina = _makeRosterEntry(
+    final marina = _ServantSectionsScreen.makeRosterEntry(
       'مارينا',
       asServant: true,
       serves: [third, fourth],
     );
 
-    await _openRosterOf(tester, f, MeetingAudience.onlyServants, [marina]);
+    await _ServantSectionsScreen.openRosterOf(
+      tester,
+      f,
+      MeetingAudience.onlyServants,
+      [marina],
+    );
 
     expect(
       find.byKey(AttendancePersonCardKeys.severalServedStudyYears),
@@ -188,7 +215,7 @@ void main() {
       findsOne,
     );
     expect(
-      tester.getSize(_findRow(thirdKey, marina)).height,
+      tester.getSize(_ServantSectionsScreen.findRow(thirdKey, marina)).height,
       AttendancePersonCard.kCardExtent,
     );
     semantics.dispose();
@@ -196,36 +223,55 @@ void main() {
 
   testWidgets('the servants of the whole service can be '
       'collapsed', (tester) async {
-    final abanoub = _makeRosterEntry('أبانوب', asServant: true);
-    await _openRosterOf(tester, f, MeetingAudience.onlyServants, [abanoub]);
-    expect(_findRow(wholeServiceKey, abanoub), findsOne);
+    final abanoub = _ServantSectionsScreen.makeRosterEntry(
+      'أبانوب',
+      asServant: true,
+    );
+    await _ServantSectionsScreen.openRosterOf(
+      tester,
+      f,
+      MeetingAudience.onlyServants,
+      [abanoub],
+    );
+    expect(_ServantSectionsScreen.findRow(wholeServiceKey, abanoub), findsOne);
 
     await tester.tap(
       find.byKey(AttendanceGroupedRosterKeys.headerFor(wholeServiceKey)),
     );
     await tester.pumpAndSettle();
 
-    expect(_findRow(wholeServiceKey, abanoub), findsNothing);
+    expect(
+      _ServantSectionsScreen.findRow(wholeServiceKey, abanoub),
+      findsNothing,
+    );
   });
 
   testWidgets('the persons without a study year can be '
       'collapsed', (tester) async {
     const noStudyYearKey = (ofServants: false, studyYear: null);
-    final mina = _makeRosterEntry('مينا', asServant: false);
-    await _openRosterOf(tester, f, MeetingAudience.onlyPersons, [mina]);
-    expect(_findRow(noStudyYearKey, mina), findsOne);
+    final mina = _ServantSectionsScreen.makeRosterEntry(
+      'مينا',
+      asServant: false,
+    );
+    await _ServantSectionsScreen.openRosterOf(
+      tester,
+      f,
+      MeetingAudience.onlyPersons,
+      [mina],
+    );
+    expect(_ServantSectionsScreen.findRow(noStudyYearKey, mina), findsOne);
 
     await tester.tap(
       find.byKey(AttendanceGroupedRosterKeys.headerFor(noStudyYearKey)),
     );
     await tester.pumpAndSettle();
 
-    expect(_findRow(noStudyYearKey, mina), findsNothing);
+    expect(_ServantSectionsScreen.findRow(noStudyYearKey, mina), findsNothing);
   });
 
   testWidgets('marking a servant under one study year checks their row under '
       'the other', (tester) async {
-    final marina = _makeRosterEntry(
+    final marina = _ServantSectionsScreen.makeRosterEntry(
       'مارينا',
       asServant: true,
       serves: [third, fourth],
@@ -237,9 +283,14 @@ void main() {
       datetime: DateTime(2026, 7, 2, 10),
       asServant: true,
     );
-    await _openRosterOf(tester, f, MeetingAudience.onlyServants, [marina]);
+    await _ServantSectionsScreen.openRosterOf(
+      tester,
+      f,
+      MeetingAudience.onlyServants,
+      [marina],
+    );
 
-    await tester.tap(_findRow(thirdKey, marina));
+    await tester.tap(_ServantSectionsScreen.findRow(thirdKey, marina));
     await tester.pumpAndSettle();
 
     for (final section in [thirdKey, fourthKey]) {
@@ -247,7 +298,7 @@ void main() {
         tester
             .widget<AttendanceLabelledToggle>(
               find.descendant(
-                of: _findRow(section, marina),
+                of: _ServantSectionsScreen.findRow(section, marina),
                 matching: find.byKey(AttendancePersonCardKeys.attendanceToggle),
               ),
             )
@@ -259,14 +310,19 @@ void main() {
 
   testWidgets('another page opens over a servant listed under two study '
       'years', (tester) async {
-    final marina = _makeRosterEntry(
+    final marina = _ServantSectionsScreen.makeRosterEntry(
       'مارينا',
       asServant: true,
       serves: [third, fourth],
     );
-    await _openRosterOf(tester, f, MeetingAudience.onlyServants, [marina]);
-    expect(_findRow(thirdKey, marina), findsOne);
-    expect(_findRow(fourthKey, marina), findsOne);
+    await _ServantSectionsScreen.openRosterOf(
+      tester,
+      f,
+      MeetingAudience.onlyServants,
+      [marina],
+    );
+    expect(_ServantSectionsScreen.findRow(thirdKey, marina), findsOne);
+    expect(_ServantSectionsScreen.findRow(fourthKey, marina), findsOne);
 
     tester
         .state<NavigatorState>(find.byType(Navigator))
@@ -278,37 +334,47 @@ void main() {
 
   testWidgets('a search shows a servant whose first study year was '
       'collapsed', (tester) async {
-    final marina = _makeRosterEntry(
+    final marina = _ServantSectionsScreen.makeRosterEntry(
       'مارينا',
       asServant: true,
       serves: [third, fourth],
     );
-    await _openRosterOf(tester, f, MeetingAudience.onlyServants, [marina]);
+    await _ServantSectionsScreen.openRosterOf(
+      tester,
+      f,
+      MeetingAudience.onlyServants,
+      [marina],
+    );
     await tester.tap(
       find.byKey(AttendanceGroupedRosterKeys.headerFor(thirdKey)),
     );
     await tester.pumpAndSettle();
-    expect(_findRow(thirdKey, marina), findsNothing);
+    expect(_ServantSectionsScreen.findRow(thirdKey, marina), findsNothing);
 
-    await _searchFor(tester, 'مار');
+    await _ServantSectionsScreen.searchFor(tester, 'مار');
 
-    expect(_findRow(thirdKey, marina), findsOne);
+    expect(_ServantSectionsScreen.findRow(thirdKey, marina), findsOne);
   });
 
   testWidgets('the photo of a servant of two study years flies to the next '
       'page from the one row a search shows', (tester) async {
     const nextPagePhoto = Key('next page photo');
     const nextPagePhotoSize = Size.square(300);
-    final marina = _makeRosterEntry(
+    final marina = _ServantSectionsScreen.makeRosterEntry(
       'مارينا',
       asServant: true,
       serves: [third, fourth],
     );
-    await _openRosterOf(tester, f, MeetingAudience.onlyServants, [marina]);
-    await _searchFor(tester, 'مار');
+    await _ServantSectionsScreen.openRosterOf(
+      tester,
+      f,
+      MeetingAudience.onlyServants,
+      [marina],
+    );
+    await _ServantSectionsScreen.searchFor(tester, 'مار');
     final photo = tester.widget<Hero>(
       find.descendant(
-        of: _findRow(thirdKey, marina),
+        of: _ServantSectionsScreen.findRow(thirdKey, marina),
         matching: find.byType(Hero),
       ),
     );
