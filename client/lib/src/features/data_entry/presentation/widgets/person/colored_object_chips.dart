@@ -25,7 +25,6 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
       children: [
         for (final object in objects)
           Chip(
-            key: ColoredObjectChipsKeys.chipFor(object.id),
             side: BorderSide(
               color:
                   object.color?.findInvert() ??
@@ -34,6 +33,7 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
             ),
             label: Text(
               object.name,
+              key: ColoredObjectChipsKeys.nameFor(object.id),
               style: labelStyle?.copyWith(color: object.color?.findInvert()),
             ),
             color: WidgetStateProperty.all(object.color),
@@ -45,6 +45,6 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
 
 abstract final class ColoredObjectChipsKeys extends WidgetKeys {
   static const Key empty = ValueKey((ColoredObjectChipsKeys, #empty));
-  static Key chipFor(String id) =>
-      ValueKey((ColoredObjectChipsKeys, #chipFor, id));
+  static Key nameFor(String id) =>
+      ValueKey((ColoredObjectChipsKeys, #nameFor, id));
 }

@@ -47,9 +47,7 @@ void main() {
     expect(
       tester.textIn(
         find.descendant(
-          of: find.byKey(
-            PersonEditHobbiesTagsAndNotesSectionKeys.hobbyChips,
-          ),
+          of: find.byKey(PersonEditHobbiesTagsAndNotesSectionKeys.hobbyChips),
           matching: find.byKey(ColoredObjectChipsKeys.empty),
         ),
       ),
@@ -62,8 +60,12 @@ void main() {
 
     await chooseDrawing(tester);
 
-    final chip = find.byKey(ColoredObjectChipsKeys.chipFor(drawing.id));
-    expect(tester.textIn(chip), drawing.name);
+    final name = find.byKey(ColoredObjectChipsKeys.nameFor(drawing.id));
+    expect(tester.textIn(name), drawing.name);
+    expect(
+      find.ancestor(of: name, matching: find.byType(Chip)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('chosen hobbies are saved', (tester) async {

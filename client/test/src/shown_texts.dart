@@ -14,15 +14,16 @@ extension ShownTexts on WidgetTester {
       text.data,
   ];
 
-  String? labelIn(Finder field) => _decorationIn(field).labelText;
+  String? labelIn(Finder field) => _outermostDecorationIn(field).labelText;
 
-  String? errorIn(Finder field) => _decorationIn(field).errorText;
+  String? errorIn(Finder field) => _outermostDecorationIn(field).errorText;
 
   String inputIn(Finder field) => widget<EditableText>(
     find.descendant(of: field, matching: find.byType(EditableText)),
   ).controller.text;
 
-  InputDecoration _decorationIn(Finder field) => widget<InputDecorator>(
-    find.descendant(of: field, matching: find.byType(InputDecorator)),
-  ).decoration;
+  InputDecoration _outermostDecorationIn(Finder field) =>
+      widget<InputDecorator>(
+        find.descendant(of: field, matching: find.byType(InputDecorator)).first,
+      ).decoration;
 }

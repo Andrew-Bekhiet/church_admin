@@ -25,9 +25,8 @@ void main() {
 
   late EditPersonScreenHarness harness;
 
-  Finder motherNumberField() => find.byKey(
-    PhoneContactFieldKeys.phoneField(motherNumber.contact.id),
-  );
+  Finder motherNumberField() =>
+      find.byKey(PhoneContactFieldKeys.phoneField(motherNumber.contact.id));
 
   Finder familyItem(String id) => find.byWidgetPredicate(
     (widget) => switch (widget) {

@@ -104,9 +104,7 @@ void main() {
 
       expect(harness.persons.updatedPeople, isEmpty);
       expect(
-        tester.errorIn(
-          find.byKey(PersonEditIdentitySectionKeys.nameField),
-        ),
+        tester.errorIn(find.byKey(PersonEditIdentitySectionKeys.nameField)),
         'برجاء إدخال الاسم',
       );
     });
