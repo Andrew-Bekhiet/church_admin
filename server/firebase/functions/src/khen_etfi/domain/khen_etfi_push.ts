@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PushPayload } from "../../push/application/send_push_to_targets_and_prune_unregistered";
+import { PushPayload } from "../../push/domain/push_payload";
 
 export const PUSH_SEND_TYPE = "push.send";
 

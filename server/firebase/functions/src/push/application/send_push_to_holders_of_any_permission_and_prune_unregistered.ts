@@ -1,8 +1,8 @@
 import { getPushTargetsForAnyOfPermissions } from "../data/push_targets";
+import { PushPayload } from "../domain/push_payload";
 import { PushTarget } from "../domain/push_target";
 import {
   PushDelivery,
-  PushPayload,
   SendPushMessages,
   sendPushToTargetsAndPruneUnregistered,
 } from "./send_push_to_targets_and_prune_unregistered";
