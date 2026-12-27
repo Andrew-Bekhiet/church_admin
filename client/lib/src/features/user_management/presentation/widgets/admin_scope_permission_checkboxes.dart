@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 class AdminScopePermissionCheckboxes extends StatelessWidget {
   final UserAdminScope userAdminScope;
   final String objectLabel;
+  final bool canGiveAttendanceExport;
   final void Function(UserAdminScope) onChanged;
 
   const AdminScopePermissionCheckboxes({
     required this.userAdminScope,
     required this.objectLabel,
+    required this.canGiveAttendanceExport,
     required this.onChanged,
     super.key,
   });
@@ -79,6 +81,9 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
           CheckboxListTile(
             key: AdminScopePermissionCheckboxesKeys.exportAttendanceCheckbox,
             dense: true,
+            enabled:
+                canGiveAttendanceExport ||
+                (userAdminScope.canExportAttendance ?? false),
             secondary: Icon(UserPermission.exportAllAttendance.icon),
             title: const Text('تصدير الحضور'),
             subtitle: Text(

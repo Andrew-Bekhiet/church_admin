@@ -113,7 +113,7 @@ describe("the permission to export attendance", () => {
     }
   });
 
-  it("over the whole church can only be given by a manager of all users who has it", async () => {
+  it("over the whole church can only be given by a manager who has it", async () => {
     const isGivenBy = async (manager: string) => {
       const servant = await seedHumanUser();
       await errorsOfMutationAs(
