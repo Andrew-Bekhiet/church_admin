@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
@@ -64,6 +65,8 @@ class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).advancedSearch;
+
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
@@ -77,7 +80,9 @@ class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
               bottom: 16,
             ),
             child: Text(
-              'ترتيب وعرض ${widget.queryableType.label}',
+              texts.arrangementSheet.title(
+                typeLabel: widget.queryableType.label,
+              ),
               textAlign: TextAlign.center,
               style: TextTheme.of(context).titleLarge,
             ),
@@ -123,7 +128,7 @@ class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
                     child: OutlinedButton(
                       key: ListArrangementSheetKeys.cancel,
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('إلغاء'),
+                      child: Text(texts.arrangementSheet.cancel),
                     ),
                   ),
                   Expanded(
@@ -132,7 +137,7 @@ class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
                       key: ListArrangementSheetKeys.save,
                       onPressed: () => Navigator.of(context).pop(_draft),
                       icon: const Icon(Symbols.check),
-                      label: const Text('حفظ'),
+                      label: Text(texts.arrangementSheet.save),
                     ),
                   ),
                 ],

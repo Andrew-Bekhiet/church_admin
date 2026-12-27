@@ -29,7 +29,7 @@ class HobbyFields {
     getValue: (obj) => obj is Hobby ? obj.name : null,
     parentType: Hobby,
     name: 'name',
-    label: 'الاسم',
+    label: t.people.hobbyFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -38,7 +38,7 @@ class HobbyFields {
     getValue: (obj) => obj is Hobby ? obj.color : null,
     parentType: Hobby,
     name: 'color',
-    label: 'اللون',
+    label: t.people.hobbyFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,

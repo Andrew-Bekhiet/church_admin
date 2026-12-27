@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -15,7 +16,7 @@ part 'person_type.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'نوع الفرد في العائلة')
+@Queryable()
 class PersonType extends ViewableWithID
     with _$PersonType
     implements SerializableExtra {
@@ -26,16 +27,16 @@ class PersonType extends ViewableWithID
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
-  @QueryableField(label: 'الترتيب')
+  @QueryableField()
   final int order;
 
-  @QueryableField(label: 'مسؤول عن العائلة')
+  @QueryableField()
   final bool isFamilyAdmin;
 
-  @QueryableField(label: 'مخفي', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final bool isHidden;
 
   @override

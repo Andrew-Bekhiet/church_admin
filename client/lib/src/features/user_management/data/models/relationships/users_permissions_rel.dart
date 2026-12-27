@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
@@ -8,14 +9,14 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'users_permissions_rel.g.dart';
 
-@Queryable(label: 'صلاحيات المستخدم')
+@Queryable()
 @JsonSerializable()
 class UsersPermissionsRel {
   @QueryableField(label: 'uid')
   final String uid;
-  @QueryableField(label: 'بيانات الخادم')
+  @QueryableField()
   final User user;
-  @QueryableField(label: 'الصلاحية')
+  @QueryableField()
   final UserPermission permission;
 
   const UsersPermissionsRel({

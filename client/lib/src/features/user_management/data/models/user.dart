@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -38,30 +39,30 @@ part 'user.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'الخدام', keyField: 'uid', extensible: true)
+@Queryable(keyField: 'uid', extensible: true)
 class User extends ViewableWithIDAndImage
     with _$User
     implements SerializableExtra {
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'معرف المستخدم', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final String uid;
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
-  @QueryableField(label: 'البريد الإلكتروني', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final String? email;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
   final String? blurhash;
 
-  @QueryableField(label: 'مسؤول عن')
+  @QueryableField()
   final List<AdminOnData>? adminOn;
 
   @JsonKey(fromJson: permissionsSetFromJson, toJson: permissionsSetToJson)
@@ -70,10 +71,10 @@ class User extends ViewableWithIDAndImage
 
   final String? authId;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
-  @QueryableField(label: 'بيانات المخدوم')
+  @QueryableField()
   final Person? person;
 
   final UserPreferences? preferences;
@@ -94,7 +95,7 @@ class User extends ViewableWithIDAndImage
   final bool currentUserCanManageThisUser;
 
   @JsonKey(unknownEnumValue: UserType.unknownNonHuman)
-  @QueryableField(label: 'نوع الحساب', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final UserType userType;
 
   @override

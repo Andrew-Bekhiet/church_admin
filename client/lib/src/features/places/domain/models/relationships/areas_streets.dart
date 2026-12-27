@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
@@ -11,12 +12,12 @@ part 'areas_streets.g.dart';
 /// Not intended to be used directly
 ///
 /// Used only for statically typed queries
-@Queryable(label: 'المنطقة')
+@Queryable()
 @JsonSerializable()
 class AreasStreets {
-  @QueryableField(label: 'المنطقة')
+  @QueryableField()
   final Area area;
-  @QueryableField(label: 'الشارع')
+  @QueryableField()
   final Street street;
   @QueryableField(label: 'areaId')
   final String areaId;

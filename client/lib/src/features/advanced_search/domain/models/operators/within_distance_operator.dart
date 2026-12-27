@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
@@ -8,7 +9,7 @@ class WithinDistanceOperator implements Operator<Point> {
   final double meters;
 
   @override
-  String get label => 'على بعد $meters متر من';
+  String get label => t.advancedSearch.operator.withinDistance(meters: meters);
 
   @override
   String get serializationId => 'WithinDistanceOperator.$meters';

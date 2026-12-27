@@ -29,7 +29,7 @@ class CollegeFields {
     getValue: (obj) => obj is College ? obj.name : null,
     parentType: College,
     name: 'name',
-    label: 'الاسم',
+    label: t.people.collegeFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );

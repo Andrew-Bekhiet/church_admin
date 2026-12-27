@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
@@ -28,12 +29,13 @@ class ArrangementSortSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).advancedSearch;
     final orderBy = arrangement.orderBy;
 
     return ArrangementSection(
       icon: Symbols.sort,
-      title: 'الترتيب',
-      caption: 'ترتيب العناصر في القائمة',
+      title: texts.arrangementSort.title,
+      caption: texts.arrangementSort.caption,
       children: [
         ...orderBy.mapIndexed(
           (i, row) => OrderByWidget(
@@ -41,7 +43,9 @@ class ArrangementSortSection extends StatelessWidget {
             fields: fields,
             searchableTypes: searchableTypes,
             orderBy: row,
-            labelText: i == 0 ? 'حسب' : 'ثم حسب',
+            labelText: i == 0
+                ? texts.arrangementSort.firstSort
+                : texts.arrangementSort.nextSort,
             onChanged: (newValue) => onChanged(
               arrangement.withOrderBy(
                 orderBy.mapIndexed((j, o) => j == i ? newValue : o).toList(),
@@ -77,7 +81,7 @@ class ArrangementSortSection extends StatelessWidget {
                     ]),
                   ),
             icon: const Icon(Symbols.add),
-            label: const Text('إضافة ترتيب'),
+            label: Text(texts.arrangementSort.add),
           ),
         ),
       ],

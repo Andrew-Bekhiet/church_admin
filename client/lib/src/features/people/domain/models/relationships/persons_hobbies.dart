@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
@@ -8,12 +9,12 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'persons_hobbies.g.dart';
 
-@Queryable(label: 'هوايات المخدوم')
+@Queryable()
 @JsonSerializable()
 class PersonsHobbies {
-  @QueryableField(label: 'بيانات المخدوم')
+  @QueryableField()
   final Person person;
-  @QueryableField(label: 'الهواية')
+  @QueryableField()
   final Hobby hobby;
   @QueryableField(label: 'personId')
   final String personId;

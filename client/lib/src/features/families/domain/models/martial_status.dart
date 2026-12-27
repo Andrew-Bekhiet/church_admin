@@ -1,7 +1,7 @@
 import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 
-@Queryable(label: 'الحالات الاجتماعية')
+@Queryable()
 enum MartialStatus implements LabeledEnum {
   married('متزوج/متزوجة'),
   separated('منفصل/منفصلة'),

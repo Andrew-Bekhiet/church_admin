@@ -29,7 +29,7 @@ class TagFields {
     getValue: (obj) => obj is Tag ? obj.name : null,
     parentType: Tag,
     name: 'name',
-    label: 'الاسم',
+    label: t.people.tagFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -38,7 +38,7 @@ class TagFields {
     getValue: (obj) => obj is Tag ? obj.color : null,
     parentType: Tag,
     name: 'color',
-    label: 'اللون',
+    label: t.people.tagFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,

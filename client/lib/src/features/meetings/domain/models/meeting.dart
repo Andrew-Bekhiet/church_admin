@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
@@ -27,7 +28,7 @@ part 'meeting.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'اجتماع')
+@Queryable()
 class Meeting extends ViewableWithID
     with _$Meeting
     implements SerializableExtra {
@@ -38,7 +39,7 @@ class Meeting extends ViewableWithID
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @JsonKey(defaultValue: MeetingAudience.personsAndServants)
@@ -55,27 +56,27 @@ class Meeting extends ViewableWithID
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   final String? serviceId;
 
-  @QueryableField(label: 'الخدمة')
+  @QueryableField()
   final Service? service;
 
   @QueryableField(label: 'serviceStudyYear')
   final int? serviceStudyYear;
 
-  @QueryableField(label: 'السنة الدراسية')
+  @QueryableField()
   final StudyYear? studyYear;
 
   @GenderIsMaleConverter()
-  @QueryableField(label: 'نوع المخدومين المسؤول عنهم')
+  @QueryableField()
   final Gender serviceGender;
 
   final String? groupId;
 
-  @QueryableField(label: 'المجموعة')
+  @QueryableField()
   final Group? group;
 
   final int? autoAttendanceWeekday;

@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
@@ -29,7 +30,7 @@ part 'store.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'المتاجر', extensible: true)
+@Queryable(extensible: true)
 class Store extends ViewableWithIDAndImage
     with _$Store
     implements SerializableExtra {
@@ -40,13 +41,13 @@ class Store extends ViewableWithIDAndImage
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
-  @QueryableField(label: 'تفاصيل العنوان')
+  @QueryableField()
   final Address? address;
 
-  @QueryableField(label: 'العائلة')
+  @QueryableField()
   final Family? family;
 
   @JsonKey(name: 'adminFamily')
@@ -54,14 +55,14 @@ class Store extends ViewableWithIDAndImage
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
@@ -70,7 +71,7 @@ class Store extends ViewableWithIDAndImage
   @JsonKey(includeToJson: false)
   final bool userCanEdit;
 
-  @QueryableField(label: 'الموقع')
+  @QueryableField()
   Point? get geolocation => address?.geolocation;
 
   @override

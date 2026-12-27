@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -14,12 +15,12 @@ part 'shammas_level.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'رتب الشموسية')
+@Queryable()
 class ShammasLevel extends ViewableWithID
     with _$ShammasLevel
     implements SerializableExtra {
   @JsonKey(defaultValue: 0)
-  @QueryableField(label: 'الترتيب')
+  @QueryableField()
   final int order;
 
   @override
@@ -29,7 +30,7 @@ class ShammasLevel extends ViewableWithID
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @override

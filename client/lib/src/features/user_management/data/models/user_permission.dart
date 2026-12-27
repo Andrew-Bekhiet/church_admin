@@ -5,7 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-@Queryable(label: 'صلاحيات المستخدمين')
+@Queryable()
 enum UserPermission implements LabeledEnum {
   approved(
     label: 'حساب مفعل',

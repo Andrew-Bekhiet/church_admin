@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
@@ -66,7 +67,7 @@ part 'person.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'المخدومين', extensible: true)
+@Queryable(extensible: true)
 class Person extends ViewableWithIDAndImage
     with _$Person
     implements SerializableExtra, HasDataCheck {
@@ -81,10 +82,10 @@ class Person extends ViewableWithIDAndImage
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
-  @QueryableField(label: 'تفاصيل العنوان')
+  @QueryableField()
   final Address? address;
 
   @JsonKey(defaultValue: <PhoneContact>[])
@@ -94,132 +95,132 @@ class Person extends ViewableWithIDAndImage
   final List<FamilyPhoneContact> familyContacts;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'تاريخ الميلاد')
+  @QueryableField()
   final DateTime? birthdate;
 
-  @QueryableField.birthday(label: 'يوم وشهر الميلاد')
+  @QueryableField.birthday()
   final String? birthday;
 
   @GenderIsMaleConverter()
-  @QueryableField(label: 'النوع')
+  @QueryableField()
   final Gender gender;
 
-  @QueryableField(label: 'شماس؟')
+  @QueryableField()
   final bool isShammas;
 
   final String? shammasLevelId;
 
-  @QueryableField(label: 'رتبة الشموسية')
+  @QueryableField()
   final ShammasLevel? shammasLevel;
 
-  @QueryableField(label: 'المدرسة')
+  @QueryableField()
   final School? school;
 
   final String? schoolId;
 
-  @QueryableField(label: 'الكلية')
+  @QueryableField()
   final College? college;
 
   final String? collegeId;
 
-  @QueryableField(label: 'الكنيسة')
+  @QueryableField()
   final Church? church;
 
   final String? churchId;
 
-  @QueryableField(label: 'اب الاعتراف')
+  @QueryableField()
   final Father? father;
 
   final String? fatherId;
 
-  @QueryableField(label: 'حالة العمل')
+  @QueryableField()
   final WorkStatus? workStatus;
 
-  @QueryableField(label: 'الوظيفة')
+  @QueryableField()
   final Job? job;
 
   final String? jobId;
 
-  @QueryableField(label: 'تفاصيل الوظيفة')
+  @QueryableField()
   final String? jobDescription;
 
-  @QueryableField(label: 'المؤهل')
+  @QueryableField()
   final Qualification? qualification;
 
   final String? qualificationId;
 
-  @QueryableField(label: 'الحالة الاجتماعية')
+  @QueryableField()
   final MartialStatus? martialStatus;
 
-  @QueryableField(label: 'نوع الفرد في العائلة')
+  @QueryableField()
   final PersonType? personType;
 
   final String? personTypeId;
 
-  @QueryableField(label: 'الحالة الروحية')
+  @QueryableField()
   final PersonState? state;
 
   final String? stateId;
 
-  @QueryableField(label: 'خادم؟')
+  @QueryableField()
   final bool isServant;
 
-  @QueryableField(label: 'الكنيسة التي يخدم بها')
+  @QueryableField()
   final Church? servingChurch;
 
-  @QueryableField(label: 'نوع الخدمة')
+  @QueryableField()
   final String? serviceType;
 
-  @QueryableField(label: 'ملاحظات')
+  @QueryableField()
   final String? notes;
 
-  @QueryableField(label: 'العائلة')
+  @QueryableField()
   final Family? family;
 
   final String? familyId;
 
-  @QueryableField(label: 'المتجر')
+  @QueryableField()
   final Store? store;
 
   final String? storeId;
 
-  @QueryableField(label: 'السنة الدراسية')
+  @QueryableField()
   final StudyYear? studyYear;
 
   final int? studyYearId;
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
   final String? blurhash;
 
-  @QueryableField(label: 'أخر اعتراف')
+  @QueryableField()
   final LastRecordedByInfo? lastConfession;
 
-  @QueryableField(label: 'أخر تناول')
+  @QueryableField()
   final LastRecordedByInfo? lastKodas;
 
-  @QueryableField(label: 'أخر حضور')
+  @QueryableField()
   final LastRecordedByInfo? lastAttendance;
 
-  @QueryableField(label: 'أخر مكالمات')
+  @QueryableField()
   final LastRecordedByInfo? lastCall;
 
-  @QueryableField(label: 'أخر افتقاد')
+  @QueryableField()
   final LastRecordedByInfo? lastVisit;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
   @override
-  @QueryableField(label: 'اكتمال البيانات')
+  @QueryableField()
   final DataCheck? dataCheck;
 
   @JsonKey(fromJson: personsClassesFromJson, toJson: personsClassesToJson)
@@ -242,27 +243,27 @@ class Person extends ViewableWithIDAndImage
   @QueryableField.manyToMany(through: PersonsHobbies)
   final List<Hobby>? hobbies;
 
-  @QueryableField(label: 'بيانات الخادم')
+  @QueryableField()
   final User? user;
 
   final String? uid;
 
-  @QueryableField.history(label: 'سجل التناول')
+  @QueryableField.history()
   final List<LastRecordedByInfo>? kodasHistory;
 
-  @QueryableField.history(label: 'سجل الحضور', type: AttendanceRecord)
+  @QueryableField.history(type: AttendanceRecord)
   final List<LastRecordedByInfo>? attendanceHistory;
 
-  @QueryableField.history(label: 'سجل الاعتراف')
+  @QueryableField.history()
   final List<LastRecordedByInfo>? confessionHistory;
 
-  @QueryableField.history(label: 'سجل المكالمات')
+  @QueryableField.history()
   final List<LastRecordedByInfo>? callHistory;
 
-  @QueryableField.history(label: 'سجل الافتقاد')
+  @QueryableField.history()
   final List<LastRecordedByInfo>? visitHistory;
 
-  @QueryableField.history(label: 'سجل تحديث البيانات')
+  @QueryableField.history()
   final List<LastRecordedByInfo>? editHistory;
 
   @QueryableField.aggregate(type: AggregateData)
@@ -287,7 +288,7 @@ class Person extends ViewableWithIDAndImage
   @JsonKey(includeToJson: false)
   final bool userCanEdit;
 
-  @QueryableField(label: 'الموقع')
+  @QueryableField()
   Point? get geolocation => address?.geolocation;
 
   @override

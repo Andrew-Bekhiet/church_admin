@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
 import 'package:church_admin/src/core/graphql/scalars/date_range.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
@@ -30,7 +31,7 @@ part 'group.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'المجموعات')
+@Queryable()
 class Group extends ViewableWithIDAndImage
     with _$Group
     implements SerializableExtra {
@@ -41,16 +42,16 @@ class Group extends ViewableWithIDAndImage
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
@@ -58,10 +59,10 @@ class Group extends ViewableWithIDAndImage
 
   final String? serviceId;
 
-  @QueryableField(label: 'الخدمة')
+  @QueryableField()
   final Service? service;
 
-  @QueryableField(label: 'الاجتماع الافتراضي')
+  @QueryableField()
   final Meeting? defaultMeeting;
 
   @QueryableField(label: 'meetings')
@@ -71,7 +72,7 @@ class Group extends ViewableWithIDAndImage
   @QueryableField(label: 'validity', codeOnly: true)
   final DateTimeRange? validity;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
   @JsonKey(fromJson: adminUsersFromJson, toJson: adminUsersToJson)

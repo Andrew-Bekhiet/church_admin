@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -18,7 +19,7 @@ part 'tag.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'الشارات')
+@Queryable()
 class Tag extends ViewableWithID with _$Tag implements SerializableExtra {
   @override
   @JsonKey(defaultValue: '')
@@ -26,11 +27,11 @@ class Tag extends ViewableWithID with _$Tag implements SerializableExtra {
   final String id;
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   @override

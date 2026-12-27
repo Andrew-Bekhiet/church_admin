@@ -29,7 +29,7 @@ class StreetFields {
     getValue: (obj) => obj is Street ? obj.name : null,
     parentType: Street,
     name: 'name',
-    label: 'الاسم',
+    label: t.places.streetFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -38,7 +38,7 @@ class StreetFields {
     getValue: (obj) => obj is Street ? obj.line : null,
     parentType: Street,
     name: 'line',
-    label: 'الموقع',
+    label: t.places.streetFields.line,
     isCodeOnly: false,
     operators: {
       ...SpatialOperator.values,
@@ -51,7 +51,7 @@ class StreetFields {
     getValue: (obj) => obj is Street ? obj.color : null,
     parentType: Street,
     name: 'color',
-    label: 'اللون',
+    label: t.places.streetFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -64,7 +64,7 @@ class StreetFields {
     getValue: (obj) => obj is Street ? obj.photoUpdatedAt : null,
     parentType: Street,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.places.streetFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -94,7 +94,7 @@ class StreetFields {
         getValue: (obj) => obj is Street ? obj.lastVisit : null,
         parentType: Street,
         name: 'lastVisit',
-        label: 'أخر افتقاد',
+        label: t.places.streetFields.lastVisit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -108,7 +108,7 @@ class StreetFields {
         getValue: (obj) => obj is Street ? obj.lastEdit : null,
         parentType: Street,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.places.streetFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,

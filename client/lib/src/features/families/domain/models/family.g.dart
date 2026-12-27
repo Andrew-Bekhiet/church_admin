@@ -25,7 +25,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.name : null,
     parentType: Family,
     name: 'name',
-    label: 'الاسم',
+    label: t.families.familyFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -34,7 +34,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.address : null,
     parentType: Family,
     name: 'address',
-    label: 'تفاصيل العنوان',
+    label: t.families.familyFields.address,
     isCodeOnly: false,
   );
 
@@ -42,7 +42,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.status : null,
     parentType: Family,
     name: 'status',
-    label: 'الحالة الاجتماعية',
+    label: t.families.familyFields.status,
     isCodeOnly: false,
     operators: {...MultiSelectOperator.values},
   );
@@ -51,7 +51,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.marriageDate : null,
     parentType: Family,
     name: 'marriageDate',
-    label: 'تاريخ الزواج',
+    label: t.families.familyFields.marriageDate,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -65,7 +65,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.deceasedSpouseName : null,
     parentType: Family,
     name: 'deceasedSpouseName',
-    label: 'اسم الزوج المتوفي',
+    label: t.families.familyFields.deceasedSpouseName,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -78,7 +78,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.church : null,
     parentType: Family,
     name: 'church',
-    label: 'الكنيسة',
+    label: t.families.familyFields.church,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -91,7 +91,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.notes : null,
     parentType: Family,
     name: 'notes',
-    label: 'ملاحظات',
+    label: t.families.familyFields.notes,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -104,7 +104,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.color : null,
     parentType: Family,
     name: 'color',
-    label: 'اللون',
+    label: t.families.familyFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -117,7 +117,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.photoUpdatedAt : null,
     parentType: Family,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.families.familyFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -164,7 +164,7 @@ class _FamilyFields {
         getValue: (obj) => obj is Family ? obj.lastEdit : null,
         parentType: Family,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.families.familyFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -178,7 +178,7 @@ class _FamilyFields {
         getValue: (obj) => obj is Family ? obj.lastVisit : null,
         parentType: Family,
         name: 'lastVisit',
-        label: 'أخر افتقاد',
+        label: t.families.familyFields.lastVisit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -192,7 +192,7 @@ class _FamilyFields {
         getValue: (obj) => obj is Family ? obj.lastFatherVisit : null,
         parentType: Family,
         name: 'lastFatherVisit',
-        label: 'آخر افتقاد للأب الكاهن',
+        label: t.families.familyFields.lastFatherVisit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -205,7 +205,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.dataCheck : null,
     parentType: Family,
     name: 'dataCheck',
-    label: 'اكتمال البيانات',
+    label: t.families.familyFields.dataCheck,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -218,7 +218,7 @@ class _FamilyFields {
     getValue: (obj) => obj is Family ? obj.geolocation : null,
     parentType: Family,
     name: 'geolocation',
-    label: 'الموقع',
+    label: t.families.familyFields.geolocation,
     isCodeOnly: false,
     operators: {
       ...SpatialOperator.values,

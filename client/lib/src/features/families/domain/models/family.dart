@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
@@ -34,7 +35,7 @@ part 'family.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'العائلات', extensible: true)
+@Queryable(extensible: true)
 class Family extends ViewableWithIDAndImage
     with _$Family
     implements SerializableExtra, HasDataCheck {
@@ -45,36 +46,36 @@ class Family extends ViewableWithIDAndImage
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
-  @QueryableField(label: 'تفاصيل العنوان')
+  @QueryableField()
   final Address? address;
 
   @JsonKey(defaultValue: MartialStatus.married)
-  @QueryableField(label: 'الحالة الاجتماعية')
+  @QueryableField()
   final MartialStatus status;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'تاريخ الزواج')
+  @QueryableField()
   final DateTime? marriageDate;
 
-  @QueryableField(label: 'اسم الزوج المتوفي')
+  @QueryableField()
   final String? deceasedSpouseName;
 
-  @QueryableField(label: 'الكنيسة')
+  @QueryableField()
   final Church? church;
 
-  @QueryableField(label: 'ملاحظات')
+  @QueryableField()
   final String? notes;
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
@@ -91,24 +92,24 @@ class Family extends ViewableWithIDAndImage
   @JsonKey(defaultValue: <FamilyPhoneContact>[])
   final List<FamilyPhoneContact> contacts;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
-  @QueryableField(label: 'أخر افتقاد')
+  @QueryableField()
   final LastRecordedByInfo? lastVisit;
 
-  @QueryableField(label: 'آخر افتقاد للأب الكاهن')
+  @QueryableField()
   final LastRecordedByInfo? lastFatherVisit;
 
   @override
-  @QueryableField(label: 'اكتمال البيانات')
+  @QueryableField()
   final DataCheck? dataCheck;
 
   @override
   @JsonKey(includeToJson: false)
   final bool userCanEdit;
 
-  @QueryableField(label: 'الموقع')
+  @QueryableField()
   Point? get geolocation => address?.geolocation;
 
   @override

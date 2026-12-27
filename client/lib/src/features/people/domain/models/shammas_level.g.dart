@@ -20,7 +20,7 @@ class ShammasLevelFields {
     getValue: (obj) => obj is ShammasLevel ? obj.order : null,
     parentType: ShammasLevel,
     name: 'order',
-    label: 'الترتيب',
+    label: t.people.shammasLevelFields.order,
     isCodeOnly: false,
     operators: {...PrimitiveOperator.values},
   );
@@ -38,7 +38,7 @@ class ShammasLevelFields {
     getValue: (obj) => obj is ShammasLevel ? obj.name : null,
     parentType: ShammasLevel,
     name: 'name',
-    label: 'الاسم',
+    label: t.people.shammasLevelFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );

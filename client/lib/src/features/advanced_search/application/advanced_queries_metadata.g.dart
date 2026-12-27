@@ -14,7 +14,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final attendanceRecord = QueryableType<AttendanceRecord>(
     name: 'AttendanceRecord',
-    label: 'حضور الاجتماع',
+    label: t.attendance.attendanceRecordFields.title,
     fieldsMetadata: AttendanceRecordFields().allFields,
     fieldsMetadataByName: AttendanceRecordFields().allFieldsByName,
     fromJson: AttendanceRecord.fromJson,
@@ -23,7 +23,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final aggregateData = QueryableType<AggregateData>(
     name: 'AggregateData',
-    label: 'الإحصائيات',
+    label: t.dataAnalysis.aggregateDataFields.title,
     fieldsMetadata: AggregateDataFields().allFields,
     fieldsMetadataByName: AggregateDataFields().allFieldsByName,
     fromJson: AggregateData.fromJson,
@@ -39,7 +39,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final dataCheck = QueryableType<DataCheck>(
     name: 'DataCheck',
-    label: 'اكتمال البيانات',
+    label: t.dataChecks.dataCheckFields.title,
     fieldsMetadata: DataCheckFields().allFields,
     fieldsMetadataByName: DataCheckFields().allFieldsByName,
     fromJson: DataCheck.fromJson,
@@ -48,7 +48,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final church = QueryableType<Church>(
     name: 'Church',
-    label: 'الكنائس',
+    label: t.families.churchFields.title,
     fieldsMetadata: ChurchFields().allFields,
     fieldsMetadataByName: ChurchFields().allFieldsByName,
     fromJson: Church.fromJson,
@@ -57,7 +57,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final family = QueryableType<Family>(
     name: 'Family',
-    label: 'العائلات',
+    label: t.families.familyFields.title,
     fieldsMetadata: FamilyFields().allFields,
     fieldsMetadataByName: FamilyFields().allFieldsByName,
     fromJson: Family.fromJson,
@@ -66,14 +66,14 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final martialStatus = QueryableType<MartialStatus>.enum$(
     name: 'MartialStatus',
-    label: 'الحالات الاجتماعية',
+    label: t.families.martialStatusFields.title,
     byName: MartialStatus.byName,
     enumValues: MartialStatus.values,
   );
 
   final personType = QueryableType<PersonType>(
     name: 'PersonType',
-    label: 'نوع الفرد في العائلة',
+    label: t.families.personTypeFields.title,
     fieldsMetadata: PersonTypeFields().allFields,
     fieldsMetadataByName: PersonTypeFields().allFieldsByName,
     fromJson: PersonType.fromJson,
@@ -82,7 +82,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final familiesFamilies = QueryableType<FamiliesFamilies>(
     name: 'FamiliesFamilies',
-    label: 'العائلات',
+    label: t.families.familiesFamiliesFields.title,
     fieldsMetadata: FamiliesFamiliesFields().allFields,
     fieldsMetadataByName: FamiliesFamiliesFields().allFieldsByName,
     fromJson: FamiliesFamilies.fromJson,
@@ -90,7 +90,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final lastRecordedByInfo = QueryableType<LastRecordedByInfo>(
     name: 'LastRecordedByInfo',
-    label: 'بيانات آخر تسجيل',
+    label: t.history.lastRecordedByInfoFields.title,
     fieldsMetadata: LastRecordedByInfoFields().allFields,
     fieldsMetadataByName: LastRecordedByInfoFields().allFieldsByName,
     fromJson: LastRecordedByInfo.fromJson,
@@ -98,7 +98,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final $class = QueryableType<Class>(
     name: 'Class',
-    label: 'الفصول',
+    label: t.meetings.classFields.title,
     fieldsMetadata: ClassFields().allFields,
     fieldsMetadataByName: ClassFields().allFieldsByName,
     fromJson: Class.fromJson,
@@ -107,7 +107,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final group = QueryableType<Group>(
     name: 'Group',
-    label: 'المجموعات',
+    label: t.meetings.groupFields.title,
     fieldsMetadata: GroupFields().allFields,
     fieldsMetadataByName: GroupFields().allFieldsByName,
     fromJson: Group.fromJson,
@@ -116,7 +116,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final meeting = QueryableType<Meeting>(
     name: 'Meeting',
-    label: 'اجتماع',
+    label: t.meetings.meetingFields.title,
     fieldsMetadata: MeetingFields().allFields,
     fieldsMetadataByName: MeetingFields().allFieldsByName,
     fromJson: Meeting.fromJson,
@@ -125,7 +125,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final service = QueryableType<Service>(
     name: 'Service',
-    label: 'الخدمات',
+    label: t.meetings.serviceFields.title,
     fieldsMetadata: ServiceFields().allFields,
     fieldsMetadataByName: ServiceFields().allFieldsByName,
     fromJson: Service.fromJson,
@@ -134,7 +134,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final studyYear = QueryableType<StudyYear>(
     name: 'StudyYear',
-    label: 'السنوات الدراسية',
+    label: t.meetings.studyYearFields.title,
     fieldsMetadata: StudyYearFields().allFields,
     fieldsMetadataByName: StudyYearFields().allFieldsByName,
     fromJson: StudyYear.fromJson,
@@ -143,7 +143,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final college = QueryableType<College>(
     name: 'College',
-    label: 'الكليات',
+    label: t.people.collegeFields.title,
     fieldsMetadata: CollegeFields().allFields,
     fieldsMetadataByName: CollegeFields().allFieldsByName,
     fromJson: College.fromJson,
@@ -152,7 +152,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final father = QueryableType<Father>(
     name: 'Father',
-    label: 'أباء الاعتراف',
+    label: t.people.fatherFields.title,
     fieldsMetadata: FatherFields().allFields,
     fieldsMetadataByName: FatherFields().allFieldsByName,
     fromJson: Father.fromJson,
@@ -161,7 +161,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final hobby = QueryableType<Hobby>(
     name: 'Hobby',
-    label: 'الهوايات',
+    label: t.people.hobbyFields.title,
     fieldsMetadata: HobbyFields().allFields,
     fieldsMetadataByName: HobbyFields().allFieldsByName,
     fromJson: Hobby.fromJson,
@@ -170,7 +170,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final job = QueryableType<Job>(
     name: 'Job',
-    label: 'الوظائف',
+    label: t.people.jobFields.title,
     fieldsMetadata: JobFields().allFields,
     fieldsMetadataByName: JobFields().allFieldsByName,
     fromJson: Job.fromJson,
@@ -179,7 +179,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final person = QueryableType<Person>(
     name: 'Person',
-    label: 'المخدومين',
+    label: t.people.personFields.title,
     fieldsMetadata: PersonFields().allFields,
     fieldsMetadataByName: PersonFields().allFieldsByName,
     fromJson: Person.fromJson,
@@ -188,7 +188,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final personState = QueryableType<PersonState>(
     name: 'PersonState',
-    label: 'الحالات الروحية',
+    label: t.people.personStateFields.title,
     fieldsMetadata: PersonStateFields().allFields,
     fieldsMetadataByName: PersonStateFields().allFieldsByName,
     fromJson: PersonState.fromJson,
@@ -197,7 +197,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final qualification = QueryableType<Qualification>(
     name: 'Qualification',
-    label: 'المؤهلات',
+    label: t.people.qualificationFields.title,
     fieldsMetadata: QualificationFields().allFields,
     fieldsMetadataByName: QualificationFields().allFieldsByName,
     fromJson: Qualification.fromJson,
@@ -206,7 +206,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final classesPersons = QueryableType<ClassesPersons>(
     name: 'ClassesPersons',
-    label: 'فصول المخدوم',
+    label: t.people.classesPersonsFields.title,
     fieldsMetadata: ClassesPersonsFields().allFields,
     fieldsMetadataByName: ClassesPersonsFields().allFieldsByName,
     fromJson: ClassesPersons.fromJson,
@@ -214,7 +214,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final personsGroups = QueryableType<PersonsGroups>(
     name: 'PersonsGroups',
-    label: 'مجموعات المخدوم',
+    label: t.people.personsGroupsFields.title,
     fieldsMetadata: PersonsGroupsFields().allFields,
     fieldsMetadataByName: PersonsGroupsFields().allFieldsByName,
     fromJson: PersonsGroups.fromJson,
@@ -222,7 +222,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final personsHobbies = QueryableType<PersonsHobbies>(
     name: 'PersonsHobbies',
-    label: 'هوايات المخدوم',
+    label: t.people.personsHobbiesFields.title,
     fieldsMetadata: PersonsHobbiesFields().allFields,
     fieldsMetadataByName: PersonsHobbiesFields().allFieldsByName,
     fromJson: PersonsHobbies.fromJson,
@@ -230,7 +230,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final personsServices = QueryableType<PersonsServices>(
     name: 'PersonsServices',
-    label: 'خدمات المخدوم',
+    label: t.people.personsServicesFields.title,
     fieldsMetadata: PersonsServicesFields().allFields,
     fieldsMetadataByName: PersonsServicesFields().allFieldsByName,
     fromJson: PersonsServices.fromJson,
@@ -238,7 +238,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final personsTags = QueryableType<PersonsTags>(
     name: 'PersonsTags',
-    label: 'شارات المخدوم',
+    label: t.people.personsTagsFields.title,
     fieldsMetadata: PersonsTagsFields().allFields,
     fieldsMetadataByName: PersonsTagsFields().allFieldsByName,
     fromJson: PersonsTags.fromJson,
@@ -246,7 +246,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final school = QueryableType<School>(
     name: 'School',
-    label: 'المدارس',
+    label: t.people.schoolFields.title,
     fieldsMetadata: SchoolFields().allFields,
     fieldsMetadataByName: SchoolFields().allFieldsByName,
     fromJson: School.fromJson,
@@ -255,7 +255,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final shammasLevel = QueryableType<ShammasLevel>(
     name: 'ShammasLevel',
-    label: 'رتب الشموسية',
+    label: t.people.shammasLevelFields.title,
     fieldsMetadata: ShammasLevelFields().allFields,
     fieldsMetadataByName: ShammasLevelFields().allFieldsByName,
     fromJson: ShammasLevel.fromJson,
@@ -264,7 +264,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final tag = QueryableType<Tag>(
     name: 'Tag',
-    label: 'الشارات',
+    label: t.people.tagFields.title,
     fieldsMetadata: TagFields().allFields,
     fieldsMetadataByName: TagFields().allFieldsByName,
     fromJson: Tag.fromJson,
@@ -273,14 +273,14 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final workStatus = QueryableType<WorkStatus>.enum$(
     name: 'WorkStatus',
-    label: 'حالات العمل',
+    label: t.people.workStatusFields.title,
     byName: WorkStatus.byName,
     enumValues: WorkStatus.values,
   );
 
   final address = QueryableType<Address>(
     name: 'Address',
-    label: 'العنوان',
+    label: t.places.addressFields.title,
     fieldsMetadata: AddressFields().allFields,
     fieldsMetadataByName: AddressFields().allFieldsByName,
     fromJson: Address.fromJson,
@@ -289,7 +289,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final area = QueryableType<Area>(
     name: 'Area',
-    label: 'المناطق',
+    label: t.places.areaFields.title,
     fieldsMetadata: AreaFields().allFields,
     fieldsMetadataByName: AreaFields().allFieldsByName,
     fromJson: Area.fromJson,
@@ -298,7 +298,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final district = QueryableType<District>(
     name: 'District',
-    label: 'الأحياء السكنية',
+    label: t.places.districtFields.title,
     fieldsMetadata: DistrictFields().allFields,
     fieldsMetadataByName: DistrictFields().allFieldsByName,
     fromJson: District.fromJson,
@@ -307,7 +307,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final areasStreets = QueryableType<AreasStreets>(
     name: 'AreasStreets',
-    label: 'المنطقة',
+    label: t.places.areasStreetsFields.title,
     fieldsMetadata: AreasStreetsFields().allFields,
     fieldsMetadataByName: AreasStreetsFields().allFieldsByName,
     fromJson: AreasStreets.fromJson,
@@ -315,7 +315,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final store = QueryableType<Store>(
     name: 'Store',
-    label: 'المتاجر',
+    label: t.places.storeFields.title,
     fieldsMetadata: StoreFields().allFields,
     fieldsMetadataByName: StoreFields().allFieldsByName,
     fromJson: Store.fromJson,
@@ -324,7 +324,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final street = QueryableType<Street>(
     name: 'Street',
-    label: 'الشوارع',
+    label: t.places.streetFields.title,
     fieldsMetadata: StreetFields().allFields,
     fieldsMetadataByName: StreetFields().allFieldsByName,
     fromJson: Street.fromJson,
@@ -333,7 +333,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final adminOnData = QueryableType<AdminOnData>(
     name: 'AdminOnData',
-    label: 'صلاحيات الإدارة على البيانات',
+    label: t.userManagement.adminOnDataFields.title,
     fieldsMetadata: AdminOnDataFields().allFields,
     fieldsMetadataByName: AdminOnDataFields().allFieldsByName,
     fromJson: AdminOnData.fromJson,
@@ -341,7 +341,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final usersPermissionsRel = QueryableType<UsersPermissionsRel>(
     name: 'UsersPermissionsRel',
-    label: 'صلاحيات المستخدم',
+    label: t.userManagement.usersPermissionsRelFields.title,
     fieldsMetadata: UsersPermissionsRelFields().allFields,
     fieldsMetadataByName: UsersPermissionsRelFields().allFieldsByName,
     fromJson: UsersPermissionsRel.fromJson,
@@ -349,7 +349,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final user = QueryableType<User>(
     name: 'User',
-    label: 'الخدام',
+    label: t.userManagement.userFields.title,
     fieldsMetadata: UserFields().allFields,
     fieldsMetadataByName: UserFields().allFieldsByName,
     fromJson: User.fromJson,
@@ -358,7 +358,7 @@ abstract final class _$AdvancedQueriesMetadata {
 
   final userPermission = QueryableType<UserPermission>.enum$(
     name: 'UserPermission',
-    label: 'صلاحيات المستخدمين',
+    label: t.userManagement.userPermissionFields.title,
     byName: UserPermission.byName,
     enumValues: UserPermission.values,
   );

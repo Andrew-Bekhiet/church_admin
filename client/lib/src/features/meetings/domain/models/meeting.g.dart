@@ -29,7 +29,7 @@ class MeetingFields {
     getValue: (obj) => obj is Meeting ? obj.name : null,
     parentType: Meeting,
     name: 'name',
-    label: 'الاسم',
+    label: t.meetings.meetingFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -66,7 +66,7 @@ class MeetingFields {
     getValue: (obj) => obj is Meeting ? obj.color : null,
     parentType: Meeting,
     name: 'color',
-    label: 'اللون',
+    label: t.meetings.meetingFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -79,7 +79,7 @@ class MeetingFields {
     getValue: (obj) => obj is Meeting ? obj.service : null,
     parentType: Meeting,
     name: 'service',
-    label: 'الخدمة',
+    label: t.meetings.meetingFields.service,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -105,7 +105,7 @@ class MeetingFields {
     getValue: (obj) => obj is Meeting ? obj.studyYear : null,
     parentType: Meeting,
     name: 'studyYear',
-    label: 'السنة الدراسية',
+    label: t.meetings.meetingFields.studyYear,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -118,7 +118,7 @@ class MeetingFields {
     getValue: (obj) => obj is Meeting ? obj.serviceGender : null,
     parentType: Meeting,
     name: 'serviceGender',
-    label: 'نوع المخدومين المسؤول عنهم',
+    label: t.meetings.meetingFields.serviceGender,
     isCodeOnly: false,
     operators: {...GenderOperator.values},
   );
@@ -127,7 +127,7 @@ class MeetingFields {
     getValue: (obj) => obj is Meeting ? obj.group : null,
     parentType: Meeting,
     name: 'group',
-    label: 'المجموعة',
+    label: t.meetings.meetingFields.group,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,

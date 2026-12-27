@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
@@ -28,31 +29,32 @@ class ArrangementSecondLineSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).advancedSearch;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final chosenField = arrangement.secondLineField;
 
     return ArrangementSection(
       icon: Symbols.subtitles,
-      title: 'السطر الثاني',
-      caption: 'ما يظهر تحت اسم كل عنصر في القائمة',
+      title: texts.arrangementSecondLine.title,
+      caption: texts.arrangementSecondLine.caption,
       children: [
         SegmentedButton<bool>(
           showSelectedIcon: false,
-          segments: const [
+          segments: [
             ButtonSegment(
               value: false,
-              icon: Icon(Symbols.sort),
+              icon: const Icon(Symbols.sort),
               label: Text(
-                'حقل الترتيب',
+                texts.arrangementSecondLine.followSort,
                 key: ArrangementSecondLineSectionKeys.followSort,
               ),
             ),
             ButtonSegment(
               value: true,
-              icon: Icon(Symbols.tune),
+              icon: const Icon(Symbols.tune),
               label: Text(
-                'حقل آخر',
+                texts.arrangementSecondLine.chooseAnother,
                 key: ArrangementSecondLineSectionKeys.chooseSecondLine,
               ),
             ),
@@ -121,7 +123,7 @@ class ArrangementSecondLineSection extends StatelessWidget {
                             shown,
                             fields: fields,
                           ).label,
-                          null => 'لا يوجد سطر ثانٍ',
+                          null => texts.arrangementSecondLine.none,
                         },
                         key: ArrangementSecondLineSectionKeys.preview,
                         style: textTheme.bodyMedium?.copyWith(

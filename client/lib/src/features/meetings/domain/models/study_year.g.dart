@@ -16,7 +16,7 @@ class _StudyYearFields {
     getValue: (obj) => obj is StudyYear ? obj.order : null,
     parentType: StudyYear,
     name: 'order',
-    label: 'الترتيب',
+    label: t.meetings.studyYearFields.order,
     isCodeOnly: false,
     operators: {...PrimitiveOperator.values},
   );
@@ -25,7 +25,7 @@ class _StudyYearFields {
     getValue: (obj) => obj is StudyYear ? obj.name : null,
     parentType: StudyYear,
     name: 'name',
-    label: 'الاسم',
+    label: t.meetings.studyYearFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );

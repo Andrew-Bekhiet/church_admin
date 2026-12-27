@@ -29,7 +29,7 @@ class JobFields {
     getValue: (obj) => obj is Job ? obj.name : null,
     parentType: Job,
     name: 'name',
-    label: 'الاسم',
+    label: t.people.jobFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );

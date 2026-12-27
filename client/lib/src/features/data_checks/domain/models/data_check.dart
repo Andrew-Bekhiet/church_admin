@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
@@ -20,28 +21,28 @@ part 'data_check.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'اكتمال البيانات', keyField: 'familyId')
+@Queryable(keyField: 'familyId')
 class DataCheck with _$DataCheck implements ID, SerializableExtra {
   static const int _percentCap = 99;
   static const int _percentFull = 100;
 
   @JsonKey(defaultValue: 0)
-  @QueryableField(label: 'نسبة اكتمال البيانات')
+  @QueryableField()
   final int completenessPercent;
 
   @JsonKey(defaultValue: false)
-  @QueryableField(label: 'البيانات مكتملة')
+  @QueryableField()
   final bool isComplete;
 
   @JsonKey(defaultValue: false)
-  @QueryableField(label: 'بيانات العائلة مكتملة')
+  @QueryableField()
   final bool familyCheck;
 
   @JsonKey(defaultValue: false)
-  @QueryableField(label: 'العنوان مكتمل')
+  @QueryableField()
   final bool addressCheck;
 
-  @QueryableField(label: 'تعديل يدوي', orderable: false)
+  @QueryableField(orderable: false)
   @JsonKey(
     defaultValue: DataCheckOverride.none,
     fromJson: DataCheckOverride.fromBoolean,
@@ -49,7 +50,7 @@ class DataCheck with _$DataCheck implements ID, SerializableExtra {
   )
   final DataCheckOverride userOverride;
 
-  @QueryableField(label: 'العائلة', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final String familyId;
 
   @JsonKey(name: 'details', defaultValue: <DataCheckDetail>[])

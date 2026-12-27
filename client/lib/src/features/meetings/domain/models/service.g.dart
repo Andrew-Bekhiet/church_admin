@@ -29,7 +29,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.name : null,
     parentType: Service,
     name: 'name',
-    label: 'الاسم',
+    label: t.meetings.serviceFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -38,7 +38,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.studyYearFrom : null,
     parentType: Service,
     name: 'studyYearFrom',
-    label: 'السنة الدراسية: من',
+    label: t.meetings.serviceFields.studyYearFrom,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -51,7 +51,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.studyYearTo : null,
     parentType: Service,
     name: 'studyYearTo',
-    label: 'السنة الدراسية: إلى',
+    label: t.meetings.serviceFields.studyYearTo,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -64,7 +64,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.nextService : null,
     parentType: Service,
     name: 'nextService',
-    label: 'الخدمة التالية',
+    label: t.meetings.serviceFields.nextService,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -77,7 +77,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.defaultMeeting : null,
     parentType: Service,
     name: 'defaultMeeting',
-    label: 'الاجتماع الافتراضي',
+    label: t.meetings.serviceFields.defaultMeeting,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -90,7 +90,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.color : null,
     parentType: Service,
     name: 'color',
-    label: 'اللون',
+    label: t.meetings.serviceFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -103,7 +103,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.photoUpdatedAt : null,
     parentType: Service,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.meetings.serviceFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -117,7 +117,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.classes : null,
     parentType: Service,
     name: 'classes',
-    label: 'الفصول',
+    label: t.meetings.serviceFields.classes,
     isCodeOnly: false,
     isOrderable: false,
     operators: {...MultiSelectOperator.values},
@@ -127,7 +127,7 @@ class ServiceFields {
     getValue: (obj) => obj is Service ? obj.groups : null,
     parentType: Service,
     name: 'groups',
-    label: 'المجموعات',
+    label: t.meetings.serviceFields.groups,
     isCodeOnly: false,
     isOrderable: false,
     operators: {...MultiSelectOperator.values},
@@ -148,7 +148,7 @@ class ServiceFields {
         getValue: (obj) => obj is Service ? obj.lastEdit : null,
         parentType: Service,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.meetings.serviceFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
