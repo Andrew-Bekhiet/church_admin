@@ -3,15 +3,6 @@ part of 'spatial.dart';
 class Polygon extends Spatial {
   static const int _minPoints = 3;
 
-  static List<Point> _withoutClosingPoints(Iterable<Point> closedRing) {
-    final ring = closedRing.toList();
-    while (ring.length > 1 && ring.last == ring.first) {
-      ring.removeLast();
-    }
-
-    return ring;
-  }
-
   final List<Point> coordinates;
 
   bool get hasTooFewPoints =>
@@ -22,12 +13,16 @@ class Polygon extends Spatial {
 
   const Polygon(this.coordinates);
 
-  Polygon.fromJson(Json json)
-    : this(
-        _withoutClosingPoints(
-          (json['coordinates'][0] as List).map((p) => Point(p[1], p[0])),
-        ),
-      );
+  factory Polygon.fromJson(Json json) {
+    final ring = (json['coordinates'][0] as List)
+        .map((p) => Point(p[1], p[0]))
+        .toList();
+    while (ring.length > 1 && ring.last == ring.first) {
+      ring.removeLast();
+    }
+
+    return Polygon(ring);
+  }
 
   Json? asPostGISPolygon() {
     if (coordinates.isEmpty) return null;

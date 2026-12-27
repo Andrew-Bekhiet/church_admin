@@ -26,33 +26,36 @@ void main() {
   test('a boundary keeps its points however often it is saved and loaded', () {
     const drawn = Polygon([first, second, third]);
 
-    final loadedOnce = Polygon.fromJson(drawn.asPostGISPolygon()!);
-    final loadedTwice = Polygon.fromJson(loadedOnce.asPostGISPolygon()!);
+    final loadedOnce = polygonFromJson(polygonToJson(drawn));
+    final loadedTwice = polygonFromJson(polygonToJson(loadedOnce));
 
     expect(loadedTwice, drawn);
   });
 
   test('a boundary stored with repeated closing points loads without them', () {
-    final stored = const Polygon([
+    const stored = Polygon([
       first,
       second,
       third,
       first,
       first,
-    ]).asPostGISPolygon()!;
+    ]);
 
-    expect(Polygon.fromJson(stored), const Polygon([first, second, third]));
+    expect(
+      polygonFromJson(polygonToJson(stored)),
+      const Polygon([first, second, third]),
+    );
   });
 
   test('a boundary that passes through its first point again keeps it', () {
     const drawn = Polygon([first, second, first, third, fourth]);
 
-    expect(Polygon.fromJson(drawn.asPostGISPolygon()!), drawn);
+    expect(polygonFromJson(polygonToJson(drawn)), drawn);
   });
 
   test('a boundary of only one point loads as it was drawn', () {
     const drawn = Polygon([first]);
 
-    expect(Polygon.fromJson(drawn.asPostGISPolygon()!), drawn);
+    expect(polygonFromJson(polygonToJson(drawn)), drawn);
   });
 }
