@@ -8,6 +8,7 @@ plugins:
 church_admin_lints:
   avoid_nested_cascade: true
   widget_key_value: true
+  doc_comment_on_private_member: true
   dispose_last: true
   dispose_returns_void: true
   widget_keys_last: true
