@@ -44,3 +44,72 @@ streetFields:
   photoUpdatedAt: أخر تحديث للصورة
   lastVisit: أخر افتقاد
   lastEdit: أخر تحديث البيانات
+placeDetails:
+  edit: تعديل
+  locationOnMap: الموقع على الخريطة
+  lastVisit: أخر افتقاد
+  lastEdit: أخر تحديث للبيانات
+placeTabs:
+  streets: الشوارع
+  families: العائلات
+  persons: المخدومين
+  stores: المتاجر
+placeUnits:
+  street: شارع
+  family: عائلة
+  person: مخدوم
+  store: متجر
+viewStore:
+  notFound: لم يتم العثور على المتجر
+  addressAndLocation: العنوان والموقع
+  showOnMap: إظهار على الخريطة
+  area: المنطقة
+  street: الشارع
+  responsibleFamily: العائلة المسؤولة
+  noResponsibleFamily: لا يوجد
+viewArea:
+  responsibleServants: الخدام المسؤولين
+  noServants: لا يوجد خدام محددين للمنطقة
+  notFound: لم يتم العثور على المنطقة
+viewStreet:
+  areas: المناطق التي يظهر بها
+  notFound: لم يتم العثور على الشارع
+placeEdit:
+  locationOnMap: المكان على الخريطة
+editStreet:
+  areas: المناطق
+  noAreas: لا توجد مناطق
+editStore:
+  responsibleFamily: العائلة المسؤولة
+  movedOutOfSight: تم نقل المتجر
+addressForm:
+  title: العنوان والموقع
+addressInputs:
+  mainStreet: الشارع الرئيسي
+  locationChosen: تم تحديد الموقع
+addressText:
+  street: "ش ${name: String}"
+  substreet: "متفرع من ${name: String}"
+  district: "حي ${name: String}"
+  groundFloor: الدور الأرضي
+  storey: "الدور ${number: int}"
+  apartment: "شقة ${number: int}"
+addressPreview:
+  title: معاينة العنوان
+  empty: اكتب العنوان لتظهر المعاينة هنا
+locationReminder:
+  title: هل تم نقل المنزل؟
+  body: تغيّر العنوان لكن الموقع على الخريطة ما زال على المكان القديم
+  keepLocation: الموقع صحيح
+  updateLocation: تحديث الموقع
+suggestedAddress:
+  found: تم إيجاد عنوان مقترح
+  use: استخدام العنوان المقترح
+  partSeparator: "، "
+fieldError(context=AddressFieldError, param=error):
+  streetRequired: يجب إدخال الشارع
+  areaRequired: يجب إدخال المنطقة
+  streetNotInArea: الشارع لا ينتمي إلى المنطقة المختارة
+  streetAreaLookupFailed: تعذر التحقق من الشارع، حاول مرة أخرى
+  invalidNumber: برجاء ادخال رقم صحيح
+  nonEnglishDigits: برجاء كتابة الأرقام بالأرقام الإنجليزية (0-9)
