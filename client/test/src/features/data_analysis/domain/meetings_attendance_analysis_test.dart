@@ -9,7 +9,7 @@ void main() {
     isArchived: false,
   );
 
-  MeetingDay attendedDay(DateTime day, {int persons = 0, int servants = 0}) =>
+  MeetingDay meetingDay(DateTime day, {int persons = 0, int servants = 0}) =>
       MeetingDay(
         day: day,
         personsCount: persons,
@@ -44,10 +44,10 @@ void main() {
       final summary = MeetingAttendanceSummary(
         meeting: meeting('m1', 'اجتماع'),
         days: [
-          attendedDay(d1, persons: 3),
-          attendedDay(d1, persons: 1, servants: 1),
-          attendedDay(d2, persons: 2, servants: 1),
-          attendedDay(d3, persons: 6, servants: 2),
+          meetingDay(d1, persons: 3),
+          meetingDay(d1, persons: 1, servants: 1),
+          meetingDay(d2, persons: 2, servants: 1),
+          meetingDay(d3, persons: 6, servants: 2),
         ],
       );
 
@@ -69,15 +69,15 @@ void main() {
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'أول'),
             days: [
-              attendedDay(d1, persons: 5),
-              attendedDay(d2, persons: 3),
+              meetingDay(d1, persons: 5),
+              meetingDay(d2, persons: 3),
             ],
           ),
           MeetingAttendanceSummary(
             meeting: meeting('m2', 'ثانٍ'),
             days: [
-              attendedDay(d1, persons: 2),
-              attendedDay(d3, persons: 4),
+              meetingDay(d1, persons: 2),
+              meetingDay(d3, persons: 4),
             ],
           ),
         ],
@@ -102,11 +102,11 @@ void main() {
         meetings: [
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'أول'),
-            days: [attendedDay(d1, persons: 5, servants: 1)],
+            days: [meetingDay(d1, persons: 5, servants: 1)],
           ),
           MeetingAttendanceSummary(
             meeting: meeting('m2', 'ثانٍ'),
-            days: [attendedDay(d1, persons: 2, servants: 3)],
+            days: [meetingDay(d1, persons: 2, servants: 3)],
           ),
         ],
       );
@@ -123,7 +123,7 @@ void main() {
         meetings: [
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'اجتماع'),
-            days: [attendedDay(d1, persons: 3)],
+            days: [meetingDay(d1, persons: 3)],
           ),
         ],
       );
