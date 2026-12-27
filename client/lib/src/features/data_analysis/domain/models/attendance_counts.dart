@@ -5,7 +5,11 @@ class AttendanceCounts {
   final int attended;
   final int expected;
 
-  double? get rate => expected == 0 ? null : attended / expected;
+  double? get rate {
+    final isNobodyExpected = expected == 0;
+
+    return isNobodyExpected ? null : attended / expected;
+  }
 
   String get rateLabel => switch (rate) {
     null => '—',
