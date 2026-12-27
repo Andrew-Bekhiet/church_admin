@@ -23,7 +23,7 @@ class UserPreferencesService extends BlocObserver {
   // SyncKVStore/Sembast treat put(null) as delete; wrap so key presence is kept.
   static const _nullQueuedValue = <String, bool>{'pendingNull': true};
 
-  final SyncKVStore _pendingWritesBox;
+  final SyncKVStore<Object?> _pendingWritesBox;
   final DatabaseService _databaseService;
   final AuthBloc _authBloc;
 
@@ -93,7 +93,7 @@ class UserPreferencesService extends BlocObserver {
       : _serverPreferences?.lastWhatsappMessageText;
 
   UserPreferencesService({
-    required SyncKVStore box,
+    required SyncKVStore<Object?> box,
     required this._databaseService,
     required this._authBloc,
   }) : _pendingWritesBox = box;
@@ -162,7 +162,10 @@ class UserPreferencesService extends BlocObserver {
   }
 
   @override
-  void onTransition(Bloc bloc, Transition transition) {
+  void onTransition(
+    Bloc<Object?, Object?> bloc,
+    Transition<Object?, Object?> transition,
+  ) {
     super.onTransition(bloc, transition);
 
     if (bloc is! AuthBloc || transition is! Transition<AuthEvent, AuthState>) {
@@ -308,7 +311,7 @@ class UserPreferencesService extends BlocObserver {
     if (value == null || value is! List) return null;
 
     final orderBy = value
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map(Json.from)
         .map((v) {
           try {

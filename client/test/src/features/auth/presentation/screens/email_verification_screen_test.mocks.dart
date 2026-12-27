@@ -804,8 +804,8 @@ class MockUserPreferencesService extends _i1.Mock
 
   @override
   void onTransition(
-    _i8.Bloc<dynamic, dynamic>? bloc,
-    _i8.Transition<dynamic, dynamic>? transition,
+    _i8.Bloc<Object?, Object?>? bloc,
+    _i8.Transition<Object?, Object?>? transition,
   ) => super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValueForMissingStub: null,
@@ -979,8 +979,8 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i6.Future<void> onTransition(
-    _i8.Bloc<dynamic, dynamic>? bloc,
-    _i8.Transition<dynamic, dynamic>? transition,
+    _i8.Bloc<Object?, Object?>? bloc,
+    _i8.Transition<Object?, Object?>? transition,
   ) => (super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValue: _i6.Future<void>.value(),

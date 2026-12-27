@@ -6,7 +6,7 @@ class FilterBuilder extends StatelessWidget {
   final QueryableType queryableType;
   final Filter filter;
   final void Function(FieldMetadata<Object> newField) onFieldChanged;
-  final void Function(Operator newOperator) onOperatorChanged;
+  final void Function(Operator<Object?> newOperator) onOperatorChanged;
   final void Function(Object? value) onValueChanged;
   final void Function() onFilterRemoved;
 
@@ -71,7 +71,7 @@ class FilterBuilder extends StatelessWidget {
               if (parentField.operators.isNotEmpty && childField == null)
                 Expanded(
                   flex: 2,
-                  child: DropdownButtonFormField<Operator>(
+                  child: DropdownButtonFormField<Operator<Object?>>(
                     key: FilterBuilderKeys.operatorDropdown,
                     borderRadius: const BorderRadius.all(Radius.circular(20)),
                     isExpanded: true,
@@ -166,6 +166,6 @@ abstract final class FilterBuilderKeys extends WidgetKeys {
   static Key fieldItem(FieldMetadata field) =>
       ValueKey((FilterBuilderKeys, #fieldItem, field.name));
 
-  static Key operatorItem(Operator operator) =>
+  static Key operatorItem(Operator<Object?> operator) =>
       ValueKey((FilterBuilderKeys, #operatorItem, operator.serializationId));
 }

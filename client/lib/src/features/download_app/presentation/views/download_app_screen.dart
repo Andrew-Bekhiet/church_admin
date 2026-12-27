@@ -76,7 +76,7 @@ class DownloadAppScreen extends StatelessWidget {
   Future<T> _showLoadingLinkDialog<T>(BuildContext context, Future<T> future) {
     final completer = Completer<T>();
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: FutureBuilder(

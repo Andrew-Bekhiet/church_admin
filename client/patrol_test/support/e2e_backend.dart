@@ -29,7 +29,7 @@ abstract final class E2eBackend {
           path: '/emulator/v1/projects/$projectId/oobCodes',
         ),
       );
-      codes = (jsonDecode(response.body)['oobCodes'] as List)
+      codes = ((jsonDecode(response.body) as Map)['oobCodes'] as List)
           .cast<Map<String, dynamic>>()
           .where(
             (code) =>
@@ -78,7 +78,7 @@ abstract final class E2eBackend {
       variables: {'serviceName': serviceName},
     );
 
-    return (data['services'] as List).single['id'] as String;
+    return _idOfOnlyRowIn(data['services']);
   }
 
   static Future<String> classIdByName(String className) async {
@@ -91,7 +91,7 @@ abstract final class E2eBackend {
       variables: {'className': className},
     );
 
-    return (data['classes'] as List).single['id'] as String;
+    return _idOfOnlyRowIn(data['classes']);
   }
 
   static Future<String> personTypeIdByName(String personTypeName) async {
@@ -104,7 +104,7 @@ abstract final class E2eBackend {
       variables: {'personTypeName': personTypeName},
     );
 
-    return (data['personTypes'] as List).single['id'] as String;
+    return _idOfOnlyRowIn(data['personTypes']);
   }
 
   static Future<Map<String, dynamic>> personById(String id) async {
@@ -211,4 +211,7 @@ abstract final class E2eBackend {
       for (final row in data[table] as List) (row as Map)[column] as String,
     };
   }
+
+  static String _idOfOnlyRowIn(dynamic rows) =>
+      ((rows as List).single as Map)['id'] as String;
 }

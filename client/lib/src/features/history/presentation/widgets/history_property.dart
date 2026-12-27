@@ -23,7 +23,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
     final viewableObjectListController = getHistoryListController();
     final dateFormat = _dateFormat(showTime: showTime);
 
-    await showDialog(
+    await showDialog<void>(
       context: context,
       builder: (context) {
         return Dialog(

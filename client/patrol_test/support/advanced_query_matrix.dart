@@ -116,7 +116,7 @@ class AdvancedQueryMatrix {
     _ => field.name,
   };
 
-  Object? _sampleValue(FieldMetadata field, Operator operator) {
+  Object? _sampleValue(FieldMetadata field, Operator<Object?> operator) {
     if (!operator.acceptsValue) {
       return null;
     }
@@ -140,7 +140,7 @@ class AdvancedQueryMatrix {
       ]),
       PointSpatialOperator() || WithinDistanceOperator() => _samplePoint,
       MultiSelectOperator() => _sampleReferences(field),
-      PrimitiveOperator() => _samplePrimitive(field),
+      PrimitiveOperator<Object?>() => _samplePrimitive(field),
       _ => throw UnsupportedError('${operator.runtimeType}'),
     };
   }

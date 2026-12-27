@@ -371,9 +371,9 @@ void main() {
 class _MockDio extends Mock implements Dio {
   void replyWithRedirect({required Uri from, required Uri to}) {
     when(
-      () => getUri(from, options: any(named: 'options')),
+      () => getUri<void>(from, options: any(named: 'options')),
     ).thenAnswer(
-      (_) async => Response(
+      (_) async => Response<void>(
         requestOptions: RequestOptions(),
         redirects: [RedirectRecord(302, 'GET', to)],
       ),

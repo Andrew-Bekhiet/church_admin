@@ -91,7 +91,7 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
 
   void _invoke(
     BuildContext context,
-    BulkAction action,
+    BulkAction<Object?> action,
     ListSelectionActive state,
   ) {
     final applicableItems = action.filterApplicableItems(
@@ -120,6 +120,6 @@ abstract final class ListSelectionBarKeys extends WidgetKeys {
     #selectedCount,
   ));
 
-  static Key actionButtonFor(BulkAction action) =>
+  static Key actionButtonFor(BulkAction<Object?> action) =>
       ValueKey((ListSelectionBarKeys, #actionButtonFor, action.key));
 }

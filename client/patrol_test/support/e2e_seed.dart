@@ -62,7 +62,8 @@ abstract final class E2eSeed {
       variables: {'streetName': streetName, 'areaName': areaName},
     );
     final insertedStreet = street['insertStreetsOne'] as Map;
-    final areaId = (insertedStreet['areas'] as List).single['areaId'] as String;
+    final areaId =
+        ((insertedStreet['areas'] as List).single as Map)['areaId'] as String;
     final family = await E2eBackend.hasuraQuery(
       r'''
       mutation InsertFamily($familyName: String!) {

@@ -107,7 +107,7 @@ class ImagePickerService {
                   IconButton(
                     onPressed: () async {
                       final navigator = Navigator.of(context);
-                      final rslt = await showDialog(
+                      final rslt = await showDialog<bool>(
                         context: context,
                         builder: (context) => AlertDialog(
                           title: const Text('هل تريد حذف الصورة؟'),

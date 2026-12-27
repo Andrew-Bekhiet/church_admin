@@ -120,7 +120,7 @@ mixin StreamableDAO<T extends ViewableWithID> on DAOBase<T> {
   }
 
   Stream<int?> _subscribeToCount(
-    StreamCountConfig streamCountConfig,
+    StreamCountConfig<T> streamCountConfig,
     List<Filter>? where,
     int? overrideTotalLimit,
   ) {

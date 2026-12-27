@@ -293,7 +293,7 @@ abstract final class E2eApp {
   static Future<void> finish(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
 
-    if (tester.takeException() case final teardownError?) {
+    if (tester.takeException() case final Object teardownError) {
       uncaughtAppErrors.add(teardownError);
       debugPrint('E2E app error during teardown: $teardownError');
     }

@@ -313,7 +313,10 @@ class NotificationsService extends BlocObserver {
   }
 
   @override
-  Future<void> onTransition(Bloc bloc, Transition transition) async {
+  Future<void> onTransition(
+    Bloc<Object?, Object?> bloc,
+    Transition<Object?, Object?> transition,
+  ) async {
     super.onTransition(bloc, transition);
 
     if (bloc is! AuthBloc || transition is! Transition<AuthEvent, AuthState>) {

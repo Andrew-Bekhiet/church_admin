@@ -143,7 +143,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
     if (CoreNotificationRouter.maybeOpenFor(notification)) return;
 
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => showDialog(
+      (_) => showDialog<void>(
         context: widget.routerConfig.navigatorKey.currentContext!,
         builder: (context) =>
             NotificationDetailsDialog(notification: notification),

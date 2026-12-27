@@ -21,7 +21,7 @@ class NotificationDetailsDialog extends StatelessWidget {
       queryData = queryData.cast<String, dynamic>();
     }
 
-    return AdvancedQuery.fromJson(queryData);
+    return AdvancedQuery.fromJson(queryData as Map<String, Object?>);
   }
 
   void _openResultsOf(AdvancedQuery query, BuildContext context) {

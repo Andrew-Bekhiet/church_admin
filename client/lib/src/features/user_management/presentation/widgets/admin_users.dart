@@ -9,7 +9,7 @@ class AdminUsers extends StatelessWidget {
   Future<void> _openAll(BuildContext context) async {
     AnalyticsService.I.track(AdminUsersOpen(users.length));
     await Navigator.of(context).push(
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         opaque: false,
         barrierDismissible: true,
         barrierColor: Colors.black45,
@@ -19,7 +19,7 @@ class AdminUsers extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           clipBehavior: Clip.antiAlias,
           child: const ZoomPageTransitionsBuilder().buildTransitions(
-            MaterialPageRoute(
+            MaterialPageRoute<void>(
               builder: (context) => const SizedBox.shrink(),
               allowSnapshotting: false,
             ),

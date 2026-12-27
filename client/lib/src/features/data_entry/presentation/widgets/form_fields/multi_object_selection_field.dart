@@ -54,7 +54,7 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
         final selection = ListSelectionCubit.alwaysActive(
           state.value ?? const {},
         );
-        final rslt = await showDialog(
+        final rslt = await showDialog<Set<T>?>(
           context: state.context,
           builder: (context) {
             return AlertDialog(
