@@ -12,11 +12,22 @@ notice:
   sacramentRecorded(context=SacramentKind, param=kind):
     communion: تم تسجيل التناول
     confession: تم تسجيل الاعتراف
-  markRefused: "علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
-  marksRefused: "${count: wholeNumber} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
-  streakMilestone: "مبروك! وصلت لسلسلة ${days: wholeNumber} يوم متواصل"
+  marksRefused(plural, param=count):
+    one: "علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
+    two: "علامتين كانوا محفوظين من غير نت متسجلوش: النوتة رفضتهم."
+    few: "${count: wholeNumber} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
+    other: "${count: wholeNumber} علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
+  streakMilestone(plural, param=days):
+    one: مبروك! وصلت لسلسلة يوم واحد
+    two: مبروك! وصلت لسلسلة يومين متواصلين
+    few: "مبروك! وصلت لسلسلة ${days: wholeNumber} أيام متواصلة"
+    other: "مبروك! وصلت لسلسلة ${days: wholeNumber} يوم متواصل"
 offlineBanner:
-  queuedMarks: "فيه ${count: wholeNumber} علامة محفوظة وهتتبعت أول ما النت يرجع"
+  queuedMarks(plural, param=count):
+    one: فيه علامة محفوظة وهتتبعت أول ما النت يرجع
+    two: فيه علامتين محفوظين وهيتبعتوا أول ما النت يرجع
+    few: "فيه ${count: wholeNumber} علامات محفوظة وهتتبعت أول ما النت يرجع"
+    other: "فيه ${count: wholeNumber} علامة محفوظة وهتتبعت أول ما النت يرجع"
 header:
   openProgressHint: اضغط لعرض تفاصيل شجرتك ومستواك
   watered: "شجرتك شربت ${dayName: String}"
@@ -61,4 +72,8 @@ progressSheet:
   levelAndPart: "${levelName: String}، الجزء ${part: wholeNumber}"
   completeDays: "${done: wholeNumber} من ${needed: wholeNumber} يوم مكتمل"
   levelProgressSemantics: "تقدم المستوى: ${done: wholeNumber} من ${needed: wholeNumber} يوم مكتمل"
-  nextMilestone: "الهدف الجاي: سلسلة ${days: wholeNumber} يوم"
+  nextMilestone(plural, param=days):
+    one: "الهدف الجاي: سلسلة يوم واحد"
+    two: "الهدف الجاي: سلسلة يومين"
+    few: "الهدف الجاي: سلسلة ${days: wholeNumber} أيام"
+    other: "الهدف الجاي: سلسلة ${days: wholeNumber} يوم"

@@ -62,11 +62,12 @@ treeThirst(context=TreeThirstState, param=thirst):
   lastDay: النهارده آخر يوم لشجرته
   dead: ماتت
 level: "المستوى ${level: wholeNumber}"
-streak:
-  first: أول يوم
+streak(plural, param=days):
+  zero: "${days: wholeNumber} أيام ورا بعض"
+  one: أول يوم
   two: يومين ورا بعض
   few: "${days: wholeNumber} أيام ورا بعض"
-  many: "${days: wholeNumber} يوم ورا بعض"
+  other: "${days: wholeNumber} يوم ورا بعض"
 unknownItem: بند في قانونك
 unknownTreeShape: شجرة جديدة
 item(context=ProgramItem, param=item):

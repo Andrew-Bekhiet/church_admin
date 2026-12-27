@@ -12,7 +12,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile_role.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/core_session_gate.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/streak_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_requests_bell.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_water_today.dart';
@@ -51,7 +50,7 @@ void main() {
       final today = harness.core.today;
       expect(
         textOf(tester, HomeNotebookTodayCardKeys.streak),
-        today.progress.streak.streakInWords,
+        '٣ أيام ورا بعض',
       );
       final water = tester.widget<ServantWaterToday>(
         find.byKey(HomeNotebookTodayCardKeys.water),

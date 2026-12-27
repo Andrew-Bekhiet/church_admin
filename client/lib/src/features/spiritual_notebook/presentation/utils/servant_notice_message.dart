@@ -5,7 +5,6 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 extension ServantNoticeMessage on ServantNotice {
   String get message => switch (this) {
     ServantActionFailed(:final error) => error.userMessage,
-    QueuedMarksRefused(count: 1) => t.notebookDay.notice.markRefused,
     QueuedMarksRefused(:final count) => t.notebookDay.notice.marksRefused(
       count: count,
     ),

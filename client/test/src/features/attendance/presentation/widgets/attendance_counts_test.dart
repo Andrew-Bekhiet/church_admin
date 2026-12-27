@@ -1,7 +1,6 @@
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_group_header.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_summary_segment.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../material_ui_test_app.dart';
 

@@ -194,27 +194,41 @@ sourceToItsWriter:
 sourceTag:
   program: قانون المرحلة
 people:
-  members(plural, param=count):
-    one: "${count: wholeNumber} مخدوم"
-    two: "${count: wholeNumber} مخدومين"
-    few: "${count: wholeNumber} مخدومين"
-    other: "${count: wholeNumber} مخدوم"
-  servants(plural, param=count):
-    one: "${count: wholeNumber} خادم"
-    two: "${count: wholeNumber} خادمين"
-    few: "${count: wholeNumber} خدام"
-    other: "${count: wholeNumber} خادم"
   everyone(plural, param=count):
     one: "${count: wholeNumber} مخدوم وخادم"
     two: "${count: wholeNumber} مخدومين وخدام"
     few: "${count: wholeNumber} مخدومين وخدام"
     other: "${count: wholeNumber} مخدوم وخادم"
+  members(plural, param=count):
+    one: مخدوم واحد
+    two: مخدومين
+    few: "${count: wholeNumber} مخدومين"
+    other: "${count: wholeNumber} مخدوم"
+  servants(plural, param=count):
+    one: خادم واحد
+    two: خادمين
+    few: "${count: wholeNumber} خدام"
+    other: "${count: wholeNumber} خادم"
 reach:
-  people: "هيوصل لـ ${people: String}"
   allMembersAndServants: هيوصل للمخدومين والخدام
   allServants: هيوصل لكل الخدام
   wholeService: هيوصل للخدمة كلها
   wholeClass: هيوصل للفصل كله
+  members(plural, param=count):
+    one: هيوصل لمخدوم واحد
+    two: هيوصل لمخدومين اتنين
+    few: "هيوصل لـ ${count: wholeNumber} مخدومين"
+    other: "هيوصل لـ ${count: wholeNumber} مخدوم"
+  servants(plural, param=count):
+    one: هيوصل لخادم واحد
+    two: هيوصل لخادمين اتنين
+    few: "هيوصل لـ ${count: wholeNumber} خدام"
+    other: "هيوصل لـ ${count: wholeNumber} خادم"
+  everyone(plural, param=count):
+    one: "هيوصل لـ ${count: wholeNumber} مخدوم وخادم"
+    two: "هيوصل لـ ${count: wholeNumber} مخدومين وخدام"
+    few: "هيوصل لـ ${count: wholeNumber} مخدومين وخدام"
+    other: "هيوصل لـ ${count: wholeNumber} مخدوم وخادم"
 itemSection(context=RuleItemSection, param=section):
   prayers: الصلوات
   numbers: أرقام

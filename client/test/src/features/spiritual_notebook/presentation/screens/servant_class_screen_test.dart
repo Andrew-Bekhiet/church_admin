@@ -148,7 +148,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(ServantCohortHeaderKeys.kindLine)).data,
-      'فصل، ${1.inArabicDigits} مخدوم',
+      'فصل، مخدوم واحد',
     );
   });
 
