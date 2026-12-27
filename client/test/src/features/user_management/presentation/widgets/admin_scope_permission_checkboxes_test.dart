@@ -1,10 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_object_icons.dart';
-import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../utils.dart';
 import '../../support/admin_scope_fixture.dart';
@@ -78,14 +76,11 @@ void main() {
     const service = Service(id: 'service', name: 'خدمة');
     const exportAttendance =
         AdminScopePermissionCheckboxesKeys.exportAttendanceCheckbox;
-    late MockAuthBloc authBloc;
     late List<List<AdminOnData>> changes;
 
     setUp(() {
-      authBloc = MockAuthBloc();
       changes = [];
       initGlobalProviderContainer([
-        authBlocProvider.overrideWithValue(authBloc),
         imageUrlCacheServiceProvider.overrideWithValue(
           MockImageUrlCacheService(),
         ),
@@ -100,20 +95,18 @@ void main() {
       required bool isGiven,
       required bool callerHasIt,
     }) async {
-      when(() => authBloc.currentUserData).thenReturn(
-        User(
-          uid: 'caller',
-          name: 'أمين الخدمة',
-          adminOn: [
-            AdminOnData(
-              permissionId: 'caller-scope',
-              service: service,
-              serviceAdminOnUsers: true,
-              serviceAllowEdit: true,
-              serviceAllowExportAttendance: callerHasIt,
-            ),
-          ],
-        ),
+      final caller = User(
+        uid: 'caller',
+        name: 'أمين الخدمة',
+        adminOn: [
+          AdminOnData(
+            permissionId: 'caller-scope',
+            service: service,
+            serviceAdminOnUsers: true,
+            serviceAllowEdit: true,
+            serviceAllowExportAttendance: callerHasIt,
+          ),
+        ],
       );
       await tester.pumpWidget(
         MaterialApp(
@@ -127,6 +120,7 @@ void main() {
                     serviceAllowExportAttendance: isGiven,
                   ),
                 ],
+                caller: caller,
                 onAdminOnChanged: changes.add,
               ),
             ),

@@ -13,7 +13,14 @@ import {
   rowWhere,
   seedServantAssignment,
 } from "../support/khen_etfi_seeds";
-import { graphqlAs, runSql, seedGroup, seedHumanUser, seedService } from "../support/local_hasura";
+import {
+  graphqlAs,
+  runSql,
+  seedGroup,
+  seedHumanUser,
+  seedHumanUserHolding,
+  seedService,
+} from "../support/local_hasura";
 
 async function seedContainers(): Promise<{ serviceId: string; groupId: string }> {
   const serviceId = await seedService();
@@ -53,6 +60,25 @@ async function errorsOfMutationAs(uid: string, mutation: string, object: object)
   const { errors } = await graphqlAs("user", mutation, { object }, uid);
 
   return errors?.map(({ message }) => message).join() ?? null;
+}
+
+function giveChurchWideAttendanceExportAs(manager: string, servant: string) {
+  return errorsOfMutationAs(
+    manager,
+    `mutation($object: AuthUsersPermissionsInsertInput!) {
+      insertAuthUsersPermissions(objects: [$object]) { affectedRows }
+    }`,
+    { uid: servant, permission: "exportAllAttendance" },
+  );
+}
+
+async function holdsChurchWideAttendanceExport(uid: string): Promise<boolean> {
+  const grants = await rowsWhere(
+    "auth.users_permissions",
+    `uid = '${uid}' and permission = 'exportAllAttendance'`,
+  );
+
+  return grants.length === 1;
 }
 
 describe("the permission to export attendance", () => {
@@ -114,26 +140,36 @@ describe("the permission to export attendance", () => {
   });
 
   it("over the whole church can only be given by a manager who has it", async () => {
-    const isGivenBy = async (manager: string) => {
+    for (const [manager, isGiven] of [
+      [await seedManagerOfAllUsers(), false],
+      [await seedManagerOfAllUsers("exportAllAttendance"), true],
+    ] as const) {
       const servant = await seedHumanUser();
-      await errorsOfMutationAs(
-        manager,
-        `mutation($object: AuthUsersPermissionsInsertInput!) {
-          insertAuthUsersPermissions(objects: [$object]) { affectedRows }
-        }`,
-        { uid: servant, permission: "exportAllAttendance" },
-      );
-      const grants = await rowsWhere(
-        "auth.users_permissions",
-        `uid = '${servant}' and permission = 'exportAllAttendance'`,
-      );
 
-      return grants.length === 1;
-    };
+      await giveChurchWideAttendanceExportAs(manager, servant);
 
-    assert.equal(await isGivenBy(await seedManagerOfAllUsers()), false);
-    assert.equal(await isGivenBy(await seedManagerOfAllUsers("exportAllAttendance")), true);
+      assert.equal(await holdsChurchWideAttendanceExport(servant), isGiven);
+    }
   });
+
+  for (const [managersPermission, isGiven] of [
+    ["exportAllAttendance", true],
+    ["readAllData", false],
+  ] as const) {
+    it(`over the whole church ${isGiven ? "can" : "cannot"} be given by a manager of one service who holds ${managersPermission}`, async () => {
+      const serviceId = await seedService();
+      const [manager, servant] = [
+        await seedHumanUserHolding(managersPermission),
+        await seedHumanUser(),
+      ];
+      await seedServantAssignment(manager, { serviceId }, { allowEdit: true, adminOnUsers: true });
+      await seedServantAssignment(servant, { serviceId });
+
+      await giveChurchWideAttendanceExportAs(manager, servant);
+
+      assert.equal(await holdsChurchWideAttendanceExport(servant), isGiven);
+    });
+  }
 
   it("does not exist on an area", async () => {
     const areaId = randomUUID();
