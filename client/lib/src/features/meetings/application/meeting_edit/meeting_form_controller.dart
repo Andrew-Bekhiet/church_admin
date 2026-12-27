@@ -64,8 +64,9 @@ class MeetingFormController extends AdvancedFormController {
   MeetingFormController({
     required MeetingEditIntent intent,
     required this._rights,
-    required this._studyYearsDAO,
-  }) : savedMeeting = switch (intent) {
+    StudyYearsDAO? studyYearsDAO,
+  }) : _studyYearsDAO = studyYearsDAO ?? DatabaseService.I.metadata.studyYears,
+       savedMeeting = switch (intent) {
          UpdateMeeting(:final meeting) => meeting,
          CreateMeeting() => null,
        },

@@ -11,9 +11,10 @@ class MeetingSaveCubit extends Cubit<ObjectSaveProgress> {
 
   MeetingSaveCubit({
     required this._form,
-    required this._meetings,
     required this._analyticsService,
-  }) : super(const NotSavingObject());
+    MeetingsDAO? meetings,
+  }) : _meetings = meetings ?? DatabaseService.I.meetings,
+       super(const NotSavingObject());
 
   Future<ObjectSaveOutcome<Meeting>> submit() async {
     if (state is! NotSavingObject) return const ObjectSaveAlreadyInProgress();
