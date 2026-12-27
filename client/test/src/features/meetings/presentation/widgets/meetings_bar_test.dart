@@ -121,13 +121,13 @@ void main() {
   testWidgets('someone who may add a meeting can add the first one', (
     tester,
   ) async {
-    bool isAdding = false;
-    await pumpBar(tester, const [], onAddMeeting: () => isAdding = true);
+    bool addWasRequested = false;
+    await pumpBar(tester, const [], onAddMeeting: () => addWasRequested = true);
     await openList(tester);
 
     await tester.tap(find.byKey(MeetingsBarListKeys.addButton));
 
-    expect(isAdding, isTrue);
+    expect(addWasRequested, isTrue);
   });
 
   testWidgets('attendance can be opened before the list of meetings loads', (
