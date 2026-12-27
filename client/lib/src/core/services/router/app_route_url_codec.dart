@@ -20,7 +20,13 @@ import 'package:flutter/foundation.dart';
 import 'package:kaisel/kaisel.dart';
 
 class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
-  const AppRouteUrlCodec();
+  final FeatureFlagsRepository _featureFlags;
+  final LoggingService _loggingService;
+
+  const AppRouteUrlCodec({
+    required this._featureFlags,
+    required this._loggingService,
+  });
 
   @override
   Uri encode(List<AppRoute> stack) {
@@ -155,7 +161,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       // «فصلي» opens only from the home card, which is «قريبا» while the
       // class follow-up is off.
       (ServantClassRoute.routePath, _)
-          when FeatureFlagsRepository.I.enableSpiritualNotebookSupervision =>
+          when _featureFlags.enableSpiritualNotebookSupervision =>
         const ServantClassRoute(),
       (ServantClassRoute.routePath, _) => AppRoute.home,
       (UpdateUserSpiritDataRoute.routePath, _) =>
@@ -238,7 +244,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
   NotFoundRoute _reportNotFound(Uri uri) {
     if (kReleaseMode) {
       unawaited(
-        LoggingService.I.error(LogRecord(error: RouteNotFoundException(uri))),
+        _loggingService.error(LogRecord(error: RouteNotFoundException(uri))),
       );
     }
 

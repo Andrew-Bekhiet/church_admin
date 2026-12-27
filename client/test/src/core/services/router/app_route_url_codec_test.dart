@@ -1,5 +1,4 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/app_route_url_codec.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
@@ -33,6 +32,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/fake_logging_service.dart';
 import '../../../features/spiritual_notebook/support/fake_core_server.dart';
 
 void main() {
@@ -44,7 +44,13 @@ void main() {
     deleted: false,
   );
 
-  const codec = AppRouteUrlCodec();
+  AppRouteUrlCodec codecWith({bool isFollowUpOn = false}) => AppRouteUrlCodec(
+    featureFlags: FakeFeatureFlagsRepo(
+      enableSpiritualNotebookSupervision: isFollowUpOn,
+    ),
+    loggingService: FakeLoggingService(),
+  );
+  final codec = codecWith();
   final person = Person(id: 'person-id', name: 'مينا');
   const area = Area(id: 'area-id', name: 'منطقة');
   const meeting = Meeting(
@@ -55,7 +61,8 @@ void main() {
   );
   final home = AppRoute.home;
 
-  List<AppRoute> reopen(AppRoute route) => codec.decode(codec.encode([route]));
+  List<AppRoute> reopen(AppRoute route, {bool isFollowUpOn = false}) =>
+      codecWith(isFollowUpOn: isFollowUpOn).decode(codec.encode([route]));
 
   group('the address of a screen', () {
     test('is its path when the screen carries no data', () {
@@ -338,32 +345,19 @@ void main() {
         ),
       );
 
-      expect(const AppRouteUrlCodec().encode([route]), Uri(path: route.path));
+      expect(codec.encode([route]), Uri(path: route.path));
       expect(reopen(route), [home]);
     });
 
     group('«فصلي»', () {
-      void installFollowUp({required bool isOn}) =>
-          initGlobalProviderContainer([
-            featureFlagsRepoProvider.overrideWithValue(
-              FakeFeatureFlagsRepo(enableSpiritualNotebookSupervision: isOn),
-            ),
-          ]);
-
-      tearDown(resetGlobalProviderContainer);
-
       test('restores it above home while follow-up is on', () {
-        installFollowUp(isOn: true);
-
-        expect(reopen(const ServantClassRoute()), [
+        expect(reopen(const ServantClassRoute(), isFollowUpOn: true), [
           home,
           const ServantClassRoute(),
         ]);
       });
 
       test('returns home while follow-up is off', () {
-        installFollowUp(isOn: false);
-
         expect(reopen(const ServantClassRoute()), [home]);
       });
     });

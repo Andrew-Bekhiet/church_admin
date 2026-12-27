@@ -155,7 +155,14 @@ class _ChurchAdminAppState extends ConsumerState<ChurchAdminApp>
   }
 
   void _onNotificationTapped(Notification notification) {
-    if (CoreNotificationRouter.maybeOpenFor(notification)) return;
+    final isOpened = CoreNotificationRouter.maybeOpenFor(
+      notification,
+      appRouter: widget.routerConfig.router,
+      featureFlags: ref.read(featureFlagsRepoProvider),
+      readBootstrapCubit: () =>
+          ref.read(spiritualNotebookBootstrapCubitProvider),
+    );
+    if (isOpened) return;
 
     WidgetsBinding.instance.addPostFrameCallback(
       (_) {
@@ -177,8 +184,6 @@ class _ChurchAdminAppState extends ConsumerState<ChurchAdminApp>
     unawaited(_connectivityListener.cancel());
     unawaited(_notificationsListener.cancel());
     unawaited(_screenCaptureAttemptsRecording?.cancel());
-
-    globalProviderContainer.dispose();
 
     super.dispose();
   }

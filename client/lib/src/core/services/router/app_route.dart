@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/exit_aware_route.dart';
+import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';
 import 'package:church_admin/src/core/services/router/route_not_found_exception.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
@@ -27,7 +28,6 @@ import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/families/presentation/screens/edit_family/edit_family_screen.dart';
 import 'package:church_admin/src/features/families/presentation/screens/view_object_details/view_family.dart';
 import 'package:church_admin/src/features/home/presentation/screens/home_screen.dart';
-import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
 import 'package:church_admin/src/features/maps/presentation/screens/visits_map_screen.dart';
 import 'package:church_admin/src/features/meetings/domain/class_edit/class_edit_intent.dart';
@@ -108,6 +108,7 @@ import 'package:church_admin/src/features/user_management/presentation/screens/m
 import 'package:church_admin/src/features/user_management/presentation/screens/view_user.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -192,7 +193,7 @@ sealed class AppRoute extends KaiselRoute {
 
   Widget build(BuildContext context);
 
-  AppRoute? redirect() => null;
+  AppRoute? redirect(RouteGuardInputs inputs) => null;
 
   Future<void> push(BuildContext context) =>
       context.router<AppRoute>().push(this);

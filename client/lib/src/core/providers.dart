@@ -262,7 +262,7 @@ final screenCaptureAttemptsRecorderProvider =
 final viewableObjectServiceProvider = Provider<ViewableObjectService>(
   (_) => kIsWeb
       ? throw Exception('Web version does not support viewing data')
-      : ViewableObjectService(router: $appRouter.router),
+      : ViewableObjectService(router: ref.watch(AppRouter.provider).router),
 );
 
 final baseCacheManagerProvider = Provider<BaseCacheManager>((ref) {

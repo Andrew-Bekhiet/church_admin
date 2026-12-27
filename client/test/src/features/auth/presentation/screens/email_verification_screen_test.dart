@@ -18,6 +18,7 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../../../core/services/router/support/route_guard_inputs_fixture.dart';
 import '../../../../fakes/in_memory_auth_repository.dart';
 import '../../../../utils.dart';
 import '../../support/sign_in_fixture.dart';
@@ -98,7 +99,9 @@ void main() {
           initGlobalProviderContainer(overrides);
 
           expect(
-            const EmailVerificationRoute().redirect(),
+            const EmailVerificationRoute().redirect(
+              RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+            ),
             const LoginRoute(),
           );
         },
@@ -115,7 +118,9 @@ void main() {
           initGlobalProviderContainer(overrides);
 
           expect(
-            const EmailVerificationRoute().redirect(),
+            const EmailVerificationRoute().redirect(
+              RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+            ),
             null,
           );
         },
@@ -132,7 +137,9 @@ void main() {
           initGlobalProviderContainer(overrides);
 
           expect(
-            const EmailVerificationRoute().redirect(),
+            const EmailVerificationRoute().redirect(
+              RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+            ),
             isNotNull,
           );
         },

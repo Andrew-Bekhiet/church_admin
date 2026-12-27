@@ -30,8 +30,8 @@ class UpdateUserSpiritDataRoute extends AppRoute {
   }
 
   @override
-  AppRoute? redirect() {
-    final AuthBloc authBloc = AuthBloc.I;
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    final authBloc = inputs.authBloc;
 
     switch (authBloc.state.unwrapped) {
       case AuthUnauthenticated():

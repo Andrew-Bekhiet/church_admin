@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/app/church_admin_app.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -10,6 +11,7 @@ import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/services/encryption/encryption_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/app_router.dart';
+import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';
 import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
@@ -131,11 +133,17 @@ class AppRoutingHarness {
         return null;
       },
     );
-    router = AppRouter.create(withUrls: withUrls);
+    router = AppRouter.create(
+      guardInputs: globalProviderContainer.read(RouteGuardInputs.provider),
+      reevaluateOn: globalProviderContainer.read(routerRefreshStreamProvider),
+      loggingService: LoggingService.I,
+      analyticsService: AnalyticsService.I,
+      withUrls: withUrls,
+    );
     addTearDown(_tearDown);
 
     await tester.pumpWidget(
-      TestProviderScope(child: ChurchAdminApp(routerConfig: router)),
+      TestProviderScope.ofApp(child: ChurchAdminApp(routerConfig: router)),
     );
   }
 

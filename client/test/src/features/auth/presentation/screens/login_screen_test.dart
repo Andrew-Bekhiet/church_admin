@@ -8,6 +8,7 @@ import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/app_router.dart';
+import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
@@ -26,6 +27,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:spot/spot.dart';
 
+import '../../../../core/services/router/support/route_guard_inputs_fixture.dart';
 import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../fakes/in_memory_auth_repository.dart';
 import '../../../../test_provider_scope.dart';
@@ -122,6 +124,11 @@ void main() {
           _setUpAuthBloc(isSignedIn: false),
           _setUpAuthStorage(),
           _setUpRouterRefreshStream(),
+          RouteGuardInputs.provider.overrideWith(
+            (ref) => RouteGuardInputsFixture.lookingAt(
+              ref.watch(authBlocProvider),
+            ),
+          ),
           _setUpLoggingService(),
           packageInfoPluginProvider.overrideWith((_) => MockPackageInfo()),
           featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
@@ -132,7 +139,7 @@ void main() {
         await tester.pumpWidget(
           TestProviderScope(
             child: MaterialApp.router(
-              routerConfig: $appRouter,
+              routerConfig: globalProviderContainer.read(AppRouter.provider),
             ),
           ),
         );
@@ -165,7 +172,9 @@ void main() {
             initGlobalProviderContainer(overrides);
 
             expect(
-              const LoginRoute().redirect(),
+              const LoginRoute().redirect(
+                RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+              ),
               null,
             );
           },
@@ -182,7 +191,9 @@ void main() {
             initGlobalProviderContainer(overrides);
 
             expect(
-              const LoginRoute().redirect(),
+              const LoginRoute().redirect(
+                RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+              ),
               const HomeScreenRoute(),
             );
           },

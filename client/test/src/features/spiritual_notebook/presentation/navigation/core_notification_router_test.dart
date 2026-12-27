@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -25,7 +23,6 @@ import 'package:kaisel/kaisel.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
-import '../../../../utils.dart';
 
 class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
@@ -110,21 +107,20 @@ void main() {
         appRouter: appRouter,
         featureFlags: FakeFeatureFlagsRepo(),
       );
-      initGlobalProviderContainer([
-        spiritualNotebookBootstrapCubitProvider.overrideWithValue(
-          bootstrapCubit,
-        ),
-        featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
-      ]);
     });
 
-    tearDown(() async {
-      await bootstrapCubit.close();
-      defaultTearDown();
-    });
+    tearDown(() => bootstrapCubit.close());
+
+    bool maybeOpen(Notification notification) =>
+        CoreNotificationRouter.maybeOpenFor(
+          notification,
+          appRouter: appRouter,
+          featureFlags: FakeFeatureFlagsRepo(),
+          readBootstrapCubit: () => bootstrapCubit,
+        );
 
     test('a push of Church Admin itself is left to the old dialog', () {
-      final handled = CoreNotificationRouter.maybeOpenFor(
+      final handled = maybeOpen(
         pushNotification.copyWith(additionalData: const {'code': 'attendance'}),
       );
 
@@ -132,7 +128,7 @@ void main() {
     });
 
     test('a Core push is left to the old dialog while no screen shows it', () {
-      final handled = CoreNotificationRouter.maybeOpenFor(
+      final handled = maybeOpen(
         pushNotification.copyWith(
           additionalData: const {'code': 'coreSomethingNew'},
         ),
@@ -144,7 +140,7 @@ void main() {
     test(
       'a follow-up push is left to the old dialog while follow-up is off',
       () {
-        final handled = CoreNotificationRouter.maybeOpenFor(
+        final handled = maybeOpen(
           pushNotification.copyWith(
             additionalData: {'code': CorePushCode.followUp.wire},
           ),

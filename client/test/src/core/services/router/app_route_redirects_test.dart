@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/app_route_redirects.dart';
 import 'package:church_admin/src/core/services/router/redirect_loop_exception.dart';
@@ -11,9 +9,9 @@ import 'package:church_admin/src/features/user_management/data/models/user_permi
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../../fakes/fake_feature_flags_repo.dart';
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_auth_bloc.dart';
+import 'support/route_guard_inputs_fixture.dart';
 
 void main() {
   const userWithoutPersonRecord = AuthAuthenticated(
@@ -33,26 +31,24 @@ void main() {
 
   late FakeLoggingService logging;
   late MockAuthBloc authBloc;
+  late AppRouteRedirects redirects;
 
   setUp(() {
     logging = FakeLoggingService();
     authBloc = MockAuthBloc();
     when(() => authBloc.state).thenReturn(const AuthUnauthenticated());
-    initGlobalProviderContainer([
-      authBlocProvider.overrideWithValue(authBloc),
-      featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
-      loggingServiceProvider.overrideWithValue(logging),
-    ]);
+    redirects = AppRouteRedirects(
+      inputs: RouteGuardInputsFixture.lookingAt(authBloc),
+      loggingService: logging,
+    );
   });
-
-  tearDown(resetGlobalProviderContainer);
 
   test(
     'redirects that never settle are reported with the stack they end on',
     () {
       when(() => authBloc.state).thenReturn(userWithoutPersonRecord);
 
-      final resolved = AppRouteRedirects.resolve([AppRoute.home]);
+      final resolved = redirects.resolve([AppRoute.home]);
 
       expect(
         logging.reportedErrors.single.error,
@@ -66,7 +62,7 @@ void main() {
   );
 
   test('redirects that settle are not reported', () {
-    final resolved = AppRouteRedirects.resolve([AppRoute.home]);
+    final resolved = redirects.resolve([AppRoute.home]);
 
     expect(resolved, const [LoginRoute()]);
     expect(logging.reportedErrors, isEmpty);

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
+import '../../../../core/services/router/support/route_guard_inputs_fixture.dart';
 import '../../../../utils.dart';
 import 'unapproved_user_screen_test.mocks.dart';
 
@@ -37,7 +38,9 @@ void main() {
               when(AuthBloc.I.state).thenReturn(const AuthUnauthenticated());
 
               expect(
-                const UnapprovedUserRoute().redirect(),
+                const UnapprovedUserRoute().redirect(
+                  RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+                ),
                 const LoginRoute(),
               );
             },
@@ -65,7 +68,9 @@ void main() {
               );
 
               expect(
-                const UnapprovedUserRoute().redirect(),
+                const UnapprovedUserRoute().redirect(
+                  RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+                ),
                 const HomeScreenRoute(),
               );
             },
@@ -88,7 +93,9 @@ void main() {
             );
 
             expect(
-              const UnapprovedUserRoute().redirect(),
+              const UnapprovedUserRoute().redirect(
+                RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+              ),
               isNull,
             );
           });
