@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   const childSize = Size(300, 120);
+  final stripeKey = MeetingColorStripeKeys.selfFor('meeting');
 
   Future<void> pumpStripe(
     WidgetTester tester, {
@@ -14,6 +15,7 @@ void main() {
       textDirection: textDirection,
       child: Center(
         child: MeetingColorStripe(
+          key: stripeKey,
           color: color,
           child: SizedBox.fromSize(size: childSize),
         ),
@@ -34,7 +36,7 @@ void main() {
         await pumpStripe(tester, color: color, textDirection: textDirection);
 
         expect(
-          find.byType(MeetingColorStripe),
+          find.byKey(stripeKey),
           paints..path(
             color: color,
             includes: [Offset(startX, 1), Offset(startX, childSize.height - 1)],
@@ -51,6 +53,6 @@ void main() {
   testWidgets('without a color there is no stripe', (tester) async {
     await pumpStripe(tester, color: null);
 
-    expect(find.byType(MeetingColorStripe), paintsNothing);
+    expect(find.byKey(stripeKey), paintsNothing);
   });
 }
