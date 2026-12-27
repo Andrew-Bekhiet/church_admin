@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/services/launcher_service.dart';
-import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_channel.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/message_channel_labels.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_message_bulk_action.dart';
@@ -15,12 +13,17 @@ class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
   @override
   Widget get icon => const WhatsappChannelLabels().icon;
 
-  const SendWhatsappMessageBulkAction({super.platform});
+  const SendWhatsappMessageBulkAction({
+    required super.launcherService,
+    required super.phoneNumberService,
+    required super.smsComposerApi,
+    required super.platform,
+  });
 
   @override
   MessageChannel createChannel() => WhatsappMessageChannel(
-    launcherService: LauncherService.I,
-    phoneNumberService: PhoneNumberService.I,
+    launcherService: launcherService,
+    phoneNumberService: phoneNumberService,
   );
 
   @override

@@ -13,7 +13,12 @@ class SendSmsMessageBulkAction extends SendMessageBulkAction {
   @override
   Widget get icon => const SmsChannelLabels().icon;
 
-  const SendSmsMessageBulkAction({super.platform});
+  const SendSmsMessageBulkAction({
+    required super.launcherService,
+    required super.phoneNumberService,
+    required super.smsComposerApi,
+    required super.platform,
+  });
 
   @override
   bool isApplicableToAnyOf(Iterable<Object?> items) =>
