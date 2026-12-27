@@ -36,6 +36,7 @@ jobs:
           - client
           - packages/church_admin_annotations
           - packages/church_admin_generator
+          - packages/church_admin_lints
 
     defaults:
       run:
@@ -67,6 +68,12 @@ jobs:
 
       - name: 🔍 Analyze code
         run: dart analyze --fatal-infos
+
+      - name: 🧩 Check lint fixtures
+        if: ${{ matrix.project == 'packages/church_admin_lints' }}
+        run: |
+          (cd tool/fixtures && flutter pub get)
+          dart run tool/check_fixtures.dart
 
       - name: 💾 Save analyzer cache
         if: ${{ github.event_name != 'pull_request' }}
