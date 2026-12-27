@@ -21,6 +21,8 @@ class ExportOperationsStorage {
   final Dio _dioClient;
   final FileSystem _fileSystem;
 
+  int _deletionsCount = 0;
+
   ExportOperationsStorage({
     required this._dioClient,
     required this._fileSystem,
@@ -34,6 +36,7 @@ class ExportOperationsStorage {
     required void Function(double) onProgress,
   }) async {
     final downloadUri = Uri.parse(downloadUrl);
+    final deletionsCountBefore = _deletionsCount;
 
     final file = await _unusedFileNamedAfter(downloadUri);
     await _dioClient.downloadUri(
@@ -45,6 +48,11 @@ class ExportOperationsStorage {
         onProgress(count / total);
       },
     );
+
+    if (_deletionsCount != deletionsCountBefore) {
+      if (await file.exists()) await file.delete();
+      throw const SavedExportsDeletedException();
+    }
 
     return DataExportFile.fromFile(file);
   }
@@ -61,6 +69,8 @@ class ExportOperationsStorage {
 
   Future<void> deleteSavedFiles() async {
     if (kIsWeb) return;
+
+    _deletionsCount++;
 
     final exportsDir = await getExportsDirectory();
 
@@ -98,4 +108,11 @@ class ExportOperationsStorage {
       p.join(documentsDir.path, 'exports'),
     );
   }
+}
+
+final class SavedExportsDeletedException implements Exception {
+  const SavedExportsDeletedException();
+
+  @override
+  String toString() => 'The saved exports were deleted during a download';
 }

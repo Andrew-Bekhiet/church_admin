@@ -128,7 +128,7 @@ void main() {
       );
     });
 
-    final personsByMeeting = <Meeting, AttendanceExportCounted>{
+    final forecastByMeeting = <Meeting, AttendanceExportCounted>{
       serviceMeeting: const AttendanceExportCounted(
         heldDaysCount: 1,
         rosterPersonsCount: 1,
@@ -141,7 +141,7 @@ void main() {
       ),
     };
     for (final MapEntry(key: meeting, value: forecast)
-        in personsByMeeting.entries) {
+        in forecastByMeeting.entries) {
       final (container, servants) = meeting.groupId == null
           ? ('service', 'cannot count its servants')
           : ('group', 'still counts all its servants');

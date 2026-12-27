@@ -329,6 +329,32 @@ void main() {
       },
     );
 
+    late Completer<String> urlAfterSignOut;
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'an export that finishes after its user signed out is not saved on the '
+      'phone',
+      setUp: () {
+        urlAfterSignOut = Completer();
+        fixture.heldDays = heldDays;
+        stubExport(() => urlAfterSignOut.future);
+        stubSavingFile();
+      },
+      build: createCubit,
+      act: (cubit) async {
+        await pumpEventQueue();
+        final export = cubit.startExport();
+        when(() => fixture.authBloc.currentUserData).thenReturn(null);
+        urlAfterSignOut.complete(downloadUrl);
+        await export;
+      },
+      verify: (_) => verifyNever(
+        () => fixture.exportOperationsStorage.saveFile(
+          downloadUrl: any(named: 'downloadUrl'),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ),
+    );
+
     late Completer<String> url;
     blocTest<AttendanceExportCubit, AttendanceExportState>(
       'the options cannot change while an export runs',
