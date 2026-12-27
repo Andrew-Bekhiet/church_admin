@@ -107,6 +107,10 @@ class User extends ViewableWithIDAndImage
   @override
   Map<String, dynamic> toJson() => _$UserToJson(this);
 
+  bool canGiveAttendanceExportOn(UserAdminScope scope) =>
+      permissions.manageAllUsers ||
+      (adminOn?.any((own) => own.canGiveAttendanceExportOn(scope)) ?? false);
+
   bool canEditObject(ViewableWithID object) {
     if (object case User(:final userType) when userType.isAutomated) {
       return false;

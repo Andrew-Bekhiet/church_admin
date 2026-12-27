@@ -149,6 +149,19 @@ class AdminOnData with _$AdminOnData implements ToJson {
   @override
   Map<String, dynamic> toJson() => _$AdminOnDataToJson(this);
 
+  bool canGiveAttendanceExportOn(UserAdminScope scope) =>
+      allowsManagingUsers &&
+      allowsExportingAttendance &&
+      switch (scope.object) {
+        Service(:final id) =>
+          service?.id == id &&
+              (serviceStudyYearData == null ||
+                  serviceStudyYearData?.order == scope.studyYear?.order) &&
+              (serviceGender == Gender.any || serviceGender == scope.gender),
+        Group(:final id) => group?.id == id,
+        _ => false,
+      };
+
   String describeServicePermission() =>
       switch ((serviceStudyYearData, serviceGender)) {
         (null, Gender.any) => '(جميع البيانات داخل الخدمة)',
