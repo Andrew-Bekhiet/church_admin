@@ -1,0 +1,97 @@
+collegeFields:
+  title: الكليات
+  name: الاسم
+fatherFields:
+  title: أباء الاعتراف
+  name: الاسم
+hobbyFields:
+  title: الهوايات
+  name: الاسم
+  color: اللون
+jobFields:
+  title: الوظائف
+  name: الاسم
+personFields:
+  title: المخدومين
+  name: الاسم
+  address: تفاصيل العنوان
+  birthdate: تاريخ الميلاد
+  birthday: يوم وشهر الميلاد
+  gender: النوع
+  isShammas: شماس؟
+  shammasLevel: رتبة الشموسية
+  school: المدرسة
+  college: الكلية
+  church: الكنيسة
+  father: اب الاعتراف
+  workStatus: حالة العمل
+  job: الوظيفة
+  jobDescription: تفاصيل الوظيفة
+  qualification: المؤهل
+  martialStatus: الحالة الاجتماعية
+  personType: نوع الفرد في العائلة
+  state: الحالة الروحية
+  isServant: خادم؟
+  servingChurch: الكنيسة التي يخدم بها
+  serviceType: نوع الخدمة
+  notes: ملاحظات
+  family: العائلة
+  store: المتجر
+  studyYear: السنة الدراسية
+  color: اللون
+  photoUpdatedAt: أخر تحديث للصورة
+  lastConfession: أخر اعتراف
+  lastKodas: أخر تناول
+  lastAttendance: أخر حضور
+  lastCall: أخر مكالمات
+  lastVisit: أخر افتقاد
+  lastEdit: أخر تحديث البيانات
+  dataCheck: اكتمال البيانات
+  user: بيانات الخادم
+  kodasHistory: سجل التناول
+  attendanceHistory: سجل الحضور
+  confessionHistory: سجل الاعتراف
+  callHistory: سجل المكالمات
+  visitHistory: سجل الافتقاد
+  editHistory: سجل تحديث البيانات
+  geolocation: الموقع
+personStateFields:
+  title: الحالات الروحية
+  name: الاسم
+  color: اللون
+qualificationFields:
+  title: المؤهلات
+  name: الاسم
+classesPersonsFields:
+  title: فصول المخدوم
+  person: بيانات المخدوم
+  kClass: الفصل
+personsGroupsFields:
+  title: مجموعات المخدوم
+  person: بيانات المخدوم
+  group: المجموعة
+personsHobbiesFields:
+  title: هوايات المخدوم
+  person: بيانات المخدوم
+  hobby: الهواية
+personsServicesFields:
+  title: خدمات المخدوم
+  person: بيانات المخدوم
+  service: الخدمة
+personsTagsFields:
+  title: شارات المخدوم
+  person: بيانات المخدوم
+  tag: الشارة
+schoolFields:
+  title: المدارس
+  name: الاسم
+shammasLevelFields:
+  title: رتب الشموسية
+  order: الترتيب
+  name: الاسم
+tagFields:
+  title: الشارات
+  name: الاسم
+  color: اللون
+workStatusFields:
+  title: حالات العمل

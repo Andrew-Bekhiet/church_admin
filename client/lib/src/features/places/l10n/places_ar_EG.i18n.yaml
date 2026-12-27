@@ -1,0 +1,46 @@
+addressFields:
+  title: العنوان
+  area: المنطقة
+  houseCode: رقم العمارة
+  street: الشارع
+  substreetName: الشارع الفرعي
+  district: الحي
+  specialLandmark: علامة مميزة
+  storeyNumber: رقم الدور
+  apartmentNumber: رقم الشقة
+  fullAddressText: العنوان الكامل
+  geolocation: الموقع
+  family: العائلة
+  store: المتجر
+areaFields:
+  title: المناطق
+  name: الاسم
+  bounds: الموقع
+  color: اللون
+  photoUpdatedAt: أخر تحديث للصورة
+  lastVisit: أخر افتقاد
+  lastEdit: أخر تحديث البيانات
+districtFields:
+  title: الأحياء السكنية
+  name: الاسم
+areasStreetsFields:
+  title: المنطقة
+  area: المنطقة
+  street: الشارع
+storeFields:
+  title: المتاجر
+  name: الاسم
+  address: تفاصيل العنوان
+  family: العائلة
+  color: اللون
+  lastEdit: أخر تحديث البيانات
+  photoUpdatedAt: أخر تحديث للصورة
+  geolocation: الموقع
+streetFields:
+  title: الشوارع
+  name: الاسم
+  line: الموقع
+  color: اللون
+  photoUpdatedAt: أخر تحديث للصورة
+  lastVisit: أخر افتقاد
+  lastEdit: أخر تحديث البيانات

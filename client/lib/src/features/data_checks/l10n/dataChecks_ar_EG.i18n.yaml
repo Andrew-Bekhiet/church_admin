@@ -1,0 +1,8 @@
+dataCheckFields:
+  title: اكتمال البيانات
+  completenessPercent: نسبة اكتمال البيانات
+  isComplete: البيانات مكتملة
+  familyCheck: بيانات العائلة مكتملة
+  addressCheck: العنوان مكتمل
+  userOverride: تعديل يدوي
+  familyId: العائلة
