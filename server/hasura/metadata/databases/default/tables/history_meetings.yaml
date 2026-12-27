@@ -249,29 +249,53 @@ insert_permissions:
                       - audience:
                           _neq: onlyPersons
           - _or:
-              - audience:
-                  _neq: onlyPersons
               - *may_record_servants
-              - _not:
-                  _exists:
-                    _table: *meetings_before_this_write
-                    _where:
-                      _and:
-                        - *same_meeting
-                        - audience:
-                            _neq: onlyPersons
+              - _and:
+                  - audience:
+                      _neq: onlyPersons
+                  - _not:
+                      _exists:
+                        _table: *meetings_before_this_write
+                        _where:
+                          _and:
+                            - *same_meeting
+                            - audience:
+                                _eq: onlyPersons
+              - _and:
+                  - audience:
+                      _eq: onlyPersons
+                  - _not:
+                      _exists:
+                        _table: *meetings_before_this_write
+                        _where:
+                          _and:
+                            - *same_meeting
+                            - audience:
+                                _neq: onlyPersons
           - _or:
-              - audience:
-                  _neq: onlyServants
               - *may_record_persons
-              - _not:
-                  _exists:
-                    _table: *meetings_before_this_write
-                    _where:
-                      _and:
-                        - *same_meeting
-                        - audience:
-                            _neq: onlyServants
+              - _and:
+                  - audience:
+                      _neq: onlyServants
+                  - _not:
+                      _exists:
+                        _table: *meetings_before_this_write
+                        _where:
+                          _and:
+                            - *same_meeting
+                            - audience:
+                                _eq: onlyServants
+              - _and:
+                  - audience:
+                      _eq: onlyServants
+                  - _not:
+                      _exists:
+                        _table: *meetings_before_this_write
+                        _where:
+                          _and:
+                            - *same_meeting
+                            - audience:
+                                _neq: onlyServants
       columns:
         - name
         - audience
