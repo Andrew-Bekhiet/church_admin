@@ -14,8 +14,8 @@ import { scopesExportableBy } from "../domain/scopes_exportable_by";
 import { buildAttendanceWorkbook } from "../workbook/attendance_workbook";
 
 const CHARACTERS_NOT_ALLOWED_IN_FILE_NAMES = /[\\/:*?"<>|\p{Cc}]/gu;
-/** Arabic letters take two bytes and file systems stop at 255, so the dates always fit. */
-const LONGEST_MEETING_NAME = 60;
+/** File systems stop at 255 bytes, and everything around the name takes 58 at most. */
+const LONGEST_MEETING_NAME_BYTES = 120;
 
 export interface AttendanceExport {
   fileName: string;
@@ -73,16 +73,24 @@ function attendanceExportFileName(
     onlyServants: "حضور خدام",
     personsAndServants: "حضور",
   }[audience];
-  const fileSafeMeetingName = Array
-    .from(
-      meetingName
-        .replace(CHARACTERS_NOT_ALLOWED_IN_FILE_NAMES, " ")
-        .replace(/\s+/g, " "),
-    )
-    .slice(0, LONGEST_MEETING_NAME)
-    .join("")
-    .trim();
+  const fileSafeMeetingName = keepWholeCharactersWithin(
+    LONGEST_MEETING_NAME_BYTES,
+    meetingName
+      .replace(CHARACTERS_NOT_ALLOWED_IN_FILE_NAMES, " ")
+      .replace(/\s+/g, " "),
+  ).trim();
   const period = dayFrom === dayTo ? dayFrom : `${dayFrom} إلى ${dayTo}`;
 
   return `${exportedPeople} ${fileSafeMeetingName} ${period}.xlsx`;
+}
+
+function keepWholeCharactersWithin(bytesLimit: number, text: string): string {
+  let kept = "";
+  for (const character of text) {
+    if (Buffer.byteLength(kept + character) > bytesLimit) return kept;
+
+    kept += character;
+  }
+
+  return kept;
 }
