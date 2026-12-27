@@ -24,7 +24,9 @@ void main() {
       harness.database = HomeDatabaseFixture(totals: {Area: areaTotal});
       await harness.pump(tester);
 
-      await tester.tap(find.byKey(HomeModeCardsKeys.churchDataButtonKey));
+      await tester.tap(
+        find.byKey(HomeModeCardsKeys.modeKeyFor(HomeMode.churchData)),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -48,7 +50,9 @@ void main() {
       harness.database = HomeDatabaseFixture(totals: {Service: serviceTotal});
       await harness.pump(tester);
 
-      await tester.tap(find.byKey(HomeModeCardsKeys.sundaySchoolButtonKey));
+      await tester.tap(
+        find.byKey(HomeModeCardsKeys.modeKeyFor(HomeMode.sundaySchool)),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -73,7 +77,9 @@ void main() {
       harness.preferences.lastHomeMode = HomeMode.churchData;
       await harness.pump(tester);
 
-      await tester.tap(find.byKey(HomeModeCardsKeys.sundaySchoolButtonKey));
+      await tester.tap(
+        find.byKey(HomeModeCardsKeys.modeKeyFor(HomeMode.sundaySchool)),
+      );
       await tester.pumpAndSettle();
 
       expect(

@@ -17,7 +17,7 @@ void main() {
 
   final person = AdvancedQueriesMetadata().person;
   final fields = PersonFields();
-  const editKey = Key('edit-arrangement');
+  const editKey = ValueKey(#editArrangement);
 
   List<OrderBy> byName() => [OrderBy(field: fields.name)];
 

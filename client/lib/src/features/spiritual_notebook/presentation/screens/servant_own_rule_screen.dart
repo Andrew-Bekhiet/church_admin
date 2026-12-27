@@ -61,9 +61,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                   onAction: () => unawaited(_cubit.load(widget.profileId)),
                 ),
                 ServantOwnRuleLoaded(:final rule) => RefreshIndicator(
-                  key: ValueKey(
-                    'own_rule_${rule.source}_${rule.effectiveDate}',
-                  ),
+                  key: ServantOwnRuleScreenKeys.ruleFor(rule),
                   onRefresh: () => _cubit.load(widget.profileId),
                   child: ListView(
                     padding: const EdgeInsetsDirectional.only(
@@ -110,4 +108,11 @@ abstract final class ServantOwnRuleScreenKeys extends WidgetKeys {
   static const Key loadFailed = ValueKey(
     (ServantOwnRuleScreenKeys, #loadFailed),
   );
+
+  static Key ruleFor(RuleView rule) => ValueKey((
+    ServantOwnRuleScreenKeys,
+    #ruleFor,
+    rule.source,
+    rule.effectiveDate,
+  ));
 }

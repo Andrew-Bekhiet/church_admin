@@ -10,7 +10,7 @@ import '../../../../material_ui_test_app.dart';
 void main() {
   final person = AdvancedQueriesMetadata().person;
   final fields = PersonFields();
-  const openKey = Key('open-sheet');
+  const openKey = ValueKey(#openSheet);
 
   final byName = ListArrangement(orderBy: [OrderBy(field: fields.name)]);
 

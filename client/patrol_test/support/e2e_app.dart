@@ -15,7 +15,7 @@ abstract final class E2eApp {
     LoginScreenKeys.loginSignupButtonKey,
   );
   static final Finder homeScreen = find.byKey(
-    HomeModeCardsKeys.churchDataButtonKey,
+    HomeModeCardsKeys.modeKeyFor(HomeMode.churchData),
   );
   static const _maxUnlocksWhileLeaving = 3;
   static const _launchTimeout = Duration(minutes: 2);

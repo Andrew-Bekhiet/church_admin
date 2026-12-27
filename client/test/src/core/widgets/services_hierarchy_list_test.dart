@@ -25,6 +25,8 @@ void main() {
 
   tearDown(resetGlobalProviderContainer);
 
+  Key builtFor(String name) => ValueKey((#builtFor, name));
+
   testWidgets(
     'ServicesHierarchyList => Hierachy Expansion',
     (tester) async {
@@ -102,7 +104,7 @@ void main() {
                   required studyYear,
                 }) => IgnorePointer(
                   child: Column(
-                    key: ValueKey($class.name),
+                    key: builtFor($class.name),
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ViewableObjectWidget($class),
@@ -114,7 +116,7 @@ void main() {
             groupBuilder: (p0, {required group, required service}) =>
                 IgnorePointer(
                   child: Column(
-                    key: ValueKey(group.name),
+                    key: builtFor(group.name),
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ViewableObjectWidget(group),
@@ -132,12 +134,12 @@ void main() {
                   trailing,
                 }) => Icon(
                   Symbols.ac_unit,
-                  key: ValueKey(service.name),
+                  key: builtFor(service.name),
                 ),
             studyYearBuilder: (p0, {required service, required studyYear}) =>
                 IgnorePointer(
                   child: Column(
-                    key: ValueKey(studyYear.name),
+                    key: builtFor(studyYear.name),
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ViewableObjectWidget(service),
@@ -150,27 +152,27 @@ void main() {
         ),
       );
 
-      expect(find.byKey(const Key('Class 1')), findsNothing);
-      expect(find.byKey(const Key('Group 1')), findsNothing);
-      expect(find.byKey(const Key('Group 2')), findsNothing);
-      expect(find.byKey(const Key('First Primary')), findsNothing);
+      expect(find.byKey(builtFor('Class 1')), findsNothing);
+      expect(find.byKey(builtFor('Group 1')), findsNothing);
+      expect(find.byKey(builtFor('Group 2')), findsNothing);
+      expect(find.byKey(builtFor('First Primary')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('Service 1')));
+      await tester.tap(find.byKey(builtFor('Service 1')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('First Primary')), findsOneWidget);
-      expect(find.byKey(const Key('Group 1')), findsOneWidget);
-      expect(find.byKey(const Key('Group 2')), findsOneWidget);
+      expect(find.byKey(builtFor('First Primary')), findsOneWidget);
+      expect(find.byKey(builtFor('Group 1')), findsOneWidget);
+      expect(find.byKey(builtFor('Group 2')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('Service 1')));
+      await tester.tap(find.byKey(builtFor('Service 1')));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('Service 2')));
+      await tester.tap(find.byKey(builtFor('Service 2')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('Class 1')), findsOneWidget);
-      expect(find.byKey(const Key('Group 1')), findsOneWidget);
-      expect(find.byKey(const Key('Group 2')), findsOneWidget);
+      expect(find.byKey(builtFor('Class 1')), findsOneWidget);
+      expect(find.byKey(builtFor('Group 1')), findsOneWidget);
+      expect(find.byKey(builtFor('Group 2')), findsOneWidget);
 
       // Dispose the main widget:
       await tester.pumpWidget(Container());
