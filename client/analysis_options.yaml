@@ -34,7 +34,8 @@ church_admin_lints:
 
 solid_lints:
   diagnostics:
-    avoid_non_null_assertion: false
+    # Counts each arm of an exhaustive switch and each `?.`, and nothing inside
+    # a closure, so it reports flat mappings and misses a nested build.
     cyclomatic_complexity: false
 
 analyzer:
