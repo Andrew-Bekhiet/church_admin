@@ -173,7 +173,7 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
         final color => color,
       },
       AttendanceRosterAudienceView.servants =>
-        ServantRowColors.of(context).colors.elementAtOrNull(index) ??
+        ServantRowColors.of(context).elementAtOrNull(index) ??
             colorScheme.outline,
     };
   }

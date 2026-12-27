@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Neighbouring colours stay apart for colour-blind readers, and each has a
 /// 3:1 contrast with the card it is drawn on.
-class ServantRowColors extends ThemeExtension<ServantRowColors> {
+abstract final class ServantRowColors {
   static const List<Color> _light = [
     Color(0xFF995E1E),
     Color(0xFF714488),
@@ -23,35 +23,9 @@ class ServantRowColors extends ThemeExtension<ServantRowColors> {
     Color(0xFFB65D91),
   ];
 
-  final List<Color> colors;
-
-  const ServantRowColors({required this.colors});
-
-  factory ServantRowColors.forBrightness(Brightness brightness) =>
-      ServantRowColors(
-        colors: switch (brightness) {
-          Brightness.light => _light,
-          Brightness.dark => _dark,
-        },
-      );
-
-  factory ServantRowColors.of(BuildContext context) =>
-      Theme.of(context).extension<ServantRowColors>() ??
-      ServantRowColors.forBrightness(Theme.of(context).brightness);
-
-  @override
-  ServantRowColors copyWith({List<Color>? colors}) =>
-      ServantRowColors(colors: colors ?? this.colors);
-
-  @override
-  ServantRowColors lerp(ServantRowColors? other, double t) {
-    if (other == null) return this;
-
-    return ServantRowColors(
-      colors: [
-        for (final (index, color) in colors.indexed)
-          Color.lerp(color, other.colors.elementAtOrNull(index), t) ?? color,
-      ],
-    );
-  }
+  static List<Color> of(BuildContext context) =>
+      switch (Theme.of(context).brightness) {
+        Brightness.light => _light,
+        Brightness.dark => _dark,
+      };
 }

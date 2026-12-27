@@ -109,11 +109,9 @@ class MeetingsDAO extends DAOBase<Meeting>
     ];
   }
 
-  Map<int, StudyYear> _studyYearsByOrder(List<Fragment_StudyYear> studyYears) =>
-      {
-        for (final Fragment_StudyYear(:order, :name) in studyYears)
-          order: StudyYear(order: order, name: name),
-      };
+  Map<int, Fragment_StudyYear> _studyYearsByOrder(
+    List<Fragment_StudyYear> studyYears,
+  ) => {for (final studyYear in studyYears) studyYear.order: studyYear};
 
   Stream<List<AttendanceRecord>> streamAttendanceHistory({
     required String meetingId,
