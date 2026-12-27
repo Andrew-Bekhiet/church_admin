@@ -208,8 +208,8 @@ class EditPersonScreenHarness {
             ...GlobalMaterialLocalizations.delegates,
           ],
           theme: ThemingService.getDefault(
-            isDarkOverride: false,
-            greatFeastThemeOverride: false,
+            isDark: false,
+            greatFeastTheme: false,
           ),
         ),
       ),

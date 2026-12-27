@@ -157,8 +157,8 @@ class HomeScreenHarness {
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             supportedLocales: const [Locale('ar', 'EG')],
             theme: ThemingService.getDefault(
-              isDarkOverride: false,
-              greatFeastThemeOverride: false,
+              isDark: false,
+              greatFeastTheme: false,
             ).copyWith(platform: TargetPlatform.android),
             debugShowCheckedModeBanner: false,
             builder: (context, child) => MediaQuery(

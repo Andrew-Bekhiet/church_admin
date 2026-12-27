@@ -13,8 +13,8 @@ abstract final class NotebookContrast {
 
   /// The app's theme, light or dark, without the great-feast colours.
   static ThemeData appTheme({required bool dark}) => ThemingService.getDefault(
-    isDarkOverride: dark,
-    greatFeastThemeOverride: false,
+    isDark: dark,
+    greatFeastTheme: false,
   );
 
   /// The colour of the surface [finder] is drawn on: its nearest [Material].

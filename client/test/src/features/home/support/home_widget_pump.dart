@@ -13,8 +13,8 @@ abstract final class HomeWidgetPump {
           supportedLocales: const [Locale('ar', 'EG')],
           locale: const Locale('ar', 'EG'),
           theme: ThemingService.getDefault(
-            isDarkOverride: false,
-            greatFeastThemeOverride: false,
+            isDark: false,
+            greatFeastTheme: false,
           ),
           debugShowCheckedModeBanner: false,
           home: Scaffold(body: Center(child: child)),
