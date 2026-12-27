@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_cubit.dart';
@@ -52,6 +53,7 @@ void main() {
     ManageUsersCubit buildCubit() => ManageUsersCubit(
       usersDao: dao,
       analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+      loggingService: LoggingService.I,
     );
 
     blocTest<ManageUsersCubit, ManageUsersState>(

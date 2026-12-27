@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_rules_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
@@ -25,14 +23,10 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
 
   CohortRulesCubit({
     required this._cohort,
+    required this._groupRulesApi,
+    required this._featureFlags,
     this.uuid = const Uuid(),
-    CoreGroupRulesApi? groupRulesApi,
-    FeatureFlagsRepository? featureFlags,
-  }) : _groupRulesApi =
-           groupRulesApi ??
-           globalProviderContainer.read(coreGroupRulesApiProvider),
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(const CohortRulesLoading());
+  }) : super(const CohortRulesLoading());
 
   /// Reads the rules, the ended ones too once «خلص» was opened.
   Future<void> load() async {

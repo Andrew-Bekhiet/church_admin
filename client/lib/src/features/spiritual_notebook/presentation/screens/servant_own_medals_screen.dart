@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_own_medals_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_own_medals_state.dart';
@@ -25,7 +26,9 @@ class ServantOwnMedalsScreen extends StatefulWidget {
 }
 
 class _ServantOwnMedalsScreenState extends State<ServantOwnMedalsScreen> {
-  late final ServantOwnMedalsCubit _cubit = ServantOwnMedalsCubit();
+  late final ServantOwnMedalsCubit _cubit = ServantOwnMedalsCubit(
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+  );
 
   @override
   void initState() {

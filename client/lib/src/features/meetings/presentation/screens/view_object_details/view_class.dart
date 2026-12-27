@@ -140,6 +140,7 @@ class _ViewClassState extends State<ViewClass> {
             label: 'المخدومين',
           ),
         ],
+        viewableObjectService: ViewableObjectService.I,
       ),
       bottomNavBarBuilder: (_, _) => TotalCountLabel(
         countStream: _personsController.totalCountStream.map(

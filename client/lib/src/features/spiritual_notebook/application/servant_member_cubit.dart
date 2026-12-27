@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
@@ -59,16 +57,12 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   /// `cohort` is the one the servant follows him through; without it no level
   /// is offered.
   ServantMemberCubit({
+    required this._supervisionApi,
+    required this._featureFlags,
     this.uuid = const Uuid(),
     this._cohort,
     this._role,
-    CoreSupervisionApi? supervisionApi,
-    FeatureFlagsRepository? featureFlags,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(const ServantMemberLoading());
+  }) : super(const ServantMemberLoading());
 
   /// Reads his page; one already shown stays while it is read again.
   Future<void> loadPerson(String personRef) async {

@@ -29,9 +29,8 @@ class ConnectivityService {
     required this._connectivityPlugin,
     required this._dio,
     required SecretsService secretsService,
-    LoggingService? loggingService,
-  }) : _loggingService = loggingService ?? LoggingService.I,
-       urlToPing = Uri.parse(
+    required this._loggingService,
+  }) : urlToPing = Uri.parse(
          secretsService.hasuraServer,
        ).replace(pathSegments: ['healthz']).toString() {
     _connectivityStreamSubscription = _createConnectivityStreamSubscription();

@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_action_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_outcome.dart';
@@ -44,18 +42,12 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   StreamSubscription<List<CoreCohort>>? _cohortsSubscription;
 
   ServantRequestsCubit({
+    required this._supervisionApi,
+    required this._personResolver,
     this.uuid = const Uuid(),
-    CoreSupervisionApi? supervisionApi,
-    PersonDirectoryResolver? personResolver,
     this._onDecided,
     this._onDecidedCountUnknown,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _personResolver =
-           personResolver ??
-           globalProviderContainer.read(personDirectoryResolverProvider),
-       super(const ServantRequestsLoading());
+  }) : super(const ServantRequestsLoading());
 
   /// Lists the requests of the classes [cohorts] gives, again each time it
   /// gives others, until closed.

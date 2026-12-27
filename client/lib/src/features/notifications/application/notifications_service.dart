@@ -140,10 +140,9 @@ class NotificationsService extends BlocObserver {
     required this._authRepository,
     required this._analyticsService,
     required this._thisDevicePushRegistration,
-    NotificationsStorage? storage,
-    NotificationsSettingsStorage? settings,
-  }) : _storage = storage ?? NotificationsStorage.I,
-       _settings = settings ?? NotificationsSettingsStorage.I {
+    required this._storage,
+    required this._settings,
+  }) {
     //
     _onForegroundMessageSubscription = onForegroundMessageStream
         .map(Notification.fromRemoteMessage)

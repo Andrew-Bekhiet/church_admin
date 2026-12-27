@@ -6,7 +6,6 @@ import 'package:church_admin/src/core/application/paginatable_stream/paginatable
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/dot_field.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
@@ -50,13 +49,10 @@ class ManageUsersCubit extends Cubit<ManageUsersState> {
   );
 
   ManageUsersCubit({
-    UsersDAO? usersDao,
-    AnalyticsService? analyticsService,
-    LoggingService? loggingService,
-  }) : _usersDao = usersDao ?? DatabaseService.I.users,
-       _analyticsService = analyticsService ?? AnalyticsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       super(const ManageUsersState()) {
+    required this._usersDao,
+    required this._analyticsService,
+    required this._loggingService,
+  }) : super(const ManageUsersState()) {
     _usersSubscription = _users.listen(
       _loadNextPage,
       onError: _reportAndShowLoadError,

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -20,7 +22,12 @@ class ServantRequestsScreen extends StatefulWidget {
 }
 
 class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
-  late final ServantRequestsCubit _cubit = ServantRequestsCubit();
+  late final ServantRequestsCubit _cubit = ServantRequestsCubit(
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    personResolver: globalProviderContainer.read(
+      personDirectoryResolverProvider,
+    ),
+  );
 
   @override
   void initState() {

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_my_class_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_class_figures_cubit.dart';
@@ -29,7 +31,10 @@ class HomeMyClassSection extends StatefulWidget {
 }
 
 class _HomeMyClassSectionState extends State<HomeMyClassSection> {
-  late final ServantClassFiguresCubit _figures = ServantClassFiguresCubit();
+  late final ServantClassFiguresCubit _figures = ServantClassFiguresCubit(
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    featureFlags: FeatureFlagsRepository.I,
+  );
 
   @override
   void initState() {

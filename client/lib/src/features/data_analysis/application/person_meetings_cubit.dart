@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_meetings_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,10 +12,9 @@ class PersonMeetingsCubit extends Cubit<PersonMeetingsState> {
 
   PersonMeetingsCubit({
     required this._personId,
+    required this._dao,
     this._asServant,
-    MeetingsDAO? dao,
-  }) : _dao = dao ?? DatabaseService.I.meetings,
-       super(const PersonMeetingsLoading()) {
+  }) : super(const PersonMeetingsLoading()) {
     unawaited(load());
   }
 

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -60,7 +63,11 @@ class CohortRulesScreen extends StatefulWidget {
 
 class _CohortRulesScreenState extends State<CohortRulesScreen>
     with OpensOnePageAtATime {
-  late final CohortRulesCubit _cubit = CohortRulesCubit(cohort: widget.cohort);
+  late final CohortRulesCubit _cubit = CohortRulesCubit(
+    cohort: widget.cohort,
+    groupRulesApi: globalProviderContainer.read(coreGroupRulesApiProvider),
+    featureFlags: FeatureFlagsRepository.I,
+  );
 
   final _pending = PendingActionsCubit();
 

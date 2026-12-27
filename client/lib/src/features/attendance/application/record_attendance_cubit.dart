@@ -5,7 +5,6 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/features/attendance/application/arranged_roster.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
@@ -77,15 +76,13 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
 
   RecordAttendanceCubit({
     required this._meeting,
+    required this._dao,
+    required this._authBloc,
+    required AnalyticsService analyticsService,
     DateTime? initialDate,
-    MeetingsDAO? dao,
-    AuthBloc? authBloc,
     AttendanceUndoPresenter? presenter,
-    AnalyticsService? analyticsService,
-  }) : _dao = dao ?? DatabaseService.I.meetings,
-       _markWriter = AttendanceMarkWriter(dao ?? DatabaseService.I.meetings),
-       _past = AttendancePast(dao ?? DatabaseService.I.meetings),
-       _authBloc = authBloc ?? AuthBloc.I,
+  }) : _markWriter = AttendanceMarkWriter(_dao),
+       _past = AttendancePast(_dao),
        _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
        _analytics = RecordAttendanceAnalytics(analyticsService),
        _selectedDate = DateUtils.dateOnly(initialDate ?? DateTime.now()),

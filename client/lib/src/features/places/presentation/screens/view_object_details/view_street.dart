@@ -169,6 +169,7 @@ class _ViewStreetState extends State<ViewStreet> {
             label: 'المتاجر',
           ),
         ],
+        viewableObjectService: ViewableObjectService.I,
       ),
       detailsBuilder: (context, street) => SliverList(
         delegate: SliverChildListDelegate([

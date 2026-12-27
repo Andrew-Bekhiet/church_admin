@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/person_fingerprint_ids_cubit.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/domain/models/fingerprint_employee_code_already_linked_exception.dart';
@@ -52,6 +53,7 @@ void main() {
     final cubit = PersonFingerprintIdsCubit(
       personId: person.id,
       fingerprintIdsDao: fingerprintIdsDao,
+      loggingService: LoggingService.I,
     );
     addTearDown(cubit.close);
 

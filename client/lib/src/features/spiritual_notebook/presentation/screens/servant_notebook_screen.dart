@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -29,7 +32,13 @@ class ServantNotebookScreen extends StatefulWidget {
 }
 
 class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
-  late final ServantNotebookCubit _cubit = ServantNotebookCubit();
+  late final ServantNotebookCubit _cubit = ServantNotebookCubit(
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+    offlineQueue: globalProviderContainer.read(offlineMarkQueueProvider),
+    bootstrap: SpiritualNotebookBootstrapCubit.I,
+    featureFlags: FeatureFlagsRepository.I,
+    connectivity: ConnectivityService.I.connectivityStream,
+  );
 
   bool _isSheetOpen = false;
 

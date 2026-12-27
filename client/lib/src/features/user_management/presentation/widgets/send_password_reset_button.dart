@@ -1,3 +1,5 @@
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/utils/snackbar_icons.dart';
@@ -23,7 +25,10 @@ class SendPasswordResetButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => PasswordResetCubit(),
+      create: (_) => PasswordResetCubit(
+        authRepository: globalProviderContainer.read(authRepositoryProvider),
+        analyticsService: AnalyticsService.I,
+      ),
       child: BlocConsumer<PasswordResetCubit, PasswordResetState>(
         listener: _listenToPasswordResetState,
         builder: (context, _) => ListTile(

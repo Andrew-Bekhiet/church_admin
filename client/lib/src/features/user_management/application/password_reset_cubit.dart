@@ -2,8 +2,6 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
 import 'package:church_admin/src/features/user_management/application/password_reset_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,15 +11,9 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
   final AnalyticsService _analyticsService;
 
   PasswordResetCubit({
-    AuthRepository? authRepository,
-    AnalyticsService? analyticsService,
-  }) : _authRepository =
-           authRepository ??
-           globalProviderContainer.read(
-             authRepositoryProvider,
-           ),
-       _analyticsService = analyticsService ?? AnalyticsService.I,
-       super(const PasswordResetIdle());
+    required this._authRepository,
+    required this._analyticsService,
+  }) : super(const PasswordResetIdle());
 
   Future<void> sendPasswordResetEmail(
     String email, {

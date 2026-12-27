@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
@@ -27,6 +28,7 @@ class PersonAttendanceAnalysisSection extends StatelessWidget {
         personId: personId,
         options: options,
         asServant: asServant,
+        dao: DatabaseService.I.meetings,
       ),
       child:
           BlocBuilder<

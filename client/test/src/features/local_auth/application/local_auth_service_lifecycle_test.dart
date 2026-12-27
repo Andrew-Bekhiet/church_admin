@@ -1,6 +1,8 @@
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
 import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
@@ -45,6 +47,9 @@ void main() {
         userDataWiper: _MockUserDataWiper(),
         authRepository: globalProviderContainer.read(authRepositoryProvider),
         clock: Clock(() => now),
+        notificationService: NotificationsService.I,
+        loggingService: LoggingService.I,
+        currentPlatformService: CurrentPlatformService.I,
       );
       addTearDown(unit.dispose);
 
@@ -79,6 +84,9 @@ void main() {
       authRepository: globalProviderContainer.read(authRepositoryProvider),
       timeToReauth: const Duration(minutes: 1),
       clock: Clock(() => now),
+      notificationService: NotificationsService.I,
+      loggingService: LoggingService.I,
+      currentPlatformService: CurrentPlatformService.I,
     );
     addTearDown(unit.dispose);
 
@@ -109,6 +117,9 @@ void main() {
         userDataWiper: _MockUserDataWiper(),
         authRepository: globalProviderContainer.read(authRepositoryProvider),
         clock: Clock(() => now),
+        notificationService: NotificationsService.I,
+        loggingService: LoggingService.I,
+        currentPlatformService: CurrentPlatformService.I,
       );
       addTearDown(unit.dispose);
 

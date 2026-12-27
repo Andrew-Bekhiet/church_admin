@@ -62,8 +62,7 @@ class RecordAttendanceAnalytics {
 
   final AnalyticsService _analyticsService;
 
-  RecordAttendanceAnalytics(AnalyticsService? analyticsService)
-    : _analyticsService = analyticsService ?? AnalyticsService.I;
+  RecordAttendanceAnalytics(this._analyticsService);
 
   void track(AttendanceAnalyticsEvent event) => _analyticsService.track(event);
 

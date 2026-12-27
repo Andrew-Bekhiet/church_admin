@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_notebook_today_card.dart';
@@ -38,7 +42,13 @@ class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
   // A second cubit beside the notebook screen's is safe: marks queued offline
   // are sent one at a time by the shared OfflineMarkQueue, so the two never
   // send the same mark twice.
-  late final ServantNotebookCubit _notebook = ServantNotebookCubit();
+  late final ServantNotebookCubit _notebook = ServantNotebookCubit(
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+    offlineQueue: globalProviderContainer.read(offlineMarkQueueProvider),
+    bootstrap: SpiritualNotebookBootstrapCubit.I,
+    featureFlags: FeatureFlagsRepository.I,
+    connectivity: ConnectivityService.I.connectivityStream,
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -29,7 +31,11 @@ class ManageUsersScreen extends StatefulWidget {
 
 class _ManageUsersScreenState extends State<ManageUsersScreen> {
   final _search = BehaviorSubject<String?>.seeded(null);
-  late final _cubit = ManageUsersCubit();
+  late final _cubit = ManageUsersCubit(
+    analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
+    usersDao: DatabaseService.I.users,
+  );
   late final StreamSubscription<String?> _searchSubscription;
 
   @override

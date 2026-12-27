@@ -22,11 +22,9 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
 
   UserFormCubit(
     UserDraft initial, {
-    AnalyticsService? analyticsService,
-    LoggingService? loggingService,
-  }) : _analyticsService = analyticsService ?? AnalyticsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       super(UserFormEditing(initial));
+    required this._analyticsService,
+    required this._loggingService,
+  }) : super(UserFormEditing(initial));
 
   void setName(String name) => _emitEditing(
     state.draft.copyWith(

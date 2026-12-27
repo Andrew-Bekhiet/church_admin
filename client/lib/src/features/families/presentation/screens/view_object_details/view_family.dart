@@ -208,6 +208,7 @@ class _ViewFamilyState extends State<ViewFamily> {
             icon: viewableObjectService.getDefaultIconFor<Store>(),
           ),
         ],
+        viewableObjectService: ViewableObjectService.I,
       ),
       detailsBuilder: (_, family) => FamilyDetailsList(family: family),
       notFoundBuilder: (context) => Center(

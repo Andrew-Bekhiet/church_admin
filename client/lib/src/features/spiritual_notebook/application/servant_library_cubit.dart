@@ -1,6 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_library_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
@@ -21,14 +18,10 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
   final Uuid uuid;
 
   ServantLibraryCubit({
+    required this._supervisionApi,
+    required this._role,
     this.uuid = const Uuid(),
-    CoreSupervisionApi? supervisionApi,
-    CoreUserRole? role,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _role = role ?? CoreUserRole.of(AuthBloc.I.currentUserData),
-       super(const ServantLibraryLoading());
+  }) : super(const ServantLibraryLoading());
 
   Future<void> load() async {
     final canManageBooks = switch (state) {

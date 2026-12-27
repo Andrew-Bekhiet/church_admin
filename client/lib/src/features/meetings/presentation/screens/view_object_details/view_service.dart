@@ -226,6 +226,7 @@ class _ViewServiceState extends State<ViewService> {
             icon: viewableObjectService.getDefaultIconFor<Person>(),
           ),
         ],
+        viewableObjectService: ViewableObjectService.I,
       ),
       tabsContentBuilders: {
         Class: (_) => StreamBuilder(

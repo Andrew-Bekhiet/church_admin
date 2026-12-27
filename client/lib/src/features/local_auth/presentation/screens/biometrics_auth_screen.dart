@@ -1,14 +1,20 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/encryption/encryption_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
 import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/password_form_field.dart';
 import 'package:church_admin/src/features/local_auth/application/biometrics_auth_cubit.dart';
 import 'package:church_admin/src/features/local_auth/application/biometrics_auth_state.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/local_auth/presentation/widgets/sign_out_confirmation_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -28,6 +34,12 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
   final _form = GlobalKey<FormState>();
   late final BiometricsAuthCubit _cubit = BiometricsAuthCubit(
     next: widget.next,
+    localAuthService: LocalAuthService.I,
+    analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
+    authRepository: globalProviderContainer.read(authRepositoryProvider),
+    authStorage: AuthStorage.I,
+    encryptionService: EncryptionService.I,
   );
 
   @override

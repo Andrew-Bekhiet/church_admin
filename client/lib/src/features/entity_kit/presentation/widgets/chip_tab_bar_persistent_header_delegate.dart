@@ -19,9 +19,9 @@ class ChipTabBarPersistentHeaderDelegate
 
   ChipTabBarPersistentHeaderDelegate({
     required this.tabs,
+    required this.viewableObjectService,
     this.filtersWidget,
-    ViewableObjectService? viewableObjectService,
-  }) : viewableObjectService = viewableObjectService ?? ViewableObjectService.I;
+  });
 
   @override
   Widget build(

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
@@ -39,7 +40,9 @@ class AdvancedSearchScreen extends StatefulWidget {
 }
 
 class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
-  AdvancedSearchController controller = AdvancedSearchController();
+  AdvancedSearchController controller = AdvancedSearchController(
+    analyticsService: AnalyticsService.I,
+  );
 
   QueryableType get selectedQueryableType => controller.selectedQueryableType;
 

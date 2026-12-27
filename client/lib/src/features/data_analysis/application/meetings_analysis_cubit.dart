@@ -4,7 +4,6 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/classes_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
@@ -26,13 +25,10 @@ class MeetingsAnalysisCubit extends Cubit<MeetingsAnalysisState> {
   MeetingsAnalysisCubit({
     required this.subject,
     required DateTimeRangePreset initialRangePreset,
-    MeetingsDAO? dao,
-    ClassesDAO? classesDao,
-    AnalyticsService? analyticsService,
-  }) : _dao = dao ?? DatabaseService.I.meetings,
-       _classesDao = classesDao ?? DatabaseService.I.classes,
-       _analyticsService = analyticsService ?? AnalyticsService.I,
-       super(const MeetingsAnalysisLoading()) {
+    required this._dao,
+    required this._classesDao,
+    required this._analyticsService,
+  }) : super(const MeetingsAnalysisLoading()) {
     unawaited(load(initialRangePreset));
   }
 

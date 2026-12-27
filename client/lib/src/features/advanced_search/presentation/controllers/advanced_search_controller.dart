@@ -66,8 +66,7 @@ class AdvancedSearchController {
 
   List<OrderBy> get orderBy => _query.value.orderBy;
 
-  AdvancedSearchController({AnalyticsService? analyticsService})
-    : _analyticsService = analyticsService ?? AnalyticsService.I {
+  AdvancedSearchController({required this._analyticsService}) {
     _configSubscription = FeatureFlagsRepository.I.onConfigChanged.listen(
       (_) => changeQuery(query),
     );

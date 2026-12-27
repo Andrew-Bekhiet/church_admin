@@ -6,7 +6,6 @@ import 'package:church_admin/src/core/logging/application/services/logging_servi
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/history_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
 import 'package:church_admin/src/features/attendance/application/live_records.dart';
@@ -44,14 +43,11 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
   };
 
   RecordKodasCubit({
-    HistoryDAO? historyDao,
-    MeetingsDAO? meetingsDao,
+    required this._historyDao,
+    required this._meetingsDao,
+    required this._analyticsService,
     AttendanceUndoPresenter? presenter,
-    AnalyticsService? analyticsService,
-  }) : _historyDao = historyDao ?? DatabaseService.I.history,
-       _meetingsDao = meetingsDao ?? DatabaseService.I.meetings,
-       _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
-       _analyticsService = analyticsService ?? AnalyticsService.I,
+  }) : _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
        super(const RecordKodasHidden());
 
   void follow({required Meeting meeting, required DateTime day}) {
