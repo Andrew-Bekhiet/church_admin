@@ -141,8 +141,15 @@ church_admin_lints:
     # Presentation may track and log without a constructor parameter.
     shared_accessors_readable_in: lib/src/features/*/presentation/**
   avoid_arabic_literals:
+    # The features whose texts have moved to their l10n files.
     paths:
-      - lib/src/features/local_auth/**
+      - lib/src/{app,core}/**
+      - lib/src/features/{auth,bulk_actions,contacts,data_export,download_app,fingerprint_attendance,home,local_auth,maps,message_templates,notifications,settings,under_maintenance,update_user_data,updates}/**
+    allowed:
+      # Letters and words that parsing and searching look for.
+      - lib/src/core/utils/arabic_spelling.dart
+      # The quotations themselves, one for each day or drawn at random.
+      - lib/src/features/home/data/{verses,sayings,sneksar}.dart
 
 solid_lints:
   diagnostics:
