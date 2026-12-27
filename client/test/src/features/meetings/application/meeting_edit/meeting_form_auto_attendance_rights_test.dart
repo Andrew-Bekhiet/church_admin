@@ -232,6 +232,7 @@ void main() {
         final edited = form()..autoAttendance.recordsServants.setValue(false);
 
         expect(edited.losesServantsForGood, servants);
+        expect(edited.losesAutoAttendanceForGood, servants);
       });
 
       test('${communion ? 'when' : 'never when'} it is the recording of '
@@ -239,6 +240,7 @@ void main() {
         final edited = form()..autoAttendance.recordsCommunion.setValue(false);
 
         expect(edited.losesCommunionForGood, communion);
+        expect(edited.losesAutoAttendanceForGood, communion);
       });
 
       test('${schedule ? 'when' : 'never when'} it is a schedule that records '

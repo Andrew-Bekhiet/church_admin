@@ -59,6 +59,15 @@ void main() {
       properties: {'entity_type': 'group', 'group_id': group.id},
     ),
     (
+      event: EntityMeetingsListOpen(service, isArchived: true),
+      name: 'entity:meetings_list_open',
+      properties: {
+        'entity_type': 'service',
+        'service_id': service.id,
+        'is_archived': true,
+      },
+    ),
+    (
       event: EntityStatisticsOpen(schoolClass),
       name: 'entity:statistics_open',
       properties: {'entity_type': 'class', 'class_id': schoolClass.id},

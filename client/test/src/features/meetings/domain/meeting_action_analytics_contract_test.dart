@@ -20,6 +20,7 @@ void main() {
       final event = MeetingActionAttempt(
         meeting,
         action: action,
+        isUndo: false,
         isSuccess: true,
       );
 
@@ -27,8 +28,19 @@ void main() {
       expect(event.properties, {
         'meeting_id': 'meeting-1',
         'service_id': 'service-1',
+        'is_undo': false,
         'is_success': true,
       });
     });
   }
+
+  test('meeting:archive_decline says which meeting', () {
+    final event = MeetingArchiveDecline(meeting);
+
+    expect(event.name, 'meeting:archive_decline');
+    expect(event.properties, {
+      'meeting_id': 'meeting-1',
+      'service_id': 'service-1',
+    });
+  });
 }

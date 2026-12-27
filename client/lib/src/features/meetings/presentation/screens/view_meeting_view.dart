@@ -68,7 +68,12 @@ class ViewMeetingView extends StatelessWidget {
       context: context,
       builder: (_) => ArchiveMeetingDialog(meeting: meeting),
     );
-    if (isConfirmed != true || !context.mounted) return;
+    if (isConfirmed != true) {
+      AnalyticsService.I.track(MeetingArchiveDecline(meeting));
+
+      return;
+    }
+    if (!context.mounted) return;
 
     await _runThenOfferUndoOrExplainFailure(
       context,
@@ -76,7 +81,11 @@ class ViewMeetingView extends StatelessWidget {
       doneMessage: 'تمت أرشفة الاجتماع',
       undo: wasDefault && !_mayEditOwner
           ? null
-          : () => actions.tryRestore(meeting, asDefault: wasDefault),
+          : () => actions.tryRestore(
+              meeting,
+              asDefault: wasDefault,
+              isUndo: true,
+            ),
     );
   }
 
@@ -87,7 +96,7 @@ class ViewMeetingView extends StatelessWidget {
       context,
       () => actions.tryRestore(meeting),
       doneMessage: 'تم إلغاء أرشفة الاجتماع',
-      undo: () => actions.tryArchive(meeting),
+      undo: () => actions.tryArchive(meeting, isUndo: true),
     );
   }
 

@@ -66,6 +66,9 @@ class MeetingFormController extends AdvancedFormController {
   AutoAttendanceSchedule get _draftSchedule =>
       autoAttendance.draftFor(_chosenAudience);
 
+  AutoAttendanceSchedule? get chosenSchedule =>
+      isAutoAttendanceEnabled.fieldValue ? _draftSchedule : null;
+
   bool get mayTurnOnAutoAttendance => _maySave(schedule: _draftSchedule);
 
   bool get mayMoveWeekday => _maySave(
@@ -122,6 +125,11 @@ class MeetingFormController extends AdvancedFormController {
               ),
         _ => false,
       };
+
+  bool get losesAutoAttendanceForGood => isAutoAttendanceEnabled.fieldValue
+      ? losesCommunionForGood ||
+            hasChoiceToRecordServants && losesServantsForGood
+      : losesScheduleForGood;
 
   MeetingAudience get _chosenAudience =>
       audience.fieldValue ?? initialMeeting.audience;

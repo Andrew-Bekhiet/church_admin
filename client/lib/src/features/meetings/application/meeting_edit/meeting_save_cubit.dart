@@ -19,6 +19,8 @@ class MeetingSaveCubit extends Cubit<ObjectSaveProgress> {
   Future<ObjectSaveOutcome<Meeting>> submit() async {
     if (state is! NotSavingObject) return const ObjectSaveAlreadyInProgress();
 
+    final chosenSchedule = _form.chosenSchedule;
+    final losesAutoAttendanceForGood = _form.losesAutoAttendanceForGood;
     emit(const SavingObject());
     final ObjectSaveOutcome<Meeting> outcome;
     try {
@@ -27,7 +29,10 @@ class MeetingSaveCubit extends Cubit<ObjectSaveProgress> {
       if (!isClosed) emit(const NotSavingObject());
     }
     _analyticsService.track(
-      PlainObjectSaveAttempt(
+      MeetingSaveAttempt(
+        savedSchedule: _form.savedMeeting?.autoAttendanceSchedule,
+        chosenSchedule: chosenSchedule,
+        losesAutoAttendanceForGood: losesAutoAttendanceForGood,
         entity: switch (outcome) {
           ObjectSaved(object: final saved) => saved,
           _ => _form.initialMeeting,

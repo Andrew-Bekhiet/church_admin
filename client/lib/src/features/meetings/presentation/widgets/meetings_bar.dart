@@ -8,6 +8,7 @@ class MeetingsBar extends StatefulWidget {
   final bool canRecordAttendance;
   final ValueChanged<Meeting> onOpenAttendance;
   final VoidCallback onOpenStatistics;
+  final void Function({required bool isArchived}) onOpenList;
   final ValueChanged<Meeting> onMeetingTap;
   final VoidCallback? onAddMeeting;
 
@@ -17,6 +18,7 @@ class MeetingsBar extends StatefulWidget {
     required this.canRecordAttendance,
     required this.onOpenAttendance,
     required this.onOpenStatistics,
+    required this.onOpenList,
     required this.onMeetingTap,
     this.onAddMeeting,
     super.key,
@@ -83,6 +85,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
               ? MeetingsBarList(
                   active: active,
                   archived: archived,
+                  onOpenArchived: () => widget.onOpenList(isArchived: true),
                   onMeetingTap: widget.onMeetingTap,
                   onAddMeeting: widget.onAddMeeting,
                 )
@@ -94,6 +97,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
 
   void _toggle() {
     setState(_expansion.toggle);
+    if (_expansion.isExpanded) widget.onOpenList(isArchived: false);
     PageStorage.maybeOf(context)?.writeState(
       context,
       _expansion.isExpanded,

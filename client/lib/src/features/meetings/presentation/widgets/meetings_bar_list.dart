@@ -7,12 +7,14 @@ class MeetingsBarList extends StatelessWidget {
 
   final List<Meeting> active;
   final List<Meeting> archived;
+  final VoidCallback onOpenArchived;
   final ValueChanged<Meeting> onMeetingTap;
   final VoidCallback? onAddMeeting;
 
   const MeetingsBarList({
     required this.active,
     required this.archived,
+    required this.onOpenArchived,
     required this.onMeetingTap,
     required this.onAddMeeting,
     super.key,
@@ -52,6 +54,9 @@ class MeetingsBarList extends StatelessWidget {
           if (active.isNotEmpty || onAddMeeting != null) const Divider(),
           ExpansionTile(
             key: MeetingsBarListKeys.archivedHeader,
+            onExpansionChanged: (isExpanded) {
+              if (isExpanded) onOpenArchived();
+            },
             shape: const Border(),
             collapsedShape: const Border(),
             tilePadding: _tilePadding,

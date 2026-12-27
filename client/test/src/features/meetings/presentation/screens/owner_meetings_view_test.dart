@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
+import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -42,6 +43,7 @@ void main() {
 
   late MockAuthBloc authBloc;
   late KaiselRouterConfig<AppRoute> router;
+  late RecordingAnalyticsProvider analytics;
 
   void signInWith(Set<UserPermission> permissions) =>
       when(() => authBloc.currentUserData).thenReturn(
@@ -54,6 +56,7 @@ void main() {
 
   setUp(() {
     authBloc = MockAuthBloc();
+    analytics = RecordingAnalyticsProvider();
     signInWith(const {
       UserPermission.readAllData,
       UserPermission.recordAllAttendance,
@@ -61,6 +64,9 @@ void main() {
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      analyticsServiceProvider.overrideWithValue(
+        AnalyticsService([analytics], FakeLoggingService()),
+      ),
     ]);
   });
   tearDown(defaultTearDown);
@@ -211,6 +217,40 @@ void main() {
       );
     });
   }
+
+  testWidgets('opening the list of meetings, then its archived part, is '
+      'reported, and closing it is not', (tester) async {
+    await pump(
+      tester,
+      OwnerMeetingsView.ofService(
+        service.copyWith(meetings: const [meeting, archivedMeeting]),
+      ),
+    );
+
+    final meetingsHeader = find.byKey(MeetingsBarHeaderKeys.meetings);
+    final archivedHeader = find
+        .descendant(
+          of: find.byKey(MeetingsBarListKeys.archivedHeader),
+          matching: find.byType(ListTile),
+        )
+        .first;
+    for (final header in [
+      meetingsHeader,
+      archivedHeader,
+      archivedHeader,
+      meetingsHeader,
+    ]) {
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+    }
+
+    expect(
+      analytics.trackedEventsOf<EntityMeetingsListOpen>().map(
+        (event) => event.isArchived,
+      ),
+      [false, true],
+    );
+  });
 
   testWidgets('without an active meeting there is no attendance to record', (
     tester,

@@ -4,10 +4,12 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/fake_meetings_dao.dart';
 import '../../../../fakes/fake_study_years_dao.dart';
+import '../../../../fakes/recording_analytics_provider.dart';
 
 void main() {
   const primary = Service(id: 'primary', name: 'خدمة ابتدائي');
@@ -21,10 +23,14 @@ void main() {
   );
 
   late FakeMeetingsDAO meetings;
+  late RecordingAnalyticsProvider analytics;
   late MeetingFormController form;
   late ObjectSaveOutcome<Meeting> outcome;
 
-  setUp(() => meetings = FakeMeetingsDAO());
+  setUp(() {
+    meetings = FakeMeetingsDAO();
+    analytics = RecordingAnalyticsProvider();
+  });
 
   MeetingSaveCubit cubitFor(MeetingEditIntent intent) {
     form = MeetingFormController(
@@ -46,7 +52,7 @@ void main() {
     return MeetingSaveCubit(
       form: form,
       meetings: meetings,
-      analyticsService: AnalyticsService(const [], FakeLoggingService()),
+      analyticsService: AnalyticsService([analytics], FakeLoggingService()),
     );
   }
 
@@ -89,6 +95,32 @@ void main() {
     verify: (_) => expect(meetings.updatedMeetings, [
       sundaySchool.copyWith(name: 'اجتماع الجمعة'),
     ]),
+  );
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'a save that takes away a schedule its editor may not put back reports so',
+    build: () => cubitFor(
+      UpdateMeeting(
+        meeting: sundaySchool.copyWith(
+          autoAttendanceWeekday: DateTime.friday,
+          autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+          autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+          autoAttendanceRecordsServants: true,
+        ),
+      ),
+    ),
+    act: (cubit) {
+      form.isAutoAttendanceEnabled.setValue(false);
+
+      return cubit.submit();
+    },
+    verify: (_) => expect(
+      analytics.trackedEventsOf<MeetingSaveAttempt>().single,
+      isA<MeetingSaveAttempt>()
+          .having((e) => e.savedSchedule, 'savedSchedule', isNotNull)
+          .having((e) => e.chosenSchedule, 'chosenSchedule', isNull)
+          .having((e) => e.losesAutoAttendanceForGood, 'losesForGood', isTrue),
+    ),
   );
 
   blocTest<MeetingSaveCubit, ObjectSaveProgress>(

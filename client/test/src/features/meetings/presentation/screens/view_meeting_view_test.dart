@@ -11,6 +11,7 @@ import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/fake_meetings_dao.dart';
 import '../../../../fakes/fake_services_dao.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
+import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -51,11 +52,13 @@ void main() {
   late FakeMeetingsDAO meetings;
   late FakeServicesDAO services;
   late FakeLoggingService logging;
+  late RecordingAnalyticsProvider analytics;
 
   setUp(() {
     meetings = FakeMeetingsDAO();
     services = FakeServicesDAO();
     logging = FakeLoggingService();
+    analytics = RecordingAnalyticsProvider();
   });
   tearDown(defaultTearDown);
 
@@ -76,9 +79,11 @@ void main() {
         permissions: PermissionsSet.fromSet(permissions),
       ),
     );
+    final analyticsService = AnalyticsService([analytics], logging);
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       loggingServiceProvider.overrideWithValue(logging),
+      analyticsServiceProvider.overrideWithValue(analyticsService),
     ]);
     await tester.pumpWidget(
       MaterialApp(
@@ -88,7 +93,7 @@ void main() {
             meetings: meetings,
             services: services,
             groups: FakeGroupsDAO(),
-            analyticsService: AnalyticsService(const [], logging),
+            analyticsService: analyticsService,
           ),
           child: Scaffold(body: ViewMeetingView(meeting: meeting)),
         ),
@@ -324,4 +329,55 @@ void main() {
     expect(find.byKey(CAErrorDialogKeys.dismissButton), findsOneWidget);
     expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsNothing);
   });
+
+  testWidgets('deciding against an archive is reported', (tester) async {
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: recorder,
+    );
+
+    await tester.tap(archiveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
+    await tester.pumpAndSettle();
+
+    expect(analytics.trackedEvents.single, isA<MeetingArchiveDecline>());
+  });
+
+  for (final (action, meeting, button, undoneBy) in [
+    ('an archive', fridayMeeting, archiveButton, MeetingAction.restore),
+    ('a restore', archived, restoreButton, MeetingAction.archive),
+    (
+      'a new default',
+      fridayMeeting,
+      setDefaultButton,
+      MeetingAction.returnDefault,
+    ),
+  ]) {
+    testWidgets('undoing $action is reported as an undo, unlike the action', (
+      tester,
+    ) async {
+      await pumpMeetingViewWithPermissions(
+        tester,
+        meeting,
+        permissions: recorderAndServiceEditor,
+      );
+      if (button == archiveButton) {
+        await archiveAndConfirm(tester);
+      } else {
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(undoButton);
+      await tester.pumpAndSettle();
+
+      final [done, undone] = analytics
+          .trackedEventsOf<MeetingActionAttempt>()
+          .toList();
+      expect((done.isUndo, undone.isUndo), (false, true));
+      expect(undone.action, undoneBy);
+    });
+  }
 }
