@@ -1,4 +1,4 @@
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import { KhenEtfiAssignmentHolder } from "../domain/khen_etfi_assignment_holder";
 import { ServantAssignmentRecord } from "../domain/khen_etfi_servant_assignment";
 import { APPROVED_PERMISSION } from "../domain/khen_etfi_user_source_rows";
@@ -32,28 +32,26 @@ interface AdminOnRow extends AdminOnScopeRow {
 export async function loadServantAssignment(
   permissionId: string,
 ): Promise<ServantAssignmentRecord | null> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiServantAssignment($permissionId: uuid!, $approved: String!) {
-          authUsersAdminOnByPk(permissionId: $permissionId) {
-            ${ADMIN_ON_SCOPE_FIELDS}
-            user {
-              userType
-              person {
-                id
-              }
-              permissions(where: { permission: { _eq: $approved } }) {
-                permission
-              }
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiServantAssignment($permissionId: uuid!, $approved: String!) {
+        authUsersAdminOnByPk(permissionId: $permissionId) {
+          ${ADMIN_ON_SCOPE_FIELDS}
+          user {
+            userType
+            person {
+              id
+            }
+            permissions(where: { permission: { _eq: $approved } }) {
+              permission
             }
           }
         }
-      `,
-      variables: { permissionId, approved: APPROVED_PERMISSION },
-      operationName: "khenEtfiServantAssignment",
-    }),
-  );
+      }
+    `,
+    variables: { permissionId, approved: APPROVED_PERMISSION },
+    operationName: "khenEtfiServantAssignment",
+  });
   const row: AdminOnRow | null = data["authUsersAdminOnByPk"];
 
   if (row === null) return null;
@@ -99,19 +97,17 @@ export function servantAssignmentOn(
 }
 
 export async function servantAssignmentPermissionIdsOfUser(uid: string): Promise<string[]> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiServantAssignmentPermissionIdsOfUser($uid: uuid!) {
-          authUsersAdminOn(where: { uid: { _eq: $uid } }, orderBy: { permissionId: ASC }) {
-            permissionId
-          }
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiServantAssignmentPermissionIdsOfUser($uid: uuid!) {
+        authUsersAdminOn(where: { uid: { _eq: $uid } }, orderBy: { permissionId: ASC }) {
+          permissionId
         }
-      `,
-      variables: { uid },
-      operationName: "khenEtfiServantAssignmentPermissionIdsOfUser",
-    }),
-  );
+      }
+    `,
+    variables: { uid },
+    operationName: "khenEtfiServantAssignmentPermissionIdsOfUser",
+  });
 
   return (data["authUsersAdminOn"] as { permissionId: string }[])
     .map((row) => row.permissionId);

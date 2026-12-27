@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import { StoredKhenEtfiSyncState, updatedAtToRecord } from "../domain/khen_etfi_updated_at";
 
@@ -84,20 +84,18 @@ async function storedRowOf(
   kind: KhenEtfiSyncKind,
   ref: string,
 ): Promise<StoredRow | null> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiSyncState($kind: String!, $ref: String!) {
-          integrationKhenEtfiSyncStateByPk(kind: $kind, ref: $ref) {
-            payload
-            updatedAt
-          }
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiSyncState($kind: String!, $ref: String!) {
+        integrationKhenEtfiSyncStateByPk(kind: $kind, ref: $ref) {
+          payload
+          updatedAt
         }
-      `,
-      variables: { kind, ref },
-      operationName: "khenEtfiSyncState",
-    }),
-  );
+      }
+    `,
+    variables: { kind, ref },
+    operationName: "khenEtfiSyncState",
+  });
   const row = data["integrationKhenEtfiSyncStateByPk"];
 
   return row ? { payload: row.payload, hasuraUpdatedAt: row.updatedAt } : null;
@@ -109,26 +107,24 @@ async function insertIfStillAbsent(
   payload: unknown,
   updatedAt: DateTime,
 ): Promise<boolean> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        mutation insertKhenEtfiSyncStateIfAbsent(
-          $row: IntegrationKhenEtfiSyncStateInsertInput!
+  const data = await hasuraDataOrThrow({
+    query: `
+      mutation insertKhenEtfiSyncStateIfAbsent(
+        $row: IntegrationKhenEtfiSyncStateInsertInput!
+      ) {
+        insertIntegrationKhenEtfiSyncState(
+          objects: [$row]
+          onConflict: { constraint: khen_etfi_sync_state_pkey, updateColumns: [] }
         ) {
-          insertIntegrationKhenEtfiSyncState(
-            objects: [$row]
-            onConflict: { constraint: khen_etfi_sync_state_pkey, updateColumns: [] }
-          ) {
-            affectedRows
-          }
+          affectedRows
         }
-      `,
-      variables: {
-        row: { kind, ref, payload, updatedAt: updatedAt.toUTC().toISO() },
-      },
-      operationName: "insertKhenEtfiSyncStateIfAbsent",
-    }),
-  );
+      }
+    `,
+    variables: {
+      row: { kind, ref, payload, updatedAt: updatedAt.toUTC().toISO() },
+    },
+    operationName: "insertKhenEtfiSyncStateIfAbsent",
+  });
 
   return data["insertIntegrationKhenEtfiSyncState"].affectedRows === 1;
 }
@@ -140,38 +136,36 @@ async function replaceIfStillStoredAt(
   payload: unknown,
   updatedAt: DateTime,
 ): Promise<boolean> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        mutation replaceKhenEtfiSyncStateIfStoredAt(
-          $kind: String!
-          $ref: String!
-          $storedUpdatedAt: timestamptz!
-          $payload: jsonb!
-          $updatedAt: timestamptz!
-        ) {
-          updateIntegrationKhenEtfiSyncState(
-            where: {
-              kind: { _eq: $kind }
-              ref: { _eq: $ref }
-              updatedAt: { _eq: $storedUpdatedAt }
-            }
-            _set: { payload: $payload, updatedAt: $updatedAt }
-          ) {
-            affectedRows
+  const data = await hasuraDataOrThrow({
+    query: `
+      mutation replaceKhenEtfiSyncStateIfStoredAt(
+        $kind: String!
+        $ref: String!
+        $storedUpdatedAt: timestamptz!
+        $payload: jsonb!
+        $updatedAt: timestamptz!
+      ) {
+        updateIntegrationKhenEtfiSyncState(
+          where: {
+            kind: { _eq: $kind }
+            ref: { _eq: $ref }
+            updatedAt: { _eq: $storedUpdatedAt }
           }
+          _set: { payload: $payload, updatedAt: $updatedAt }
+        ) {
+          affectedRows
         }
-      `,
-      variables: {
-        kind,
-        ref,
-        storedUpdatedAt: storedHasuraUpdatedAt,
-        payload,
-        updatedAt: updatedAt.toUTC().toISO(),
-      },
-      operationName: "replaceKhenEtfiSyncStateIfStoredAt",
-    }),
-  );
+      }
+    `,
+    variables: {
+      kind,
+      ref,
+      storedUpdatedAt: storedHasuraUpdatedAt,
+      payload,
+      updatedAt: updatedAt.toUTC().toISO(),
+    },
+    operationName: "replaceKhenEtfiSyncStateIfStoredAt",
+  });
 
   return data["updateIntegrationKhenEtfiSyncState"].affectedRows === 1;
 }

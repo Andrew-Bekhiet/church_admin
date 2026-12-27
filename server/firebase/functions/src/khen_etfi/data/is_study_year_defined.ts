@@ -1,19 +1,17 @@
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 
 export async function isStudyYearDefined(order: number): Promise<boolean> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiStudyYearDefined($order: smallint!) {
-          studyYearsByPk(order: $order) {
-            order
-          }
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiStudyYearDefined($order: smallint!) {
+        studyYearsByPk(order: $order) {
+          order
         }
-      `,
-      variables: { order },
-      operationName: "khenEtfiStudyYearDefined",
-    }),
-  );
+      }
+    `,
+    variables: { order },
+    operationName: "khenEtfiStudyYearDefined",
+  });
 
   return data["studyYearsByPk"] != null;
 }

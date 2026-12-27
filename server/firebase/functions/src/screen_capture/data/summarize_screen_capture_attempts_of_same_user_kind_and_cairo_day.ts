@@ -1,5 +1,5 @@
 import { cairoDayOf } from "../../cairo_time";
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import { ScreenCaptureAttemptRow, ScreenCaptureAttemptsSummary } from "../domain/screen_capture_attempt";
 
 export async function summarizeScreenCaptureAttemptsOfSameUserKindAndCairoDay({
@@ -8,7 +8,7 @@ export async function summarizeScreenCaptureAttemptsOfSameUserKindAndCairoDay({
   recorded_at,
 }: ScreenCaptureAttemptRow): Promise<ScreenCaptureAttemptsSummary> {
   const { start, nextDayStart } = cairoDayOf(recorded_at);
-  const response = await makeGraphqlRequest({
+  const data = await hasuraDataOrThrow({
     query: `
       query summarizeScreenCaptureAttemptsOfSameUserKindAndCairoDay(
         $uid: uuid!
@@ -42,7 +42,7 @@ export async function summarizeScreenCaptureAttemptsOfSameUserKindAndCairoDay({
   });
 
   const { count, max } =
-    dataOrThrow(response).operationsScreenCaptureAttemptsAggregate.aggregate;
+    data.operationsScreenCaptureAttemptsAggregate.aggregate;
 
   return { count, lastRecordedAt: max.recordedAt };
 }

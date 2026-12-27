@@ -1,4 +1,4 @@
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import { churchWideAssignmentsOf } from "../domain/khen_etfi_church_wide_assignment";
 import { KhenEtfiCohortId } from "../domain/khen_etfi_membership";
 import { KhenEtfiSacramentDate } from "../domain/khen_etfi_sacrament";
@@ -54,19 +54,17 @@ async function rowsOf<Row>({
   variables?: Record<string, unknown>;
 }): Promise<Row[]> {
   const rootField = rootFieldWithArguments.split("(")[0];
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query ${operationName}${variableDeclarations && `(${variableDeclarations})`} {
-          ${rootFieldWithArguments} {
-            ${selectedFields}
-          }
+  const data = await hasuraDataOrThrow({
+    query: `
+      query ${operationName}${variableDeclarations && `(${variableDeclarations})`} {
+        ${rootFieldWithArguments} {
+          ${selectedFields}
         }
-      `,
-      variables,
-      operationName,
-    }),
-  );
+      }
+    `,
+    variables,
+    operationName,
+  });
 
   return data[rootField];
 }

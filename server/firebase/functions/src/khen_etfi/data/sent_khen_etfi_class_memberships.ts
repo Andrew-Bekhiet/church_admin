@@ -1,6 +1,6 @@
 import { DateTime } from "luxon";
 import { z } from "zod";
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import {
   CLASS_COHORT_REF_PREFIX,
   CLASS_MEMBERSHIP_REF_PREFIX,
@@ -25,26 +25,24 @@ export async function classMembershipsSentFor(
   const [refColumn, refValue] = "personRef" in sentFor
     ? ["personRef", sentFor.personRef]
     : ["cohortRef", sentFor.cohortRef];
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiClassMembershipsSent($refValue: String!, $refPrefix: String!) {
-          integrationKhenEtfiSyncStateWithRefs(
-            where: {
-              kind: { _eq: "assignment" }
-              ${refColumn}: { _eq: $refValue }
-              ref: { _like: $refPrefix }
-            }
-          ) {
-            payload
-            updatedAt
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiClassMembershipsSent($refValue: String!, $refPrefix: String!) {
+        integrationKhenEtfiSyncStateWithRefs(
+          where: {
+            kind: { _eq: "assignment" }
+            ${refColumn}: { _eq: $refValue }
+            ref: { _like: $refPrefix }
           }
+        ) {
+          payload
+          updatedAt
         }
-      `,
-      variables: { refValue, refPrefix: `${CLASS_MEMBERSHIP_REF_PREFIX}%` },
-      operationName: "khenEtfiClassMembershipsSent",
-    }),
-  );
+      }
+    `,
+    variables: { refValue, refPrefix: `${CLASS_MEMBERSHIP_REF_PREFIX}%` },
+    operationName: "khenEtfiClassMembershipsSent",
+  });
   const rows: { payload: unknown; updatedAt: string }[] =
     data["integrationKhenEtfiSyncStateWithRefs"];
 

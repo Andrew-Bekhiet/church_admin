@@ -1,4 +1,4 @@
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import {
   ClassRecord,
   GroupRecord,
@@ -34,19 +34,17 @@ async function rowByPk<Row>(
   selectedFields: (keyof Row & string)[],
   id: string,
 ): Promise<Row | null> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query ${operationName}($id: uuid!) {
-          ${rootField}(id: $id) {
-            ${selectedFields.join(" ")}
-          }
+  const data = await hasuraDataOrThrow({
+    query: `
+      query ${operationName}($id: uuid!) {
+        ${rootField}(id: $id) {
+          ${selectedFields.join(" ")}
         }
-      `,
-      variables: { id },
-      operationName,
-    }),
-  );
+      }
+    `,
+    variables: { id },
+    operationName,
+  });
 
   return data[rootField] ?? null;
 }
