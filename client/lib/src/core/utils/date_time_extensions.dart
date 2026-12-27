@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_spelling.dart';
 import 'package:clock/clock.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +15,7 @@ extension DateTimeExtensions on DateTime {
       this,
       locale: 'ar',
       clock: now ?? clock.now(),
-    ).replaceAll('منذ ', '');
+    ).replaceAll(ArabicSpelling.timeagoPrefix, '');
   }
 
   String toArabicElapsedTimeOrNowIfUnderAMinute({DateTime? now}) {

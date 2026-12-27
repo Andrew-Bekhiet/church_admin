@@ -15,19 +15,6 @@ class ExportInProgressBody extends StatefulWidget {
 
 class _ExportInProgressBodyState extends State<ExportInProgressBody> {
   static const _ponderInterval = Duration(seconds: 4);
-  static const _ponderingStatements = [
-    'نرتّب البيانات داخل ملف الإكسيل...',
-    'نجهّز الأعمدة والصفوف لتكون القراءة أسهل...',
-    'نجمع البيانات المحددة قبل إنشاء الملف...',
-    'نراجع محتوى التصدير قبل حفظ الملف...',
-    'نعالج البيانات التي اخترتها...',
-    'نُجهّز الملف للتنزيل...',
-    'نحوّل البيانات إلى تنسيق التصدير...',
-    'ما زلنا نعمل في الخلفية...',
-    'شكرًا لصبرك، العملية مستمرة...',
-    'نضع اللمسات الأخيرة على الملف...',
-    'تقريبًا انتهينا، لا تغلق التطبيق...',
-  ];
 
   final _random = Random();
   late String _lastPonderingStatement = _pickPonderingStatement();
@@ -105,7 +92,9 @@ class _ExportInProgressBodyState extends State<ExportInProgressBody> {
   }
 
   String _pickPonderingStatement({String? exclude}) {
-    final candidates = _ponderingStatements.where((s) => s != exclude).toList();
+    final candidates = t.dataExport.inProgress.ponderingStatements
+        .where((s) => s != exclude)
+        .toList();
 
     return candidates[_random.nextInt(candidates.length)];
   }

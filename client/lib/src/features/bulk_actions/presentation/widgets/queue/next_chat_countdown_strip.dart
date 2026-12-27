@@ -1,7 +1,6 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NextChatCountdownStrip extends StatelessWidget {
@@ -73,7 +72,9 @@ class NextChatCountdownStrip extends StatelessWidget {
                           style: textTheme.titleSmall,
                         ),
                         Text(
-                          'تلقائيًا بعد ${BulkActionsPhrases.secondsInWords(secondsLeft)}',
+                          texts.countdown.automaticallyAfter(
+                            seconds: secondsLeft,
+                          ),
                           key: NextChatCountdownStripKeys.secondsLeftInWords,
                           style: textTheme.bodySmall,
                         ),

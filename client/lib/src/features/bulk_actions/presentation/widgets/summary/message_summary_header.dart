@@ -4,8 +4,6 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
 import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/recipient_status_bar.dart';
-import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryHeader extends StatelessWidget {
@@ -62,12 +60,8 @@ class MessageSummaryHeader extends StatelessWidget {
                   TextSpan(text: texts.summaryHeader.remainingPrefix),
                   countSpan,
                   TextSpan(
-                    text: Intl.plural(
-                      unreachedCount,
-                      one: ' لم تُرسل له بعد — راجعه بالأسفل.',
-                      two: ' لم تُرسل لهما بعد — راجعهما بالأسفل.',
-                      other: ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
-                      locale: BulkActionsPhrases.locale,
+                    text: texts.summaryHeader.notSentYetTail(
+                      count: unreachedCount,
                     ),
                   ),
                 ],
@@ -82,12 +76,8 @@ class MessageSummaryHeader extends StatelessWidget {
                   TextSpan(text: texts.summaryHeader.passedEveryonePrefix),
                   countSpan,
                   TextSpan(
-                    text: Intl.plural(
-                      unreachedCount,
-                      one: ' لم تُرسل له — تابعه بالأسفل.',
-                      two: ' لم تُرسل لهما — تابعهما بالأسفل.',
-                      other: ' لم تُرسل لهم — تابعهم بالأسفل.',
-                      locale: BulkActionsPhrases.locale,
+                    text: texts.summaryHeader.notSentTail(
+                      count: unreachedCount,
                     ),
                   ),
                 ],
@@ -101,9 +91,10 @@ class MessageSummaryHeader extends StatelessWidget {
           ),
           Text(
             key: MessageSummaryHeaderKeys.phoneCounts,
-            '${withPhoneCount.inArabicDigits} '
-            '${BulkActionsPhrases.haveAPhoneAgreeingWith(withPhoneCount)} · '
-            '${state.withoutPhone.length.inArabicDigits} بدون رقم',
+            texts.summaryHeader.phoneCounts(
+              count: withPhoneCount,
+              withoutPhone: state.withoutPhone.length,
+            ),
             style: textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),

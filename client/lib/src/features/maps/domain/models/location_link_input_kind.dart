@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/utils/arabic_spelling.dart';
 import 'package:church_admin/src/features/maps/domain/models/plus_code.dart';
 
 enum LocationLinkInputKind {
@@ -8,7 +9,9 @@ enum LocationLinkInputKind {
   geo,
   other;
 
-  static final RegExp _wordSeparators = RegExp(r'[\s,،]+');
+  static final RegExp _wordSeparators = RegExp(
+    '[\\s,${ArabicSpelling.comma}]+',
+  );
 
   static LocationLinkInputKind of(String input) =>
       switch (Uri.tryParse(input.trim())) {

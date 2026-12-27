@@ -15,54 +15,57 @@ enum HomeTab {
   services(
     icon: Symbols.volunteer_activism,
     createIcon: Symbols.add,
-    createLabel: 'إضافة خدمة',
     entity: Service,
     defaultListType: ViewableObjectListType.grid,
   ),
   sundaySchoolPersons(
     icon: Symbols.person,
     createIcon: Symbols.person_add,
-    createLabel: 'إضافة مخدوم',
     entity: Person,
   ),
   areas(
     icon: Symbols.pin_drop,
     createIcon: Symbols.add_location,
-    createLabel: 'إضافة منطقة',
     entity: Area,
   ),
   streets(
     icon: Symbols.road,
     createIcon: Symbols.add_road,
-    createLabel: 'إضافة شارع',
     entity: Street,
   ),
   families(
     icon: Symbols.diversity_1,
     createIcon: Symbols.group_add,
-    createLabel: 'إضافة عائلة',
     entity: Family,
   ),
   stores(
     icon: Symbols.store,
     createIcon: Symbols.add_business,
-    createLabel: 'إضافة متجر',
     entity: Store,
   ),
   churchDataPersons(
     icon: Symbols.person,
     createIcon: Symbols.person_add,
-    createLabel: 'إضافة فرد',
     entity: Person,
   );
 
   final IconData icon;
   final IconData? createIcon;
-  final String? createLabel;
   final Type? entity;
   final ViewableObjectListType? defaultListType;
 
   String get label => t.home.tab(tab: this);
+
+  String? get createLabel => switch (this) {
+    summary => null,
+    services => t.home.createTabs.services,
+    sundaySchoolPersons => t.home.createTabs.sundaySchoolPersons,
+    areas => t.home.createTabs.areas,
+    streets => t.home.createTabs.streets,
+    families => t.home.createTabs.families,
+    stores => t.home.createTabs.stores,
+    churchDataPersons => t.home.createTabs.churchDataPersons,
+  };
 
   AppRoute? get createRoute => switch (this) {
     summary => null,
@@ -77,7 +80,6 @@ enum HomeTab {
   const HomeTab({
     required this.icon,
     this.createIcon,
-    this.createLabel,
     this.entity,
     this.defaultListType,
   });

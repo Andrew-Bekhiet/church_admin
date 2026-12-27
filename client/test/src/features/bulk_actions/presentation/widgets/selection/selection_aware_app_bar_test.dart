@@ -7,7 +7,6 @@ import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/list_selection_bar.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar.dart';
-import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -63,10 +62,7 @@ void main() {
         find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
         findsNothing,
       );
-      expect(
-        harness.selectedCount(tester),
-        BulkActionsPhrases.selectedInWords(2),
-      );
+      expect(harness.selectedCount(tester), 'محددان');
     },
   );
 
@@ -91,10 +87,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(SelectionAwareAppBarTestKeys.tabsHeader), findsNothing);
-      expect(
-        harness.selectedCount(tester),
-        BulkActionsPhrases.selectedInWords(1),
-      );
+      expect(harness.selectedCount(tester), 'محدد واحد');
       expect(
         find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
         findsOneWidget,
@@ -300,10 +293,7 @@ void main() {
 
     expect(firstSelection.state, const ListSelectionInactive());
     expect(secondSelection.state, isA<ListSelectionActive>());
-    expect(
-      harness.selectedCount(tester),
-      BulkActionsPhrases.selectedInWords(1),
-    );
+    expect(harness.selectedCount(tester), 'محدد واحد');
 
     await tester.pumpWidget(const SizedBox.shrink());
     for (final selection in [firstSelection, secondSelection]) {

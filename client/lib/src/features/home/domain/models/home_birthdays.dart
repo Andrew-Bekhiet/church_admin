@@ -13,7 +13,9 @@ class HomeBirthdays extends Equatable {
   String get preview {
     final shown = names.take(_previewedNamesCount).join(t.home.listSeparator);
 
-    return names.length > _previewedNamesCount ? '$shown، ...' : shown;
+    return names.length > _previewedNamesCount
+        ? '$shown${t.home.listSeparator}...'
+        : shown;
   }
 
   @override

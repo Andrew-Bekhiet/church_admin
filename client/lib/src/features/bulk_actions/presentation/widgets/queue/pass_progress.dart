@@ -3,7 +3,6 @@ import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/recipient_status_bar.dart';
-import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PassProgress extends StatelessWidget {
@@ -32,8 +31,8 @@ class PassProgress extends StatelessWidget {
             ),
             Flexible(
               child: Text(
-                'من ${state.passIndices.length.inArabicDigits} '
-                '${BulkActionsPhrases.haveAPhoneAgreeingWith(state.passIndices.length)}',
+                Translations.of(context).bulkActions.passProgress
+                    .passSize(count: state.passIndices.length),
                 key: PassProgressKeys.passSize,
                 style: textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
