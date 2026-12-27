@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, it } from "vitest";
-import { deletePhoto, getDownloadUrl, getUploadUrl } from "../../src/photos/storage_proxy";
+import { deletePhoto } from "../../src/photos/delete_photo";
+import { getDownloadUrl } from "../../src/photos/get_download_url";
+import { getUploadUrl } from "../../src/photos/get_upload_url";
 import { seedCallerHolding } from "../support/account_seeds";
 import { answerToApp, Caller, errorAnswer } from "../support/callables";
 import { FakeFirebaseAuth, FakeStorage } from "../support/fake_firebase";

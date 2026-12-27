@@ -1,12 +1,7 @@
-import { https } from "firebase-functions/v2";
 import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
+import { Refusal } from "../../platform/pure/refusal";
+import { PhotoAccess } from "../domain/photo_access";
 import { PhotoTable } from "../domain/photo_table";
-
-export interface PhotoAccess {
-  canRead: boolean;
-  canWrite: boolean;
-  personUid: string | null;
-}
 
 export async function getPhotoAccess(
   { table, id, uid }: { table: Exclude<PhotoTable, "users">; id: string; uid: string },
@@ -98,8 +93,8 @@ export function photoOwnerNotFound(
   table: PhotoTable,
   id: string,
   details?: unknown,
-): https.HttpsError {
-  return new https.HttpsError("not-found", `Object ${id} was not found in ${table}`, details);
+): Refusal {
+  return new Refusal("not-found", `Object ${id} was not found in ${table}`, details);
 }
 
 async function updatePhotoColumn({
