@@ -35,8 +35,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.widgetWithIcon(ImageObjectWidget, Symbols.person),
-        findsOneWidget,
+        tester.widget<Icon>(find.byKey(ImageObjectWidgetKeys.defaultIcon)).icon,
+        Symbols.person,
       );
     },
   );

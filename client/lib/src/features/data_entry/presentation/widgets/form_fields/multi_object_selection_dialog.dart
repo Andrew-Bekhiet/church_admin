@@ -70,6 +70,7 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
                   final newName? => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: OutlinedButton.icon(
+                      key: MultiObjectSelectionDialogKeys.addCustomButton,
                       icon: const Icon(Symbols.add),
                       onPressed: () =>
                           unawaited(_createAndSelect(createCustom, newName)),
@@ -132,6 +133,10 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
 }
 
 abstract final class MultiObjectSelectionDialogKeys extends WidgetKeys {
+  static const Key addCustomButton = ValueKey((
+    MultiObjectSelectionDialogKeys,
+    #addCustomButton,
+  ));
   static const Key doneButton = ValueKey((
     MultiObjectSelectionDialogKeys,
     #doneButton,

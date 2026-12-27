@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../material_ui_test_app.dart';
+import '../../../../../shown_texts.dart';
 
 void main() {
   testWidgets('picking a date after the field was disposed raises nothing', (
@@ -79,6 +80,9 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('3:05'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(AdvancedDateFieldKeys.value)),
+      contains('3:05'),
+    );
   });
 }

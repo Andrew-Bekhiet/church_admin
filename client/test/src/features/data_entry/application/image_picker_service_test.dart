@@ -7,7 +7,6 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_cropper_platform_interface/image_cropper_platform_interface.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -44,10 +43,7 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            find.descendant(
-              of: find.byType(IconButton),
-              matching: find.byIcon(Symbols.delete),
-            ),
+            find.byKey(ImagePickerSourceSheetKeys.deletePhoto),
             findsOneWidget,
           );
         },
@@ -64,12 +60,9 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.byIcon(Symbols.camera), findsOneWidget);
+          expect(find.byKey(ImagePickerSourceSheetKeys.camera), findsOneWidget);
           expect(
-            find.descendant(
-              of: find.byType(IconButton),
-              matching: find.byIcon(Symbols.delete),
-            ),
+            find.byKey(ImagePickerSourceSheetKeys.deletePhoto),
             findsNothing,
           );
         },
@@ -89,12 +82,7 @@ void main() {
 
           await tester.pumpAndSettle();
 
-          await tester.tap(
-            find.descendant(
-              of: find.byType(InkWell),
-              matching: find.byIcon(Symbols.camera),
-            ),
-          );
+          await tester.tap(find.byKey(ImagePickerSourceSheetKeys.camera));
         },
       );
 
@@ -112,12 +100,7 @@ void main() {
 
           await tester.pumpAndSettle();
 
-          await tester.tap(
-            find.descendant(
-              of: find.byType(InkWell),
-              matching: find.byIcon(Symbols.photo_library),
-            ),
-          );
+          await tester.tap(find.byKey(ImagePickerSourceSheetKeys.gallery));
         },
       );
 
@@ -141,18 +124,12 @@ void main() {
               await tester.pumpAndSettle();
 
               await tester.tap(
-                find.descendant(
-                  of: find.byType(IconButton),
-                  matching: find.byIcon(Symbols.delete),
-                ),
+                find.byKey(ImagePickerSourceSheetKeys.deletePhoto),
               );
               await tester.pumpAndSettle();
 
               await tester.tap(
-                find.descendant(
-                  of: find.byType(Dialog),
-                  matching: find.text('نعم'),
-                ),
+                find.byKey(ImagePickerSourceSheetKeys.confirmDeletePhoto),
               );
             },
           );
@@ -174,18 +151,12 @@ void main() {
               await tester.pumpAndSettle();
 
               await tester.tap(
-                find.descendant(
-                  of: find.byType(IconButton),
-                  matching: find.byIcon(Symbols.delete),
-                ),
+                find.byKey(ImagePickerSourceSheetKeys.deletePhoto),
               );
               await tester.pumpAndSettle();
 
               await tester.tap(
-                find.descendant(
-                  of: find.byType(Dialog),
-                  matching: find.text('لا'),
-                ),
+                find.byKey(ImagePickerSourceSheetKeys.declineDeletePhoto),
               );
 
               Navigator.of(capturedContext).pop();

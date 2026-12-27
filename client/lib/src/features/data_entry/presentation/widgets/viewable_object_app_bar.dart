@@ -126,6 +126,7 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
                       object: widget.viewable,
                       child: Text(
                         widget.viewable.name,
+                        key: ViewableObjectAppBarKeys.name,
                         overflow: TextOverflow.clip,
                         textAlign: TextAlign.center,
                         style: _textStyleTween.transform(animationValue),
@@ -140,4 +141,8 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
       ),
     );
   }
+}
+
+abstract final class ViewableObjectAppBarKeys extends WidgetKeys {
+  static const Key name = ValueKey((ViewableObjectAppBarKeys, #name));
 }

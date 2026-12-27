@@ -61,6 +61,7 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
               title: Text('اختيار $labelText'),
               actions: [
                 OutlinedButton(
+                  key: MultiObjectSelectionFieldKeys.doneButton,
                   onPressed: () => Navigator.of(
                     context,
                   ).pop(selection.state.selectedOfType<T>()),
@@ -89,6 +90,8 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: OutlinedButton.icon(
+                                key: MultiObjectSelectionFieldKeys
+                                    .addCustomButton,
                                 icon: const Icon(Symbols.add),
                                 onPressed: () async {
                                   final customObject = await onCreateCustom
@@ -160,4 +163,15 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
       builder: builder,
     );
   }
+}
+
+abstract final class MultiObjectSelectionFieldKeys extends WidgetKeys {
+  static const Key doneButton = ValueKey((
+    MultiObjectSelectionFieldKeys,
+    #doneButton,
+  ));
+  static const Key addCustomButton = ValueKey((
+    MultiObjectSelectionFieldKeys,
+    #addCustomButton,
+  ));
 }
