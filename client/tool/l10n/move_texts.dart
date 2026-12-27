@@ -1,0 +1,137 @@
+import 'dart:io';
+
+import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:collection/collection.dart';
+import 'package:path/path.dart' as p;
+
+import '../src/directive_block.dart';
+import '../src/texts/arabic_literal.dart';
+import '../src/texts/text_index.dart';
+import '../src/texts/text_plan.dart';
+import '../src/texts/unit_text_move.dart';
+
+/// Replaces the Arabic literals of features by reads of the key that holds the
+/// same text in their `l10n/*.i18n.yaml`, and lists the literals left to move by
+/// hand. `tool/plans/texts/<feature>.yaml` answers what the texts alone do not.
+///
+/// Run in client/: `fvm dart run tool/l10n/move_texts.dart <feature>...`, where
+/// `core` stands for everything outside `lib/src/features/`.
+Future<void> main(List<String> features) async {
+  for (final feature in features) {
+    await MoveTexts(p.current, feature).run();
+  }
+}
+
+class MoveTexts {
+  static const _textsLibrary =
+      'package:church_admin/src/core/l10n/strings.g.dart';
+  static const _generatedMarkers = [
+    '/__generated__/',
+    '.g.dart',
+    '.freezed.dart',
+  ];
+
+  final String _root;
+  final String _feature;
+
+  String get _featureDirectory => _feature == 'core'
+      ? p.join(_root, 'lib', 'src')
+      : p.join(_root, 'lib', 'src', 'features', _feature);
+
+  String get _textsDirectory =>
+      p.join(_featureDirectory, _feature == 'core' ? 'core' : '', 'l10n');
+
+  MoveTexts(this._root, this._feature);
+
+  Future<void> run() async {
+    final index = TextIndex({
+      for (final file in Directory(
+        _textsDirectory,
+      ).listSync().whereType<File>())
+        if (file.path.endsWith('.i18n.yaml'))
+          p.basename(file.path).split('_').first: file.readAsStringSync(),
+    });
+    final planFile = File(
+      p.join(_root, 'tool', 'plans', 'texts', '$_feature.yaml'),
+    );
+    final plan = planFile.existsSync()
+        ? TextPlan.parse(planFile.readAsStringSync())
+        : const TextPlan.empty();
+    final session = AnalysisContextCollection(
+      includedPaths: [p.join(_root, 'lib')],
+    ).contexts.single.currentSession;
+
+    final sources = <String, String>{};
+    final readers = <String>{};
+    int left = 0;
+    for (final path in _handWrittenFiles()) {
+      if (!ArabicLiteral.arabicScript.hasMatch(File(path).readAsStringSync())) {
+        continue;
+      }
+      final unit = await session.getResolvedUnit(path);
+      if (unit is! ResolvedUnitResult) continue;
+
+      final move = UnitTextMove(
+        unit,
+        index,
+        plan,
+        pathInFeature: p.relative(path, from: _featureDirectory),
+      );
+      if (move.run() case final source?) {
+        sources[path] = source;
+        readers.add(unit.libraryElement.firstFragment.source.fullName);
+      }
+      if (move.left.isEmpty) continue;
+      stdout.writeln(p.relative(path, from: _root));
+      for (final line in move.left) {
+        stdout.writeln('  $line');
+      }
+      left += move.left.length;
+    }
+
+    for (final path in readers) {
+      final unit = session.getParsedUnit(path);
+      if (unit is! ParsedUnitResult) continue;
+      sources[path] = _withTextsImport(
+        sources[path] ?? unit.content,
+        unit.unit.directives.whereType<NamespaceDirective>().toList(),
+      );
+    }
+    sources.forEach((path, source) => File(path).writeAsStringSync(source));
+    if (sources.isNotEmpty) {
+      Process.runSync(Platform.resolvedExecutable, ['format', ...sources.keys]);
+    }
+    stdout.writeln(
+      '$_feature: ${sources.length} files rewritten, $left literals left.',
+    );
+  }
+
+  /// Edits never touch the directives, so their offsets still fit [source].
+  String _withTextsImport(
+    String source,
+    List<NamespaceDirective> directives,
+  ) {
+    final hasImport = directives.any(
+      (directive) => directive.uri.stringValue == _textsLibrary,
+    );
+    if (hasImport) return source;
+    if (directives.isEmpty) return "import '$_textsLibrary';\n\n$source";
+
+    return DirectiveBlock(source, directives).rebuilt(directives, {
+      (uri: _textsLibrary, isExport: false, text: "import '$_textsLibrary';"),
+    });
+  }
+
+  List<String> _handWrittenFiles() => [
+    for (final file in Directory(
+      _featureDirectory,
+    ).listSync(recursive: true).whereType<File>())
+      if (file.path.endsWith('.dart') &&
+          !_generatedMarkers.any(file.path.contains) &&
+          (_feature != 'core' ||
+              !p.isWithin(p.join(_featureDirectory, 'features'), file.path)))
+        file.path,
+  ].sorted();
+}
