@@ -8,7 +8,7 @@ import 'package:graphql/client.dart';
 
 class MeetingsDAO extends DAOBase<Meeting>
     with StreamableDAO<Meeting>, CreatableDAO<Meeting>, UpdatableDAO<Meeting> {
-  static const int _pageSize = 500;
+  static const int _listedMeetingsLimit = 500;
 
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
@@ -143,7 +143,7 @@ class MeetingsDAO extends DAOBase<Meeting>
                 limit: request.pageSize + 1,
               ).toJson(),
         ),
-        overrideTotalLimit: _pageSize,
+        overrideTotalLimit: _listedMeetingsLimit,
       );
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
