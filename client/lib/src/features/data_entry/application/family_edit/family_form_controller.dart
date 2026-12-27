@@ -134,7 +134,7 @@ class FamilyFormController extends ObjectFormController<Family> {
 
   @override
   Family toObject() => initialDraft.copyWith(
-    name: editedName,
+    name: PersonFormValues.text(initialDraft.name, name.fieldValue),
     address: address.toAddress(),
     contacts: phones.familyContacts,
     church: church.fieldValue,

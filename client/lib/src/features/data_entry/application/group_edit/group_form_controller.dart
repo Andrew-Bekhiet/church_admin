@@ -47,7 +47,7 @@ class GroupFormController extends ObjectFormController<Group>
 
   @override
   Group toObject() => initialDraft.copyWith(
-    name: editedName,
+    name: PersonFormValues.text(initialDraft.name, name.fieldValue),
     service: service.fieldValue,
     serviceId: service.fieldValue?.id,
     validity: validity.fieldValue,
