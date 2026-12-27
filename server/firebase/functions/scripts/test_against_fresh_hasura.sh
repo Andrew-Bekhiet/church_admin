@@ -3,7 +3,7 @@
 # runs the Cloud Functions tests against them. The tests seed their own rows.
 # To run the tests against a Hasura that is already up instead, call
 # `HASURA_SERVER=<graphql url> HASURA_ADMIN_SECRET=<secret> npm test`.
-# usage: server/firebase/functions/scripts/test_against_fresh_hasura.sh   (any cwd)
+# usage: server/firebase/functions/scripts/test_against_fresh_hasura.sh [vitest arguments]   (any cwd)
 set -euo pipefail
 
 functions_dir=$(cd "$(dirname "$0")/.." && pwd)
@@ -21,4 +21,4 @@ trap '"${compose[@]}" down -v --remove-orphans >/dev/null 2>&1' EXIT
 cd "$functions_dir"
 HASURA_SERVER="http://localhost:$HASURA_PORT/v1/graphql" \
   HASURA_ADMIN_SECRET="$HASURA_GRAPHQL_ADMIN_SECRET" \
-  npm test
+  npm test -- "$@"

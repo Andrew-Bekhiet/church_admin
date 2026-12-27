@@ -69,5 +69,8 @@ jobs:
       - name: Install Firebase Functions dependencies
         run: npm ci
 
+      - name: Type-check the tests
+        run: npm run test:types
+
       - name: Run the tests against Hasura built from this commit's migrations and metadata
         run: scripts/test_against_fresh_hasura.sh

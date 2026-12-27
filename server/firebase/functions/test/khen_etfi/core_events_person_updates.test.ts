@@ -370,7 +370,9 @@ describe("coreEvents for person.update_requested", () => {
     const dropRejection = () => runSql(
       "alter table public.contacts drop constraint if exists test_rejects_the_new_phone;",
     );
-    onTestFinished(dropRejection);
+    onTestFinished(async () => {
+      await dropRejection();
+    });
     await runSql(
       `alter table public.contacts add constraint test_rejects_the_new_phone
        check (phone <> '${NEW_PHONE}') not valid;`,

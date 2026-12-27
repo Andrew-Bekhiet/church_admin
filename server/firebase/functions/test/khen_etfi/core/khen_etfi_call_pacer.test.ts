@@ -125,10 +125,11 @@ describe("KhenEtfiCoreClient with a pacer", () => {
     const record = { name: "service", updated_at: "2026-11-21T09:00:00.000Z" };
     const sendTimesByUrl = new Map<string, number[]>();
     const realFetch = globalThis.fetch;
-    vi.spyOn(globalThis, "fetch").mockImplementation((url: string, init?: RequestInit) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
       sendTimesByUrl.set(url, [...(sendTimesByUrl.get(url) ?? []), clock.now()]);
 
-      return realFetch(url, init);
+      return realFetch(input, init);
     });
 
     const throttledCall = client.putRecord("cohorts", "svc:paced-4", record);
