@@ -211,10 +211,11 @@ class PersonFormController extends AdvancedFormController {
   Future<PersonSaveOutcome> submit({
     Future<bool> Function()? confirmMoveOutOfSight,
   }) async {
+    final disciplineAnswer = work.disciplineAnswer;
     final outcome = await _submitOnce(
       confirmMoveOutOfSight: confirmMoveOutOfSight,
     );
-    _maybeTrackSaveAttempt(outcome);
+    _maybeTrackSaveAttempt(outcome, disciplineAnswer);
 
     return outcome;
   }
@@ -336,7 +337,10 @@ class PersonFormController extends AdvancedFormController {
     return PersonSaved(person: saved, movedOutOfSight: movedOutOfSight);
   }
 
-  void _maybeTrackSaveAttempt(PersonSaveOutcome outcome) {
+  void _maybeTrackSaveAttempt(
+    PersonSaveOutcome outcome,
+    DisciplineAnswer disciplineAnswer,
+  ) {
     if (outcome is SaveAlreadyInProgress) return;
 
     _analyticsService.track(
@@ -345,6 +349,7 @@ class PersonFormController extends AdvancedFormController {
         isCreate: isCreate,
         formOpenDuration: _sinceFormOpened.elapsed,
         outcome: outcome,
+        disciplineAnswer: disciplineAnswer,
       ),
     );
   }

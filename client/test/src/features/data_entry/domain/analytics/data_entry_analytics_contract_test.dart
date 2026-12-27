@@ -14,6 +14,7 @@ void main() {
         entity: person,
         isCreate: true,
         outcome: PersonSaved(person: person, movedOutOfSight: false),
+        disciplineAnswer: DisciplineAnswer.leftEmpty,
         formOpenDuration: formOpenDuration,
       ),
       name: 'data_entry:object_save_attempt',
@@ -22,6 +23,7 @@ void main() {
         'person_id': person.id,
         'is_create': true,
         'outcome': 'saved',
+        'discipline_answer': 'leftEmpty',
         'form_open_duration_seconds': formOpenDuration.inSeconds,
       },
     ),
@@ -98,6 +100,7 @@ void main() {
         entity: person,
         isCreate: true,
         outcome: outcome,
+        disciplineAnswer: DisciplineAnswer.notAsked,
         formOpenDuration: Duration.zero,
       );
 

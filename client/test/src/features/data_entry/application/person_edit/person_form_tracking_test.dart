@@ -67,6 +67,81 @@ void main() {
     ]);
   });
 
+  group('the answer about the discipline is tracked with the save as', () {
+    const bachelor = Qualification(id: 'bachelor', name: 'بكالوريوس');
+    const diploma = Qualification(id: 'diploma', name: 'دبلوم');
+    const accounting = Discipline(
+      id: 'accounting',
+      name: 'محاسبة',
+      qualification: bachelor,
+    );
+    const law = Discipline(id: 'law', name: 'حقوق', qualification: bachelor);
+    final graduate = storedPerson.copyWith(qualification: bachelor);
+    final accountant = graduate.copyWith(discipline: accounting);
+
+    for (final (description, person, edit, answer)
+        in <
+          (
+            String,
+            Person,
+            void Function(PersonWorkFormController),
+            DisciplineAnswer,
+          )
+        >[
+          (
+            'not asked for a person without a qualification or college',
+            storedPerson,
+            (_) {},
+            DisciplineAnswer.notAsked,
+          ),
+          (
+            'left empty for a graduate saved without one',
+            graduate,
+            (_) {},
+            DisciplineAnswer.leftEmpty,
+          ),
+          (
+            'chosen for a graduate given one',
+            graduate,
+            (work) => work.chooseDisciplineIfOffered(accounting),
+            DisciplineAnswer.chosen,
+          ),
+          (
+            'chosen when it replaces another',
+            accountant,
+            (work) => work.chooseDisciplineIfOffered(law),
+            DisciplineAnswer.chosen,
+          ),
+          (
+            'kept when the save does not touch it',
+            accountant,
+            (_) {},
+            DisciplineAnswer.kept,
+          ),
+          (
+            'removed when a new qualification cleared it',
+            accountant,
+            (work) => work.chooseQualificationAndMaybeClearDiscipline(diploma),
+            DisciplineAnswer.removed,
+          ),
+        ]) {
+      test(description, () async {
+        final controller = await fixture.controllerOfLoadedUpdate(person);
+        edit(controller.work);
+
+        await controller.submit();
+
+        expect(fixture.analytics.trackedEventsOf<ObjectSaveAttempt>(), [
+          isA<PersonSaveAttempt>().having(
+            (event) => event.disciplineAnswer,
+            'disciplineAnswer',
+            answer,
+          ),
+        ]);
+      });
+    }
+  });
+
   test('deleting a stored person is tracked as a successful delete', () async {
     final controller = await fixture.controllerOfLoadedUpdate(storedPerson);
 

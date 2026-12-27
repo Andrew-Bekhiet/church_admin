@@ -52,6 +52,15 @@ class PersonWorkFormController extends AdvancedFormController
       _editedPerson.canHaveDiscipline &&
       (!heldLinks.isEmpty || discipline.fieldValue != null);
 
+  DisciplineAnswer get disciplineAnswer =>
+      switch ((_person.discipline?.id, discipline.fieldValue?.id)) {
+        _ when !asksForDiscipline => DisciplineAnswer.notAsked,
+        (null, null) => DisciplineAnswer.leftEmpty,
+        (_, null) => DisciplineAnswer.removed,
+        (final before, final now) when before == now => DisciplineAnswer.kept,
+        _ => DisciplineAnswer.chosen,
+      };
+
   Person get _editedPerson => editedVersionOf(_person);
 
   PersonWorkFormController({required this._person}) : super(debugName: 'work') {
