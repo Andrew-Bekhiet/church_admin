@@ -328,6 +328,10 @@ void main() {
       fixture.analytics.trackedEventsOf<AttendanceExportFileOpen>(),
       hasLength(1),
     );
+    expect(
+      fixture.analytics.trackedEventsOf<AttendanceExportFileOpenFail>(),
+      isEmpty,
+    );
 
     await tapKey(tester, AttendanceExportCompletedViewKeys.share);
     expect(fixture.shareService.sharedPaths, [savedFile.path]);
@@ -336,12 +340,29 @@ void main() {
     expect(canStart(tester), isTrue);
   });
 
-  final failedOpenings = <String, Future<OpenResult> Function()>{
-    'no app opens it': () async => OpenResult(type: ResultType.noAppToOpen),
-    'the phone refuses': () async => throw PlatformException(code: 'error'),
-  };
-  for (final MapEntry(key: reason, value: answer) in failedOpenings.entries) {
-    testWidgets('says that the file did not open when $reason', (tester) async {
+  final failedOpenings =
+      <
+        String,
+        (Future<OpenResult> Function(), AttendanceExportFileOpenFailure)
+      >{
+        'no app opens it': (
+          () async => OpenResult(type: ResultType.noAppToOpen),
+          AttendanceExportFileOpenFailure.noApp,
+        ),
+        'the file is gone': (
+          () async => OpenResult(type: ResultType.fileNotFound),
+          AttendanceExportFileOpenFailure.other,
+        ),
+        'the phone refuses': (
+          () async => throw PlatformException(code: 'error'),
+          AttendanceExportFileOpenFailure.other,
+        ),
+      };
+  for (final MapEntry(key: reason, value: (answer, failure))
+      in failedOpenings.entries) {
+    testWidgets('says and tracks that the file did not open when $reason', (
+      tester,
+    ) async {
       fileOpener.answer = answer;
       stubExport(() async => downloadUrl);
       await openScreen(tester);
@@ -351,6 +372,13 @@ void main() {
       await tapKey(tester, AttendanceExportCompletedViewKeys.open);
 
       expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        fixture.analytics
+            .trackedEventsOf<AttendanceExportFileOpenFail>()
+            .single
+            .failure,
+        failure,
+      );
     });
   }
 

@@ -160,9 +160,24 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
 
     try {
       final result = await OpenFile.open(file.path);
+      if (result.type == ResultType.done) return true;
 
-      return result.type == ResultType.done;
+      final hasNoApp = result.type == ResultType.noAppToOpen;
+      _analyticsService.track(
+        AttendanceExportFileOpenFail(
+          hasNoApp
+              ? AttendanceExportFileOpenFailure.noApp
+              : AttendanceExportFileOpenFailure.other,
+        ),
+      );
+
+      return false;
     } catch (error, stackTrace) {
+      _analyticsService.track(
+        const AttendanceExportFileOpenFail(
+          AttendanceExportFileOpenFailure.other,
+        ),
+      );
       _log(error, stackTrace);
 
       return false;
@@ -257,14 +272,35 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   }
 
   /// The server's [refusal] stands in for the forecast it proved wrong.
-  void _emitChoosing([AttendanceExportForecast? refusal]) => emit(
-    AttendanceExportChoosing(
-      options: _options,
-      studyYears: _exportable?.studyYears ?? const [],
-      heldDays: _exportable?.heldDays ?? const {},
-      forecast: refusal ?? _forecast,
-    ),
-  );
+  void _emitChoosing([AttendanceExportForecast? refusal]) {
+    _maybeTrackBlock();
+    emit(
+      AttendanceExportChoosing(
+        options: _options,
+        studyYears: _exportable?.studyYears ?? const [],
+        heldDays: _exportable?.heldDays ?? const {},
+        forecast: refusal ?? _forecast,
+      ),
+    );
+  }
+
+  void _maybeTrackBlock() {
+    final forecast = _forecast;
+    final isSameKindAsBefore = switch (state) {
+      AttendanceExportChoosing(forecast: final previous) =>
+        previous.runtimeType == forecast.runtimeType,
+      _ => false,
+    };
+    if (forecast is! AttendanceExportBlocked || isSameKindAsBefore) return;
+
+    _analyticsService.track(
+      AttendanceExportBlock(
+        meeting: meeting,
+        options: _options,
+        forecast: forecast,
+      ),
+    );
+  }
 
   void _trackFinish(Duration duration, {AttendanceExportFailure? failure}) =>
       _analyticsService.track(

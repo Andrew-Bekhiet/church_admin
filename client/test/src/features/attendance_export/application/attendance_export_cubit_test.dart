@@ -182,7 +182,13 @@ void main() {
           await pumpEventQueue();
           await cubit.startExport();
         },
-        verify: (cubit) => expect(forecastIn(cubit), forecast),
+        verify: (cubit) {
+          expect(forecastIn(cubit), forecast);
+          expect(
+            fixture.analytics.trackedEventsOf<AttendanceExportBlock>(),
+            isEmpty,
+          );
+        },
       );
     }
 

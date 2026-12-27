@@ -160,6 +160,38 @@ void main() {
     );
 
     blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'tracks a period that cannot be exported once, until one that can is '
+      'chosen',
+      setUp: () => fixture
+        ..heldDays = {AttendanceExportFixture.october(9)}
+        ..roster = [AttendanceExportFixture.createPersonRosterEntry('mina')],
+      build: createCubit,
+      act: (cubit) async {
+        await pumpEventQueue();
+        cubit
+          ..changePeriod(AttendanceExportFixture.daysOfOctober(1, 2))
+          ..changePeriod(AttendanceExportFixture.daysOfOctober(3, 4))
+          ..changePeriod(october)
+          ..changePeriod(AttendanceExportFixture.daysOfOctober(5, 6));
+      },
+      verify: (_) => expect(
+        fixture.analytics.trackedEventsOf<AttendanceExportBlock>().map(
+          (event) => (event.forecast, event.options.period),
+        ),
+        [
+          (
+            const AttendanceExportWithoutDays(),
+            AttendanceExportFixture.daysOfOctober(1, 2),
+          ),
+          (
+            const AttendanceExportWithoutDays(),
+            AttendanceExportFixture.daysOfOctober(5, 6),
+          ),
+        ],
+      ),
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
       'can export when counting failed, even after another choice',
       setUp: () {
         failToLoadRosterUntilRetried();
