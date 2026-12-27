@@ -9,7 +9,7 @@ These rules add to the root `REVIEW.md`. The conventions themselves live in `ser
 
 ## Hasura responses
 
-Hasura reports a GraphQL error as HTTP 200 with an `errors` key. Every request goes through `hasuraDataOrThrow` (`src/hasura/hasura_data_or_throw.ts`), which throws when Hasura refuses or does not answer, so that a failed query is never read as "no row" and never falls through to an insert or a claim. A `data/` module lets that error pass: only the callable above it may turn it into a fallback (`nullIfHasuraFails`). Partial `data` together with `errors` counts as a refusal.
+Hasura reports a GraphQL error as HTTP 200 with an `errors` key. Every request goes through `hasuraDataOrThrow` (`src/platform/hasura/hasura_data_or_throw.ts`), which throws when Hasura refuses or does not answer, so that a failed query is never read as "no row" and never falls through to an insert or a claim. A `data/` module lets that error pass: only the callable above it may turn it into a fallback (`nullIfHasuraFails`). Partial `data` together with `errors` counts as a refusal.
 
 ## Account identity
 

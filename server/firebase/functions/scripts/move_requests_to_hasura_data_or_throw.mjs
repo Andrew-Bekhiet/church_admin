@@ -6,7 +6,7 @@ import path from "node:path";
 import ts from "typescript";
 
 const SRC_DIR = path.resolve(import.meta.dirname, "../src");
-const TRANSPORT = path.join(SRC_DIR, "hasura/hasura_data_or_throw");
+const TRANSPORT = path.join(SRC_DIR, "platform/hasura/hasura_data_or_throw");
 const OLD_TRANSPORT = path.join(SRC_DIR, "hasura_interface");
 const OLD_NAMES = ["dataOrThrow", "makeGraphqlRequest"];
 
