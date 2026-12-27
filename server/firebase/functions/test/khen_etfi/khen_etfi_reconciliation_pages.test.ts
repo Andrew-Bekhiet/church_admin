@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, describe, it } from "node:test";
+import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import { reconcileRunDifferencesOf } from "../../src/khen_etfi/application/reconcile_khen_etfi_kind";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { KHEN_ETFI_SYNC_KINDS } from "../../src/khen_etfi/domain/khen_etfi_record";
@@ -37,14 +37,14 @@ describe("the updated_at a reconciliation reports", () => {
   let environment: KhenEtfiTestEnvironment;
   let client: KhenEtfiCoreClient;
 
-  before(async () => {
+  beforeAll(async () => {
     await ensureStudyYearsAndPersonTypesExist();
     await clearKhenEtfiSyncState();
     environment = await startKhenEtfiTestEnvironment();
     client = new KhenEtfiCoreClient({ baseUrl: environment.core.baseUrl, integrationKey: "the-integration-key" });
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   it("equals what the triggers sent, so nothing they synced is reported stale", async () => {
     const serviceId = await seedServiceForYears(4, 6);
@@ -100,12 +100,12 @@ describe("reconcileRunDifferencesOf pages", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
 
-  before(async () => {
+  beforeAll(async () => {
     core = await startFakeKhenEtfiCore();
     client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
   });
 
-  after(async () => {
+  afterAll(async () => {
     await clearKhenEtfiSyncState();
     await core.close();
   });

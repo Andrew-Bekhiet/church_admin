@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import { HttpsError } from "firebase-functions/v2/https";
 import { beforeUserSignUp } from "../../src/auth/triggers";
 import { storedUserOf, uidOfAuthId } from "../support/account_seeds";

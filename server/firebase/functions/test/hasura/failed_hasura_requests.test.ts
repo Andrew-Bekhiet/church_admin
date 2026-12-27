@@ -2,7 +2,7 @@ import { storageBucket } from "firebase-functions/params";
 import assert from "node:assert/strict";
 import { createServer, Server } from "node:http";
 import { AddressInfo } from "node:net";
-import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { inspect } from "node:util";
 import { getUidOfAuthId } from "../../src/auth/data/accounts";
 import { nullIfHasuraFails } from "../../src/hasura/null_if_hasura_fails";
@@ -37,11 +37,11 @@ describe("a failed Hasura request", () => {
     process.env.HASURA_SERVER = `http://127.0.0.1:${port}/v1/graphql`;
     process.env.HASURA_ADMIN_SECRET = ADMIN_SECRET;
     logged = [];
-    mock.method(console, "error", (...values: unknown[]) => logged.push(values));
+    vi.spyOn(console, "error").mockImplementation((...values: unknown[]) => logged.push(values));
   });
 
   afterEach(async () => {
-    mock.restoreAll();
+    vi.restoreAllMocks();
     restoreEnvironmentVariable("HASURA_SERVER", originalServer);
     restoreEnvironmentVariable("HASURA_ADMIN_SECRET", originalSecret);
     await new Promise((resolve) => failingServer.close(resolve));

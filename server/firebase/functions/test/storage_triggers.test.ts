@@ -1,7 +1,7 @@
 import { storageBucket } from "firebase-functions/params";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import * as sharp from "sharp";
 import { onPhotoUploaded } from "../src/storage_triggers";
 import { FakeStorage } from "./support/fake_firebase";

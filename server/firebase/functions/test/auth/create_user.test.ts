@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import { createUser } from "../../src/auth/create_user";
 import { seedCallerHolding, seedUser, storedUserOf } from "../support/account_seeds";
 import { answerToApp, errorAnswer } from "../support/callables";

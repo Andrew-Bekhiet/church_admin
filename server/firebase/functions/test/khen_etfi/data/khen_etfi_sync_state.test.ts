@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { recordCurrentPayloadAndGetUpdatedAt } from "../../../src/khen_etfi/data/khen_etfi_sync_state";
 import { instant } from "../../support/instant";
 import { seedKhenEtfiSyncState, khenEtfiSyncStateOf } from "../../support/khen_etfi_seeds";

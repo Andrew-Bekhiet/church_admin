@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { isSignedByCoreWithinTolerance } from "../../../src/khen_etfi/domain/core_event_signature";
 
 const SECRET = "the-core-events-secret";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it, vi } from "vitest";
 import {
   ensureStudyYearsAndPersonTypesExist,
   runSql,
@@ -42,18 +42,18 @@ function usersDataRowOf(uid: string): Promise<Record<string, unknown>> {
 describe("syncToKhenEtfi for users", () => {
   let environment: KhenEtfiTestEnvironment;
 
-  before(async () => {
+  beforeAll(async () => {
     environment = await startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   beforeEach(() => {
     environment.core.received.length = 0;
   });
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   function post(fixture: HasuraEventFixture): Promise<number> {
     return postToSyncToKhenEtfi(hasuraEventOf(fixture));
@@ -206,11 +206,11 @@ describe("syncToKhenEtfi for users", () => {
     assert.deepEqual(userPaths(), []);
   });
 
-  it("never sends the Khen Etfi bot, even linked to a person", async (t) => {
+  it("never sends the Khen Etfi bot, even linked to a person", async ({ onTestFinished }) => {
     const bot = await khenEtfiBot();
     const personId = await seedPersonInFamily({ name: "تحديثات من خين اتفي" });
     await linkPersonToUser(personId, bot.uid);
-    t.after(() => linkPersonToUser(personId, null));
+    onTestFinished(() => linkPersonToUser(personId, null));
 
     const status = await post({
       qualifiedTable: "auth.users_data",
@@ -327,12 +327,12 @@ describe("syncToKhenEtfi for users", () => {
     ]);
   });
 
-  it("answers 200 and sends nothing for an auth_id that cannot be a ref", async (t) => {
-    mock.method(console, "error", () => undefined);
+  it("answers 200 and sends nothing for an auth_id that cannot be a ref", async ({ onTestFinished }) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { uid } = await seedUserAccount({ approved: true, authId: `not a ref ${randomUUID()}` });
     const personId = await seedPersonInFamily();
     await linkPersonToUser(personId, uid);
-    t.after(() => linkPersonToUser(personId, null));
+    onTestFinished(() => linkPersonToUser(personId, null));
 
     const status = await post({
       qualifiedTable: "auth.users_data",

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import { KhenEtfiCoreClient } from "../../../src/khen_etfi/core/khen_etfi_core_client";
 import {
   FakeKhenEtfiCore,
@@ -16,7 +16,7 @@ describe("KhenEtfiCoreClient", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
 
-  before(async () => {
+  beforeAll(async () => {
     core = await startFakeKhenEtfiCore();
     client = new KhenEtfiCoreClient({
       baseUrl: `${core.baseUrl}/`,
@@ -25,12 +25,12 @@ describe("KhenEtfiCoreClient", () => {
     });
   });
 
-  after(() => core.close());
+  afterAll(() => core.close());
 
   afterEach(() => {
     core.received.length = 0;
     core.answerWith(null);
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   it("puts the whole record under its collection and ref with the integration key", async () => {
@@ -73,7 +73,7 @@ describe("KhenEtfiCoreClient", () => {
 
   for (const [status, code] of [[401, "unauthenticated"], [404, "not_found"]] as const) {
     it(`logs and does not retry when the Core answers ${status}`, async () => {
-      const logged = mock.method(console, "error", () => undefined);
+      const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
       core.answerWith({
         status,
         body: { error: { code, message: code, details: {} }, request_id: "req_1" },
@@ -81,7 +81,7 @@ describe("KhenEtfiCoreClient", () => {
 
       await assert.doesNotReject(client.putRecord("people", PERSON_REF, person));
 
-      const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
+      const logText = JSON.stringify(logged.mock.calls);
       for (const loggedDetail of [String(status), "people", PERSON_REF]) {
         assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
       }
@@ -90,13 +90,13 @@ describe("KhenEtfiCoreClient", () => {
   }
 
   it("logs the refused field and does not retry when the Core refuses a record", async () => {
-    const logged = mock.method(console, "error", () => undefined);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     await assert.doesNotReject(
       client.putRecord("people", PERSON_REF, { ...person, study_year: -1 }),
     );
 
-    const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
+    const logText = JSON.stringify(logged.mock.calls);
     for (const loggedDetail of ["422", "people", PERSON_REF, "study_year"]) {
       assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
     }
@@ -148,13 +148,13 @@ describe("KhenEtfiCoreClient", () => {
     });
 
     it("logs and does not throw when the Core refuses the dates", async () => {
-      const logged = mock.method(console, "error", () => undefined);
+      const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
       await assert.doesNotReject(
         client.putSacraments(PERSON_REF, [{ kind: "confession", date: "20/11/2026" }]),
       );
 
-      const logText = JSON.stringify(logged.mock.calls.map((call) => call.arguments));
+      const logText = JSON.stringify(logged.mock.calls);
       for (const loggedDetail of ["422", "people/sacraments", PERSON_REF, "sacraments.0.date"]) {
         assert.ok(logText.includes(loggedDetail), `the log names ${loggedDetail}`);
       }

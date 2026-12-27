@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, afterEach, before, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import {
   ensureStudyYearsAndPersonTypesExist,
   runSql,
@@ -46,16 +46,16 @@ describe("coreEvents for person.update_requested", () => {
   let restoreSecret: () => void;
   let approvingServant: { uid: string; authId: string };
 
-  before(async () => {
+  beforeAll(async () => {
     restoreSecret = configureCoreEventsSecret();
     await ensureStudyYearsAndPersonTypesExist();
     const servant = await seedUserAccount({ approved: true });
     approvingServant = { uid: servant.uid, authId: servant.authId! };
   });
 
-  after(() => restoreSecret());
+  afterAll(() => restoreSecret());
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   function updateEventOf(
     personRef: string,
@@ -90,7 +90,7 @@ describe("coreEvents for person.update_requested", () => {
   });
 
   it("drops a study year we have no year for and applies the rest", async () => {
-    mock.method(console, "warn", () => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const personId = await seedPersonInFamily({ studyYear: 4 });
 
     await postSignedCoreEvent(updateEventOf(personId, { study_year: 18, gender: "female" }));
@@ -262,7 +262,7 @@ describe("coreEvents for person.update_requested", () => {
   });
 
   it("keeps the mother's own numbers for a null mother_phone and warns naming the field", async () => {
-    const warn = mock.method(console, "warn", () => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const familyId = await seedFamily();
     const childId = await seedPerson({ familyId, personTypeName: "ابن" });
     const motherId = await seedPerson({ familyId, personTypeName: "أم" });
@@ -270,14 +270,14 @@ describe("coreEvents for person.update_requested", () => {
 
     await postSignedCoreEvent(updateEventOf(childId, { mother_phone: null }));
 
-    const warnings = JSON.stringify(warn.mock.calls.map((call) => call.arguments));
+    const warnings = JSON.stringify(warn.mock.calls);
     assert.deepEqual(await ownContactsOf(motherId), [{ phone: OLD_PHONE, isMainPhone: true }]);
     assert.match(warnings, /mother_phone/);
     assert.ok(!warnings.includes(OLD_PHONE));
   });
 
   it("clears the family's mother numbers no person holds and keeps the mothers' own for a null mother_phone", async () => {
-    mock.method(console, "warn", () => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const familyId = await seedFamily();
     const childId = await seedPerson({ familyId, personTypeName: "ابن" });
     const motherId = await seedPerson({ familyId, personTypeName: "أم" });
@@ -292,7 +292,7 @@ describe("coreEvents for person.update_requested", () => {
   });
 
   it("drops a parent's number for a person without a family, and a phone that is not E.164, and applies the rest", async () => {
-    mock.method(console, "warn", () => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const personId = await seedPersonInServiceWithoutFamily();
     const name = `name ${randomUUID()}`;
 
@@ -313,7 +313,7 @@ describe("coreEvents for person.update_requested", () => {
       ...updateEventOf(personId, { name: `older ${randomUUID()}`, gender: "female" }),
       occurred_at: "2026-12-02T10:00:00.000Z",
     };
-    mock.method(console, "warn", () => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await postSignedCoreEvent(laterEdit);
 
     const status = await postSignedCoreEvent(olderEdit);
@@ -361,8 +361,8 @@ describe("coreEvents for person.update_requested", () => {
     assert.deepEqual(await editorsOfPerson(personId), [approvingServant.uid]);
   });
 
-  it("answers 500 and applies nothing when part of the change fails, then applies all of it on the retry", async (t) => {
-    mock.method(console, "error", () => undefined);
+  it("answers 500 and applies nothing when part of the change fails, then applies all of it on the retry", async ({ onTestFinished }) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const personId = await seedPersonInFamily({ name: `before ${randomUUID()}` });
     const nameBefore = (await personRowOf(personId)).name;
     const nameAfter = `after ${randomUUID()}`;
@@ -370,7 +370,7 @@ describe("coreEvents for person.update_requested", () => {
     const dropRejection = () => runSql(
       "alter table public.contacts drop constraint if exists test_rejects_the_new_phone;",
     );
-    t.after(dropRejection);
+    onTestFinished(dropRejection);
     await runSql(
       `alter table public.contacts add constraint test_rejects_the_new_phone
        check (phone <> '${NEW_PHONE}') not valid;`,

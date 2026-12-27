@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import { deleteMyAccount } from "../../src/auth/delete_my_account";
 import { seedCallerHolding, storedUserOf } from "../support/account_seeds";
 import { answerToApp, errorAnswer } from "../support/callables";

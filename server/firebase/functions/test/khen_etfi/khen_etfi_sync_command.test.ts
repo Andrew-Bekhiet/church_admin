@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { DateTime } from "luxon";
-import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { KhenEtfiCallPacer } from "../../src/khen_etfi/core/khen_etfi_call_pacer";
 import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
 import { runKhenEtfiSyncCommand } from "../../src/khen_etfi/khen_etfi_sync_command";
@@ -45,25 +45,25 @@ describe("runKhenEtfiSyncCommand", () => {
         process.env[name] = savedValue;
       }
     });
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   it("refuses to start until every variable it needs is set, naming the unset ones", async () => {
-    const errors = mock.method(console, "error", () => undefined);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
     process.env.KHEN_ETFI_CORE_URL = "http://127.0.0.1:9";
     delete process.env.KHEN_ETFI_INTEGRATION_KEY;
 
     const exitCode = await runKhenEtfiSyncCommand(["first-sync"]);
 
     assert.equal(exitCode, EXIT_USAGE);
-    const errorText = JSON.stringify(errors.mock.calls.map((call) => call.arguments));
+    const errorText = JSON.stringify(errors.mock.calls);
     assert.match(errorText, /KHEN_ETFI_INTEGRATION_KEY/);
     assert.doesNotMatch(errorText, /KHEN_ETFI_CORE_URL|127\.0\.0\.1/);
   });
 
-  it("stops before sending anything when the Core refuses the integration key", async (t) => {
+  it("stops before sending anything when the Core refuses the integration key", async ({ onTestFinished }) => {
     const core = await startFakeKhenEtfiCore();
-    t.after(() => core.close());
+    onTestFinished(() => core.close());
     core.answerWith({ status: 401, body: coreErrorOf("unauthenticated", "The integration key is wrong") });
     process.env.KHEN_ETFI_CORE_URL = core.baseUrl;
     process.env.KHEN_ETFI_INTEGRATION_KEY = "a-wrong-key";
@@ -76,7 +76,7 @@ describe("runKhenEtfiSyncCommand", () => {
   });
 
   it("refuses a command it does not know", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     assert.equal(await runKhenEtfiSyncCommand(["sync-everything"]), EXIT_USAGE);
   });
@@ -91,7 +91,7 @@ describe("runKhenEtfiSyncCommand", () => {
       core = await startFakeKhenEtfiCore();
       process.env.KHEN_ETFI_CORE_URL = core.baseUrl;
       process.env.KHEN_ETFI_INTEGRATION_KEY = "the-integration-key";
-      mock.method(console, "log", () => undefined);
+      vi.spyOn(console, "log").mockImplementation(() => undefined);
     });
 
     afterEach(() => core.close());
@@ -105,23 +105,23 @@ describe("runKhenEtfiSyncCommand", () => {
       assert.ok(core.putPaths().length > 0);
     });
 
-    it("exits 1 when the Core fails a record during a first sync", async (t) => {
-      mock.method(console, "error", () => undefined);
+    it("exits 1 when the Core fails a record during a first sync", async ({ onTestFinished }) => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
       const personId = await seedPersonInFamily({ studyYear: 4 });
       core.answerPathWith(personPath(personId), { status: 503 });
-      t.after(() => core.answerPathWith(personPath(personId), null));
+      onTestFinished(() => core.answerPathWith(personPath(personId), null));
 
       const exitCode = await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
 
       assert.equal(exitCode, EXIT_NOT_IN_SYNC);
     });
 
-    it("exits 1 when Church Admin holds a record the first sync could not send", async (t) => {
-      mock.method(console, "error", () => undefined);
+    it("exits 1 when Church Admin holds a record the first sync could not send", async ({ onTestFinished }) => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
       const userWithoutARef = await seedUserAccount({ approved: true, authId: `not a ref ${randomUUID()}` });
       const personId = await seedPersonInFamily();
       await linkPersonToUser(personId, userWithoutARef.uid);
-      t.after(() => linkPersonToUser(personId, null));
+      onTestFinished(() => linkPersonToUser(personId, null));
 
       const exitCode = await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
 
@@ -139,7 +139,7 @@ describe("runKhenEtfiSyncCommand", () => {
     });
 
     it("exits 0 from a reconcile in sync, and 1 while the Core keeps a ref we never sent", async () => {
-      mock.method(console, "warn", () => undefined);
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
       await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
 
       const inSyncExitCode = await runKhenEtfiSyncCommand(["reconcile"], unpacedSingleAttempt());
@@ -150,14 +150,14 @@ describe("runKhenEtfiSyncCommand", () => {
       assert.deepEqual([inSyncExitCode, strayExitCode], [EXIT_OK, EXIT_NOT_IN_SYNC]);
     });
 
-    it("exits 1 from a reconcile when the Core fails a sacrament date of the last 30 days", async (t) => {
-      mock.method(console, "error", () => undefined);
+    it("exits 1 from a reconcile when the Core fails a sacrament date of the last 30 days", async ({ onTestFinished }) => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
       await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
       const personId = await seedPersonInFamily({ studyYear: 4 });
       const yesterdayInCairo = DateTime.now().setZone(CAIRO_TIME_ZONE).minus({ days: 1 }).toISODate() as string;
       await recordSacramentDate(personId, { kind: "confession", date: yesterdayInCairo }, (await seedUserAccount()).uid);
       core.answerPathWith(`${personPath(personId)}/sacraments`, { status: 503 });
-      t.after(() => core.answerPathWith(`${personPath(personId)}/sacraments`, null));
+      onTestFinished(() => core.answerPathWith(`${personPath(personId)}/sacraments`, null));
 
       const exitCode = await runKhenEtfiSyncCommand(["reconcile"], unpacedSingleAttempt());
 

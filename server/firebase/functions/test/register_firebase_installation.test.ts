@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import { registerFirebaseInstallation } from "../src/register_firebase_installation";
 import { seedCallerHolding } from "./support/account_seeds";
 import { answerToApp, errorAnswer } from "./support/callables";

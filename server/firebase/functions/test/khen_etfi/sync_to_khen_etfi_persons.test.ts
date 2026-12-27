@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it, vi } from "vitest";
 import {
   ensureStudyYearsAndPersonTypesExist,
   hardDeleteRow,
@@ -57,18 +57,18 @@ async function seedFamilyWithFatherMotherPhoneAndChild(): Promise<SeededFamily> 
 describe("syncToKhenEtfi for public.persons", () => {
   let environment: KhenEtfiTestEnvironment;
 
-  before(async () => {
+  beforeAll(async () => {
     environment = await startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   beforeEach(() => {
     environment.core.received.length = 0;
   });
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   async function postPersonsEvent(
     op: "INSERT" | "UPDATE" | "DELETE",

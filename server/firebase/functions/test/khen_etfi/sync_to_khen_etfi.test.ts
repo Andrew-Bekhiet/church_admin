@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
-import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it, vi } from "vitest";
 import {
   ensureStudyYearsAndPersonTypesExist,
   seedFamily,
@@ -21,12 +21,12 @@ describe("syncToKhenEtfi", () => {
   let environment: KhenEtfiTestEnvironment;
   let personInsertEvent: unknown;
 
-  before(async () => {
+  beforeAll(async () => {
     environment = await startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   beforeEach(async () => {
     environment.core.received.length = 0;
@@ -40,17 +40,17 @@ describe("syncToKhenEtfi", () => {
     });
   });
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   it("answers 401 and sends nothing for a wrong secret", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     assert.equal(await postToSyncToKhenEtfi(personInsertEvent, "wrong-secret"), 401);
     assert.deepEqual(environment.core.received, []);
   });
 
   it("answers 401 and sends nothing when no secret is configured", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const configuredSecret = process.env.KHEN_ETFI_SYNC_WEBHOOK_SECRET;
     process.env.KHEN_ETFI_SYNC_WEBHOOK_SECRET = "";
 
@@ -64,13 +64,13 @@ describe("syncToKhenEtfi", () => {
   });
 
   it("answers 400 for a body that is not a Hasura event", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     assert.equal(await postToSyncToKhenEtfi({ event: { op: "INSERT" } }), 400);
   });
 
   it("answers 200 and sends nothing for a table it does not sync", async () => {
-    mock.method(console, "warn", () => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
     assert.equal(
       await postToSyncToKhenEtfi(hasuraEventOf({
@@ -101,14 +101,14 @@ describe("syncToKhenEtfi", () => {
   });
 
   it("answers 503 so Hasura retries when the Core fails", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     environment.core.answerWith({ status: 500 });
 
     assert.equal(await postToSyncToKhenEtfi(personInsertEvent), 503);
   });
 
   it("answers 503 without logging the Hasura admin secret when Hasura cannot be reached", async () => {
-    const logged = mock.method(console, "error", () => undefined);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const hasuraServer = process.env.HASURA_SERVER;
     process.env.HASURA_SERVER = `${await closedLocalhostUrl()}/v1/graphql`;
 
@@ -119,7 +119,7 @@ describe("syncToKhenEtfi", () => {
     }
 
     const logText = logged.mock.calls
-      .map((call) => call.arguments.map((argument) => inspect(argument, { depth: 10 })).join(" "))
+      .map((call) => call.map((argument) => inspect(argument, { depth: 10 })).join(" "))
       .join("\n");
     const adminSecret = process.env.HASURA_ADMIN_SECRET;
     assert.ok(adminSecret, "the test needs HASURA_ADMIN_SECRET to look for it in the log");
@@ -127,7 +127,7 @@ describe("syncToKhenEtfi", () => {
   });
 
   it("answers 200 so Hasura does not retry when the Core refuses the record", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     environment.core.answerWith({
       status: 422,
       body: {

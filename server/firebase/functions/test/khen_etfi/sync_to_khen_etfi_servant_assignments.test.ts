@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, describe, it, mock } from "node:test";
+import { afterAll, beforeAll, beforeEach, describe, it, vi } from "vitest";
 import {
   ensureStudyYearsAndPersonTypesExist,
   runSql,
@@ -44,16 +44,16 @@ function adminOnRowOf(permissionId: string): Promise<Record<string, unknown>> {
 describe("syncToKhenEtfi for servant assignments", () => {
   let environment: KhenEtfiTestEnvironment;
 
-  before(async () => {
+  beforeAll(async () => {
     environment = await startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   beforeEach(() => {
     environment.core.received.length = 0;
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   function post(fixture: HasuraEventFixture): Promise<number> {
@@ -127,7 +127,7 @@ describe("syncToKhenEtfi for servant assignments", () => {
   });
 
   it("sends nothing for a servant limited to KG 1 and warns with the permission id", async () => {
-    const warned = mock.method(console, "warn", () => undefined);
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { uid } = await seedServant();
     const permissionId = await seedServantAssignment(uid, {
       serviceId: await seedServiceForYears(-1, 4),
@@ -138,7 +138,7 @@ describe("syncToKhenEtfi for servant assignments", () => {
 
     assert.equal(status, 200);
     assert.deepEqual(environment.core.received, []);
-    assert.match(JSON.stringify(warned.mock.calls.map((call) => call.arguments)), new RegExp(permissionId));
+    assert.match(JSON.stringify(warned.mock.calls), new RegExp(permissionId));
   });
 
   it("resends an assignment whose permissions and scope change, with a newer updated_at", async () => {

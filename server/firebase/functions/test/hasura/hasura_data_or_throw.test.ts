@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { HasuraRefusal, hasuraDataOrThrow } from "../../src/hasura/hasura_data_or_throw";
 import { whileHasuraFails } from "../support/faulty_hasura";
 import { seedHumanUser } from "../support/local_hasura";

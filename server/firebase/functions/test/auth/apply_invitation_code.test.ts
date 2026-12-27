@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import { applyInvitationCode } from "../../src/auth/apply_invitation_code";
 import { seedInvitationOf, seedUser, storedUserOf } from "../support/account_seeds";
 import { answerToApp, errorAnswer } from "../support/callables";

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mock } from "node:test";
+import { vi } from "vitest";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { UserRecord, getAuth } from "firebase-admin/auth";
 import { getDatabase } from "firebase-admin/database";
@@ -26,16 +26,16 @@ export class FakeFirebaseAuth {
   constructor() {
     const auth = getAuth();
 
-    mock.method(auth, "getUser", async (uid: string) => this.accountOrThrow(uid));
-    mock.method(auth, "listUsers", async (limit: number) => ({
+    vi.spyOn(auth, "getUser").mockImplementation(async (uid: string) => this.accountOrThrow(uid));
+    vi.spyOn(auth, "listUsers").mockImplementation(async (limit: number) => ({
       users: [...this.accounts.values()].slice(0, limit),
     }));
-    mock.method(auth, "updateUser", async (uid: string, changes: Partial<UserRecord>) =>
+    vi.spyOn(auth, "updateUser").mockImplementation(async (uid: string, changes: Partial<UserRecord>) =>
       Object.assign(this.accountOrThrow(uid), changes));
-    mock.method(auth, "setCustomUserClaims", async (uid: string, customClaims: object) => {
+    vi.spyOn(auth, "setCustomUserClaims").mockImplementation(async (uid: string, customClaims: object) => {
       Object.assign(this.accountOrThrow(uid), { customClaims });
     });
-    mock.method(auth, "deleteUser", async (uid: string) => {
+    vi.spyOn(auth, "deleteUser").mockImplementation(async (uid: string) => {
       this.accounts.delete(this.accountOrThrow(uid).uid);
     });
   }
@@ -72,7 +72,7 @@ export class FakeStorage {
   private readonly contents = new Map<string, Buffer>();
 
   constructor() {
-    mock.method(getStorage(), "bucket", () => ({ file: (path: string) => this.file(path) }));
+    vi.spyOn(getStorage(), "bucket").mockImplementation(() => ({ file: (path: string) => this.file(path) }));
   }
 
   put(path: string, content: Buffer): void {
@@ -94,7 +94,7 @@ export class FakeStorage {
 export function fakeInvitationAttempts(): void {
   const attemptsByPath = new Map<string, unknown>();
 
-  mock.method(getDatabase(), "ref", (path: string) => ({
+  vi.spyOn(getDatabase(), "ref").mockImplementation((path: string) => ({
     transaction: async (update: (current: unknown) => unknown) => {
       const updated = update(attemptsByPath.get(path) ?? null);
 

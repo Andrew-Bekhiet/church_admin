@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import {
   KhenEtfiCoreClient,
   KhenEtfiReconcileRunConflict,
@@ -13,20 +13,20 @@ describe("KhenEtfiCoreClient answers", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
 
-  before(async () => {
+  beforeAll(async () => {
     core = await startFakeKhenEtfiCore();
     client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: INTEGRATION_KEY });
   });
 
-  after(() => core.close());
+  afterAll(() => core.close());
 
   afterEach(() => {
     core.received.length = 0;
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   it("says whether the Core applied a record, kept it waiting, or refused it", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const record = { name: "service", updated_at: "2026-11-21T09:00:00.000Z" };
 
     core.answerNextRequestsWith(

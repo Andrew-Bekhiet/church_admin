@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it, mock } from "node:test";
+import { describe, it, vi } from "vitest";
 import axios from "axios";
 import { DateTime } from "luxon";
 import { recordFingerprintPunchesAndMarkSynced } from "../../../src/fingerprint/application/record_fingerprint_punches_and_mark_synced";
@@ -790,7 +790,7 @@ describe("recordFingerprintPunches warnings", () => {
     punches: unknown[],
     biotimeServerLocalTime: string,
   ): Promise<number> {
-    const warn = mock.method(console, "warn", () => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
     try {
       await recordFingerprintPunchesAndMarkSynced(
@@ -798,9 +798,9 @@ describe("recordFingerprintPunches warnings", () => {
         fridayNoonUtc,
       );
 
-      return warn.mock.callCount();
+      return warn.mock.calls.length;
     } finally {
-      warn.mock.restore();
+      warn.mockRestore();
     }
   }
 
@@ -971,16 +971,16 @@ describe("recordFingerprintPunches Hasura requests", () => {
   async function hasuraRequestsWhileSyncing(
     punches: unknown[],
   ): Promise<HasuraRequest[]> {
-    const post = mock.method(axios, "post");
+    const post = vi.spyOn(axios, "post");
 
     try {
       await syncPunches(punches, fridayNoonUtc);
 
       return post.mock.calls.map(
-        (call) => JSON.parse(call.arguments[1] as string),
+        (call) => JSON.parse(call[1] as string),
       );
     } finally {
-      post.mock.restore();
+      post.mockRestore();
     }
   }
 

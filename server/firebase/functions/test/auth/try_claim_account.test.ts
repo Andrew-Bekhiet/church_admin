@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, describe, it } from "node:test";
+import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import { tryClaimAccount } from "../../src/auth/try_claim_account";
 import { seedUser, storedUserOf } from "../support/account_seeds";
 import { answerToApp, errorAnswer } from "../support/callables";
@@ -11,11 +11,11 @@ const NOT_FOUND = errorAnswer("NOT_FOUND", "not-found");
 describe("tryClaimAccount", () => {
   let firebaseAuth: FakeFirebaseAuth;
 
-  before(() => {
+  beforeAll(() => {
     process.env.FUNCTIONS_EMULATOR = "true";
   });
 
-  after(() => {
+  afterAll(() => {
     delete process.env.FUNCTIONS_EMULATOR;
   });
 

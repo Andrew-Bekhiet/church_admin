@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
-import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import type { Request } from "firebase-functions/v2/https";
 import type { Response } from "express";
 import { recordFingerprintPunches } from "../../src/fingerprint/record_fingerprint_punches";
@@ -91,7 +91,7 @@ describe("recordFingerprintPunches endpoint", () => {
   });
 
   afterEach(() => {
-    mock.timers.reset();
+    vi.useRealTimers();
 
     if (previousSecret === undefined) {
       delete process.env.FINGERPRINT_SYNC_SECRET;
@@ -108,8 +108,8 @@ describe("recordFingerprintPunches endpoint", () => {
 
   it("answers 200 with what it did with the punch and records it", async () => {
     const fridayHalfPastNineInCairo = instant("2026-11-13T07:30:00Z");
-    mock.timers.enable({
-      apis: ["Date"],
+    vi.useFakeTimers({
+      toFake: ["Date"],
       now: fridayHalfPastNineInCairo.toMillis(),
     });
     const { meetingId, serviceId } = await seedScheduledMeeting({
@@ -215,8 +215,8 @@ describe("recordFingerprintPunches endpoint", () => {
 
   it("answers 500 when Hasura cannot be reached", async () => {
     process.env.HASURA_SERVER = await unusedLocalhostUrl();
-    mock.timers.enable({
-      apis: ["Date"],
+    vi.useFakeTimers({
+      toFake: ["Date"],
       now: instant("2026-11-13T07:30:00Z").toMillis(),
     });
 

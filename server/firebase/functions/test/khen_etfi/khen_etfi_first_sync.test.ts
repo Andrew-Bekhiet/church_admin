@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, afterEach, before, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import {
   KhenEtfiFirstSyncReport,
   planKhenEtfiFirstSync,
@@ -65,7 +65,7 @@ describe("runKhenEtfiFirstSync", () => {
   let firstReport: KhenEtfiFirstSyncReport;
   let firstRunRequestCount: number;
 
-  before(async () => {
+  beforeAll(async () => {
     await ensureStudyYearsAndPersonTypesExist();
     await clearKhenEtfiSyncState();
     await revokeChurchWideGrantsOfEveryUser();
@@ -76,9 +76,9 @@ describe("runKhenEtfiFirstSync", () => {
     firstRunRequestCount = core.received.length;
   });
 
-  after(() => core.close());
+  afterAll(() => core.close());
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   function firstRunPutPaths(): string[] {
     return core.received.slice(0, firstRunRequestCount)
@@ -178,12 +178,12 @@ describe("runKhenEtfiFirstSync", () => {
     assert.equal(firstReport.outcomes.person.failed, 0);
   });
 
-  it("counts a user it could not send among Church Admin's users, so the totals tell", async (t) => {
-    mock.method(console, "error", () => undefined);
+  it("counts a user it could not send among Church Admin's users, so the totals tell", async ({ onTestFinished }) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const userWithoutARef = await seedUserAccount({ approved: true, authId: `not a ref ${randomUUID()}` });
     const personId = await seedPersonInFamily();
     await linkPersonToUser(personId, userWithoutARef.uid);
-    t.after(() => linkPersonToUser(personId, null));
+    onTestFinished(() => linkPersonToUser(personId, null));
 
     const { counts: { user } } = await runKhenEtfiFirstSync({ eventTime: RERUN_AT, core: client });
 
@@ -211,12 +211,12 @@ describe("runKhenEtfiFirstSync", () => {
     assert.equal(rerunReport.outcomes.sacraments.applied, 0);
   });
 
-  it("goes on with the other records when one fails, and logs its ref but not its phone", async (t) => {
+  it("goes on with the other records when one fails, and logs its ref but not its phone", async ({ onTestFinished }) => {
     const failingPersonId = await seedPersonInFamily({ studyYear: 4 });
     await seedOwnContact(failingPersonId, FAILING_PERSON_PHONE, true);
-    const loggedErrors = mock.method(console, "error", () => undefined);
+    const loggedErrors = vi.spyOn(console, "error").mockImplementation(() => undefined);
     core.answerPathWith(personPath(failingPersonId), { status: 503 });
-    t.after(() => core.answerPathWith(personPath(failingPersonId), null));
+    onTestFinished(() => core.answerPathWith(personPath(failingPersonId), null));
     const runFrom = core.received.length;
 
     const report = await runKhenEtfiFirstSync({ eventTime: RERUN_AT, core: client });
@@ -225,7 +225,7 @@ describe("runKhenEtfiFirstSync", () => {
     assert.equal(report.outcomes.person.not_applied, report.counts.person.syncState - 1);
     assert.ok(putsSince(runFrom).some(({ path }) => path === personPath(church.memberId)));
     assert.ok(putsSince(runFrom).some(({ path }) => path === `${personPath(church.memberId)}/sacraments`));
-    const logText = JSON.stringify(loggedErrors.mock.calls.map((call) => call.arguments));
+    const logText = JSON.stringify(loggedErrors.mock.calls);
     assert.match(logText, new RegExp(failingPersonId));
     assert.ok(!logText.includes(FAILING_PERSON_PHONE.slice("+20".length)));
   });
