@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -151,6 +152,7 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
     final databaseService = ref.read(databaseServiceProvider);
     final familiesArrangement = _familiesArrangement;
     final storesArrangement = _storesArrangement;
@@ -179,15 +181,15 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
         tabs: [
           (
             icon: viewableObjectService.getDefaultIconFor<Family>(),
-            label: 'العائلات',
+            label: texts.placeTabs.families,
           ),
           (
             icon: viewableObjectService.getDefaultIconFor<Person>(),
-            label: 'المخدومين',
+            label: texts.placeTabs.persons,
           ),
           (
             icon: viewableObjectService.getDefaultIconFor<Store>(),
-            label: 'المتاجر',
+            label: texts.placeTabs.stores,
           ),
         ],
         viewableObjectService: ref.read(viewableObjectServiceProvider),
@@ -202,7 +204,7 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
               ),
               child: FilledButton.tonalIcon(
                 style: Theme.of(context).filledTonalButtonStyleWorkaround,
-                label: const Text('الموقع على الخريطة'),
+                label: Text(texts.placeDetails.locationOnMap),
                 icon: const Icon(Symbols.map),
                 onPressed: () {
                   AnalyticsService.I.track(EntityMapShow(street));
@@ -219,7 +221,7 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
               ),
             ),
           ListTile(
-            title: const Text('المناطق التي يظهر بها'),
+            title: Text(texts.viewStreet.areas),
             subtitle: Wrap(
               children: [
                 for (final a in street.areas ?? <Area>[]) ViewableObjectCard(a),
@@ -227,7 +229,7 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
             ),
           ),
           HistoryProperty(
-            name: 'أخر افتقاد',
+            name: texts.placeDetails.lastVisit,
             trackedAs: TrackedHistory(HistoryKind.visit, street),
             value: street.lastVisit?.time,
             getHistoryListController: () => ViewableObjectListController(
@@ -240,7 +242,7 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
             ),
           ),
           HistoryProperty(
-            name: 'أخر تحديث للبيانات',
+            name: texts.placeDetails.lastEdit,
             trackedAs: TrackedHistory(HistoryKind.edit, street),
             value: street.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
@@ -253,7 +255,7 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
         ]),
       ),
       editButtonBuilder: (context, street) => IconButton(
-        tooltip: 'تعديل',
+        tooltip: texts.placeDetails.edit,
         onPressed: () => EditStreetRoute(
           intent: UpdateStreet(street: street),
         ).push(context),
@@ -261,16 +263,16 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
       ),
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على الشارع',
+          texts.viewStreet.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
-          _familiesController: 'عائلة',
-          _personsController: 'مخدوم',
-          _storesController: 'متجر',
+          _familiesController: texts.placeUnits.family,
+          _personsController: texts.placeUnits.person,
+          _storesController: texts.placeUnits.store,
         },
       ),
       floatingActionButtonBuilder: (context, tabController, street) =>

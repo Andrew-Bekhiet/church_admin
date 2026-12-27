@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_color_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_multi_object_selection_field.dart';
@@ -25,38 +26,45 @@ class PersonEditHobbiesTagsAndNotesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AdvancedMultiObjectSelectionField<Hobby, PersonEditError>(
           key: PersonEditHobbiesTagsAndNotesSectionKeys.hobbies,
           field: form.hobbies,
-          label: 'الهوايات',
-          translateError: PersonEditError.messageOf,
+          label: texts.fields.hobbies,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
           listController: metadata.hobbies,
           onCreateCustom: metadata.createHobby,
           previewBuilder: (hobbies) => ColoredObjectChips(
             key: PersonEditHobbiesTagsAndNotesSectionKeys.hobbyChips,
             objects: hobbies,
-            emptyText: 'لا يوجد هوايات',
+            emptyText: texts.personEditHobbiesTagsAndNotesSection.noHobbies,
           ),
         ),
         AdvancedMultiObjectSelectionField<Tag, PersonEditError>(
           field: form.tags,
-          label: 'الشارات',
-          translateError: PersonEditError.messageOf,
+          label: texts.fields.tags,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
           listController: metadata.tags,
           onCreateCustom: metadata.createTag,
-          previewBuilder: (tags) =>
-              ColoredObjectChips(objects: tags, emptyText: 'لا يوجد شارات'),
+          previewBuilder: (tags) => ColoredObjectChips(
+            objects: tags,
+            emptyText: texts.personEditHobbiesTagsAndNotesSection.noTags,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: AdvancedTextInput<PersonEditError>(
             key: PersonEditHobbiesTagsAndNotesSectionKeys.notes,
             field: form.notes,
-            translateError: PersonEditError.messageOf,
-            labelText: 'ملاحظات',
+            translateError: (error) =>
+                Translations.of(context).people.editError(error: error),
+            labelText: texts.personFields.notes,
             textInputAction: TextInputAction.newline,
             keyboardType: TextInputType.multiline,
             maxLines: null,
@@ -64,7 +72,8 @@ class PersonEditHobbiesTagsAndNotesSection extends StatelessWidget {
         ),
         AdvancedColorField<PersonEditError>(
           field: color,
-          translateError: PersonEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
         ),
       ],
     );

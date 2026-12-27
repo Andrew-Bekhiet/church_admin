@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_rule_violation_section.dart';
 
 sealed class PersonRuleViolation {
@@ -14,9 +15,7 @@ final class AddressChangeBlockedByMove extends PersonRuleViolation {
       PersonRuleViolationSection.household;
 
   @override
-  String get message =>
-      'لا يمكن تعديل العنوان مع نقل المخدوم خارج نطاقك في نفس الحفظ. '
-      'احفظ النقل أولاً أو تراجع عن تعديل العنوان';
+  String get message => t.people.ruleViolations.addressChangeBlockedByMove;
 
   const AddressChangeBlockedByMove();
 }
@@ -27,9 +26,7 @@ final class NothingPlacesThePerson extends PersonRuleViolation {
       PersonRuleViolationSection.memberships;
 
   @override
-  String get message =>
-      'يجب تحديد على الأقل واحد من الآتي:\n'
-      '(العنوان - العائلة - خدمة أو أكثر - مجموعة أو أكثر)';
+  String get message => t.people.ruleViolations.nothingPlacesThePerson;
 
   const NothingPlacesThePerson();
 }
@@ -40,7 +37,8 @@ final class NoServiceOrGroupToKeepPersonEditable extends PersonRuleViolation {
       PersonRuleViolationSection.memberships;
 
   @override
-  String get message => 'يجب اختيار خدمة أو مجموعة';
+  String get message =>
+      t.people.ruleViolations.noServiceOrGroupToKeepPersonEditable;
 
   const NoServiceOrGroupToKeepPersonEditable();
 }
@@ -51,9 +49,7 @@ final class ServicesOutsideStudyYear extends PersonRuleViolation {
       PersonRuleViolationSection.memberships;
 
   @override
-  String get message =>
-      'بعض الخدمات لا تناسب السنة الدراسية للمخدوم'
-      '\nيرجى تغيير السنة الدراسية او ازالة التحديد من احدى الخدمات';
+  String get message => t.people.ruleViolations.servicesOutsideStudyYear;
 
   const ServicesOutsideStudyYear();
 }

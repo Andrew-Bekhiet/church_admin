@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -78,6 +79,7 @@ class _ViewClassState extends ConsumerState<ViewClass> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings;
     final databaseService = _databaseService;
     final personsArrangement = _personsArrangement;
 
@@ -93,12 +95,12 @@ class _ViewClassState extends ConsumerState<ViewClass> {
       },
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على الفصل',
+          texts.viewClass.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       editButtonBuilder: (context, $class) => IconButton(
-        tooltip: 'تعديل',
+        tooltip: texts.meetingDetails.editTooltip,
         onPressed: () => EditClassRoute(
           intent: UpdateClass(class$: $class),
         ).push(context),
@@ -107,7 +109,7 @@ class _ViewClassState extends ConsumerState<ViewClass> {
       detailsBuilder: (context, $class) => SliverList(
         delegate: SliverChildListDelegate([
           HistoryProperty(
-            name: 'أخر تحديث للبيانات',
+            name: texts.meetingDetails.lastDataUpdate,
             trackedAs: TrackedHistory(HistoryKind.edit, $class),
             value: $class.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
@@ -121,12 +123,14 @@ class _ViewClassState extends ConsumerState<ViewClass> {
             title: FilledButton.icon(
               style: Theme.of(context).largeFilledButtonStyle,
               icon: const Icon(Symbols.query_stats),
-              label: const Text('الاحصائيات'),
+              label: Text(texts.viewClass.statistics),
               onPressed: () {
                 AnalyticsService.I.track(EntityStatisticsOpen($class));
                 unawaited(
                   MeetingsAnalysisRoute(
-                    title: 'احصائيات ${$class.name}',
+                    title: texts.meetingDetails.statisticsTitle(
+                      name: $class.name,
+                    ),
                     initialRangePreset: PastQuarterDateTimeRangePreset(),
                     subject: ClassAnalysisSubject($class),
                   ).push(context),
@@ -148,14 +152,14 @@ class _ViewClassState extends ConsumerState<ViewClass> {
             icon: ref
                 .read(viewableObjectServiceProvider)
                 .getDefaultIconFor<Person>(),
-            label: 'المخدومين',
+            label: texts.meetingTabs.persons,
           ),
         ],
         viewableObjectService: ref.read(viewableObjectServiceProvider),
       ),
       bottomNavBarBuilder: (_, _) => TotalCountLabel(
         countStream: _personsController.totalCountStream.map(
-          (c) => '$c مخدوم',
+          (c) => texts.meetingDetails.personsCount(count: '$c'),
         ),
       ),
       floatingActionButtonBuilder: (context, _, class$) => FloatingActionButton(

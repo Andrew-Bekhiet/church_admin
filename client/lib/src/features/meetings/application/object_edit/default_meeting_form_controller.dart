@@ -1,12 +1,13 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 
 class DefaultMeetingFormController extends AdvancedFormController {
-  static const String _servicePrefix = 'خدمة';
-  static const String _meetingWord = 'اجتماع';
+  static String get _servicePrefix => t.meetings.defaultMeeting.serviceWord;
+  static String get _meetingWord => t.meetings.defaultMeeting.meetingWord;
 
   static String nameDerivedFrom(String ownerName) {
     final trimmed = ownerName.trim();

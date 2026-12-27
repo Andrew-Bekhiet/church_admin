@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -54,27 +55,30 @@ class _EditClassScreenState extends ConsumerState<EditClassScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings;
+
     return EditObjectScaffold<Class>(
       form: _form,
       saveCubit: _saveCubit,
       canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (class$) => ViewClassRoute(id: class$.id, $class: class$),
-      nameHint: 'اسم الفصل',
+      nameHint: texts.editClass.nameHint,
       fields: Column(
         spacing: 24,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdvancedGenderField<ObjectEditError>(
             field: _form.gender,
-            maleLabel: 'بنيــن',
-            femaleLabel: 'بنات',
-            anyLabel: 'بنيــن و بنات',
+            maleLabel: texts.editClass.male,
+            femaleLabel: texts.editClass.female,
+            anyLabel: texts.editClass.any,
           ),
           AdvancedSingleObjectSelectionField<Service, ObjectEditError>(
             key: EditClassScreenKeys.serviceField,
             field: _form.service,
-            label: 'الخدمة الحالية',
-            translateError: ObjectEditError.messageOf,
+            label: texts.editClass.currentService,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
             listController: _form.servicesMatching,
             errorMaxLines: 2,
             previewBuilder: ObjectSelectionPreview.new,
@@ -84,7 +88,7 @@ class _EditClassScreenState extends ConsumerState<EditClassScreen> {
             builder: (_, _, _) => AdvancedStudyYearRangeField<ObjectEditError>(
               key: EditClassScreenKeys.studyYears,
               field: _form.studyYears,
-              label: 'السنوات الدراسية',
+              label: texts.editClass.studyYears,
               translateError: _describe,
               studyYears: _metadata.studyYears,
               clearable: false,
@@ -92,7 +96,8 @@ class _EditClassScreenState extends ConsumerState<EditClassScreen> {
           ),
           AdvancedColorField<ObjectEditError>(
             field: _form.color,
-            translateError: ObjectEditError.messageOf,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
           ),
         ],
       ),
@@ -107,8 +112,9 @@ class _EditClassScreenState extends ConsumerState<EditClassScreen> {
       ObjectEditError.studyYearsOutsideService,
       Service(studyYearFrom: final from?, studyYearTo: final to?),
     ) =>
-      'السنة الدراسية يجب ان تكون بين ${from.name} و${to.name}',
-    _ => error.message,
+      Translations.of(context).meetings.editClass
+          .studyYearsOutsideService(from: from.name, to: to.name),
+    _ => Translations.of(context).entityKit.editError(error: error),
   };
 
   @override

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,17 +10,19 @@ class PersonLocationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return Column(
       children: [
         ListTile(
-          title: const Text('المنطقة'),
+          title: Text(texts.view.area),
           subtitle: switch (person.address?.area) {
             final area? => ViewableObjectCard(area),
             null => null,
           },
         ),
         ListTile(
-          title: const Text('الشارع'),
+          title: Text(texts.view.street),
           subtitle: switch (person.address?.street) {
             final street? => ViewableObjectCard(street),
             null => null,
@@ -27,7 +30,7 @@ class PersonLocationSection extends StatelessWidget {
         ),
         if (person.family case final family?)
           ListTile(
-            title: const Text('العائلة'),
+            title: Text(texts.personFields.family),
             subtitle: Align(
               alignment: AlignmentDirectional.centerStart,
               child: ViewableObjectCard(family),

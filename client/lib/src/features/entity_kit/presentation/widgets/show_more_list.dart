@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +28,7 @@ class ShowMoreList<T extends Viewable> extends StatelessWidget {
 
                 onLoadAll?.call();
               },
-              title: const Text('اظهار المزيد'),
+              title: Text(Translations.of(context).entityKit.showMore.title),
               children: [
                 ViewableObjectCard(item),
                 for (final o in items.skip(visibleItemsLimit + 1))

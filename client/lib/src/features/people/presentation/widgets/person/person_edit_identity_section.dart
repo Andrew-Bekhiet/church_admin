@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contacts_form_controller.dart';
@@ -23,6 +24,8 @@ class PersonEditIdentitySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).people;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -31,9 +34,10 @@ class PersonEditIdentitySection extends ConsumerWidget {
           child: AdvancedTextInput<PersonEditError>(
             key: PersonEditIdentitySectionKeys.nameField,
             field: form.name,
-            translateError: PersonEditError.messageOf,
-            labelText: 'الاسم',
-            hintText: 'اسم المخدوم',
+            translateError: (error) =>
+                Translations.of(context).people.editError(error: error),
+            labelText: texts.personFields.name,
+            hintText: texts.personEditIdentitySection.nameHint,
             keyboardType: TextInputType.name,
             autofillHints: const [AutofillHints.name],
             textCapitalization: TextCapitalization.words,
@@ -45,8 +49,9 @@ class PersonEditIdentitySection extends ConsumerWidget {
             child: AdvancedTextInput<PersonEditError>(
               key: PersonEditIdentitySectionKeys.nationalIdField,
               field: form.nationalId,
-              translateError: PersonEditError.messageOf,
-              labelText: 'الرقم القومي',
+              translateError: (error) =>
+                  Translations.of(context).people.editError(error: error),
+              labelText: texts.fields.nationalId,
               keyboardType: TextInputType.number,
             ),
           ),
@@ -61,8 +66,9 @@ class PersonEditIdentitySection extends ConsumerWidget {
         AdvancedDateField<PersonEditError>(
           key: PersonEditIdentitySectionKeys.birthdateField,
           field: form.birthdate,
-          label: 'تاريخ الميلاد',
-          translateError: PersonEditError.messageOf,
+          label: texts.personFields.birthdate,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
         ),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
@@ -17,6 +18,7 @@ class AddressFormPlaceFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
     final keyboardThatCanSwitchToLetters = switch (Theme.of(
       context,
     ).platform) {
@@ -30,8 +32,9 @@ class AddressFormPlaceFields extends StatelessWidget {
         AdvancedSingleObjectSelectionField<District, AddressFieldError>(
           key: AddressFormPlaceFieldsKeys.district,
           field: form.district,
-          label: 'الحي',
-          translateError: AddressFieldError.messageOf,
+          label: texts.addressFields.district,
+          translateError: (error) =>
+              Translations.of(context).places.fieldError(error: error),
           listController: form.districtListController,
           onCreateCustom: form.createDistrictNamed,
           previewBuilder: (district) => Text(district.name),
@@ -39,8 +42,9 @@ class AddressFormPlaceFields extends StatelessWidget {
         AdvancedSingleObjectSelectionField<Street, AddressFieldError>(
           key: AddressFormPlaceFieldsKeys.street,
           field: form.street,
-          label: 'الشارع الرئيسي',
-          translateError: AddressFieldError.messageOf,
+          label: texts.addressInputs.mainStreet,
+          translateError: (error) =>
+              Translations.of(context).places.fieldError(error: error),
           listController: form.streetListController,
           onChanged: form.chooseStreet,
           previewBuilder: (street) => Text(street.name),
@@ -48,8 +52,9 @@ class AddressFormPlaceFields extends StatelessWidget {
         AdvancedSingleObjectSelectionField<Area, AddressFieldError>(
           key: AddressFormPlaceFieldsKeys.area,
           field: form.area,
-          label: 'المنطقة',
-          translateError: AddressFieldError.messageOf,
+          label: texts.viewStore.area,
+          translateError: (error) =>
+              Translations.of(context).places.fieldError(error: error),
           listController: form.areaListController,
           previewBuilder: (area) =>
               Text(area.name, key: AddressFormPlaceFieldsKeys.areaValue),
@@ -64,8 +69,9 @@ class AddressFormPlaceFields extends StatelessWidget {
                 flex: 3,
                 child: AdvancedTextInput<AddressFieldError>(
                   field: form.substreetName,
-                  translateError: AddressFieldError.messageOf,
-                  labelText: 'الشارع الفرعي',
+                  translateError: (error) =>
+                      Translations.of(context).places.fieldError(error: error),
+                  labelText: texts.addressFields.substreetName,
                 ),
               ),
               Expanded(
@@ -73,9 +79,10 @@ class AddressFormPlaceFields extends StatelessWidget {
                 flex: 2,
                 child: AdvancedTextInput<AddressFieldError>(
                   field: form.houseCode,
-                  translateError: AddressFieldError.messageOf,
-                  label: const AutoSizeText(
-                    'رقم العمارة',
+                  translateError: (error) =>
+                      Translations.of(context).places.fieldError(error: error),
+                  label: AutoSizeText(
+                    texts.addressFields.houseCode,
                     maxLines: 1,
                     minFontSize: 9,
                   ),

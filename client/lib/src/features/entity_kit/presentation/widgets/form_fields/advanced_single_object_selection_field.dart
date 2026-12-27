@@ -1,5 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
@@ -60,7 +61,10 @@ class AdvancedSingleObjectSelectionField<
             suffixIcon: clearable && selected != null && !state.readOnly
                 ? IconButton(
                     key: AdvancedSingleObjectSelectionFieldKeys.clearButton,
-                    tooltip: 'حذف القيمة',
+                    tooltip: Translations.of(context)
+                        .entityKit
+                        .objectSelection
+                        .clearTooltip,
                     onPressed: () => _change(null),
                     icon: const Icon(Symbols.delete),
                   )

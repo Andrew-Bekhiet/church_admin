@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
@@ -26,6 +27,8 @@ class PersonEditMembershipsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -44,12 +47,14 @@ class PersonEditMembershipsSection extends StatelessWidget {
                     isEmpty: false,
                     focusNode: form.memberships.focusNode,
                     decoration: InputDecoration(
-                      labelText: 'الخدمات والمجموعات المشارك بها',
+                      labelText: texts.personEditMembershipsSection.label,
                       errorMaxLines: 3,
                       errorText: switch ((error, loadState)) {
-                        (final error?, _) => PersonEditError.messageOf(error),
+                        (final error?, _) => Translations.of(
+                          context,
+                        ).people.editError(error: error),
                         (_, MembershipsLoadFailed()) =>
-                          'تعذر تحميل الخدمات والمجموعات',
+                          texts.edit.membershipsLoadFailed,
                         _ => null,
                       },
                       prefixIcon: switch (loadState) {

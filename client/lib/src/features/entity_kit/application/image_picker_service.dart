@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/photo_pick_outcome.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -34,6 +35,8 @@ class ImagePickerService {
     required BuildContext context,
     bool canDelete = true,
   }) async {
+    final texts = Translations.of(context).entityKit;
+
     return showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -68,7 +71,7 @@ class ImagePickerService {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              'الكاميرا',
+                              texts.imagePicker.camera,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: primary,
                               ),
@@ -93,7 +96,7 @@ class ImagePickerService {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              'من المعرض',
+                              texts.imagePicker.gallery,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: primary,
                               ),
@@ -113,19 +116,19 @@ class ImagePickerService {
                       final rslt = await showDialog<bool>(
                         context: context,
                         builder: (context) => AlertDialog(
-                          title: const Text('هل تريد حذف الصورة؟'),
+                          title: Text(texts.imagePicker.deletePhotoQuestion),
                           actions: [
                             FilledButton(
                               key:
                                   ImagePickerSourceSheetKeys.declineDeletePhoto,
                               onPressed: () => Navigator.of(context).pop(false),
-                              child: const Text('لا'),
+                              child: Text(texts.imagePicker.no),
                             ),
                             FilledButton(
                               key:
                                   ImagePickerSourceSheetKeys.confirmDeletePhoto,
                               onPressed: () => Navigator.of(context).pop(true),
-                              child: const Text('نعم'),
+                              child: Text(texts.imagePicker.yes),
                             ),
                           ],
                         ),
@@ -137,7 +140,7 @@ class ImagePickerService {
                     },
                     color: primary,
                     icon: const Icon(Symbols.delete),
-                    tooltip: 'حذف الصورة',
+                    tooltip: texts.imagePicker.deletePhotoTooltip,
                   ),
               ],
             ),
@@ -154,6 +157,7 @@ class ImagePickerService {
     CropStyle cropStyle = CropStyle.rectangle,
     bool lockAspectRatio = false,
   }) async {
+    final texts = Translations.of(context).entityKit;
     final primaryColor = Theme.of(context).colorScheme.primary;
     final webUiSettings = WebUiSettings(context: context);
 
@@ -189,7 +193,7 @@ class ImagePickerService {
       uiSettings: [
         AndroidUiSettings(
           cropStyle: cropStyle,
-          toolbarTitle: 'قص الصورة',
+          toolbarTitle: texts.imagePicker.cropTitle,
           toolbarColor: primaryColor,
           initAspectRatio: CropAspectRatioPreset.square,
           lockAspectRatio: lockAspectRatio,
@@ -199,7 +203,7 @@ class ImagePickerService {
           aspectRatioLockEnabled: lockAspectRatio,
           resetAspectRatioEnabled: !lockAspectRatio,
           minimumAspectRatio: 1,
-          title: 'قص الصورة',
+          title: texts.imagePicker.cropTitle,
         ),
         webUiSettings,
       ],

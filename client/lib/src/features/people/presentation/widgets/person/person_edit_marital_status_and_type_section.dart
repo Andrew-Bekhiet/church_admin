@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
@@ -26,6 +27,7 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
     final titleMedium = TextTheme.of(context).titleMedium;
 
     return Column(
@@ -37,7 +39,7 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
             field: form.gender,
             builder: (_, state, _) => InputDecorator(
               decoration: InputDecoration(
-                labelText: 'النوع',
+                labelText: texts.personFields.gender,
                 enabled: !state.readOnly,
               ),
               child: RadioGroup<Gender>(
@@ -85,7 +87,9 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
             value: state.value,
             isEmpty: false,
             focusNode: form.martialStatus.focusNode,
-            decoration: const InputDecoration(labelText: 'الحالة الاجتماعية'),
+            decoration: InputDecoration(
+              labelText: texts.personFields.martialStatus,
+            ),
             onTap: state.readOnly ? null : () => _selectMartialStatus(context),
             child: Text(
               (state.value ?? MartialStatus.single).label,
@@ -95,8 +99,9 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
         ),
         AdvancedSingleObjectSelectionField<PersonType, PersonEditError>(
           field: form.personType,
-          label: 'نوع الفرد في العائلة',
-          translateError: PersonEditError.messageOf,
+          label: texts.personFields.personType,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
           listController: metadata.personTypes,
           onCreateCustom: metadata.createPersonType,
           previewBuilder: (personType) => Text(personType.name),
@@ -106,6 +111,7 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
   }
 
   Future<void> _selectMartialStatus(BuildContext context) async {
+    final texts = Translations.of(context).people;
     final result =
         await showDialog<
           ObjectSelectionResult<ViewableEnumWithID<MartialStatus>>
@@ -113,7 +119,7 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
           context: context,
           builder: (_) =>
               ObjectSelectionDialog<ViewableEnumWithID<MartialStatus>>(
-                fieldLabel: 'الحالة الاجتماعية',
+                fieldLabel: texts.personFields.martialStatus,
                 canCreateFromSearch: false,
                 listController: (search) => ViewableObjectListController(
                   objectsPaginatableStream:

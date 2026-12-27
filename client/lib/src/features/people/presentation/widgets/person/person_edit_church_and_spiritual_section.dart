@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_checkbox_tile.dart';
@@ -33,23 +34,27 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return ListenableBuilder(
       listenable: Listenable.merge([form.isServant, form.isShammas, gender]),
-      builder: (_, _) => Column(
+      builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdvancedSingleObjectSelectionField<Church, PersonEditError>(
             field: form.church,
-            label: 'الكنيسة',
-            translateError: PersonEditError.messageOf,
+            label: texts.personFields.church,
+            translateError: (error) =>
+                Translations.of(context).people.editError(error: error),
             listController: metadata.churches,
             onCreateCustom: metadata.createChurch,
             previewBuilder: (church) => Text(church.name),
           ),
           AdvancedSingleObjectSelectionField<Father, PersonEditError>(
             field: form.father,
-            label: 'أب الاعتراف',
-            translateError: PersonEditError.messageOf,
+            label: texts.fields.confessionFather,
+            translateError: (error) =>
+                Translations.of(context).people.editError(error: error),
             listController: metadata.fathers,
             onCreateCustom: metadata.createFather,
             previewBuilder: (father) => Text(father.name),
@@ -57,14 +62,15 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
           AdvancedCheckboxTile<PersonEditError>(
             key: PersonEditChurchAndSpiritualSectionKeys.isServant,
             field: form.isServant,
-            title: 'خادم؟',
+            title: texts.personFields.isServant,
           ),
           if (form.isServant.fieldValue) ...[
             AdvancedSingleObjectSelectionField<Church, PersonEditError>(
               key: PersonEditChurchAndSpiritualSectionKeys.servingChurch,
               field: form.servingChurch,
-              label: 'الكنيسة التي يخدم بها',
-              translateError: PersonEditError.messageOf,
+              label: texts.personFields.servingChurch,
+              translateError: (error) =>
+                  Translations.of(context).people.editError(error: error),
               listController: metadata.churches,
               onCreateCustom: metadata.createChurch,
               previewBuilder: (church) => Text(church.name),
@@ -74,8 +80,9 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
               child: AdvancedTextInput<PersonEditError>(
                 key: PersonEditChurchAndSpiritualSectionKeys.serviceType,
                 field: form.serviceType,
-                translateError: PersonEditError.messageOf,
-                labelText: 'نوع الخدمة',
+                translateError: (error) =>
+                    Translations.of(context).people.editError(error: error),
+                labelText: texts.personFields.serviceType,
               ),
             ),
           ],
@@ -83,14 +90,15 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
             AdvancedCheckboxTile<PersonEditError>(
               key: PersonEditChurchAndSpiritualSectionKeys.isShammas,
               field: form.isShammas,
-              title: 'شماس؟',
+              title: texts.personFields.isShammas,
             ),
             if (form.isShammas.fieldValue)
               AdvancedSingleObjectSelectionField<ShammasLevel, PersonEditError>(
                 key: PersonEditChurchAndSpiritualSectionKeys.shammasLevel,
                 field: form.shammasLevel,
-                label: 'رتبة الشموسية',
-                translateError: PersonEditError.messageOf,
+                label: texts.personFields.shammasLevel,
+                translateError: (error) =>
+                    Translations.of(context).people.editError(error: error),
                 listController: metadata.shammasLevels,
                 clearable: false,
                 previewBuilder: (level) => Text(level.name),
@@ -98,8 +106,9 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
           ],
           AdvancedSingleObjectSelectionField<PersonState, PersonEditError>(
             field: form.state,
-            label: 'الحالة الروحية',
-            translateError: PersonEditError.messageOf,
+            label: texts.personFields.state,
+            translateError: (error) =>
+                Translations.of(context).people.editError(error: error),
             listController: metadata.personStates,
             previewBuilder: (personState) => IgnorePointer(
               child: ViewableObjectWidget(

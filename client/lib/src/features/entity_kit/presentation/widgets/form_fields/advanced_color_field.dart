@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/color_picker_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
@@ -18,6 +19,8 @@ class AdvancedColorField<E extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
+
     return AdvancedFieldBuilder<Color?, E>(
       field: field,
       builder: (context, state, _) {
@@ -29,12 +32,12 @@ class AdvancedColorField<E extends Object> extends StatelessWidget {
           isEmpty: false,
           focusNode: field.focusNode,
           decoration: InputDecoration(
-            labelText: 'اللون',
+            labelText: texts.colorField.label,
             errorText: error == null ? null : translateError(error),
             suffixIcon: color != null && !state.readOnly
                 ? IconButton(
                     key: AdvancedColorFieldKeys.clearButton,
-                    tooltip: 'حذف اللون',
+                    tooltip: texts.colorField.clearTooltip,
                     onPressed: () => field.setValue(null),
                     icon: const Icon(Symbols.delete),
                   )

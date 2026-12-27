@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_photo_field.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
@@ -47,7 +48,7 @@ class EditPersonScrollView extends StatelessWidget {
                 key: EditPersonScrollViewKeys.deleteButton,
                 onPressed: onDelete,
                 icon: const Icon(Symbols.delete),
-                tooltip: 'حذف',
+                tooltip: Translations.of(context).people.edit.delete,
               ),
           ],
           flexibleSpace: ListenableBuilder(

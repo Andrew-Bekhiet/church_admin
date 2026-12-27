@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -170,6 +171,7 @@ class _ViewAreaState extends ConsumerState<ViewArea> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
     final databaseService = ref.read(databaseServiceProvider);
     final streetsArrangement = _streetsArrangement;
     final familiesArrangement = _familiesArrangement;
@@ -203,19 +205,19 @@ class _ViewAreaState extends ConsumerState<ViewArea> {
         tabs: [
           (
             icon: viewableObjectService.getDefaultIconFor<Street>(),
-            label: 'الشوارع',
+            label: texts.placeTabs.streets,
           ),
           (
             icon: viewableObjectService.getDefaultIconFor<Family>(),
-            label: 'العائلات',
+            label: texts.placeTabs.families,
           ),
           (
             icon: viewableObjectService.getDefaultIconFor<Person>(),
-            label: 'المخدومين',
+            label: texts.placeTabs.persons,
           ),
           (
             icon: viewableObjectService.getDefaultIconFor<Store>(),
-            label: 'المتاجر',
+            label: texts.placeTabs.stores,
           ),
         ],
         viewableObjectService: ref.read(viewableObjectServiceProvider),
@@ -229,7 +231,7 @@ class _ViewAreaState extends ConsumerState<ViewArea> {
                 vertical: 8,
               ),
               child: FilledButton.icon(
-                label: const Text('الموقع على الخريطة'),
+                label: Text(texts.placeDetails.locationOnMap),
                 icon: const Icon(Symbols.map),
                 onPressed: () {
                   AnalyticsService.I.track(EntityMapShow(area));
@@ -246,7 +248,7 @@ class _ViewAreaState extends ConsumerState<ViewArea> {
               ),
             ),
           HistoryProperty(
-            name: 'أخر افتقاد',
+            name: texts.placeDetails.lastVisit,
             trackedAs: TrackedHistory(HistoryKind.visit, area),
             value: area.lastVisit?.time,
             getHistoryListController: () => ViewableObjectListController(
@@ -257,7 +259,7 @@ class _ViewAreaState extends ConsumerState<ViewArea> {
             ),
           ),
           HistoryProperty(
-            name: 'أخر تحديث للبيانات',
+            name: texts.placeDetails.lastEdit,
             trackedAs: TrackedHistory(HistoryKind.edit, area),
             value: area.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
@@ -268,35 +270,35 @@ class _ViewAreaState extends ConsumerState<ViewArea> {
             ),
           ),
           ListTile(
-            title: const Text('الخدام المسؤولين'),
+            title: Text(texts.viewArea.responsibleServants),
             subtitle: switch (area.adminUsers) {
               final adminUsers? when adminUsers.isNotEmpty => AdminUsers(
                 users: adminUsers,
               ),
-              _ => const Text('لا يوجد خدام محددين للمنطقة'),
+              _ => Text(texts.viewArea.noServants),
             },
           ),
         ]),
       ),
       editButtonBuilder: (context, area) => IconButton(
-        tooltip: 'تعديل',
+        tooltip: texts.placeDetails.edit,
         onPressed: () =>
             EditAreaRoute(intent: UpdateArea(area: area)).push(context),
         icon: const Icon(Symbols.edit),
       ),
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على المنطقة',
+          texts.viewArea.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
-          _streetsController: 'شارع',
-          _familiesController: 'عائلة',
-          _personsController: 'مخدوم',
-          _storesController: 'متجر',
+          _streetsController: texts.placeUnits.street,
+          _familiesController: texts.placeUnits.family,
+          _personsController: texts.placeUnits.person,
+          _storesController: texts.placeUnits.store,
         },
       ),
       floatingActionButtonBuilder: (context, tabController, area) =>

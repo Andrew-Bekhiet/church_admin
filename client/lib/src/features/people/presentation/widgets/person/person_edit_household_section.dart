@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/object_selection_preview.dart';
@@ -26,6 +27,8 @@ class PersonEditHouseholdSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -37,7 +40,7 @@ class PersonEditHouseholdSection extends StatelessWidget {
               children: [
                 AddressFormSection(
                   form: form.address,
-                  label: 'عنوان وموقع العائلة',
+                  label: texts.personEditHouseholdSection.addressAndLocation,
                   onChooseLocationOnMap: onChooseLocationOnMap,
                 ),
                 PersonRuleViolationMessages(
@@ -52,8 +55,9 @@ class PersonEditHouseholdSection extends StatelessWidget {
         AdvancedSingleObjectSelectionField<Family, PersonEditError>(
           key: PersonEditHouseholdSectionKeys.familyField,
           field: form.family,
-          label: 'العائلة',
-          translateError: PersonEditError.messageOf,
+          label: texts.personFields.family,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
           listController: form.familyListController,
           errorMaxLines: 2,
           clearable: form.isCreate,

@@ -86,17 +86,18 @@ class Address with _$Address implements ToJson {
   String get textComposedFromParts => [
     ?houseCode,
     if (_streetNameWithoutPrefix(street?.name) case final streetName?)
-      'ش $streetName',
+      t.places.addressText.street(name: streetName),
     if (_streetNameWithoutPrefix(substreetName) case final substreetName?)
-      'متفرع من $substreetName',
+      t.places.addressText.substreet(name: substreetName),
     if (_districtNameWithoutPrefix(district?.name) case final districtName?)
-      'حي $districtName',
+      t.places.addressText.district(name: districtName),
     ?specialLandmark,
     if (storeyNumber == 0)
-      'الدور الأرضي'
+      t.places.addressText.groundFloor
     else if (storeyNumber case final storeyNumber?)
-      'الدور $storeyNumber',
-    if (apartmentNumber case final apartmentNumber?) 'شقة $apartmentNumber',
+      t.places.addressText.storey(number: storeyNumber),
+    if (apartmentNumber case final apartmentNumber?)
+      t.places.addressText.apartment(number: apartmentNumber),
   ].join(' ').trim();
 
   const Address({

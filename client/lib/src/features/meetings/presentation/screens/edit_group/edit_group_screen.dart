@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -56,6 +57,8 @@ class _EditGroupScreenState extends ConsumerState<EditGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings;
+
     return EditObjectScaffold<Group>(
       form: _form,
       saveCubit: _saveCubit,
@@ -67,16 +70,18 @@ class _EditGroupScreenState extends ConsumerState<EditGroupScreen> {
           AdvancedSingleObjectSelectionField<Service, ObjectEditError>(
             key: EditGroupScreenKeys.serviceField,
             field: _form.service,
-            label: 'الخدمة',
-            translateError: ObjectEditError.messageOf,
+            label: texts.groupFields.service,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
             listController: _form.servicesMatching,
             errorMaxLines: 2,
             previewBuilder: ObjectSelectionPreview.new,
           ),
           AdvancedDateRangeField<ObjectEditError>(
             field: _form.validity,
-            label: 'الصلاحية',
-            translateError: ObjectEditError.messageOf,
+            label: texts.editGroup.validity,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
             firstDate: _today,
             lastDate: DateTime(
               _today.year + EditGroupScreen._validityYearsAhead,
@@ -88,7 +93,8 @@ class _EditGroupScreenState extends ConsumerState<EditGroupScreen> {
             DefaultMeetingFields(form: defaultMeeting),
           AdvancedColorField<ObjectEditError>(
             field: _form.color,
-            translateError: ObjectEditError.messageOf,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
@@ -160,6 +161,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   }
 
   Future<void> _save() async {
+    final texts = Translations.of(context).people;
     final outcome = await _form.submit(
       confirmMoveOutOfSight: _confirmMoveOutOfSight,
     );
@@ -169,7 +171,9 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
       case PersonSaved(:final person, :final movedOutOfSight):
         _leaveAfterSave(
           person,
-          message: movedOutOfSight ? 'تم نقل المخدوم' : 'تم بنجاح',
+          message: movedOutOfSight
+              ? texts.editPersonScreen.savedAndMoved
+              : texts.editPersonScreen.saved,
           movedOutOfSight: movedOutOfSight,
         );
 
@@ -190,7 +194,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
         );
         _leaveAfterSave(
           person,
-          message: 'تم حفظ المخدوم لكن تعذر رفع الصورة',
+          message: texts.editPersonScreen.savedWithoutPhoto,
           movedOutOfSight: movedOutOfSight,
         );
 
@@ -214,17 +218,17 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
       case MembershipsNotLoadedYet():
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'جاري تحميل عضويات المخدوم، انتظر قليلاً ثم حاول مرة أخرى',
+              texts.edit.membershipsNotLoadedYet,
             ),
           ),
         );
 
       case MembershipsFailedToLoad():
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('تعذر تحميل عضويات المخدوم، لا يمكن الحفظ الآن'),
+          SnackBar(
+            content: Text(texts.edit.membershipsFailedToLoad),
           ),
         );
 
@@ -309,6 +313,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   }
 
   Future<void> _delete() async {
+    final texts = Translations.of(context).people;
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final iconColor = Theme.of(context).primaryIconTheme.color;
@@ -347,9 +352,9 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'تم الحذف بنجاح',
+                texts.edit.deleted,
                 key: EditPersonScreenKeys.deletedMessage,
               ),
             ),

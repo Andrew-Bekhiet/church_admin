@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TappableFormField<T> extends StatefulWidget {
@@ -37,6 +38,7 @@ class _TappableFormFieldState<T> extends State<TappableFormField<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
     final onTap = widget.onTap;
     final decoration = widget.decoration;
     final enabled = onTap != null;
@@ -89,7 +91,7 @@ class _TappableFormFieldState<T> extends State<TappableFormField<T>> {
         onSaved: widget.onSaved,
         validator:
             widget.validator ??
-            (value) => value == null ? 'هذا الحقل مطلوب' : null,
+            (value) => value == null ? texts.requiredField.message : null,
       ),
     );
   }

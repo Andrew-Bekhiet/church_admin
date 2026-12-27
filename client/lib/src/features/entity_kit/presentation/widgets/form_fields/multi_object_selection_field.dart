@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -50,6 +51,7 @@ class MultiObjectSelectionField<T extends Viewable> extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).entityKit;
     final featureFlagsRepo = ref.read(featureFlagsRepoProvider);
 
     return TappableFormField<Set<T>>(
@@ -69,14 +71,14 @@ class MultiObjectSelectionField<T extends Viewable> extends ConsumerWidget {
           context: state.context,
           builder: (context) {
             return AlertDialog(
-              title: Text('اختيار $labelText'),
+              title: Text(texts.objectSelection.choose(label: labelText)),
               actions: [
                 OutlinedButton(
                   key: MultiObjectSelectionFieldKeys.doneButton,
                   onPressed: () => Navigator.of(
                     context,
                   ).pop(selection.state.selectedOfType<T>()),
-                  child: const Text('تم'),
+                  child: Text(texts.objectSelection.done),
                 ),
               ],
               content: SizedBox(
@@ -113,7 +115,9 @@ class MultiObjectSelectionField<T extends Viewable> extends ConsumerWidget {
                                   }
                                   search.add(null);
                                 },
-                                label: Text('إضافة $newName'),
+                                label: Text(
+                                  texts.objectSelection.add(name: newName),
+                                ),
                               ),
                             );
                           }
@@ -154,7 +158,7 @@ class MultiObjectSelectionField<T extends Viewable> extends ConsumerWidget {
           errorText: state.errorText,
           suffixIcon: nullable && state.value != null
               ? IconButton(
-                  tooltip: 'حذف القيمة',
+                  tooltip: texts.objectSelection.clearTooltip,
                   onPressed: () {
                     state.didChange(null);
                     onChanged?.call(null);

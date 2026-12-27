@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -47,6 +48,8 @@ class _EditAreaScreenState extends ConsumerState<EditAreaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
+
     return EditObjectScaffold<Area>(
       form: _form,
       saveCubit: _saveCubit,
@@ -60,18 +63,20 @@ class _EditAreaScreenState extends ConsumerState<EditAreaScreen> {
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
             onPressed: () => unawaited(_drawBoundsOnMap()),
             icon: const Icon(Symbols.edit_location),
-            label: const Text('المكان على الخريطة'),
+            label: Text(texts.placeEdit.locationOnMap),
           ),
           AdvancedDateField<ObjectEditError>(
             field: _form.lastVisit,
-            label: 'أخر افتقاد',
+            label: texts.placeDetails.lastVisit,
             clearable: false,
             withTime: true,
-            translateError: ObjectEditError.messageOf,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
           ),
           AdvancedColorField<ObjectEditError>(
             field: _form.color,
-            translateError: ObjectEditError.messageOf,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
           ),
         ],
       ),

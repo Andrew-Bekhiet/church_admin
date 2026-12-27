@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_progress.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,7 +20,7 @@ class ObjectSaveButton extends StatelessWidget {
       bloc: progress,
       builder: (context, progress) => FloatingActionButton.extended(
         key: ObjectSaveButtonKeys.saveButton,
-        label: const Text('حفظ'),
+        label: Text(Translations.of(context).entityKit.editObject.save),
         icon: switch (progress) {
           NotSavingObject() ||
           AwaitingObjectMoveConfirmation() ||

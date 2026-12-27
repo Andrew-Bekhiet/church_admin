@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/color_picker_dialog.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -25,6 +26,8 @@ class ColorField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: FormField<Color?>(
@@ -36,7 +39,7 @@ class ColorField extends StatelessWidget {
           onTap: () => _selectColor(context, state),
           child: InputDecorator(
             decoration: InputDecoration(
-              labelText: 'اللون',
+              labelText: texts.colorField.label,
               suffixIcon: nullable
                   ? IconButton(
                       icon: const Icon(Symbols.delete),

@@ -1,4 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/places/application/address/address_form_controller.dart';
 import 'package:church_admin/src/features/places/domain/address/address_field_error.dart';
@@ -12,6 +13,8 @@ class AddressFormUnitFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -23,8 +26,8 @@ class AddressFormUnitFields extends StatelessWidget {
             child: AdvancedTextInput<AddressFieldError>(
               field: form.storeyNumber,
               translateError: AddressFieldError.messageOf,
-              label: const AutoSizeText(
-                'رقم الدور',
+              label: AutoSizeText(
+                texts.addressFields.storeyNumber,
                 maxLines: 1,
                 minFontSize: 9,
               ),
@@ -37,8 +40,8 @@ class AddressFormUnitFields extends StatelessWidget {
             child: AdvancedTextInput<AddressFieldError>(
               field: form.apartmentNumber,
               translateError: AddressFieldError.messageOf,
-              label: const AutoSizeText(
-                'رقم الشقة',
+              label: AutoSizeText(
+                texts.addressFields.apartmentNumber,
                 maxLines: 1,
                 minFontSize: 9,
               ),
@@ -51,7 +54,7 @@ class AddressFormUnitFields extends StatelessWidget {
             child: AdvancedTextInput<AddressFieldError>(
               field: form.specialLandmark,
               translateError: AddressFieldError.messageOf,
-              labelText: 'علامة مميزة',
+              labelText: texts.addressFields.specialLandmark,
             ),
           ),
         ],

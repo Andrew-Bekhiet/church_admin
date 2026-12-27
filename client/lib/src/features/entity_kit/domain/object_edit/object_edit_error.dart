@@ -1,18 +1,18 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+
 enum ObjectEditError {
-  nameRequired('برجاء إدخال الاسم'),
-  areaRequired('يجب اختيار منطقة واحدة على الأقل'),
-  familyIsItsOwnParent('لا يمكن أن تكون عائلة أب أو أم لنفسها'),
-  familyIsItsOwnChild('لا يمكن أن تكون عائلة أبن أو أبنة لنفسها'),
-  familyOrLocationRequired('يجب اختيار عائلة أو تحديد الموقع'),
-  serviceRequired('يجب اختيار الخدمة'),
-  studyYearsRequired('برجاء ادخال السنتين الدراسيتين'),
-  studyYearsReversed('السنة الدراسية الأولى لا يمكن أن تكون أكبر من الثانية'),
-  defaultMeetingNameRequired('برجاء إدخال اسم الاجتماع'),
-  studyYearsOutsideService('السنة الدراسية يجب ان تكون بين سنوات الخدمة');
+  nameRequired,
+  areaRequired,
+  familyIsItsOwnParent,
+  familyIsItsOwnChild,
+  familyOrLocationRequired,
+  serviceRequired,
+  studyYearsRequired,
+  studyYearsReversed,
+  defaultMeetingNameRequired,
+  studyYearsOutsideService;
 
   static String messageOf(ObjectEditError error) => error.message;
 
-  final String message;
-
-  const ObjectEditError(this.message);
+  String get message => t.entityKit.editError(error: this);
 }

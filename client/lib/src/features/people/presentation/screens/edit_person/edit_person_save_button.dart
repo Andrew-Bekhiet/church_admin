@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/memberships_load_state.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_save_progress.dart';
@@ -22,7 +23,7 @@ class EditPersonSaveButton extends StatelessWidget {
       listenable: Listenable.merge([progress, membershipsLoadState]),
       builder: (context, _) => FloatingActionButton.extended(
         key: EditPersonSaveButtonKeys.saveButton,
-        label: const Text('حفظ'),
+        label: Text(Translations.of(context).people.edit.save),
         icon: switch (progress.value) {
           NotSaving() || AwaitingMoveConfirmation() => const Icon(Icons.save),
           SavingPerson() || UploadingPhoto() => SizedBox.square(

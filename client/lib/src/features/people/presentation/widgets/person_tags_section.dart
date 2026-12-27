@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/people/domain/models/hobby.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/tag.dart';
@@ -11,12 +12,13 @@ class PersonTagsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
     final labelSmall = Theme.of(context).textTheme.labelSmall;
 
     return Column(
       children: [
         ListTile(
-          title: const Text('الهوايات'),
+          title: Text(texts.fields.hobbies),
           subtitle: Wrap(
             spacing: 3,
             children: [
@@ -40,7 +42,7 @@ class PersonTagsSection extends StatelessWidget {
           ),
         ),
         ListTile(
-          title: const Text('الشارات'),
+          title: Text(texts.fields.tags),
           subtitle: Wrap(
             spacing: 3,
             children: [

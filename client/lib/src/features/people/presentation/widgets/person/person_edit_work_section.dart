@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_dropdown_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
@@ -27,24 +28,28 @@ class PersonEditWorkSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return ListenableBuilder(
       listenable: Listenable.merge([form.workStatus, form.studyYear]),
-      builder: (_, _) => Column(
+      builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdvancedDropdownField<WorkStatus, PersonEditError>(
             key: PersonEditWorkSectionKeys.workStatus,
             field: form.workStatus,
-            label: 'حالة العمل',
+            label: texts.personFields.workStatus,
             options: WorkStatus.values,
-            translateError: PersonEditError.messageOf,
+            translateError: (error) =>
+                Translations.of(context).people.editError(error: error),
           ),
           if (form.isStudent) ...[
             AdvancedSingleObjectSelectionField<StudyYear, PersonEditError>(
               key: PersonEditWorkSectionKeys.studyYear,
               field: form.studyYear,
-              label: 'السنة الدراسية',
-              translateError: PersonEditError.messageOf,
+              label: texts.personFields.studyYear,
+              translateError: (error) =>
+                  Translations.of(context).people.editError(error: error),
               listController: metadata.studyYears,
               previewBuilder: (studyYear) => Text(studyYear.name),
             ),
@@ -53,8 +58,9 @@ class PersonEditWorkSection extends StatelessWidget {
               AdvancedSingleObjectSelectionField<College, PersonEditError>(
                 key: PersonEditWorkSectionKeys.college,
                 field: form.college,
-                label: 'الكلية',
-                translateError: PersonEditError.messageOf,
+                label: texts.personFields.college,
+                translateError: (error) =>
+                    Translations.of(context).people.editError(error: error),
                 listController: metadata.colleges,
                 onCreateCustom: metadata.createCollege,
                 previewBuilder: (college) => Text(college.name),
@@ -63,8 +69,9 @@ class PersonEditWorkSection extends StatelessWidget {
               AdvancedSingleObjectSelectionField<School, PersonEditError>(
                 key: PersonEditWorkSectionKeys.school,
                 field: form.school,
-                label: 'المدرسة',
-                translateError: PersonEditError.messageOf,
+                label: texts.personFields.school,
+                translateError: (error) =>
+                    Translations.of(context).people.editError(error: error),
                 listController: metadata.schools,
                 onCreateCustom: metadata.createSchool,
                 previewBuilder: (school) => Text(school.name),
@@ -73,8 +80,9 @@ class PersonEditWorkSection extends StatelessWidget {
             AdvancedSingleObjectSelectionField<Qualification, PersonEditError>(
               key: PersonEditWorkSectionKeys.qualification,
               field: form.qualification,
-              label: 'المؤهل',
-              translateError: PersonEditError.messageOf,
+              label: texts.personFields.qualification,
+              translateError: (error) =>
+                  Translations.of(context).people.editError(error: error),
               listController: metadata.qualifications,
               onCreateCustom: metadata.createQualification,
               previewBuilder: (qualification) => Text(qualification.name),
@@ -84,8 +92,9 @@ class PersonEditWorkSection extends StatelessWidget {
             AdvancedSingleObjectSelectionField<Job, PersonEditError>(
               key: PersonEditWorkSectionKeys.job,
               field: form.job,
-              label: 'الوظيفة',
-              translateError: PersonEditError.messageOf,
+              label: texts.personFields.job,
+              translateError: (error) =>
+                  Translations.of(context).people.editError(error: error),
               listController: metadata.jobs,
               onCreateCustom: metadata.createJob,
               previewBuilder: (job) => Text(job.name),
@@ -95,8 +104,9 @@ class PersonEditWorkSection extends StatelessWidget {
               child: AdvancedTextInput<PersonEditError>(
                 key: PersonEditWorkSectionKeys.jobDescription,
                 field: form.jobDescription,
-                translateError: PersonEditError.messageOf,
-                labelText: 'تفاصيل الوظيفة',
+                translateError: (error) =>
+                    Translations.of(context).people.editError(error: error),
+                labelText: texts.personFields.jobDescription,
               ),
             ),
           ],

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_checkbox_tile.dart';
@@ -12,6 +13,8 @@ class DefaultMeetingFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -19,16 +22,18 @@ class DefaultMeetingFields extends StatelessWidget {
         AdvancedCheckboxTile<ObjectEditError>(
           key: DefaultMeetingFieldsKeys.isCreated,
           field: form.isCreated,
-          title: 'إنشاء اجتماع افتراضي',
+          title: texts.defaultMeeting.createTitle,
         ),
         ListenableBuilder(
           listenable: form.isCreated,
-          builder: (_, _) => form.isCreated.fieldValue
+          builder: (context, _) => form.isCreated.fieldValue
               ? AdvancedTextInput<ObjectEditError>(
                   key: DefaultMeetingFieldsKeys.name,
                   field: form.name,
-                  translateError: ObjectEditError.messageOf,
-                  labelText: 'اسم الاجتماع',
+                  translateError: (error) =>
+                      Translations.of(context).entityKit
+                          .editError(error: error),
+                  labelText: texts.defaultMeeting.nameLabel,
                 )
               : const SizedBox.shrink(),
         ),

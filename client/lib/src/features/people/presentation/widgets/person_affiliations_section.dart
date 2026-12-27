@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/show_more_list.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
@@ -21,24 +22,26 @@ class PersonAffiliationsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return Column(
       children: [
         ListTile(
-          title: const Text('الخدمات التي يوجد بها'),
+          title: Text(texts.personAffiliationsSection.services),
           subtitle: ShowMoreList<Service>(
             items: person.services ?? [],
             onLoadAll: onLoadAllServices,
           ),
         ),
         ListTile(
-          title: const Text('الفصول التي يوجد بها'),
+          title: Text(texts.personAffiliationsSection.classes),
           subtitle: ShowMoreList<Class>(
             items: person.classes ?? [],
             onLoadAll: onLoadAllClasses,
           ),
         ),
         ListTile(
-          title: const Text('المجموعات التي يشارك بها'),
+          title: Text(texts.personAffiliationsSection.groups),
           subtitle: ShowMoreList<Group>(
             items: person.groups ?? [],
             onLoadAll: onLoadAllGroups,

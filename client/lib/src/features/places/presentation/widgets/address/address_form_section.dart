@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
@@ -17,25 +18,26 @@ import 'package:material_ui/material_ui.dart';
 
 class AddressFormSection extends StatelessWidget {
   final AddressFormController form;
-  final String label;
+  final String? label;
   final Future<Point?> Function(BuildContext) onChooseLocationOnMap;
 
   const AddressFormSection({
     required this.form,
     required this.onChooseLocationOnMap,
-    this.label = 'العنوان والموقع',
+    this.label,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
     final colorScheme = ColorScheme.of(context);
 
     return AdvancedFieldBuilder<Point?, AddressFieldError>(
       field: form.geolocation,
       builder: (_, state, child) => InputDecorator(
         decoration: InputDecoration(
-          labelText: label,
+          labelText: label ?? texts.addressForm.title,
           enabled: !state.readOnly,
         ),
         child: child,
@@ -54,7 +56,7 @@ class AddressFormSection extends StatelessWidget {
                 isEmpty: location == null,
                 focusNode: form.geolocation.focusNode,
                 decoration: InputDecoration(
-                  labelText: 'الموقع',
+                  labelText: texts.addressFields.geolocation,
                   suffixIcon: Icon(
                     Symbols.location_on,
                     color: location != null ? colorScheme.primary : null,
@@ -68,8 +70,8 @@ class AddressFormSection extends StatelessWidget {
                     : () => _chooseLocationOnMap(context, form.useLocation),
                 child: location == null
                     ? null
-                    : const Text(
-                        'تم تحديد الموقع',
+                    : Text(
+                        texts.addressInputs.locationChosen,
                         key: AddressFormSectionKeys.locationChosen,
                       ),
               );

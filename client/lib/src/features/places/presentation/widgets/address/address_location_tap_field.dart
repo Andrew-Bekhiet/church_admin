@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -17,13 +18,14 @@ class AddressLocationTapField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
     final colorScheme = Theme.of(context).colorScheme;
 
     return TappableFormField<Point?>(
       key: ValueKey(geolocation),
       validator: (_) => null,
       decoration: (_, state) => InputDecoration(
-        labelText: 'الموقع',
+        labelText: texts.addressFields.geolocation,
         errorText: state.errorText,
         suffixIcon: Icon(
           Symbols.location_on,
@@ -35,7 +37,7 @@ class AddressLocationTapField extends StatelessWidget {
         enabled: enabled,
       ),
       builder: (_, _) =>
-          geolocation != null ? const Text('تم تحديد الموقع') : null,
+          geolocation != null ? Text(texts.addressInputs.locationChosen) : null,
       initialValue: geolocation,
       onTap: enabled ? onTap : null,
     );

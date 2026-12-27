@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -165,6 +166,7 @@ class _ViewServiceState extends ConsumerState<ViewService> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings;
     final databaseService = ref.read(databaseServiceProvider);
     final classesArrangement = _classesArrangement;
     final groupsArrangement = _groupsArrangement;
@@ -178,7 +180,7 @@ class _ViewServiceState extends ConsumerState<ViewService> {
         delegate: SliverChildListDelegate(
           [
             HistoryProperty(
-              name: 'أخر تحديث للبيانات',
+              name: texts.meetingDetails.lastDataUpdate,
               trackedAs: TrackedHistory(HistoryKind.edit, service),
               value: service.lastEdit?.time,
               getHistoryListController: () => ViewableObjectListController(
@@ -197,7 +199,11 @@ class _ViewServiceState extends ConsumerState<ViewService> {
                   key: ViewServiceKeys.recordAttendanceButton,
                   style: Theme.of(context).largeFilledButtonStyle,
                   icon: const Icon(Symbols.productivity),
-                  label: Text('تسجيل الحضور ل${defaultMeeting.name}'),
+                  label: Text(
+                    texts.meetingDetails.recordAttendance(
+                      name: defaultMeeting.name,
+                    ),
+                  ),
                   onPressed: () {
                     AnalyticsService.I.track(
                       EntityAttendanceRecordOpen(service),
@@ -215,12 +221,14 @@ class _ViewServiceState extends ConsumerState<ViewService> {
               child: FilledButton.icon(
                 style: Theme.of(context).largeFilledButtonStyle,
                 icon: const Icon(Symbols.query_stats),
-                label: const Text('الاحصائيات'),
+                label: Text(texts.viewService.statistics),
                 onPressed: () {
                   AnalyticsService.I.track(EntityStatisticsOpen(service));
                   unawaited(
                     MeetingsAnalysisRoute(
-                      title: 'احصائيات ${service.name}',
+                      title: texts.meetingDetails.statisticsTitle(
+                        name: service.name,
+                      ),
                       initialRangePreset: PastQuarterDateTimeRangePreset(),
                       subject: ServiceAnalysisSubject(service),
                     ).push(context),
@@ -235,15 +243,15 @@ class _ViewServiceState extends ConsumerState<ViewService> {
         filtersWidget: TabAwareSortButton(onPressed: _showArrangementSheet),
         tabs: [
           (
-            label: 'الفصول',
+            label: texts.meetingTabs.classes,
             icon: viewableObjectService.getDefaultIconFor<Class>(),
           ),
           (
-            label: 'المجموعات',
+            label: texts.meetingTabs.groups,
             icon: viewableObjectService.getDefaultIconFor<Group>(),
           ),
           (
-            label: 'المخدومين',
+            label: texts.meetingTabs.persons,
             icon: viewableObjectService.getDefaultIconFor<Person>(),
           ),
         ],
@@ -284,12 +292,12 @@ class _ViewServiceState extends ConsumerState<ViewService> {
       },
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على الخدمة',
+          texts.viewService.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       editButtonBuilder: (context, service) => IconButton(
-        tooltip: 'تعديل',
+        tooltip: texts.meetingDetails.editTooltip,
         onPressed: () => EditServiceRoute(
           intent: UpdateService(service: service),
         ).push(context),
@@ -298,9 +306,9 @@ class _ViewServiceState extends ConsumerState<ViewService> {
       bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
-          _classesController: 'فصل',
-          _groupsController: 'مجموعة',
-          _personsController: 'مخدوم',
+          _classesController: texts.meetingUnits.schoolClass,
+          _groupsController: texts.meetingUnits.group,
+          _personsController: texts.meetingUnits.person,
         },
       ),
       floatingActionButtonBuilder: (context, tabController, service) =>

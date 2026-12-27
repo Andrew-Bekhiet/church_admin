@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
 import 'package:church_admin/src/features/entity_kit/utils/clearable_date_field_decoration.dart';
 import 'package:intl/intl.dart';
@@ -35,6 +36,8 @@ class DateTimeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
+
     return TappableFormField<DateTime?>(
       labelText: label,
       initialValue: initialValue,
@@ -73,7 +76,9 @@ class DateTimeField extends StatelessWidget {
       },
       validator:
           validator ??
-          (v) => v == null && !nullable ? 'برجاء ادخال $label' : null,
+          (v) => v == null && !nullable
+              ? texts.requiredField.enterMissing(label: label)
+              : null,
     );
   }
 

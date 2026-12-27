@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -117,7 +118,10 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
                               key: EditObjectScaffoldKeys.nameField,
                               field: _form.name,
                               translateError: ObjectEditError.messageOf,
-                              labelText: 'الاسم',
+                              labelText: Translations.of(context)
+                                  .entityKit
+                                  .editObject
+                                  .name,
                               hintText: widget.nameHint,
                               keyboardType: TextInputType.name,
                               autofillHints: const [AutofillHints.name],
@@ -168,6 +172,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
   }
 
   Future<void> _save() async {
+    final texts = Translations.of(context).entityKit;
     final outcome = await widget.saveCubit.submit(
       confirmMoveOutOfSight: _confirmMoveOutOfSight,
     );
@@ -177,7 +182,9 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
       case ObjectSaved(:final object, :final movedOutOfSight):
         _leaveAfterSave(
           object,
-          message: movedOutOfSight ? widget.movedOutOfSightMessage : 'تم بنجاح',
+          message: movedOutOfSight
+              ? widget.movedOutOfSightMessage
+              : texts.editObject.saved,
           movedOutOfSight: movedOutOfSight,
         );
 
@@ -198,7 +205,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
         );
         _leaveAfterSave(
           object,
-          message: 'تم الحفظ لكن تعذر رفع الصورة',
+          message: texts.editObject.savedButPhotoFailed,
           movedOutOfSight: movedOutOfSight,
         );
 

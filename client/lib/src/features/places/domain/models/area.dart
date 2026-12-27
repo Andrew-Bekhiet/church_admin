@@ -106,7 +106,7 @@ class AreaFields extends _AreaFields {
   FieldMetadata<AreasStreets> get streetsRel => FieldMetadata<AreasStreets>(
     parentType: Area,
     name: 'streets',
-    label: 'الشوارع',
+    label: t.places.streetFields.title,
     isCodeOnly: true,
     isOrderable: false,
     getValue: (obj) => obj is Area ? [] : null,

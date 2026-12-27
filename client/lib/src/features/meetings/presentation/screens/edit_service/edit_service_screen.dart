@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -57,21 +58,24 @@ class _EditServiceScreenState extends ConsumerState<EditServiceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings;
+
     return EditObjectScaffold<Service>(
       form: _form,
       saveCubit: _saveCubit,
       canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (service) =>
           ViewServiceRoute(id: service.id, service: service),
-      nameHint: 'اسم الخدمة',
+      nameHint: texts.editService.nameHint,
       fields: Column(
         spacing: 24,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdvancedSingleObjectSelectionField<Service, ObjectEditError>(
             field: _form.nextService,
-            label: 'الخدمة التالية',
-            translateError: ObjectEditError.messageOf,
+            label: texts.serviceFields.nextService,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
             listController: _form.servicesMatching,
             errorMaxLines: 2,
             previewBuilder: ObjectSelectionPreview.new,
@@ -79,15 +83,17 @@ class _EditServiceScreenState extends ConsumerState<EditServiceScreen> {
           AdvancedStudyYearRangeField<ObjectEditError>(
             key: EditServiceScreenKeys.studyYears,
             field: _form.studyYears,
-            label: 'السنوات الدراسية',
-            translateError: ObjectEditError.messageOf,
+            label: texts.editService.studyYears,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
             studyYears: _metadata.studyYears,
           ),
           if (_form.defaultMeeting case final defaultMeeting?)
             DefaultMeetingFields(form: defaultMeeting),
           AdvancedColorField<ObjectEditError>(
             field: _form.color,
-            translateError: ObjectEditError.messageOf,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
           ),
         ],
       ),

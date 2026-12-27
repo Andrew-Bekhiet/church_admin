@@ -1,16 +1,14 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+
 enum PersonEditError {
-  nameRequired('برجاء إدخال الاسم'),
-  invalidNationalId('برجاء إدخال رقم قومي صالح'),
-  familyRequired('يجب تحديد العائلة'),
-  familyOrAddressRequired('يجب تحديد العائلة أو العنوان'),
-  shammasLevelRequired('برجاء اختيار رتبة الشموسية'),
-  cannotRemoveServicesOrGroups(
-    'ليس لديك الصلاحية لإزالة بعض الخدمات او المجموعات',
-  );
+  nameRequired,
+  invalidNationalId,
+  familyRequired,
+  familyOrAddressRequired,
+  shammasLevelRequired,
+  cannotRemoveServicesOrGroups;
 
   static String messageOf(PersonEditError error) => error.message;
 
-  final String message;
-
-  const PersonEditError(this.message);
+  String get message => t.people.editError(error: this);
 }

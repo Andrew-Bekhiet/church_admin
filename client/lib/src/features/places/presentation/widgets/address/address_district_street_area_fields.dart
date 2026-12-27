@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -42,6 +43,7 @@ class AddressDistrictStreetAreaFields extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).places;
     final databaseService = ref.read(databaseServiceProvider);
 
     return Column(
@@ -59,7 +61,7 @@ class AddressDistrictStreetAreaFields extends ConsumerWidget {
             listController: (s) =>
                 listControllerFor(databaseService.metadata.districts, s),
             initialValue: address.district,
-            dialogFieldLabel: 'الحي',
+            dialogFieldLabel: texts.addressFields.district,
             builder: (_, state) => switch (state.value) {
               final selected? => Text(selected.name),
               null => null,
@@ -89,14 +91,15 @@ class AddressDistrictStreetAreaFields extends ConsumerWidget {
               },
             ),
             initialValue: address.street,
-            dialogFieldLabel: 'الشارع الرئيسي',
+            dialogFieldLabel: texts.addressInputs.mainStreet,
             builder: (_, state) => switch (state.value) {
               final selected? => Text(selected.name),
               null => null,
             },
             onChanged: onStreetChanged,
-            validator: (value) =>
-                value == null && required ? 'يجب إدخال الشارع' : null,
+            validator: (value) => value == null && required
+                ? texts.fieldError(error: .streetRequired)
+                : null,
           ),
         ),
         KeyedSubtree(
@@ -119,14 +122,15 @@ class AddressDistrictStreetAreaFields extends ConsumerWidget {
               },
             ),
             initialValue: address.area,
-            dialogFieldLabel: 'المنطقة',
+            dialogFieldLabel: texts.addressFields.area,
             builder: (_, state) => switch (state.value) {
               final selected? => Text(selected.name),
               null => null,
             },
             onChanged: onAreaChanged,
-            validator: (value) =>
-                value == null && required ? 'يجب إدخال المنطقة' : null,
+            validator: (value) => value == null && required
+                ? texts.fieldError(error: .areaRequired)
+                : null,
           ),
         ),
       ],

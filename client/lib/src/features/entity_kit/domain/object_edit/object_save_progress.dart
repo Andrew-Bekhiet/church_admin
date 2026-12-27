@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class ObjectSaveProgress extends Equatable {
@@ -5,11 +6,11 @@ sealed class ObjectSaveProgress extends Equatable {
   List<Object?> get props => const [];
 
   String get message => switch (this) {
-    UploadingObjectPhoto() => 'جار رفع الصورة ...',
-    DeletingObject() => 'جار الحذف ...',
+    UploadingObjectPhoto() => t.entityKit.saveProgress.uploadingPhoto,
+    DeletingObject() => t.entityKit.saveProgress.deleting,
     NotSavingObject() ||
     AwaitingObjectMoveConfirmation() ||
-    SavingObject() => 'جار الحفظ ...',
+    SavingObject() => t.entityKit.saveProgress.saving,
   };
 
   const ObjectSaveProgress();
