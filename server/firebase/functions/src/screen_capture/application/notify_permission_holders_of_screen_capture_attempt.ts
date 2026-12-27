@@ -1,6 +1,6 @@
-import { getUserName } from "../../auth/data/accounts";
 import { sendPushToHoldersOfAnyPermissionAndPruneUnregistered } from "../../push/application/send_push_to_holders_of_any_permission_and_prune_unregistered";
 import { SendPushMessages } from "../../push/application/send_push_to_targets_and_prune_unregistered";
+import { getUserName } from "../data/get_user_name";
 import { summarizeScreenCaptureAttemptsOfSameUserKindAndCairoDay } from "../data/summarize_screen_capture_attempts_of_same_user_kind_and_cairo_day";
 import { ScreenCaptureAttemptRow } from "../domain/screen_capture_attempt";
 import { screenCapturePushPayloadOf } from "../domain/screen_capture_push";

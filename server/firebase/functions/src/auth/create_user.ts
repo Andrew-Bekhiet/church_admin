@@ -1,14 +1,17 @@
 import { https } from "firebase-functions/v2";
+import { AuthData } from "firebase-functions/v2/tasks";
 import { randomUUID } from "node:crypto";
 import * as z from "zod";
-import { assertUserCanOnboard } from "../platform/callables/assert_caller";
+import { assertUserEmailVerified } from "../platform/callables/assert_caller";
+import { nullIfHasuraFails } from "../platform/hasura/null_if_hasura_fails";
 import { hasuraAdminSecret } from "../platform/secrets";
+import { CallerGrants, getCallerGrants } from "./data/callers";
+import { deleteUserByUid, insertUserWithPermissionsAndAdminOn } from "./data/created_users";
 import {
   AdminOnInput,
   assertCallerHoldsPermissions,
   assertCallerManagesScopes,
 } from "./domain/caller_manages_scopes";
-import { deleteUserByUid, insertUserWithPermissionsAndAdminOn } from "./data/created_users";
 
 const PersonInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("existing"), id: z.uuid() }),
@@ -118,3 +121,21 @@ export const createUser = https.onCall<z.infer<typeof CreateUserRequest>>(
     }
   },
 );
+
+async function assertUserCanOnboard(
+  authData: AuthData | undefined,
+): Promise<CallerGrants> {
+  const authUser = await assertUserEmailVerified(authData);
+  const caller = await nullIfHasuraFails(getCallerGrants(authUser.uid));
+
+  if (
+    !caller?.permissions.includes("approved") ||
+    (!caller.permissions.includes("manageAllUsers") &&
+      !caller.permissions.includes("onboardUsers"))
+  ) {
+    console.error("User cannot onboard accounts", authUser.uid);
+    throw new https.HttpsError("permission-denied", "permission-denied");
+  }
+
+  return caller;
+}

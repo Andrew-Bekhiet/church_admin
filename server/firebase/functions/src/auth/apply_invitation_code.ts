@@ -1,10 +1,11 @@
 import { getAuth } from "firebase-admin/auth";
 import { https } from "firebase-functions/v2";
 import * as z from "zod";
-import { assertUserAuthenticated, defaultHasuraClaims } from "../platform/callables/assert_caller";
+import { assertUserAuthenticated } from "../platform/callables/assert_caller";
 import { hasuraAdminSecret } from "../platform/secrets";
 import { tryClaimInvitation } from "./data/accounts";
 import { recordInvitationAttemptOrThrow } from "./data/invitation_attempt_limiter";
+import { defaultHasuraClaims } from "./domain/default_hasura_claims";
 import { InviteCode } from "./domain/invitation_code_normalizer";
 
 const ApplyInvitationCodeRequest = z.object({ code: InviteCode });
