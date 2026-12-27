@@ -4,6 +4,7 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/list_selection_bar.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar.dart';
 import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
@@ -246,38 +247,40 @@ void main() {
 
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp(
-          home: ListSelectionHost(
-            child: Scaffold(
-              appBar: SelectionAwareAppBar(
-                child: AppBar(
-                  title: const Text(
-                    SelectionAwareAppBarHarness.screenTitle,
-                    key: SelectionAwareAppBarTestKeys.screenTitle,
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: ListSelectionHost(
+              child: Scaffold(
+                appBar: SelectionAwareAppBar(
+                  child: AppBar(
+                    title: const Text(
+                      SelectionAwareAppBarHarness.screenTitle,
+                      key: SelectionAwareAppBarTestKeys.screenTitle,
+                    ),
                   ),
                 ),
-              ),
-              body: Column(
-                children: [
-                  Expanded(
-                    child: ViewableObjectList<Person>(
-                      objectsController: firstList,
-                      selection: firstSelection,
-                      itemsExpandable: true,
-                      itemBuilder: (context, item, config) =>
-                          tileOf(item, config),
+                body: Column(
+                  children: [
+                    Expanded(
+                      child: ViewableObjectList<Person>(
+                        objectsController: firstList,
+                        selection: firstSelection,
+                        itemsExpandable: true,
+                        itemBuilder: (context, item, config) =>
+                            tileOf(item, config),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: ViewableObjectList<Family>(
-                      objectsController: secondList,
-                      selection: secondSelection,
-                      itemsExpandable: true,
-                      itemBuilder: (context, item, config) =>
-                          tileOf(item, config),
+                    Expanded(
+                      child: ViewableObjectList<Family>(
+                        objectsController: secondList,
+                        selection: secondSelection,
+                        itemsExpandable: true,
+                        itemBuilder: (context, item, config) =>
+                            tileOf(item, config),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -322,18 +325,20 @@ void main() {
         ),
       );
       Widget screenWith(Widget body) => TestProviderScope(
-        child: MaterialApp(
-          home: ListSelectionHost(
-            child: Scaffold(
-              appBar: SelectionAwareAppBar(
-                child: AppBar(
-                  title: const Text(
-                    SelectionAwareAppBarHarness.screenTitle,
-                    key: SelectionAwareAppBarTestKeys.screenTitle,
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: ListSelectionHost(
+              child: Scaffold(
+                appBar: SelectionAwareAppBar(
+                  child: AppBar(
+                    title: const Text(
+                      SelectionAwareAppBarHarness.screenTitle,
+                      key: SelectionAwareAppBarTestKeys.screenTitle,
+                    ),
                   ),
                 ),
+                body: body,
               ),
-              body: body,
             ),
           ),
         ),

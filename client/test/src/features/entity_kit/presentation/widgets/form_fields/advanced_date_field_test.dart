@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_date_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_error.dart';
@@ -70,13 +71,15 @@ void main() {
     addTearDown(field.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: AdvancedDateField<PersonEditError>(
-            field: field,
-            label: 'التاريخ',
-            translateError: (error) => '$error',
-            withTime: true,
+      TranslationProvider(
+        child: MaterialApp(
+          home: Scaffold(
+            body: AdvancedDateField<PersonEditError>(
+              field: field,
+              label: 'التاريخ',
+              translateError: (error) => '$error',
+              withTime: true,
+            ),
           ),
         ),
       ),

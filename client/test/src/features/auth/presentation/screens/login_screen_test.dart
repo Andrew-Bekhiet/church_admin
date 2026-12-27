@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/controllers/router_refresh_stream.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -141,8 +142,10 @@ void main() {
 
         await tester.pumpWidget(
           TestProviderScope(
-            child: MaterialApp.router(
-              routerConfig: container.read(AppRouter.provider),
+            child: TranslationProvider(
+              child: MaterialApp.router(
+                routerConfig: container.read(AppRouter.provider),
+              ),
             ),
           ),
         );

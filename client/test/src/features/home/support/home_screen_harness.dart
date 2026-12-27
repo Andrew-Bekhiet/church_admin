@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -153,21 +154,23 @@ class HomeScreenHarness {
       Clock.fixed(outsideAnySeason),
       () => tester.pumpWidget(
         TestProviderScope(
-          child: MaterialApp.router(
-            routerConfig: router,
-            scaffoldMessengerKey: scaffoldMessengerKey,
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            supportedLocales: const [Locale('ar', 'EG')],
-            theme: ThemingService.getDefault(
-              isDark: false,
-              greatFeastTheme: false,
-            ).copyWith(platform: TargetPlatform.android),
-            debugShowCheckedModeBanner: false,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(disableAnimations: reduceMotion),
-              child: child ?? const SizedBox.shrink(),
+          child: TranslationProvider(
+            child: MaterialApp.router(
+              routerConfig: router,
+              scaffoldMessengerKey: scaffoldMessengerKey,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              supportedLocales: const [Locale('ar', 'EG')],
+              theme: ThemingService.getDefault(
+                isDark: false,
+                greatFeastTheme: false,
+              ).copyWith(platform: TargetPlatform.android),
+              debugShowCheckedModeBanner: false,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(disableAnimations: reduceMotion),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),

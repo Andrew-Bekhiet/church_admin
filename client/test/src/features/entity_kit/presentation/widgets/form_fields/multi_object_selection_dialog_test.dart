@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -34,27 +35,29 @@ void main() {
   ) async {
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              key: openButton,
-              onPressed: () => showDialog<Set<Person>>(
-                context: context,
-                builder: (context) => MultiObjectSelectionDialog<Person>(
-                  fieldLabel: 'مخدوم',
-                  selected: const {},
-                  listController: (search) => ViewableObjectListController(
-                    objectsPaginatableStream: PaginatableStream.simple(
-                      factory: (_) => Stream.value(
-                        const PaginatableStreamResponse(data: <Person>[]),
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => TextButton(
+                key: openButton,
+                onPressed: () => showDialog<Set<Person>>(
+                  context: context,
+                  builder: (context) => MultiObjectSelectionDialog<Person>(
+                    fieldLabel: 'مخدوم',
+                    selected: const {},
+                    listController: (search) => ViewableObjectListController(
+                      objectsPaginatableStream: PaginatableStream.simple(
+                        factory: (_) => Stream.value(
+                          const PaginatableStreamResponse(data: <Person>[]),
+                        ),
                       ),
+                      filterStream: search,
                     ),
-                    filterStream: search,
+                    onCreateCustom: onCreateCustom,
                   ),
-                  onCreateCustom: onCreateCustom,
                 ),
+                child: const Text('open'),
               ),
-              child: const Text('open'),
             ),
           ),
         ),

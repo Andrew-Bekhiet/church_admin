@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,14 +19,16 @@ abstract final class SpiritualNotebookTestApp {
     ThemeData? theme,
   }) => tester.pumpWidget(
     TestProviderScope(
-      child: MaterialApp(
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('ar', 'EG')],
-        locale: const Locale('ar', 'EG'),
-        theme: theme ?? _themeOf(brightness),
-        builder: (context, appChild) =>
-            _inRtl(context, appChild, disableAnimations: disableAnimations),
-        home: Scaffold(body: child),
+      child: TranslationProvider(
+        child: MaterialApp(
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('ar', 'EG')],
+          locale: const Locale('ar', 'EG'),
+          theme: theme ?? _themeOf(brightness),
+          builder: (context, appChild) =>
+              _inRtl(context, appChild, disableAnimations: disableAnimations),
+          home: Scaffold(body: child),
+        ),
       ),
     ),
   );
@@ -42,14 +45,16 @@ abstract final class SpiritualNotebookTestApp {
     );
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp.router(
-          routerConfig: config,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: const [Locale('ar', 'EG')],
-          locale: const Locale('ar', 'EG'),
-          theme: _themeOf(Brightness.light),
-          builder: (context, appChild) =>
-              _inRtl(context, appChild, disableAnimations: disableAnimations),
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            routerConfig: config,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: const [Locale('ar', 'EG')],
+            locale: const Locale('ar', 'EG'),
+            theme: _themeOf(Brightness.light),
+            builder: (context, appChild) =>
+                _inRtl(context, appChild, disableAnimations: disableAnimations),
+          ),
         ),
       ),
     );

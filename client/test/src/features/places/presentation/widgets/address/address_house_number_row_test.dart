@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/presentation/widgets/address/address_house_number_row.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,13 +14,15 @@ void main() {
         final enteredHouseCodes = <String?>[];
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Material(
-              child: AddressHouseNumberRow(
-                address: const Address(),
-                enabled: true,
-                onSubstreetNameChanged: (_) {},
-                onHouseCodeChanged: enteredHouseCodes.add,
+          TranslationProvider(
+            child: MaterialApp(
+              home: Material(
+                child: AddressHouseNumberRow(
+                  address: const Address(),
+                  enabled: true,
+                  onSubstreetNameChanged: (_) {},
+                  onHouseCodeChanged: enteredHouseCodes.add,
+                ),
               ),
             ),
           ),

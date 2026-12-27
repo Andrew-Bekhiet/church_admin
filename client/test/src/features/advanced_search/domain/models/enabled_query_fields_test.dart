@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
@@ -181,26 +182,28 @@ void main() {
       ListArrangement? saved;
       await tester.pumpWidget(
         TestProviderScope(
-          child: MaterialApp(
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Builder(
-                builder: (context) => Scaffold(
-                  body: TextButton(
-                    key: openButton,
-                    onPressed: () async =>
-                        saved = await ListArrangementSheet.show(
-                          context,
-                          queryableType: AdvancedQueriesMetadata().person,
-                          initialArrangement: ListArrangement(
-                            orderBy: [
-                              nameOrder,
-                              OrderBy(field: checkField),
-                            ],
-                            secondLineField: checkField,
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Builder(
+                  builder: (context) => Scaffold(
+                    body: TextButton(
+                      key: openButton,
+                      onPressed: () async =>
+                          saved = await ListArrangementSheet.show(
+                            context,
+                            queryableType: AdvancedQueriesMetadata().person,
+                            initialArrangement: ListArrangement(
+                              orderBy: [
+                                nameOrder,
+                                OrderBy(field: checkField),
+                              ],
+                              secondLineField: checkField,
+                            ),
                           ),
-                        ),
-                    child: const Text('open'),
+                      child: const Text('open'),
+                    ),
                   ),
                 ),
               ),

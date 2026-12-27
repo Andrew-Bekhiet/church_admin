@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
@@ -38,9 +39,11 @@ void main() {
 
       await tester.pumpWidget(
         TestProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: AdminUsers(users: users),
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: AdminUsers(users: users),
+              ),
             ),
           ),
         ),
@@ -59,9 +62,11 @@ void main() {
 
       await tester.pumpWidget(
         TestProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: AdminUsers(users: users),
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: AdminUsers(users: users),
+              ),
             ),
           ),
         ),
@@ -77,9 +82,11 @@ void main() {
 
       await tester.pumpWidget(
         TestProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: AdminUsers(users: users),
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: AdminUsers(users: users),
+              ),
             ),
           ),
         ),

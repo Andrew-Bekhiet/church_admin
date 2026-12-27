@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -34,13 +35,15 @@ class HomeSearchBarHarness {
     ]);
 
     await tester.pumpWidget(
-      const TestProviderScope(
-        child: MaterialApp(
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: [Locale('ar', 'EG')],
-          locale: Locale('ar', 'EG'),
-          debugShowCheckedModeBanner: false,
-          home: Scaffold(body: HomeSearchBar()),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: const MaterialApp(
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: [Locale('ar', 'EG')],
+            locale: Locale('ar', 'EG'),
+            debugShowCheckedModeBanner: false,
+            home: Scaffold(body: HomeSearchBar()),
+          ),
         ),
       ),
     );

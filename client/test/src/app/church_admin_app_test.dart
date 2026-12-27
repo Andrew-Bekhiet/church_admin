@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/app/church_admin_app.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/controllers/router_refresh_stream.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -70,7 +71,11 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      TestProviderScope.ofApp(child: ChurchAdminApp(routerConfig: router)),
+      TestProviderScope.ofApp(
+        child: TranslationProvider(
+          child: ChurchAdminApp(routerConfig: router),
+        ),
+      ),
     );
 
     expect(
@@ -103,7 +108,11 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      TestProviderScope.ofApp(child: ChurchAdminApp(routerConfig: router)),
+      TestProviderScope.ofApp(
+        child: TranslationProvider(
+          child: ChurchAdminApp(routerConfig: router),
+        ),
+      ),
     );
 
     expect(find.byType(SnackBar), findsNothing);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/data_checks_dao.dart';
@@ -67,11 +68,13 @@ void main() {
       bool canChangeDataCheck = true,
     }) => tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp(
-          home: Scaffold(
-            body: DataCheckIndicator(
-              dataCheck: dataCheck,
-              canChangeDataCheck: canChangeDataCheck,
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: Scaffold(
+              body: DataCheckIndicator(
+                dataCheck: dataCheck,
+                canChangeDataCheck: canChangeDataCheck,
+              ),
             ),
           ),
         ),

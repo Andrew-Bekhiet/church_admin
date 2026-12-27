@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/multi_object_selection_field.dart';
@@ -85,14 +86,16 @@ void main() {
     final creation = Completer<Person>();
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp(
-          home: Material(
-            child: MultiObjectSelectionField<Person>(
-              labelText: fieldLabel,
-              initialValue: const {},
-              builder: (context, state) => null,
-              listController: emptyListFor,
-              onCreateCustom: (_) => creation.future,
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: Material(
+              child: MultiObjectSelectionField<Person>(
+                labelText: fieldLabel,
+                initialValue: const {},
+                builder: (context, state) => null,
+                listController: emptyListFor,
+                onCreateCustom: (_) => creation.future,
+              ),
             ),
           ),
         ),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
@@ -74,7 +75,9 @@ void main() {
     // enabled → both siblings render.
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp(home: PersonAnalysisScreen(person: person)),
+        child: TranslationProvider(
+          child: MaterialApp(home: PersonAnalysisScreen(person: person)),
+        ),
       ),
     );
 

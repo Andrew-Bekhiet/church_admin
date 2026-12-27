@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -200,16 +201,18 @@ class EditPersonScreenHarness {
 
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp.router(
-          routerConfig: router,
-          locale: const Locale('ar', 'EG'),
-          supportedLocales: const [Locale('ar', 'EG')],
-          localizationsDelegates: const [
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-          theme: ThemingService.getDefault(
-            isDark: false,
-            greatFeastTheme: false,
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('ar', 'EG'),
+            supportedLocales: const [Locale('ar', 'EG')],
+            localizationsDelegates: const [
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            theme: ThemingService.getDefault(
+              isDark: false,
+              greatFeastTheme: false,
+            ),
           ),
         ),
       ),

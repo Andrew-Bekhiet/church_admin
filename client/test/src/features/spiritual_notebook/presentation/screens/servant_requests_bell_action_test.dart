@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -118,7 +119,11 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        TestProviderScope(child: MaterialApp.router(routerConfig: router)),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
     }

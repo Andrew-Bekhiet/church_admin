@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
@@ -45,10 +46,12 @@ void main() {
     WidgetTester tester,
     MeetingsAttendanceAnalysis analysis,
   ) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: MeetingsAttendanceView(analysis: analysis),
+    TranslationProvider(
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: MeetingsAttendanceView(analysis: analysis),
+          ),
         ),
       ),
     ),
