@@ -30,17 +30,10 @@ class PersonFingerprintIdsSheet extends StatefulWidget {
 }
 
 class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
-  late final FingerprintEmployeeCodeFormController _form;
-
-  @override
-  void initState() {
-    super.initState();
-    _form = FingerprintEmployeeCodeFormController(
-      addEmployeeCode: context
-          .read<PersonFingerprintIdsCubit>()
-          .addEmployeeCode,
-    );
-  }
+  late final _form = FingerprintEmployeeCodeFormController(
+    addEmployeeCode: (employeeCode) =>
+        context.read<PersonFingerprintIdsCubit>().addEmployeeCode(employeeCode),
+  );
 
   @override
   Widget build(BuildContext context) {

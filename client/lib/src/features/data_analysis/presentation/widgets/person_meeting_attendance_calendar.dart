@@ -19,17 +19,11 @@ class PersonMeetingAttendanceCalendar extends StatefulWidget {
 
 class _PersonMeetingAttendanceCalendarState
     extends State<PersonMeetingAttendanceCalendar> {
-  late Set<DateTime> _attendedDaysSet;
-  late Set<DateTime> _heldDaysSet;
+  late Set<DateTime> _attendedDaysSet = _attendedDaysOfAnalysis();
+  late Set<DateTime> _heldDaysSet = _heldDaysOfAnalysis();
 
   PersonMeetingAttendanceAnalysis get analysis => widget.analysis;
   DateTimeRange get range => widget.range;
-
-  @override
-  void initState() {
-    super.initState();
-    _rebuildDaySets();
-  }
 
   @override
   void didUpdateWidget(PersonMeetingAttendanceCalendar oldWidget) {
@@ -83,9 +77,15 @@ class _PersonMeetingAttendanceCalendarState
   }
 
   void _rebuildDaySets() {
-    _attendedDaysSet = analysis.attendedDays.map(DateUtils.dateOnly).toSet();
-    _heldDaysSet = analysis.heldDays.map(DateUtils.dateOnly).toSet();
+    _attendedDaysSet = _attendedDaysOfAnalysis();
+    _heldDaysSet = _heldDaysOfAnalysis();
   }
+
+  Set<DateTime> _attendedDaysOfAnalysis() =>
+      analysis.attendedDays.map(DateUtils.dateOnly).toSet();
+
+  Set<DateTime> _heldDaysOfAnalysis() =>
+      analysis.heldDays.map(DateUtils.dateOnly).toSet();
 
   bool _isAttended(DateTime day) => _attendedDaysSet.contains(
     DateUtils.dateOnly(day),

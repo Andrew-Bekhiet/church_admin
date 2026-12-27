@@ -35,12 +35,11 @@ class ListArrangementSheet extends StatefulWidget {
 
 class _ListArrangementSheetState extends State<ListArrangementSheet> {
   late final StreamSubscription<void> _configSubscription;
-  late ListArrangement _draft;
+  late ListArrangement _draft = widget.initialArrangement.withEnabledFields();
 
   @override
   void initState() {
     super.initState();
-    _draft = widget.initialArrangement.withEnabledFields();
     _configSubscription = FeatureFlagsRepository.I.onConfigChanged.listen(
       (_) => setState(() => _draft = _draft.withEnabledFields()),
     );

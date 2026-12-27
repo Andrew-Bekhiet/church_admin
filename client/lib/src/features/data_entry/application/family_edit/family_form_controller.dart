@@ -7,8 +7,13 @@ class FamilyFormController extends ObjectFormController<Family> {
   Family? _savedFamily;
   final FamiliesDAO _familiesDAO;
   final AnalyticsService _analyticsService;
+  final AddressFormServices _addressServices;
 
-  late final AddressFormController address;
+  late final address = AddressFormController(
+    initialAddress: initialDraft.address,
+    services: _addressServices,
+    isRequired: () => true,
+  );
   late final relatives = AdvancedFormController(debugName: 'relatives');
   late final phones = FamilyPhoneContactsFormController(
     saved: initialDraft.contacts,
@@ -63,7 +68,7 @@ class FamilyFormController extends ObjectFormController<Family> {
     required FamilyEditIntent intent,
     required this._familiesDAO,
     required this._analyticsService,
-    required AddressFormServices addressServices,
+    required this._addressServices,
     required super.currentUserId,
   }) : _savedFamily = switch (intent) {
          UpdateFamily(:final family) => family,
@@ -76,11 +81,6 @@ class FamilyFormController extends ObjectFormController<Family> {
          },
          debugName: 'family',
        ) {
-    address = AddressFormController(
-      initialAddress: initialDraft.address,
-      services: addressServices,
-      isRequired: () => true,
-    );
     registerFields([
       photo,
       name,

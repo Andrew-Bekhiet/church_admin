@@ -17,34 +17,31 @@ class EditPersonScreen extends StatefulWidget {
 }
 
 class _EditPersonScreenState extends State<EditPersonScreen> {
-  late final PersonFormController _form;
+  late final _form = PersonFormController(
+    intent: widget.intent,
+    persons: DatabaseService.I.persons,
+    families: DatabaseService.I.families,
+    photoUploader: FunctionsPhotoUploader(FunctionsService.I),
+    currentUser: AuthBloc.I.currentUserData,
+    analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
+    addressServices: AddressFormServices.backedBy(
+      DatabaseService.I,
+      geocoder: Geocoder.I,
+      logging: LoggingService.I,
+      analytics: AnalyticsService.I,
+    ),
+  );
   final _metadata = PersonMetadataCatalog(
     DatabaseService.I.metadata,
     AnalyticsService.I,
   );
-  late final FamilyRolesCubit _familyRoles;
+  final _familyRoles = FamilyRolesCubit(DatabaseService.I.metadata.personTypes);
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _progressSnackBar;
 
   @override
   void initState() {
     super.initState();
-    final databaseService = DatabaseService.I;
-    _form = PersonFormController(
-      intent: widget.intent,
-      persons: databaseService.persons,
-      families: databaseService.families,
-      photoUploader: FunctionsPhotoUploader(FunctionsService.I),
-      currentUser: AuthBloc.I.currentUserData,
-      analyticsService: AnalyticsService.I,
-      loggingService: LoggingService.I,
-      addressServices: AddressFormServices.backedBy(
-        databaseService,
-        geocoder: Geocoder.I,
-        logging: LoggingService.I,
-        analytics: AnalyticsService.I,
-      ),
-    );
-    _familyRoles = FamilyRolesCubit(DatabaseService.I.metadata.personTypes);
     if (_form.savedPerson?.personType?.isFamilyAdmin != true) {
       unawaited(_familyRoles.load());
     }

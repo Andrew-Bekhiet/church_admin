@@ -81,13 +81,7 @@ class PersonHistoryChartsView extends StatefulWidget {
 }
 
 class _PersonHistoryChartsViewState extends State<PersonHistoryChartsView> {
-  late Future<Person?> _analysis;
-
-  @override
-  void initState() {
-    super.initState();
-    _analysis = _loadAnalysis();
-  }
+  late Future<Person?> _analysis = _loadAnalysis();
 
   @override
   void didUpdateWidget(PersonHistoryChartsView oldWidget) {

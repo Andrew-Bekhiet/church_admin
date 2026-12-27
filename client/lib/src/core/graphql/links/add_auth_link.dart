@@ -16,7 +16,7 @@ class AddAuthLink extends Link {
   final HttpLink Function(String) createHttpLink;
   final WebSocketLink Function(String, SocketClientConfig) createWSLink;
 
-  late final ValueConnectableStream<AuthLinkCredentials?> _credentialsStream;
+  final ValueConnectableStream<AuthLinkCredentials?> _credentialsStream;
   late final StreamSubscription<AuthLinkCredentials?> _credentialsSubscription;
   late final StreamSubscription<void>
   _reconnectSocketOnAccountChangeSubscription;
@@ -32,8 +32,7 @@ class AddAuthLink extends Link {
     required Stream<AuthLinkCredentials?> credentialsStream,
     this.createHttpLink = defaultCreateHttpLink,
     this.createWSLink = defaultCreateWSLink,
-  }) {
-    _credentialsStream = credentialsStream.publishValue();
+  }) : _credentialsStream = credentialsStream.publishValue() {
     _credentialsSubscription = _credentialsStream.connect();
     _reconnectSocketOnAccountChangeSubscription = _credentialsStream
         .map((credentials) => (credentials?.uid, credentials?.hasuraUserId))

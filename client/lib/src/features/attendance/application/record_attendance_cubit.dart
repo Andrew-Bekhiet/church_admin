@@ -32,8 +32,9 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   Meeting _meeting;
   DateTime _selectedDate;
 
-  late AttendanceRosterAudienceView _audienceView;
-  late AttendanceRecordRights _recordAttendanceRights;
+  AttendanceRosterAudienceView _audienceView =
+      AttendanceRosterAudienceView.persons;
+  AttendanceRecordRights _recordAttendanceRights = AttendanceRecordRights.none;
 
   AttendancePresenceFilter _presenceFilter = AttendancePresenceFilter.all;
   AttendanceGrouping _grouping = AttendanceGrouping.studyYear;
