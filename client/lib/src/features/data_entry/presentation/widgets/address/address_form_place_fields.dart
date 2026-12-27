@@ -43,7 +43,8 @@ class AddressFormPlaceFields extends StatelessWidget {
           label: 'المنطقة',
           translateError: AddressFieldError.messageOf,
           listController: form.areaListController,
-          previewBuilder: (area) => Text(area.name),
+          previewBuilder: (area) =>
+              Text(area.name, key: AddressFormPlaceFieldsKeys.areaValue),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -89,6 +90,10 @@ abstract final class AddressFormPlaceFieldsKeys extends WidgetKeys {
   static const Key district = ValueKey((AddressFormPlaceFieldsKeys, #district));
   static const Key street = ValueKey((AddressFormPlaceFieldsKeys, #street));
   static const Key area = ValueKey((AddressFormPlaceFieldsKeys, #area));
+  static const Key areaValue = ValueKey((
+    AddressFormPlaceFieldsKeys,
+    #areaValue,
+  ));
   static const Key houseCode = ValueKey((
     AddressFormPlaceFieldsKeys,
     #houseCode,
