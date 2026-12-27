@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/home_birthdays_robot.dart';
 
 void main() {
@@ -36,20 +37,20 @@ void main() {
       step('seed persons born today, on nearby days and with no birthdate');
       final bornToday = <String, String>{
         for (final (index, birthdate) in todaysBirthdates.indexed)
-          'مولود اليوم $index': await E2eBackend.insertPersonBornOn(
+          'مولود اليوم $index': await E2eSeed.insertPersonBornOn(
             'مولود اليوم $index',
             birthdate: birthdate,
             serviceName: serviceName,
           ),
       };
       for (final (index, birthdate) in otherBirthdates.indexed) {
-        await E2eBackend.insertPersonBornOn(
+        await E2eSeed.insertPersonBornOn(
           'مولود في يوم آخر $index',
           birthdate: birthdate,
           serviceName: serviceName,
         );
       }
-      await E2eBackend.insertPerson(
+      await E2eSeed.insertPerson(
         'بدون تاريخ ميلاد',
         serviceName: serviceName,
       );
