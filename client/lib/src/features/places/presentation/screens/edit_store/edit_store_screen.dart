@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_save_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
@@ -19,16 +19,16 @@ import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/edit_store_location_map.dart';
 import 'package:church_admin/src/features/places/application/address/address_form_services.dart';
-import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
 import 'package:church_admin/src/features/places/application/store_edit/store_form_controller.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
 import 'package:church_admin/src/features/places/presentation/widgets/address/address_form_section.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/domain/out_of_sight_after_save.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditStoreScreen extends StatefulWidget {
+class EditStoreScreen extends ConsumerStatefulWidget {
   static const String movedOutOfSightMessage = 'تم نقل المتجر';
 
   final StoreEditIntent intent;
@@ -36,17 +36,17 @@ class EditStoreScreen extends StatefulWidget {
   const EditStoreScreen({required this.intent, super.key});
 
   @override
-  State<EditStoreScreen> createState() => _EditStoreScreenState();
+  ConsumerState<EditStoreScreen> createState() => _EditStoreScreenState();
 }
 
-class _EditStoreScreenState extends State<EditStoreScreen> {
-  final User? _currentUser = AuthBloc.I.currentUserData;
+class _EditStoreScreenState extends ConsumerState<EditStoreScreen> {
+  late final User? _currentUser = ref.read(authBlocProvider).currentUserData;
   late final StoreFormController _form = StoreFormController(
     intent: widget.intent,
-    familiesDAO: DatabaseService.I.families,
+    familiesDAO: ref.read(databaseServiceProvider).families,
     addressServices: AddressFormServices.backedBy(
-      DatabaseService.I,
-      geocoder: Geocoder.I,
+      ref.read(databaseServiceProvider),
+      geocoder: ref.read(geocoderProvider),
       logging: LoggingService.I,
       analytics: AnalyticsService.I,
     ),
@@ -54,8 +54,8 @@ class _EditStoreScreenState extends State<EditStoreScreen> {
   );
   late final ObjectSaveCubit<Store> _saveCubit = ObjectSaveCubit(
     form: _form,
-    dao: DatabaseService.I.stores,
-    photoUploader: FunctionsPhotoUploader(FunctionsService.I),
+    dao: ref.read(databaseServiceProvider).stores,
+    photoUploader: FunctionsPhotoUploader(ref.read(functionsServiceProvider)),
     analyticsService: AnalyticsService.I,
     outOfSight: OutOfSightAfterSave(_currentUser),
   );

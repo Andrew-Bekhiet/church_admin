@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/has_data_check.dart';
 import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_indicator.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
@@ -10,9 +10,10 @@ import 'package:church_admin/src/features/entity_kit/domain/models/viewable_obje
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/unmask_unless_parish_data.dart';
 import 'package:derived_colors/derived_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
+class ViewableObjectWidget<T extends Viewable> extends ConsumerWidget {
   final T object;
 
   final bool? selected;
@@ -30,18 +31,14 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
   final Widget? trailing;
   final Widget? photo;
 
-  final ViewableObjectService viewableObjectService;
   final ViewableObjectWidgetConfig config;
 
   final void Function(T)? onTap;
   final void Function(T)? onLongPress;
 
-  void Function(T)? get _onTap =>
-      onTap ?? config.onTap ?? viewableObjectService.onTap;
-
   void Function(T)? get _onLongPress => onLongPress ?? config.onLongPress;
 
-  ViewableObjectWidget(
+  const ViewableObjectWidget(
     this.object, {
     this.title,
     this.subtitle,
@@ -58,13 +55,14 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     ViewableObjectWidgetConfig? config,
-    ViewableObjectService? viewableObjectService,
     super.key,
-  }) : viewableObjectService = viewableObjectService ?? ViewableObjectService.I,
-       config = config ?? const ViewableObjectWidgetConfig();
+  }) : config = config ?? const ViewableObjectWidgetConfig();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final viewableObjectService = ref.read(viewableObjectServiceProvider);
+    final void Function(T) onTap =
+        this.onTap ?? config.onTap ?? viewableObjectService.onTap;
     final foregroundColor =
         object.color?.findInvert() ??
         (wrapInCard ?? config.wrapInCard
@@ -76,7 +74,6 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
       config.secondLineField,
     );
 
-    final tapObject = _onTap;
     final longPressObject = _onLongPress;
     final tile = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -123,7 +120,7 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
               : forceShowSecondLine ?? config.forceShowSecondLine
               ? const SizedBox()
               : null),
-      onTap: tapObject != null ? () => tapObject(object) : null,
+      onTap: () => onTap(object),
       onLongPress: longPressObject != null
           ? () => longPressObject(object)
           : null,
@@ -137,9 +134,12 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
               DataCheckIndicator(
                 dataCheck: dataCheck,
                 canChangeDataCheck:
-                    AuthBloc.I.currentUserData?.canChangeDataCheck(
-                      objectWithDataCheck,
-                    ) ??
+                    ref
+                        .read(authBlocProvider)
+                        .currentUserData
+                        ?.canChangeDataCheck(
+                          objectWithDataCheck,
+                        ) ??
                     false,
               ),
             _ => null,

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_state.dart';
@@ -9,24 +8,24 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_requests_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/request_cohorts_while_shown.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «الطلبات»: the join and edit requests of all the servant's classes, and a
 /// class's invite link. It reads them only while it is shown, as reading edit
 /// requests is logged for every requester.
-class ServantRequestsScreen extends StatefulWidget {
+class ServantRequestsScreen extends ConsumerStatefulWidget {
   const ServantRequestsScreen({super.key});
 
   @override
-  State<ServantRequestsScreen> createState() => _ServantRequestsScreenState();
+  ConsumerState<ServantRequestsScreen> createState() =>
+      _ServantRequestsScreenState();
 }
 
-class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
+class _ServantRequestsScreenState extends ConsumerState<ServantRequestsScreen> {
   late final ServantRequestsCubit _cubit = ServantRequestsCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    personResolver: globalProviderContainer.read(
-      personDirectoryResolverProvider,
-    ),
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    personResolver: ref.read(personDirectoryResolverProvider),
   );
 
   @override

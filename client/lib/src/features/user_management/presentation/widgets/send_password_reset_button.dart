@@ -10,10 +10,11 @@ import 'package:church_admin/src/features/user_management/application/password_r
 import 'package:church_admin/src/features/user_management/application/password_reset_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SendPasswordResetButton extends StatelessWidget {
+class SendPasswordResetButton extends ConsumerWidget {
   final String userId;
   final String email;
 
@@ -24,10 +25,10 @@ class SendPasswordResetButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return BlocProvider(
       create: (_) => PasswordResetCubit(
-        authRepository: globalProviderContainer.read(authRepositoryProvider),
+        authRepository: ref.read(authRepositoryProvider),
         analyticsService: AnalyticsService.I,
       ),
       child: BlocConsumer<PasswordResetCubit, PasswordResetState>(

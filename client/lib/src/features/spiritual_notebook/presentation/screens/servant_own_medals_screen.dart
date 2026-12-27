@@ -11,11 +11,12 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's own medals, «أوسمتي», opened from «نوتتي» or a medal push.
-class ServantOwnMedalsScreen extends StatefulWidget {
+class ServantOwnMedalsScreen extends ConsumerStatefulWidget {
   static const String title = 'أوسمتي';
 
   final String profileId;
@@ -23,12 +24,14 @@ class ServantOwnMedalsScreen extends StatefulWidget {
   const ServantOwnMedalsScreen({required this.profileId, super.key});
 
   @override
-  State<ServantOwnMedalsScreen> createState() => _ServantOwnMedalsScreenState();
+  ConsumerState<ServantOwnMedalsScreen> createState() =>
+      _ServantOwnMedalsScreenState();
 }
 
-class _ServantOwnMedalsScreenState extends State<ServantOwnMedalsScreen> {
+class _ServantOwnMedalsScreenState
+    extends ConsumerState<ServantOwnMedalsScreen> {
   late final ServantOwnMedalsCubit _cubit = ServantOwnMedalsCubit(
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+    notebookApi: ref.read(coreNotebookApiProvider),
   );
 
   @override

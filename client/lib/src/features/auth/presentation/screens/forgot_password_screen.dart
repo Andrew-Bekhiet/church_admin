@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/utils/snackbar_icons.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
@@ -5,19 +6,21 @@ import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart'
 import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
 import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ForgotPasswordScreen extends StatefulWidget {
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   @override
-  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+  ConsumerState<ForgotPasswordScreen> createState() =>
+      _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  final _authBloc = AuthBloc.I;
+  late final _authBloc = ref.read(authBlocProvider);
 
   bool _sent = false;
 

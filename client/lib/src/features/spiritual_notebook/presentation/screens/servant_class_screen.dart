@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
@@ -11,15 +12,16 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The selected cohort, once the classes are read.
-class ServantClassScreen extends StatelessWidget {
+class ServantClassScreen extends ConsumerWidget {
   const ServantClassScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
         title:
@@ -28,7 +30,7 @@ class ServantClassScreen extends StatelessWidget {
               SpiritualNotebookBootstrapState,
               bool
             >(
-              bloc: SpiritualNotebookBootstrapCubit.I,
+              bloc: ref.read(spiritualNotebookBootstrapCubitProvider),
               selector: (bootstrap) =>
                   bootstrap.selectedCohort?.isServantsCohort ?? false,
               builder: (_, isServants) => Text(

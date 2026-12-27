@@ -1,25 +1,25 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final userPreferencesService = UserPreferencesService.I;
+  late final userPreferencesService = ref.read(userPreferencesServiceProvider);
 
   late ThemeChoice themeChoice = userPreferencesService.themeChoice;
   late bool greatFeastTheme = userPreferencesService.greatFeastTheme;
@@ -118,12 +118,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _applyThemeChange() async {
+    final themingService = ref.read(themingServiceProvider);
+
     _maybeTrackThemeApply();
 
     await userPreferencesService.setThemeChoice(themeChoice);
     await userPreferencesService.setGreatFeastTheme(greatFeastTheme);
 
-    ThemingService.I.switchTheme(themeChoice);
+    themingService.switchTheme(themeChoice);
   }
 
   void _maybeTrackThemeApply() {

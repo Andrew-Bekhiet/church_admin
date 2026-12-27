@@ -1,14 +1,12 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database/diff.dart';
 import 'package:church_admin/src/core/services/database/iterable_difference_result.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
@@ -19,11 +17,12 @@ import 'package:church_admin/src/features/user_management/data/models/admin_on_d
 import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_admin_scope_widget.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class EditAdminOnDataWidget extends StatelessWidget {
+class EditAdminOnDataWidget extends ConsumerWidget {
   final List<AdminOnData> adminOn;
   final void Function(List<AdminOnData>) onAdminOnChanged;
 
@@ -34,7 +33,7 @@ class EditAdminOnDataWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
     return Column(
@@ -86,21 +85,27 @@ class EditAdminOnDataWidget extends StatelessWidget {
             key: EditAdminOnDataWidgetKeys.addScopeButton,
             icon: const Icon(Symbols.add),
             label: const Text('إضافة أمانة جديدة'),
-            onPressed: () => _showAddAdminOnDialog(context),
+            onPressed: () => _showAddAdminOnDialog(context, ref),
           ),
         ),
       ],
     );
   }
 
-  Future<void> _showAddAdminOnDialog(BuildContext context) async {
+  Future<void> _showAddAdminOnDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final viewableObjectService = ref.read(viewableObjectServiceProvider);
+    final databaseService = ref.read(databaseServiceProvider);
+
     final search = BehaviorSubject<String?>.seeded(null);
 
     final existingAreas = adminOn.map((a) => a.area).nonNulls.toList();
     final existingServices = adminOn.map((a) => a.service).nonNulls.toList();
     final existingGroups = adminOn.map((a) => a.group).nonNulls.toList();
 
-    final currentUserData = AuthBloc.I.currentUserData;
+    final currentUserData = ref.read(authBlocProvider).currentUserData;
 
     final currentUserPermissions = currentUserData?.permissions;
     final restrictToCallerScopes =
@@ -141,20 +146,20 @@ class EditAdminOnDataWidget extends StatelessWidget {
                     tabs: [
                       Tab(
                         icon: Icon(
-                          ViewableObjectService.I.getDefaultIconFor<Area>(),
+                          viewableObjectService.getDefaultIconFor<Area>(),
                         ),
                         text: 'المناطق',
                       ),
                       Tab(
                         key: EditAdminOnDataWidgetKeys.servicesTab,
                         icon: Icon(
-                          ViewableObjectService.I.getDefaultIconFor<Service>(),
+                          viewableObjectService.getDefaultIconFor<Service>(),
                         ),
                         text: 'الخدمات',
                       ),
                       Tab(
                         icon: Icon(
-                          ViewableObjectService.I.getDefaultIconFor<Group>(),
+                          viewableObjectService.getDefaultIconFor<Group>(),
                         ),
                         text: 'المجموعات',
                       ),
@@ -167,7 +172,7 @@ class EditAdminOnDataWidget extends StatelessWidget {
                       selection: areasSelection,
                       objectsController: ViewableObjectListController(
                         filterStream: search,
-                        objectsPaginatableStream: DatabaseService.I.areas
+                        objectsPaginatableStream: databaseService.areas
                             .streamAll(
                               searchQuery: search,
                               where: restrictToCallerScopes
@@ -186,7 +191,7 @@ class EditAdminOnDataWidget extends StatelessWidget {
                       selection: servicesSelection,
                       objectsController: ViewableObjectListController(
                         filterStream: search,
-                        objectsPaginatableStream: DatabaseService.I.services
+                        objectsPaginatableStream: databaseService.services
                             .streamAll(
                               searchQuery: search,
                               where: restrictToCallerScopes
@@ -205,7 +210,7 @@ class EditAdminOnDataWidget extends StatelessWidget {
                       selection: groupsSelection,
                       objectsController: ViewableObjectListController(
                         filterStream: search,
-                        objectsPaginatableStream: DatabaseService.I.groups
+                        objectsPaginatableStream: databaseService.groups
                             .streamAll(
                               searchQuery: search,
                               where: restrictToCallerScopes

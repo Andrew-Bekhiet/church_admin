@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_meetings_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_meetings_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
@@ -12,6 +12,7 @@ import 'package:church_admin/src/features/data_analysis/presentation/widgets/att
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_analysis_error_view.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +22,7 @@ typedef AnalysisBodyBuilder = Widget Function(
   int refreshTick,
 );
 
-class AttendanceAnalysisScaffold extends StatefulWidget {
+class AttendanceAnalysisScaffold extends ConsumerStatefulWidget {
   final String title;
   final String? personId;
   final bool? asServant;
@@ -42,12 +43,12 @@ class AttendanceAnalysisScaffold extends StatefulWidget {
   });
 
   @override
-  State<AttendanceAnalysisScaffold> createState() =>
+  ConsumerState<AttendanceAnalysisScaffold> createState() =>
       _AttendanceAnalysisScaffoldState();
 }
 
 class _AttendanceAnalysisScaffoldState
-    extends State<AttendanceAnalysisScaffold> {
+    extends ConsumerState<AttendanceAnalysisScaffold> {
   late DateTimeRangePreset _preset = widget.initialRangePreset;
   late PersonAnalysisOptions _options =
       widget.initialOptions?.copyWith(
@@ -89,7 +90,7 @@ class _AttendanceAnalysisScaffoldState
           create: (_) => PersonMeetingsCubit(
             personId: personId,
             asServant: widget.asServant,
-            dao: DatabaseService.I.meetings,
+            dao: ref.read(databaseServiceProvider).meetings,
           ),
           child: BlocConsumer<PersonMeetingsCubit, PersonMeetingsState>(
             listener: (_, state) {

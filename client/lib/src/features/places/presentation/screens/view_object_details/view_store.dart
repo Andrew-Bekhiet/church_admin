@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
@@ -25,21 +25,21 @@ import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
-import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewStore extends StatefulWidget {
+class ViewStore extends ConsumerStatefulWidget {
   final Store? store;
   final String storeId;
 
   const ViewStore({required this.storeId, this.store, super.key});
 
   @override
-  State<ViewStore> createState() => _ViewStoreState();
+  ConsumerState<ViewStore> createState() => _ViewStoreState();
 }
 
-class _ViewStoreState extends State<ViewStore> {
+class _ViewStoreState extends ConsumerState<ViewStore> {
   late final _personsController = ViewableObjectListController(
     objectsPaginatableStream: DatabaseService.I.persons.streamAll(
       where: Stream.value(
@@ -56,22 +56,33 @@ class _ViewStoreState extends State<ViewStore> {
     ),
   );
 
-  final _personsArrangement = ListArrangementController(
-    preferences: UserPreferencesService.I,
-    type: AdvancedQueriesMetadata().person,
-    defaultOrderBy: () => [
-      OrderBy(field: PersonFields().name),
-    ],
-  );
+  late final ListArrangementController _personsArrangement;
 
-  late final viewableObjectService = ViewableObjectService.I;
+  late final viewableObjectService = ref.read(viewableObjectServiceProvider);
 
-  late final stream = DatabaseService.I.stores.streamSingleById(
-    id: widget.storeId,
-  );
+  late final stream = ref
+      .read(databaseServiceProvider)
+      .stores
+      .streamSingleById(
+        id: widget.storeId,
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    _personsArrangement = ListArrangementController(
+      preferences: ref.read(userPreferencesServiceProvider),
+      type: AdvancedQueriesMetadata().person,
+      defaultOrderBy: () => [
+        OrderBy(field: PersonFields().name),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final databaseService = ref.read(databaseServiceProvider);
+
     return ViewObjectDetails(
       objectId: widget.storeId,
       object: widget.store,
@@ -97,7 +108,7 @@ class _ViewStoreState extends State<ViewStore> {
             icon: viewableObjectService.getDefaultIconFor<Person>(),
           ),
         ],
-        viewableObjectService: ViewableObjectService.I,
+        viewableObjectService: ref.read(viewableObjectServiceProvider),
       ),
       notFoundBuilder: (context) => Center(
         child: Text(
@@ -169,7 +180,7 @@ class _ViewStoreState extends State<ViewStore> {
             trackedAs: TrackedHistory(HistoryKind.edit, store),
             value: store.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.history
+              objectsPaginatableStream: databaseService.history
                   .paginateEditHistory<Store>(
                     id: store.id,
                   ),

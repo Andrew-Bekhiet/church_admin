@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
@@ -10,7 +9,6 @@ import 'package:church_admin/src/features/spiritual_notebook/application/bible_b
 import 'package:church_admin/src/features/spiritual_notebook/application/group_rule_editor_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/group_rule_editor_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
-import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
@@ -35,9 +33,10 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class GroupRuleEditorScreen extends StatefulWidget {
+class GroupRuleEditorScreen extends ConsumerStatefulWidget {
   final CoreCohort cohort;
 
   /// The rule to edit; none for a new rule.
@@ -60,15 +59,16 @@ class GroupRuleEditorScreen extends StatefulWidget {
   });
 
   @override
-  State<GroupRuleEditorScreen> createState() => _GroupRuleEditorScreenState();
+  ConsumerState<GroupRuleEditorScreen> createState() =>
+      _GroupRuleEditorScreenState();
 }
 
-class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
+class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
   late final GroupRuleEditorCubit _cubit = GroupRuleEditorCubit(
     cohort: widget.cohort,
     rule: widget.rule,
     offered: widget.offered,
-    groupRulesApi: globalProviderContainer.read(coreGroupRulesApiProvider),
+    groupRulesApi: ref.read(coreGroupRulesApiProvider),
   );
 
   final GlobalKey _problemKey = GlobalKey();
@@ -88,9 +88,12 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   @override
   void initState() {
     super.initState();
-    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
+    if (ref
+        .read(spiritualNotebookBootstrapCubitProvider)
+        .state
+        .hasRuleQuestions) {
       final questions = _questions = RuleQuestionsCubit(
-        questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+        questionsApi: ref.read(coreQuestionsApiProvider),
       );
       unawaited(questions.load());
     }
@@ -142,8 +145,10 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
               onEditItem: (entry) => unawaited(_editItem(entry)),
               onOpenSettings: () => unawaited(_openSettings()),
               onAddItem: () => unawaited(_addItem()),
-              locksVerses:
-                  !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+              locksVerses: !ref
+                  .read(spiritualNotebookBootstrapCubitProvider)
+                  .state
+                  .hasRuleVerses,
               onStandingQuestions: _questions == null
                   ? null
                   : () => unawaited(_openStandingQuestions()),
@@ -216,6 +221,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
 
   Future<void> _addItem() async {
     if (!context.isCurrentRoute) return;
+    final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider);
     final item = await AddRuleItemSheet.pickNewItem(
       context,
       writeQuestion: () =>
@@ -233,7 +239,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
           booksFailed: state.bibleBooks is BibleBooksFailed,
           onLoadBooks: () => unawaited(_cubit.loadBooks()),
           offersQuestions: _questions != null,
-          offersVerses: SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+          offersVerses: bootstrap.state.hasRuleVerses,
         ),
       ),
     );

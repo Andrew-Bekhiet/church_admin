@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
-import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_number_menu_action.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PhoneNumberPropertyWidget extends StatelessWidget {
+class PhoneNumberPropertyWidget extends ConsumerWidget {
   final bool showErrorIfEmpty;
   final String propName;
   final String value;
@@ -33,7 +33,7 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Widget? trailing;
 
     if (value.isNotEmpty) {
@@ -63,9 +63,13 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
                 WhatsappChatOpen(owner, isFamilyNumber: isFamilyNumber),
               );
               unawaited(
-                LauncherService.I.launchWhatsappChat(
-                  PhoneNumberService.I.formatInternational(value),
-                ),
+                ref
+                    .read(launcherServiceProvider)
+                    .launchWhatsappChat(
+                      ref
+                          .read(phoneNumberServiceProvider)
+                          .formatInternational(value),
+                    ),
               );
             },
           ),
@@ -81,9 +85,13 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
                     SmsChatOpen(owner, isFamilyNumber: isFamilyNumber),
                   );
                   unawaited(
-                    LauncherService.I.launchSMSChat(
-                      PhoneNumberService.I.formatInternational(value),
-                    ),
+                    ref
+                        .read(launcherServiceProvider)
+                        .launchSMSChat(
+                          ref
+                              .read(phoneNumberServiceProvider)
+                              .formatInternational(value),
+                        ),
                   );
 
                 case PhoneNumberMenuAction.copy:

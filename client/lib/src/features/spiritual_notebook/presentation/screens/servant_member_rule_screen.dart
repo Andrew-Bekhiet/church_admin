@@ -1,16 +1,14 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
-import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
@@ -30,11 +28,12 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A cohort member's rule, «القانون». Only a servant with `set_rule` on
 /// [cohort] sees the editor.
-class ServantMemberRuleScreen extends StatefulWidget {
+class ServantMemberRuleScreen extends ConsumerStatefulWidget {
   final ResolvedPersonInfo person;
   final CoreCohort cohort;
 
@@ -45,18 +44,19 @@ class ServantMemberRuleScreen extends StatefulWidget {
   });
 
   @override
-  State<ServantMemberRuleScreen> createState() =>
+  ConsumerState<ServantMemberRuleScreen> createState() =>
       _ServantMemberRuleScreenState();
 }
 
-class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
+class _ServantMemberRuleScreenState
+    extends ConsumerState<ServantMemberRuleScreen> {
   late final ServantMemberRuleCubit _cubit = ServantMemberRuleCubit(
     personRef: widget.person.personRef,
     cohort: widget.cohort,
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    groupRulesApi: globalProviderContainer.read(coreGroupRulesApiProvider),
-    role: CoreUserRole.of(AuthBloc.I.currentUserData),
-    featureFlags: FeatureFlagsRepository.I,
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    groupRulesApi: ref.read(coreGroupRulesApiProvider),
+    role: CoreUserRole.of(ref.read(authBlocProvider).currentUserData),
+    featureFlags: ref.read(featureFlagsRepoProvider),
   );
 
   // None while questions are off, so nothing is asked of the Core.
@@ -67,16 +67,19 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
 
   List<CoreCohort> get _knownCohorts => [
     widget.cohort,
-    ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
+    ...ref.read(spiritualNotebookBootstrapCubitProvider).state.cohorts,
   ];
 
   @override
   void initState() {
     super.initState();
     unawaited(_cubit.loadRule());
-    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
+    if (ref
+        .read(spiritualNotebookBootstrapCubitProvider)
+        .state
+        .hasRuleQuestions) {
       final questions = _questions = RuleQuestionsCubit(
-        questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+        questionsApi: ref.read(coreQuestionsApiProvider),
       );
       unawaited(questions.load());
     }
@@ -148,11 +151,13 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                   state: loaded,
                   displayName: widget.person.displayName,
                   knownCohorts: _knownCohorts,
-                  canAddItems: FeatureFlagsRepository
-                      .I
+                  canAddItems: ref
+                      .read(featureFlagsRepoProvider)
                       .enableSpiritualNotebookGroupRules,
-                  locksVerses:
-                      !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+                  locksVerses: !ref
+                      .read(spiritualNotebookBootstrapCubitProvider)
+                      .state
+                      .hasRuleVerses,
                   problemKey: _problemKey,
                   onStandingQuestions: _questions == null
                       ? null
@@ -176,7 +181,9 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
       _ => null,
     };
     if (state.isRefused) {
-      unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
+      unawaited(
+        ref.read(spiritualNotebookBootstrapCubitProvider).load(force: true),
+      );
     }
     if (message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(

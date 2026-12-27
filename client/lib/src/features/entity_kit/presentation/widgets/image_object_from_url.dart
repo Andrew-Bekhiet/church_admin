@@ -1,8 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ImageObjectFromUrl extends StatelessWidget {
+class ImageObjectFromUrl extends ConsumerWidget {
   static const animationsDuration = Duration.zero;
 
   final String imageUrl;
@@ -24,7 +25,7 @@ class ImageObjectFromUrl extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Stack(
       alignment: Alignment.center,
       fit: StackFit.expand,
@@ -38,7 +39,7 @@ class ImageObjectFromUrl extends StatelessWidget {
           memCacheHeight: fullQuality
               ? null
               : (MediaQuery.devicePixelRatioOf(context) * maxHeight).floor(),
-          cacheManager: globalProviderContainer.read(baseCacheManagerProvider),
+          cacheManager: ref.read(baseCacheManagerProvider),
           errorWidget: (_, _, _) => imagePlaceholder,
           fadeInDuration: animationsDuration,
           placeholderFadeInDuration: animationsDuration,

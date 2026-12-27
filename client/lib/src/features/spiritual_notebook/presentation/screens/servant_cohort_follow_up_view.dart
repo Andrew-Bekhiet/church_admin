@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_cubit.dart';
@@ -18,12 +17,13 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_cohort_content.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/selected_cohort_while_shown.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «المتابعة»: the selected cohort's members as the Core follows them. It reads
 /// them only while it is shown, as each read is logged for every member, and
 /// reads nothing while follow-up is off.
-class ServantCohortFollowUpView extends StatefulWidget {
+class ServantCohortFollowUpView extends ConsumerStatefulWidget {
   final CoreCohort cohort;
 
   /// Told each summary it loads, for the header's member count.
@@ -36,18 +36,17 @@ class ServantCohortFollowUpView extends StatefulWidget {
   });
 
   @override
-  State<ServantCohortFollowUpView> createState() =>
+  ConsumerState<ServantCohortFollowUpView> createState() =>
       _ServantCohortFollowUpViewState();
 }
 
-class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView>
+class _ServantCohortFollowUpViewState
+    extends ConsumerState<ServantCohortFollowUpView>
     with OpensOnePageAtATime {
   late final ServantCohortCubit _cubit = ServantCohortCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    personResolver: globalProviderContainer.read(
-      personDirectoryResolverProvider,
-    ),
-    featureFlags: FeatureFlagsRepository.I,
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    personResolver: ref.read(personDirectoryResolverProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
   );
 
   // Cohorts whose points board answered 403 `feature_disabled`: their board

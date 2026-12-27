@@ -8,9 +8,10 @@ import 'package:church_admin/src/core/services/launcher_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/features/updates/domain/models/update_prompt_source.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ForceUpdateScreen extends StatelessWidget {
+class ForceUpdateScreen extends ConsumerWidget {
   final FeatureFlagsRepository _featureFlagsRepo;
   final LauncherService _launcherService;
 
@@ -22,8 +23,8 @@ class ForceUpdateScreen extends StatelessWidget {
        _launcherService = launcherService ?? LauncherService.I;
 
   @override
-  Widget build(BuildContext context) {
-    final currentVersion = globalProviderContainer
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentVersion = ref
         .read(packageInfoPluginProvider)
         .requireValue
         .version;

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/edit_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
@@ -18,31 +18,32 @@ import 'package:church_admin/src/features/user_management/domain/user_form_valid
 import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_form.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditUserScreen extends StatefulWidget {
+class EditUserScreen extends ConsumerStatefulWidget {
   final UserEditIntent intent;
 
   const EditUserScreen({required this.intent, super.key});
 
   @override
-  State<EditUserScreen> createState() => _EditUserScreenState();
+  ConsumerState<EditUserScreen> createState() => _EditUserScreenState();
 }
 
-class _EditUserScreenState extends State<EditUserScreen> {
+class _EditUserScreenState extends ConsumerState<EditUserScreen> {
   late final UserFormCubit _cubit = switch (widget.intent) {
     CreateUser() => CreateUserCubit(
       initial: UserDraft.forNewUser(DateTime.now()),
-      functions: FunctionsService.I,
+      functions: ref.read(functionsServiceProvider),
       analyticsService: AnalyticsService.I,
       loggingService: LoggingService.I,
     ),
     UpdateUser(:final user) => EditUserCubit(
       user: user,
-      usersDao: DatabaseService.I.users,
-      permissionsDao: DatabaseService.I.userPermissions,
-      invitationsDao: DatabaseService.I.invitations,
-      authBloc: AuthBloc.I,
+      usersDao: ref.read(databaseServiceProvider).users,
+      permissionsDao: ref.read(databaseServiceProvider).userPermissions,
+      invitationsDao: ref.read(databaseServiceProvider).invitations,
+      authBloc: ref.read(authBlocProvider),
       analyticsService: AnalyticsService.I,
       loggingService: LoggingService.I,
     ),

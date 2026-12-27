@@ -5,11 +5,11 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/contacts/application/family_roles_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/delete_confirmation_dialog.dart';
@@ -28,42 +28,44 @@ import 'package:church_admin/src/features/people/presentation/screens/edit_perso
 import 'package:church_admin/src/features/people/presentation/screens/edit_person/edit_person_save_progress_message.dart';
 import 'package:church_admin/src/features/people/presentation/screens/edit_person/edit_person_scroll_view.dart';
 import 'package:church_admin/src/features/places/application/address/address_form_services.dart';
-import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditPersonScreen extends StatefulWidget {
+class EditPersonScreen extends ConsumerStatefulWidget {
   final PersonEditIntent intent;
 
   const EditPersonScreen({required this.intent, super.key});
 
   @override
-  State<EditPersonScreen> createState() => _EditPersonScreenState();
+  ConsumerState<EditPersonScreen> createState() => _EditPersonScreenState();
 }
 
-class _EditPersonScreenState extends State<EditPersonScreen> {
+class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   late final _form = PersonFormController(
     intent: widget.intent,
-    persons: DatabaseService.I.persons,
-    families: DatabaseService.I.families,
-    photoUploader: FunctionsPhotoUploader(FunctionsService.I),
-    currentUser: AuthBloc.I.currentUserData,
+    persons: ref.read(databaseServiceProvider).persons,
+    families: ref.read(databaseServiceProvider).families,
+    photoUploader: FunctionsPhotoUploader(ref.read(functionsServiceProvider)),
+    currentUser: ref.read(authBlocProvider).currentUserData,
     analyticsService: AnalyticsService.I,
     loggingService: LoggingService.I,
     addressServices: AddressFormServices.backedBy(
-      DatabaseService.I,
-      geocoder: Geocoder.I,
+      ref.read(databaseServiceProvider),
+      geocoder: ref.read(geocoderProvider),
       logging: LoggingService.I,
       analytics: AnalyticsService.I,
     ),
   );
-  final _metadata = PersonMetadataCatalog(
-    DatabaseService.I.metadata,
+  late final _metadata = PersonMetadataCatalog(
+    ref.read(databaseServiceProvider).metadata,
     AnalyticsService.I,
   );
-  final _familyRoles = FamilyRolesCubit(DatabaseService.I.metadata.personTypes);
+  late final _familyRoles = FamilyRolesCubit(
+    ref.read(databaseServiceProvider).metadata.personTypes,
+  );
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _progressSnackBar;
 
   @override
@@ -94,6 +96,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
             metadata: _metadata,
             onImportFromContacts: () => unawaited(
               EditPersonContactsImport(
+                contactsService: ref.read(contactsServiceProvider),
                 phoneContacts: _form.phones,
                 name: _form.identity.name,
               ).run(context),

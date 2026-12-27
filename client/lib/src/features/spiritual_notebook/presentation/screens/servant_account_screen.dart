@@ -13,21 +13,23 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «حسابي»: the servant's inbox, reminders, notification preferences,
 /// followers and claim code, under [CoreSessionGate].
-class ServantAccountScreen extends StatefulWidget {
+class ServantAccountScreen extends ConsumerStatefulWidget {
   const ServantAccountScreen({super.key});
 
   @override
-  State<ServantAccountScreen> createState() => _ServantAccountScreenState();
+  ConsumerState<ServantAccountScreen> createState() =>
+      _ServantAccountScreenState();
 }
 
-class _ServantAccountScreenState extends State<ServantAccountScreen> {
+class _ServantAccountScreenState extends ConsumerState<ServantAccountScreen> {
   late final ServantAccountCubit _cubit = ServantAccountCubit(
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
-    bootstrap: SpiritualNotebookBootstrapCubit.I,
+    notebookApi: ref.read(coreNotebookApiProvider),
+    bootstrap: ref.read(spiritualNotebookBootstrapCubitProvider),
   );
 
   @override

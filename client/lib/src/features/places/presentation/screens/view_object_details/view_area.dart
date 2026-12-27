@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/widgets/switching_fab.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
@@ -35,126 +34,152 @@ import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/places/domain/street_edit/street_edit_intent.dart';
-import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_users.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewArea extends StatefulWidget {
+class ViewArea extends ConsumerStatefulWidget {
   final Area? area;
   final String areaId;
 
   const ViewArea({required this.areaId, this.area, super.key});
 
   @override
-  State<ViewArea> createState() => _ViewAreaState();
+  ConsumerState<ViewArea> createState() => _ViewAreaState();
 }
 
-class _ViewAreaState extends State<ViewArea> {
+class _ViewAreaState extends ConsumerState<ViewArea> {
   late final _streetsController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.streets.streamAll(
-        where: Stream.value([
-          Filter(
-            StreetFields().areas.redirectTo(AreaFields().id),
-            PrimitiveOperator.eq,
-            widget.areaId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .streets
+          .streamAll(
+            where: Stream.value([
+              Filter(
+                StreetFields().areas.redirectTo(AreaFields().id),
+                PrimitiveOperator.eq,
+                widget.areaId,
+              ),
+            ]),
+            orderBy: _streetsArrangement.orderByStream,
+            secondLineField: _streetsArrangement.secondLineFieldStream,
           ),
-        ]),
-        orderBy: _streetsArrangement.orderByStream,
-        secondLineField: _streetsArrangement.secondLineFieldStream,
-      ),
     ),
   );
 
-  final _streetsArrangement = ListArrangementController(
-    preferences: UserPreferencesService.I,
-    type: AdvancedQueriesMetadata().street,
-    defaultOrderBy: () => [
-      OrderBy(field: StreetFields().name),
-    ],
-  );
+  late final ListArrangementController _streetsArrangement;
 
   late final _familiesController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.families.streamAll(
-        where: Stream.value([
-          Filter(
-            FamilyFields().area.redirectTo(AreaFields().id),
-            PrimitiveOperator.eq,
-            widget.areaId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .families
+          .streamAll(
+            where: Stream.value([
+              Filter(
+                FamilyFields().area.redirectTo(AreaFields().id),
+                PrimitiveOperator.eq,
+                widget.areaId,
+              ),
+            ]),
+            orderBy: _familiesArrangement.orderByStream,
+            secondLineField: _familiesArrangement.secondLineFieldStream,
           ),
-        ]),
-        orderBy: _familiesArrangement.orderByStream,
-        secondLineField: _familiesArrangement.secondLineFieldStream,
-      ),
     ),
   );
 
-  final _familiesArrangement = ListArrangementController(
-    preferences: UserPreferencesService.I,
-    type: AdvancedQueriesMetadata().family,
-    defaultOrderBy: () => [OrderBy(field: FamilyFields().name)],
-  );
+  late final ListArrangementController _familiesArrangement;
 
   late final _storesController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.stores.streamAll(
-        where: Stream.value([
-          Filter(
-            StoreFields().area.redirectTo(AreaFields().id),
-            PrimitiveOperator.eq,
-            widget.areaId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .stores
+          .streamAll(
+            where: Stream.value([
+              Filter(
+                StoreFields().area.redirectTo(AreaFields().id),
+                PrimitiveOperator.eq,
+                widget.areaId,
+              ),
+            ]),
+            orderBy: _storesArrangement.orderByStream,
+            secondLineField: _storesArrangement.secondLineFieldStream,
           ),
-        ]),
-        orderBy: _storesArrangement.orderByStream,
-        secondLineField: _storesArrangement.secondLineFieldStream,
-      ),
     ),
   );
 
-  final _storesArrangement = ListArrangementController(
-    preferences: UserPreferencesService.I,
-    type: AdvancedQueriesMetadata().store,
-    defaultOrderBy: () => [
-      OrderBy(field: StoreFields().name),
-    ],
-  );
+  late final ListArrangementController _storesArrangement;
 
   late final _personsController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.persons.streamAll(
-        where: Stream.value([
-          Filter(
-            PersonFields().area.redirectTo(AreaFields().id),
-            PrimitiveOperator.eq,
-            widget.areaId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .persons
+          .streamAll(
+            where: Stream.value([
+              Filter(
+                PersonFields().area.redirectTo(AreaFields().id),
+                PrimitiveOperator.eq,
+                widget.areaId,
+              ),
+            ]),
+            orderBy: _personsArrangement.orderByStream,
+            secondLineField: _personsArrangement.secondLineFieldStream,
           ),
-        ]),
-        orderBy: _personsArrangement.orderByStream,
-        secondLineField: _personsArrangement.secondLineFieldStream,
-      ),
     ),
   );
 
-  final _personsArrangement = ListArrangementController(
-    preferences: UserPreferencesService.I,
-    type: AdvancedQueriesMetadata().person,
-    defaultOrderBy: () => [
-      OrderBy(field: PersonFields().name),
-    ],
-  );
+  late final ListArrangementController _personsArrangement;
 
   final Set<ViewableObjectListController> _controllersToDispose = {};
 
-  late final Stream<Area?> stream = DatabaseService.I.areas.streamSingleById(
-    id: widget.areaId,
-  );
+  late final Stream<Area?> stream = ref
+      .read(databaseServiceProvider)
+      .areas
+      .streamSingleById(
+        id: widget.areaId,
+      );
 
-  late final viewableObjectService = ViewableObjectService.I;
+  late final viewableObjectService = ref.read(viewableObjectServiceProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    _streetsArrangement = ListArrangementController(
+      preferences: ref.read(userPreferencesServiceProvider),
+      type: AdvancedQueriesMetadata().street,
+      defaultOrderBy: () => [
+        OrderBy(field: StreetFields().name),
+      ],
+    );
+    _familiesArrangement = ListArrangementController(
+      preferences: ref.read(userPreferencesServiceProvider),
+      type: AdvancedQueriesMetadata().family,
+      defaultOrderBy: () => [OrderBy(field: FamilyFields().name)],
+    );
+    _storesArrangement = ListArrangementController(
+      preferences: ref.read(userPreferencesServiceProvider),
+      type: AdvancedQueriesMetadata().store,
+      defaultOrderBy: () => [
+        OrderBy(field: StoreFields().name),
+      ],
+    );
+    _personsArrangement = ListArrangementController(
+      preferences: ref.read(userPreferencesServiceProvider),
+      type: AdvancedQueriesMetadata().person,
+      defaultOrderBy: () => [
+        OrderBy(field: PersonFields().name),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final databaseService = ref.read(databaseServiceProvider);
+
     return ViewObjectDetails<Area>(
       objectId: widget.areaId,
       object: widget.area,
@@ -197,7 +222,7 @@ class _ViewAreaState extends State<ViewArea> {
             label: 'المتاجر',
           ),
         ],
-        viewableObjectService: ViewableObjectService.I,
+        viewableObjectService: ref.read(viewableObjectServiceProvider),
       ),
       detailsBuilder: (context, area) => SliverList(
         delegate: SliverChildListDelegate([
@@ -229,7 +254,7 @@ class _ViewAreaState extends State<ViewArea> {
             trackedAs: TrackedHistory(HistoryKind.visit, area),
             value: area.lastVisit?.time,
             getHistoryListController: () => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.history
+              objectsPaginatableStream: databaseService.history
                   .paginateVisitHistory<Area>(
                     id: area.id,
                   ),
@@ -240,7 +265,7 @@ class _ViewAreaState extends State<ViewArea> {
             trackedAs: TrackedHistory(HistoryKind.edit, area),
             value: area.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.history
+              objectsPaginatableStream: databaseService.history
                   .paginateEditHistory<Area>(
                     id: area.id,
                   ),

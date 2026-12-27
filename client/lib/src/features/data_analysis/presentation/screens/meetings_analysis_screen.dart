@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
@@ -14,9 +14,10 @@ import 'package:church_admin/src/features/data_analysis/presentation/widgets/mee
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_attendance_view.dart';
 import 'package:church_admin/src/features/data_analysis/utils/date_time_range_single_day.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MeetingsAnalysisScreen extends StatefulWidget {
+class MeetingsAnalysisScreen extends ConsumerStatefulWidget {
   final String title;
   final DateTimeRangePreset initialRangePreset;
   final MeetingsAnalysisSubject subject;
@@ -29,10 +30,12 @@ class MeetingsAnalysisScreen extends StatefulWidget {
   });
 
   @override
-  State<MeetingsAnalysisScreen> createState() => _MeetingsAnalysisScreenState();
+  ConsumerState<MeetingsAnalysisScreen> createState() =>
+      _MeetingsAnalysisScreenState();
 }
 
-class _MeetingsAnalysisScreenState extends State<MeetingsAnalysisScreen> {
+class _MeetingsAnalysisScreenState
+    extends ConsumerState<MeetingsAnalysisScreen> {
   late DateTimeRangePreset _rangePreset = widget.initialRangePreset;
 
   late AttendanceGranularity _granularity =
@@ -50,8 +53,8 @@ class _MeetingsAnalysisScreenState extends State<MeetingsAnalysisScreen> {
       create: (_) => MeetingsAnalysisCubit(
         subject: widget.subject,
         initialRangePreset: _rangePreset,
-        dao: DatabaseService.I.meetings,
-        classesDao: DatabaseService.I.classes,
+        dao: ref.read(databaseServiceProvider).meetings,
+        classesDao: ref.read(databaseServiceProvider).classes,
         analyticsService: AnalyticsService.I,
       ),
       child: Scaffold(

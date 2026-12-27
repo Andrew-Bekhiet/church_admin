@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -29,21 +29,21 @@ import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/relationships/classes_persons.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
-import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewClass extends StatefulWidget {
+class ViewClass extends ConsumerStatefulWidget {
   final Class? $class;
   final String classId;
 
   const ViewClass({required this.classId, this.$class, super.key});
 
   @override
-  State<ViewClass> createState() => _ViewClassState();
+  ConsumerState<ViewClass> createState() => _ViewClassState();
 }
 
-class _ViewClassState extends State<ViewClass> {
+class _ViewClassState extends ConsumerState<ViewClass> {
   late final _personsController = ViewableObjectListController(
     objectsPaginatableStream: DatabaseService.I.persons.streamAll(
       where: Stream.value([
@@ -58,22 +58,33 @@ class _ViewClassState extends State<ViewClass> {
     ),
   );
 
-  final _personsArrangement = ListArrangementController(
-    preferences: UserPreferencesService.I,
-    type: AdvancedQueriesMetadata().person,
-    inServiceContext: true,
-    defaultOrderBy: () => [
-      OrderBy(field: PersonFields().studyYear),
-      OrderBy(field: PersonFields().name),
-    ],
-  );
+  late final ListArrangementController _personsArrangement;
 
-  late final stream = DatabaseService.I.classes.streamSingleById(
-    id: widget.classId,
-  );
+  late final stream = ref
+      .read(databaseServiceProvider)
+      .classes
+      .streamSingleById(
+        id: widget.classId,
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    _personsArrangement = ListArrangementController(
+      preferences: ref.read(userPreferencesServiceProvider),
+      type: AdvancedQueriesMetadata().person,
+      inServiceContext: true,
+      defaultOrderBy: () => [
+        OrderBy(field: PersonFields().studyYear),
+        OrderBy(field: PersonFields().name),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final databaseService = ref.read(databaseServiceProvider);
+
     return ViewObjectDetails(
       objectId: widget.classId,
       object: widget.$class,
@@ -104,7 +115,7 @@ class _ViewClassState extends State<ViewClass> {
             trackedAs: TrackedHistory(HistoryKind.edit, $class),
             value: $class.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.history
+              objectsPaginatableStream: databaseService.history
                   .paginateEditHistory<Class>(
                     id: $class.id,
                   ),
@@ -138,11 +149,13 @@ class _ViewClassState extends State<ViewClass> {
         ),
         tabs: [
           (
-            icon: ViewableObjectService.I.getDefaultIconFor<Person>(),
+            icon: ref
+                .read(viewableObjectServiceProvider)
+                .getDefaultIconFor<Person>(),
             label: 'المخدومين',
           ),
         ],
-        viewableObjectService: ViewableObjectService.I,
+        viewableObjectService: ref.read(viewableObjectServiceProvider),
       ),
       bottomNavBarBuilder: (_, _) => TotalCountLabel(
         countStream: _personsController.totalCountStream.map(

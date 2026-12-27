@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -18,21 +19,22 @@ import 'package:church_admin/src/features/user_management/presentation/widgets/m
 import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_grouped_list.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_view_toggle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class ManageUsersScreen extends StatefulWidget {
+class ManageUsersScreen extends ConsumerStatefulWidget {
   const ManageUsersScreen({super.key});
 
   @override
-  State<ManageUsersScreen> createState() => _ManageUsersScreenState();
+  ConsumerState<ManageUsersScreen> createState() => _ManageUsersScreenState();
 }
 
-class _ManageUsersScreenState extends State<ManageUsersScreen> {
+class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
   final _search = BehaviorSubject<String?>.seeded(null);
   late final _cubit = ManageUsersCubit(
-    usersDao: DatabaseService.I.users,
+    usersDao: ref.read(databaseServiceProvider).users,
     analyticsService: AnalyticsService.I,
     loggingService: LoggingService.I,
   );
@@ -86,7 +88,7 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
           },
         ),
         floatingActionButton: BlocBuilder<AuthBloc, AuthState>(
-          bloc: AuthBloc.I,
+          bloc: ref.read(authBlocProvider),
           builder: (context, state) {
             final canCreateUsers = switch (state.unwrapped) {
               AuthAuthenticated(userData: User(:final permissions)) =>

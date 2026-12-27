@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
 import 'package:church_admin/src/features/home/application/home_cubit.dart';
@@ -8,17 +9,18 @@ import 'package:church_admin/src/features/home/presentation/widgets/home_bottom_
 import 'package:church_admin/src/features/home/presentation/widgets/home_drawer.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_fab.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  late final HomeCubit _homeCubit = HomeCubit.I;
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late final HomeCubit _homeCubit = ref.read(homeCubitProvider);
 
   late final PageController _pageController = PageController(
     initialPage: _homeCubit.state.currentTabIndex,

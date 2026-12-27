@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/view_object_details.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/person_fingerprint_ids_button.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
@@ -17,21 +17,22 @@ import 'package:church_admin/src/features/spiritual_notebook/application/spiritu
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class ViewPerson extends StatefulWidget {
+class ViewPerson extends ConsumerStatefulWidget {
   final Person? person;
   final String personId;
 
   const ViewPerson({required this.personId, this.person, super.key});
 
   @override
-  State<ViewPerson> createState() => _ViewPersonState();
+  ConsumerState<ViewPerson> createState() => _ViewPersonState();
 }
 
-class _ViewPersonState extends State<ViewPerson> {
+class _ViewPersonState extends ConsumerState<ViewPerson> {
   static const int _collapsedListLimit = 4;
 
   final scrollController = ScrollController();
@@ -40,20 +41,9 @@ class _ViewPersonState extends State<ViewPerson> {
   final _classesLimit = BehaviorSubject<int?>.seeded(_collapsedListLimit);
   final _groupsLimit = BehaviorSubject<int?>.seeded(_collapsedListLimit);
 
-  late final stream =
-      Rx.combineLatest3(
-        _servicesLimit.distinct(),
-        _classesLimit.distinct(),
-        _groupsLimit.distinct(),
-        (a, b, c) => (a, b, c),
-      ).switchMap(
-        (limits) => DatabaseService.I.persons.streamSingleById(
-          id: widget.personId,
-          servicesLimit: limits.$1,
-          classesLimit: limits.$2,
-          groupsLimit: limits.$3,
-        ),
-      );
+  late final stream = _personWithLimitedListsFrom(
+    ref.read(databaseServiceProvider).persons,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -78,13 +68,15 @@ class _ViewPersonState extends State<ViewPerson> {
       appBarActionsBuilder: (_, person, baseActions) => [
         // A build without CORE_API_BASE_URL has no notebook to open, and
         // while follow-up is off nothing of the notebook is read here.
-        if (globalProviderContainer.read(coreApiConfigProvider).isConfigured &&
-            FeatureFlagsRepository.I.enableSpiritualNotebookSupervision)
+        if (ref.read(coreApiConfigProvider).isConfigured &&
+            ref
+                .read(featureFlagsRepoProvider)
+                .enableSpiritualNotebookSupervision)
           BlocBuilder<
             SpiritualNotebookBootstrapCubit,
             SpiritualNotebookBootstrapState
           >(
-            bloc: SpiritualNotebookBootstrapCubit.I,
+            bloc: ref.read(spiritualNotebookBootstrapCubitProvider),
             builder: (context, bootstrap) {
               final notebookPerson = ResolvedPersonInfo.fromPerson(person);
               if (!_followsInNotebook(notebookPerson, bootstrap)) {
@@ -103,7 +95,10 @@ class _ViewPersonState extends State<ViewPerson> {
               );
             },
           ),
-        if (AuthBloc.I.currentUserData?.canManageFingerprintIdsOf(person) ??
+        if (ref
+                .read(authBlocProvider)
+                .currentUserData
+                ?.canManageFingerprintIdsOf(person) ??
             false)
           PersonFingerprintIdsButton(person: person),
         ...baseActions,
@@ -125,8 +120,25 @@ class _ViewPersonState extends State<ViewPerson> {
   ) => switch (bootstrap) {
     SpiritualNotebookBootstrapLoaded(:final cohorts) =>
       person.cohortIn(cohorts) != null,
-    _ => person.mayBeFollowedBy(CoreUserRole.of(AuthBloc.I.currentUserData)),
+    _ => person.mayBeFollowedBy(
+      CoreUserRole.of(ref.read(authBlocProvider).currentUserData),
+    ),
   };
+
+  Stream<Person?> _personWithLimitedListsFrom(PersonsDAO persons) =>
+      Rx.combineLatest3(
+        _servicesLimit.distinct(),
+        _classesLimit.distinct(),
+        _groupsLimit.distinct(),
+        (a, b, c) => (a, b, c),
+      ).switchMap(
+        (limits) => persons.streamSingleById(
+          id: widget.personId,
+          servicesLimit: limits.$1,
+          classesLimit: limits.$2,
+          groupsLimit: limits.$3,
+        ),
+      );
 
   @override
   void dispose() {

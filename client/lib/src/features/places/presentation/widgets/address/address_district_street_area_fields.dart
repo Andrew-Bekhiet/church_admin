@@ -1,6 +1,6 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
@@ -11,10 +11,11 @@ import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/district.dart';
 import 'package:church_admin/src/features/places/domain/models/relationships/areas_streets.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
-class AddressDistrictStreetAreaFields extends StatelessWidget {
+class AddressDistrictStreetAreaFields extends ConsumerWidget {
   final Address address;
   final bool enabled;
   final bool required;
@@ -40,7 +41,9 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final databaseService = ref.read(databaseServiceProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -50,11 +53,11 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
             key: ValueKey(address.district),
             enabled: enabled,
             onCreateCustom: (name) =>
-                DatabaseService.I.metadata.districts.createObject(
+                databaseService.metadata.districts.createObject(
                   newObject: District(id: const Uuid().v4(), name: name),
                 ),
             listController: (s) =>
-                listControllerFor(DatabaseService.I.metadata.districts, s),
+                listControllerFor(databaseService.metadata.districts, s),
             initialValue: address.district,
             dialogFieldLabel: 'الحي',
             builder: (_, state) => switch (state.value) {
@@ -70,7 +73,7 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
             key: ValueKey(address.street),
             enabled: enabled,
             listController: (s) => listControllerFor(
-              DatabaseService.I.streets,
+              databaseService.streets,
               s,
               where: switch (address.area) {
                 final area? => [
@@ -102,7 +105,7 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
             key: ValueKey(address.area),
             enabled: enabled,
             listController: (s) => listControllerFor(
-              DatabaseService.I.areas,
+              databaseService.areas,
               s,
               where: switch (address.street) {
                 final street? => [

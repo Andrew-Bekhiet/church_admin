@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -20,11 +19,12 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_leaderboard_board.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_leaderboard_filters.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «الترتيب»: the points board of a school year.
-class ServantLeaderboardScreen extends StatefulWidget {
+class ServantLeaderboardScreen extends ConsumerStatefulWidget {
   /// The cohort it was opened from; its school year is shown first.
   final CoreCohort cohort;
 
@@ -37,18 +37,17 @@ class ServantLeaderboardScreen extends StatefulWidget {
   });
 
   @override
-  State<ServantLeaderboardScreen> createState() =>
+  ConsumerState<ServantLeaderboardScreen> createState() =>
       _ServantLeaderboardScreenState();
 }
 
-class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
+class _ServantLeaderboardScreenState
+    extends ConsumerState<ServantLeaderboardScreen> {
   late final ServantLeaderboardCubit _cubit = ServantLeaderboardCubit(
     studyYear: widget.cohort.studyYear,
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    personResolver: globalProviderContainer.read(
-      personDirectoryResolverProvider,
-    ),
-    featureFlags: FeatureFlagsRepository.I,
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    personResolver: ref.read(personDirectoryResolverProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
   );
 
   @override

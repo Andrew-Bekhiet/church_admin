@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
@@ -7,11 +7,12 @@ import 'package:church_admin/src/features/entity_kit/application/viewable_object
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
+class MultiObjectSelectionField<T extends Viewable> extends ConsumerWidget {
   final ViewableObjectListController<T> Function(Stream<String?>)
   listController;
   final Widget? Function(BuildContext, FormFieldState<Set<T>>) builder;
@@ -48,7 +49,9 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final featureFlagsRepo = ref.read(featureFlagsRepoProvider);
+
     return TappableFormField<Set<T>>(
       initialValue: initialValue,
       autovalidateMode: autovalidateMode,
@@ -86,7 +89,7 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
                       searchSink: search,
                     ),
                     if (onCreateCustom != null &&
-                        FeatureFlagsRepository.I.canAddCustomObjects<T>())
+                        featureFlagsRepo.canAddCustomObjects<T>())
                       StreamBuilder(
                         stream: Rx.combineLatest2(
                           search.stream,

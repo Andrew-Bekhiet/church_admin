@@ -1,15 +1,16 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/arrangement_second_line_section.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/arrangement_sort_section.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ListArrangementSheet extends StatefulWidget {
+class ListArrangementSheet extends ConsumerStatefulWidget {
   static Future<ListArrangement?> show(
     BuildContext context, {
     required QueryableType queryableType,
@@ -35,19 +36,23 @@ class ListArrangementSheet extends StatefulWidget {
   });
 
   @override
-  State<ListArrangementSheet> createState() => _ListArrangementSheetState();
+  ConsumerState<ListArrangementSheet> createState() =>
+      _ListArrangementSheetState();
 }
 
-class _ListArrangementSheetState extends State<ListArrangementSheet> {
+class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
   late final StreamSubscription<void> _configSubscription;
   late ListArrangement _draft = widget.initialArrangement.withEnabledFields();
 
   @override
   void initState() {
     super.initState();
-    _configSubscription = FeatureFlagsRepository.I.onConfigChanged.listen(
-      (_) => setState(() => _draft = _draft.withEnabledFields()),
-    );
+    _configSubscription = ref
+        .read(featureFlagsRepoProvider)
+        .onConfigChanged
+        .listen(
+          (_) => setState(() => _draft = _draft.withEnabledFields()),
+        );
   }
 
   @override

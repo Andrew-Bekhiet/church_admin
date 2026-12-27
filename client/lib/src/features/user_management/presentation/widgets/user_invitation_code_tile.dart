@@ -2,15 +2,16 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/share_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/data/models/invitation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class UserInvitationCodeTile extends StatelessWidget {
+class UserInvitationCodeTile extends ConsumerWidget {
   final Invitation invitation;
 
   const UserInvitationCodeTile({
@@ -19,7 +20,7 @@ class UserInvitationCodeTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final dateFormat = DateFormat.yMd('ar-EG').add_jm();
     final now = DateTime.now();
     final textTheme = TextTheme.of(context);
@@ -64,12 +65,14 @@ class UserInvitationCodeTile extends StatelessWidget {
               onPressed: () {
                 AnalyticsService.I.track(const InvitationCodeShare());
                 unawaited(
-                  ShareService.I.shareText(
-                    'كود الدعوة للانضمام إلى تطبيق خدمة الكنيسة: '
-                    '${invitation.code}\n'
-                    'صالح حتى '
-                    '${dateFormat.format(invitation.expiresAt)}',
-                  ),
+                  ref
+                      .read(shareServiceProvider)
+                      .shareText(
+                        'كود الدعوة للانضمام إلى تطبيق خدمة الكنيسة: '
+                        '${invitation.code}\n'
+                        'صالح حتى '
+                        '${dateFormat.format(invitation.expiresAt)}',
+                      ),
                 );
               },
             ),

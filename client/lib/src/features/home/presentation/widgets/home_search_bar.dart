@@ -1,20 +1,21 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
 import 'package:church_admin/src/features/home/application/home_search_state.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_search_results_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class HomeSearchBar extends StatefulWidget {
+class HomeSearchBar extends ConsumerStatefulWidget {
   const HomeSearchBar({super.key});
 
   @override
-  State<HomeSearchBar> createState() => _HomeSearchBarState();
+  ConsumerState<HomeSearchBar> createState() => _HomeSearchBarState();
 }
 
-class _HomeSearchBarState extends State<HomeSearchBar> {
+class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
   final SearchController _searchController = SearchController();
 
   @override
@@ -22,7 +23,7 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
     return BlocProvider(
       create: (_) {
         final cubit = HomeSearchCubit(
-          homeDao: DatabaseService.I.home,
+          homeDao: ref.read(databaseServiceProvider).home,
           analyticsService: AnalyticsService.I,
         );
         _searchController.addListener(

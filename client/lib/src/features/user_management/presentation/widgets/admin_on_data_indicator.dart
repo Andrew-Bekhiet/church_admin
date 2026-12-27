@@ -1,10 +1,11 @@
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AdminOnDataIndicator extends StatelessWidget {
+class AdminOnDataIndicator extends ConsumerWidget {
   final AdminOnData adminOnData;
   const AdminOnDataIndicator({
     required this.adminOnData,
@@ -12,7 +13,7 @@ class AdminOnDataIndicator extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 2,
@@ -28,7 +29,11 @@ class AdminOnDataIndicator extends StatelessWidget {
             (adminOnData.groupWriteRelatedFamilies ?? false))
           Tooltip(
             message: 'رؤية وتعديل عائلات المخدومين',
-            child: Icon(ViewableObjectService.I.getDefaultIconFor<Family>()),
+            child: Icon(
+              ref
+                  .read(viewableObjectServiceProvider)
+                  .getDefaultIconFor<Family>(),
+            ),
           ),
         if ((adminOnData.serviceAllowEdit ?? false) ||
             (adminOnData.groupAllowEdit ?? false) ||

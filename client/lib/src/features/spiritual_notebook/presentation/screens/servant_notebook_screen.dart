@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -21,24 +19,26 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «نوتتي»: the servant's own notebook, under [CoreSessionGate].
-class ServantNotebookScreen extends StatefulWidget {
+class ServantNotebookScreen extends ConsumerStatefulWidget {
   const ServantNotebookScreen({super.key});
 
   @override
-  State<ServantNotebookScreen> createState() => _ServantNotebookScreenState();
+  ConsumerState<ServantNotebookScreen> createState() =>
+      _ServantNotebookScreenState();
 }
 
-class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
+class _ServantNotebookScreenState extends ConsumerState<ServantNotebookScreen> {
   late final ServantNotebookCubit _cubit = ServantNotebookCubit(
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
-    offlineQueue: globalProviderContainer.read(offlineMarkQueueProvider),
-    bootstrap: SpiritualNotebookBootstrapCubit.I,
-    featureFlags: FeatureFlagsRepository.I,
-    connectivity: ConnectivityService.I.connectivityStream,
+    notebookApi: ref.read(coreNotebookApiProvider),
+    offlineQueue: ref.read(offlineMarkQueueProvider),
+    bootstrap: ref.read(spiritualNotebookBootstrapCubitProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
+    connectivity: ref.read(connectivityServiceProvider).connectivityStream,
   );
 
   bool _isSheetOpen = false;

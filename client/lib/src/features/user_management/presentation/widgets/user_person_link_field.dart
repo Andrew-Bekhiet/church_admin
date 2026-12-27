@@ -1,6 +1,6 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
@@ -12,9 +12,10 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/object
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/domain/person_link.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class UserPersonLinkField extends StatelessWidget {
+class UserPersonLinkField extends ConsumerWidget {
   final PersonLink person;
   final bool allowCreatingNewPerson;
   final UserFormCubit cubit;
@@ -27,7 +28,9 @@ class UserPersonLinkField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final databaseService = ref.read(databaseServiceProvider);
+
     final isCreatingNewPerson = person is CreateNewPerson;
 
     return Column(
@@ -74,7 +77,7 @@ class UserPersonLinkField extends StatelessWidget {
             nullable: false,
             dialogFieldLabel: 'المخدوم',
             listController: (search) => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.persons.streamAll(
+              objectsPaginatableStream: databaseService.persons.streamAll(
                 searchQuery: search,
                 where: Stream.value([
                   Filter(PersonFields().uid, PrimitiveOperator.isNull, true),

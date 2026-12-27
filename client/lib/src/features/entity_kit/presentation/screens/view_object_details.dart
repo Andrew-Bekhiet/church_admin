@@ -1,11 +1,11 @@
 // ignore_for_file: avoid-returning-widgets
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/widgets/lazy_tab_page.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_persistent_header_delegate.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
@@ -16,6 +16,7 @@ import 'package:church_admin/src/features/settings/application/user_preferences_
 import 'package:church_admin/src/features/settings/domain/order_by_preference_key.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
@@ -27,7 +28,7 @@ typedef WBuilderWithObject<T, W extends Widget> = W Function(
 );
 
 class ViewObjectDetails<T extends ViewableWithIDAndImage>
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
   static const snapPositions = <double>[0, 0.85, 1];
   static const snapDuration = Duration(milliseconds: 300);
 
@@ -111,11 +112,12 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
        );
 
   @override
-  State<ViewObjectDetails<T>> createState() => _ViewObjectDetailsState<T>();
+  ConsumerState<ViewObjectDetails<T>> createState() =>
+      _ViewObjectDetailsState<T>();
 }
 
 class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
-    extends State<ViewObjectDetails<T>> {
+    extends ConsumerState<ViewObjectDetails<T>> {
   late final ScrollController _scrollController = TrackingScrollController();
   late final double appBarMaxHeight = MediaQuery.sizeOf(context).width;
   Timer? _scrollTimer;
@@ -155,7 +157,11 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
             snapshot.connectionState == ConnectionState.active;
 
         final canEditObject =
-            AuthBloc.I.currentUserData?.canEditObject(objectData) ?? false;
+            ref
+                .read(authBlocProvider)
+                .currentUserData
+                ?.canEditObject(objectData) ??
+            false;
 
         final baseAppBarActions = [
           if (!isObjectFullyLoaded)

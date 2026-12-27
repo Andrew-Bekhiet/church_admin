@@ -4,19 +4,19 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/features/download_app/domain/models/download_platform.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DownloadAppScreen extends StatelessWidget {
+class DownloadAppScreen extends ConsumerWidget {
   const DownloadAppScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SessionReplayUnmask(
       child: Scaffold(
         appBar: AppBar(
@@ -32,13 +32,14 @@ class DownloadAppScreen extends StatelessWidget {
               FilledButton.tonalIcon(
                 style: Theme.of(context).filledTonalButtonStyleWorkaround,
                 onPressed: () =>
-                    _downloadApp(context, DownloadPlatform.android),
+                    _downloadApp(context, ref, DownloadPlatform.android),
                 icon: const Icon(Symbols.android),
                 label: const Text('تنزيل التطبيق لنظام Android'),
               ),
               FilledButton.tonalIcon(
                 style: Theme.of(context).filledTonalButtonStyleWorkaround,
-                onPressed: () => _downloadApp(context, DownloadPlatform.ios),
+                onPressed: () =>
+                    _downloadApp(context, ref, DownloadPlatform.ios),
                 icon: const Icon(Symbols.ios),
                 label: const Text('تنزيل التطبيق لنظام iOS (.ipa)'),
               ),
@@ -51,22 +52,30 @@ class DownloadAppScreen extends StatelessWidget {
 
   Future<void> _downloadApp(
     BuildContext context,
+    WidgetRef ref,
     DownloadPlatform platform,
   ) async {
+    final launcherService = ref.read(launcherServiceProvider);
+
     AnalyticsService.I.track(AppDownloadTap(platform));
 
     final String url = await _showLoadingLinkDialog(
       context,
-      _getAndTrackDownloadLink(platform),
+      _getAndTrackDownloadLink(ref, platform),
     );
 
-    unawaited(LauncherService.I.launchUrl(Uri.parse(url)));
+    unawaited(launcherService.launchUrl(Uri.parse(url)));
   }
 
-  Future<String> _getAndTrackDownloadLink(DownloadPlatform platform) async {
+  Future<String> _getAndTrackDownloadLink(
+    WidgetRef ref,
+    DownloadPlatform platform,
+  ) async {
     final String url;
     try {
-      url = await FunctionsService.I.getAppDownloadLink(platform.name);
+      url = await ref
+          .read(functionsServiceProvider)
+          .getAppDownloadLink(platform.name);
     } catch (_) {
       AnalyticsService.I.track(
         AppDownloadLinkFetchFinish(platform, isSuccess: false),

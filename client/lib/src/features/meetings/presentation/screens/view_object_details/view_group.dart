@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
@@ -29,14 +29,14 @@ import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/relationships/persons_groups.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
-import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_users.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewGroup extends StatefulWidget {
+class ViewGroup extends ConsumerStatefulWidget {
   final Group? group;
   final String groupId;
 
@@ -47,10 +47,10 @@ class ViewGroup extends StatefulWidget {
   });
 
   @override
-  State<ViewGroup> createState() => _ViewGroupState();
+  ConsumerState<ViewGroup> createState() => _ViewGroupState();
 }
 
-class _ViewGroupState extends State<ViewGroup> {
+class _ViewGroupState extends ConsumerState<ViewGroup> {
   late final _personsController = ViewableObjectListController(
     objectsPaginatableStream: DatabaseService.I.persons.streamAll(
       where: Stream.value(
@@ -67,23 +67,34 @@ class _ViewGroupState extends State<ViewGroup> {
     ),
   );
 
-  final _personsArrangement = ListArrangementController(
-    preferences: UserPreferencesService.I,
-    type: AdvancedQueriesMetadata().person,
-    inServiceContext: true,
-    defaultOrderBy: () => [
-      OrderBy(field: PersonFields().studyYear),
-      OrderBy(field: PersonFields().name),
-    ],
-  );
-  late final viewableObjectService = ViewableObjectService.I;
+  late final ListArrangementController _personsArrangement;
+  late final viewableObjectService = ref.read(viewableObjectServiceProvider);
 
-  late final stream = DatabaseService.I.groups.streamSingleById(
-    id: widget.groupId,
-  );
+  late final stream = ref
+      .read(databaseServiceProvider)
+      .groups
+      .streamSingleById(
+        id: widget.groupId,
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    _personsArrangement = ListArrangementController(
+      preferences: ref.read(userPreferencesServiceProvider),
+      type: AdvancedQueriesMetadata().person,
+      inServiceContext: true,
+      defaultOrderBy: () => [
+        OrderBy(field: PersonFields().studyYear),
+        OrderBy(field: PersonFields().name),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final databaseService = ref.read(databaseServiceProvider);
+
     return ViewObjectDetails(
       object: widget.group,
       objectId: widget.groupId,
@@ -101,7 +112,7 @@ class _ViewGroupState extends State<ViewGroup> {
             label: 'المخدومين',
           ),
         ],
-        viewableObjectService: ViewableObjectService.I,
+        viewableObjectService: ref.read(viewableObjectServiceProvider),
       ),
       tabsContentBuilders: {
         Group: (_) => OrderedViewableObjectList(
@@ -175,7 +186,7 @@ class _ViewGroupState extends State<ViewGroup> {
               trackedAs: TrackedHistory(HistoryKind.edit, group),
               value: group.lastEdit?.time,
               getHistoryListController: () => ViewableObjectListController(
-                objectsPaginatableStream: DatabaseService.I.history
+                objectsPaginatableStream: databaseService.history
                     .paginateEditHistory<Group>(id: group.id),
               ),
             ),

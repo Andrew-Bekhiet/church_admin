@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -9,27 +9,32 @@ import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/services_hierarchy_list.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class PersonServiceSelectionPage extends StatefulWidget {
+class PersonServiceSelectionPage extends ConsumerStatefulWidget {
   final Set<Service> selected;
 
   const PersonServiceSelectionPage({required this.selected, super.key});
 
   @override
-  State<PersonServiceSelectionPage> createState() =>
+  ConsumerState<PersonServiceSelectionPage> createState() =>
       _PersonServiceSelectionPageState();
 }
 
-class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
+class _PersonServiceSelectionPageState
+    extends ConsumerState<PersonServiceSelectionPage>
     with TickerProviderStateMixin {
   final search = BehaviorSubject<String?>.seeded(null);
   late final listController = ViewableObjectListController<Service>(
-    objectsPaginatableStream: DatabaseService.I.services.streamAll(
-      searchQuery: search,
-    ),
+    objectsPaginatableStream: ref
+        .read(databaseServiceProvider)
+        .services
+        .streamAll(
+          searchQuery: search,
+        ),
   );
 
   late final BehaviorSubject<Map<String, Service>> selected =
