@@ -43,15 +43,16 @@ void main() {
     final first = StudyYear(order: 1, name: 'أولى');
     final second = StudyYear(order: 2, name: 'ثانية');
 
-    List<List<Object>> countsOf(SingleDayMeetingsAttendanceAnalysis analysis) =>
+    List<List<Object>> audiencesAndRowsOf(
+      SingleDayMeetingsAttendanceAnalysis analysis,
+    ) => [
+      for (final breakdown in analysis.breakdowns)
         [
-          for (final breakdown in analysis.breakdowns)
-            [
-              breakdown.audience,
-              breakdown.counts.label,
-              for (final row in breakdown.rows) (row.name, row.counts.label),
-            ],
-        ];
+          breakdown.audience,
+          breakdown.counts.label,
+          for (final row in breakdown.rows) (row.name, row.counts.label),
+        ],
+    ];
 
     test('hold the persons by class, then the servants by served study year '
         'with each servant once in the total', () {
@@ -64,7 +65,7 @@ void main() {
         ],
       );
 
-      expect(countsOf(subject), [
+      expect(audiencesAndRowsOf(subject), [
         [
           AttendanceRosterAudienceView.persons,
           '1 من 2',
@@ -97,7 +98,7 @@ void main() {
         ],
       );
 
-      expect(countsOf(subject), [
+      expect(audiencesAndRowsOf(subject), [
         [
           AttendanceRosterAudienceView.persons,
           '1 من 1',
