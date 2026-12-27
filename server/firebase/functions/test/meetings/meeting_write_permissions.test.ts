@@ -301,6 +301,20 @@ describe("changing who a meeting is for", () => {
     });
   }
 
+  for (const [flag, others, from] of [
+    ["recordsPersons", "servants", "onlyPersons"],
+    ["recordsServants", "persons", "onlyServants"],
+  ] as const) {
+    it(`an assignment that only ${flag} may not open a meeting for ${from} to the ${others} as well`, async () => {
+      const serviceId = await seedService();
+      const meetingId = await seedMeetingFor(from, serviceId);
+      const uid = await seedAssignedUser({ toService: serviceId, [flag]: true });
+
+      assert.equal(await saveAs(uid, meetingId, { audience: "personsAndServants" }), false);
+      assert.equal(await saveAs(uid, meetingId, { audience: from }), true);
+    });
+  }
+
   it("a recorder of both may change a meeting to any audience", async () => {
     const serviceId = await seedService();
     const meetingId = await seedMeetingFor("personsAndServants", serviceId);
