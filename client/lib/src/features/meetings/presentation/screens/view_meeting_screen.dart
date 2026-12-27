@@ -16,8 +16,7 @@ class ViewMeetingScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) =>
-              ViewMeetingCubit(meetingId: id, meeting: meeting),
+          create: (_) => ViewMeetingCubit(meetingId: id, meeting: meeting),
         ),
         BlocProvider(create: (_) => MeetingActionsCubit()),
       ],
