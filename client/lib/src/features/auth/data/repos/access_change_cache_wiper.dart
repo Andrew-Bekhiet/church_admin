@@ -27,7 +27,7 @@ class AccessChangeCacheWiper {
         ref.watch(ExportOperationsStorage.provider).deleteSavedFiles,
       ],
       refetchOpenSubscriptions: ref.watch(addAuthLinkProvider).reconnectSocket,
-      loggingService: LoggingService.I,
+      loggingService: ref.watch(loggingServiceProvider),
     );
 
     ref.onDispose(wiper.dispose);
