@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import 'e2e_backend.dart';
+import 'e2e_clock.dart';
 
 /// Entities for every child list of the area, street, family, service and
 /// class screens, each list held in the order of the default sort the backend
@@ -49,7 +50,7 @@ class ListSortFixture {
         'table': 'streets',
         'recordId': id,
         'isFatherVisit': false,
-        'time': DateTime.now()
+        'time': E2eClock.now()
             .subtract(Duration(days: _streetVisitDaysAgo[i]))
             .toUtc()
             .toIso8601String(),

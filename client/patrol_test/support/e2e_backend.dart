@@ -15,11 +15,11 @@ abstract final class E2eBackend {
   static const _pollInterval = Duration(milliseconds: 500);
 
   static Future<void> verifyEmail(String email) async {
-    final deadline = DateTime.now().add(_verificationEmailTimeout);
+    final stopwatch = Stopwatch()..start();
     var codes = <Map<String, dynamic>>[];
 
     while (codes.isEmpty) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > _verificationEmailTimeout) {
         throw StateError('No verification email was sent to $email');
       }
 
