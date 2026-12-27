@@ -1,0 +1,3 @@
+class ShortFile {
+  const ShortFile();
+}
