@@ -50,6 +50,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
             anyLabel: 'بنيــن و بنات',
           ),
           AdvancedSingleObjectSelectionField<Service, ObjectEditError>(
+            key: EditClassScreenKeys.serviceField,
             field: _form.service,
             label: 'الخدمة الحالية',
             translateError: ObjectEditError.messageOf,
@@ -98,5 +99,9 @@ class _EditClassScreenState extends State<EditClassScreen> {
 }
 
 abstract final class EditClassScreenKeys extends WidgetKeys {
+  static const Key serviceField = ValueKey((
+    EditClassScreenKeys,
+    #serviceField,
+  ));
   static const Key studyYears = ValueKey((EditClassScreenKeys, #studyYears));
 }

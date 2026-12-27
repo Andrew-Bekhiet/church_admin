@@ -82,7 +82,12 @@ class ServiceHierarchyTile extends StatelessWidget {
               final onLongPress? => () => onLongPress(service),
               null => null,
             },
-            child: SessionReplayUnmask(child: Text(service.name)),
+            child: SessionReplayUnmask(
+              child: Text(
+                service.name,
+                key: ServiceHierarchyTileKeys.titleFor(service.id),
+              ),
+            ),
           ),
           children: [
             if (showClasses)
@@ -109,4 +114,9 @@ class ServiceHierarchyTile extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServiceHierarchyTileKeys extends WidgetKeys {
+  static Key titleFor(String serviceId) =>
+      ValueKey((ServiceHierarchyTileKeys, #titleFor, serviceId));
 }
