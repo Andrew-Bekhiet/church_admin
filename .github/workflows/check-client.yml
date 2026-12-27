@@ -75,6 +75,38 @@ jobs:
           path: ~/.dartServer
           key: dart-server-${{ runner.os }}-${{ matrix.project }}-${{ hashFiles('client/.fvmrc', format('{0}/pubspec.*', matrix.project)) }}-${{ github.sha }}
 
+  delete-old-analyzer-caches:
+    name: Delete old analyzer caches
+    needs: analysis
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    # Tidying up says nothing about the commit.
+    continue-on-error: true
+    permissions:
+      actions: write
+
+    steps:
+      - name: 🗑️ Delete the analyzer caches older than the ones this commit saved
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY_PREFIX: dart-server-${{ runner.os }}-
+        run: |
+          set -o pipefail
+          caches_url="repos/$GITHUB_REPOSITORY/actions/caches"
+          caches=$(gh api --paginate "$caches_url?key=$KEY_PREFIX&ref=$GITHUB_REF&per_page=100" --jq '.actions_caches[]' | jq -s .)
+          # A project whose cache of this commit is not listed keeps all it has.
+          old_ids=$(jq -r --arg sha "$GITHUB_SHA" '
+            group_by(.key | sub("-[0-9a-f]{64}-[0-9a-f]{40}$"; ""))[]
+            | (map(select(.key | endswith("-" + $sha))) | max_by(.created_at)) as $saved
+            | select($saved != null)
+            | .[]
+            | select(.created_at < $saved.created_at)
+            | .id' <<<"$caches")
+
+          for id in $old_ids; do
+            gh api --method DELETE "$caches_url/$id" || echo "::warning::Could not delete the old analyzer cache $id"
+          done
+
   tests:
     name: Tests and coverage
     if: inputs.tests

@@ -162,6 +162,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.client-analysis == 'true' || needs.changes.outputs.client-tests == 'true' || needs.changes.outputs.generated-code == 'true' || needs.changes.outputs.package-tests == 'true'
     permissions:
+      actions: write
       contents: read
       checks: write
       pull-requests: write
