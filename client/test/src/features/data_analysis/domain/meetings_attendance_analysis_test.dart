@@ -72,15 +72,15 @@ void main() {
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'أول'),
             days: [
+              makeMeetingDay(d3, persons: 4),
               makeMeetingDay(d1, persons: 5),
-              makeMeetingDay(d2, persons: 3),
             ],
           ),
           MeetingAttendanceSummary(
             meeting: meeting('m2', 'ثانٍ'),
             days: [
+              makeMeetingDay(d2, persons: 3),
               makeMeetingDay(d1, persons: 2),
-              makeMeetingDay(d3, persons: 4),
             ],
           ),
         ],
