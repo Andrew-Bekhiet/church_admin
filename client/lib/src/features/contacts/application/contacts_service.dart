@@ -1,13 +1,9 @@
-import 'package:church_admin/src/core/providers.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 
 export 'package:flutter_contacts/flutter_contacts.dart'
     show Contact, Name, Phone;
 
 class ContactsService {
-  static ContactsService get I =>
-      globalProviderContainer.read(contactsServiceProvider);
-
   const ContactsService();
 
   Future<Contact?> pickContact() async {

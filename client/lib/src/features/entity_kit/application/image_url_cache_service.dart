@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
@@ -10,9 +9,6 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:universal_io/io.dart';
 
 class ImageUrlCacheService {
-  static ImageUrlCacheService get I =>
-      globalProviderContainer.read(imageUrlCacheServiceProvider);
-
   static const String storeName = 'ImageUrlsCacheV2';
   static const String legacyStoreName = 'ImageUrlsCache';
 

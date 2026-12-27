@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 import 'package:church_admin/src/core/utils/to_coptic_date.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -32,9 +31,6 @@ const kCopticMonthsNames = [
 ];
 
 class HomeDailyDataRepository {
-  static HomeDailyDataRepository get I =>
-      globalProviderContainer.read(homeDailyDataRepositoryProvider);
-
   final Clock _clock;
   final SyncKVStore<Map<dynamic, dynamic>> _currentIndexes;
 

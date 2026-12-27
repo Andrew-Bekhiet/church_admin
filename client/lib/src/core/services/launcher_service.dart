@@ -1,10 +1,6 @@
-import 'package:church_admin/src/core/providers.dart';
 import 'package:url_launcher/url_launcher.dart' as l;
 
 class LauncherService {
-  static LauncherService get I =>
-      globalProviderContainer.read(launcherServiceProvider);
-
   Future<bool> launchUrl(Uri url) {
     return l.launchUrl(url, mode: l.LaunchMode.externalApplication);
   }

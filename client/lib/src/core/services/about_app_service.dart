@@ -1,12 +1,8 @@
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AboutAppService {
-  static AboutAppService get I =>
-      globalProviderContainer.read(aboutAppServiceProvider);
-
   String version;
 
   Widget appIcon;

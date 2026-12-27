@@ -11,8 +11,6 @@ import 'package:path_provider/path_provider.dart' as p;
 import 'package:rxdart/rxdart.dart';
 
 class ExportOperationsStorage {
-  static ExportOperationsStorage get I =>
-      globalProviderContainer.read(provider);
   static final provider = Provider<ExportOperationsStorage>(
     (ref) => ExportOperationsStorage(
       dioClient: ref.read(dioProvider),

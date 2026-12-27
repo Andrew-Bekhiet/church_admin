@@ -1,11 +1,7 @@
-import 'package:church_admin/src/core/providers.dart';
 import 'package:collection/collection.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 
 class PhoneNumberService {
-  static PhoneNumberService get I =>
-      globalProviderContainer.read(phoneNumberServiceProvider);
-
   const PhoneNumberService();
 
   bool validate(String phone) => PhoneNumber.parse(

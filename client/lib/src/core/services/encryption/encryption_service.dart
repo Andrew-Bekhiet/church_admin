@@ -2,8 +2,6 @@
 
 import 'dart:convert';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/encryption/church_admin_sembast_codec.dart';
 import 'package:cryptography_flutter_plus/cryptography_flutter_plus.dart';
 import 'package:cryptography_plus/cryptography_plus.dart' hide SecureRandom;
@@ -15,9 +13,6 @@ import 'package:sembast/sembast.dart';
 import 'package:universal_platform/universal_platform.dart';
 
 class EncryptionService {
-  static EncryptionService get I =>
-      globalProviderContainer.read(encryptionServiceProvider);
-
   static const _keyLengthBytes = 32;
   static const _passwordHashBytes = 256;
   static const _bitsPerByte = 8;
