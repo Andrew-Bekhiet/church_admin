@@ -43,7 +43,7 @@ adminGroups:
   unscoped: بدون مسؤولية
   automatedAccounts: حسابات آلية
   everyStudyYear: كل السنوات الدراسية
-  superAdmins: مسؤلون
+  superAdmins: مسؤولون
 manageUsers:
   title: إدارة الخدام
   empty: لا يوجد بيانات
