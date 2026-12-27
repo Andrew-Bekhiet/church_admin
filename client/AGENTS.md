@@ -2,7 +2,7 @@
 
 Loaded when working under `client/`. `packages/AGENTS.md` points here, so the same rules bind the Dart packages.
 
-`client/analysis_options.yaml` is the authority. It loads solid_lints 2 as an analyzer plugin and switches several of its diagnostics off; what it enables (`member_ordering`, `avoid_multiple_declarations_per_file`, `document_ignores`, `newline_before_return`, `prefer_match_file_name`, …) is enforced by the analyzer and not restated here.
+The analyzer settings are the authority. `analysis_options.shared.yaml` at the repo root holds what every Dart package shares, `analysis_options.shared_test.yaml` what their tests change, and `client/analysis_options.yaml` what the client changes. They load two analyzer plugins: solid_lints 2 and `packages/church_admin_lints`, which holds this repository's own rules. What they enable (`member_ordering`, `avoid_multiple_declarations_per_file`, `document_ignores`, `avoid_nested_cascade`, …) is enforced by the analyzer and not restated here; the message of each finding says how to fix it.
 
 Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.dart`, `**.gql.dart`, `**.graphql.dart` and `**/__generated__/**`, and `client/build.yaml` stamps every `source_gen` output with a `// ignore_for_file: type=lint` preamble. When generated output breaks a rule that matters, fix the generator rather than the output.
 
@@ -110,7 +110,7 @@ cd client
 fvm dart analyze --fatal-infos
 ```
 
-No path argument: a directory argument such as `lib` silently drops every solid_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op. Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `check-client.yml`.
+No path argument: a directory argument such as `lib` silently drops every solid_lints and church_admin_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op. Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `check-client.yml`.
 
 In a fresh checkout or worktree, run `fvm flutter pub get` before the first `dart format`. Without resolved packages the formatter cannot read `analysis_options.yaml`, prints an easily missed "Failed to resolve package URI" warning, drops the repo's formatter settings and rewrites about 330 files. Stage explicit paths, never `git add -A`.
 
