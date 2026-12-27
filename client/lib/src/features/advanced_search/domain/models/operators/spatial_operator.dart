@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
@@ -6,9 +5,6 @@ import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 
 enum SpatialOperator implements Operator<Polygon> {
   intersects;
-
-  @override
-  String get label => t.advancedSearch.operator.intersects;
 
   @override
   String get serializationId => 'SpatialOperator.$name';

@@ -3,25 +3,20 @@ import 'package:church_admin/src/features/advanced_search/domain/models/field_me
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 
 enum StringOperator implements Operator<String?> {
-  contains('يحتوي على'),
-  doesNotContain('لا يحتوي على'),
-  startsWith('يبدأ بـ'),
-  endsWith('ينتهي بـ'),
-  eq('يساوي بالضبط'),
-  neq('لا يساوي بالضبط'),
-  isEmpty('فارغ'),
-  isNotEmpty('ليس فارغاً');
-
-  @override
-  final String label;
+  contains,
+  doesNotContain,
+  startsWith,
+  endsWith,
+  eq,
+  neq,
+  isEmpty,
+  isNotEmpty;
 
   @override
   String get serializationId => 'StringOperator.$name';
 
   @override
   bool get acceptsValue => !{isEmpty, isNotEmpty}.contains(this);
-
-  const StringOperator(this.label);
 
   @override
   Json queryToJson(FieldMetadata field, String? filterValue) {

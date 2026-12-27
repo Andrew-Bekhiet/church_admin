@@ -17,18 +17,16 @@ bool _assertIsPrimitiveValidType(Object? value) {
 }
 
 enum PrimitiveOperator<V> implements Operator<V?> {
-  eq('_eq', 'يساوي'),
-  neq('_neq', 'لا يساوي'),
-  lt('_lt', '<'),
-  lte('_lte', '<='),
-  gt('_gt', '>'),
-  gte('_gte', '>='),
-  isNull('_isNull', 'فارغ'),
-  isNotNull('_isNotNull', 'ليس فارغاً');
+  eq('_eq'),
+  neq('_neq'),
+  lt('_lt'),
+  lte('_lte'),
+  gt('_gt'),
+  gte('_gte'),
+  isNull('_isNull'),
+  isNotNull('_isNotNull');
 
   final String _operatorValue;
-  @override
-  final String label;
 
   @override
   String get serializationId => 'PrimitiveOperator.$name';
@@ -36,7 +34,7 @@ enum PrimitiveOperator<V> implements Operator<V?> {
   @override
   bool get acceptsValue => !{isNull, isNotNull}.contains(this);
 
-  const PrimitiveOperator(this._operatorValue, this.label);
+  const PrimitiveOperator(this._operatorValue);
 
   @override
   Json queryToJson(FieldMetadata field, V? filterValue) {
