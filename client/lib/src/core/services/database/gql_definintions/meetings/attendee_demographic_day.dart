@@ -1,5 +1,5 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/attending_persons.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/attendee_demographic_days.gql.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
@@ -21,7 +21,7 @@ class AttendeeDemographicDay with Equatable {
 
   factory AttendeeDemographicDay.fromQueryResult(
     DateTime day,
-    Query_attendingPersons_historyMeetingDays row,
+    Query_attendeeDemographicDays_historyMeetingDays row,
   ) => AttendeeDemographicDay(
     day: day,
     studyYear: switch (row.studyYear) {
