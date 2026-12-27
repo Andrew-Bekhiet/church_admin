@@ -8,6 +8,7 @@ import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/save_refusal.dart';
 import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/edit_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
@@ -109,6 +110,12 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
   }
 
   String _messageFor(Object error) {
+    if (SaveRefusal.maybeOf(error) case final refusal?) {
+      return Translations.of(
+        context,
+      ).core.error.changeRefused(code: refusal.code);
+    }
+
     final texts = Translations.of(context).userManagement;
 
     return switch (error) {

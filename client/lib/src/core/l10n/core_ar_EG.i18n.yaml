@@ -5,6 +5,7 @@ error:
   title: حدث خطأ
   titleWithSummary: "حدث خطأ:\n${summary: DiagnosticsNode}"
   dismiss: حسنًا
+  changeRefused: "تعذر حفظ التغيير، ربما حُذفت هذه البيانات أو لم تعد لديك صلاحية تعديلها\nكود الخطأ: ${code: String}"
 splash:
   loading: جاري التحميل...
 confirmationDialog:

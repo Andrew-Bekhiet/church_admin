@@ -11,6 +11,7 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/discar
 import 'package:church_admin/src/features/places/domain/area_edit/area_edit_intent.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:graphql/client.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../shown_texts.dart';
@@ -96,6 +97,51 @@ void main() {
 
     expect(harness.logging.reportedErrors, hasLength(1));
     expect(find.byType(CAErrorDialog), findsOneWidget);
+  });
+
+  testWidgets('a save the server refused says so in Arabic with its code, and '
+      'reports the error itself', (tester) async {
+    final refusal = OperationException(
+      graphqlErrors: const [
+        GraphQLError(
+          message: 'check constraint of an update permission has failed',
+          extensions: {'code': 'permission-error'},
+        ),
+      ],
+    );
+    harness.areasDAO.saveError = refusal;
+    await harness.open(
+      tester,
+      const EditAreaRoute(intent: UpdateArea(area: storedArea)),
+    );
+
+    await harness.tapSave(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(CAErrorDialogKeys.message)).data,
+      'تعذر حفظ التغيير، ربما حُذفت هذه البيانات أو لم تعد لديك صلاحية تعديلها\n'
+      'كود الخطأ: permission-error',
+    );
+    expect(harness.logging.reportedErrors.single.error, refusal);
+  });
+
+  testWidgets('a save that failed without a refusal shows no code', (
+    tester,
+  ) async {
+    harness.areasDAO.saveError = Exception('offline');
+    await harness.open(
+      tester,
+      const EditAreaRoute(intent: UpdateArea(area: storedArea)),
+    );
+
+    await harness.tapSave(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(CAErrorDialogKeys.message)).data,
+      'Exception: offline',
+    );
   });
 
   group('leaving', () {
