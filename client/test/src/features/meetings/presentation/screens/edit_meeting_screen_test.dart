@@ -133,6 +133,16 @@ void main() {
   testWidgets('a recorder of persons cannot choose a meeting of servants', (
     tester,
   ) async {
+    harness
+      ..currentUser = const User(
+        uid: 'user-1',
+        name: 'خادم',
+        permissions: PermissionsSet.fromSet({
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        }),
+      )
+      ..install();
     await harness.open(tester, editSundaySchool);
 
     await tester.tap(find.byKey(EditMeetingFieldsKeys.audience));
