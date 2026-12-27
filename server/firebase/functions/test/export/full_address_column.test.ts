@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
 import * as XLSX from "xlsx";
-import { buildWorkbookBuffer, type ExportPayload } from "../../src/export/to_excel";
+import { buildWorkbookBuffer, type ExportPayload } from "../../src/export/domain/to_excel";
 import { graphqlAs, runSql } from "../support/local_hasura";
 
 const FULL_ADDRESS_COLUMN = "العنوان: العنوان بالكامل";

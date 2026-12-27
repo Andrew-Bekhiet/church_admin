@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, it } from "vitest";
 import { HttpsError } from "firebase-functions/v2/https";
-import { beforeUserSignUp } from "../../src/auth/triggers";
+import { beforeUserSignUp } from "../../src/auth/before_user_sign_up";
 import { storedUserOf, uidOfAuthId } from "../support/account_seeds";
 import { FakeFirebaseAuth } from "../support/fake_firebase";
 import { whileHasuraFails, whileHasuraIsUnreachable, whileHasuraRefusesEverything } from "../support/faulty_hasura";

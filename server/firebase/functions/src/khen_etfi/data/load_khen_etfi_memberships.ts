@@ -1,4 +1,4 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { KhenEtfiCohortId } from "../domain/khen_etfi_membership";
 
 export const LIVE_CLASS_MEMBERSHIP_FILTER = `

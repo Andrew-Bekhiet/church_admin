@@ -1,5 +1,5 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
-import { canonicalEmail } from "./canonical_email";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
+import { canonicalEmail } from "../domain/canonical_email";
 
 export interface ClaimableUser {
   uid: string;

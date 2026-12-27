@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { KhenEtfiCoreClient } from "../data/khen_etfi_core_client";
 import { loadServantAssignment } from "../data/load_khen_etfi_servant_assignments";
 import { HasuraTableEvent, oldAndNewRowsOf } from "../domain/hasura_table_event";
 import { servantAssignmentRef } from "../domain/khen_etfi_ref";

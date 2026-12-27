@@ -1,5 +1,5 @@
-import { cairoTimeOf } from "../../cairo_time";
-import { PushPayload } from "../../push/send_push_to_targets_and_prune_unregistered";
+import { cairoTimeOf } from "../../platform/pure/cairo_time";
+import { PushPayload } from "../../push/application/send_push_to_targets_and_prune_unregistered";
 import {
   ScreenCaptureAttemptRow,
   ScreenCaptureAttemptsSummary,

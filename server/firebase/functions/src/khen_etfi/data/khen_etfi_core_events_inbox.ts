@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { HasuraGraphqlError, HasuraRefusal, hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { HasuraGraphqlError, HasuraRefusal, hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { CoreEvent } from "../domain/core_event";
 
 const INBOX_PRIMARY_KEY_CONSTRAINT = "khen_etfi_core_events_pkey";

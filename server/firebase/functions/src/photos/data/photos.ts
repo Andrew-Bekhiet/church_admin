@@ -1,6 +1,6 @@
 import { https } from "firebase-functions/v2";
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
-import { PhotoTable } from "../photo_table";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
+import { PhotoTable } from "../domain/photo_table";
 
 export interface PhotoAccess {
   canRead: boolean;

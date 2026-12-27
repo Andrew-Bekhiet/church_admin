@@ -3,7 +3,7 @@ import {
   KHEN_ETFI_CORE_COLLECTION_OF_KIND,
   KhenEtfiCoreClient,
   KhenEtfiPutOutcome,
-} from "../core/khen_etfi_core_client";
+} from "../data/khen_etfi_core_client";
 import { recordCurrentPayloadAndGetUpdatedAt } from "../data/khen_etfi_sync_state";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import { khenEtfiUpdatedAtText } from "../domain/khen_etfi_updated_at";

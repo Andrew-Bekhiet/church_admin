@@ -1,4 +1,4 @@
-import { KhenEtfiClock } from "../../src/khen_etfi/core/khen_etfi_call_pacer";
+import { KhenEtfiClock } from "../../src/khen_etfi/data/khen_etfi_call_pacer";
 
 interface PendingSleep {
   wakeAt: number;

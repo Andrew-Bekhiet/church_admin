@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import { reconcileRunDifferencesOf } from "../../src/khen_etfi/application/reconcile_khen_etfi_kind";
-import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
+import { KhenEtfiCoreClient } from "../../src/khen_etfi/data/khen_etfi_core_client";
 import { KHEN_ETFI_SYNC_KINDS } from "../../src/khen_etfi/domain/khen_etfi_record";
 import { FakeKhenEtfiCore, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";
 import {

@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { KhenEtfiCoreClient } from "../data/khen_etfi_core_client";
 import { authIdOfUser, loadKhenEtfiUser } from "../data/load_khen_etfi_user";
 import { HasuraTableEvent, oldAndNewRowsOf } from "../domain/hasura_table_event";
 import { isValidKhenEtfiRef, userRef } from "../domain/khen_etfi_ref";

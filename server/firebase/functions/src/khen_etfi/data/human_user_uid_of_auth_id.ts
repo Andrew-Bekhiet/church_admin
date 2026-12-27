@@ -1,4 +1,4 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 
 export async function humanUserUidOfAuthId(authId: string): Promise<string | null> {
   const data = await hasuraDataOrThrow({

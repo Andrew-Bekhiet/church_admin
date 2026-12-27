@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { KhenEtfiCoreClient } from "../data/khen_etfi_core_client";
 import { loadKhenEtfiGroup, loadKhenEtfiService } from "../data/load_khen_etfi_cohorts";
 import {
   churchWideAssignmentsSentFor,

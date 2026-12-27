@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { KhenEtfiPush, pushRequested } from "../domain/khen_etfi_push";
 import { ChangesRecordedWithTheEvent } from "./khen_etfi_core_events_inbox";
 

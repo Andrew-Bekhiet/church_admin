@@ -1,4 +1,4 @@
-import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { KhenEtfiCoreClient } from "../data/khen_etfi_core_client";
 import { HasuraTableEvent } from "../domain/hasura_table_event";
 import { personUserLinkSourceRow } from "../domain/khen_etfi_user_source_rows";
 import { syncAssignmentsOfUserToKhenEtfi } from "./sync_assignments_of_user_to_khen_etfi";

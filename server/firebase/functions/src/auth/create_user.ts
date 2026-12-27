@@ -1,13 +1,13 @@
 import { https } from "firebase-functions/v2";
 import { randomUUID } from "node:crypto";
 import * as z from "zod";
-import { assertUserCanOnboard } from "../common";
-import { hasuraAdminSecret } from "../secrets";
+import { assertUserCanOnboard } from "../platform/callables/assert_caller";
+import { hasuraAdminSecret } from "../platform/secrets";
 import {
   AdminOnInput,
   assertCallerHoldsPermissions,
   assertCallerManagesScopes,
-} from "./caller_manages_scopes";
+} from "./domain/caller_manages_scopes";
 import { deleteUserByUid, insertUserWithPermissionsAndAdminOn } from "./data/created_users";
 
 const PersonInput = z.discriminatedUnion("kind", [

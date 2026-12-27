@@ -1,4 +1,4 @@
-import { KhenEtfiCoreClient, KhenEtfiPutOutcome } from "../core/khen_etfi_core_client";
+import { KhenEtfiCoreClient, KhenEtfiPutOutcome } from "../data/khen_etfi_core_client";
 import { khenEtfiBotUid } from "../data/khen_etfi_bot";
 import { HasuraTableEvent } from "../domain/hasura_table_event";
 import { personRef } from "../domain/khen_etfi_ref";

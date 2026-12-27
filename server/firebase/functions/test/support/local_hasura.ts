@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import axios from "axios";
-import { PushTarget, PushTargetKind } from "../../src/push/push_target";
+import { PushTarget, PushTargetKind } from "../../src/push/domain/push_target";
 
 function adminHeaders() {
   const adminSecret = process.env.HASURA_ADMIN_SECRET;

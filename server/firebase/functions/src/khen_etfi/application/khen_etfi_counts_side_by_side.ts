@@ -1,7 +1,7 @@
 import {
   KHEN_ETFI_CORE_COLLECTION_OF_KIND,
   KhenEtfiCoreClient,
-} from "../core/khen_etfi_core_client";
+} from "../data/khen_etfi_core_client";
 import { khenEtfiSourceRowCountsByKind } from "../data/khen_etfi_source_row_counts";
 import {
   allKhenEtfiSyncStateEntriesOf,

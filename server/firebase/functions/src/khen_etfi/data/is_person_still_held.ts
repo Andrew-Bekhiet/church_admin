@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 
 export async function isPersonStillHeld(personRef: string): Promise<boolean> {
   if (!z.uuid().safeParse(personRef).success) return false;

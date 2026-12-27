@@ -2,7 +2,7 @@ import { DateTime } from "luxon";
 import {
   SendPushMessages,
   sendPushToTargetsAndPruneUnregistered,
-} from "../../push/send_push_to_targets_and_prune_unregistered";
+} from "../../push/application/send_push_to_targets_and_prune_unregistered";
 import { khenEtfiBotUid } from "../data/khen_etfi_bot";
 import {
   claimKhenEtfiPushUnlessSent,

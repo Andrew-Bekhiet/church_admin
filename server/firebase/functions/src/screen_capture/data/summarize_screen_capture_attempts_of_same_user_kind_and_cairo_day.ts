@@ -1,5 +1,5 @@
-import { cairoDayOf } from "../../cairo_time";
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { cairoDayOf } from "../../platform/pure/cairo_time";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { ScreenCaptureAttemptRow, ScreenCaptureAttemptsSummary } from "../domain/screen_capture_attempt";
 
 export async function summarizeScreenCaptureAttemptsOfSameUserKindAndCairoDay({

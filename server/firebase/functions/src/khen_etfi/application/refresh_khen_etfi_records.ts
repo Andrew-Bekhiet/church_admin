@@ -1,4 +1,4 @@
-import { errorMessageOf } from "../../error_message_of";
+import { errorMessageOf } from "../../platform/pure/error_message_of";
 import { allKhenEtfiSyncStateEntriesOf } from "../data/khen_etfi_sync_state_pages";
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import {

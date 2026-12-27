@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { isSameSecret } from "../../is_same_secret";
+import { isSameSecret } from "../../platform/pure/is_same_secret";
 
 const TOLERATED_CLOCK_DIFFERENCE_SECONDS = 300;
 
