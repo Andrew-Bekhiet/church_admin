@@ -17,14 +17,23 @@ import '../src/texts/unit_text_move.dart';
 /// hand. `tool/plans/texts/<feature>.yaml` answers what the texts alone do not.
 ///
 /// Run in client/: `fvm dart run tool/l10n/move_texts.dart <feature>...`, where
-/// `core` stands for everything outside `lib/src/features/`.
-Future<void> main(List<String> features) async {
-  for (final feature in features) {
-    await MoveTexts(p.current, feature).run();
+/// `core` stands for everything outside `lib/src/features/`. `--search-labels`
+/// moves only the labels of `@Queryable` and `@QueryableField`.
+Future<void> main(List<String> arguments) async {
+  final movesOnlySearchLabels = arguments.contains(MoveTexts.searchLabelsFlag);
+  for (final feature in arguments.whereNot(
+    (a) => a == MoveTexts.searchLabelsFlag,
+  )) {
+    await MoveTexts(
+      p.current,
+      feature,
+      movesOnlySearchLabels: movesOnlySearchLabels,
+    ).run();
   }
 }
 
 class MoveTexts {
+  static const searchLabelsFlag = '--search-labels';
   static const _textsLibrary =
       'package:church_admin/src/core/l10n/strings.g.dart';
   static const _generatedMarkers = [
@@ -35,6 +44,7 @@ class MoveTexts {
 
   final String _root;
   final String _feature;
+  final bool _movesOnlySearchLabels;
 
   String get _featureDirectory => _feature == 'core'
       ? p.join(_root, 'lib', 'src')
@@ -43,7 +53,11 @@ class MoveTexts {
   String get _textsDirectory =>
       p.join(_featureDirectory, _feature == 'core' ? 'core' : '', 'l10n');
 
-  MoveTexts(this._root, this._feature);
+  MoveTexts(
+    this._root,
+    this._feature, {
+    required this._movesOnlySearchLabels,
+  });
 
   Future<void> run() async {
     final index = TextIndex({
@@ -78,6 +92,7 @@ class MoveTexts {
         index,
         plan,
         pathInFeature: p.relative(path, from: _featureDirectory),
+        movesOnlyQueryableLabels: _movesOnlySearchLabels,
       );
       if (move.run() case final source?) {
         sources[path] = source;

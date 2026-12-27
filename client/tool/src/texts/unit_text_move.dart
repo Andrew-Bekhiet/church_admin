@@ -6,6 +6,7 @@ import 'package:collection/collection.dart';
 import 'arabic_literal.dart';
 import 'const_removal.dart';
 import 'enum_label_move.dart';
+import 'queryable_label_move.dart';
 import 'source_edits.dart';
 import 'text_index.dart';
 import 'text_plan.dart';
@@ -32,6 +33,7 @@ class UnitTextMove {
   final TextIndex _index;
   final TextPlan _plan;
   final String _pathInFeature;
+  final bool _movesOnlyQueryableLabels;
   final SourceEdits _edits = SourceEdits();
   final Map<StringLiteral, _Move> _moves = {};
   final Map<StringLiteral, _Root> _rootOf = {};
@@ -42,17 +44,23 @@ class UnitTextMove {
     this._index,
     this._plan, {
     required this._pathInFeature,
+    this._movesOnlyQueryableLabels = false,
   });
 
   /// The new source, or `null` when nothing moves.
   String? run() {
     final movedLabels = {
-      for (final declaration
-          in _unit.unit.declarations.whereType<EnumDeclaration>())
-        ...EnumLabelMove(declaration, _index, _edits, _unit.content).move(),
+      if (!_movesOnlyQueryableLabels)
+        for (final declaration
+            in _unit.unit.declarations.whereType<EnumDeclaration>())
+          ...EnumLabelMove(declaration, _index, _edits, _unit.content).move(),
     };
     for (final literal in ArabicLiteral.allIn(_unit.unit)) {
       if (movedLabels.contains(literal.node)) continue;
+      if (QueryableLabelMove(literal, _index, _edits, _unit.content).move()) {
+        continue;
+      }
+      if (_movesOnlyQueryableLabels) continue;
       if (_plan.stays(literal.template, path: _pathInFeature)) continue;
       if (_moveOf(literal) case final move?) _moves[literal.node] = move;
     }
