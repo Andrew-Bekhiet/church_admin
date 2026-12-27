@@ -94,21 +94,21 @@ void main() {
     await tester.tap(find.byKey(AutoAttendanceFieldsKeys.isEnabled));
     await tester.pumpAndSettle();
     final friday = find.byKey(
-      AdvancedWeekdayFieldKeys.chipFor(DateTime.friday),
+      WeekdayPickerKeys.chipFor(DateTime.friday),
     );
     await harness.scrollTo(tester, friday);
     await tester.tap(friday);
     await tester.pump();
     await harness.scrollTo(
       tester,
-      find.byKey(AdvancedPunchWindowFieldKeys.end),
+      find.byKey(PunchWindowPickerKeys.end),
     );
-    await pickSuggestedTime(tester, AdvancedPunchWindowFieldKeys.start);
+    await pickSuggestedTime(tester, PunchWindowPickerKeys.start);
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
     expect(harness.meetingsDAO.updatedMeetings, isEmpty);
 
-    await pickLaterTime(tester, AdvancedPunchWindowFieldKeys.end);
+    await pickLaterTime(tester, PunchWindowPickerKeys.end);
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 
@@ -128,7 +128,7 @@ void main() {
       'recorder of persons', (tester) async {
     await harness.open(tester, editScheduleOfEveryone);
     final monday = find.byKey(
-      AdvancedWeekdayFieldKeys.chipFor(DateTime.monday),
+      WeekdayPickerKeys.chipFor(DateTime.monday),
     );
     await harness.scrollTo(tester, monday);
 
@@ -139,7 +139,7 @@ void main() {
     ]) {
       final start = find.descendant(
         of: find.byKey(window),
-        matching: find.byKey(AdvancedPunchWindowFieldKeys.start),
+        matching: find.byKey(PunchWindowPickerKeys.start),
       );
       await harness.scrollTo(tester, start);
       await tester.tap(start);
@@ -355,7 +355,7 @@ void main() {
     await tester.tap(isEnabled);
     await tester.pumpAndSettle();
     final friday = find.byKey(
-      AdvancedWeekdayFieldKeys.chipFor(DateTime.friday),
+      WeekdayPickerKeys.chipFor(DateTime.friday),
     );
     final position = tester
         .state<ScrollableState>(find.byType(Scrollable).first)
