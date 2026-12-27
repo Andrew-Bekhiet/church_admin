@@ -24,6 +24,8 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../test_provider_scope.dart';
+
 class MockFeatureFlagsRepository extends Mock
     implements FeatureFlagsRepository {}
 
@@ -165,26 +167,28 @@ void main() {
       );
       ListArrangement? saved;
       await tester.pumpWidget(
-        MaterialApp(
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Builder(
-              builder: (context) => Scaffold(
-                body: TextButton(
-                  key: openButton,
-                  onPressed: () async =>
-                      saved = await ListArrangementSheet.show(
-                        context,
-                        queryableType: AdvancedQueriesMetadata().person,
-                        initialArrangement: ListArrangement(
-                          orderBy: [
-                            nameOrder,
-                            OrderBy(field: checkField),
-                          ],
-                          secondLineField: checkField,
+        TestProviderScope(
+          child: MaterialApp(
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Builder(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    key: openButton,
+                    onPressed: () async =>
+                        saved = await ListArrangementSheet.show(
+                          context,
+                          queryableType: AdvancedQueriesMetadata().person,
+                          initialArrangement: ListArrangement(
+                            orderBy: [
+                              nameOrder,
+                              OrderBy(field: checkField),
+                            ],
+                            secondLineField: checkField,
+                          ),
                         ),
-                      ),
-                  child: const Text('open'),
+                    child: const Text('open'),
+                  ),
                 ),
               ),
             ),

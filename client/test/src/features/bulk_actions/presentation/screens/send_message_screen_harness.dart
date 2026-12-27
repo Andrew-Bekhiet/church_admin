@@ -25,6 +25,7 @@ import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_launcher_service.dart';
 import '../../../../fakes/mock_sms_composer_api.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 
 class SendMessageScreenHarness {
@@ -105,14 +106,16 @@ class SendMessageScreenHarness {
     addTearDown(routerConfig.dispose);
 
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: routerConfig,
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemingService.getDefault(
-          isDarkOverride: false,
-          greatFeastThemeOverride: false,
+      TestProviderScope(
+        child: MaterialApp.router(
+          routerConfig: routerConfig,
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: ThemingService.getDefault(
+            isDarkOverride: false,
+            greatFeastThemeOverride: false,
+          ),
         ),
       ),
     );

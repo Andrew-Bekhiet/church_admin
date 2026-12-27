@@ -18,6 +18,8 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../test_provider_scope.dart';
+
 void main() {
   const privateDetails = 'Private member details';
   const onboarding = 'Onboarding';
@@ -104,12 +106,14 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router,
-        builder: (context, child) => LocalAuthLock(
-          router: router.router,
-          protectedRoute: home,
-          child: child ?? const SizedBox.shrink(),
+      TestProviderScope(
+        child: MaterialApp.router(
+          routerConfig: router,
+          builder: (context, child) => LocalAuthLock(
+            router: router.router,
+            protectedRoute: home,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );

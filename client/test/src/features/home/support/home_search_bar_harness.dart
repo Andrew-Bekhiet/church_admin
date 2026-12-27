@@ -10,6 +10,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/mock_database_service.dart';
 import '../../../fakes/mock_image_url_cache_service.dart';
+import '../../../test_provider_scope.dart';
 import 'fake_home_dao.dart';
 
 class HomeSearchBarHarness {
@@ -33,12 +34,14 @@ class HomeSearchBarHarness {
     ]);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: [Locale('ar', 'EG')],
-        locale: Locale('ar', 'EG'),
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(body: HomeSearchBar()),
+      const TestProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: [Locale('ar', 'EG')],
+          locale: Locale('ar', 'EG'),
+          debugShowCheckedModeBanner: false,
+          home: Scaffold(body: HomeSearchBar()),
+        ),
       ),
     );
   }

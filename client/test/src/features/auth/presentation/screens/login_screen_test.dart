@@ -28,6 +28,7 @@ import 'package:spot/spot.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../fakes/in_memory_auth_repository.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/sign_in_fixture.dart';
 import 'login_screen_test.mocks.dart';
@@ -129,8 +130,10 @@ void main() {
         initGlobalProviderContainer(overrides);
 
         await tester.pumpWidget(
-          MaterialApp.router(
-            routerConfig: $appRouter,
+          TestProviderScope(
+            child: MaterialApp.router(
+              routerConfig: $appRouter,
+            ),
           ),
         );
 

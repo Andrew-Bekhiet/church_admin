@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_logging_service.dart';
+import '../../../../../test_provider_scope.dart';
 import '../../../../../utils.dart';
 
 void main() {
@@ -32,27 +33,29 @@ void main() {
     Future<Person> Function(String) onCreateCustom,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            key: openButton,
-            onPressed: () => showDialog<Set<Person>>(
-              context: context,
-              builder: (context) => MultiObjectSelectionDialog<Person>(
-                fieldLabel: 'مخدوم',
-                selected: const {},
-                listController: (search) => ViewableObjectListController(
-                  objectsPaginatableStream: PaginatableStream.simple(
-                    factory: (_) => Stream.value(
-                      const PaginatableStreamResponse(data: <Person>[]),
+      TestProviderScope(
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              key: openButton,
+              onPressed: () => showDialog<Set<Person>>(
+                context: context,
+                builder: (context) => MultiObjectSelectionDialog<Person>(
+                  fieldLabel: 'مخدوم',
+                  selected: const {},
+                  listController: (search) => ViewableObjectListController(
+                    objectsPaginatableStream: PaginatableStream.simple(
+                      factory: (_) => Stream.value(
+                        const PaginatableStreamResponse(data: <Person>[]),
+                      ),
                     ),
+                    filterStream: search,
                   ),
-                  filterStream: search,
+                  onCreateCustom: onCreateCustom,
                 ),
-                onCreateCustom: onCreateCustom,
               ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),

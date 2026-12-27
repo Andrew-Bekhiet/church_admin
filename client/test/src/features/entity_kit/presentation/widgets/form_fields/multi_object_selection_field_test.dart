@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_logging_service.dart';
+import '../../../../../test_provider_scope.dart';
 import '../../../../../utils.dart';
 
 void main() {
@@ -30,21 +31,23 @@ void main() {
       'raises nothing', (tester) async {
     final creation = Completer<Person>();
     await tester.pumpWidget(
-      MaterialApp(
-        home: Material(
-          child: MultiObjectSelectionField<Person>(
-            labelText: fieldLabel,
-            initialValue: const {},
-            builder: (context, state) => null,
-            listController: (search) => ViewableObjectListController(
-              objectsPaginatableStream: PaginatableStream.simple(
-                factory: (_) => Stream.value(
-                  const PaginatableStreamResponse(data: <Person>[]),
+      TestProviderScope(
+        child: MaterialApp(
+          home: Material(
+            child: MultiObjectSelectionField<Person>(
+              labelText: fieldLabel,
+              initialValue: const {},
+              builder: (context, state) => null,
+              listController: (search) => ViewableObjectListController(
+                objectsPaginatableStream: PaginatableStream.simple(
+                  factory: (_) => Stream.value(
+                    const PaginatableStreamResponse(data: <Person>[]),
+                  ),
                 ),
+                filterStream: search.map((query) => query ?? ''),
               ),
-              filterStream: search.map((query) => query ?? ''),
+              onCreateCustom: (_) => creation.future,
             ),
-            onCreateCustom: (_) => creation.future,
           ),
         ),
       ),

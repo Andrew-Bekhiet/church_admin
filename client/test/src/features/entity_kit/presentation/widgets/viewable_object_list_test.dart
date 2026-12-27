@@ -20,6 +20,7 @@ import 'package:rxdart/rxdart.dart';
 
 import '../../../../material_ui_test_app.dart';
 import '../../../../shown_texts.dart';
+import '../../../../test_provider_scope.dart';
 import 'viewable_object_list_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -56,9 +57,11 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ViewableObjectList(objectsController: controller),
+        TestProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: ViewableObjectList(objectsController: controller),
+            ),
           ),
         ),
       );

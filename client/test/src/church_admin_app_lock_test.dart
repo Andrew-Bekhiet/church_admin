@@ -47,6 +47,7 @@ import 'fakes/fake_feature_flags_repo.dart';
 import 'features/home/support/fake_home_dao.dart';
 import 'features/home/support/home_core_fixture.dart';
 import 'features/home/support/recording_user_persistence_service.dart';
+import 'test_provider_scope.dart';
 
 void main() {
   late bool isReauthDue;
@@ -124,8 +125,10 @@ void main() {
       addTearDown(tester.view.reset);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpWidget(
-        ChurchAdminApp(
-          routerConfig: router,
+        TestProviderScope(
+          child: ChurchAdminApp(
+            routerConfig: router,
+          ),
         ),
       );
       await tester.pump();

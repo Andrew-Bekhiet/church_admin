@@ -38,6 +38,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../features/home/support/home_core_fixture.dart';
+import '../../../../test_provider_scope.dart';
 import 'adjustable_feature_flags_repo.dart';
 import 'screen_dependency_stubs.dart';
 
@@ -133,7 +134,9 @@ class AppRoutingHarness {
     router = AppRouter.create(withUrls: withUrls);
     addTearDown(_tearDown);
 
-    await tester.pumpWidget(ChurchAdminApp(routerConfig: router));
+    await tester.pumpWidget(
+      TestProviderScope(child: ChurchAdminApp(routerConfig: router)),
+    );
   }
 
   Future<void> settle(WidgetTester tester) async {

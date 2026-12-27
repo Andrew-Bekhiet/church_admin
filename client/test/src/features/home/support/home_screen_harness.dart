@@ -31,6 +31,7 @@ import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_auth_bloc.dart';
 import '../../../fakes/mock_image_url_cache_service.dart';
 import '../../../fakes/recording_analytics_provider.dart';
+import '../../../test_provider_scope.dart';
 import 'fake_home_daily_data_repository.dart';
 import 'home_core_fixture.dart';
 import 'home_database_fixture.dart';
@@ -149,21 +150,23 @@ class HomeScreenHarness {
     await withClock(
       Clock.fixed(outsideAnySeason),
       () => tester.pumpWidget(
-        MaterialApp.router(
-          routerConfig: router,
-          scaffoldMessengerKey: scaffoldMessengerKey,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: const [Locale('ar', 'EG')],
-          theme: ThemingService.getDefault(
-            isDarkOverride: false,
-            greatFeastThemeOverride: false,
-          ).copyWith(platform: TargetPlatform.android),
-          debugShowCheckedModeBanner: false,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(disableAnimations: reduceMotion),
-            child: child ?? const SizedBox.shrink(),
+        TestProviderScope(
+          child: MaterialApp.router(
+            routerConfig: router,
+            scaffoldMessengerKey: scaffoldMessengerKey,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: const [Locale('ar', 'EG')],
+            theme: ThemingService.getDefault(
+              isDarkOverride: false,
+              greatFeastThemeOverride: false,
+            ).copyWith(platform: TargetPlatform.android),
+            debugShowCheckedModeBanner: false,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(disableAnimations: reduceMotion),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),

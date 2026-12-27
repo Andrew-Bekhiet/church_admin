@@ -18,6 +18,7 @@ import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../test_provider_scope.dart';
 import '../../../../../utils.dart';
 import '../../../support/selection_aware_app_bar_harness.dart';
 
@@ -244,38 +245,40 @@ void main() {
         );
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: ListSelectionHost(
-          child: Scaffold(
-            appBar: SelectionAwareAppBar(
-              child: AppBar(
-                title: const Text(
-                  SelectionAwareAppBarHarness.screenTitle,
-                  key: SelectionAwareAppBarTestKeys.screenTitle,
+      TestProviderScope(
+        child: MaterialApp(
+          home: ListSelectionHost(
+            child: Scaffold(
+              appBar: SelectionAwareAppBar(
+                child: AppBar(
+                  title: const Text(
+                    SelectionAwareAppBarHarness.screenTitle,
+                    key: SelectionAwareAppBarTestKeys.screenTitle,
+                  ),
                 ),
               ),
-            ),
-            body: Column(
-              children: [
-                Expanded(
-                  child: ViewableObjectList<Person>(
-                    objectsController: firstList,
-                    selection: firstSelection,
-                    itemsExpandable: true,
-                    itemBuilder: (context, item, config) =>
-                        tileOf(item, config),
+              body: Column(
+                children: [
+                  Expanded(
+                    child: ViewableObjectList<Person>(
+                      objectsController: firstList,
+                      selection: firstSelection,
+                      itemsExpandable: true,
+                      itemBuilder: (context, item, config) =>
+                          tileOf(item, config),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: ViewableObjectList<Family>(
-                    objectsController: secondList,
-                    selection: secondSelection,
-                    itemsExpandable: true,
-                    itemBuilder: (context, item, config) =>
-                        tileOf(item, config),
+                  Expanded(
+                    child: ViewableObjectList<Family>(
+                      objectsController: secondList,
+                      selection: secondSelection,
+                      itemsExpandable: true,
+                      itemBuilder: (context, item, config) =>
+                          tileOf(item, config),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -318,18 +321,20 @@ void main() {
               Stream.value(PaginatableStreamResponse(data: harness.persons)),
         ),
       );
-      Widget screenWith(Widget body) => MaterialApp(
-        home: ListSelectionHost(
-          child: Scaffold(
-            appBar: SelectionAwareAppBar(
-              child: AppBar(
-                title: const Text(
-                  SelectionAwareAppBarHarness.screenTitle,
-                  key: SelectionAwareAppBarTestKeys.screenTitle,
+      Widget screenWith(Widget body) => TestProviderScope(
+        child: MaterialApp(
+          home: ListSelectionHost(
+            child: Scaffold(
+              appBar: SelectionAwareAppBar(
+                child: AppBar(
+                  title: const Text(
+                    SelectionAwareAppBarHarness.screenTitle,
+                    key: SelectionAwareAppBarTestKeys.screenTitle,
+                  ),
                 ),
               ),
+              body: body,
             ),
-            body: body,
           ),
         ),
       );

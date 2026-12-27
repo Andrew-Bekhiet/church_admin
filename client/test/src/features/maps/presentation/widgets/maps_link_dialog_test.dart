@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_provider_scope.dart';
+
 void main() {
   tearDown(resetGlobalProviderContainer);
 
@@ -28,7 +30,9 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: MapsLinkDialog())),
+      const TestProviderScope(
+        child: MaterialApp(home: Scaffold(body: MapsLinkDialog())),
+      ),
     );
     await tester.pump();
   }

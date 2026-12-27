@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../test_provider_scope.dart';
+
 void main() {
   const appContent = 'Private member details';
   const appContentKey = ValueKey(#appContent);
@@ -38,10 +40,12 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: AppSwitcherPrivacyCover(
-          child: Scaffold(
-            body: Center(child: Text(appContent, key: appContentKey)),
+      const TestProviderScope(
+        child: MaterialApp(
+          home: AppSwitcherPrivacyCover(
+            child: Scaffold(
+              body: Center(child: Text(appContent, key: appContentKey)),
+            ),
           ),
         ),
       ),

@@ -39,6 +39,7 @@ import 'package:rxdart_ext/not_replay_value_stream.dart';
 
 import '../fakes/fake_feature_flags_repo.dart';
 import '../features/home/support/home_core_fixture.dart';
+import '../test_provider_scope.dart';
 import 'church_admin_app_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -65,7 +66,9 @@ void main() {
       builder: (context, route) => route.build(context),
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(ChurchAdminApp(routerConfig: router));
+    await tester.pumpWidget(
+      TestProviderScope(child: ChurchAdminApp(routerConfig: router)),
+    );
 
     expect(
       tester.firstWidget<MaterialApp>(find.byType(MaterialApp)).theme,
@@ -96,7 +99,9 @@ void main() {
       builder: (context, route) => route.build(context),
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(ChurchAdminApp(routerConfig: router));
+    await tester.pumpWidget(
+      TestProviderScope(child: ChurchAdminApp(routerConfig: router)),
+    );
 
     expect(find.byType(SnackBar), findsNothing);
 
