@@ -248,6 +248,30 @@ insert_permissions:
                       - *same_communion_window
                       - audience:
                           _neq: onlyPersons
+          - _or:
+              - audience:
+                  _neq: onlyPersons
+              - *may_record_servants
+              - _not:
+                  _exists:
+                    _table: *meetings_before_this_write
+                    _where:
+                      _and:
+                        - *same_meeting
+                        - audience:
+                            _neq: onlyPersons
+          - _or:
+              - audience:
+                  _neq: onlyServants
+              - *may_record_persons
+              - _not:
+                  _exists:
+                    _table: *meetings_before_this_write
+                    _where:
+                      _and:
+                        - *same_meeting
+                        - audience:
+                            _neq: onlyServants
       columns:
         - name
         - audience
