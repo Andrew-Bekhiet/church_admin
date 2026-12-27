@@ -1,6 +1,11 @@
 include: ../analysis_options.shared.yaml
 
 church_admin_lints:
+  avoid_part_directives:
+    allowed:
+      # Two sealed families too large for one file: a part per feature.
+      - lib/src/core/services/router/app_route.dart
+      - lib/src/core/analytics/domain/models/analytics_event.dart
   avoid_date_time_now_in_tests:
     paths:
       - patrol_test/**
