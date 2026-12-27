@@ -44,6 +44,16 @@ class AttendanceExportOptions with Equatable {
   bool canBeFilteredIn(Meeting meeting) =>
       meeting.groupId == null || audience.includesPersons;
 
+  AttendanceExportRequest createRequestFor(Meeting meeting) =>
+      AttendanceExportRequest(
+        meetingId: meeting.id,
+        audience: audience.name,
+        firstDay: period.range.start,
+        lastDay: period.range.end,
+        studyYears: studyYears,
+        isMale: gender.isMale,
+      );
+
   AttendanceExportOptions copyWith({
     DateTimeRangePreset? period,
     MeetingAudience? audience,

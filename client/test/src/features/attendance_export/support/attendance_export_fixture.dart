@@ -3,7 +3,6 @@ import 'package:church_admin/src/features/data_export/application/export_operati
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_logging_service.dart';
-import '../../../fakes/mock_auth_bloc.dart';
 import '../../../fakes/mock_functions_service.dart';
 import '../../../fakes/mock_meetings_dao.dart';
 import '../../../fakes/recording_analytics_provider.dart';
@@ -39,7 +38,7 @@ class AttendanceExportFixture {
     lastEdit: LastRecordedByInfo(time: DateTime(2026), recordedBy: 'system'),
   );
 
-  static MeetingRosterEntry person(
+  static MeetingRosterEntry createPersonRosterEntry(
     String id, {
     StudyYear? studyYear,
     Gender gender = Gender.male,
@@ -50,12 +49,13 @@ class AttendanceExportFixture {
     personAttendanceAnalysis: null,
   );
 
-  static MeetingRosterEntry servant(String id) => MeetingRosterEntry(
-    asServant: true,
-    person: Person(id: id, name: id),
-    attendanceRecord: null,
-    personAttendanceAnalysis: null,
-  );
+  static MeetingRosterEntry createServantRosterEntry(String id) =>
+      MeetingRosterEntry(
+        asServant: true,
+        person: Person(id: id, name: id),
+        attendanceRecord: null,
+        personAttendanceAnalysis: null,
+      );
 
   static DateTime october(int day) => DateTime(2026, 10, day);
 
@@ -71,15 +71,16 @@ class AttendanceExportFixture {
   final functionsService = MockFunctionsService();
   final exportOperationsStorage = MockExportOperationsStorage();
   final connectivityService = MockConnectivityService();
-  final authBloc = MockAuthBloc();
   final analytics = RecordingAnalyticsProvider();
 
   Set<DateTime> heldDays = {};
-  List<AttendingPersons> attendingPersons = [];
+  List<AttendeeDemographicDay> attendeeDemographicDays = [];
   List<MeetingRosterEntry> roster = [];
   bool isConnected = true;
 
-  AttendanceExportFixture({required User user}) {
+  User? currentUser;
+
+  AttendanceExportFixture({required User user}) : currentUser = user {
     registerFallbackValue(
       const Meeting(
         id: 'fallback',
@@ -89,7 +90,6 @@ class AttendanceExportFixture {
       ),
     );
 
-    when(() => authBloc.currentUserData).thenReturn(user);
     when(
       () => meetingsDao.getMeetingRoster(
         meetingId: any(named: 'meetingId'),
@@ -104,8 +104,8 @@ class AttendanceExportFixture {
       () => meetingsDao.getFullAttendanceAnalysis(any()),
     ).thenAnswer((_) async => _FakeAttendanceAnalysis(heldDays));
     when(
-      () => meetingsDao.getAttendingPersons(any()),
-    ).thenAnswer((_) async => attendingPersons);
+      () => meetingsDao.getAttendeeDemographicDays(any()),
+    ).thenAnswer((_) async => attendeeDemographicDays);
     when(
       connectivityService.isConnected,
     ).thenAnswer((_) async => isConnected);
@@ -121,7 +121,7 @@ class AttendanceExportFixture {
     functionsService: functionsService,
     exportOperationsStorage: exportOperationsStorage,
     connectivityService: connectivityService,
-    authBloc: authBloc,
+    readCurrentUser: () => currentUser,
     analyticsService: AnalyticsService([analytics], FakeLoggingService()),
   );
 }

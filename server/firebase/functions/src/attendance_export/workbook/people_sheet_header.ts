@@ -31,14 +31,14 @@ export interface PeopleLiveCounts {
   days: DayColumnLiveCount[][];
 }
 
-export function peopleLiveCounts<T extends ReportedPerson>(
+export function buildPeopleLiveCounts<T extends ReportedPerson>(
   people: T[],
   heldDays: string[],
   columns: PeopleColumns<T>,
 ): PeopleLiveCounts {
   const firstRowIndex = columns.headerRowsCount;
   const lastRowIndex = firstRowIndex + people.length - 1;
-  const liveCount = (
+  const createLiveCount = (
     countFunction: number,
     columnIndex: number,
     result: number,
@@ -50,16 +50,16 @@ export function peopleLiveCounts<T extends ReportedPerson>(
   });
 
   return {
-    people: liveCount(COUNT_OF_VISIBLE_NON_EMPTY, 0, people.length),
+    people: createLiveCount(COUNT_OF_VISIBLE_NON_EMPTY, 0, people.length),
     days: heldDays.map((day, dayIndex) =>
       columns.ofEachDay.map(({ countOn, countFormat }, columnIndex) => {
         const count = countOn(day, people);
 
         return {
           format: countFormat,
-          liveCount: count === null ? null : liveCount(
+          liveCount: count === null ? null : createLiveCount(
             COUNT_OF_VISIBLE_NUMBERS,
-            firstDayColumnIndexIn(columns) + dayIndex * columns.ofEachDay.length + columnIndex,
+            getFirstDayColumnIndex(columns) + dayIndex * columns.ofEachDay.length + columnIndex,
             count,
           ),
         };
@@ -68,14 +68,14 @@ export function peopleLiveCounts<T extends ReportedPerson>(
   };
 }
 
-function firstDayColumnIndexIn<T extends ReportedPerson>({
+function getFirstDayColumnIndex<T extends ReportedPerson>({
   identity,
   totals,
 }: PeopleColumns<T>): number {
   return identity.length + totals.length;
 }
 
-export function peopleHeaderRows<T extends ReportedPerson>({
+export function buildPeopleHeaderRows<T extends ReportedPerson>({
   columns,
   liveCounts,
   heldDays,
@@ -89,15 +89,15 @@ export function peopleHeaderRows<T extends ReportedPerson>({
   meetingName: string;
 }): Row[] {
   return [
-    countsRow(columns, liveCounts, heldDays),
+    buildCountsRow(columns, liveCounts, heldDays),
     ...(columns.isSingleDay
       ? []
-      : [mergedDaysRow(columns, heldDays, identityBand, meetingName)]),
-    columnHeadersRow(columns, heldDays),
+      : [buildMergedDaysRow(columns, heldDays, identityBand, meetingName)]),
+    buildColumnHeadersRow(columns, heldDays),
   ];
 }
 
-function countsRow<T extends ReportedPerson>(
+function buildCountsRow<T extends ReportedPerson>(
   columns: PeopleColumns<T>,
   { people, days }: PeopleLiveCounts,
   heldDays: string[],
@@ -107,7 +107,7 @@ function countsRow<T extends ReportedPerson>(
     ? `"العدد: "0" - ${longArabicDate(heldDays[0])}"`
     : "\"العدد: \"0";
   const cellsBetweenNameAndDays = Array.from(
-    { length: firstDayColumnIndexIn(columns) - 1 },
+    { length: getFirstDayColumnIndex(columns) - 1 },
     (_, index): CellObject =>
       columns.isSingleDay && index === 0
         ? { ...BAND_CELL, value: excelSerialOfDay(heldDays[0]), format: DAY_FORMAT }
@@ -119,26 +119,26 @@ function countsRow<T extends ReportedPerson>(
       ...BAND_CELL,
       ...WRAPPED_TEXT,
       height: COUNTS_ROW_HEIGHT,
-      ...liveCountCell(people, peopleCountFormat),
+      ...buildLiveCountCell(people, peopleCountFormat),
     },
     ...cellsBetweenNameAndDays,
     ...days.flatMap((columnsOfDay) =>
       dayCells(columnsOfDay, ({ liveCount, format }) => ({
         ...BAND_CELL,
-        ...(liveCount ? liveCountCell(liveCount, format) : { value: NOT_VISIBLE }),
+        ...(liveCount ? buildLiveCountCell(liveCount, format) : { value: NOT_VISIBLE }),
       }))
     ),
   ];
 }
 
-function liveCountCell(
+function buildLiveCountCell(
   { formula }: LiveCount,
   format: string,
 ): Pick<CellObject, "format"> & { value: string; type: "Formula" } {
   return { value: formula, type: "Formula", format };
 }
 
-function mergedDaysRow<T extends ReportedPerson>(
+function buildMergedDaysRow<T extends ReportedPerson>(
   { identity, totals, ofEachDay }: PeopleColumns<T>,
   heldDays: string[],
   identityBand: string,
@@ -166,7 +166,7 @@ function mergedDaysRow<T extends ReportedPerson>(
   ];
 }
 
-function columnHeadersRow<T extends ReportedPerson>(
+function buildColumnHeadersRow<T extends ReportedPerson>(
   { identity, totals, ofEachDay }: PeopleColumns<T>,
   heldDays: string[],
 ): Row {

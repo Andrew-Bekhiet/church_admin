@@ -57,7 +57,7 @@ class ExportOperationsStorage {
       }
 
       return DataExportFile.fromFile(
-        download.renameSync(_unusedPathIn(exportsDir, fileName)),
+        download.renameSync(_findUnusedPathIn(exportsDir, fileName)),
       );
     } finally {
       if (await downloadDir.exists()) await downloadDir.delete(recursive: true);
@@ -84,7 +84,7 @@ class ExportOperationsStorage {
     if (await exportsDir.exists()) await exportsDir.delete(recursive: true);
   }
 
-  String _unusedPathIn(Directory directory, String fileName) {
+  String _findUnusedPathIn(Directory directory, String fileName) {
     final nameWithoutExtension = p.basenameWithoutExtension(fileName);
     final extension = p.extension(fileName);
 

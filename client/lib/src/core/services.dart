@@ -1,5 +1,6 @@
 export 'services/about_app_service.dart';
 export 'services/app_typography.dart';
+export 'services/attendance_export_request.dart';
 export 'services/connectivity_service.dart';
 export 'services/current_platform_service.dart';
 export 'services/database.dart';

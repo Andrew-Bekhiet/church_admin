@@ -5,7 +5,7 @@ import 'package:meta/meta.dart';
 
 /// At least one person of this study year and gender attended on this day.
 @immutable
-class AttendingPersons with Equatable {
+class AttendeeDemographicDay with Equatable {
   final DateTime day;
   final StudyYear? studyYear;
   final Gender gender;
@@ -13,16 +13,16 @@ class AttendingPersons with Equatable {
   @override
   List<Object?> get props => [day, studyYear, gender];
 
-  const AttendingPersons({
+  const AttendeeDemographicDay({
     required this.day,
     required this.gender,
     this.studyYear,
   });
 
-  factory AttendingPersons.fromQueryResult(
+  factory AttendeeDemographicDay.fromQueryResult(
     DateTime day,
     Query_attendingPersons_historyMeetingDays row,
-  ) => AttendingPersons(
+  ) => AttendeeDemographicDay(
     day: day,
     studyYear: switch (row.studyYear) {
       final studyYear? => StudyYear(

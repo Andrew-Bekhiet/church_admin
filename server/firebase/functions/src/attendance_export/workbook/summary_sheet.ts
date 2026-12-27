@@ -52,7 +52,7 @@ interface NamedGroup {
   people: ReportedPerson[];
 }
 
-export function summarySheet(
+export function buildSummarySheet(
   report: AttendanceReport,
   exportedAt: string,
 ): WorkbookSheet {
@@ -77,17 +77,17 @@ export function summarySheet(
     sheet: {
       sheet: "الملخص",
       data: [
-        mergedCell(headingCell(`كشف حضور ${report.meeting.name}`, 16), COLUMNS_WIDTHS.length),
+        mergedCell(buildHeadingCell(`كشف حضور ${report.meeting.name}`, 16), COLUMNS_WIDTHS.length),
         ...linkedSheets.map(({ label }) =>
           mergedCell({ ...LINK_CELL, value: label }, COLUMNS_WIDTHS.length)
         ),
         [],
-        ...exportChoicesRows(report, exportedAt),
+        ...buildExportChoicesRows(report, exportedAt),
         [],
-        ...dayCountsRows(report.heldDays, groups),
+        ...buildDayCountsRows(report.heldDays, groups),
         [],
-        [headingCell("دليل الرموز", 13)],
-        ...legendRows(report),
+        [buildHeadingCell("دليل الرموز", 13)],
+        ...buildLegendRows(report),
       ],
       columns: COLUMNS_WIDTHS.map((width) => ({ width })),
       orientation: PORTRAIT,
@@ -97,7 +97,7 @@ export function summarySheet(
   };
 }
 
-function headingCell(value: string, fontSize: number): CellObject {
+function buildHeadingCell(value: string, fontSize: number): CellObject {
   return {
     ...WRAPPED_TEXT,
     alignVertical: "center",
@@ -108,7 +108,7 @@ function headingCell(value: string, fontSize: number): CellObject {
   };
 }
 
-function exportChoicesRows(
+function buildExportChoicesRows(
   report: AttendanceReport,
   exportedAt: string,
 ): Row[] {
@@ -121,13 +121,13 @@ function exportChoicesRows(
   );
 
   return [
-    labelledRow("الفترة", periodLabelOf(report)),
-    labelledRow("أيام الاجتماع", heldDays.length),
-    labelledRow("الفئة", AUDIENCE_LABELS[request.audience]),
-    labelledRow("السنوات الدراسية", chosenStudyYears),
-    labelledRow("النوع", servedGenderLabel(request.isMale)),
+    buildLabelledRow("الفترة", periodLabelOf(report)),
+    buildLabelledRow("أيام الاجتماع", heldDays.length),
+    buildLabelledRow("الفئة", AUDIENCE_LABELS[request.audience]),
+    buildLabelledRow("السنوات الدراسية", chosenStudyYears),
+    buildLabelledRow("النوع", servedGenderLabel(request.isMale)),
     ...(isLimitedByPermissions && includesPersons(request)
-      ? [labelledRow(
+      ? [buildLabelledRow(
         "المخدومين المسموح لك بتصديرهم",
         exportableScopes
           .map(({ onlyStudyYear, onlyIsMale }) =>
@@ -137,19 +137,19 @@ function exportChoicesRows(
       )]
       : []),
     ...(meeting.isArchived
-      ? [labelledRow("حالة الاجتماع", "مؤرشف، لذلك يضم الملف من سُجل حضورهم فقط ولا يظهر الغائبون")]
+      ? [buildLabelledRow("حالة الاجتماع", "مؤرشف، لذلك يضم الملف من سُجل حضورهم فقط ولا يظهر الغائبون")]
       : []),
     ...(report.unlistedAttendanceCount > 0
-      ? [labelledRow(
+      ? [buildLabelledRow(
         "سجلات حضور غير مدرجة",
         `${report.unlistedAttendanceCount} لمخدومين أو خدام حُذفت بياناتهم أو لا تسمح صلاحياتك بعرض أسمائهم`,
       )]
       : []),
-    labelledRow("تاريخ التصدير", excelSerialOfInstant(exportedAt), DAY_AND_TIME_FORMAT),
+    buildLabelledRow("تاريخ التصدير", excelSerialOfInstant(exportedAt), DAY_AND_TIME_FORMAT),
   ];
 }
 
-function labelledRow(label: string, value: string | number, format?: string): Row {
+function buildLabelledRow(label: string, value: string | number, format?: string): Row {
   const linesCount = Math.ceil(String(value).length / VALUE_CHARACTERS_PER_LINE);
 
   return [
@@ -161,7 +161,7 @@ function labelledRow(label: string, value: string | number, format?: string): Ro
   ];
 }
 
-function dayCountsRows(heldDays: string[], groups: NamedGroup[]): Row[] {
+function buildDayCountsRows(heldDays: string[], groups: NamedGroup[]): Row[] {
   const columns = groups.flatMap(({ name, people }) => [
     {
       header: `حضور ${name}`,
@@ -183,20 +183,20 @@ function dayCountsRows(heldDays: string[], groups: NamedGroup[]): Row[] {
         value: excelSerialOfDay(day),
         format: DAY_WITH_WEEKDAY_FORMAT,
       },
-      ...columns.map(({ counts }) => numberOrNotVisibleCell(BODY_CELL, counts[index])),
+      ...columns.map(({ counts }) => buildNumberOrNotVisibleCell(BODY_CELL, counts[index])),
     ]),
     ...(heldDays.length > 1
       ? [[
         { ...BAND_CELL, ...WRAPPED_TEXT, value: "المتوسط" },
         ...columns.map(({ counts }) =>
-          numberOrNotVisibleCell(BAND_CELL, averageOf(counts), "0.0")
+          buildNumberOrNotVisibleCell(BAND_CELL, calculateAverage(counts), "0.0")
         ),
       ]]
       : []),
   ];
 }
 
-function numberOrNotVisibleCell(
+function buildNumberOrNotVisibleCell(
   style: typeof BODY_CELL | typeof BAND_CELL,
   value: number | null,
   format?: string,
@@ -206,7 +206,7 @@ function numberOrNotVisibleCell(
     : { ...style, value, format };
 }
 
-function averageOf(counts: (number | null)[]): number | null {
+function calculateAverage(counts: (number | null)[]): number | null {
   const visibleCounts = counts.filter((count) => count !== null);
 
   return visibleCounts.length === 0
@@ -214,28 +214,28 @@ function averageOf(counts: (number | null)[]): number | null {
     : visibleCounts.reduce((total, count) => total + count, 0) / visibleCounts.length;
 }
 
-function legendRows({ persons, servants, meeting }: AttendanceReport): Row[] {
+function buildLegendRows({ persons, servants, meeting }: AttendanceReport): Row[] {
   const people = [...persons, ...servants];
   const hasFormerRosterMember = people.some(({ isOnRoster }) => !isOnRoster);
   const hasHiddenCommunions = people.some(({ communionDays }) => communionDays === null);
 
   return [
-    legendRow("6:05 م", "حضر، وهذا وقت تسجيل حضوره", PRESENT_FILL),
-    legendRow(COMMUNION, "سُجل له تناول في هذا اليوم، حتى لو لم يحضر الاجتماع"),
+    buildLegendRow("6:05 م", "حضر، وهذا وقت تسجيل حضوره", PRESENT_FILL),
+    buildLegendRow(COMMUNION, "سُجل له تناول في هذا اليوم، حتى لو لم يحضر الاجتماع"),
     ...(meeting.isArchived
       ? []
-      : [legendRow(NOT_RECORDED, "لم يُسجل له حضور أو تناول في هذا اليوم")]),
+      : [buildLegendRow(NOT_RECORDED, "لم يُسجل له حضور أو تناول في هذا اليوم")]),
     ...(hasHiddenCommunions
-      ? [legendRow("خانة رمادية تحت التناول", "لا تسمح صلاحياتك بعرض تناول هذا الخادم، ولا يدخل في الأعداد", HIDDEN_FILL)]
+      ? [buildLegendRow("خانة رمادية تحت التناول", "لا تسمح صلاحياتك بعرض تناول هذا الخادم، ولا يدخل في الأعداد", HIDDEN_FILL)]
       : []),
     ...(hasFormerRosterMember
-      ? [legendRow("خانة فارغة", "ليس في كشف الاجتماع الآن، فلا يُحسب غائبًا")]
+      ? [buildLegendRow("خانة فارغة", "ليس في كشف الاجتماع الآن، فلا يُحسب غائبًا")]
       : []),
-    legendRow("الأعداد أعلى الكشف", "تتغير مع التصفية لتعد الظاهرين فقط"),
+    buildLegendRow("الأعداد أعلى الكشف", "تتغير مع التصفية لتعد الظاهرين فقط"),
   ];
 }
 
-function legendRow(symbol: string, meaning: string, backgroundColor?: string): Row {
+function buildLegendRow(symbol: string, meaning: string, backgroundColor?: string): Row {
   return [
     { ...BODY_CELL, fontWeight: "bold", backgroundColor, value: symbol },
     ...mergedCell(

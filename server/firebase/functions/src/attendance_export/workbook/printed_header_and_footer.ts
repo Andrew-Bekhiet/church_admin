@@ -4,7 +4,7 @@ import { periodLabelOf } from "./attendance_wording";
 
 const LONGEST_PRINTED_MEETING_NAME = 100;
 
-export function printedHeaderAndFooterOf(
+export function buildPrintedHeaderAndFooter(
   report: AttendanceReport,
   sheetName: string,
 ): Pick<SheetOptions<FileContent>, "printedPageHeader" | "printedPageFooter"> {

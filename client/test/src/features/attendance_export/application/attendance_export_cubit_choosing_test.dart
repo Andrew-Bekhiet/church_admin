@@ -69,8 +69,11 @@ void main() {
       setUp: () => fixture
         ..heldDays = heldDays
         ..roster = [
-          AttendanceExportFixture.person('mina', studyYear: fourthYear),
-          AttendanceExportFixture.servant('kyrillos'),
+          AttendanceExportFixture.createPersonRosterEntry(
+            'mina',
+            studyYear: fourthYear,
+          ),
+          AttendanceExportFixture.createServantRosterEntry('kyrillos'),
         ],
       build: createCubit,
       expect: () => [
@@ -93,7 +96,10 @@ void main() {
         ..heldDays = heldDays
         ..roster = [
           for (var i = 0; i < 1001; i++)
-            AttendanceExportFixture.person('person $i', studyYear: fourthYear),
+            AttendanceExportFixture.createPersonRosterEntry(
+              'person $i',
+              studyYear: fourthYear,
+            ),
         ],
       build: createCubit,
       verify: (cubit) => expect(
@@ -111,8 +117,14 @@ void main() {
       setUp: () => fixture
         ..heldDays = heldDays
         ..roster = [
-          AttendanceExportFixture.person('mina', studyYear: fourthYear),
-          AttendanceExportFixture.person('fady', studyYear: fifthYear),
+          AttendanceExportFixture.createPersonRosterEntry(
+            'mina',
+            studyYear: fourthYear,
+          ),
+          AttendanceExportFixture.createPersonRosterEntry(
+            'fady',
+            studyYear: fifthYear,
+          ),
         ],
       build: createCubit,
       act: (cubit) async {
@@ -153,8 +165,7 @@ void main() {
         failToLoadRosterUntilRetried();
         when(
           () => fixture.functionsService.exportAttendance(
-            meeting: meeting,
-            options: options.copyWith(gender: Gender.male),
+            options.copyWith(gender: Gender.male).createRequestFor(meeting),
           ),
         ).thenAnswer((_) async => 'https://example.com/attendance.xlsx');
         when(
