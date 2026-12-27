@@ -23,6 +23,10 @@ void main() {
       audience: MeetingAudience.personsAndServants,
     );
     final heldDays = {2, 9, 16}.map(AttendanceExportFixture.october).toSet();
+    final savedFile = DataExportFile(
+      path: '/exports/attendance.xlsx',
+      lastModified: DateTime(2026, 10, 31),
+    );
     final churchWideExporter = AttendanceExportFixture.userWith(
       permissions: {UserPermission.exportAllAttendance},
     );
@@ -53,6 +57,7 @@ void main() {
         () => fixture.meetingsDao.getMeetingRoster(
           meetingId: any(named: 'meetingId'),
           groupByStudyYear: any(named: 'groupByStudyYear'),
+          limit: any(named: 'limit'),
         ),
       ).thenAnswer(
         (_) async => attempts++ == 0 ? throw Exception('offline') : const [],
@@ -80,6 +85,25 @@ void main() {
           ),
         ),
       ],
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'counts everyone on a roster of more than a thousand',
+      setUp: () => fixture
+        ..heldDays = heldDays
+        ..roster = [
+          for (var i = 0; i < 1001; i++)
+            AttendanceExportFixture.person('person $i', studyYear: fourthYear),
+        ],
+      build: createCubit,
+      verify: (cubit) => expect(
+        forecastIn(cubit),
+        AttendanceExportCounted(
+          heldDaysCount: heldDays.length,
+          rosterPersonsCount: 1001,
+          rosterServantsCount: 0,
+        ),
+      ),
     );
 
     blocTest<AttendanceExportCubit, AttendanceExportState>(
@@ -125,14 +149,34 @@ void main() {
 
     blocTest<AttendanceExportCubit, AttendanceExportState>(
       'can export when counting failed, even after another choice',
-      setUp: failToLoadRosterUntilRetried,
+      setUp: () {
+        failToLoadRosterUntilRetried();
+        when(
+          () => fixture.functionsService.exportAttendance(
+            meeting: meeting,
+            options: options.copyWith(gender: Gender.male),
+          ),
+        ).thenAnswer((_) async => 'https://example.com/attendance.xlsx');
+        when(
+          () => fixture.exportOperationsStorage.saveFile(
+            downloadUrl: any(named: 'downloadUrl'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) async => savedFile);
+      },
       build: createCubit,
       act: (cubit) async {
         await pumpEventQueue();
         cubit.changeGender(Gender.male);
+        await cubit.startExport();
       },
-      verify: (cubit) =>
-          expect(forecastIn(cubit), const AttendanceExportCountFailed()),
+      verify: (cubit) => expect(
+        cubit.state,
+        AttendanceExportCompleted(
+          options: options.copyWith(gender: Gender.male),
+          file: savedFile,
+        ),
+      ),
     );
 
     blocTest<AttendanceExportCubit, AttendanceExportState>(

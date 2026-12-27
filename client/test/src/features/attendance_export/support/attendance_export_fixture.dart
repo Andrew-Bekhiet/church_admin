@@ -94,8 +94,12 @@ class AttendanceExportFixture {
       () => meetingsDao.getMeetingRoster(
         meetingId: any(named: 'meetingId'),
         groupByStudyYear: any(named: 'groupByStudyYear'),
+        limit: any(named: 'limit'),
       ),
-    ).thenAnswer((_) async => roster);
+    ).thenAnswer(
+      (invocation) async =>
+          roster.take(invocation.namedArguments[#limit] as int).toList(),
+    );
     when(
       () => meetingsDao.getFullAttendanceAnalysis(any()),
     ).thenAnswer((_) async => _FakeAttendanceAnalysis(heldDays));

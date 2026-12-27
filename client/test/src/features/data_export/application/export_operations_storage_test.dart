@@ -110,6 +110,41 @@ void main() {
     );
   });
 
+  test('a file whose download ends after the saved files were deleted is not '
+      'kept', () async {
+    final mockDio = MockDio();
+    final mockFileSystem = MemoryFileSystem();
+    final unit = ExportOperationsStorage(
+      dioClient: mockDio,
+      fileSystem: mockFileSystem,
+      userDataWiper: MockUserDataWiper(),
+    );
+    when(
+      () => mockDio.downloadUri(
+        any(),
+        any(),
+        onReceiveProgress: any(named: 'onReceiveProgress'),
+      ),
+    ).thenAnswer((invocation) async {
+      await unit.deleteSavedFiles();
+      mockFileSystem
+          .file(invocation.positionalArguments[1] as String)
+          .createSync(recursive: true);
+
+      return MockResponse();
+    });
+
+    await expectLater(
+      unit.saveFile(
+        downloadUrl: 'https://example.com/attendance.xlsx',
+        onProgress: (_) {},
+      ),
+      throwsA(isA<SavedExportsDeletedException>()),
+    );
+
+    expect(await unit.listSavedFiles(), isEmpty);
+  });
+
   test('listSavedFiles returns the saved files', () async {
     final mockDio = MockDio();
     final mockFileSystem = MemoryFileSystem();
