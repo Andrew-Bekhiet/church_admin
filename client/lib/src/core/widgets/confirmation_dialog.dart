@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 class ConfirmationDialog extends StatelessWidget {
   static const String defaultCancelLabel = 'إلغاء';
+  static const double _contentSpacing = 8;
 
   final String title;
   final String? explanation;
@@ -32,7 +33,7 @@ class ConfirmationDialog extends StatelessWidget {
         (final explanation, final warning) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: _contentSpacing,
           children: [
             if (explanation != null) Text(explanation),
             ?warning,
