@@ -3,32 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
-final _day = DateTime(2026, 7, 12);
-
-MeetingAttendanceSummary _makeOneDaySummary(Meeting meeting) =>
-    MeetingAttendanceSummary(
-      meeting: meeting,
-      demographics: [
-        MeetingDayDemographicCounts(
-          day: _day,
-          personsCount: 1,
-          servantsCount: 0,
-          totalCount: 1,
-        ),
-      ],
-    );
-
-Future<void> _pumpView(WidgetTester tester, Widget view) => tester.pumpWidget(
-  MaterialApp(
-    home: Scaffold(body: SingleChildScrollView(child: view)),
-  ),
-);
-
-Finder _findStripeOf(Meeting meeting) =>
-    find.byKey(MeetingColorStripeKeys.selfFor(meeting.id));
-
-Color? _readStripeColorOf(Meeting meeting, WidgetTester tester) =>
-    tester.widget<MeetingColorStripe>(_findStripeOf(meeting)).color;
+import 'analysis_meeting_colors_harness.dart';
 
 void main() {
   const blueMeeting = Meeting(
@@ -44,21 +19,29 @@ void main() {
     audience: MeetingAudience.onlyPersons,
     isArchived: false,
   );
+  final day = DateTime(2026, 7, 12);
+
   setUpAll(() => initializeDateFormatting('ar'));
 
   testWidgets(
     'the attendance of one day marks each meeting with its own color, and a '
     'meeting without a color with none',
     (tester) async {
-      await _pumpView(
-        tester,
+      final harness = AnalysisMeetingColorsHarness(tester);
+      await harness.pumpView(
         SingleDayAttendanceView(
           analysis: SingleDayMeetingsAttendanceAnalysis(
             title: 'خدمة',
             rosterMembers: const [],
             meetings: [
-              _makeOneDaySummary(blueMeeting),
-              _makeOneDaySummary(colorlessMeeting),
+              harness.makeOneDaySummary(
+                blueMeeting,
+                day: day,
+              ),
+              harness.makeOneDaySummary(
+                colorlessMeeting,
+                day: day,
+              ),
             ],
           ),
         ),
@@ -67,7 +50,7 @@ void main() {
       expect(
         [
           for (final meeting in [blueMeeting, colorlessMeeting])
-            _readStripeColorOf(meeting, tester),
+            harness.readStripeWidgetColorOf(meeting),
         ],
         [blueMeeting.color, null],
       );
@@ -78,14 +61,20 @@ void main() {
     'the attendance over a range marks each meeting with its own color, and a '
     'meeting without a color with none',
     (tester) async {
-      await _pumpView(
-        tester,
+      final harness = AnalysisMeetingColorsHarness(tester);
+      await harness.pumpView(
         MeetingsAttendanceView(
           analysis: MeetingsAttendanceAnalysis(
             title: 'خدمة',
             meetings: [
-              _makeOneDaySummary(blueMeeting),
-              _makeOneDaySummary(colorlessMeeting),
+              harness.makeOneDaySummary(
+                blueMeeting,
+                day: day,
+              ),
+              harness.makeOneDaySummary(
+                colorlessMeeting,
+                day: day,
+              ),
             ],
           ),
         ),
@@ -94,7 +83,7 @@ void main() {
       expect(
         [
           for (final meeting in [blueMeeting, colorlessMeeting])
-            _readStripeColorOf(meeting, tester),
+            harness.readStripeWidgetColorOf(meeting),
         ],
         [blueMeeting.color, null],
       );
@@ -105,19 +94,25 @@ void main() {
     "a meeting's stripe runs down its whole section over a range, open or "
     'closed',
     (tester) async {
-      await _pumpView(
-        tester,
+      final harness = AnalysisMeetingColorsHarness(tester);
+      await harness.pumpView(
         MeetingsAttendanceView(
           analysis: MeetingsAttendanceAnalysis(
             title: 'خدمة',
             meetings: [
-              _makeOneDaySummary(blueMeeting),
-              _makeOneDaySummary(colorlessMeeting),
+              harness.makeOneDaySummary(
+                blueMeeting,
+                day: day,
+              ),
+              harness.makeOneDaySummary(
+                colorlessMeeting,
+                day: day,
+              ),
             ],
           ),
         ),
       );
-      final stripe = _findStripeOf(blueMeeting);
+      final stripe = harness.findStripeOf(blueMeeting);
       final name = find.byKey(MeetingBreakdownTileKeys.nameFor(blueMeeting.id));
       final trendChart = find.byKey(
         MeetingBreakdownTileKeys.trendChartFor(blueMeeting.id),
@@ -147,11 +142,11 @@ void main() {
     'the attendance of a person marks each meeting with its own color, and a '
     'meeting without a color with none',
     (tester) async {
-      await _pumpView(
-        tester,
+      final harness = AnalysisMeetingColorsHarness(tester);
+      await harness.pumpView(
         PersonAttendanceAnalysisView(
           personId: 'person',
-          range: DateTimeRange(start: DateTime(2026, 7), end: _day),
+          range: DateTimeRange(start: DateTime(2026, 7), end: day),
           analyses: [
             for (final meeting in [blueMeeting, colorlessMeeting])
               PersonMeetingAttendanceAnalysis(
@@ -168,7 +163,7 @@ void main() {
       expect(
         [
           for (final meeting in [blueMeeting, colorlessMeeting])
-            _readStripeColorOf(meeting, tester),
+            harness.readStripeWidgetColorOf(meeting),
         ],
         [blueMeeting.color, null],
       );
