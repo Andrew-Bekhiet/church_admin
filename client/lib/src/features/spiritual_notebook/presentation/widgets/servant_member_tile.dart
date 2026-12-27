@@ -4,6 +4,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohor
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cohort_member_tree_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/resolved_person_info_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_tree_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_seven_day_strip.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -28,7 +30,7 @@ class ServantMemberTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookClass;
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -38,11 +40,11 @@ class ServantMemberTile extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: texts.memberTile.semantics(
+      label: texts.notebookClass.memberTile.semantics(
         name: person.displayName,
         status: subtitle,
       ),
-      hint: texts.memberTile.openHint,
+      hint: texts.notebookClass.memberTile.openHint,
       child: InkWell(
         key: ServantMemberTileKeys.selfFor(member.personRef),
         onTap: onTap,
@@ -65,7 +67,7 @@ class ServantMemberTile extends StatelessWidget {
                         backgroundColor: colorScheme.primaryContainer,
                         foregroundColor: colorScheme.onPrimaryContainer,
                         child: Text(
-                          person.initial,
+                          person.initialIn(texts),
                           style: textTheme.titleMedium?.copyWith(
                             color: colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.w700,
@@ -118,7 +120,7 @@ class ServantMemberTile extends StatelessWidget {
                           key: ServantMemberTileKeys.treeFor(member.personRef),
                           stage: tree.stage,
                           thirstState: member.treeThirstState,
-                          shapeLabel: tree.shapeLabel,
+                          shapeLabel: tree.shapeIn(texts),
                           thirstyFor: thirstyFor,
                         ),
                       if (member.lastDays.isNotEmpty)

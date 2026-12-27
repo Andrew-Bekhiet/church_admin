@@ -14,6 +14,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_notebook_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/program_levels_def_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_app_bar.dart';
@@ -116,7 +117,10 @@ class _ServantNotebookScreenState extends ConsumerState<ServantNotebookScreen> {
         context,
         progress: progress,
         treeStages: program?.treeStages ?? const [],
-        levelName: program?.levels.nameForLevel(progress.level),
+        levelName: program?.levels.levelNameIn(
+          Translations.of(context),
+          progress.level,
+        ),
         streak: program?.streak,
       );
     } finally {

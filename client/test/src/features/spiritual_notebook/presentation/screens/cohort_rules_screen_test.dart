@@ -6,7 +6,6 @@ import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rul
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_status.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_rules_screen.dart';
@@ -244,7 +243,7 @@ void main() {
 
     expect(
       tagOf(tester, GroupRuleTagsKeys.modeFor(activeId)),
-      GroupRuleMode.replace.label,
+      'قانون كامل',
     );
   });
 

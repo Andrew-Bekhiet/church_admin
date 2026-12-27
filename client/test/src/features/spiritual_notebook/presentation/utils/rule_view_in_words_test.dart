@@ -1,6 +1,8 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// How a rule says who set it and from which day.
@@ -16,7 +18,7 @@ void main() {
     offeredItems: const [],
   );
 
-  group('RuleView.setByInWords', () {
+  group('RuleView.setByIn', () {
     test('a rule a servant set names him, then the day it applies from', () {
       const servant = 'أبونا مينا';
 
@@ -25,20 +27,20 @@ void main() {
           'account',
           name: servant,
           since: effectiveDate,
-        ).setByInWords(ownRule: false),
+        ).setByIn(t, ownRule: false),
         'حطّه $servant · من يوم: ${effectiveDate.leftToRightDate}',
       );
     });
 
     test("a rule of the program says it is the program's", () {
       expect(
-        ruleSetBy('program').setByInWords(ownRule: false),
+        ruleSetBy('program').setByIn(t, ownRule: false),
         'من البرنامج',
       );
     });
 
     test('his own rule that names no one reads as personal', () {
-      expect(ruleSetBy('account').setByInWords(ownRule: true), 'شخصي');
+      expect(ruleSetBy('account').setByIn(t, ownRule: true), 'شخصي');
     });
 
     test(
@@ -48,7 +50,7 @@ void main() {
           ruleSetBy(
             'account',
             since: effectiveDate,
-          ).setByInWords(ownRule: false),
+          ).setByIn(t, ownRule: false),
           'من يوم: ${effectiveDate.leftToRightDate}',
         );
       },

@@ -30,6 +30,8 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_without_page_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/opens_one_page_at_a_time.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/program_levels_def_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/servant_member_outcome_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_level_dialog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_content.dart';
@@ -77,6 +79,8 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final launcherService = ref.read(launcherServiceProvider);
 
     final answersCubit = _answers;
@@ -157,7 +161,8 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
                               loaded.writeOnItsWay ==
                               ServantMemberWrite.encouragement,
                           encouragementSent: loaded.encouragementSent,
-                          ruleSummary: loaded.rule?.summaryInWords(
+                          ruleSummary: loaded.rule?.summaryIn(
+                            texts,
                             known: knownCohorts,
                           ),
                           answers: answers,
@@ -173,7 +178,8 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
                           onOpenMedals: () =>
                               unawaited(_openMedals(loaded.medals)),
                           onOpenRule: () => unawaited(_openRule()),
-                          levelName: bootstrap.program?.levels.nameForLevel(
+                          levelName: bootstrap.program?.levels.levelNameIn(
+                            texts,
                             loaded.summary.levelAndPart.level,
                           ),
                           isSavingLevel:
@@ -197,15 +203,9 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
     );
   }
 
-  void _sayAnswersNotReloaded(
-    BuildContext context,
-    PersonAnswersState state,
-  ) {
+  void _sayAnswersNotReloaded(BuildContext context, PersonAnswersState state) {
     // The list over this page says its own.
-    if (state
-        case PersonAnswersReloadFailed(
-          :final error,
-        )
+    if (state case PersonAnswersReloadFailed(:final error)
         when context.isCurrentRoute) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

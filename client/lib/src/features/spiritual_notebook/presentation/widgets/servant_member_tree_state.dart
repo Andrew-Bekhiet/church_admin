@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,11 +31,14 @@ class ServantMemberTreeState extends StatelessWidget {
     final iconColor = notebookColors.thirstColor(thirstState);
     final backgroundColor = notebookColors.thirstContainerColor(thirstState);
     final textColor = notebookColors.onThirstContainerColor(thirstState);
-    final displayLabel = _displayLabel();
+    final texts = Translations.of(context);
+    final displayLabel = _displayLabelIn(texts);
     final thirstyText = _thirstyText();
     final semanticLabel = thirstyText != null
-        ? Translations.of(context).notebookClass.memberTree
-              .semantics(tree: displayLabel, thirst: thirstyText)
+        ? texts.notebookClass.memberTree.semantics(
+            tree: displayLabel,
+            thirst: thirstyText,
+          )
         : displayLabel;
 
     return Semantics(
@@ -96,11 +99,11 @@ class ServantMemberTreeState extends StatelessWidget {
     );
   }
 
-  String _displayLabel() {
-    if (stage <= 0) return t.notebookClass.memberTree.none;
+  String _displayLabelIn(Translations texts) {
+    if (stage <= 0) return texts.notebookClass.memberTree.none;
     if (shapeLabel case final label? when label.isNotEmpty) return label;
 
-    return NotebookItemCatalog.treeShapeLabel(null);
+    return NotebookItemCatalog.treeShapeLabel(texts, null);
   }
 
   String? _thirstyText() {

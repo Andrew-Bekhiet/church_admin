@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
@@ -27,12 +26,6 @@ class MedalCollection with _$MedalCollection {
 
   int get totalCount => earned.length + locked.length;
 
-  /// «٢ من ١٤ وسام».
-  String get countInWords => t.notebookMedals.collection.count(
-    value: earned.length,
-    goal: totalCount,
-  );
-
   /// The medal earned last; of two earned the same day, the later in the
   /// Core's order.
   EarnedMedal? get lastEarned =>
@@ -42,13 +35,6 @@ class MedalCollection with _$MedalCollection {
   /// the Core's order.
   LockedMedal? get next =>
       maxBy(locked, (medal) => medal.progress?.ratio ?? _noProgress);
-
-  /// «٢ من ١٤ وسام · الجاي: ٣٠ يوم ثبات», the member page's line.
-  String get summaryInWords => [
-    countInWords,
-    if (next case final next?)
-      t.notebookMedals.collection.next(medal: next.definition.title),
-  ].join(' · ');
 
   /// The medals of each category that has any, in [MedalCategory]'s order:
   /// the earned ones first, each part in the Core's order.

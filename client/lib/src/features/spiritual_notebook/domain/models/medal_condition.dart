@@ -23,8 +23,5 @@ class MedalCondition with _$MedalCondition {
   @JsonKey(defaultValue: 0)
   final int atLeast;
 
-  /// What earns it, in words; null for a type this app does not know.
-  String? get description => type?.earnedBy(atLeast);
-
   const MedalCondition({required this.type, required this.atLeast});
 }

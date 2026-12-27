@@ -11,11 +11,11 @@ import 'package:church_admin/src/features/spiritual_notebook/application/servant
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_water_drop.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/core_session_gate.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_tree_mapping.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/spiritual_notebook_tag.dart';
@@ -95,7 +95,10 @@ class _HomeNotebookTodaySectionState
                   labels: false,
                 ),
                 treeStatus: [
-                  NotebookItemCatalog.treeShapeLabel(tree.shape),
+                  NotebookItemCatalog.treeShapeLabel(
+                    Translations.of(context),
+                    tree.shape,
+                  ),
                   if (thirst != TreeThirstState.none)
                     Translations.of(context).notebook
                         .treeThirst(thirst: thirst),
@@ -104,7 +107,10 @@ class _HomeNotebookTodaySectionState
                 water: [
                   for (final item in dayView.waterItems)
                     ServantWaterDrop(
-                      label: NotebookItemCatalog.shortLabelFor(item.key),
+                      label: NotebookItemCatalog.shortLabelFor(
+                        Translations.of(context),
+                        item.key,
+                      ),
                       done: item.isCompleted,
                     ),
                 ],

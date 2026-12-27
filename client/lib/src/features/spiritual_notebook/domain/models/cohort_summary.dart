@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
@@ -36,12 +35,4 @@ class CohortSummary with _$CohortSummary {
   });
 
   factory CohortSummary.fromJson(Json json) => _$CohortSummaryFromJson(json);
-
-  /// How long [member]'s tree has been thirsty on this summary's [day], in
-  /// words; null while watered or when either is unknown.
-  String? thirstyForOf(CohortMemberSummary member) =>
-      switch ((member.tree, CairoDay.tryParseWire(day))) {
-        (final tree?, final today?) => tree.thirstyForOn(today),
-        _ => null,
-      };
 }

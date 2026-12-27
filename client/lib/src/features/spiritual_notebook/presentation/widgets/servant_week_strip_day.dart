@@ -34,7 +34,7 @@ class ServantWeekStripDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookDay;
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
     final cairoDay = CairoDay.tryParseWire(day.day);
@@ -42,17 +42,17 @@ class ServantWeekStripDay extends StatelessWidget {
       DayRangeItem(complete: true) => (
         notebookColors.success,
         notebookColors.onSuccess,
-        texts.weekStrip.complete,
+        texts.notebookDay.weekStrip.complete,
       ),
       DayRangeItem(marked: true) => (
         notebookColors.warning,
         notebookColors.onWarning,
-        texts.weekStrip.partlyMarked,
+        texts.notebookDay.weekStrip.partlyMarked,
       ),
       _ => (
         colorScheme.surfaceContainerHigh,
         colorScheme.onSurfaceVariant,
-        texts.weekStrip.notMarked,
+        texts.notebookDay.weekStrip.notMarked,
       ),
     };
 
@@ -61,12 +61,12 @@ class ServantWeekStripDay extends StatelessWidget {
       button: true,
       selected: isSelected,
       label: switch (cairoDay) {
-        final cairoDay? => texts.weekStrip.daySemantics(
-          weekday: cairoDay.weekday.label,
+        final cairoDay? => texts.notebookDay.weekStrip.daySemantics(
+          weekday: texts.notebook.weekday(weekday: cairoDay.weekday),
           day: cairoDay.day,
           status: status,
         ),
-        null => texts.weekStrip.semantics(
+        null => texts.notebookDay.weekStrip.semantics(
           day: day.day.leftToRightDate,
           status: status,
         ),

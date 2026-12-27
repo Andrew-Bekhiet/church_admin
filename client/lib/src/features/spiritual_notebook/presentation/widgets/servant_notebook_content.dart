@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/sacrament_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_day_section.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_header.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_offline_queue_banner.dart';
@@ -54,8 +55,10 @@ class ServantNotebookContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final shownDay = CairoDay.tryParseWire(state.dayView.day);
-    final dayName = shownDay?.nameFrom(state.today) ?? state.dayView.day;
+    final dayName = shownDay?.nameIn(texts, state.today) ?? state.dayView.day;
 
     return RefreshIndicator(
       onRefresh: () => onLoadDay(state.selectedDay),
@@ -96,10 +99,7 @@ class ServantNotebookContent extends StatelessWidget {
                             !state.showsPickedDay
                         ? state.selectedDay
                         : null,
-                    daySemanticHint: Translations.of(context)
-                        .notebookDay
-                        .weekStrip
-                        .selectHint,
+                    daySemanticHint: texts.notebookDay.weekStrip.selectHint,
                     onDaySelected: (day) => unawaited(onLoadDay(day)),
                   ),
                 ),

@@ -95,7 +95,7 @@ void main() {
 
     expect(
       textOf(tester, GroupRuleCardKeys.nextFor(ruleId)),
-      'من ${nextDay.leftToRightDate}: ${GroupRuleMode.replace.label}',
+      'من ${nextDay.leftToRightDate}: قانون كامل',
     );
   });
 

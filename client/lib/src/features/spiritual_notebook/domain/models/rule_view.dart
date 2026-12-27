@@ -1,8 +1,5 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/reaching_group_rule.dart';
@@ -98,7 +95,7 @@ class RuleView with _$RuleView {
 
   // An item is here once for each day that has it, as its days may come
   // from different rules.
-  Iterable<RuleItem> get _groupItemsDayByDay =>
+  Iterable<RuleItem> get groupItemsDayByDay =>
       weekdays.expand((day) => day.items).where((item) => item.isFromGroupRule);
 
   /// Whether a class's or service's `replace` rule is his full rule.
@@ -130,23 +127,11 @@ class RuleView with _$RuleView {
 
   RuleSetByKind? get setBy => RuleSetByKind.maybeFromWire(setByKind);
 
-  String? get _addedItemsInWords {
-    final count = addedItemsCount;
-    if (count == 0) return null;
-
-    return t.notebookRules.summary.addedItems(count: count);
-  }
-
   /// Who set it, or set the class's or service's rule it comes from; none
   /// when nobody is named.
   String? get setterName => [setByName, fullRuleSource?.setByName].nonNulls
       .map((name) => name.trim())
       .firstWhereOrNull((name) => name.isNotEmpty);
-
-  String? get sinceInWords => switch (effectiveDate) {
-    final date? => t.notebookRules.setBy.since(date: date.leftToRightDate),
-    null => null,
-  };
 
   const RuleView({
     required this.source,
@@ -210,57 +195,4 @@ class RuleView with _$RuleView {
           : next,
     _ => this,
   };
-
-  /// A title true for all of [groupEntries], whose rules may be a class's and
-  /// a service's.
-  String groupItemsTitle({Iterable<CoreCohort> known = const []}) =>
-      switch (_groupTags(known).toList()) {
-        [final tag?] => tag,
-        _ => t.notebookRules.memberRule.groupItemsTitle,
-      };
-
-  /// Whether [groupEntries] come from rules that are not all named alike.
-  bool groupTagsDiffer({Iterable<CoreCohort> known = const []}) =>
-      _groupTags(known).length > 1;
-
-  Set<String?> _groupTags(Iterable<CoreCohort> known) => {
-    for (final item in _groupItemsDayByDay)
-      item.source?.tagInWords(known: known),
-  };
-
-  /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule of
-  /// the program reads «من البرنامج», never a class's or service's rule. An account the Core cannot name names
-  /// no one: his own rule ([ownRule]) then reads «شخصي», as the own-profile
-  /// route never names the account in `set_by`; a member's rule shows only
-  /// the day.
-  String setByInWords({required bool ownRule}) => [
-    ?switch (this) {
-      RuleView(setterName: final name?) => t.notebookRules.origin.setBy(
-        name: name,
-      ),
-      RuleView(isGroupRuleFull: true) => null,
-      RuleView(setBy: RuleSetByKind.program) => t.notebookRules.setBy.program,
-      _ when ownRule => t.notebookRules.setBy.personal,
-      _ => null,
-    },
-    ?sinceInWords,
-  ].join(' · ');
-
-  /// What saving a rule of his own does while a class's or service's
-  /// `replace` rule is his full rule («قانون فصل رابعة هو اللي ماشي
-  /// دلوقتي. …»); none otherwise. [known] are the cohorts the app holds.
-  String? ownRuleTakesOverInWords({Iterable<CoreCohort> known = const []}) =>
-      switch (fullRuleSource?.ruleName(known: known)) {
-        final rule? => t.notebookRules.summary.ownRuleTakesOver(rule: rule),
-        null => null,
-      };
-
-  /// Where his full rule comes from, who set it, and how many items are
-  /// added on top («من قانون فصل رابعة، و٣ بنود زيادة»). [known] are the
-  /// cohorts the app holds, which say whether a cohort is a class or a
-  /// service. Commas part them: a «·» next to the count reads as «٠».
-  String summaryInWords({Iterable<CoreCohort> known = const []}) => [
-    fullRuleSource?.inWords(known: known) ?? source.label,
-    ?_addedItemsInWords,
-  ].join(t.notebook.listSeparator);
 }

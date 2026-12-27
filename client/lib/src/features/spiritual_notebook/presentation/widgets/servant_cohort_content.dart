@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/resol
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_class_tab.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_cohort_filter.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cohort_summary_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
@@ -226,7 +227,8 @@ class ServantCohortContent extends StatelessWidget {
                 key: ServantCohortContentKeys.memberListFor(loaded.filter),
                 members: loaded.filteredMembers,
                 personOf: loaded.personOf,
-                thirstyForOf: loaded.summary.thirstyForOf,
+                thirstyForOf: (member) =>
+                    loaded.summary.thirstyForIn(texts, member: member),
                 onMemberTap: onMemberTap,
               ),
             },

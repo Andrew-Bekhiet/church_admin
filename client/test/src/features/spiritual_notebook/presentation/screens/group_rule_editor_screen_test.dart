@@ -5,7 +5,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft_problem.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
@@ -184,7 +183,7 @@ void main() {
 
     expect(
       tester.textOf(GroupRuleEditorViewKeys.itemsProblem),
-      GroupRuleDraftProblem.noItems.message,
+      'ضيف بند واحد على الأقل',
     );
     expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsNothing);
     expect(server.requestsTo(rulesPath), isEmpty);

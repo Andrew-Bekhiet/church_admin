@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_cohort_kind_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/people_counted_words.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,10 +34,13 @@ class ServantCohortHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebook;
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
 
-    final rules = switch ((onOpenRules, cohort.kind.rulesLabel)) {
+    final rules = switch ((
+      onOpenRules,
+      cohort.kind.rulesLabelIn(texts),
+    )) {
       (final openRules?, final rulesLabel?) => (openRules, rulesLabel),
       _ => null,
     };
@@ -57,10 +61,10 @@ class ServantCohortHeader extends StatelessWidget {
         ),
         Text(
           [
-            cohort.kind.label,
+            texts.notebookClass.cohortKind(kind: cohort.kind),
             if (memberCount case final count?)
               count.peopleInWords([cohort.ownAudience]),
-          ].join(texts.listSeparator),
+          ].join(texts.notebook.listSeparator),
           key: ServantCohortHeaderKeys.kindLine,
           style: textTheme.bodyMedium?.copyWith(
             color: ColorScheme.of(context).onSurfaceVariant,
@@ -84,7 +88,7 @@ class ServantCohortHeader extends StatelessWidget {
             key: ServantCohortHeaderKeys.cohortSwitcher,
             onPressed: pickCohort,
             icon: const Icon(Symbols.swap_horiz, size: 18),
-            label: Text(texts.actions.change),
+            label: Text(texts.notebook.actions.change),
           ),
       ],
     );

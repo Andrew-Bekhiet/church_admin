@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
@@ -16,6 +17,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_own_rule_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_entry_tile.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_question_card.dart';
@@ -256,7 +258,7 @@ void main() {
                 find.byKey(RuleEntryTileKeys.nameFor(reading.key)),
               )
               .data,
-          reading.name,
+          reading.nameIn(t),
         );
       });
 

@@ -1,10 +1,7 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_section.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
@@ -14,8 +11,6 @@ import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dar
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:material_symbols_icons/symbols.dart';
-import 'package:material_ui/material_ui.dart';
 
 part 'rule_item.freezed.dart';
 part 'rule_item.g.dart';
@@ -118,50 +113,14 @@ class RuleItem with _$RuleItem {
   int get maxTarget =>
       reading == null ? maxDailyTarget : ReadingSpec.maxChaptersPerDay;
 
-  /// What it is called: a free item's title, a reading's book, else the
-  /// program's name for it.
-  String get name => _nameOfItsOwn ?? NotebookItemCatalog.labelFor(key);
+  String? get ownNameInRule => verses?.name ?? ownName;
 
-  /// The Core's title of verses in a rule says their pace, or no verses at all.
-  String get nameInRule => verses?.name ?? name;
-
-  /// [nameInRule] as short as a tile takes it.
-  String get tileName =>
-      verses?.name ?? _nameOfItsOwn ?? NotebookItemCatalog.tileLabelFor(key);
-
-  IconData get icon => reading == null && verses == null
-      ? NotebookItemCatalog.iconFor(key)
-      : Symbols.menu_book;
-
-  String? get _nameOfItsOwn => [
+  String? get ownName => [
     title,
     reading?.bookName,
     reading?.book,
     verses?.name,
   ].nonNulls.firstWhereOrNull((name) => name.isNotEmpty);
-
-  /// Its name, and a reading's chapters per day in brackets («أعمال الرسل
-  /// (إصحاح في اليوم)»), so a list of items parted by commas reads it as one
-  /// item. No «·»: next to «٣ إصحاحات» it reads as «٠».
-  String get summary => switch (reading) {
-    null => name,
-    _ => '$name ($_chaptersPerDay)',
-  };
-
-  /// What its name leaves out: a reading's chapters and how many a day
-  /// («من إصحاح ١ لحد ٢٨، إصحاح في اليوم»), or «بند حر» for a free item.
-  String? get detailInWords => switch ((reading, title)) {
-    (final reading?, _) => t.notebookRules.item.detail(
-      chapters: reading.chaptersInWords,
-      perDay: _chaptersPerDay,
-    ),
-    _ when verses != null => null,
-    (null, final String _) => t.notebookRules.item.free,
-    _ => null,
-  };
-
-  String get _chaptersPerDay =>
-      t.notebookRules.item.chaptersPerDay(count: target);
 
   /// The item as his own or the default rule holds it: at its own target,
   /// so a change to his rule never writes a class's raise into it.
@@ -186,12 +145,6 @@ class RuleItem with _$RuleItem {
   });
 
   factory RuleItem.fromJson(Json json) => _$RuleItemFromJson(json);
-
-  /// What a class's or service's rule did to its target («زوّده قانون فصل
-  /// رابعة لـ ٩»); none when no rule raised it. [known] are the cohorts the
-  /// app holds.
-  String? raisedInWords({Iterable<CoreCohort> known = const []}) =>
-      raisedBy?.raisedToInWords(target, known: known);
 
   /// The entry of a weekday the Core takes: a free item carries its title
   /// and type, a reading its range, as the Core keeps them only in the rule.

@@ -18,6 +18,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_tree_mapping.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/program_levels_def_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/servant_notice_message.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
@@ -132,7 +133,8 @@ class _ServantNotebookViewState extends ConsumerState<ServantNotebookView> {
                       state: loaded,
                       tree: treeMapping.inputOf(loaded.dayView.progress.tree),
                       levelName:
-                          program?.levels.nameForLevel(
+                          program?.levels.levelNameIn(
+                            texts,
                             loaded.dayView.progress.level,
                           ) ??
                           texts.notebook.level(

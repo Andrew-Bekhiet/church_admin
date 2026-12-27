@@ -1,6 +1,3 @@
-import 'package:church_admin/src/core/utils/left_to_right_text.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 
 /// A field a person may ask to change from the makhdoum app.
@@ -24,23 +21,4 @@ enum EditRequestField {
   };
 
   const EditRequestField(this.wireName);
-
-  /// [raw] as the servant reads it; null when there is no value.
-  String? display(Object? raw) => switch ((this, raw)) {
-    (_, null) => null,
-    (EditRequestField.gender, 'male') => Gender.male.label,
-    (EditRequestField.gender, 'female') => Gender.female.label,
-    (EditRequestField.studyYear, final num year) =>
-      NotebookItemCatalog.studyYearLabel(year.toInt()),
-    (EditRequestField.birthDate, final value) =>
-      value.toString().leftToRightDate,
-    (
-      EditRequestField.phone ||
-          EditRequestField.fatherPhone ||
-          EditRequestField.motherPhone,
-      final value,
-    ) =>
-      value.toString().leftToRightWithArabicDigits,
-    (_, final value) => value.toString(),
-  };
 }

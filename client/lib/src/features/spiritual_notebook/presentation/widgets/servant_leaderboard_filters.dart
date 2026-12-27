@@ -1,7 +1,7 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_period.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The school year and the period a points board shows.
@@ -23,7 +23,7 @@ class ServantLeaderboardFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookClass;
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
 
     return Column(
@@ -31,7 +31,10 @@ class ServantLeaderboardFilters extends StatelessWidget {
       spacing: 6,
       children: [
         if (studyYears.isNotEmpty) ...[
-          Text(texts.leaderboard.studyYear, style: textTheme.labelLarge),
+          Text(
+            texts.notebookClass.leaderboard.studyYear,
+            style: textTheme.labelLarge,
+          ),
           Wrap(
             spacing: 8,
             children: [
@@ -39,13 +42,18 @@ class ServantLeaderboardFilters extends StatelessWidget {
                 ChoiceChip(
                   key: ServantLeaderboardFiltersKeys.studyYearFor(year),
                   selected: studyYear == year,
-                  label: Text(NotebookItemCatalog.studyYearLabel(year)),
+                  label: Text(
+                    NotebookItemCatalog.studyYearLabel(texts, year),
+                  ),
                   onSelected: (_) => onStudyYearSelected(year),
                 ),
             ],
           ),
         ],
-        Text(texts.leaderboard.period, style: textTheme.labelLarge),
+        Text(
+          texts.notebookClass.leaderboard.period,
+          style: textTheme.labelLarge,
+        ),
         Wrap(
           spacing: 8,
           children: [
@@ -53,7 +61,9 @@ class ServantLeaderboardFilters extends StatelessWidget {
               ChoiceChip(
                 key: ServantLeaderboardFiltersKeys.periodFor(option),
                 selected: period == option,
-                label: Text(texts.leaderboard.periodChoice(period: option)),
+                label: Text(
+                  texts.notebookClass.leaderboard.periodChoice(period: option),
+                ),
                 onSelected: (_) => onPeriodSelected(option),
               ),
           ],

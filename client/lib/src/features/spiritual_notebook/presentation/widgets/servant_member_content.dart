@@ -8,6 +8,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/perso
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_collection_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/person_answers_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_last_seven_days_card.dart';
@@ -94,9 +96,7 @@ class ServantMemberContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Translations(notebookClass: texts, :notebookMedals) = Translations.of(
-      context,
-    );
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -126,18 +126,18 @@ class ServantMemberContent extends StatelessWidget {
             cards: [
               ServantStatCard(
                 value: (summary.streak ?? 0).inArabicDigits,
-                label: texts.memberStats.streak,
+                label: texts.notebookClass.memberStats.streak,
               ),
               ServantStatCard(
                 value: summary.levelAndPart.level.inArabicDigits,
-                label: texts.memberStats.levelAndPart(
+                label: texts.notebookClass.memberStats.levelAndPart(
                   part: summary.levelAndPart.part,
                 ),
               ),
               ServantStatCard(
                 value: (summary.medals ?? 0).inArabicDigits,
-                label: texts.memberStats.medals,
-                semanticHint: texts.memberStats.medalsHint,
+                label: texts.notebookClass.memberStats.medals,
+                semanticHint: texts.notebookClass.memberStats.medalsHint,
                 onTap: onOpenMedals,
               ),
             ],
@@ -155,8 +155,8 @@ class ServantMemberContent extends StatelessWidget {
                   : const Icon(Symbols.favorite),
               label: Text(
                 isSendingEncouragement
-                    ? texts.member.sendingEncouragement
-                    : texts.member.encourage,
+                    ? texts.notebookClass.member.sendingEncouragement
+                    : texts.notebookClass.member.encourage,
               ),
             ),
             AnimatedSwitcher(
@@ -174,7 +174,7 @@ class ServantMemberContent extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsetsDirectional.all(12),
                             child: Text(
-                              texts.member.encouragementSent(
+                              texts.notebookClass.member.encouragementSent(
                                 name: person.firstName,
                               ),
                               style: textTheme.bodySmall?.copyWith(
@@ -227,11 +227,11 @@ class ServantMemberContent extends StatelessWidget {
                 size: _medalArtSize,
               ),
               title: Text(
-                medals.lastEarned?.definition.title ??
-                    notebookMedals.memberTitle(name: person.firstName),
+                medals.lastEarned?.nameIn(texts) ??
+                    texts.notebookMedals.memberTitle(name: person.firstName),
               ),
               subtitle: Text(
-                medals.summaryInWords,
+                medals.summaryIn(texts),
                 key: ServantMemberContentKeys.medalsSummary,
               ),
               trailing: const Icon(Symbols.chevron_forward),

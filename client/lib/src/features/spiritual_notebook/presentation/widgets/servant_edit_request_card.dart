@@ -3,6 +3,8 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/edit_request_field_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/resolved_person_info_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -104,7 +106,7 @@ class ServantEditRequestCard extends StatelessWidget {
                         child: Text(
                           texts.notebookRequests.edit.asked(
                             value:
-                                field.display(asked) ??
+                                field.valueIn(texts, asked) ??
                                 texts.notebookRequests.edit.cleared,
                           ),
                           key: ServantEditRequestCardKeys.askedFor(
@@ -171,8 +173,8 @@ class ServantEditRequestCard extends StatelessWidget {
   String? _currentValueOf(EditRequestField field) =>
       switch (churchAdminRecord) {
         final record? when field.isHeldOnlyByChurchAdmin =>
-          record.churchAdminValueOf(field),
-        _ => field.display(request.current[field]),
+          record.churchAdminValueIn(t, field),
+        _ => field.valueIn(t, request.current[field]),
       };
 }
 

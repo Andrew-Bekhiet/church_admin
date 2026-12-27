@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
@@ -16,6 +17,9 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/resol
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_item_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/reading_spec_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/member_day_mark_row.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/member_day_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
@@ -265,7 +269,7 @@ void main() {
 
       expect(
         textOf(tester, MemberDayMarkRowKeys.nameFor('r_0000abcd')),
-        DayItem.fromJson(reading).reading?.dayInWords,
+        DayItem.fromJson(reading).reading?.dayIn(t),
       );
     });
 
@@ -276,7 +280,7 @@ void main() {
 
       expect(
         textOf(tester, MemberDayMarkRowKeys.raisedFor('bible')),
-        DayItem.fromJson(raised).raisedInWords(known: const [classCohort]),
+        DayItem.fromJson(raised).raisedIn(t, known: const [classCohort]),
       );
     });
   });
@@ -292,7 +296,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(ServantMemberRuleCardKeys.summary)).data,
-      RuleView.fromJson(ruleJson).summaryInWords(known: const [classCohort]),
+      RuleView.fromJson(ruleJson).summaryIn(t, known: const [classCohort]),
     );
   });
 

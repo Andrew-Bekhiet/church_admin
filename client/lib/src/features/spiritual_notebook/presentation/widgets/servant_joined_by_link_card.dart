@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/link_request_written_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/first_letter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookRequests;
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
     final textTheme = TextTheme.of(context);
@@ -47,7 +48,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
     final isBusy = busyAction != null || isSubmitting;
     final isInClassData = request.joinedAsChurchAdminPerson;
     final initial = request.typedName.firstLetter ?? '';
-    final detail = request.written?.summary ?? '';
+    final detail = request.written?.summaryIn(texts) ?? '';
 
     return Card.outlined(
       key: ServantJoinedByLinkCardKeys.selfFor(id),
@@ -73,7 +74,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     child: Text(
-                      texts.joinedByLink.title,
+                      texts.notebookRequests.joinedByLink.title,
                       key: ServantJoinedByLinkCardKeys.titleFor(id),
                       style: textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSecondaryContainer,
@@ -135,7 +136,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
               ],
             ),
             Text(
-              texts.joinedByLink.note,
+              texts.notebookRequests.joinedByLink.note,
               key: ServantJoinedByLinkCardKeys.noteFor(id),
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -161,8 +162,8 @@ class ServantJoinedByLinkCard extends StatelessWidget {
                 ),
                 child: Text(
                   isInClassData
-                      ? texts.joinedByLink.inClassData
-                      : texts.joinedByLink.notInClassData,
+                      ? texts.notebookRequests.joinedByLink.inClassData
+                      : texts.notebookRequests.joinedByLink.notInClassData,
                   key: ServantJoinedByLinkCardKeys.tagFor(id),
                   style: textTheme.labelMedium?.copyWith(
                     color: isInClassData
@@ -187,7 +188,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
                     ),
                     onPressed: isBusy ? null : onKeep,
                     child: ServantProgressButtonLabel(
-                      label: texts.joinedByLink.keep,
+                      label: texts.notebookRequests.joinedByLink.keep,
                       isInProgress:
                           busyAction == ServantJoinedByLinkAction.keep,
                       progressKey: ServantJoinedByLinkCardKeys.keepProgressFor(
@@ -213,7 +214,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
                     ),
                     onPressed: isBusy ? null : onRemove,
                     child: ServantProgressButtonLabel(
-                      label: texts.joinedByLink.remove,
+                      label: texts.notebookRequests.joinedByLink.remove,
                       isInProgress:
                           busyAction == ServantJoinedByLinkAction.remove,
                       progressKey:

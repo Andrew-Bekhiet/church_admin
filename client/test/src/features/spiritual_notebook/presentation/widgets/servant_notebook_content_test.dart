@@ -1,15 +1,17 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_range_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/sacrament_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_snapshot.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_content.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_day_section.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_header.dart';
@@ -161,7 +163,7 @@ void main() {
       ];
       expect(labels, [
         for (final item in [prime, bible, compline])
-          NotebookItemCatalog.shortLabelFor(item.key),
+          NotebookItemCatalog.shortLabelFor(t, item.key),
       ]);
       expect(
         tester
@@ -177,7 +179,7 @@ void main() {
       final nextDay = today.plusDays(1);
       await pumpContent(tester, shownOn: nextDay);
 
-      final dayName = today.nameFrom(nextDay);
+      final dayName = today.nameIn(t, today: nextDay);
       expect(
         tester.widget<Text>(find.byKey(ServantWaterTodayKeys.title)).data,
         'مية $dayName',

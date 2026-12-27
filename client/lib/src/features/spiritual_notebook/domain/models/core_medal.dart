@@ -1,9 +1,8 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:collection/collection.dart';
 
-/// A medal the Core awards, found by its `key`: the name and how it is
-/// earned, as the makhdoum app shows them (`kCoreMedals` in skin_kit's
-/// `medal_catalog.dart`). The Core sends keys only.
+/// A medal the Core awards, found by its `key`: the Core sends keys only. The
+/// texts are those of the makhdoum app (`kCoreMedals` in skin_kit's
+/// `medal_catalog.dart`).
 enum CoreMedal {
   streak7('streak_7'),
   streak30('streak_30'),
@@ -28,10 +27,6 @@ enum CoreMedal {
       values.firstWhereOrNull((medal) => medal.key == key) ?? unknown;
 
   final String key;
-
-  String get title => t.notebookMedals.name(medal: this);
-
-  String get description => t.notebookMedals.description(medal: this);
 
   const CoreMedal(this.key);
 }

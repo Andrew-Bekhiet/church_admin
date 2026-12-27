@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -35,25 +33,6 @@ class ReadingSpec with _$ReadingSpec {
   /// and a new reading sent without it starts on the rule's first day.
   @JsonKey(includeIfNull: false)
   final String? startDate;
-
-  /// Its chapters in words («من إصحاح ١ لحد ٢٨»).
-  String get chaptersInWords => t.notebookRules.item.chapterRange(
-    from: fromChapter,
-    to: toChapter,
-  );
-
-  /// A day's reading: its book and chapters («أعمال الرسل ٣», «أعمال الرسل ٣
-  /// لحد ٤»).
-  String get dayInWords {
-    final chapters = fromChapter == toChapter
-        ? fromChapter.inArabicDigits
-        : t.notebookRules.item.dayChapters(
-            from: fromChapter,
-            to: toChapter,
-          );
-
-    return '${bookName ?? book} $chapters';
-  }
 
   const ReadingSpec({
     required this.book,

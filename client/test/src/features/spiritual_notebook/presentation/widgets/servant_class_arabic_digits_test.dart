@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
@@ -22,6 +23,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_cohort_filter.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_cohort_content.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_cohort_header.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_leaderboard_board.dart';
@@ -196,7 +198,7 @@ void main() {
       medals: MedalFixtures.some,
       isSendingEncouragement: false,
       encouragementSent: false,
-      ruleSummary: ruleWithAddedItems.summaryInWords(),
+      ruleSummary: ruleWithAddedItems.summaryIn(t),
       onRefresh: () async {},
       onOpenMedals: () {},
       onOpenRule: () {},

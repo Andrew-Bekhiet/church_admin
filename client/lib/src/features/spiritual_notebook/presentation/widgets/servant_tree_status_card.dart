@@ -2,13 +2,13 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_snapshot.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_tree_mapping.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +33,7 @@ class ServantTreeStatusCard extends StatelessWidget {
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
     final thirstState = tree?.thirst.state ?? TreeThirstState.none;
-    final shapeLabel = NotebookItemCatalog.treeShapeLabel(tree?.shape);
+    final shapeLabel = NotebookItemCatalog.treeShapeLabel(texts, tree?.shape);
     final onContainer = notebookColors.onThirstContainerColor(thirstState);
     final drawn = switch (tree) {
       final tree? => CoreTreeMapping(stages: stages).inputOf(tree),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -12,6 +13,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_entry_tile.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_locked_items.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tag.dart';
@@ -257,7 +260,7 @@ void main() {
         tester
             .widget<RuleTag>(find.byKey(ServantRuleHeaderKeys.sourceTag))
             .label,
-        classSource.origin(known: const [classCohort]),
+        classSource.originIn(t, known: const [classCohort]),
       );
     });
   });
@@ -320,7 +323,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMemberRuleScreenKeys.ownRuleTakesOver),
-        classRule.ownRuleTakesOverInWords(known: const [classCohort]),
+        classRule.ownRuleTakesOverIn(t, known: const [classCohort]),
       );
     });
 
