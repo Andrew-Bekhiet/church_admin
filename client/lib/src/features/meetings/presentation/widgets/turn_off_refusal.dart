@@ -6,7 +6,7 @@ class TurnOffRefusal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'لا يمكنك إيقافه لأنه يسجل من ليست لديك صلاحية تسجيلهم',
+      'إيقافه يحتاج صلاحية تسجيل كل من يشملهم',
       style: TextTheme.of(
         context,
       ).bodyMedium?.copyWith(color: ColorScheme.of(context).onSurfaceVariant),
