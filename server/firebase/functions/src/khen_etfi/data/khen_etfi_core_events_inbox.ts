@@ -1,14 +1,8 @@
 import { DateTime } from "luxon";
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { HasuraGraphqlError, HasuraRefusal, hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import { CoreEvent } from "../domain/core_event";
 
 const INBOX_PRIMARY_KEY_CONSTRAINT = "khen_etfi_core_events_pkey";
-
-interface HasuraError {
-  message?: string;
-  extensions?: { code?: string };
-}
 
 export async function isCoreEventRecorded(id: string): Promise<boolean> {
   const data = await hasuraDataOrThrow({
@@ -81,36 +75,39 @@ export async function recordCoreEventWithChangesUnlessRecorded(
     asUser,
   }: ChangesRecordedWithTheEvent,
 ): Promise<"recorded" | "already_recorded"> {
-  const response = await makeGraphqlRequest({
-    query: `
-      mutation ${operationName}(
-        $coreEvent: IntegrationKhenEtfiCoreEventsInsertInput!
-        ${variableDefinitions}
-      ) {
-        recordedCoreEvent: insertIntegrationKhenEtfiCoreEventsOne(object: $coreEvent) {
-          id
+  try {
+    await hasuraDataOrThrow({
+      query: `
+        mutation ${operationName}(
+          $coreEvent: IntegrationKhenEtfiCoreEventsInsertInput!
+          ${variableDefinitions}
+        ) {
+          recordedCoreEvent: insertIntegrationKhenEtfiCoreEventsOne(object: $coreEvent) {
+            id
+          }
+          ${fields}
         }
-        ${fields}
-      }
-    `,
-    variables: {
-      ...variables,
-      coreEvent: {
-        id: event.id,
-        type: event.type,
-        occurredAt: event.occurred_at,
-        data: event.data,
-        appliedAt: appliedAt?.toUTC().toISO() ?? null,
+      `,
+      variables: {
+        ...variables,
+        coreEvent: {
+          id: event.id,
+          type: event.type,
+          occurredAt: event.occurred_at,
+          data: event.data,
+          appliedAt: appliedAt?.toUTC().toISO() ?? null,
+        },
       },
-    },
-    operationName,
-    asUser,
-  });
-  const errors: HasuraError[] | undefined = response.data?.["errors"];
+      operationName,
+      asUser,
+    });
+  } catch (e) {
+    if (e instanceof HasuraRefusal && e.graphqlErrors.some(isInboxPrimaryKeyViolation)) {
+      return "already_recorded";
+    }
 
-  if (errors?.some(isInboxPrimaryKeyViolation)) return "already_recorded";
-
-  dataOrThrow(response);
+    throw e;
+  }
 
   return "recorded";
 }
@@ -131,7 +128,7 @@ export async function deleteCoreEventsReceivedBefore(receivedBefore: DateTime): 
   return data["deleteIntegrationKhenEtfiCoreEvents"].affectedRows;
 }
 
-function isInboxPrimaryKeyViolation(error: HasuraError): boolean {
+function isInboxPrimaryKeyViolation(error: HasuraGraphqlError): boolean {
   return error.extensions?.code === "constraint-violation" &&
-    (error.message ?? "").includes(`"${INBOX_PRIMARY_KEY_CONSTRAINT}"`);
+    error.message.includes(`"${INBOX_PRIMARY_KEY_CONSTRAINT}"`);
 }
