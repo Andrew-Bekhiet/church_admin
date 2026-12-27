@@ -5,7 +5,7 @@ import { seedCallerHolding } from "../support/account_seeds";
 import { answerToApp, errorAnswer } from "../support/callables";
 import { FakeFirebaseAuth, FakeStorage } from "../support/fake_firebase";
 import { HasuraFault, whileHasuraFails } from "../support/faulty_hasura";
-import { seedService } from "../support/local_hasura";
+import { runSql, seedService } from "../support/local_hasura";
 
 const MAY_NOT_EXPORT = errorAnswer(
   "PERMISSION_DENIED",
@@ -45,6 +45,33 @@ describe("exportData", () => {
 
     assert.deepEqual(
       await answerToApp(exportData, { servicesIds: [await seedService()] }, reader),
+      MAY_NOT_EXPORT,
+    );
+  });
+
+  it("refuses a request that asks for nothing or names no uuid, after checking who sends it", async () => {
+    const reader = await signedInCallerHolding("approved", "readAllData");
+
+    for (const request of [{}, { servicesIds: [] }, { areasIds: ["not-a-uuid"] }, null]) {
+      const { error } = await answerToApp(exportData, request, reader) as { error: Record<string, unknown> };
+
+      assert.deepEqual([error.status, error.message], ["INVALID_ARGUMENT", "Invalid request data"]);
+      assert.ok(Array.isArray(error.details) && error.details.length > 0);
+      assert.deepEqual(await answerToApp(exportData, request), errorAnswer("UNAUTHENTICATED", "unauthenticated"));
+    }
+  });
+
+  it("refuses the whole export when one of the scopes asked for is not the caller's", async () => {
+    const exporter = await signedInCallerHolding("approved", "exportData");
+    const [ownServiceId, otherServiceId] = [await seedService(), await seedService()];
+    await runSql(
+      `insert into auth.users_admin_on (uid, admin_on_service, service_allow_export)
+       values ('${exporter.uid}', '${ownServiceId}', true);`,
+    );
+
+    assert.ok("result" in await answerToApp(exportData, { servicesIds: [ownServiceId] }, exporter));
+    assert.deepEqual(
+      await answerToApp(exportData, { servicesIds: [ownServiceId, otherServiceId] }, exporter),
       MAY_NOT_EXPORT,
     );
   });

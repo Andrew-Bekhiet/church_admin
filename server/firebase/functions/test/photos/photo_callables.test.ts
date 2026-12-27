@@ -153,6 +153,53 @@ describe("the photo callables", () => {
     });
   });
 
+  it("says what is wrong with a request, after checking who sends it", async () => {
+    const editor = await signedInEditor();
+    const id = randomUUID();
+    const wrongRequests: [unknown, string][] = [
+      [{}, "'table' and 'id' parameters must be supplied"],
+      [{ table: "areas" }, "'table' and 'id' parameters must be supplied"],
+      [{ id, contentType: 1 }, "'table' and 'id' parameters must be supplied"],
+      [{ table: 1, id: 1 }, "'table' must be string"],
+      [{ table: "secrets", id: 1 }, "'id' must be string"],
+      [
+        { table: "secrets", id },
+        "'table' must be one of " +
+        "[\"areas\",\"streets\",\"services\",\"users\",\"stores\",\"families\",\"groups\",\"classes\",\"persons\"]",
+      ],
+    ];
+    const badContentType = { table: "secrets", id, contentType: 1 };
+
+    for (const callable of [getDownloadUrl, getUploadUrl, deletePhoto]) {
+      for (const [request, message] of wrongRequests) {
+        assert.deepEqual(await answerToApp(callable, request, editor), errorAnswer("INVALID_ARGUMENT", message));
+        assert.deepEqual(await answerToApp(callable, request), UNAUTHENTICATED);
+      }
+      assert.deepEqual(await answerToApp(callable, null, editor), errorAnswer("INTERNAL", "INTERNAL"));
+    }
+    for (const callable of [getDownloadUrl, getUploadUrl]) {
+      assert.deepEqual(
+        await answerToApp(callable, badContentType, editor),
+        errorAnswer("INVALID_ARGUMENT", "'contentType' must be string"),
+      );
+    }
+  });
+
+  it("lets everyone change their own user's photo and nobody else's", async () => {
+    const caller = await signedInCallerHolding("approved");
+    const editor = await signedInEditor();
+    const personId = await seedPerson({ familyId: await seedFamily() });
+    await runSql(`update public.persons set uid = '${caller.uid}' where id = '${personId}';`);
+    const photo = { table: "users", id: caller.uid, contentType: "image/png" };
+
+    assert.deepEqual(
+      await answerToApp(getUploadUrl, photo, caller),
+      { result: `signed-write:persons/${personId}` },
+    );
+    assert.equal(storage.signedUrlRequests[0].contentType, "image/png");
+    assert.deepEqual(await answerToApp(getUploadUrl, photo, editor), notFoundIn("users", caller.uid));
+  });
+
   describe("getUploadUrl", () => {
     it("signs an upload for a caller who may edit and refuses one who may only read", async () => {
       const [editor, reader] = [
