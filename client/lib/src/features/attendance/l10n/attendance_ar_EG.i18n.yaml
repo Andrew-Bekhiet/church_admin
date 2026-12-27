@@ -52,7 +52,7 @@ meetingPicker:
   loadFailed: تعذر تحميل الاجتماعات
   empty: لا توجد اجتماعات
 groupHeader:
-  counts: "${present: int} حاضر | ${absent: int} غائب | ${total: int} الكل"
+  counts: "${present: wholeNumber} حاضر | ${absent: wholeNumber} غائب | ${total: wholeNumber} الكل"
 personCard:
   label: حضور
   semantics: "حضور ${name: String}"

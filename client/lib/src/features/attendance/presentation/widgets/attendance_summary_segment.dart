@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceSummarySegment extends StatelessWidget {
@@ -22,7 +23,7 @@ class AttendanceSummarySegment extends StatelessWidget {
       onTap: onTap,
       child: Center(
         child: Text(
-          '$count $label',
+          '${count.inArabicDigits} $label',
           style: theme.textTheme.titleMedium?.copyWith(
             color: selected
                 ? theme.colorScheme.primary

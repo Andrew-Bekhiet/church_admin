@@ -2221,9 +2221,9 @@ class Translations$advancedSearch$results$ar_EG {
   /// ar-EG: 'النتائج'
   String get title => 'النتائج';
 
-  /// ar-EG: '${totalCount: int} من ${typeLabel: String}'
-  String count({required int totalCount, required String typeLabel}) =>
-      '${totalCount} من ${typeLabel}';
+  /// ar-EG: '${totalCount: wholeNumber} من ${typeLabel: String}'
+  String count({required num totalCount, required String typeLabel}) =>
+      '${_root.$meta.types['wholeNumber']!.format(totalCount)} من ${typeLabel}';
 }
 
 // Path: advancedSearch.limit
@@ -2676,12 +2676,13 @@ class Translations$attendance$groupHeader$ar_EG {
 
   // Translations
 
-  /// ar-EG: '${present: int} حاضر | ${absent: int} غائب | ${total: int} الكل'
+  /// ar-EG: '${present: wholeNumber} حاضر | ${absent: wholeNumber} غائب | ${total: wholeNumber} الكل'
   String counts({
-    required int present,
-    required int absent,
-    required int total,
-  }) => '${present} حاضر | ${absent} غائب | ${total} الكل';
+    required num present,
+    required num absent,
+    required num total,
+  }) =>
+      '${_root.$meta.types['wholeNumber']!.format(present)} حاضر | ${_root.$meta.types['wholeNumber']!.format(absent)} غائب | ${_root.$meta.types['wholeNumber']!.format(total)} الكل';
 }
 
 // Path: attendance.personCard
@@ -5880,8 +5881,9 @@ class Translations$meetings$meetingDetails$ar_EG {
   /// ar-EG: 'تسجيل الحضور ل${name: String}'
   String recordAttendance({required String name}) => 'تسجيل الحضور ل${name}';
 
-  /// ar-EG: '${count: String} مخدوم'
-  String personsCount({required String count}) => '${count} مخدوم';
+  /// ar-EG: '${count: wholeNumber} مخدوم'
+  String personsCount({required num count}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم';
 }
 
 // Path: meetings.meetingTabs

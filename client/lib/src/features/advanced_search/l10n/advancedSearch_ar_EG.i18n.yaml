@@ -6,7 +6,7 @@ screen:
   search: ابحث
 results:
   title: النتائج
-  count: "${totalCount: int} من ${typeLabel: String}"
+  count: "${totalCount: wholeNumber} من ${typeLabel: String}"
 limit:
   label: الحد الأقصى
   add: إضافة حد أقصى

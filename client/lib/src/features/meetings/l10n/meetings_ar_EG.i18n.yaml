@@ -58,7 +58,7 @@ meetingDetails:
   lastDataUpdate: أخر تحديث للبيانات
   statisticsTitle: "احصائيات ${name: String}"
   recordAttendance: "تسجيل الحضور ل${name: String}"
-  personsCount: "${count: String} مخدوم"
+  personsCount: "${count: wholeNumber} مخدوم"
 meetingTabs:
   classes: الفصول
   groups: المجموعات
