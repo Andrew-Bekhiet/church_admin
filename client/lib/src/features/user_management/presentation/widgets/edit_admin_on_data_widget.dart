@@ -6,10 +6,12 @@ import 'package:rxdart/rxdart.dart';
 
 class EditAdminOnDataWidget extends StatelessWidget {
   final List<AdminOnData> adminOn;
+  final User? caller;
   final void Function(List<AdminOnData>) onAdminOnChanged;
 
   const EditAdminOnDataWidget({
     required this.adminOn,
+    required this.caller,
     required this.onAdminOnChanged,
     super.key,
   });
@@ -17,7 +19,6 @@ class EditAdminOnDataWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final caller = AuthBloc.I.currentUserData;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,12 +86,8 @@ class EditAdminOnDataWidget extends StatelessWidget {
     final existingServices = adminOn.map((a) => a.service).nonNulls.toList();
     final existingGroups = adminOn.map((a) => a.group).nonNulls.toList();
 
-    final currentUserData = AuthBloc.I.currentUserData;
-
-    final currentUserPermissions = currentUserData?.permissions;
-    final restrictToCallerScopes =
-        currentUserPermissions?.manageAllUsers != true;
-    final callerAdminOn = currentUserData?.adminOn ?? [];
+    final restrictToCallerScopes = caller?.permissions.manageAllUsers != true;
+    final callerAdminOn = caller?.adminOn ?? [];
     final allowedAreaIds = callerAdminOn
         .where((a) => a.areaAdminOnUsers ?? false)
         .map((a) => a.area?.id)

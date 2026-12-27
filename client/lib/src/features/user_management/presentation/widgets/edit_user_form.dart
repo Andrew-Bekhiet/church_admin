@@ -10,8 +10,14 @@ import 'package:material_ui/material_ui.dart';
 class EditUserForm extends StatelessWidget {
   final UserEditIntent intent;
   final UserDraft draft;
+  final User? caller;
 
-  const EditUserForm({required this.intent, required this.draft, super.key});
+  const EditUserForm({
+    required this.intent,
+    required this.draft,
+    required this.caller,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +28,7 @@ class EditUserForm extends StatelessWidget {
       CreateUser() => null,
     };
     final callerPermissions =
-        AuthBloc.I.currentUserData?.permissions ?? const PermissionsSet.empty();
+        caller?.permissions ?? const PermissionsSet.empty();
 
     return Column(
       spacing: 8,
@@ -93,6 +99,7 @@ class EditUserForm extends StatelessWidget {
         ),
         EditAdminOnDataWidget(
           adminOn: draft.adminOn,
+          caller: caller,
           onAdminOnChanged: cubit.setAdminOn,
         ),
         const SizedBox(height: 80),
