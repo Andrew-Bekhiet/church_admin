@@ -12,7 +12,7 @@ import '../../../../fakes/recording_analytics_provider.dart';
 
 class _NewerVersionFeatureFlagsRepo extends FakeFeatureFlagsRepo {
   @override
-  Version get latestVersion => _latestVersion;
+  final Version latestVersion = _latestVersion;
 }
 
 class _ChangingFeatureFlagsRepo extends FakeFeatureFlagsRepo {
