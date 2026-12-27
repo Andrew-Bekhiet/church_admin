@@ -48,6 +48,9 @@ class RecordAttendanceAnalytics {
 
   final AnalyticsService _analyticsService;
 
+  (String meetingId, DateTime day)? _currentRoster;
+  AttendanceRecordingMode? _trackedViewOnlyReason;
+
   RecordAttendanceAnalytics(AnalyticsService? analyticsService)
     : _analyticsService = analyticsService ?? AnalyticsService.I;
 
@@ -57,9 +60,28 @@ class RecordAttendanceAnalytics {
     RecordAttendanceState previous,
     RecordAttendanceLoaded next,
   ) {
-    if (previous is! RecordAttendanceLoaded) return;
+    if (previous is RecordAttendanceLoaded) {
+      _rosterChangesBetween(previous, next).forEach(track);
+    }
+    _maybeTrackViewOnlyShow(next);
+  }
 
-    _rosterChangesBetween(previous, next).forEach(track);
+  void _maybeTrackViewOnlyShow(RecordAttendanceLoaded roster) {
+    final RecordAttendanceLoaded(:meeting, :selectedDate, :mode) = roster;
+    final rosterIdentity = (meeting.id, selectedDate);
+    if (rosterIdentity != _currentRoster) {
+      _currentRoster = rosterIdentity;
+      _trackedViewOnlyReason = null;
+    }
+
+    if (roster.rosterStatus != RosterStatus.ready ||
+        mode.canRecordAttendance ||
+        mode == _trackedViewOnlyReason) {
+      return;
+    }
+
+    _trackedViewOnlyReason = mode;
+    track(AttendanceViewOnlyShow(meeting, reason: mode, day: selectedDate));
   }
 
   void maybeTrackDateChange(RecordAttendanceState roster, DateTime day) {

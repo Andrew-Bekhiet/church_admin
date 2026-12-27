@@ -132,8 +132,15 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     );
   }
 
-  void changeOldDayEditing({required bool isOn}) =>
-      _changeAccess(_access.withOldDayEditing(isOn: isOn));
+  void changeOldDayEditing({required bool isOn}) {
+    final access = _access.withOldDayEditing(isOn: isOn);
+    if (access == _access) return;
+
+    _analytics.track(
+      AttendanceOldDayEditingToggle(_meeting, isOn: isOn, day: _selectedDate),
+    );
+    _changeAccess(access);
+  }
 
   void _changeAccess(AttendanceRosterAccess access) {
     if (access == _access) return;

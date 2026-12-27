@@ -136,6 +136,38 @@ void main() {
             },
           ),
           (
+            withClock(
+              today,
+              () => AttendanceViewOnlyShow(
+                standaloneMeeting,
+                reason: AttendanceRecordingMode.withoutRight,
+                day: DateTime(2026, 10, 23),
+              ),
+            ),
+            'attendance:view_only_show',
+            {
+              'meeting_id': standaloneMeetingId,
+              'reason': 'withoutRight',
+              'days_ago': 0,
+            },
+          ),
+          (
+            withClock(
+              today,
+              () => AttendanceOldDayEditingToggle(
+                standaloneMeeting,
+                isOn: true,
+                day: changedDay,
+              ),
+            ),
+            'attendance:old_day_editing_toggle',
+            {
+              'meeting_id': standaloneMeetingId,
+              'is_on': true,
+              'days_ago': 16,
+            },
+          ),
+          (
             AttendanceAudienceViewToggle(
               standaloneMeeting,
               AttendanceRosterAudienceView.persons,

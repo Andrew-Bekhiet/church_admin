@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -161,7 +162,10 @@ void main() {
       build: () => f.createCubit(),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
-        cubit.switchMeeting(otherMeeting);
+        withClock(
+          RecordAttendanceFixture.clockOnToday,
+          () => cubit.switchMeeting(otherMeeting),
+        );
         await RecordAttendanceFixture.readyRoster(cubit);
       },
       verify: (_) => expect(f.analytics.trackedEvents, [
@@ -243,6 +247,112 @@ void main() {
             hasLength(1),
           );
         },
+      );
+    });
+
+    group('a view-only roster', () {
+      final eightDaysAgo = DateTime(2026, 6, 24);
+      final withoutRights = RecordAttendanceFixture.userWithoutRecordRights();
+      List<(AttendanceRecordingMode, int)> trackedShows() => [
+        for (final AttendanceViewOnlyShow(:reason, :daysAgo)
+            in f.analytics.trackedEventsOf<AttendanceViewOnlyShow>())
+          (reason, daysAgo),
+      ];
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'is tracked once when a servant without the right opens it',
+        setUp: () => f.user = withoutRights,
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          cubit.changeGrouping(AttendanceGrouping.none);
+        },
+        verify: (_) => expect(trackedShows(), [
+          (AttendanceRecordingMode.withoutRight, 0),
+        ]),
+      );
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'is tracked each time an old day is picked',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          await f.pickDay(cubit, eightDaysAgo, records: const []);
+          await f.pickDay(
+            cubit,
+            RecordAttendanceFixture.today,
+            records: const [],
+          );
+          await f.pickDay(cubit, eightDaysAgo, records: const []);
+        },
+        verify: (_) => expect(trackedShows(), [
+          (AttendanceRecordingMode.viewingOldDay, 8),
+          (AttendanceRecordingMode.viewingOldDay, 8),
+        ]),
+      );
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'is not tracked again when the editing of its old day ends',
+        build: () => f.createCubit(initialDate: eightDaysAgo),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          cubit
+            ..changeOldDayEditing(isOn: true)
+            ..changeOldDayEditing(isOn: false);
+        },
+        verify: (_) => expect(trackedShows(), hasLength(1)),
+      );
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'is not tracked while its persons cannot be loaded',
+        setUp: () => when(
+          () => f.dao.getMeetingRoster(
+            meetingId: any(named: 'meetingId'),
+            groupByStudyYear: any(named: 'groupByStudyYear'),
+          ),
+        ).thenAnswer((_) async => throw Exception('offline')),
+        build: () => f.createCubit(initialDate: eightDaysAgo),
+        act: (_) => pumpEventQueue(),
+        verify: (cubit) {
+          expect(
+            (cubit.state as RecordAttendanceLoaded).rosterStatus,
+            RosterStatus.error,
+          );
+          expect(trackedShows(), isEmpty);
+        },
+      );
+    });
+
+    group('switching the editing', () {
+      List<(bool, int)> trackedToggles() => [
+        for (final AttendanceOldDayEditingToggle(:isOn, :daysAgo)
+            in f.analytics.trackedEventsOf<AttendanceOldDayEditingToggle>())
+          (isOn, daysAgo),
+      ];
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'of an old day on and off is tracked with how long ago the day is',
+        build: () => f.createCubit(initialDate: DateTime(2026, 6, 24)),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          withClock(
+            RecordAttendanceFixture.clockOnToday,
+            () => cubit
+              ..changeOldDayEditing(isOn: true)
+              ..changeOldDayEditing(isOn: false),
+          );
+        },
+        verify: (_) => expect(trackedToggles(), [(true, 8), (false, 8)]),
+      );
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'of a recent day is not tracked, because nothing changes',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          cubit.changeOldDayEditing(isOn: true);
+        },
+        verify: (_) => expect(trackedToggles(), isEmpty),
       );
     });
   });

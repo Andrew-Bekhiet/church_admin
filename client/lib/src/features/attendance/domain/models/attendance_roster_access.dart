@@ -6,10 +6,7 @@ final class AttendanceRosterAccess with Equatable {
   static const int _lastDayAgeOpenForRecording = 7;
 
   static bool _isOldDay(DateTime day) =>
-      CairoDay.today().daysSince(
-        CairoDay(year: day.year, month: day.month, day: day.day),
-      ) >
-      _lastDayAgeOpenForRecording;
+      day.daysAgoInCairo > _lastDayAgeOpenForRecording;
 
   final AttendanceRecordRights _rights;
   final AttendanceRosterAudienceView audienceView;

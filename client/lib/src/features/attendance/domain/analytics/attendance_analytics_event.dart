@@ -98,6 +98,48 @@ final class AttendanceDateChange extends AttendanceAnalyticsEvent {
   }) : date = day.toIso8601String().split('T').first;
 }
 
+final class AttendanceViewOnlyShow extends AttendanceAnalyticsEvent {
+  final AttendanceRecordingMode reason;
+  final int daysAgo;
+
+  @override
+  String get objectAction => 'view_only_show';
+
+  @override
+  Json get properties => {
+    ...super.properties,
+    'reason': reason.name,
+    'days_ago': daysAgo,
+  };
+
+  AttendanceViewOnlyShow(
+    super.meeting, {
+    required this.reason,
+    required DateTime day,
+  }) : daysAgo = day.daysAgoInCairo;
+}
+
+final class AttendanceOldDayEditingToggle extends AttendanceAnalyticsEvent {
+  final bool isOn;
+  final int daysAgo;
+
+  @override
+  String get objectAction => 'old_day_editing_toggle';
+
+  @override
+  Json get properties => {
+    ...super.properties,
+    'is_on': isOn,
+    'days_ago': daysAgo,
+  };
+
+  AttendanceOldDayEditingToggle(
+    super.meeting, {
+    required this.isOn,
+    required DateTime day,
+  }) : daysAgo = day.daysAgoInCairo;
+}
+
 final class AttendanceAudienceViewToggle extends AttendanceAnalyticsEvent {
   final AttendanceRosterAudienceView audienceView;
 
