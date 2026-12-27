@@ -13,12 +13,16 @@ lib
 │   │   ├── advanced_search
 │   │   ├── auth
 │   │   ├── data_analysis
-│   │   ├── data_entry
+│   │   ├── entity_kit
+│   │   ├── families
 │   │   ├── home
 │   │   ├── initialization
 │   │   ├── local_auth
 │   │   ├── maps
+│   │   ├── meetings
 │   │   ├── notifications
+│   │   ├── people
+│   │   ├── places
 │   │   ├── settings
 │   │   └── user_management
 │   └── church_admin_app.dart
