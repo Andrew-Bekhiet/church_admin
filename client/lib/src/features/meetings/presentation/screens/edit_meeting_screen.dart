@@ -81,7 +81,7 @@ class _EditMeetingScreenState extends State<EditMeetingScreen> {
         AnalyticsService.I.track(
           FirstInvalidFieldFocus(
             _form.initialMeeting,
-            invalidFieldCount: _form.focusFirstInvalidField(),
+            invalidFieldCount: _form.countInvalidFieldsAndFocusFirstIfAny(),
           ),
         );
 

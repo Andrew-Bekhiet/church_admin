@@ -45,7 +45,9 @@ class OwnerMeetingsView extends StatelessWidget {
       onOpenAttendance: (meeting) => _trackAndOpenAttendance(context, meeting),
       onOpenStatistics: () => _trackAndOpenStatistics(context),
       onMeetingTap: (meeting) => _openMeeting(context, meeting),
-      onAddMeeting: mayAddMeeting ? () => _openNewMeetingForm(context) : null,
+      onAddMeeting: mayAddMeeting
+          ? () => _trackCreateTapAndOpenMeetingEditor(context)
+          : null,
     );
   }
 
@@ -59,7 +61,7 @@ class OwnerMeetingsView extends StatelessWidget {
     unawaited(RecordAttendanceRoute(meeting: meeting).push(context));
   }
 
-  void _openNewMeetingForm(BuildContext context) {
+  void _trackCreateTapAndOpenMeetingEditor(BuildContext context) {
     AnalyticsService.I.track(
       EntityRelatedCreateTap(
         owner,
