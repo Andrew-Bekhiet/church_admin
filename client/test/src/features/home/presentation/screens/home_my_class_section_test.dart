@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_my_class_card.dart';
-import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_summary.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
@@ -66,7 +66,9 @@ void main() {
   ].map((count) => count.inArabicDigits);
 
   Future<void> moveToSecondClass(WidgetTester tester) async {
-    SpiritualNotebookBootstrapCubit.I.selectCohort(secondClass);
+    harness.container
+        .read(spiritualNotebookBootstrapCubitProvider)
+        .selectCohort(secondClass);
     await tester.pumpAndSettle();
   }
 
@@ -129,9 +131,11 @@ void main() {
         HomeCoreFixture.servantsCohort,
       ];
       await harness.pump(tester);
-      SpiritualNotebookBootstrapCubit.I.selectCohort(
-        HomeCoreFixture.servantsCohort,
-      );
+      harness.container
+          .read(spiritualNotebookBootstrapCubitProvider)
+          .selectCohort(
+            HomeCoreFixture.servantsCohort,
+          );
       await tester.pumpAndSettle();
       final named = textOf(tester, HomeMyClassCardKeys.className);
 
@@ -139,7 +143,11 @@ void main() {
 
       expect(harness.currentLocation, ServantClassRoute.routePath);
       expect(
-        SpiritualNotebookBootstrapCubit.I.state.selectedCohort?.name,
+        harness.container
+            .read(spiritualNotebookBootstrapCubitProvider)
+            .state
+            .selectedCohort
+            ?.name,
         named,
       );
 

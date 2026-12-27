@@ -71,10 +71,6 @@ ProviderContainer get globalProviderContainer =>
     _globalProviderContainer ??= ProviderContainer();
 
 @visibleForTesting
-set globalProviderContainer(ProviderContainer? value) =>
-    _globalProviderContainer = value;
-
-@visibleForTesting
 void resetGlobalProviderContainer() {
   _globalProviderContainer?.dispose();
   _globalProviderContainer = null;

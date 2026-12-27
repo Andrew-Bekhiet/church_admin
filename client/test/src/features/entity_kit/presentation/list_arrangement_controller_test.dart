@@ -14,7 +14,6 @@ import 'package:church_admin/src/features/entity_kit/presentation/list_arrangeme
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/settings/domain/order_by_preference_key.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +21,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_box.dart';
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/unanswered_graphql_client.dart';
 import '../../../material_ui_test_app.dart';
 
@@ -30,8 +30,6 @@ class MockDatabaseService extends Mock implements DatabaseService {}
 class MockAuthBloc extends Mock implements AuthBloc {}
 
 void main() {
-  late ProviderContainer container;
-
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final person = AdvancedQueriesMetadata().person;
@@ -50,10 +48,10 @@ void main() {
       box: FakeSyncKVStore(),
       databaseService: MockDatabaseService(),
       authBloc: authBloc,
-      loggingService: container.read(loggingServiceProvider),
+      loggingService: FakeLoggingService(),
     );
 
-    container = initGlobalProviderContainer([
+    initGlobalProviderContainer([
       userPreferencesServiceProvider.overrideWithValue(preferences),
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
       graphQLClientProvider.overrideWithValue(UnansweredGraphQLClient()),

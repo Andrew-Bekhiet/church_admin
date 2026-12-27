@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/providers/message_providers.dart';
@@ -57,7 +56,7 @@ class SendMessageScreenHarness {
       box: FakeSyncKVStore(),
       databaseService: database,
       authBloc: MockAuthBloc(),
-      loggingService: LoggingService.I,
+      loggingService: FakeLoggingService(),
     );
 
     initGlobalProviderContainer([

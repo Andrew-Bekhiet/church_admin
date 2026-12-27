@@ -1,9 +1,9 @@
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_drawer.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_my_class_card.dart';
-import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
@@ -138,7 +138,9 @@ void main() {
         'profile', (tester) async {
       harness.signInAs(const User(uid: 'uid-reader', name: 'قارئ'));
       await harness.pump(tester);
-      await SpiritualNotebookBootstrapCubit.I.load();
+      await harness.container
+          .read(spiritualNotebookBootstrapCubitProvider)
+          .load();
 
       await harness.openDrawer(tester);
 
@@ -182,7 +184,9 @@ void main() {
         ]
         ..signInAs(HomeCoreFixture.priest);
       await harness.pump(tester);
-      SpiritualNotebookBootstrapCubit.I.selectCohort(secondClass);
+      harness.container
+          .read(spiritualNotebookBootstrapCubitProvider)
+          .selectCohort(secondClass);
       await tester.pumpAndSettle();
       await harness.openDrawer(tester);
     }
@@ -203,7 +207,10 @@ void main() {
         ServantClassRoute(),
       ]);
       expect(
-        SpiritualNotebookBootstrapCubit.I.state.selectedCohort,
+        harness.container
+            .read(spiritualNotebookBootstrapCubitProvider)
+            .state
+            .selectedCohort,
         HomeCoreFixture.servantsCohort,
       );
       expect(

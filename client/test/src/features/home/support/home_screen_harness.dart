@@ -20,6 +20,7 @@ import 'package:church_admin/src/features/user_management/domain/models/home_mod
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,6 +70,7 @@ class HomeScreenHarness {
   /// The Khen Etfi Core behind the home's notebook and class cards.
   final HomeCoreFixture core = HomeCoreFixture();
 
+  late ProviderContainer container;
   FakeHomeDailyDataRepository dailyData = FakeHomeDailyDataRepository();
   HomeDatabaseFixture database = HomeDatabaseFixture();
   AuthState authState = const AuthUnauthenticated();
@@ -264,7 +266,7 @@ class HomeScreenHarness {
     ).thenAnswer((_) => const Stream.empty());
     when(authRepository.signOut).thenAnswer((_) => core.sendMarksAtSignOut());
 
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       authRepositoryProvider.overrideWithValue(authRepository),
       databaseServiceProvider.overrideWithValue(database.service),

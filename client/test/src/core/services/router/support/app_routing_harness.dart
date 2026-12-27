@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/src/app/church_admin_app.dart';
-import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -30,6 +28,7 @@ import 'package:church_admin/src/features/user_management/data/models/permission
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
@@ -122,7 +121,7 @@ class AppRoutingHarness {
       ..devicePixelRatio = _phonePixelRatio;
     addTearDown(tester.view.reset);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    _installProviders();
+    final container = _installProviders();
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.navigation,
       (call) async {
@@ -134,10 +133,10 @@ class AppRoutingHarness {
       },
     );
     router = AppRouter.create(
-      guardInputs: globalProviderContainer.read(RouteGuardInputs.provider),
-      reevaluateOn: globalProviderContainer.read(routerRefreshStreamProvider),
-      loggingService: LoggingService.I,
-      analyticsService: AnalyticsService.I,
+      guardInputs: container.read(RouteGuardInputs.provider),
+      reevaluateOn: container.read(routerRefreshStreamProvider),
+      loggingService: container.read(loggingServiceProvider),
+      analyticsService: container.read(analyticsServiceProvider),
       withUrls: withUrls,
     );
     addTearDown(_tearDown);
@@ -203,7 +202,7 @@ class AppRoutingHarness {
     _authStates.add(state);
   }
 
-  void _installProviders() {
+  ProviderContainer _installProviders() {
     final authRepository = _MockAuthRepository();
     when(() => authRepository.isSignedIn).thenAnswer(
       (_) => _authState is AuthAuthenticated,
@@ -224,7 +223,7 @@ class AppRoutingHarness {
     });
     when(_localAuthPlugin.isDeviceSupported).thenAnswer((_) async => false);
 
-    initGlobalProviderContainer([
+    final container = initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(_authBloc()),
       authRepositoryProvider.overrideWithValue(authRepository),
       authStorageProvider.overrideWithValue(_authStorage()),
@@ -236,16 +235,16 @@ class AppRoutingHarness {
                 userDataWiper: _MockUserDataWiper(),
                 authRepository: authRepository,
                 notificationService: notificationsService,
-                loggingService: LoggingService.I,
-                currentPlatformService: CurrentPlatformService.I,
+                loggingService: ref.watch(loggingServiceProvider),
+                currentPlatformService: const CurrentPlatformService(),
               )
             : LocalAuthService.noInitialAuth(
                 localAuthPlugin: _localAuthPlugin,
                 userDataWiper: _MockUserDataWiper(),
                 authRepository: authRepository,
                 notificationService: notificationsService,
-                loggingService: LoggingService.I,
-                currentPlatformService: CurrentPlatformService.I,
+                loggingService: ref.watch(loggingServiceProvider),
+                currentPlatformService: const CurrentPlatformService(),
               ),
       ),
       notificationsServiceProvider.overrideWithValue(notificationsService),
@@ -283,7 +282,9 @@ class AppRoutingHarness {
         ),
       ),
     ]);
-    localAuth = LocalAuthService.I;
+    localAuth = container.read(localAuthServiceProvider);
+
+    return container;
   }
 
   AuthBloc _authBloc() {
