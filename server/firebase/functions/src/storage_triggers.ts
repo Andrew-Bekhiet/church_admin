@@ -55,7 +55,7 @@ function _checkIsValidObject(
   object: functions_storage.StorageObjectData,
 ): { table: PhotoTable; file: string } | null {
   const regexp = RegExp(
-    `^church-data-admin\\.appspot\\.com\\/(?<table>(${
+    `^${storageBucket.value().replace(/\./g, "\\.")}\\/(?<table>(${
       photoTables
         .map((s) => `(${s})`)
         .join(
