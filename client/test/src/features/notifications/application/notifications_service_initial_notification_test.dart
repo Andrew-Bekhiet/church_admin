@@ -13,6 +13,8 @@ import '../support/notifications_service_fixture.dart';
 import 'notifications_service_test.mocks.dart';
 
 void main() {
+  final now = DateTime.utc(2026, 11, 18);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group(
@@ -76,7 +78,7 @@ void main() {
                 id: notificationId,
                 body: 'body',
                 title: 'title',
-                sentTime: DateTime.now(),
+                sentTime: now,
                 senderUID: 'foobar',
               );
 
@@ -143,7 +145,7 @@ void main() {
                 id: 'smth',
                 body: 'body',
                 title: 'title',
-                sentTime: DateTime.now(),
+                sentTime: now,
                 senderUID: 'foobar',
               );
 
@@ -156,7 +158,7 @@ void main() {
                   id: '1',
                   body: 'body',
                   title: 'title',
-                  sentTime: DateTime.now(),
+                  sentTime: now,
                   senderUID: 'foobar',
                   additionalData: const {'senderUID': 'foobar'},
                 ),
@@ -164,7 +166,7 @@ void main() {
                   id: '2',
                   body: 'body',
                   title: 'title',
-                  sentTime: DateTime.now(),
+                  sentTime: now,
                   senderUID: 'foobar',
                   additionalData: const {'senderUID': 'foobar'},
                 ),
@@ -172,7 +174,7 @@ void main() {
                   id: '3',
                   body: 'body',
                   title: 'title',
-                  sentTime: DateTime.now(),
+                  sentTime: now,
                   senderUID: 'foobar',
                   additionalData: const {'senderUID': 'foobar'},
                 ),

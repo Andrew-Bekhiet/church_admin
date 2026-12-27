@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_box.dart';
-import '../../../fakes/mock_user_preferences_dao.dart';
 import '../support/user_preferences_service_fixture.dart';
 
 void main() {
@@ -136,15 +135,21 @@ void main() {
   test(
     'UserPreferencesService => scalar settings are flushed to server',
     () async {
-      final userPreferences =
-          fixture.databaseService.userPreferences as MockUserPreferencesDAO;
+      final userPreferences = fixture.databaseService.userPreferences;
+      final sent = <Input_UsersPreferencesSetInput>[];
       when(
         () => userPreferences.updatePreferences(
-          uid: any(named: 'uid'),
+          uid: 'uid',
           set: any(named: 'set'),
           append: any(named: 'append'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((write) async {
+        sent.add(
+          write.namedArguments[#set] as Input_UsersPreferencesSetInput,
+        );
+
+        return null;
+      });
 
       final box = FakeSyncKVStore();
       when(() => fixture.authBloc.currentUserData).thenReturn(
@@ -164,51 +169,13 @@ void main() {
       final unit = fixture.createUnit(box: box);
 
       await unit.setThemeChoice(ThemeChoice.system);
-      verify(
-        () => userPreferences.updatePreferences(
-          uid: 'uid',
-          append: any(named: 'append'),
-          set: any(
-            that: isA<Input_UsersPreferencesSetInput>().having(
-              (i) => i.darkTheme,
-              'darkTheme',
-              isNull,
-            ),
-            named: 'set',
-          ),
-        ),
-      );
       await unit.setGreatFeastTheme(false);
-      verify(
-        () => userPreferences.updatePreferences(
-          uid: 'uid',
-          append: any(named: 'append'),
-          set: any(
-            that: isA<Input_UsersPreferencesSetInput>().having(
-              (i) => i.greatFeastTheme,
-              'greatFeastTheme',
-              isFalse,
-            ),
-            named: 'set',
-          ),
-        ),
-      );
-
       await unit.setLastHomeMode(HomeMode.sundaySchool);
-      verify(
-        () => userPreferences.updatePreferences(
-          uid: 'uid',
-          append: any(named: 'append'),
-          set: any(
-            that: isA<Input_UsersPreferencesSetInput>().having(
-              (i) => i.lastHomeMode,
-              'lastHomeMode',
-              HomeMode.sundaySchool.name,
-            ),
-            named: 'set',
-          ),
-        ),
-      );
+
+      final [theme, greatFeast, homeMode] = sent;
+      expect(theme.darkTheme, isNull);
+      expect(greatFeast.greatFeastTheme, isFalse);
+      expect(homeMode.lastHomeMode, HomeMode.sundaySchool.name);
     },
   );
 }

@@ -7,6 +7,8 @@ import '../support/notifications_service_fixture.dart';
 import 'notifications_service_test.mocks.dart';
 
 void main() {
+  final now = DateTime.utc(2026, 11, 18);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group(
@@ -18,86 +20,93 @@ void main() {
       group(
         'onBackgroundMessageReceived',
         () {
-          test(
-            'manualRemotePush',
-            () async {
-              final remoteMessage = RemoteMessage(
-                messageId: '1',
-                sentTime: DateTime.now(),
-                data: {
-                  'senderUID': 'foobar',
-                  'title': 'asasa',
-                  'body': 'asasas',
-                  'type': NotificationType.manualPushRemote.name,
-                },
-              );
+          late List<Notification> stored;
+          late List<Notification> shown;
 
-              final expectedNotification = Notification.fromRemoteMessage(
-                remoteMessage,
-              );
+          setUp(() {
+            stored = [];
+            shown = [];
+            when(
+              (NotificationsStorage.I as MockNotificationsStorage)
+                  .writeNotification(any),
+            ).thenAnswer(
+              (write) async =>
+                  stored.add(write.positionalArguments.single as Notification),
+            );
+            when(
+              (NotificationsService.I as MockNotificationsService).notify(
+                any,
+                notificationDetails: anyNamed('notificationDetails'),
+                id: anyNamed('id'),
+              ),
+            ).thenAnswer(
+              (show) async =>
+                  shown.add(show.positionalArguments.single as Notification),
+            );
+          });
+
+          test('a push an admin wrote is stored and shown', () async {
+            final data = {
+              'senderUID': 'foobar',
+              'title': 'asasa',
+              'body': 'asasas',
+              'type': 'manualPushRemote',
+            };
+
+            await NotificationsServiceCallbacks.onBackgroundMessageReceived(
+              RemoteMessage(messageId: '1', sentTime: now, data: data),
+            );
+
+            final received = Notification(
+              id: '1',
+              title: 'asasa',
+              body: 'asasas',
+              sentTime: now,
+              senderUID: 'foobar',
+              type: NotificationType.manualPushRemote,
+              additionalData: data,
+            );
+            expect(stored, [received]);
+            expect(shown, [received]);
+          });
+
+          test(
+            'a push the system already showed is only stored',
+            () async {
+              final data = {'senderUID': 'foobar', 'type': 'remote'};
 
               await NotificationsServiceCallbacks.onBackgroundMessageReceived(
-                remoteMessage,
-              );
-
-              verify(
-                NotificationsStorage.I.writeNotification(expectedNotification),
-              );
-              verify(
-                NotificationsService.I.notify(
-                  expectedNotification,
-                  notificationDetails:
-                      await NotificationsService.notificationsDetailsFor(
-                        expectedNotification,
-                      ),
+                RemoteMessage(
+                  messageId: '1',
+                  sentTime: now,
+                  data: data,
+                  notification: const RemoteNotification(
+                    body: 'body',
+                    title: 'title',
+                  ),
                 ),
               );
-            },
-          );
 
-          test(
-            'remote',
-            () async {
-              final remoteMessage = RemoteMessage(
-                messageId: '1',
-                sentTime: DateTime.now(),
-                data: {
-                  'senderUID': 'foobar',
-                  'type': NotificationType.remote.name,
-                },
-                notification: const RemoteNotification(
-                  body: 'body',
+              expect(stored, [
+                Notification(
+                  id: '1',
                   title: 'title',
+                  body: 'body',
+                  sentTime: now,
+                  senderUID: 'foobar',
+                  additionalData: data,
                 ),
-              );
-
-              final expectedNotification = Notification.fromRemoteMessage(
-                remoteMessage,
-              );
-
-              await NotificationsServiceCallbacks.onBackgroundMessageReceived(
-                remoteMessage,
-              );
-
-              verify(
-                NotificationsStorage.I.writeNotification(expectedNotification),
-              );
-              verifyNever(
-                (NotificationsService.I as MockNotificationsService).notify(
-                  any,
-                  notificationDetails: anyNamed('notificationDetails'),
-                  id: anyNamed('id'),
-                ),
-              );
+              ]);
+              expect(shown, isEmpty);
             },
           );
 
           test(
-            'triggerShorebirdUpdate',
+            'a push that only triggers an app update is neither stored nor shown',
             () async {
               final remoteMessage = RemoteMessage(
                 messageId: '1',
-                sentTime: DateTime.now(),
+                sentTime: now,
                 data: {
                   'senderUID': 'foobar',
                   'type': NotificationType.triggerShorebirdUpdate.name,
@@ -108,24 +117,12 @@ void main() {
                 ),
               );
 
-              final expectedNotification = Notification.fromRemoteMessage(
-                remoteMessage,
-              );
-
               await NotificationsServiceCallbacks.onBackgroundMessageReceived(
                 remoteMessage,
               );
 
-              verifyNever(
-                (NotificationsService.I as MockNotificationsService).notify(
-                  any,
-                  notificationDetails: anyNamed('notificationDetails'),
-                  id: anyNamed('id'),
-                ),
-              );
-              verifyNever(
-                NotificationsStorage.I.writeNotification(expectedNotification),
-              );
+              expect(stored, isEmpty);
+              expect(shown, isEmpty);
             },
           );
         },

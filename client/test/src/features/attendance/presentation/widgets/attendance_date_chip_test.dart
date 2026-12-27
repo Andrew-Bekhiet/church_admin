@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('AttendanceDateChip', () {
-    final realTestTime = DateTime.now();
+    final realTestTime = DateTime(2026, 12, 7);
     final testDate = DateUtils.dateOnly(
       realTestTime.copyWith(
         day: DateUtils.getDaysInMonth(realTestTime.year, realTestTime.month),

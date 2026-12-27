@@ -31,6 +31,8 @@ import 'notifications_service_test.mocks.dart';
   MockSpec<File>(),
 ])
 void main() {
+  final now = DateTime.utc(2026, 11, 18);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group(
@@ -167,7 +169,7 @@ void main() {
                 title: 'title',
                 body: 'body',
                 senderUID: 'senderUID',
-                sentTime: DateTime.now().subtract(const Duration(minutes: 4)),
+                sentTime: now.subtract(const Duration(minutes: 4)),
                 additionalData: const {},
                 type: NotificationType.local,
                 imageURL: imageURL,
@@ -204,7 +206,7 @@ void main() {
                 title: 'title',
                 body: 'body',
                 senderUID: 'senderUID',
-                sentTime: DateTime.now().subtract(const Duration(minutes: 4)),
+                sentTime: now.subtract(const Duration(minutes: 4)),
                 additionalData: const {},
                 type: NotificationType.local,
               );
@@ -234,7 +236,7 @@ void main() {
             title: 'title',
             body: 'body',
             senderUID: 'senderUID',
-            sentTime: DateTime.now().subtract(const Duration(minutes: 4)),
+            sentTime: now.subtract(const Duration(minutes: 4)),
             additionalData: HashMap(),
             type: NotificationType.local,
           );
