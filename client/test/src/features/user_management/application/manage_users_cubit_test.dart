@@ -5,7 +5,6 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
@@ -158,8 +157,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) {
@@ -187,8 +186,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) => expect(cubit.state.groups, [
@@ -216,8 +215,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) => expect(cubit.state.groups, [
@@ -246,8 +245,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) => expect(cubit.state.groups, [
@@ -267,8 +266,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) => expect(cubit.state.groups, [
@@ -290,8 +289,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) {
@@ -317,8 +316,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       act: (cubit) => cubit.showFlat(),
       wait: Duration.zero,
@@ -343,8 +342,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       act: (cubit) async {
         cubit.showFlat();
@@ -380,7 +379,7 @@ void main() {
       build: () => ManageUsersCubit(
         usersDao: dao,
         loggingService: logging,
-        analyticsService: AnalyticsService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
       ),
       wait: Duration.zero,
       verify: (_) => expect(

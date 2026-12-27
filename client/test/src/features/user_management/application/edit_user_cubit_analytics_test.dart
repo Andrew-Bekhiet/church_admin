@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
@@ -95,7 +94,7 @@ void main() {
       invitationsDao: _FakeInvitationsDAO(),
       authBloc: authBloc,
       analyticsService: AnalyticsService([analytics], FakeLoggingService()),
-      loggingService: LoggingService.I,
+      loggingService: FakeLoggingService(),
     );
 
     Matcher savedUserWith({

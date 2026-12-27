@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:church_admin/src/core/graphql/gql_kv_store.dart';
 import 'package:church_admin/src/core/graphql/gql_type_policies.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/auth/data/repos/access_change_cache_wiper.dart';
@@ -23,6 +22,7 @@ import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../fakes/fake_box.dart';
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_subscription_link.dart';
 
 void main() {
@@ -82,7 +82,7 @@ void main() {
         personsOperation,
         {'persons': refetchedPersons},
       ),
-      loggingService: LoggingService.I,
+      loggingService: FakeLoggingService(),
     );
     addTearDown(wiper.dispose);
     async.flushMicrotasks();
@@ -188,7 +188,7 @@ void main() {
           },
         ],
         refetchOpenSubscriptions: () {},
-        loggingService: LoggingService.I,
+        loggingService: FakeLoggingService(),
       );
       addTearDown(wiper.dispose);
       async.flushMicrotasks();

@@ -66,7 +66,9 @@ void main() {
             return imageProvider.url == 'imageUrl' &&
                 imageProvider.cacheKey == person.imageInfo.photoCacheKey &&
                 imageProvider.cacheManager ==
-                    globalProviderContainer.read(baseCacheManagerProvider);
+                    ImageObjectWidgetFixture.container.read(
+                      baseCacheManagerProvider,
+                    );
           },
         ),
       );
@@ -84,7 +86,9 @@ void main() {
             return imageProvider.url == 'maybeExpiredImageUrl' &&
                 imageProvider.cacheKey == person.imageInfo.photoCacheKey &&
                 imageProvider.cacheManager ==
-                    globalProviderContainer.read(baseCacheManagerProvider);
+                    ImageObjectWidgetFixture.container.read(
+                      baseCacheManagerProvider,
+                    );
           },
         ),
       );

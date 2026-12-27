@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../fakes/fake_logging_service.dart';
 
 void main() {
   const signedInUser = AuthUser(
@@ -20,7 +21,7 @@ void main() {
     userChangesController = StreamController<AuthUser?>.broadcast();
     unit = UserDataWiper(
       userChangesStream: userChangesController.stream,
-      loggingService: LoggingService.I,
+      loggingService: FakeLoggingService(),
     );
   });
 

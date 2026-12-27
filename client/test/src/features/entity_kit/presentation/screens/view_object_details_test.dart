@@ -31,6 +31,8 @@ import '../../../../material_ui_test_app.dart';
 import '../../../../shown_texts.dart';
 import 'view_object_details_test.mocks.dart';
 
+late ProviderContainer container;
+
 @GenerateNiceMocks(
   [
     MockSpec<UserPreferencesService>(),
@@ -294,7 +296,7 @@ Future<void> _pumpWidget(
               icon: Symbols.person,
             ),
           ],
-          viewableObjectService: ViewableObjectService.I,
+          viewableObjectService: container.read(viewableObjectServiceProvider),
         ),
         tabsContentBuilders: {
           Person: (context) =>
@@ -313,7 +315,7 @@ Future<void> _pumpWidget(
 }
 
 void _setUp() {
-  initGlobalProviderContainer([
+  container = initGlobalProviderContainer([
     _mockUserPreferencesService(),
     _mockImageUrlCacheService(),
     _mockViewableObjectService(),

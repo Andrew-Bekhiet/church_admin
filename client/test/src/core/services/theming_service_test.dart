@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
@@ -13,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../fakes/fake_box.dart';
+import '../../fakes/fake_logging_service.dart';
 
 class _MockAuthBloc extends Mock implements AuthBloc {}
 
@@ -41,7 +41,7 @@ void main() {
           box: FakeSyncKVStore(),
           databaseService: _MockDatabaseService(),
           authBloc: authBloc,
-          loggingService: LoggingService.I,
+          loggingService: FakeLoggingService(),
         ),
       );
       addTearDown(themingService.dispose);

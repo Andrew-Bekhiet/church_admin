@@ -1,13 +1,11 @@
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
-import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
 import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
-import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mockito/mockito.dart';
@@ -16,6 +14,8 @@ import 'package:mocktail/mocktail.dart' as mocktail;
 import 'local_auth_service_test.mocks.dart';
 
 void main() {
+  late ProviderContainer container;
+
   setUp(() {
     var isPaused = false;
     final notifications = MockNotificationsService();
@@ -26,7 +26,7 @@ void main() {
     final auth = _AuthRepositoryMock();
     mocktail.when(() => auth.isSignedIn).thenReturn(true);
 
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       notificationsServiceProvider.overrideWithValue(notifications),
       authRepositoryProvider.overrideWithValue(auth),
     ]);
@@ -43,13 +43,13 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
       final unit = LocalAuthService.noInitialAuth(
-        localAuthPlugin: globalProviderContainer.read(localAuthPluginProvider),
+        localAuthPlugin: container.read(localAuthPluginProvider),
         userDataWiper: _MockUserDataWiper(),
-        authRepository: globalProviderContainer.read(authRepositoryProvider),
+        authRepository: container.read(authRepositoryProvider),
         clock: Clock(() => now),
-        notificationService: NotificationsService.I,
-        loggingService: LoggingService.I,
-        currentPlatformService: CurrentPlatformService.I,
+        notificationService: container.read(notificationsServiceProvider),
+        loggingService: container.read(loggingServiceProvider),
+        currentPlatformService: container.read(currentPlatformServiceProvider),
       );
       addTearDown(unit.dispose);
 
@@ -67,7 +67,7 @@ void main() {
       await tester.pump();
 
       expect(unit.shouldAuthenticate, isTrue);
-      expect(NotificationsService.I.isPaused, isTrue);
+      expect(container.read(notificationsServiceProvider).isPaused, isTrue);
       expect(refreshCount, 1);
     },
   );
@@ -79,14 +79,14 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
     final unit = LocalAuthService.noInitialAuth(
-      localAuthPlugin: globalProviderContainer.read(localAuthPluginProvider),
+      localAuthPlugin: container.read(localAuthPluginProvider),
       userDataWiper: _MockUserDataWiper(),
-      authRepository: globalProviderContainer.read(authRepositoryProvider),
+      authRepository: container.read(authRepositoryProvider),
       timeToReauth: const Duration(minutes: 1),
       clock: Clock(() => now),
-      notificationService: NotificationsService.I,
-      loggingService: LoggingService.I,
-      currentPlatformService: CurrentPlatformService.I,
+      notificationService: container.read(notificationsServiceProvider),
+      loggingService: container.read(loggingServiceProvider),
+      currentPlatformService: container.read(currentPlatformServiceProvider),
     );
     addTearDown(unit.dispose);
 
@@ -113,13 +113,13 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
       final unit = LocalAuthService.noInitialAuth(
-        localAuthPlugin: globalProviderContainer.read(localAuthPluginProvider),
+        localAuthPlugin: container.read(localAuthPluginProvider),
         userDataWiper: _MockUserDataWiper(),
-        authRepository: globalProviderContainer.read(authRepositoryProvider),
+        authRepository: container.read(authRepositoryProvider),
         clock: Clock(() => now),
-        notificationService: NotificationsService.I,
-        loggingService: LoggingService.I,
-        currentPlatformService: CurrentPlatformService.I,
+        notificationService: container.read(notificationsServiceProvider),
+        loggingService: container.read(loggingServiceProvider),
+        currentPlatformService: container.read(currentPlatformServiceProvider),
       );
       addTearDown(unit.dispose);
 

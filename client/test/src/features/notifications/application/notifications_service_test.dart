@@ -68,7 +68,7 @@ void main() {
                 PermissionHandlerPlatform.instance.requestPermissions([
                   Permission.notification,
                 ]),
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .requestPermission(),
               ]);
@@ -102,7 +102,7 @@ void main() {
                 ]),
               );
               verifyNever(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .requestPermission(),
               );
@@ -121,7 +121,7 @@ void main() {
               ).thenReturn(AuthorizationStatus.denied);
 
               when(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .requestPermission(),
               ).thenAnswer(
@@ -137,7 +137,7 @@ void main() {
                 PermissionHandlerPlatform.instance.requestPermissions([
                   Permission.notification,
                 ]),
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .requestPermission(),
               ]);
@@ -157,7 +157,7 @@ void main() {
               when(mockFile.path).thenReturn('mockFilePath');
 
               when(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(baseCacheManagerProvider)
                     .getSingleFile(imageURL),
               ).thenAnswer((_) async => mockFile);
@@ -166,7 +166,11 @@ void main() {
 
           tearDown(
             () {
-              reset(globalProviderContainer.read(baseCacheManagerProvider));
+              reset(
+                NotificationsServiceFixture.container.read(
+                  baseCacheManagerProvider,
+                ),
+              );
             },
           );
 
@@ -187,7 +191,7 @@ void main() {
               final notificationDetails =
                   await NotificationsService.notificationsDetailsFor(
                     notification,
-                    getPhotoFile: globalProviderContainer
+                    getPhotoFile: NotificationsServiceFixture.container
                         .read(baseCacheManagerProvider)
                         .getSingleFile,
                   );
@@ -226,7 +230,7 @@ void main() {
               final notificationDetails =
                   await NotificationsService.notificationsDetailsFor(
                     notification,
-                    getPhotoFile: globalProviderContainer
+                    getPhotoFile: NotificationsServiceFixture.container
                         .read(baseCacheManagerProvider)
                         .getSingleFile,
                   );
@@ -264,7 +268,7 @@ void main() {
           );
 
           verify(
-            globalProviderContainer
+            NotificationsServiceFixture.container
                 .read(localNotificationsPluginProvider)
                 .show(
                   id: notification.hashCode,
@@ -282,7 +286,7 @@ void main() {
           );
 
           verify(
-            globalProviderContainer
+            NotificationsServiceFixture.container
                 .read(localNotificationsPluginProvider)
                 .show(
                   id: 1234,

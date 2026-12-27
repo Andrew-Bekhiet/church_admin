@@ -18,6 +18,7 @@ import 'package:church_admin/src/features/auth/presentation/screens/forgot_passw
 import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +47,8 @@ import 'login_screen_test.mocks.dart';
   MockSpec<PackageInfo>(),
 ])
 void main() {
+  late ProviderContainer container;
+
   setUpAll(SignInFixture.registerFallbackValues);
   setUp(() => provideDummy<AuthState>(const AuthUnauthenticated()));
 
@@ -134,12 +137,12 @@ void main() {
           featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
         ];
 
-        initGlobalProviderContainer(overrides);
+        container = initGlobalProviderContainer(overrides);
 
         await tester.pumpWidget(
           TestProviderScope(
             child: MaterialApp.router(
-              routerConfig: globalProviderContainer.read(AppRouter.provider),
+              routerConfig: container.read(AppRouter.provider),
             ),
           ),
         );
@@ -169,11 +172,13 @@ void main() {
               _setUpAuthStorage(),
             ];
 
-            initGlobalProviderContainer(overrides);
+            container = initGlobalProviderContainer(overrides);
 
             expect(
               const LoginRoute().redirect(
-                RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+                RouteGuardInputsFixture.lookingAt(
+                  container.read(authBlocProvider),
+                ),
               ),
               null,
             );
@@ -188,11 +193,13 @@ void main() {
               _setUpAuthStorage(),
             ];
 
-            initGlobalProviderContainer(overrides);
+            container = initGlobalProviderContainer(overrides);
 
             expect(
               const LoginRoute().redirect(
-                RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+                RouteGuardInputsFixture.lookingAt(
+                  container.read(authBlocProvider),
+                ),
               ),
               const HomeScreenRoute(),
             );

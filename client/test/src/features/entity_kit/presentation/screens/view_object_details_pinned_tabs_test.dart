@@ -4,7 +4,6 @@ import 'package:church_admin/src/core/application/paginatable_stream/paginatable
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -25,6 +24,7 @@ import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +41,8 @@ typedef _TabContentBuilder = Widget Function(
   BuildContext context,
   ViewableObjectListController<Person> objectsController,
 );
+
+late ProviderContainer container;
 
 void main() {
   final persons = List.generate(
@@ -150,7 +152,7 @@ Future<void> _pumpViewObjectDetails(
             const SliverToBoxAdapter(child: SizedBox(height: 70)),
         sliverPersistentHeaderDelegate: ChipTabBarPersistentHeaderDelegate(
           tabs: [(label: 'المخدومين', icon: Symbols.person)],
-          viewableObjectService: ViewableObjectService.I,
+          viewableObjectService: container.read(viewableObjectServiceProvider),
         ),
         tabsContentBuilders: {Person: tabContentBuilder},
       ),
@@ -210,7 +212,7 @@ void _setUp() {
     ),
   );
 
-  initGlobalProviderContainer([
+  container = initGlobalProviderContainer([
     userPreferencesServiceProvider.overrideWithValue(_stubPreferences()),
     imageUrlCacheServiceProvider.overrideWithValue(imageUrls),
     viewableObjectServiceProvider.overrideWithValue(viewableObjects),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_picker_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -15,6 +16,8 @@ import 'package:permission_handler_platform_interface/permission_handler_platfor
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'image_picker_service_test.mocks.dart';
+
+late ProviderContainer container;
 
 @GenerateNiceMocks([
   MockSpec<PermissionHandlerPlatform>(
@@ -38,7 +41,7 @@ void main() {
         'the sheet offers deleting the photo by default',
         (tester) async {
           final capturedContext = await _captureBuildContext(tester);
-          final unit = globalProviderContainer.read(imagePickerServiceProvider);
+          final unit = container.read(imagePickerServiceProvider);
 
           unawaited(unit.showSourceSheet(context: capturedContext));
           await tester.pumpAndSettle();
@@ -54,7 +57,7 @@ void main() {
         'the sheet does not offer deleting when the photo cannot be deleted',
         (tester) async {
           final capturedContext = await _captureBuildContext(tester);
-          final unit = globalProviderContainer.read(imagePickerServiceProvider);
+          final unit = container.read(imagePickerServiceProvider);
 
           unawaited(
             unit.showSourceSheet(context: capturedContext, canDelete: false),
@@ -74,7 +77,7 @@ void main() {
         (tester) async {
           final capturedContext = await _captureBuildContext(tester);
 
-          final unit = globalProviderContainer.read(imagePickerServiceProvider);
+          final unit = container.read(imagePickerServiceProvider);
 
           expect(
             unit.showSourceSheet(context: capturedContext),
@@ -92,7 +95,7 @@ void main() {
         (tester) async {
           final capturedContext = await _captureBuildContext(tester);
 
-          final unit = globalProviderContainer.read(imagePickerServiceProvider);
+          final unit = container.read(imagePickerServiceProvider);
 
           expect(
             unit.showSourceSheet(context: capturedContext),
@@ -113,7 +116,7 @@ void main() {
             (tester) async {
               final capturedContext = await _captureBuildContext(tester);
 
-              final unit = globalProviderContainer.read(
+              final unit = container.read(
                 imagePickerServiceProvider,
               );
 
@@ -140,7 +143,7 @@ void main() {
             (tester) async {
               final capturedContext = await _captureBuildContext(tester);
 
-              final unit = globalProviderContainer.read(
+              final unit = container.read(
                 imagePickerServiceProvider,
               );
 
@@ -178,7 +181,7 @@ void main() {
         (tester) async {
           final capturedContext = await _captureBuildContext(tester);
 
-          final unit = globalProviderContainer.read(imagePickerServiceProvider);
+          final unit = container.read(imagePickerServiceProvider);
 
           await expectLater(
             unit.pickAndCropImage(
@@ -280,7 +283,7 @@ void _setUp() {
     _registerImageCropper(),
   ];
 
-  initGlobalProviderContainer(overrides);
+  container = initGlobalProviderContainer(overrides);
 }
 
 Override _registerImageCropper() {

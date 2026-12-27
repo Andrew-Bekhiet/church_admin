@@ -15,6 +15,7 @@ import 'package:church_admin/src/features/auth/presentation/widgets/password_for
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
 import 'package:device_info_plus_platform_interface/device_info_plus_platform_interface.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,8 @@ const AuthUser _fakeUser = AuthUser(
   emailVerified: true,
   idToken: 'idToken',
 );
+
+late ProviderContainer container;
 
 @GenerateNiceMocks([
   MockSpec<AuthBloc>(),
@@ -109,7 +112,7 @@ void main() {
     (tester) async {
       AuthenticationVariant.initProviders(AuthenticationVariantEnum.password);
       mocktail
-          .when(AuthStorage.I.getPasswordHash)
+          .when(container.read(authStorageProvider).getPasswordHash)
           .thenThrow(Exception('storage unavailable'));
       await pumpLockScreen(tester);
 
@@ -142,7 +145,7 @@ void main() {
     AuthenticationVariant.initProviders(AuthenticationVariantEnum.biometrics);
     final authCompleter = Completer<bool>();
     when(
-      LocalAuthService.I.authenticate(),
+      container.read(localAuthServiceProvider).authenticate(),
     ).thenAnswer((_) async => authCompleter.future);
 
     await pumpLockScreen(tester);
@@ -195,7 +198,7 @@ void main() {
 
 class AuthenticationVariant extends ValueVariant<AuthenticationVariantEnum> {
   static void initProviders(AuthenticationVariantEnum value) {
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       _setUpAuthBloc(),
       _setUpLocalAuthService(value),
       _setUpAuthRepository(),
