@@ -31,8 +31,12 @@ void main() {
     bool isDark = false,
   }) async {
     when(
-      meetingsDAO.streamInListingOrder,
-    ).thenAnswer((_) => Stream.value(meetings));
+      meetingsDAO.streamAllInListingOrder,
+    ).thenAnswer(
+      (_) => PaginatableStream.simple(
+        factory: (_) => Stream.value(PaginatableStreamResponse(data: meetings)),
+      ),
+    );
 
     await tester.pumpWidget(
       MaterialApp(
@@ -53,8 +57,11 @@ void main() {
     matching: matching,
   );
 
-  Color? cardColorOf(WidgetTester tester, Meeting meeting) =>
-      tester.widget<Card>(inCardOf(meeting, find.byType(Card))).color;
+  Color cardColorOf(WidgetTester tester, Meeting meeting) =>
+      switch (tester.widget<Card>(inCardOf(meeting, find.byType(Card)))) {
+        Card(:final color?) => color,
+        _ => fail('The card of ${meeting.name} has no color'),
+      };
 
   testWidgets('each meeting shows its own color', (tester) async {
     const blueMeeting = Meeting(
@@ -79,7 +86,10 @@ void main() {
 
     for (final meeting in [blueMeeting, redCurrentMeeting]) {
       expect(
-        inCardOf(meeting, find.byType(MeetingColorStripe)),
+        inCardOf(
+          meeting,
+          find.byKey(MeetingColorStripeKeys.selfFor(meeting.id)),
+        ),
         paints..path(color: meeting.color),
       );
     }
@@ -106,19 +116,22 @@ void main() {
           isDark: isDark,
         );
 
-        Color drawnColorOf(Finder finder) => tester
-            .renderObject<RenderParagraph>(
-              find.descendant(
-                of: finder,
-                matching: find.byType(RichText),
-                matchRoot: true,
-              ),
-            )
-            .text
-            .style!
-            .color!;
+        Color drawnColorOf(Finder finder) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: finder,
+              matching: find.byType(RichText),
+              matchRoot: true,
+            ),
+          );
 
-        final cardColor = cardColorOf(tester, meeting)!;
+          return switch (paragraph.text.style) {
+            TextStyle(:final color?) => color,
+            _ => fail('${paragraph.text} is drawn without a color'),
+          };
+        }
+
+        final cardColor = cardColorOf(tester, meeting);
         final subtitle = inCardOf(
           meeting,
           find.byKey(MeetingListTileKeys.subtitle),
@@ -221,7 +234,10 @@ void main() {
         inCardOf(meeting, find.byType(Material)).first,
       );
 
-      return (cardSurface.shape! as OutlinedBorder).side;
+      return switch (cardSurface.shape) {
+        OutlinedBorder(:final side) => side,
+        final shape => fail('${meeting.name} has no outline but $shape'),
+      };
     }
 
     expect(outlineOf(currentMeeting).width, 2);

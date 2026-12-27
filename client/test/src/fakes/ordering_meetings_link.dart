@@ -25,14 +25,14 @@ class OrderingMeetingsLink extends Link {
     return Stream.value(
       Response(
         data: GraphQLResponseProjector(request.operation.document).respond({
-          'historyMeetings': _ordered(
+          'historyMeetings': _sortRowsByClauses(
             [
               for (final meeting in meetings)
-                {..._rowOf(meeting), 'days': <Json>[]},
+                {..._buildMeetingResponseRow(meeting), 'days': <Json>[]},
             ],
-            _orderByOf('historyMeetings', request),
+            _readOrderByClauses('historyMeetings', request),
           ),
-          'historyMeetingRoster': _ordered(
+          'historyMeetingRoster': _sortRowsByClauses(
             [
               for (final (:personId, :meeting, :asServant) in rosterRows)
                 {
@@ -40,11 +40,11 @@ class OrderingMeetingsLink extends Link {
                   'personId': personId,
                   'asServant': asServant,
                   'meetingId': meeting.id,
-                  'meeting': _rowOf(meeting),
+                  'meeting': _buildMeetingResponseRow(meeting),
                   'attendanceHistory': <Json>[],
                 },
             ],
-            _orderByOf('historyMeetingRoster', request),
+            _readOrderByClauses('historyMeetingRoster', request),
           ),
         }),
         response: const {},
@@ -52,7 +52,7 @@ class OrderingMeetingsLink extends Link {
     );
   }
 
-  List<Object?> _orderByOf(String rootField, Request request) {
+  List<Object?> _readOrderByClauses(String rootField, Request request) {
     final field = request.operation.document.definitions
         .whereType<OperationDefinitionNode>()
         .single
@@ -66,25 +66,25 @@ class OrderingMeetingsLink extends Link {
 
     return switch (orderBy) {
       ArgumentNode(:final value) =>
-        _resolved(value, request.variables)! as List<Object?>,
+        _resolveValue(value, request.variables)! as List<Object?>,
       null => const [],
     };
   }
 
-  Object? _resolved(ValueNode value, Json variables) => switch (value) {
+  Object? _resolveValue(ValueNode value, Json variables) => switch (value) {
     VariableNode(:final name) => variables[name.value],
     ListValueNode(:final values) => [
-      for (final value in values) _resolved(value, variables),
+      for (final value in values) _resolveValue(value, variables),
     ],
     ObjectValueNode(:final fields) => {
       for (final ObjectFieldNode(:name, :value) in fields)
-        name.value: _resolved(value, variables),
+        name.value: _resolveValue(value, variables),
     },
     EnumValueNode(:final name) => name.value,
     _ => throw UnsupportedError('$value in an orderBy'),
   };
 
-  Json _rowOf(Meeting meeting) => {
+  Json _buildMeetingResponseRow(Meeting meeting) => {
     ...meeting.toJson(),
     '__typename': 'HistoryMeetings',
     if (meeting.service case final service?)
@@ -101,11 +101,12 @@ class OrderingMeetingsLink extends Link {
       },
   };
 
-  List<Json> _ordered(List<Json> rows, List<Object?> orderBy) => rows.sorted(
-    (a, b) => [
-      for (final clause in orderBy) _compareBy(clause! as Map, a, b),
-    ].firstWhere((order) => order != 0, orElse: () => 0),
-  );
+  List<Json> _sortRowsByClauses(List<Json> rows, List<Object?> orderBy) =>
+      rows.sorted(
+        (a, b) => [
+          for (final clause in orderBy) _compareBy(clause! as Map, a, b),
+        ].firstWhere((order) => order != 0, orElse: () => 0),
+      );
 
   int _compareBy(Map clause, Map? a, Map? b) {
     final MapEntry(key: field, value: direction) = clause.entries.single;
@@ -128,12 +129,12 @@ class OrderingMeetingsLink extends Link {
       (null, _) => areNullsFirst ? -1 : 1,
       (_, null) => areNullsFirst ? 1 : -1,
       (final aValue, final bValue) =>
-        _comparable(aValue).compareTo(_comparable(bValue)) *
+        _toComparableSortKey(aValue).compareTo(_toComparableSortKey(bValue)) *
             (isAscending ? 1 : -1),
     };
   }
 
-  Comparable<Object> _comparable(Object? value) => switch (value) {
+  Comparable<Object> _toComparableSortKey(Object? value) => switch (value) {
     true => 1 as Comparable<Object>,
     false => 0 as Comparable<Object>,
     _ => value! as Comparable<Object>,
