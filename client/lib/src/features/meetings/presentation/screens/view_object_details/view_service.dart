@@ -17,6 +17,7 @@ import 'package:church_admin/src/features/data_analysis/domain/models/meetings_a
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/list_arrangement_controller.dart';

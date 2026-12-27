@@ -13,6 +13,7 @@ import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/home/presentation/screens/home_screen.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_bottom_navbar.dart';
+import 'package:church_admin/src/features/home/utils/home_mode_tabs.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';

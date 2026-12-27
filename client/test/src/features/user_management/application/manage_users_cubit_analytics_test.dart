@@ -5,7 +5,6 @@ import 'package:church_admin/src/core/application/paginatable_stream/paginatable
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
-import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_state.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
@@ -59,7 +58,7 @@ void main() {
       'a settled search is tracked as run with the query length',
       build: buildCubit,
       act: (cubit) => cubit.search(searchQuery),
-      wait: HomeSearchCubit.debounceDuration * 2,
+      wait: ManageUsersCubit.searchTrackingDebounce * 2,
       verify: (_) => expect(analytics.trackedEvents, [
         isA<ManageUsersSearchRun>().having(
           (event) => event.queryLength,
@@ -73,14 +72,14 @@ void main() {
       'repeating a search after clearing it is tracked again',
       build: buildCubit,
       act: (cubit) async {
-        final settle = HomeSearchCubit.debounceDuration * 2;
+        final settle = ManageUsersCubit.searchTrackingDebounce * 2;
         cubit.search(searchQuery);
         await Future<void>.delayed(settle);
         cubit.search('');
         await Future<void>.delayed(settle);
         cubit.search(searchQuery);
       },
-      wait: HomeSearchCubit.debounceDuration * 2,
+      wait: ManageUsersCubit.searchTrackingDebounce * 2,
       verify: (_) => expect(
         analytics.trackedEventsOf<ManageUsersSearchRun>(),
         hasLength(2),
@@ -91,7 +90,7 @@ void main() {
       'clearing the search is not tracked as running a search',
       build: buildCubit,
       act: (cubit) => cubit.search(''),
-      wait: HomeSearchCubit.debounceDuration * 2,
+      wait: ManageUsersCubit.searchTrackingDebounce * 2,
       verify: (_) => expect(analytics.trackedEvents, isEmpty),
     );
   });

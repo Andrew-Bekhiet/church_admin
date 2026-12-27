@@ -20,7 +20,6 @@ import 'package:church_admin/src/features/data_export/domain/models/data_export_
 import 'package:church_admin/src/features/data_export/domain/models/export_file_open_source.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
-import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
@@ -34,6 +33,8 @@ import 'package:open_file/open_file.dart';
 import 'package:rxdart/rxdart.dart';
 
 class DataExportCubit extends Cubit<DataExportState> {
+  static const searchTrackingDebounce = Duration(milliseconds: 500);
+
   late final BehaviorSubject<String?> searchController = BehaviorSubject.seeded(
     null,
   );
@@ -68,7 +69,7 @@ class DataExportCubit extends Cubit<DataExportState> {
        _analyticsService = analyticsService ?? AnalyticsService.I,
        super(const DataExportLoading()) {
     _selectionSearchSubscription = searchController
-        .debounceTime(HomeSearchCubit.debounceDuration)
+        .debounceTime(searchTrackingDebounce)
         .whereNotNull()
         .distinct()
         .where((query) => query.isNotEmpty)

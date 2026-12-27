@@ -12,7 +12,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/filter.d
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
-import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_state.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_view.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
@@ -21,6 +20,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
 class ManageUsersCubit extends Cubit<ManageUsersState> {
+  static const searchTrackingDebounce = Duration(milliseconds: 500);
   static const int _pageSize = 1000;
 
   final BehaviorSubject<String?> _search = BehaviorSubject.seeded(null);
@@ -63,7 +63,7 @@ class ManageUsersCubit extends Cubit<ManageUsersState> {
     );
 
     _searchTrackingSubscription = _search
-        .debounceTime(HomeSearchCubit.debounceDuration)
+        .debounceTime(searchTrackingDebounce)
         .distinct()
         .whereNotNull()
         .listen(

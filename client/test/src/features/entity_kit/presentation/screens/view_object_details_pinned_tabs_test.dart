@@ -9,6 +9,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/order_by
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/list_arrangement_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/view_object_details.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/chip_tab_bar.dart';
