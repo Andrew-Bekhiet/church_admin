@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/app_router.dart';
 import 'package:church_admin/src/core/widgets/lazy_tab_page.dart';
@@ -25,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'e2e_backend.dart';
 import 'e2e_widget_tester.dart';
+import 'running_app.dart';
 
 class ListSortRobot {
   static const _storedSortTimeout = Duration(seconds: 30);
@@ -252,10 +252,7 @@ class ListSortRobot {
 
   Future<void> _push(AppRoute route, Finder screen) async {
     final navigatorContext =
-        globalProviderContainer
-            .read(AppRouter.provider)
-            .navigatorKey
-            .currentContext ??
+        RunningApp.read(AppRouter.provider).navigatorKey.currentContext ??
         (throw StateError('The app router is not mounted'));
     unawaited(route.push(navigatorContext));
     await tester.waitFor(screen);
