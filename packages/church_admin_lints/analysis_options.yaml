@@ -1,0 +1,11 @@
+include: ../../analysis_options.shared.yaml
+
+solid_lints:
+  diagnostics:
+    # Counts each arm of an exhaustive switch over the syntax tree.
+    cyclomatic_complexity: false
+    no_magic_number: false
+
+analyzer:
+  exclude:
+    - "tool/fixtures/**"
