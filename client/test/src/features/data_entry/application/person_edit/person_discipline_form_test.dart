@@ -109,22 +109,36 @@ void main() {
         'removed', () {
       final form = formOf(graduate.copyWith(discipline: null))
         ..chooseQualificationAndMaybeClearDiscipline(null)
-        ..chooseDisciplineIfOffered(bachelorDiscipline);
+        ..chooseCreatedDisciplineIfStillLinked(bachelorDiscipline);
 
       expect(form.discipline.fieldValue, isNull);
+    });
+
+    test('does not replace the one chosen before when the qualification is '
+        'removed', () {
+      const createdDiscipline = Discipline(
+        id: 'finance',
+        name: 'تمويل',
+        qualification: bachelor,
+      );
+      final form = formOf(graduate)
+        ..chooseQualificationAndMaybeClearDiscipline(null)
+        ..chooseCreatedDisciplineIfStillLinked(createdDiscipline);
+
+      expect(form.discipline.fieldValue, bachelorDiscipline);
     });
 
     test('is not chosen once the person can no longer have one', () {
       final form = formOf(graduate.copyWith(discipline: null))
         ..workStatus.setValue(WorkStatus.student)
-        ..chooseDisciplineIfOffered(bachelorDiscipline);
+        ..chooseCreatedDisciplineIfStillLinked(bachelorDiscipline);
 
       expect(form.discipline.fieldValue, isNull);
     });
 
     test('is chosen while its qualification is still held', () {
       final form = formOf(graduate.copyWith(discipline: null))
-        ..chooseDisciplineIfOffered(bachelorDiscipline);
+        ..chooseCreatedDisciplineIfStillLinked(bachelorDiscipline);
 
       expect(form.discipline.fieldValue, bachelorDiscipline);
     });
