@@ -144,7 +144,7 @@ church_admin_lints:
     # The features whose texts have moved to their l10n files.
     paths:
       - lib/src/{app,core}/**
-      - lib/src/features/{advanced_search,attendance,auth,bulk_actions,contacts,data_analysis,data_checks,data_export,download_app,entity_kit,families,fingerprint_attendance,history,home,local_auth,maps,meetings,message_templates,notifications,people,places,settings,under_maintenance,update_user_data,updates,user_management}/**
+      - lib/src/features/{advanced_search,attendance,auth,bulk_actions,contacts,data_analysis,data_checks,data_export,download_app,entity_kit,families,fingerprint_attendance,history,home,local_auth,maps,meetings,message_templates,notifications,people,places,settings,spiritual_notebook,under_maintenance,update_user_data,updates,user_management}/**
     allowed:
       # Letters and words that parsing and searching look for.
       - lib/src/core/utils/arabic_spelling.dart
