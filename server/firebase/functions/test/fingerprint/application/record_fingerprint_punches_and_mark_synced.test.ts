@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { describe, it, vi } from "vitest";
-import axios from "axios";
 import { DateTime } from "luxon";
+import { describe, it, vi } from "vitest";
 import { recordFingerprintPunchesAndMarkSynced } from "../../../src/fingerprint/application/record_fingerprint_punches_and_mark_synced";
 import { cairoWallClockAt } from "../../../src/cairo_time";
+import { HasuraRequestBody, hasuraRequestsDuring } from "../../support/faulty_hasura";
 import { instant } from "../../support/instant";
 import {
   attendanceOf,
@@ -963,25 +963,8 @@ describe("recordFingerprintPunches sync status", () => {
 });
 
 describe("recordFingerprintPunches Hasura requests", () => {
-  interface HasuraRequest {
-    operationName: string;
-    variables: Record<string, unknown>;
-  }
-
-  async function hasuraRequestsWhileSyncing(
-    punches: unknown[],
-  ): Promise<HasuraRequest[]> {
-    const post = vi.spyOn(axios, "post");
-
-    try {
-      await syncPunches(punches, fridayNoonUtc);
-
-      return post.mock.calls.map(
-        (call) => JSON.parse(call[1] as string),
-      );
-    } finally {
-      post.mockRestore();
-    }
+  function hasuraRequestsWhileSyncing(punches: unknown[]): Promise<HasuraRequestBody[]> {
+    return hasuraRequestsDuring(() => syncPunches(punches, fridayNoonUtc));
   }
 
   async function hasuraOperationsWhileSyncing(
