@@ -17,6 +17,7 @@ class AttendanceAppBar extends StatelessWidget {
   final bool canToggleAudience;
   final Set<DateTime> recordedDays;
   final AttendanceRecordingMode mode;
+  final ValueChanged<bool> onOldDayEditingChanged;
 
   const AttendanceAppBar({
     required this.meeting,
@@ -27,6 +28,7 @@ class AttendanceAppBar extends StatelessWidget {
     required this.streakWindowDays,
     required this.canToggleAudience,
     required this.mode,
+    required this.onOldDayEditingChanged,
     this.recordedDays = const {},
     super.key,
   });
@@ -85,8 +87,7 @@ class AttendanceAppBar extends StatelessWidget {
                   grouping: grouping,
                   streakWindowDays: streakWindowDays,
                   mode: mode,
-                  onOldDayEditingChanged: (isOn) =>
-                      _changeOldDayEditing(cubit, isOn: isOn),
+                  onOldDayEditingChanged: onOldDayEditingChanged,
                   onSortChanged: cubit.changeSorting,
                   onGroupingChanged: cubit.changeGrouping,
                   onStreakWindowChanged: cubit.changeStreakWindow,
@@ -116,28 +117,6 @@ class AttendanceAppBar extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  void _changeOldDayEditing(
-    RecordAttendanceCubit cubit, {
-    required bool isOn,
-  }) {
-    cubit.changeOldDayEditing(isOn: isOn);
-    final isEditingOldDay = switch (cubit.state) {
-      RecordAttendanceLoaded(:final mode) =>
-        mode == AttendanceRecordingMode.editingOldDay,
-      RecordAttendanceLoading() => false,
-    };
-    if (!isEditingOldDay) return;
-
-    scaffoldMessenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        const SnackBar(
-          key: AttendanceAppBarKeys.oldDayEditingConfirmation,
-          content: Text('يمكنك الآن تعديل حضور هذا اليوم'),
-        ),
-      );
   }
 
   Future<void> _switchMeeting(
@@ -189,9 +168,5 @@ abstract final class AttendanceAppBarKeys extends WidgetKeys {
   static const Key overflowMenu = ValueKey((
     AttendanceAppBarKeys,
     #overflowMenu,
-  ));
-  static const Key oldDayEditingConfirmation = ValueKey((
-    AttendanceAppBarKeys,
-    #oldDayEditingConfirmation,
   ));
 }

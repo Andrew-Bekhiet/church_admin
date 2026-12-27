@@ -96,7 +96,7 @@ Everyone expected at a meeting: the persons in its service or group who fall wit
 _Avoid_: attendee list, eligible list
 
 **View-only mode**:
-A roster that shows attendance without letting the servant record it. It applies when the servant holds no recording right for the persons or servants shown, and by default to a day more than 7 days ago, where a servant with the right can switch editing on. The UI says «للعرض فقط».
+A roster that shows attendance without letting the servant record it, labelled «للعرض فقط». It applies when the servant holds no recording right for the persons or servants shown, and by default to a day more than 7 days ago, where a servant with the right can switch editing on.
 _Avoid_: read-only mode, locked roster
 
 **Communion**:

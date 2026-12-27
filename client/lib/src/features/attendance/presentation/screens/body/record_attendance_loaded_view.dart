@@ -75,6 +75,7 @@ class _RecordAttendanceLoadedViewState
           canToggleAudience: state.canToggleAudience,
           recordedDays: state.recordedDays,
           mode: state.mode,
+          onOldDayEditingChanged: _changeOldDayEditing,
         ),
       ],
       body: Builder(
@@ -149,6 +150,26 @@ class _RecordAttendanceLoadedViewState
     );
   }
 
+  void _changeOldDayEditing(bool isOn) {
+    final cubit = context.read<RecordAttendanceCubit>()
+      ..changeOldDayEditing(isOn: isOn);
+    final isEditingOldDay = switch (cubit.state) {
+      RecordAttendanceLoaded(:final mode) =>
+        mode == AttendanceRecordingMode.editingOldDay,
+      RecordAttendanceLoading() => false,
+    };
+    if (!isEditingOldDay) return;
+
+    scaffoldMessenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        const SnackBar(
+          key: RecordAttendanceLoadedViewKeys.oldDayEditingConfirmation,
+          content: Text('يمكنك الآن تعديل حضور هذا اليوم'),
+        ),
+      );
+  }
+
   _RosterScrollOffsetKey _rosterKeyFor(RecordAttendanceLoaded s) => (
     s.meeting.id,
     s.selectedDate,
@@ -179,6 +200,13 @@ class _RecordAttendanceLoadedViewState
 
     setState(() => position.correctBy(target - position.pixels));
   }
+}
+
+abstract final class RecordAttendanceLoadedViewKeys extends WidgetKeys {
+  static const Key oldDayEditingConfirmation = ValueKey((
+    RecordAttendanceLoadedViewKeys,
+    #oldDayEditingConfirmation,
+  ));
 }
 
 typedef _RosterScrollOffsetKey = (

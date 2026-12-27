@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/body/record_attendance_loaded_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +30,7 @@ void main() {
   setUp(() => harness = RecordAttendanceScreenHarness());
 
   Finder editingConfirmation() =>
-      find.byKey(AttendanceAppBarKeys.oldDayEditingConfirmation);
+      find.byKey(RecordAttendanceLoadedViewKeys.oldDayEditingConfirmation);
 
   RecordAttendanceScreenHarness.testScreen(
     'today offers no switch for editing an old day',
