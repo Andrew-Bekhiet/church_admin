@@ -120,7 +120,7 @@ class AttendancePersonCard extends StatelessWidget {
   }
 }
 
-abstract final class AttendancePersonCardKeys {
+abstract final class AttendancePersonCardKeys extends WidgetKeys {
   static Key entry(String personId, {required bool asServant}) =>
-      ValueKey('Attendance Person Card $personId $asServant Key');
+      ValueKey((AttendancePersonCardKeys, #entry, personId, asServant));
 }

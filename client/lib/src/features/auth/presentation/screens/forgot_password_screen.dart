@@ -9,12 +9,6 @@ class ForgotPasswordScreen extends StatefulWidget {
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-final class ForgotPasswordScreenKeys {
-  static const emailFieldKey = Key('Email Field Key');
-  static const sendResetLinkButtonKey = Key('Send Reset Link Button Key');
-  static const backButtonKey = Key('Back Button Key');
-}
-
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
@@ -124,4 +118,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       setState(() => _sent = true);
     }
   }
+}
+
+final class ForgotPasswordScreenKeys extends WidgetKeys {
+  static const emailFieldKey = ValueKey((
+    ForgotPasswordScreenKeys,
+    #emailFieldKey,
+  ));
+  static const sendResetLinkButtonKey = ValueKey((
+    ForgotPasswordScreenKeys,
+    #sendResetLinkButtonKey,
+  ));
+  static const backButtonKey = ValueKey((
+    ForgotPasswordScreenKeys,
+    #backButtonKey,
+  ));
 }

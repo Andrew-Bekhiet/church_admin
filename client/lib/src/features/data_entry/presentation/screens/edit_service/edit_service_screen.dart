@@ -80,6 +80,6 @@ class _EditServiceScreenState extends State<EditServiceScreen> {
   }
 }
 
-abstract final class EditServiceScreenKeys {
-  static const Key studyYears = ValueKey('Edit Service Study Years Key');
+abstract final class EditServiceScreenKeys extends WidgetKeys {
+  static const Key studyYears = ValueKey((EditServiceScreenKeys, #studyYears));
 }

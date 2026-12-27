@@ -153,15 +153,19 @@ class FilterBuilder extends StatelessWidget {
   }
 }
 
-abstract final class FilterBuilderKeys {
-  static const Key fieldDropdown = ValueKey('Filter Builder Field Dropdown');
-  static const Key operatorDropdown = ValueKey(
-    'Filter Builder Operator Dropdown',
-  );
+abstract final class FilterBuilderKeys extends WidgetKeys {
+  static const Key fieldDropdown = ValueKey((
+    FilterBuilderKeys,
+    #fieldDropdown,
+  ));
+  static const Key operatorDropdown = ValueKey((
+    FilterBuilderKeys,
+    #operatorDropdown,
+  ));
 
   static Key fieldItem(FieldMetadata field) =>
-      ValueKey('Filter Builder Field ${field.name}');
+      ValueKey((FilterBuilderKeys, #fieldItem, field.name));
 
   static Key operatorItem(Operator operator) =>
-      ValueKey('Filter Builder Operator ${operator.serializationId}');
+      ValueKey((FilterBuilderKeys, #operatorItem, operator.serializationId));
 }

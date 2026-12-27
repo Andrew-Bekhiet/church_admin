@@ -124,8 +124,9 @@ class AdvancedSingleObjectSelectionField<
   }
 }
 
-abstract final class AdvancedSingleObjectSelectionFieldKeys {
-  static const Key clearButton = ValueKey(
-    'Advanced Single Object Selection Field Clear Button Key',
-  );
+abstract final class AdvancedSingleObjectSelectionFieldKeys extends WidgetKeys {
+  static const Key clearButton = ValueKey((
+    AdvancedSingleObjectSelectionFieldKeys,
+    #clearButton,
+  ));
 }

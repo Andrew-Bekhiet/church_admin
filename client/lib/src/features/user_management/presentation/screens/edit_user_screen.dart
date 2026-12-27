@@ -15,10 +15,6 @@ class EditUserScreen extends StatefulWidget {
   State<EditUserScreen> createState() => _EditUserScreenState();
 }
 
-abstract final class EditUserScreenKeys {
-  static const Key saveButton = ValueKey('Save User Button Key');
-}
-
 class _EditUserScreenState extends State<EditUserScreen> {
   late final UserFormCubit _cubit = switch (widget.intent) {
     CreateUser() => CreateUserCubit(
@@ -105,4 +101,8 @@ class _EditUserScreenState extends State<EditUserScreen> {
 
     super.dispose();
   }
+}
+
+abstract final class EditUserScreenKeys extends WidgetKeys {
+  static const Key saveButton = ValueKey((EditUserScreenKeys, #saveButton));
 }

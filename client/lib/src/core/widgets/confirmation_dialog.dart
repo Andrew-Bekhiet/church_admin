@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ConfirmationDialog extends StatelessWidget {
@@ -50,7 +51,13 @@ class ConfirmationDialog extends StatelessWidget {
   }
 }
 
-abstract final class ConfirmationDialogKeys {
-  static const Key cancelButton = ValueKey('Confirmation Dialog Cancel Key');
-  static const Key confirmButton = ValueKey('Confirmation Dialog Confirm Key');
+abstract final class ConfirmationDialogKeys extends WidgetKeys {
+  static const Key cancelButton = ValueKey((
+    ConfirmationDialogKeys,
+    #cancelButton,
+  ));
+  static const Key confirmButton = ValueKey((
+    ConfirmationDialogKeys,
+    #confirmButton,
+  ));
 }

@@ -13,10 +13,6 @@ class AppSwitcherPrivacyCover extends StatefulWidget {
       _AppSwitcherPrivacyCoverState();
 }
 
-abstract final class AppSwitcherPrivacyCoverKeys {
-  static const Key cover = ValueKey('App Switcher Privacy Cover Key');
-}
-
 class _AppSwitcherPrivacyCoverState extends State<AppSwitcherPrivacyCover>
     with WidgetsBindingObserver {
   late bool _isCovered = _mustCoverIn(WidgetsBinding.instance.lifecycleState);
@@ -73,4 +69,8 @@ class _AppSwitcherPrivacyCoverState extends State<AppSwitcherPrivacyCover>
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+}
+
+abstract final class AppSwitcherPrivacyCoverKeys extends WidgetKeys {
+  static const Key cover = ValueKey((AppSwitcherPrivacyCoverKeys, #cover));
 }

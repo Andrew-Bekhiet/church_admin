@@ -260,14 +260,24 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
   }
 }
 
-abstract final class AdvancedSearchScreenKeys {
-  static const Key queryableTypeDropdown = ValueKey(
-    'Advanced Search Queryable Type Dropdown Key',
-  );
-  static const Key searchButton = ValueKey('Advanced Search Button Key');
-  static const Key resultsCount = ValueKey('Advanced Search Results Count');
-  static const Key resultsList = Key('advanced_search_results_list');
+abstract final class AdvancedSearchScreenKeys extends WidgetKeys {
+  static const Key queryableTypeDropdown = ValueKey((
+    AdvancedSearchScreenKeys,
+    #queryableTypeDropdown,
+  ));
+  static const Key searchButton = ValueKey((
+    AdvancedSearchScreenKeys,
+    #searchButton,
+  ));
+  static const Key resultsCount = ValueKey((
+    AdvancedSearchScreenKeys,
+    #resultsCount,
+  ));
+  static const Key resultsList = ValueKey((
+    AdvancedSearchScreenKeys,
+    #resultsList,
+  ));
 
   static Key queryableTypeItem(QueryableType type) =>
-      ValueKey('Advanced Search Queryable Type ${type.name}');
+      ValueKey((AdvancedSearchScreenKeys, #queryableTypeItem, type.name));
 }

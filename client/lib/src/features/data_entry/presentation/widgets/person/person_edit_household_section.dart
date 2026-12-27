@@ -54,6 +54,9 @@ class PersonEditHouseholdSection extends StatelessWidget {
   }
 }
 
-abstract final class PersonEditHouseholdSectionKeys {
-  static const Key familyField = ValueKey('Person Edit Family Field Key');
+abstract final class PersonEditHouseholdSectionKeys extends WidgetKeys {
+  static const Key familyField = ValueKey((
+    PersonEditHouseholdSectionKeys,
+    #familyField,
+  ));
 }

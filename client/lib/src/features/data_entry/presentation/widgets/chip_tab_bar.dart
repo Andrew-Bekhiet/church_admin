@@ -69,6 +69,6 @@ class ChipTabBar extends StatelessWidget {
   }
 }
 
-abstract final class ChipTabBarKeys {
-  static Key tab(int index) => Key('ChipTabBar.tab.$index');
+abstract final class ChipTabBarKeys extends WidgetKeys {
+  static Key tab(int index) => ValueKey((ChipTabBarKeys, #tab, index));
 }

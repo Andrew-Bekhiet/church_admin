@@ -180,6 +180,6 @@ class ValueInputWidget extends StatelessWidget {
   }
 }
 
-abstract final class ValueInputWidgetKeys {
-  static const Key textField = ValueKey('Value Input Text Field');
+abstract final class ValueInputWidgetKeys extends WidgetKeys {
+  static const Key textField = ValueKey((ValueInputWidgetKeys, #textField));
 }

@@ -80,6 +80,6 @@ class PersonEditMembershipsSection extends StatelessWidget {
   }
 }
 
-abstract final class PersonEditMembershipsSectionKeys {
-  static const Key field = ValueKey('Person Memberships Field Key');
+abstract final class PersonEditMembershipsSectionKeys extends WidgetKeys {
+  static const Key field = ValueKey((PersonEditMembershipsSectionKeys, #field));
 }

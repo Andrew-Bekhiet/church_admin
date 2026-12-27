@@ -154,8 +154,9 @@ class _ViewClassState extends State<ViewClass> {
   }
 }
 
-abstract final class ViewClassKeys {
-  static const Key addPersonButton = ValueKey(
-    'View Class Add Person Button Key',
-  );
+abstract final class ViewClassKeys extends WidgetKeys {
+  static const Key addPersonButton = ValueKey((
+    ViewClassKeys,
+    #addPersonButton,
+  ));
 }

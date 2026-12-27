@@ -67,13 +67,13 @@ class PhoneContactField extends StatelessWidget {
   }
 }
 
-abstract final class PhoneContactFieldKeys {
+abstract final class PhoneContactFieldKeys extends WidgetKeys {
   static Key phoneField(String contactKey) =>
-      Key('phone_contacts_editor_phone_$contactKey');
+      ValueKey((PhoneContactFieldKeys, #phoneField, contactKey));
   static Key labelPicker(String contactKey) =>
-      Key('phone_contacts_editor_label_$contactKey');
+      ValueKey((PhoneContactFieldKeys, #labelPicker, contactKey));
   static Key mainChip(String contactKey) =>
-      Key('phone_contacts_editor_main_$contactKey');
+      ValueKey((PhoneContactFieldKeys, #mainChip, contactKey));
   static Key removeButton(String contactKey) =>
-      Key('phone_contacts_editor_remove_$contactKey');
+      ValueKey((PhoneContactFieldKeys, #removeButton, contactKey));
 }

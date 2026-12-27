@@ -75,6 +75,9 @@ class PersonChurchSection extends StatelessWidget {
   }
 }
 
-abstract final class PersonChurchSectionKeys {
-  static const Key linkedUserButton = ValueKey('Person Linked User Button Key');
+abstract final class PersonChurchSectionKeys extends WidgetKeys {
+  static const Key linkedUserButton = ValueKey((
+    PersonChurchSectionKeys,
+    #linkedUserButton,
+  ));
 }

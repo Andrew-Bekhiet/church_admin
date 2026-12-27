@@ -85,6 +85,6 @@ class _EditAreaScreenState extends State<EditAreaScreen> {
   }
 }
 
-abstract final class EditAreaScreenKeys {
-  static const Key boundsButton = ValueKey('Edit Area Bounds Button Key');
+abstract final class EditAreaScreenKeys extends WidgetKeys {
+  static const Key boundsButton = ValueKey((EditAreaScreenKeys, #boundsButton));
 }

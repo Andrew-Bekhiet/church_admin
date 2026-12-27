@@ -103,7 +103,7 @@ class _EditStreetScreenState extends State<EditStreetScreen> {
   }
 }
 
-abstract final class EditStreetScreenKeys {
-  static const Key lineButton = ValueKey('Edit Street Line Button Key');
-  static const Key areasField = ValueKey('Edit Street Areas Field Key');
+abstract final class EditStreetScreenKeys extends WidgetKeys {
+  static const Key lineButton = ValueKey((EditStreetScreenKeys, #lineButton));
+  static const Key areasField = ValueKey((EditStreetScreenKeys, #areasField));
 }

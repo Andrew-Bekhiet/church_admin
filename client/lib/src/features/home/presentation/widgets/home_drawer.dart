@@ -235,10 +235,8 @@ abstract final class HomeDrawerKeys extends WidgetKeys {
     (HomeDrawerKeys, #lostNotebookMarks),
   );
 
-  static const Key manageUsers = ValueKey('Home Drawer Manage Users Key');
-  static const Key exportData = ValueKey('Home Drawer Export Data Key');
-  static const Key signOut = ValueKey('Home Drawer Sign Out Key');
-  static const Key advancedSearch = ValueKey(
-    'Home Drawer Advanced Search Key',
-  );
+  static const Key manageUsers = ValueKey((HomeDrawerKeys, #manageUsers));
+  static const Key exportData = ValueKey((HomeDrawerKeys, #exportData));
+  static const Key signOut = ValueKey((HomeDrawerKeys, #signOut));
+  static const Key advancedSearch = ValueKey((HomeDrawerKeys, #advancedSearch));
 }

@@ -113,8 +113,11 @@ class FamilyEditFields extends StatelessWidget {
   }
 }
 
-abstract final class FamilyEditFieldsKeys {
-  static const Key deceasedSpouseName = ValueKey('Family Deceased Spouse Key');
-  static const Key parents = ValueKey('Family Parents Field Key');
-  static const Key children = ValueKey('Family Children Field Key');
+abstract final class FamilyEditFieldsKeys extends WidgetKeys {
+  static const Key deceasedSpouseName = ValueKey((
+    FamilyEditFieldsKeys,
+    #deceasedSpouseName,
+  ));
+  static const Key parents = ValueKey((FamilyEditFieldsKeys, #parents));
+  static const Key children = ValueKey((FamilyEditFieldsKeys, #children));
 }
