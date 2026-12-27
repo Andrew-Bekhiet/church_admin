@@ -17,6 +17,7 @@ class EditAdminOnDataWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final caller = AuthBloc.I.currentUserData;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -35,6 +36,9 @@ class EditAdminOnDataWidget extends StatelessWidget {
                   .mapIndexed(
                     (index, userAdminScope) => EditUserAdminScopeWidget(
                       userAdminScope: userAdminScope,
+                      canGiveAttendanceExport:
+                          caller?.canGiveAttendanceExportOn(userAdminScope) ??
+                          false,
                       onDuplicate: userAdminScope.object is Service
                           ? () => onAdminOnChanged([
                               ...adminOn,

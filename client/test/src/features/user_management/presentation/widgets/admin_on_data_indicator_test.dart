@@ -99,6 +99,7 @@ void main() {
             textDirection: TextDirection.rtl,
             child: EditUserAdminScopeWidget(
               userAdminScope: AdminScopeFixture.withEveryPermission(service),
+              canGiveAttendanceExport: true,
               onChanged: (_) {},
               onDelete: () {},
             ),
