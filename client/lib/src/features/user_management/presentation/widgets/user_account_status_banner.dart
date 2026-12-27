@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_type.dart';
 import 'package:church_admin/src/features/user_management/domain/user_account_status.dart';
+import 'package:church_admin/src/features/user_management/presentation/utils/user_type_description.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UserAccountStatusBanner extends StatelessWidget {
@@ -20,7 +21,9 @@ class UserAccountStatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
-    final descriptionOrEmail = userType.automatedAccountDescription ?? email;
+    final descriptionOrEmail =
+        userType.automatedAccountDescriptionIn(Translations.of(context)) ??
+        email;
     final isShowingNoEmailPlaceholder = descriptionOrEmail == null;
 
     return ListTile(

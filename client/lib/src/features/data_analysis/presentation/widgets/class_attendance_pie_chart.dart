@@ -1,4 +1,6 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/class_attendance_rate_name.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/class_attendance_legend.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,7 +76,10 @@ class ClassAttendancePieChart extends StatelessWidget {
         ClassAttendanceLegend(
           entries: [
             for (final class$ in classes)
-              (class$.displayName, classesColors[class$] ?? primaryColor),
+              (
+                class$.displayNameIn(Translations.of(context)),
+                classesColors[class$] ?? primaryColor,
+              ),
           ],
         ),
       ],

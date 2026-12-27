@@ -15,8 +15,6 @@ enum Gender implements LabeledEnum {
   @override
   String get label => t.entityKit.gender(gender: this);
 
-  String get groupLabel => t.entityKit.genderGroup(gender: this);
-
   bool? get isMale => switch (this) {
     male => true,
     female => false,

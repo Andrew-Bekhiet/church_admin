@@ -47,7 +47,7 @@ class UserAdminGroup with Equatable {
         ),
       ...byScope.entries
           .map((e) => UserAdminGroup._forScope(e.key, e.value))
-          .sorted(_compareByKindThenTitle),
+          .sorted(_compareByKindThenScopeName),
       if (unscoped.isNotEmpty)
         UserAdminGroup.ofKind(UserAdminGroupKind.unscoped, users: unscoped),
       if (automatedAccounts.isNotEmpty)
@@ -61,11 +61,11 @@ class UserAdminGroup with Equatable {
   static bool _hasAreaOrService(AdminOnData adminOn) =>
       adminOn.area != null || adminOn.service != null;
 
-  static int _compareByKindThenTitle(UserAdminGroup a, UserAdminGroup b) {
+  static int _compareByKindThenScopeName(UserAdminGroup a, UserAdminGroup b) {
     final byKind = a.kind.index.compareTo(b.kind.index);
     if (byKind != 0) return byKind;
 
-    return a.title.compareTo(b.title);
+    return (a.scope?.name ?? '').compareTo(b.scope?.name ?? '');
   }
 
   static List<UserAdminSubgroup> _subgroupsByStudyYear(
@@ -110,8 +110,6 @@ class UserAdminGroup with Equatable {
   final List<UserAdminSubgroup> subgroups;
 
   String get key => scope?.id ?? kind.name;
-
-  String get title => scope?.name ?? kind.title ?? '';
 
   int get userCount => subgroups.map((s) => s.users.length).sum;
 

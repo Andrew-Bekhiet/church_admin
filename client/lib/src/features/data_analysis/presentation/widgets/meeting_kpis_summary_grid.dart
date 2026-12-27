@@ -41,7 +41,7 @@ class MeetingKpisSummaryGrid extends StatelessWidget {
         AttendanceKpiTile(
           icon: const Icon(Symbols.trending_up),
           label: texts.meetingKpis.bestAttendance(
-            granularity: granularity.label,
+            granularity: texts.granularity(granularity: granularity),
           ),
           value: peak?.totalCount.toString() ?? '—',
           caption: switch (granularity) {

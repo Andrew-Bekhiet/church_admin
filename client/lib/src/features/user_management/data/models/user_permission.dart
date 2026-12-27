@@ -83,9 +83,5 @@ enum UserPermission implements LabeledEnum {
       if (renamedTo == this) legacyPermission.name,
   };
 
-  String get subtitle => this != UserPermission.approved
-      ? 'السماح ب$label'
-      : t.userManagement.editUserForm.approvalHint;
-
   const UserPermission({required this.icon});
 }

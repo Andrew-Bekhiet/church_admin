@@ -62,10 +62,6 @@ class DataCheck with _$DataCheck implements ID, SerializableExtra {
   @override
   String get typeName => AdvancedQueriesMetadata().dataCheck.name;
 
-  String get completenessLabel => isComplete
-      ? t.dataChecks.dataCheckFields.isComplete
-      : t.dataChecks.completeness.incomplete(percent: completenessPercent);
-
   bool get automaticVerdict => familyCheck && addressCheck;
 
   int get passedChecksCount =>

@@ -7313,9 +7313,6 @@ class Translations$userManagement$editAdminOnData$ar_EG {
   /// ar-EG: 'إضافة أمانة جديدة'
   String get add => 'إضافة أمانة جديدة';
 
-  /// ar-EG: 'إضافة أمانة جديدة'
-  String get addDialogTitle => 'إضافة أمانة جديدة';
-
   /// ar-EG: 'المناطق'
   String get tabAreas => 'المناطق';
 

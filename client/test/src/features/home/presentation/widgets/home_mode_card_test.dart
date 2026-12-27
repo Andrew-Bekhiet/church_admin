@@ -16,10 +16,7 @@ void main() {
       HomeModeCard(mode: mode, isSelected: false, onTap: () {}),
     );
 
-    expect(
-      tester.textIn(find.byKey(HomeModeCardKeys.label)),
-      mode.label,
-    );
+    expect(tester.textIn(find.byKey(HomeModeCardKeys.label)), 'الافتقاد');
   });
 
   testWidgets('shows the mode icon', (tester) async {

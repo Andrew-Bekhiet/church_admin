@@ -149,7 +149,10 @@ void main() {
     testWidgets('both modes are offered with their names', (tester) async {
       await harness.pump(tester);
 
-      for (final mode in HomeMode.values) {
+      for (final (mode, name) in [
+        (HomeMode.sundaySchool, 'مدارس الأحد'),
+        (HomeMode.churchData, 'الافتقاد'),
+      ]) {
         final card = find.byKey(HomeModeCardsKeys.modeKeyFor(mode));
 
         expect(
@@ -159,7 +162,7 @@ void main() {
               matching: find.byKey(HomeModeCardKeys.label),
             ),
           ),
-          mode.label,
+          name,
         );
       }
 

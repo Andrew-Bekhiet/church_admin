@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
+import 'package:church_admin/src/features/user_management/presentation/utils/user_permission_section_helper.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_section_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,7 +26,7 @@ class PermissionsSetWidget extends StatelessWidget {
             icon: section.icon,
             title: Translations.of(context).userManagement.permissionSection
                 .title(section: section),
-            helper: section.helper,
+            helper: section.helperIn(Translations.of(context)),
             child: Column(
               children: [
                 for (final permission in granted)

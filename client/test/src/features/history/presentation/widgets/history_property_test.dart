@@ -121,7 +121,7 @@ void main() {
               HistoryPropertyKeys.recordedAtFor(lastRecordedByInfo.id),
             ),
           ),
-          historyProperty.dateFormat.format(lastRecordedByInfo.time),
+          'التاريخ: ٢٠٥٠/١/١\nالساعة: ١٢:٠ ص',
         );
 
         tester.firstState<NavigatorState>(find.byType(Navigator)).pop();

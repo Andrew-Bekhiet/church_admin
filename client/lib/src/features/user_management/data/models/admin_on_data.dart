@@ -123,17 +123,4 @@ class AdminOnData with _$AdminOnData implements ToJson {
 
   @override
   Map<String, dynamic> toJson() => _$AdminOnDataToJson(this);
-
-  String describeServicePermission() =>
-      switch ((serviceStudyYearData, serviceGender)) {
-        (null, Gender.any) => '(جميع البيانات داخل الخدمة)',
-        (null, Gender.male) => '(جميع البنين في الخدمة)',
-        (null, Gender.female) => '(جميع البنات داخل الخدمة)',
-        (final studyYear?, Gender.any) =>
-          t.userManagement.servicePermission.oneStudyYear.any(
-            studyYear: studyYear.name,
-          ),
-        (final studyYear?, final gender) =>
-          '(${studyYear.name} ${gender.groupLabel})',
-      };
 }

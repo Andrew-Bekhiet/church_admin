@@ -17,10 +17,17 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
-  static DateFormat _dateFormat({required bool showTime}) => DateFormat(
-    'التاريخ: yyyy/M/d${showTime ? '\nالساعة: h:m a' : ''}',
-    'ar-EG',
-  );
+  static DateFormat _dateFormat(
+    Translations texts, {
+    required bool showTime,
+  }) {
+    final patterns = texts.history.historyProperty;
+
+    return DateFormat(
+      [patterns.datePattern, if (showTime) patterns.timePattern].join('\n'),
+      'ar-EG',
+    );
+  }
 
   /// Opens the paginated "recorded by" history list produced by
   /// [getHistoryListController] in a dialog and disposes the controller after.
@@ -32,7 +39,10 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
     bool showTime = true,
   }) async {
     final viewableObjectListController = getHistoryListController();
-    final dateFormat = _dateFormat(showTime: showTime);
+    final dateFormat = _dateFormat(
+      Translations.of(context),
+      showTime: showTime,
+    );
 
     await showDialog<void>(
       context: context,
@@ -99,8 +109,6 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
 
   final void Function()? onRecordNow;
 
-  DateFormat get dateFormat => _dateFormat(showTime: showTime);
-
   const HistoryProperty({
     required this.name,
     required this.getHistoryListController,
@@ -132,7 +140,12 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
               ),
             ),
             Text(
-              value != null ? dateFormat.format(value) : '',
+              value != null
+                  ? _dateFormat(
+                      Translations.of(context),
+                      showTime: showTime,
+                    ).format(value)
+                  : '',
               style: Theme.of(context).textTheme.labelMedium,
             ),
             if (onRecordNow != null)

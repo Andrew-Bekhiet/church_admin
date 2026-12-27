@@ -5,12 +5,6 @@ enum AttendancePresenceFilter {
   present,
   absent;
 
-  String get label => switch (this) {
-    AttendancePresenceFilter.all => 'الكل',
-    AttendancePresenceFilter.present => 'حاضر',
-    AttendancePresenceFilter.absent => 'غائب',
-  };
-
   bool matches(MeetingRosterEntry entry) => switch (this) {
     AttendancePresenceFilter.all => true,
     AttendancePresenceFilter.present => entry.attended,

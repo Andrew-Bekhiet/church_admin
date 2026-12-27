@@ -12,11 +12,6 @@ enum AttendanceRosterAudienceView {
 
   bool get asServant => this == AttendanceRosterAudienceView.servants;
 
-  String get label => switch (this) {
-    AttendanceRosterAudienceView.persons => 'المخدومين',
-    AttendanceRosterAudienceView.servants => 'الخدام',
-  };
-
   AttendanceRosterAudienceView get toggled => switch (this) {
     AttendanceRosterAudienceView.persons =>
       AttendanceRosterAudienceView.servants,

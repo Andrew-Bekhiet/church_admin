@@ -198,7 +198,6 @@ serviceScopeFields:
   studyYear: السنة الدراسية
 editAdminOnData:
   add: إضافة أمانة جديدة
-  addDialogTitle: إضافة أمانة جديدة
   tabAreas: المناطق
   tabServices: الخدمات
   tabGroups: المجموعات

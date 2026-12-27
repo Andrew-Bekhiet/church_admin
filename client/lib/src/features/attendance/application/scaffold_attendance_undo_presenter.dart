@@ -17,7 +17,9 @@ final class ScaffoldAttendanceUndoPresenter implements AttendanceUndoPresenter {
       ?..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(change.messageFor(personName)),
+          content: Text(
+            t.attendance.undo.message(change: change, personName: personName),
+          ),
           action: SnackBarAction(
             label: t.attendance.undo.action,
             onPressed: onUndo,
