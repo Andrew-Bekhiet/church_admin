@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MeetingColorStripe extends StatelessWidget {
@@ -26,4 +27,9 @@ class MeetingColorStripe extends StatelessWidget {
       child: child,
     );
   }
+}
+
+abstract final class MeetingColorStripeKeys extends WidgetKeys {
+  static Key selfFor(String meetingId) =>
+      ValueKey((MeetingColorStripeKeys, #selfFor, meetingId));
 }

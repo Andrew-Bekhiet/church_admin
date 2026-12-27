@@ -3,6 +3,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _day = DateTime(2026, 7, 12);
+
+MeetingAttendanceSummary _makeOneDaySummary(Meeting meeting) =>
+    MeetingAttendanceSummary(
+      meeting: meeting,
+      demographics: [
+        MeetingDayDemographicCounts(
+          day: _day,
+          personsCount: 1,
+          servantsCount: 0,
+          totalCount: 1,
+        ),
+      ],
+    );
+
+Future<void> _pumpView(WidgetTester tester, Widget view) => tester.pumpWidget(
+  MaterialApp(
+    home: Scaffold(body: SingleChildScrollView(child: view)),
+  ),
+);
+
+Finder _findStripeOf(Meeting meeting) =>
+    find.byKey(MeetingColorStripeKeys.selfFor(meeting.id));
+
+Color? _readStripeColorOf(Meeting meeting, WidgetTester tester) =>
+    tester.widget<MeetingColorStripe>(_findStripeOf(meeting)).color;
+
 void main() {
   const blueMeeting = Meeting(
     id: 'blue-meeting',
@@ -17,52 +44,33 @@ void main() {
     audience: MeetingAudience.onlyPersons,
     isArchived: false,
   );
-  final day = DateTime(2026, 7, 12);
-
   setUpAll(() => initializeDateFormatting('ar'));
-
-  MeetingAttendanceSummary summaryOf(Meeting meeting) =>
-      MeetingAttendanceSummary(
-        meeting: meeting,
-        demographics: [
-          MeetingDayDemographicCounts(
-            day: day,
-            personsCount: 1,
-            servantsCount: 0,
-            totalCount: 1,
-          ),
-        ],
-      );
-
-  Future<void> pumpView(WidgetTester tester, Widget view) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: view)),
-    ),
-  );
-
-  List<Color?> stripeColors(WidgetTester tester) => [
-    for (final stripe in tester.widgetList<MeetingColorStripe>(
-      find.byType(MeetingColorStripe),
-    ))
-      stripe.color,
-  ];
 
   testWidgets(
     'the attendance of one day marks each meeting with its own color, and a '
     'meeting without a color with none',
     (tester) async {
-      await pumpView(
+      await _pumpView(
         tester,
         SingleDayAttendanceView(
           analysis: SingleDayMeetingsAttendanceAnalysis(
             title: 'خدمة',
             rosterMembers: const [],
-            meetings: [summaryOf(blueMeeting), summaryOf(colorlessMeeting)],
+            meetings: [
+              _makeOneDaySummary(blueMeeting),
+              _makeOneDaySummary(colorlessMeeting),
+            ],
           ),
         ),
       );
 
-      expect(stripeColors(tester), [blueMeeting.color, null]);
+      expect(
+        [
+          for (final meeting in [blueMeeting, colorlessMeeting])
+            _readStripeColorOf(meeting, tester),
+        ],
+        [blueMeeting.color, null],
+      );
     },
   );
 
@@ -70,39 +78,67 @@ void main() {
     'the attendance over a range marks each meeting with its own color, and a '
     'meeting without a color with none',
     (tester) async {
-      await pumpView(
+      await _pumpView(
         tester,
         MeetingsAttendanceView(
           analysis: MeetingsAttendanceAnalysis(
             title: 'خدمة',
-            meetings: [summaryOf(blueMeeting), summaryOf(colorlessMeeting)],
-          ),
-        ),
-      );
-
-      expect(stripeColors(tester), [blueMeeting.color, null]);
-    },
-  );
-
-  testWidgets(
-    "a meeting's stripe runs down its whole section over a range",
-    (tester) async {
-      await pumpView(
-        tester,
-        MeetingsAttendanceView(
-          analysis: MeetingsAttendanceAnalysis(
-            title: 'خدمة',
-            meetings: [summaryOf(blueMeeting), summaryOf(colorlessMeeting)],
+            meetings: [
+              _makeOneDaySummary(blueMeeting),
+              _makeOneDaySummary(colorlessMeeting),
+            ],
           ),
         ),
       );
 
       expect(
-        find.descendant(
-          of: find.byType(MeetingColorStripe),
-          matching: find.byType(MeetingAttendanceTrendChart),
+        [
+          for (final meeting in [blueMeeting, colorlessMeeting])
+            _readStripeColorOf(meeting, tester),
+        ],
+        [blueMeeting.color, null],
+      );
+    },
+  );
+
+  testWidgets(
+    "a meeting's stripe runs down its whole section over a range, open or "
+    'closed',
+    (tester) async {
+      await _pumpView(
+        tester,
+        MeetingsAttendanceView(
+          analysis: MeetingsAttendanceAnalysis(
+            title: 'خدمة',
+            meetings: [
+              _makeOneDaySummary(blueMeeting),
+              _makeOneDaySummary(colorlessMeeting),
+            ],
+          ),
         ),
-        findsNWidgets(2),
+      );
+      final stripe = _findStripeOf(blueMeeting);
+      final name = find.byKey(MeetingBreakdownTileKeys.nameFor(blueMeeting.id));
+      final trendChart = find.byKey(
+        MeetingBreakdownTileKeys.trendChartFor(blueMeeting.id),
+      );
+
+      final openStripe = tester.getRect(stripe);
+      expect(openStripe.top, lessThanOrEqualTo(tester.getRect(name).top));
+      expect(
+        openStripe.bottom,
+        greaterThanOrEqualTo(tester.getRect(trendChart).bottom),
+      );
+
+      await tester.tap(name);
+      await tester.pumpAndSettle();
+
+      expect(trendChart, findsNothing);
+      final closedStripe = tester.getRect(stripe);
+      expect(closedStripe.top, lessThanOrEqualTo(tester.getRect(name).top));
+      expect(
+        closedStripe.bottom,
+        greaterThanOrEqualTo(tester.getRect(name).bottom),
       );
     },
   );
@@ -111,11 +147,11 @@ void main() {
     'the attendance of a person marks each meeting with its own color, and a '
     'meeting without a color with none',
     (tester) async {
-      await pumpView(
+      await _pumpView(
         tester,
         PersonAttendanceAnalysisView(
           personId: 'person',
-          range: DateTimeRange(start: DateTime(2026, 7), end: day),
+          range: DateTimeRange(start: DateTime(2026, 7), end: _day),
           analyses: [
             for (final meeting in [blueMeeting, colorlessMeeting])
               PersonMeetingAttendanceAnalysis(
@@ -129,7 +165,13 @@ void main() {
         ),
       );
 
-      expect(stripeColors(tester), [blueMeeting.color, null]);
+      expect(
+        [
+          for (final meeting in [blueMeeting, colorlessMeeting])
+            _readStripeColorOf(meeting, tester),
+        ],
+        [blueMeeting.color, null],
+      );
     },
   );
 }

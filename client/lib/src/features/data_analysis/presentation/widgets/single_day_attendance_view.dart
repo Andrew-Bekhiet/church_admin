@@ -44,6 +44,7 @@ class SingleDayAttendanceView extends StatelessWidget {
           ),
           for (final summary in analysis.meetings)
             MeetingColorStripe(
+              key: MeetingColorStripeKeys.selfFor(summary.meeting.id),
               color: summary.meeting.color,
               child: ListTile(
                 title: Text(summary.meeting.name),

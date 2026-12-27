@@ -16,10 +16,14 @@ class MeetingBreakdownTile extends StatelessWidget {
     final rolledDays = summary.days.rollupBy(granularity);
 
     return MeetingColorStripe(
+      key: MeetingColorStripeKeys.selfFor(summary.meeting.id),
       color: summary.meeting.color,
       child: ExpansionTile(
         initiallyExpanded: true,
-        title: Text(summary.meeting.name),
+        title: Text(
+          summary.meeting.name,
+          key: MeetingBreakdownTileKeys.nameFor(summary.meeting.id),
+        ),
         childrenPadding: const EdgeInsets.only(bottom: 8),
         children: [
           MeetingKpisSummaryGrid(
@@ -31,6 +35,7 @@ class MeetingBreakdownTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           MeetingAttendanceTrendChart(
+            key: MeetingBreakdownTileKeys.trendChartFor(summary.meeting.id),
             days: rolledDays,
             color: summary.meeting.color,
           ),
@@ -38,4 +43,11 @@ class MeetingBreakdownTile extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class MeetingBreakdownTileKeys extends WidgetKeys {
+  static Key nameFor(String meetingId) =>
+      ValueKey((MeetingBreakdownTileKeys, #nameFor, meetingId));
+  static Key trendChartFor(String meetingId) =>
+      ValueKey((MeetingBreakdownTileKeys, #trendChartFor, meetingId));
 }

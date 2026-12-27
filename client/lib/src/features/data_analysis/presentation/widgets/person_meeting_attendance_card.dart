@@ -52,6 +52,7 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: MeetingColorStripe(
+        key: MeetingColorStripeKeys.selfFor(analysis.meeting.id),
         color: analysis.meeting.color,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

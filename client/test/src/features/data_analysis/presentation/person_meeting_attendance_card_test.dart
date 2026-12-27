@@ -19,6 +19,7 @@ void main() {
 
   Future<void> pumpCardOf(
     WidgetTester tester, {
+    required List<DateTime> heldDays,
     required Set<DateTime> attendedDays,
   }) async {
     await tester.pumpWidget(
@@ -42,12 +43,7 @@ void main() {
                   isArchived: false,
                 ),
                 asServant: false,
-                heldDays: [
-                  firstFriday,
-                  secondFriday,
-                  thirdFriday,
-                  fourthFriday,
-                ],
+                heldDays: heldDays,
                 attendedDays: attendedDays,
               ),
             ),
@@ -62,6 +58,7 @@ void main() {
     (tester) async {
       await pumpCardOf(
         tester,
+        heldDays: [firstFriday, secondFriday, thirdFriday, fourthFriday],
         attendedDays: {firstFriday, thirdFriday, fourthFriday},
       );
 
@@ -76,7 +73,11 @@ void main() {
   testWidgets(
     'a person who missed the latest meetings sees since when',
     (tester) async {
-      await pumpCardOf(tester, attendedDays: {firstFriday, secondFriday});
+      await pumpCardOf(
+        tester,
+        heldDays: [firstFriday, secondFriday, thirdFriday, fourthFriday],
+        attendedDays: {firstFriday, secondFriday},
+      );
 
       final absenceStreak = tileFor(
         tester,
@@ -96,6 +97,7 @@ void main() {
     (tester) async {
       await pumpCardOf(
         tester,
+        heldDays: [firstFriday, secondFriday, thirdFriday, fourthFriday],
         attendedDays: {firstFriday, thirdFriday, fourthFriday},
       );
 
