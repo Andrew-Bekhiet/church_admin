@@ -36,6 +36,7 @@ class MeetingListTile extends StatelessWidget {
             )
           : null,
       child: MeetingColorStripe(
+        key: MeetingColorStripeKeys.selfFor(meeting.id),
         color: meeting.color,
         child: ListTile(
           onTap: onTap,
