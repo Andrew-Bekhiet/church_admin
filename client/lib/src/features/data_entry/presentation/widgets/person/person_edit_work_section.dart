@@ -43,7 +43,7 @@ class PersonEditWorkSection extends StatelessWidget {
               AdvancedSingleObjectSelectionField<College, PersonEditError>(
                 key: PersonEditWorkSectionKeys.college,
                 field: form.college,
-                onChanged: form.chooseCollege,
+                onChanged: form.chooseCollegeAndMaybeClearDiscipline,
                 label: 'الكلية',
                 translateError: PersonEditError.messageOf,
                 listController: metadata.colleges,
@@ -64,7 +64,7 @@ class PersonEditWorkSection extends StatelessWidget {
             AdvancedSingleObjectSelectionField<Qualification, PersonEditError>(
               key: PersonEditWorkSectionKeys.qualification,
               field: form.qualification,
-              onChanged: form.chooseQualification,
+              onChanged: form.chooseQualificationAndMaybeClearDiscipline,
               label: 'المؤهل',
               translateError: PersonEditError.messageOf,
               listController: metadata.qualifications,

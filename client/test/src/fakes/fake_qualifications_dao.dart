@@ -3,7 +3,9 @@ import 'package:church_admin/src/core/services/database/gql_definintions/metadat
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeQualificationsDAO extends Fake implements QualificationsDAO {
-  List<Qualification> qualifications = const [];
+  final List<Qualification> qualifications;
+
+  FakeQualificationsDAO({this.qualifications = const []});
 
   @override
   PaginatableStreamBase<Qualification> streamAll({

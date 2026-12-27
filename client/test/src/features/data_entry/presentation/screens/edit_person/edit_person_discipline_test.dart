@@ -56,7 +56,8 @@ void main() {
       name: 'تمريض',
       qualification: Qualification(id: 'diploma', name: 'دبلوم'),
     );
-    harness.disciplines.disciplines = [accounting, nursing];
+    harness = EditPersonScreenHarness(disciplines: [accounting, nursing])
+      ..install();
     await harness.open(
       tester,
       UpdatePerson(person: employed.copyWith(qualification: bachelor)),
@@ -86,7 +87,9 @@ void main() {
       qualification: bachelor,
       college: engineering,
     );
-    harness.disciplines.disciplines = [ofBachelor, ofBachelorOfEngineering];
+    harness = EditPersonScreenHarness(
+      disciplines: [ofBachelor, ofBachelorOfEngineering],
+    )..install();
     await harness.open(
       tester,
       UpdatePerson(person: employed.copyWith(qualification: bachelor)),
@@ -137,7 +140,7 @@ void main() {
       workStatus: WorkStatus.student,
       studyYear: StudyYear(order: 13, name: 'أولى جامعة'),
     );
-    harness.colleges.colleges = [engineering];
+    harness = EditPersonScreenHarness(colleges: [engineering])..install();
     await harness.open(tester, UpdatePerson(person: student));
     final disciplineField = find.byKey(PersonEditWorkSectionKeys.discipline);
     expect(disciplineField, findsNothing);
@@ -165,7 +168,7 @@ void main() {
         college: engineering,
       ),
     );
-    harness.colleges.colleges = [commerce];
+    harness = EditPersonScreenHarness(colleges: [commerce])..install();
     await harness.open(tester, UpdatePerson(person: student));
 
     await harness.chooseFrom(
@@ -197,7 +200,7 @@ void main() {
   testWidgets('a discipline whose creation finishes after its qualification '
       'was replaced is not chosen', (tester) async {
     const diploma = Qualification(id: 'diploma', name: 'دبلوم');
-    harness.qualifications.qualifications = [diploma];
+    harness = EditPersonScreenHarness(qualifications: [diploma])..install();
     final creation = Completer<void>();
     harness.disciplines.saveGate = creation;
     await harness.open(
@@ -223,6 +226,7 @@ void main() {
   testWidgets('a discipline whose creation finishes does not replace the one '
       'chosen meanwhile', (tester) async {
     const law = Discipline(id: 'law', name: 'حقوق', qualification: bachelor);
+    harness = EditPersonScreenHarness(disciplines: [law])..install();
     final creation = Completer<void>();
     harness.disciplines.saveGate = creation;
     await harness.open(
@@ -230,7 +234,6 @@ void main() {
       UpdatePerson(person: employed.copyWith(qualification: bachelor)),
     );
     await createDiscipline(tester, 'محاسبة');
-    harness.disciplines.disciplines = [law];
     await harness.chooseFrom(
       tester,
       find.byKey(PersonEditWorkSectionKeys.discipline),
@@ -248,7 +251,7 @@ void main() {
   testWidgets('a discipline whose creation finishes after its college was '
       'replaced is not chosen', (tester) async {
     const commerce = College(id: 'commerce', name: 'تجارة');
-    harness.colleges.colleges = [commerce];
+    harness = EditPersonScreenHarness(colleges: [commerce])..install();
     final creation = Completer<void>();
     harness.disciplines.saveGate = creation;
     await harness.open(

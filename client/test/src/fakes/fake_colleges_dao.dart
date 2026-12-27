@@ -3,7 +3,9 @@ import 'package:church_admin/src/core/services/database/gql_definintions/metadat
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeCollegesDAO extends Fake implements CollegesDAO {
-  List<College> colleges = const [];
+  final List<College> colleges;
+
+  FakeCollegesDAO({this.colleges = const []});
 
   @override
   PaginatableStreamBase<College> streamAll({

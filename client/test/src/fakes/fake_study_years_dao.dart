@@ -3,7 +3,9 @@ import 'package:church_admin/src/core/services/database/gql_definintions/metadat
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeStudyYearsDAO extends Fake implements StudyYearsDAO {
-  List<StudyYear> studyYears = const [];
+  List<StudyYear> studyYears;
+
+  FakeStudyYearsDAO({this.studyYears = const []});
 
   @override
   PaginatableStreamBase<StudyYear> streamAll({
