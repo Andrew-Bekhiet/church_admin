@@ -16,7 +16,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/has_data_check.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/families/domain/models/church.dart';
@@ -114,7 +113,7 @@ class Family extends ViewableWithIDAndImage
 
   @override
   ObjectImageInfo get imageInfo =>
-      FunctionsObjectImageInfo('families', id, lastUpdatedTime: photoUpdatedAt);
+      ObjectImageInfo('families', id, lastUpdatedTime: photoUpdatedAt);
 
   @override
   String get typeName => AdvancedQueriesMetadata().family.name;

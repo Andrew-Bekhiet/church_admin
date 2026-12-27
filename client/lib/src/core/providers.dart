@@ -287,6 +287,7 @@ final baseCacheManagerProvider = Provider<BaseCacheManager>((ref) {
 final imageUrlCacheServiceProvider = Provider<ImageUrlCacheService>(
   (ref) => ImageUrlCacheService(
     cacheManager: ref.watch(baseCacheManagerProvider),
+    functionsService: ref.watch(functionsServiceProvider),
     box: SyncKVStore.fromLoaded<String>(ImageUrlCacheService.storeName),
   ),
 );

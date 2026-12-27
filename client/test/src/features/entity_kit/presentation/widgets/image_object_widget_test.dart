@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +14,7 @@ import '../../support/image_object_widget_fixture.dart';
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(const FunctionsObjectImageInfo('table', 'id'));
+    registerFallbackValue(const ObjectImageInfo('table', 'id'));
     registerFallbackValue(Person(id: 'id', name: 'name'));
   });
   setUp(ImageObjectWidgetFixture.setUp);

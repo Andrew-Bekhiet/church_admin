@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
@@ -9,18 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_box.dart';
+import '../../../fakes/mock_functions_service.dart';
 
 class MockBaseCacheManager extends Mock implements BaseCacheManager {}
 
-class MockFunctionsService extends Mock implements FunctionsService {}
-
 void main() {
-  tearDown(resetGlobalProviderContainer);
-
   test(
     'Image Url Cache Service: isUrlExpired',
     () async {
       final unit = ImageUrlCacheService(
+        functionsService: MockFunctionsService(),
         box: FakeSyncKVStore(),
         cacheManager: MockBaseCacheManager(),
       );
@@ -54,6 +51,7 @@ void main() {
       final baseCacheManager = getMockedCacheManager('cachedUrl');
 
       final unit = ImageUrlCacheService(
+        functionsService: MockFunctionsService(),
         box: FakeSyncKVStore(),
         cacheManager: baseCacheManager,
       );
@@ -87,12 +85,12 @@ void main() {
         },
       );
 
-      registerFunctionsService(
-        getMockedFunctionsSrvc('id', testNotExpiredUrl.toString()),
-      );
-
       final box = FakeSyncKVStore<String>();
       final unit = ImageUrlCacheService(
+        functionsService: getMockedFunctionsSrvc(
+          'id',
+          testNotExpiredUrl.toString(),
+        ),
         box: box,
         cacheManager: baseCacheManager,
       );
@@ -152,6 +150,7 @@ void main() {
       registerFunctionsService(getMockedFunctionsSrvc('id', 'freshUrl'));
 
       final unit = ImageUrlCacheService(
+        functionsService: MockFunctionsService(),
         box: box,
         cacheManager: getMockedCacheManager(person.imageInfo.photoCacheKey),
       );
