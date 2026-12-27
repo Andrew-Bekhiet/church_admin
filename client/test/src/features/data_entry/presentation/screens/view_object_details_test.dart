@@ -218,10 +218,10 @@ Future<void> _pumpWidget(
   Size? size,
 }) async {
   final surfaceSize = size ?? const Size(1080, 1920);
-  final objectStreamController =
-      streamController ?? (StreamController<Area?>()..add(area));
+  final objectStreamController = streamController ?? StreamController<Area?>();
 
   if (streamController == null) {
+    objectStreamController.add(area);
     addTearDown(objectStreamController.close);
   }
 

@@ -184,13 +184,16 @@ class PaginatableStream<T, P> extends PaginatableStreamBase<T> {
     final int start = currentPageIndex * pageSize;
     final int end = start + math.min(pageSize, currentItems.length);
 
-    final combined = start < currentItems.length
-        ? (currentItems.sublist(0)..replaceRange(
-            start,
-            math.min(end, currentItems.length),
-            newItems,
-          ))
-        : [...currentItems, ...newItems];
+    final List<T> combined = [...currentItems];
+    if (start < currentItems.length) {
+      combined.replaceRange(
+        start,
+        math.min(end, currentItems.length),
+        newItems,
+      );
+    } else {
+      combined.addAll(newItems);
+    }
 
     return PaginatableStreamData<T>(
       items: combined.toList(),

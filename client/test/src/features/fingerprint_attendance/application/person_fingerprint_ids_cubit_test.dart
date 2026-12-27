@@ -127,7 +127,11 @@ void main() {
             personId: personId,
             employeeCode: gateFingerprintId.employeeCode,
           ),
-        ).thenAnswer((_) => (outcomesOfAttempts..moveNext()).current());
+        ).thenAnswer((_) {
+          outcomesOfAttempts.moveNext();
+
+          return outcomesOfAttempts.current();
+        });
       },
       build: cubitOfPerson,
       seed: () => const PersonFingerprintIdsLoaded(fingerprintIds: []),
