@@ -44,7 +44,7 @@ void main() {
   late MockAuthBloc authBloc;
   late KaiselRouter<AppRoute> router;
 
-  void signInWith(Set<UserPermission> permissions) =>
+  void stubCurrentUserPermissions(Set<UserPermission> permissions) =>
       when(() => authBloc.currentUserData).thenReturn(
         User(
           uid: 'uid',
@@ -170,7 +170,7 @@ void main() {
     ).thenReturn(fingerprintSyncStatus);
 
     authBloc = MockAuthBloc();
-    signInWith({
+    stubCurrentUserPermissions({
       UserPermission.readAllData,
       UserPermission.recordAllAttendance,
     });
@@ -195,7 +195,7 @@ void main() {
 
   testWidgets('a servant who may export the attendance opens the export of '
       'the day and the people on the screen', (tester) async {
-    signInWith({
+    stubCurrentUserPermissions({
       UserPermission.readAllData,
       UserPermission.recordAllAttendance,
       UserPermission.recordAllServantsAttendance,

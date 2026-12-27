@@ -17,6 +17,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:open_file_platform_interface/open_file_platform_interface.dart';
 
 import '../../../../material_ui_test_app.dart';
+import '../../../../support/calendar_dialog_tester.dart';
 import '../../../../utils.dart';
 import '../../support/attendance_export_fixture.dart';
 
@@ -111,7 +112,7 @@ void main() {
         throw FirebaseFunctionsException(code: 'unavailable', message: ''),
   );
 
-  AttendanceExportRequest exportedRequest() =>
+  AttendanceExportRequest verifyAndCaptureExportRequest() =>
       verify(
             () => fixture.functionsService.exportAttendance(captureAny()),
           ).captured.single
@@ -131,18 +132,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(AttendanceExportPeriodFieldKeys.optionFor(preset)).last,
-    );
-    await tester.pumpAndSettle();
-  }
-
-  MaterialLocalizations localizationsIn(WidgetTester tester) =>
-      MaterialLocalizations.of(
-        tester.element(find.byType(AttendanceExportScreen)),
-      );
-
-  Future<void> confirmCalendar(WidgetTester tester) async {
-    await tester.tap(
-      find.text(localizationsIn(tester).okButtonLabel.toUpperCase()),
     );
     await tester.pumpAndSettle();
   }
@@ -180,7 +169,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      exportedRequest(),
+      verifyAndCaptureExportRequest(),
       AttendanceExportOptions(
         period: october,
         audience: MeetingAudience.onlyPersons,
@@ -260,7 +249,7 @@ void main() {
       await tapKey(tester, AttendanceExportPeriodFieldKeys.dates);
       await tester.tap(find.byType(CalendarDayWithIndicatorWidget));
       await tester.pumpAndSettle();
-      await confirmCalendar(tester);
+      await tester.confirmCalendar();
 
       expect(canStart(tester), isTrue);
     },
@@ -283,7 +272,7 @@ void main() {
     await tester.tap(startButton);
     await tester.pumpAndSettle();
     expect(
-      exportedRequest(),
+      verifyAndCaptureExportRequest(),
       allOfOctober
           .copyWith(period: pastYear)
           .createRequestFor(meetingOfEveryone),
@@ -304,17 +293,13 @@ void main() {
       await openScreen(tester);
 
       await choosePeriod(tester, october);
-      final localizations = localizationsIn(tester);
-      for (final day in days) {
-        await tester.tap(find.text(localizations.formatDecimal(day)));
-        await tester.pumpAndSettle();
-      }
-      await confirmCalendar(tester);
+      await tester.chooseDays(days);
+      await tester.confirmCalendar();
       await tester.tap(startButton);
       await tester.pumpAndSettle();
 
       expect(
-        exportedRequest(),
+        verifyAndCaptureExportRequest(),
         allOfOctober
             .copyWith(period: period)
             .createRequestFor(meetingOfEveryone),
@@ -405,7 +390,7 @@ void main() {
       await tester.tap(startButton);
       await tester.pumpAndSettle();
       expect(
-        exportedRequest(),
+        verifyAndCaptureExportRequest(),
         allOfOctober.createRequestFor(meetingOfEveryone),
       );
 
@@ -413,7 +398,7 @@ void main() {
       await tapKey(tester, AttendanceExportFailedViewKeys.retry);
 
       expect(
-        exportedRequest(),
+        verifyAndCaptureExportRequest(),
         allOfOctober.createRequestFor(meetingOfEveryone),
       );
       expect(

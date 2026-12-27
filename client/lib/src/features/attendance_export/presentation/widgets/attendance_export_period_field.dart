@@ -41,24 +41,23 @@ class AttendanceExportPeriodField extends StatelessWidget {
               isExpanded: true,
               isDense: true,
               style: TextTheme.of(context).titleMedium,
-              items: [
-                for (final option in [
-                  SingleDayDateTimeRangePreset(day: period.range.end),
-                  PastMonthDateTimeRangePreset(),
-                  PastQuarterDateTimeRangePreset(),
-                  PastYearDateTimeRangePreset(),
-                  CustomDateTimeRangePreset(range: period.range),
-                ])
-                  DropdownMenuItem(
-                    key: AttendanceExportPeriodFieldKeys.optionFor(option),
-                    // A past period built after midnight is not equal to the
-                    // one chosen before it.
-                    value: option.runtimeType == selected.runtimeType
-                        ? selected
-                        : option,
-                    child: Text(option.label),
-                  ),
-              ],
+              items:
+                  [
+                    SingleDayDateTimeRangePreset(day: period.range.end),
+                    PastMonthDateTimeRangePreset(),
+                    PastQuarterDateTimeRangePreset(),
+                    PastYearDateTimeRangePreset(),
+                    CustomDateTimeRangePreset(range: period.range),
+                  ].map((option) {
+                    final isSelectedPresetType =
+                        option.runtimeType == selected.runtimeType;
+
+                    return DropdownMenuItem(
+                      key: AttendanceExportPeriodFieldKeys.optionFor(option),
+                      value: isSelectedPresetType ? selected : option,
+                      child: Text(option.label),
+                    );
+                  }).toList(),
               onChanged: (preset) => switch (preset) {
                 null => null,
                 CustomDateTimeRangePreset(:final range) => unawaited(

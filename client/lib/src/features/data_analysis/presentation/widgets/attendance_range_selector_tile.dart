@@ -49,26 +49,28 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
               onChanged(selectedPreset);
           }
         },
-        dropdownMenuEntries: [
-          for (final option in [
-            TodayDateTimeRangePreset(),
-            PastMonthDateTimeRangePreset(),
-            PastQuarterDateTimeRangePreset(),
-            PastYearDateTimeRangePreset(),
-            customPreset,
-          ])
-            DropdownMenuEntry(
-              value: option,
-              label: option.label,
-              labelWidget: Text(
-                option.label,
-                key: AttendanceRangeSelectorTileKeys.optionFor(option),
-              ),
-              leadingIcon: option is CustomDateTimeRangePreset
-                  ? const Icon(Icons.date_range, size: 18)
-                  : null,
-            ),
-        ],
+        dropdownMenuEntries:
+            [
+              TodayDateTimeRangePreset(),
+              PastMonthDateTimeRangePreset(),
+              PastQuarterDateTimeRangePreset(),
+              PastYearDateTimeRangePreset(),
+              customPreset,
+            ].map((option) {
+              final isCustomPreset = option is CustomDateTimeRangePreset;
+
+              return DropdownMenuEntry(
+                value: option,
+                label: option.label,
+                labelWidget: Text(
+                  option.label,
+                  key: AttendanceRangeSelectorTileKeys.optionFor(option),
+                ),
+                leadingIcon: isCustomPreset
+                    ? const Icon(Icons.date_range, size: 18)
+                    : null,
+              );
+            }).toList(),
       ),
     );
   }
