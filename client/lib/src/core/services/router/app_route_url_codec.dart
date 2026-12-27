@@ -6,7 +6,7 @@ import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/route_not_found_exception.dart';
-import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
+import 'package:church_admin/src/features/families/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/class_edit/class_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/group_edit/group_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/service_edit/service_edit_intent.dart';

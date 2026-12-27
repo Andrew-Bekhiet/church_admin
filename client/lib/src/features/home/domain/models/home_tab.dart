@@ -1,6 +1,6 @@
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';

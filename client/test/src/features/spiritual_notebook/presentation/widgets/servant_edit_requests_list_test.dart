@@ -2,7 +2,7 @@ import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_request.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request.dart';

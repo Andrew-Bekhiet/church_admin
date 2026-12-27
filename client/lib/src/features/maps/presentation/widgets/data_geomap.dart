@@ -4,7 +4,7 @@ import 'package:async/async.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
     show Point;

@@ -8,8 +8,8 @@ import 'package:church_admin/src/features/data_checks/domain/models/data_check.d
 import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_indicator.dart';
 import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_override_selector.dart';
 import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_report_dialog.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';

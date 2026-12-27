@@ -1,7 +1,7 @@
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/edit_intent_json.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 
 sealed class StoreEditIntent extends SerializableExtra {

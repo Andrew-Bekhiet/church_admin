@@ -10,8 +10,6 @@ import 'package:church_admin/src/features/advanced_search/application/advanced_q
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
@@ -22,6 +20,8 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/chip_t
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/ordered_viewable_object_list.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/tab_aware_sort_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/tabbed_total_count_label.dart';
+import 'package:church_admin/src/features/families/domain/family_edit/family_edit_intent.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/history/domain/models/history_kind.dart';
 import 'package:church_admin/src/features/history/domain/models/history_tracking.dart';
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';

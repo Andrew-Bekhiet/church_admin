@@ -21,7 +21,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/filter.d
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/advanced_search/utils/enabled_filters.dart';
 import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:graphql/client.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:uuid/uuid.dart' show UuidValue;

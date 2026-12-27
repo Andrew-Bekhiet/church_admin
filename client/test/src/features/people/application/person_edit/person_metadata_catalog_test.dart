@@ -10,8 +10,8 @@ import 'package:church_admin/src/core/services/database/gql_definintions/metadat
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/qualifications_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/schools_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/tags_dao.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/families/domain/models/church.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
 import 'package:church_admin/src/features/people/domain/models/father.dart';

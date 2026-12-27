@@ -3,11 +3,11 @@ import 'package:church_admin/src/features/attendance/domain/models/attendance_re
 import 'package:church_admin/src/features/data_analysis/data/models/aggregate_data.dart';
 import 'package:church_admin/src/features/data_analysis/data/models/history_aggregate_data.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/relationships/families_families.dart';
+import 'package:church_admin/src/features/families/domain/models/church.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/models/martial_status.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
+import 'package:church_admin/src/features/families/domain/models/relationships/families_families.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';

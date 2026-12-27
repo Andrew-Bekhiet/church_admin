@@ -1,5 +1,5 @@
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
 import 'package:church_admin/src/features/home/domain/models/home_search_results.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_search_results_view.dart';

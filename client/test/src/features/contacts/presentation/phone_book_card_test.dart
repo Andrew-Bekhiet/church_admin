@@ -2,7 +2,7 @@ import 'package:church_admin/src/features/contacts/domain/models/family_phone_co
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_number_property_widget.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

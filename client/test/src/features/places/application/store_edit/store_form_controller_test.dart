@@ -1,5 +1,5 @@
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/places/application/store_edit/store_form_controller.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';

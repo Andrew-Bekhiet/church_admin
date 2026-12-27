@@ -4,10 +4,10 @@ import 'package:church_admin/src/features/contacts/domain/models/phone_contact_l
 import 'package:church_admin/src/features/contacts/presentation/widgets/family_phone_contact_menu_button.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contact_field.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_family.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
+import 'package:church_admin/src/features/families/presentation/screens/view_object_details/view_family.dart';
 import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_class.dart';

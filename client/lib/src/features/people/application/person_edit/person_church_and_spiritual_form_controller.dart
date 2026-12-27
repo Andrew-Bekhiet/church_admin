@@ -1,6 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
+import 'package:church_admin/src/features/families/domain/models/church.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_form_section.dart';
 import 'package:church_admin/src/features/people/domain/models/father.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
