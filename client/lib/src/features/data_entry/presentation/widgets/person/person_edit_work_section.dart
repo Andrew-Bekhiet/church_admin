@@ -76,6 +76,7 @@ class PersonEditWorkSection extends StatelessWidget {
               key: PersonEditWorkSectionKeys.discipline,
               field: form.discipline,
               onChanged: form.chooseDisciplineIfOffered,
+              onCreated: form.chooseCreatedDisciplineIfStillLinked,
               label: 'التخصص',
               translateError: PersonEditError.messageOf,
               listController: metadata.disciplinesMatching(form.heldLinks),
