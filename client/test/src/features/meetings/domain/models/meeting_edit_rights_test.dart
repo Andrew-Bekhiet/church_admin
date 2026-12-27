@@ -368,7 +368,7 @@ void main() {
       );
 
       expect(
-        rights.onlyStudyYearsToCreateIn(primary),
+        rights.resolveStudyYearCreationRestriction(primary),
         [fourthGrade, fifthGrade],
       );
     });
@@ -381,7 +381,7 @@ void main() {
         ],
       );
 
-      expect(rights.onlyStudyYearsToCreateIn(primary), isNull);
+      expect(rights.resolveStudyYearCreationRestriction(primary), isNull);
     });
   });
 }

@@ -59,7 +59,9 @@ class AutoAttendanceSchedule extends Equatable {
     recordsServants: recordsServants ?? this.recordsServants,
   );
 
-  Set<PunchRecording> recordingsAmong(MeetingAudience audience) => {
+  Set<PunchRecording> buildPunchRecordingsForAudience(
+    MeetingAudience audience,
+  ) => {
     for (final ofServants in [
       if (audience.includesPersons) false,
       if (audience.includesServants) true,

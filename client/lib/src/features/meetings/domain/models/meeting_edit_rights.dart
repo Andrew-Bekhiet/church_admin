@@ -37,8 +37,8 @@ class MeetingEditRights {
   bool maySave(Meeting edited, {required Meeting? saved}) =>
       mayEdit(edited) &&
       _mayAddOrTakeOutWhoeverDiffersIn(edited, saved: saved) &&
-      _recordingsFromPunchesIn(edited)
-          .difference(_recordingsFromPunchesIn(saved))
+      _buildPunchRecordingsForMeeting(edited)
+          .difference(_buildPunchRecordingsForMeeting(saved))
           .every(
             (newRecording) => newRecording.ofServants
                 ? mayRecordAllServantsOf(edited)
@@ -49,7 +49,7 @@ class MeetingEditRights {
       _recordsChurchWide ||
       _scopes.any((scope) => scope.coversMeeting(intent.blankMeeting));
 
-  List<StudyYear>? onlyStudyYearsToCreateIn(Service service) {
+  List<StudyYear>? resolveStudyYearCreationRestriction(Service service) {
     final studyYears = [
       for (final scope in _scopes)
         if (scope is ServiceAttendanceScope && scope.service.id == service.id)
@@ -78,7 +78,9 @@ class MeetingEditRights {
         (!addsOrTakesOutServants || mayRecordAllServantsOf(edited));
   }
 
-  Set<PunchRecording> _recordingsFromPunchesIn(Meeting? meeting) =>
-      meeting?.autoAttendanceSchedule?.recordingsAmong(meeting.audience) ??
+  Set<PunchRecording> _buildPunchRecordingsForMeeting(Meeting? meeting) =>
+      meeting?.autoAttendanceSchedule?.buildPunchRecordingsForAudience(
+        meeting.audience,
+      ) ??
       const {};
 }
