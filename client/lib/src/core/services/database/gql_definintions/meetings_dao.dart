@@ -189,11 +189,7 @@ class MeetingsDAO extends DAOBase<Meeting>
     );
 
     final studyYearsByOrder = {
-      for (final studyYear in result.studyYears)
-        studyYear.order: StudyYear(
-          order: studyYear.order,
-          name: studyYear.name,
-        ),
+      for (final studyYear in result.studyYears) studyYear.order: studyYear,
     };
 
     return result.historyMeetingRoster

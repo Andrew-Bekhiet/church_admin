@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'meeting_roster_entry.freezed.dart';
@@ -8,8 +9,8 @@ part 'meeting_roster_entry.freezed.dart';
 class MeetingRosterEntry with _$MeetingRosterEntry {
   static StudyYear _studyYearOf(
     int order,
-    Map<int, StudyYear> studyYearsByOrder,
-  ) => studyYearsByOrder[order] ?? StudyYear(order: order, name: '');
+    Map<int, Fragment_StudyYear> studyYearsByOrder,
+  ) => StudyYear(order: order, name: studyYearsByOrder[order]?.name ?? '');
 
   final bool asServant;
 
@@ -40,7 +41,7 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
 
   factory MeetingRosterEntry.fromQueryResult(
     Query_historyMeetingRoster_historyMeetingRoster row, {
-    required Map<int, StudyYear> studyYearsByOrder,
+    required Map<int, Fragment_StudyYear> studyYearsByOrder,
   }) {
     final person = Person(
       id: row.personId?.uuid ?? '',
