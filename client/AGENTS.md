@@ -61,10 +61,9 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 
 ### Unenforced house style
 
-`client/analysis_options.yaml` switches these three off, so nothing fails when you break them. Follow them anyway; a reviewer may still ask.
+`client/analysis_options.yaml` switches these two off, so nothing fails when you break them. Follow them anyway; a reviewer may still ask.
 
 - **No `!`** (`avoid_non_null_assertion`). Use `?.`, pattern matching, or restructure.
-- **No magic numbers** outside widget parameters (`no_magic_number`).
 - **Cyclomatic complexity ≤ 10** (`cyclomatic_complexity`).
 
 ## Where helpers go
