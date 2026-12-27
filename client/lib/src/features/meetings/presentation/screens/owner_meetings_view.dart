@@ -38,7 +38,7 @@ class OwnerMeetingsView extends StatelessWidget {
           attendanceMeeting != null && _canRecordSomeoneAt(attendanceMeeting),
       onOpenAttendance: (meeting) => _trackAndOpenAttendance(context, meeting),
       onOpenStatistics: () => _trackAndOpenStatistics(context),
-      onMeetingTap: ViewableObjectService.I.onTap,
+      onMeetingTap: (meeting) => _openMeeting(context, meeting),
     );
   }
 
@@ -62,4 +62,8 @@ class OwnerMeetingsView extends StatelessWidget {
       ).push(context),
     );
   }
+
+  void _openMeeting(BuildContext context, Meeting meeting) => unawaited(
+    ViewMeetingRoute(id: meeting.id, meeting: meeting).push(context),
+  );
 }

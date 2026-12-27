@@ -61,9 +61,6 @@ void main() {
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
-      viewableObjectServiceProvider.overrideWith(
-        (_) => ViewableObjectService(router: router.router),
-      ),
     ]);
   });
   tearDown(defaultTearDown);
