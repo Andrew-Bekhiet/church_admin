@@ -27,7 +27,6 @@ import 'package:church_admin/src/features/people/domain/person_edit/person_edit_
 import 'package:church_admin/src/features/places/domain/address/address_field_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_book_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_testament.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart';

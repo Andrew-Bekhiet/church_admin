@@ -111,7 +111,7 @@ void main() {
 
       expect(
         textOf(tester, ServantNotebookHeaderKeys.status),
-        TreeThirstState.wilting.arabicLabel,
+        'بتذبل',
       );
     });
 

@@ -63,9 +63,17 @@ class ServantRingCounter extends StatelessWidget {
               key: ServantRingCounterKeys.ringSemantics,
               container: true,
               excludeSemantics: true,
-              label:
-                  '$label: $countArabic من $targetArabic'
-                  '${isComplete ? '، مكتمل' : ''}',
+              label: isComplete
+                  ? texts.notebookDay.ringCounter.completeSemantics(
+                      label: label,
+                      count: countArabic,
+                      target: targetArabic,
+                    )
+                  : texts.notebookDay.ringCounter.semantics(
+                      label: label,
+                      count: countArabic,
+                      target: targetArabic,
+                    ),
               child: SizedBox.square(
                 dimension: _ringDimension,
                 child: Stack(

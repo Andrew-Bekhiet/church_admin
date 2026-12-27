@@ -89,9 +89,6 @@ bookPicker:
   hint: دوّر على السفر
   noMatch: مفيش سفر بالاسم ده
   chapterCount: "عدد الإصحاحات: ${count: String}"
-  testament(context=BibleTestament, param=testament):
-    oldTestament: العهد القديم
-    newTestament: العهد الجديد
 groupRules:
   title: "قانون ${cohortName: String}"
   fallbackTitle: القوانين

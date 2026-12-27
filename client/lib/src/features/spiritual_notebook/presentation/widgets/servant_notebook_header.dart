@@ -23,7 +23,6 @@ class ServantNotebookHeader extends StatefulWidget {
   static const double _height = 226;
   static const double _radius = 24;
   static const double _overlayOpacity = 0.92;
-  static String get _openProgressHint => t.notebookDay.header.openProgressHint;
 
   /// The tree as Khen Etfi draws it.
   final TreeInput tree;
@@ -130,7 +129,10 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                 ),
                 hint: openProgress == null
                     ? null
-                    : ServantNotebookHeader._openProgressHint,
+                    : Translations.of(context)
+                          .notebookDay
+                          .header
+                          .openProgressHint,
                 onTap: openProgress,
                 child: LivingTree.fromInput(
                   key: ServantNotebookHeaderKeys.tree,
@@ -219,7 +221,10 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                   child: Semantics(
                     hint: openProgress == null
                         ? null
-                        : ServantNotebookHeader._openProgressHint,
+                        : Translations.of(context)
+                              .notebookDay
+                              .header
+                              .openProgressHint,
                     child: InkWell(
                       key: ServantNotebookHeaderKeys.progressBar,
                       onTap: openProgress,

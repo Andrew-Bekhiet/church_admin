@@ -8009,16 +8009,6 @@ class Translations$notebookRules$bookPicker$ar_EG {
 
   /// ar-EG: 'عدد الإصحاحات: ${count: String}'
   String chapterCount({required String count}) => 'عدد الإصحاحات: ${count}';
-
-  /// ar-EG: '(oldTestament) {العهد القديم} (newTestament) {العهد الجديد}'
-  String testament({required BibleTestament testament}) {
-    switch (testament) {
-      case BibleTestament.oldTestament:
-        return 'العهد القديم';
-      case BibleTestament.newTestament:
-        return 'العهد الجديد';
-    }
-  }
 }
 
 // Path: notebookRules.groupRules

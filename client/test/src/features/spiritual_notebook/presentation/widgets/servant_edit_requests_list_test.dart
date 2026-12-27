@@ -85,7 +85,7 @@ void main() {
         ),
       );
       expect(current.data, contains(heldPhone.leftToRightWithArabicDigits));
-      expect(current.data, contains(EditRequestField.phone.label));
+      expect(current.data, contains('رقم الموبايل'));
     });
 
     group("a father phone edit's current line", () {

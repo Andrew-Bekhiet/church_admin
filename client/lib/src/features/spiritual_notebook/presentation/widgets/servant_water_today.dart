@@ -20,11 +20,11 @@ class ServantWaterToday extends StatelessWidget {
   final ValueChanged<int>? onTap;
 
   /// Names the day the drops belong to: «مية امبارح» for yesterday's.
-  final String title;
+  final String? title;
 
   const ServantWaterToday({
     required this.drops,
-    this.title = 'مية النهارده',
+    this.title,
     this.onTap,
     super.key,
   });
@@ -50,7 +50,7 @@ class ServantWaterToday extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              title,
+              title ?? Translations.of(context).notebookDay.water.titleToday,
               key: ServantWaterTodayKeys.title,
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,

@@ -68,6 +68,8 @@ keys:
   presentation/widgets/servant_week_strip_day.dart:
     مكتمل: notebookDay.weekStrip.complete
 rewritten:
+  العهد القديم: nothing read it
+  العهد الجديد: nothing read it
   أيام: each plural form is one whole text
   مراحل: each plural form is one whole text
   ثمرات: each plural form is one whole text
@@ -86,3 +88,18 @@ rewritten:
   ي: not a text, ArabicSpelling evens out the letters
   ة: not a text, ArabicSpelling evens out the letters
   ه: not a text, ArabicSpelling evens out the letters
+  "{}: {} من {}، مكتمل": the complete ring has a text of its own
+  "{}: {} من {}": the complete ring has a text of its own
+  "من خدمة {}": the word for a service is part of the text
+  "{} ثمرات": each plural form is one whole text
+  "{} ثمرة": each plural form is one whole text
+  "{} مستويات": each plural form is one whole text
+  "{} مستوى": each plural form is one whole text
+  "{} مراحل": each plural form is one whole text
+  "{} مرحلة": each plural form is one whole text
+  "هيوصل لـ {} أشخاص": each plural form is one whole text
+  "هيوصل لـ {} شخص": each plural form is one whole text
+  "هيوصل لـ {} مخدومين": each plural form is one whole text
+  "هيوصل لـ {} مخدوم": each plural form is one whole text
+  "هيوصل لـ {} خدام": each plural form is one whole text
+  "هيوصل لـ {} خادم": each plural form is one whole text
