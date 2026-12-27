@@ -249,6 +249,62 @@ insert_permissions:
                       - audience:
                           _neq: onlyPersons
           - _or:
+              - *may_record_persons
+              - &with_a_schedule
+                auto_attendance_weekday:
+                  _is_null: false
+              - _not:
+                  _exists:
+                    _table: *meetings_before_this_write
+                    _where:
+                      _and:
+                        - *same_meeting
+                        - *with_a_schedule
+                        - audience:
+                            _neq: onlyServants
+          - _or:
+              - *may_record_servants
+              - &with_a_schedule_that_records_servants
+                _and:
+                  - *with_a_schedule
+                  - auto_attendance_records_servants:
+                      _eq: true
+              - _not:
+                  _exists:
+                    _table: *meetings_before_this_write
+                    _where:
+                      _and:
+                        - *same_meeting
+                        - *with_a_schedule_that_records_servants
+                        - audience:
+                            _neq: onlyPersons
+          - _or:
+              - *may_record_persons
+              - &with_a_communion_window
+                auto_communion_start_time:
+                  _is_null: false
+              - _not:
+                  _exists:
+                    _table: *meetings_before_this_write
+                    _where:
+                      _and:
+                        - *same_meeting
+                        - *with_a_communion_window
+                        - audience:
+                            _neq: onlyServants
+          - _or:
+              - *may_record_servants
+              - *with_a_communion_window
+              - _not:
+                  _exists:
+                    _table: *meetings_before_this_write
+                    _where:
+                      _and:
+                        - *same_meeting
+                        - *with_a_communion_window
+                        - audience:
+                            _neq: onlyPersons
+          - _or:
               - *may_record_servants
               - _and:
                   - audience:
