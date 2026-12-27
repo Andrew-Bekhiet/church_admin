@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
 import 'package:dio/dio.dart';
@@ -108,6 +110,51 @@ void main() {
       savedFiles.map((file) => p.basename(file.path)),
       unorderedEquals(['حضور.xlsx', 'حضور (2).xlsx', 'حضور (3).xlsx']),
     );
+  });
+
+  test('two files of the same name that download together are both kept, and '
+      'neither is listed before it is whole', () async {
+    final mockDio = MockDio();
+    final mockFileSystem = MemoryFileSystem();
+    final unit = ExportOperationsStorage(
+      dioClient: mockDio,
+      fileSystem: mockFileSystem,
+      userDataWiper: MockUserDataWiper(),
+    );
+    final bothStarted = Completer<void>();
+    final canFinish = Completer<void>();
+    var startedCount = 0;
+    when(
+      () => mockDio.downloadUri(
+        any(),
+        any(),
+        onReceiveProgress: any(named: 'onReceiveProgress'),
+      ),
+    ).thenAnswer((invocation) async {
+      final [uri as Uri, path as String] = invocation.positionalArguments;
+      final file = mockFileSystem.file(path)..writeAsStringSync('half');
+      if (++startedCount == 2) bothStarted.complete();
+      await canFinish.future;
+      file.writeAsStringSync(uri.pathSegments.first);
+
+      return MockResponse();
+    });
+
+    final saves = [
+      for (final folder in ['a', 'b'])
+        unit.saveFile(
+          downloadUrl: Uri.https('example.com', '$folder/حضور.xlsx').toString(),
+          onProgress: (_) {},
+        ),
+    ];
+    await bothStarted.future;
+    expect(await unit.listSavedFiles(), isEmpty);
+    canFinish.complete();
+    final [first, second] = await saves.wait;
+
+    expect(mockFileSystem.file(first.path).readAsStringSync(), 'a');
+    expect(mockFileSystem.file(second.path).readAsStringSync(), 'b');
+    expect(await unit.listSavedFiles(), unorderedEquals([first, second]));
   });
 
   test('a file whose download ends after the saved files were deleted is not '
