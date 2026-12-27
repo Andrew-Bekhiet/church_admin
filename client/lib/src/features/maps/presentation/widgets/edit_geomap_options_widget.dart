@@ -4,7 +4,7 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
@@ -22,11 +22,12 @@ import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class EditGeomapOptionsWidget extends StatefulWidget {
+class EditGeomapOptionsWidget extends ConsumerStatefulWidget {
   final GeomapOptions mapOptions;
   final ScrollController sheetScrollController;
   final void Function(GeomapOptions) apply;
@@ -38,11 +39,12 @@ class EditGeomapOptionsWidget extends StatefulWidget {
   });
 
   @override
-  State<EditGeomapOptionsWidget> createState() =>
+  ConsumerState<EditGeomapOptionsWidget> createState() =>
       EditGeomapOptionsWidgetState();
 }
 
-class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
+class EditGeomapOptionsWidgetState
+    extends ConsumerState<EditGeomapOptionsWidget> {
   late GeomapOptions stagingMapOptions = widget.mapOptions.copyWith();
 
   @override
@@ -164,7 +166,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
 
   Future<void> _selectGroups() async {
     final rslt = await _select<Group>(
-      stream: DatabaseService.I.groups.streamAll(),
+      stream: ref.read(databaseServiceProvider).groups.streamAll(),
       selected: stagingMapOptions.selectedGroups.toList(),
       title: 'اختيار المجموعات',
       entityType: AnalyticsEntityType.group,
@@ -181,7 +183,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
 
   Future<void> _selectClasses() async {
     final rslt = await _select<Class>(
-      stream: DatabaseService.I.classes.streamAll(),
+      stream: ref.read(databaseServiceProvider).classes.streamAll(),
       selected: stagingMapOptions.selectedClasses.toList(),
       title: 'اختيار الفصول',
       entityType: AnalyticsEntityType.class$,
@@ -198,7 +200,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
 
   Future<void> _selectServices() async {
     final rslt = await _select<Service>(
-      stream: DatabaseService.I.services.streamAll(),
+      stream: ref.read(databaseServiceProvider).services.streamAll(),
       selected: stagingMapOptions.selectedServices.toList(),
       title: 'اختيار الخدمات',
       entityType: AnalyticsEntityType.service,
@@ -215,7 +217,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
 
   Future<void> _selectStores() async {
     final rslt = await _select<Store>(
-      stream: DatabaseService.I.stores.streamAll(),
+      stream: ref.read(databaseServiceProvider).stores.streamAll(),
       selected: stagingMapOptions.selectedStores.toList(),
       title: 'اختيار المتاجر',
       entityType: AnalyticsEntityType.store,
@@ -232,7 +234,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
 
   Future<void> _selectFamilies() async {
     final rslt = await _select<Family>(
-      stream: DatabaseService.I.families.streamAll(),
+      stream: ref.read(databaseServiceProvider).families.streamAll(),
       selected: stagingMapOptions.selectedFamilies.toList(),
       title: 'اختيار العائلات',
       entityType: AnalyticsEntityType.family,
@@ -249,7 +251,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
 
   Future<void> _selectStreets() async {
     final rslt = await _select<Street>(
-      stream: DatabaseService.I.streets.streamAll(),
+      stream: ref.read(databaseServiceProvider).streets.streamAll(),
       selected: stagingMapOptions.selectedStreets.toList(),
       title: 'اختيار الشوارع',
       entityType: AnalyticsEntityType.street,
@@ -266,7 +268,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
 
   Future<void> _selectAreas() async {
     final rslt = await _select<Area>(
-      stream: DatabaseService.I.areas.streamAll(),
+      stream: ref.read(databaseServiceProvider).areas.streamAll(),
       selected: stagingMapOptions.selectedAreas.toList(),
       title: 'اختيار المناطق',
       entityType: AnalyticsEntityType.area,

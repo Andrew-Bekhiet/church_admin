@@ -1,16 +1,17 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_result.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ObjectSelectionField<T extends ViewableWithID, F extends T?>
-    extends StatelessWidget {
+    extends ConsumerWidget {
   final ViewableObjectListController<T> Function(Stream<String?>)
   listController;
   final Widget? Function(BuildContext, FormFieldState<F>) builder;
@@ -46,7 +47,7 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final String effectiveFieldLabel =
         decoration?.labelText ?? dialogFieldLabel;
 
@@ -60,7 +61,7 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
           (nullable
               ? (_) => null
               : (v) => v == null ? 'برجاء اختيار $effectiveFieldLabel' : null),
-      onTap: enabled ? (state) => _select(context, state) : null,
+      onTap: enabled ? (state) => _select(context, ref, state) : null,
       decoration: (_, state) {
         final inputDecoration = InputDecoration(
           enabled: enabled,
@@ -92,16 +93,21 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
     );
   }
 
-  Future<void> _select(BuildContext context, FormFieldState<F> state) async {
+  Future<void> _select(
+    BuildContext context,
+    WidgetRef ref,
+    FormFieldState<F> state,
+  ) async {
     final focusScope = FocusScope.of(context);
+    final canCreate =
+        onCreateCustom != null &&
+        ref.read(featureFlagsRepoProvider).canAddCustomObjects<T>();
     final result = await showDialog<ObjectSelectionResult<T>>(
       context: state.context,
       builder: (_) => ObjectSelectionDialog<T>(
         fieldLabel: dialogFieldLabel,
         listController: listController,
-        canCreateFromSearch:
-            onCreateCustom != null &&
-            FeatureFlagsRepository.I.canAddCustomObjects<T>(),
+        canCreateFromSearch: canCreate,
       ),
     );
     if (!state.mounted) return;

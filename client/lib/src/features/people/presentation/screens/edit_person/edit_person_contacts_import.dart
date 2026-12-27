@@ -10,10 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class EditPersonContactsImport {
+  final ContactsService _contactsService;
   final PhoneContactsFormController _phoneContacts;
   final AdvancedTextFieldController<PersonEditError> _name;
 
   const EditPersonContactsImport({
+    required this._contactsService,
     required this._phoneContacts,
     required this._name,
   });
@@ -31,7 +33,7 @@ class EditPersonContactsImport {
 
       return;
     }
-    final contact = await ContactsService.I.pickContact();
+    final contact = await _contactsService.pickContact();
     if (contact == null) {
       AnalyticsService.I.track(
         const DeviceContactsImportAttempt(

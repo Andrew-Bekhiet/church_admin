@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/class_attendance_rate.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
@@ -13,11 +14,12 @@ import 'package:church_admin/src/features/entity_kit/application/viewable_object
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_avatar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PersonMeetingAttendanceCard extends StatelessWidget {
+class PersonMeetingAttendanceCard extends ConsumerWidget {
   static const int _absenceAlertWeeks = 2;
 
   final String personId;
@@ -56,7 +58,7 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final accent = analysis.meeting.color ?? colorScheme.primary;
@@ -134,6 +136,7 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
                       ? colorScheme.error
                       : null,
                   onTap: () {
+                    final meetings = ref.read(databaseServiceProvider).meetings;
                     AnalyticsService.I.track(
                       AnalysisPersonLastAttendedTap(
                         personId: personId,
@@ -143,7 +146,7 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
                     unawaited(
                       HistoryProperty.showHistoryDialog<LastRecordedByInfo>(
                         context,
-                        _historyController,
+                        () => _historyController(meetings),
                         showTime: showTime,
                       ),
                     );
@@ -164,15 +167,15 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
     );
   }
 
-  ViewableObjectListController<LastRecordedByInfo> _historyController() =>
-      ViewableObjectListController(
-        objectsPaginatableStream: DatabaseService.I.meetings
-            .paginatePersonAttendance(
-              personId: personId,
-              meetingId: analysis.meeting.id,
-              asServant: analysis.asServant,
-            ),
-      );
+  ViewableObjectListController<LastRecordedByInfo> _historyController(
+    MeetingsDAO meetings,
+  ) => ViewableObjectListController(
+    objectsPaginatableStream: meetings.paginatePersonAttendance(
+      personId: personId,
+      meetingId: analysis.meeting.id,
+      asServant: analysis.asServant,
+    ),
+  );
 
   String? _rangeLabel(DateTimeRange? range) {
     if (range == null) return null;

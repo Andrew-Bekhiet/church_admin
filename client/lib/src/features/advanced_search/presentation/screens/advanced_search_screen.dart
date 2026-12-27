@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -21,11 +20,12 @@ import 'package:church_admin/src/features/entity_kit/domain/models/viewable_obje
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class AdvancedSearchScreen extends StatefulWidget {
+class AdvancedSearchScreen extends ConsumerStatefulWidget {
   final AdvancedQuery? initialQuery;
   final bool autoExecuteInitialQuery;
 
@@ -36,10 +36,11 @@ class AdvancedSearchScreen extends StatefulWidget {
   });
 
   @override
-  State<AdvancedSearchScreen> createState() => _AdvancedSearchScreenState();
+  ConsumerState<AdvancedSearchScreen> createState() =>
+      _AdvancedSearchScreenState();
 }
 
-class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
+class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
   AdvancedSearchController controller = AdvancedSearchController(
     analyticsService: AnalyticsService.I,
   );
@@ -190,13 +191,15 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
   void _onChangeLimit(int? newLimit) => controller.changeLimit(newLimit);
 
   Future<void> _execute({bool isAutoExecuted = false}) async {
+    final databaseService = ref.read(databaseServiceProvider);
+    final shareService = ref.read(shareServiceProvider);
     controller.trackQuerySubmit(isAutoExecuted: isAutoExecuted);
     final searchQuery = BehaviorSubject<String?>.seeded(null);
     final resultsSearchTracking = controller.trackResultsSearchesIn(
       searchQuery,
     );
 
-    final paginatableStream = DatabaseService.I.advancedQueryParser
+    final paginatableStream = databaseService.advancedQueryParser
         .createPaginatableStream(controller.query, searchQuery);
 
     final viewableObjectListController = ViewableObjectListController(
@@ -223,15 +226,13 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                       onPressed: () {
                         controller.trackQueryShare();
                         unawaited(
-                          globalProviderContainer
-                              .read(shareServiceProvider)
-                              .shareText(
-                                base64Encode(
-                                  utf8.encode(
-                                    jsonEncode(controller.query.toJson()),
-                                  ),
-                                ),
+                          shareService.shareText(
+                            base64Encode(
+                              utf8.encode(
+                                jsonEncode(controller.query.toJson()),
                               ),
+                            ),
+                          ),
                         );
                       },
                     ),

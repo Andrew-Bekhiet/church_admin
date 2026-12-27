@@ -1,18 +1,16 @@
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class UnderMaintenanceScreen extends StatelessWidget {
-  final FeatureFlagsRepository _featureFlagsRepo;
-
-  UnderMaintenanceScreen({
-    FeatureFlagsRepository? featureFlagsRepo,
-    super.key,
-  }) : _featureFlagsRepo = featureFlagsRepo ?? FeatureFlagsRepository.I;
+class UnderMaintenanceScreen extends ConsumerWidget {
+  const UnderMaintenanceScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final maintenanceMessage = _featureFlagsRepo.maintenanceMessage;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final maintenanceMessage = ref
+        .read(featureFlagsRepoProvider)
+        .maintenanceMessage;
 
     return SessionReplayUnmask(
       child: Scaffold(

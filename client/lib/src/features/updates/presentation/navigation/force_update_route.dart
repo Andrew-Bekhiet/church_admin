@@ -9,7 +9,7 @@ class ForceUpdateRoute extends AppRoute {
   const ForceUpdateRoute();
 
   @override
-  Widget build(BuildContext context) => ForceUpdateScreen();
+  Widget build(BuildContext context) => const ForceUpdateScreen();
 
   @override
   AppRoute? redirect() {

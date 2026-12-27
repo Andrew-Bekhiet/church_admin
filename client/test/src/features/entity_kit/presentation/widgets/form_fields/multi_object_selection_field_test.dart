@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_logging_service.dart';
+import '../../../../../material_ui_test_app.dart';
 import '../../../../../test_provider_scope.dart';
 import '../../../../../utils.dart';
 
@@ -27,6 +28,51 @@ void main() {
 
   tearDown(defaultTearDown);
 
+  ViewableObjectListController<Person> emptyListFor(Stream<String?> search) =>
+      ViewableObjectListController(
+        objectsPaginatableStream: PaginatableStream.simple(
+          factory: (_) => Stream.value(
+            const PaginatableStreamResponse(data: <Person>[]),
+          ),
+        ),
+        filterStream: search.map((query) => query ?? ''),
+      );
+
+  testWidgets('the picker still offers a new person when the phone turns after '
+      'its field has left the page', (tester) async {
+    addTearDown(tester.view.reset);
+    final isFieldShown = ValueNotifier(true);
+    addTearDown(isFieldShown.dispose);
+    await tester.pumpWidget(
+      MaterialUiTestApp(
+        child: ValueListenableBuilder(
+          valueListenable: isFieldShown,
+          builder: (context, isShown, _) => isShown
+              ? MultiObjectSelectionField<Person>(
+                  labelText: fieldLabel,
+                  initialValue: const {},
+                  builder: (context, state) => null,
+                  listController: emptyListFor,
+                  onCreateCustom: (name) async => Person(id: 'new', name: name),
+                )
+              : const SizedBox(),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(MultiObjectSelectionField<Person>));
+    await tester.pumpAndSettle();
+
+    isFieldShown.value = false;
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = tester.view.physicalSize.flipped;
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), newName);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MultiObjectSelectionField<Person>), findsNothing);
+    expect(find.text('إضافة $newName'), findsOneWidget);
+  });
+
   testWidgets('closing the picker while a custom object is being created '
       'raises nothing', (tester) async {
     final creation = Completer<Person>();
@@ -38,14 +84,7 @@ void main() {
               labelText: fieldLabel,
               initialValue: const {},
               builder: (context, state) => null,
-              listController: (search) => ViewableObjectListController(
-                objectsPaginatableStream: PaginatableStream.simple(
-                  factory: (_) => Stream.value(
-                    const PaginatableStreamResponse(data: <Person>[]),
-                  ),
-                ),
-                filterStream: search.map((query) => query ?? ''),
-              ),
+              listController: emptyListFor,
               onCreateCustom: (_) => creation.future,
             ),
           ),

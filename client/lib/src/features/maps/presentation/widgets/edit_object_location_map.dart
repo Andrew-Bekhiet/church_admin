@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
     show Point;
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
@@ -16,15 +17,16 @@ import 'package:church_admin/src/features/maps/presentation/widgets/map_snapping
 import 'package:church_admin/src/features/maps/presentation/widgets/maps_link_dialog.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/object_marker_widget.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
-import 'package:church_admin/src/features/places/application/location_parsing_service.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:snapping_sheet_2/snapping_sheet.dart';
 
-class EditObjectLocationMap<T extends ViewableWithID> extends StatefulWidget {
+class EditObjectLocationMap<T extends ViewableWithID>
+    extends ConsumerStatefulWidget {
   final bool showSetToCurrentLocation;
   final T initialObject;
   final GeomapOptions geomapOptions;
@@ -43,11 +45,12 @@ class EditObjectLocationMap<T extends ViewableWithID> extends StatefulWidget {
   });
 
   @override
-  State<EditObjectLocationMap<T>> createState() => _EditObjectLocationMap<T>();
+  ConsumerState<EditObjectLocationMap<T>> createState() =>
+      _EditObjectLocationMap<T>();
 }
 
 class _EditObjectLocationMap<T extends ViewableWithID>
-    extends State<EditObjectLocationMap<T>>
+    extends ConsumerState<EditObjectLocationMap<T>>
     with TickerProviderStateMixin {
   late final BehaviorSubject<T> resultObject = BehaviorSubject.seeded(
     widget.initialObject,
@@ -183,6 +186,7 @@ class _EditObjectLocationMap<T extends ViewableWithID>
   Future<Point?> _getLocationFromGMapsLinkWithProgress() async {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
+    final locationParsingService = ref.read(locationParsingServiceProvider);
     final dialogResult = await showDialog<MapsLinkDialogResult>(
       context: context,
       builder: (_) => MapsLinkDialog(
@@ -207,7 +211,7 @@ class _EditObjectLocationMap<T extends ViewableWithID>
     );
 
     final locationResult = Uri.tryParse(result) != null
-        ? await LocationParsingService.I.maybeParseLocationUri(
+        ? await locationParsingService.maybeParseLocationUri(
             Uri.parse(result),
             reference: widget.getLocation(resultObject.value) ?? _mapCenter,
           )

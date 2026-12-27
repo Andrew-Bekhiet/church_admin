@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
@@ -8,9 +9,10 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/meetin
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SelectMeetingBottomSheet extends StatefulWidget {
+class SelectMeetingBottomSheet extends ConsumerStatefulWidget {
   static Future<Meeting?> show(
     BuildContext context, {
     required Meeting currentMeeting,
@@ -29,13 +31,14 @@ class SelectMeetingBottomSheet extends StatefulWidget {
   const SelectMeetingBottomSheet({required this.currentMeeting, super.key});
 
   @override
-  State<SelectMeetingBottomSheet> createState() =>
+  ConsumerState<SelectMeetingBottomSheet> createState() =>
       _SelectMeetingBottomSheetState();
 }
 
-class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
-  late final PaginatableStreamBase<Meeting> _meetingsStream = DatabaseService
-      .I
+class _SelectMeetingBottomSheetState
+    extends ConsumerState<SelectMeetingBottomSheet> {
+  late final DatabaseService _databaseService;
+  late final PaginatableStreamBase<Meeting> _meetingsStream = _databaseService
       .meetings
       .streamAll(
         orderBy: Stream.value([
@@ -48,6 +51,12 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
           ),
         ]),
       );
+
+  @override
+  void initState() {
+    super.initState();
+    _databaseService = ref.read(databaseServiceProvider);
+  }
 
   @override
   Widget build(BuildContext context) {

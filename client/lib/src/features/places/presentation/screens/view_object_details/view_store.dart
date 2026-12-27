@@ -40,8 +40,9 @@ class ViewStore extends ConsumerStatefulWidget {
 }
 
 class _ViewStoreState extends ConsumerState<ViewStore> {
+  late final DatabaseService _databaseService;
   late final _personsController = ViewableObjectListController(
-    objectsPaginatableStream: DatabaseService.I.persons.streamAll(
+    objectsPaginatableStream: _databaseService.persons.streamAll(
       where: Stream.value(
         [
           Filter(
@@ -70,6 +71,7 @@ class _ViewStoreState extends ConsumerState<ViewStore> {
   @override
   void initState() {
     super.initState();
+    _databaseService = ref.read(databaseServiceProvider);
     _personsArrangement = ListArrangementController(
       preferences: ref.read(userPreferencesServiceProvider),
       type: AdvancedQueriesMetadata().person,

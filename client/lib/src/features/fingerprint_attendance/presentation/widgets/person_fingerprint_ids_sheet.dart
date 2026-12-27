@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
@@ -20,7 +20,11 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonFingerprintIdsSheet extends StatefulWidget {
-  static Future<void> show(BuildContext context, {required Person person}) {
+  static Future<void> show(
+    BuildContext context, {
+    required FingerprintIdsDAO fingerprintIds,
+    required Person person,
+  }) {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -29,7 +33,7 @@ class PersonFingerprintIdsSheet extends StatefulWidget {
       builder: (_) => BlocProvider(
         create: (_) => PersonFingerprintIdsCubit(
           personId: person.id,
-          fingerprintIdsDao: DatabaseService.I.fingerprintIds,
+          fingerprintIdsDao: fingerprintIds,
           loggingService: LoggingService.I,
         ),
         child: PersonFingerprintIdsSheet(personName: person.name),
