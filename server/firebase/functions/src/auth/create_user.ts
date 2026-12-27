@@ -2,18 +2,13 @@ import { https } from "firebase-functions/v2";
 import { randomUUID } from "node:crypto";
 import * as z from "zod";
 import { assertUserCanOnboard } from "../common";
-import {
-  deleteUserByUid,
-  getCallerScopeInfo,
-  getHasuraUID,
-  insertUserWithPermissionsAndAdminOn,
-} from "../hasura_interface";
 import { hasuraAdminSecret } from "../secrets";
 import {
   AdminOnInput,
   assertCallerHoldsPermissions,
   assertCallerManagesScopes,
 } from "./caller_manages_scopes";
+import { deleteUserByUid, insertUserWithPermissionsAndAdminOn } from "./data/created_users";
 
 const PersonInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("existing"), id: z.uuid() }),
@@ -47,7 +42,7 @@ function constraintViolationColumn(error: unknown): string | null {
 export const createUser = https.onCall<z.infer<typeof CreateUserRequest>>(
   { secrets: [hasuraAdminSecret] },
   async (request) => {
-    const authUser = await assertUserCanOnboard(request.auth);
+    const caller = await assertUserCanOnboard(request.auth);
 
     const requestData = CreateUserRequest.safeParse(request.data);
     if (!requestData.success) {
@@ -58,20 +53,10 @@ export const createUser = https.onCall<z.infer<typeof CreateUserRequest>>(
       );
     }
 
-    const callerHasuraUid = await getHasuraUID(authUser.uid);
-    if (!callerHasuraUid) {
-      console.error("Caller has no Hasura user", authUser.uid);
-      throw new https.HttpsError("not-found", "not-found");
-    }
+    assertCallerHoldsPermissions(caller.permissions, requestData.data.permissions);
 
-    const { permissions, adminOn } = await getCallerScopeInfo(
-      callerHasuraUid,
-    );
-
-    assertCallerHoldsPermissions(permissions, requestData.data.permissions);
-
-    if (!permissions.includes("manageAllUsers")) {
-      assertCallerManagesScopes(adminOn, requestData.data.adminOn);
+    if (!caller.permissions.includes("manageAllUsers")) {
+      assertCallerManagesScopes(caller.adminOn, requestData.data.adminOn);
     }
 
     const { person, invitation } = requestData.data;
@@ -86,7 +71,7 @@ export const createUser = https.onCall<z.infer<typeof CreateUserRequest>>(
         email: requestData.data.email ?? null,
         permissions: requestData.data.permissions,
         adminOn: requestData.data.adminOn,
-        createdBy: callerHasuraUid,
+        createdBy: caller.uid,
         newPerson: person.kind === "new"
           ? { name: person.name, gender: person.gender }
           : null,
@@ -100,7 +85,7 @@ export const createUser = https.onCall<z.infer<typeof CreateUserRequest>>(
         console.error(
           "Person already linked to a user",
           person.kind === "existing" ? person.id : null,
-          authUser.uid,
+          caller.uid,
         );
         throw new https.HttpsError(
           "already-exists",
@@ -114,11 +99,11 @@ export const createUser = https.onCall<z.infer<typeof CreateUserRequest>>(
 
       const column = constraintViolationColumn(e);
       if (column === "email") {
-        console.error("Email already taken", authUser.uid, e);
+        console.error("Email already taken", caller.uid, e);
         throw new https.HttpsError("already-exists", "user/email-taken");
       }
       if (column === "name") {
-        console.error("Name already taken", authUser.uid, e);
+        console.error("Name already taken", caller.uid, e);
         throw new https.HttpsError("already-exists", "user/name-taken");
       }
 
@@ -128,7 +113,7 @@ export const createUser = https.onCall<z.infer<typeof CreateUserRequest>>(
         );
       }
 
-      console.error("Could not create user", authUser.uid, e);
+      console.error("Could not create user", caller.uid, e);
       throw new https.HttpsError("internal", "internal");
     }
   },

@@ -5,7 +5,6 @@ import { AuthData } from "firebase-functions/v2/tasks";
 import { assertUserAuthenticatedAndApproved } from "./common";
 import {
   checkUserAccessToPerson as checkUserAccessToPhoto,
-  getHasuraUID,
   getPersonIdFromUser,
   PhotoTable,
   photoTables,
@@ -92,7 +91,7 @@ async function _authenticateStorageRequest(
   hasuraUID: string;
 }> {
   try {
-    const currentUser = await assertUserAuthenticatedAndApproved(context);
+    const { authUser, uidLinkedToAuthId } = await assertUserAuthenticatedAndApproved(context);
 
     const { table: _table, id: _id, contentType: _contentType } = data;
     if (_table == null || _id == null) {
@@ -134,9 +133,9 @@ async function _authenticateStorageRequest(
       _contentType: contentType,
     } = { _table, _id, _contentType };
 
-    console.log({ "currentUser.uid": currentUser.uid });
+    console.log({ "currentUser.uid": authUser.uid });
 
-    const hasuraUID = (await getHasuraUID(currentUser.uid))!;
+    const hasuraUID = uidLinkedToAuthId!;
 
     console.log({ hasuraUID, table, id, action });
 
