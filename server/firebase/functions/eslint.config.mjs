@@ -17,6 +17,9 @@ const compat = new FlatCompat({
   allConfig: js.configs.all,
 });
 
+const onlyThroughTheTransport =
+  "Reach Hasura through hasuraDataOrThrow: it throws on every failure, and its errors are safe to log.";
+
 export default defineConfig([
   globalIgnores(["lib/**/*"]),
   {
@@ -55,11 +58,11 @@ export default defineConfig([
   },
   {
     files: ["src/**/*.ts"],
-    ignores: ["src/hasura_interface.ts", "src/hasura/hasura_data_or_throw.ts"],
+    ignores: ["src/hasura/hasura_data_or_throw.ts"],
     rules: {
       "no-restricted-imports": ["error", {
-        name: "axios",
-        message: "Call Hasura through makeGraphqlRequest, whose errors are safe to log.",
+        paths: [{ name: "axios", message: onlyThroughTheTransport }],
+        patterns: [{ group: ["**/secrets"], importNames: ["hasuraServer"], message: onlyThroughTheTransport }],
       }],
     },
   },
