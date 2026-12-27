@@ -55,7 +55,7 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
                   presentCount: presentCount,
                   absentCount: entries.length - presentCount,
                   totalCount: entries.length,
-                  collapsed: _isCollapsed(key),
+                  collapsed: _isShownCollapsed(key),
                   onTap: widget.isSearching
                       ? null
                       : () => _toggleSection(key, entries.length),
@@ -63,12 +63,14 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
               ),
               SliverFixedExtentList.builder(
                 itemExtent: AttendancePersonCard.kCardExtent,
-                itemCount: _isCollapsed(key) ? 0 : entries.length,
+                itemCount: _isShownCollapsed(key) ? 0 : entries.length,
                 itemBuilder: (context, index) {
                   final entry = entries[index];
+                  final isListedOnce =
+                      widget.isSearching || entry.servedStudyYears.length < 2;
 
                   return HeroMode(
-                    enabled: entry.servedStudyYears.length < 2,
+                    enabled: isListedOnce,
                     child: AttendancePersonCard(
                       key: AttendancePersonCardKeys.entry(
                         entry.person.id,
@@ -90,7 +92,7 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
     );
   }
 
-  bool _isCollapsed(AttendanceRosterSectionKey key) =>
+  bool _isShownCollapsed(AttendanceRosterSectionKey key) =>
       !widget.isSearching && _collapsedKeys.contains(key);
 
   void _toggleSection(AttendanceRosterSectionKey key, int sectionPersonCount) {
