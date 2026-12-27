@@ -85,6 +85,28 @@ void main() {
       }
     });
 
+    testWidgets('a screen reader hears that it is loading once', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.semantics.byLabel(NotebookSkeleton.semanticLabel),
+        findsOne,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('a class shows its board and «شجّع المحتاجين»', (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,
@@ -378,6 +400,13 @@ void main() {
       );
 
       expect(find.byKey(ServantCohortContentKeys.loadFailed), findsOneWidget);
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
     });
   });
 }
