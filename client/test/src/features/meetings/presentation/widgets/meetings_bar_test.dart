@@ -104,7 +104,7 @@ void main() {
       findsNothing,
     );
 
-    await tester.tap(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
+    await tester.tap(find.byKey(MeetingsBarHeaderKeys.attendance));
 
     expect(opened, [sundaySchool]);
   });
@@ -258,9 +258,7 @@ void main() {
       );
 
       expect(
-        tester
-            .getBottomLeft(find.byKey(MeetingsBarHeaderKeys.recordAttendance))
-            .dy,
+        tester.getBottomLeft(find.byKey(MeetingsBarHeaderKeys.attendance)).dy,
         lessThanOrEqualTo(
           tester.getTopLeft(find.byKey(MeetingsBarHeaderKeys.statistics)).dy,
         ),

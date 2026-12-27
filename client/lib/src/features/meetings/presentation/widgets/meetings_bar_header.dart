@@ -112,9 +112,9 @@ class MeetingsBarHeader extends StatelessWidget {
 }
 
 abstract final class MeetingsBarHeaderKeys extends WidgetKeys {
-  static const Key recordAttendance = ValueKey((
+  static const Key attendance = ValueKey((
     MeetingsBarHeaderKeys,
-    #recordAttendance,
+    #attendance,
   ));
   static const Key statistics = ValueKey((MeetingsBarHeaderKeys, #statistics));
   static const Key meetings = ValueKey((MeetingsBarHeaderKeys, #meetings));

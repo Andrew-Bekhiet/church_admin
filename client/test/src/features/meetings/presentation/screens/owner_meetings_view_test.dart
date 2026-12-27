@@ -96,7 +96,7 @@ void main() {
     ) async {
       await pump(tester, view);
 
-      await tester.tap(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.attendance));
       await tester.pumpAndSettle();
 
       expect(
@@ -154,7 +154,7 @@ void main() {
         target.name,
       );
 
-      await tester.tap(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.attendance));
       await tester.pumpAndSettle();
 
       expect(
@@ -180,7 +180,7 @@ void main() {
     );
 
     expect(find.byKey(MeetingsBarHeaderKeys.meetings), findsOneWidget);
-    expect(find.byKey(MeetingsBarHeaderKeys.recordAttendance), findsNothing);
+    expect(find.byKey(MeetingsBarHeaderKeys.attendance), findsNothing);
   });
 
   for (final (description, permissions, attendedMeeting, label) in [
