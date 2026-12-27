@@ -1,7 +1,7 @@
 import { https } from "firebase-functions/v2";
 import * as z from "zod";
 import { assertUserAuthenticatedAndApproved } from "./common";
-import { tryClaimFirebaseInstallationFromOlderSessionsReplacingRegistrationTokens } from "./hasura_interface";
+import { tryClaimFirebaseInstallationFromOlderSessionsReplacingRegistrationTokens } from "./push/data/push_targets";
 import { hasuraAdminSecret } from "./secrets";
 
 const RegisterFirebaseInstallationRequest = z.object({
