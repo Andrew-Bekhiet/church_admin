@@ -50,7 +50,11 @@ class HomeDailyTextSheet extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Icon(type.icon),
-                  Text(type.title, style: textTheme.titleLarge),
+                  Text(
+                    type.title,
+                    key: HomeDailyTextSheetKeys.title,
+                    style: textTheme.titleLarge,
+                  ),
                 ],
               ),
               switch (type) {
@@ -63,6 +67,7 @@ class HomeDailyTextSheet extends StatelessWidget {
                   ),
                   child: Text(
                     text,
+                    key: HomeDailyTextSheetKeys.text,
                     textAlign: TextAlign.center,
                     style: textTheme.displaySmall,
                   ),
@@ -102,6 +107,8 @@ class HomeDailyTextSheet extends StatelessWidget {
 }
 
 abstract final class HomeDailyTextSheetKeys extends WidgetKeys {
+  static const Key title = ValueKey((HomeDailyTextSheetKeys, #title));
+  static const Key text = ValueKey((HomeDailyTextSheetKeys, #text));
   static const Key shareButtonKey = ValueKey((
     HomeDailyTextSheetKeys,
     #shareButtonKey,

@@ -1,8 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/home_database_fixture.dart';
 import '../../support/home_screen_harness.dart';
@@ -139,7 +139,7 @@ void main() {
       await harness.pump(tester);
       await harness.selectTab(tester, HomeTab.services);
 
-      await tester.tap(find.byIcon(Symbols.view_list));
+      await tester.tap(find.byKey(HomeListHeaderKeys.listIcon));
       await tester.pumpAndSettle();
 
       final button = tester.widget<SegmentedButton<ViewableObjectListType>>(
@@ -174,7 +174,10 @@ void main() {
         harness.selectedIndexOf(tester),
         harness.indexOfTab(HomeMode.sundaySchool, HomeTab.services),
       );
-      expect(find.text('الخدمات'), findsWidgets);
+      expect(
+        tester.textIn(harness.destinationOf(HomeTab.services)),
+        'الخدمات',
+      );
 
       await harness.unmount(tester);
     });
@@ -190,15 +193,12 @@ void main() {
       harness.preferences.lastHomeMode = HomeMode.churchData;
       await harness.pump(tester);
 
-      await tester.tap(find.byIcon(Symbols.pin_drop));
+      await tester.tap(harness.destinationOf(HomeTab.areas));
       await tester.pumpAndSettle();
 
       expect(
-        find.descendant(
-          of: find.byType(HomeListHeader),
-          matching: find.text('${totals[Area]} المناطق'),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeListHeaderKeys.title)),
+        '${totals[Area]} المناطق',
       );
       await harness.unmount(tester);
     });
@@ -210,11 +210,8 @@ void main() {
       await harness.selectTab(tester, HomeTab.services);
 
       expect(
-        find.descendant(
-          of: find.byType(HomeListHeader),
-          matching: find.text('${totals[Service]} الخدمات'),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeListHeaderKeys.title)),
+        '${totals[Service]} الخدمات',
       );
       await harness.unmount(tester);
     });

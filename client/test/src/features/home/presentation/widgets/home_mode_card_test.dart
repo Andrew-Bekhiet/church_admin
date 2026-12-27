@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../support/home_widget_pump.dart';
 
 void main() {
@@ -14,7 +15,10 @@ void main() {
       HomeModeCard(mode: mode, isSelected: false, onTap: () {}),
     );
 
-    expect(find.text(mode.label), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(HomeModeCardKeys.label)),
+      mode.label,
+    );
   });
 
   testWidgets('shows the mode icon', (tester) async {
@@ -23,7 +27,10 @@ void main() {
       HomeModeCard(mode: mode, isSelected: false, onTap: () {}),
     );
 
-    expect(find.byIcon(mode.icon), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byKey(HomeModeCardKeys.modeIcon)).icon,
+      mode.icon,
+    );
   });
 
   testWidgets('shows a check when selected', (tester) async {
@@ -32,7 +39,10 @@ void main() {
       HomeModeCard(mode: mode, isSelected: true, onTap: () {}),
     );
 
-    expect(find.byIcon(Symbols.check_circle), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byKey(HomeModeCardKeys.selectedCheck)).icon,
+      Symbols.check_circle,
+    );
   });
 
   testWidgets('shows no check when not selected', (tester) async {
@@ -41,7 +51,7 @@ void main() {
       HomeModeCard(mode: mode, isSelected: false, onTap: () {}),
     );
 
-    expect(find.byIcon(Symbols.check_circle), findsNothing);
+    expect(find.byKey(HomeModeCardKeys.selectedCheck), findsNothing);
   });
 
   for (final isSelected in [true, false]) {
