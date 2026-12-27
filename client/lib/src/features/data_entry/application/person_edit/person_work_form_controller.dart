@@ -67,7 +67,7 @@ class PersonWorkFormController extends AdvancedFormController
     ]);
   }
 
-  void chooseQualification(Qualification? chosen) {
+  void chooseQualificationAndMaybeClearDiscipline(Qualification? chosen) {
     qualification.setValue(chosen);
     if (chosen == null) return;
 
@@ -77,7 +77,7 @@ class PersonWorkFormController extends AdvancedFormController
     _latestHeldQualification = chosen;
   }
 
-  void chooseCollege(College? chosen) {
+  void chooseCollegeAndMaybeClearDiscipline(College? chosen) {
     college.setValue(chosen);
     if (chosen == null) return;
 

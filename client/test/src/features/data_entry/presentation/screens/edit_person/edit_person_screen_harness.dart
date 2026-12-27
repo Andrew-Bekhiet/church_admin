@@ -110,10 +110,10 @@ class EditPersonScreenHarness {
   final InMemoryFamiliesDAO families = InMemoryFamiliesDAO();
   final FakePersonTypesDAO personTypes = FakePersonTypesDAO();
   final FakeHobbiesDAO hobbies = FakeHobbiesDAO();
-  final FakeStudyYearsDAO studyYears = FakeStudyYearsDAO();
-  final FakeQualificationsDAO qualifications = FakeQualificationsDAO();
-  final FakeCollegesDAO colleges = FakeCollegesDAO();
-  final FakeDisciplinesDAO disciplines = FakeDisciplinesDAO();
+  final FakeStudyYearsDAO studyYears;
+  final FakeQualificationsDAO qualifications;
+  final FakeCollegesDAO colleges;
+  final FakeDisciplinesDAO disciplines;
   final FakePhotoUploader photos = FakePhotoUploader();
   final FakeLoggingService logging = FakeLoggingService();
   final FakeFunctionsService functions = FakeFunctionsService();
@@ -123,6 +123,16 @@ class EditPersonScreenHarness {
 
   User? currentUser = userWhoWritesEverything;
   bool enablePersonNationalId = false;
+
+  EditPersonScreenHarness({
+    List<StudyYear> studyYears = const [],
+    List<Qualification> qualifications = const [],
+    List<College> colleges = const [],
+    List<Discipline> disciplines = const [],
+  }) : studyYears = FakeStudyYearsDAO(studyYears: studyYears),
+       qualifications = FakeQualificationsDAO(qualifications: qualifications),
+       colleges = FakeCollegesDAO(colleges: colleges),
+       disciplines = FakeDisciplinesDAO(disciplines: disciplines);
 
   void install() {
     final authBloc = MockAuthBloc();

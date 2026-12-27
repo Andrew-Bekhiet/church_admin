@@ -179,7 +179,7 @@ void main() {
       studyYear: StudyYear(order: 12, name: 'ثالثة ثانوي'),
       college: engineering,
     );
-    harness.studyYears.studyYears = [firstUniversity];
+    harness = EditPersonScreenHarness(studyYears: [firstUniversity])..install();
     await harness.open(tester, UpdatePerson(person: schoolStudent));
     final studyYearField = find.byKey(PersonEditWorkSectionKeys.studyYear);
 
@@ -199,7 +199,7 @@ void main() {
         qualification: bachelor,
       ),
     );
-    harness.qualifications.qualifications = [diploma];
+    harness = EditPersonScreenHarness(qualifications: [diploma])..install();
     await harness.open(tester, UpdatePerson(person: graduate));
 
     await harness.chooseFrom(

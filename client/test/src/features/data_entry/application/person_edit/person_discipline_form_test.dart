@@ -49,13 +49,15 @@ void main() {
 
   group('the chosen discipline', () {
     test('is cleared when its qualification is replaced by another', () {
-      final form = formOf(graduate)..chooseQualification(diploma);
+      final form = formOf(graduate)
+        ..chooseQualificationAndMaybeClearDiscipline(diploma);
 
       expect(form.discipline.fieldValue, isNull);
     });
 
     test('is cleared when its college is replaced by another', () {
-      final form = formOf(universityStudent)..chooseCollege(commerce);
+      final form = formOf(universityStudent)
+        ..chooseCollegeAndMaybeClearDiscipline(commerce);
 
       expect(form.discipline.fieldValue, isNull);
     });
@@ -63,14 +65,15 @@ void main() {
     test('is cleared when its qualification is removed and another is chosen '
         'afterwards', () {
       final form = formOf(graduate)
-        ..chooseQualification(null)
-        ..chooseQualification(diploma);
+        ..chooseQualificationAndMaybeClearDiscipline(null)
+        ..chooseQualificationAndMaybeClearDiscipline(diploma);
 
       expect(form.discipline.fieldValue, isNull);
     });
 
     test('stays while its qualification is only removed', () {
-      final form = formOf(graduate)..chooseQualification(null);
+      final form = formOf(graduate)
+        ..chooseQualificationAndMaybeClearDiscipline(null);
 
       expect(form.discipline.fieldValue, bachelorDiscipline);
     });
@@ -87,7 +90,7 @@ void main() {
           qualification: bachelor,
           discipline: linkedToBoth,
         ),
-      )..chooseQualification(diploma);
+      )..chooseQualificationAndMaybeClearDiscipline(diploma);
 
       expect(form.discipline.fieldValue, linkedToBoth);
     });
@@ -95,7 +98,7 @@ void main() {
     test('stays when a person whose qualification was never recorded gets '
         'one it is not linked to', () {
       final form = formOf(graduate.copyWith(qualification: null))
-        ..chooseQualification(diploma);
+        ..chooseQualificationAndMaybeClearDiscipline(diploma);
 
       expect(form.discipline.fieldValue, bachelorDiscipline);
     });
@@ -105,7 +108,7 @@ void main() {
     test('is saved without touching the discipline', () {
       final form = formOf(universityStudent)
         ..workStatus.setValue(WorkStatus.employed)
-        ..chooseQualification(bachelor);
+        ..chooseQualificationAndMaybeClearDiscipline(bachelor);
       final update = form
           .editedVersionOf(universityStudent)
           .toUpdateInput(universityStudent);
@@ -120,7 +123,7 @@ void main() {
     test('keeps the discipline when the first qualification is chosen', () {
       final form = formOf(universityStudent)
         ..workStatus.setValue(WorkStatus.employed)
-        ..chooseQualification(bachelor);
+        ..chooseQualificationAndMaybeClearDiscipline(bachelor);
 
       expect(form.discipline.fieldValue, engineeringDiscipline);
     });
@@ -136,7 +139,7 @@ void main() {
       final reopened = formOf(savedGraduate);
       expect(reopened.discipline.fieldValue, engineeringDiscipline);
 
-      reopened.chooseQualification(diploma);
+      reopened.chooseQualificationAndMaybeClearDiscipline(diploma);
 
       expect(reopened.discipline.fieldValue, engineeringDiscipline);
     });
@@ -144,7 +147,7 @@ void main() {
     test("is still offered the college's disciplines in the same edit", () {
       final form = formOf(universityStudent)
         ..workStatus.setValue(WorkStatus.employed)
-        ..chooseQualification(bachelor);
+        ..chooseQualificationAndMaybeClearDiscipline(bachelor);
 
       expect(
         form.heldLinks.matches(engineeringDiscipline),
