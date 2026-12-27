@@ -7,12 +7,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_file/open_file.dart';
 
 class AttendanceExportCubit extends Cubit<AttendanceExportState> {
+  static const int _wholeRosterLimit = 100000;
+
   final Meeting meeting;
 
   final MeetingsDAO _meetingsDao;
   final FunctionsService _functionsService;
   final ExportOperationsStorage _exportOperationsStorage;
   final ConnectivityService _connectivityService;
+  final AuthBloc _authBloc;
   final AnalyticsService _analyticsService;
   final AttendanceExportRights _rights;
 
@@ -48,6 +51,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
        _exportOperationsStorage =
            exportOperationsStorage ?? ExportOperationsStorage.I,
        _connectivityService = connectivityService ?? ConnectivityService.I,
+       _authBloc = authBloc ?? AuthBloc.I,
        _analyticsService = analyticsService ?? AnalyticsService.I,
        _rights = AttendanceExportRights.resolve(
          user: (authBloc ?? AuthBloc.I).currentUserData,
@@ -99,15 +103,20 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
 
     final options = _options;
     final startedAt = clock.now();
+    final exporterUid = _authBloc.currentUserData?.uid;
     _analyticsService.track(AttendanceExportStart(meeting, options));
     emit(AttendanceExportInProgress(options: options));
 
     try {
+      final downloadUrl = await _functionsService.exportAttendance(
+        meeting: meeting,
+        options: options,
+      );
+      final isExporterSignedIn = _authBloc.currentUserData?.uid == exporterUid;
+      if (!isExporterSignedIn) return;
+
       final file = await _exportOperationsStorage.saveFile(
-        downloadUrl: await _functionsService.exportAttendance(
-          meeting: meeting,
-          options: options,
-        ),
+        downloadUrl: downloadUrl,
         onProgress: (progress) {
           if (isClosed) return;
 
@@ -198,6 +207,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     return _meetingsDao.getMeetingRoster(
       meetingId: meeting.id,
       groupByStudyYear: false,
+      limit: _wholeRosterLimit,
     );
   }
 
