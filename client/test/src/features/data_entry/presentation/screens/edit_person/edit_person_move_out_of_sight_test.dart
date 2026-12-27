@@ -118,7 +118,7 @@ void main() {
     final savedMessage = find.byKey(EditPersonScreenKeys.savedMessage);
     expect(savedMessage, findsWidgets);
     expect(
-      tester.widgetList<Text>(savedMessage).map((text) => text.data),
+      tester.textsIn(savedMessage),
       everyElement('تم نقل المخدوم'),
     );
   });

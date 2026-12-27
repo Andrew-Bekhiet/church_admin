@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import '../edit_object/edit_object_screen_harness.dart';
 
@@ -107,7 +108,7 @@ void main() {
     final savedMessage = find.byKey(EditObjectScaffoldKeys.savedMessage);
     expect(savedMessage, findsWidgets);
     expect(
-      tester.widgetList<Text>(savedMessage).map((text) => text.data),
+      tester.textsIn(savedMessage),
       everyElement(EditFamilyScreen.movedOutOfSightMessage),
     );
   });

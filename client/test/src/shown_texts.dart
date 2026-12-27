@@ -7,6 +7,13 @@ extension ShownTexts on WidgetTester {
     find.descendant(of: shown, matching: find.byType(Text), matchRoot: true),
   ).data;
 
+  List<String?> textsIn(Finder shown) => [
+    for (final text in widgetList<Text>(
+      find.descendant(of: shown, matching: find.byType(Text), matchRoot: true),
+    ))
+      text.data,
+  ];
+
   String? labelIn(Finder field) => _decorationIn(field).labelText;
 
   String? errorIn(Finder field) => _decorationIn(field).errorText;
