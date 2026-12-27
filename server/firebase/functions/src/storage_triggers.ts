@@ -59,10 +59,7 @@ function _checkIsValidObject(
         )
     }))\\/(?<file>([0-9a-fA-F]{8}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{4}\\b-[0-9a-fA-F]{12}))\\/(?<time>(\\d+))$`,
   );
-  const match = object.id.match(
-    regexp,
-    //Expexted output: ^church-data-admin\.appspot\.com\/(?<table>((areas)|(families)|(groups)|(persons)|(services)|(stores)|(streets)))\/(?<file>([0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12})\/(?<time>(\d)+)$
-  );
+  const match = object.id.match(regexp);
   if (!match) {
     console.log(
       `Object id ${object.id} doesn't match RegExp `,
