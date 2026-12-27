@@ -42,7 +42,9 @@ export function chosenScopesOf({
   studyYears,
   isMale,
 }: AttendanceExportRequest): StudyYearGenderScope[] {
-  return studyYears.length === 0
+  const includesAllStudyYears = studyYears.length === 0;
+
+  return includesAllStudyYears
     ? [{ onlyStudyYear: null, onlyIsMale: isMale }]
     : studyYears.map((studyYear) => ({ onlyStudyYear: studyYear, onlyIsMale: isMale }));
 }
