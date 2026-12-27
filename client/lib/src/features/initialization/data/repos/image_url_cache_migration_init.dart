@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/kv_database.dart';
@@ -9,13 +8,15 @@ import 'package:church_admin/src/core/repos/sync_kv_store/kv_store/sembast_kv_st
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_migration.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
+import 'package:riverpod/riverpod.dart';
 
 class ImageUrlCacheMigrationInit implements Initializer {
   const ImageUrlCacheMigrationInit();
 
   @override
-  Future<void> initialize() async {
-    final sharedSembastInstance = await globalProviderContainer.read(
+  Future<void> initialize(Ref ref) async {
+    final loggingService = ref.read(loggingServiceProvider);
+    final sharedSembastInstance = await ref.read(
       sembastProvider(KvDatabase.shared).future,
     );
 
@@ -24,12 +25,12 @@ class ImageUrlCacheMigrationInit implements Initializer {
         ImageUrlCacheService.legacyStoreName,
       ),
       box: SyncKVStore.fromLoaded<String>(ImageUrlCacheService.storeName),
-      cacheManager: globalProviderContainer.read(baseCacheManagerProvider),
+      cacheManager: ref.read(baseCacheManagerProvider),
     );
 
     unawaited(
       migration.run().catchError(
-        (Object e, StackTrace stackTrace) => LoggingService.I.warning(
+        (Object e, StackTrace stackTrace) => loggingService.warning(
           LogRecord(
             message: 'Image url cache migration failed',
             moduleName: '$ImageUrlCacheMigrationInit',

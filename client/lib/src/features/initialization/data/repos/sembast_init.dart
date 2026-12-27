@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/graphql/gql_kv_store.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/kv_database.dart';
@@ -14,17 +13,18 @@ import 'package:church_admin/src/features/initialization/data/repos/initializer.
 import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:riverpod/riverpod.dart';
 
 class SembastInit implements Initializer {
   const SembastInit();
 
   @override
-  Future<void> initialize() async {
+  Future<void> initialize(Ref ref) async {
     try {
-      final mainSembastInstance = await globalProviderContainer.read(
+      final mainSembastInstance = await ref.read(
         sembastProvider(KvDatabase.main).future,
       );
-      final sharedSembastInstance = await globalProviderContainer.read(
+      final sharedSembastInstance = await ref.read(
         sembastProvider(KvDatabase.shared).future,
       );
 
@@ -34,7 +34,7 @@ class SembastInit implements Initializer {
 
       await SyncKVStore.load<Json>(
         sharedSembastInstance.kv(GqlKvStore.storeName),
-        loggingService: LoggingService.I,
+        loggingService: ref.read(loggingServiceProvider),
       );
 
       for (final legacyStoreName in UserPreferencesService.legacyStoreNames) {
@@ -42,12 +42,12 @@ class SembastInit implements Initializer {
       }
       await SyncKVStore.load<Object?>(
         mainSembastInstance.kv(UserPreferencesService.storeName),
-        loggingService: LoggingService.I,
+        loggingService: ref.read(loggingServiceProvider),
       );
 
       await SyncKVStore.load<String>(
         sharedSembastInstance.kv(ImageUrlCacheService.storeName),
-        loggingService: LoggingService.I,
+        loggingService: ref.read(loggingServiceProvider),
       );
       await SyncKVStore.load<NotificationSetting>(
         mainSembastInstance.serializableKv(
@@ -55,23 +55,25 @@ class SembastInit implements Initializer {
           fromJson: NotificationSetting.fromJson,
           toJson: (n) => n.toJson(),
         ),
-        loggingService: LoggingService.I,
+        loggingService: ref.read(loggingServiceProvider),
       );
       await SyncKVStore.load<Map<dynamic, dynamic>>(
         mainSembastInstance.kv('HomeDailyDataIndexes'),
-        loggingService: LoggingService.I,
+        loggingService: ref.read(loggingServiceProvider),
       );
     } catch (e, stackTrace) {
       debugPrint('Hive/Sembast initialization failed: $e');
       unawaited(
-        LoggingService.I.exception(
-          LogRecord(
-            moduleName: '$SembastInit',
-            eventName: 'initialize',
-            error: e,
-            stackTrace: stackTrace,
-          ),
-        ),
+        ref
+            .read(loggingServiceProvider)
+            .exception(
+              LogRecord(
+                moduleName: '$SembastInit',
+                eventName: 'initialize',
+                error: e,
+                stackTrace: stackTrace,
+              ),
+            ),
       );
       // Don't rethrow as this might be due to corrupted data and shouldn't prevent app startup
     }
