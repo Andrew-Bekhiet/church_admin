@@ -1,4 +1,6 @@
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/field_path_picker.dart';
@@ -7,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 class OrderByWidget extends StatelessWidget {
   final QueryableType selectedQueryableType;
+  final QueryableFields fields;
+  final SearchableTypes searchableTypes;
   final OrderBy orderBy;
   final void Function(OrderBy) onChanged;
   final String labelText;
@@ -14,6 +18,8 @@ class OrderByWidget extends StatelessWidget {
 
   const OrderByWidget({
     required this.selectedQueryableType,
+    required this.fields,
+    required this.searchableTypes,
     required this.orderBy,
     required this.onChanged,
     this.labelText = 'ترتيب حسب',
@@ -27,6 +33,8 @@ class OrderByWidget extends StatelessWidget {
 
     return FieldPathPicker(
       queryableType: selectedQueryableType,
+      fields: fields,
+      searchableTypes: searchableTypes,
       field: orderBy.field,
       labelText: labelText,
       onChanged: (newField) => onChanged(

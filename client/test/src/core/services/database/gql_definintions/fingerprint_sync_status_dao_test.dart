@@ -1,10 +1,12 @@
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_sync_status_dao.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_subscription_link.dart';
 
 void main() {
@@ -23,6 +25,8 @@ void main() {
           cache: GraphQLCache(),
           autoChangeFetchPolicy: false,
         ),
+        queryableFields: const QueryableFields.all(),
+        loggingService: FakeLoggingService(),
       ),
     );
   }

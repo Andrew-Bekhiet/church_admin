@@ -165,16 +165,19 @@ class FeatureFlagsRepository {
       spiritualNotebookGroupRulesKey: false,
       spiritualNotebookRuleQuestionsKey: false,
       allowAddingCustomObjectsKey: [
-        advancedQueriesMetadata.district.name,
-        advancedQueriesMetadata.college.name,
-        advancedQueriesMetadata.school.name,
-        advancedQueriesMetadata.qualification.name,
-        advancedQueriesMetadata.job.name,
-        advancedQueriesMetadata.personType.name,
-        advancedQueriesMetadata.church.name,
-        advancedQueriesMetadata.father.name,
-        advancedQueriesMetadata.hobby.name,
-        advancedQueriesMetadata.tag.name,
+        for (final type in [
+          advancedQueriesMetadata.district,
+          advancedQueriesMetadata.college,
+          advancedQueriesMetadata.school,
+          advancedQueriesMetadata.qualification,
+          advancedQueriesMetadata.job,
+          advancedQueriesMetadata.personType,
+          advancedQueriesMetadata.church,
+          advancedQueriesMetadata.father,
+          advancedQueriesMetadata.hobby,
+          advancedQueriesMetadata.tag,
+        ])
+          type.name,
       ].join(','),
     });
 

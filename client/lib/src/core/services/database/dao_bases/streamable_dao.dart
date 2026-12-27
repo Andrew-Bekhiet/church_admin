@@ -14,8 +14,6 @@ import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/advanced_search/utils/enabled_filters.dart';
-import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:meta/meta.dart';
 import 'package:rxdart/rxdart.dart';
@@ -55,8 +53,8 @@ mixin StreamableDAO<T extends ViewableWithID> on DAOBase<T> {
     final pageSize = limit ?? PaginatableStream.defaultPageSize;
     final parameters = StreamableDAOParameters<T>(
       search: searchQuery,
-      where: where?.whereEnabled(),
-      orderBy: orderBy?.whereEnabled(),
+      where: db.queryableFields.allowedFiltersOrNull(where),
+      orderBy: db.queryableFields.allowedOrderBysOrNull(orderBy),
     );
     final request = PaginatableStreamRequest<T, StreamableDAOParameters<T>?>(
       pageIndex: 0,
@@ -106,18 +104,16 @@ mixin StreamableDAO<T extends ViewableWithID> on DAOBase<T> {
       secondLineField ?? Stream.value(null),
       (search, where, orderBy, secondLineField) => StreamableDAOParameters<T>(
         search: search,
-        where: where?.whereEnabled(),
-        orderBy: orderBy?.whereEnabled(),
-        secondLineField: switch (secondLineField) {
-          final field? when field.isEnabled => field,
-          _ => null,
-        },
+        where: db.queryableFields.allowedFiltersOrNull(where),
+        orderBy: db.queryableFields.allowedOrderBysOrNull(orderBy),
+        secondLineField: db.queryableFields.allowedOrNull(secondLineField),
       ),
     ).shareValue();
 
     final countSubscription = switch (streamCountConfig) {
       final config? => SharedCountSubscription(
         (where) => _subscribeToCount(config, where, overrideTotalLimit),
+        loggingService: db.loggingService,
       ),
       null => null,
     };

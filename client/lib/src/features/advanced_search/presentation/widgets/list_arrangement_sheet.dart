@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/arrangement_second_line_section.dart';
@@ -42,7 +44,11 @@ class ListArrangementSheet extends ConsumerStatefulWidget {
 
 class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
   late final StreamSubscription<void> _configSubscription;
-  late ListArrangement _draft = widget.initialArrangement.withEnabledFields();
+  late final _fields = ref.read(QueryableFields.provider);
+  late final _searchableTypes = ref.read(SearchableTypes.provider);
+  late ListArrangement _draft = _fields.allowedPartOfArrangement(
+    widget.initialArrangement,
+  );
 
   @override
   void initState() {
@@ -51,7 +57,8 @@ class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
         .read(featureFlagsRepoProvider)
         .onConfigChanged
         .listen(
-          (_) => setState(() => _draft = _draft.withEnabledFields()),
+          (_) =>
+              setState(() => _draft = _fields.allowedPartOfArrangement(_draft)),
         );
   }
 
@@ -84,12 +91,19 @@ class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
                 children: [
                   ArrangementSortSection(
                     queryableType: widget.queryableType,
+                    fields: _fields,
+                    searchableTypes: _searchableTypes,
                     arrangement: _draft,
                     onChanged: (arrangement) =>
                         setState(() => _draft = arrangement),
                   ),
                   ArrangementSecondLineSection(
                     queryableType: widget.queryableType,
+                    fields: _fields,
+                    searchableTypes: _searchableTypes,
+                    entityIcon: widget.queryableType.withType(
+                      ref.read(viewableObjectServiceProvider).getDefaultIconFor,
+                    ),
                     arrangement: _draft,
                     onChanged: (arrangement) =>
                         setState(() => _draft = arrangement),

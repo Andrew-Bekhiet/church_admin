@@ -7,6 +7,7 @@ import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
@@ -42,15 +43,18 @@ class AdvancedSearchScreen extends ConsumerStatefulWidget {
 }
 
 class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
-  AdvancedSearchController controller = AdvancedSearchController(
-    analyticsService: AnalyticsService.I,
-  );
+  late final AdvancedSearchController controller;
 
   QueryableType get selectedQueryableType => controller.selectedQueryableType;
 
   @override
   void initState() {
     super.initState();
+    controller = AdvancedSearchController(
+      analyticsService: AnalyticsService.I,
+      queryableFields: ref.read(QueryableFields.provider),
+      configChanges: ref.read(featureFlagsRepoProvider).onConfigChanged,
+    );
 
     final hasInitialQuery = widget.initialQuery != null;
     controller.trackOpen(
@@ -88,7 +92,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
                       isExpanded: true,
                       initialValue: selectedQueryableType,
                       items: AdvancedQueriesMetadata().allQueryables
-                          .where((t) => t.dao != null)
+                          .where(controller.queryableFields.canSearch)
                           .map(
                             (t) => DropdownMenuItem(
                               key: AdvancedSearchScreenKeys.queryableTypeItem(
@@ -118,6 +122,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
                   return FiltersBuilder(
                     canAddManyFilters: canAddManyConditions,
                     queryableType: selectedQueryableType,
+                    fields: controller.queryableFields,
                     filters: query.filters.toList(),
                     onChanged: controller.changeFilters,
                   );
@@ -139,6 +144,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
                         .mapIndexed(
                           (i, orderBy) => OrderByWidget(
                             selectedQueryableType: selectedQueryableType,
+                            fields: controller.queryableFields,
                             orderBy: orderBy,
                             onChanged: (newValue) =>
                                 controller.replaceOrderBy(i, newValue),
@@ -180,14 +186,20 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
     controller.changeSelectedQueryableType(newType);
   }
 
-  void _onAddOrderByStatement() => controller.addOrderBy(
-    OrderBy(
-      field: selectedQueryableType.orderableFields.firstWhere(
-        (f) => f != selectedQueryableType.keyField,
-        orElse: () => selectedQueryableType.orderableFields.first,
+  void _onAddOrderByStatement() {
+    final orderableFields = controller.queryableFields.orderableOf(
+      selectedQueryableType,
+    );
+
+    controller.addOrderBy(
+      OrderBy(
+        field: orderableFields.firstWhere(
+          (f) => f != selectedQueryableType.keyField,
+          orElse: () => orderableFields.first,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   void _onChangeLimit(int? newLimit) => controller.changeLimit(newLimit);
 

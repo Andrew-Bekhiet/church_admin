@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/screen_capture_attempts_dao.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/screen_capture/application/screen_capture_attempts_recorder.dart';
 import 'package:church_admin/src/features/screen_capture/domain/models/screen_capture_kind.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
@@ -37,6 +38,8 @@ void main() {
             cache: GraphQLCache(),
             autoChangeFetchPolicy: false,
           ),
+          queryableFields: const QueryableFields.all(),
+          loggingService: FakeLoggingService(),
         ),
       ),
       logging: logging,

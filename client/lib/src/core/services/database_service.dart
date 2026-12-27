@@ -1,6 +1,8 @@
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/dao_base.dart';
+import 'package:church_admin/src/core/services/database/data_checks_document_transformer.dart';
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/db_vars_transformer.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/areas_dao.dart';
@@ -25,6 +27,7 @@ import 'package:church_admin/src/core/services/database/gql_definintions/user_pr
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_parser.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/families/domain/models/church.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/families/domain/models/person_type.dart';
@@ -56,7 +59,13 @@ class DatabaseService {
   final DBGraphQLClient graphQLClient;
   final GQLParser parser;
   final DBVarsTransformer varsTransformer;
-  final AdvancedQueryParser advancedQueryParser;
+  final QueryableFields queryableFields;
+  final LoggingService loggingService;
+
+  late final advancedQueryParser = AdvancedQueryParser(db: this);
+  late final dataChecksDocuments = DataChecksDocumentTransformer(
+    queryableFields,
+  );
 
   late final home = HomeDAO(db: this);
 
@@ -114,8 +123,9 @@ class DatabaseService {
 
   DatabaseService(
     this.graphQLClient, {
+    required this.queryableFields,
+    required this.loggingService,
     this.parser = const GQLParser(),
     this.varsTransformer = const DBVarsTransformer(),
-    this.advancedQueryParser = const AdvancedQueryParser(),
   });
 }

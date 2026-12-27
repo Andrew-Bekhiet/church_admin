@@ -6,6 +6,7 @@ import 'package:church_admin/src/core/services/database/gql_definintions/fingerp
 import 'package:church_admin/src/core/services/database/gql_definintions/users/__generated__/fragments.gql.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/domain/models/fingerprint_employee_code_already_linked_exception.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/domain/models/fingerprint_id_not_removed_exception.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/domain/models/person_fingerprint_id.dart';
@@ -15,6 +16,7 @@ import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../fakes/erroring_graphql_link.dart';
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_graphql_link.dart';
 import '../../../../fakes/recording_subscription_link.dart';
 
@@ -46,6 +48,8 @@ void main() {
           cache: GraphQLCache(),
           autoChangeFetchPolicy: false,
         ),
+        queryableFields: const QueryableFields.all(),
+        loggingService: FakeLoggingService(),
       ),
     );
 
