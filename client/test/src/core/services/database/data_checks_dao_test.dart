@@ -39,7 +39,6 @@ void main() {
       ),
       queryableFields: QueryableFields(
         dataChecksEnabled: () => enableDataChecks,
-        hasListOf: (_) => true,
       ),
       loggingService: FakeLoggingService(),
     );

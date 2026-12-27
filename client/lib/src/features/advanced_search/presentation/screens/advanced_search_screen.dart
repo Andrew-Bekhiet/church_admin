@@ -8,6 +8,7 @@ import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
@@ -44,12 +45,14 @@ class AdvancedSearchScreen extends ConsumerStatefulWidget {
 
 class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
   late final AdvancedSearchController controller;
+  late final SearchableTypes _searchableTypes;
 
   QueryableType get selectedQueryableType => controller.selectedQueryableType;
 
   @override
   void initState() {
     super.initState();
+    _searchableTypes = ref.read(SearchableTypes.provider);
     controller = AdvancedSearchController(
       analyticsService: AnalyticsService.I,
       queryableFields: ref.read(QueryableFields.provider),
@@ -92,7 +95,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
                       isExpanded: true,
                       initialValue: selectedQueryableType,
                       items: AdvancedQueriesMetadata().allQueryables
-                          .where(controller.queryableFields.canSearch)
+                          .where(_searchableTypes.canSearch)
                           .map(
                             (t) => DropdownMenuItem(
                               key: AdvancedSearchScreenKeys.queryableTypeItem(
@@ -123,6 +126,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
                     canAddManyFilters: canAddManyConditions,
                     queryableType: selectedQueryableType,
                     fields: controller.queryableFields,
+                    searchableTypes: _searchableTypes,
                     filters: query.filters.toList(),
                     onChanged: controller.changeFilters,
                   );
@@ -145,6 +149,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
                           (i, orderBy) => OrderByWidget(
                             selectedQueryableType: selectedQueryableType,
                             fields: controller.queryableFields,
+                            searchableTypes: _searchableTypes,
                             orderBy: orderBy,
                             onChanged: (newValue) =>
                                 controller.replaceOrderBy(i, newValue),

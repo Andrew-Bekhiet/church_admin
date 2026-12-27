@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
+import '../../../../fakes/unanswered_graphql_client.dart';
 import '../../../../test_provider_scope.dart';
 
 class MockFeatureFlagsRepository extends Mock
@@ -43,10 +44,10 @@ void main() {
     when(() => flags.onConfigChanged).thenAnswer((_) => configChanges.stream);
     fields = QueryableFields(
       dataChecksEnabled: () => flags.enableDataChecks,
-      hasListOf: (_) => true,
     );
     initGlobalProviderContainer([
       featureFlagsRepoProvider.overrideWithValue(flags),
+      graphQLClientProvider.overrideWithValue(UnansweredGraphQLClient()),
       viewableObjectServiceProvider.overrideWith(
         (ref) => ViewableObjectService(
           router: KaiselRouter<AppRoute>(initial: const HomeScreenRoute()),

@@ -17,6 +17,8 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../../../fakes/fake_logging_service.dart';
+import '../../../../fakes/unanswered_graphql_client.dart';
 import '../../../../material_ui_test_app.dart';
 
 void main() {
@@ -32,6 +34,8 @@ void main() {
   setUp(
     () => initGlobalProviderContainer([
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+      loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      graphQLClientProvider.overrideWithValue(UnansweredGraphQLClient()),
       viewableObjectServiceProvider.overrideWith(
         (ref) => ViewableObjectService(
           router: KaiselRouter<AppRoute>(initial: const HomeScreenRoute()),
@@ -265,6 +269,21 @@ void main() {
           fields.address,
         ),
       );
+    });
+
+    testWidgets('picking a relation to a type with a list sorts by it whole', (
+      tester,
+    ) async {
+      await openSheet(tester, byName);
+      await pickField(
+        tester,
+        dropdown: sortDropdown().first,
+        field: fields.studyYear,
+      );
+
+      await tapKey(tester, ListArrangementSheetKeys.save);
+
+      expect(savedArrangement?.orderBy, [OrderBy(field: fields.studyYear)]);
     });
 
     testWidgets('adding a sort adds a sort row', (tester) async {

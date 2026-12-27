@@ -21,6 +21,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_box.dart';
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/unanswered_graphql_client.dart';
 import '../../../material_ui_test_app.dart';
 
 class MockDatabaseService extends Mock implements DatabaseService {}
@@ -52,6 +53,7 @@ void main() {
     initGlobalProviderContainer([
       userPreferencesServiceProvider.overrideWithValue(preferences),
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+      graphQLClientProvider.overrideWithValue(UnansweredGraphQLClient()),
       viewableObjectServiceProvider.overrideWith(
         (ref) => ViewableObjectService(
           router: KaiselRouter<AppRoute>(initial: const HomeScreenRoute()),

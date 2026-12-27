@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
@@ -49,10 +50,11 @@ class AdvancedQueryMatrix {
   };
 
   final QueryableFields _fields;
+  final SearchableTypes _searchableTypes;
   final List<String> unbuildableCases = [];
 
   Iterable<QueryableType> get searchableTypes =>
-      AdvancedQueriesMetadata().allQueryables.where(_fields.canSearch);
+      AdvancedQueriesMetadata().allQueryables.where(_searchableTypes.canSearch);
 
   Iterable<AdvancedQueryCase> get filterCases sync* {
     for (final type in searchableTypes) {
@@ -103,7 +105,7 @@ class AdvancedQueryMatrix {
     }
   }
 
-  AdvancedQueryMatrix(this._fields);
+  AdvancedQueryMatrix(this._fields, this._searchableTypes);
 
   Iterable<FieldMetadata> _reachableFields(
     QueryableType type,
@@ -111,7 +113,7 @@ class AdvancedQueryMatrix {
     Set<Type> typesOnPath,
   ) sync* {
     for (final field in pickable(type)) {
-      final opensSubFields = _fields.needsSubField(field);
+      final opensSubFields = _searchableTypes.needsSubField(field);
 
       if (!opensSubFields) {
         yield field;

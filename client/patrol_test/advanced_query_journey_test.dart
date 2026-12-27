@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:collection/collection.dart';
@@ -54,6 +55,7 @@ void main() {
       step('every type, field and operator the screen offers runs');
       final matrix = AdvancedQueryMatrix(
         globalProviderContainer.read(QueryableFields.provider),
+        globalProviderContainer.read(SearchableTypes.provider),
       );
       final cases = [...matrix.filterCases, ...matrix.orderByCases];
       final failures = [...matrix.unbuildableCases];
