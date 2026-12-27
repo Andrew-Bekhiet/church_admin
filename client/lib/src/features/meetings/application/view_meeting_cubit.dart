@@ -24,7 +24,7 @@ class ViewMeetingCubit extends Cubit<ViewMeetingState> {
     _followServer();
   }
 
-  void retry() {
+  void retryFailedLoad() {
     if (state is! ViewMeetingLoadFailed) return;
 
     emit(const ViewMeetingLoading());

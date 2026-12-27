@@ -6,15 +6,15 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ViewMeetingScreen extends StatelessWidget {
-  final String meetingId;
+  final String id;
   final Meeting? meeting;
 
-  const ViewMeetingScreen({required this.meetingId, this.meeting, super.key});
+  const ViewMeetingScreen({required this.id, this.meeting, super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ViewMeetingCubit(meetingId: meetingId, meeting: meeting),
+      create: (_) => ViewMeetingCubit(meetingId: id, meeting: meeting),
       child: BlocBuilder<ViewMeetingCubit, ViewMeetingState>(
         builder: (context, state) => Scaffold(
           appBar: AppBar(
@@ -57,7 +57,7 @@ class ViewMeetingScreen extends StatelessWidget {
 
             ViewMeetingLoadFailed() => LoadFailedView(
               message: 'تعذر تحميل الاجتماع',
-              onRetry: context.read<ViewMeetingCubit>().retry,
+              onRetry: context.read<ViewMeetingCubit>().retryFailedLoad,
             ),
           },
         ),
