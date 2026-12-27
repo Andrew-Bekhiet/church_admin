@@ -76,8 +76,8 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
     );
   }
 
-  /// Loads the books; a library that is off for him hides itself and its drawer
-  /// entry.
+  // Loads the books; a library that is off for him hides itself and its drawer
+  // entry.
   Future<void> _load() async {
     await _cubit.load();
     if (!mounted || _cubit.state is! ServantLibraryFeatureDisabled) return;

@@ -19,7 +19,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
   @override
   final Uuid uuid;
 
-  /// Inbox items being marked read: a second tap must not count twice.
+  // Inbox items being marked read: a second tap must not count twice.
   final Set<String> _markingReadIds = {};
 
   StreamSubscription<CoreProfile>? _profileSubscription;
@@ -298,7 +298,6 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     );
   }
 
-  /// [notice] over the shown account; none while nothing is shown.
   ServantAccountNotified? _notified(ServantNotice notice) => switch (_loaded) {
     final loaded? => ServantAccountNotified.from(loaded, notice),
     null => null,

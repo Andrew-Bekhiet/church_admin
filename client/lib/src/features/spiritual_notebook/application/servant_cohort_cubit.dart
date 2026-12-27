@@ -112,8 +112,8 @@ class ServantCohortCubit extends Cubit<ServantCohortState>
     );
   }
 
-  /// Whether «شجّع المحتاجين» on [cohortId] is still what is shown: a cohort
-  /// picked meanwhile replaced it.
+  // Whether «شجّع المحتاجين» on [cohortId] is still what is shown: a cohort
+  // picked meanwhile replaced it.
   bool _isEncouragingOn(String cohortId) => switch (state) {
     ServantCohortEncouraging(cohortId: final shown) => shown == cohortId,
     _ => false,

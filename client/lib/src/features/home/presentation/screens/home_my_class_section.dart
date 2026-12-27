@@ -69,8 +69,6 @@ class _HomeMyClassSectionState extends State<HomeMyClassSection> {
     );
   }
 
-  /// Opens «فصلي» on [myClass], the class the card names, even when «فصلي»
-  /// was left on another cohort.
   void _openClass(BuildContext context, CoreCohort myClass) {
     context.read<SpiritualNotebookBootstrapCubit>().selectCohort(myClass);
     unawaited(const ServantClassRoute().push(context));

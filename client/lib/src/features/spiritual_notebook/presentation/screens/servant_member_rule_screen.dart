@@ -27,7 +27,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     cohort: widget.cohort,
   );
 
-  /// None while questions are off, so nothing is asked of the Core.
+  // None while questions are off, so nothing is asked of the Core.
   RuleQuestionsCubit? _questions;
 
   bool _isOnStandingQuestions = false;

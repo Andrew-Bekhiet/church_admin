@@ -10,8 +10,8 @@ import 'package:collection/collection.dart';
 /// Counting is person-grained: a person who attends two meetings, or as both
 /// servant and member, is a single attendee — so every rate stays `<= 100%`.
 class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
-  /// Null when [class$] doesn't match the slice at all; otherwise the number
-  /// of fields the class covers itself rather than through a null wildcard.
+  // Null when [class$] doesn't match the slice at all; otherwise the number
+  // of fields the class covers itself rather than through a null wildcard.
   static int? _matchSpecificity(Class class$, int? studyYearId, Gender gender) {
     final studyYearScore = switch ((
       class$.studyYearFromOrder,
@@ -134,11 +134,11 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
     return byKey.values.flattened.toList();
   }
 
-  /// Every class matching the slice most specifically, narrowest study year
-  /// range first. Covering the study year or gender beats a null wildcard, so
-  /// a service-wide "general" class can't steal slices from graded classes,
-  /// while a single-year class and a range class covering the same year both
-  /// keep it.
+  // Every class matching the slice most specifically, narrowest study year
+  // range first. Covering the study year or gender beats a null wildcard, so
+  // a service-wide "general" class can't steal slices from graded classes,
+  // while a single-year class and a range class covering the same year both
+  // keep it.
   List<Class> _matchClasses(int? studyYearId, Gender gender) {
     final candidates = [
       for (final class$ in classes)

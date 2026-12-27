@@ -191,8 +191,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     emit(change(current));
   }
 
-  /// Sends one change; a second waits until the first is answered. A 403 takes
-  /// the editing away.
+  // Sends one change; a second waits until the first is answered. A 403 takes
+  // the editing away.
   Future<void> _save<T>({
     required Object action,
     required Object content,
@@ -238,8 +238,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     );
   }
 
-  /// The rule as it stands now, books read meanwhile included; [before]
-  /// when the screen has moved on.
+  // The rule as it stands now, books read meanwhile included; [before]
+  // when the screen has moved on.
   ServantMemberRuleLoaded _loadedNow(ServantMemberRuleLoaded before) =>
       switch (state) {
         final ServantMemberRuleLoaded loaded => ServantMemberRuleLoaded.from(

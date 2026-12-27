@@ -174,8 +174,6 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
     );
   }
 
-  /// Where [entry]'s points come from, and «صفحة المخدوم» for a row he
-  /// follows (only those carry a `person_ref`).
   void _showPartsSheet(
     BuildContext context,
     LeaderboardEntry entry,

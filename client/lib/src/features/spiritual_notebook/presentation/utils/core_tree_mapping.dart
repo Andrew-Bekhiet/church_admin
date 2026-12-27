@@ -7,12 +7,12 @@ import 'package:khen_efi_tree/khen_efi_tree.dart';
 ///
 /// The Core decides the tree; this only picks the drawing for it.
 class CoreTreeMapping {
-  /// The Core counts thirst in levels 1 to 15 (the program's
-  /// `tree.thirst_levels`): 14 steps from the first to the last.
+  // The Core counts thirst in levels 1 to 15 (the program's
+  // `tree.thirst_levels`): 14 steps from the first to the last.
   static const double _thirstSteps = 14;
 
-  /// Level 1 is also the first hours of thirst (core-api `thirstOf`): half a
-  /// step draws that tree drier than a watered one and wetter than level 2.
+  // Level 1 is also the first hours of thirst (core-api `thirstOf`): half a
+  // step draws that tree drier than a watered one and wetter than level 2.
   static const double _firstHoursOfThirst = 0.5;
 
   /// The program's stages: they name the shape of a tree the Core sends
@@ -41,8 +41,6 @@ class CoreTreeMapping {
     );
   }
 
-  /// The drawing of the Core's shape names; null for a name it does not
-  /// know.
   TreeStage? _stageDrawnFor(String? shape) => switch (shape) {
     'seed' => TreeStage.seed,
     'sprout' => TreeStage.sprout,
@@ -53,9 +51,9 @@ class CoreTreeMapping {
     _ => null,
   };
 
-  /// The shape of each of the program's thirty stages (core-api
-  /// `program_v5_tree_rules`), for a tree that comes with neither a shape
-  /// nor its program.
+  // The shape of each of the program's thirty stages (core-api
+  // `program_v5_tree_rules`), for a tree that comes with neither a shape
+  // nor its program.
   String _shapeAtStage(int stage) => switch (stage) {
     <= 2 => 'seed',
     <= 5 => 'sprout',
@@ -80,7 +78,6 @@ class CoreTreeMapping {
     };
   }
 
-  /// 0 (watered) to 1 (the last level), from the Core's thirst [level].
   double _thirstIntensityOf(Thirst thirst, int level) {
     if (level <= 0) return 0;
 

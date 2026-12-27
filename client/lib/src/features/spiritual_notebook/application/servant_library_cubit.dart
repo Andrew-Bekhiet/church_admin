@@ -77,8 +77,8 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
     ),
   );
 
-  /// Sends one change; a second waits until the first is answered. A 403 hides
-  /// adding and removing.
+  // Sends one change; a second waits until the first is answered. A 403 hides
+  // adding and removing.
   Future<void> _submit<T>({
     required Object action,
     required Object? content,

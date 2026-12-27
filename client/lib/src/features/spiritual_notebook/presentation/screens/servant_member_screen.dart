@@ -181,8 +181,8 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     }
   }
 
-  /// Says what became of an encouragement or a level, and reloads the cohorts
-  /// when the Core no longer lets him follow this person.
+  // Says what became of an encouragement or a level, and reloads the cohorts
+  // when the Core no longer lets him follow this person.
   void _reportOutcome(BuildContext context, ServantMemberState state) {
     // His answers are asked for only where they can show.
     if (state is ServantMemberLoaded &&
@@ -242,7 +242,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     );
   }
 
-  /// Reads his rule again when its screen closes, as it may have changed.
+  // Reads his rule again when its screen closes, as it may have changed.
   Future<void> _openRule() => openPageUnlessOneIsOpen(
     () => ServantMemberRuleRoute(
       cohort: widget.cohort,
@@ -288,8 +288,8 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     ).pushForResult<void>(context),
   );
 
-  /// His marks on [day]; [knownCohorts] say whether a rule that raised a
-  /// target is a class's or a service's.
+  // His marks on [day]; [knownCohorts] say whether a rule that raised a
+  // target is a class's or a service's.
   Future<void> _openDayDetails(
     String day,
     List<CoreCohort> knownCohorts,

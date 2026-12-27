@@ -57,11 +57,11 @@ abstract final class E2eApp {
     await enterHome($.tester, password);
   }
 
-  /// Starts the app without awaiting it: `flutter_local_notifications` asks
-  /// for notification permission during initialization and waits for an
-  /// answer, so the native dialog has to be dismissed while `main` is running.
-  /// On a fresh install the dialog can take longer than any fixed wait to
-  /// appear, so it is looked for until `main` returns.
+  // Starts the app without awaiting it: `flutter_local_notifications` asks
+  // for notification permission during initialization and waits for an
+  // answer, so the native dialog has to be dismissed while `main` is running.
+  // On a fresh install the dialog can take longer than any fixed wait to
+  // appear, so it is looked for until `main` returns.
   static Future<void> _runMainDismissingPermissionDialog(
     PatrolIntegrationTester $,
   ) async {
@@ -179,9 +179,9 @@ abstract final class E2eApp {
     await tester.waitForAbsent(lockPasswordField);
   }
 
-  /// Sign-in shows the lock screen before it has stored the password hash
-  /// the lock screen checks against, and a password submitted in between is
-  /// rejected as wrong. A person cannot type that fast; the test can.
+  // Sign-in shows the lock screen before it has stored the password hash
+  // the lock screen checks against, and a password submitted in between is
+  // rejected as wrong. A person cannot type that fast; the test can.
   static Future<void> _waitForStoredPasswordHash(WidgetTester tester) async {
     final stopwatch = Stopwatch()..start();
 

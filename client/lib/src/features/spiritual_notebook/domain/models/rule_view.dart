@@ -11,7 +11,6 @@ part 'rule_view.g.dart';
 class RuleView with _$RuleView {
   static const String _locale = 'ar_EG';
 
-  /// [key] of the rule's `set_by`.
   static Object? _inSetBy(Map<dynamic, dynamic> json, String key) =>
       CoreJson.object(json, 'set_by')[key];
 
@@ -117,7 +116,6 @@ class RuleView with _$RuleView {
           ],
   );
 
-  /// «وبندين زيادة»; none when nothing is added.
   String? get _addedItemsInWords {
     final count = addedItemsCount;
     if (count == 0) return null;

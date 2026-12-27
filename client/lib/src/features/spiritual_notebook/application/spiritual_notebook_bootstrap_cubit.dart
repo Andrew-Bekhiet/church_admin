@@ -23,8 +23,8 @@ class SpiritualNotebookBootstrapCubit
   int _countSeq = 0;
   bool _isCounting = false;
 
-  /// The cohorts loaded when a 403 last forced a reload: another 403 on the
-  /// same cohorts reloads nothing, so a refusal that lasts cannot loop.
+  // The cohorts loaded when a 403 last forced a reload: another 403 on the
+  // same cohorts reloads nothing, so a refusal that lasts cannot loop.
   Set<String>? _cohortIdsReloadedOnForbidden;
 
   /// The classes whose join and edit requests the servant reviews: every cohort
@@ -149,8 +149,8 @@ class SpiritualNotebookBootstrapCubit
     onFailure: (_) => null,
   );
 
-  /// A 403 `forbidden` may mean an assignment was removed: reload the cohorts
-  /// the user may follow, once per set of cohorts.
+  // A 403 `forbidden` may mean an assignment was removed: reload the cohorts
+  // the user may follow, once per set of cohorts.
   void _reloadOnForbidden() {
     if (_inFlightLoad != null) return;
 
@@ -166,7 +166,7 @@ class SpiritualNotebookBootstrapCubit
     unawaited(load(force: true));
   }
 
-  /// Never fails: every failure ends in [_showFailure].
+  // Never fails: every failure ends in [_showFailure].
   Future<void> _load() async {
     final generation = _generation;
     final previous = state;
@@ -218,7 +218,7 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
-  /// A failed first load shows why; a failed reload keeps what it had.
+  // A failed first load shows why; a failed reload keeps what it had.
   void _showFailure(
     CoreApiException error, {
     required SpiritualNotebookBootstrapState previous,
@@ -246,9 +246,9 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
-  /// The cohort selected before, else the class selected last, else the first
-  /// class or service, else the servants cohort. A cohort the Core has deleted
-  /// is never picked.
+  // The cohort selected before, else the class selected last, else the first
+  // class or service, else the servants cohort. A cohort the Core has deleted
+  // is never picked.
   CoreCohort? _pickCohort(
     List<CoreCohort> cohorts, {
     required String? previousId,
@@ -262,9 +262,9 @@ class SpiritualNotebookBootstrapCubit
         live.firstOrNull;
   }
 
-  /// Counts the join and edit requests waiting in all his classes, for the
-  /// bell. A service lists its classes' requests too, so a class whose service
-  /// he reviews is read through it alone.
+  // Counts the join and edit requests waiting in all his classes, for the
+  // bell. A service lists its classes' requests too, so a class whose service
+  // he reviews is read through it alone.
   Future<void> _refreshPendingRequestsCount(int generation) async {
     final countId = ++_countSeq;
     final cohorts = requestCohorts;

@@ -61,9 +61,9 @@ sealed class GroupRuleDraft extends Equatable {
 
   RuleWeek get week => edits.applyTo(_startingWeek);
 
-  /// The week the kind starts from, always worked out from [weekAsRead]. A
-  /// full rule gains the program items each day lacks. Added items drop the
-  /// program items that add nothing and keep those raised.
+  // The week the kind starts from, always worked out from [weekAsRead]. A
+  // full rule gains the program items each day lacks. Added items drop the
+  // program items that add nothing and keep those raised.
   RuleWeek get _startingWeek => mode == readMode
       ? weekAsRead
       : programItems.weekTurnedInto(mode, weekAsRead);

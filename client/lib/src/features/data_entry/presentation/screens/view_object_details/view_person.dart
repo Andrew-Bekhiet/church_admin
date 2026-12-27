@@ -100,8 +100,8 @@ class _ViewPersonState extends State<ViewPerson> {
     );
   }
 
-  /// Whether the user follows [person] in the spiritual notebook: by the Core's
-  /// cohort list once it is loaded, before that by his Church Admin grants.
+  // Whether the user follows [person] in the spiritual notebook: by the Core's
+  // cohort list once it is loaded, before that by his Church Admin grants.
   bool _followsInNotebook(
     ResolvedPersonInfo person,
     SpiritualNotebookBootstrapState bootstrap,
