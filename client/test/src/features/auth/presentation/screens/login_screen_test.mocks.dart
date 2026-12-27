@@ -8,6 +8,8 @@
 import 'dart:async' as _i30;
 
 import 'package:bloc/bloc.dart' as _i36;
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
+    as _i41;
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
     as _i53;
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart'
@@ -83,8 +85,6 @@ import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart'
     as _i37;
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
     as _i31;
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart'
-    as _i41;
 import 'package:church_admin/src/features/home/domain/models/home_mode.dart'
     as _i45;
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart'

@@ -6,8 +6,8 @@ import 'package:church_admin/src/features/data_entry/domain/models/address.dart'
 import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/district.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddressFormPlaceFields extends StatelessWidget {

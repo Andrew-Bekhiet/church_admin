@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/list_selection_bar.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/list_selection_host.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -5,6 +5,7 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/areas_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/classes_dao.dart';
@@ -20,7 +21,6 @@ import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
 import 'package:church_admin/src/features/data_export/cubit/data_export_cubit.dart';
 import 'package:church_admin/src/features/data_export/cubit/data_export_state.dart';

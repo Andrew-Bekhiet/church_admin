@@ -6,18 +6,18 @@ import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/features/data_entry/domain/area_edit/area_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_save_progress.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_delete_button.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_save_button.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_save_progress_message.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/discard_changes_dialog.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_progress.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_delete_button.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_button.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_progress_message.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/discard_changes_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
-import '../edit_object/edit_object_screen_harness.dart';
+import '../../../../entity_kit/presentation/screens/edit_object/edit_object_screen_harness.dart';
 
 void main() {
   const storedArea = Area(id: 'shubra', name: 'شبرا');

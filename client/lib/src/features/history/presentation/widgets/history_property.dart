@@ -4,10 +4,10 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/image_object_widget.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_list.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/history/domain/models/history_tracking.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';

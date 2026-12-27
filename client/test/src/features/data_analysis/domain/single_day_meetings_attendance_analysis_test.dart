@@ -4,8 +4,8 @@ import 'package:church_admin/src/features/data_analysis/domain/models/meeting_at
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

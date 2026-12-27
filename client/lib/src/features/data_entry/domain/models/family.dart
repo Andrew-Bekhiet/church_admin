@@ -19,11 +19,11 @@ import 'package:church_admin/src/features/data_checks/domain/models/has_data_che
 import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/address_detail_fields.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/object_image_info.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/relationships/families_families.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id_and_image.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';

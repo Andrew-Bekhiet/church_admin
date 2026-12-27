@@ -1,12 +1,12 @@
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/gender_field.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/object_selection_field.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/gender_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_field.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
 import 'package:material_ui/material_ui.dart';
 

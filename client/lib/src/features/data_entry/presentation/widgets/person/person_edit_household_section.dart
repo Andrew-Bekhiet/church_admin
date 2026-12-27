@@ -5,9 +5,9 @@ import 'package:church_admin/src/features/data_entry/domain/person_edit/person_e
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_rule_violation.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_rule_violation_section.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_form_section.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/object_selection_preview.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_rule_violation_messages.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/object_selection_preview.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';

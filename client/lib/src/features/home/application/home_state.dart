@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/home/domain/models/home_birthdays.dart';
 import 'package:church_admin/src/features/home/domain/models/home_daily_data.dart';
 import 'package:church_admin/src/features/home/domain/models/home_hero.dart';

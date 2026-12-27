@@ -3,7 +3,7 @@ import 'package:church_admin/src/features/data_analysis/data/models/history_aggr
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_analysis_chart.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:material_ui/material_ui.dart';
 

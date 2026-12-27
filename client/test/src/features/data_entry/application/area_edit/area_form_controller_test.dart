@@ -1,7 +1,7 @@
 import 'package:church_admin/src/features/data_entry/application/area_edit/area_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/domain/area_edit/area_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:flutter/painting.dart' show Color;

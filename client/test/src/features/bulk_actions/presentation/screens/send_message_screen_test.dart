@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/bulk_actions/domain/models/person_message_fields.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/screens/message_compose_view.dart';
@@ -6,7 +7,6 @@ import 'package:church_admin/src/features/bulk_actions/presentation/screens/send
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/message_queue_bottom_bar.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/summary/message_summary_group.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
-import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/message_templates/domain/models/message_template.dart';
 import 'package:church_admin/src/features/message_templates/presentation/widgets/message_template_field.dart';

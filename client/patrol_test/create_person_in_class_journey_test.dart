@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_class.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_family.dart';
 import 'package:flutter/foundation.dart';

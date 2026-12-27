@@ -1,8 +1,8 @@
+import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 import 'package:church_admin/src/features/contacts/utils/phone_number_format.dart';
-import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
 
 enum PhoneOperator implements Operator<String?> {
   contains('يحتوي على'),

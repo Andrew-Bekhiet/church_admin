@@ -1,8 +1,8 @@
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/bulk_action.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_sms_message_bulk_action.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_whatsapp_message_bulk_action.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart';
 
 class BulkActionsRegistry {
   static BulkActionsRegistry get I =>

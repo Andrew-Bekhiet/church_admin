@@ -6,11 +6,11 @@ import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/edit_family/edit_family_screen.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/edit_object_scaffold.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_save_button.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_form_place_fields.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/edit_object_scaffold.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_button.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
-import '../edit_object/edit_object_screen_harness.dart';
+import '../../../../entity_kit/presentation/screens/edit_object/edit_object_screen_harness.dart';
 
 void main() {
   const shubra = Area(id: 'shubra', name: 'شبرا');

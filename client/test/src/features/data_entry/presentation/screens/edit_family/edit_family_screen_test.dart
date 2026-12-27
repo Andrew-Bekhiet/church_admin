@@ -14,13 +14,13 @@ import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/discard_changes_dialog.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/family/family_edit_fields.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/discard_changes_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
-import '../edit_object/edit_object_screen_harness.dart';
+import '../../../../entity_kit/presentation/screens/edit_object/edit_object_screen_harness.dart';
 
 void main() {
   const father = PersonType(id: 'father', name: 'الأب', isFamilyAdmin: true);

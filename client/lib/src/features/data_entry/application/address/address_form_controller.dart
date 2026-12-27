@@ -13,7 +13,7 @@ import 'package:church_admin/src/features/data_entry/domain/models/address_place
 import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/district.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:flutter/foundation.dart';
 

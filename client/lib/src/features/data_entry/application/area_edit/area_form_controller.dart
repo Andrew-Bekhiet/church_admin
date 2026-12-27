@@ -1,9 +1,9 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/src/features/data_entry/application/object_edit/object_form_controller.dart';
-import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_values.dart';
 import 'package:church_admin/src/features/data_entry/domain/area_edit/area_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/object_form_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:uuid/uuid.dart' show Uuid;
 

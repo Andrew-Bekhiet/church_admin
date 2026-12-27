@@ -11,6 +11,8 @@ import 'dart:ui' as _i69;
 import 'package:bloc/bloc.dart' as _i56;
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
     as _i34;
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
+    as _i58;
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
     as _i44;
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart'
@@ -113,8 +115,6 @@ import 'package:church_admin/src/features/data_entry/domain/models/person.dart'
     as _i39;
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart'
     as _i41;
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart'
-    as _i58;
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart'
     as _i67;
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart'

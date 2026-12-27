@@ -1,7 +1,7 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart';
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinycolor2/tinycolor2.dart';

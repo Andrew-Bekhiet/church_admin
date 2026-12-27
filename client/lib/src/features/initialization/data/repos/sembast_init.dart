@@ -9,7 +9,7 @@ import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store/kv_store/sembast_kv_store.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store/kv_store/sembast_serializable_kv_store.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart';
+import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';

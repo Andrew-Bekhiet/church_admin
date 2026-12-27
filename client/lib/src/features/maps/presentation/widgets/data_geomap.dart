@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:async/async.dart';
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/services/database_service.dart';

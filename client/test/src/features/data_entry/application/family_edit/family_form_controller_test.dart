@@ -9,7 +9,7 @@ import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 

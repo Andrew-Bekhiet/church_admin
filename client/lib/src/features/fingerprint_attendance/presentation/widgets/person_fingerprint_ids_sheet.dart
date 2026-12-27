@@ -4,7 +4,7 @@ import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_employee_code_form_controller.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_ids_write.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/person_fingerprint_ids_cubit.dart';

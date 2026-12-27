@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/domain/entity/id.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
@@ -9,7 +10,6 @@ import 'package:church_admin/src/features/data_entry/domain/area_edit/area_edit_
 import 'package:church_admin/src/features/data_entry/domain/class_edit/class_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/group_edit/group_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/id.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/service_edit/service_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/store_edit/store_edit_intent.dart';

@@ -1,19 +1,19 @@
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/data_entry/domain/class_edit/class_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/edit_class/edit_class_screen.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_gender_field.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_study_year_range_field.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
-import '../edit_object/edit_object_screen_harness.dart';
+import '../../../../entity_kit/presentation/screens/edit_object/edit_object_screen_harness.dart';
 
 void main() {
   final first = StudyYear(order: 1, name: 'أولى');

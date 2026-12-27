@@ -5,10 +5,10 @@ import 'package:church_admin/src/features/data_entry/application/person_edit/per
 import 'package:church_admin/src/features/data_entry/domain/models/hobby.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_color_field.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_multi_object_selection_field.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/person/colored_object_chips.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_color_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_multi_object_selection_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonEditHobbiesTagsAndNotesSection extends StatelessWidget {

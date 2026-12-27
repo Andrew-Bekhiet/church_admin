@@ -1,11 +1,11 @@
+import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/id.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/labeled_enum.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_enum_with_id.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_enum_with_id.dart';
 
 /// An Operator that allows filtering by multiple values of a specific type.
 ///

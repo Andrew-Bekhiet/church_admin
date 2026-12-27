@@ -1,13 +1,13 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
-import 'package:church_admin/src/features/maps/data/models/spatial.dart'
-    show Point;
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
     as ca
     show Polygon;
+import 'package:church_admin/src/features/maps/data/models/spatial.dart'
+    show Point;
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/data_geomap.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/edit_geomap_options_widget.dart';

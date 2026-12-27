@@ -1,5 +1,5 @@
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_card.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonLocationSection extends StatelessWidget {

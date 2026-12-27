@@ -11,7 +11,7 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/attend
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_labelled_toggle.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_marked_notification.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_track_record_line.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/image_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';

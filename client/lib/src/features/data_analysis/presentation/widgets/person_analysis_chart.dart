@@ -1,6 +1,6 @@
 import 'package:church_admin/src/features/data_analysis/data/models/history_aggregate_data.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_trend_chart.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:collection/collection.dart';

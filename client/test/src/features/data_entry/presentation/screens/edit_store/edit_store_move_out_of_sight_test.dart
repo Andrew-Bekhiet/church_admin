@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
-import '../edit_object/edit_object_screen_harness.dart';
+import '../../../../entity_kit/presentation/screens/edit_object/edit_object_screen_harness.dart';
 
 void main() {
   const shubra = Area(id: 'shubra', name: 'شبرا');

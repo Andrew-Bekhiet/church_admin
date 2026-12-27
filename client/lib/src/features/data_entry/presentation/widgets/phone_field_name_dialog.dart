@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PhoneFieldNameDialog extends StatefulWidget {

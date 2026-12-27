@@ -1,7 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:church_admin/src/features/data_entry/application/address/address_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/domain/address/address_field_error.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 

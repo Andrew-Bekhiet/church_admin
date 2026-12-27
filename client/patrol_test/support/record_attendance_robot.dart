@@ -8,7 +8,7 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/meetin
 import 'package:church_admin/src/features/attendance/presentation/widgets/select_meeting_bottom_sheet.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_service.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_card.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
 import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:flutter_test/flutter_test.dart';

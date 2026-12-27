@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/features/history/domain/models/history_kind.dart';
 
 sealed class HistoryTracking {

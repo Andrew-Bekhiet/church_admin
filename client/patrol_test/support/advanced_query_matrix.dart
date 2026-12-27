@@ -1,3 +1,5 @@
+import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
@@ -19,10 +21,8 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/labeled_enum.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_enum_with_id.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_enum_with_id.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:material_ui/material_ui.dart';
 

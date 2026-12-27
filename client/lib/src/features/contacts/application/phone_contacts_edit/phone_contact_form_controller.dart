@@ -1,8 +1,8 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact_error.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact_label.dart';
-import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
 
 class PhoneContactFormController extends AdvancedFormController {
   final String key;
