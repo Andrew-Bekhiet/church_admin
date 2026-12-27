@@ -7,10 +7,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_box.dart';
 import '../../../fakes/mock_user_preferences_dao.dart';
-
-class MockDatabaseService extends Mock implements DatabaseService {}
-
-class MockAuthBloc extends Mock implements AuthBloc {}
+import '../support/user_preferences_service_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,48 +17,17 @@ void main() {
     registerFallbackValue(Input_UsersPreferencesAppendInput());
   });
 
-  late MockDatabaseService databaseService;
-  late MockAuthBloc authBloc;
+  final fixture = UserPreferencesServiceFixture();
 
-  setUp(() {
-    databaseService = MockDatabaseService();
-
-    final mockUserPreferencesDAO = MockUserPreferencesDAO();
-    when(
-      () => mockUserPreferencesDAO.updatePreferences(
-        uid: any(named: 'uid'),
-        set: any(named: 'set'),
-        append: any(named: 'append'),
-      ),
-    ).thenAnswer((_) => Completer<Fragment_UserPreferences>().future);
-
-    when(
-      () => databaseService.userPreferences,
-    ).thenReturn(mockUserPreferencesDAO);
-
-    authBloc = MockAuthBloc();
-    when(() => authBloc.currentUserData).thenReturn(null);
-
-    initGlobalProviderContainer([
-      authBlocProvider.overrideWithValue(authBloc),
-    ]);
-  });
+  setUp(fixture.setUp);
 
   tearDown(resetGlobalProviderContainer);
-
-  UserPreferencesService createUnit({SyncKVStore? box}) {
-    return UserPreferencesService(
-      box: box ?? FakeSyncKVStore(),
-      databaseService: databaseService,
-      authBloc: authBloc,
-    );
-  }
 
   test(
     'UserPreferencesService => themeChoice Subject: unset '
     'Scenario: read Result: system',
     () {
-      expect(createUnit().themeChoice, ThemeChoice.system);
+      expect(fixture.createUnit().themeChoice, ThemeChoice.system);
     },
   );
 
@@ -69,7 +35,7 @@ void main() {
     'UserPreferencesService => themeChoice Subject: set every choice '
     'Scenario: queue writes Result: getter reflects queued values',
     () async {
-      final unit = createUnit();
+      final unit = fixture.createUnit();
 
       for (final themeChoice in ThemeChoice.values) {
         await unit.setThemeChoice(themeChoice);
@@ -93,11 +59,11 @@ void main() {
             storedDarkTheme ?? const <String, bool>{'pendingNull': true},
           );
 
-        expect(createUnit(box: box).themeChoice, themeChoice);
+        expect(fixture.createUnit(box: box).themeChoice, themeChoice);
       });
 
       test('on the server as $storedDarkTheme loads as $themeChoice', () {
-        when(() => authBloc.currentUserData).thenReturn(
+        when(() => fixture.authBloc.currentUserData).thenReturn(
           User(
             uid: 'uid',
             name: 'name',
@@ -109,13 +75,13 @@ void main() {
           ),
         );
 
-        expect(createUnit().themeChoice, themeChoice);
+        expect(fixture.createUnit().themeChoice, themeChoice);
       });
 
       test('is still written as $storedDarkTheme for $themeChoice', () async {
         final box = FakeSyncKVStore<Object?>();
 
-        await createUnit(box: box).setThemeChoice(themeChoice);
+        await fixture.createUnit(box: box).setThemeChoice(themeChoice);
 
         expect(
           box.get('darkTheme'),
@@ -129,7 +95,7 @@ void main() {
     'UserPreferencesService => greatFeastTheme Subject: unset '
     'Scenario: read Result: defaults to true',
     () {
-      expect(createUnit().greatFeastTheme, isTrue);
+      expect(fixture.createUnit().greatFeastTheme, isTrue);
     },
   );
 
@@ -137,7 +103,7 @@ void main() {
     'UserPreferencesService => greatFeastTheme Subject: set false then true '
     'Scenario: queue writes Result: getter reflects queued values',
     () async {
-      final unit = createUnit();
+      final unit = fixture.createUnit();
 
       await unit.setGreatFeastTheme(false);
       expect(unit.greatFeastTheme, isFalse);
@@ -151,7 +117,7 @@ void main() {
     'UserPreferencesService => themeChoice: local system overrides server',
     () async {
       final box = FakeSyncKVStore();
-      when(() => authBloc.currentUserData).thenReturn(
+      when(() => fixture.authBloc.currentUserData).thenReturn(
         const User(
           uid: 'uid',
           name: 'name',
@@ -163,7 +129,7 @@ void main() {
         ),
       );
 
-      final unit = createUnit(box: box);
+      final unit = fixture.createUnit(box: box);
       await unit.setThemeChoice(ThemeChoice.system);
 
       expect(unit.themeChoice, ThemeChoice.system);
@@ -174,7 +140,7 @@ void main() {
     'UserPreferencesService => scalar settings are flushed to server',
     () async {
       final userPreferences =
-          databaseService.userPreferences as MockUserPreferencesDAO;
+          fixture.databaseService.userPreferences as MockUserPreferencesDAO;
       when(
         () => userPreferences.updatePreferences(
           uid: any(named: 'uid'),
@@ -184,7 +150,7 @@ void main() {
       ).thenAnswer((_) async => null);
 
       final box = FakeSyncKVStore();
-      when(() => authBloc.currentUserData).thenReturn(
+      when(() => fixture.authBloc.currentUserData).thenReturn(
         const User(
           uid: 'uid',
           name: 'name',
@@ -198,7 +164,7 @@ void main() {
         ),
       );
 
-      final unit = createUnit(box: box);
+      final unit = fixture.createUnit(box: box);
 
       await unit.setThemeChoice(ThemeChoice.system);
       verify(
@@ -264,7 +230,8 @@ void main() {
         ),
       ];
       const uid = '6f1c1b6e-0d9a-4c1e-9b1a-3c2d4e5f6a7b';
-      final dao = databaseService.userPreferences as MockUserPreferencesDAO;
+      final dao =
+          fixture.databaseService.userPreferences as MockUserPreferencesDAO;
       when(
         () => dao.updatePreferences(
           uid: any(named: 'uid'),
@@ -282,7 +249,7 @@ void main() {
           updatedAt: DateTime.now(),
         ),
       );
-      when(() => authBloc.currentUserData).thenReturn(
+      when(() => fixture.authBloc.currentUserData).thenReturn(
         const User(
           uid: uid,
           name: 'name',
@@ -290,7 +257,7 @@ void main() {
           preferences: UserPreferences(uid: uid),
         ),
       );
-      final unit = createUnit();
+      final unit = fixture.createUnit();
 
       await unit.setLastOrderByFor(key, sort);
       await Future<void>.delayed(Duration.zero);
@@ -334,7 +301,8 @@ void main() {
       final firstFlush = Completer<Fragment_UserPreferences>();
       final secondFlush = Completer<Fragment_UserPreferences>();
       final replies = [firstFlush, secondFlush].iterator;
-      final dao = databaseService.userPreferences as MockUserPreferencesDAO;
+      final dao =
+          fixture.databaseService.userPreferences as MockUserPreferencesDAO;
       when(
         () => dao.updatePreferences(
           uid: any(named: 'uid'),
@@ -346,7 +314,7 @@ void main() {
 
         return replies.current.future;
       });
-      when(() => authBloc.currentUserData).thenReturn(
+      when(() => fixture.authBloc.currentUserData).thenReturn(
         const User(
           uid: uid,
           name: 'name',
@@ -354,7 +322,7 @@ void main() {
           preferences: UserPreferences(uid: uid),
         ),
       );
-      final unit = createUnit();
+      final unit = fixture.createUnit();
 
       await unit.setLastOrderByFor(firstKey, firstSort);
       await unit.setLastOrderByFor(secondKey, secondSort);
@@ -382,7 +350,7 @@ void main() {
     final field = personType.fieldsMetadataByName['name']!;
 
     void signInWith({Json secondLinePreferences = const {}}) {
-      when(() => authBloc.currentUserData).thenReturn(
+      when(() => fixture.authBloc.currentUserData).thenReturn(
         User(
           uid: 'uid',
           name: 'name',
@@ -396,7 +364,8 @@ void main() {
     }
 
     MockUserPreferencesDAO acceptWrites() {
-      final dao = databaseService.userPreferences as MockUserPreferencesDAO;
+      final dao =
+          fixture.databaseService.userPreferences as MockUserPreferencesDAO;
       when(
         () => dao.updatePreferences(
           uid: any(named: 'uid'),
@@ -409,7 +378,7 @@ void main() {
     }
 
     test('a chosen second line field reads back', () async {
-      final unit = createUnit();
+      final unit = fixture.createUnit();
 
       await unit.setLastSecondLineFieldFor(key, field);
 
@@ -418,7 +387,7 @@ void main() {
 
     test('clearing the second line field reads back as no choice', () async {
       signInWith(secondLinePreferences: {key.storageKey: field.toJson()});
-      final unit = createUnit();
+      final unit = fixture.createUnit();
 
       await unit.setLastSecondLineFieldFor(key, null);
 
@@ -428,7 +397,7 @@ void main() {
     test('a malformed stored second line reads as no choice', () {
       signInWith(secondLinePreferences: {key.storageKey: 'garbage'});
 
-      expect(createUnit().getLastSecondLineFieldFor(key), isNull);
+      expect(fixture.createUnit().getLastSecondLineFieldFor(key), isNull);
     });
 
     test(
@@ -437,7 +406,7 @@ void main() {
         final dao = acceptWrites();
         signInWith();
         final box = FakeSyncKVStore();
-        final unit = createUnit(box: box);
+        final unit = fixture.createUnit(box: box);
 
         await unit.setLastSecondLineFieldFor(key, field);
         await Future<void>.delayed(Duration.zero);

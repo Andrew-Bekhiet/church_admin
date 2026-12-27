@@ -919,9 +919,10 @@ Future<Override> _setUpMockConnectivity() async {
   final mock = MockConnectivityService();
 
   when(mock.isConnected()).thenAnswer((_) async => true);
-  final controller = connectivityController = BehaviorSubject.seeded(true);
-  when(mock.connectivityStream).thenAnswer((_) => controller.stream);
-  addTearDown(controller.close);
+  connectivityController = BehaviorSubject.seeded(true);
+  final connectivityStream = connectivityController.stream;
+  when(mock.connectivityStream).thenAnswer((_) => connectivityStream);
+  addTearDown(() async => connectivityController.close());
 
   return connectivityServiceProvider.overrideWithValue(mock);
 }
@@ -973,8 +974,8 @@ Future<Override> _setUpMockAuthStorage() async {
 }
 
 Future<Override> _setUpMockAuthRepository() async {
-  final controller = userChangesController =
-      StreamController<AuthUser?>.broadcast(sync: true);
+  userChangesController = StreamController<AuthUser?>.broadcast(sync: true);
+  final controller = userChangesController;
 
   final mock = MockFirebaseAuthRepository();
 
@@ -1007,7 +1008,7 @@ Future<Override> _setUpMockAuthRepository() async {
 
   when(mock.userChanges).thenAnswer((_) => controller.stream);
 
-  when(mock.dispose()).thenAnswer((_) => controller.close());
+  when(mock.dispose()).thenAnswer((_) => userChangesController.close());
 
   return authRepositoryProvider.overrideWithValue(mock);
 }

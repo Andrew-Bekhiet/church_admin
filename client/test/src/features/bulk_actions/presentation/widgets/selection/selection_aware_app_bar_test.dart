@@ -10,229 +10,41 @@ import '../../../../../fakes/fake_logging_service.dart';
 import '../../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../../fakes/recording_analytics_provider.dart';
 import '../../../../../utils.dart';
-
-class ShowNamesBulkAction extends BulkAction<Person> {
-  @override
-  String get key => 'show_names';
-
-  @override
-  String get label => 'عرض الأسماء';
-
-  @override
-  Widget get icon => const Icon(Symbols.list);
-
-  const ShowNamesBulkAction();
-
-  @override
-  Future<void> run(BuildContext context, Set<Person> selected) =>
-      showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(
-            selected.map((p) => p.name).join('، '),
-            key: SelectionAwareAppBarTestKeys.shownNames,
-          ),
-        ),
-      );
-}
-
-class RejectingBulkAction extends BulkAction<Group> {
-  @override
-  String get key => 'reject';
-
-  @override
-  String get label => 'رفض';
-
-  @override
-  Widget get icon => const Icon(Symbols.block);
-
-  const RejectingBulkAction();
-
-  @override
-  Future<void> run(BuildContext context, Set<Group> selected) =>
-      throw StateError('rejected before starting');
-}
-
-class TabsHeaderDelegate extends SliverPersistentHeaderDelegate {
-  @override
-  double get minExtent => kToolbarHeight - 6;
-
-  @override
-  double get maxExtent => kToolbarHeight * 1.2;
-
-  const TabsHeaderDelegate();
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) => const Text(
-    'التبويبات',
-    key: SelectionAwareAppBarTestKeys.tabsHeader,
-  );
-
-  @override
-  bool shouldRebuild(TabsHeaderDelegate oldDelegate) => false;
-}
+import '../../../support/selection_aware_app_bar_harness.dart';
 
 void main() {
-  const screenTitle = 'عنوان الشاشة';
-  final persons = [
-    Person(id: 'p1', name: 'مينا'),
-    Person(id: 'p2', name: 'مارك'),
-    Person(id: 'p3', name: 'بيتر'),
-  ];
+  final harness = SelectionAwareAppBarHarness();
 
-  late RecordingAnalyticsProvider analytics;
-  late FakeLoggingService logging;
-  late ListSelectionCubit selection;
-  late ViewableObjectListController listController;
-
-  setUp(() {
-    analytics = RecordingAnalyticsProvider();
-    logging = FakeLoggingService();
-    initGlobalProviderContainer([
-      loggingServiceProvider.overrideWithValue(logging),
-      viewableObjectServiceProvider.overrideWithValue(
-        MockViewableObjectService(),
-      ),
-      analyticsServiceProvider.overrideWithValue(
-        AnalyticsService([analytics], FakeLoggingService()),
-      ),
-      bulkActionsRegistryProvider.overrideWithValue(
-        const BulkActionsRegistry([
-          ShowNamesBulkAction(),
-          RejectingBulkAction(),
-        ]),
-      ),
-    ]);
-  });
+  setUp(harness.setUp);
 
   tearDown(defaultTearDown);
 
-  Future<void> pumpScreenListing<T extends ViewableWithID>(
-    WidgetTester tester,
-    List<T> items, {
-    bool hasPinnedTabsHeader = false,
-    bool isPushedOverAnotherScreen = false,
-    Stream<String?>? search,
-  }) async {
-    selection = ListSelectionCubit();
-    final typedListController = ViewableObjectListController<T>(
-      objectsPaginatableStream: PaginatableStream.simple(
-        factory: (_) => Stream.value(PaginatableStreamResponse(data: items)),
-      ),
-      filterStream: search,
-    );
-    listController = typedListController;
+  harness.testScreen(
+    'a screen shows its own app bar while nothing is selected',
+    (
+      tester,
+    ) async {
+      await harness.pumpScreenListing(tester, harness.persons);
 
-    final list = ViewableObjectList<T>(
-      objectsController: typedListController,
-      selection: selection,
-      itemsExpandable: true,
-      itemBuilder: (context, item, config) => ListTile(
-        key: SelectionAwareAppBarTestKeys.itemFor(item.id),
-        title: Text(item.name),
-        selected: config?.selected ?? false,
-        onTap: () => config?.onTap?.call(item),
-        onLongPress: () => config?.onLongPress?.call(item),
-      ),
-    );
-    final screenAppBar = AppBar(
-      title: const Text(
-        screenTitle,
-        key: SelectionAwareAppBarTestKeys.screenTitle,
-      ),
-    );
-
-    final screen = ListSelectionHost(
-      child: hasPinnedTabsHeader
-          ? Scaffold(
-              body: CustomScrollView(
-                slivers: [
-                  const SliverAppBar(
-                    pinned: true,
-                    title: Text(
-                      screenTitle,
-                      key: SelectionAwareAppBarTestKeys.screenTitle,
-                    ),
-                  ),
-                  const SliverPersistentHeader(
-                    pinned: true,
-                    delegate: SelectionAwarePersistentHeaderDelegate(
-                      TabsHeaderDelegate(),
-                    ),
-                  ),
-                  SliverFillRemaining(child: list),
-                ],
-              ),
-            )
-          : Scaffold(
-              appBar: SelectionAwareAppBar(child: screenAppBar),
-              body: list,
-            ),
-    );
-
-    if (isPushedOverAnotherScreen) {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Text(
-            'previous',
-            key: SelectionAwareAppBarTestKeys.previousScreen,
-          ),
-        ),
+      expect(
+        find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
+        findsOneWidget,
       );
-      tester
-          .state<NavigatorState>(find.byType(Navigator))
-          .push(MaterialPageRoute<void>(builder: (_) => screen));
-    } else {
-      await tester.pumpWidget(MaterialApp(home: screen));
-    }
-    await tester.pumpAndSettle();
-  }
+      expect(find.byKey(ListSelectionBarKeys.bar), findsNothing);
+    },
+  );
 
-  String? selectedCount(WidgetTester tester) =>
-      tester.widget<Text>(find.byKey(ListSelectionBarKeys.selectedCount)).data;
-
-  String? shownNames(WidgetTester tester) => tester
-      .widget<Text>(find.byKey(SelectionAwareAppBarTestKeys.shownNames))
-      .data;
-
-  void testScreen(
-    String description,
-    Future<void> Function(WidgetTester tester) body,
-  ) => testWidgets(description, (tester) async {
-    await body(tester);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    unawaited(listController.dispose());
-    unawaited(selection.close());
-  });
-
-  testScreen('a screen shows its own app bar while nothing is selected', (
-    tester,
-  ) async {
-    await pumpScreenListing(tester, persons);
-
-    expect(
-      find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
-      findsOneWidget,
-    );
-    expect(find.byKey(ListSelectionBarKeys.bar), findsNothing);
-  });
-
-  testScreen(
+  harness.testScreen(
     'long-pressing an item replaces the app bar with the selected count',
     (tester) async {
-      await pumpScreenListing(tester, persons);
+      await harness.pumpScreenListing(tester, harness.persons);
 
       await tester.longPress(
-        find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
       );
       await tester.pumpAndSettle();
       await tester.tap(
-        find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[1].id)),
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[1].id)),
       );
       await tester.pumpAndSettle();
 
@@ -240,28 +52,38 @@ void main() {
         find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
         findsNothing,
       );
-      expect(selectedCount(tester), BulkActionsPhrases.selectedInWords(2));
+      expect(
+        harness.selectedCount(tester),
+        BulkActionsPhrases.selectedInWords(2),
+      );
     },
   );
 
-  testScreen(
+  harness.testScreen(
     'long-pressing an item replaces a pinned tabs header with the count',
     (
       tester,
     ) async {
-      await pumpScreenListing(tester, persons, hasPinnedTabsHeader: true);
+      await harness.pumpScreenListing(
+        tester,
+        harness.persons,
+        hasPinnedTabsHeader: true,
+      );
       expect(
         find.byKey(SelectionAwareAppBarTestKeys.tabsHeader),
         findsOneWidget,
       );
 
       await tester.longPress(
-        find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
       );
       await tester.pumpAndSettle();
 
       expect(find.byKey(SelectionAwareAppBarTestKeys.tabsHeader), findsNothing);
-      expect(selectedCount(tester), BulkActionsPhrases.selectedInWords(1));
+      expect(
+        harness.selectedCount(tester),
+        BulkActionsPhrases.selectedInWords(1),
+      );
       expect(
         find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
         findsOneWidget,
@@ -269,27 +91,39 @@ void main() {
     },
   );
 
-  testScreen('ending the selection brings back the pinned tabs header', (
+  harness.testScreen(
+    'ending the selection brings back the pinned tabs header',
+    (
+      tester,
+    ) async {
+      await harness.pumpScreenListing(
+        tester,
+        harness.persons,
+        hasPinnedTabsHeader: true,
+      );
+
+      await tester.longPress(
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ListSelectionBarKeys.closeButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(SelectionAwareAppBarTestKeys.tabsHeader),
+        findsOneWidget,
+      );
+      expect(find.byKey(ListSelectionBarKeys.bar), findsNothing);
+    },
+  );
+
+  harness.testScreen('closing the selection bar ends the selection', (
     tester,
   ) async {
-    await pumpScreenListing(tester, persons, hasPinnedTabsHeader: true);
+    await harness.pumpScreenListing(tester, harness.persons);
 
     await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ListSelectionBarKeys.closeButton));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(SelectionAwareAppBarTestKeys.tabsHeader), findsOneWidget);
-    expect(find.byKey(ListSelectionBarKeys.bar), findsNothing);
-  });
-
-  testScreen('closing the selection bar ends the selection', (tester) async {
-    await pumpScreenListing(tester, persons);
-
-    await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ListSelectionBarKeys.closeButton));
@@ -302,104 +136,123 @@ void main() {
     expect(find.byKey(ListSelectionBarKeys.bar), findsNothing);
     expect(
       tester.widget<ListTile>(
-        find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
       ),
       isA<ListTile>().having((t) => t.selected, 'selected', isFalse),
     );
   });
 
-  testScreen('going back while selecting ends the selection', (tester) async {
-    await pumpScreenListing(tester, persons, isPushedOverAnotherScreen: true);
+  harness.testScreen('going back while selecting ends the selection', (
+    tester,
+  ) async {
+    await harness.pumpScreenListing(
+      tester,
+      harness.persons,
+      isPushedOverAnotherScreen: true,
+    );
     await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
     );
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(selection.state, const ListSelectionInactive());
+    expect(harness.selection.state, const ListSelectionInactive());
     expect(
       find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
       findsOneWidget,
     );
   });
 
-  testScreen('going back without a selection leaves the screen', (
-    tester,
-  ) async {
-    await pumpScreenListing(tester, persons, isPushedOverAnotherScreen: true);
+  harness.testScreen(
+    'going back without a selection leaves the screen',
+    (
+      tester,
+    ) async {
+      await harness.pumpScreenListing(
+        tester,
+        harness.persons,
+        isPushedOverAnotherScreen: true,
+      );
 
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(SelectionAwareAppBarTestKeys.previousScreen),
-      findsOneWidget,
-    );
-  });
+      expect(
+        find.byKey(SelectionAwareAppBarTestKeys.previousScreen),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testScreen('select all selects every loaded item', (tester) async {
-    await pumpScreenListing(tester, persons);
-
-    await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ListSelectionBarKeys.selectAllButton));
-    await tester.pumpAndSettle();
-
-    expect(selection.state.selected, unorderedEquals(persons));
-  });
-
-  testScreen('select all clears the selection when all are selected', (
-    tester,
-  ) async {
-    await pumpScreenListing(tester, persons);
+  harness.testScreen('select all selects every loaded item', (tester) async {
+    await harness.pumpScreenListing(tester, harness.persons);
 
     await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ListSelectionBarKeys.selectAllButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ListSelectionBarKeys.selectAllButton));
-    await tester.pumpAndSettle();
 
-    expect(selection.state, isA<ListSelectionActive>());
-    expect(selection.state.selected, isEmpty);
+    expect(harness.selection.state.selected, unorderedEquals(harness.persons));
   });
 
-  testScreen('select none keeps the selected items a search hides', (
+  harness.testScreen(
+    'select all clears the selection when all are selected',
+    (
+      tester,
+    ) async {
+      await harness.pumpScreenListing(tester, harness.persons);
+
+      await tester.longPress(
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ListSelectionBarKeys.selectAllButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ListSelectionBarKeys.selectAllButton));
+      await tester.pumpAndSettle();
+
+      expect(harness.selection.state, isA<ListSelectionActive>());
+      expect(harness.selection.state.selected, isEmpty);
+    },
+  );
+
+  harness.testScreen('select none keeps the selected items a search hides', (
     tester,
   ) async {
     final search = BehaviorSubject<String?>.seeded(null);
     addTearDown(search.close);
-    await pumpScreenListing(tester, persons, search: search);
+    await harness.pumpScreenListing(tester, harness.persons, search: search);
 
     await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ListSelectionBarKeys.selectAllButton));
     await tester.pumpAndSettle();
-    search.add(persons[0].name);
+    search.add(harness.persons[0].name);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ListSelectionBarKeys.selectAllButton));
     await tester.pumpAndSettle();
 
-    expect(selection.state.selected, unorderedEquals(persons.skip(1)));
+    expect(
+      harness.selection.state.selected,
+      unorderedEquals(harness.persons.skip(1)),
+    );
   });
 
-  testScreen('select all selects the items a search newly shows', (
+  harness.testScreen('select all selects the items a search newly shows', (
     tester,
   ) async {
-    final search = BehaviorSubject<String?>.seeded(persons[0].name);
+    final search = BehaviorSubject<String?>.seeded(harness.persons[0].name);
     addTearDown(search.close);
-    await pumpScreenListing(tester, persons, search: search);
+    await harness.pumpScreenListing(tester, harness.persons, search: search);
 
     await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
     );
     await tester.pumpAndSettle();
     search.add(null);
@@ -407,20 +260,20 @@ void main() {
     await tester.tap(find.byKey(ListSelectionBarKeys.selectAllButton));
     await tester.pumpAndSettle();
 
-    expect(selection.state.selected, unorderedEquals(persons));
+    expect(harness.selection.state.selected, unorderedEquals(harness.persons));
   });
 
-  testScreen('a bulk action gets the selected items in list order', (
+  harness.testScreen('a bulk action gets the selected items in list order', (
     tester,
   ) async {
-    await pumpScreenListing(tester, persons);
+    await harness.pumpScreenListing(tester, harness.persons);
 
     await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[2].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[2].id)),
     );
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
     );
     await tester.pumpAndSettle();
     await tester.tap(
@@ -430,16 +283,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(shownNames(tester), 'مينا، بيتر');
+    expect(harness.shownNames(tester), 'مينا، بيتر');
   });
 
-  testScreen(
+  harness.testScreen(
     'a bulk action gets a refreshed item once, not also its stale copy',
     (tester) async {
-      await pumpScreenListing(tester, persons);
+      await harness.pumpScreenListing(tester, harness.persons);
 
-      selection.startSelectingWith(
-        Person(id: persons[0].id, name: 'اسم قديم'),
+      harness.selection.startSelectingWith(
+        Person(id: harness.persons[0].id, name: 'اسم قديم'),
       );
       await tester.pumpAndSettle();
       await tester.tap(
@@ -449,86 +302,110 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(shownNames(tester), persons[0].name);
+      expect(harness.shownNames(tester), harness.persons[0].name);
     },
   );
 
-  testScreen('starting a selection with a long-press tracks it', (
+  harness.testScreen(
+    'starting a selection with a long-press tracks it',
+    (
+      tester,
+    ) async {
+      await harness.pumpScreenListing(tester, harness.persons);
+
+      await tester.longPress(
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        harness.analytics.trackedEventsOf<ListMultiSelectOpen>().map(
+          (e) => e.name,
+        ),
+        ['list:multi_select_open'],
+      );
+    },
+  );
+
+  harness.testScreen(
+    'running a bulk action tracks which action ran on how many',
+    (
+      tester,
+    ) async {
+      await harness.pumpScreenListing(tester, harness.persons);
+
+      await tester.longPress(
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          ListSelectionBarKeys.actionButtonFor(const ShowNamesBulkAction()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        harness.analytics.trackedEventsOf<BulkActionInvoke>().map(
+          (e) => e.properties,
+        ),
+        [
+          {
+            'action': 'show_names',
+            'entity_type': 'person',
+            'selected_count': 1,
+          },
+        ],
+      );
+      expect(
+        harness.analytics.trackedEventsOf<BulkActionInvoke>().map(
+          (e) => e.name,
+        ),
+        ['bulk_action:invoke'],
+      );
+    },
+  );
+
+  harness.testScreen(
+    'a bulk action runs only on the selected items of its type',
+    (
+      tester,
+    ) async {
+      const family = Family(id: 'f1', name: 'عائلة');
+      await harness.pumpScreenListing<ViewableWithID>(tester, [
+        family,
+        ...harness.persons,
+      ]);
+
+      await tester.longPress(
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(family.id)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[1].id)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          ListSelectionBarKeys.actionButtonFor(const ShowNamesBulkAction()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(harness.shownNames(tester), harness.persons[1].name);
+      expect(
+        harness.analytics.trackedEventsOf<BulkActionInvoke>().single.properties,
+        containsPair('selected_count', 1),
+      );
+    },
+  );
+
+  harness.testScreen('a bulk action that throws before starting is logged', (
     tester,
   ) async {
-    await pumpScreenListing(tester, persons);
-
-    await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      analytics.trackedEventsOf<ListMultiSelectOpen>().map((e) => e.name),
-      ['list:multi_select_open'],
-    );
-  });
-
-  testScreen('running a bulk action tracks which action ran on how many', (
-    tester,
-  ) async {
-    await pumpScreenListing(tester, persons);
-
-    await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(
-        ListSelectionBarKeys.actionButtonFor(const ShowNamesBulkAction()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      analytics.trackedEventsOf<BulkActionInvoke>().map((e) => e.properties),
-      [
-        {'action': 'show_names', 'entity_type': 'person', 'selected_count': 1},
-      ],
-    );
-    expect(
-      analytics.trackedEventsOf<BulkActionInvoke>().map((e) => e.name),
-      ['bulk_action:invoke'],
-    );
-  });
-
-  testScreen('a bulk action runs only on the selected items of its type', (
-    tester,
-  ) async {
-    const family = Family(id: 'f1', name: 'عائلة');
-    await pumpScreenListing<ViewableWithID>(tester, [family, ...persons]);
-
-    await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(family.id)),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[1].id)),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(
-        ListSelectionBarKeys.actionButtonFor(const ShowNamesBulkAction()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(shownNames(tester), persons[1].name);
-    expect(
-      analytics.trackedEventsOf<BulkActionInvoke>().single.properties,
-      containsPair('selected_count', 1),
-    );
-  });
-
-  testScreen('a bulk action that throws before starting is logged', (
-    tester,
-  ) async {
-    await pumpScreenListing(tester, [const Group(id: 'g1', name: 'مجموعة')]);
+    await harness.pumpScreenListing(tester, [
+      const Group(id: 'g1', name: 'مجموعة'),
+    ]);
 
     await tester.longPress(
       find.byKey(SelectionAwareAppBarTestKeys.itemFor('g1')),
@@ -541,18 +418,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(logging.reportedErrors.map((record) => record.message), [
+    expect(harness.logging.reportedErrors.map((record) => record.message), [
       'Bulk action reject failed',
     ]);
   });
 
-  testScreen('the bulk actions are disabled while one is running', (
+  harness.testScreen('the bulk actions are disabled while one is running', (
     tester,
   ) async {
-    await pumpScreenListing(tester, persons);
+    await harness.pumpScreenListing(tester, harness.persons);
 
     await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
     );
     await tester.pumpAndSettle();
     await tester.tap(
@@ -574,26 +451,29 @@ void main() {
     );
   });
 
-  testScreen('a selection without items of an action type offers none', (
-    tester,
-  ) async {
-    await pumpScreenListing(tester, [
-      const Family(id: 'f1', name: 'عائلة'),
-    ]);
+  harness.testScreen(
+    'a selection without items of an action type offers none',
+    (
+      tester,
+    ) async {
+      await harness.pumpScreenListing(tester, [
+        const Family(id: 'f1', name: 'عائلة'),
+      ]);
 
-    await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor('f1')),
-    );
-    await tester.pumpAndSettle();
+      await tester.longPress(
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor('f1')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(ListSelectionBarKeys.bar), findsOneWidget);
-    expect(
-      find.byKey(
-        ListSelectionBarKeys.actionButtonFor(const ShowNamesBulkAction()),
-      ),
-      findsNothing,
-    );
-  });
+      expect(find.byKey(ListSelectionBarKeys.bar), findsOneWidget);
+      expect(
+        find.byKey(
+          ListSelectionBarKeys.actionButtonFor(const ShowNamesBulkAction()),
+        ),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('starting a selection in a second list ends the first', (
     tester,
@@ -602,7 +482,8 @@ void main() {
     final secondSelection = ListSelectionCubit();
     final firstList = ViewableObjectListController<Person>(
       objectsPaginatableStream: PaginatableStream.simple(
-        factory: (_) => Stream.value(PaginatableStreamResponse(data: persons)),
+        factory: (_) =>
+            Stream.value(PaginatableStreamResponse(data: harness.persons)),
       ),
     );
     final secondList = ViewableObjectListController<Family>(
@@ -628,7 +509,7 @@ void main() {
             appBar: SelectionAwareAppBar(
               child: AppBar(
                 title: const Text(
-                  screenTitle,
+                  SelectionAwareAppBarHarness.screenTitle,
                   key: SelectionAwareAppBarTestKeys.screenTitle,
                 ),
               ),
@@ -662,7 +543,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
+      find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
     );
     await tester.pumpAndSettle();
     await tester.longPress(
@@ -672,7 +553,10 @@ void main() {
 
     expect(firstSelection.state, const ListSelectionInactive());
     expect(secondSelection.state, isA<ListSelectionActive>());
-    expect(selectedCount(tester), BulkActionsPhrases.selectedInWords(1));
+    expect(
+      harness.selectedCount(tester),
+      BulkActionsPhrases.selectedInWords(1),
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     for (final selection in [firstSelection, secondSelection]) {
@@ -682,80 +566,62 @@ void main() {
     unawaited(secondList.dispose());
   });
 
-  testWidgets('the selection bar leaves with the list that was selecting', (
-    tester,
-  ) async {
-    final list = ViewableObjectListController<Person>(
-      objectsPaginatableStream: PaginatableStream.simple(
-        factory: (_) => Stream.value(PaginatableStreamResponse(data: persons)),
-      ),
-    );
-    Widget screenWith(Widget body) => MaterialApp(
-      home: ListSelectionHost(
-        child: Scaffold(
-          appBar: SelectionAwareAppBar(
-            child: AppBar(
-              title: const Text(
-                screenTitle,
-                key: SelectionAwareAppBarTestKeys.screenTitle,
+  testWidgets(
+    'the selection bar leaves with the list that was selecting',
+    (
+      tester,
+    ) async {
+      final list = ViewableObjectListController<Person>(
+        objectsPaginatableStream: PaginatableStream.simple(
+          factory: (_) =>
+              Stream.value(PaginatableStreamResponse(data: harness.persons)),
+        ),
+      );
+      Widget screenWith(Widget body) => MaterialApp(
+        home: ListSelectionHost(
+          child: Scaffold(
+            appBar: SelectionAwareAppBar(
+              child: AppBar(
+                title: const Text(
+                  SelectionAwareAppBarHarness.screenTitle,
+                  key: SelectionAwareAppBarTestKeys.screenTitle,
+                ),
               ),
             ),
-          ),
-          body: body,
-        ),
-      ),
-    );
-
-    await tester.pumpWidget(
-      screenWith(
-        ViewableObjectList<Person>(
-          objectsController: list,
-          itemsExpandable: true,
-          itemBuilder: (context, item, config) => ListTile(
-            key: SelectionAwareAppBarTestKeys.itemFor(item.id),
-            title: Text(item.name),
-            onLongPress: () => config?.onLongPress?.call(item),
+            body: body,
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.longPress(
-      find.byKey(SelectionAwareAppBarTestKeys.itemFor(persons[0].id)),
-    );
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(screenWith(const SizedBox.shrink()));
-    await tester.pumpAndSettle();
+      );
 
-    expect(find.byKey(ListSelectionBarKeys.bar), findsNothing);
-    expect(
-      find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
-      findsOneWidget,
-    );
+      await tester.pumpWidget(
+        screenWith(
+          ViewableObjectList<Person>(
+            objectsController: list,
+            itemsExpandable: true,
+            itemBuilder: (context, item, config) => ListTile(
+              key: SelectionAwareAppBarTestKeys.itemFor(item.id),
+              title: Text(item.name),
+              onLongPress: () => config?.onLongPress?.call(item),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.longPress(
+        find.byKey(SelectionAwareAppBarTestKeys.itemFor(harness.persons[0].id)),
+      );
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(screenWith(const SizedBox.shrink()));
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    unawaited(list.dispose());
-  });
-}
+      expect(find.byKey(ListSelectionBarKeys.bar), findsNothing);
+      expect(
+        find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
+        findsOneWidget,
+      );
 
-abstract final class SelectionAwareAppBarTestKeys extends WidgetKeys {
-  static const Key tabsHeader = ValueKey((
-    SelectionAwareAppBarTestKeys,
-    #tabsHeader,
-  ));
-  static const Key screenTitle = ValueKey((
-    SelectionAwareAppBarTestKeys,
-    #screenTitle,
-  ));
-  static const Key shownNames = ValueKey((
-    SelectionAwareAppBarTestKeys,
-    #shownNames,
-  ));
-  static const Key previousScreen = ValueKey((
-    SelectionAwareAppBarTestKeys,
-    #previousScreen,
-  ));
-
-  static Key itemFor(String id) =>
-      ValueKey((SelectionAwareAppBarTestKeys, #itemFor, id));
+      await tester.pumpWidget(const SizedBox.shrink());
+      unawaited(list.dispose());
+    },
+  );
 }
