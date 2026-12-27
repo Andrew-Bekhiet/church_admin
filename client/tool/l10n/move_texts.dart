@@ -2,12 +2,17 @@ import 'dart:io';
 
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/analysis/session.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:collection/collection.dart';
 import 'package:path/path.dart' as p;
 
 import '../src/directive_block.dart';
 import '../src/texts/arabic_literal.dart';
+import '../src/texts/enum_label_move.dart';
+import '../src/texts/enum_labels_read_in_presentation.dart';
+import '../src/texts/label_read.dart';
+import '../src/texts/source_edits.dart';
 import '../src/texts/text_index.dart';
 import '../src/texts/text_plan.dart';
 import '../src/texts/unit_text_move.dart';
@@ -77,13 +82,18 @@ class MoveTexts {
       includedPaths: [p.join(_root, 'lib')],
     ).contexts.single.currentSession;
 
+    final files = _handWrittenFilesIn(_featureDirectory);
+    final labels = await _enumLabels(session, index, files);
     final sources = <String, String>{};
     final readers = <String>{};
     int left = 0;
-    for (final path in _handWrittenFiles()) {
-      if (!ArabicLiteral.arabicScript.hasMatch(File(path).readAsStringSync())) {
-        continue;
-      }
+    for (final path in _handWrittenFilesIn(p.join(_root, 'lib'))) {
+      final isOfFeature = files.contains(path);
+      final content = File(path).readAsStringSync();
+      final mayHoldTexts =
+          isOfFeature && ArabicLiteral.arabicScript.hasMatch(content);
+      if (!mayHoldTexts && !labels.mentionsAny(content)) continue;
+
       final unit = await session.getResolvedUnit(path);
       if (unit is! ResolvedUnitResult) continue;
 
@@ -91,10 +101,12 @@ class MoveTexts {
         unit,
         index,
         plan,
+        labels,
         pathInFeature: p.relative(path, from: _featureDirectory),
         movesOnlyQueryableLabels: _movesOnlySearchLabels,
       );
-      if (move.run() case final source?) {
+      final source = isOfFeature ? move.run() : move.runForLabelsOnly();
+      if (source != null) {
         sources[path] = source;
         readers.add(unit.libraryElement.firstFragment.source.fullName);
       }
@@ -118,6 +130,11 @@ class MoveTexts {
     if (sources.isNotEmpty) {
       Process.runSync(Platform.resolvedExecutable, ['format', ...sources.keys]);
     }
+    for (final (:enumName, :field) in labels.fieldsKeptAsGetters) {
+      stdout.writeln(
+        '$enumName.$field stays a getter: not only widgets read it',
+      );
+    }
     stdout.writeln(
       '$_feature: ${sources.length} files rewritten, $left literals left.',
     );
@@ -139,14 +156,52 @@ class MoveTexts {
     });
   }
 
-  List<String> _handWrittenFiles() => [
+  Future<EnumLabelsReadInPresentation> _enumLabels(
+    AnalysisSession session,
+    TextIndex index,
+    Set<String> files,
+  ) async {
+    final textsByField = <EnumField, EnumTexts>{};
+    final overridden = <EnumField>{};
+    if (!_movesOnlySearchLabels) {
+      for (final path in files) {
+        final unit = session.getParsedUnit(path);
+        if (unit is! ParsedUnitResult) continue;
+        for (final declaration
+            in unit.unit.declarations.whereType<EnumDeclaration>()) {
+          final move = EnumLabelMove(
+            declaration,
+            index,
+            SourceEdits(),
+            unit.content,
+          );
+          textsByField.addAll(move.textsByField);
+          overridden.addAll(move.overriddenFields);
+        }
+      }
+    }
+    final labels = EnumLabelsReadInPresentation(
+      textsByField,
+      overridden: overridden,
+    );
+    for (final path in _handWrittenFilesIn(p.join(_root, 'lib'))) {
+      if (!labels.mentionsAny(File(path).readAsStringSync())) continue;
+      final unit = await session.getResolvedUnit(path);
+      if (unit is ResolvedUnitResult) labels.addReadsOf(unit.unit, path: path);
+    }
+
+    return labels;
+  }
+
+  Set<String> _handWrittenFilesIn(String directory) => {
     for (final file in Directory(
-      _featureDirectory,
+      directory,
     ).listSync(recursive: true).whereType<File>())
       if (file.path.endsWith('.dart') &&
           !_generatedMarkers.any(file.path.contains) &&
           (_feature != 'core' ||
+              directory != _featureDirectory ||
               !p.isWithin(p.join(_featureDirectory, 'features'), file.path)))
         file.path,
-  ].sorted();
+  }.sorted().toSet();
 }

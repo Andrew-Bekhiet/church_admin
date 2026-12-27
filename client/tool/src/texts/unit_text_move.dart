@@ -6,17 +6,25 @@ import 'package:collection/collection.dart';
 import 'arabic_literal.dart';
 import 'const_removal.dart';
 import 'enum_label_move.dart';
+import 'enum_labels_read_in_presentation.dart';
+import 'label_read.dart';
 import 'queryable_label_move.dart';
 import 'source_edits.dart';
 import 'text_index.dart';
 import 'text_plan.dart';
 import 'texts_anchor_finder.dart';
 
-typedef _Move = ({ArabicLiteral literal, TextEntry entry, TextsAnchor? anchor});
+typedef _Move = ({
+  Expression node,
+  String path,
+  Map<String, Expression> arguments,
+  TextsAnchor? anchor,
+});
 typedef _Root = ({String expression, bool isNamespace});
 
-/// Moves the texts of one file: each Arabic literal whose text has a key
-/// becomes a read of that key. [left] names the literals it could not move.
+/// Moves the texts of one file: each Arabic literal whose text has a key, and
+/// each read of an enum's label, becomes a read of that key. [left] names the
+/// literals it could not move.
 class UnitTextMove {
   static const _localName = 'texts';
   static const _Root _global = (expression: 't', isNamespace: false);
@@ -32,28 +40,48 @@ class UnitTextMove {
   final ResolvedUnitResult _unit;
   final TextIndex _index;
   final TextPlan _plan;
+  final EnumLabelsReadInPresentation _labels;
   final String _pathInFeature;
   final bool _movesOnlyQueryableLabels;
   final SourceEdits _edits = SourceEdits();
-  final Map<StringLiteral, _Move> _moves = {};
-  final Map<StringLiteral, _Root> _rootOf = {};
+  final Map<Expression, _Move> _moves = {};
+  final Map<Expression, _Root> _rootOf = {};
   final List<String> left = [];
 
   UnitTextMove(
     this._unit,
     this._index,
-    this._plan, {
+    this._plan,
+    this._labels, {
     required this._pathInFeature,
     this._movesOnlyQueryableLabels = false,
   });
 
   /// The new source, or `null` when nothing moves.
   String? run() {
+    _collectLiterals();
+
+    return _rewrittenSource();
+  }
+
+  /// [run] for a file of another feature, whose own texts stay.
+  String? runForLabelsOnly() {
+    _collectLabelReads();
+
+    return _rewrittenSource();
+  }
+
+  void _collectLiterals() {
     final movedLabels = {
       if (!_movesOnlyQueryableLabels)
         for (final declaration
             in _unit.unit.declarations.whereType<EnumDeclaration>())
-          ...EnumLabelMove(declaration, _index, _edits, _unit.content).move(),
+          ...EnumLabelMove(
+            declaration,
+            _index,
+            _edits,
+            _unit.content,
+          ).move(_labels),
     };
     for (final literal in ArabicLiteral.allIn(_unit.unit)) {
       if (movedLabels.contains(literal.node)) continue;
@@ -64,6 +92,31 @@ class UnitTextMove {
       if (_plan.stays(literal.template, path: _pathInFeature)) continue;
       if (_moveOf(literal) case final move?) _moves[literal.node] = move;
     }
+    if (!_movesOnlyQueryableLabels) _collectLabelReads();
+  }
+
+  void _collectLabelReads() {
+    for (final read in LabelRead.allIn(_unit.unit)) {
+      if ((read.node, read.target, _labels.textsOf(read.field)) case (
+        final node?,
+        final target?,
+        final texts?,
+      )) {
+        _moves[node] = (
+          node: node,
+          path: texts.path,
+          arguments: {texts.parameter: target},
+          anchor: _anchorOf(node),
+        );
+      }
+    }
+  }
+
+  TextsAnchor? _anchorOf(AstNode node) => _plan.readsGlobalTexts(_pathInFeature)
+      ? null
+      : TextsAnchorFinder.anchorOf(node);
+
+  String? _rewrittenSource() {
     _nameTextsOfAnchors();
     _moves.values.where(_isOutermost).forEach(_replace);
 
@@ -79,7 +132,7 @@ class UnitTextMove {
       return _leave(literal, 'in a ${constContext.runtimeType}');
     }
 
-    final arguments = <String, String>{};
+    final arguments = <String, Expression>{};
     for (final (index, parameter) in entry.parameters.indexed) {
       final argument = literal.arguments[index];
       final type = argument.staticType;
@@ -87,20 +140,23 @@ class UnitTextMove {
           (parameter.type != 'Object' && '$type' != parameter.type)) {
         return _leave(literal, '${parameter.name} is a $type');
       }
-      final source = argument.toSource();
-      if (arguments.putIfAbsent(parameter.name, () => source) != source) {
+      final known = arguments.putIfAbsent(parameter.name, () => argument);
+      if (known.toSource() != argument.toSource()) {
         return _leave(literal, '${parameter.name} has two values');
       }
     }
 
-    final anchor = _plan.readsGlobalTexts(_pathInFeature)
-        ? null
-        : TextsAnchorFinder.anchorOf(literal.node);
+    final anchor = _anchorOf(literal.node);
     if (anchor == null && _declaresT(literal.node)) {
       return _leave(literal, 't is taken');
     }
 
-    return (literal: literal, entry: entry, anchor: anchor);
+    return (
+      node: literal.node,
+      path: entry.path,
+      arguments: arguments,
+      anchor: anchor,
+    );
   }
 
   TextEntry? _entryOf(ArabicLiteral literal) {
@@ -144,7 +200,7 @@ class UnitTextMove {
       if (body == null) continue;
 
       final namespaces = {
-        for (final move in moves) _namespaceOf(move.entry.path),
+        for (final move in moves) _namespaceOf(move.path),
       };
       final namespace = namespaces.singleOrNull;
       final value = [
@@ -160,7 +216,7 @@ class UnitTextMove {
         _declareIn(body, 'final $_localName = $value;');
       }
       for (final move in moves) {
-        _rootOf[move.literal.node] = (
+        _rootOf[move.node] = (
           expression: usesLocal ? _localName : value,
           isNamespace: namespace != null,
         );
@@ -196,50 +252,51 @@ class UnitTextMove {
   }
 
   bool _isOutermost(_Move move) =>
-      move.literal.node.thisOrAncestorMatching(
-        (node) => node != move.literal.node && _moves.containsKey(node),
+      move.node.thisOrAncestorMatching(
+        (node) => node != move.node && _moves.containsKey(node),
       ) ==
       null;
 
   void _replace(_Move move) {
     _edits
-      ..replaceNode(move.literal.node, _readOf(move))
-      ..removeConstsAround(move.literal.node);
+      ..replaceNode(move.node, _readOf(move))
+      ..removeConstsAround(move.node);
   }
 
   String _readOf(_Move move) {
-    final root = _rootOf[move.literal.node] ?? _global;
+    final root = _rootOf[move.node] ?? _global;
     final path = [
       root.expression,
-      ...move.entry.path.split('.').skip(root.isNamespace ? 1 : 0),
+      ...move.path.split('.').skip(root.isNamespace ? 1 : 0),
     ].join('.');
-    if (move.entry.parameters.isEmpty) return path;
+    if (move.arguments.isEmpty) return path;
 
-    final arguments = {
-      for (final (index, parameter) in move.entry.parameters.indexed)
-        parameter.name: _rewritten(move.literal.arguments[index]),
-    };
+    final arguments = [
+      for (final MapEntry(key: name, value: argument) in move.arguments.entries)
+        '$name: ${_rewritten(argument)}',
+    ];
 
-    return '$path(${arguments.entries.map((e) => '${e.key}: ${e.value}').join(', ')})';
+    return '$path(${arguments.join(', ')})';
   }
 
   String _rewritten(Expression expression) {
     final nested = SourceEdits();
-    for (final literal in ArabicLiteral.allIn(expression)) {
-      final move = _moves[literal.node];
-      if (move == null) continue;
-      final isNestedDeeper = _moves.keys.any(
+    final inside = _moves.values.where(
+      (move) =>
+          move.node.offset >= expression.offset &&
+          move.node.end <= expression.end,
+    );
+    for (final move in inside) {
+      final isNestedDeeper = inside.any(
         (other) =>
-            other != literal.node &&
-            other.offset >= expression.offset &&
-            other.end <= expression.end &&
-            other.offset < literal.node.offset &&
-            other.end > literal.node.end,
+            other != move &&
+            other.node.offset <= move.node.offset &&
+            other.node.end >= move.node.end,
       );
       if (isNestedDeeper) continue;
       nested.replace(
-        literal.node.offset - expression.offset,
-        literal.node.end - expression.offset,
+        move.node.offset - expression.offset,
+        move.node.end - expression.offset,
         _readOf(move),
       );
     }
