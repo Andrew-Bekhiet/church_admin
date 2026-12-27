@@ -8,7 +8,7 @@ import 'package:graphql/client.dart';
 
 class MeetingsDAO extends DAOBase<Meeting>
     with StreamableDAO<Meeting>, CreatableDAO<Meeting>, UpdatableDAO<Meeting> {
-  static const int _listedMeetingsLimit = 500;
+  static const int _pageSize = 500;
 
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
@@ -134,19 +134,17 @@ class MeetingsDAO extends DAOBase<Meeting>
     );
   }
 
-  Stream<List<Meeting>> streamInListingOrder() {
-    return graphQLClient.subscribeAndReturnParsed(
-      SubscriptionOptions(
-        document: documentNodeSubscriptionwatchAllMeetings,
-        operationName: 'watchAllMeetings',
-        variables: Variables_Subscription_watchAllMeetings(
-          orderBy: MeetingsListingOrder.forMeetings,
-          limit: _listedMeetingsLimit,
-        ).toJson(),
-        parserFn: db.parser.listParser(Meeting.fromJson),
-      ),
-    );
-  }
+  PaginatableStreamBase<Meeting> streamAllInListingOrder() =>
+      streamAllWithConfig(
+        streamAllConfig: baseStreamAllConfig.copyWith(
+          transformRequest: (request) =>
+              Variables_Subscription_watchAllMeetings(
+                orderBy: MeetingsListingOrder.forMeetings,
+                limit: request.pageSize + 1,
+              ).toJson(),
+        ),
+        overrideTotalLimit: _pageSize,
+      );
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchMeeting(id: id).toJson();
