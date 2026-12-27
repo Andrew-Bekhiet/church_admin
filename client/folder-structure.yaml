@@ -21,10 +21,7 @@ lib
 │   │   ├── notifications
 │   │   ├── settings
 │   │   └── user_management
-│   ├── church_admin_app.dart
-│   ├── core.dart
-│   └── features.dart
-├── church_admin.dart
+│   └── church_admin_app.dart
 └── main.dart
 # Any other files should be in the shared or core folders
 # The problem with current folder structure is that it's not scalable.

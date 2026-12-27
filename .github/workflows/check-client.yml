@@ -57,6 +57,10 @@ jobs:
       - name: 🎨 Check formatting
         run: dart format --set-exit-if-changed . || { git diff; exit 1; }
 
+      - name: 🛢️ Check that no app library exports another (no barrels)
+        if: matrix.project == 'client'
+        run: "! grep -rnE --include='*.dart' \"^export '(package:church_admin/|[^:']+')\" lib test patrol_test"
+
       - name: ♻️ Restore analyzer cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
