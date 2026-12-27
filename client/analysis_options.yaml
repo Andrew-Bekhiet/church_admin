@@ -1,5 +1,13 @@
 include: ../analysis_options.shared.yaml
 
+church_admin_lints:
+  max_file_lines:
+    max: 420
+    allowed:
+      # The daily texts of the home page: long, but data that nobody reads as code.
+      - lib/src/features/home/data/{verses,sayings,sneksar}.dart
+      - "**.mocks.dart"
+
 solid_lints:
   diagnostics:
     avoid_unused_parameters: false
