@@ -155,6 +155,7 @@ jobs:
               - "package-lock.json"
             workflow-kinds:
               - ".github/workflows/**"
+              - "**/check_*.{sh,dart}"
 
   client:
     name: Client
@@ -244,7 +245,7 @@ jobs:
           RESULTS: ${{ toJSON(needs.*.result) }}
         run: |
           echo "Check results: $RESULTS"
-          if jq -e 'any(.[]; . == "failure" or . == "cancelled")' <<<"$RESULTS" > /dev/null; then
-            echo "::error::A check failed or was cancelled."
+          if ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<<"$RESULTS" > /dev/null; then
+            echo "::error::A check failed or was cancelled, or its result could not be read."
             exit 1
           fi
