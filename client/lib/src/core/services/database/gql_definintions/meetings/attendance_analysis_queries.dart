@@ -35,7 +35,10 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
         if (row.meetingId?.uuid case final meetingId?)
           PersonMeetingAttendanceAnalysis.fromQueryResult(
             row,
-            meetingsById[meetingId]!,
+            meetingsById[meetingId] ??
+                (throw StateError(
+                  'The roster returned an unrequested meeting',
+                )),
             heldDaysByMeetingId[meetingId] ?? const [],
           ),
     ];

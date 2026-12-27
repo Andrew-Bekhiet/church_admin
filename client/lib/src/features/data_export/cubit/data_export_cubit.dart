@@ -81,14 +81,21 @@ class DataExportCubit extends Cubit<DataExportState> {
 
   void _showSelection() {
     _maybeInitControllers();
-    emit(
-      DataExportSelectingObjects(
-        areasController: _areasController!,
-        servicesController: _servicesController!,
-        classesController: _classesController!,
-        groupsController: _groupsController!,
-      ),
-    );
+    emit(switch ((
+      _areasController,
+      _servicesController,
+      _classesController,
+      _groupsController,
+    )) {
+      (final areas?, final services?, final classes?, final groups?) =>
+        DataExportSelectingObjects(
+          areasController: areas,
+          servicesController: services,
+          classesController: classes,
+          groupsController: groups,
+        ),
+      _ => throw StateError('Every selection controller exists once created'),
+    });
   }
 
   void _maybeInitControllers() {

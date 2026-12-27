@@ -41,57 +41,61 @@ extension PersonRequests on Person {
     familyId: family?.id.toUuid(),
     storeId: store?.id.toUuid(),
     studyYearId: studyYear?.order,
-    groups: groups != null
-        ? Input_PersonsGroupsArrRelInsertInput(
-            data: groups!
-                .map(
-                  (g) => Input_PersonsGroupsInsertInput(
-                    groupId: g.id.toUuid(),
-                  ),
-                )
-                .toList(),
-          )
-        : null,
-    services: services != null
-        ? Input_PersonsServicesArrRelInsertInput(
-            data: services!
-                .map(
-                  (s) => Input_PersonsServicesInsertInput(
-                    serviceId: s.id.toUuid(),
-                  ),
-                )
-                .toList(),
-          )
-        : null,
+    groups: switch (groups) {
+      final groups? => Input_PersonsGroupsArrRelInsertInput(
+        data: groups
+            .map(
+              (g) => Input_PersonsGroupsInsertInput(
+                groupId: g.id.toUuid(),
+              ),
+            )
+            .toList(),
+      ),
+      null => null,
+    },
+    services: switch (services) {
+      final services? => Input_PersonsServicesArrRelInsertInput(
+        data: services
+            .map(
+              (s) => Input_PersonsServicesInsertInput(
+                serviceId: s.id.toUuid(),
+              ),
+            )
+            .toList(),
+      ),
+      null => null,
+    },
     uid: uid?.toUuid(),
-    tags: tags != null
-        ? Input_PersonsTagsArrRelInsertInput(
-            data: tags!
-                .map(
-                  (t) => Input_PersonsTagsInsertInput(tagId: t.id.toUuid()),
-                )
-                .toList(),
-          )
-        : null,
-    hobbies: hobbies != null
-        ? Input_PersonsHobbiesArrRelInsertInput(
-            data: hobbies!
-                .map(
-                  (h) => Input_PersonsHobbiesInsertInput(
-                    hobbyId: h.id.toUuid(),
-                  ),
-                )
-                .toList(),
-          )
-        : null,
+    tags: switch (tags) {
+      final tags? => Input_PersonsTagsArrRelInsertInput(
+        data: tags
+            .map(
+              (t) => Input_PersonsTagsInsertInput(tagId: t.id.toUuid()),
+            )
+            .toList(),
+      ),
+      null => null,
+    },
+    hobbies: switch (hobbies) {
+      final hobbies? => Input_PersonsHobbiesArrRelInsertInput(
+        data: hobbies
+            .map(
+              (h) => Input_PersonsHobbiesInsertInput(
+                hobbyId: h.id.toUuid(),
+              ),
+            )
+            .toList(),
+      ),
+      null => null,
+    },
     color: colorToInt(color),
     kodasHistory: Input_HistoryKodasHistoryArrRelInsertInput(
       data: [
-        if (lastKodas != null)
+        if (lastKodas case final lastKodas?)
           Input_HistoryKodasHistoryInsertInput(
             day: Input_HistoryAttendanceDaysObjRelInsertInput(
               data: Input_HistoryAttendanceDaysInsertInput(
-                day: lastKodas!.time,
+                day: lastKodas.time,
               ),
               onConflict: Input_HistoryAttendanceDaysOnConflict(
                 constraint:
@@ -110,11 +114,11 @@ extension PersonRequests on Person {
     ),
     confessionHistory: Input_HistoryConfessionHistoryArrRelInsertInput(
       data: [
-        if (lastConfession != null)
+        if (lastConfession case final lastConfession?)
           Input_HistoryConfessionHistoryInsertInput(
             day: Input_HistoryAttendanceDaysObjRelInsertInput(
               data: Input_HistoryAttendanceDaysInsertInput(
-                day: lastConfession!.time,
+                day: lastConfession.time,
               ),
               onConflict: Input_HistoryAttendanceDaysOnConflict(
                 constraint:
@@ -133,19 +137,19 @@ extension PersonRequests on Person {
     ),
     visitHistory: Input_HistoryVisitHistoryArrRelInsertInput(
       data: [
-        if (lastVisit != null)
+        if (lastVisit case final lastVisit?)
           Input_HistoryVisitHistoryInsertInput(
-            time: lastVisit!.time,
-            isFatherVisit: lastVisit!.isFatherVisit,
+            time: lastVisit.time,
+            isFatherVisit: lastVisit.isFatherVisit,
             table: 'persons',
           ),
       ],
     ),
     callHistory: Input_HistoryCallHistoryArrRelInsertInput(
       data: [
-        if (lastCall != null)
+        if (lastCall case final lastCall?)
           Input_HistoryCallHistoryInsertInput(
-            time: lastCall!.time,
+            time: lastCall.time,
           ),
       ],
     ),

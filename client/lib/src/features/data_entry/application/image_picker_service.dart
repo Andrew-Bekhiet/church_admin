@@ -68,7 +68,7 @@ class ImagePickerService {
                             const SizedBox(height: 3),
                             Text(
                               'الكاميرا',
-                              style: theme.textTheme.bodyMedium!.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 color: primary,
                               ),
                               textAlign: TextAlign.center,
@@ -92,7 +92,7 @@ class ImagePickerService {
                             const SizedBox(height: 3),
                             Text(
                               'من المعرض',
-                              style: theme.textTheme.bodyMedium!.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 color: primary,
                               ),
                               textAlign: TextAlign.center,

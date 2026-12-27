@@ -24,10 +24,11 @@ class MyAccountRoute extends HomeChildRoute {
           );
         }
 
-        return ViewUser(
-          userId: authState.userData!.uid,
-          user: authState.userData,
-        );
+        final userData =
+            authState.userData ??
+            (throw StateError('Only a user with data opens their account'));
+
+        return ViewUser(userId: userData.uid, user: userData);
       },
     );
   }

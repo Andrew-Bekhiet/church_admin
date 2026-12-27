@@ -34,7 +34,8 @@ class FieldMetadata<T extends Object> with Equatable {
       FeatureFlagsRepository.I.enableDataChecks;
 
   QueryableType get parentQueryableType =>
-      AdvancedQueriesMetadata().allQueryablesByType[parentType]!;
+      AdvancedQueriesMetadata().allQueryablesByType[parentType] ??
+      (throw StateError('$parentType is not a registered queryable type'));
 
   QueryableType<T>? get fieldQueryableType =>
       AdvancedQueriesMetadata().allQueryablesByType[type] as QueryableType<T>?;

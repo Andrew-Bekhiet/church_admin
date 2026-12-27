@@ -208,9 +208,12 @@ class _ViewAreaState extends State<ViewArea> {
           ),
           ListTile(
             title: const Text('الخدام المسؤولين'),
-            subtitle: area.adminUsers?.isNotEmpty ?? false
-                ? AdminUsers(users: area.adminUsers!)
-                : const Text('لا يوجد خدام محددين للمنطقة'),
+            subtitle: switch (area.adminUsers) {
+              final adminUsers? when adminUsers.isNotEmpty => AdminUsers(
+                users: adminUsers,
+              ),
+              _ => const Text('لا يوجد خدام محددين للمنطقة'),
+            },
           ),
         ]),
       ),

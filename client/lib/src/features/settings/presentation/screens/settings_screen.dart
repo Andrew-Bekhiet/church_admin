@@ -133,9 +133,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    final form =
+        _formKey.currentState ??
+        (throw StateError('The settings form is not mounted'));
+    if (!form.validate()) return;
 
-    _formKey.currentState!.save();
+    form.save();
 
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 

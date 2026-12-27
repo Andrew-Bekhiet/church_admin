@@ -105,7 +105,10 @@ class Address with _$Address implements ToJson {
       _$AddressFromJson(json);
 
   factory Address.fromNominatimResponse(Map<String, Object?> data) {
-    final addressData = data['address']! as Map<String, Object?>;
+    final addressData = switch (data['address']) {
+      final Map<String, Object?> address => address,
+      _ => throw StateError('A Nominatim response carries an address object'),
+    };
 
     final String? houseCode = switch ((addressData['house_number'] as String?)
         ?.trim()) {

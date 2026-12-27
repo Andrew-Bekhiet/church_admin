@@ -124,42 +124,36 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
       initialData: widget.object,
       stream: widget.objectStream,
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
+        if (snapshot.error case final error?) {
           return Scaffold(
             appBar: AppBar(
               backgroundColor: theme.scaffoldBackgroundColor,
             ),
             body: ErrorWidget.builder(
-              FlutterErrorDetails(exception: snapshot.error!),
+              FlutterErrorDetails(exception: error),
             ),
-          );
-        } else if (!snapshot.hasData &&
-            snapshot.connectionState == ConnectionState.waiting) {
-          return Scaffold(
-            appBar: AppBar(
-              backgroundColor: theme.scaffoldBackgroundColor,
-            ),
-            body: const Center(
-              child: CircularProgressIndicator(),
-            ),
-          );
-        } else if (!snapshot.hasData) {
-          return Scaffold(
-            appBar: AppBar(
-              backgroundColor: theme.scaffoldBackgroundColor,
-            ),
-            body: widget.notFoundBuilder(context),
           );
         }
 
-        final objectData = snapshot.requireData!;
+        final objectData = snapshot.data;
+        if (objectData == null) {
+          return Scaffold(
+            appBar: AppBar(
+              backgroundColor: theme.scaffoldBackgroundColor,
+            ),
+            body: snapshot.connectionState == ConnectionState.waiting
+                ? const Center(child: CircularProgressIndicator())
+                : widget.notFoundBuilder(context),
+          );
+        }
 
         final isObjectFullyLoaded =
             snapshot.connectionState == ConnectionState.active;
 
-        final canEditObject = AuthBloc.I.currentUserData!.canEditObject(
-          objectData,
-        );
+        final currentUserData =
+            AuthBloc.I.currentUserData ??
+            (throw StateError('Only a signed-in user views object details'));
+        final canEditObject = currentUserData.canEditObject(objectData);
 
         final baseAppBarActions = [
           if (!isObjectFullyLoaded)
@@ -185,19 +179,18 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
                 baseAppBarActions,
             flexibleSpace: ViewableObjectAppBar(
               circleCrop: objectData is Person || objectData is User,
-              viewable: widget.object?.hasImage ?? false
-                  ? widget.object!
-                  : objectData,
+              viewable: switch (widget.object) {
+                final object? when object.hasImage => object,
+                _ => objectData,
+              },
               appBarMaxHeight: appBarMaxHeight,
             ),
           ),
           widget.detailsBuilder(context, objectData),
-          if (widget.sliverPersistentHeaderDelegate != null)
+          if (widget.sliverPersistentHeaderDelegate case final delegate?)
             SliverPersistentHeader(
               pinned: true,
-              delegate: SelectionAwarePersistentHeaderDelegate(
-                widget.sliverPersistentHeaderDelegate!,
-              ),
+              delegate: SelectionAwarePersistentHeaderDelegate(delegate),
             ),
         ];
 
@@ -222,16 +215,19 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
                       .mapIndexed(
                         (i, type) => LazyTabPage(
                           index: i,
-                          builder: widget.tabsContentBuilders[type]!,
+                          builder:
+                              widget.tabsContentBuilders[type] ??
+                              (throw StateError('$type has no tab content')),
                         ),
                       )
                       .toList(),
                 ),
               );
 
+        final floatingActionButtonBuilder = widget.floatingActionButtonBuilder;
+        final bottomNavBarBuilder = widget.bottomNavBarBuilder;
         final floatingActionButtonSitsInBottomBar =
-            widget.floatingActionButtonBuilder != null &&
-            widget.bottomNavBarBuilder != null;
+            floatingActionButtonBuilder != null && bottomNavBarBuilder != null;
         final pageTheme = floatingActionButtonSitsInBottomBar
             ? theme.copyWith(
                 floatingActionButtonTheme: theme.floatingActionButtonTheme
@@ -249,28 +245,28 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
                   onNotification: _onScrollEnd,
                   child: body,
                 ),
-                bottomNavigationBar: widget.bottomNavBarBuilder != null
+                bottomNavigationBar: bottomNavBarBuilder != null
                     ? Builder(
                         builder: (context) => BottomAppBar(
-                          child: widget.bottomNavBarBuilder!(
+                          child: bottomNavBarBuilder(
                             context,
                             DefaultTabController.of(context),
                           ),
                         ),
                       )
                     : null,
-                floatingActionButtonLocation: widget.bottomNavBarBuilder != null
+                floatingActionButtonLocation: bottomNavBarBuilder != null
                     ? FloatingActionButtonLocation.endContained
                     : null,
                 floatingActionButton:
-                    widget.floatingActionButtonBuilder != null && canEditObject
+                    floatingActionButtonBuilder != null && canEditObject
                     ? Builder(
                         builder: (context) {
                           if (!isObjectFullyLoaded) {
                             return const LoadingFloatingActionButton();
                           }
 
-                          return widget.floatingActionButtonBuilder!(
+                          return floatingActionButtonBuilder(
                             context,
                             DefaultTabController.of(context),
                             objectData,

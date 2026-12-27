@@ -32,7 +32,11 @@ class ConnectivityService {
        urlToPing =
            urlToPing ??
            Uri.parse(
-             secretsService!.hasuraServer,
+             (secretsService ??
+                     (throw ArgumentError(
+                       'Pass either secretsService or urlToPing',
+                     )))
+                 .hasuraServer,
            ).replace(pathSegments: ['healthz']).toString() {
     _connectivityStreamSubscription = _createConnectivityStreamSubscription();
   }

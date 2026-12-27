@@ -4,4 +4,5 @@ final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
 ScaffoldMessengerState get scaffoldMessenger =>
-    scaffoldMessengerKey.currentState!;
+    scaffoldMessengerKey.currentState ??
+    (throw StateError('The app scaffold messenger is not mounted'));

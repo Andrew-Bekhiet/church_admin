@@ -9,7 +9,7 @@ class PersonTagsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelSmall = Theme.of(context).textTheme.labelSmall!;
+    final labelSmall = Theme.of(context).textTheme.labelSmall;
 
     return Column(
       children: [
@@ -21,11 +21,16 @@ class PersonTagsSection extends StatelessWidget {
               for (final hobby in person.hobbies ?? <Hobby>[])
                 Chip(
                   side: BorderSide(
-                    color: hobby.color?.findInvert() ?? labelSmall.color!,
+                    color:
+                        hobby.color?.findInvert() ??
+                        labelSmall?.color ??
+                        (throw StateError(
+                          'The app typography colours labelSmall',
+                        )),
                   ),
                   label: Text(
                     hobby.name,
-                    style: labelSmall.copyWith(
+                    style: labelSmall?.copyWith(
                       color: hobby.color?.findInvert(),
                     ),
                   ),
@@ -42,11 +47,16 @@ class PersonTagsSection extends StatelessWidget {
               for (final tag in person.tags ?? <Tag>[])
                 Chip(
                   side: BorderSide(
-                    color: tag.color?.findInvert() ?? labelSmall.color!,
+                    color:
+                        tag.color?.findInvert() ??
+                        labelSmall?.color ??
+                        (throw StateError(
+                          'The app typography colours labelSmall',
+                        )),
                   ),
                   label: Text(
                     tag.name,
-                    style: labelSmall.copyWith(
+                    style: labelSmall?.copyWith(
                       color: tag.color?.findInvert(),
                     ),
                   ),

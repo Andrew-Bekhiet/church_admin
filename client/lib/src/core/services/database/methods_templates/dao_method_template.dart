@@ -15,8 +15,9 @@ abstract class DAOMethodTemplate<TParsed> {
       document.definitions
           .whereType<OperationDefinitionNode>()
           .first
-          .name!
-          .value;
+          .name
+          ?.value ??
+      (throw StateError('An anonymous operation needs an operation name'));
 
   const DAOMethodTemplate({
     required this.document,

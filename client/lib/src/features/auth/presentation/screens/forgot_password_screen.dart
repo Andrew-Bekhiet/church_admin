@@ -95,7 +95,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _sendResetLink() async {
-    if (!_formKey.currentState!.validate() || _authBloc.state is AuthLoading) {
+    final form =
+        _formKey.currentState ??
+        (throw StateError('The forgot password form is not mounted'));
+    if (!form.validate() || _authBloc.state is AuthLoading) {
       return;
     }
 

@@ -95,7 +95,11 @@ class FieldPathPicker extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: FieldPathPicker(
-                  queryableType: parentField.fieldQueryableType!,
+                  queryableType:
+                      parentField.fieldQueryableType ??
+                      (throw StateError(
+                        'A field with a child field references a queryable type',
+                      )),
                   field: childField,
                   labelText: labelText,
                   onChanged: (newField) =>
@@ -119,11 +123,16 @@ class FieldPathPicker extends StatelessWidget {
     }
 
     return selected.redirectTo(
-      selected.fieldQueryableType!.orderableFields.firstWhere(
-        (f) =>
-            f.operators.isNotEmpty ||
-            (f.fieldQueryableType?.isSelectableAsReference ?? false),
-      ),
+      (selected.fieldQueryableType ??
+              (throw StateError(
+                'A field without operators references a queryable type',
+              )))
+          .orderableFields
+          .firstWhere(
+            (f) =>
+                f.operators.isNotEmpty ||
+                (f.fieldQueryableType?.isSelectableAsReference ?? false),
+          ),
     );
   }
 }

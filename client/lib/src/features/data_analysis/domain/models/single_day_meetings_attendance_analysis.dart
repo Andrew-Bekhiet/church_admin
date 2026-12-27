@@ -73,12 +73,18 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
   bool get hasClassRanking => _ratedClasses.length >= _fewestClassesToRank;
 
-  ClassAttendanceRate? get topClass => maxBy(_ratedClasses, (c) => c.rate!);
+  ClassAttendanceRate? get topClass => maxBy(
+    _ratedClasses,
+    (c) => c.rate ?? (throw StateError('A rated class has a rate')),
+  );
 
   ClassAttendanceRate? get lowestClass =>
       _ratedClasses.length < _fewestClassesToRank
       ? null
-      : minBy(_ratedClasses, (c) => c.rate!);
+      : minBy(
+          _ratedClasses,
+          (c) => c.rate ?? (throw StateError('A rated class has a rate')),
+        );
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,

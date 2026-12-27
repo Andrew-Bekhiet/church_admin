@@ -158,15 +158,21 @@ class ThemingService with WidgetsBindingObserver {
     );
 
     final scaffoldBackgroundColor = themeData.scaffoldBackgroundColor;
+    final chipLabelColor = WidgetStateColor.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? themeData.colorScheme.onPrimary
+          : themeData.textTheme.titleMedium?.color ??
+                (throw StateError('The app typography colours titleMedium')),
+    );
 
     return themeData.copyWith(
       filledButtonTheme: FilledButtonThemeData(
-        style: themeData.filledButtonTheme.style!.copyWith(
+        style: themeData.filledButtonTheme.style?.copyWith(
           textStyle: WidgetStateProperty.all(themeData.textTheme.titleMedium),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: themeData.elevatedButtonTheme.style!.copyWith(
+        style: themeData.elevatedButtonTheme.style?.copyWith(
           foregroundColor: isUsingGreatFeastTheme
               ? WidgetStateProperty.all(colorScheme.onSecondaryContainer)
               : null,
@@ -175,7 +181,7 @@ class ThemingService with WidgetsBindingObserver {
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: themeData.outlinedButtonTheme.style!.copyWith(
+        style: themeData.outlinedButtonTheme.style?.copyWith(
           foregroundColor: isUsingGreatFeastTheme
               ? WidgetStateProperty.all(colorScheme.onPrimary)
               : null,
@@ -183,7 +189,7 @@ class ThemingService with WidgetsBindingObserver {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: themeData.textButtonTheme.style!.copyWith(
+        style: themeData.textButtonTheme.style?.copyWith(
           foregroundColor: isUsingGreatFeastTheme && isLight
               ? WidgetStateProperty.all(colorScheme.onPrimary)
               : null,
@@ -224,18 +230,10 @@ class ThemingService with WidgetsBindingObserver {
         ),
         checkmarkColor: colorScheme.onPrimary,
         labelStyle: themeData.textTheme.titleMedium?.copyWith(
-          color: WidgetStateColor.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? themeData.colorScheme.onPrimary
-                : themeData.textTheme.titleMedium!.color!,
-          ),
+          color: chipLabelColor,
         ),
         secondaryLabelStyle: themeData.textTheme.titleMedium?.copyWith(
-          color: WidgetStateColor.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? themeData.colorScheme.onPrimary
-                : themeData.textTheme.titleMedium!.color!,
-          ),
+          color: chipLabelColor,
         ),
       ),
       visualDensity: VisualDensity.adaptivePlatformDensity,
@@ -324,7 +322,7 @@ extension ChurchAdminTheming on ThemeData {
         )
       : filledButtonTheme.style;
 
-  ButtonStyle get largeFilledButtonStyle => filledButtonTheme.style!.copyWith(
+  ButtonStyle? get largeFilledButtonStyle => filledButtonTheme.style?.copyWith(
     textStyle: WidgetStateProperty.all(textTheme.titleLarge),
   );
 

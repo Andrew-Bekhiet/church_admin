@@ -144,7 +144,9 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
 
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => showDialog<void>(
-        context: widget.routerConfig.navigatorKey.currentContext!,
+        context:
+            widget.routerConfig.navigatorKey.currentContext ??
+            (throw StateError('The router navigator is not mounted')),
         builder: (_) => NotificationDetailsDialog(notification: notification),
       ),
     );

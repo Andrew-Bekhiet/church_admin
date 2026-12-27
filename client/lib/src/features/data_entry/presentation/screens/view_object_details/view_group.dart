@@ -83,22 +83,24 @@ class _ViewGroupState extends State<ViewGroup> {
           [
             ListTile(
               title: const Text('الخدمة'),
-              subtitle: group.service != null
-                  ? Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ViewableObjectCard(group.service!),
-                    )
-                  : const Text('لا يوجد'),
+              subtitle: switch (group.service) {
+                final service? => Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ViewableObjectCard(service),
+                ),
+                null => const Text('لا يوجد'),
+              },
             ),
             ListTile(
               title: const Text('الصلاحية'),
-              subtitle: group.validity != null
-                  ? Text(
-                      'من ${DateFormat('yyyy/M/d').format(group.validity!.start)} '
-                      'إلى '
-                      '${DateFormat('yyyy/M/d').format(group.validity!.end)}',
-                    )
-                  : const Text('لا يوجد'),
+              subtitle: switch (group.validity) {
+                final validity? => Text(
+                  'من ${DateFormat('yyyy/M/d').format(validity.start)} '
+                  'إلى '
+                  '${DateFormat('yyyy/M/d').format(validity.end)}',
+                ),
+                null => const Text('لا يوجد'),
+              },
             ),
             if ([
                   ?group.defaultMeeting,
@@ -148,9 +150,12 @@ class _ViewGroupState extends State<ViewGroup> {
             ),
             ListTile(
               title: const Text('الخدام المسؤولين'),
-              subtitle: group.adminUsers?.isNotEmpty ?? false
-                  ? AdminUsers(users: group.adminUsers!)
-                  : const Text('لا يوجد خدام محددين للفصل'),
+              subtitle: switch (group.adminUsers) {
+                final adminUsers? when adminUsers.isNotEmpty => AdminUsers(
+                  users: adminUsers,
+                ),
+                _ => const Text('لا يوجد خدام محددين للفصل'),
+              },
             ),
           ],
         ),

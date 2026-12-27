@@ -56,6 +56,8 @@ class PersonAnalysisOptions {
 }
 
 DateTimeRange dateRangeFromNonNullString(dynamic data) =>
-    dateRangeFromString(data)!;
+    dateRangeFromString(data) ??
+    (throw StateError('The stored date range is never null'));
 String dateRangeToNonNullString(DateTimeRange? range) =>
-    dateRangeToString(range)!;
+    dateRangeToString(range) ??
+    (throw StateError('The analysed date range is never null'));

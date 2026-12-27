@@ -15,7 +15,11 @@ class UpdateUserSpiritDataScreen extends StatefulWidget {
 
 class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
   late Person _userData =
-      widget.userData ?? AuthBloc.I.currentUserData!.person!;
+      widget.userData ??
+      AuthBloc.I.currentUserData?.person ??
+      (throw StateError(
+        'Only a signed-in user with a person profile opens this',
+      ));
   final _formKey = GlobalKey<FormState>();
   bool _isSaving = false;
 
@@ -46,7 +50,11 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
                 onSaved: (v) => _userData = _userData.copyWith(
                   lastKodas: LastRecordedByInfo(
                     time: v,
-                    recordedBy: AuthBloc.I.currentUser!.uid,
+                    recordedBy:
+                        AuthBloc.I.currentUser?.uid ??
+                        (throw StateError(
+                          'Only a signed-in user records this',
+                        )),
                   ),
                 ),
               ),
@@ -58,7 +66,11 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
                 onSaved: (v) => _userData = _userData.copyWith(
                   lastConfession: LastRecordedByInfo(
                     time: v,
-                    recordedBy: AuthBloc.I.currentUser!.uid,
+                    recordedBy:
+                        AuthBloc.I.currentUser?.uid ??
+                        (throw StateError(
+                          'Only a signed-in user records this',
+                        )),
                   ),
                 ),
               ),
@@ -79,8 +91,11 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
   Future<void> _save() async {
     if (_isSaving) return;
     try {
-      if (!_formKey.currentState!.validate()) return;
-      _formKey.currentState!.save();
+      final form =
+          _formKey.currentState ??
+          (throw StateError('The spirit data form is not mounted'));
+      if (!form.validate()) return;
+      form.save();
 
       _isSaving = true;
 
@@ -92,8 +107,12 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
 
       await DatabaseService.I.persons.updatePersonSpiritData(
         personId: _userData.id,
-        lastConfession: _userData.lastConfession!.time,
-        lastKodas: _userData.lastKodas!.time,
+        lastConfession:
+            _userData.lastConfession?.time ??
+            (throw StateError('Saving the form records the last confession')),
+        lastKodas:
+            _userData.lastKodas?.time ??
+            (throw StateError('Saving the form records the last communion')),
       );
 
       if (mounted) {

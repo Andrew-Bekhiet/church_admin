@@ -35,8 +35,8 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
       hasInitialQuery: hasInitialQuery,
       isAutoExecuted: hasInitialQuery && widget.autoExecuteInitialQuery,
     );
-    if (widget.initialQuery != null) {
-      controller.changeQuery(widget.initialQuery!);
+    if (widget.initialQuery case final initialQuery?) {
+      controller.changeQuery(initialQuery);
       if (widget.autoExecuteInitialQuery) {
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => _execute(isAutoExecuted: true),
@@ -78,7 +78,12 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                             ),
                           )
                           .toList(),
-                      onChanged: (v) => _onTypeChanged(v!),
+                      onChanged: (v) => _onTypeChanged(
+                        v ??
+                            (throw StateError(
+                              'Every queryable type item has a value',
+                            )),
+                      ),
                     ),
                   ),
                 ],

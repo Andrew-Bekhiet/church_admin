@@ -61,22 +61,26 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
       );
 
   late final _textStyleTween = TextStyleTween(
-    begin: Theme.of(context).textTheme.titleLarge!.copyWith(
-      fontSize: Theme.of(context).textTheme.headlineMedium!.fontSize,
+    begin: _titleLarge.copyWith(
+      fontSize: TextTheme.of(context).headlineMedium?.fontSize,
     ),
-    end: Theme.of(context).textTheme.titleLarge!.copyWith(
+    end: _titleLarge.copyWith(
       color: widget.foregroundColor,
       fontSize:
-          Theme.of(context).textTheme.titleLarge!.fontSize! *
+          (_titleLarge.fontSize ??
+              (throw StateError('The app typography sizes titleLarge'))) *
           _collapsedTitleScale,
     ),
   );
 
   late final _foregroundColorTween = ColorTween(
-    begin: Theme.of(context).textTheme.titleLarge!.color,
-    end:
-        widget.foregroundColor ?? Theme.of(context).textTheme.titleLarge!.color,
+    begin: _titleLarge.color,
+    end: widget.foregroundColor ?? _titleLarge.color,
   );
+
+  TextStyle get _titleLarge =>
+      TextTheme.of(context).titleLarge ??
+      (throw StateError('The app typography defines titleLarge'));
 
   @override
   Widget build(BuildContext context) {

@@ -31,7 +31,12 @@ class SelectPolygon extends StatelessWidget {
                 getObjectPoints: (p0) => p0.bounds?.coordinates,
                 overrideResponseObjects: (response, areaStream) {
                   return areaStream.map(
-                    (value) => response!.copyWith(areas: {value}),
+                    (value) =>
+                        (response ??
+                                (throw StateError(
+                                  'The areas map has loaded before editing',
+                                )))
+                            .copyWith(areas: {value}),
                   );
                 },
                 onModify: (newCoords, resultArea) =>

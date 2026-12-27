@@ -49,12 +49,14 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
                         ),
                   ),
                   subtitle: Text(dateFormat.format(o.time)),
-                  onLongPress: config?.onLongPress != null
-                      ? (_) => config!.onLongPress!(o)
-                      : null,
-                  onTap: config?.onTap != null
-                      ? (_) => config!.onTap!(o)
-                      : null,
+                  onLongPress: switch (config?.onLongPress) {
+                    final onLongPress? => (_) => onLongPress(o),
+                    null => null,
+                  },
+                  onTap: switch (config?.onTap) {
+                    final onTap? => (_) => onTap(o),
+                    null => null,
+                  },
                   trailing: config?.trailing,
                 ),
           ),
@@ -97,6 +99,8 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final value = this.value;
+
     return ListTile(
       title: Text(
         name,
@@ -114,7 +118,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
               ),
             ),
             Text(
-              value != null ? dateFormat.format(value!) : '',
+              value != null ? dateFormat.format(value) : '',
               style: Theme.of(context).textTheme.labelMedium,
             ),
             if (onRecordNow != null)

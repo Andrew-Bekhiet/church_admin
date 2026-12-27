@@ -39,33 +39,35 @@ class ViewableObjectListController<T extends Viewable> {
     required PaginatableStreamBase<T> objectsPaginatableStream,
     this.filterStream,
   }) : _objectsPaginatableStream = objectsPaginatableStream {
-    _itemsSubjectSubscription = filterStream == null
-        ? _objectsPaginatableStream.listen(
-            _itemsSubject.add,
-            onError: _itemsSubject.addError,
-            onDone: _itemsSubject.close,
-          )
-        : _objectsPaginatableStream
-              .switchMap(
-                (objects) => filterStream!
-                    .distinct(
-                      (previous, next) => (previous ?? '') == (next ?? ''),
-                    )
-                    .map(
-                      (search) => objects
-                          .where(
-                            (object) => object.name.withPlainAlef.contains(
-                              (search ?? '').withPlainAlef,
-                            ),
-                          )
-                          .toList(),
-                    ),
-              )
-              .listen(
-                _itemsSubject.add,
-                onError: _itemsSubject.addError,
-                onDone: _itemsSubject.close,
-              );
+    _itemsSubjectSubscription = switch (filterStream) {
+      null => _objectsPaginatableStream.listen(
+        _itemsSubject.add,
+        onError: _itemsSubject.addError,
+        onDone: _itemsSubject.close,
+      ),
+      final searchStream =>
+        _objectsPaginatableStream
+            .switchMap(
+              (objects) => searchStream
+                  .distinct(
+                    (previous, next) => (previous ?? '') == (next ?? ''),
+                  )
+                  .map(
+                    (search) => objects
+                        .where(
+                          (object) => object.name.withPlainAlef.contains(
+                            (search ?? '').withPlainAlef,
+                          ),
+                        )
+                        .toList(),
+                  ),
+            )
+            .listen(
+              _itemsSubject.add,
+              onError: _itemsSubject.addError,
+              onDone: _itemsSubject.close,
+            ),
+    };
 
     _loadPageThrottlerListener = _loadPageThrottler
         .buffer(_loadPageThrottlerTimer)

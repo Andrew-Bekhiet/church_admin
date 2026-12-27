@@ -82,19 +82,19 @@ class DownloadAppScreen extends StatelessWidget {
         title: FutureBuilder(
           future: future,
           builder: (context, snapshot) {
-            if (snapshot.hasError) {
+            if (snapshot.error case final error?) {
               unawaited(
                 LoggingService.I.error(
                   LogRecord(
                     moduleName: '$DownloadAppScreen',
                     eventName: 'getAppDownloadLink',
-                    error: snapshot.error,
+                    error: error,
                     stackTrace: snapshot.stackTrace,
                   ),
                 ),
               );
 
-              completer.completeError(snapshot.error!);
+              completer.completeError(error);
 
               return const Text(
                 'لا يمكن تحميل الرابط في الوقت الحالي\n'

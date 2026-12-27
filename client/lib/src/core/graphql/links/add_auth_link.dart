@@ -63,13 +63,13 @@ class AddAuthLink extends Link {
     Request request, [
     NextLink? forward,
   ]) {
-    _httpLink ??= createHttpLink(url);
+    final httpLink = _httpLink ??= createHttpLink(url);
 
     return _idTokenStream
         .whereNotNull()
         .take(1)
         .asyncExpand(
-          (t) => _httpLink!.request(
+          (t) => httpLink.request(
             request.updateContextEntry<HttpLinkHeaders>(
               (headers) => _withToken(headers, t),
             ),
@@ -82,12 +82,12 @@ class AddAuthLink extends Link {
     Request request, [
     NextLink? forward,
   ]) {
-    _wsLink ??= createWSLink(
+    final wsLink = _wsLink ??= createWSLink(
       _getWebSocketURL(Uri.parse(url)),
       _createWSConfig(),
     );
 
-    return _wsLink!.request(request, forward);
+    return wsLink.request(request, forward);
   }
 
   String _getWebSocketURL(Uri uri) {

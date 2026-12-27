@@ -101,9 +101,9 @@ class _PersonHistoryChartsViewState extends State<PersonHistoryChartsView> {
       initialData: person,
       future: _analysis,
       builder: (_, snapshot) {
-        if (snapshot.hasError) {
+        if (snapshot.error case final error?) {
           return ErrorWidget.builder(
-            FlutterErrorDetails(exception: snapshot.error!),
+            FlutterErrorDetails(exception: error),
           );
         }
 

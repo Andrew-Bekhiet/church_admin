@@ -35,12 +35,17 @@ class FiltersBuilder extends StatelessWidget {
                   !(field.fieldQueryableType?.isSelectableAsReference ??
                       true)) {
                 final newField = field.redirectTo(
-                  field.fieldQueryableType!.filterableFields.firstWhere(
-                    (f) =>
-                        f.operators.isNotEmpty ||
-                        (f.fieldQueryableType?.isSelectableAsReference ??
-                            false),
-                  ),
+                  (field.fieldQueryableType ??
+                          (throw StateError(
+                            'A field without operators references a queryable type',
+                          )))
+                      .filterableFields
+                      .firstWhere(
+                        (f) =>
+                            f.operators.isNotEmpty ||
+                            (f.fieldQueryableType?.isSelectableAsReference ??
+                                false),
+                      ),
                 );
                 newFilter = Filter(
                   newField,

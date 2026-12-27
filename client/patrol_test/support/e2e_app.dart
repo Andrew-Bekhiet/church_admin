@@ -298,7 +298,9 @@ abstract final class E2eApp {
       debugPrint('E2E app error during teardown: $teardownError');
     }
 
-    ErrorWidget.builder = _testErrorWidgetBuilder!;
+    ErrorWidget.builder =
+        _testErrorWidgetBuilder ??
+        (throw StateError('finish runs only after a launch'));
     expect(uncaughtAppErrors, isEmpty);
   }
 

@@ -12,22 +12,24 @@ class PersonLocationSection extends StatelessWidget {
       children: [
         ListTile(
           title: const Text('المنطقة'),
-          subtitle: person.address?.area != null
-              ? ViewableObjectCard(person.address!.area!)
-              : null,
+          subtitle: switch (person.address?.area) {
+            final area? => ViewableObjectCard(area),
+            null => null,
+          },
         ),
         ListTile(
           title: const Text('الشارع'),
-          subtitle: person.address?.street != null
-              ? ViewableObjectCard(person.address!.street!)
-              : null,
+          subtitle: switch (person.address?.street) {
+            final street? => ViewableObjectCard(street),
+            null => null,
+          },
         ),
-        if (person.family != null)
+        if (person.family case final family?)
           ListTile(
             title: const Text('العائلة'),
             subtitle: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: ViewableObjectCard(person.family!),
+              child: ViewableObjectCard(family),
             ),
           ),
       ],

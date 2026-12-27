@@ -19,6 +19,10 @@ class UserPersistenceService {
   bool get canRecordPersistence =>
       recordPersistence && _auth.currentUserData != null;
 
+  String get _currentUid =>
+      _auth.currentUserData?.uid ??
+      (throw StateError('Only a signed-in user has a last seen record'));
+
   UserPersistenceService({
     required this._firebaseDatabase,
     ConnectivityService? connectivityService,
@@ -41,7 +45,7 @@ class UserPersistenceService {
 
     await _firebaseDatabase
         .ref()
-        .child('Users/${_auth.currentUserData!.uid}/lastSeen')
+        .child('Users/$_currentUid/lastSeen')
         .onDisconnect()
         .set(ServerValue.timestamp)
         .catchError((_) => null);
@@ -50,7 +54,7 @@ class UserPersistenceService {
   Future<void> cancelOnDisconnect() async {
     await _firebaseDatabase
         .ref()
-        .child('Users/${_auth.currentUserData!.uid}/lastSeen')
+        .child('Users/$_currentUid/lastSeen')
         .onDisconnect()
         .cancel();
   }
@@ -60,7 +64,7 @@ class UserPersistenceService {
 
     await _firebaseDatabase
         .ref()
-        .child('Users/${_auth.currentUserData!.uid}/lastSeen')
+        .child('Users/$_currentUid/lastSeen')
         .set('Active');
     await scheduleOnDisconnect();
   }
@@ -70,7 +74,7 @@ class UserPersistenceService {
 
     await _firebaseDatabase
         .ref()
-        .child('Users/${_auth.currentUserData!.uid}/lastSeen')
+        .child('Users/$_currentUid/lastSeen')
         .set(ServerValue.timestamp);
     await cancelOnDisconnect();
   }

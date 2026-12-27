@@ -14,9 +14,11 @@ extension PersonDerivedData on Person {
   }) {
     final earliestDate = (now ?? DateTime.now()).subtract(maxAge);
 
-    return lastKodas != null &&
-        lastConfession != null &&
-        !lastKodas!.time.isBefore(earliestDate) &&
-        !lastConfession!.time.isBefore(earliestDate);
+    return switch ((lastKodas, lastConfession)) {
+      (final kodas?, final confession?) =>
+        !kodas.time.isBefore(earliestDate) &&
+            !confession.time.isBefore(earliestDate),
+      _ => false,
+    };
   }
 }

@@ -71,10 +71,20 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
                           ),
                     });
                   } else {
+                    final selectedService =
+                        selected.value[service.id] ??
+                        (throw StateError(
+                          'Only a selected service has a group to unselect',
+                        ));
+                    final selectedGroups =
+                        selectedService.groups ??
+                        (throw StateError(
+                          'A service with a checked group lists its groups',
+                        ));
                     selected.add({
                       ...selected.value,
-                      service.id: selected.value[service.id]!.copyWith(
-                        groups: selected.value[service.id]!.groups!
+                      service.id: selectedService.copyWith(
+                        groups: selectedGroups
                             .where((o) => o.id != group.id)
                             .toList(),
                       ),

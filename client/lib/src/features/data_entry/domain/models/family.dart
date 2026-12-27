@@ -121,11 +121,12 @@ class Family extends ViewableWithIDAndImage
 
   Input_FamiliesInsertInput toInsertInput() => Input_FamiliesInsertInput(
     name: name,
-    address: address != null
-        ? Input_AddressesObjRelInsertInput(
-            data: address!.copyWith(family: null).toInsertInput(),
-          )
-        : null,
+    address: switch (address) {
+      final address? => Input_AddressesObjRelInsertInput(
+        data: address.copyWith(family: null).toInsertInput(),
+      ),
+      null => null,
+    },
     status: status.name,
     marriageDate:
         status == MartialStatus.widowed ||
@@ -145,17 +146,17 @@ class Family extends ViewableWithIDAndImage
     ),
     visitHistory: Input_HistoryVisitHistoryArrRelInsertInput(
       data: [
-        if (lastVisit != null)
+        if (lastVisit case final lastVisit?)
           Input_HistoryVisitHistoryInsertInput(
             isFatherVisit: false,
             table: 'families',
-            time: lastVisit!.time,
+            time: lastVisit.time,
           ),
-        if (lastFatherVisit != null)
+        if (lastFatherVisit case final lastFatherVisit?)
           Input_HistoryVisitHistoryInsertInput(
             isFatherVisit: true,
             table: 'families',
-            time: lastFatherVisit!.time,
+            time: lastFatherVisit.time,
           ),
       ],
     ),

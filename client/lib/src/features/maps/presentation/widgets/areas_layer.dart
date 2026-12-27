@@ -14,7 +14,7 @@ class AreasLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     return PolygonLayer(
       polygons: areas
-          .where((a) => a.bounds != null && a.bounds!.coordinates.isNotEmpty)
+          .where((a) => a.bounds?.coordinates.isNotEmpty ?? false)
           .map(
             (a) => Polygon(
               rotateLabel: true,

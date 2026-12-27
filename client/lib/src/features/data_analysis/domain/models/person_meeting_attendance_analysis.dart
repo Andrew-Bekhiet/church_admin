@@ -83,8 +83,7 @@ class PersonMeetingAttendanceAnalysis {
 
   AttendanceStreak _computeLongestStreak() {
     var longest = 0;
-    DateTime? longestStart;
-    DateTime? longestEnd;
+    DateTimeRange? longestRange;
     var current = 0;
     DateTime? currentStart;
 
@@ -94,8 +93,7 @@ class PersonMeetingAttendanceAnalysis {
         current++;
         if (current > longest) {
           longest = current;
-          longestStart = currentStart;
-          longestEnd = heldDay;
+          longestRange = DateTimeRange(start: currentStart, end: heldDay);
         }
       } else {
         current = 0;
@@ -105,9 +103,7 @@ class PersonMeetingAttendanceAnalysis {
 
     return (
       length: longest,
-      range: longestStart == null
-          ? null
-          : DateTimeRange(start: longestStart, end: longestEnd!),
+      range: longestRange,
     );
   }
 }

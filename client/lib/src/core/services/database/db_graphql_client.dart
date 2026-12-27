@@ -81,7 +81,7 @@ class DBGraphQLClient extends GraphQLClient {
     return mutate(
       options,
       autoChangeFetchPolicy: autoChangeFetchPolicy,
-    ).then((r) => r.parsedData!);
+    ).then((r) => r.requiredParsedData);
   }
 
   @override
@@ -115,7 +115,7 @@ class DBGraphQLClient extends GraphQLClient {
   Stream<T> subscribeAndReturnParsed<T>(
     SubscriptionOptions<T> options,
   ) {
-    return subscribe(options).map((r) => r.parsedData!);
+    return subscribe(options).map((r) => r.requiredParsedData);
   }
 
   Stream<T?> watchQueryAndReturnParsedNullable<T>(
@@ -135,7 +135,7 @@ class DBGraphQLClient extends GraphQLClient {
           options,
         ).stream
         .map(_exceptionsMiddleware<T, QueryResult<T>>)
-        .map((r) => r.parsedData!);
+        .map((r) => r.requiredParsedData);
   }
 
   @override
@@ -180,6 +180,11 @@ class DBGraphQLClient extends GraphQLClient {
       options,
       autoChangeFetchPolicy: autoChangeFetchPolicy,
       onlineFirst: onlineFirst,
-    ).then((r) => r.parsedData!);
+    ).then((r) => r.requiredParsedData);
   }
+}
+
+extension _RequiredParsedData<T> on QueryResult<T> {
+  T get requiredParsedData =>
+      parsedData ?? (throw StateError('The operation returned no data'));
 }

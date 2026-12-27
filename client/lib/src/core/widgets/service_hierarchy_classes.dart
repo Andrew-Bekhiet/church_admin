@@ -23,7 +23,15 @@ class ServiceHierarchyClasses extends StatelessWidget {
       children: [
         for (final MapEntry(key: (studyYear, studyYearTo), value: classes)
             in service.classes
-                    ?.groupListsBy((c) => (c.studyYear!, c.studyYearToOrder))
+                    ?.groupListsBy(
+                      (c) => (
+                        c.studyYear ??
+                            (throw StateError(
+                              'A service hierarchy class has a study year',
+                            )),
+                        c.studyYearToOrder,
+                      ),
+                    )
                     .entries ??
                 <(StudyYear, int?), List<Class>>{}.entries)
           if (classes.length > 1)

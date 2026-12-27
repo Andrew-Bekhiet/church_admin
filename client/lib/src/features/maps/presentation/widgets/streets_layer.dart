@@ -14,7 +14,7 @@ class StreetsLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     return PolylineLayer(
       polylines: streets
-          .where((s) => s.line != null && s.line!.coordinates.isNotEmpty)
+          .where((s) => s.line?.coordinates.isNotEmpty ?? false)
           .map(
             (s) => Polyline(
               color: s.color?.withValues(alpha: 0.9) ?? Colors.transparent,
