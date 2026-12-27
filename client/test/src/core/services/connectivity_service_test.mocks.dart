@@ -1404,13 +1404,6 @@ class MockLoggingService extends _i1.Mock implements _i7.LoggingService {
   ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> dispose() => (super.noSuchMethod(
-    Invocation.method(#dispose, []),
-    returnValue: _i5.Future<void>.value(),
-    returnValueForMissingStub: _i5.Future<void>.value(),
-  ) as _i5.Future<void>);
-
-  @override
   _i5.Future<void> startSyncingWithFeatureFlags() => (super.noSuchMethod(
     Invocation.method(#startSyncingWithFeatureFlags, []),
     returnValue: _i5.Future<void>.value(),
@@ -1495,6 +1488,13 @@ class MockLoggingService extends _i1.Mock implements _i7.LoggingService {
     _i7.LogRecord? record,
   ) => (super.noSuchMethod(
     Invocation.method(#showErrorDialogAndReport, [context, record]),
+    returnValue: _i5.Future<void>.value(),
+    returnValueForMissingStub: _i5.Future<void>.value(),
+  ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> dispose() => (super.noSuchMethod(
+    Invocation.method(#dispose, []),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
   ) as _i5.Future<void>);
