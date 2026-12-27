@@ -164,32 +164,48 @@ void main() {
   });
 
   group('changing who a meeting is for', () {
-    final everyone = meetingFor(MeetingAudience.personsAndServants);
-
-    for (final (recorder, rights, allowed) in [
+    for (final (recorder, rights, saved, allowed) in [
       (
         'persons',
         rightsOf(adminOn: [onPrimary(persons: true)]),
+        MeetingAudience.personsAndServants,
+        [MeetingAudience.personsAndServants],
+      ),
+      (
+        'persons',
+        rightsOf(adminOn: [onPrimary(persons: true)]),
+        MeetingAudience.onlyPersons,
+        [MeetingAudience.onlyPersons],
+      ),
+      (
+        'servants',
+        rightsOf(adminOn: [onPrimary(servants: true)]),
+        MeetingAudience.personsAndServants,
         [MeetingAudience.personsAndServants],
       ),
       (
         'servants',
         rightsOf(adminOn: [onPrimary(servants: true)]),
-        [MeetingAudience.personsAndServants],
+        MeetingAudience.onlyServants,
+        [MeetingAudience.onlyServants],
       ),
-      (
-        'both',
-        rightsOf(adminOn: [onPrimary(persons: true, servants: true)]),
-        MeetingAudience.values,
-      ),
+      for (final audience in MeetingAudience.values)
+        (
+          'both',
+          rightsOf(adminOn: [onPrimary(persons: true, servants: true)]),
+          audience,
+          MeetingAudience.values,
+        ),
     ]) {
-      test('takes the right to record whoever it leaves out, for a recorder of '
-          '$recorder', () {
+      test('takes the right to record whoever it adds to or leaves out of a '
+          'meeting for ${saved.name}, for a recorder of $recorder', () {
+        final savedMeeting = meetingFor(saved);
+
         expect(
           MeetingAudience.values.where(
             (audience) => rights.maySave(
-              everyone.copyWith(audience: audience),
-              saved: everyone,
+              savedMeeting.copyWith(audience: audience),
+              saved: savedMeeting,
             ),
           ),
           allowed,
