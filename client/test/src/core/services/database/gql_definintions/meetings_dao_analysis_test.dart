@@ -14,85 +14,15 @@ void main() {
     final thirdYear = StudyYear(order: 3, name: 'ثالثة ابتدائي');
     final fourthYear = StudyYear(order: 4, name: 'رابعة ابتدائي');
 
-    MeetingsAnalysisSubject classSubject(
-      Gender gender, {
-      required StudyYear from,
-      required StudyYear to,
-    }) => MeetingsAnalysisSubject.class$(
-      Class(
-        id: '00000000-0000-0000-0000-0000000000d1',
-        name: 'فصل',
-        serviceId: '00000000-0000-0000-0000-0000000000b1',
-        serviceGender: gender,
-        studyYear: from,
-        studyYearTo: to,
-      ),
-    );
-
-    MeetingsDAO daoOver(Link link) {
-      final connectivity = BehaviorSubject.seeded(true);
-      addTearDown(connectivity.close);
-
-      return MeetingsDAO(
-        db: DatabaseService(
-          DBGraphQLClient(
-            connectivityStream: connectivity,
-            link: link,
-            cache: GraphQLCache(),
-            autoChangeFetchPolicy: false,
-          ),
-        ),
-      );
-    }
-
-    RecordingGraphQLLink linkServingServant({
-      required List<StudyYear> ofMales,
-      required List<StudyYear> ofFemales,
-    }) => RecordingGraphQLLink(
-      Query_meetingsRosterDemographics(
-        historyMeetingRoster: [
-          Query_meetingsRosterDemographics_historyMeetingRoster(
-            personId: '00000000-0000-0000-0000-0000000000e1'.toUuid(),
-            meetingId: '00000000-0000-0000-0000-0000000000c1'.toUuid(),
-            asServant: true,
-            gender: true,
-            servedStudyYears: {
-              for (final studyYear in [...ofMales, ...ofFemales])
-                studyYear.order,
-            }.toList(),
-            studyYearsOfServedMales: [for (final y in ofMales) y.order],
-            studyYearsOfServedFemales: [for (final y in ofFemales) y.order],
-            attendanceHistory: const [],
-          ),
-        ],
-        studyYears: [
-          for (final studyYear in [secondYear, thirdYear, fourthYear])
-            Fragment_StudyYear(order: studyYear.order, name: studyYear.name),
-        ],
-      ).toJson(),
-    );
-
-    Future<List<StudyYear>> servedStudyYearsIn(
-      MeetingsAnalysisSubject subject, {
-      required List<StudyYear> ofMales,
-      required List<StudyYear> ofFemales,
-    }) async {
-      final dao = daoOver(
-        linkServingServant(ofMales: ofMales, ofFemales: ofFemales),
-      );
-      final roster = await dao.getSingleDayRosterDemographics(
-        subject: subject,
-        day: day,
-      );
-
-      return roster.single.servedStudyYears;
-    }
-
     test('of a class counts a servant only under the study years of the '
         'class', () async {
       expect(
-        await servedStudyYearsIn(
-          classSubject(Gender.any, from: secondYear, to: thirdYear),
+        await _AnalysisFixtures.fetchServedStudyYears(
+          _AnalysisFixtures.makeClassSubject(
+            Gender.any,
+            from: secondYear,
+            to: thirdYear,
+          ),
           ofMales: [secondYear, fourthYear],
           ofFemales: [thirdYear],
         ),
@@ -105,8 +35,12 @@ void main() {
       'boys',
       () async {
         expect(
-          await servedStudyYearsIn(
-            classSubject(Gender.female, from: thirdYear, to: fourthYear),
+          await _AnalysisFixtures.fetchServedStudyYears(
+            _AnalysisFixtures.makeClassSubject(
+              Gender.female,
+              from: thirdYear,
+              to: fourthYear,
+            ),
             ofMales: [thirdYear],
             ofFemales: [fourthYear],
           ),
@@ -120,8 +54,12 @@ void main() {
       'girls',
       () async {
         expect(
-          await servedStudyYearsIn(
-            classSubject(Gender.male, from: thirdYear, to: fourthYear),
+          await _AnalysisFixtures.fetchServedStudyYears(
+            _AnalysisFixtures.makeClassSubject(
+              Gender.male,
+              from: thirdYear,
+              to: fourthYear,
+            ),
             ofMales: [thirdYear],
             ofFemales: [fourthYear],
           ),
@@ -133,7 +71,7 @@ void main() {
     test('of a service counts a servant under every study year they '
         'serve', () async {
       expect(
-        await servedStudyYearsIn(
+        await _AnalysisFixtures.fetchServedStudyYears(
           const MeetingsAnalysisSubject.service(
             Service(id: '00000000-0000-0000-0000-0000000000b1', name: 'خدمة'),
           ),
@@ -144,26 +82,16 @@ void main() {
       );
     });
 
-    Json yearsFilter({required bool? isMale}) => {
-      if (isMale != null) 'gender': {'_eq': isMale},
-      'studyYearId': {'_gte': thirdYear.order, '_lte': fourthYear.order},
-    };
-
-    List<Json> servesEitherStudyYear(String studyYearsField) => [
-      for (final studyYear in [thirdYear, fourthYear])
-        {
-          studyYearsField: {
-            '_contains': [studyYear.order],
-          },
-        },
-    ];
-
     for (final (gender, studyYearsField) in [
       (Gender.male, 'studyYearsOfServedMales'),
       (Gender.female, 'studyYearsOfServedFemales'),
       (Gender.any, 'servedStudyYears'),
     ]) {
-      final subject = classSubject(gender, from: thirdYear, to: fourthYear);
+      final subject = _AnalysisFixtures.makeClassSubject(
+        gender,
+        from: thirdYear,
+        to: fourthYear,
+      );
 
       test(
         'of a class of ${gender.groupLabel} asks for the days of its own members and '
@@ -174,19 +102,27 @@ void main() {
                 .toJson(),
           );
 
-          await daoOver(link).getMeetingsAttendanceAnalysis(
-            subject: subject,
-            range: DateTimeRange(start: day, end: day),
-          );
+          await _AnalysisFixtures.makeDaoOver(link)
+              .getMeetingsAttendanceAnalysis(
+                subject: subject,
+                range: DateTimeRange(start: day, end: day),
+              );
 
           expect(link.requests.single.variables['daysWhere'], [
             {
               '_or': [
                 {
                   'servedStudyYears': {'_isNull': true},
-                  ...yearsFilter(isMale: gender.isMale),
+                  ..._AnalysisFixtures.makeClassMembersFilter(
+                    isMale: gender.isMale,
+                    from: thirdYear,
+                    to: fourthYear,
+                  ),
                 },
-                ...servesEitherStudyYear(studyYearsField),
+                ..._AnalysisFixtures.makeServesAnyStudyYearFilters(
+                  studyYearsField,
+                  [thirdYear, fourthYear],
+                ),
               ],
             },
           ]);
@@ -197,12 +133,12 @@ void main() {
         'of a class of ${gender.groupLabel} asks for the roster of its own members '
         'and of whoever serves one of its study years',
         () async {
-          final link = linkServingServant(
+          final link = _AnalysisFixtures.makeLinkServingServant(
             ofMales: [thirdYear],
             ofFemales: [thirdYear],
           );
 
-          await daoOver(
+          await _AnalysisFixtures.makeDaoOver(
             link,
           ).getSingleDayRosterDemographics(subject: subject, day: day);
 
@@ -211,9 +147,16 @@ void main() {
               '_or': [
                 {
                   'asServant': {'_eq': false},
-                  ...yearsFilter(isMale: gender.isMale),
+                  ..._AnalysisFixtures.makeClassMembersFilter(
+                    isMale: gender.isMale,
+                    from: thirdYear,
+                    to: fourthYear,
+                  ),
                 },
-                ...servesEitherStudyYear(studyYearsField),
+                ..._AnalysisFixtures.makeServesAnyStudyYearFilters(
+                  studyYearsField,
+                  [thirdYear, fourthYear],
+                ),
               ],
             },
           ]);
@@ -245,12 +188,13 @@ void main() {
         ).toJson(),
       );
 
-      final analysis = await daoOver(link).getMeetingsAttendanceAnalysis(
-        subject: const MeetingsAnalysisSubject.service(
-          Service(id: '00000000-0000-0000-0000-0000000000b1', name: 'خدمة'),
-        ),
-        range: DateTimeRange(start: day, end: day),
-      );
+      final analysis = await _AnalysisFixtures.makeDaoOver(link)
+          .getMeetingsAttendanceAnalysis(
+            subject: const MeetingsAnalysisSubject.service(
+              Service(id: '00000000-0000-0000-0000-0000000000b1', name: 'خدمة'),
+            ),
+            range: DateTimeRange(start: day, end: day),
+          );
 
       expect(analysis.meetings.single.days, [
         MeetingDay(
@@ -267,8 +211,12 @@ void main() {
         Query_meetingsAttendanceAnalysis(historyMeetings: const []).toJson(),
       );
 
-      await daoOver(link).getMeetingsAttendanceAnalysis(
-        subject: classSubject(Gender.any, from: thirdYear, to: fourthYear),
+      await _AnalysisFixtures.makeDaoOver(link).getMeetingsAttendanceAnalysis(
+        subject: _AnalysisFixtures.makeClassSubject(
+          Gender.any,
+          from: thirdYear,
+          to: fourthYear,
+        ),
         range: DateTimeRange(start: day, end: day),
       );
 
@@ -280,4 +228,100 @@ void main() {
       );
     });
   });
+}
+
+abstract final class _AnalysisFixtures {
+  static MeetingsAnalysisSubject makeClassSubject(
+    Gender gender, {
+    required StudyYear from,
+    required StudyYear to,
+  }) => MeetingsAnalysisSubject.class$(
+    Class(
+      id: '00000000-0000-0000-0000-0000000000d1',
+      name: 'فصل',
+      serviceId: '00000000-0000-0000-0000-0000000000b1',
+      serviceGender: gender,
+      studyYear: from,
+      studyYearTo: to,
+    ),
+  );
+
+  static MeetingsDAO makeDaoOver(Link link) {
+    final connectivity = BehaviorSubject.seeded(true);
+    addTearDown(connectivity.close);
+
+    return MeetingsDAO(
+      db: DatabaseService(
+        DBGraphQLClient(
+          connectivityStream: connectivity,
+          link: link,
+          cache: GraphQLCache(),
+          autoChangeFetchPolicy: false,
+        ),
+      ),
+    );
+  }
+
+  static RecordingGraphQLLink makeLinkServingServant({
+    required List<StudyYear> ofMales,
+    required List<StudyYear> ofFemales,
+  }) => RecordingGraphQLLink(
+    Query_meetingsRosterDemographics(
+      historyMeetingRoster: [
+        Query_meetingsRosterDemographics_historyMeetingRoster(
+          personId: '00000000-0000-0000-0000-0000000000e1'.toUuid(),
+          meetingId: '00000000-0000-0000-0000-0000000000c1'.toUuid(),
+          asServant: true,
+          gender: true,
+          servedStudyYears: {
+            for (final studyYear in [...ofMales, ...ofFemales]) studyYear.order,
+          }.toList(),
+          studyYearsOfServedMales: [for (final y in ofMales) y.order],
+          studyYearsOfServedFemales: [for (final y in ofFemales) y.order],
+          attendanceHistory: const [],
+        ),
+      ],
+      studyYears: [
+        for (final studyYear in {...ofMales, ...ofFemales})
+          Fragment_StudyYear(order: studyYear.order, name: studyYear.name),
+      ],
+    ).toJson(),
+  );
+
+  static Future<List<StudyYear>> fetchServedStudyYears(
+    MeetingsAnalysisSubject subject, {
+    required List<StudyYear> ofMales,
+    required List<StudyYear> ofFemales,
+  }) async {
+    final dao = makeDaoOver(
+      makeLinkServingServant(ofMales: ofMales, ofFemales: ofFemales),
+    );
+    final roster = await dao.getSingleDayRosterDemographics(
+      subject: subject,
+      day: DateTime(2026, 7, 12),
+    );
+
+    return roster.single.servedStudyYears;
+  }
+
+  static Json makeClassMembersFilter({
+    required bool? isMale,
+    required StudyYear from,
+    required StudyYear to,
+  }) => {
+    if (isMale != null) 'gender': {'_eq': isMale},
+    'studyYearId': {'_gte': from.order, '_lte': to.order},
+  };
+
+  static List<Json> makeServesAnyStudyYearFilters(
+    String studyYearsField,
+    List<StudyYear> studyYears,
+  ) => [
+    for (final studyYear in studyYears)
+      {
+        studyYearsField: {
+          '_contains': [studyYear.order],
+        },
+      },
+  ];
 }

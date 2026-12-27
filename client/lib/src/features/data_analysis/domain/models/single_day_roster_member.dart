@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
 
 /// A distinct roster person for a single day, as returned by the
 /// `meetingsRosterDemographics` query. Carries the class slice (study year +
@@ -33,7 +34,7 @@ class SingleDayRosterMember {
     Query_meetingsRosterDemographics_historyMeetingRoster row, {
     required String personId,
     required MeetingsAnalysisSubject subject,
-    required Map<int, StudyYear> studyYearsByOrder,
+    required Map<int, Fragment_StudyYear> studyYearsByOrder,
   }) {
     final servedOrders = switch (subject) {
       ClassAnalysisSubject(:final class$) => class$.studyYearOrders.where(
@@ -57,7 +58,7 @@ class SingleDayRosterMember {
       asServant: row.asServant ?? false,
       servedStudyYears: [
         for (final order in servedOrders)
-          studyYearsByOrder[order] ?? StudyYear(order: order, name: ''),
+          StudyYear(order: order, name: studyYearsByOrder[order]?.name ?? ''),
       ],
     );
   }
