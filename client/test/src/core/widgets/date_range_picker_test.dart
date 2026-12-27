@@ -2,14 +2,14 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  const openKey = Key('open');
+import '../../support/calendar_dialog_tester.dart';
 
+void main() {
   Future<DateTimeRange?> pick(
     WidgetTester tester, {
     required DateTimeRange initialRange,
     required List<int> days,
-    required String Function(MaterialLocalizations localizations) thenPress,
+    required Future<void> Function() close,
   }) async {
     DateTimeRange? range;
     await tester.pumpWidget(
@@ -17,7 +17,7 @@ void main() {
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              key: openKey,
+              key: DateRangePickerHarnessKeys.open,
               onPressed: () async => range = await DateRangePicker.show(
                 context,
                 initialRange: initialRange,
@@ -30,17 +30,10 @@ void main() {
         ),
       ),
     );
-    final localizations = MaterialLocalizations.of(
-      tester.element(find.byKey(openKey)),
-    );
-    await tester.tap(find.byKey(openKey));
+    await tester.tap(find.byKey(DateRangePickerHarnessKeys.open));
     await tester.pumpAndSettle();
-    for (final day in days) {
-      await tester.tap(find.text('$day'));
-      await tester.pumpAndSettle();
-    }
-    await tester.tap(find.text(thenPress(localizations).toUpperCase()));
-    await tester.pumpAndSettle();
+    await tester.chooseDays(days);
+    await close();
 
     return range;
   }
@@ -56,7 +49,7 @@ void main() {
       tester,
       initialRange: initialRange,
       days: [15, 20],
-      thenPress: (localizations) => localizations.okButtonLabel,
+      close: tester.confirmCalendar,
     );
 
     expect(
@@ -70,7 +63,7 @@ void main() {
       tester,
       initialRange: initialRange,
       days: [15],
-      thenPress: (localizations) => localizations.okButtonLabel,
+      close: tester.confirmCalendar,
     );
 
     expect(
@@ -86,9 +79,13 @@ void main() {
       tester,
       initialRange: initialRange,
       days: [15, 20],
-      thenPress: (localizations) => localizations.cancelButtonLabel,
+      close: tester.cancelCalendar,
     );
 
     expect(range, isNull);
   });
+}
+
+abstract final class DateRangePickerHarnessKeys extends WidgetKeys {
+  static const Key open = ValueKey((DateRangePickerHarnessKeys, #open));
 }

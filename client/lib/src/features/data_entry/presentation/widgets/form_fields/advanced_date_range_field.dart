@@ -31,6 +31,7 @@ class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
         final error = state.error;
 
         return TappableInputField<DateTimeRange?>(
+          key: AdvancedDateRangeFieldKeys.self,
           value: range,
           isEmpty: range == null,
           focusNode: field.focusNode,
@@ -84,4 +85,8 @@ class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
 
     if (range != field.fieldValue) field.setValue(range);
   }
+}
+
+abstract final class AdvancedDateRangeFieldKeys extends WidgetKeys {
+  static const Key self = ValueKey((AdvancedDateRangeFieldKeys, #self));
 }

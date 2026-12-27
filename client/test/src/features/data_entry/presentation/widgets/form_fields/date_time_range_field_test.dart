@@ -6,7 +6,7 @@ import '../../../../../support/calendar_dialog_tester.dart';
 
 void main() {
   final formKey = GlobalKey<FormState>();
-  late DateTimeRange? submittedRange;
+  late DateTimeRange? savedFormRange;
 
   final savedRange = DateTimeRange(
     start: DateTime(2026, 2, 10),
@@ -22,20 +22,20 @@ void main() {
             child: DateTimeRangeField(
               label: 'الفترة',
               initialValue: savedRange,
-              onSaved: (range) => submittedRange = range,
+              onSaved: (range) => savedFormRange = range,
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.byType(DateTimeRangeField));
+    await tester.tap(find.byKey(DateTimeRangeFieldKeys.self));
     await tester.pumpAndSettle();
   }
 
-  DateTimeRange? submit() {
+  DateTimeRange? saveFormAndReadRange() {
     formKey.currentState?.save();
 
-    return submittedRange;
+    return savedFormRange;
   }
 
   final rangesByDays = <List<int>, DateTimeRange>{
@@ -56,7 +56,7 @@ void main() {
       await tester.chooseDays(days);
       await tester.confirmCalendar();
 
-      expect(submit(), range);
+      expect(saveFormAndReadRange(), range);
     });
   }
 
@@ -65,6 +65,6 @@ void main() {
     await tester.chooseDays([15, 20]);
     await tester.cancelCalendar();
 
-    expect(submit(), savedRange);
+    expect(saveFormAndReadRange(), savedRange);
   });
 }
