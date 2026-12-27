@@ -160,19 +160,16 @@ void main() {
     );
   });
 
-  test('a meeting may not be opened to persons by someone who records only servants '
-      'once it is scheduled', () {
+  test('a new meeting of servants may not be for persons too once it is '
+      'scheduled by someone who records only servants', () {
     final form = formFor(
-      UpdateMeeting(
-        meeting: sundaySchool.copyWith(
-          audience: MeetingAudience.onlyServants,
-        ),
-      ),
+      const CreateMeetingInService(service: primary),
       permissions: {
         UserPermission.readAllData,
         UserPermission.recordAllServantsAttendance,
       },
     );
+    form.audience.setValue(MeetingAudience.onlyServants);
     expect(
       form.mayChooseAudience(MeetingAudience.personsAndServants),
       isTrue,

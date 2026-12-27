@@ -314,8 +314,8 @@ void main() {
     );
   });
 
-  testWidgets('a scheduled meeting of servants cannot be opened to persons by '
-      'a recorder of servants', (tester) async {
+  testWidgets('a meeting of servants cannot be opened to persons by a recorder '
+      'of servants', (tester) async {
     signInAsRecorderOfServants();
     await harness.open(
       tester,
@@ -327,32 +327,20 @@ void main() {
         ),
       ),
     );
-    Future<bool> canBeOpenedToPersons() async {
-      final audience = find.byKey(EditMeetingFieldsKeys.audience);
-      await tester.ensureVisible(audience);
-      await tester.tap(audience);
-      await tester.pumpAndSettle();
-      final canBe = tester
-          .widgetList<DropdownMenuItem<MeetingAudience>>(
-            find.byType(DropdownMenuItem<MeetingAudience>),
-          )
-          .firstWhere(
-            (option) => option.value == MeetingAudience.personsAndServants,
-          )
-          .enabled;
-      await tester.tapAt(Offset.zero);
-      await tester.pumpAndSettle();
 
-      return canBe;
-    }
-
-    expect(await canBeOpenedToPersons(), isTrue);
-    final isEnabled = find.byKey(AutoAttendanceFieldsKeys.isEnabled);
-    await harness.scrollTo(tester, isEnabled);
-    await tester.tap(isEnabled);
+    final audience = find.byKey(EditMeetingFieldsKeys.audience);
+    await tester.ensureVisible(audience);
+    await tester.tap(audience);
     await tester.pumpAndSettle();
 
-    expect(await canBeOpenedToPersons(), isFalse);
+    final everyone = tester
+        .widgetList<DropdownMenuItem<MeetingAudience>>(
+          find.byType(DropdownMenuItem<MeetingAudience>),
+        )
+        .firstWhere(
+          (option) => option.value == MeetingAudience.personsAndServants,
+        );
+    expect(everyone.enabled, isFalse);
   });
 
   testWidgets('saving an empty schedule from the bottom of the form shows its '
