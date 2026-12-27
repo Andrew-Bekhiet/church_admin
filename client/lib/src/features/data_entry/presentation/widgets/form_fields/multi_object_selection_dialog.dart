@@ -45,6 +45,7 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
       title: Text('اختيار ${widget.fieldLabel}'),
       actions: [
         OutlinedButton(
+          key: MultiObjectSelectionDialogKeys.doneButton,
           onPressed: () => Navigator.of(
             context,
           ).pop(_selection.state.selectedOfType<T>()),
@@ -128,4 +129,11 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
     unawaited(_selection.close());
     super.dispose();
   }
+}
+
+abstract final class MultiObjectSelectionDialogKeys extends WidgetKeys {
+  static const Key doneButton = ValueKey((
+    MultiObjectSelectionDialogKeys,
+    #doneButton,
+  ));
 }

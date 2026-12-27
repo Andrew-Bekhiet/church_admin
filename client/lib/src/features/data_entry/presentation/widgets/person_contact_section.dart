@@ -93,12 +93,14 @@ class PersonContactSection extends StatelessWidget {
         title: const Text('هل تريد اجراء مكالمة الأن'),
         actions: [
           FilledButton.icon(
+            key: PersonContactSectionKeys.callNowButton,
             icon: const Icon(Symbols.call),
             label: const Text('اجراء مكالمة الأن'),
             onPressed: () =>
                 Navigator.of(context).pop(ContactCallPromptChoice.call),
           ),
           FilledButton.tonalIcon(
+            key: PersonContactSectionKeys.dialerOnlyButton,
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
             icon: const Icon(Symbols.dialpad),
             label: const Text('نسخ في لوحة الاتصال فقط'),
@@ -196,6 +198,7 @@ class PersonContactSection extends StatelessWidget {
         ),
         actions: [
           OutlinedButton(
+            key: PersonContactSectionKeys.saveContactButton,
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('حفظ جهة الاتصال'),
           ),
@@ -253,4 +256,19 @@ class PersonContactSection extends StatelessWidget {
 
     return contacts.Photo(fullSize: await imageFile.readAsBytes());
   }
+}
+
+abstract final class PersonContactSectionKeys extends WidgetKeys {
+  static const Key callNowButton = ValueKey((
+    PersonContactSectionKeys,
+    #callNowButton,
+  ));
+  static const Key dialerOnlyButton = ValueKey((
+    PersonContactSectionKeys,
+    #dialerOnlyButton,
+  ));
+  static const Key saveContactButton = ValueKey((
+    PersonContactSectionKeys,
+    #saveContactButton,
+  ));
 }

@@ -43,11 +43,13 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
             previewBuilder: (father) => Text(father.name),
           ),
           AdvancedCheckboxTile<PersonEditError>(
+            key: PersonEditChurchAndSpiritualSectionKeys.isServant,
             field: form.isServant,
             title: 'خادم؟',
           ),
           if (form.isServant.fieldValue) ...[
             AdvancedSingleObjectSelectionField<Church, PersonEditError>(
+              key: PersonEditChurchAndSpiritualSectionKeys.servingChurch,
               field: form.servingChurch,
               label: 'الكنيسة التي يخدم بها',
               translateError: PersonEditError.messageOf,
@@ -58,6 +60,7 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: AdvancedTextInput<PersonEditError>(
+                key: PersonEditChurchAndSpiritualSectionKeys.serviceType,
                 field: form.serviceType,
                 translateError: PersonEditError.messageOf,
                 labelText: 'نوع الخدمة',
@@ -66,11 +69,13 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
           ],
           if (gender.fieldValue.canBeShammas) ...[
             AdvancedCheckboxTile<PersonEditError>(
+              key: PersonEditChurchAndSpiritualSectionKeys.isShammas,
               field: form.isShammas,
               title: 'شماس؟',
             ),
             if (form.isShammas.fieldValue)
               AdvancedSingleObjectSelectionField<ShammasLevel, PersonEditError>(
+                key: PersonEditChurchAndSpiritualSectionKeys.shammasLevel,
                 field: form.shammasLevel,
                 label: 'رتبة الشموسية',
                 translateError: PersonEditError.messageOf,
@@ -109,4 +114,28 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class PersonEditChurchAndSpiritualSectionKeys
+    extends WidgetKeys {
+  static const Key isServant = ValueKey((
+    PersonEditChurchAndSpiritualSectionKeys,
+    #isServant,
+  ));
+  static const Key servingChurch = ValueKey((
+    PersonEditChurchAndSpiritualSectionKeys,
+    #servingChurch,
+  ));
+  static const Key serviceType = ValueKey((
+    PersonEditChurchAndSpiritualSectionKeys,
+    #serviceType,
+  ));
+  static const Key isShammas = ValueKey((
+    PersonEditChurchAndSpiritualSectionKeys,
+    #isShammas,
+  ));
+  static const Key shammasLevel = ValueKey((
+    PersonEditChurchAndSpiritualSectionKeys,
+    #shammasLevel,
+  ));
 }

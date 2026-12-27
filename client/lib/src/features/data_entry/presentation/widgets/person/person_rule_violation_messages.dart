@@ -31,11 +31,23 @@ class PersonRuleViolationMessages extends StatelessWidget {
             spacing: 8,
             children: [
               for (final violation in messages)
-                Text(violation.message, style: errorStyle),
+                Text(
+                  violation.message,
+                  key: PersonRuleViolationMessagesKeys.messageFor(violation),
+                  style: errorStyle,
+                ),
             ],
           ),
         );
       },
     );
   }
+}
+
+abstract final class PersonRuleViolationMessagesKeys extends WidgetKeys {
+  static Key messageFor(PersonRuleViolation violation) => ValueKey((
+    PersonRuleViolationMessagesKeys,
+    #messageFor,
+    violation.runtimeType,
+  ));
 }

@@ -38,8 +38,11 @@ void main() {
   );
 
   Future<void> chooseFamily(WidgetTester tester, Family chosen) async {
-    await harness.scrollTo(tester, find.text('العائلة'));
-    await tester.tap(find.text('العائلة'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(PersonEditHouseholdSectionKeys.familyField),
+    );
+    await tester.tap(find.byKey(PersonEditHouseholdSectionKeys.familyField));
     await tester.pumpAndSettle();
     await tester.tap(familyItem(chosen.id));
     await tester.pumpAndSettle();

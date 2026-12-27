@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -19,15 +20,19 @@ void main() {
 
   late EditPersonScreenHarness harness;
 
-  Finder confirmationButton(String label) => find.descendant(
-    of: find.byType(AlertDialog),
-    matching: find.text(label),
-  );
-
   Future<void> makeGirlAndSave(WidgetTester tester) async {
     await harness.open(tester, UpdatePerson(person: boy), withPageBelow: true);
-    await harness.scrollTo(tester, find.text('أنثى'));
-    await tester.tap(find.text('أنثى'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(
+        PersonEditMaritalStatusAndTypeSectionKeys.genderLabelFor(Gender.female),
+      ),
+    );
+    await tester.tap(
+      find.byKey(
+        PersonEditMaritalStatusAndTypeSectionKeys.genderLabelFor(Gender.female),
+      ),
+    );
     await tester.pumpAndSettle();
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
@@ -56,7 +61,10 @@ void main() {
   ) async {
     await makeGirlAndSave(tester);
 
-    expect(find.text(confirmationTitle), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(ConfirmationDialogKeys.title)),
+      confirmationTitle,
+    );
     expect(harness.persons.updatedPeople, isEmpty);
   });
 
@@ -79,7 +87,7 @@ void main() {
     ) async {
       await makeGirlAndSave(tester);
 
-      await tester.tap(confirmationButton('إلغاء'));
+      await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
       await tester.pumpAndSettle();
 
       expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsOneWidget);
@@ -92,21 +100,26 @@ void main() {
   ) async {
     await makeGirlAndSave(tester);
 
-    await tester.tap(confirmationButton('حفظ'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
 
     expect(harness.persons.updatedPeople.single.gender, Gender.female);
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsNothing);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.byKey(EditPersonScreenHarnessKeys.openButton), findsOneWidget);
   });
 
   testWidgets('confirming announces that the person was moved', (tester) async {
     await makeGirlAndSave(tester);
 
-    await tester.tap(confirmationButton('حفظ'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('تم نقل المخدوم'), findsWidgets);
+    final savedMessage = find.byKey(EditPersonScreenKeys.savedMessage);
+    expect(savedMessage, findsWidgets);
+    expect(
+      tester.widgetList<Text>(savedMessage).map((text) => text.data),
+      everyElement('تم نقل المخدوم'),
+    );
   });
 }

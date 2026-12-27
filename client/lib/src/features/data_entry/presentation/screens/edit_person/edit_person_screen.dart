@@ -244,7 +244,9 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
       SnackBar(
         content: Row(
           children: [
-            Expanded(child: Text(message)),
+            Expanded(
+              child: Text(message, key: EditPersonScreenKeys.savedMessage),
+            ),
             Icon(Symbols.done, color: Theme.of(context).primaryIconTheme.color),
           ],
         ),
@@ -315,7 +317,12 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Expanded(child: Text('تم الحذف بنجاح')),
+            const Expanded(
+              child: Text(
+                'تم الحذف بنجاح',
+                key: EditPersonScreenKeys.deletedMessage,
+              ),
+            ),
             Icon(Symbols.done, color: iconColor),
           ],
         ),
@@ -334,4 +341,15 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
     unawaited(_familyRoles.close());
     super.dispose();
   }
+}
+
+abstract final class EditPersonScreenKeys extends WidgetKeys {
+  static const Key savedMessage = ValueKey((
+    EditPersonScreenKeys,
+    #savedMessage,
+  ));
+  static const Key deletedMessage = ValueKey((
+    EditPersonScreenKeys,
+    #deletedMessage,
+  ));
 }
