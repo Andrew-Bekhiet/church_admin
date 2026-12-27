@@ -221,6 +221,47 @@ void main() {
       );
     }
 
+    test('of a service counts the persons, the servants and everyone who '
+        'attended each day', () async {
+      final link = RecordingGraphQLLink(
+        Query_meetingsAttendanceAnalysis(
+          historyMeetings: [
+            Query_meetingsAttendanceAnalysis_historyMeetings(
+              id: '00000000-0000-0000-0000-0000000000c1'.toUuid(),
+              name: 'اجتماع',
+              audience: MeetingAudience.personsAndServants.name,
+              isArchived: false,
+              showKodasCheckbox: false,
+              days: [
+                Query_meetingsAttendanceAnalysis_historyMeetings_days(
+                  day: day,
+                  personsCount: 5,
+                  servantsCount: 2,
+                  totalCount: 7,
+                ),
+              ],
+            ),
+          ],
+        ).toJson(),
+      );
+
+      final analysis = await daoOver(link).getMeetingsAttendanceAnalysis(
+        subject: const MeetingsAnalysisSubject.service(
+          Service(id: '00000000-0000-0000-0000-0000000000b1', name: 'خدمة'),
+        ),
+        range: DateTimeRange(start: day, end: day),
+      );
+
+      expect(analysis.meetings.single.days, [
+        MeetingDay(
+          day: day,
+          personsCount: 5,
+          servantsCount: 2,
+          totalCount: 7,
+        ),
+      ]);
+    });
+
     test('of a class leaves out the meetings held for servants only', () async {
       final link = RecordingGraphQLLink(
         Query_meetingsAttendanceAnalysis(historyMeetings: const []).toJson(),
