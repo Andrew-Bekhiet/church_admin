@@ -10,9 +10,6 @@ import '../../support/recording_user_persistence_service.dart';
 
 void main() {
   late HomeScreenHarness harness;
-  final modeChipSlot = find
-      .ancestor(of: find.byType(HomeModeChip), matching: find.byType(Align))
-      .first;
 
   setUp(() => harness = HomeScreenHarness());
 

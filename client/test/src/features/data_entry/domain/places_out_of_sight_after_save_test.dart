@@ -2,10 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const primarySchool = Service(id: 'primary', name: 'ابتدائي');
-  const kindergarten = Service(id: 'kg', name: 'حضانة');
-  final firstGrade = StudyYear(order: 1, name: 'الأولى');
-  final secondGrade = StudyYear(order: 2, name: 'الثانية');
   const shubra = Area(id: 'shubra', name: 'شبرا');
   const maadi = Area(id: 'maadi', name: 'المعادي');
 
@@ -19,17 +15,6 @@ void main() {
     adminOn: adminOn,
     permissions: PermissionsSet.fromSet(permissions),
     person: person,
-  );
-
-  AdminOnData serviceAdmin(
-    Service service, {
-    StudyYear? studyYear,
-    Gender gender = Gender.any,
-  }) => AdminOnData(
-    permissionId: 'p-${service.id}',
-    service: service,
-    serviceStudyYearData: studyYear,
-    serviceGender: gender,
   );
 
   bool hides(User user, ViewableWithID before, ViewableWithID after) =>
