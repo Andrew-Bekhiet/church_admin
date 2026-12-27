@@ -33,11 +33,13 @@ class _RecordAttendanceScreenState
     meeting: widget.meeting,
     authBloc: ref.read(authBlocProvider),
     analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
   );
   late final RecordKodasCubit _kodasCubit = RecordKodasCubit(
     historyDao: ref.read(databaseServiceProvider).history,
     meetingsDao: ref.read(databaseServiceProvider).meetings,
     analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
   );
   final TextEditingController _searchController = TextEditingController();
 

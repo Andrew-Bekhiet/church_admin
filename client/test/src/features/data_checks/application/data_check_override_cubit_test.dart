@@ -52,6 +52,7 @@ void main() {
           dataCheck: dataCheck,
           dao: dao,
           analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+          loggingService: LoggingService.I,
         );
 
     blocTest<DataCheckOverrideCubit, DataCheckOverrideState>(

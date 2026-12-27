@@ -187,6 +187,9 @@ void main() {
               final notificationDetails =
                   await NotificationsService.notificationsDetailsFor(
                     notification,
+                    getPhotoFile: globalProviderContainer
+                        .read(baseCacheManagerProvider)
+                        .getSingleFile,
                   );
 
               expect(
@@ -223,6 +226,9 @@ void main() {
               final notificationDetails =
                   await NotificationsService.notificationsDetailsFor(
                     notification,
+                    getPhotoFile: globalProviderContainer
+                        .read(baseCacheManagerProvider)
+                        .getSingleFile,
                   );
 
               expect(

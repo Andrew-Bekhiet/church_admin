@@ -212,7 +212,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           return;
 
         default:
-          await LoggingService.I.exception(
+          await _loggingService.exception(
             LogRecord(error: e, stackTrace: stackTrace),
           );
       }

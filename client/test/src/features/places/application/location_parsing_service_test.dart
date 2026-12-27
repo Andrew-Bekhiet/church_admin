@@ -47,7 +47,10 @@ void main() {
     ]) {
       test('$link is a maps link', () {
         expect(
-          const LocationParsingService().isSupportedLocationUri(
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).isSupportedLocationUri(
             Uri.parse(link),
           ),
           isTrue,
@@ -68,7 +71,10 @@ void main() {
     ]) {
       test('$link is not a maps link', () {
         expect(
-          const LocationParsingService().isSupportedLocationUri(
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).isSupportedLocationUri(
             Uri.parse(link),
           ),
           isFalse,
@@ -213,7 +219,10 @@ void main() {
     ]) {
       test(description, () async {
         await expectLater(
-          const LocationParsingService().maybeParseLocationUri(
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParseLocationUri(
             Uri.parse(link),
           ),
           completion(_Locations.near(location)),
@@ -235,7 +244,10 @@ void main() {
         );
 
         await expectLater(
-          const LocationParsingService().maybeParseLocationUri(shortLink),
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParseLocationUri(shortLink),
           completion(const Point(33.8904447, 35.5066505)),
         );
       },
@@ -255,7 +267,10 @@ void main() {
         );
 
         await expectLater(
-          const LocationParsingService().maybeParseLocationUri(
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParseLocationUri(
             appleMapsShortLink,
           ),
           completion(const Point(30.0444, 31.2357)),
@@ -277,7 +292,10 @@ void main() {
         );
 
         await expectLater(
-          const LocationParsingService().maybeParseLocationUri(shortLink),
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParseLocationUri(shortLink),
           completion(isNull),
         );
       },
@@ -287,7 +305,10 @@ void main() {
   group('plus codes', () {
     test('a full plus code is its own location', () async {
       await expectLater(
-        const LocationParsingService().maybeParsePlusCode('7GXHX4HM+3J'),
+        LocationParsingService(
+          dio: dio,
+          geocoder: geocoder,
+        ).maybeParsePlusCode('7GXHX4HM+3J'),
         completion(_Locations.near(pyramids)),
       );
     });
@@ -296,7 +317,10 @@ void main() {
       'a short plus code is the matching location nearest the reference',
       () async {
         await expectLater(
-          const LocationParsingService().maybeParsePlusCode(
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParsePlusCode(
             '26VP+Q7',
             reference: downtownCairo,
           ),
@@ -311,7 +335,10 @@ void main() {
         geocoder.locationsByPlaceName['Cairo, Egypt'] = downtownCairo;
 
         await expectLater(
-          const LocationParsingService().maybeParsePlusCode(
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParsePlusCode(
             '26VP+Q7 Cairo, Egypt',
           ),
           completion(_Locations.near(tahrirSquare)),
@@ -323,7 +350,10 @@ void main() {
       geocoder.locationsByPlaceName['Alexandria'] = const Point(31.2, 29.92);
 
       await expectLater(
-        const LocationParsingService().maybeParsePlusCode(
+        LocationParsingService(
+          dio: dio,
+          geocoder: geocoder,
+        ).maybeParsePlusCode(
           '26VP+Q7 Alexandria',
           reference: downtownCairo,
         ),
@@ -335,7 +365,10 @@ void main() {
       'a short plus code without a reference or a locality has no location',
       () async {
         await expectLater(
-          const LocationParsingService().maybeParsePlusCode('26VP+Q7'),
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParsePlusCode('26VP+Q7'),
           completion(isNull),
         );
       },
@@ -347,7 +380,10 @@ void main() {
         geocoder.locationsByPlaceName['Cairo'] = downtownCairo;
 
         await expectLater(
-          const LocationParsingService().maybeParseLocationUri(
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParseLocationUri(
             Uri.parse('https://www.google.com/maps/search/26VP%2BQ7+Cairo'),
           ),
           completion(_Locations.near(tahrirSquare)),
@@ -359,7 +395,10 @@ void main() {
       'a pasted short plus code is the matching location nearest the reference',
       () async {
         await expectLater(
-          const LocationParsingService().maybeParseLocationUri(
+          LocationParsingService(
+            dio: dio,
+            geocoder: geocoder,
+          ).maybeParseLocationUri(
             Uri.parse('26VP+Q7'),
             reference: downtownCairo,
           ),

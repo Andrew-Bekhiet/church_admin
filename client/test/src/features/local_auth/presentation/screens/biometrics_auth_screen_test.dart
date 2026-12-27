@@ -16,6 +16,7 @@ import 'package:church_admin/src/features/local_auth/application/local_auth_serv
 import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
 import 'package:device_info_plus_platform_interface/device_info_plus_platform_interface.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mockito/annotations.dart';
@@ -253,6 +254,9 @@ class AuthenticationVariant extends ValueVariant<AuthenticationVariantEnum> {
 }
 
 class _PasswordEncryptionService extends EncryptionService {
+  _PasswordEncryptionService()
+    : super(secureStorage: const FlutterSecureStorage());
+
   @override
   Future<Uint8List> deriveKey({
     required String password,

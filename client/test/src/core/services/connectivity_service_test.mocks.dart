@@ -10,13 +10,15 @@ import 'dart:async' as _i5;
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
     as _i9;
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart'
-    as _i14;
+    as _i15;
 import 'package:church_admin/src/core/logging/domain/models/logging_level.dart'
-    as _i13;
+    as _i14;
 import 'package:church_admin/src/core/logging/domain/models/logging_user.dart'
-    as _i12;
+    as _i13;
 import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart'
     as _i10;
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart'
+    as _i12;
 import 'package:church_admin/src/core/services/secrets/secrets_service.dart'
     as _i7;
 import 'package:connectivity_plus/connectivity_plus.dart' as _i4;
@@ -1415,15 +1417,14 @@ class MockLoggingService extends _i1.Mock implements _i9.LoggingService {
   ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> startSyncingWithFeatureFlags() => (super.noSuchMethod(
-    Invocation.method(#startSyncingWithFeatureFlags, []),
-    returnValue: _i5.Future<void>.value(),
-    returnValueForMissingStub: _i5.Future<void>.value(),
-  ) as _i5.Future<void>);
-
-  @override
-  _i5.Future<void> refreshGlobalContext() => (super.noSuchMethod(
-    Invocation.method(#refreshGlobalContext, []),
+  _i5.Future<void> startSyncingWithFeatureFlags({
+    required _i12.FeatureFlagsRepository? featureFlags,
+    required Map<String, dynamic> Function()? readUserPreferences,
+  }) => (super.noSuchMethod(
+    Invocation.method(#startSyncingWithFeatureFlags, [], {
+      #featureFlags: featureFlags,
+      #readUserPreferences: readUserPreferences,
+    }),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
   ) as _i5.Future<void>);
@@ -1437,14 +1438,14 @@ class MockLoggingService extends _i1.Mock implements _i9.LoggingService {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> identify(_i12.LoggingUser? user) => (super.noSuchMethod(
+  _i5.Future<void> identify(_i13.LoggingUser? user) => (super.noSuchMethod(
     Invocation.method(#identify, [user]),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
   ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> log(_i13.LoggingLevel? level, _i14.LogRecord? record) =>
+  _i5.Future<void> log(_i14.LoggingLevel? level, _i15.LogRecord? record) =>
       (super.noSuchMethod(
         Invocation.method(#log, [level, record]),
         returnValue: _i5.Future<void>.value(),
@@ -1452,42 +1453,42 @@ class MockLoggingService extends _i1.Mock implements _i9.LoggingService {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> fine(_i14.LogRecord? record) => (super.noSuchMethod(
+  _i5.Future<void> fine(_i15.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#fine, [record]),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
   ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> config(_i14.LogRecord? record) => (super.noSuchMethod(
+  _i5.Future<void> config(_i15.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#config, [record]),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
   ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> info(_i14.LogRecord? record) => (super.noSuchMethod(
+  _i5.Future<void> info(_i15.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#info, [record]),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
   ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> warning(_i14.LogRecord? record) => (super.noSuchMethod(
+  _i5.Future<void> warning(_i15.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#warning, [record]),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
   ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> exception(_i14.LogRecord? record) => (super.noSuchMethod(
+  _i5.Future<void> exception(_i15.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#exception, [record]),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
   ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> error(_i14.LogRecord? record) => (super.noSuchMethod(
+  _i5.Future<void> error(_i15.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#error, [record]),
     returnValue: _i5.Future<void>.value(),
     returnValueForMissingStub: _i5.Future<void>.value(),
@@ -1496,7 +1497,7 @@ class MockLoggingService extends _i1.Mock implements _i9.LoggingService {
   @override
   _i5.Future<void> showErrorDialogAndReport(
     _i11.BuildContext? context,
-    _i14.LogRecord? record,
+    _i15.LogRecord? record,
   ) => (super.noSuchMethod(
     Invocation.method(#showErrorDialogAndReport, [context, record]),
     returnValue: _i5.Future<void>.value(),

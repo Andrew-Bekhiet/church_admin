@@ -9,7 +9,12 @@ class UserDataWiper {
 
   StreamSubscription<bool>? _subscription;
 
-  UserDataWiper({required Stream<AuthUser?> userChangesStream}) {
+  final LoggingService _loggingService;
+
+  UserDataWiper({
+    required Stream<AuthUser?> userChangesStream,
+    required this._loggingService,
+  }) {
     _subscription = userChangesStream
         .map((authUser) => authUser == null)
         .distinct()
@@ -25,7 +30,7 @@ class UserDataWiper {
       try {
         clear();
       } catch (error, stackTrace) {
-        await LoggingService.I.exception(
+        await _loggingService.exception(
           LogRecord(error: error, stackTrace: stackTrace),
         );
       }

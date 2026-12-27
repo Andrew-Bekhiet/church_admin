@@ -4,15 +4,17 @@ import 'package:church_admin/src/core/logging/application/services/logging_servi
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 
 extension LogWarningInsteadOfThrowing on Future<void> {
-  Future<void> logWarningInsteadOfThrowing() async {
+  Future<void> logWarningInsteadOfThrowing(
+    LoggingService loggingService,
+  ) async {
     try {
       await this;
     } catch (error, stackTrace) {
-      _warnWithoutWaiting(LogRecord(error: error, stackTrace: stackTrace));
+      Future.sync(
+        () => loggingService.warning(
+          LogRecord(error: error, stackTrace: stackTrace),
+        ),
+      ).ignore();
     }
-  }
-
-  void _warnWithoutWaiting(LogRecord record) {
-    Future.sync(() => LoggingService.I.warning(record)).ignore();
   }
 }

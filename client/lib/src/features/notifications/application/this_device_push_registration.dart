@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/core/utils/log_warning_instead_of_throwing.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -8,6 +9,7 @@ class ThisDevicePushRegistration {
   static const Duration timeLimitPerCall = Duration(seconds: 5);
 
   final FirebaseMessaging _firebaseMessaging;
+  final LoggingService _loggingService;
   final FunctionsService _functionsService;
 
   Future<void> _latestQueuedStep = Future<void>.value();
@@ -17,6 +19,7 @@ class ThisDevicePushRegistration {
   ThisDevicePushRegistration({
     required this._firebaseMessaging,
     required this._functionsService,
+    required this._loggingService,
   });
 
   Future<void> maybeRegisterOnceGranted(Future<bool> permissionGranted) async {
@@ -54,7 +57,10 @@ class ThisDevicePushRegistration {
 
   void _logInstallationRegistrationError(Object error, StackTrace stackTrace) {
     unawaited(
-      Future<void>.error(error, stackTrace).logWarningInsteadOfThrowing(),
+      Future<void>.error(
+        error,
+        stackTrace,
+      ).logWarningInsteadOfThrowing(_loggingService),
     );
   }
 
@@ -73,20 +79,21 @@ class ThisDevicePushRegistration {
         _installationIdsSubscription?.cancel() ?? Future<void>.value();
     _installationIdsSubscription = null;
 
-    return cancellation.logWarningInsteadOfThrowing();
+    return cancellation.logWarningInsteadOfThrowing(_loggingService);
   }
 
   Future<void> _runAfterQueuedSteps(Future<void> Function() step) {
     final queuedStep = _latestQueuedStep
         .then((_) => step())
-        .logWarningInsteadOfThrowing();
+        .logWarningInsteadOfThrowing(_loggingService);
     _latestQueuedStep = queuedStep;
 
     return queuedStep;
   }
 
-  Future<void> _waitWithinTimeLimitLoggingFailure(Future<void> call) =>
-      call.timeout(timeLimitPerCall).logWarningInsteadOfThrowing();
+  Future<void> _waitWithinTimeLimitLoggingFailure(Future<void> call) => call
+      .timeout(timeLimitPerCall)
+      .logWarningInsteadOfThrowing(_loggingService);
 
   void dispose() {
     _stopsAndDisposals++;

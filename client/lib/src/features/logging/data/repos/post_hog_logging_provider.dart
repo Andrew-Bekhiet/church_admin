@@ -3,8 +3,8 @@ import 'package:church_admin/src/core/logging/domain/models/logging_level.dart';
 import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
 import 'package:church_admin/src/core/logging/domain/models/logging_user.dart';
 import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/post_hog_client.dart';
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
 import 'package:church_admin/src/core/utils/json_non_null_pairs.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/logging/data/session_replay_text_mask_policy.dart';
@@ -13,6 +13,7 @@ import 'package:posthog_flutter/posthog_flutter.dart';
 
 class PostHogLoggingProvider implements LoggingProvider {
   final PostHogClient _postHogClient;
+  final SecretsService _secretsService;
 
   bool _enableLogs = false;
 
@@ -21,7 +22,7 @@ class PostHogLoggingProvider implements LoggingProvider {
 
   Posthog get _postHog => _postHogClient.sdk;
 
-  PostHogLoggingProvider(this._postHogClient);
+  PostHogLoggingProvider(this._postHogClient, {required this._secretsService});
 
   @override
   bool isEnabledBy(LoggingSettings settings) => true;
@@ -30,12 +31,8 @@ class PostHogLoggingProvider implements LoggingProvider {
   Future<void> initialize(LoggingSettings settings) async {
     _enableLogs = settings.enablePostHogLogs;
 
-    final secretsService = globalProviderContainer.read(
-      secretsServiceProvider,
-    );
-
-    final config = PostHogConfig(secretsService.postHogToken)
-      ..host = secretsService.postHogHost
+    final config = PostHogConfig(_secretsService.postHogToken)
+      ..host = _secretsService.postHogHost
       ..sessionReplay = true
       ..sessionReplayConfig.sampleRate = settings.sessionReplaySampleRate
       ..sessionReplayConfig.maskAllTexts = true

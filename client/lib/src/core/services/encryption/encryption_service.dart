@@ -9,6 +9,7 @@ import 'package:cryptography_flutter_plus/cryptography_flutter_plus.dart';
 import 'package:cryptography_plus/cryptography_plus.dart' hide SecureRandom;
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pointycastle/export.dart';
 import 'package:sembast/sembast.dart';
 import 'package:universal_platform/universal_platform.dart';
@@ -25,6 +26,10 @@ class EncryptionService {
   static const _argon2Iterations = 4;
   static const _argon2Lanes = 4;
   static const _argon2Memory = 128;
+
+  final FlutterSecureStorage _secureStorage;
+
+  EncryptionService({required this._secureStorage});
 
   Future<String> hashPassword({
     required String password,
@@ -175,13 +180,11 @@ class EncryptionService {
   Future<SembastCodec> getSembastCodec(String dbName) async {
     final keyName = '$dbName.key';
 
-    final secureStorage = globalProviderContainer.read(secureStorageProvider);
-
     final String key;
 
-    if (await secureStorage.containsKey(key: keyName)) {
+    if (await _secureStorage.containsKey(key: keyName)) {
       key =
-          await secureStorage.read(key: keyName) ??
+          await _secureStorage.read(key: keyName) ??
           (throw StateError('Secure storage lost the $keyName entry'));
     } else {
       final deviceInfo = await additionalDeviceInfo(
@@ -192,7 +195,7 @@ class EncryptionService {
         ..seed(KeyParameter(deviceInfo.sublist(0, _keyLengthBytes)));
       key = base64Url.encode(random.nextBytes(_keyLengthBytes));
 
-      await secureStorage.write(key: keyName, value: key);
+      await _secureStorage.write(key: keyName, value: key);
     }
 
     return SembastCodec(

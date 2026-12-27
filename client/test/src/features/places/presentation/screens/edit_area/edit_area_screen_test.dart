@@ -214,7 +214,10 @@ void main() {
 
     expect(
       Theme.of(tester.element(harness.nameField)).colorScheme.primary,
-      ThemingService.getDefault().colorScheme.primary,
+      ThemingService.getDefault(
+        isDark: false,
+        greatFeastTheme: false,
+      ).colorScheme.primary,
     );
   });
 }

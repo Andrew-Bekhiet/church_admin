@@ -13,13 +13,15 @@ import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
     as _i53;
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart'
-    as _i58;
+    as _i59;
 import 'package:church_admin/src/core/logging/domain/models/logging_level.dart'
-    as _i57;
+    as _i58;
 import 'package:church_admin/src/core/logging/domain/models/logging_user.dart'
-    as _i56;
+    as _i57;
 import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart'
     as _i54;
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart'
+    as _i56;
 import 'package:church_admin/src/core/services/connectivity_service.dart'
     as _i38;
 import 'package:church_admin/src/core/services/database/dao_base.dart' as _i40;
@@ -110,7 +112,7 @@ import 'package:graphql/client.dart' as _i28;
 import 'package:material_ui/material_ui.dart' as _i55;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i34;
-import 'package:package_info_plus/package_info_plus.dart' as _i59;
+import 'package:package_info_plus/package_info_plus.dart' as _i60;
 import 'package:rxdart/rxdart.dart' as _i2;
 
 // ignore_for_file: type=lint
@@ -1192,15 +1194,14 @@ class MockLoggingService extends _i1.Mock implements _i53.LoggingService {
   ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> startSyncingWithFeatureFlags() => (super.noSuchMethod(
-    Invocation.method(#startSyncingWithFeatureFlags, []),
-    returnValue: _i30.Future<void>.value(),
-    returnValueForMissingStub: _i30.Future<void>.value(),
-  ) as _i30.Future<void>);
-
-  @override
-  _i30.Future<void> refreshGlobalContext() => (super.noSuchMethod(
-    Invocation.method(#refreshGlobalContext, []),
+  _i30.Future<void> startSyncingWithFeatureFlags({
+    required _i56.FeatureFlagsRepository? featureFlags,
+    required Map<String, dynamic> Function()? readUserPreferences,
+  }) => (super.noSuchMethod(
+    Invocation.method(#startSyncingWithFeatureFlags, [], {
+      #featureFlags: featureFlags,
+      #readUserPreferences: readUserPreferences,
+    }),
     returnValue: _i30.Future<void>.value(),
     returnValueForMissingStub: _i30.Future<void>.value(),
   ) as _i30.Future<void>);
@@ -1214,14 +1215,14 @@ class MockLoggingService extends _i1.Mock implements _i53.LoggingService {
       ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> identify(_i56.LoggingUser? user) => (super.noSuchMethod(
+  _i30.Future<void> identify(_i57.LoggingUser? user) => (super.noSuchMethod(
     Invocation.method(#identify, [user]),
     returnValue: _i30.Future<void>.value(),
     returnValueForMissingStub: _i30.Future<void>.value(),
   ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> log(_i57.LoggingLevel? level, _i58.LogRecord? record) =>
+  _i30.Future<void> log(_i58.LoggingLevel? level, _i59.LogRecord? record) =>
       (super.noSuchMethod(
         Invocation.method(#log, [level, record]),
         returnValue: _i30.Future<void>.value(),
@@ -1229,42 +1230,42 @@ class MockLoggingService extends _i1.Mock implements _i53.LoggingService {
       ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> fine(_i58.LogRecord? record) => (super.noSuchMethod(
+  _i30.Future<void> fine(_i59.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#fine, [record]),
     returnValue: _i30.Future<void>.value(),
     returnValueForMissingStub: _i30.Future<void>.value(),
   ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> config(_i58.LogRecord? record) => (super.noSuchMethod(
+  _i30.Future<void> config(_i59.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#config, [record]),
     returnValue: _i30.Future<void>.value(),
     returnValueForMissingStub: _i30.Future<void>.value(),
   ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> info(_i58.LogRecord? record) => (super.noSuchMethod(
+  _i30.Future<void> info(_i59.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#info, [record]),
     returnValue: _i30.Future<void>.value(),
     returnValueForMissingStub: _i30.Future<void>.value(),
   ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> warning(_i58.LogRecord? record) => (super.noSuchMethod(
+  _i30.Future<void> warning(_i59.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#warning, [record]),
     returnValue: _i30.Future<void>.value(),
     returnValueForMissingStub: _i30.Future<void>.value(),
   ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> exception(_i58.LogRecord? record) => (super.noSuchMethod(
+  _i30.Future<void> exception(_i59.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#exception, [record]),
     returnValue: _i30.Future<void>.value(),
     returnValueForMissingStub: _i30.Future<void>.value(),
   ) as _i30.Future<void>);
 
   @override
-  _i30.Future<void> error(_i58.LogRecord? record) => (super.noSuchMethod(
+  _i30.Future<void> error(_i59.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#error, [record]),
     returnValue: _i30.Future<void>.value(),
     returnValueForMissingStub: _i30.Future<void>.value(),
@@ -1273,7 +1274,7 @@ class MockLoggingService extends _i1.Mock implements _i53.LoggingService {
   @override
   _i30.Future<void> showErrorDialogAndReport(
     _i55.BuildContext? context,
-    _i58.LogRecord? record,
+    _i59.LogRecord? record,
   ) => (super.noSuchMethod(
     Invocation.method(#showErrorDialogAndReport, [context, record]),
     returnValue: _i30.Future<void>.value(),
@@ -1291,7 +1292,7 @@ class MockLoggingService extends _i1.Mock implements _i53.LoggingService {
 /// A class which mocks [PackageInfo].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPackageInfo extends _i1.Mock implements _i59.PackageInfo {
+class MockPackageInfo extends _i1.Mock implements _i60.PackageInfo {
   @override
   String get appName => (super.noSuchMethod(
     Invocation.getter(#appName),

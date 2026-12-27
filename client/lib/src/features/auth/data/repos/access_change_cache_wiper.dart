@@ -27,6 +27,7 @@ class AccessChangeCacheWiper {
         ref.watch(ExportOperationsStorage.provider).deleteSavedFiles,
       ],
       refetchOpenSubscriptions: ref.watch(addAuthLinkProvider).reconnectSocket,
+      loggingService: LoggingService.I,
     );
 
     ref.onDispose(wiper.dispose);
@@ -35,6 +36,7 @@ class AccessChangeCacheWiper {
   });
 
   final GqlKvStore _graphQLCacheStore;
+  final LoggingService _loggingService;
   final List<Future<void> Function()> _clearsOfCachesBesideGraphQL;
   final void Function() _refetchOpenSubscriptions;
 
@@ -51,6 +53,7 @@ class AccessChangeCacheWiper {
     required this._graphQLCacheStore,
     required this._clearsOfCachesBesideGraphQL,
     required this._refetchOpenSubscriptions,
+    required this._loggingService,
   }) {
     final accesses = userDataStream
         .whereType<User>()
@@ -98,7 +101,7 @@ class AccessChangeCacheWiper {
   }
 
   void _logFailure(Object error, StackTrace stackTrace) => unawaited(
-    LoggingService.I.exception(LogRecord(error: error, stackTrace: stackTrace)),
+    _loggingService.exception(LogRecord(error: error, stackTrace: stackTrace)),
   );
 
   void dispose() {

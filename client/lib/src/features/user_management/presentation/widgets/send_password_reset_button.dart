@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
@@ -29,6 +30,7 @@ class SendPasswordResetButton extends ConsumerWidget {
       create: (_) => PasswordResetCubit(
         authRepository: ref.read(authRepositoryProvider),
         analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
       ),
       child: BlocConsumer<PasswordResetCubit, PasswordResetState>(
         listener: _listenToPasswordResetState,

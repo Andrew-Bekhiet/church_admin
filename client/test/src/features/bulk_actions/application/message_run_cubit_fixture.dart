@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/models/platform_value.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
@@ -65,6 +66,7 @@ class MessageRunCubitFixture {
         box: preferencesBox ?? FakeSyncKVStore(),
         databaseService: MockDatabaseService(),
         authBloc: MockAuthBloc(),
+        loggingService: LoggingService.I,
       ) {
     stubWhatsappLaunch(() async => true);
   }

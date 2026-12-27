@@ -82,7 +82,10 @@ void main() {
 
     setUp(() async {
       storage = RecordingKvStore<int>('test');
-      store = await SyncKVStore.load<int>(storage);
+      store = await SyncKVStore.load<int>(
+        storage,
+        loggingService: FakeLoggingService(),
+      );
       closed = false;
     });
 
@@ -179,7 +182,10 @@ void main() {
 
     test('flushAll flushes every loaded store', () async {
       final otherStorage = RecordingKvStore<int>('other');
-      final otherStore = await SyncKVStore.load<int>(otherStorage);
+      final otherStore = await SyncKVStore.load<int>(
+        otherStorage,
+        loggingService: FakeLoggingService(),
+      );
 
       store.put('a', 1);
       otherStore.put('b', 2);
@@ -200,7 +206,10 @@ void main() {
     ) {
       late SyncKVStore<int> store;
       unawaited(
-        SyncKVStore.load<int>(storage).then((loaded) => store = loaded),
+        SyncKVStore.load<int>(
+          storage,
+          loggingService: FakeLoggingService(),
+        ).then((loaded) => store = loaded),
       );
       async.flushMicrotasks();
 

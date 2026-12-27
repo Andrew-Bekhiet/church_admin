@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -45,6 +46,7 @@ void main() {
       box: FakeSyncKVStore(),
       databaseService: MockDatabaseService(),
       authBloc: authBloc,
+      loggingService: LoggingService.I,
     );
 
     initGlobalProviderContainer([

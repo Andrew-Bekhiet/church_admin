@@ -34,6 +34,7 @@ class SembastInit implements Initializer {
 
       await SyncKVStore.load<Json>(
         sharedSembastInstance.kv(GqlKvStore.storeName),
+        loggingService: LoggingService.I,
       );
 
       for (final legacyStoreName in UserPreferencesService.legacyStoreNames) {
@@ -41,10 +42,12 @@ class SembastInit implements Initializer {
       }
       await SyncKVStore.load<Object?>(
         mainSembastInstance.kv(UserPreferencesService.storeName),
+        loggingService: LoggingService.I,
       );
 
       await SyncKVStore.load<String>(
         sharedSembastInstance.kv(ImageUrlCacheService.storeName),
+        loggingService: LoggingService.I,
       );
       await SyncKVStore.load<NotificationSetting>(
         mainSembastInstance.serializableKv(
@@ -52,9 +55,11 @@ class SembastInit implements Initializer {
           fromJson: NotificationSetting.fromJson,
           toJson: (n) => n.toJson(),
         ),
+        loggingService: LoggingService.I,
       );
       await SyncKVStore.load<Map<dynamic, dynamic>>(
         mainSembastInstance.kv('HomeDailyDataIndexes'),
+        loggingService: LoggingService.I,
       );
     } catch (e, stackTrace) {
       debugPrint('Hive/Sembast initialization failed: $e');

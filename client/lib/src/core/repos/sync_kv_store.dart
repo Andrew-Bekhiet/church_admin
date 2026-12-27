@@ -42,12 +42,9 @@ interface class SyncKVStore<T> {
 
   static Future<SyncKVStore<T>> load<T>(
     KVStore<T> storage, {
-    LoggingService? loggingService,
+    required LoggingService loggingService,
   }) async {
-    final store = SyncKVStore<T>.private(
-      storage,
-      loggingService ?? LoggingService.I,
-    );
+    final store = SyncKVStore<T>.private(storage, loggingService);
 
     await store._load();
 

@@ -40,6 +40,7 @@ class UserPreferencesService extends BlocObserver {
   static const _nullQueuedValue = <String, bool>{'pendingNull': true};
 
   final SyncKVStore<Object?> _pendingWritesBox;
+  final LoggingService _loggingService;
   final DatabaseService _databaseService;
   final AuthBloc _authBloc;
 
@@ -112,6 +113,7 @@ class UserPreferencesService extends BlocObserver {
     required SyncKVStore<Object?> box,
     required this._databaseService,
     required this._authBloc,
+    required this._loggingService,
   }) : _pendingWritesBox = box;
 
   Future<void> setThemeChoice(ThemeChoice value) async {
@@ -239,7 +241,7 @@ class UserPreferencesService extends BlocObserver {
       );
     } on Object catch (error, stackTrace) {
       unawaited(
-        LoggingService.I.exception(
+        _loggingService.exception(
           LogRecord(error: error, stackTrace: stackTrace),
         ),
       );
