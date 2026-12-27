@@ -105,7 +105,7 @@ void main() {
     verify: (_) {
       expect(services.defaultMeetingIdByServiceId, {primary.id: 'meeting-3'});
       expect(
-        analytics.trackedEventsOf<MeetingActionTaken>().single.action,
+        analytics.trackedEventsOf<MeetingActionAttempt>().single.action,
         MeetingAction.returnDefault,
       );
     },
@@ -127,7 +127,7 @@ void main() {
     verify: (_) {
       expect(meetings.isArchivedByMeetingId, {sundaySchool.id: true});
       expect(
-        analytics.trackedEventsOf<MeetingActionTaken>().map(
+        analytics.trackedEventsOf<MeetingActionAttempt>().map(
           (event) => event.isSuccess,
         ),
         [false, true],

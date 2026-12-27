@@ -17,7 +17,7 @@ void main() {
     (MeetingAction.returnDefault, 'meeting:default_returned'),
   ]) {
     test('$name says which meeting and whether it succeeded', () {
-      final event = MeetingActionTaken(
+      final event = MeetingActionAttempt(
         meeting,
         action: action,
         isSuccess: true,

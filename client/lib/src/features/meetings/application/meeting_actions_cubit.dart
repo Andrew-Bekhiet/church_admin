@@ -63,7 +63,7 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
     } finally {
       _isRunning = false;
       _analyticsService.track(
-        MeetingActionTaken(meeting, action: action, isSuccess: isSuccess),
+        MeetingActionAttempt(meeting, action: action, isSuccess: isSuccess),
       );
       if (!isClosed) emit(null);
     }
