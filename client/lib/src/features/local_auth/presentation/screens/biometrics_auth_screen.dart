@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -55,6 +56,7 @@ class _BiometricsAuthScreenState extends ConsumerState<BiometricsAuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).localAuth;
     final size = MediaQuery.sizeOf(context);
     final themeData = Theme.of(context);
 
@@ -68,9 +70,9 @@ class _BiometricsAuthScreenState extends ConsumerState<BiometricsAuthScreen> {
           _passwordText.clear();
           showDialog<void>(
             context: context,
-            builder: (_) => const AlertDialog(
+            builder: (_) => AlertDialog(
               title: Text(
-                'كلمة سر خاطئة!',
+                texts.lockScreen.wrongPasswordTitle,
                 key: BiometricsAuthScreenKeys.wrongPasswordTitle,
               ),
             ),
@@ -87,7 +89,7 @@ class _BiometricsAuthScreenState extends ConsumerState<BiometricsAuthScreen> {
                   key: BiometricsAuthScreenKeys.signOutButtonKey,
                   onPressed: _confirmSignOut,
                   icon: const Icon(Symbols.logout),
-                  label: const Text('تسجيل الخروج'),
+                  label: Text(texts.lockScreen.signOut),
                 ),
               ),
             ],
@@ -112,30 +114,31 @@ class _BiometricsAuthScreenState extends ConsumerState<BiometricsAuthScreen> {
                     onChanged: (_) => _cubit.clearError(),
                     controller: _passwordText,
                     decoration: InputDecoration(
-                      labelText: 'كلمة السر',
+                      labelText: texts.lockScreen.passwordLabel,
                       errorText: switch (state) {
-                        BiometricsAuthFailure() => 'تعذر التحقق، حاول مرة أخرى',
+                        BiometricsAuthFailure() =>
+                          texts.lockScreen.verificationFailed,
                         _ => null,
                       },
                     ),
                     validator: (password) =>
                         password == null || password.isEmpty
-                        ? 'برجاء ادخال كلمة السر'
+                        ? texts.lockScreen.passwordRequired
                         : null,
                     textInputAction: TextInputAction.done,
                   ),
                   FilledButton(
                     key: BiometricsAuthScreenKeys.submitButtonKey,
                     onPressed: () => _submit(_passwordText.text),
-                    child: const Text('تسجيل الدخول'),
+                    child: Text(texts.lockScreen.submit),
                   ),
                   if (state.canCheckBiometrics)
                     FilledButton.tonalIcon(
                       key: BiometricsAuthScreenKeys.biometricsButtonKey,
                       style: themeData.filledTonalButtonStyleWorkaround,
                       icon: const Icon(Symbols.fingerprint),
-                      label: const Text(
-                        'إعادة المحاولة عن طريق البصمة',
+                      label: Text(
+                        texts.lockScreen.retryWithBiometrics,
                         textAlign: TextAlign.center,
                       ),
                       onPressed: state is BiometricsAuthAuthenticating
