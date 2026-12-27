@@ -3,17 +3,20 @@ import '../../metadata/study_years/__generated__/fragments.gql.dart';
 import 'package:church_admin/src/core/graphql/scalars.dart';
 import 'package:gql/ast.dart';
 
-class Variables_Query_attendingPersons {
-  factory Variables_Query_attendingPersons({required UuidValue meetingId}) =>
-      Variables_Query_attendingPersons._({r'meetingId': meetingId});
+class Variables_Query_attendeeDemographicDays {
+  factory Variables_Query_attendeeDemographicDays({
+    required UuidValue meetingId,
+  }) => Variables_Query_attendeeDemographicDays._({r'meetingId': meetingId});
 
-  Variables_Query_attendingPersons._(this._$data);
+  Variables_Query_attendeeDemographicDays._(this._$data);
 
-  factory Variables_Query_attendingPersons.fromJson(Map<String, dynamic> data) {
+  factory Variables_Query_attendeeDemographicDays.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     final l$meetingId = data['meetingId'];
     result$data['meetingId'] = stringToUuid(l$meetingId);
-    return Variables_Query_attendingPersons._(result$data);
+    return Variables_Query_attendeeDemographicDays._(result$data);
   }
 
   Map<String, dynamic> _$data;
@@ -27,15 +30,18 @@ class Variables_Query_attendingPersons {
     return result$data;
   }
 
-  CopyWith_Variables_Query_attendingPersons<Variables_Query_attendingPersons>
-  get copyWith => CopyWith_Variables_Query_attendingPersons(this, (i) => i);
+  CopyWith_Variables_Query_attendeeDemographicDays<
+    Variables_Query_attendeeDemographicDays
+  >
+  get copyWith =>
+      CopyWith_Variables_Query_attendeeDemographicDays(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Variables_Query_attendingPersons ||
+    if (other is! Variables_Query_attendeeDemographicDays ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -54,30 +60,33 @@ class Variables_Query_attendingPersons {
   }
 }
 
-abstract class CopyWith_Variables_Query_attendingPersons<TRes> {
-  factory CopyWith_Variables_Query_attendingPersons(
-    Variables_Query_attendingPersons instance,
-    TRes Function(Variables_Query_attendingPersons) then,
-  ) = _CopyWithImpl_Variables_Query_attendingPersons;
+abstract class CopyWith_Variables_Query_attendeeDemographicDays<TRes> {
+  factory CopyWith_Variables_Query_attendeeDemographicDays(
+    Variables_Query_attendeeDemographicDays instance,
+    TRes Function(Variables_Query_attendeeDemographicDays) then,
+  ) = _CopyWithImpl_Variables_Query_attendeeDemographicDays;
 
-  factory CopyWith_Variables_Query_attendingPersons.stub(TRes res) =
-      _CopyWithStubImpl_Variables_Query_attendingPersons;
+  factory CopyWith_Variables_Query_attendeeDemographicDays.stub(TRes res) =
+      _CopyWithStubImpl_Variables_Query_attendeeDemographicDays;
 
   TRes call({UuidValue? meetingId});
 }
 
-class _CopyWithImpl_Variables_Query_attendingPersons<TRes>
-    implements CopyWith_Variables_Query_attendingPersons<TRes> {
-  _CopyWithImpl_Variables_Query_attendingPersons(this._instance, this._then);
+class _CopyWithImpl_Variables_Query_attendeeDemographicDays<TRes>
+    implements CopyWith_Variables_Query_attendeeDemographicDays<TRes> {
+  _CopyWithImpl_Variables_Query_attendeeDemographicDays(
+    this._instance,
+    this._then,
+  );
 
-  final Variables_Query_attendingPersons _instance;
+  final Variables_Query_attendeeDemographicDays _instance;
 
-  final TRes Function(Variables_Query_attendingPersons) _then;
+  final TRes Function(Variables_Query_attendeeDemographicDays) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({Object? meetingId = _undefined}) => _then(
-    Variables_Query_attendingPersons._({
+    Variables_Query_attendeeDemographicDays._({
       ..._instance._$data,
       if (meetingId != _undefined && meetingId != null)
         'meetingId': (meetingId as UuidValue),
@@ -85,24 +94,24 @@ class _CopyWithImpl_Variables_Query_attendingPersons<TRes>
   );
 }
 
-class _CopyWithStubImpl_Variables_Query_attendingPersons<TRes>
-    implements CopyWith_Variables_Query_attendingPersons<TRes> {
-  _CopyWithStubImpl_Variables_Query_attendingPersons(this._res);
+class _CopyWithStubImpl_Variables_Query_attendeeDemographicDays<TRes>
+    implements CopyWith_Variables_Query_attendeeDemographicDays<TRes> {
+  _CopyWithStubImpl_Variables_Query_attendeeDemographicDays(this._res);
 
   TRes _res;
 
   call({UuidValue? meetingId}) => _res;
 }
 
-class Query_attendingPersons {
-  Query_attendingPersons({required this.historyMeetingDays});
+class Query_attendeeDemographicDays {
+  Query_attendeeDemographicDays({required this.historyMeetingDays});
 
-  factory Query_attendingPersons.fromJson(Map<String, dynamic> json) {
+  factory Query_attendeeDemographicDays.fromJson(Map<String, dynamic> json) {
     final l$historyMeetingDays = json['historyMeetingDays'];
-    return Query_attendingPersons(
+    return Query_attendeeDemographicDays(
       historyMeetingDays: (l$historyMeetingDays as List<dynamic>)
           .map(
-            (e) => Query_attendingPersons_historyMeetingDays.fromJson(
+            (e) => Query_attendeeDemographicDays_historyMeetingDays.fromJson(
               (e as Map<String, dynamic>),
             ),
           )
@@ -110,7 +119,8 @@ class Query_attendingPersons {
     );
   }
 
-  final List<Query_attendingPersons_historyMeetingDays> historyMeetingDays;
+  final List<Query_attendeeDemographicDays_historyMeetingDays>
+  historyMeetingDays;
 
   Map<String, dynamic> toJson() {
     final _resultData = <String, dynamic>{};
@@ -132,7 +142,8 @@ class Query_attendingPersons {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Query_attendingPersons || runtimeType != other.runtimeType) {
+    if (other is! Query_attendeeDemographicDays ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$historyMeetingDays = historyMeetingDays;
@@ -151,28 +162,29 @@ class Query_attendingPersons {
   }
 }
 
-extension UtilityExtension_Query_attendingPersons on Query_attendingPersons {
-  CopyWith_Query_attendingPersons<Query_attendingPersons> get copyWith =>
-      CopyWith_Query_attendingPersons(this, (i) => i);
+extension UtilityExtension_Query_attendeeDemographicDays
+    on Query_attendeeDemographicDays {
+  CopyWith_Query_attendeeDemographicDays<Query_attendeeDemographicDays>
+  get copyWith => CopyWith_Query_attendeeDemographicDays(this, (i) => i);
 }
 
-abstract class CopyWith_Query_attendingPersons<TRes> {
-  factory CopyWith_Query_attendingPersons(
-    Query_attendingPersons instance,
-    TRes Function(Query_attendingPersons) then,
-  ) = _CopyWithImpl_Query_attendingPersons;
+abstract class CopyWith_Query_attendeeDemographicDays<TRes> {
+  factory CopyWith_Query_attendeeDemographicDays(
+    Query_attendeeDemographicDays instance,
+    TRes Function(Query_attendeeDemographicDays) then,
+  ) = _CopyWithImpl_Query_attendeeDemographicDays;
 
-  factory CopyWith_Query_attendingPersons.stub(TRes res) =
-      _CopyWithStubImpl_Query_attendingPersons;
+  factory CopyWith_Query_attendeeDemographicDays.stub(TRes res) =
+      _CopyWithStubImpl_Query_attendeeDemographicDays;
 
   TRes call({
-    List<Query_attendingPersons_historyMeetingDays>? historyMeetingDays,
+    List<Query_attendeeDemographicDays_historyMeetingDays>? historyMeetingDays,
   });
   TRes historyMeetingDays(
-    Iterable<Query_attendingPersons_historyMeetingDays> Function(
+    Iterable<Query_attendeeDemographicDays_historyMeetingDays> Function(
       Iterable<
-        CopyWith_Query_attendingPersons_historyMeetingDays<
-          Query_attendingPersons_historyMeetingDays
+        CopyWith_Query_attendeeDemographicDays_historyMeetingDays<
+          Query_attendeeDemographicDays_historyMeetingDays
         >
       >,
     )
@@ -180,31 +192,31 @@ abstract class CopyWith_Query_attendingPersons<TRes> {
   );
 }
 
-class _CopyWithImpl_Query_attendingPersons<TRes>
-    implements CopyWith_Query_attendingPersons<TRes> {
-  _CopyWithImpl_Query_attendingPersons(this._instance, this._then);
+class _CopyWithImpl_Query_attendeeDemographicDays<TRes>
+    implements CopyWith_Query_attendeeDemographicDays<TRes> {
+  _CopyWithImpl_Query_attendeeDemographicDays(this._instance, this._then);
 
-  final Query_attendingPersons _instance;
+  final Query_attendeeDemographicDays _instance;
 
-  final TRes Function(Query_attendingPersons) _then;
+  final TRes Function(Query_attendeeDemographicDays) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
   TRes call({Object? historyMeetingDays = _undefined}) => _then(
-    Query_attendingPersons(
+    Query_attendeeDemographicDays(
       historyMeetingDays:
           historyMeetingDays == _undefined || historyMeetingDays == null
           ? _instance.historyMeetingDays
           : (historyMeetingDays
-                as List<Query_attendingPersons_historyMeetingDays>),
+                as List<Query_attendeeDemographicDays_historyMeetingDays>),
     ),
   );
 
   TRes historyMeetingDays(
-    Iterable<Query_attendingPersons_historyMeetingDays> Function(
+    Iterable<Query_attendeeDemographicDays_historyMeetingDays> Function(
       Iterable<
-        CopyWith_Query_attendingPersons_historyMeetingDays<
-          Query_attendingPersons_historyMeetingDays
+        CopyWith_Query_attendeeDemographicDays_historyMeetingDays<
+          Query_attendeeDemographicDays_historyMeetingDays
         >
       >,
     )
@@ -212,29 +224,33 @@ class _CopyWithImpl_Query_attendingPersons<TRes>
   ) => call(
     historyMeetingDays: _fn(
       _instance.historyMeetingDays.map(
-        (e) => CopyWith_Query_attendingPersons_historyMeetingDays(e, (i) => i),
+        (e) => CopyWith_Query_attendeeDemographicDays_historyMeetingDays(
+          e,
+          (i) => i,
+        ),
       ),
     ).toList(),
   );
 }
 
-class _CopyWithStubImpl_Query_attendingPersons<TRes>
-    implements CopyWith_Query_attendingPersons<TRes> {
-  _CopyWithStubImpl_Query_attendingPersons(this._res);
+class _CopyWithStubImpl_Query_attendeeDemographicDays<TRes>
+    implements CopyWith_Query_attendeeDemographicDays<TRes> {
+  _CopyWithStubImpl_Query_attendeeDemographicDays(this._res);
 
   TRes _res;
 
-  call({List<Query_attendingPersons_historyMeetingDays>? historyMeetingDays}) =>
-      _res;
+  call({
+    List<Query_attendeeDemographicDays_historyMeetingDays>? historyMeetingDays,
+  }) => _res;
 
   historyMeetingDays(_fn) => _res;
 }
 
-const documentNodeQueryattendingPersons = DocumentNode(
+const documentNodeQueryattendeeDemographicDays = DocumentNode(
   definitions: [
     OperationDefinitionNode(
       type: OperationType.query,
-      name: NameNode(value: 'attendingPersons'),
+      name: NameNode(value: 'attendeeDemographicDays'),
       variableDefinitions: [
         VariableDefinitionNode(
           variable: VariableNode(name: NameNode(value: 'meetingId')),
@@ -368,22 +384,22 @@ const documentNodeQueryattendingPersons = DocumentNode(
   ],
 );
 
-class Query_attendingPersons_historyMeetingDays {
-  Query_attendingPersons_historyMeetingDays({
+class Query_attendeeDemographicDays_historyMeetingDays {
+  Query_attendeeDemographicDays_historyMeetingDays({
     this.day,
     this.studyYear,
     this.gender,
     this.$__typename = 'HistoryMeetingDays',
   });
 
-  factory Query_attendingPersons_historyMeetingDays.fromJson(
+  factory Query_attendeeDemographicDays_historyMeetingDays.fromJson(
     Map<String, dynamic> json,
   ) {
     final l$day = json['day'];
     final l$studyYear = json['studyYear'];
     final l$gender = json['gender'];
     final l$$__typename = json['__typename'];
-    return Query_attendingPersons_historyMeetingDays(
+    return Query_attendeeDemographicDays_historyMeetingDays(
       day: l$day == null ? null : dateFromString(l$day),
       studyYear: l$studyYear == null
           ? null
@@ -428,7 +444,7 @@ class Query_attendingPersons_historyMeetingDays {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Query_attendingPersons_historyMeetingDays ||
+    if (other is! Query_attendeeDemographicDays_historyMeetingDays ||
         runtimeType != other.runtimeType) {
       return false;
     }
@@ -456,23 +472,24 @@ class Query_attendingPersons_historyMeetingDays {
   }
 }
 
-extension UtilityExtension_Query_attendingPersons_historyMeetingDays
-    on Query_attendingPersons_historyMeetingDays {
-  CopyWith_Query_attendingPersons_historyMeetingDays<
-    Query_attendingPersons_historyMeetingDays
+extension UtilityExtension_Query_attendeeDemographicDays_historyMeetingDays
+    on Query_attendeeDemographicDays_historyMeetingDays {
+  CopyWith_Query_attendeeDemographicDays_historyMeetingDays<
+    Query_attendeeDemographicDays_historyMeetingDays
   >
   get copyWith =>
-      CopyWith_Query_attendingPersons_historyMeetingDays(this, (i) => i);
+      CopyWith_Query_attendeeDemographicDays_historyMeetingDays(this, (i) => i);
 }
 
-abstract class CopyWith_Query_attendingPersons_historyMeetingDays<TRes> {
-  factory CopyWith_Query_attendingPersons_historyMeetingDays(
-    Query_attendingPersons_historyMeetingDays instance,
-    TRes Function(Query_attendingPersons_historyMeetingDays) then,
-  ) = _CopyWithImpl_Query_attendingPersons_historyMeetingDays;
+abstract class CopyWith_Query_attendeeDemographicDays_historyMeetingDays<TRes> {
+  factory CopyWith_Query_attendeeDemographicDays_historyMeetingDays(
+    Query_attendeeDemographicDays_historyMeetingDays instance,
+    TRes Function(Query_attendeeDemographicDays_historyMeetingDays) then,
+  ) = _CopyWithImpl_Query_attendeeDemographicDays_historyMeetingDays;
 
-  factory CopyWith_Query_attendingPersons_historyMeetingDays.stub(TRes res) =
-      _CopyWithStubImpl_Query_attendingPersons_historyMeetingDays;
+  factory CopyWith_Query_attendeeDemographicDays_historyMeetingDays.stub(
+    TRes res,
+  ) = _CopyWithStubImpl_Query_attendeeDemographicDays_historyMeetingDays;
 
   TRes call({
     DateTime? day,
@@ -483,16 +500,16 @@ abstract class CopyWith_Query_attendingPersons_historyMeetingDays<TRes> {
   CopyWith_Fragment_StudyYear<TRes> get studyYear;
 }
 
-class _CopyWithImpl_Query_attendingPersons_historyMeetingDays<TRes>
-    implements CopyWith_Query_attendingPersons_historyMeetingDays<TRes> {
-  _CopyWithImpl_Query_attendingPersons_historyMeetingDays(
+class _CopyWithImpl_Query_attendeeDemographicDays_historyMeetingDays<TRes>
+    implements CopyWith_Query_attendeeDemographicDays_historyMeetingDays<TRes> {
+  _CopyWithImpl_Query_attendeeDemographicDays_historyMeetingDays(
     this._instance,
     this._then,
   );
 
-  final Query_attendingPersons_historyMeetingDays _instance;
+  final Query_attendeeDemographicDays_historyMeetingDays _instance;
 
-  final TRes Function(Query_attendingPersons_historyMeetingDays) _then;
+  final TRes Function(Query_attendeeDemographicDays_historyMeetingDays) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -502,7 +519,7 @@ class _CopyWithImpl_Query_attendingPersons_historyMeetingDays<TRes>
     Object? gender = _undefined,
     Object? $__typename = _undefined,
   }) => _then(
-    Query_attendingPersons_historyMeetingDays(
+    Query_attendeeDemographicDays_historyMeetingDays(
       day: day == _undefined ? _instance.day : (day as DateTime?),
       studyYear: studyYear == _undefined
           ? _instance.studyYear
@@ -525,9 +542,9 @@ class _CopyWithImpl_Query_attendingPersons_historyMeetingDays<TRes>
   }
 }
 
-class _CopyWithStubImpl_Query_attendingPersons_historyMeetingDays<TRes>
-    implements CopyWith_Query_attendingPersons_historyMeetingDays<TRes> {
-  _CopyWithStubImpl_Query_attendingPersons_historyMeetingDays(this._res);
+class _CopyWithStubImpl_Query_attendeeDemographicDays_historyMeetingDays<TRes>
+    implements CopyWith_Query_attendeeDemographicDays_historyMeetingDays<TRes> {
+  _CopyWithStubImpl_Query_attendeeDemographicDays_historyMeetingDays(this._res);
 
   TRes _res;
 
