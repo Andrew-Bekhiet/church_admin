@@ -39,7 +39,9 @@ class OrderBy with _$OrderBy {
         .allQueryablesByType[field.type]
         ?.fieldsMetadataByName;
 
-    final nameSubField = field.name != 'id' ? (subFields?['name']) : null;
+    final nameSubField = KnownFieldName.id.isNameOf(field)
+        ? null
+        : subFields?['name'];
 
     return nameSubField != null ? field.redirectTo(nameSubField) : field;
   }

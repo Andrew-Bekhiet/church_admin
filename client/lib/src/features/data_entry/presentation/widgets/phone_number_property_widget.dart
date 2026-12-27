@@ -61,32 +61,28 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
               );
             },
           ),
-          PopupMenuButton(
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'SMS',
-                child: Text('ارسال رسالة'),
-              ),
-              PopupMenuItem(
-                value: 'Copy',
-                child: Text('نسخ'),
-              ),
+          PopupMenuButton<PhoneNumberMenuAction>(
+            itemBuilder: (_) => [
+              for (final action in PhoneNumberMenuAction.values)
+                PopupMenuItem(value: action, child: Text(action.label)),
             ],
-            onSelected: (v) {
-              if (v == 'SMS') {
-                AnalyticsService.I.track(
-                  SmsChatOpen(owner, isFamilyNumber: isFamilyNumber),
-                );
-                unawaited(
-                  LauncherService.I.launchSMSChat(
-                    PhoneNumberService.I.formatInternational(value),
-                  ),
-                );
-              } else if (v == 'Copy') {
-                AnalyticsService.I.track(
-                  NumberCopy(owner, isFamilyNumber: isFamilyNumber),
-                );
-                unawaited(Clipboard.setData(ClipboardData(text: value)));
+            onSelected: (action) {
+              switch (action) {
+                case PhoneNumberMenuAction.sms:
+                  AnalyticsService.I.track(
+                    SmsChatOpen(owner, isFamilyNumber: isFamilyNumber),
+                  );
+                  unawaited(
+                    LauncherService.I.launchSMSChat(
+                      PhoneNumberService.I.formatInternational(value),
+                    ),
+                  );
+
+                case PhoneNumberMenuAction.copy:
+                  AnalyticsService.I.track(
+                    NumberCopy(owner, isFamilyNumber: isFamilyNumber),
+                  );
+                  unawaited(Clipboard.setData(ClipboardData(text: value)));
               }
             },
           ),
