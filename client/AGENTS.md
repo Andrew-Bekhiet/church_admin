@@ -66,6 +66,14 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **rxdart `share()` and `shareValue()` never reconnect after their last listener leaves.** `refCount` cancels the source and closes the subject at zero listeners, so a later listener gets the replayed value and then done. `switchMap` cancels the old inner stream before it listens to the new one, so a shared stream inside a `switchMap` mapper hits zero on every switch. `publishValue()` with an explicit `connect()` stays alive but replays the latest error to each new listener. Before sharing a stream across `switchMap` inners, write one test that pushes a later value after a switch and one that pushes an error; a request-count test alone passes on a frozen stream. `SharedCountSubscription` is the working example.
 - **Doc comments hold only what a name cannot say** (root `AGENTS.md`, Comments). `doc_comment_on_private_member` refuses one on a private member: improve the name, or keep the reason as a plain `//` comment.
 
+## Texts
+
+- **Every text a user reads lives in its feature's `l10n/<feature>_ar_EG.i18n.yaml`**, and those of `core/` and `app/` in `core/l10n/`. `avoid_arabic_literals` in `analysis_options.yaml` lists the features that have moved. `fvm dart run slang` generates `Translations` from the files; CI fails when its output is stale or nothing uses a text.
+- **A widget reads `Translations.of(context)`**, once at the top of `build` when it needs more than one text: `final texts = Translations.of(context).localAuth;`. Code without a context (a service, a cubit, an enum, a callback that runs in its own isolate) reads the global `t`.
+- **Give a parameter its type**, `${name: String}`, and pass numbers and dates formatted.
+- **The texts of an enum's values are one entry** named after the enum, `rule(context=DataCheckRule, param=rule):`, with the enum imported in `slang.yaml`. A value without a text then does not compile.
+- **Tests write the expected Arabic out**, so a changed text fails a test. Reading it through `t` would compare the text with itself. An app that a test builds sits in a `TranslationProvider`, as in `main.dart`.
+
 ## Where helpers go
 
 - `presentation/screens/` holds screens and the views that render one of a screen's states. `presentation/widgets/` holds widget classes and their Keys companions only. Extensions go in `utils/`; result and model classes go in `domain/models/`.

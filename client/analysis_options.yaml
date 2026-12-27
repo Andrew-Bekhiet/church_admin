@@ -140,6 +140,9 @@ church_admin_lints:
       - LoggingService
     # Presentation may track and log without a constructor parameter.
     shared_accessors_readable_in: lib/src/features/*/presentation/**
+  avoid_arabic_literals:
+    paths:
+      - lib/src/features/local_auth/**
 
 solid_lints:
   diagnostics:
