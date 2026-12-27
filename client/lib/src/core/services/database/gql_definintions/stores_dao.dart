@@ -35,7 +35,8 @@ class StoresDAO extends FullCRUDDAO<Store> with DataCheckFreeDocuments<Store> {
       UpdateObjectConfig(
         document: documentNodeMutationupdateStore,
         varsConstructor: _updateStoreVarsConstructor,
-        parserFn: db.parser.singleOrNullParser(fromJson, 'updateStoresByPk'),
+        parserFn: (data) =>
+            db.parser.parseSingleOrNull(data, fromJson, 'updateStoresByPk'),
       );
 
   @override

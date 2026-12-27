@@ -158,7 +158,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           id: meetingId.toUuid(),
           $set: Input_HistoryMeetingsSetInput(isArchived: isArchived),
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(Meeting.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(data, Meeting.fromJson),
       ),
     );
   }
@@ -207,7 +207,8 @@ class MeetingsDAO extends DAOBase<Meeting>
           fromDate: fromDate,
           toDate: toDate,
         ).toJson(),
-        parserFn: db.parser.listParser(AttendanceRecord.fromJson),
+        parserFn: (data) =>
+            db.parser.parseList(data, AttendanceRecord.fromJson),
       ),
     );
   }
@@ -230,7 +231,8 @@ class MeetingsDAO extends DAOBase<Meeting>
             datetime: datetime,
           ),
         ).toJson(),
-        parserFn: db.parser.singleParser(AttendanceRecord.fromJson),
+        parserFn: (data) =>
+            db.parser.parseSingle(data, AttendanceRecord.fromJson),
       ),
     );
   }
@@ -245,7 +247,8 @@ class MeetingsDAO extends DAOBase<Meeting>
         variables: Variables_Mutation_unmarkAttendance(
           id: attendanceRecordId.toUuid(),
         ).toJson(),
-        parserFn: db.parser.singleParser(AttendanceRecord.fromJson),
+        parserFn: (data) =>
+            db.parser.parseSingle(data, AttendanceRecord.fromJson),
       ),
     );
   }
@@ -262,7 +265,8 @@ class MeetingsDAO extends DAOBase<Meeting>
           id: attendanceRecordId.toUuid(),
           datetime: datetime,
         ).toJson(),
-        parserFn: db.parser.singleParser(AttendanceRecord.fromJson),
+        parserFn: (data) =>
+            db.parser.parseSingle(data, AttendanceRecord.fromJson),
       ),
     );
   }
@@ -485,7 +489,8 @@ class MeetingsDAO extends DAOBase<Meeting>
               ],
               limit: request.pageSize,
             ).toJson(),
-            parserFn: db.parser.singleListParser(
+            parserFn: (data) => db.parser.parsePage(
+              data,
               LastRecordedByInfo.fromJson,
               pageSize: request.pageSize,
             ),

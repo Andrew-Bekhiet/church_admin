@@ -27,7 +27,8 @@ class HistoryDAO {
         ),
         operationName: operationName,
         variables: variables(request),
-        parserFn: db.parser.singleListParser(
+        parserFn: (data) => db.parser.parsePage(
+          data,
           LastRecordedByInfo.fromJson,
           pageSize: request.pageSize,
         ),
@@ -181,8 +182,9 @@ class HistoryDAO {
           personId: personId.toUuid(),
           lastCall: lastCall,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(Person.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) => db.parser.parseSingleOrNull(data, Person.fromJson),
         ),
       ),
     );
@@ -202,8 +204,9 @@ class HistoryDAO {
           personId: personId.toUuid(),
           lastConfession: lastConfession,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(Person.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) => db.parser.parseSingleOrNull(data, Person.fromJson),
         ),
       ),
     );
@@ -282,8 +285,10 @@ class HistoryDAO {
           personId: personId.toUuid(),
           lastVisit: lastVisit,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(LastRecordedByInfo.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) =>
+              db.parser.parseSingleOrNull(data, LastRecordedByInfo.fromJson),
         ),
       ),
     );
@@ -305,8 +310,10 @@ class HistoryDAO {
           lastVisit: lastVisit,
           isFatherVisit: isFatherVisit,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(LastRecordedByInfo.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) =>
+              db.parser.parseSingleOrNull(data, LastRecordedByInfo.fromJson),
         ),
       ),
     );
@@ -326,8 +333,10 @@ class HistoryDAO {
           streetId: streetId.toUuid(),
           lastVisit: lastVisit,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(LastRecordedByInfo.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) =>
+              db.parser.parseSingleOrNull(data, LastRecordedByInfo.fromJson),
         ),
       ),
     );
