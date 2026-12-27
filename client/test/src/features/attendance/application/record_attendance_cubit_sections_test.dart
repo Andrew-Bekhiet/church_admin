@@ -40,7 +40,7 @@ void main() {
     RecordAttendanceLoaded loaded(RecordAttendanceCubit cubit) =>
         cubit.state as RecordAttendanceLoaded;
 
-    List<List<Object>> sectionsOf(RecordAttendanceCubit cubit) => [
+    List<List<Object>> titlesAndAttendanceOf(RecordAttendanceCubit cubit) => [
       for (final section in loaded(cubit).sections)
         [
           section.title,
@@ -49,12 +49,10 @@ void main() {
         ],
     ];
 
-    Future<void> untilPresent(
-      RecordAttendanceCubit cubit, {
-      required bool isPresent,
-    }) => cubit.stream.whereType<RecordAttendanceLoaded>().firstWhere(
-      (state) => state.entries.any((entry) => entry.attended) == isPresent,
-    );
+    Future<void> untilSomeoneIsPresent(RecordAttendanceCubit cubit) =>
+        cubit.stream.whereType<RecordAttendanceLoaded>().firstWhere(
+          (state) => state.entries.any((entry) => entry.attended),
+        );
 
     setUpAll(() {
       registerFallbackValue(RecordAttendanceFixture.makeMeeting());
@@ -86,7 +84,7 @@ void main() {
       ],
       build: () => f.createCubit(),
       act: RecordAttendanceFixture.readyRoster,
-      verify: (cubit) => expect(sectionsOf(cubit), [
+      verify: (cubit) => expect(titlesAndAttendanceOf(cubit), [
         [
           WholeScope.service.servantsLabel,
           ('أبانوب', present: false),
@@ -109,7 +107,7 @@ void main() {
       ],
       build: () => f.createCubit(),
       act: RecordAttendanceFixture.readyRoster,
-      verify: (cubit) => expect(sectionsOf(cubit), [
+      verify: (cubit) => expect(titlesAndAttendanceOf(cubit), [
         [
           WholeScope.service.servantsLabel,
           ('أ', present: false),
@@ -131,7 +129,7 @@ void main() {
         ..rosterPersons = [servant('أبانوب', serves: const [])],
       build: () => f.createCubit(),
       act: RecordAttendanceFixture.readyRoster,
-      verify: (cubit) => expect(sectionsOf(cubit), [
+      verify: (cubit) => expect(titlesAndAttendanceOf(cubit), [
         [WholeScope.group.servantsLabel, ('أبانوب', present: false)],
       ]),
     );
@@ -155,7 +153,7 @@ void main() {
         await cubit.toggleAttendance(ready.sections.last.entries.last);
       },
       verify: (cubit) {
-        expect(sectionsOf(cubit), [
+        expect(titlesAndAttendanceOf(cubit), [
           [third.name, ('مارينا', present: true)],
           [
             fourth.name,
@@ -202,20 +200,20 @@ void main() {
         'taking the mark back under one study year takes it back under both',
         build: () => f.createCubit(),
         act: (cubit) async {
-          await untilPresent(cubit, isPresent: true);
+          await untilSomeoneIsPresent(cubit);
 
           await cubit.toggleAttendance(
             loaded(cubit).sections.first.entries.single,
           );
         },
-        verify: (cubit) => expect(sectionsOf(cubit), nobodyPresent),
+        verify: (cubit) => expect(titlesAndAttendanceOf(cubit), nobodyPresent),
       );
 
       blocTest<RecordAttendanceCubit, RecordAttendanceState>(
         'undoing a removed mark brings it back under both study years',
         build: () => f.createCubit(),
         act: (cubit) async {
-          await untilPresent(cubit, isPresent: true);
+          await untilSomeoneIsPresent(cubit);
           await cubit.toggleAttendance(
             loaded(cubit).sections.first.entries.single,
           );
@@ -233,11 +231,11 @@ void main() {
             return recordOf(marina);
           });
 
-          final marked = untilPresent(cubit, isPresent: true);
+          final marked = untilSomeoneIsPresent(cubit);
           f.presenter.undoLast();
           await marked;
         },
-        verify: (cubit) => expect(sectionsOf(cubit), [
+        verify: (cubit) => expect(titlesAndAttendanceOf(cubit), [
           [third.name, ('مارينا', present: true)],
           [
             fourth.name,
@@ -257,7 +255,7 @@ void main() {
         ).thenAnswer((_) async => recordOf(marina)),
         build: () => f.createCubit(),
         act: (cubit) async {
-          await untilPresent(cubit, isPresent: true);
+          await untilSomeoneIsPresent(cubit);
 
           await withClock(
             Clock.fixed(DateTime(2026, 7, 2, 12)),
@@ -281,10 +279,10 @@ void main() {
         'showing only the present keeps them under both study years',
         build: () => f.createCubit(),
         act: (cubit) async {
-          await untilPresent(cubit, isPresent: true);
+          await untilSomeoneIsPresent(cubit);
           cubit.togglePresenceFilter(AttendancePresenceFilter.present);
         },
-        verify: (cubit) => expect(sectionsOf(cubit), [
+        verify: (cubit) => expect(titlesAndAttendanceOf(cubit), [
           [third.name, ('مارينا', present: true)],
           [fourth.name, ('مارينا', present: true)],
         ]),
@@ -294,10 +292,10 @@ void main() {
         'showing only the absent leaves them out of both study years',
         build: () => f.createCubit(),
         act: (cubit) async {
-          await untilPresent(cubit, isPresent: true);
+          await untilSomeoneIsPresent(cubit);
           cubit.togglePresenceFilter(AttendancePresenceFilter.absent);
         },
-        verify: (cubit) => expect(sectionsOf(cubit), [
+        verify: (cubit) => expect(titlesAndAttendanceOf(cubit), [
           [fourth.name, ('بيتر', present: false)],
         ]),
       );
@@ -313,7 +311,7 @@ void main() {
         f.fakeTime.flushMicrotasks();
         f.typeSearchUntilSettled(cubit, ['مار']);
       },
-      verify: (cubit) => expect(sectionsOf(cubit), [
+      verify: (cubit) => expect(titlesAndAttendanceOf(cubit), [
         [third.name, ('مارينا', present: false)],
       ]),
     );
