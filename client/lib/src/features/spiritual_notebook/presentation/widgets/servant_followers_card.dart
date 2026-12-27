@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -25,7 +26,7 @@ class ServantFollowersCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsetsDirectional.all(14),
           child: Text(
-            'مفيش حد بيتابع نوتتك حالياً.',
+            Translations.of(context).notebookAccount.followers.empty,
             style: TextTheme.of(context).bodySmall?.copyWith(
               color: ColorScheme.of(context).onSurfaceVariant,
             ),

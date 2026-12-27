@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:intl/intl.dart';
@@ -35,12 +36,14 @@ enum MedalConditionType {
   String earnedBy(int atLeast) => switch (this) {
     longestStreak => 'تكمّل نوتتك ${amountInWords(atLeast)} ورا بعض.',
     completeDays => 'تكمّل ${amountInWords(atLeast)} في نوتتك.',
-    treeStage => 'شجرتك توصل للمرحلة ${atLeast.inArabicDigits}.',
-    fruits when atLeast == 1 => 'شجرتك تطرح أول ثمرها.',
+    treeStage => t.notebookMedals.earnedBy.treeStage(
+      stage: atLeast.inArabicDigits,
+    ),
+    fruits when atLeast == 1 => t.notebookMedals.earnedBy.firstFruit,
     fruits => 'شجرتك تطرح ${amountInWords(atLeast)}.',
     level when atLeast >= 1 && atLeast <= _levelInWords.length =>
-      'توصل للمستوى ${_levelInWords[atLeast - 1]}.',
-    level => 'توصل للمستوى ${atLeast.inArabicDigits}.',
+      t.notebookMedals.earnedBy.level(ordinal: _levelInWords[atLeast - 1]),
+    level => t.notebookMedals.earnedBy.level(ordinal: atLeast.inArabicDigits),
   };
 
   /// [count] of what this type counts, with Arabic's count words: «يومين»,

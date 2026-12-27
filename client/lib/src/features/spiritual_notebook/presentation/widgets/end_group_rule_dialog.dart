@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -23,36 +24,40 @@ class EndGroupRuleDialog extends StatelessWidget {
   const EndGroupRuleDialog({required this.rule, super.key});
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    scrollable: true,
-    title: const Text('إنهاء القانون'),
-    contentPadding: const EdgeInsetsDirectional.only(top: 16, bottom: 8),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (rule.statusOn(CairoDay.today()) != GroupRuleStatus.upcoming)
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return AlertDialog(
+      scrollable: true,
+      title: Text(texts.notebookRules.endDialog.title),
+      contentPadding: const EdgeInsetsDirectional.only(top: 16, bottom: 8),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (rule.statusOn(CairoDay.today()) != GroupRuleStatus.upcoming)
+            ListTile(
+              key: EndGroupRuleDialogKeys.today,
+              leading: const Icon(Symbols.today),
+              title: Text(texts.notebookRules.endDialog.today),
+              onTap: () => context.popIfCurrent(CairoDay.today()),
+            ),
           ListTile(
-            key: EndGroupRuleDialogKeys.today,
-            leading: const Icon(Symbols.today),
-            title: const Text('النهارده آخر يوم'),
-            onTap: () => context.popIfCurrent(CairoDay.today()),
+            key: EndGroupRuleDialogKeys.otherDay,
+            leading: const Icon(Symbols.calendar_month),
+            title: Text(texts.notebookRules.endDialog.otherDay),
+            onTap: () => _pickDay(context),
           ),
-        ListTile(
-          key: EndGroupRuleDialogKeys.otherDay,
-          leading: const Icon(Symbols.calendar_month),
-          title: const Text('اختار آخر يوم'),
-          onTap: () => _pickDay(context),
+        ],
+      ),
+      actions: [
+        TextButton(
+          key: EndGroupRuleDialogKeys.cancel,
+          onPressed: () => context.popIfCurrent(),
+          child: Text(texts.notebook.actions.cancel),
         ),
       ],
-    ),
-    actions: [
-      TextButton(
-        key: EndGroupRuleDialogKeys.cancel,
-        onPressed: () => context.popIfCurrent(),
-        child: const Text('إلغاء'),
-      ),
-    ],
-  );
+    );
+  }
 
   Future<void> _pickDay(BuildContext context) async {
     if (!context.isCurrentRoute) return;

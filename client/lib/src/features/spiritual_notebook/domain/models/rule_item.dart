@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
@@ -14,7 +14,6 @@ import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dar
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,8 +40,6 @@ class RuleItem with _$RuleItem {
   static const String standingQuestionPrefix = 'q_000000';
 
   static const String messageToMeQuestionKey = 'q_00000002';
-
-  static const String _locale = 'ar_EG';
 
   static const int maxDailyTarget = 1000;
 
@@ -154,20 +151,17 @@ class RuleItem with _$RuleItem {
   /// What its name leaves out: a reading's chapters and how many a day
   /// («من إصحاح ١ لحد ٢٨، إصحاح في اليوم»), or «بند حر» for a free item.
   String? get detailInWords => switch ((reading, title)) {
-    (final reading?, _) => '${reading.chaptersInWords}، $_chaptersPerDay',
+    (final reading?, _) => t.notebookRules.item.detail(
+      chapters: reading.chaptersInWords,
+      perDay: _chaptersPerDay,
+    ),
     _ when verses != null => null,
-    (null, final String _) => 'بند حر',
+    (null, final String _) => t.notebookRules.item.free,
     _ => null,
   };
 
-  String get _chaptersPerDay => Intl.plural(
-    target,
-    one: 'إصحاح في اليوم',
-    two: 'إصحاحين في اليوم',
-    few: '${target.inArabicDigits} إصحاحات في اليوم',
-    other: '${target.inArabicDigits} إصحاح في اليوم',
-    locale: _locale,
-  );
+  String get _chaptersPerDay =>
+      t.notebookRules.item.chaptersPerDay(count: target);
 
   /// The item as his own or the default rule holds it: at its own target,
   /// so a change to his rule never writes a class's raise into it.

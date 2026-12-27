@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -66,6 +67,7 @@ class _ServantOwnRuleScreenState extends ConsumerState<ServantOwnRuleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
@@ -76,7 +78,7 @@ class _ServantOwnRuleScreenState extends ConsumerState<ServantOwnRuleScreen> {
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        appBar: AppBar(title: const Text('قانوني الروحي')),
+        appBar: AppBar(title: Text(texts.notebookRules.ownRule.title)),
         body: BlocBuilder<ServantOwnRuleCubit, ServantOwnRuleState>(
           builder: (_, state) {
             return AnimatedSwitcher(
@@ -91,9 +93,9 @@ class _ServantOwnRuleScreenState extends ConsumerState<ServantOwnRuleScreen> {
                 ServantOwnRuleLoadFailed(:final error) => CoreStatusView(
                   key: ServantOwnRuleScreenKeys.loadFailed,
                   icon: Symbols.error_outline,
-                  title: 'تعذر تحميل القانون الروحي',
+                  title: texts.notebookRules.ownRule.loadFailed,
                   subtitle: error.userMessage,
-                  actionLabel: 'إعادة المحاولة',
+                  actionLabel: texts.notebook.actions.retry,
                   onAction: () => unawaited(_cubit.load(widget.profileId)),
                 ),
                 ServantOwnRuleLoaded(:final rule) => RefreshIndicator(

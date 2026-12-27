@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -22,6 +23,8 @@ class ServantClassScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context);
+
     return Scaffold(
       appBar: AppBar(
         title:
@@ -34,7 +37,9 @@ class ServantClassScreen extends ConsumerWidget {
               selector: (bootstrap) =>
                   bootstrap.selectedCohort?.isServantsCohort ?? false,
               builder: (_, isServants) => Text(
-                isServants ? CoreCohortKind.servants.label : 'فصلي',
+                isServants
+                    ? CoreCohortKind.servants.label
+                    : texts.notebookClass.title,
                 key: ServantClassScreenKeys.title,
               ),
             ),
@@ -59,7 +64,7 @@ class ServantClassScreen extends ConsumerWidget {
                 )) {
                   return CoreStatusView.retryableError(
                     key: ServantClassScreenKeys.loadFailed,
-                    title: 'تعذر تحميل الفصول',
+                    title: texts.notebookClass.loadFailed,
                     message: error.userMessage,
                     onRetry: () => unawaited(
                       context.read<SpiritualNotebookBootstrapCubit>().load(
@@ -72,9 +77,9 @@ class ServantClassScreen extends ConsumerWidget {
                   return CoreStatusView(
                     key: ServantClassScreenKeys.emptyState,
                     icon: Symbols.groups,
-                    title: 'مفيش فصول متاحة دلوقتي',
-                    subtitle: 'لو عندك خدمة أو فصل في Church Admin هتظهر هنا بعد المزامنة.',
-                    actionLabel: 'تحديث',
+                    title: texts.notebookClass.noClassesTitle,
+                    subtitle: texts.notebookClass.noClassesHint,
+                    actionLabel: texts.notebook.actions.refresh,
                     onAction: () => unawaited(
                       context.read<SpiritualNotebookBootstrapCubit>().load(
                         force: true,

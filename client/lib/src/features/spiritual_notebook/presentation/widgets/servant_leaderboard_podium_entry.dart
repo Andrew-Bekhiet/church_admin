@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_entry.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
@@ -16,6 +17,7 @@ class ServantLeaderboardPodiumEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -25,10 +27,12 @@ class ServantLeaderboardPodiumEntry extends StatelessWidget {
       container: true,
       button: true,
       excludeSemantics: true,
-      label:
-          'المركز ${entry.rank.inArabicDigits}، ${entry.name}، '
-          '${entry.points.inArabicDigits} نقطة',
-      hint: 'اضغط لعرض تفاصيل النقط',
+      label: texts.leaderboard.entrySemantics(
+        rank: entry.rank.inArabicDigits,
+        name: entry.name,
+        points: entry.points.inArabicDigits,
+      ),
+      hint: texts.leaderboard.rowHint,
       child: InkWell(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
         onTap: onTap,
@@ -61,7 +65,7 @@ class ServantLeaderboardPodiumEntry extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  '${entry.points.inArabicDigits} نقطة',
+                  texts.leaderboard.points(points: entry.points.inArabicDigits),
                   style: textTheme.labelMedium,
                 ),
               ],

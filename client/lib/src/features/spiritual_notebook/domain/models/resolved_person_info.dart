@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
@@ -18,7 +19,8 @@ import 'package:equatable/equatable.dart';
 /// A cohort member as Church Admin knows him, joined to the Core's rows on
 /// `person_ref`.
 class ResolvedPersonInfo extends Equatable {
-  static const String coreOnlyFallbackName = 'انضم من الأبلكيشن';
+  static String get coreOnlyFallbackName =>
+      t.notebookClass.person.joinedFromApp;
   static const String corePersonPrefix = 'core:';
   static const List<CoreCohortKind> _kindsFromNarrowest = [
     CoreCohortKind.classCohort,
@@ -52,7 +54,8 @@ class ResolvedPersonInfo extends Equatable {
     return trimmed.split(RegExp(r'\s+')).first;
   }
 
-  String get initial => displayName.firstLetter ?? '؟';
+  String get initial =>
+      displayName.firstLetter ?? t.notebookClass.person.unknownInitial;
 
   @override
   List<Object?> get props => [
@@ -147,6 +150,6 @@ class ResolvedPersonInfo extends Equatable {
                       '${family.role.name}: '
                       '${family.contact.phone.leftToRightWithArabicDigits}',
                 )
-                .join('، '),
+                .join(t.notebook.listSeparator),
   };
 }

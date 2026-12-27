@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_tags.dart';
@@ -30,6 +31,7 @@ class GroupRuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final secondaryStyle = textTheme.bodyMedium?.copyWith(
@@ -81,7 +83,7 @@ class GroupRuleCard extends StatelessWidget {
                     else if (hasMenu)
                       PopupMenuButton<VoidCallback>(
                         key: GroupRuleCardKeys.menuFor(rule.id),
-                        tooltip: 'خيارات القانون',
+                        tooltip: texts.notebookRules.groupRuleCard.menu,
                         icon: const Icon(Symbols.more_vert),
                         onSelected: (action) => action(),
                         itemBuilder: (_) => [
@@ -89,13 +91,15 @@ class GroupRuleCard extends StatelessWidget {
                             PopupMenuItem(
                               key: GroupRuleCardKeys.edit,
                               value: edit,
-                              child: const Text('تعديل'),
+                              child: Text(texts.notebook.actions.edit),
                             ),
                           if (onEnd case final end?)
                             PopupMenuItem(
                               key: GroupRuleCardKeys.end,
                               value: end,
-                              child: const Text('إنهاء'),
+                              child: Text(
+                                texts.notebookRules.groupRuleCard.end,
+                              ),
                             ),
                         ],
                       )
@@ -126,7 +130,7 @@ class GroupRuleCard extends StatelessWidget {
                   ),
                 if (rule.setByName case final setBy?)
                   Text(
-                    'اللي حطّه $setBy',
+                    texts.notebookRules.groupRuleCard.setBy(name: setBy),
                     key: GroupRuleCardKeys.setByFor(rule.id),
                     style: secondaryStyle,
                   ),

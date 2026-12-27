@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -76,12 +77,15 @@ class GroupRule with _$GroupRule {
   /// The kind in force today.
   GroupRuleMode get currentMode => current.mode ?? mode;
 
-  String get title => cohortName.isEmpty ? 'القانون' : 'قانون $cohortName';
+  String get title => cohortName.isEmpty
+      ? t.notebookRules.groupRules.single
+      : t.notebookRules.ruleName.named(name: cohortName);
 
   /// Its first day and, when it has one, its last («من ٢٠٢٦/١٢/١ لحد …»).
   String get datesInWords => [
-    'من ${startsOn.leftToRightDate}',
-    if (endsOn case final endsOn?) 'لحد ${endsOn.leftToRightDate}',
+    t.notebookRules.groupRuleCard.starts(start: startsOn.leftToRightDate),
+    if (endsOn case final endsOn?)
+      t.notebookRules.groupRuleCard.until(end: endsOn.leftToRightDate),
   ].join(' ');
 
   /// What its next version changes from that version's first day: its kind
@@ -92,8 +96,12 @@ class GroupRule with _$GroupRule {
     if (next == null) return null;
     final nextMode = next.mode ?? mode;
 
-    return 'من ${next.effectiveDate.leftToRightDate}: '
-        '${nextMode == currentMode ? 'بنود جديدة' : nextMode.label}';
+    return t.notebookRules.groupRuleCard.next(
+      date: next.effectiveDate.leftToRightDate,
+      change: nextMode == currentMode
+          ? t.notebookRules.groupRuleCard.newItems
+          : nextMode.label,
+    );
   }
 
   const GroupRule({
@@ -119,8 +127,10 @@ class GroupRule with _$GroupRule {
       cohort.isServantsCohort || cohortId == cohort.id
       ? null
       : cohortName.isEmpty
-      ? 'من الخدمة'
-      : 'من ${CoreCohortKind.service.named(cohortName)}';
+      ? t.notebookRules.groupRuleCard.fromService
+      : t.notebookRules.groupRuleCard.starts(
+          start: CoreCohortKind.service.named(cohortName),
+        );
 
   List<RuleWeekday> weekdaysOn(CairoDay day) => switch (next) {
     final next? when _hasStarted(next, on: day) => next.weekdays,

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/spiritual_notebook_tag.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +22,8 @@ class ServantComingSoonCard extends StatelessWidget {
       container: true,
       enabled: false,
       excludeSemantics: true,
-      label: '$title، قريبا',
+      label: Translations.of(context).notebook.tag
+          .comingSoonSemantics(title: title),
       child: Stack(
         children: [
           AbsorbPointer(

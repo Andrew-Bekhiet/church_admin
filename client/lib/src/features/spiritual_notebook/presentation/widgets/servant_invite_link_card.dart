@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,7 @@ class ServantInviteLinkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
 
@@ -45,7 +47,7 @@ class ServantInviteLinkCard extends StatelessWidget {
               spacing: 2,
               children: [
                 Text(
-                  'لينك الدعوة',
+                  texts.notebookRequests.invite.title,
                   key: ServantInviteLinkCardKeys.title,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
@@ -74,7 +76,9 @@ class ServantInviteLinkCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.all(16),
                   child: Semantics(
-                    label: 'رمز QR لدعوة $className',
+                    label: texts.notebookRequests.invite.qrSemantics(
+                      className: className,
+                    ),
                     image: true,
                     excludeSemantics: true,
                     child: QrImageView(
@@ -107,7 +111,7 @@ class ServantInviteLinkCard extends StatelessWidget {
                     ),
                     onPressed: onCopy,
                     icon: const Icon(Symbols.content_copy),
-                    label: const Text('نسخ'),
+                    label: Text(texts.notebook.actions.copy),
                   ),
                 ),
                 Expanded(
@@ -118,7 +122,7 @@ class ServantInviteLinkCard extends StatelessWidget {
                     ),
                     onPressed: onShare,
                     icon: const Icon(Symbols.share),
-                    label: const Text('مشاركة'),
+                    label: Text(texts.notebook.actions.share),
                   ),
                 ),
               ],

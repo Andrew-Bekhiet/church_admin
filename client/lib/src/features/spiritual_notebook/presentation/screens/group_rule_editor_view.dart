@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/group_rule_editor_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
@@ -38,6 +39,7 @@ class GroupRuleEditorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final isSaving = state.isSaving;
@@ -62,14 +64,14 @@ class GroupRuleEditorView extends StatelessWidget {
               textKey: GroupRuleEditorViewKeys.itemsProblem,
             ),
           Text(
-            'دوسة تضيف أو تعدّل الأيام',
+            texts.ruleEditor.tapHint,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
           ),
           if (state.draft.listedItems.isEmpty)
             Text(
-              'لسه مفيش بنود. دوس «ضيف بند» وضيف أول بند.',
+              texts.groupRuleEditor.noItems,
               key: GroupRuleEditorViewKeys.noItemsYet,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,

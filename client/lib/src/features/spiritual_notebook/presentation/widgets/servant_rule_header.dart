@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
@@ -110,8 +111,9 @@ class ServantRuleHeader extends StatelessWidget {
                 color: colorScheme.onPrimaryContainer,
               ),
               title: Text(
-                'قانون جديد يبدأ من '
-                '${upcoming.effectiveDate?.leftToRightDate ?? ''}',
+                Translations.of(context).notebookRules.header.upcomingFrom(
+                  date: upcoming.effectiveDate?.leftToRightDate ?? '',
+                ),
                 key: ServantRuleHeaderKeys.upcomingStart,
                 style: textTheme.titleSmall?.copyWith(
                   color: colorScheme.onPrimaryContainer,

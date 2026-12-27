@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -45,6 +46,8 @@ class _ServantNotebookScreenState extends ConsumerState<ServantNotebookScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookDay;
+
     return BlocProvider.value(
       value: _cubit,
       child:
@@ -72,7 +75,7 @@ class _ServantNotebookScreenState extends ConsumerState<ServantNotebookScreen> {
                   SpiritualNotebookBootstrapFailed(:final error) =>
                     CoreStatusView.retryableError(
                       key: ServantNotebookScreenKeys.loadFailed,
-                      title: 'تعذر تحميل النوتة',
+                      title: texts.screen.loadFailed,
                       message: error.userMessage,
                       onRetry: () => unawaited(
                         context.read<SpiritualNotebookBootstrapCubit>().load(
@@ -82,11 +85,11 @@ class _ServantNotebookScreenState extends ConsumerState<ServantNotebookScreen> {
                     ),
                   // A notebook that is off is not an error: its ways in are
                   // hidden, so only a stale one lands here.
-                  SpiritualNotebookBootstrapLoaded() => const CoreStatusView(
+                  SpiritualNotebookBootstrapLoaded() => CoreStatusView(
                     key: ServantNotebookScreenKeys.notebookOff,
                     icon: Symbols.event_busy,
-                    title: 'النوتة مش متاحة لحسابك دلوقتي',
-                    subtitle: 'أول ما تتفتح لحسابك هتلاقيها هنا.',
+                    title: texts.screen.offTitle,
+                    subtitle: texts.screen.offHint,
                   ),
                   SpiritualNotebookBootstrapInitial() ||
                   SpiritualNotebookBootstrapLoading() =>

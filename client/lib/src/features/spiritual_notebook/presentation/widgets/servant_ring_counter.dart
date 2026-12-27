@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
@@ -38,6 +39,7 @@ class ServantRingCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -127,7 +129,10 @@ class ServantRingCounter extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             Text(
-              '$countArabic من $targetArabic',
+              texts.notebook.valueOfGoal(
+                value: countArabic,
+                goal: targetArabic,
+              ),
               key: ServantRingCounterKeys.progressText,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -142,7 +147,7 @@ class ServantRingCounter extends StatelessWidget {
               children: [
                 IconButton.outlined(
                   key: ServantRingCounterKeys.decrementButton,
-                  tooltip: 'إنقاص $label',
+                  tooltip: texts.notebookDay.ringCounter.decrease(label: label),
                   onPressed: count > 0 ? onDecrement : null,
                   style: IconButton.styleFrom(
                     minimumSize: const Size.square(_decrementButtonSize),
@@ -152,7 +157,7 @@ class ServantRingCounter extends StatelessWidget {
                 ),
                 IconButton.filled(
                   key: ServantRingCounterKeys.incrementButton,
-                  tooltip: 'زيادة $label',
+                  tooltip: texts.notebookDay.ringCounter.increase(label: label),
                   onPressed: isComplete ? null : onIncrement,
                   style: IconButton.styleFrom(
                     minimumSize: const Size.square(_incrementButtonSize),

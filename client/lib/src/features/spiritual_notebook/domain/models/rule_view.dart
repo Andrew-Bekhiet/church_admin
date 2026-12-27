@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -16,7 +16,6 @@ import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dar
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:intl/intl.dart';
 
 part 'rule_view.freezed.dart';
 part 'rule_view.g.dart';
@@ -24,8 +23,6 @@ part 'rule_view.g.dart';
 @coreModel
 @coreFromJson
 class RuleView with _$RuleView {
-  static const String _locale = 'ar_EG';
-
   static Object? _inSetBy(Map<dynamic, dynamic> json, String key) =>
       CoreJson.object(json, 'set_by')[key];
 
@@ -137,14 +134,7 @@ class RuleView with _$RuleView {
     final count = addedItemsCount;
     if (count == 0) return null;
 
-    return Intl.plural(
-      count,
-      one: 'وبند زيادة',
-      two: 'وبندين زيادة',
-      few: 'و${count.inArabicDigits} بنود زيادة',
-      other: 'و${count.inArabicDigits} بند زيادة',
-      locale: _locale,
-    );
+    return t.notebookRules.summary.addedItems(count: count);
   }
 
   /// Who set it, or set the class's or service's rule it comes from; none
@@ -154,7 +144,7 @@ class RuleView with _$RuleView {
       .firstWhereOrNull((name) => name.isNotEmpty);
 
   String? get sinceInWords => switch (effectiveDate) {
-    final date? => 'من يوم: ${date.leftToRightDate}',
+    final date? => t.notebookRules.setBy.since(date: date.leftToRightDate),
     null => null,
   };
 
@@ -226,7 +216,7 @@ class RuleView with _$RuleView {
   String groupItemsTitle({Iterable<CoreCohort> known = const []}) =>
       switch (_groupTags(known).toList()) {
         [final tag?] => tag,
-        _ => 'من قوانين جماعية',
+        _ => t.notebookRules.memberRule.groupItemsTitle,
       };
 
   /// Whether [groupEntries] come from rules that are not all named alike.
@@ -245,10 +235,12 @@ class RuleView with _$RuleView {
   /// the day.
   String setByInWords({required bool ownRule}) => [
     ?switch (this) {
-      RuleView(setterName: final name?) => 'حطّه $name',
+      RuleView(setterName: final name?) => t.notebookRules.origin.setBy(
+        name: name,
+      ),
       RuleView(isGroupRuleFull: true) => null,
-      RuleView(setBy: RuleSetByKind.program) => 'من البرنامج',
-      _ when ownRule => 'شخصي',
+      RuleView(setBy: RuleSetByKind.program) => t.notebookRules.setBy.program,
+      _ when ownRule => t.notebookRules.setBy.personal,
       _ => null,
     },
     ?sinceInWords,
@@ -259,8 +251,7 @@ class RuleView with _$RuleView {
   /// دلوقتي. …»); none otherwise. [known] are the cohorts the app holds.
   String? ownRuleTakesOverInWords({Iterable<CoreCohort> known = const []}) =>
       switch (fullRuleSource?.ruleName(known: known)) {
-        final rule? =>
-          '$rule هو اللي ماشي دلوقتي. لو حفظت قانون شخصي، هيبقى هو اللي ماشي.',
+        final rule? => t.notebookRules.summary.ownRuleTakesOver(rule: rule),
         null => null,
       };
 
@@ -271,5 +262,5 @@ class RuleView with _$RuleView {
   String summaryInWords({Iterable<CoreCohort> known = const []}) => [
     fullRuleSource?.inWords(known: known) ?? source.label,
     ?_addedItemsInWords,
-  ].join('، ');
+  ].join(t.notebook.listSeparator);
 }

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_action_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_request.dart';
@@ -33,12 +34,14 @@ class ServantEditRequestsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRequests;
+
     if (requests.isEmpty) {
-      return const CoreStatusView(
+      return CoreStatusView(
         key: ServantEditRequestsListKeys.empty,
         icon: Symbols.check_circle,
-        title: 'مفيش طلبات تعديل دلوقتي',
-        subtitle: 'لما حد من فصولك يطلب يعدّل بياناته من الأبلكيشن، هيظهر هنا.',
+        title: texts.edit.emptyTitle,
+        subtitle: texts.edit.emptyHint,
       );
     }
 

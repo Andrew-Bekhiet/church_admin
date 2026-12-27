@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -95,7 +96,9 @@ class _HomeNotebookTodaySectionState
                 ),
                 treeStatus: [
                   NotebookItemCatalog.treeShapeLabel(tree.shape),
-                  if (thirst != TreeThirstState.none) thirst.arabicLabel,
+                  if (thirst != TreeThirstState.none)
+                    Translations.of(context).notebook
+                        .treeThirst(thirst: thirst),
                 ].join(' · '),
                 streak: dayView.progress.streak,
                 water: [

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
@@ -33,6 +34,7 @@ class ServantWeekStripDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookDay;
     final colorScheme = ColorScheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
     final cairoDay = CairoDay.tryParseWire(day.day);
@@ -40,17 +42,17 @@ class ServantWeekStripDay extends StatelessWidget {
       DayRangeItem(complete: true) => (
         notebookColors.success,
         notebookColors.onSuccess,
-        'مكتمل',
+        texts.weekStrip.complete,
       ),
       DayRangeItem(marked: true) => (
         notebookColors.warning,
         notebookColors.onWarning,
-        'معلّم جزئياً',
+        texts.weekStrip.partlyMarked,
       ),
       _ => (
         colorScheme.surfaceContainerHigh,
         colorScheme.onSurfaceVariant,
-        'غير معلّم',
+        texts.weekStrip.notMarked,
       ),
     };
 
@@ -59,10 +61,15 @@ class ServantWeekStripDay extends StatelessWidget {
       button: true,
       selected: isSelected,
       label: switch (cairoDay) {
-        final cairoDay? =>
-          'يوم ${cairoDay.weekday.label} '
-              '${cairoDay.day.inArabicDigits}: $status',
-        null => 'يوم ${day.day.leftToRightDate}: $status',
+        final cairoDay? => texts.weekStrip.daySemantics(
+          weekday: cairoDay.weekday.label,
+          day: cairoDay.day,
+          status: status,
+        ),
+        null => texts.weekStrip.semantics(
+          day: day.day.leftToRightDate,
+          status: status,
+        ),
       },
       hint: semanticHint,
       child: InkWell(

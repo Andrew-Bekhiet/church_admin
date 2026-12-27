@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_item.dart';
@@ -47,6 +47,7 @@ class ServantAccountContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
     final sectionTitleStyle = TextTheme.of(
       context,
     ).titleMedium?.copyWith(fontWeight: FontWeight.w700);
@@ -71,13 +72,13 @@ class ServantAccountContent extends StatelessWidget {
               isGenerating: state.isGeneratingClaimCode,
               onGenerate: onGenerateClaimCode,
             ),
-            Text('مين بيتابعني', style: sectionTitleStyle),
+            Text(texts.followers.title, style: sectionTitleStyle),
             ServantFollowersCard(
               followers: state.followers,
               showsWhoReadsAnswers: showsWhoReadsAnswers,
             ),
             Text(
-              'الإشعارات (${state.inbox.unreadCount.inArabicDigits} غير مقروء)',
+              texts.inbox.title(count: state.inbox.unreadCount),
               style: sectionTitleStyle,
             ),
             ServantInboxCard(

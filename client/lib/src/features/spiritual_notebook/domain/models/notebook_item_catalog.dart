@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
@@ -7,24 +7,26 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotebookItemCatalog {
-  static const Map<int, String> _schoolYearLabels = {
-    1: 'أولى ابتدائي',
-    2: 'تانية ابتدائي',
-    3: 'تالتة ابتدائي',
-    4: 'رابعة ابتدائي',
-    5: 'خامسة ابتدائي',
-    6: 'سادسة ابتدائي',
-    7: 'أولى إعدادي',
-    8: 'تانية إعدادي',
-    9: 'تالتة إعدادي',
-    10: 'أولى ثانوي',
-    11: 'تانية ثانوي',
-    12: 'تالتة ثانوي',
+  static final Map<int, String> _schoolYearLabels = {
+    1: t.notebookRequests.studyYear.school.firstPrimary,
+    2: t.notebookRequests.studyYear.school.secondPrimary,
+    3: t.notebookRequests.studyYear.school.thirdPrimary,
+    4: t.notebookRequests.studyYear.school.fourthPrimary,
+    5: t.notebookRequests.studyYear.school.fifthPrimary,
+    6: t.notebookRequests.studyYear.school.sixthPrimary,
+    7: t.notebookRequests.studyYear.school.firstPreparatory,
+    8: t.notebookRequests.studyYear.school.secondPreparatory,
+    9: t.notebookRequests.studyYear.school.thirdPreparatory,
+    10: t.notebookRequests.studyYear.school.firstSecondary,
+    11: t.notebookRequests.studyYear.school.secondSecondary,
+    12: t.notebookRequests.studyYear.school.thirdSecondary,
   };
 
   static String labelFor(String key) =>
       ProgramItem.tryParse(key)?.label ??
-      (key.startsWith(RuleItem.verseKeyPrefix) ? 'آيات' : 'بند في قانونك');
+      (key.startsWith(RuleItem.verseKeyPrefix)
+          ? t.notebook.verses
+          : t.notebook.unknownItem);
 
   /// The name on a water drop or a prayer button, where the full label is
   /// too long (`Notebook.dc.html`).
@@ -35,7 +37,7 @@ class NotebookItemCatalog {
       ProgramItem.tryParse(key)?.icon ?? Symbols.check_circle;
 
   static String treeShapeLabel(String? shape) =>
-      TreeShape.maybeFromWire(shape)?.label ?? 'شجرة جديدة';
+      TreeShape.maybeFromWire(shape)?.label ?? t.notebook.unknownTreeShape;
 
   /// The name on a rule's tile, narrower than a prayer button.
   static String tileLabelFor(String key) =>
@@ -48,5 +50,7 @@ class NotebookItemCatalog {
 
   static String studyYearLabel(int studyYear) =>
       _schoolYearLabels[studyYear] ??
-      'جامعة (سنة ${(studyYear - StudyYear.lastSchoolYearOrder).inArabicDigits})';
+      t.notebookRequests.studyYear.university(
+        year: studyYear - StudyYear.lastSchoolYearOrder,
+      );
 }

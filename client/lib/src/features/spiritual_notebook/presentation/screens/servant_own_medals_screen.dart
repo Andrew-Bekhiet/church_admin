@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_own_medals_cubit.dart';
@@ -16,8 +17,6 @@ import 'package:material_ui/material_ui.dart';
 
 /// The servant's own medals, «أوسمتي», opened from «نوتتي» or a medal push.
 class ServantOwnMedalsScreen extends ConsumerStatefulWidget {
-  static const String title = 'أوسمتي';
-
   final String profileId;
 
   const ServantOwnMedalsScreen({required this.profileId, super.key});
@@ -41,17 +40,19 @@ class _ServantOwnMedalsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     return BlocBuilder<ServantOwnMedalsCubit, ServantOwnMedalsState>(
       bloc: _cubit,
       builder: (_, state) => switch (state) {
         ServantOwnMedalsLoaded(:final medals) => ServantMemberMedalsScreen(
-          title: ServantOwnMedalsScreen.title,
+          title: texts.notebookMedals.ownTitle,
           medals: medals,
         ),
         ServantOwnMedalsLoading() => Scaffold(
           appBar: AppBar(
-            title: const Text(
-              ServantOwnMedalsScreen.title,
+            title: Text(
+              texts.notebookMedals.ownTitle,
               key: ServantOwnMedalsScreenKeys.title,
             ),
           ),
@@ -62,17 +63,17 @@ class _ServantOwnMedalsScreenState
         ),
         ServantOwnMedalsLoadFailed(:final error) => Scaffold(
           appBar: AppBar(
-            title: const Text(
-              ServantOwnMedalsScreen.title,
+            title: Text(
+              texts.notebookMedals.ownTitle,
               key: ServantOwnMedalsScreenKeys.title,
             ),
           ),
           body: CoreStatusView(
             key: ServantOwnMedalsScreenKeys.loadFailed,
             icon: Symbols.error_outline,
-            title: 'تعذر تحميل الأوسمة',
+            title: texts.notebookMedals.loadFailed,
             subtitle: error.userMessage,
-            actionLabel: 'إعادة المحاولة',
+            actionLabel: texts.notebook.actions.retry,
             onAction: () => unawaited(_cubit.load(widget.profileId)),
           ),
         ),

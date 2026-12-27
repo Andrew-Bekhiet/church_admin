@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -17,6 +18,8 @@ class ServantLibraryDrawerEntry extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).notebookLibrary;
+
     return BlocSelector<
       SpiritualNotebookBootstrapCubit,
       SpiritualNotebookBootstrapState,
@@ -30,7 +33,7 @@ class ServantLibraryDrawerEntry extends ConsumerWidget {
           ? ListTile(
               key: ServantLibraryDrawerEntryKeys.self,
               leading: const Icon(Symbols.local_library),
-              title: const Text('المكتبة'),
+              title: Text(texts.title),
               onTap: onOpen,
             )
           : const SizedBox.shrink(),

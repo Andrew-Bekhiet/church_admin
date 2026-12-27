@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_cubit.dart';
@@ -33,10 +34,12 @@ class _ServantAccountScreenState extends ConsumerState<ServantAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
+
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        appBar: AppBar(title: const Text('حسابي')),
+        appBar: AppBar(title: Text(texts.title)),
         body:
             BlocBuilder<
               SpiritualNotebookBootstrapCubit,
@@ -48,7 +51,7 @@ class _ServantAccountScreenState extends ConsumerState<ServantAccountScreen> {
                   shape: NotebookSkeletonShape.cards,
                 ),
                 null => CoreStatusView.retryableError(
-                  title: 'تعذر تحميل حسابك',
+                  title: texts.loadFailed,
                   message: bootstrap.error?.userMessage,
                   onRetry: () => unawaited(
                     context.read<SpiritualNotebookBootstrapCubit>().load(

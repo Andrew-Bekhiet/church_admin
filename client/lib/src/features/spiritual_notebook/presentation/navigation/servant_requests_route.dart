@@ -13,7 +13,9 @@ class ServantRequestsRoute extends HomeChildRoute {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الطلبات')),
+      appBar: AppBar(
+        title: Text(Translations.of(context).notebookRequests.title),
+      ),
       body: const CoreSessionGate(
         loadingShape: NotebookSkeletonShape.cards,
         child: ServantRequestsScreen(),

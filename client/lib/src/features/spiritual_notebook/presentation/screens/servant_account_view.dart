@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_cubit.dart';
@@ -33,6 +34,7 @@ class _ServantAccountViewState extends ConsumerState<ServantAccountView> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
     final profile = widget.profile;
     final cubit = context.read<ServantAccountCubit>();
 
@@ -52,7 +54,7 @@ class _ServantAccountViewState extends ConsumerState<ServantAccountView> {
         ),
         ServantAccountLoadFailed(:final error) => CoreStatusView.retryableError(
           key: ServantAccountScreenKeys.loadFailed,
-          title: 'تعذر تحميل حسابك',
+          title: texts.loadFailed,
           message: error.userMessage,
           onRetry: () => unawaited(cubit.load()),
         ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -17,7 +18,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/group
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/standing_questions_changes.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_rules_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/group_rule_editor_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_suggestions.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_verses_sheet.dart';
@@ -102,6 +102,8 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
+
     return BlocProvider.value(
       value: _cubit,
       child: BlocConsumer<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -117,22 +119,22 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
           child: Scaffold(
             appBar: AppBar(
               title: Text(switch (state.draft) {
-                NewGroupRuleDraft() => 'قانون جديد',
-                EditedGroupRuleDraft() => 'تعديل القانون',
+                NewGroupRuleDraft() => texts.groupRuleEditor.createTitle,
+                EditedGroupRuleDraft() => texts.groupRuleEditor.editTitle,
               }),
             ),
             bottomNavigationBar: RuleSaveBar(
-              label: 'حفظ القانون',
+              label: texts.groupRuleEditor.save,
               isSaving: state.isSaving,
               note: state.draft.reachInWords(widget.cohort),
               error: switch (state.saveError) {
                 CoreFeatureDisabledException(isAboutVerses: false) =>
-                  CohortRulesScreen.featureOffMessage,
+                  texts.groupRules.featureOff,
                 final error => error?.inRuleSaveWords(
                   addsQuestion: state.draft.week.addsQuestionTo(
                     state.draft.savedWeek,
                   ),
-                  where: 'في ${widget.cohort.name}',
+                  where: texts.saveFailed.inCohort(cohort: widget.cohort.name),
                   week: state.draft.week,
                 ),
               },
@@ -142,7 +144,7 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
               key: GroupRuleEditorScreenKeys.content,
               state: state,
               problemKey: _problemKey,
-              title: 'قانون ${widget.cohort.name}',
+              title: texts.groupRules.title(cohortName: widget.cohort.name),
               onEditItem: (entry) => unawaited(_editItem(entry)),
               onOpenSettings: () => unawaited(_openSettings()),
               onAddItem: () => unawaited(_addItem()),
@@ -255,6 +257,8 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
   );
 
   Future<void> _save() async {
+    final texts = Translations.of(context);
+
     _cubit.showWhatStopsSaving();
     final draft = _cubit.state.draft;
     // The words stand at the top, and he may have scrolled far under them.
@@ -267,11 +271,11 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
         title: draft.reachInWords(widget.cohort),
         explanation: switch (draft) {
           EditedGroupRuleDraft(becomesFullRule: true) =>
-            'ده هيبقى قانونهم كله.',
+            texts.notebookRules.groupRuleEditor.becomesFullRule,
           _ => null,
         },
-        confirmLabel: 'حفظ',
-        cancelLabel: 'رجوع',
+        confirmLabel: texts.notebook.actions.save,
+        cancelLabel: texts.notebook.actions.back,
       ),
     );
     if (confirmed != true || !mounted) return;

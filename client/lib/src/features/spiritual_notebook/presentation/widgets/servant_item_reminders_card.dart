@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_reminder.dart';
@@ -23,12 +24,14 @@ class ServantItemRemindersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
         Text(
-          'تذكيرات البنود',
+          texts.itemReminders.title,
           style: TextTheme.of(
             context,
           ).titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -55,7 +58,9 @@ class ServantItemRemindersCard extends StatelessWidget {
                     key: ServantItemRemindersCardKeys.nameFor(reminder.key),
                   ),
                   subtitle: switch (reminder.effectiveTime) {
-                    final time? => Text('الساعة ${time.asArabicTime}'),
+                    final time? => Text(
+                      texts.notifications.time(time: time.asArabicTime),
+                    ),
                     null => null,
                   },
                   value: reminder.enabled,

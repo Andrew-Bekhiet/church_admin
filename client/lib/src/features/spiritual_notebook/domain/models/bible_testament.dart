@@ -2,11 +2,10 @@ import 'package:church_admin/src/features/spiritual_notebook/utils/core_serializ
 
 @coreEnum
 enum BibleTestament {
-  oldTestament('old', 'العهد القديم'),
-  newTestament('new', 'العهد الجديد');
+  oldTestament('old'),
+  newTestament('new');
 
   final String wireName;
-  final String label;
 
-  const BibleTestament(this.wireName, this.label);
+  const BibleTestament(this.wireName);
 }

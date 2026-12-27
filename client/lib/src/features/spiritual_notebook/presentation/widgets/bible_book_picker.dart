@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
@@ -27,6 +28,7 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final textTheme = TextTheme.of(context);
     final mutedColor = ColorScheme.of(context).onSurfaceVariant;
     final query = _normalized(_query);
@@ -43,9 +45,9 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
       children: [
         TextField(
           key: BibleBookPickerKeys.search,
-          decoration: const InputDecoration(
-            prefixIcon: Icon(Symbols.search),
-            hintText: 'دوّر على السفر',
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Symbols.search),
+            hintText: texts.bookPicker.hint,
           ),
           onChanged: (text) => setState(() => _query = text),
         ),
@@ -53,7 +55,7 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
           Padding(
             padding: const EdgeInsetsDirectional.all(16),
             child: Text(
-              'مفيش سفر بالاسم ده',
+              texts.bookPicker.noMatch,
               key: BibleBookPickerKeys.noMatch,
               style: textTheme.bodyMedium?.copyWith(color: mutedColor),
             ),
@@ -70,7 +72,9 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
                     leading: const Icon(Symbols.menu_book),
                     title: Text(book.name),
                     subtitle: Text(
-                      'عدد الإصحاحات: ${book.chapters.inArabicDigits}',
+                      texts.bookPicker.chapterCount(
+                        count: book.chapters.inArabicDigits,
+                      ),
                     ),
                     onTap: () => widget.onPicked(book),
                   ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -95,7 +96,10 @@ class ServantNotebookContent extends StatelessWidget {
                             !state.showsPickedDay
                         ? state.selectedDay
                         : null,
-                    daySemanticHint: 'اضغط لاختيار اليوم',
+                    daySemanticHint: Translations.of(context)
+                        .notebookDay
+                        .weekStrip
+                        .selectHint,
                     onDaySelected: (day) => unawaited(onLoadDay(day)),
                   ),
                 ),

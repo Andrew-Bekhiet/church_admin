@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_water_drop.dart';
@@ -165,7 +166,9 @@ class ServantWaterToday extends StatelessWidget {
       final sublabel? when sublabel.isNotEmpty => '${drop.label} $sublabel',
       _ => drop.label,
     };
-    final status = drop.done ? 'مكتمل' : 'غير مكتمل';
+    final status = drop.done
+        ? t.notebookDay.water.full
+        : t.notebookDay.water.notFull;
 
     return '$text: $status';
   }

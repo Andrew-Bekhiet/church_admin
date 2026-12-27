@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_state.dart';
@@ -70,6 +70,7 @@ class _ServantNotebookViewState extends ConsumerState<ServantNotebookView> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final cubit = context.read<ServantNotebookCubit>();
     final waitingAnswers = _waiting;
     final profile = widget.profile;
@@ -116,7 +117,7 @@ class _ServantNotebookViewState extends ConsumerState<ServantNotebookView> {
           ServantNotebookLoadFailed(:final error) =>
             CoreStatusView.retryableError(
               key: ServantNotebookScreenKeys.loadFailed,
-              title: 'تعذر تحميل النوتة',
+              title: texts.notebookDay.screen.loadFailed,
               message: error.userMessage,
               onRetry: () => unawaited(cubit.refresh()),
             ),
@@ -134,8 +135,9 @@ class _ServantNotebookViewState extends ConsumerState<ServantNotebookView> {
                           program?.levels.nameForLevel(
                             loaded.dayView.progress.level,
                           ) ??
-                          'المستوى '
-                              '${loaded.dayView.progress.level.inArabicDigits}',
+                          texts.notebook.level(
+                            level: loaded.dayView.progress.level,
+                          ),
                       onLoadDay: cubit.sendQueuedMarksThenLoadDay,
                       onMarkItem: (itemKey, value) => unawaited(
                         cubit.markItem(itemKey: itemKey, value: value),

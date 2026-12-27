@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_message_form_controller.dart';
@@ -9,10 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// Writes an encouragement; gives back its text (empty: the stage's
 /// template), or null when the servant goes back.
 class EncouragementSheet extends StatefulWidget {
-  static const List<String> presetIdeas = [
-    'وحشتنا يا بطل، مستنيينك تكمّل يومك النهارده',
-    'ربنا يباركك ويقوّيك، شجعتنا بمواظبتك الجميلة',
-    'صلواتك وحشتنا، ابدأ النهارده حتى لو بصلاة صغيرة',
+  static final List<String> presetIdeas = [
+    t.notebookClass.encouragement.idea.weMissYou,
+    t.notebookClass.encouragement.idea.blessing,
+    t.notebookClass.encouragement.idea.prayAgain,
   ];
 
   static Future<String?> show(
@@ -41,6 +42,7 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
@@ -63,7 +65,7 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
             style: textTheme.titleLarge,
           ),
           Text(
-            'هتوصله في الإشعارات، وأوّلها اسمه.',
+            texts.notebookClass.encouragement.hint,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -86,7 +88,7 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
             key: EncouragementSheetKeys.textField,
             field: _form.text,
             translateError: ServantMessageError.messageOf,
-            labelText: 'أو اكتب بكلامك',
+            labelText: texts.notebookClass.encouragement.ownWords,
             maxLength: ServantMessageFormController.encouragementMaxLength,
             maxLines: 3,
           ),
@@ -98,7 +100,7 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
                 child: FilledButton(
                   key: EncouragementSheetKeys.sendButton,
                   onPressed: () => unawaited(_send()),
-                  child: const Text('ابعت'),
+                  child: Text(texts.notebookClass.encouragement.send),
                 ),
               ),
               Expanded(
@@ -108,7 +110,7 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
                     foregroundColor: colorScheme.onSurface,
                   ),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('رجوع'),
+                  child: Text(texts.notebook.actions.back),
                 ),
               ),
             ],

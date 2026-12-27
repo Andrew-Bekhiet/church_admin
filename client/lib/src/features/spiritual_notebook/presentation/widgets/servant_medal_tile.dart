@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
@@ -21,6 +22,7 @@ class ServantMedalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final detailStyle = textTheme.labelSmall?.copyWith(
@@ -34,16 +36,17 @@ class ServantMedalTile extends StatelessWidget {
       excludeSemantics: true,
       label: switch (medal) {
         EarnedMedal(:final grade, :final awardedOn) => [
-          'وسام $name',
+          texts.notebookMedals.tile.earned(medal: name),
           ?grade?.label,
-          if (awardedOn != null) 'اتاخد في ${awardedOn.dayAndMonth}',
-        ].join('، '),
+          if (awardedOn != null)
+            texts.notebookMedals.status.earnedOn(date: awardedOn.dayAndMonth),
+        ].join(texts.notebook.listSeparator),
         LockedMedal(:final progress) => [
-          'وسام لسه مقفول: $name',
+          texts.notebookMedals.tile.locked(medal: name),
           ?progress?.inWords,
-        ].join('، '),
+        ].join(texts.notebook.listSeparator),
       },
-      hint: 'اضغط لعرض التفاصيل',
+      hint: texts.notebookMedals.tile.openHint,
       child: InkWell(
         key: ServantMedalTileKeys.selfFor(medal.key),
         onTap: onOpen,

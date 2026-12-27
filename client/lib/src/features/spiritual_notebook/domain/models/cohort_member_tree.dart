@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
@@ -49,7 +50,7 @@ class CohortMemberTree with _$CohortMemberTree {
     if (since == null) return null;
 
     final days = today.daysSince(CairoDay.of(since));
-    if (days <= 0) return 'النهارده';
+    if (days <= 0) return t.notebook.day.today;
 
     return Intl.plural(
       days,
