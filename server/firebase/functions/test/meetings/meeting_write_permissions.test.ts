@@ -274,20 +274,46 @@ describe("who may edit a meeting", () => {
 });
 
 describe("changing who a meeting is for", () => {
-  for (const [flag, to, isAllowed] of [
-    ["recordsPersons", "onlyPersons", true],
-    ["recordsPersons", "onlyServants", false],
-    ["recordsServants", "onlyServants", true],
-    ["recordsServants", "onlyPersons", false],
+  for (const [flag, others, to] of [
+    ["recordsPersons", "servants", "onlyPersons"],
+    ["recordsServants", "persons", "onlyServants"],
   ] as const) {
-    it(`an assignment that only ${flag} ${isAllowed ? "may" : "may not"} change a meeting for everyone to ${to}`, async () => {
+    it(`an assignment that only ${flag} may not take the ${others} out of a meeting for everyone`, async () => {
       const serviceId = await seedService();
       const meetingId = await seedMeetingFor("personsAndServants", serviceId);
       const uid = await seedAssignedUser({ toService: serviceId, [flag]: true });
 
-      assert.equal(await saveAs(uid, meetingId, { audience: to }), isAllowed);
+      assert.equal(await saveAs(uid, meetingId, { audience: to }), false);
+      assert.equal(await saveAs(uid, meetingId, { audience: "personsAndServants" }), true);
     });
   }
+
+  for (const [flag, to] of [
+    ["recordsPersons", "onlyServants"],
+    ["recordsServants", "onlyPersons"],
+  ] as const) {
+    it(`an assignment that only ${flag} may not hand a meeting for everyone over to ${to}`, async () => {
+      const serviceId = await seedService();
+      const meetingId = await seedMeetingFor("personsAndServants", serviceId);
+      const uid = await seedAssignedUser({ toService: serviceId, [flag]: true });
+
+      assert.equal(await saveAs(uid, meetingId, { audience: to }), false);
+    });
+  }
+
+  it("a recorder of both may change a meeting to any audience", async () => {
+    const serviceId = await seedService();
+    const meetingId = await seedMeetingFor("personsAndServants", serviceId);
+    const uid = await seedAssignedUser({
+      toService: serviceId,
+      recordsPersons: true,
+      recordsServants: true,
+    });
+
+    for (const audience of ["onlyPersons", "onlyServants", "personsAndServants"] as const) {
+      assert.equal(await saveAs(uid, meetingId, { audience }), true);
+    }
+  });
 });
 
 describe("turning on automatic attendance", () => {
