@@ -7,6 +7,13 @@ plugins:
 
 church_admin_lints:
   avoid_nested_cascade: true
+  dispose_last: true
+  dispose_returns_void: true
+  widget_keys_last: true
+  avoid_private_widget_classes: true
+  avoid_returning_closures: true
+  avoid_assignment_in_argument: true
+  prefer_stadium_border: true
 
 solid_lints:
   diagnostics:
