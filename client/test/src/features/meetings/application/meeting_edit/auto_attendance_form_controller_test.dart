@@ -35,14 +35,17 @@ void main() {
     ..attendanceWindow.setValue(attendance);
 
   test('a saved schedule nobody edited is kept as it is', () {
-    expect(formOf(fridayMorning).toScheduleFor(everyone), fridayMorning);
+    expect(
+      formOf(fridayMorning).toScheduleIfCompleteFor(everyone),
+      fridayMorning,
+    );
   });
 
   test('turning communion off drops its window only', () {
     final form = formOf(fridayMorning)..recordsCommunion.setValue(false);
 
     expect(
-      form.toScheduleFor(everyone),
+      form.toScheduleIfCompleteFor(everyone),
       const AutoAttendanceSchedule(
         weekday: DateTime.friday,
         attendanceWindow: PunchWindow(start: nine, end: eleven),
@@ -134,7 +137,7 @@ void main() {
         'from fingerprints', () {
       final form = filledForm()..recordsServants.setValue(chosen);
 
-      expect(form.toScheduleFor(audience)?.recordsServants, saved);
+      expect(form.toScheduleIfCompleteFor(audience)?.recordsServants, saved);
     });
   }
 }

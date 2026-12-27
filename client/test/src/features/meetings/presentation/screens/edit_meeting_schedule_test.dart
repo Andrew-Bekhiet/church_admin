@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,7 +115,13 @@ void main() {
     final schedule =
         harness.meetingsDAO.updatedMeetings.single.autoAttendanceSchedule;
     expect(schedule?.weekday, DateTime.friday);
-    expect(schedule?.attendanceWindow.endsAfterItStarts, isTrue);
+    expect(
+      schedule?.attendanceWindow,
+      const PunchWindow(
+        start: TimeOfDay(hour: 10, minute: 0),
+        end: TimeOfDay(hour: 22, minute: 0),
+      ),
+    );
   });
 
   testWidgets('a schedule that also records servants cannot be moved by a '
@@ -169,6 +177,38 @@ void main() {
       harness.meetingsDAO.updatedMeetings.single.autoAttendanceRecordsServants,
       isTrue,
     );
+  });
+
+  testWidgets('the recording of servants cannot be switched during a save', (
+    tester,
+  ) async {
+    harness
+      ..currentUser = const User(
+        uid: 'user-1',
+        name: 'خادم',
+        permissions: PermissionsSet.fromSet({
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+          UserPermission.recordAllServantsAttendance,
+        }),
+      )
+      ..install();
+    final save = harness.meetingsDAO.saveGate = Completer();
+    await harness.open(tester, editScheduleOfEveryone);
+    final recordsServants = find.byKey(
+      AutoAttendanceScheduleFieldsKeys.recordsServants,
+    );
+    await harness.scrollTo(tester, recordsServants);
+    bool canBeSwitched() =>
+        tester.widget<SwitchListTile>(recordsServants).onChanged != null;
+    expect(canBeSwitched(), isTrue);
+
+    await harness.tapSave(tester);
+    await tester.pump();
+    expect(canBeSwitched(), isFalse);
+
+    save.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('the schedule is offered only while automatic attendance is on', (
