@@ -118,7 +118,7 @@ class AttendanceTrendChart extends StatelessWidget {
                   showTitles: true,
                   reservedSize: 30,
                   interval: xLabelsInterval,
-                  getTitlesWidget: (value, meta) {
+                  getTitlesWidget: (value, _) {
                     final idx = value.toInt();
                     if (idx < 0 || idx >= sorted.length) {
                       return const SizedBox.shrink();
@@ -154,22 +154,21 @@ class AttendanceTrendChart extends StatelessWidget {
               ),
             ),
             lineTouchData: LineTouchData(
-              getTouchedSpotIndicator: (barData, indicators) => indicators
+              getTouchedSpotIndicator: (_, indicators) => indicators
                   .map(
-                    (index) => TouchedSpotIndicatorData(
+                    (_) => TouchedSpotIndicatorData(
                       FlLine(
                         color: chartColorDeep.withValues(alpha: 0.6),
                         strokeWidth: 1.5,
                         dashArray: [4, 4],
                       ),
                       FlDotData(
-                        getDotPainter: (spot, percent, bar, index) =>
-                            FlDotCirclePainter(
-                              radius: 5,
-                              strokeWidth: 2,
-                              color: colorScheme.surface,
-                              strokeColor: chartColor,
-                            ),
+                        getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                          radius: 5,
+                          strokeWidth: 2,
+                          color: colorScheme.surface,
+                          strokeColor: chartColor,
+                        ),
                       ),
                     ),
                   )

@@ -73,7 +73,7 @@ class AdvancedSingleObjectSelectionField<
 
     final result = await showDialog<ObjectSelectionResult<T>>(
       context: context,
-      builder: (context) => ObjectSelectionDialog<T>(
+      builder: (_) => ObjectSelectionDialog<T>(
         fieldLabel: label,
         listController: listController,
         canCreateFromSearch: canCreate,

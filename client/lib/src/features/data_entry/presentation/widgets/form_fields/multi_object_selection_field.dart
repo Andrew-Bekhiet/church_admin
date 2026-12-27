@@ -84,7 +84,7 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
                           controller.filteredObjectsStream,
                           (query, objects) => objects.isEmpty ? query : null,
                         ),
-                        builder: (context, snapshot) {
+                        builder: (_, snapshot) {
                           if (snapshot.data case final newName?) {
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -134,7 +134,7 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
           if (nullable) focusScope.nextFocus();
         }
       },
-      decoration: (context, state) {
+      decoration: (_, state) {
         final inputDecoration = InputDecoration(
           labelText: labelText,
           errorText: state.errorText,

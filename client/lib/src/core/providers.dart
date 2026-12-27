@@ -71,7 +71,7 @@ final deviceInfoServiceProvider = FutureProvider<DeviceInfoService>(
 );
 
 final connectivityPluginProvider = Provider<Connectivity>(
-  (ref) => Connectivity(),
+  (_) => Connectivity(),
 );
 
 final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
@@ -87,11 +87,11 @@ final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
 });
 
 final secretsServiceProvider = Provider<SecretsService>(
-  (ref) => const SecretsService(),
+  (_) => const SecretsService(),
 );
 
 final loggingSettingsStoreProvider = Provider<LoggingSettingsStore>(
-  (ref) => SharedPreferencesLoggingSettingsStore(),
+  (_) => SharedPreferencesLoggingSettingsStore(),
 );
 
 final loggingServiceProvider = Provider<LoggingService>(
@@ -111,7 +111,7 @@ final loggingServiceProvider = Provider<LoggingService>(
 );
 
 final postHogClientProvider = Provider<PostHogClient>(
-  (ref) => PostHogClient(Posthog()),
+  (_) => PostHogClient(Posthog()),
 );
 
 final analyticsServiceProvider = Provider<AnalyticsService>(
@@ -177,7 +177,7 @@ final geocoderProvider = Provider<Geocoder>(
 );
 
 final secureStorageProvider = Provider<FlutterSecureStorage>(
-  (ref) => const FlutterSecureStorage(
+  (_) => const FlutterSecureStorage(
     aOptions: AndroidOptions(storageNamespace: 'secure_storage'),
     webOptions: WebOptions(
       dbName: 'secure_storage',
@@ -201,7 +201,7 @@ final screenCaptureAttemptsRecorderProvider =
     );
 
 final viewableObjectServiceProvider = Provider<ViewableObjectService>(
-  (ref) => kIsWeb
+  (_) => kIsWeb
       ? throw Exception('Web version does not support viewing data')
       : ViewableObjectService(router: $appRouter.router),
 );
@@ -230,23 +230,23 @@ final imageUrlCacheServiceProvider = Provider<ImageUrlCacheService>(
 );
 
 final launcherServiceProvider = Provider<LauncherService>(
-  (ref) => LauncherService(),
+  (_) => LauncherService(),
 );
 
 final smsComposerApiProvider = Provider<SmsComposerApi>(
-  (ref) => SmsComposerApi(),
+  (_) => SmsComposerApi(),
 );
 
 final bulkActionsRegistryProvider = Provider<BulkActionsRegistry>(
-  (ref) => BulkActionsRegistry.standard,
+  (_) => BulkActionsRegistry.standard,
 );
 
 final locationParsingServiceProvider = Provider<LocationParsingService>(
-  (ref) => const LocationParsingService(),
+  (_) => const LocationParsingService(),
 );
 
 final packageInfoPluginProvider = FutureProvider<PackageInfo>(
-  (ref) => PackageInfo.fromPlatform(),
+  (_) => PackageInfo.fromPlatform(),
 );
 
 final aboutAppServiceProvider = Provider<AboutAppService>(
@@ -276,18 +276,18 @@ final imagePickerServiceProvider = Provider<ImagePickerService>(
   ),
 );
 
-final imagePickerPluginProvider = Provider<ImagePicker>((ref) => ImagePicker());
+final imagePickerPluginProvider = Provider<ImagePicker>((_) => ImagePicker());
 
 final imageCropperPluginProvider = Provider<ImageCropper>(
-  (ref) => ImageCropper(),
+  (_) => ImageCropper(),
 );
 
 final contactsServiceProvider = Provider<ContactsService>(
-  (ref) => const ContactsService(),
+  (_) => const ContactsService(),
 );
 
 final phoneNumberServiceProvider = Provider<PhoneNumberService>(
-  (ref) => const PhoneNumberService(),
+  (_) => const PhoneNumberService(),
 );
 
 final themingServiceProvider = Provider<ThemingService>(
@@ -297,11 +297,11 @@ final themingServiceProvider = Provider<ThemingService>(
 );
 
 final shareServiceProvider = Provider<ShareService>(
-  (ref) => const ShareService(),
+  (_) => const ShareService(),
 );
 
 final currentPlatformServiceProvider = Provider<CurrentPlatformService>(
-  (ref) => const CurrentPlatformService(),
+  (_) => const CurrentPlatformService(),
 );
 
 final homeDailyDataRepositoryProvider = Provider<HomeDailyDataRepository>(
@@ -351,5 +351,5 @@ final homeCubitProvider = Provider<HomeCubit>(
 );
 
 final fileSystemProvider = Provider<FileSystem>(
-  (ref) => const LocalFileSystem(),
+  (_) => const LocalFileSystem(),
 );

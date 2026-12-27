@@ -21,7 +21,7 @@ class PhoneContactField extends StatelessWidget {
       children: [
         AdvancedFieldBuilder<PhoneContactLabel, PhoneContactError>(
           field: contact.label,
-          builder: (context, label, _) => Row(
+          builder: (_, label, _) => Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             spacing: 8,
             children: [
@@ -36,7 +36,7 @@ class PhoneContactField extends StatelessWidget {
               if (contact.canBeMain)
                 AdvancedFieldBuilder<bool, PhoneContactError>(
                   field: contact.isMainPhone,
-                  builder: (context, isMainPhone, _) => FilterChip(
+                  builder: (_, isMainPhone, _) => FilterChip(
                     key: PhoneContactFieldKeys.mainChip(contact.key),
                     avatar: isMainPhone.value ? null : const Icon(Symbols.star),
                     label: const Text('أساسي'),

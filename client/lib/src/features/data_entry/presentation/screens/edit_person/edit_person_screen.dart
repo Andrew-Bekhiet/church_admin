@@ -59,7 +59,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
       value: _familyRoles,
       child: ValueListenableBuilder<AdvancedFormState>(
         valueListenable: _form,
-        builder: (context, formState, scaffold) => PopScope(
+        builder: (_, formState, scaffold) => PopScope(
           canPop: !formState.wasModified,
           onPopInvokedWithResult: _confirmExit,
           child: scaffold!,
@@ -214,7 +214,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
   Future<bool> _confirmMoveOutOfSight() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => const MoveOutOfSightConfirmationDialog(),
+      builder: (_) => const MoveOutOfSightConfirmationDialog(),
     );
 
     return confirmed ?? false;
@@ -286,7 +286,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => DeleteConfirmationDialog(
+      builder: (_) => DeleteConfirmationDialog(
         objectName: _form.savedPerson?.name ?? '',
       ),
     );

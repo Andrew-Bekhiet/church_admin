@@ -96,7 +96,7 @@ class AdvancedStudyYearRangeField<E extends Object> extends StatelessWidget {
   }) async {
     final result = await showDialog<ObjectSelectionResult<StudyYear>>(
       context: context,
-      builder: (context) => ObjectSelectionDialog<StudyYear>(
+      builder: (_) => ObjectSelectionDialog<StudyYear>(
         fieldLabel: fieldLabel,
         listController: studyYears,
         canCreateFromSearch: false,

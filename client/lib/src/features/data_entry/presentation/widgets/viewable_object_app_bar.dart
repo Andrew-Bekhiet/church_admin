@@ -79,7 +79,7 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
     return RepaintBoundary(
       child: SafeArea(
         child: LayoutBuilder(
-          builder: (context, constraints) {
+          builder: (_, constraints) {
             final animationValue =
                 (1 -
                         ((constraints.biggest.height - kToolbarHeight) /

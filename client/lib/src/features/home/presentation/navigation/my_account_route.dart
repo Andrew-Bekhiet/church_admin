@@ -12,7 +12,7 @@ class MyAccountRoute extends HomeChildRoute {
   Widget build(BuildContext context) {
     return BlocBuilder<AuthBloc, AuthState>(
       bloc: AuthBloc.I,
-      builder: (context, state) {
+      builder: (_, state) {
         final authState = state.unwrapped;
 
         if (authState is! AuthAuthenticated) {

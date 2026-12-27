@@ -49,7 +49,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
         showClasses: false,
         groupBuilder:
             (
-              context, {
+              _, {
               required service,
               required group,
             }) => StreamBuilder<bool>(
@@ -57,7 +57,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
               stream: selected.map(
                 (selection) => _isGroupSelected(selection, service, group),
               ),
-              builder: (context, entryChecked) => CheckboxListTile(
+              builder: (_, entryChecked) => CheckboxListTile(
                 onChanged: (c) {
                   if (c ?? false) {
                     selected.add({
@@ -88,7 +88,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
             ),
         serviceTrailingBuilder:
             (
-              context,
+              _,
               s, {
               onLongPress,
               onTap,
@@ -99,7 +99,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
               stream: selected.map(
                 (selection) => selection.containsKey(s.id),
               ),
-              builder: (context, entryChecked) => Checkbox(
+              builder: (_, entryChecked) => Checkbox(
                 key: PersonServiceSelectionPageKeys.checkboxFor(s.id),
                 onChanged: (c) {
                   if (c ?? false) {

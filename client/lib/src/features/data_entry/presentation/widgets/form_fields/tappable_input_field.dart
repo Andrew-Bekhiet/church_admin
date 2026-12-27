@@ -63,7 +63,7 @@ class _TappableInputFieldState<T> extends State<TappableInputField<T>> {
         child: AnimatedBuilder(
           animation: _effectiveFocusNode,
           child: widget.child,
-          builder: (context, child) => InputDecorator(
+          builder: (_, child) => InputDecorator(
             isFocused: _effectiveFocusNode.hasFocus,
             decoration: widget.decoration.copyWith(enabled: enabled),
             isEmpty: widget.isEmpty,

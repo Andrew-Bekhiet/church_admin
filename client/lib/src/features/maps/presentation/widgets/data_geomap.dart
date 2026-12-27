@@ -212,7 +212,7 @@ class DataGeomapState extends State<DataGeomap> {
 
     return widget.createMapOptions?.call(center) ??
         MapOptions(
-          onTap: (pos, point) => _onTapLocation(null),
+          onTap: (_, _) => _onTapLocation(null),
           maxZoom: 18,
           initialZoom: 14,
           interactionOptions: const InteractionOptions(

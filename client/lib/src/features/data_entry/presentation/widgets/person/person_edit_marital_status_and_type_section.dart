@@ -23,7 +23,7 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: AdvancedFieldBuilder<Gender, PersonEditError>(
             field: form.gender,
-            builder: (context, state, _) => InputDecorator(
+            builder: (_, state, _) => InputDecorator(
               decoration: InputDecoration(
                 labelText: 'النوع',
                 enabled: !state.readOnly,
@@ -88,7 +88,7 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
           ObjectSelectionResult<ViewableEnumWithID<MartialStatus>>
         >(
           context: context,
-          builder: (context) =>
+          builder: (_) =>
               ObjectSelectionDialog<ViewableEnumWithID<MartialStatus>>(
                 fieldLabel: 'الحالة الاجتماعية',
                 canCreateFromSearch: false,

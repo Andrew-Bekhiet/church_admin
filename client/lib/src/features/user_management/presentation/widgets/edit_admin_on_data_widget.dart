@@ -53,7 +53,7 @@ class EditAdminOnDataWidget extends StatelessWidget {
                             .toList(),
                       ),
                       onDelete: () => onAdminOnChanged(
-                        adminOn.whereIndexed((i, a) => i != index).toList(),
+                        adminOn.whereIndexed((i, _) => i != index).toList(),
                       ),
                     ),
                   )

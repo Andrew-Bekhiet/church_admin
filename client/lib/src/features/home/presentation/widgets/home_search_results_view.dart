@@ -32,7 +32,7 @@ class HomeSearchResultsView extends StatelessWidget {
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
         itemCount: sections.length,
-        itemBuilder: (context, index) {
+        itemBuilder: (_, index) {
           final section = sections[index];
 
           return Column(

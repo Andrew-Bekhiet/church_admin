@@ -75,7 +75,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
       DragMarker(
         point: LatLng(p.latitude, p.longitude),
         size: Size(markerSize, markerSize),
-        builder: (context, pos, isDragging) => EditObjectPointsMapEditablePoint(
+        builder: (_, _, _) => EditObjectPointsMapEditablePoint(
           key: EditObjectPointsMapKeys.pointFor(i),
           markerSize: markerSize,
           color: resultObject.value.color,
@@ -107,7 +107,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
               (nextPoint != null ? (nextPoint.longitude - p.longitude) / 2 : 0),
         ),
         size: Size(markerSize, markerSize),
-        builder: (context, pos, isDragging) => EditObjectPointsMapEditablePoint(
+        builder: (_, _, _) => EditObjectPointsMapEditablePoint(
           markerSize: markerSize,
           color: resultObject.value.color,
           icon: Symbols.add_circle_outline,
@@ -170,7 +170,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
           child: StreamBuilder<GeomapOptions>(
             initialData: _mapOptionsStream.value,
             stream: _mapOptionsStream,
-            builder: (context, snapshot) {
+            builder: (_, snapshot) {
               return EditGeomapOptionsWidget(
                 mapOptions: snapshot.requireData,
                 sheetScrollController: _sheetScrollController,
@@ -187,7 +187,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
             StreamBuilder<T>(
               initialData: resultObject.value,
               stream: resultObject,
-              builder: (context, snapshot) {
+              builder: (_, snapshot) {
                 final points = widget.getObjectPoints(snapshot.requireData);
 
                 const markerSize = 20.0;

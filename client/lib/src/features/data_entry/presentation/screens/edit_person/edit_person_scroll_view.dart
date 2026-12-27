@@ -41,7 +41,7 @@ class EditPersonScrollView extends StatelessWidget {
               form.identity.name,
               form.color,
             ]),
-            builder: (context, _) => AdvancedPhotoField<PersonEditError>(
+            builder: (_, _) => AdvancedPhotoField<PersonEditError>(
               field: form.photo,
               object: form.personForPhotoPreview,
               canDelete: !form.isCreate,

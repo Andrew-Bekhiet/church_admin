@@ -44,15 +44,14 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
         listenWhen: (previous, current) =>
             previous is! BiometricsAuthWrongPassword &&
             current is BiometricsAuthWrongPassword,
-        listener: (context, state) {
+        listener: (context, _) {
           _passwordText.clear();
           showDialog<void>(
             context: context,
-            builder: (context) =>
-                const AlertDialog(title: Text('كلمة سر خاطئة!')),
+            builder: (_) => const AlertDialog(title: Text('كلمة سر خاطئة!')),
           );
         },
-        builder: (context, state) => Scaffold(
+        builder: (_, state) => Scaffold(
           appBar: AppBar(
             toolbarHeight: size.width,
             leading: widget.next != null ? const BackButton() : null,
@@ -137,7 +136,7 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
     final confirmed =
         await showDialog<bool>(
           context: context,
-          builder: (context) => const SignOutConfirmationDialog(),
+          builder: (_) => const SignOutConfirmationDialog(),
         ) ??
         false;
 

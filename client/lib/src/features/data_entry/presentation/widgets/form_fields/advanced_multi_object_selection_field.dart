@@ -57,7 +57,7 @@ class AdvancedMultiObjectSelectionField<T extends Viewable, E extends Object>
   Future<void> _select(BuildContext context) async {
     final result = await showDialog<Set<T>>(
       context: context,
-      builder: (context) => MultiObjectSelectionDialog<T>(
+      builder: (_) => MultiObjectSelectionDialog<T>(
         fieldLabel: label,
         selected: field.fieldValue,
         listController: listController,

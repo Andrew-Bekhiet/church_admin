@@ -43,7 +43,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
     return StreamBuilder<ThemeData>(
       stream: ThemingService.I.stream,
       initialData: ThemingService.I.theme,
-      builder: (context, themeData) {
+      builder: (_, themeData) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: themeData.requireData,
@@ -52,7 +52,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
           // fl_chart, flutter_map, table_calendar and others still read the
           // framework's Material theme and localizations
           // ignore: deprecated_member_use
-          builder: (context, child) => MaterialUiCompatibilityBridge(
+          builder: (_, child) => MaterialUiCompatibilityBridge(
             child: AppSwitcherPrivacyCover(
               child: kIsWeb
                   ? child ?? const SizedBox.shrink()
@@ -145,8 +145,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => showDialog<void>(
         context: widget.routerConfig.navigatorKey.currentContext!,
-        builder: (context) =>
-            NotificationDetailsDialog(notification: notification),
+        builder: (_) => NotificationDetailsDialog(notification: notification),
       ),
     );
   }

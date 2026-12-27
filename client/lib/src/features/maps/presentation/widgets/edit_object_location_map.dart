@@ -80,7 +80,7 @@ class _EditObjectLocationMap<T extends ViewableWithID>
           child: StreamBuilder<GeomapOptions>(
             initialData: _mapOptionsStream.value,
             stream: _mapOptionsStream,
-            builder: (context, snapshot) {
+            builder: (_, snapshot) {
               return EditGeomapOptionsWidget(
                 mapOptions: snapshot.requireData,
                 sheetScrollController: _sheetScrollController,
@@ -99,7 +99,7 @@ class _EditObjectLocationMap<T extends ViewableWithID>
             StreamBuilder<T>(
               initialData: resultObject.value,
               stream: resultObject,
-              builder: (context, snapshot) {
+              builder: (_, snapshot) {
                 final geolocation = widget.getLocation(snapshot.requireData);
 
                 return MarkerLayer(
@@ -120,7 +120,7 @@ class _EditObjectLocationMap<T extends ViewableWithID>
             ),
           ],
           createMapOptions: (center) => MapOptions(
-            onTap: (pos, point) => _setLocation(
+            onTap: (_, point) => _setLocation(
               Point(point.latitude, point.longitude),
               LocationSetMethod.tap,
             ),
@@ -169,7 +169,7 @@ class _EditObjectLocationMap<T extends ViewableWithID>
 
     final dialogResult = await showDialog<MapsLinkDialogResult>(
       context: context,
-      builder: (context) => MapsLinkDialog(
+      builder: (_) => MapsLinkDialog(
         onClipboardLinkShow: (inputKind) => AnalyticsService.I.track(
           LocationClipboardLinkShow(resultObject.value, inputKind),
         ),

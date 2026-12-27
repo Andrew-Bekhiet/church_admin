@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
           },
         );
       },
-      builder: (context, state) {
+      builder: (_, state) {
         final loading = state is AuthLoading;
 
         return Scaffold(

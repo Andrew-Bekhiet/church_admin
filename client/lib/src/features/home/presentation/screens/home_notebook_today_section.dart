@@ -33,7 +33,7 @@ class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
       buildWhen: (previous, current) =>
           previous.offersNotebook != current.offersNotebook ||
           previous.program != current.program,
-      builder: (context, bootstrap) =>
+      builder: (_, bootstrap) =>
           BlocBuilder<ServantNotebookCubit, ServantNotebookState>(
             bloc: _notebook,
             builder: (context, notebook) {

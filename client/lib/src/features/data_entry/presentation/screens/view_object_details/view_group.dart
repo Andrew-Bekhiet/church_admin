@@ -73,7 +73,7 @@ class _ViewGroupState extends State<ViewGroup> {
         ],
       ),
       tabsContentBuilders: {
-        Group: (context) => OrderedViewableObjectList(
+        Group: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
@@ -168,29 +168,28 @@ class _ViewGroupState extends State<ViewGroup> {
         ).push(context),
         icon: const Icon(Symbols.edit),
       ),
-      bottomNavBarBuilder: (context, tabController) => TotalCountLabel(
+      bottomNavBarBuilder: (_, _) => TotalCountLabel(
         countStream: _personsController.totalCountStream.map(
           (c) => '$c مخدوم',
         ),
       ),
-      floatingActionButtonBuilder: (context, tabController, group) =>
-          FloatingActionButton(
-            onPressed: () {
-              AnalyticsService.I.track(
-                EntityRelatedCreateTap(
-                  group,
-                  AnalyticsEntityType.person,
-                  relation: EntityRelation.member,
-                ),
-              );
-              unawaited(
-                EditPersonRoute(
-                  intent: CreatePersonInGroup(group: group),
-                ).push(context),
-              );
-            },
-            child: const Icon(Symbols.person_add),
-          ),
+      floatingActionButtonBuilder: (context, _, group) => FloatingActionButton(
+        onPressed: () {
+          AnalyticsService.I.track(
+            EntityRelatedCreateTap(
+              group,
+              AnalyticsEntityType.person,
+              relation: EntityRelation.member,
+            ),
+          );
+          unawaited(
+            EditPersonRoute(
+              intent: CreatePersonInGroup(group: group),
+            ).push(context),
+          );
+        },
+        child: const Icon(Symbols.person_add),
+      ),
     );
   }
 

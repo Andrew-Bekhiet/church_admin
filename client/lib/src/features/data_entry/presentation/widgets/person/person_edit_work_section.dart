@@ -17,7 +17,7 @@ class PersonEditWorkSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([form.workStatus, form.studyYear]),
-      builder: (context, _) => Column(
+      builder: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdvancedDropdownField<WorkStatus, PersonEditError>(

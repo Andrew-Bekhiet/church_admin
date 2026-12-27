@@ -65,7 +65,7 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
                   _controller.filteredObjectsStream,
                   (query, objects) => objects.isEmpty ? query : null,
                 ),
-                builder: (context, snapshot) => switch (snapshot.data) {
+                builder: (_, snapshot) => switch (snapshot.data) {
                   final newName? => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: OutlinedButton.icon(

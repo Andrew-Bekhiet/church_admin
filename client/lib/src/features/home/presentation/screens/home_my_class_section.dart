@@ -37,7 +37,7 @@ class _HomeMyClassSectionState extends State<HomeMyClassSection> {
       CoreCohort?
     >(
       selector: (bootstrap) => bootstrap.myClass,
-      builder: (context, myClass) => switch (myClass) {
+      builder: (_, myClass) => switch (myClass) {
         final myClass? =>
           BlocBuilder<ServantClassFiguresCubit, ServantClassFiguresState>(
             bloc: _figures,

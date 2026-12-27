@@ -11,7 +11,7 @@ class EditPersonSaveProgressMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<PersonSaveProgress>(
       valueListenable: progress,
-      builder: (context, progress, _) => Row(
+      builder: (_, progress, _) => Row(
         children: [
           Expanded(
             child: Text(switch (progress) {

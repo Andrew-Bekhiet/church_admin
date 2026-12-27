@@ -19,7 +19,7 @@ class DefaultMeetingFields extends StatelessWidget {
         ),
         ListenableBuilder(
           listenable: form.isCreated,
-          builder: (context, _) => form.isCreated.fieldValue
+          builder: (_, _) => form.isCreated.fieldValue
               ? AdvancedTextInput<ObjectEditError>(
                   key: DefaultMeetingFieldsKeys.name,
                   field: form.name,

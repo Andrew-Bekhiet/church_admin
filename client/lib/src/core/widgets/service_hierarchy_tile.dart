@@ -43,7 +43,7 @@ class ServiceHierarchyTile extends StatelessWidget {
           CurveTween(curve: Curves.easeIn),
         ),
       ),
-      builder: (context, child) => Card.filled(
+      builder: (context, _) => Card.filled(
         elevation: topController.value * 3,
         child: ExpansionTile(
           key: PageStorageKey(service),

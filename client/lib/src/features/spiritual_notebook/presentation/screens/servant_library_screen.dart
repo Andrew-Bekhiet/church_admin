@@ -111,7 +111,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   Future<void> _deleteBook(BuildContext context, LibraryBook book) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: 'امسح «${book.title}»؟',
         explanation: 'هيختفي من مكتبة كل المخدومين، وقراياتهم بتفضل محفوظة.',
         confirmLabel: 'امسح',

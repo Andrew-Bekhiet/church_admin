@@ -81,7 +81,7 @@ class GroupRuleCard extends StatelessWidget {
                         tooltip: 'خيارات القانون',
                         icon: const Icon(Symbols.more_vert),
                         onSelected: (action) => action(),
-                        itemBuilder: (context) => [
+                        itemBuilder: (_) => [
                           if (onEdit case final edit?)
                             PopupMenuItem(
                               key: GroupRuleCardKeys.edit,

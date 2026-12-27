@@ -14,7 +14,7 @@ class ListArrangementSheet extends StatefulWidget {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (context) => ListArrangementSheet(
+    builder: (_) => ListArrangementSheet(
       queryableType: queryableType,
       initialArrangement: initialArrangement,
     ),

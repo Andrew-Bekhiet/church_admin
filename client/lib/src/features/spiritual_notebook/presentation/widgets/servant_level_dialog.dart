@@ -10,7 +10,7 @@ class ServantLevelDialog extends StatefulWidget {
     ProgramLevelsDef? levels,
   }) => showDialog<LevelAndPart>(
     context: context,
-    builder: (context) => ServantLevelDialog(
+    builder: (_) => ServantLevelDialog(
       levels: levels ?? ProgramLevelsDef.fromJson(const {}),
       current: current,
     ),

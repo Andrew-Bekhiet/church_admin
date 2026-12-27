@@ -44,7 +44,7 @@ class _ViewPersonState extends State<ViewPerson> {
       objectId: widget.personId,
       object: widget.person,
       objectStream: stream,
-      detailsBuilder: (context, person) => PersonDetailsList(
+      detailsBuilder: (_, person) => PersonDetailsList(
         person: person,
         onLoadAllServices: () => _servicesLimit.add(null),
         onLoadAllClasses: () => _classesLimit.add(null),
@@ -58,7 +58,7 @@ class _ViewPersonState extends State<ViewPerson> {
         ).push(context),
         icon: const Icon(Symbols.edit),
       ),
-      appBarActionsBuilder: (context, person, baseActions) => [
+      appBarActionsBuilder: (_, person, baseActions) => [
         // A build without CORE_API_BASE_URL has no notebook to open, and
         // while follow-up is off nothing of the notebook is read here.
         if (globalProviderContainer.read(coreApiConfigProvider).isConfigured &&

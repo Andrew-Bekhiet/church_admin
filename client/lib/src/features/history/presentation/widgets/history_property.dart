@@ -32,7 +32,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
             objectsController: viewableObjectListController,
             itemBuilder:
                 (
-                  context,
+                  _,
                   o,
                   config,
                 ) => ViewableObjectWidget<User>(

@@ -33,7 +33,7 @@ class ImageObjectWidget extends StatelessWidget {
         opaque: false,
         barrierDismissible: true,
         barrierColor: Colors.black45,
-        pageBuilder: (context, _, _) => Dialog(
+        pageBuilder: (_, _, _) => Dialog(
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           child: Hero(
@@ -91,7 +91,7 @@ class ImageObjectWidget extends StatelessWidget {
       transitionOnUserGestures: true,
       tag: heroTag ?? imageObject,
       child: Builder(
-        builder: (context) {
+        builder: (_) {
           if (!imageObject.hasImage) {
             return Icon(
               defaultIcon,

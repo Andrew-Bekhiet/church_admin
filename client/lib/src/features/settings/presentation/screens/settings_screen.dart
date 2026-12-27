@@ -156,7 +156,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_needsSaving) {
       final confirmExit = await showDialog<bool>(
         context: context,
-        builder: (context) => const ConfirmationDialog(
+        builder: (_) => const ConfirmationDialog(
           title: 'هل أنت متأكد من الخروج؟',
           explanation: 'لم يتم حفظ التغييرات الجديدة',
           confirmLabel: 'خروج بدون حفظ',

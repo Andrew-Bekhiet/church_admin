@@ -42,7 +42,7 @@ class FamilyDetailsList extends StatelessWidget {
                   AnalyticsService.I.track(EntityMapShow(family));
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (context) => ViewGeodataMap(
+                      builder: (_) => ViewGeodataMap(
                         initialGeomapOptions: GeomapOptions(
                           selectedFamilies: {family},
                         ),

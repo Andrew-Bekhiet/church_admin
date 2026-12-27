@@ -34,7 +34,7 @@ class EditLocationActionsBar extends StatelessWidget
             Expanded(
               child: StreamBuilder<Position?>(
                 stream: userLocation,
-                builder: (context, snapshot) {
+                builder: (_, snapshot) {
                   final position = snapshot.data;
 
                   return FilledButton.tonalIcon(

@@ -20,7 +20,7 @@ class SendPasswordResetButton extends StatelessWidget {
       create: (_) => PasswordResetCubit(),
       child: BlocConsumer<PasswordResetCubit, PasswordResetState>(
         listener: _listenToPasswordResetState,
-        builder: (context, state) => ListTile(
+        builder: (context, _) => ListTile(
           key: SendPasswordResetButtonKeys.self,
           title: FilledButton.tonalIcon(
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
@@ -69,7 +69,7 @@ class SendPasswordResetButton extends StatelessWidget {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: 'إرسال رابط إعادة تعيين كلمة المرور؟',
         explanation:
             'سيتم إرسال رابط إعادة تعيين كلمة المرور إلى $isolatedEmail',

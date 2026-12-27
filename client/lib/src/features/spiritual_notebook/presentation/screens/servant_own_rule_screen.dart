@@ -51,7 +51,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
       child: Scaffold(
         appBar: AppBar(title: const Text('قانوني الروحي')),
         body: BlocBuilder<ServantOwnRuleCubit, ServantOwnRuleState>(
-          builder: (context, state) {
+          builder: (_, state) {
             return AnimatedSwitcher(
               duration: switchDuration,
               switchInCurve: Easing.standard,

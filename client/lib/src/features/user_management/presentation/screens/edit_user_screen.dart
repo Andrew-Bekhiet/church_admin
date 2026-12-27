@@ -36,7 +36,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
         ),
         body: BlocConsumer<UserFormCubit, UserFormState>(
           listener: _listenToFormState,
-          builder: (context, state) => SingleChildScrollView(
+          builder: (_, state) => SingleChildScrollView(
             child: EditUserForm(intent: widget.intent, draft: state.draft),
           ),
         ),

@@ -138,7 +138,7 @@ class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
                   ),
                   AdvancedFieldBuilder<String, FingerprintEmployeeCodeError>(
                     field: _form.employeeCode,
-                    builder: (context, _, _) => FilledButton.icon(
+                    builder: (_, _, _) => FilledButton.icon(
                       key: PersonFingerprintIdsSheetKeys.addButton,
                       onPressed: state.acceptsWrites && !_form.isBlank
                           ? _addEmployeeCodeIfValid

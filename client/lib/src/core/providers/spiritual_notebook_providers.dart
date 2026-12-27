@@ -2,7 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:riverpod/riverpod.dart';
 
 final coreApiConfigProvider = Provider<CoreApiConfig>(
-  (ref) => CoreApiConfig.fromEnvironment(),
+  (_) => CoreApiConfig.fromEnvironment(),
 );
 
 final coreSessionStorageProvider = Provider<CoreSessionStorage>(
@@ -81,7 +81,7 @@ final answerDraftStoreProvider = Provider<AnswerDraftStore>(
 );
 
 final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
-  (ref) => OfflineMarkQueue(),
+  (_) => OfflineMarkQueue(),
 );
 
 final offlineMarksAtSignOutProvider = Provider<OfflineMarksAtSignOut>(

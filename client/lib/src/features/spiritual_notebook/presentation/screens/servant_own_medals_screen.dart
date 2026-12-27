@@ -30,7 +30,7 @@ class _ServantOwnMedalsScreenState extends State<ServantOwnMedalsScreen> {
   Widget build(BuildContext context) {
     return BlocBuilder<ServantOwnMedalsCubit, ServantOwnMedalsState>(
       bloc: _cubit,
-      builder: (context, state) => switch (state) {
+      builder: (_, state) => switch (state) {
         ServantOwnMedalsLoaded(:final medals) => ServantMemberMedalsScreen(
           title: ServantOwnMedalsScreen.title,
           medals: medals,

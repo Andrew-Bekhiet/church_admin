@@ -21,7 +21,7 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
   Widget build(BuildContext context) {
     return AdvancedFieldBuilder<T?, E>(
       field: field,
-      builder: (context, state, _) {
+      builder: (_, state, _) {
         final error = state.error;
 
         return Padding(

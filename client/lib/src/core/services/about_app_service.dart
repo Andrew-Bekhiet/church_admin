@@ -30,7 +30,7 @@ class AboutAppService {
 
     return showDialog<void>(
       context: context,
-      builder: (context) => SessionReplayUnmask(
+      builder: (_) => SessionReplayUnmask(
         child: AboutDialog(
           applicationIcon: appIcon,
           applicationName: 'كنيسة السيدة العذراء مريم',

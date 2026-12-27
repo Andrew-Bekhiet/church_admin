@@ -59,15 +59,14 @@ class _EditClassScreenState extends State<EditClassScreen> {
           ),
           AdvancedFieldBuilder<Service?, ObjectEditError>(
             field: _form.service,
-            builder: (context, _, _) =>
-                AdvancedStudyYearRangeField<ObjectEditError>(
-                  key: EditClassScreenKeys.studyYears,
-                  field: _form.studyYears,
-                  label: 'السنوات الدراسية',
-                  translateError: _describe,
-                  studyYears: _metadata.studyYears,
-                  clearable: false,
-                ),
+            builder: (_, _, _) => AdvancedStudyYearRangeField<ObjectEditError>(
+              key: EditClassScreenKeys.studyYears,
+              field: _form.studyYears,
+              label: 'السنوات الدراسية',
+              translateError: _describe,
+              studyYears: _metadata.studyYears,
+              clearable: false,
+            ),
           ),
           AdvancedColorField<ObjectEditError>(
             field: _form.color,

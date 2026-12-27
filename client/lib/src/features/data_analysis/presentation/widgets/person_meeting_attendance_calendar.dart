@@ -54,20 +54,19 @@ class _PersonMeetingAttendanceCalendarState
       enabledDayPredicate: _isHeld,
       selectedDayPredicate: _isAttended,
       calendarBuilders: CalendarBuilders(
-        selectedBuilder: (context, day, focusedDay) =>
-            AttendanceCalendarDayCell(
-              day: day,
-              attended: _isAttended(day),
-              fillColor: primaryColor,
-              outlineColor: errorColor,
-            ),
-        defaultBuilder: (context, day, focusedDay) => AttendanceCalendarDayCell(
+        selectedBuilder: (_, day, _) => AttendanceCalendarDayCell(
           day: day,
           attended: _isAttended(day),
           fillColor: primaryColor,
           outlineColor: errorColor,
         ),
-        disabledBuilder: (context, day, focusedDay) => Container(
+        defaultBuilder: (_, day, _) => AttendanceCalendarDayCell(
+          day: day,
+          attended: _isAttended(day),
+          fillColor: primaryColor,
+          outlineColor: errorColor,
+        ),
+        disabledBuilder: (_, day, _) => Container(
           margin: const EdgeInsets.all(4),
           alignment: Alignment.center,
           decoration: const BoxDecoration(shape: BoxShape.circle),
