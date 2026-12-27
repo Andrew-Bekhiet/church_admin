@@ -36,13 +36,14 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
   Widget build(BuildContext context) {
     return SliverMainAxisGroup(
       slivers: [
-        for (final AttendanceRosterSection(
-              :key,
-              :title,
-              :studyYear,
-              :entries,
-              :presentCount,
-            )
+        for (final (section &&
+                AttendanceRosterSection(
+                  :key,
+                  :title,
+                  :studyYear,
+                  :entries,
+                  :presentCount,
+                ))
             in widget.sections)
           MultiSliver(
             key: AttendanceGroupedRosterKeys.sectionFor(key),
@@ -58,7 +59,7 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
                   collapsed: _isShownCollapsed(key),
                   onTap: widget.isSearching
                       ? null
-                      : () => _toggleSection(key, entries.length),
+                      : () => _toggleSection(section),
                 ),
               ),
               SliverFixedExtentList.builder(
@@ -95,13 +96,14 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
   bool _isShownCollapsed(AttendanceRosterSectionKey key) =>
       !widget.isSearching && _collapsedKeys.contains(key);
 
-  void _toggleSection(AttendanceRosterSectionKey key, int sectionPersonCount) {
+  void _toggleSection(AttendanceRosterSection section) {
+    final key = section.key;
     final isCollapsed = !_collapsedKeys.contains(key);
     context.read<RecordAttendanceCubit>().trackForCurrentMeeting(
       (meeting) => AttendanceSectionToggle(
         meeting,
+        section: section,
         isCollapsed: isCollapsed,
-        sectionPersonCount: sectionPersonCount,
       ),
     );
     setState(() {

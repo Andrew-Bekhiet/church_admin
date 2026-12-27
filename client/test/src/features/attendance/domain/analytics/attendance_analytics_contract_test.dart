@@ -236,14 +236,48 @@ void main() {
           (
             AttendanceSectionToggle(
               standaloneMeeting,
+              section: AttendanceRosterSection(
+                ofServants: true,
+                studyYear: null,
+                title: WholeScope.service.servantsLabel,
+                entries: [
+                  MeetingRosterEntry(
+                    asServant: true,
+                    person: Person(id: person1Id, name: 'مينا'),
+                    attendanceRecord: null,
+                    personAttendanceAnalysis: null,
+                  ),
+                ],
+              ),
               isCollapsed: true,
-              sectionPersonCount: 12,
             ),
             'attendance:section_toggle',
             {
               'meeting_id': standaloneMeetingId,
               'is_collapsed': true,
-              'section_person_count': 12,
+              'section_person_count': 1,
+              'audience_view': 'servants',
+              'has_study_year': false,
+            },
+          ),
+          (
+            AttendanceSectionToggle(
+              standaloneMeeting,
+              section: AttendanceRosterSection(
+                ofServants: false,
+                studyYear: StudyYear(order: 3, name: 'ثالثة ابتدائي'),
+                title: 'ثالثة ابتدائي',
+                entries: const [],
+              ),
+              isCollapsed: false,
+            ),
+            'attendance:section_toggle',
+            {
+              'meeting_id': standaloneMeetingId,
+              'is_collapsed': false,
+              'section_person_count': 0,
+              'audience_view': 'persons',
+              'has_study_year': true,
             },
           ),
           (

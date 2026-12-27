@@ -178,8 +178,15 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
     };
   }
 
-  void _toggleExpansion() =>
-      _expansion.isExpanded ? _expansion.collapse() : _expansion.expand();
+  void _toggleExpansion() {
+    _expansion.isExpanded ? _expansion.collapse() : _expansion.expand();
+    AnalyticsService.I.track(
+      AnalysisBreakdownToggle(
+        widget.breakdown.audience,
+        isExpanded: _expansion.isExpanded,
+      ),
+    );
+  }
 
   @override
   void dispose() {

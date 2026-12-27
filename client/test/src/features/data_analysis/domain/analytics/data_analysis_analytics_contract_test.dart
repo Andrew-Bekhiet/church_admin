@@ -81,6 +81,14 @@ void main() {
         {'section': 'confession', 'is_enabled': false},
       ),
       (
+        const AnalysisBreakdownToggle(
+          AttendanceRosterAudienceView.servants,
+          isExpanded: true,
+        ),
+        'analysis:breakdown_toggle',
+        {'audience_view': 'servants', 'is_expanded': true},
+      ),
+      (
         AnalysisPersonLastAttendedTap(
           personId: personId,
           meetingId: meeting.id,
