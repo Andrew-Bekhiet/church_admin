@@ -34,7 +34,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text(maadi.name),
+        matching: find.byKey(ViewableObjectWidgetKeys.titleFor(maadi.id)),
       ),
     );
     await tester.pumpAndSettle();
@@ -104,6 +104,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text(EditFamilyScreen.movedOutOfSightMessage), findsWidgets);
+    final savedMessage = find.byKey(EditObjectScaffoldKeys.savedMessage);
+    expect(savedMessage, findsWidgets);
+    expect(
+      tester.widgetList<Text>(savedMessage).map((text) => text.data),
+      everyElement(EditFamilyScreen.movedOutOfSightMessage),
+    );
   });
 }

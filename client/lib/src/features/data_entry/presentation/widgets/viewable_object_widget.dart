@@ -91,7 +91,16 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
           title ??
           UnmaskUnlessParishData(
             object: object,
-            child: Text(object.name, overflow: TextOverflow.ellipsis),
+            child: Text(
+              object.name,
+              key: switch (object) {
+                ViewableWithID(:final id) => ViewableObjectWidgetKeys.titleFor(
+                  id,
+                ),
+                _ => null,
+              },
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       subtitle:
           subtitle ??
@@ -137,4 +146,9 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
 
     return tile;
   }
+}
+
+abstract final class ViewableObjectWidgetKeys extends WidgetKeys {
+  static Key titleFor(String id) =>
+      ValueKey((ViewableObjectWidgetKeys, #titleFor, id));
 }
