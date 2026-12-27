@@ -129,6 +129,36 @@ void main() {
   );
 
   blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'the form cannot be changed while it is being saved',
+    setUp: () => meetings.saveGate = Completer(),
+    build: () => cubitFor(const UpdateMeeting(meeting: sundaySchool)),
+    act: (cubit) async {
+      form.name.setValue('اجتماع الجمعة');
+      final save = cubit.submit();
+      await pumpEventQueue();
+      form.name.setValue('اجتماع السبت');
+      meetings.saveGate?.complete();
+      await save;
+    },
+    verify: (_) {
+      expect(meetings.updatedMeetings.single.name, 'اجتماع الجمعة');
+      expect(form.name.fieldValue, 'اجتماع الجمعة');
+    },
+  );
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
+    'the form can be changed again after a failed save',
+    setUp: () => meetings.updatesFindNothing = true,
+    build: () => cubitFor(const UpdateMeeting(meeting: sundaySchool)),
+    act: (cubit) async {
+      form.name.setValue('اجتماع الجمعة');
+      await cubit.submit();
+      form.name.setValue('اجتماع السبت');
+    },
+    verify: (_) => expect(form.name.fieldValue, 'اجتماع السبت'),
+  );
+
+  blocTest<MeetingSaveCubit, ObjectSaveProgress>(
     'a save that finishes after its editor closed leaves the state alone',
     setUp: () => meetings.saveGate = Completer(),
     build: () => cubitFor(const CreateMeetingInService(service: primary)),

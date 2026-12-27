@@ -46,6 +46,7 @@ class MeetingSaveCubit extends Cubit<ObjectSaveProgress> {
     if (!isValid) return const InvalidObject();
 
     final edited = _form.toMeeting();
+    _form.markReadOnly();
     try {
       final saved = switch (_form.savedMeeting) {
         null => await _meetings.createObject(newObject: edited),
@@ -63,6 +64,8 @@ class MeetingSaveCubit extends Cubit<ObjectSaveProgress> {
               stackTrace: stackTrace,
               attemptedObject: edited,
             );
+    } finally {
+      if (!_form.isDisposed) _form.unmarkReadOnly();
     }
   }
 
