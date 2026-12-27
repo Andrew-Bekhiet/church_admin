@@ -1,6 +1,30 @@
 include: ../analysis_options.shared.yaml
 
 church_admin_lints:
+  avoid_date_time_now_in_tests:
+    paths:
+      - patrol_test/**
+      - test/**
+    allowed:
+      # The E2E backend has the real date.
+      - patrol_test/support/e2e_clock.dart
+  avoid_verify_only_tests:
+    # The user or the server gets what is called here.
+    edges:
+      - BaseCacheManager
+      - CoreGroupRulesApi
+      - CoreNotebookApi
+      - CoreSupervisionApi
+      - FirebaseMessaging
+      - FlutterLocalNotificationsPlugin
+      - FunctionsService
+      - HttpsCallable
+      - LauncherService
+      - SmsComposerApi
+      - UrlLauncherPlatform
+    paths:
+      - patrol_test/**
+      - test/**
   max_file_lines:
     max: 420
     allowed:

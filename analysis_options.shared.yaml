@@ -15,6 +15,7 @@ church_admin_lints:
   avoid_returning_closures: true
   avoid_assignment_in_argument: true
   prefer_stadium_border: true
+  prefer_bloc_test: true
 
 solid_lints:
   diagnostics:
