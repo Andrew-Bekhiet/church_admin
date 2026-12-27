@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 class EditUserAdminScopeWidget extends StatelessWidget {
   final UserAdminScope userAdminScope;
+  final bool canGiveAttendanceExport;
   final void Function(UserAdminScope) onChanged;
   final void Function()? onDuplicate;
   final void Function() onDelete;
 
   const EditUserAdminScopeWidget({
     required this.userAdminScope,
+    required this.canGiveAttendanceExport,
     required this.onChanged,
     required this.onDelete,
     this.onDuplicate,
@@ -64,6 +66,7 @@ class EditUserAdminScopeWidget extends StatelessWidget {
           AdminScopePermissionCheckboxes(
             userAdminScope: userAdminScope,
             objectLabel: objectLabel,
+            canGiveAttendanceExport: canGiveAttendanceExport,
             onChanged: onChanged,
           ),
           AdminScopeActionButtons(onDuplicate: onDuplicate, onDelete: onDelete),
