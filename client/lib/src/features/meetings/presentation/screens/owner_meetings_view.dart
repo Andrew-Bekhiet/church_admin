@@ -42,9 +42,9 @@ class OwnerMeetingsView extends StatelessWidget {
       attendanceMeeting: attendanceMeeting,
       canRecordAttendance:
           attendanceMeeting != null && _canRecordSomeoneAt(attendanceMeeting),
-      onOpenAttendance: (meeting) => _openAttendance(context, meeting),
-      onOpenStatistics: () => _openStatistics(context),
-      onMeetingTap: ViewableObjectService.I.onTap,
+      onOpenAttendance: (meeting) => _trackAndOpenAttendance(context, meeting),
+      onOpenStatistics: () => _trackAndOpenStatistics(context),
+      onMeetingTap: (meeting) => _openMeeting(context, meeting),
       onAddMeeting: mayAddMeeting ? () => _openNewMeetingForm(context) : null,
     );
   }
@@ -54,7 +54,7 @@ class OwnerMeetingsView extends StatelessWidget {
     meeting: meeting,
   ).canRecordSomeoneAt(meeting);
 
-  void _openAttendance(BuildContext context, Meeting meeting) {
+  void _trackAndOpenAttendance(BuildContext context, Meeting meeting) {
     AnalyticsService.I.track(EntityAttendanceRecordOpen(owner));
     unawaited(RecordAttendanceRoute(meeting: meeting).push(context));
   }
@@ -70,7 +70,7 @@ class OwnerMeetingsView extends StatelessWidget {
     unawaited(EditMeetingRoute(intent: createIntent).push(context));
   }
 
-  void _openStatistics(BuildContext context) {
+  void _trackAndOpenStatistics(BuildContext context) {
     AnalyticsService.I.track(EntityStatisticsOpen(owner));
     unawaited(
       MeetingsAnalysisRoute(
@@ -80,4 +80,8 @@ class OwnerMeetingsView extends StatelessWidget {
       ).push(context),
     );
   }
+
+  void _openMeeting(BuildContext context, Meeting meeting) => unawaited(
+    ViewMeetingRoute(id: meeting.id, meeting: meeting).push(context),
+  );
 }

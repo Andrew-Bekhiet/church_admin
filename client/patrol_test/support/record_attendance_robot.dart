@@ -51,7 +51,7 @@ class RecordAttendanceRobot {
         },
       ),
     );
-    await tester.tapOn(find.byKey(MeetingsBarHeaderKeys.recordAttendance));
+    await tester.tapOn(find.byKey(MeetingsBarHeaderKeys.attendance));
     await tester.waitFor(find.byType(RecordAttendanceLoadedView));
   }
 

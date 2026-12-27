@@ -65,7 +65,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
           headerBuilder: (context, expansion) => MeetingsBarHeader(
             attendanceButton: switch (widget.attendanceMeeting) {
               final meeting? => MeetingsBarAttendanceButton(
-                key: MeetingsBarHeaderKeys.recordAttendance,
+                key: MeetingsBarHeaderKeys.attendance,
                 meeting: meeting,
                 canRecord: widget.canRecordAttendance,
                 onTap: () => widget.onOpenAttendance(meeting),
