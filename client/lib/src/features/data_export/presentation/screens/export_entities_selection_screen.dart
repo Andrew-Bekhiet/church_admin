@@ -5,9 +5,6 @@ import 'package:church_admin/src/core/services/router/viewable_object_service.da
 import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_export/cubit/data_export_cubit.dart';
 import 'package:church_admin/src/features/data_export/cubit/data_export_state.dart';
 import 'package:church_admin/src/features/data_export/domain/models/export_file_open_source.dart';
@@ -16,6 +13,9 @@ import 'package:church_admin/src/features/data_export/presentation/widgets/expor
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_list_saved_files_body.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_loaded_body.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

@@ -13,8 +13,8 @@ import 'package:church_admin/src/core/services/database/methods_templates/update
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:graphql/client.dart';
 import 'package:uuid/uuid.dart' show UuidValue;
 

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_meetings_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_meetings_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
@@ -10,6 +9,7 @@ import 'package:church_admin/src/features/data_analysis/domain/models/person_ana
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_section.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_analysis_content.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_analysis_error_view.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

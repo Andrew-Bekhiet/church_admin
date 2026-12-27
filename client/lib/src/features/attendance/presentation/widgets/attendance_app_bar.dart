@@ -7,7 +7,6 @@ import 'package:church_admin/src/features/attendance/application/attendance_grou
 import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_audience_toggle.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_date_chip.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_overflow_menu.dart';
@@ -18,6 +17,7 @@ import 'package:church_admin/src/features/data_analysis/domain/models/date_time_
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_last_sync_cubit.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/fingerprint_last_sync_indicator.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 

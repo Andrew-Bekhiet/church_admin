@@ -6,10 +6,7 @@ import 'package:church_admin/src/core/application/paginatable_stream/paginatable
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
@@ -18,6 +15,9 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/select
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/geomap_options_data_selection_tile.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';

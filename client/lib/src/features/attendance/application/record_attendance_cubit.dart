@@ -22,10 +22,10 @@ import 'package:church_admin/src/features/attendance/application/record_attendan
 import 'package:church_admin/src/features/attendance/application/scaffold_attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;

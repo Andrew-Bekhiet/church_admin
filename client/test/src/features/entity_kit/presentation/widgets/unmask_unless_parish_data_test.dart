@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/unmask_unless_parish_data.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

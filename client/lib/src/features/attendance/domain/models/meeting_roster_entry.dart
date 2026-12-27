@@ -3,8 +3,8 @@ import 'package:church_admin/src/core/services/database/gql_definintions/meeting
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'meeting_roster_entry.freezed.dart';

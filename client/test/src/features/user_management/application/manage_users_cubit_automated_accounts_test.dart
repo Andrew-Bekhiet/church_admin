@@ -5,7 +5,7 @@ import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart'
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/manage_users_state.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';

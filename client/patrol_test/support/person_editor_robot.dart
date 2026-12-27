@@ -6,10 +6,8 @@ import 'package:church_admin/src/features/contacts/presentation/widgets/phone_bo
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contact_field.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/edit_person/edit_person_save_button.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/edit_person/edit_person_screen.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_class.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_family.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_person.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_service.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_household_section.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_identity_section.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_memberships_section.dart';
@@ -19,6 +17,8 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_f
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
 import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_class.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_service.dart';
 import 'package:church_admin/src/features/places/presentation/widgets/address/address_form_place_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

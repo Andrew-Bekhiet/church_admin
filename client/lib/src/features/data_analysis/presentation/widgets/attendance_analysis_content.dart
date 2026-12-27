@@ -1,10 +1,10 @@
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_section.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_analysis_scaffold.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_range_selector_tile.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/meetings_filter_chip.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceAnalysisContent extends StatelessWidget {

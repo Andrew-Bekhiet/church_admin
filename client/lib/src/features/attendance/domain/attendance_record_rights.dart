@@ -1,7 +1,7 @@
 import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/attendance/domain/record_attendance_scope.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 

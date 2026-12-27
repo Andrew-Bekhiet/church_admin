@@ -10,8 +10,8 @@ import 'package:church_admin/src/features/attendance/domain/models/attendance_ma
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_time_edit_outcome.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 
 class RecordAttendanceAnalytics {
   static Iterable<AttendanceAnalyticsEvent> _rosterChangesBetween(

@@ -2,7 +2,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/field_me
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:json_annotation/json_annotation.dart';
 

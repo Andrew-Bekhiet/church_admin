@@ -21,15 +21,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: AttendanceRecordFields().id,
   );
 
-  final meeting = QueryableType<Meeting>(
-    name: 'Meeting',
-    label: 'اجتماع',
-    fieldsMetadata: MeetingFields().allFields,
-    fieldsMetadataByName: MeetingFields().allFieldsByName,
-    fromJson: Meeting.fromJson,
-    keyField: MeetingFields().id,
-  );
-
   final aggregateData = QueryableType<AggregateData>(
     name: 'AggregateData',
     label: 'الإحصائيات',
@@ -64,15 +55,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: ChurchFields().id,
   );
 
-  final $class = QueryableType<Class>(
-    name: 'Class',
-    label: 'الفصول',
-    fieldsMetadata: ClassFields().allFields,
-    fieldsMetadataByName: ClassFields().allFieldsByName,
-    fromJson: Class.fromJson,
-    keyField: ClassFields().id,
-  );
-
   final college = QueryableType<College>(
     name: 'College',
     label: 'الكليات',
@@ -98,15 +80,6 @@ abstract final class _$AdvancedQueriesMetadata {
     fieldsMetadataByName: FatherFields().allFieldsByName,
     fromJson: Father.fromJson,
     keyField: FatherFields().id,
-  );
-
-  final group = QueryableType<Group>(
-    name: 'Group',
-    label: 'المجموعات',
-    fieldsMetadata: GroupFields().allFields,
-    fieldsMetadataByName: GroupFields().allFieldsByName,
-    fromJson: Group.fromJson,
-    keyField: GroupFields().id,
   );
 
   final hobby = QueryableType<Hobby>(
@@ -227,15 +200,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: SchoolFields().id,
   );
 
-  final service = QueryableType<Service>(
-    name: 'Service',
-    label: 'الخدمات',
-    fieldsMetadata: ServiceFields().allFields,
-    fieldsMetadataByName: ServiceFields().allFieldsByName,
-    fromJson: Service.fromJson,
-    keyField: ServiceFields().id,
-  );
-
   final shammasLevel = QueryableType<ShammasLevel>(
     name: 'ShammasLevel',
     label: 'رتب الشموسية',
@@ -243,15 +207,6 @@ abstract final class _$AdvancedQueriesMetadata {
     fieldsMetadataByName: ShammasLevelFields().allFieldsByName,
     fromJson: ShammasLevel.fromJson,
     keyField: ShammasLevelFields().id,
-  );
-
-  final studyYear = QueryableType<StudyYear>(
-    name: 'StudyYear',
-    label: 'السنوات الدراسية',
-    fieldsMetadata: StudyYearFields().allFields,
-    fieldsMetadataByName: StudyYearFields().allFieldsByName,
-    fromJson: StudyYear.fromJson,
-    keyField: StudyYearFields().order,
   );
 
   final tag = QueryableType<Tag>(
@@ -276,6 +231,51 @@ abstract final class _$AdvancedQueriesMetadata {
     fieldsMetadata: LastRecordedByInfoFields().allFields,
     fieldsMetadataByName: LastRecordedByInfoFields().allFieldsByName,
     fromJson: LastRecordedByInfo.fromJson,
+  );
+
+  final $class = QueryableType<Class>(
+    name: 'Class',
+    label: 'الفصول',
+    fieldsMetadata: ClassFields().allFields,
+    fieldsMetadataByName: ClassFields().allFieldsByName,
+    fromJson: Class.fromJson,
+    keyField: ClassFields().id,
+  );
+
+  final group = QueryableType<Group>(
+    name: 'Group',
+    label: 'المجموعات',
+    fieldsMetadata: GroupFields().allFields,
+    fieldsMetadataByName: GroupFields().allFieldsByName,
+    fromJson: Group.fromJson,
+    keyField: GroupFields().id,
+  );
+
+  final meeting = QueryableType<Meeting>(
+    name: 'Meeting',
+    label: 'اجتماع',
+    fieldsMetadata: MeetingFields().allFields,
+    fieldsMetadataByName: MeetingFields().allFieldsByName,
+    fromJson: Meeting.fromJson,
+    keyField: MeetingFields().id,
+  );
+
+  final service = QueryableType<Service>(
+    name: 'Service',
+    label: 'الخدمات',
+    fieldsMetadata: ServiceFields().allFields,
+    fieldsMetadataByName: ServiceFields().allFieldsByName,
+    fromJson: Service.fromJson,
+    keyField: ServiceFields().id,
+  );
+
+  final studyYear = QueryableType<StudyYear>(
+    name: 'StudyYear',
+    label: 'السنوات الدراسية',
+    fieldsMetadata: StudyYearFields().allFields,
+    fieldsMetadataByName: StudyYearFields().allFieldsByName,
+    fromJson: StudyYear.fromJson,
+    keyField: StudyYearFields().order,
   );
 
   final address = QueryableType<Address>(
@@ -365,16 +365,13 @@ abstract final class _$AdvancedQueriesMetadata {
 
   late final allQueryables = <QueryableType<Object>>[
     attendanceRecord,
-    meeting,
     aggregateData,
     historyAggregateData,
     dataCheck,
     church,
-    $class,
     college,
     family,
     father,
-    group,
     hobby,
     job,
     martialStatus,
@@ -389,12 +386,15 @@ abstract final class _$AdvancedQueriesMetadata {
     personsServices,
     personsTags,
     school,
-    service,
     shammasLevel,
-    studyYear,
     tag,
     workStatus,
     lastRecordedByInfo,
+    $class,
+    group,
+    meeting,
+    service,
+    studyYear,
     address,
     area,
     district,
@@ -409,16 +409,13 @@ abstract final class _$AdvancedQueriesMetadata {
 
   late final allQueryablesByType = <Type, QueryableType<Object>>{
     AttendanceRecord: attendanceRecord,
-    Meeting: meeting,
     AggregateData: aggregateData,
     HistoryAggregateData: historyAggregateData,
     DataCheck: dataCheck,
     Church: church,
-    Class: $class,
     College: college,
     Family: family,
     Father: father,
-    Group: group,
     Hobby: hobby,
     Job: job,
     MartialStatus: martialStatus,
@@ -433,12 +430,15 @@ abstract final class _$AdvancedQueriesMetadata {
     PersonsServices: personsServices,
     PersonsTags: personsTags,
     School: school,
-    Service: service,
     ShammasLevel: shammasLevel,
-    StudyYear: studyYear,
     Tag: tag,
     WorkStatus: workStatus,
     LastRecordedByInfo: lastRecordedByInfo,
+    Class: $class,
+    Group: group,
+    Meeting: meeting,
+    Service: service,
+    StudyYear: studyYear,
     Address: address,
     Area: area,
     District: district,

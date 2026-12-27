@@ -12,7 +12,7 @@ import 'package:church_admin/src/core/services/database/methods_templates/update
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:uuid/uuid.dart' show UuidValue;
 
 class GroupsDAO extends FullCRUDDAO<Group> {

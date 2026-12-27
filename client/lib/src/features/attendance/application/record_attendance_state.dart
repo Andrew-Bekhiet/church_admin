@@ -2,8 +2,8 @@ import 'package:church_admin/src/features/attendance/application/attendance_grou
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class RecordAttendanceState with Equatable {
