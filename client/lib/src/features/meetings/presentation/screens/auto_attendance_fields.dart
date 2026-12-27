@@ -19,25 +19,20 @@ class AutoAttendanceFields extends StatelessWidget {
             key: AutoAttendanceFieldsKeys.isEnabled,
             field: form.isAutoAttendanceEnabled,
             title: 'تفعيل التسجيل التلقائي بالبصمة',
-            subtitle: form.removesSavedSchedule
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'سيُحذف الموعد عند الحفظ',
-                        key: AutoAttendanceFieldsKeys.scheduleRemoval,
-                      ),
-                      if (form.losesScheduleForGood)
-                        const LostForGoodWarning(
-                          key: AutoAttendanceFieldsKeys.scheduleLostForGood,
-                        ),
-                    ],
-                  )
-                : null,
-            enabled:
-                form.isAutoAttendanceEnabled.fieldValue ||
-                form.mayTurnOnAutoAttendance,
+            subtitle: switch (form) {
+              MeetingFormController(removesSavedSchedule: true) => const Text(
+                'سيُحذف الموعد عند الحفظ',
+                key: AutoAttendanceFieldsKeys.scheduleRemoval,
+              ),
+              MeetingFormController(mayTurnOffAutoAttendance: false) =>
+                const TurnOffRefusal(
+                  key: AutoAttendanceFieldsKeys.scheduleRefusal,
+                ),
+              _ => null,
+            },
+            enabled: form.isAutoAttendanceEnabled.fieldValue
+                ? form.mayTurnOffAutoAttendance
+                : form.mayTurnOnAutoAttendance,
           ),
           if (form.isAutoAttendanceEnabled.fieldValue)
             Card.outlined(
@@ -63,8 +58,8 @@ abstract final class AutoAttendanceFieldsKeys extends WidgetKeys {
     AutoAttendanceFieldsKeys,
     #scheduleRemoval,
   ));
-  static const Key scheduleLostForGood = ValueKey((
+  static const Key scheduleRefusal = ValueKey((
     AutoAttendanceFieldsKeys,
-    #scheduleLostForGood,
+    #scheduleRefusal,
   ));
 }

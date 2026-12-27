@@ -71,6 +71,8 @@ class MeetingFormController extends AdvancedFormController {
 
   bool get mayTurnOnAutoAttendance => _maySave(schedule: _draftSchedule);
 
+  bool get mayTurnOffAutoAttendance => _mayStopRecordingsMissingFrom(null);
+
   bool get mayMoveWeekday => _maySave(
     schedule: _draftSchedule.copyWith(
       weekday: AutoAttendanceFormController.neverSavedWeekday,
@@ -95,8 +97,15 @@ class MeetingFormController extends AdvancedFormController {
     ),
   );
 
+  bool get mayStopRecordingCommunionFromPunches =>
+      _mayStopRecordingsMissingFrom(_draftSchedule.withoutCommunion);
+
   bool get mayRecordServantsFromPunches =>
       _maySave(schedule: _draftSchedule.copyWith(recordsServants: true));
+
+  bool get mayStopRecordingServantsFromPunches => _mayStopRecordingsMissingFrom(
+    _draftSchedule.copyWith(recordsServants: false),
+  );
 
   bool get hasChoiceToRecordServants =>
       autoAttendance.hasChoiceToRecordServantsAmong(_chosenAudience);
@@ -104,32 +113,6 @@ class MeetingFormController extends AdvancedFormController {
   bool get removesSavedSchedule =>
       savedMeeting?.autoAttendanceSchedule != null &&
       !isAutoAttendanceEnabled.fieldValue;
-
-  bool get losesScheduleForGood =>
-      removesSavedSchedule && !_mayRestoreScheduleAfterSaving(null);
-
-  bool get losesCommunionForGood =>
-      switch (savedMeeting?.autoAttendanceSchedule) {
-        final saved? when saved.communionWindow != null =>
-          !autoAttendance.recordsCommunion.fieldValue &&
-              !_mayRestoreScheduleAfterSaving(saved.withoutCommunion),
-        _ => false,
-      };
-
-  bool get losesServantsForGood =>
-      switch (savedMeeting?.autoAttendanceSchedule) {
-        final saved? when saved.recordsServants =>
-          !autoAttendance.recordsServants.fieldValue &&
-              !_mayRestoreScheduleAfterSaving(
-                saved.copyWith(recordsServants: false),
-              ),
-        _ => false,
-      };
-
-  bool get losesAutoAttendanceForGood => isAutoAttendanceEnabled.fieldValue
-      ? losesCommunionForGood ||
-            hasChoiceToRecordServants && losesServantsForGood
-      : losesScheduleForGood;
 
   MeetingAudience get _chosenAudience =>
       audience.fieldValue ?? initialMeeting.audience;
@@ -263,16 +246,13 @@ class MeetingFormController extends AdvancedFormController {
     );
   }
 
-  bool _mayRestoreScheduleAfterSaving(AutoAttendanceSchedule? schedule) =>
-      switch (savedMeeting) {
-        final savedMeeting? => _rights.maySave(
-          savedMeeting.copyWith(audience: _chosenAudience),
-          saved: savedMeeting
-              .copyWith(audience: _chosenAudience)
-              .withAutoAttendanceSchedule(schedule),
-        ),
-        null => true,
-      };
+  bool _mayStopRecordingsMissingFrom(AutoAttendanceSchedule? schedule) =>
+      _rights.mayStopPunchRecordingsMissingFrom(
+        initialMeeting
+            .copyWith(audience: _chosenAudience)
+            .withAutoAttendanceSchedule(schedule),
+        saved: savedMeeting,
+      );
 
   Gender _chooseAllowedGenderOrInitial({Gender? preferred}) => isCreate
       ? [?preferred, ..._gendersWidestFirst].firstWhereOrNull(

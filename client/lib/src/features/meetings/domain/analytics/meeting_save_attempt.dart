@@ -3,7 +3,6 @@ part of 'package:church_admin/src/core/analytics/domain/models/analytics_event.d
 final class MeetingSaveAttempt extends PlainObjectSaveAttempt {
   final AutoAttendanceSchedule? savedSchedule;
   final AutoAttendanceSchedule? chosenSchedule;
-  final bool losesAutoAttendanceForGood;
 
   @override
   Json get properties => {
@@ -19,13 +18,11 @@ final class MeetingSaveAttempt extends PlainObjectSaveAttempt {
       'auto_attendance_records_servants': schedule.recordsServants,
       'auto_attendance_records_communion': schedule.communionWindow != null,
     },
-    'loses_auto_attendance_for_good': losesAutoAttendanceForGood,
   };
 
   MeetingSaveAttempt({
     required this.savedSchedule,
     required this.chosenSchedule,
-    required this.losesAutoAttendanceForGood,
     required super.entity,
     required super.isCreate,
     required super.formOpenDuration,

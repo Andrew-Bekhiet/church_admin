@@ -37,13 +37,23 @@ class MeetingEditRights {
   bool maySave(Meeting edited, {required Meeting? saved}) =>
       mayEdit(edited) &&
       _mayAddOrTakeOutWhoeverDiffersIn(edited, saved: saved) &&
-      _buildPunchRecordingsForMeeting(edited)
-          .difference(_buildPunchRecordingsForMeeting(saved))
-          .every(
-            (newRecording) => newRecording.ofServants
-                ? mayRecordAllServantsOf(edited)
-                : mayRecordAllPersonsOf(edited),
-          );
+      _mayRecordAllOf(
+        _buildPunchRecordingsForMeeting(
+          edited,
+        ).difference(_buildPunchRecordingsForMeeting(saved)),
+        edited,
+      ) &&
+      mayStopPunchRecordingsMissingFrom(edited, saved: saved);
+
+  bool mayStopPunchRecordingsMissingFrom(
+    Meeting edited, {
+    required Meeting? saved,
+  }) => _mayRecordAllOf(
+    _buildPunchRecordingsForMeeting(
+      saved,
+    ).difference(_buildPunchRecordingsForMeeting(edited)),
+    edited,
+  );
 
   bool mayCreateSomeMeetingFor(CreateMeeting intent) =>
       _recordsChurchWide ||
@@ -62,6 +72,13 @@ class MeetingEditRights {
             (a, b) => a.order.compareTo(b.order),
           );
   }
+
+  bool _mayRecordAllOf(Set<PunchRecording> recordings, Meeting meeting) =>
+      recordings.every(
+        (recording) => recording.ofServants
+            ? mayRecordAllServantsOf(meeting)
+            : mayRecordAllPersonsOf(meeting),
+      );
 
   bool _mayAddOrTakeOutWhoeverDiffersIn(
     Meeting edited, {

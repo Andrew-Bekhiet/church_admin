@@ -31,7 +31,6 @@ void main() {
       final event = MeetingSaveAttempt(
         savedSchedule: saved,
         chosenSchedule: chosen,
-        losesAutoAttendanceForGood: false,
         entity: meeting,
         isCreate: false,
         formOpenDuration: formOpenDuration,
@@ -51,7 +50,6 @@ void main() {
           'auto_attendance_records_servants': true,
           'auto_attendance_records_communion': false,
         },
-        'loses_auto_attendance_for_good': false,
       });
     });
   }

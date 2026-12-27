@@ -75,71 +75,32 @@ void main() {
     expect(form.mayRecordServantsFromPunches, isFalse);
   });
 
-  group('a meeting whose schedule records everyone, for a recorder of persons', () {
-    MeetingFormController formForRecorderOfPersons() => formFor(
-      UpdateMeeting(
-        meeting: recordsEveryone,
-      ),
-      permissions: {
-        UserPermission.readAllData,
-        UserPermission.recordAllAttendance,
-      },
-    );
+  group(
+    'a meeting whose schedule records everyone, for a recorder of persons',
+    () {
+      MeetingFormController formForRecorderOfPersons() => formFor(
+        UpdateMeeting(
+          meeting: recordsEveryone,
+        ),
+        permissions: {
+          UserPermission.readAllData,
+          UserPermission.recordAllAttendance,
+        },
+      );
 
-    (bool weekday, bool attendance, bool communion) movable(
-      MeetingFormController form,
-    ) => (
-      form.mayMoveWeekday,
-      form.mayMoveAttendanceWindow,
-      form.mayMoveCommunionWindow,
-    );
+      (bool weekday, bool attendance, bool communion) movable(
+        MeetingFormController form,
+      ) => (
+        form.mayMoveWeekday,
+        form.mayMoveAttendanceWindow,
+        form.mayMoveCommunionWindow,
+      );
 
-    test('keeps its times where they are', () {
-      expect(movable(formForRecorderOfPersons()), (false, false, false));
-    });
-
-    test('lets its attendance window move once servants are left out', () {
-      final form = formForRecorderOfPersons();
-      form.autoAttendance.recordsServants.setValue(false);
-
-      expect(movable(form), (false, true, false));
-    });
-
-    test('lets its day move once servants and communion are left out', () {
-      final form = formForRecorderOfPersons();
-      form.autoAttendance
-        ..recordsServants.setValue(false)
-        ..recordsCommunion.setValue(false);
-
-      expect(movable(form).$1, isTrue);
-    });
-
-    test(
-      'a meeting may record servants and communion again until something moves',
-      () {
-        final form = formForRecorderOfPersons();
-        form.autoAttendance
-          ..recordsServants.setValue(false)
-          ..recordsCommunion.setValue(false);
-        (bool, bool) mayRecordAgain() => (
-          form.mayRecordServantsFromPunches,
-          form.mayRecordCommunionFromPunches,
-        );
-        expect(mayRecordAgain(), (true, true));
-
-        form.autoAttendance.weekday.setValue(DateTime.monday);
-
-        expect(mayRecordAgain(), (false, false));
-      },
-    );
-
-    test('a meeting may be turned on again after being turned off unsaved', () {
-      final form = formForRecorderOfPersons();
-      form.isAutoAttendanceEnabled.setValue(false);
-
-      expect(form.mayTurnOnAutoAttendance, isTrue);
-    });
-  });
+      test('keeps its times where they are', () {
+        expect(movable(formForRecorderOfPersons()), (false, false, false));
+      });
+    },
+  );
 
   test('a meeting may record communion from fingerprints only by someone who records '
       'all who attend', () {
@@ -183,7 +144,7 @@ void main() {
     );
   });
 
-  group('what is turned off is reported as lost for good', () {
+  group('turning off', () {
     const mayRecordPersons = {
       UserPermission.readAllData,
       UserPermission.recordAllAttendance,
@@ -198,79 +159,76 @@ void main() {
       autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
     );
 
-    for (final (recorder, permissions, servants, communion, schedule) in [
-      ('persons', mayRecordPersons, true, true, true),
-      ('servants', mayRecordServants, false, true, true),
+    (bool schedule, bool servants, bool communion) mayTurnOff(
+      MeetingFormController form,
+    ) => (
+      form.mayTurnOffAutoAttendance,
+      form.mayStopRecordingServantsFromPunches,
+      form.mayStopRecordingCommunionFromPunches,
+    );
+
+    for (final (recorder, permissions, schedule, servants, communion) in [
+      ('persons', mayRecordPersons, false, false, false),
+      ('servants', mayRecordServants, false, true, false),
       (
-        'everyone',
+        'both',
         {...mayRecordPersons, ...mayRecordServants},
-        false,
-        false,
-        false,
+        true,
+        true,
+        true,
       ),
     ]) {
-      MeetingFormController form() => formFor(
-        UpdateMeeting(meeting: recordsEveryone),
-        permissions: permissions,
-      );
-
-      test('never while it is on, to a recorder of $recorder', () {
-        final untouched = form();
-
-        expect(
-          (
-            untouched.losesServantsForGood,
-            untouched.losesCommunionForGood,
-            untouched.losesScheduleForGood,
-          ),
-          (false, false, false),
+      test('a schedule that records everyone, its servants or its communion '
+          'needs the right to record whoever that records: $recorder', () {
+        final form = formFor(
+          UpdateMeeting(meeting: recordsEveryone),
+          permissions: permissions,
         );
-      });
 
-      test('${servants ? 'when' : 'never when'} it is the recording of '
-          'servants, to a recorder of $recorder', () {
-        final edited = form()..autoAttendance.recordsServants.setValue(false);
-
-        expect(edited.losesServantsForGood, servants);
-        expect(edited.losesAutoAttendanceForGood, servants);
-      });
-
-      test('${communion ? 'when' : 'never when'} it is the recording of '
-          'communion, to a recorder of $recorder', () {
-        final edited = form()..autoAttendance.recordsCommunion.setValue(false);
-
-        expect(edited.losesCommunionForGood, communion);
-        expect(edited.losesAutoAttendanceForGood, communion);
-      });
-
-      test('${schedule ? 'when' : 'never when'} it is a schedule that records '
-          'everyone, to a recorder of $recorder', () {
-        final edited = form()..isAutoAttendanceEnabled.setValue(false);
-
-        expect(edited.losesScheduleForGood, schedule);
+        expect(mayTurnOff(form), (schedule, servants, communion));
       });
     }
 
-    test('never when it is a schedule that records persons, to a recorder of '
-        'persons', () {
+    for (final (recorder, permissions, isAllowed) in [
+      ('persons', mayRecordPersons, true),
+      ('servants', mayRecordServants, false),
+    ]) {
+      test('a schedule that records persons alone is ${isAllowed ? '' : 'not '}'
+          'open to a recorder of $recorder', () {
+        final form = formFor(
+          UpdateMeeting(meeting: recordsPersons),
+          permissions: permissions,
+        );
+
+        expect(form.mayTurnOffAutoAttendance, isAllowed);
+      });
+    }
+
+    test('a schedule turned on but not saved yet is always possible', () {
+      final form = formFor(editing, permissions: mayRecordPersons);
+      form.isAutoAttendanceEnabled.setValue(true);
+
+      expect(form.mayTurnOffAutoAttendance, isTrue);
+    });
+
+    test('a schedule can be taken back before saving', () {
       final form = formFor(
         UpdateMeeting(meeting: recordsPersons),
         permissions: mayRecordPersons,
-      )..isAutoAttendanceEnabled.setValue(false);
+      );
+      form.isAutoAttendanceEnabled.setValue(false);
 
-      expect(form.losesScheduleForGood, isFalse);
+      expect(form.mayTurnOnAutoAttendance, isTrue);
     });
 
-    test('never when it is the communion of a meeting narrowed to persons, to '
-        'a recorder of persons', () {
+    test('the recording of servants can be taken back before saving', () {
       final form = formFor(
         UpdateMeeting(meeting: recordsEveryone),
-        permissions: mayRecordPersons,
+        permissions: mayRecordServants,
       );
-      form.audience.setValue(MeetingAudience.onlyPersons);
-      form.autoAttendance.recordsCommunion.setValue(false);
+      form.autoAttendance.recordsServants.setValue(false);
 
-      expect(form.losesCommunionForGood, isFalse);
+      expect(form.mayRecordServantsFromPunches, isTrue);
     });
   });
 }

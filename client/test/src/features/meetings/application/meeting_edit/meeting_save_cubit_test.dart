@@ -98,14 +98,13 @@ void main() {
   );
 
   blocTest<MeetingSaveCubit, ObjectSaveProgress>(
-    'a save that takes away a schedule its editor may not put back reports so',
+    'a save reports the schedule it takes away',
     build: () => cubitFor(
       UpdateMeeting(
         meeting: sundaySchool.copyWith(
           autoAttendanceWeekday: DateTime.friday,
           autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
           autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
-          autoAttendanceRecordsServants: true,
         ),
       ),
     ),
@@ -118,8 +117,7 @@ void main() {
       analytics.trackedEventsOf<MeetingSaveAttempt>().single,
       isA<MeetingSaveAttempt>()
           .having((e) => e.savedSchedule, 'savedSchedule', isNotNull)
-          .having((e) => e.chosenSchedule, 'chosenSchedule', isNull)
-          .having((e) => e.losesAutoAttendanceForGood, 'losesForGood', isTrue),
+          .having((e) => e.chosenSchedule, 'chosenSchedule', isNull),
     ),
   );
 

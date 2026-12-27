@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-class LostForGoodWarning extends StatelessWidget {
-  const LostForGoodWarning({super.key});
+class TurnOffRefusal extends StatelessWidget {
+  const TurnOffRefusal({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Text(
-      'لن تستطيع تشغيله من جديد بعد الحفظ',
+      'لا يمكنك إيقافه لأنه يسجل من ليست لديك صلاحية تسجيلهم',
       style: TextTheme.of(
         context,
       ).bodyMedium?.copyWith(color: ColorScheme.of(context).onSurfaceVariant),
