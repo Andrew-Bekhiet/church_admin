@@ -47,12 +47,15 @@ const EARLY_COMMUNION: MeetingInput = {
   autoCommunionStartTime: "07:00:00",
   autoCommunionEndTime: "08:00:00",
 };
+const NO_COMMUNION: MeetingInput = {
+  autoCommunionStartTime: null,
+  autoCommunionEndTime: null,
+};
 const NO_SCHEDULE: MeetingInput = {
   autoAttendanceWeekday: null,
   autoAttendanceStartTime: null,
   autoAttendanceEndTime: null,
-  autoCommunionStartTime: null,
-  autoCommunionEndTime: null,
+  ...NO_COMMUNION,
 };
 
 async function seedAssignedUser(assignment: Assignment): Promise<string> {
@@ -403,10 +406,21 @@ describe("turning on automatic attendance", () => {
         });
       }
 
-      it("may turn the schedule off", async () => {
+      for (const [part, input] of [
+        ["the schedule", NO_SCHEDULE],
+        ["the communion window", NO_COMMUNION],
+      ] as const) {
+        it(`may not turn ${part} off`, async () => {
+          const { meetingId, uid } = await seedScheduleForEveryone();
+
+          assert.equal(await saveAs(uid, meetingId, input), false);
+        });
+      }
+
+      it("may archive it", async () => {
         const { meetingId, uid } = await seedScheduleForEveryone();
 
-        assert.equal(await saveAs(uid, meetingId, NO_SCHEDULE), true);
+        assert.equal(await saveAs(uid, meetingId, { isArchived: true }), true);
       });
     });
   }
@@ -467,24 +481,6 @@ describe("turning on automatic attendance", () => {
     assert.equal(await saveAs(uid, meetingId, { audience: "personsAndServants" }), false);
   });
 
-  it("a recorder of persons may stop fingerprints recording servants but not start it again", async () => {
-    const { meetingId, serviceId } = await seedScheduledMeeting({
-      isoWeekday: 5,
-      attendance: ["09:00", "11:00"],
-      recordsServants: true,
-    });
-    const uid = await seedAssignedUser({ toService: serviceId, recordsPersons: true });
-
-    assert.equal(
-      await saveAs(uid, meetingId, { autoAttendanceRecordsServants: false }),
-      true,
-    );
-    assert.equal(
-      await saveAs(uid, meetingId, { autoAttendanceRecordsServants: true }),
-      false,
-    );
-  });
-
   it("a recorder of persons may not set the schedule of a meeting whose servants toggle was left on", async () => {
     const serviceId = await seedService();
     const meetingId = await seedMeetingFor("personsAndServants", serviceId);
@@ -515,6 +511,98 @@ describe("turning on automatic attendance", () => {
       assert.equal(await saveAs(uid, meetingId, { name: "renamed" }), true);
     });
   }
+});
+
+describe("turning off automatic attendance", () => {
+  const NO_SERVANTS: MeetingInput = { autoAttendanceRecordsServants: false };
+
+  async function mayAssignmentSave(
+    assignment: Assignment,
+    { audience = "personsAndServants", ...schedule }: {
+      audience?: Audience;
+      communion?: [string, string];
+      recordsServants?: boolean;
+    },
+    changes: MeetingInput,
+  ): Promise<boolean> {
+    const { meetingId, serviceId } = await seedScheduledMeeting({
+      isoWeekday: 5,
+      attendance: ["09:00", "11:00"],
+      ...schedule,
+    });
+    await runSql(
+      `update history.meetings set audience = '${audience}' where id = '${meetingId}';`,
+    );
+    const uid = await seedAssignedUser({ toService: serviceId, ...assignment });
+
+    return saveAs(uid, meetingId, changes);
+  }
+
+  const communion: [string, string] = ["07:00", "08:00"];
+
+  for (const [flag, isAllowed] of [
+    ["recordsPersons", false],
+    ["recordsServants", true],
+  ] as const) {
+    it(`an assignment that only ${flag} ${isAllowed ? "may" : "may not"} stop fingerprints recording servants`, async () => {
+      assert.equal(
+        await mayAssignmentSave({ [flag]: true }, { recordsServants: true }, NO_SERVANTS),
+        isAllowed,
+      );
+    });
+
+    it(`an assignment that only ${flag} ${isAllowed ? "may not" : "may"} turn off a schedule that records persons alone`, async () => {
+      assert.equal(await mayAssignmentSave({ [flag]: true }, {}, NO_SCHEDULE), !isAllowed);
+    });
+
+    it(`an assignment that only ${flag} may not turn off a schedule whose communion window alone records everyone`, async () => {
+      for (const changes of [NO_SCHEDULE, NO_COMMUNION]) {
+        assert.equal(await mayAssignmentSave({ [flag]: true }, { communion }, changes), false);
+      }
+    });
+  }
+
+  for (const [flag, audience] of [
+    ["recordsPersons", "onlyPersons"],
+    ["recordsServants", "onlyServants"],
+  ] as const) {
+    it(`an assignment that only ${flag} may turn off any part of a schedule for ${audience}`, async () => {
+      for (const changes of [NO_COMMUNION, NO_SERVANTS, NO_SCHEDULE]) {
+        assert.equal(
+          await mayAssignmentSave(
+            { [flag]: true },
+            { audience, communion, recordsServants: true },
+            changes,
+          ),
+          true,
+        );
+      }
+    });
+  }
+
+  it("a recorder of both may turn off any part of a schedule for everyone", async () => {
+    for (const changes of [NO_COMMUNION, NO_SERVANTS, NO_SCHEDULE]) {
+      assert.equal(
+        await mayAssignmentSave(
+          { recordsPersons: true, recordsServants: true },
+          { communion, recordsServants: true },
+          changes,
+        ),
+        true,
+      );
+    }
+  });
+
+  it("a servants toggle left on without a schedule stops nobody from switching it off", async () => {
+    const serviceId = await seedService();
+    const meetingId = await seedMeetingFor("personsAndServants", serviceId);
+    await runSql(
+      `update history.meetings set auto_attendance_records_servants = true where id = '${meetingId}';`,
+    );
+    const uid = await seedAssignedUser({ toService: serviceId, recordsPersons: true });
+
+    assert.equal(await saveAs(uid, meetingId, NO_SERVANTS), true);
+  });
 });
 
 describe("who may create a meeting", () => {
