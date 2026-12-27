@@ -97,6 +97,8 @@ describe("runKhenEtfiSyncCommand", () => {
     afterEach(() => core.close());
 
     it("exits 0 once a first sync leaves the Core holding what we hold", async () => {
+      await seedPersonInFamily({ studyYear: 4 });
+
       const exitCode = await runKhenEtfiSyncCommand(["first-sync"], unpacedSingleAttempt());
 
       assert.equal(exitCode, EXIT_OK);
