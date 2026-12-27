@@ -20,18 +20,18 @@ void main() {
 
   late MockMeetingsDAO dao;
   late FakeLoggingService logging;
-  late List<StreamController<Meeting?>> serverSubscriptions;
+  late List<StreamController<Meeting?>> serverStreams;
 
   setUp(() {
     dao = MockMeetingsDAO();
     logging = FakeLoggingService();
-    serverSubscriptions = [];
+    serverStreams = [];
     when(() => dao.streamSingleById(id: meeting.id)).thenAnswer((_) {
-      final subscription = StreamController<Meeting?>();
-      serverSubscriptions.add(subscription);
-      addTearDown(subscription.close);
+      final serverStream = StreamController<Meeting?>();
+      serverStreams.add(serverStream);
+      addTearDown(serverStream.close);
 
-      return subscription.stream;
+      return serverStream.stream;
     });
   });
 
@@ -57,21 +57,21 @@ void main() {
   blocTest<ViewMeetingCubit, ViewMeetingState>(
     'a change on the server replaces what is shown',
     build: () => cubit(openedFrom: meeting),
-    act: (_) => serverSubscriptions.single.add(renamed),
+    act: (_) => serverStreams.single.add(renamed),
     expect: () => [ViewMeetingShown(renamed)],
   );
 
   blocTest<ViewMeetingCubit, ViewMeetingState>(
     'a meeting the server no longer returns is reported as not found',
     build: () => cubit(openedFrom: meeting),
-    act: (_) => serverSubscriptions.single.add(null),
+    act: (_) => serverStreams.single.add(null),
     expect: () => [const ViewMeetingNotFound()],
   );
 
   blocTest<ViewMeetingCubit, ViewMeetingState>(
     'a failed first load is reported to the user and to logging',
     build: cubit,
-    act: (_) => serverSubscriptions.single.addError(offline),
+    act: (_) => serverStreams.single.addError(offline),
     expect: () => [const ViewMeetingLoadFailed()],
     verify: (_) =>
         expect(logging.reportedExceptions.single.error, same(offline)),
@@ -80,7 +80,7 @@ void main() {
   blocTest<ViewMeetingCubit, ViewMeetingState>(
     'a lost connection keeps the meeting that is already shown',
     build: () => cubit(openedFrom: meeting),
-    act: (_) => serverSubscriptions.single.addError(offline),
+    act: (_) => serverStreams.single.addError(offline),
     verify: (cubit) => expect(cubit.state, const ViewMeetingShown(meeting)),
   );
 
@@ -88,10 +88,10 @@ void main() {
     'retrying a failed load shows the meeting once the server answers',
     build: cubit,
     act: (cubit) async {
-      serverSubscriptions.single.addError(offline);
+      serverStreams.single.addError(offline);
       await pumpEventQueue();
-      cubit.retry();
-      final [_, afterRetry] = serverSubscriptions;
+      cubit.retryFailedLoad();
+      final [_, afterRetry] = serverStreams;
       afterRetry.add(meeting);
     },
     expect: () => [
@@ -105,6 +105,6 @@ void main() {
     'stops listening to the server when closed',
     build: cubit,
     act: (cubit) => cubit.close(),
-    verify: (_) => expect(serverSubscriptions.single.hasListener, isFalse),
+    verify: (_) => expect(serverStreams.single.hasListener, isFalse),
   );
 }

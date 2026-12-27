@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MeetingFact extends StatelessWidget {
@@ -32,7 +33,11 @@ class MeetingFact extends StatelessWidget {
                   label,
                   style: textTheme.labelMedium?.copyWith(color: secondaryColor),
                 ),
-                Text(value, style: textTheme.titleSmall),
+                Text(
+                  value,
+                  key: MeetingFactKeys.value,
+                  style: textTheme.titleSmall,
+                ),
               ],
             ),
           ),
@@ -40,4 +45,8 @@ class MeetingFact extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class MeetingFactKeys extends WidgetKeys {
+  static const Key value = ValueKey((MeetingFactKeys, #value));
 }

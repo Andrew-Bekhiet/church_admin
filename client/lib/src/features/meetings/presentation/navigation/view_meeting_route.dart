@@ -19,6 +19,6 @@ class ViewMeetingRoute extends HomeChildRoute {
 
   @override
   Widget build(BuildContext context) {
-    return ViewMeetingScreen(meetingId: id, meeting: meeting);
+    return ViewMeetingScreen(id: id, meeting: meeting);
   }
 }
