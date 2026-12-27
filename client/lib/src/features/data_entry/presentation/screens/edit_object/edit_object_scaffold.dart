@@ -185,7 +185,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
   }
 
   void _focusFirstInvalidField() {
-    final invalidFieldCount = _form.focusFirstInvalidField();
+    final invalidFieldCount = _form.countInvalidFieldsAndFocusFirstIfAny();
     if (invalidFieldCount == 0) return;
 
     AnalyticsService.I.track(

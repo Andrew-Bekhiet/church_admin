@@ -32,18 +32,30 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
             ),
           ],
         ),
-        AdvancedWeekdayField<MeetingEditError>(
+        AdvancedFieldBuilder<int?, MeetingEditError>(
           field: autoAttendance.weekday,
-          enabled: form.mayMoveWeekday,
-          label: 'يوم الاجتماع',
-          translateError: MeetingEditError.messageOf,
+          builder: (context, state, _) => WeekdayPicker(
+            weekday: state.value,
+            label: 'يوم الاجتماع',
+            errorText: _messageOf(state.error),
+            focusNode: autoAttendance.weekday.focusNode,
+            onChanged: form.mayMoveWeekday && !state.readOnly
+                ? autoAttendance.weekday.setValue
+                : null,
+          ),
         ),
-        AdvancedPunchWindowField<MeetingEditError>(
-          key: AutoAttendanceScheduleFieldsKeys.attendanceWindow,
+        AdvancedFieldBuilder<PunchWindowDraft, MeetingEditError>(
           field: autoAttendance.attendanceWindow,
-          enabled: form.mayMoveAttendanceWindow,
-          label: 'وقت بصمة الحضور',
-          translateError: MeetingEditError.messageOf,
+          builder: (context, state, _) => PunchWindowPicker(
+            key: AutoAttendanceScheduleFieldsKeys.attendanceWindow,
+            window: state.value,
+            label: 'وقت بصمة الحضور',
+            errorText: _messageOf(state.error),
+            focusNode: autoAttendance.attendanceWindow.focusNode,
+            onChanged: form.mayMoveAttendanceWindow && !state.readOnly
+                ? autoAttendance.attendanceWindow.setValue
+                : null,
+          ),
         ),
         _divider,
         AdvancedCheckboxTile<MeetingEditError>(
@@ -61,12 +73,18 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
         ),
         if (autoAttendance.recordsCommunion.fieldValue)
-          AdvancedPunchWindowField<MeetingEditError>(
-            key: AutoAttendanceScheduleFieldsKeys.communionWindow,
+          AdvancedFieldBuilder<PunchWindowDraft, MeetingEditError>(
             field: autoAttendance.communionWindow,
-            enabled: form.mayMoveCommunionWindow,
-            label: 'وقت بصمة التناول',
-            translateError: MeetingEditError.messageOf,
+            builder: (context, state, _) => PunchWindowPicker(
+              key: AutoAttendanceScheduleFieldsKeys.communionWindow,
+              window: state.value,
+              label: 'وقت بصمة التناول',
+              errorText: _messageOf(state.error),
+              focusNode: autoAttendance.communionWindow.focusNode,
+              onChanged: form.mayMoveCommunionWindow && !state.readOnly
+                  ? autoAttendance.communionWindow.setValue
+                  : null,
+            ),
           ),
         if (form.hasChoiceToRecordServants) ...[
           _divider,
@@ -91,6 +109,9 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
       ],
     );
   }
+
+  String? _messageOf(MeetingEditError? error) =>
+      error == null ? null : MeetingEditError.messageOf(error);
 }
 
 abstract final class AutoAttendanceScheduleFieldsKeys extends WidgetKeys {

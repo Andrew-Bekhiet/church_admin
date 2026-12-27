@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 extension FocusFirstInvalidField on AdvancedFormController {
   static const double _alignment = 0.5;
 
-  int focusFirstInvalidField() {
+  int countInvalidFieldsAndFocusFirstIfAny() {
     final invalidFields = value.allFields
         .where((field) => field.value.isInvalid)
         .toList();

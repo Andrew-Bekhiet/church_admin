@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
@@ -130,16 +131,16 @@ void main() {
 
   blocTest<MeetingSaveCubit, ObjectSaveProgress>(
     'the form cannot be changed while it is being saved',
-    setUp: () => meetings.saveGate = Completer(),
     build: () => cubitFor(const UpdateMeeting(meeting: sundaySchool)),
-    act: (cubit) async {
+    act: (cubit) => fakeAsync((async) {
+      meetings.saveGate = Completer();
       form.name.setValue('اجتماع الجمعة');
-      final save = cubit.submit();
-      await pumpEventQueue();
+      unawaited(cubit.submit());
+      async.flushMicrotasks();
       form.name.setValue('اجتماع السبت');
       meetings.saveGate?.complete();
-      await save;
-    },
+      async.flushMicrotasks();
+    }),
     verify: (_) {
       expect(meetings.updatedMeetings.single.name, 'اجتماع الجمعة');
       expect(form.name.fieldValue, 'اجتماع الجمعة');
@@ -160,15 +161,18 @@ void main() {
 
   blocTest<MeetingSaveCubit, ObjectSaveProgress>(
     'a save that finishes after its editor closed leaves the state alone',
-    setUp: () => meetings.saveGate = Completer(),
     build: () => cubitFor(const CreateMeetingInService(service: primary)),
-    act: (cubit) async {
-      form.name.setValue('اجتماع جديد');
-      final save = cubit.submit();
-      await pumpEventQueue();
-      await cubit.close();
+    act: (cubit) {
+      final async = FakeAsync()
+        ..run((_) {
+          meetings.saveGate = Completer();
+          form.name.setValue('اجتماع جديد');
+          unawaited(cubit.submit().then((result) => outcome = result));
+        })
+        ..flushMicrotasks();
+      unawaited(cubit.close());
       meetings.saveGate?.complete();
-      outcome = await save;
+      async.flushMicrotasks();
     },
     expect: () => const [SavingObject()],
     verify: (_) =>

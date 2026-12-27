@@ -23,7 +23,7 @@ class MeetingFormController extends AdvancedFormController {
   final StudyYearsDAO _studyYearsDAO;
 
   late final List<StudyYear>? _onlyStudyYears = switch (serviceOfNewMeeting) {
-    final service? => _rights.onlyStudyYearsToCreateIn(service),
+    final service? => _rights.resolveStudyYearCreationRestriction(service),
     null => null,
   };
 
@@ -38,9 +38,11 @@ class MeetingFormController extends AdvancedFormController {
         : null,
   );
   late final AdvancedFieldController<Gender, MeetingEditError> gender =
-      AdvancedFieldController(initialValue: _genderWithinRights());
+      AdvancedFieldController(initialValue: _chooseAllowedGenderOrInitial());
   late final AdvancedFieldController<MeetingAudience?, MeetingEditError>
-  audience = AdvancedFieldController(initialValue: _audienceWithinRights());
+  audience = AdvancedFieldController(
+    initialValue: _chooseAllowedAudienceOrInitial(),
+  );
   late final color = AdvancedFieldController<Color?, MeetingEditError>(
     initialValue: initialMeeting.color,
   );
@@ -135,8 +137,9 @@ class MeetingFormController extends AdvancedFormController {
   MeetingFormController({
     required MeetingEditIntent intent,
     required this._rights,
-    required this._studyYearsDAO,
-  }) : savedMeeting = switch (intent) {
+    StudyYearsDAO? studyYearsDAO,
+  }) : _studyYearsDAO = studyYearsDAO ?? DatabaseService.I.metadata.studyYears,
+       savedMeeting = switch (intent) {
          UpdateMeeting(:final meeting) => meeting,
          CreateMeeting() => null,
        },
@@ -166,14 +169,14 @@ class MeetingFormController extends AdvancedFormController {
     addRelation(
       studyYear,
       (studyYear) => studyYear,
-      (_) => _keepGenderAndAudienceWithinRights(),
+      (_) => _adjustGenderAndAudienceForRights(),
     );
     addRelation(
       gender,
       (gender) => gender,
       (_) {
         _genderBeforeNarrowing = null;
-        _keepAudienceWithinRights();
+        _adjustAudienceForRights();
       },
     );
   }
@@ -263,31 +266,33 @@ class MeetingFormController extends AdvancedFormController {
         null => true,
       };
 
-  Gender _genderWithinRights({Gender? preferred}) => isCreate
+  Gender _chooseAllowedGenderOrInitial({Gender? preferred}) => isCreate
       ? [?preferred, ..._gendersWidestFirst].firstWhereOrNull(
               mayChooseGender,
             ) ??
             initialMeeting.serviceGender
       : initialMeeting.serviceGender;
 
-  MeetingAudience _audienceWithinRights({MeetingAudience? preferred}) =>
-      isCreate
+  MeetingAudience _chooseAllowedAudienceOrInitial({
+    MeetingAudience? preferred,
+  }) => isCreate
       ? [?preferred, ..._audiencesWidestFirst].firstWhereOrNull(
               mayChooseAudience,
             ) ??
             initialMeeting.audience
       : initialMeeting.audience;
 
-  void _keepGenderAndAudienceWithinRights() {
+  void _adjustGenderAndAudienceForRights() {
     final wanted = _genderBeforeNarrowing ?? gender.fieldValue;
-    final allowed = _genderWithinRights(preferred: wanted);
+    final allowed = _chooseAllowedGenderOrInitial(preferred: wanted);
     gender.setValue(allowed);
     _genderBeforeNarrowing = allowed == wanted ? null : wanted;
-    _keepAudienceWithinRights();
+    _adjustAudienceForRights();
   }
 
-  void _keepAudienceWithinRights() =>
-      audience.setValue(_audienceWithinRights(preferred: audience.fieldValue));
+  void _adjustAudienceForRights() => audience.setValue(
+    _chooseAllowedAudienceOrInitial(preferred: audience.fieldValue),
+  );
 
   List<Filter> _filtersToYearsOfService() => switch (initialMeeting.service) {
     Service(

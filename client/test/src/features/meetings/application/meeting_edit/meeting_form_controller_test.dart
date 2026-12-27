@@ -21,29 +21,33 @@ void main() {
   final fourthGrade = StudyYear(order: 4, name: 'رابعة ابتدائي');
   final fifthGrade = StudyYear(order: 5, name: 'خامسة ابتدائي');
 
-  AdminOnData recordsPersonsOf(StudyYear studyYear, Gender gender) =>
-      AdminOnData(
-        permissionId: 'assignment-${studyYear.order}',
-        service: primary,
-        serviceStudyYearData: studyYear,
-        serviceGender: gender,
-        serviceAllowRecordAttendance: true,
-      );
+  AdminOnData createPersonAttendanceAssignment(
+    StudyYear studyYear,
+    Gender gender,
+  ) => AdminOnData(
+    permissionId: 'assignment-${studyYear.order}',
+    service: primary,
+    serviceStudyYearData: studyYear,
+    serviceGender: gender,
+    serviceAllowRecordAttendance: true,
+  );
 
-  AdminOnData recordsServantsOf(StudyYear studyYear, Gender gender) =>
-      AdminOnData(
-        permissionId: 'servants-assignment-${studyYear.order}',
-        service: primary,
-        serviceStudyYearData: studyYear,
-        serviceGender: gender,
-        serviceAllowRecordServantsAttendance: true,
-      );
+  AdminOnData createServantAttendanceAssignment(
+    StudyYear studyYear,
+    Gender gender,
+  ) => AdminOnData(
+    permissionId: 'servants-assignment-${studyYear.order}',
+    service: primary,
+    serviceStudyYearData: studyYear,
+    serviceGender: gender,
+    serviceAllowRecordServantsAttendance: true,
+  );
 
   late FakeStudyYearsDAO studyYears;
 
   setUp(() => studyYears = FakeStudyYearsDAO());
 
-  MeetingFormController formFor(
+  MeetingFormController createFormFor(
     MeetingEditIntent intent, {
     Set<UserPermission> permissions = const {},
     List<AdminOnData> adminOn = const [],
@@ -74,7 +78,7 @@ void main() {
 
   group('a new meeting', () {
     test('starts for everyone, in the colour of its service', () {
-      final form = formFor(createInPrimary, permissions: recordsEveryone);
+      final form = createFormFor(createInPrimary, permissions: recordsEveryone);
 
       expect(
         form.toMeeting(),
@@ -90,7 +94,7 @@ void main() {
     });
 
     test('is not saved without a name', () async {
-      final form = formFor(createInPrimary, permissions: recordsEveryone);
+      final form = createFormFor(createInPrimary, permissions: recordsEveryone);
       form.name.setValue('  ');
 
       expect(await form.validate(), isFalse);
@@ -98,7 +102,7 @@ void main() {
     });
 
     test('carries the study year and gender chosen for it', () {
-      final form = formFor(createInPrimary, permissions: recordsEveryone);
+      final form = createFormFor(createInPrimary, permissions: recordsEveryone);
       form.studyYear.setValue(fourthGrade);
       form.gender.setValue(Gender.female);
 
@@ -111,7 +115,9 @@ void main() {
     });
   });
 
-  Future<List<StudyYear>> offeredStudyYears(MeetingFormController form) async {
+  Future<List<StudyYear>> readOfferedStudyYears(
+    MeetingFormController form,
+  ) async {
     final offered = form.studyYearsMatching(Stream.value(null));
     addTearDown(offered.dispose);
 
@@ -125,7 +131,7 @@ void main() {
         studyYearTo: StudyYear(order: 6, name: 'سادسة ابتدائي'),
       ),
     );
-    final form = formFor(ofPrimary, permissions: recordsEveryone);
+    final form = createFormFor(ofPrimary, permissions: recordsEveryone);
 
     addTearDown(form.studyYearsMatching(Stream.value(null)).dispose);
 
@@ -144,13 +150,13 @@ void main() {
   });
 
   group('a new meeting by a servant of one study year and gender', () {
-    MeetingFormController form() => formFor(
+    MeetingFormController createForm() => createFormFor(
       createInPrimary,
-      adminOn: [recordsPersonsOf(fourthGrade, Gender.male)],
+      adminOn: [createPersonAttendanceAssignment(fourthGrade, Gender.male)],
     );
 
     test('starts with that year and gender', () {
-      final meeting = form().toMeeting();
+      final meeting = createForm().toMeeting();
 
       expect(
         (meeting.studyYear, meeting.serviceGender),
@@ -159,11 +165,11 @@ void main() {
     });
 
     test('offers no gender they do not serve', () {
-      expect(Gender.values.where(form().mayChooseGender), [Gender.male]);
+      expect(Gender.values.where(createForm().mayChooseGender), [Gender.male]);
     });
 
     test('offers no audience of servants alone', () {
-      expect(MeetingAudience.values.where(form().mayChooseAudience), [
+      expect(MeetingAudience.values.where(createForm().mayChooseAudience), [
         MeetingAudience.onlyPersons,
         MeetingAudience.personsAndServants,
       ]);
@@ -171,11 +177,11 @@ void main() {
   });
 
   group('a new meeting by a servant of two study years', () {
-    MeetingFormController form() => formFor(
+    MeetingFormController createForm() => createFormFor(
       createInPrimary,
       adminOn: [
-        recordsPersonsOf(fourthGrade, Gender.male),
-        recordsPersonsOf(fifthGrade, Gender.female),
+        createPersonAttendanceAssignment(fourthGrade, Gender.male),
+        createPersonAttendanceAssignment(fifthGrade, Gender.female),
       ],
     );
 
@@ -186,11 +192,14 @@ void main() {
         fifthGrade,
       ];
 
-      expect(await offeredStudyYears(form()), [fourthGrade, fifthGrade]);
+      expect(await readOfferedStudyYears(createForm()), [
+        fourthGrade,
+        fifthGrade,
+      ]);
     });
 
     test('is not saved before one of them is chosen', () async {
-      final undecided = form();
+      final undecided = createForm();
       undecided.name.setValue('اجتماع');
 
       expect(await undecided.validate(), isFalse);
@@ -201,7 +210,7 @@ void main() {
     });
 
     test('takes the gender they serve in the year they choose', () {
-      final chosen = form();
+      final chosen = createForm();
       chosen.studyYear.setValue(fourthGrade);
       chosen.studyYear.setValue(fifthGrade);
 
@@ -211,17 +220,17 @@ void main() {
 
   group('a new meeting by a servant of everyone in one study year and only '
       'boys in another', () {
-    MeetingFormController form() => formFor(
+    MeetingFormController createForm() => createFormFor(
       createInPrimary,
       adminOn: [
-        recordsPersonsOf(fourthGrade, Gender.any),
-        recordsPersonsOf(fifthGrade, Gender.male),
+        createPersonAttendanceAssignment(fourthGrade, Gender.any),
+        createPersonAttendanceAssignment(fifthGrade, Gender.male),
       ],
     );
 
     test('is for everyone again after the year of the boys was chosen by '
         'mistake', () {
-      final corrected = form();
+      final corrected = createForm();
       corrected.studyYear.setValue(fourthGrade);
 
       corrected.studyYear.setValue(fifthGrade);
@@ -232,7 +241,7 @@ void main() {
     });
 
     test('keeps the gender the servant chose when the year changes', () {
-      final decided = form();
+      final decided = createForm();
       decided.studyYear.setValue(fifthGrade);
       decided.studyYear.setValue(fourthGrade);
       decided.gender.setValue(Gender.male);
@@ -246,11 +255,11 @@ void main() {
 
   test('a new meeting takes an audience its servant records among the gender '
       'they choose', () {
-    final form = formFor(
+    final form = createFormFor(
       createInPrimary,
       adminOn: [
-        recordsPersonsOf(fourthGrade, Gender.male),
-        recordsServantsOf(fourthGrade, Gender.female),
+        createPersonAttendanceAssignment(fourthGrade, Gender.male),
+        createServantAttendanceAssignment(fourthGrade, Gender.female),
       ],
     );
     form.gender.setValue(Gender.male);
@@ -268,7 +277,7 @@ void main() {
     const editing = UpdateMeeting(meeting: sundaySchool);
 
     test('is unchanged by a form nobody edited', () {
-      final form = formFor(editing, permissions: recordsEveryone);
+      final form = createFormFor(editing, permissions: recordsEveryone);
 
       expect(form.toMeeting(), sundaySchool);
       expect(form.wasModified, isFalse);
@@ -294,7 +303,7 @@ void main() {
           autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
           autoAttendanceRecordsServants: recordsServants,
         );
-        final form = formFor(
+        final form = createFormFor(
           UpdateMeeting(meeting: scheduled),
           permissions: recordsEveryone,
         );
@@ -306,7 +315,7 @@ void main() {
     }
 
     test('changed to servants alone records them from fingerprints', () {
-      final form = formFor(
+      final form = createFormFor(
         UpdateMeeting(
           meeting: sundaySchool.copyWith(
             autoAttendanceWeekday: DateTime.friday,
@@ -323,7 +332,7 @@ void main() {
     });
 
     test('takes the edited name, audience, colour and communion setting', () {
-      final form = formFor(editing, permissions: recordsEveryone);
+      final form = createFormFor(editing, permissions: recordsEveryone);
       form.name.setValue(' اجتماع الجمعة ');
       form.audience.setValue(MeetingAudience.onlyServants);
       form.color.setValue(Colors.teal);
@@ -341,7 +350,7 @@ void main() {
     });
 
     test('does not offer an audience its editor may not record', () {
-      final form = formFor(
+      final form = createFormFor(
         editing,
         permissions: {
           UserPermission.readAllData,
@@ -353,7 +362,7 @@ void main() {
     });
 
     test('has no study year or gender to choose', () {
-      final form = formFor(editing, permissions: recordsEveryone);
+      final form = createFormFor(editing, permissions: recordsEveryone);
 
       expect(form.serviceOfNewMeeting, isNull);
     });

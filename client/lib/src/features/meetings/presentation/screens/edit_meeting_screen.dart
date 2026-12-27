@@ -16,11 +16,9 @@ class _EditMeetingScreenState extends State<EditMeetingScreen> {
   late final MeetingFormController _form = MeetingFormController(
     intent: widget.intent,
     rights: MeetingEditRights.of(AuthBloc.I.currentUserData),
-    studyYearsDAO: DatabaseService.I.metadata.studyYears,
   );
   late final MeetingSaveCubit _saveCubit = MeetingSaveCubit(
     form: _form,
-    meetings: DatabaseService.I.meetings,
     analyticsService: AnalyticsService.I,
   );
 
@@ -81,7 +79,7 @@ class _EditMeetingScreenState extends State<EditMeetingScreen> {
         AnalyticsService.I.track(
           FirstInvalidFieldFocus(
             _form.initialMeeting,
-            invalidFieldCount: _form.focusFirstInvalidField(),
+            invalidFieldCount: _form.countInvalidFieldsAndFocusFirstIfAny(),
           ),
         );
 
