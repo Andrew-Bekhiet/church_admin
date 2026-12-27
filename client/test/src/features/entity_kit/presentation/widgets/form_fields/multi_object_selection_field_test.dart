@@ -71,6 +71,9 @@ void main() {
 
     expect(find.byType(MultiObjectSelectionField<Person>), findsNothing);
     expect(find.text('إضافة $newName'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('closing the picker while a custom object is being created '
