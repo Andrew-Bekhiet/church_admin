@@ -3,16 +3,19 @@ import { storageBucket } from "firebase-functions/params";
 import { https } from "firebase-functions/v2";
 import { AuthData } from "firebase-functions/v2/tasks";
 import { assertUserAuthenticatedAndApproved } from "./common";
+import { HasuraRefusal } from "./hasura/hasura_data_or_throw";
+import { nullIfHasuraFails } from "./hasura/null_if_hasura_fails";
 import {
-  checkUserAccessToPerson as checkUserAccessToPhoto,
-  getPersonIdFromUser,
-  PhotoTable,
-  photoTables,
-  publicPhotoTables,
+  getPersonIdOfUser,
+  getPhotoAccess,
+  PhotoAccess,
+  photoOwnerNotFound,
   updatePhotoTime,
-} from "./hasura_interface";
+} from "./photos/data/photos";
+import { PhotoTable, photoTables, publicPhotoTables } from "./photos/photo_table";
 
 const expiryWindowMillis = 1000 * 60 * 5;
+const NO_ACCESS: PhotoAccess = { canRead: false, canWrite: false, personUid: null };
 
 export const deletePhoto = https.onCall({}, async (req) => {
   const { data, auth } = req;
@@ -29,7 +32,7 @@ export const deletePhoto = https.onCall({}, async (req) => {
     .delete();
 
   const [objectTable, objectId] = path.split("/");
-  await updatePhotoTime(objectTable as PhotoTable, objectId, null);
+  await clearPhotoTime(objectTable as PhotoTable, objectId);
 
   return true;
 });
@@ -88,7 +91,7 @@ async function _authenticateStorageRequest(
   contentType: string;
   id: string;
   table: string;
-  hasuraUID: string;
+  hasuraUID: string | null;
 }> {
   try {
     const { authUser, uidLinkedToAuthId } = await assertUserAuthenticatedAndApproved(context);
@@ -135,11 +138,11 @@ async function _authenticateStorageRequest(
 
     console.log({ "currentUser.uid": authUser.uid });
 
-    const hasuraUID = uidLinkedToAuthId!;
+    const hasuraUID = uidLinkedToAuthId;
 
     console.log({ hasuraUID, table, id, action });
 
-    const userCanAccessPhoto = await checkUserAccessToPhoto(
+    const userCanAccessPhoto = await getPhotoAccessOrNone(
       table as PhotoTable,
       id,
       hasuraUID,
@@ -181,8 +184,29 @@ async function _authenticateStorageRequest(
   }
 }
 
+async function getPhotoAccessOrNone(
+  table: PhotoTable,
+  id: string,
+  uid: string | null,
+): Promise<PhotoAccess> {
+  if (table === "users") return { canRead: true, canWrite: id === uid, personUid: null };
+  if (uid === null) return NO_ACCESS;
+
+  return await nullIfHasuraFails(getPhotoAccess({ table, id, uid })) ?? NO_ACCESS;
+}
+
+async function clearPhotoTime(table: PhotoTable, id: string): Promise<void> {
+  try {
+    await updatePhotoTime(table, id, null);
+  } catch (e) {
+    console.error(e);
+
+    throw e instanceof HasuraRefusal ? photoOwnerNotFound(table, id, e.graphqlErrors) : e;
+  }
+}
+
 async function getRequestedUserPersonId(userId: string): Promise<string> {
-  const personId = await getPersonIdFromUser(userId);
+  const personId = await nullIfHasuraFails(getPersonIdOfUser(userId));
 
   if (personId == null) {
     throw new https.HttpsError(
