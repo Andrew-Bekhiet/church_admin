@@ -115,15 +115,24 @@ void main() {
     'a change the server applied to nothing fails, and another can be tried',
     setUp: () => meetings.updatesFindNothing = true,
     build: cubit,
-    act: (cubit) => expectLater(
-      cubit.tryArchive(sundaySchool),
-      throwsA(isA<ObjectUpdateNotSavedException>()),
-    ),
-    expect: () => [MeetingAction.archive, null],
-    verify: (_) => expect(
-      analytics.trackedEventsOf<MeetingActionTaken>().single.isSuccess,
-      isFalse,
-    ),
+    act: (cubit) async {
+      await expectLater(
+        cubit.tryArchive(sundaySchool),
+        throwsA(isA<ObjectUpdateNotSavedException>()),
+      );
+      meetings.updatesFindNothing = false;
+      expect(await cubit.tryArchive(sundaySchool), isTrue);
+    },
+    expect: () => [MeetingAction.archive, null, MeetingAction.archive, null],
+    verify: (_) {
+      expect(meetings.isArchivedByMeetingId, {sundaySchool.id: true});
+      expect(
+        analytics.trackedEventsOf<MeetingActionTaken>().map(
+          (event) => event.isSuccess,
+        ),
+        [false, true],
+      );
+    },
   );
 
   blocTest<MeetingActionsCubit, MeetingAction?>(

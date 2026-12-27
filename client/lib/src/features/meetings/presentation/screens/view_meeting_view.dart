@@ -111,6 +111,7 @@ class ViewMeetingView extends StatelessWidget {
             action: undo == null
                 ? null
                 : SnackBarAction(
+                    key: ViewMeetingViewKeys.undoButton,
                     label: 'تراجع',
                     onPressed: () => unawaited(_undoOrSayItFailed(undo)),
                   ),
@@ -158,6 +159,7 @@ class ViewMeetingView extends StatelessWidget {
 
 abstract final class ViewMeetingViewKeys extends WidgetKeys {
   static const Key doneMessage = ValueKey((ViewMeetingViewKeys, #doneMessage));
+  static const Key undoButton = ValueKey((ViewMeetingViewKeys, #undoButton));
   static const Key undoFailedMessage = ValueKey((
     ViewMeetingViewKeys,
     #undoFailedMessage,

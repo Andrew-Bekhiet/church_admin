@@ -44,7 +44,7 @@ void main() {
   final archiveButton = find.byKey(ViewMeetingDetailsKeys.archiveButton);
   final restoreButton = find.byKey(ViewMeetingDetailsKeys.restoreButton);
   final setDefaultButton = find.byKey(ViewMeetingDetailsKeys.setDefaultButton);
-  final undoButton = find.byType(SnackBarAction);
+  final undoButton = find.byKey(ViewMeetingViewKeys.undoButton);
 
   late FakeMeetingsDAO meetings;
   late FakeServicesDAO services;

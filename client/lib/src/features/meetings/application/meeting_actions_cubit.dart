@@ -20,32 +20,32 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
        _analyticsService = analyticsService ?? AnalyticsService.I,
        super(null);
 
-  Future<bool> tryArchive(Meeting meeting) => _tryRun(
+  Future<bool> tryArchive(Meeting meeting) => _tryRunAndTrack(
     MeetingAction.archive,
     meeting,
     () => _changeArchived(meeting, isArchived: true),
   );
 
   Future<bool> tryRestore(Meeting archived, {bool asDefault = false}) =>
-      _tryRun(MeetingAction.restore, archived, () async {
+      _tryRunAndTrack(MeetingAction.restore, archived, () async {
         await _changeArchived(archived, isArchived: false);
         if (asDefault) await _makeDefaultOfOwner(archived, archived.id);
       });
 
-  Future<bool> trySetDefault(Meeting meeting) => _tryRun(
+  Future<bool> trySetDefault(Meeting meeting) => _tryRunAndTrack(
     MeetingAction.setDefault,
     meeting,
     () => _makeDefaultOfOwner(meeting, meeting.id),
   );
 
   Future<bool> tryReturnDefaultTo(String previousDefaultId, Meeting meeting) =>
-      _tryRun(
+      _tryRunAndTrack(
         MeetingAction.returnDefault,
         meeting,
         () => _makeDefaultOfOwner(meeting, previousDefaultId),
       );
 
-  Future<bool> _tryRun(
+  Future<bool> _tryRunAndTrack(
     MeetingAction action,
     Meeting meeting,
     Future<void> Function() change,

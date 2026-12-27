@@ -8,7 +8,12 @@ final class MeetingActionTaken extends MeetingAnalyticsEvent {
   String get category => 'meeting';
 
   @override
-  String get objectAction => action.analyticsName;
+  String get objectAction => switch (action) {
+    MeetingAction.archive => 'archive',
+    MeetingAction.restore => 'restore',
+    MeetingAction.setDefault => 'default_set',
+    MeetingAction.returnDefault => 'default_returned',
+  };
 
   @override
   Json get properties => {...super.properties, 'is_success': isSuccess};
