@@ -51,6 +51,28 @@ describe("applyInvitationCode", () => {
     assert.deepEqual(await apply(), { result: undefined });
   });
 
+  it("answers not-found to an account without an email", async () => {
+    const { uid: authId } = firebaseAuth.seedAccount({ email: undefined });
+
+    assert.deepEqual(
+      await answerToApp(applyInvitationCode, { code: "AAAA-BBBB-CCCC" }, { authId }),
+      NOT_FOUND,
+    );
+  });
+
+  it("refuses what is no invitation code, and counts it as an attempt", async () => {
+    const { uid: authId } = firebaseAuth.seedAccount();
+    const apply = () => answerToApp(applyInvitationCode, { code: "AAAA" }, { authId });
+
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      const { error } = await apply() as { error: Record<string, unknown> };
+      assert.deepEqual([error.status, error.message], ["INVALID_ARGUMENT", "Invalid request data"]);
+      assert.ok(Array.isArray(error.details) && error.details.length > 0);
+    }
+
+    assert.deepEqual(await apply(), errorAnswer("RESOURCE_EXHAUSTED", "Invitation-code attempt limit exceeded"));
+  });
+
   it("answers resource-exhausted after six attempts", async () => {
     const { uid: authId } = firebaseAuth.seedAccount();
     const apply = () => answerToApp(applyInvitationCode, { code: "AAAA-BBBB-CCCC" }, { authId });

@@ -98,6 +98,25 @@ describe("createUser", () => {
     );
   });
 
+  it("asks a caller who only onboards users for a scope", async () => {
+    const caller = await signedInCallerHolding("approved", "onboardUsers");
+
+    assert.deepEqual(
+      await answerToApp(createUser, newUserRequest({ adminOn: [] }), caller),
+      errorAnswer("FAILED_PRECONDITION", "invitation/scope-required"),
+    );
+  });
+
+  it("refuses a request it cannot read, after checking who sends it", async () => {
+    const [caller, stranger] = [await signedInManagerOfAllUsers(), await signedInCallerHolding()];
+    const request = newUserRequest({ email: "no email" });
+
+    const { error } = await answerToApp(createUser, request, caller) as { error: Record<string, unknown> };
+    assert.deepEqual([error.status, error.message], ["INVALID_ARGUMENT", "Invalid request data"]);
+    assert.ok(Array.isArray(error.details) && error.details.length > 0);
+    assert.deepEqual(await answerToApp(createUser, request, stranger), PERMISSION_DENIED);
+  });
+
   it("refuses to grant a permission the caller lacks", async () => {
     const caller = await signedInManagerOfAllUsers();
 
