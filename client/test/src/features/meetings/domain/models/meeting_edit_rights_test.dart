@@ -292,8 +292,8 @@ void main() {
       const laterHour = TimeOfDay(hour: 12, minute: 30);
       const earlierHour = TimeOfDay(hour: 1, minute: 0);
 
-      test('lets a recorder of $recorder rename one that records everyone, or '
-          'turn its schedule off', () {
+      test('lets a recorder of $recorder rename one that records everyone, but '
+          'not turn its schedule or its communion off', () {
         expect(
           [
             rights.maySave(
@@ -301,8 +301,12 @@ void main() {
               saved: recordsEveryone,
             ),
             rights.maySave(everyone, saved: recordsEveryone),
+            rights.maySave(
+              scheduled(everyone, recordsServants: true),
+              saved: recordsEveryone,
+            ),
           ],
-          [true, true],
+          [true, false, false],
         );
       });
 
@@ -326,6 +330,45 @@ void main() {
         });
       }
     }
+
+    test('needs the right to record the servants it stops recording', () {
+      final recordsServants = scheduled(everyone, recordsServants: true);
+
+      expect(
+        [
+          for (final rights in [personsRecorder, servantsRecorder])
+            rights.maySave(scheduled(everyone), saved: recordsServants),
+        ],
+        [false, true],
+      );
+    });
+
+    test('needs the right to record the persons it stops recording', () {
+      expect(
+        [
+          for (final rights in [personsRecorder, servantsRecorder])
+            rights.maySave(everyone, saved: scheduled(everyone)),
+        ],
+        [true, false],
+      );
+    });
+
+    test('lets a recorder of persons turn off one for persons whose servants '
+        'setting was left on', () {
+      final onlyPersons = meetingFor(MeetingAudience.onlyPersons);
+
+      expect(
+        personsRecorder.maySave(
+          onlyPersons,
+          saved: scheduled(
+            onlyPersons,
+            recordsServants: true,
+            recordsCommunion: true,
+          ),
+        ),
+        isTrue,
+      );
+    });
 
     test('may not open it to persons by someone who records only servants', () {
       final servantsOnly = scheduled(meetingFor(MeetingAudience.onlyServants));
