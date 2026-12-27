@@ -1,3 +1,5 @@
+import { ExportSelection } from "../domain/export_selection";
+
 /**
  * Builds GraphQL variables for the exportData query.
  *
@@ -12,20 +14,13 @@
 
 type Where = Record<string, unknown>;
 
-export interface ExportSelectionIds {
-  areasIds: string[];
-  servicesIds: string[];
-  classesIds: string[];
-  groupsIds: string[];
-}
-
 function combineWhereParts(parts: Where[]): Where | null {
   if (parts.length === 0) return null;
   if (parts.length === 1) return parts[0]!;
   return { _or: parts };
 }
 
-export function buildExportVariables(selection: ExportSelectionIds) {
+export function buildExportVariables(selection: ExportSelection) {
   const { areasIds, servicesIds, classesIds, groupsIds } = selection;
   const hasAreas = areasIds.length > 0;
   const hasServices = servicesIds.length > 0;
@@ -63,7 +58,7 @@ export function buildExportVariables(selection: ExportSelectionIds) {
   };
 }
 
-function buildPersonsWhere(params: ExportSelectionIds): Where | null {
+function buildPersonsWhere(params: ExportSelection): Where | null {
   const parts: Where[] = [];
   if (params.areasIds.length > 0) {
     parts.push({ address: { area: { id: { _in: params.areasIds } } } });
@@ -80,7 +75,7 @@ function buildPersonsWhere(params: ExportSelectionIds): Where | null {
   return combineWhereParts(parts);
 }
 
-function buildFamiliesWhere(params: ExportSelectionIds): Where | null {
+function buildFamiliesWhere(params: ExportSelection): Where | null {
   const parts: Where[] = [];
   if (params.areasIds.length > 0) {
     parts.push({ address: { area: { id: { _in: params.areasIds } } } });
@@ -101,7 +96,7 @@ function buildFamiliesWhere(params: ExportSelectionIds): Where | null {
   return combineWhereParts(parts);
 }
 
-function buildStoresWhere(params: ExportSelectionIds): Where | null {
+function buildStoresWhere(params: ExportSelection): Where | null {
   if (params.areasIds.length === 0) return null;
   return { address: { area: { id: { _in: params.areasIds } } } };
 }
@@ -117,7 +112,7 @@ function streetWhereViaPersons(personsWhere: Where): Where {
   };
 }
 
-function buildStreetsWhere(params: ExportSelectionIds): Where | null {
+function buildStreetsWhere(params: ExportSelection): Where | null {
   const parts: Where[] = [];
   if (params.areasIds.length > 0) {
     parts.push({ areas: { areaId: { _in: params.areasIds } } });
@@ -149,7 +144,7 @@ function areaWhereViaPersons(personsWhere: Where): Where {
   return { addresses: { family: { persons: personsWhere } } };
 }
 
-function buildAreasWhere(params: ExportSelectionIds): Where | null {
+function buildAreasWhere(params: ExportSelection): Where | null {
   const parts: Where[] = [];
   if (params.areasIds.length > 0) {
     parts.push({ id: { _in: params.areasIds } });
@@ -174,7 +169,7 @@ function buildAreasWhere(params: ExportSelectionIds): Where | null {
   return combineWhereParts(parts);
 }
 
-function buildClassesWhere(params: ExportSelectionIds): Where | null {
+function buildClassesWhere(params: ExportSelection): Where | null {
   const parts: Where[] = [];
   if (params.areasIds.length > 0) {
     parts.push({
@@ -197,7 +192,7 @@ function buildClassesWhere(params: ExportSelectionIds): Where | null {
   return combineWhereParts(parts);
 }
 
-function buildGroupsWhere(params: ExportSelectionIds): Where | null {
+function buildGroupsWhere(params: ExportSelection): Where | null {
   const parts: Where[] = [];
   if (params.servicesIds.length > 0) {
     parts.push({ serviceId: { _in: params.servicesIds } });
@@ -213,7 +208,7 @@ function buildGroupsWhere(params: ExportSelectionIds): Where | null {
   return combineWhereParts(parts);
 }
 
-function buildServicesWhere(params: ExportSelectionIds): Where | null {
+function buildServicesWhere(params: ExportSelection): Where | null {
   const parts: Where[] = [];
   if (params.areasIds.length > 0) {
     parts.push({
