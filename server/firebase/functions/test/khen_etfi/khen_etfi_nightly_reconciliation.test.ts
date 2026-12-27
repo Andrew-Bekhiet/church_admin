@@ -69,7 +69,7 @@ async function startCoreWithAFirstSyncedChurch(): Promise<{
   await ensureStudyYearsAndPersonTypesExist();
   await clearKhenEtfiSyncState();
   await revokeChurchWideGrantsOfEveryUser();
-  const core = await startFakeKhenEtfiCore();
+  const core = startFakeKhenEtfiCore();
   const client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
   const church = await seedSmallChurch();
   await runKhenEtfiFirstSync({ eventTime: FIRST_SYNC_AT, core: client });

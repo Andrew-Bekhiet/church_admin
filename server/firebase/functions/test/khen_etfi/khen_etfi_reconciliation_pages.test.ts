@@ -40,7 +40,7 @@ describe("the updated_at a reconciliation reports", () => {
   beforeAll(async () => {
     await ensureStudyYearsAndPersonTypesExist();
     await clearKhenEtfiSyncState();
-    environment = await startKhenEtfiTestEnvironment();
+    environment = startKhenEtfiTestEnvironment();
     client = new KhenEtfiCoreClient({ baseUrl: environment.core.baseUrl, integrationKey: "the-integration-key" });
   });
 
@@ -100,14 +100,14 @@ describe("reconcileRunDifferencesOf pages", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
 
-  beforeAll(async () => {
-    core = await startFakeKhenEtfiCore();
+  beforeAll(() => {
+    core = startFakeKhenEtfiCore();
     client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
   });
 
   afterAll(async () => {
     await clearKhenEtfiSyncState();
-    await core.close();
+    core.close();
   });
 
   beforeEach(async () => {

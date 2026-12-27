@@ -13,8 +13,8 @@ describe("KhenEtfiCoreClient answers", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
 
-  beforeAll(async () => {
-    core = await startFakeKhenEtfiCore();
+  beforeAll(() => {
+    core = startFakeKhenEtfiCore();
     client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: INTEGRATION_KEY });
   });
 

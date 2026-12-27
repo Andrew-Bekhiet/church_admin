@@ -14,11 +14,11 @@ const KHEN_ETFI_ENVIRONMENT_NAMES = [
 
 export interface KhenEtfiTestEnvironment {
   core: FakeKhenEtfiCore;
-  restore(): Promise<void>;
+  restore(): void;
 }
 
-export async function startKhenEtfiTestEnvironment(): Promise<KhenEtfiTestEnvironment> {
-  const core = await startFakeKhenEtfiCore();
+export function startKhenEtfiTestEnvironment(): KhenEtfiTestEnvironment {
+  const core = startFakeKhenEtfiCore();
   const previousValues = KHEN_ETFI_ENVIRONMENT_NAMES.map((name) => process.env[name]);
 
   process.env.KHEN_ETFI_SYNC_WEBHOOK_SECRET = KHEN_ETFI_SYNC_SECRET;
@@ -27,7 +27,7 @@ export async function startKhenEtfiTestEnvironment(): Promise<KhenEtfiTestEnviro
 
   return {
     core,
-    async restore() {
+    restore() {
       KHEN_ETFI_ENVIRONMENT_NAMES.forEach((name, index) => {
         const previousValue = previousValues[index];
 
@@ -37,7 +37,7 @@ export async function startKhenEtfiTestEnvironment(): Promise<KhenEtfiTestEnviro
           process.env[name] = previousValue;
         }
       });
-      await core.close();
+      core.close();
     },
   };
 }

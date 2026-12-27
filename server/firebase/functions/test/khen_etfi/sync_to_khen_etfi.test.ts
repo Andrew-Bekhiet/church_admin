@@ -13,7 +13,7 @@ import {
   postToSyncToKhenEtfi,
   startKhenEtfiTestEnvironment,
 } from "../support/khen_etfi_webhook";
-import { closedLocalhostUrl } from "../support/fake_khen_etfi_core";
+import { whileHasuraIsUnreachable } from "../support/faulty_hasura";
 
 const EVENT_CREATED_AT = "2026-11-21T09:00:00.123456";
 
@@ -22,7 +22,7 @@ describe("syncToKhenEtfi", () => {
   let personInsertEvent: unknown;
 
   beforeAll(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
@@ -109,14 +109,10 @@ describe("syncToKhenEtfi", () => {
 
   it("answers 503 without logging the Hasura admin secret when Hasura cannot be reached", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const hasuraServer = process.env.HASURA_SERVER;
-    process.env.HASURA_SERVER = `${await closedLocalhostUrl()}/v1/graphql`;
 
-    try {
-      assert.equal(await postToSyncToKhenEtfi(personInsertEvent), 503);
-    } finally {
-      process.env.HASURA_SERVER = hasuraServer;
-    }
+    const status = await whileHasuraIsUnreachable(() => postToSyncToKhenEtfi(personInsertEvent));
+
+    assert.equal(status, 503);
 
     const logText = logged.mock.calls
       .map((call) => call.map((argument) => inspect(argument, { depth: 10 })).join(" "))

@@ -43,7 +43,7 @@ describe("syncToKhenEtfi for users", () => {
   let environment: KhenEtfiTestEnvironment;
 
   beforeAll(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 

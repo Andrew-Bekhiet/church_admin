@@ -26,7 +26,7 @@ describe("syncToKhenEtfi for services, groups and classes", () => {
   let environment: KhenEtfiTestEnvironment;
 
   beforeAll(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 

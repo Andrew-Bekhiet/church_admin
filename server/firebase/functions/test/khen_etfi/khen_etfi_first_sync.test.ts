@@ -69,7 +69,7 @@ describe("runKhenEtfiFirstSync", () => {
     await ensureStudyYearsAndPersonTypesExist();
     await clearKhenEtfiSyncState();
     await revokeChurchWideGrantsOfEveryUser();
-    core = await startFakeKhenEtfiCore();
+    core = startFakeKhenEtfiCore();
     client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
     church = await seedSmallChurch();
     firstReport = await runKhenEtfiFirstSync({ eventTime: FIRST_RUN_AT, core: client });

@@ -47,7 +47,7 @@ describe("syncToKhenEtfi for public.contacts", () => {
   let environment: KhenEtfiTestEnvironment;
 
   beforeAll(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 

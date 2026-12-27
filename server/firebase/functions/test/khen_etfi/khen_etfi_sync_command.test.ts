@@ -62,7 +62,7 @@ describe("runKhenEtfiSyncCommand", () => {
   });
 
   it("stops before sending anything when the Core refuses the integration key", async ({ onTestFinished }) => {
-    const core = await startFakeKhenEtfiCore();
+    const core = startFakeKhenEtfiCore();
     onTestFinished(() => core.close());
     core.answerWith({ status: 401, body: coreErrorOf("unauthenticated", "The integration key is wrong") });
     process.env.KHEN_ETFI_CORE_URL = core.baseUrl;
@@ -88,7 +88,7 @@ describe("runKhenEtfiSyncCommand", () => {
       await ensureStudyYearsAndPersonTypesExist();
       await clearKhenEtfiSyncState();
       await revokeChurchWideGrantsOfEveryUser();
-      core = await startFakeKhenEtfiCore();
+      core = startFakeKhenEtfiCore();
       process.env.KHEN_ETFI_CORE_URL = core.baseUrl;
       process.env.KHEN_ETFI_INTEGRATION_KEY = "the-integration-key";
       vi.spyOn(console, "log").mockImplementation(() => undefined);

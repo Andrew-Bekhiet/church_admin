@@ -2,8 +2,6 @@ import { randomUUID } from "node:crypto";
 import axios from "axios";
 import { PushTarget, PushTargetKind } from "../../src/push/push_target";
 
-process.env.HASURA_SERVER ??= "http://localhost:8080/v1/graphql";
-
 function adminHeaders() {
   const adminSecret = process.env.HASURA_ADMIN_SECRET;
 

@@ -29,7 +29,7 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
   let recordedBy: string;
 
   beforeAll(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
     recordedBy = (await seedUserAccount({ approved: true })).uid;
   });

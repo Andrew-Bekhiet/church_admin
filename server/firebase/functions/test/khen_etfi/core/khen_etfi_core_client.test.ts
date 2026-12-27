@@ -3,7 +3,6 @@ import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import { KhenEtfiCoreClient } from "../../../src/khen_etfi/core/khen_etfi_core_client";
 import {
   FakeKhenEtfiCore,
-  closedLocalhostUrl,
   startFakeKhenEtfiCore,
 } from "../../support/fake_khen_etfi_core";
 
@@ -16,8 +15,8 @@ describe("KhenEtfiCoreClient", () => {
   let core: FakeKhenEtfiCore;
   let client: KhenEtfiCoreClient;
 
-  beforeAll(async () => {
-    core = await startFakeKhenEtfiCore();
+  beforeAll(() => {
+    core = startFakeKhenEtfiCore();
     client = new KhenEtfiCoreClient({
       baseUrl: `${core.baseUrl}/`,
       integrationKey: INTEGRATION_KEY,
@@ -118,8 +117,10 @@ describe("KhenEtfiCoreClient", () => {
   });
 
   it("throws so Hasura retries when the Core cannot be reached", async () => {
+    const closedCore = startFakeKhenEtfiCore();
+    closedCore.close();
     const unreachable = new KhenEtfiCoreClient({
-      baseUrl: await closedLocalhostUrl(),
+      baseUrl: closedCore.baseUrl,
       integrationKey: INTEGRATION_KEY,
     });
 

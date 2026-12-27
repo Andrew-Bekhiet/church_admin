@@ -41,6 +41,7 @@
     "eslint-plugin-import": "^2.32.0",
     "firebase-tools": "^16.0.1",
     "globals": "^17.15.0",
+    "msw": "^3.0.13",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },

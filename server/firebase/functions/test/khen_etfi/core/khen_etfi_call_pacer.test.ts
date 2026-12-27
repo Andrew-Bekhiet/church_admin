@@ -56,8 +56,8 @@ describe("KhenEtfiCoreClient with a pacer", () => {
   let clock: FakeClock;
   let client: KhenEtfiCoreClient;
 
-  beforeAll(async () => {
-    core = await startFakeKhenEtfiCore();
+  beforeAll(() => {
+    core = startFakeKhenEtfiCore();
   });
 
   afterAll(() => core.close());

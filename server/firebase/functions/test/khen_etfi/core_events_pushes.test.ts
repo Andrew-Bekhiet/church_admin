@@ -46,14 +46,14 @@ describe("coreEvents for push.send", () => {
 
   beforeAll(async () => {
     restoreSecret = configureCoreEventsSecret();
-    environment = await startKhenEtfiTestEnvironment();
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
     botUid = (await khenEtfiBot()).uid;
   });
 
   afterAll(async () => {
     restoreSecret();
-    await environment.restore();
+    environment.restore();
   });
 
   afterEach(() => vi.restoreAllMocks());
