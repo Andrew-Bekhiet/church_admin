@@ -26,7 +26,8 @@ export async function seedMeetingOf(
   { name, studyYear, isMale, isArchived = false }: MeetingFixture = {},
 ): Promise<string> {
   const meetingId = randomUUID();
-  const [column, containerId] = "serviceId" in container
+  const isServiceMeeting = "serviceId" in container;
+  const [column, containerId] = isServiceMeeting
     ? ["service_id", container.serviceId]
     : ["group_id", container.groupId];
 

@@ -5,7 +5,7 @@ import {
   type ReportedPerson,
   type Servant,
 } from "../domain/attendance_report";
-import { attendanceLogSheet } from "./attendance_log_sheet";
+import { buildAttendanceLogSheet } from "./attendance_log_sheet";
 import {
   personGenderLabel,
   servedGendersLabelOf,
@@ -13,8 +13,8 @@ import {
   studyYearLabelOf,
 } from "./attendance_wording";
 import { type IdentityColumn } from "./people_columns";
-import { peopleSheet } from "./people_sheet";
-import { summarySheet } from "./summary_sheet";
+import { buildPeopleSheet } from "./people_sheet";
+import { buildSummarySheet } from "./summary_sheet";
 import {
   cachedFormulaResults,
   headersRepeatedOnEachPage,
@@ -37,20 +37,20 @@ export async function buildAttendanceWorkbook(
 ): Promise<Buffer> {
   const { persons, servants } = report;
   const sheets: WorkbookSheet[] = [
-    summarySheet(report, exportedAt),
-    ...(persons.length === 0 ? [] : [peopleSheet(report, {
+    buildSummarySheet(report, exportedAt),
+    ...(persons.length === 0 ? [] : [buildPeopleSheet(report, {
       sheetName: PERSONS_SHEET,
       identityBand: "بيانات المخدوم",
       columnsAfterName: PERSON_COLUMNS,
       people: persons,
     })]),
-    ...(servants.length === 0 ? [] : [peopleSheet(report, {
+    ...(servants.length === 0 ? [] : [buildPeopleSheet(report, {
       sheetName: SERVANTS_SHEET,
       identityBand: "المسؤول عنه في هذا الاجتماع",
-      columnsAfterName: servedScopeColumnsOf(report),
+      columnsAfterName: buildServedScopeColumns(report),
       people: servants,
     })]),
-    attendanceLogSheet(report),
+    buildAttendanceLogSheet(report),
   ];
 
   return writeExcelFile(sheets.map(({ sheet }) => sheet), {
@@ -67,7 +67,7 @@ export async function buildAttendanceWorkbook(
   }).toBuffer();
 }
 
-function servedScopeColumnsOf({
+function buildServedScopeColumns({
   meeting,
   studyYears,
 }: AttendanceReport): IdentityColumn<Servant>[] {

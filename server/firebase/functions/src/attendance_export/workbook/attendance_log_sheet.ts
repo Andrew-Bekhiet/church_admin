@@ -21,7 +21,7 @@ import {
 } from "./cell_styles";
 import { excelSerialOfDay, excelTimeOfDay } from "./excel_date_time";
 import { type Column } from "./people_columns";
-import { printedHeaderAndFooterOf } from "./printed_header_and_footer";
+import { buildPrintedHeaderAndFooter } from "./printed_header_and_footer";
 import { LOG_SHEET, type WorkbookSheet } from "./workbook_sheet";
 
 interface LoggedPerson {
@@ -117,10 +117,10 @@ const COLUMNS: LogColumn[] = [
   },
 ];
 
-export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
+export function buildAttendanceLogSheet(report: AttendanceReport): WorkbookSheet {
   const people = [
-    ...report.persons.map(loggedPerson),
-    ...report.servants.map((servant) => loggedServant(servant, report)),
+    ...report.persons.map(createLoggedPerson),
+    ...report.servants.map((servant) => createLoggedServant(servant, report)),
   ];
   const rows = report.heldDays.flatMap((day) =>
     people
@@ -128,7 +128,7 @@ export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
         attendanceByDay.has(day) || communionDays?.has(day)
       )
       .sort((a, b) => byCategory(a, b) || byAttendanceTimeOn(day, a, b))
-      .map((person) => logRow(person, day, report.meeting.name))
+      .map((person) => buildLogRow(person, day, report.meeting.name))
   );
 
   return {
@@ -150,12 +150,12 @@ export function attendanceLogSheet(report: AttendanceReport): WorkbookSheet {
         from: { row: 1, column: 1 },
         to: { row: rows.length + 1, column: COLUMNS.length },
       },
-      ...printedHeaderAndFooterOf(report, LOG_SHEET),
+      ...buildPrintedHeaderAndFooter(report, LOG_SHEET),
     },
   };
 }
 
-function loggedPerson(person: ReportedPerson): LoggedPerson {
+function createLoggedPerson(person: ReportedPerson): LoggedPerson {
   return {
     person,
     category: "مخدوم",
@@ -164,7 +164,7 @@ function loggedPerson(person: ReportedPerson): LoggedPerson {
   };
 }
 
-function loggedServant(
+function createLoggedServant(
   person: Servant,
   { studyYears }: AttendanceReport,
 ): LoggedPerson {
@@ -181,16 +181,16 @@ function byCategory(a: LoggedPerson, b: LoggedPerson): number {
 }
 
 function byAttendanceTimeOn(day: string, a: LoggedPerson, b: LoggedPerson): number {
-  return attendanceMillisOn(day, a) - attendanceMillisOn(day, b);
+  return getAttendanceMillisOn(day, a) - getAttendanceMillisOn(day, b);
 }
 
-function attendanceMillisOn(day: string, { person }: LoggedPerson): number {
+function getAttendanceMillisOn(day: string, { person }: LoggedPerson): number {
   const attendance = person.attendanceByDay.get(day);
 
   return attendance ? Date.parse(attendance.datetime) : Number.MAX_SAFE_INTEGER;
 }
 
-function logRow(
+function buildLogRow(
   loggedPerson: LoggedPerson,
   day: string,
   meetingName: string,
