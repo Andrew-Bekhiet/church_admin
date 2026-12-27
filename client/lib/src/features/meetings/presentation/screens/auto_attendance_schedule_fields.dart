@@ -62,14 +62,16 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
           key: AutoAttendanceScheduleFieldsKeys.recordsCommunion,
           field: autoAttendance.recordsCommunion,
           title: 'تسجيل التناول بالبصمة أيضًا',
-          subtitle: form.losesCommunionForGood
-              ? const LostForGoodWarning(
-                  key: AutoAttendanceScheduleFieldsKeys.communionLostForGood,
+          subtitle:
+              autoAttendance.recordsCommunion.fieldValue &&
+                  !form.mayStopRecordingCommunionFromPunches
+              ? const TurnOffRefusal(
+                  key: AutoAttendanceScheduleFieldsKeys.communionRefusal,
                 )
               : null,
-          enabled:
-              autoAttendance.recordsCommunion.fieldValue ||
-              form.mayRecordCommunionFromPunches,
+          enabled: autoAttendance.recordsCommunion.fieldValue
+              ? form.mayStopRecordingCommunionFromPunches
+              : form.mayRecordCommunionFromPunches,
           contentPadding: EdgeInsets.zero,
         ),
         if (autoAttendance.recordsCommunion.fieldValue)
@@ -94,13 +96,17 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
               key: AutoAttendanceScheduleFieldsKeys.recordsServants,
               contentPadding: EdgeInsets.zero,
               title: const Text('تسجيل حضور الخدام بالبصمة أيضًا'),
-              subtitle: form.losesServantsForGood
-                  ? const LostForGoodWarning(
-                      key: AutoAttendanceScheduleFieldsKeys.servantsLostForGood,
+              subtitle: state.value && !form.mayStopRecordingServantsFromPunches
+                  ? const TurnOffRefusal(
+                      key: AutoAttendanceScheduleFieldsKeys.servantsRefusal,
                     )
                   : null,
               value: state.value,
-              onChanged: form.mayRecordServantsFromPunches && !state.readOnly
+              onChanged:
+                  !state.readOnly &&
+                      (state.value
+                          ? form.mayStopRecordingServantsFromPunches
+                          : form.mayRecordServantsFromPunches)
                   ? autoAttendance.recordsServants.setValue
                   : null,
             ),
@@ -127,13 +133,13 @@ abstract final class AutoAttendanceScheduleFieldsKeys extends WidgetKeys {
     AutoAttendanceScheduleFieldsKeys,
     #communionWindow,
   ));
-  static const Key communionLostForGood = ValueKey((
+  static const Key communionRefusal = ValueKey((
     AutoAttendanceScheduleFieldsKeys,
-    #communionLostForGood,
+    #communionRefusal,
   ));
-  static const Key servantsLostForGood = ValueKey((
+  static const Key servantsRefusal = ValueKey((
     AutoAttendanceScheduleFieldsKeys,
-    #servantsLostForGood,
+    #servantsRefusal,
   ));
   static const Key recordsServants = ValueKey((
     AutoAttendanceScheduleFieldsKeys,

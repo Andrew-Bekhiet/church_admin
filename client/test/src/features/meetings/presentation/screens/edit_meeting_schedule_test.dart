@@ -226,49 +226,64 @@ void main() {
     expect(attendanceWindow, findsOneWidget);
   });
 
-  for (final (description, tile, warning) in [
+  for (final (description, tile, refusal) in [
     (
       'the recording of servants',
       AutoAttendanceScheduleFieldsKeys.recordsServants,
-      AutoAttendanceScheduleFieldsKeys.servantsLostForGood,
+      AutoAttendanceScheduleFieldsKeys.servantsRefusal,
     ),
     (
       'the recording of communion',
       AutoAttendanceScheduleFieldsKeys.recordsCommunion,
-      AutoAttendanceScheduleFieldsKeys.communionLostForGood,
+      AutoAttendanceScheduleFieldsKeys.communionRefusal,
     ),
     (
       'the whole schedule',
       AutoAttendanceFieldsKeys.isEnabled,
-      AutoAttendanceFieldsKeys.scheduleLostForGood,
+      AutoAttendanceFieldsKeys.scheduleRefusal,
     ),
   ]) {
-    testWidgets('turning off $description warns a recorder of persons that it '
-        'cannot come back once saved', (tester) async {
+    testWidgets('a recorder of persons cannot turn off $description where '
+        'servants are recorded, and is told why', (tester) async {
       await harness.open(tester, editScheduleOfEveryone);
       await harness.scrollTo(tester, find.byKey(tile));
-      expect(find.byKey(warning), findsNothing);
+      expect(find.byKey(refusal), findsOneWidget);
 
       await tester.tap(find.byKey(tile));
+      await harness.tapSave(tester);
       await tester.pumpAndSettle();
 
-      expect(find.byKey(warning), findsOneWidget);
+      expect(harness.meetingsDAO.updatedMeetings, isEmpty);
     });
   }
 
-  testWidgets('turning off a schedule says it is removed once saved', (
-    tester,
-  ) async {
+  testWidgets('a schedule for persons turned off by their recorder says it is '
+      'removed once saved, and can be turned on again before', (tester) async {
     final removal = find.byKey(AutoAttendanceFieldsKeys.scheduleRemoval);
-    await harness.open(tester, editScheduleOfEveryone);
-    expect(removal, findsNothing);
+    await harness.open(
+      tester,
+      EditMeetingRoute(
+        intent: UpdateMeeting(
+          meeting: sundaySchool.copyWith(
+            autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+          ),
+        ),
+      ),
+    );
     final isEnabled = find.byKey(AutoAttendanceFieldsKeys.isEnabled);
     await harness.scrollTo(tester, isEnabled);
+    expect(find.byKey(AutoAttendanceFieldsKeys.scheduleRefusal), findsNothing);
+    expect(removal, findsNothing);
 
     await tester.tap(isEnabled);
     await tester.pumpAndSettle();
-
     expect(removal, findsOneWidget);
+
+    await tester.tap(isEnabled);
+    await tester.pumpAndSettle();
+    expect(removal, findsNothing);
   });
 
   testWidgets('a recorder of servants cannot turn on automatic attendance of '
