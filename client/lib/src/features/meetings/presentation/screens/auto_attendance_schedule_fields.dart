@@ -82,7 +82,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
                     )
                   : null,
               value: state.value,
-              onChanged: form.mayRecordServantsFromPunches
+              onChanged: form.mayRecordServantsFromPunches && !state.readOnly
                   ? autoAttendance.recordsServants.setValue
                   : null,
             ),

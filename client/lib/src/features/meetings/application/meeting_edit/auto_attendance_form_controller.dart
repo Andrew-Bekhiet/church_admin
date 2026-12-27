@@ -68,7 +68,7 @@ class AutoAttendanceFormController extends AdvancedFormController {
     );
   }
 
-  AutoAttendanceSchedule? toScheduleFor(MeetingAudience audience) =>
+  AutoAttendanceSchedule? toScheduleIfCompleteFor(MeetingAudience audience) =>
       _isComplete ? draftFor(audience) : null;
 
   AutoAttendanceSchedule draftFor(

@@ -216,7 +216,7 @@ class MeetingFormController extends AdvancedFormController {
         )
         .withAutoAttendanceSchedule(
           isAutoAttendanceEnabled.fieldValue
-              ? autoAttendance.toScheduleFor(_chosenAudience)
+              ? autoAttendance.toScheduleIfCompleteFor(_chosenAudience)
               : null,
         );
   }
