@@ -14,6 +14,8 @@ import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../utils.dart';
 
 void main() {
+  const physicalSizeShowingWholePage = Size(1080, 4000);
+  const devicePixelRatio = 2.0;
   const primary = Service(
     id: 'primary',
     name: 'خدمة ابتدائي',
@@ -57,14 +59,14 @@ void main() {
   });
   tearDown(defaultTearDown);
 
-  Future<void> pump(
+  Future<void> pumpMeetingViewWithPermissions(
     WidgetTester tester,
     Meeting meeting, {
     required Set<UserPermission> permissions,
   }) async {
     tester.view
-      ..physicalSize = const Size(1080, 4000)
-      ..devicePixelRatio = 2;
+      ..physicalSize = physicalSizeShowingWholePage
+      ..devicePixelRatio = devicePixelRatio;
     addTearDown(tester.view.reset);
     final authBloc = MockAuthBloc();
     when(() => authBloc.currentUserData).thenReturn(
@@ -104,7 +106,11 @@ void main() {
   testWidgets('a viewer who may not edit the meeting is offered no action', (
     tester,
   ) async {
-    await pump(tester, fridayMeeting, permissions: const {});
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: const {},
+    );
 
     expect(find.byKey(ViewMeetingDetailsKeys.name), findsOneWidget);
     expect(archiveButton, findsNothing);
@@ -113,7 +119,11 @@ void main() {
 
   testWidgets('someone who only records attendance may archive the meeting '
       'but not choose the default', (tester) async {
-    await pump(tester, fridayMeeting, permissions: recorder);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: recorder,
+    );
 
     expect(archiveButton, findsOneWidget);
     expect(setDefaultButton, findsNothing);
@@ -122,14 +132,22 @@ void main() {
   testWidgets('the default meeting is not offered to become the default', (
     tester,
   ) async {
-    await pump(tester, sundaySchool, permissions: recorderAndServiceEditor);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      sundaySchool,
+      permissions: recorderAndServiceEditor,
+    );
 
     expect(archiveButton, findsOneWidget);
     expect(setDefaultButton, findsNothing);
   });
 
   testWidgets('an archived meeting can only be restored', (tester) async {
-    await pump(tester, archived, permissions: recorderAndServiceEditor);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      archived,
+      permissions: recorderAndServiceEditor,
+    );
 
     expect(restoreButton, findsOneWidget);
     expect(archiveButton, findsNothing);
@@ -137,7 +155,11 @@ void main() {
   });
 
   testWidgets('a meeting is archived only once confirmed', (tester) async {
-    await pump(tester, fridayMeeting, permissions: recorder);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: recorder,
+    );
 
     await tester.tap(archiveButton);
     await tester.pumpAndSettle();
@@ -154,7 +176,11 @@ void main() {
     (fridayMeeting, 'has no such warning', findsNothing),
   ]) {
     testWidgets('archiving ${meeting.name} $warns', (tester) async {
-      await pump(tester, meeting, permissions: recorder);
+      await pumpMeetingViewWithPermissions(
+        tester,
+        meeting,
+        permissions: recorder,
+      );
 
       await tester.tap(archiveButton);
       await tester.pumpAndSettle();
@@ -164,7 +190,11 @@ void main() {
   }
 
   testWidgets('the message offering an undo leaves on its own', (tester) async {
-    await pump(tester, fridayMeeting, permissions: recorder);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: recorder,
+    );
     await archiveAndConfirm(tester);
     expect(undoButton, findsOneWidget);
 
@@ -176,7 +206,11 @@ void main() {
   });
 
   testWidgets('undoing an archive restores the meeting', (tester) async {
-    await pump(tester, fridayMeeting, permissions: recorder);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: recorder,
+    );
     await archiveAndConfirm(tester);
 
     await tester.tap(undoButton);
@@ -188,7 +222,11 @@ void main() {
 
   testWidgets('an undo tapped while another action runs says it did not '
       'happen', (tester) async {
-    await pump(tester, fridayMeeting, permissions: recorderAndServiceEditor);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: recorderAndServiceEditor,
+    );
     await archiveAndConfirm(tester);
     services.saveGate = Completer();
     await tester.tap(setDefaultButton);
@@ -205,7 +243,11 @@ void main() {
 
   testWidgets('undoing the archive of the default meeting makes it the '
       'default again', (tester) async {
-    await pump(tester, sundaySchool, permissions: recorderAndServiceEditor);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      sundaySchool,
+      permissions: recorderAndServiceEditor,
+    );
     await archiveAndConfirm(tester);
 
     await tester.tap(undoButton);
@@ -219,7 +261,11 @@ void main() {
 
   testWidgets('archiving the default meeting cannot be undone by someone who '
       'may not choose the default', (tester) async {
-    await pump(tester, sundaySchool, permissions: recorder);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      sundaySchool,
+      permissions: recorder,
+    );
 
     await archiveAndConfirm(tester);
 
@@ -230,7 +276,11 @@ void main() {
   testWidgets('a new default can be undone back to the previous one', (
     tester,
   ) async {
-    await pump(tester, fridayMeeting, permissions: recorderAndServiceEditor);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: recorderAndServiceEditor,
+    );
 
     await tester.tap(setDefaultButton);
     await tester.pumpAndSettle();
@@ -246,7 +296,7 @@ void main() {
   });
 
   testWidgets('a first default has nothing to undo to', (tester) async {
-    await pump(
+    await pumpMeetingViewWithPermissions(
       tester,
       fridayMeeting.copyWith(service: primary.copyWith(defaultMeetingId: null)),
       permissions: recorderAndServiceEditor,
@@ -263,11 +313,15 @@ void main() {
     tester,
   ) async {
     meetings.updatesFindNothing = true;
-    await pump(tester, fridayMeeting, permissions: recorder);
+    await pumpMeetingViewWithPermissions(
+      tester,
+      fridayMeeting,
+      permissions: recorder,
+    );
 
     await archiveAndConfirm(tester);
 
-    expect(find.byType(CAErrorDialog), findsOneWidget);
+    expect(find.byKey(CAErrorDialogKeys.dismissButton), findsOneWidget);
     expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsNothing);
   });
 }
