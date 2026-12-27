@@ -122,6 +122,24 @@ church_admin_lints:
       - lib/*.dart
       - lib/src/{app,core}/**
       - lib/src/features/*/{application,data,domain,presentation,utils}/**
+  avoid_service_locator:
+    allowed:
+      # Declares the container and the providers.
+      - lib/src/core/providers.dart
+      # Starts the app and hands it the container.
+      - lib/main.dart
+      # The operating system calls these, with no widget tree and in an isolate
+      # of their own.
+      - lib/src/features/notifications/application/notifications_service_callbacks.dart
+      # Hands the container of a test to the widgets it pumps.
+      - test/src/test_provider_scope.dart
+      # Lets a journey read the services of the app it drives.
+      - patrol_test/support/running_app.dart
+    shared_accessors:
+      - AnalyticsService
+      - LoggingService
+    # Presentation may track and log without a constructor parameter.
+    shared_accessors_readable_in: lib/src/features/*/presentation/**
 
 solid_lints:
   diagnostics:
