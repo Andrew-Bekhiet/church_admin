@@ -149,7 +149,7 @@ void main() {
     test('the summary line counts the earned of all and names the next', () {
       expect(
         MedalFixtures.some.summaryInWords,
-        '٢ من ٥ وسام · الجاي: ${MedalFixtures.complete50.definition.name}',
+        '٢ من ٥ وسام · الجاي: ${MedalFixtures.complete50.definition.title}',
       );
     });
 

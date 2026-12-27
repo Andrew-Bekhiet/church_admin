@@ -48,7 +48,7 @@ class ServantMedalSheet extends StatelessWidget {
               ),
             ),
             Text(
-              medal.definition.name,
+              medal.definition.title,
               key: ServantMedalSheetKeys.name,
               textAlign: TextAlign.center,
               style: textTheme.titleLarge?.copyWith(

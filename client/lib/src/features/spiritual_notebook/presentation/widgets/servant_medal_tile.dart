@@ -26,7 +26,7 @@ class ServantMedalTile extends StatelessWidget {
     final detailStyle = textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurfaceVariant,
     );
-    final name = medal.definition.name;
+    final name = medal.definition.title;
 
     return Semantics(
       container: true,

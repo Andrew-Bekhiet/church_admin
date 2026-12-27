@@ -102,7 +102,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMedalsSummaryCardKeys.lastEarned),
-        'آخر وسام: ${MedalFixtures.complete10.definition.name}، ٣ ديسمبر',
+        'آخر وسام: ${MedalFixtures.complete10.definition.title}، ٣ ديسمبر',
       );
     });
 
@@ -145,7 +145,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMedalsSummaryCardKeys.next),
-        'الجاي: ${MedalFixtures.complete50.definition.name} · فاضل ٣ أيام',
+        'الجاي: ${MedalFixtures.complete50.definition.title} · فاضل ٣ أيام',
       );
       expect(
         barValueOf(tester, ServantMedalsSummaryCardKeys.nextBar),
@@ -263,7 +263,10 @@ void main() {
 
       await openSheetOf(tester, medal);
 
-      expect(textOf(tester, ServantMedalSheetKeys.name), medal.definition.name);
+      expect(
+        textOf(tester, ServantMedalSheetKeys.name),
+        medal.definition.title,
+      );
       expect(textOf(tester, ServantMedalSheetKeys.grade), medal.grade?.label);
       expect(
         textOf(tester, ServantMedalSheetKeys.earnedBy),
@@ -284,7 +287,10 @@ void main() {
 
       await openSheetOf(tester, medal);
 
-      expect(textOf(tester, ServantMedalSheetKeys.name), medal.definition.name);
+      expect(
+        textOf(tester, ServantMedalSheetKeys.name),
+        medal.definition.title,
+      );
       expect(textOf(tester, ServantMedalSheetKeys.grade), medal.grade?.label);
       expect(
         textOf(tester, ServantMedalSheetKeys.earnedBy),
@@ -333,7 +339,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMedalTileKeys.nameFor(unknown.key)),
-        CoreMedal.unknown.name,
+        CoreMedal.unknown.title,
       );
       expect(
         painterOf(tester, ServantMedalTileKeys.artFor(unknown.key)).colors,

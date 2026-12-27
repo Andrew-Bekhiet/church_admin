@@ -49,7 +49,7 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                   if (lastEarned != null)
                     Text(
                       [
-                        'آخر وسام: ${lastEarned.definition.name}',
+                        'آخر وسام: ${lastEarned.definition.title}',
                         ?lastEarned.awardedOn?.dayAndMonth,
                       ].join('، '),
                       key: ServantMedalsSummaryCardKeys.lastEarned,
@@ -64,7 +64,7 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                   if (next != null) ...[
                     Text(
                       [
-                        'الجاي: ${next.definition.name}',
+                        'الجاي: ${next.definition.title}',
                         if (next.remainingInWords case final left?)
                           'فاضل $left',
                       ].join(' · '),

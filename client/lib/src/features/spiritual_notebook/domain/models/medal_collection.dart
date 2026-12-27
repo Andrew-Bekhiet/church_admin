@@ -44,7 +44,7 @@ class MedalCollection with _$MedalCollection {
   /// «٢ من ١٤ وسام · الجاي: ٣٠ يوم ثبات», the member page's line.
   String get summaryInWords => [
     countInWords,
-    if (next case final next?) 'الجاي: ${next.definition.name}',
+    if (next case final next?) 'الجاي: ${next.definition.title}',
   ].join(' · ');
 
   /// The medals of each category that has any, in [MedalCategory]'s order:

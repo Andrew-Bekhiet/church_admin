@@ -256,7 +256,7 @@ class ServantMemberContent extends StatelessWidget {
                 size: _medalArtSize,
               ),
               title: Text(
-                medals.lastEarned?.definition.name ??
+                medals.lastEarned?.definition.title ??
                     'أوسمة ${person.firstName}',
               ),
               subtitle: Text(
