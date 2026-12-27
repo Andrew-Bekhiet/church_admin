@@ -6,7 +6,7 @@ import {
   khenEtfiIntegrationKey,
   khenEtfiSyncWebhookSecret,
 } from "../platform/secrets";
-import { answered401UnlessKhenEtfiSyncSecretMatches } from "./answered_401_unless_khen_etfi_sync_secret_matches";
+import { isKhenEtfiSyncSecretOrLogsWhyNot } from "./application/is_khen_etfi_sync_secret_or_logs_why_not";
 import { khenEtfiSyncHandlersBySourceTable } from "./application/khen_etfi_sync_handlers";
 import { KhenEtfiCoreClient } from "./data/khen_etfi_core_client";
 import { hasuraTableEvent } from "./domain/hasura_table_event";
@@ -24,7 +24,11 @@ export const syncToKhenEtfi = https.onRequest(
     timeoutSeconds: HASURA_EVENT_RETRY_TIMEOUT_SECONDS,
   },
   async (req, res) => {
-    if (answered401UnlessKhenEtfiSyncSecretMatches(req, res)) return;
+    if (!isKhenEtfiSyncSecretOrLogsWhyNot(req.header("X-Khen-Etfi-Sync-Secret"))) {
+      res.status(401).send();
+
+      return;
+    }
 
     const parsedEvent = hasuraTableEvent.safeParse(req.body);
 
