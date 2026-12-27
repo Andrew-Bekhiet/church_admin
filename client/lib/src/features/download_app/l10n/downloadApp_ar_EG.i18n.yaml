@@ -1,0 +1,7 @@
+downloadAppScreen:
+  title: تنزيل التطبيق
+  downloadAndroid: تنزيل التطبيق لنظام Android
+  downloadIos: تنزيل التطبيق لنظام iOS (.ipa)
+  linkFailed: "لا يمكن تحميل الرابط في الوقت الحالي\nيرجى المحاولة لاحقا"
+  downloading: جار التنزيل
+  loadingLink: جاري تحميل الرابط

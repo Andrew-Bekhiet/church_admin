@@ -1,0 +1,11 @@
+global:
+  core/widgets/ca_error_widget.dart: stands in for a widget that failed, which may be above the texts
+  core/widgets/ca_error_dialog.dart: tells of any error, also one of the texts
+stays:
+  "منذ ": the word timeago puts before a duration, cut from it
+rewritten:
+  "التطبيق مفتوح المصدر ومتاح على ": the sentence and its link are one text
+  " تحت ترخيص Apache License 2.0": the sentence and its link are one text
+  شروط الاستخدام: the two links are one text
+  سياسة الخصوصية: the two links are one text
+  "التطبيق مفتوح المصدر ومتاح على {} تحت ترخيص Apache License 2.0": the sentence and its link are one text

@@ -1,0 +1,83 @@
+tab(context=HomeTab, param=tab):
+  summary: الرئيسية
+  services: الخدمات
+  sundaySchoolPersons: المخدومين
+  areas: المناطق
+  streets: الشوارع
+  families: العائلات
+  stores: المتاجر
+  churchDataPersons: الأفراد
+createTabs:
+  services: إضافة خدمة
+  sundaySchoolPersons: إضافة مخدوم
+  areas: إضافة منطقة
+  streets: إضافة شارع
+  families: إضافة عائلة
+  stores: إضافة متجر
+  churchDataPersons: إضافة فرد
+dailyTypeTitle(context=HomeDailyDataType, param=type):
+  verse: الآية
+  sneksar: السنكسار
+  saying: أقوال أباء
+dailyTypeLabel(context=HomeDailyDataType, param=type):
+  verse: آية
+  sneksar: سنكسار
+  saying: مقولة
+myAccount:
+  signInRequired: برجاء تسجيل الدخول للوصول إلى حسابك.
+summary:
+  serviceHeader: الخدمة
+birthdaysCard:
+  title: أعياد الميلاد اليوم
+listSeparator: "، "
+dailyRows:
+  header: اليوم
+dailySheet:
+  share: مشاركة
+drawer:
+  manageUsers: إدارة الخدام
+  advancedSearch: البحث المتقدم
+  exportData: تصدير البيانات
+  visitsMap: خريطة الافتقاد
+  settings: الإعدادات
+  myAccount: حسابي
+  about: حول
+  signOut: تسجيل الخروج
+  lostNotebookMarks: "${count: String} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت"
+listHeader:
+  list: قائمة
+  grid: شبكة
+myClass:
+  title: فصلي
+  members: مخدومين
+  completeToday: كمّلوا النهارده
+  thirsty: عطشانين
+  comingSoon: متابعة المخدومين ونوتتهم من هنا، قريب.
+  comingSoonSemantics: "فصلي: ${className: String}، قريبا"
+notebookToday:
+  title: نوتتي النهارده
+  open: افتح نوتتي
+  water: "مية النهارده ${done: String} من ${total: String}"
+search:
+  barHint: بحث ...
+  viewHint: ابحث عن مخدوم، منطقة، خدمة ...
+  idle: ابدأ بالكتابة للبحث ...
+  nothingFound: لم يتم العثور على أي نتائج
+  failed: حدث خطأ أثناء البحث، حاول مرة أخرى
+copticMonths:
+- توت
+- بابه
+- هاتور
+- كيهك
+- طوبه
+- أمشير
+- برمهات
+- بشنس
+- بؤونه
+- أبيب
+- مسرى
+- باؤونه
+- نسيئ
+birthdaysQueryName: أعياد الميلاد
+switchMode: "تبديل إلى ${mode: String}"
+anotherDailyText: "${kind: String} أخرى"

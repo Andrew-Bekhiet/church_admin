@@ -1,0 +1,50 @@
+phoneBook:
+  title: أرقام التواصل
+  empty: لا توجد أرقام هاتف
+  familySection: أرقام الأسرة
+  defaultLabel: رقم الهاتف
+  mainSuffix: (أساسي)
+  familyRoleLabel: "رقم الهاتف (${role: String})"
+labelText:
+  defaultLabel: رقم الهاتف
+  roleLabel: "رقم الهاتف (${role: String})"
+labelPicker:
+  plainItem: رقم الهاتف
+  customItem: اسم آخر...
+  changeTooltip: تغيير اسم الرقم
+error:
+  invalidPhone: برجاء ادخال رقم هاتف صالح
+  duplicatePhone: هذا الرقم مضاف بالفعل
+  roleNeedsFamily: يجب تحديد العائلة أو عنوانها لحفظ أرقام الأسرة
+phoneField:
+  mainChip: أساسي
+  hint: "مثال: 01234..."
+  removeTooltip: حذف الرقم
+editor:
+  personTitle: أرقام الهاتف
+  familyTitle: أرقام الأسرة
+  personEmptyHint: أضف رقم المخدوم وأرقام والديه
+  familyEmptyHint: أضف أرقام الأب والأم وباقي مسؤولي الأسرة
+  addNumber: رقم جديد
+  addFamilyNumberFromPerson: رقم للأسرة
+  addFamilyNumber: إضافة رقم
+  importFromContacts: استيراد من جهات الاتصال
+importDialog:
+  title: اختيار العناصر
+  name: الاسم
+  done: تم
+nameDialog:
+  title: اسم الهاتف
+  hint: "مثال: رقم المنزل"
+  nameRequired: برجاء ادخال اسم رقم الهاتف
+  mustNotBePhoneNumber: لا يجب ادخال رقم الهاتف هنا
+  delete: حذف
+  save: حفظ
+menuAction:
+  sms: ارسال رسالة
+  copy: نسخ
+propertyWidget:
+  call: اجراء مكالمة
+  addToContacts: اضافة الى جهات الاتصال
+  whatsapp: ارسال رسالة (واتساب)
+  incompleteData: بيانات غير كاملة
