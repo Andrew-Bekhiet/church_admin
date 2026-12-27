@@ -51,11 +51,11 @@ void main() {
       required User exporter,
       required Set<DateTime> heldDays,
       required List<MeetingRosterEntry>? roster,
-      List<AttendingPersons> attendingPersons = const [],
+      List<AttendeeDemographicDay> attendeeDemographicDays = const [],
     }) => ExportableAttendance(
       meeting: meeting,
       heldDays: heldDays,
-      attendingPersons: attendingPersons,
+      attendeeDemographicDays: attendeeDemographicDays,
       roster: roster,
       rights: AttendanceExportRights.resolve(user: exporter, meeting: meeting),
     );
@@ -67,9 +67,15 @@ void main() {
         exporter: churchWideExporter,
         heldDays: {secondOfOctober, ninthOfOctober, sixteenthOfOctober},
         roster: [
-          AttendanceExportFixture.person('mina', studyYear: fifthYear),
-          AttendanceExportFixture.person('mariam', studyYear: fourthYear),
-          AttendanceExportFixture.servant('kyrillos'),
+          AttendanceExportFixture.createPersonRosterEntry(
+            'mina',
+            studyYear: fifthYear,
+          ),
+          AttendanceExportFixture.createPersonRosterEntry(
+            'mariam',
+            studyYear: fourthYear,
+          ),
+          AttendanceExportFixture.createServantRosterEntry('kyrillos'),
         ],
       );
 
@@ -94,16 +100,22 @@ void main() {
         serviceMeeting,
         exporter: exporterOfFourthYear,
         heldDays: {secondOfOctober},
-        attendingPersons: [
-          AttendingPersons(
+        attendeeDemographicDays: [
+          AttendeeDemographicDay(
             day: secondOfOctober,
             studyYear: fifthYear,
             gender: Gender.male,
           ),
         ],
         roster: [
-          AttendanceExportFixture.person('mina', studyYear: fifthYear),
-          AttendanceExportFixture.person('mariam', studyYear: fourthYear),
+          AttendanceExportFixture.createPersonRosterEntry(
+            'mina',
+            studyYear: fifthYear,
+          ),
+          AttendanceExportFixture.createPersonRosterEntry(
+            'mariam',
+            studyYear: fourthYear,
+          ),
         ],
       );
 
@@ -119,7 +131,7 @@ void main() {
         serviceMeeting,
         exporter: churchWideExporter,
         heldDays: {DateTime(2026, 9, 25)},
-        roster: [AttendanceExportFixture.person('mina')],
+        roster: [AttendanceExportFixture.createPersonRosterEntry('mina')],
       );
 
       expect(
@@ -128,7 +140,7 @@ void main() {
       );
     });
 
-    final forecastByMeeting = <Meeting, AttendanceExportCounted>{
+    final expectedForecastByMeeting = <Meeting, AttendanceExportCounted>{
       serviceMeeting: const AttendanceExportCounted(
         heldDaysCount: 1,
         rosterPersonsCount: 1,
@@ -141,7 +153,7 @@ void main() {
       ),
     };
     for (final MapEntry(key: meeting, value: forecast)
-        in forecastByMeeting.entries) {
+        in expectedForecastByMeeting.entries) {
       final (container, servants) = meeting.groupId == null
           ? ('service', 'cannot count its servants')
           : ('group', 'still counts all its servants');
@@ -152,15 +164,21 @@ void main() {
           exporter: churchWideExporter,
           heldDays: {secondOfOctober},
           roster: [
-            AttendanceExportFixture.person('mina', studyYear: fourthYear),
-            AttendanceExportFixture.person(
+            AttendanceExportFixture.createPersonRosterEntry(
+              'mina',
+              studyYear: fourthYear,
+            ),
+            AttendanceExportFixture.createPersonRosterEntry(
               'mariam',
               studyYear: fourthYear,
               gender: Gender.female,
             ),
-            AttendanceExportFixture.person('fady', studyYear: fifthYear),
-            AttendanceExportFixture.servant('kyrillos'),
-            AttendanceExportFixture.servant('marina'),
+            AttendanceExportFixture.createPersonRosterEntry(
+              'fady',
+              studyYear: fifthYear,
+            ),
+            AttendanceExportFixture.createServantRosterEntry('kyrillos'),
+            AttendanceExportFixture.createServantRosterEntry('marina'),
           ],
         );
 
@@ -181,13 +199,13 @@ void main() {
         serviceMeeting,
         exporter: exporter,
         heldDays: {secondOfOctober, ninthOfOctober},
-        attendingPersons: [
-          AttendingPersons(
+        attendeeDemographicDays: [
+          AttendeeDemographicDay(
             day: secondOfOctober,
             studyYear: fifthYear,
             gender: Gender.female,
           ),
-          AttendingPersons(
+          AttendeeDemographicDay(
             day: ninthOfOctober,
             studyYear: fourthYear,
             gender: Gender.male,
@@ -257,8 +275,8 @@ void main() {
         archived,
         exporter: churchWideExporter,
         heldDays: {secondOfOctober},
-        attendingPersons: [
-          AttendingPersons(
+        attendeeDemographicDays: [
+          AttendeeDemographicDay(
             day: secondOfOctober,
             studyYear: fourthYear,
             gender: Gender.male,

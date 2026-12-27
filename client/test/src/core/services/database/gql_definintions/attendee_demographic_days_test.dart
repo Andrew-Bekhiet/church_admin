@@ -48,16 +48,18 @@ void main() {
       ),
     );
 
-    final attendingPersons = await dao.getAttendingPersons(meeting);
+    final attendeeDemographicDays = await dao.getAttendeeDemographicDays(
+      meeting,
+    );
 
     expect(link.requests.single.variables, {'meetingId': meeting.id});
-    expect(attendingPersons, [
-      AttendingPersons(
+    expect(attendeeDemographicDays, [
+      AttendeeDemographicDay(
         day: DateTime(2026, 10, 2),
         studyYear: fourthYear,
         gender: Gender.female,
       ),
-      AttendingPersons(day: DateTime(2026, 10, 9), gender: Gender.any),
+      AttendeeDemographicDay(day: DateTime(2026, 10, 9), gender: Gender.any),
     ]);
   });
 }

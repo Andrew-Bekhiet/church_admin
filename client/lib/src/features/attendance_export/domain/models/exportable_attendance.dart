@@ -8,7 +8,7 @@ class ExportableAttendance {
   final Set<DateTime> heldDays;
 
   /// Includes whoever attended and has since left the roster.
-  final List<AttendingPersons> attendingPersons;
+  final List<AttendeeDemographicDay> attendeeDemographicDays;
 
   /// Null for an archived meeting, which has no roster.
   final List<MeetingRosterEntry>? roster;
@@ -25,12 +25,12 @@ class ExportableAttendance {
       )
       .toList();
 
-  late final List<AttendingPersons> _exportableAttendingPersons =
-      attendingPersons
+  late final List<AttendeeDemographicDay> _exportableDemographicDays =
+      attendeeDemographicDays
           .where(
-            (persons) => rights.includesPersonsOf(
-              studyYearOrder: persons.studyYear?.order,
-              gender: persons.gender,
+            (demographicDay) => rights.includesPersonsOf(
+              studyYearOrder: demographicDay.studyYear?.order,
+              gender: demographicDay.gender,
             ),
           )
           .toList();
@@ -40,14 +40,16 @@ class ExportableAttendance {
     EqualityBy<StudyYear, int>((studyYear) => studyYear.order),
     [
       ...?_rosterPersons?.map((person) => person.studyYear),
-      ..._exportableAttendingPersons.map((persons) => persons.studyYear),
+      ..._exportableDemographicDays.map(
+        (demographicDay) => demographicDay.studyYear,
+      ),
     ].nonNulls,
   ).sortedBy((studyYear) => studyYear.order);
 
   ExportableAttendance({
     required this.meeting,
     required this.heldDays,
-    required this.attendingPersons,
+    required this.attendeeDemographicDays,
     required this.roster,
     required this.rights,
   });
@@ -95,12 +97,12 @@ class ExportableAttendance {
       .length;
 
   bool _hasAttendingPersonsIn(AttendanceExportOptions options) =>
-      _exportableAttendingPersons.any(
-        (persons) =>
-            options.includesDay(DateUtils.dateOnly(persons.day)) &&
+      _exportableDemographicDays.any(
+        (demographicDay) =>
+            options.includesDay(DateUtils.dateOnly(demographicDay.day)) &&
             options.includesPersonsOf(
-              studyYearOrder: persons.studyYear?.order,
-              gender: persons.gender,
+              studyYearOrder: demographicDay.studyYear?.order,
+              gender: demographicDay.gender,
             ),
       );
 }

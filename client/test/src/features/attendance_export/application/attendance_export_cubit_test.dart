@@ -38,8 +38,7 @@ void main() {
     late FakeLoggingService logging;
 
     setUpAll(() {
-      registerFallbackValue(meeting);
-      registerFallbackValue(options);
+      registerFallbackValue(options.createRequestFor(meeting));
     });
 
     setUp(() {
@@ -59,10 +58,7 @@ void main() {
         (cubit.state as AttendanceExportChoosing).forecast;
 
     void stubExport(Future<String> Function() answer) => when(
-      () => fixture.functionsService.exportAttendance(
-        meeting: any(named: 'meeting'),
-        options: any(named: 'options'),
-      ),
+      () => fixture.functionsService.exportAttendance(any()),
     ).thenAnswer((_) => answer());
 
     void stubSavingFile() =>
@@ -134,8 +130,14 @@ void main() {
       },
       verify: (_) => verify(
         () => fixture.functionsService.exportAttendance(
-          meeting: meeting,
-          options: options.copyWith(audience: MeetingAudience.onlyServants),
+          AttendanceExportRequest(
+            meetingId: meeting.id,
+            audience: 'onlyServants',
+            firstDay: AttendanceExportFixture.october(1),
+            lastDay: AttendanceExportFixture.october(31),
+            studyYears: const {},
+            isMale: null,
+          ),
         ),
       ),
     );
@@ -153,10 +155,7 @@ void main() {
         unawaited(cubit.startExport());
       },
       verify: (_) => verify(
-        () => fixture.functionsService.exportAttendance(
-          meeting: any(named: 'meeting'),
-          options: any(named: 'options'),
-        ),
+        () => fixture.functionsService.exportAttendance(any()),
       ).called(1),
     );
 
@@ -343,7 +342,7 @@ void main() {
       act: (cubit) async {
         await pumpEventQueue();
         final export = cubit.startExport();
-        when(() => fixture.authBloc.currentUserData).thenReturn(null);
+        fixture.currentUser = null;
         urlAfterSignOut.complete(downloadUrl);
         await export;
       },

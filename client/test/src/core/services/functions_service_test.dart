@@ -85,22 +85,13 @@ void main() {
       ).thenAnswer((_) async => result);
 
       final url = await unit.exportAttendance(
-        meeting: const Meeting(
-          id: 'meeting',
-          name: 'اجتماع',
-          audience: MeetingAudience.personsAndServants,
-          isArchived: false,
-        ),
-        options: AttendanceExportOptions(
-          period: CustomDateTimeRangePreset(
-            range: DateTimeRange(
-              start: DateTime(2026, 10),
-              end: DateTime(2026, 10, 24),
-            ),
-          ),
-          audience: MeetingAudience.onlyPersons,
+        AttendanceExportRequest(
+          meetingId: 'meeting',
+          audience: 'onlyPersons',
+          firstDay: DateTime(2026, 10),
+          lastDay: DateTime(2026, 10, 24),
           studyYears: const {4, 5},
-          gender: Gender.female,
+          isMale: false,
         ),
       );
 

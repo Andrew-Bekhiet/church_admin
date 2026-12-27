@@ -528,7 +528,9 @@ class MeetingsDAO extends DAOBase<Meeting>
     );
   }
 
-  Future<List<AttendingPersons>> getAttendingPersons(Meeting meeting) async {
+  Future<List<AttendeeDemographicDay>> getAttendeeDemographicDays(
+    Meeting meeting,
+  ) async {
     final result = await graphQLClient.queryAndReturnParsed(
       QueryOptions(
         document: documentNodeQueryattendingPersons,
@@ -542,7 +544,8 @@ class MeetingsDAO extends DAOBase<Meeting>
 
     return [
       for (final row in result.historyMeetingDays)
-        if (row.day case final day?) AttendingPersons.fromQueryResult(day, row),
+        if (row.day case final day?)
+          AttendeeDemographicDay.fromQueryResult(day, row),
     ];
   }
 }
