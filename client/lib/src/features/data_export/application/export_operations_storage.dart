@@ -38,23 +38,30 @@ class ExportOperationsStorage {
     final downloadUri = Uri.parse(downloadUrl);
     final deletionsCountBefore = _deletionsCount;
 
-    final file = await _unusedFileNamedAfter(downloadUri);
-    await _dioClient.downloadUri(
-      downloadUri,
-      file.path,
-      onReceiveProgress: (count, total) {
-        if (total <= 0) return;
+    final exportsDir = await _maybeCreateExportsDirectory();
+    final downloadDir = await exportsDir.createTemp('.unfinished');
+    try {
+      final fileName = downloadUri.pathSegments.last;
+      final download = downloadDir.childFile(fileName);
+      await _dioClient.downloadUri(
+        downloadUri,
+        download.path,
+        onReceiveProgress: (count, total) {
+          if (total <= 0) return;
 
-        onProgress(count / total);
-      },
-    );
+          onProgress(count / total);
+        },
+      );
+      if (_deletionsCount != deletionsCountBefore) {
+        throw const SavedExportsDeletedException();
+      }
 
-    if (_deletionsCount != deletionsCountBefore) {
-      if (await file.exists()) await file.delete();
-      throw const SavedExportsDeletedException();
+      return DataExportFile.fromFile(
+        download.renameSync(_unusedPathIn(exportsDir, fileName)),
+      );
+    } finally {
+      if (await downloadDir.exists()) await downloadDir.delete(recursive: true);
     }
-
-    return DataExportFile.fromFile(file);
   }
 
   Future<List<DataExportFile>> listSavedFiles() async {
@@ -77,21 +84,16 @@ class ExportOperationsStorage {
     if (await exportsDir.exists()) await exportsDir.delete(recursive: true);
   }
 
-  Future<File> _unusedFileNamedAfter(Uri uri) async {
-    final exportsDir = await _maybeCreateExportsDirectory();
-
-    final fileName = uri.pathSegments.last;
+  String _unusedPathIn(Directory directory, String fileName) {
     final nameWithoutExtension = p.basenameWithoutExtension(fileName);
     final extension = p.extension(fileName);
 
-    File file = _fileSystem.file(p.join(exportsDir.path, fileName));
-    for (var copy = 2; await file.exists(); copy++) {
-      file = _fileSystem.file(
-        p.join(exportsDir.path, '$nameWithoutExtension ($copy)$extension'),
-      );
+    String path = p.join(directory.path, fileName);
+    for (var copy = 2; _fileSystem.file(path).existsSync(); copy++) {
+      path = p.join(directory.path, '$nameWithoutExtension ($copy)$extension');
     }
 
-    return file;
+    return path;
   }
 
   Future<Directory> _maybeCreateExportsDirectory() async {
