@@ -8,6 +8,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 
 ## Structure
 
+- **`layer_imports` in `client/analysis_options.yaml` says which folder may import which**, and `known_source_folders` which folders there are. A new folder comes with its rule. `except_from:` and `except:` hold real exemptions, never a way to get a change through.
 - **Import the library that declares what you use.** The app has no barrels: CI fails when a library under `client/` exports another one. `fvm dart run tool/retire_barrels.dart` turns a barrel back into direct imports.
 - **Move or rename files with `fvm dart run tool/move_libraries.dart <plan>`**, a file with one `old -> new` per line. It takes generated files and tests along, rewrites the imports, and stops when a line no longer fits the tree.
 - **No `part`/`part of`** (`avoid_part_directives`) beyond the two exceptions below and generated code. A sealed class and its subclasses share one file while it stays under 420 lines; `avoid_multiple_declarations_per_file` allows that family, companions of 15 lines or fewer, and any `<Widget>Keys` companion (it extends `WidgetKeys`, which `analysis_options.yaml` exempts).
@@ -62,7 +63,6 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **A queryable field's `FieldMetadata.name` is stored data.** Users' saved sort and second-line preferences and notification queries hold it as JSON, so renaming a field's Dart name silently drops what they saved. Give the backend's name through `@QueryableField(graphqlName:)` and leave `name` alone, or migrate the stored JSON in the same change.
 - **rxdart `share()` and `shareValue()` never reconnect after their last listener leaves.** `refCount` cancels the source and closes the subject at zero listeners, so a later listener gets the replayed value and then done. `switchMap` cancels the old inner stream before it listens to the new one, so a shared stream inside a `switchMap` mapper hits zero on every switch. `publishValue()` with an explicit `connect()` stays alive but replays the latest error to each new listener. Before sharing a stream across `switchMap` inners, write one test that pushes a later value after a switch and one that pushes an error; a request-count test alone passes on a frozen stream. `SharedCountSubscription` is the working example.
 - **Doc comments hold only what a name cannot say** (root `AGENTS.md`, Comments). `doc_comment_on_private_member` refuses one on a private member: improve the name, or keep the reason as a plain `//` comment.
-- **Import Material and Cupertino from `package:material_ui`**, never `package:flutter/material.dart`.
 
 ## Where helpers go
 

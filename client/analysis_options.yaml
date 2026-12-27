@@ -61,6 +61,67 @@ church_admin_lints:
       # The daily texts of the home page: long, but data that nobody reads as code.
       - lib/src/features/home/data/{verses,sayings,sneksar}.dart
       - "**.mocks.dart"
+  layer_imports:
+    rules:
+      - name: nothing imports what no rule knows
+        from: lib/**
+        must_not_import: lib/**
+        except:
+          - lib/*.dart
+          - lib/src/{app,core,features}/**
+      - name: only main.dart knows the app
+        from: lib/src/{core,features}/**
+        must_not_import: lib/src/app/**
+      - name: only presentation knows presentation
+        from:
+          - lib/src/features/*/{application,data,domain,utils}/**
+          - lib/src/core/**/{application,domain}/**
+        must_not_import: lib/src/**/presentation/**
+      - name: domain knows no blocs
+        from:
+          - lib/src/features/*/domain/**
+          - lib/src/core/**/domain/**
+        must_not_import:
+          - package:flutter_bloc/**
+          - package:bloc/**
+      - name: presentation and utils read no generated GraphQL
+        from: lib/src/features/*/{presentation,utils}/**
+        must_not_import: "**/__generated__/**"
+      - name: nothing builds on home or the start-up steps
+        from: lib/src/features/<feature>/**
+        # Phones hold the address of these callbacks, which start the app.
+        except_from: lib/src/features/notifications/application/notifications_service_callbacks.dart
+        must_not_import: lib/src/features/{home,initialization}/**
+        except: lib/src/features/<feature>/**
+      - name: only the data of telemetry knows PostHog and Sentry
+        from: lib/**
+        except_from:
+          - lib/src/features/{analytics,logging}/data/**
+          - lib/src/core/services/post_hog_client.dart
+          - lib/src/core/providers.dart
+          # Both wrap widgets, which a data folder may not hold.
+          - lib/main.dart
+          - lib/src/core/widgets/session_replay_unmask.dart
+        must_not_import:
+          - package:posthog_flutter/**
+          - package:sentry_flutter/**
+      - name: telemetry services take their providers
+        from: lib/src/core/{analytics,logging}/**
+        must_not_import: lib/src/features/{analytics,logging}/**
+      - name: material comes from material_ui
+        from: "**"
+        must_not_import:
+          - package:flutter/material.dart
+          - package:flutter/cupertino.dart
+  # Every file sits where a rule above says what it may import. `allowed` lists
+  # those places, so a new one comes with its rule.
+  known_source_folders:
+    paths:
+      - lib/**
+    allowed:
+      - lib/*.dart
+      - lib/src/{app,core}/**
+      - lib/src/features/*/{application,data,domain,presentation,utils}/**
 
 solid_lints:
   diagnostics:

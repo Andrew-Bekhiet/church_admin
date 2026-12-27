@@ -104,6 +104,7 @@ jobs:
               - *flutter-setup
               - ".github/workflows/check-client.yml"
               - "packages/**"
+              - "client/analysis_options.yaml"
               - "client/.fvmrc"
             functions-lint-and-build:
               - *routing
