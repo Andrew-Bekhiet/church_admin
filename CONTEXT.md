@@ -96,7 +96,7 @@ Everyone expected at a meeting: the persons in its service or group who fall wit
 _Avoid_: attendee list, eligible list
 
 **Recordable roster**:
-The part of a meeting's roster whose attendance a servant may record. Recording persons and recording servants are granted separately, church-wide or by a scope. The right to record persons covers all of them, except that a service scope covers only the persons in its own study year and gender. The right to record servants covers every servant on the roster.
+The part of a meeting's roster whose attendance a servant may record. The right to record servants covers every servant on the roster, and the separate right to record persons covers every person on it, or, when it comes from a service scope, only those in the scope's own study year and gender.
 
 **Communion**:
 A person taking communion, recorded with when it happened.
