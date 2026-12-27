@@ -137,19 +137,17 @@ class MeetingsDAO extends DAOBase<Meeting>
     );
   }
 
-  Stream<List<Meeting>> streamInListingOrder() {
-    return graphQLClient.subscribeAndReturnParsed(
-      SubscriptionOptions(
-        document: documentNodeSubscriptionwatchAllMeetings,
-        operationName: 'watchAllMeetings',
-        variables: Variables_Subscription_watchAllMeetings(
-          orderBy: MeetingsListingOrder.forMeetings,
-          limit: _listedMeetingsLimit,
-        ).toJson(),
-        parserFn: db.parser.listParser(Meeting.fromJson),
-      ),
-    );
-  }
+  PaginatableStreamBase<Meeting> streamAllInListingOrder() =>
+      streamAllWithConfig(
+        streamAllConfig: baseStreamAllConfig.copyWith(
+          transformRequest: (request) =>
+              Variables_Subscription_watchAllMeetings(
+                orderBy: MeetingsListingOrder.forMeetings,
+                limit: request.pageSize + 1,
+              ).toJson(),
+        ),
+        overrideTotalLimit: _listedMeetingsLimit,
+      );
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchMeeting(id: id).toJson();
