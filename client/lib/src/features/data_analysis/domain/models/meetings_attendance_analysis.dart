@@ -4,6 +4,10 @@ import 'dart:ui';
 import 'package:church_admin/church_admin.dart';
 
 class MeetingsAttendanceAnalysis {
+  static const int _maleRank = 0;
+  static const int _femaleRank = 1;
+  static const int _anyGenderRank = 2;
+
   static int compareStudyYearGenderKeys((int?, Gender) a, (int?, Gender) b) {
     final studyYearCompare = (a.$1 ?? -1).compareTo(b.$1 ?? -1);
     if (studyYearCompare != 0) return studyYearCompare;
@@ -12,9 +16,9 @@ class MeetingsAttendanceAnalysis {
   }
 
   static int _genderRank(Gender gender) => switch (gender) {
-    Gender.male => 0,
-    Gender.female => 1,
-    Gender.any => 2,
+    Gender.male => _maleRank,
+    Gender.female => _femaleRank,
+    Gender.any => _anyGenderRank,
   };
 
   final String title;

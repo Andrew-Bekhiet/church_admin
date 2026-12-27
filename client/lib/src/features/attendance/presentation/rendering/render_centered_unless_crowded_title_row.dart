@@ -108,7 +108,9 @@ class RenderCenteredUnlessCrowdedTitleRow extends RenderBox
       Size(width, math.max(titleSize.height, trailingSize.height)),
     );
 
-    final centeredTitleStart = (size.width - titleSize.width) / 2;
+    final bounds = Offset.zero & size;
+    final centeredTitle = Alignment.center.inscribe(titleSize, bounds);
+    final centeredTitleStart = centeredTitle.left;
     final titleStartClearOfTrailing =
         size.width - reservedForTrailing - titleSize.width;
     final titleStart = math.min(centeredTitleStart, titleStartClearOfTrailing);
@@ -118,11 +120,11 @@ class RenderCenteredUnlessCrowdedTitleRow extends RenderBox
       size: size,
       titleOffset: Offset(
         isRtl ? size.width - titleStart - titleSize.width : titleStart,
-        (size.height - titleSize.height) / 2,
+        centeredTitle.top,
       ),
       trailingOffset: Offset(
         isRtl ? 0 : size.width - trailingSize.width,
-        (size.height - trailingSize.height) / 2,
+        Alignment.center.inscribe(trailingSize, bounds).top,
       ),
     );
   }

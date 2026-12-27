@@ -207,10 +207,11 @@ final viewableObjectServiceProvider = Provider<ViewableObjectService>(
 );
 
 final baseCacheManagerProvider = Provider<BaseCacheManager>((ref) {
+  const maxCachedImages = 500;
   final cacheManager = CacheManager(
     Config(
       'cachedImages',
-      maxNrOfCacheObjects: 500,
+      maxNrOfCacheObjects: maxCachedImages,
       stalePeriod: const Duration(days: 365),
     ),
   );
@@ -317,7 +318,7 @@ final homeDailyDataRepositoryProvider = Provider<HomeDailyDataRepository>(
       [[]],
       (acc, c) => [
         ...acc.take(acc.length - 1),
-        if (acc.last.length < 30)
+        if (acc.last.length < ToCopticDate.daysInCopticMonth)
           [...acc.last, c]
         else ...[
           acc.last,

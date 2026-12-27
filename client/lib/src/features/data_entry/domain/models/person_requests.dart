@@ -209,8 +209,14 @@ extension PersonRequests on Person {
     if (studyYear?.order != oldPerson.studyYear?.order) {
       result = result.copyWith(
         studyYearId: studyYear?.order,
-        schoolId: (studyYear?.order ?? 0) <= 12 ? school?.id.toUuid() : null,
-        collegeId: (studyYear?.order ?? 12) >= 12 ? college?.id.toUuid() : null,
+        schoolId: (studyYear?.order ?? 0) <= StudyYear.lastSchoolYearOrder
+            ? school?.id.toUuid()
+            : null,
+        collegeId:
+            (studyYear?.order ?? StudyYear.lastSchoolYearOrder) >=
+                StudyYear.lastSchoolYearOrder
+            ? college?.id.toUuid()
+            : null,
       );
     }
 
@@ -257,11 +263,14 @@ extension PersonRequests on Person {
             ? result.studyYearId
             : null,
         schoolId:
-            workStatus == WorkStatus.student && (studyYear?.order ?? 0) <= 12
+            workStatus == WorkStatus.student &&
+                (studyYear?.order ?? 0) <= StudyYear.lastSchoolYearOrder
             ? result.schoolId
             : null,
         collegeId:
-            workStatus == WorkStatus.student && (studyYear?.order ?? 12) >= 12
+            workStatus == WorkStatus.student &&
+                (studyYear?.order ?? StudyYear.lastSchoolYearOrder) >=
+                    StudyYear.lastSchoolYearOrder
             ? result.collegeId
             : null,
         jobId:

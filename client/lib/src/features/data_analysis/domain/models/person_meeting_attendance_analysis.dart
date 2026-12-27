@@ -33,7 +33,8 @@ class PersonMeetingAttendanceAnalysis {
 
   int? get weeksSinceLastAttended {
     if (lastAttended case final lastAttended?) {
-      return clock.now().difference(lastAttended).inDays ~/ 7;
+      return clock.now().difference(lastAttended).inDays ~/
+          DateTime.daysPerWeek;
     }
 
     return null;

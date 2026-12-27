@@ -304,12 +304,11 @@ class _ViewServiceState extends State<ViewService> {
   }
 
   Future<void> _showArrangementSheet(int currentTabIndex) async {
-    final arrangementController = switch (currentTabIndex) {
-      0 => _classesArrangement,
-      1 => _groupsArrangement,
-      2 => _personsArrangement,
-      _ => throw UnimplementedError(),
-    };
+    final arrangementController = [
+      _classesArrangement,
+      _groupsArrangement,
+      _personsArrangement,
+    ][currentTabIndex];
 
     await arrangementController.edit(context);
   }

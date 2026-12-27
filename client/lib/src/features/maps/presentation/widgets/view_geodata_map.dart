@@ -28,6 +28,8 @@ class ViewGeodataMap extends StatefulWidget {
 
 class _ViewGeodataMapState extends State<ViewGeodataMap>
     with TickerProviderStateMixin {
+  static const double _fabTravelSheetFraction = 0.5;
+
   final _sheetScrollController = ScrollController();
 
   Point? _focusedLocation;
@@ -115,7 +117,9 @@ class _ViewGeodataMapState extends State<ViewGeodataMap>
     setState(() {
       _fabAlignment = AlignmentDirectional(
         1,
-        1 - min(0.5, position.relativeToSnappingPositions) * 2,
+        1 -
+            min(_fabTravelSheetFraction, position.relativeToSnappingPositions) /
+                _fabTravelSheetFraction,
       ).resolve(Directionality.of(context));
     });
   }

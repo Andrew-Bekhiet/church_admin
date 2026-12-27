@@ -19,6 +19,8 @@ class ViewUser extends StatefulWidget {
 }
 
 class _ViewUserState extends State<ViewUser> {
+  static const int _finalDeletionConfirmationStep = 2;
+
   final scrollController = ScrollController();
 
   late final stream = DatabaseService.I.users.streamSingleById(
@@ -205,7 +207,7 @@ class _ViewUserState extends State<ViewUser> {
     );
     AnalyticsService.I.track(
       AccountDeletionAnswer(
-        confirmationStep: 2,
+        confirmationStep: _finalDeletionConfirmationStep,
         isConfirmed: dialogResult ?? false,
       ),
     );

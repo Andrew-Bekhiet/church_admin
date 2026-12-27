@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,7 +61,8 @@ class BirthdayFilter extends StatelessWidget {
 
   void _onDateChanged(int? newMonth, int? newDay) {
     onChanged(
-      '${newMonth?.toString().padLeft(2, '0') ?? '%'}-${newDay?.toString().padLeft(2, '0') ?? '%'}',
+      '${newMonth?.toString().padLeft(MonthDayKey.fieldWidth, '0') ?? '%'}-'
+      '${newDay?.toString().padLeft(MonthDayKey.fieldWidth, '0') ?? '%'}',
     );
   }
 }

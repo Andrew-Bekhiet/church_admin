@@ -60,18 +60,18 @@ class AddressAreaAutofiller {
 
     final streetWasReplacedMeanwhile = _form.street.fieldValue != typedStreet;
     if (_wasFormDisposedOrReloadedSince(generationWhenLookupStarted) ||
-        streetWasReplacedMeanwhile ||
-        areasOfStreet == null ||
-        areasOfStreet.length < 2) {
+        streetWasReplacedMeanwhile) {
       return;
     }
 
-    await _fillAreaOfGeocodedHouse(
-      typedStreet,
-      areasOfStreet,
-      areaWhenLookupStarted,
-      generationWhenLookupStarted,
-    );
+    if (areasOfStreet case final areasOfStreet? when areasOfStreet.length > 1) {
+      await _fillAreaOfGeocodedHouse(
+        typedStreet,
+        areasOfStreet,
+        areaWhenLookupStarted,
+        generationWhenLookupStarted,
+      );
+    }
   }
 
   Future<void> _fillAreaOfGeocodedHouse(

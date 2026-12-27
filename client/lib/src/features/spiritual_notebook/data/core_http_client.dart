@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 
 class CoreHttpClient {
   static const int notModified = 304;
+  static const int _firstSuccessStatus = 200;
+  static const int _firstRedirectStatus = 300;
 
   /// The path of [segments] under the Core's `/v1`, each segment encoded.
   static String pathOf(List<String> segments) =>
@@ -38,7 +40,8 @@ class CoreHttpClient {
           headers: extraHeaders,
           validateStatus: (status) =>
               status != null &&
-              ((status >= 200 && status < 300) ||
+              ((status >= _firstSuccessStatus &&
+                      status < _firstRedirectStatus) ||
                   (allowNotModified && status == notModified)),
         ),
       );

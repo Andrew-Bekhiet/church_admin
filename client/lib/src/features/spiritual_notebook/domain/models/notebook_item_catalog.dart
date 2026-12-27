@@ -3,6 +3,21 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotebookItemCatalog {
+  static const Map<int, String> _schoolYearLabels = {
+    1: 'أولى ابتدائي',
+    2: 'تانية ابتدائي',
+    3: 'تالتة ابتدائي',
+    4: 'رابعة ابتدائي',
+    5: 'خامسة ابتدائي',
+    6: 'سادسة ابتدائي',
+    7: 'أولى إعدادي',
+    8: 'تانية إعدادي',
+    9: 'تالتة إعدادي',
+    10: 'أولى ثانوي',
+    11: 'تانية ثانوي',
+    12: 'تالتة ثانوي',
+  };
+
   static String labelFor(String key) =>
       ProgramItem.tryParse(key)?.label ??
       (key.startsWith(RuleItem.verseKeyPrefix) ? 'آيات' : 'بند في قانونك');
@@ -36,19 +51,7 @@ class NotebookItemCatalog {
   static String? unitFor(String key, {required int count}) =>
       ProgramItem.tryParse(key)?.unitFor(count);
 
-  static String studyYearLabel(int studyYear) => switch (studyYear) {
-    1 => 'أولى ابتدائي',
-    2 => 'تانية ابتدائي',
-    3 => 'تالتة ابتدائي',
-    4 => 'رابعة ابتدائي',
-    5 => 'خامسة ابتدائي',
-    6 => 'سادسة ابتدائي',
-    7 => 'أولى إعدادي',
-    8 => 'تانية إعدادي',
-    9 => 'تالتة إعدادي',
-    10 => 'أولى ثانوي',
-    11 => 'تانية ثانوي',
-    12 => 'تالتة ثانوي',
-    _ => 'جامعة (سنة ${(studyYear - 12).inArabicDigits})',
-  };
+  static String studyYearLabel(int studyYear) =>
+      _schoolYearLabels[studyYear] ??
+      'جامعة (سنة ${(studyYear - StudyYear.lastSchoolYearOrder).inArabicDigits})';
 }

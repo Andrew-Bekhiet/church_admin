@@ -268,12 +268,11 @@ class _ViewStreetState extends State<ViewStreet> {
   }
 
   Future<void> _showArrangementSheet(int currentTabIndex) async {
-    final arrangementController = switch (currentTabIndex) {
-      0 => _familiesArrangement,
-      1 => _personsArrangement,
-      2 => _storesArrangement,
-      _ => throw UnimplementedError(),
-    };
+    final arrangementController = [
+      _familiesArrangement,
+      _personsArrangement,
+      _storesArrangement,
+    ][currentTabIndex];
 
     await arrangementController.edit(context);
   }

@@ -9,6 +9,12 @@ typedef _CoreExceptionFactory = CoreApiException Function({
 
 class CoreErrorMapper {
   static const int defaultRetryAfterSeconds = 60;
+  static const int _unauthorizedStatus = 401;
+  static const int _forbiddenStatus = 403;
+  static const int _notFoundStatus = 404;
+  static const int _conflictStatus = 409;
+  static const int _unprocessableEntityStatus = 422;
+  static const int _tooManyRequestsStatus = 429;
 
   static const Map<String, _CoreExceptionFactory> _exceptionByCode = {
     'token_expired': CoreTokenExpiredException.new,
@@ -92,12 +98,12 @@ class CoreErrorMapper {
   }
 
   static String _fallbackCode(int? statusCode) => switch (statusCode) {
-    401 => 'unauthenticated',
-    403 => 'forbidden',
-    404 => 'not_found',
-    409 => 'conflict',
-    422 => 'validation_failed',
-    429 => 'rate_limited',
+    _unauthorizedStatus => 'unauthenticated',
+    _forbiddenStatus => 'forbidden',
+    _notFoundStatus => 'not_found',
+    _conflictStatus => 'conflict',
+    _unprocessableEntityStatus => 'validation_failed',
+    _tooManyRequestsStatus => 'rate_limited',
     _ => 'internal_error',
   };
 

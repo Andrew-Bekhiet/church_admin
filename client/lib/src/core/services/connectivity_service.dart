@@ -9,6 +9,8 @@ class ConnectivityService {
   static ConnectivityService get I =>
       globalProviderContainer.read(connectivityServiceProvider);
 
+  static const int _okStatus = 200;
+
   final String urlToPing;
 
   final Connectivity _connectivityPlugin;
@@ -79,7 +81,7 @@ class ConnectivityService {
           .get<void>(urlToPing)
           .timeout(const Duration(seconds: 8));
 
-      return response.statusCode == 200;
+      return response.statusCode == _okStatus;
     } on Exception {
       return false;
     }

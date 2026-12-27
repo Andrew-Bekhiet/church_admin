@@ -43,6 +43,8 @@ class EditObjectPointsMap<T extends ViewableWithID> extends StatefulWidget {
 class _EditObjectPointsMap<T extends ViewableWithID>
     extends State<EditObjectPointsMap<T>>
     with TickerProviderStateMixin {
+  static const double _segmentMidpointFraction = 0.5;
+
   final _sheetScrollController = ScrollController();
 
   late final BehaviorSubject<T> resultObject = BehaviorSubject.seeded(
@@ -102,9 +104,14 @@ class _EditObjectPointsMap<T extends ViewableWithID>
       DragMarker(
         point: LatLng(
           p.latitude +
-              (nextPoint != null ? (nextPoint.latitude - p.latitude) / 2 : 0),
+              (nextPoint != null
+                  ? (nextPoint.latitude - p.latitude) * _segmentMidpointFraction
+                  : 0),
           p.longitude +
-              (nextPoint != null ? (nextPoint.longitude - p.longitude) / 2 : 0),
+              (nextPoint != null
+                  ? (nextPoint.longitude - p.longitude) *
+                        _segmentMidpointFraction
+                  : 0),
         ),
         size: Size(markerSize, markerSize),
         builder: (_, _, _) => EditObjectPointsMapEditablePoint(

@@ -20,6 +20,7 @@ class CairoDay extends Equatable {
 
   static const _cairoZone = 'Africa/Cairo';
   static const _daysPerWeek = 7;
+  static const _yearDigits = 4;
 
   static bool _zonesLoaded = false;
 
@@ -38,9 +39,9 @@ class CairoDay extends Equatable {
 
   /// The day as the Core sends and takes it: `YYYY-MM-DD`.
   String get wire =>
-      '${year.toString().padLeft(4, '0')}-'
-      '${month.toString().padLeft(2, '0')}-'
-      '${day.toString().padLeft(2, '0')}';
+      '${year.toString().padLeft(_yearDigits, '0')}-'
+      '${month.toString().padLeft(MonthDayKey.fieldWidth, '0')}-'
+      '${day.toString().padLeft(MonthDayKey.fieldWidth, '0')}';
 
   CoreWeekday get weekday => CoreWeekday.values[_utc.weekday % _daysPerWeek];
 

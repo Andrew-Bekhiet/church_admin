@@ -10,6 +10,8 @@ import 'package:collection/collection.dart';
 /// Counting is person-grained: a person who attends two meetings, or as both
 /// servant and member, is a single attendee — so every rate stays `<= 100%`.
 class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
+  static const int _fewestClassesToRank = 2;
+
   // Null when [class$] doesn't match the slice at all; otherwise the number
   // of fields the class covers itself rather than through a null wildcard.
   static int? _matchSpecificity(Class class$, int? studyYearId, Gender gender) {
@@ -69,12 +71,14 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   @override
   bool get hasDemographicBreakdown => classAttendanceRates.length > 1;
 
-  bool get hasClassRanking => _ratedClasses.length >= 2;
+  bool get hasClassRanking => _ratedClasses.length >= _fewestClassesToRank;
 
   ClassAttendanceRate? get topClass => maxBy(_ratedClasses, (c) => c.rate!);
 
   ClassAttendanceRate? get lowestClass =>
-      _ratedClasses.length < 2 ? null : minBy(_ratedClasses, (c) => c.rate!);
+      _ratedClasses.length < _fewestClassesToRank
+      ? null
+      : minBy(_ratedClasses, (c) => c.rate!);
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,

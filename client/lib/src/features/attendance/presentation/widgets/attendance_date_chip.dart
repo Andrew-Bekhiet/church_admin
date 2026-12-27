@@ -6,6 +6,9 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceDateChip extends StatelessWidget {
+  static const double _calendarControlsHeight = 44;
+  static const double _disabledDayOpacity = 0.38;
+
   final Clock? clock;
   final DateTime date;
   final ValueChanged<DateTime> onDateSelected;
@@ -53,14 +56,14 @@ class AttendanceDateChip extends StatelessWidget {
     final result = await showCalendarDatePicker2Dialog(
       context: context,
       value: [date],
-      dialogSize: Size(MediaQuery.widthOf(context) - 16, 410),
+      dialogSize: context.calendarDialogSize,
       config: CalendarDatePicker2WithActionButtonsConfig(
         calendarType: CalendarDatePicker2Type.single,
         firstDate: now.subtract(const Duration(days: 365 * 10)),
         lastDate: now,
         currentDate: now,
         selectedDayHighlightColor: colorScheme.primary,
-        controlsHeight: 44,
+        controlsHeight: _calendarControlsHeight,
         controlsTextStyle: textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
           color: colorScheme.onSurface,
@@ -82,7 +85,7 @@ class AttendanceDateChip extends StatelessWidget {
           fontWeight: FontWeight.bold,
         ),
         disabledDayTextStyle: textTheme.bodyLarge?.copyWith(
-          color: colorScheme.onSurface.withValues(alpha: 0.38),
+          color: colorScheme.onSurface.withValues(alpha: _disabledDayOpacity),
         ),
         dayBuilder:
             ({

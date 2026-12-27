@@ -7,6 +7,9 @@ import 'package:equatable/equatable.dart';
 class ResolvedPersonInfo extends Equatable {
   static const String coreOnlyFallbackName = 'انضم من الأبلكيشن';
   static const String corePersonPrefix = 'core:';
+  static const int _classCohortRank = 0;
+  static const int _groupCohortRank = 1;
+  static const int _serviceCohortRank = 2;
 
   final String personRef;
   final String displayName;
@@ -101,9 +104,10 @@ class ResolvedPersonInfo extends Equatable {
       .where((c) => !c.isServantsCohort && cohortRefs.contains(c.ref))
       .sortedBy<num>(
         (c) => switch (c.kind) {
-          CoreCohortKind.classCohort => 0,
-          CoreCohortKind.group => 1,
-          CoreCohortKind.service || CoreCohortKind.servants => 2,
+          CoreCohortKind.classCohort => _classCohortRank,
+          CoreCohortKind.group => _groupCohortRank,
+          CoreCohortKind.service ||
+          CoreCohortKind.servants => _serviceCohortRank,
         },
       )
       .firstOrNull;

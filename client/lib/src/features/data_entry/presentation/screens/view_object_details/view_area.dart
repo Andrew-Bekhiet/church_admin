@@ -298,13 +298,12 @@ class _ViewAreaState extends State<ViewArea> {
   }
 
   Future<void> _showArrangementSheet(int currentTabIndex) async {
-    final arrangementController = switch (currentTabIndex) {
-      0 => _streetsArrangement,
-      1 => _familiesArrangement,
-      2 => _personsArrangement,
-      3 => _storesArrangement,
-      _ => throw UnimplementedError(),
-    };
+    final arrangementController = [
+      _streetsArrangement,
+      _familiesArrangement,
+      _personsArrangement,
+      _storesArrangement,
+    ][currentTabIndex];
 
     await arrangementController.edit(context);
   }
