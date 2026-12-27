@@ -18,17 +18,18 @@ class AttendanceViewOnlyPresenceMark extends StatelessWidget {
       return const SizedBox(width: AttendanceLabelledToggle.totalWidth);
     }
 
+    final isPresent = attendanceTime != null;
     final formattedTime = switch (attendanceTime) {
       final time? => DateFormat.jm('ar').format(time),
       null => null,
     };
 
     return AttendanceViewOnlyMark(
-      isMarked: formattedTime != null,
+      isMarked: isPresent,
       markedIcon: const AttendanceCheckIcon(),
       iconColor: ColorScheme.of(context).onSurface,
       label: formattedTime ?? 'غائب',
-      semanticsLabel: formattedTime == null ? 'غائب' : 'حاضر، $formattedTime',
+      semanticsLabel: isPresent ? 'حاضر، $formattedTime' : 'غائب',
     );
   }
 }

@@ -38,7 +38,7 @@ void main() {
   RecordAttendanceLoaded loaded(RecordAttendanceCubit cubit) =>
       cubit.state as RecordAttendanceLoaded;
 
-  Future<void> markFirstPerson(RecordAttendanceCubit cubit) =>
+  Future<void> toggleFirstPersonAttendance(RecordAttendanceCubit cubit) =>
       cubit.toggleAttendance(loaded(cubit).entries.first);
 
   void verifyTodaysMarkTakenBack() => verify(
@@ -57,7 +57,7 @@ void main() {
     build: () => f.createCubit(),
     act: (cubit) async {
       await RecordAttendanceFixture.readyRoster(cubit);
-      await markFirstPerson(cubit);
+      await toggleFirstPersonAttendance(cubit);
       await f.pickDay(
         cubit,
         oldDay,
@@ -88,7 +88,7 @@ void main() {
     build: () => f.createCubit(),
     act: (cubit) async {
       await RecordAttendanceFixture.readyRoster(cubit);
-      await markFirstPerson(cubit);
+      await toggleFirstPersonAttendance(cubit);
       withClock(
         RecordAttendanceFixture.clockOnToday,
         () => cubit.switchMeeting(
@@ -112,7 +112,7 @@ void main() {
     build: () => f.createCubit(),
     act: (cubit) async {
       await RecordAttendanceFixture.readyRoster(cubit);
-      await markFirstPerson(cubit);
+      await toggleFirstPersonAttendance(cubit);
       await f.refreshUser(recordsNobody);
       f.presenter.undoLast();
     },
@@ -142,7 +142,7 @@ void main() {
       build: () => f.createCubit(),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
-        final marking = markFirstPerson(cubit);
+        final marking = toggleFirstPersonAttendance(cubit);
         await f.pickDay(cubit, oldDay, records: const []);
         saved.complete(markedToday);
         await marking;
@@ -158,7 +158,7 @@ void main() {
       build: () => f.createCubit(),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
-        final marking = markFirstPerson(cubit);
+        final marking = toggleFirstPersonAttendance(cubit);
         await f.refreshUser(recordsNobody);
         saved.complete(markedToday);
         await marking;

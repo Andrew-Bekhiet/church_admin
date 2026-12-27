@@ -47,7 +47,7 @@ void main() {
   RecordAttendanceLoaded loaded(RecordAttendanceCubit cubit) =>
       cubit.state as RecordAttendanceLoaded;
 
-  Future<void> markFirstPerson(RecordAttendanceCubit cubit) =>
+  Future<void> toggleFirstPersonAttendance(RecordAttendanceCubit cubit) =>
       cubit.toggleAttendance(loaded(cubit).entries.first);
 
   void verifyNothingMarked() => verifyNever(
@@ -66,7 +66,7 @@ void main() {
       build: () => f.createCubit(),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
-        await markFirstPerson(cubit);
+        await toggleFirstPersonAttendance(cubit);
       },
       verify: (cubit) {
         expect(loaded(cubit).mode.canRecordAttendance, isFalse);
@@ -82,7 +82,7 @@ void main() {
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
         cubit.changeOldDayEditing(isOn: true);
-        await markFirstPerson(cubit);
+        await toggleFirstPersonAttendance(cubit);
       },
       verify: (cubit) {
         expect(loaded(cubit).mode.canRecordAttendance, isFalse);
@@ -132,7 +132,7 @@ void main() {
       build: () => f.createCubit(initialDate: sevenDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
-        await markFirstPerson(cubit);
+        await toggleFirstPersonAttendance(cubit);
       },
       verify: (cubit) => expect(loaded(cubit).entries.single.attended, isTrue),
     );
@@ -143,7 +143,7 @@ void main() {
       build: () => f.createCubit(initialDate: eightDaysAgo),
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
-        await markFirstPerson(cubit);
+        await toggleFirstPersonAttendance(cubit);
       },
       verify: (cubit) {
         expect(loaded(cubit).mode, AttendanceRecordingMode.viewingOldDay);
@@ -170,7 +170,7 @@ void main() {
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
         cubit.changeOldDayEditing(isOn: true);
-        await markFirstPerson(cubit);
+        await toggleFirstPersonAttendance(cubit);
       },
       verify: (cubit) => expect(loaded(cubit).entries.single.attended, isTrue),
     );
@@ -267,7 +267,7 @@ void main() {
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
         await f.refreshUser(recordsNobody);
-        await markFirstPerson(cubit);
+        await toggleFirstPersonAttendance(cubit);
       },
       verify: (cubit) {
         expect(loaded(cubit).mode, AttendanceRecordingMode.withoutRight);
@@ -295,7 +295,7 @@ void main() {
       act: (cubit) async {
         await RecordAttendanceFixture.readyRoster(cubit);
         await f.refreshUser(recordsPersons);
-        await markFirstPerson(cubit);
+        await toggleFirstPersonAttendance(cubit);
       },
       verify: (cubit) => expect(loaded(cubit).entries.single.attended, isTrue),
     );
