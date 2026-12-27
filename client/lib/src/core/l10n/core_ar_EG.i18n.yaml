@@ -15,7 +15,6 @@ elapsedTime:
   now: الآن
 about:
   appName: كنيسة السيدة العذراء مريم
-  rights: جميع الحقوق محفوظة © 2022-2025
   openSource(rich): "التطبيق مفتوح المصدر ومتاح على ${sourceLink(GitHub)} تحت ترخيص Apache License 2.0"
   legal(rich): "${termsLink(شروط الاستخدام)} • ${privacyLink(سياسة الخصوصية)}"
 "@@types":
