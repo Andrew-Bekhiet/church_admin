@@ -15,6 +15,7 @@ class AdvancedSingleObjectSelectionField<
   listController;
   final Widget Function(T) previewBuilder;
   final ValueChanged<T?>? onChanged;
+  final ValueChanged<T>? onCreated;
   final Future<T> Function(String)? onCreateCustom;
   final bool clearable;
   final int? errorMaxLines;
@@ -27,6 +28,7 @@ class AdvancedSingleObjectSelectionField<
     required this.previewBuilder,
     this.clearable = true,
     this.onChanged,
+    this.onCreated,
     this.onCreateCustom,
     this.errorMaxLines,
     super.key,
@@ -121,7 +123,7 @@ class AdvancedSingleObjectSelectionField<
     }
     if (field.isDisposed || field.fieldValue != valueBeforeCreating) return;
 
-    _change(created);
+    (onCreated ?? _change)(created);
   }
 }
 

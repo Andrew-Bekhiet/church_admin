@@ -223,6 +223,37 @@ void main() {
     expect((saved.qualification, saved.discipline), (diploma, null));
   });
 
+  testWidgets('a discipline whose creation finishes after its qualification '
+      'was removed does not replace the one recorded', (tester) async {
+    const law = Discipline(id: 'law', name: 'حقوق', qualification: bachelor);
+    final creation = Completer<void>();
+    harness.disciplines.saveGate = creation;
+    await harness.open(
+      tester,
+      UpdatePerson(
+        person: employed.copyWith(qualification: bachelor, discipline: law),
+      ),
+    );
+    await createDiscipline(tester, 'محاسبة');
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(PersonEditWorkSectionKeys.qualification),
+        matching: find.byKey(
+          AdvancedSingleObjectSelectionFieldKeys.clearButton,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    creation.complete();
+    await tester.pumpAndSettle();
+    await harness.tapSave(tester);
+
+    expect(harness.disciplines.createdObjects, hasLength(1));
+    final saved = harness.persons.updatedPeople.single;
+    expect((saved.qualification, saved.discipline), (null, law));
+  });
+
   testWidgets('a discipline whose creation finishes does not replace the one '
       'chosen meanwhile', (tester) async {
     const law = Discipline(id: 'law', name: 'حقوق', qualification: bachelor);
