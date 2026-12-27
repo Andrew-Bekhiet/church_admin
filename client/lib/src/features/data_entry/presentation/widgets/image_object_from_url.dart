@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ImageObjectFromUrl extends StatelessWidget {

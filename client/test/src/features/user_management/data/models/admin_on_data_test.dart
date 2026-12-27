@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

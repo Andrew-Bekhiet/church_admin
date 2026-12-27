@@ -1,6 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/data_entry/application/group_edit/group_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/application/object_edit/default_meeting_save_cubit.dart';
+import 'package:church_admin/src/features/data_entry/application/object_edit/functions_photo_uploader.dart';
+import 'package:church_admin/src/features/data_entry/domain/group_edit/group_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/edit_object_scaffold.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/default_meeting_fields.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_color_field.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_date_range_field.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/object_selection_preview.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditGroupScreen extends StatefulWidget {

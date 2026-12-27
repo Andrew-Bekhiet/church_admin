@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FieldPathPicker extends StatelessWidget {

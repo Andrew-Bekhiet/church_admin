@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';

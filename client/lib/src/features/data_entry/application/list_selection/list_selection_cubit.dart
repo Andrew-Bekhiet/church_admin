@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/list_selection/list_selection_state.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ListSelectionCubit extends Cubit<ListSelectionState> {

@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 

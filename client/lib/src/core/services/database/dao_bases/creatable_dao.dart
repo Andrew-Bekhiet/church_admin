@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/dao_base.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:meta/meta.dart';
 

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/object_image_info.dart';
 
 class FunctionsObjectImageInfo extends ObjectImageInfo {
   final String _table;

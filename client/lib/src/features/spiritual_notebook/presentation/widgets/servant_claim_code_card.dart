@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/claim_code_result.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';

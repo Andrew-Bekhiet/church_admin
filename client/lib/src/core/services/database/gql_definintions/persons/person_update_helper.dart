@@ -1,8 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/services/database/diff.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/helpers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons/__generated__/mutations.gql.dart';
+import 'package:church_admin/src/core/services/database/iterable_difference_result.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact_changes.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/id.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:collection/collection.dart';
 import 'package:uuid/enums.dart';
+import 'package:uuid/uuid.dart' show UuidValue;
 
 class PersonUpdateHelper {
   final Person newPerson;

@@ -1,6 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart';
+import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/chip_tab_bar.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/chip_tab_bar_persistent_header_delegate.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/image_object_widget.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/loading_floating_action_button.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_app_bar.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

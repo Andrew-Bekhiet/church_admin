@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/chip_tab_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChipTabBarPersistentHeaderDelegate

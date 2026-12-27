@@ -1,5 +1,10 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_metadata_catalog.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year_range.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/object_selection_dialog.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/object_selection_result.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 

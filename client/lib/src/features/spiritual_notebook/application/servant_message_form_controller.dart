@@ -1,5 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_message_error.dart';
 
 /// One message a servant writes to a person: an encouragement or the reason
 /// he rejects an edit request.

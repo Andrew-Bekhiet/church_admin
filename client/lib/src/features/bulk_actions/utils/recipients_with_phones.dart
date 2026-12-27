@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 
 extension RecipientsWithPhones on Iterable<Recipient> {
   List<Recipient> withPhonesFrom(Iterable<Person> fetched) {

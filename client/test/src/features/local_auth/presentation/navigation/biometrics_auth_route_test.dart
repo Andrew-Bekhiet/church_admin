@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

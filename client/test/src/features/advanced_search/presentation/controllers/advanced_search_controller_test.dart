@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/phone_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';

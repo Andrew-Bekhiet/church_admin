@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_summary_segment.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double kAttendanceSummaryHeight = 48;

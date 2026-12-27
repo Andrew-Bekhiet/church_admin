@@ -1,6 +1,11 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/screen_capture_attempts_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/screen_capture/application/screen_capture_attempts_recorder.dart';
+import 'package:church_admin/src/features/screen_capture/domain/models/screen_capture_kind.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:mocktail/mocktail.dart';

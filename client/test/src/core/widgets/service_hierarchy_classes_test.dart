@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/service_hierarchy_classes.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

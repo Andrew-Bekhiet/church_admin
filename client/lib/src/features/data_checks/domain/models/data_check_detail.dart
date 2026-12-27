@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_group.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_rule.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'data_check_detail.g.dart';

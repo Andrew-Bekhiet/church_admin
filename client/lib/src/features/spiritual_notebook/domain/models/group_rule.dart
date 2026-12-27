@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_status.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_version.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'group_rule.freezed.dart';

@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
 import 'package:equatable/equatable.dart';
 
 class FamilyPhoneContact with Equatable {

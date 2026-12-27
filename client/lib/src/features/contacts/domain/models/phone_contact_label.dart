@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class PhoneContactLabel with Equatable {

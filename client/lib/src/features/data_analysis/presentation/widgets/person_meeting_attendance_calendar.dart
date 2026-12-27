@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_calendar_day_cell.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 

@@ -1,7 +1,18 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart' as ca show Polygon;
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
+import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart'
+    show Point;
+import 'package:church_admin/src/features/maps/data/models/spatial.dart'
+    as ca
+    show Polygon;
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/data_geomap.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_geomap_options_widget.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_object_points_map_editable_point.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/map_snapping_sheet.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_dragmarker/flutter_map_dragmarker.dart';

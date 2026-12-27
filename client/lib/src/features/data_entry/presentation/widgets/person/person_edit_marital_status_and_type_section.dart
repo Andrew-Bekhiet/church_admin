@@ -1,5 +1,16 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_marital_status_and_type_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_metadata_catalog.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_enum_with_id.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
+import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/object_selection_dialog.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/object_selection_result.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {

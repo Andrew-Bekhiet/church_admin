@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_snapshot.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
 import 'package:collection/collection.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 

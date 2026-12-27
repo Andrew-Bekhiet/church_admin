@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_object_widget_config.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/home/application/home_search_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeSearchResultsView extends StatelessWidget {

@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/custom_item_form.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/reading_item_form.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 

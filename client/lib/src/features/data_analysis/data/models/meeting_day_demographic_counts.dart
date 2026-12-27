@@ -1,5 +1,5 @@
-import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'meeting_day_demographic_counts.freezed.dart';

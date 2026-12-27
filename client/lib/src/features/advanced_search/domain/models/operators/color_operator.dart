@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/utils/color_argb_value.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 import 'package:flutter/widgets.dart';
 
 enum ColorOperator implements Operator<Color?> {

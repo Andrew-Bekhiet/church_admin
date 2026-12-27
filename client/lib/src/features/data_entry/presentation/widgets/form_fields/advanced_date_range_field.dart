@@ -1,6 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

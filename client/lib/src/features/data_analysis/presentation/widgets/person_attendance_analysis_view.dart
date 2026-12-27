@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_meeting_attendance_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonAttendanceAnalysisView extends StatelessWidget {

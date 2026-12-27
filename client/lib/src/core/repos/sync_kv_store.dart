@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store/kv_store.dart';
 import 'package:meta/meta.dart';
-
-export 'sync_kv_store/kv_store.dart';
 
 /// Synchronous-read key-value storage backed by a [KVStore], loaded into memory
 /// on startup.

@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/group_rule_editor_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_draft_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_settings_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_add_item_button.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_sections_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GroupRuleEditorView extends StatelessWidget {

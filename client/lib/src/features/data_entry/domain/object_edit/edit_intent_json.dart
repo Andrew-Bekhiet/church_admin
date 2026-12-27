@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/to_json.dart';
 
 abstract final class EditIntentJson {
   static const String kindKey = 'kind';

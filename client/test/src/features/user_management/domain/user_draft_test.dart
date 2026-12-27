@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/invitation.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/person_link.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

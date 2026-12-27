@@ -5,30 +5,107 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i11;
-import 'dart:convert' as _i20;
-import 'dart:io' as _i9;
-import 'dart:typed_data' as _i19;
+import 'dart:async' as _i35;
+import 'dart:convert' as _i60;
+import 'dart:io' as _i33;
+import 'dart:typed_data' as _i59;
 
-import 'package:bloc/bloc.dart' as _i16;
-import 'package:church_admin/church_admin.dart' as _i4;
-import 'package:cloud_functions/cloud_functions.dart' as _i5;
-import 'package:dio/dio.dart' as _i6;
-import 'package:file/file.dart' as _i7;
+import 'package:bloc/bloc.dart' as _i45;
+import 'package:church_admin/src/core/services/database/dao_base.dart' as _i47;
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart'
+    as _i4;
+import 'package:church_admin/src/core/services/database/db_vars_transformer.dart'
+    as _i6;
+import 'package:church_admin/src/core/services/database/gql_definintions/areas_dao.dart'
+    as _i9;
+import 'package:church_admin/src/core/services/database/gql_definintions/classes_dao.dart'
+    as _i15;
+import 'package:church_admin/src/core/services/database/gql_definintions/data_checks_dao.dart'
+    as _i21;
+import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart'
+    as _i11;
+import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart'
+    as _i22;
+import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_sync_status_dao.dart'
+    as _i23;
+import 'package:church_admin/src/core/services/database/gql_definintions/groups_dao.dart'
+    as _i16;
+import 'package:church_admin/src/core/services/database/gql_definintions/history_dao.dart'
+    as _i26;
+import 'package:church_admin/src/core/services/database/gql_definintions/home/home_dao.dart'
+    as _i8;
+import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart'
+    as _i19;
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart'
+    as _i27;
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata_dao.dart'
+    as _i25;
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart'
+    as _i13;
+import 'package:church_admin/src/core/services/database/gql_definintions/screen_capture_attempts_dao.dart'
+    as _i24;
+import 'package:church_admin/src/core/services/database/gql_definintions/services_dao.dart'
+    as _i14;
+import 'package:church_admin/src/core/services/database/gql_definintions/stores_dao.dart'
+    as _i12;
+import 'package:church_admin/src/core/services/database/gql_definintions/streets_dao.dart'
+    as _i10;
+import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart'
+    as _i18;
+import 'package:church_admin/src/core/services/database/gql_definintions/user_preferences_dao.dart'
+    as _i20;
+import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart'
+    as _i17;
+import 'package:church_admin/src/core/services/database/gql_parser.dart' as _i5;
+import 'package:church_admin/src/core/services/database_service.dart' as _i46;
+import 'package:church_admin/src/core/services/functions_service.dart' as _i49;
+import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart'
+    as _i7;
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart'
+    as _i39;
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart'
+    as _i44;
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
+    as _i42;
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
+    as _i40;
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart'
+    as _i48;
+import 'package:church_admin/src/features/initialization/application/initialization_service.dart'
+    as _i51;
+import 'package:church_admin/src/features/initialization/data/repos/initializer.dart'
+    as _i52;
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart'
+    as _i56;
+import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart'
+    as _i55;
+import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart'
+    as _i53;
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart'
+    as _i54;
+import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart'
+    as _i30;
+import 'package:church_admin/src/features/user_management/data/models/user.dart'
+    as _i41;
+import 'package:church_admin/src/features/user_management/domain/create_user_request.dart'
+    as _i50;
+import 'package:cloud_functions/cloud_functions.dart' as _i28;
+import 'package:dio/dio.dart' as _i29;
+import 'package:file/file.dart' as _i31;
 import 'package:firebase_core/firebase_core.dart' as _i2;
 import 'package:firebase_messaging/firebase_messaging.dart' as _i3;
 import 'package:flutter_cache_manager/src/cache_managers/base_cache_manager.dart'
-    as _i17;
-import 'package:flutter_cache_manager/src/result/file_info.dart' as _i8;
-import 'package:flutter_cache_manager/src/result/file_response.dart' as _i18;
+    as _i57;
+import 'package:flutter_cache_manager/src/result/file_info.dart' as _i32;
+import 'package:flutter_cache_manager/src/result/file_response.dart' as _i58;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
-    as _i13;
+    as _i37;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i15;
-import 'package:permission_handler/permission_handler.dart' as _i12;
+import 'package:mockito/src/dummies.dart' as _i43;
+import 'package:permission_handler/permission_handler.dart' as _i36;
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart'
-    as _i10;
-import 'package:timezone/timezone.dart' as _i14;
+    as _i34;
+import 'package:timezone/timezone.dart' as _i38;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -63,161 +140,163 @@ class _FakeDBGraphQLClient_2 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakeGQLParser_3 extends _i1.SmartFake implements _i4.GQLParser {
+class _FakeGQLParser_3 extends _i1.SmartFake implements _i5.GQLParser {
   _FakeGQLParser_3(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeDBVarsTransformer_4 extends _i1.SmartFake
-    implements _i4.DBVarsTransformer {
+    implements _i6.DBVarsTransformer {
   _FakeDBVarsTransformer_4(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeAdvancedQueryParser_5 extends _i1.SmartFake
-    implements _i4.AdvancedQueryParser {
+    implements _i7.AdvancedQueryParser {
   _FakeAdvancedQueryParser_5(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeHomeDAO_6 extends _i1.SmartFake implements _i4.HomeDAO {
+class _FakeHomeDAO_6 extends _i1.SmartFake implements _i8.HomeDAO {
   _FakeHomeDAO_6(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeAreasDAO_7 extends _i1.SmartFake implements _i4.AreasDAO {
+class _FakeAreasDAO_7 extends _i1.SmartFake implements _i9.AreasDAO {
   _FakeAreasDAO_7(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStreetsDAO_8 extends _i1.SmartFake implements _i4.StreetsDAO {
+class _FakeStreetsDAO_8 extends _i1.SmartFake implements _i10.StreetsDAO {
   _FakeStreetsDAO_8(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFamiliesDAO_9 extends _i1.SmartFake implements _i4.FamiliesDAO {
+class _FakeFamiliesDAO_9 extends _i1.SmartFake implements _i11.FamiliesDAO {
   _FakeFamiliesDAO_9(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStoresDAO_10 extends _i1.SmartFake implements _i4.StoresDAO {
+class _FakeStoresDAO_10 extends _i1.SmartFake implements _i12.StoresDAO {
   _FakeStoresDAO_10(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakePersonsDAO_11 extends _i1.SmartFake implements _i4.PersonsDAO {
+class _FakePersonsDAO_11 extends _i1.SmartFake implements _i13.PersonsDAO {
   _FakePersonsDAO_11(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeServicesDAO_12 extends _i1.SmartFake implements _i4.ServicesDAO {
+class _FakeServicesDAO_12 extends _i1.SmartFake implements _i14.ServicesDAO {
   _FakeServicesDAO_12(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeClassesDAO_13 extends _i1.SmartFake implements _i4.ClassesDAO {
+class _FakeClassesDAO_13 extends _i1.SmartFake implements _i15.ClassesDAO {
   _FakeClassesDAO_13(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeGroupsDAO_14 extends _i1.SmartFake implements _i4.GroupsDAO {
+class _FakeGroupsDAO_14 extends _i1.SmartFake implements _i16.GroupsDAO {
   _FakeGroupsDAO_14(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUsersDAO_15 extends _i1.SmartFake implements _i4.UsersDAO {
+class _FakeUsersDAO_15 extends _i1.SmartFake implements _i17.UsersDAO {
   _FakeUsersDAO_15(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeUserPermissionsDAO_16 extends _i1.SmartFake
-    implements _i4.UserPermissionsDAO {
+    implements _i18.UserPermissionsDAO {
   _FakeUserPermissionsDAO_16(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeInvitationsDAO_17 extends _i1.SmartFake
-    implements _i4.InvitationsDAO {
+    implements _i19.InvitationsDAO {
   _FakeInvitationsDAO_17(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeUserPreferencesDAO_18 extends _i1.SmartFake
-    implements _i4.UserPreferencesDAO {
+    implements _i20.UserPreferencesDAO {
   _FakeUserPreferencesDAO_18(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDataChecksDAO_19 extends _i1.SmartFake implements _i4.DataChecksDAO {
+class _FakeDataChecksDAO_19 extends _i1.SmartFake
+    implements _i21.DataChecksDAO {
   _FakeDataChecksDAO_19(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeFingerprintIdsDAO_20 extends _i1.SmartFake
-    implements _i4.FingerprintIdsDAO {
+    implements _i22.FingerprintIdsDAO {
   _FakeFingerprintIdsDAO_20(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeFingerprintSyncStatusDAO_21 extends _i1.SmartFake
-    implements _i4.FingerprintSyncStatusDAO {
+    implements _i23.FingerprintSyncStatusDAO {
   _FakeFingerprintSyncStatusDAO_21(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeScreenCaptureAttemptsDAO_22 extends _i1.SmartFake
-    implements _i4.ScreenCaptureAttemptsDAO {
+    implements _i24.ScreenCaptureAttemptsDAO {
   _FakeScreenCaptureAttemptsDAO_22(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeMetadataDAO_23 extends _i1.SmartFake implements _i4.MetadataDAO {
+class _FakeMetadataDAO_23 extends _i1.SmartFake implements _i25.MetadataDAO {
   _FakeMetadataDAO_23(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeHistoryDAO_24 extends _i1.SmartFake implements _i4.HistoryDAO {
+class _FakeHistoryDAO_24 extends _i1.SmartFake implements _i26.HistoryDAO {
   _FakeHistoryDAO_24(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeMeetingsDAO_25 extends _i1.SmartFake implements _i4.MeetingsDAO {
+class _FakeMeetingsDAO_25 extends _i1.SmartFake implements _i27.MeetingsDAO {
   _FakeMeetingsDAO_25(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeHttpsCallable_26 extends _i1.SmartFake implements _i5.HttpsCallable {
+class _FakeHttpsCallable_26 extends _i1.SmartFake
+    implements _i28.HttpsCallable {
   _FakeHttpsCallable_26(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeResponse_27<T> extends _i1.SmartFake implements _i6.Response<T> {
+class _FakeResponse_27<T> extends _i1.SmartFake implements _i29.Response<T> {
   _FakeResponse_27(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 class _FakeNotificationSetting_28 extends _i1.SmartFake
-    implements _i4.NotificationSetting {
+    implements _i30.NotificationSetting {
   _FakeNotificationSetting_28(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFile_29 extends _i1.SmartFake implements _i7.File {
+class _FakeFile_29 extends _i1.SmartFake implements _i31.File {
   _FakeFile_29(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFileInfo_30 extends _i1.SmartFake implements _i8.FileInfo {
+class _FakeFileInfo_30 extends _i1.SmartFake implements _i32.FileInfo {
   _FakeFileInfo_30(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFileSystem_31 extends _i1.SmartFake implements _i7.FileSystem {
+class _FakeFileSystem_31 extends _i1.SmartFake implements _i31.FileSystem {
   _FakeFileSystem_31(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDirectory_32 extends _i1.SmartFake implements _i7.Directory {
+class _FakeDirectory_32 extends _i1.SmartFake implements _i31.Directory {
   _FakeDirectory_32(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
@@ -228,12 +307,12 @@ class _FakeUri_33 extends _i1.SmartFake implements Uri {
 }
 
 class _FakeFileSystemEntity_34 extends _i1.SmartFake
-    implements _i7.FileSystemEntity {
+    implements _i31.FileSystemEntity {
   _FakeFileSystemEntity_34(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFileStat_35 extends _i1.SmartFake implements _i9.FileStat {
+class _FakeFileStat_35 extends _i1.SmartFake implements _i33.FileStat {
   _FakeFileStat_35(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
@@ -244,12 +323,12 @@ class _FakeDateTime_36 extends _i1.SmartFake implements DateTime {
 }
 
 class _FakeRandomAccessFile_37 extends _i1.SmartFake
-    implements _i9.RandomAccessFile {
+    implements _i33.RandomAccessFile {
   _FakeRandomAccessFile_37(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeIOSink_38 extends _i1.SmartFake implements _i9.IOSink {
+class _FakeIOSink_38 extends _i1.SmartFake implements _i33.IOSink {
   _FakeIOSink_38(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
@@ -258,62 +337,62 @@ class _FakeIOSink_38 extends _i1.SmartFake implements _i9.IOSink {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class PermissionHandlerPlatform_ extends _i1.Mock
-    implements _i10.PermissionHandlerPlatform {
+    implements _i34.PermissionHandlerPlatform {
   @override
-  _i11.Future<_i12.PermissionStatus> checkPermissionStatus(
-    _i12.Permission? permission,
+  _i35.Future<_i36.PermissionStatus> checkPermissionStatus(
+    _i36.Permission? permission,
   ) => (super.noSuchMethod(
     Invocation.method(#checkPermissionStatus, [permission]),
-    returnValue: _i11.Future<_i12.PermissionStatus>.value(
-      _i12.PermissionStatus.denied,
+    returnValue: _i35.Future<_i36.PermissionStatus>.value(
+      _i36.PermissionStatus.denied,
     ),
-    returnValueForMissingStub: _i11.Future<_i12.PermissionStatus>.value(
-      _i12.PermissionStatus.denied,
+    returnValueForMissingStub: _i35.Future<_i36.PermissionStatus>.value(
+      _i36.PermissionStatus.denied,
     ),
-  ) as _i11.Future<_i12.PermissionStatus>);
+  ) as _i35.Future<_i36.PermissionStatus>);
 
   @override
-  _i11.Future<_i12.ServiceStatus> checkServiceStatus(
-    _i12.Permission? permission,
+  _i35.Future<_i36.ServiceStatus> checkServiceStatus(
+    _i36.Permission? permission,
   ) => (super.noSuchMethod(
     Invocation.method(#checkServiceStatus, [permission]),
-    returnValue: _i11.Future<_i12.ServiceStatus>.value(
-      _i12.ServiceStatus.disabled,
+    returnValue: _i35.Future<_i36.ServiceStatus>.value(
+      _i36.ServiceStatus.disabled,
     ),
-    returnValueForMissingStub: _i11.Future<_i12.ServiceStatus>.value(
-      _i12.ServiceStatus.disabled,
+    returnValueForMissingStub: _i35.Future<_i36.ServiceStatus>.value(
+      _i36.ServiceStatus.disabled,
     ),
-  ) as _i11.Future<_i12.ServiceStatus>);
+  ) as _i35.Future<_i36.ServiceStatus>);
 
   @override
-  _i11.Future<bool> openAppSettings() => (super.noSuchMethod(
+  _i35.Future<bool> openAppSettings() => (super.noSuchMethod(
     Invocation.method(#openAppSettings, []),
-    returnValue: _i11.Future<bool>.value(false),
-    returnValueForMissingStub: _i11.Future<bool>.value(false),
-  ) as _i11.Future<bool>);
+    returnValue: _i35.Future<bool>.value(false),
+    returnValueForMissingStub: _i35.Future<bool>.value(false),
+  ) as _i35.Future<bool>);
 
   @override
-  _i11.Future<Map<_i12.Permission, _i12.PermissionStatus>> requestPermissions(
-    List<_i12.Permission>? permissions,
+  _i35.Future<Map<_i36.Permission, _i36.PermissionStatus>> requestPermissions(
+    List<_i36.Permission>? permissions,
   ) => (super.noSuchMethod(
     Invocation.method(#requestPermissions, [permissions]),
-    returnValue: _i11.Future<Map<_i12.Permission, _i12.PermissionStatus>>.value(
-      <_i12.Permission, _i12.PermissionStatus>{},
+    returnValue: _i35.Future<Map<_i36.Permission, _i36.PermissionStatus>>.value(
+      <_i36.Permission, _i36.PermissionStatus>{},
     ),
     returnValueForMissingStub:
-        _i11.Future<Map<_i12.Permission, _i12.PermissionStatus>>.value(
-          <_i12.Permission, _i12.PermissionStatus>{},
+        _i35.Future<Map<_i36.Permission, _i36.PermissionStatus>>.value(
+          <_i36.Permission, _i36.PermissionStatus>{},
         ),
-  ) as _i11.Future<Map<_i12.Permission, _i12.PermissionStatus>>);
+  ) as _i35.Future<Map<_i36.Permission, _i36.PermissionStatus>>);
 
   @override
-  _i11.Future<bool> shouldShowRequestPermissionRationale(
-    _i12.Permission? permission,
+  _i35.Future<bool> shouldShowRequestPermissionRationale(
+    _i36.Permission? permission,
   ) => (super.noSuchMethod(
     Invocation.method(#shouldShowRequestPermissionRationale, [permission]),
-    returnValue: _i11.Future<bool>.value(false),
-    returnValueForMissingStub: _i11.Future<bool>.value(false),
-  ) as _i11.Future<bool>);
+    returnValue: _i35.Future<bool>.value(false),
+    returnValueForMissingStub: _i35.Future<bool>.value(false),
+  ) as _i35.Future<bool>);
 }
 
 /// A class which mocks [FirebaseMessaging].
@@ -338,25 +417,25 @@ class MockFirebaseMessaging extends _i1.Mock implements _i3.FirebaseMessaging {
   ) as bool);
 
   @override
-  _i11.Stream<String> get onRegistered => (super.noSuchMethod(
+  _i35.Stream<String> get onRegistered => (super.noSuchMethod(
     Invocation.getter(#onRegistered),
-    returnValue: _i11.Stream<String>.empty(),
-    returnValueForMissingStub: _i11.Stream<String>.empty(),
-  ) as _i11.Stream<String>);
+    returnValue: _i35.Stream<String>.empty(),
+    returnValueForMissingStub: _i35.Stream<String>.empty(),
+  ) as _i35.Stream<String>);
 
   @override
-  _i11.Stream<String> get onUnregistered => (super.noSuchMethod(
+  _i35.Stream<String> get onUnregistered => (super.noSuchMethod(
     Invocation.getter(#onUnregistered),
-    returnValue: _i11.Stream<String>.empty(),
-    returnValueForMissingStub: _i11.Stream<String>.empty(),
-  ) as _i11.Stream<String>);
+    returnValue: _i35.Stream<String>.empty(),
+    returnValueForMissingStub: _i35.Stream<String>.empty(),
+  ) as _i35.Stream<String>);
 
   @override
-  _i11.Stream<String> get onTokenRefresh => (super.noSuchMethod(
+  _i35.Stream<String> get onTokenRefresh => (super.noSuchMethod(
     Invocation.getter(#onTokenRefresh),
-    returnValue: _i11.Stream<String>.empty(),
-    returnValueForMissingStub: _i11.Stream<String>.empty(),
-  ) as _i11.Stream<String>);
+    returnValue: _i35.Stream<String>.empty(),
+    returnValueForMissingStub: _i35.Stream<String>.empty(),
+  ) as _i35.Stream<String>);
 
   @override
   set app(_i2.FirebaseApp? value) => super.noSuchMethod(
@@ -372,28 +451,28 @@ class MockFirebaseMessaging extends _i1.Mock implements _i3.FirebaseMessaging {
   ) as Map<dynamic, dynamic>);
 
   @override
-  _i11.Future<_i3.RemoteMessage?> getInitialMessage() => (super.noSuchMethod(
+  _i35.Future<_i3.RemoteMessage?> getInitialMessage() => (super.noSuchMethod(
     Invocation.method(#getInitialMessage, []),
-    returnValue: _i11.Future<_i3.RemoteMessage?>.value(),
-    returnValueForMissingStub: _i11.Future<_i3.RemoteMessage?>.value(),
-  ) as _i11.Future<_i3.RemoteMessage?>);
+    returnValue: _i35.Future<_i3.RemoteMessage?>.value(),
+    returnValueForMissingStub: _i35.Future<_i3.RemoteMessage?>.value(),
+  ) as _i35.Future<_i3.RemoteMessage?>);
 
   @override
-  _i11.Future<void> deleteToken() => (super.noSuchMethod(
+  _i35.Future<void> deleteToken() => (super.noSuchMethod(
     Invocation.method(#deleteToken, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<String?> getAPNSToken() => (super.noSuchMethod(
+  _i35.Future<String?> getAPNSToken() => (super.noSuchMethod(
     Invocation.method(#getAPNSToken, []),
-    returnValue: _i11.Future<String?>.value(),
-    returnValueForMissingStub: _i11.Future<String?>.value(),
-  ) as _i11.Future<String?>);
+    returnValue: _i35.Future<String?>.value(),
+    returnValueForMissingStub: _i35.Future<String?>.value(),
+  ) as _i35.Future<String?>);
 
   @override
-  _i11.Future<void> register({
+  _i35.Future<void> register({
     String? vapidKey,
     String? serviceWorkerScriptPath,
   }) => (super.noSuchMethod(
@@ -401,19 +480,19 @@ class MockFirebaseMessaging extends _i1.Mock implements _i3.FirebaseMessaging {
       #vapidKey: vapidKey,
       #serviceWorkerScriptPath: serviceWorkerScriptPath,
     }),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> unregister() => (super.noSuchMethod(
+  _i35.Future<void> unregister() => (super.noSuchMethod(
     Invocation.method(#unregister, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<String?> getToken({
+  _i35.Future<String?> getToken({
     String? vapidKey,
     String? serviceWorkerScriptPath,
   }) => (super.noSuchMethod(
@@ -421,37 +500,37 @@ class MockFirebaseMessaging extends _i1.Mock implements _i3.FirebaseMessaging {
       #vapidKey: vapidKey,
       #serviceWorkerScriptPath: serviceWorkerScriptPath,
     }),
-    returnValue: _i11.Future<String?>.value(),
-    returnValueForMissingStub: _i11.Future<String?>.value(),
-  ) as _i11.Future<String?>);
+    returnValue: _i35.Future<String?>.value(),
+    returnValueForMissingStub: _i35.Future<String?>.value(),
+  ) as _i35.Future<String?>);
 
   @override
-  _i11.Future<bool> isSupported() => (super.noSuchMethod(
+  _i35.Future<bool> isSupported() => (super.noSuchMethod(
     Invocation.method(#isSupported, []),
-    returnValue: _i11.Future<bool>.value(false),
-    returnValueForMissingStub: _i11.Future<bool>.value(false),
-  ) as _i11.Future<bool>);
+    returnValue: _i35.Future<bool>.value(false),
+    returnValueForMissingStub: _i35.Future<bool>.value(false),
+  ) as _i35.Future<bool>);
 
   @override
-  _i11.Future<_i3.NotificationSettings> getNotificationSettings() =>
+  _i35.Future<_i3.NotificationSettings> getNotificationSettings() =>
       (super.noSuchMethod(
         Invocation.method(#getNotificationSettings, []),
-        returnValue: _i11.Future<_i3.NotificationSettings>.value(
+        returnValue: _i35.Future<_i3.NotificationSettings>.value(
           _FakeNotificationSettings_1(
             this,
             Invocation.method(#getNotificationSettings, []),
           ),
         ),
-        returnValueForMissingStub: _i11.Future<_i3.NotificationSettings>.value(
+        returnValueForMissingStub: _i35.Future<_i3.NotificationSettings>.value(
           _FakeNotificationSettings_1(
             this,
             Invocation.method(#getNotificationSettings, []),
           ),
         ),
-      ) as _i11.Future<_i3.NotificationSettings>);
+      ) as _i35.Future<_i3.NotificationSettings>);
 
   @override
-  _i11.Future<_i3.NotificationSettings> requestPermission({
+  _i35.Future<_i3.NotificationSettings> requestPermission({
     bool? alert = true,
     bool? announcement = false,
     bool? badge = true,
@@ -471,7 +550,7 @@ class MockFirebaseMessaging extends _i1.Mock implements _i3.FirebaseMessaging {
       #sound: sound,
       #providesAppNotificationSettings: providesAppNotificationSettings,
     }),
-    returnValue: _i11.Future<_i3.NotificationSettings>.value(
+    returnValue: _i35.Future<_i3.NotificationSettings>.value(
       _FakeNotificationSettings_1(
         this,
         Invocation.method(#requestPermission, [], {
@@ -486,7 +565,7 @@ class MockFirebaseMessaging extends _i1.Mock implements _i3.FirebaseMessaging {
         }),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i3.NotificationSettings>.value(
+    returnValueForMissingStub: _i35.Future<_i3.NotificationSettings>.value(
       _FakeNotificationSettings_1(
         this,
         Invocation.method(#requestPermission, [], {
@@ -501,25 +580,25 @@ class MockFirebaseMessaging extends _i1.Mock implements _i3.FirebaseMessaging {
         }),
       ),
     ),
-  ) as _i11.Future<_i3.NotificationSettings>);
+  ) as _i35.Future<_i3.NotificationSettings>);
 
   @override
-  _i11.Future<void> setAutoInitEnabled(bool? enabled) => (super.noSuchMethod(
+  _i35.Future<void> setAutoInitEnabled(bool? enabled) => (super.noSuchMethod(
     Invocation.method(#setAutoInitEnabled, [enabled]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> setDeliveryMetricsExportToBigQuery(bool? enabled) =>
+  _i35.Future<void> setDeliveryMetricsExportToBigQuery(bool? enabled) =>
       (super.noSuchMethod(
         Invocation.method(#setDeliveryMetricsExportToBigQuery, [enabled]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> setForegroundNotificationPresentationOptions({
+  _i35.Future<void> setForegroundNotificationPresentationOptions({
     bool? alert = false,
     bool? badge = false,
     bool? sound = false,
@@ -529,23 +608,23 @@ class MockFirebaseMessaging extends _i1.Mock implements _i3.FirebaseMessaging {
       #badge: badge,
       #sound: sound,
     }),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> subscribeToTopic(String? topic) => (super.noSuchMethod(
+  _i35.Future<void> subscribeToTopic(String? topic) => (super.noSuchMethod(
     Invocation.method(#subscribeToTopic, [topic]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> unsubscribeFromTopic(String? topic) => (super.noSuchMethod(
+  _i35.Future<void> unsubscribeFromTopic(String? topic) => (super.noSuchMethod(
     Invocation.method(#unsubscribeFromTopic, [topic]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 }
 
 /// A class which mocks [NotificationSettings].
@@ -643,13 +722,13 @@ class MockNotificationSettings extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockFlutterLocalNotificationsPlugin extends _i1.Mock
-    implements _i13.FlutterLocalNotificationsPlugin {
+    implements _i37.FlutterLocalNotificationsPlugin {
   @override
-  _i11.Future<bool?> initialize({
-    required _i13.InitializationSettings? settings,
-    _i13.DidReceiveNotificationResponseCallback?
+  _i35.Future<bool?> initialize({
+    required _i37.InitializationSettings? settings,
+    _i37.DidReceiveNotificationResponseCallback?
     onDidReceiveNotificationResponse,
-    _i13.DidReceiveBackgroundNotificationResponseCallback?
+    _i37.DidReceiveBackgroundNotificationResponseCallback?
     onDidReceiveBackgroundNotificationResponse,
   }) => (super.noSuchMethod(
     Invocation.method(#initialize, [], {
@@ -658,25 +737,25 @@ class MockFlutterLocalNotificationsPlugin extends _i1.Mock
       #onDidReceiveBackgroundNotificationResponse:
           onDidReceiveBackgroundNotificationResponse,
     }),
-    returnValue: _i11.Future<bool?>.value(),
-    returnValueForMissingStub: _i11.Future<bool?>.value(),
-  ) as _i11.Future<bool?>);
+    returnValue: _i35.Future<bool?>.value(),
+    returnValueForMissingStub: _i35.Future<bool?>.value(),
+  ) as _i35.Future<bool?>);
 
   @override
-  _i11.Future<_i13.NotificationAppLaunchDetails?>
+  _i35.Future<_i37.NotificationAppLaunchDetails?>
   getNotificationAppLaunchDetails() => (super.noSuchMethod(
     Invocation.method(#getNotificationAppLaunchDetails, []),
-    returnValue: _i11.Future<_i13.NotificationAppLaunchDetails?>.value(),
+    returnValue: _i35.Future<_i37.NotificationAppLaunchDetails?>.value(),
     returnValueForMissingStub:
-        _i11.Future<_i13.NotificationAppLaunchDetails?>.value(),
-  ) as _i11.Future<_i13.NotificationAppLaunchDetails?>);
+        _i35.Future<_i37.NotificationAppLaunchDetails?>.value(),
+  ) as _i35.Future<_i37.NotificationAppLaunchDetails?>);
 
   @override
-  _i11.Future<void> show({
+  _i35.Future<void> show({
     required int? id,
     String? title,
     String? body,
-    _i13.NotificationDetails? notificationDetails,
+    _i37.NotificationDetails? notificationDetails,
     String? payload,
   }) => (super.noSuchMethod(
     Invocation.method(#show, [], {
@@ -686,42 +765,42 @@ class MockFlutterLocalNotificationsPlugin extends _i1.Mock
       #notificationDetails: notificationDetails,
       #payload: payload,
     }),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> cancel({required int? id, String? tag}) =>
+  _i35.Future<void> cancel({required int? id, String? tag}) =>
       (super.noSuchMethod(
         Invocation.method(#cancel, [], {#id: id, #tag: tag}),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> cancelAll() => (super.noSuchMethod(
+  _i35.Future<void> cancelAll() => (super.noSuchMethod(
     Invocation.method(#cancelAll, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> cancelAllPendingNotifications() => (super.noSuchMethod(
+  _i35.Future<void> cancelAllPendingNotifications() => (super.noSuchMethod(
     Invocation.method(#cancelAllPendingNotifications, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> zonedSchedule({
+  _i35.Future<void> zonedSchedule({
     required int? id,
-    required _i14.TZDateTime? scheduledDate,
-    required _i13.NotificationDetails? notificationDetails,
-    required _i13.AndroidScheduleMode? androidScheduleMode,
+    required _i38.TZDateTime? scheduledDate,
+    required _i37.NotificationDetails? notificationDetails,
+    required _i37.AndroidScheduleMode? androidScheduleMode,
     String? title,
     String? body,
     String? payload,
-    _i13.DateTimeComponents? matchDateTimeComponents,
+    _i37.DateTimeComponents? matchDateTimeComponents,
   }) => (super.noSuchMethod(
     Invocation.method(#zonedSchedule, [], {
       #id: id,
@@ -733,16 +812,16 @@ class MockFlutterLocalNotificationsPlugin extends _i1.Mock
       #payload: payload,
       #matchDateTimeComponents: matchDateTimeComponents,
     }),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> periodicallyShow({
+  _i35.Future<void> periodicallyShow({
     required int? id,
-    required _i13.RepeatInterval? repeatInterval,
-    required _i13.NotificationDetails? notificationDetails,
-    required _i13.AndroidScheduleMode? androidScheduleMode,
+    required _i37.RepeatInterval? repeatInterval,
+    required _i37.NotificationDetails? notificationDetails,
+    required _i37.AndroidScheduleMode? androidScheduleMode,
     String? title,
     String? body,
     String? payload,
@@ -756,19 +835,19 @@ class MockFlutterLocalNotificationsPlugin extends _i1.Mock
       #body: body,
       #payload: payload,
     }),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> periodicallyShowWithDuration({
+  _i35.Future<void> periodicallyShowWithDuration({
     required int? id,
     required Duration? repeatDurationInterval,
-    required _i13.NotificationDetails? notificationDetails,
+    required _i37.NotificationDetails? notificationDetails,
     String? title,
     String? body,
-    _i13.AndroidScheduleMode? androidScheduleMode =
-        _i13.AndroidScheduleMode.exact,
+    _i37.AndroidScheduleMode? androidScheduleMode =
+        _i37.AndroidScheduleMode.exact,
     String? payload,
   }) => (super.noSuchMethod(
     Invocation.method(#periodicallyShowWithDuration, [], {
@@ -780,48 +859,48 @@ class MockFlutterLocalNotificationsPlugin extends _i1.Mock
       #androidScheduleMode: androidScheduleMode,
       #payload: payload,
     }),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<List<_i13.PendingNotificationRequest>>
+  _i35.Future<List<_i37.PendingNotificationRequest>>
   pendingNotificationRequests() => (super.noSuchMethod(
     Invocation.method(#pendingNotificationRequests, []),
-    returnValue: _i11.Future<List<_i13.PendingNotificationRequest>>.value(
-      <_i13.PendingNotificationRequest>[],
+    returnValue: _i35.Future<List<_i37.PendingNotificationRequest>>.value(
+      <_i37.PendingNotificationRequest>[],
     ),
     returnValueForMissingStub:
-        _i11.Future<List<_i13.PendingNotificationRequest>>.value(
-          <_i13.PendingNotificationRequest>[],
+        _i35.Future<List<_i37.PendingNotificationRequest>>.value(
+          <_i37.PendingNotificationRequest>[],
         ),
-  ) as _i11.Future<List<_i13.PendingNotificationRequest>>);
+  ) as _i35.Future<List<_i37.PendingNotificationRequest>>);
 
   @override
-  _i11.Future<bool?> openAppNotificationSettings() => (super.noSuchMethod(
+  _i35.Future<bool?> openAppNotificationSettings() => (super.noSuchMethod(
     Invocation.method(#openAppNotificationSettings, []),
-    returnValue: _i11.Future<bool?>.value(),
-    returnValueForMissingStub: _i11.Future<bool?>.value(),
-  ) as _i11.Future<bool?>);
+    returnValue: _i35.Future<bool?>.value(),
+    returnValueForMissingStub: _i35.Future<bool?>.value(),
+  ) as _i35.Future<bool?>);
 
   @override
-  _i11.Future<List<_i13.ActiveNotification>> getActiveNotifications() =>
+  _i35.Future<List<_i37.ActiveNotification>> getActiveNotifications() =>
       (super.noSuchMethod(
         Invocation.method(#getActiveNotifications, []),
-        returnValue: _i11.Future<List<_i13.ActiveNotification>>.value(
-          <_i13.ActiveNotification>[],
+        returnValue: _i35.Future<List<_i37.ActiveNotification>>.value(
+          <_i37.ActiveNotification>[],
         ),
         returnValueForMissingStub:
-            _i11.Future<List<_i13.ActiveNotification>>.value(
-              <_i13.ActiveNotification>[],
+            _i35.Future<List<_i37.ActiveNotification>>.value(
+              <_i37.ActiveNotification>[],
             ),
-      ) as _i11.Future<List<_i13.ActiveNotification>>);
+      ) as _i35.Future<List<_i37.ActiveNotification>>);
 }
 
 /// A class which mocks [AuthBloc].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAuthBloc extends _i1.Mock implements _i4.AuthBloc {
+class MockAuthBloc extends _i1.Mock implements _i39.AuthBloc {
   @override
   bool get isSignedIn => (super.noSuchMethod(
     Invocation.getter(#isSignedIn),
@@ -837,39 +916,39 @@ class MockAuthBloc extends _i1.Mock implements _i4.AuthBloc {
   ) as bool);
 
   @override
-  _i11.Stream<_i4.AuthUser?> get userStream => (super.noSuchMethod(
+  _i35.Stream<_i40.AuthUser?> get userStream => (super.noSuchMethod(
     Invocation.getter(#userStream),
-    returnValue: _i11.Stream<_i4.AuthUser?>.empty(),
-    returnValueForMissingStub: _i11.Stream<_i4.AuthUser?>.empty(),
-  ) as _i11.Stream<_i4.AuthUser?>);
+    returnValue: _i35.Stream<_i40.AuthUser?>.empty(),
+    returnValueForMissingStub: _i35.Stream<_i40.AuthUser?>.empty(),
+  ) as _i35.Stream<_i40.AuthUser?>);
 
   @override
-  _i11.Stream<_i4.User?> get userDataStream => (super.noSuchMethod(
+  _i35.Stream<_i41.User?> get userDataStream => (super.noSuchMethod(
     Invocation.getter(#userDataStream),
-    returnValue: _i11.Stream<_i4.User?>.empty(),
-    returnValueForMissingStub: _i11.Stream<_i4.User?>.empty(),
-  ) as _i11.Stream<_i4.User?>);
+    returnValue: _i35.Stream<_i41.User?>.empty(),
+    returnValueForMissingStub: _i35.Stream<_i41.User?>.empty(),
+  ) as _i35.Stream<_i41.User?>);
 
   @override
-  _i11.Stream<String?> get idTokenStream => (super.noSuchMethod(
+  _i35.Stream<String?> get idTokenStream => (super.noSuchMethod(
     Invocation.getter(#idTokenStream),
-    returnValue: _i11.Stream<String?>.empty(),
-    returnValueForMissingStub: _i11.Stream<String?>.empty(),
-  ) as _i11.Stream<String?>);
+    returnValue: _i35.Stream<String?>.empty(),
+    returnValueForMissingStub: _i35.Stream<String?>.empty(),
+  ) as _i35.Stream<String?>);
 
   @override
-  _i11.Stream<bool> get isSignedInStream => (super.noSuchMethod(
+  _i35.Stream<bool> get isSignedInStream => (super.noSuchMethod(
     Invocation.getter(#isSignedInStream),
-    returnValue: _i11.Stream<bool>.empty(),
-    returnValueForMissingStub: _i11.Stream<bool>.empty(),
-  ) as _i11.Stream<bool>);
+    returnValue: _i35.Stream<bool>.empty(),
+    returnValueForMissingStub: _i35.Stream<bool>.empty(),
+  ) as _i35.Stream<bool>);
 
   @override
-  _i11.Future<void> get loaded => (super.noSuchMethod(
+  _i35.Future<void> get loaded => (super.noSuchMethod(
     Invocation.getter(#loaded),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
   bool get isClosed => (super.noSuchMethod(
@@ -879,54 +958,54 @@ class MockAuthBloc extends _i1.Mock implements _i4.AuthBloc {
   ) as bool);
 
   @override
-  _i4.AuthState get state => (super.noSuchMethod(
+  _i42.AuthState get state => (super.noSuchMethod(
     Invocation.getter(#state),
-    returnValue: _i15.dummyValue<_i4.AuthState>(
+    returnValue: _i43.dummyValue<_i42.AuthState>(
       this,
       Invocation.getter(#state),
     ),
-    returnValueForMissingStub: _i15.dummyValue<_i4.AuthState>(
+    returnValueForMissingStub: _i43.dummyValue<_i42.AuthState>(
       this,
       Invocation.getter(#state),
     ),
-  ) as _i4.AuthState);
+  ) as _i42.AuthState);
 
   @override
-  _i11.Stream<_i4.AuthState> get stream => (super.noSuchMethod(
+  _i35.Stream<_i42.AuthState> get stream => (super.noSuchMethod(
     Invocation.getter(#stream),
-    returnValue: _i11.Stream<_i4.AuthState>.empty(),
-    returnValueForMissingStub: _i11.Stream<_i4.AuthState>.empty(),
-  ) as _i11.Stream<_i4.AuthState>);
+    returnValue: _i35.Stream<_i42.AuthState>.empty(),
+    returnValueForMissingStub: _i35.Stream<_i42.AuthState>.empty(),
+  ) as _i35.Stream<_i42.AuthState>);
 
   @override
-  _i11.Future<void> close() => (super.noSuchMethod(
+  _i35.Future<void> close() => (super.noSuchMethod(
     Invocation.method(#close, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  void add(_i4.AuthEvent? event) => super.noSuchMethod(
+  void add(_i44.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#add, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i4.AuthEvent? event) => super.noSuchMethod(
+  void onEvent(_i44.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#onEvent, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void emit(_i4.AuthState? state) => super.noSuchMethod(
+  void emit(_i42.AuthState? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void on<E extends _i4.AuthEvent>(
-    _i16.EventHandler<E, _i4.AuthState>? handler, {
-    _i16.EventTransformer<E>? transformer,
+  void on<E extends _i44.AuthEvent>(
+    _i45.EventHandler<E, _i42.AuthState>? handler, {
+    _i45.EventTransformer<E>? transformer,
   }) => super.noSuchMethod(
     Invocation.method(#on, [handler], {#transformer: transformer}),
     returnValueForMissingStub: null,
@@ -934,21 +1013,21 @@ class MockAuthBloc extends _i1.Mock implements _i4.AuthBloc {
 
   @override
   void onTransition(
-    _i16.Transition<_i4.AuthEvent, _i4.AuthState>? transition,
+    _i45.Transition<_i44.AuthEvent, _i42.AuthState>? transition,
   ) => super.noSuchMethod(
     Invocation.method(#onTransition, [transition]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onDone(_i4.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
+  void onDone(_i44.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
       super.noSuchMethod(
         Invocation.method(#onDone, [event, error, stackTrace]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i16.Change<_i4.AuthState>? change) => super.noSuchMethod(
+  void onChange(_i45.Change<_i42.AuthState>? change) => super.noSuchMethod(
     Invocation.method(#onChange, [change]),
     returnValueForMissingStub: null,
   );
@@ -969,7 +1048,7 @@ class MockAuthBloc extends _i1.Mock implements _i4.AuthBloc {
 /// A class which mocks [DatabaseService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
+class MockDatabaseService extends _i1.Mock implements _i46.DatabaseService {
   @override
   _i4.DBGraphQLClient get graphQLClient => (super.noSuchMethod(
     Invocation.getter(#graphQLClient),
@@ -984,17 +1063,17 @@ class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
   ) as _i4.DBGraphQLClient);
 
   @override
-  _i4.GQLParser get parser => (super.noSuchMethod(
+  _i5.GQLParser get parser => (super.noSuchMethod(
     Invocation.getter(#parser),
     returnValue: _FakeGQLParser_3(this, Invocation.getter(#parser)),
     returnValueForMissingStub: _FakeGQLParser_3(
       this,
       Invocation.getter(#parser),
     ),
-  ) as _i4.GQLParser);
+  ) as _i5.GQLParser);
 
   @override
-  _i4.DBVarsTransformer get varsTransformer => (super.noSuchMethod(
+  _i6.DBVarsTransformer get varsTransformer => (super.noSuchMethod(
     Invocation.getter(#varsTransformer),
     returnValue: _FakeDBVarsTransformer_4(
       this,
@@ -1004,10 +1083,10 @@ class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
       this,
       Invocation.getter(#varsTransformer),
     ),
-  ) as _i4.DBVarsTransformer);
+  ) as _i6.DBVarsTransformer);
 
   @override
-  _i4.AdvancedQueryParser get advancedQueryParser => (super.noSuchMethod(
+  _i7.AdvancedQueryParser get advancedQueryParser => (super.noSuchMethod(
     Invocation.getter(#advancedQueryParser),
     returnValue: _FakeAdvancedQueryParser_5(
       this,
@@ -1017,104 +1096,104 @@ class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
       this,
       Invocation.getter(#advancedQueryParser),
     ),
-  ) as _i4.AdvancedQueryParser);
+  ) as _i7.AdvancedQueryParser);
 
   @override
-  _i4.HomeDAO get home => (super.noSuchMethod(
+  _i8.HomeDAO get home => (super.noSuchMethod(
     Invocation.getter(#home),
     returnValue: _FakeHomeDAO_6(this, Invocation.getter(#home)),
     returnValueForMissingStub: _FakeHomeDAO_6(this, Invocation.getter(#home)),
-  ) as _i4.HomeDAO);
+  ) as _i8.HomeDAO);
 
   @override
-  _i4.AreasDAO get areas => (super.noSuchMethod(
+  _i9.AreasDAO get areas => (super.noSuchMethod(
     Invocation.getter(#areas),
     returnValue: _FakeAreasDAO_7(this, Invocation.getter(#areas)),
     returnValueForMissingStub: _FakeAreasDAO_7(this, Invocation.getter(#areas)),
-  ) as _i4.AreasDAO);
+  ) as _i9.AreasDAO);
 
   @override
-  _i4.StreetsDAO get streets => (super.noSuchMethod(
+  _i10.StreetsDAO get streets => (super.noSuchMethod(
     Invocation.getter(#streets),
     returnValue: _FakeStreetsDAO_8(this, Invocation.getter(#streets)),
     returnValueForMissingStub: _FakeStreetsDAO_8(
       this,
       Invocation.getter(#streets),
     ),
-  ) as _i4.StreetsDAO);
+  ) as _i10.StreetsDAO);
 
   @override
-  _i4.FamiliesDAO get families => (super.noSuchMethod(
+  _i11.FamiliesDAO get families => (super.noSuchMethod(
     Invocation.getter(#families),
     returnValue: _FakeFamiliesDAO_9(this, Invocation.getter(#families)),
     returnValueForMissingStub: _FakeFamiliesDAO_9(
       this,
       Invocation.getter(#families),
     ),
-  ) as _i4.FamiliesDAO);
+  ) as _i11.FamiliesDAO);
 
   @override
-  _i4.StoresDAO get stores => (super.noSuchMethod(
+  _i12.StoresDAO get stores => (super.noSuchMethod(
     Invocation.getter(#stores),
     returnValue: _FakeStoresDAO_10(this, Invocation.getter(#stores)),
     returnValueForMissingStub: _FakeStoresDAO_10(
       this,
       Invocation.getter(#stores),
     ),
-  ) as _i4.StoresDAO);
+  ) as _i12.StoresDAO);
 
   @override
-  _i4.PersonsDAO get persons => (super.noSuchMethod(
+  _i13.PersonsDAO get persons => (super.noSuchMethod(
     Invocation.getter(#persons),
     returnValue: _FakePersonsDAO_11(this, Invocation.getter(#persons)),
     returnValueForMissingStub: _FakePersonsDAO_11(
       this,
       Invocation.getter(#persons),
     ),
-  ) as _i4.PersonsDAO);
+  ) as _i13.PersonsDAO);
 
   @override
-  _i4.ServicesDAO get services => (super.noSuchMethod(
+  _i14.ServicesDAO get services => (super.noSuchMethod(
     Invocation.getter(#services),
     returnValue: _FakeServicesDAO_12(this, Invocation.getter(#services)),
     returnValueForMissingStub: _FakeServicesDAO_12(
       this,
       Invocation.getter(#services),
     ),
-  ) as _i4.ServicesDAO);
+  ) as _i14.ServicesDAO);
 
   @override
-  _i4.ClassesDAO get classes => (super.noSuchMethod(
+  _i15.ClassesDAO get classes => (super.noSuchMethod(
     Invocation.getter(#classes),
     returnValue: _FakeClassesDAO_13(this, Invocation.getter(#classes)),
     returnValueForMissingStub: _FakeClassesDAO_13(
       this,
       Invocation.getter(#classes),
     ),
-  ) as _i4.ClassesDAO);
+  ) as _i15.ClassesDAO);
 
   @override
-  _i4.GroupsDAO get groups => (super.noSuchMethod(
+  _i16.GroupsDAO get groups => (super.noSuchMethod(
     Invocation.getter(#groups),
     returnValue: _FakeGroupsDAO_14(this, Invocation.getter(#groups)),
     returnValueForMissingStub: _FakeGroupsDAO_14(
       this,
       Invocation.getter(#groups),
     ),
-  ) as _i4.GroupsDAO);
+  ) as _i16.GroupsDAO);
 
   @override
-  _i4.UsersDAO get users => (super.noSuchMethod(
+  _i17.UsersDAO get users => (super.noSuchMethod(
     Invocation.getter(#users),
     returnValue: _FakeUsersDAO_15(this, Invocation.getter(#users)),
     returnValueForMissingStub: _FakeUsersDAO_15(
       this,
       Invocation.getter(#users),
     ),
-  ) as _i4.UsersDAO);
+  ) as _i17.UsersDAO);
 
   @override
-  _i4.UserPermissionsDAO get userPermissions => (super.noSuchMethod(
+  _i18.UserPermissionsDAO get userPermissions => (super.noSuchMethod(
     Invocation.getter(#userPermissions),
     returnValue: _FakeUserPermissionsDAO_16(
       this,
@@ -1124,20 +1203,20 @@ class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
       this,
       Invocation.getter(#userPermissions),
     ),
-  ) as _i4.UserPermissionsDAO);
+  ) as _i18.UserPermissionsDAO);
 
   @override
-  _i4.InvitationsDAO get invitations => (super.noSuchMethod(
+  _i19.InvitationsDAO get invitations => (super.noSuchMethod(
     Invocation.getter(#invitations),
     returnValue: _FakeInvitationsDAO_17(this, Invocation.getter(#invitations)),
     returnValueForMissingStub: _FakeInvitationsDAO_17(
       this,
       Invocation.getter(#invitations),
     ),
-  ) as _i4.InvitationsDAO);
+  ) as _i19.InvitationsDAO);
 
   @override
-  _i4.UserPreferencesDAO get userPreferences => (super.noSuchMethod(
+  _i20.UserPreferencesDAO get userPreferences => (super.noSuchMethod(
     Invocation.getter(#userPreferences),
     returnValue: _FakeUserPreferencesDAO_18(
       this,
@@ -1147,20 +1226,20 @@ class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
       this,
       Invocation.getter(#userPreferences),
     ),
-  ) as _i4.UserPreferencesDAO);
+  ) as _i20.UserPreferencesDAO);
 
   @override
-  _i4.DataChecksDAO get dataChecks => (super.noSuchMethod(
+  _i21.DataChecksDAO get dataChecks => (super.noSuchMethod(
     Invocation.getter(#dataChecks),
     returnValue: _FakeDataChecksDAO_19(this, Invocation.getter(#dataChecks)),
     returnValueForMissingStub: _FakeDataChecksDAO_19(
       this,
       Invocation.getter(#dataChecks),
     ),
-  ) as _i4.DataChecksDAO);
+  ) as _i21.DataChecksDAO);
 
   @override
-  _i4.FingerprintIdsDAO get fingerprintIds => (super.noSuchMethod(
+  _i22.FingerprintIdsDAO get fingerprintIds => (super.noSuchMethod(
     Invocation.getter(#fingerprintIds),
     returnValue: _FakeFingerprintIdsDAO_20(
       this,
@@ -1170,81 +1249,83 @@ class MockDatabaseService extends _i1.Mock implements _i4.DatabaseService {
       this,
       Invocation.getter(#fingerprintIds),
     ),
-  ) as _i4.FingerprintIdsDAO);
+  ) as _i22.FingerprintIdsDAO);
 
   @override
-  _i4.FingerprintSyncStatusDAO get fingerprintSyncStatus => (super.noSuchMethod(
-    Invocation.getter(#fingerprintSyncStatus),
-    returnValue: _FakeFingerprintSyncStatusDAO_21(
-      this,
-      Invocation.getter(#fingerprintSyncStatus),
-    ),
-    returnValueForMissingStub: _FakeFingerprintSyncStatusDAO_21(
-      this,
-      Invocation.getter(#fingerprintSyncStatus),
-    ),
-  ) as _i4.FingerprintSyncStatusDAO);
+  _i23.FingerprintSyncStatusDAO get fingerprintSyncStatus =>
+      (super.noSuchMethod(
+        Invocation.getter(#fingerprintSyncStatus),
+        returnValue: _FakeFingerprintSyncStatusDAO_21(
+          this,
+          Invocation.getter(#fingerprintSyncStatus),
+        ),
+        returnValueForMissingStub: _FakeFingerprintSyncStatusDAO_21(
+          this,
+          Invocation.getter(#fingerprintSyncStatus),
+        ),
+      ) as _i23.FingerprintSyncStatusDAO);
 
   @override
-  _i4.ScreenCaptureAttemptsDAO get screenCaptureAttempts => (super.noSuchMethod(
-    Invocation.getter(#screenCaptureAttempts),
-    returnValue: _FakeScreenCaptureAttemptsDAO_22(
-      this,
-      Invocation.getter(#screenCaptureAttempts),
-    ),
-    returnValueForMissingStub: _FakeScreenCaptureAttemptsDAO_22(
-      this,
-      Invocation.getter(#screenCaptureAttempts),
-    ),
-  ) as _i4.ScreenCaptureAttemptsDAO);
+  _i24.ScreenCaptureAttemptsDAO get screenCaptureAttempts =>
+      (super.noSuchMethod(
+        Invocation.getter(#screenCaptureAttempts),
+        returnValue: _FakeScreenCaptureAttemptsDAO_22(
+          this,
+          Invocation.getter(#screenCaptureAttempts),
+        ),
+        returnValueForMissingStub: _FakeScreenCaptureAttemptsDAO_22(
+          this,
+          Invocation.getter(#screenCaptureAttempts),
+        ),
+      ) as _i24.ScreenCaptureAttemptsDAO);
 
   @override
-  _i4.MetadataDAO get metadata => (super.noSuchMethod(
+  _i25.MetadataDAO get metadata => (super.noSuchMethod(
     Invocation.getter(#metadata),
     returnValue: _FakeMetadataDAO_23(this, Invocation.getter(#metadata)),
     returnValueForMissingStub: _FakeMetadataDAO_23(
       this,
       Invocation.getter(#metadata),
     ),
-  ) as _i4.MetadataDAO);
+  ) as _i25.MetadataDAO);
 
   @override
-  _i4.HistoryDAO get history => (super.noSuchMethod(
+  _i26.HistoryDAO get history => (super.noSuchMethod(
     Invocation.getter(#history),
     returnValue: _FakeHistoryDAO_24(this, Invocation.getter(#history)),
     returnValueForMissingStub: _FakeHistoryDAO_24(
       this,
       Invocation.getter(#history),
     ),
-  ) as _i4.HistoryDAO);
+  ) as _i26.HistoryDAO);
 
   @override
-  _i4.MeetingsDAO get meetings => (super.noSuchMethod(
+  _i27.MeetingsDAO get meetings => (super.noSuchMethod(
     Invocation.getter(#meetings),
     returnValue: _FakeMeetingsDAO_25(this, Invocation.getter(#meetings)),
     returnValueForMissingStub: _FakeMeetingsDAO_25(
       this,
       Invocation.getter(#meetings),
     ),
-  ) as _i4.MeetingsDAO);
+  ) as _i27.MeetingsDAO);
 
   @override
-  Map<Type, _i4.DAOBase<_i4.ViewableWithID>> get daosByType =>
+  Map<Type, _i47.DAOBase<_i48.ViewableWithID>> get daosByType =>
       (super.noSuchMethod(
         Invocation.getter(#daosByType),
-        returnValue: <Type, _i4.DAOBase<_i4.ViewableWithID>>{},
-        returnValueForMissingStub: <Type, _i4.DAOBase<_i4.ViewableWithID>>{},
-      ) as Map<Type, _i4.DAOBase<_i4.ViewableWithID>>);
+        returnValue: <Type, _i47.DAOBase<_i48.ViewableWithID>>{},
+        returnValueForMissingStub: <Type, _i47.DAOBase<_i48.ViewableWithID>>{},
+      ) as Map<Type, _i47.DAOBase<_i48.ViewableWithID>>);
 }
 
 /// A class which mocks [FunctionsService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
+class MockFunctionsService extends _i1.Mock implements _i49.FunctionsService {
   @override
-  _i5.HttpsCallable httpsCallable(
+  _i28.HttpsCallable httpsCallable(
     String? functionName, {
-    _i5.HttpsCallableOptions? options,
+    _i28.HttpsCallableOptions? options,
   }) => (super.noSuchMethod(
     Invocation.method(#httpsCallable, [functionName], {#options: options}),
     returnValue: _FakeHttpsCallable_26(
@@ -1255,10 +1336,10 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
       this,
       Invocation.method(#httpsCallable, [functionName], {#options: options}),
     ),
-  ) as _i5.HttpsCallable);
+  ) as _i28.HttpsCallable);
 
   @override
-  _i11.Future<String> getDownloadUrl(
+  _i35.Future<String> getDownloadUrl(
     String? table,
     String? id, {
     String? contentType,
@@ -1268,8 +1349,8 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
       [table, id],
       {#contentType: contentType},
     ),
-    returnValue: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValue: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(
           #getDownloadUrl,
@@ -1278,8 +1359,8 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         ),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValueForMissingStub: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(
           #getDownloadUrl,
@@ -1288,17 +1369,17 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         ),
       ),
     ),
-  ) as _i11.Future<String>);
+  ) as _i35.Future<String>);
 
   @override
-  _i11.Future<String> getUploadUrl(
+  _i35.Future<String> getUploadUrl(
     String? table,
     String? id, {
     String? contentType,
   }) => (super.noSuchMethod(
     Invocation.method(#getUploadUrl, [table, id], {#contentType: contentType}),
-    returnValue: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValue: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(
           #getUploadUrl,
@@ -1307,8 +1388,8 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         ),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValueForMissingStub: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(
           #getUploadUrl,
@@ -1317,27 +1398,27 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         ),
       ),
     ),
-  ) as _i11.Future<String>);
+  ) as _i35.Future<String>);
 
   @override
-  _i11.Future<void> deletePhoto(String? table, String? id) =>
+  _i35.Future<void> deletePhoto(String? table, String? id) =>
       (super.noSuchMethod(
         Invocation.method(#deletePhoto, [table, id]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<bool> tryClaimAccount() => (super.noSuchMethod(
+  _i35.Future<bool> tryClaimAccount() => (super.noSuchMethod(
     Invocation.method(#tryClaimAccount, []),
-    returnValue: _i11.Future<bool>.value(false),
-    returnValueForMissingStub: _i11.Future<bool>.value(false),
-  ) as _i11.Future<bool>);
+    returnValue: _i35.Future<bool>.value(false),
+    returnValueForMissingStub: _i35.Future<bool>.value(false),
+  ) as _i35.Future<bool>);
 
   @override
-  _i11.Future<_i6.Response<void>> uploadPhoto({
+  _i35.Future<_i29.Response<void>> uploadPhoto({
     required String? url,
-    required _i11.Stream<List<int>>? fileStream,
+    required _i35.Stream<List<int>>? fileStream,
     String? contentType,
     int? fileLength,
     void Function(int, int)? onSendProgress,
@@ -1349,7 +1430,7 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
       #fileLength: fileLength,
       #onSendProgress: onSendProgress,
     }),
-    returnValue: _i11.Future<_i6.Response<void>>.value(
+    returnValue: _i35.Future<_i29.Response<void>>.value(
       _FakeResponse_27<void>(
         this,
         Invocation.method(#uploadPhoto, [], {
@@ -1361,7 +1442,7 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         }),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i6.Response<void>>.value(
+    returnValueForMissingStub: _i35.Future<_i29.Response<void>>.value(
       _FakeResponse_27<void>(
         this,
         Invocation.method(#uploadPhoto, [], {
@@ -1373,71 +1454,71 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         }),
       ),
     ),
-  ) as _i11.Future<_i6.Response<void>>);
+  ) as _i35.Future<_i29.Response<void>>);
 
   @override
-  _i11.Future<bool> checkHasuraHealth() => (super.noSuchMethod(
+  _i35.Future<bool> checkHasuraHealth() => (super.noSuchMethod(
     Invocation.method(#checkHasuraHealth, []),
-    returnValue: _i11.Future<bool>.value(false),
-    returnValueForMissingStub: _i11.Future<bool>.value(false),
-  ) as _i11.Future<bool>);
+    returnValue: _i35.Future<bool>.value(false),
+    returnValueForMissingStub: _i35.Future<bool>.value(false),
+  ) as _i35.Future<bool>);
 
   @override
-  _i11.Future<void> applyInvitationCode(String? invitationCode) =>
+  _i35.Future<void> applyInvitationCode(String? invitationCode) =>
       (super.noSuchMethod(
         Invocation.method(#applyInvitationCode, [invitationCode]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> registerFirebaseInstallation(String? installationId) =>
+  _i35.Future<void> registerFirebaseInstallation(String? installationId) =>
       (super.noSuchMethod(
         Invocation.method(#registerFirebaseInstallation, [installationId]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<String> getAppDownloadLink(String? platform) =>
+  _i35.Future<String> getAppDownloadLink(String? platform) =>
       (super.noSuchMethod(
         Invocation.method(#getAppDownloadLink, [platform]),
-        returnValue: _i11.Future<String>.value(
-          _i15.dummyValue<String>(
+        returnValue: _i35.Future<String>.value(
+          _i43.dummyValue<String>(
             this,
             Invocation.method(#getAppDownloadLink, [platform]),
           ),
         ),
-        returnValueForMissingStub: _i11.Future<String>.value(
-          _i15.dummyValue<String>(
+        returnValueForMissingStub: _i35.Future<String>.value(
+          _i43.dummyValue<String>(
             this,
             Invocation.method(#getAppDownloadLink, [platform]),
           ),
         ),
-      ) as _i11.Future<String>);
+      ) as _i35.Future<String>);
 
   @override
-  _i11.Future<void> deleteMyAccount() => (super.noSuchMethod(
+  _i35.Future<void> deleteMyAccount() => (super.noSuchMethod(
     Invocation.method(#deleteMyAccount, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<String> createUser(
-    _i4.CreateUserRequest? request,
+  _i35.Future<String> createUser(
+    _i50.CreateUserRequest? request,
   ) => (super.noSuchMethod(
     Invocation.method(#createUser, [request]),
-    returnValue: _i11.Future<String>.value(
-      _i15.dummyValue<String>(this, Invocation.method(#createUser, [request])),
+    returnValue: _i35.Future<String>.value(
+      _i43.dummyValue<String>(this, Invocation.method(#createUser, [request])),
     ),
-    returnValueForMissingStub: _i11.Future<String>.value(
-      _i15.dummyValue<String>(this, Invocation.method(#createUser, [request])),
+    returnValueForMissingStub: _i35.Future<String>.value(
+      _i43.dummyValue<String>(this, Invocation.method(#createUser, [request])),
     ),
-  ) as _i11.Future<String>);
+  ) as _i35.Future<String>);
 
   @override
-  _i11.Future<String> exportData({
+  _i35.Future<String> exportData({
     List<String>? areasIds = const [],
     List<String>? servicesIds = const [],
     List<String>? classesIds = const [],
@@ -1449,8 +1530,8 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
       #classesIds: classesIds,
       #groupsIds: groupsIds,
     }),
-    returnValue: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValue: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(#exportData, [], {
           #areasIds: areasIds,
@@ -1460,8 +1541,8 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         }),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValueForMissingStub: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(#exportData, [], {
           #areasIds: areasIds,
@@ -1471,65 +1552,65 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         }),
       ),
     ),
-  ) as _i11.Future<String>);
+  ) as _i35.Future<String>);
 }
 
 /// A class which mocks [InitializationService].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockInitializationService extends _i1.Mock
-    implements _i4.InitializationService {
+    implements _i51.InitializationService {
   @override
-  Set<_i4.Initializer> get steps => (super.noSuchMethod(
+  Set<_i52.Initializer> get steps => (super.noSuchMethod(
     Invocation.getter(#steps),
-    returnValue: <_i4.Initializer>{},
-    returnValueForMissingStub: <_i4.Initializer>{},
-  ) as Set<_i4.Initializer>);
+    returnValue: <_i52.Initializer>{},
+    returnValueForMissingStub: <_i52.Initializer>{},
+  ) as Set<_i52.Initializer>);
 
   @override
-  _i11.Future<void> initialize() => (super.noSuchMethod(
+  _i35.Future<void> initialize() => (super.noSuchMethod(
     Invocation.method(#initialize, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 }
 
 /// A class which mocks [NotificationsStorage].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockNotificationsStorage extends _i1.Mock
-    implements _i4.NotificationsStorage {
+    implements _i53.NotificationsStorage {
   @override
-  _i11.Future<void> writeNotification(_i4.Notification? notification) =>
+  _i35.Future<void> writeNotification(_i54.Notification? notification) =>
       (super.noSuchMethod(
         Invocation.method(#writeNotification, [notification]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<_i4.Notification?> readNotification(String? notificationId) =>
+  _i35.Future<_i54.Notification?> readNotification(String? notificationId) =>
       (super.noSuchMethod(
         Invocation.method(#readNotification, [notificationId]),
-        returnValue: _i11.Future<_i4.Notification?>.value(),
-        returnValueForMissingStub: _i11.Future<_i4.Notification?>.value(),
-      ) as _i11.Future<_i4.Notification?>);
+        returnValue: _i35.Future<_i54.Notification?>.value(),
+        returnValueForMissingStub: _i35.Future<_i54.Notification?>.value(),
+      ) as _i35.Future<_i54.Notification?>);
 
   @override
-  _i11.Future<void> clear() => (super.noSuchMethod(
+  _i35.Future<void> clear() => (super.noSuchMethod(
     Invocation.method(#clear, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 }
 
 /// A class which mocks [NotificationsSettingsStorage].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockNotificationsSettingsStorage extends _i1.Mock
-    implements _i4.NotificationsSettingsStorage {
+    implements _i55.NotificationsSettingsStorage {
   @override
-  _i4.NotificationSetting get birthDayTimeSetting => (super.noSuchMethod(
+  _i30.NotificationSetting get birthDayTimeSetting => (super.noSuchMethod(
     Invocation.getter(#birthDayTimeSetting),
     returnValue: _FakeNotificationSetting_28(
       this,
@@ -1539,10 +1620,10 @@ class MockNotificationsSettingsStorage extends _i1.Mock
       this,
       Invocation.getter(#birthDayTimeSetting),
     ),
-  ) as _i4.NotificationSetting);
+  ) as _i30.NotificationSetting);
 
   @override
-  _i4.NotificationSetting get kodasTimeSetting => (super.noSuchMethod(
+  _i30.NotificationSetting get kodasTimeSetting => (super.noSuchMethod(
     Invocation.getter(#kodasTimeSetting),
     returnValue: _FakeNotificationSetting_28(
       this,
@@ -1552,10 +1633,10 @@ class MockNotificationsSettingsStorage extends _i1.Mock
       this,
       Invocation.getter(#kodasTimeSetting),
     ),
-  ) as _i4.NotificationSetting);
+  ) as _i30.NotificationSetting);
 
   @override
-  _i4.NotificationSetting get attendanceTimeSetting => (super.noSuchMethod(
+  _i30.NotificationSetting get attendanceTimeSetting => (super.noSuchMethod(
     Invocation.getter(#attendanceTimeSetting),
     returnValue: _FakeNotificationSetting_28(
       this,
@@ -1565,10 +1646,10 @@ class MockNotificationsSettingsStorage extends _i1.Mock
       this,
       Invocation.getter(#attendanceTimeSetting),
     ),
-  ) as _i4.NotificationSetting);
+  ) as _i30.NotificationSetting);
 
   @override
-  _i4.NotificationSetting get confessionTimeSetting => (super.noSuchMethod(
+  _i30.NotificationSetting get confessionTimeSetting => (super.noSuchMethod(
     Invocation.getter(#confessionTimeSetting),
     returnValue: _FakeNotificationSetting_28(
       this,
@@ -1578,53 +1659,53 @@ class MockNotificationsSettingsStorage extends _i1.Mock
       this,
       Invocation.getter(#confessionTimeSetting),
     ),
-  ) as _i4.NotificationSetting);
+  ) as _i30.NotificationSetting);
 
   @override
-  _i11.Future<void> setBirthDayTime(_i4.NotificationSetting? setting) =>
+  _i35.Future<void> setBirthDayTime(_i30.NotificationSetting? setting) =>
       (super.noSuchMethod(
         Invocation.method(#setBirthDayTime, [setting]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> setKodasTime(_i4.NotificationSetting? setting) =>
+  _i35.Future<void> setKodasTime(_i30.NotificationSetting? setting) =>
       (super.noSuchMethod(
         Invocation.method(#setKodasTime, [setting]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> setAttendanceTime(_i4.NotificationSetting? setting) =>
+  _i35.Future<void> setAttendanceTime(_i30.NotificationSetting? setting) =>
       (super.noSuchMethod(
         Invocation.method(#setAttendanceTime, [setting]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> setConfessionTime(_i4.NotificationSetting? setting) =>
+  _i35.Future<void> setConfessionTime(_i30.NotificationSetting? setting) =>
       (super.noSuchMethod(
         Invocation.method(#setConfessionTime, [setting]),
-        returnValue: _i11.Future<void>.value(),
-        returnValueForMissingStub: _i11.Future<void>.value(),
-      ) as _i11.Future<void>);
+        returnValue: _i35.Future<void>.value(),
+        returnValueForMissingStub: _i35.Future<void>.value(),
+      ) as _i35.Future<void>);
 }
 
 /// A class which mocks [NotificationsService].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockNotificationsService extends _i1.Mock
-    implements _i4.NotificationsService {
+    implements _i56.NotificationsService {
   @override
-  _i11.Stream<_i4.Notification> get onNotificationTapStream =>
+  _i35.Stream<_i54.Notification> get onNotificationTapStream =>
       (super.noSuchMethod(
         Invocation.getter(#onNotificationTapStream),
-        returnValue: _i11.Stream<_i4.Notification>.empty(),
-        returnValueForMissingStub: _i11.Stream<_i4.Notification>.empty(),
-      ) as _i11.Stream<_i4.Notification>);
+        returnValue: _i35.Stream<_i54.Notification>.empty(),
+        returnValueForMissingStub: _i35.Stream<_i54.Notification>.empty(),
+      ) as _i35.Stream<_i54.Notification>);
 
   @override
   bool get isPaused => (super.noSuchMethod(
@@ -1634,7 +1715,7 @@ class MockNotificationsService extends _i1.Mock
   ) as bool);
 
   @override
-  void addForegroundNotificationTap(_i4.Notification? notification) =>
+  void addForegroundNotificationTap(_i54.Notification? notification) =>
       super.noSuchMethod(
         Invocation.method(#addForegroundNotificationTap, [notification]),
         returnValueForMissingStub: null,
@@ -1653,110 +1734,110 @@ class MockNotificationsService extends _i1.Mock
   );
 
   @override
-  _i11.Future<_i4.Notification?> getInitialNotification() =>
+  _i35.Future<_i54.Notification?> getInitialNotification() =>
       (super.noSuchMethod(
         Invocation.method(#getInitialNotification, []),
-        returnValue: _i11.Future<_i4.Notification?>.value(),
-        returnValueForMissingStub: _i11.Future<_i4.Notification?>.value(),
-      ) as _i11.Future<_i4.Notification?>);
+        returnValue: _i35.Future<_i54.Notification?>.value(),
+        returnValueForMissingStub: _i35.Future<_i54.Notification?>.value(),
+      ) as _i35.Future<_i54.Notification?>);
 
   @override
-  _i11.Future<void> scheduleBirthDayNotification([
-    _i4.NotificationSetting? notificationSetting,
+  _i35.Future<void> scheduleBirthDayNotification([
+    _i30.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleBirthDayNotification, [notificationSetting]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> scheduleAttendanceNotification([
-    _i4.NotificationSetting? notificationSetting,
+  _i35.Future<void> scheduleAttendanceNotification([
+    _i30.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleAttendanceNotification, [notificationSetting]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> scheduleKodasNotification([
-    _i4.NotificationSetting? notificationSetting,
+  _i35.Future<void> scheduleKodasNotification([
+    _i30.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleKodasNotification, [notificationSetting]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> scheduleConfessionNotification([
-    _i4.NotificationSetting? notificationSetting,
+  _i35.Future<void> scheduleConfessionNotification([
+    _i30.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleConfessionNotification, [notificationSetting]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> scheduleDefaultNotifications() => (super.noSuchMethod(
+  _i35.Future<void> scheduleDefaultNotifications() => (super.noSuchMethod(
     Invocation.method(#scheduleDefaultNotifications, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> notify(
-    _i4.Notification? notification, {
+  _i35.Future<void> notify(
+    _i54.Notification? notification, {
     int? id,
-    _i13.NotificationDetails? notificationDetails,
+    _i37.NotificationDetails? notificationDetails,
   }) => (super.noSuchMethod(
     Invocation.method(
       #notify,
       [notification],
       {#id: id, #notificationDetails: notificationDetails},
     ),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<bool> requestNotificationsPermission() => (super.noSuchMethod(
+  _i35.Future<bool> requestNotificationsPermission() => (super.noSuchMethod(
     Invocation.method(#requestNotificationsPermission, []),
-    returnValue: _i11.Future<bool>.value(false),
-    returnValueForMissingStub: _i11.Future<bool>.value(false),
-  ) as _i11.Future<bool>);
+    returnValue: _i35.Future<bool>.value(false),
+    returnValueForMissingStub: _i35.Future<bool>.value(false),
+  ) as _i35.Future<bool>);
 
   @override
-  _i11.Future<void> onTransition(
-    _i16.Bloc<Object?, Object?>? bloc,
-    _i16.Transition<Object?, Object?>? transition,
+  _i35.Future<void> onTransition(
+    _i45.Bloc<Object?, Object?>? bloc,
+    _i45.Transition<Object?, Object?>? transition,
   ) => (super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> dispose() => (super.noSuchMethod(
+  _i35.Future<void> dispose() => (super.noSuchMethod(
     Invocation.method(#dispose, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  void onCreate(_i16.BlocBase<dynamic>? bloc) => super.noSuchMethod(
+  void onCreate(_i45.BlocBase<dynamic>? bloc) => super.noSuchMethod(
     Invocation.method(#onCreate, [bloc]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i16.Bloc<dynamic, dynamic>? bloc, Object? event) =>
+  void onEvent(_i45.Bloc<dynamic, dynamic>? bloc, Object? event) =>
       super.noSuchMethod(
         Invocation.method(#onEvent, [bloc, event]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i16.BlocBase<dynamic>? bloc, _i16.Change<dynamic>? change) =>
+  void onChange(_i45.BlocBase<dynamic>? bloc, _i45.Change<dynamic>? change) =>
       super.noSuchMethod(
         Invocation.method(#onChange, [bloc, change]),
         returnValueForMissingStub: null,
@@ -1764,7 +1845,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   void onError(
-    _i16.BlocBase<dynamic>? bloc,
+    _i45.BlocBase<dynamic>? bloc,
     Object? error,
     StackTrace? stackTrace,
   ) => super.noSuchMethod(
@@ -1774,7 +1855,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   void onDone(
-    _i16.Bloc<dynamic, dynamic>? bloc,
+    _i45.Bloc<dynamic, dynamic>? bloc,
     Object? event, [
     Object? error,
     StackTrace? stackTrace,
@@ -1784,7 +1865,7 @@ class MockNotificationsService extends _i1.Mock
   );
 
   @override
-  void onClose(_i16.BlocBase<dynamic>? bloc) => super.noSuchMethod(
+  void onClose(_i45.BlocBase<dynamic>? bloc) => super.noSuchMethod(
     Invocation.method(#onClose, [bloc]),
     returnValueForMissingStub: null,
   );
@@ -1793,15 +1874,15 @@ class MockNotificationsService extends _i1.Mock
 /// A class which mocks [BaseCacheManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
+class MockBaseCacheManager extends _i1.Mock implements _i57.BaseCacheManager {
   @override
-  _i11.Future<_i7.File> getSingleFile(
+  _i35.Future<_i31.File> getSingleFile(
     String? url, {
     String? key,
     Map<String, String>? headers,
   }) => (super.noSuchMethod(
     Invocation.method(#getSingleFile, [url], {#key: key, #headers: headers}),
-    returnValue: _i11.Future<_i7.File>.value(
+    returnValue: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(
@@ -1811,7 +1892,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
         ),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i7.File>.value(
+    returnValueForMissingStub: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(
@@ -1821,21 +1902,21 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
         ),
       ),
     ),
-  ) as _i11.Future<_i7.File>);
+  ) as _i35.Future<_i31.File>);
 
   @override
-  _i11.Stream<_i8.FileInfo> getFile(
+  _i35.Stream<_i32.FileInfo> getFile(
     String? url, {
     String? key,
     Map<String, String>? headers,
   }) => (super.noSuchMethod(
     Invocation.method(#getFile, [url], {#key: key, #headers: headers}),
-    returnValue: _i11.Stream<_i8.FileInfo>.empty(),
-    returnValueForMissingStub: _i11.Stream<_i8.FileInfo>.empty(),
-  ) as _i11.Stream<_i8.FileInfo>);
+    returnValue: _i35.Stream<_i32.FileInfo>.empty(),
+    returnValueForMissingStub: _i35.Stream<_i32.FileInfo>.empty(),
+  ) as _i35.Stream<_i32.FileInfo>);
 
   @override
-  _i11.Stream<_i18.FileResponse> getFileStream(
+  _i35.Stream<_i58.FileResponse> getFileStream(
     String? url, {
     String? key,
     Map<String, String>? headers,
@@ -1846,12 +1927,12 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
       [url],
       {#key: key, #headers: headers, #withProgress: withProgress},
     ),
-    returnValue: _i11.Stream<_i18.FileResponse>.empty(),
-    returnValueForMissingStub: _i11.Stream<_i18.FileResponse>.empty(),
-  ) as _i11.Stream<_i18.FileResponse>);
+    returnValue: _i35.Stream<_i58.FileResponse>.empty(),
+    returnValueForMissingStub: _i35.Stream<_i58.FileResponse>.empty(),
+  ) as _i35.Stream<_i58.FileResponse>);
 
   @override
-  _i11.Future<_i8.FileInfo> downloadFile(
+  _i35.Future<_i32.FileInfo> downloadFile(
     String? url, {
     String? key,
     Map<String, String>? authHeaders,
@@ -1862,7 +1943,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
       [url],
       {#key: key, #authHeaders: authHeaders, #force: force},
     ),
-    returnValue: _i11.Future<_i8.FileInfo>.value(
+    returnValue: _i35.Future<_i32.FileInfo>.value(
       _FakeFileInfo_30(
         this,
         Invocation.method(
@@ -1872,7 +1953,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
         ),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i8.FileInfo>.value(
+    returnValueForMissingStub: _i35.Future<_i32.FileInfo>.value(
       _FakeFileInfo_30(
         this,
         Invocation.method(
@@ -1882,10 +1963,10 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
         ),
       ),
     ),
-  ) as _i11.Future<_i8.FileInfo>);
+  ) as _i35.Future<_i32.FileInfo>);
 
   @override
-  _i11.Future<_i8.FileInfo?> getFileFromCache(
+  _i35.Future<_i32.FileInfo?> getFileFromCache(
     String? key, {
     bool? ignoreMemCache = false,
   }) => (super.noSuchMethod(
@@ -1894,22 +1975,22 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
       [key],
       {#ignoreMemCache: ignoreMemCache},
     ),
-    returnValue: _i11.Future<_i8.FileInfo?>.value(),
-    returnValueForMissingStub: _i11.Future<_i8.FileInfo?>.value(),
-  ) as _i11.Future<_i8.FileInfo?>);
+    returnValue: _i35.Future<_i32.FileInfo?>.value(),
+    returnValueForMissingStub: _i35.Future<_i32.FileInfo?>.value(),
+  ) as _i35.Future<_i32.FileInfo?>);
 
   @override
-  _i11.Future<_i8.FileInfo?> getFileFromMemory(String? key) =>
+  _i35.Future<_i32.FileInfo?> getFileFromMemory(String? key) =>
       (super.noSuchMethod(
         Invocation.method(#getFileFromMemory, [key]),
-        returnValue: _i11.Future<_i8.FileInfo?>.value(),
-        returnValueForMissingStub: _i11.Future<_i8.FileInfo?>.value(),
-      ) as _i11.Future<_i8.FileInfo?>);
+        returnValue: _i35.Future<_i32.FileInfo?>.value(),
+        returnValueForMissingStub: _i35.Future<_i32.FileInfo?>.value(),
+      ) as _i35.Future<_i32.FileInfo?>);
 
   @override
-  _i11.Future<_i7.File> putFile(
+  _i35.Future<_i31.File> putFile(
     String? url,
-    _i19.Uint8List? fileBytes, {
+    _i59.Uint8List? fileBytes, {
     String? key,
     String? eTag,
     Duration? maxAge = const Duration(days: 30),
@@ -1920,7 +2001,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
       [url, fileBytes],
       {#key: key, #eTag: eTag, #maxAge: maxAge, #fileExtension: fileExtension},
     ),
-    returnValue: _i11.Future<_i7.File>.value(
+    returnValue: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(
@@ -1935,7 +2016,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
         ),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i7.File>.value(
+    returnValueForMissingStub: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(
@@ -1950,12 +2031,12 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
         ),
       ),
     ),
-  ) as _i11.Future<_i7.File>);
+  ) as _i35.Future<_i31.File>);
 
   @override
-  _i11.Future<_i7.File> putFileStream(
+  _i35.Future<_i31.File> putFileStream(
     String? url,
-    _i11.Stream<List<int>>? source, {
+    _i35.Stream<List<int>>? source, {
     String? key,
     String? eTag,
     Duration? maxAge = const Duration(days: 30),
@@ -1966,7 +2047,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
       [url, source],
       {#key: key, #eTag: eTag, #maxAge: maxAge, #fileExtension: fileExtension},
     ),
-    returnValue: _i11.Future<_i7.File>.value(
+    returnValue: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(
@@ -1981,7 +2062,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
         ),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i7.File>.value(
+    returnValueForMissingStub: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(
@@ -1996,56 +2077,56 @@ class MockBaseCacheManager extends _i1.Mock implements _i17.BaseCacheManager {
         ),
       ),
     ),
-  ) as _i11.Future<_i7.File>);
+  ) as _i35.Future<_i31.File>);
 
   @override
-  _i11.Future<void> removeFile(String? key) => (super.noSuchMethod(
+  _i35.Future<void> removeFile(String? key) => (super.noSuchMethod(
     Invocation.method(#removeFile, [key]),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> emptyCache() => (super.noSuchMethod(
+  _i35.Future<void> emptyCache() => (super.noSuchMethod(
     Invocation.method(#emptyCache, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 
   @override
-  _i11.Future<void> dispose() => (super.noSuchMethod(
+  _i35.Future<void> dispose() => (super.noSuchMethod(
     Invocation.method(#dispose, []),
-    returnValue: _i11.Future<void>.value(),
-    returnValueForMissingStub: _i11.Future<void>.value(),
-  ) as _i11.Future<void>);
+    returnValue: _i35.Future<void>.value(),
+    returnValueForMissingStub: _i35.Future<void>.value(),
+  ) as _i35.Future<void>);
 }
 
 /// A class which mocks [File].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFile extends _i1.Mock implements _i7.File {
+class MockFile extends _i1.Mock implements _i31.File {
   @override
-  _i7.File get absolute => (super.noSuchMethod(
+  _i31.File get absolute => (super.noSuchMethod(
     Invocation.getter(#absolute),
     returnValue: _FakeFile_29(this, Invocation.getter(#absolute)),
     returnValueForMissingStub: _FakeFile_29(this, Invocation.getter(#absolute)),
-  ) as _i7.File);
+  ) as _i31.File);
 
   @override
-  _i7.FileSystem get fileSystem => (super.noSuchMethod(
+  _i31.FileSystem get fileSystem => (super.noSuchMethod(
     Invocation.getter(#fileSystem),
     returnValue: _FakeFileSystem_31(this, Invocation.getter(#fileSystem)),
     returnValueForMissingStub: _FakeFileSystem_31(
       this,
       Invocation.getter(#fileSystem),
     ),
-  ) as _i7.FileSystem);
+  ) as _i31.FileSystem);
 
   @override
   String get basename => (super.noSuchMethod(
     Invocation.getter(#basename),
-    returnValue: _i15.dummyValue<String>(this, Invocation.getter(#basename)),
-    returnValueForMissingStub: _i15.dummyValue<String>(
+    returnValue: _i43.dummyValue<String>(this, Invocation.getter(#basename)),
+    returnValueForMissingStub: _i43.dummyValue<String>(
       this,
       Invocation.getter(#basename),
     ),
@@ -2054,28 +2135,28 @@ class MockFile extends _i1.Mock implements _i7.File {
   @override
   String get dirname => (super.noSuchMethod(
     Invocation.getter(#dirname),
-    returnValue: _i15.dummyValue<String>(this, Invocation.getter(#dirname)),
-    returnValueForMissingStub: _i15.dummyValue<String>(
+    returnValue: _i43.dummyValue<String>(this, Invocation.getter(#dirname)),
+    returnValueForMissingStub: _i43.dummyValue<String>(
       this,
       Invocation.getter(#dirname),
     ),
   ) as String);
 
   @override
-  _i7.Directory get parent => (super.noSuchMethod(
+  _i31.Directory get parent => (super.noSuchMethod(
     Invocation.getter(#parent),
     returnValue: _FakeDirectory_32(this, Invocation.getter(#parent)),
     returnValueForMissingStub: _FakeDirectory_32(
       this,
       Invocation.getter(#parent),
     ),
-  ) as _i7.Directory);
+  ) as _i31.Directory);
 
   @override
   String get path => (super.noSuchMethod(
     Invocation.getter(#path),
-    returnValue: _i15.dummyValue<String>(this, Invocation.getter(#path)),
-    returnValueForMissingStub: _i15.dummyValue<String>(
+    returnValue: _i43.dummyValue<String>(this, Invocation.getter(#path)),
+    returnValueForMissingStub: _i43.dummyValue<String>(
       this,
       Invocation.getter(#path),
     ),
@@ -2096,7 +2177,7 @@ class MockFile extends _i1.Mock implements _i7.File {
   ) as bool);
 
   @override
-  _i11.Future<_i7.File> create({
+  _i35.Future<_i31.File> create({
     bool? recursive = false,
     bool? exclusive = false,
   }) => (super.noSuchMethod(
@@ -2104,7 +2185,7 @@ class MockFile extends _i1.Mock implements _i7.File {
       #recursive: recursive,
       #exclusive: exclusive,
     }),
-    returnValue: _i11.Future<_i7.File>.value(
+    returnValue: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(#create, [], {
@@ -2113,7 +2194,7 @@ class MockFile extends _i1.Mock implements _i7.File {
         }),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i7.File>.value(
+    returnValueForMissingStub: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(#create, [], {
@@ -2122,76 +2203,76 @@ class MockFile extends _i1.Mock implements _i7.File {
         }),
       ),
     ),
-  ) as _i11.Future<_i7.File>);
+  ) as _i35.Future<_i31.File>);
 
   @override
-  _i11.Future<_i7.File> rename(String? newPath) => (super.noSuchMethod(
+  _i35.Future<_i31.File> rename(String? newPath) => (super.noSuchMethod(
     Invocation.method(#rename, [newPath]),
-    returnValue: _i11.Future<_i7.File>.value(
+    returnValue: _i35.Future<_i31.File>.value(
       _FakeFile_29(this, Invocation.method(#rename, [newPath])),
     ),
-    returnValueForMissingStub: _i11.Future<_i7.File>.value(
+    returnValueForMissingStub: _i35.Future<_i31.File>.value(
       _FakeFile_29(this, Invocation.method(#rename, [newPath])),
     ),
-  ) as _i11.Future<_i7.File>);
+  ) as _i35.Future<_i31.File>);
 
   @override
-  _i7.File renameSync(String? newPath) => (super.noSuchMethod(
+  _i31.File renameSync(String? newPath) => (super.noSuchMethod(
     Invocation.method(#renameSync, [newPath]),
     returnValue: _FakeFile_29(this, Invocation.method(#renameSync, [newPath])),
     returnValueForMissingStub: _FakeFile_29(
       this,
       Invocation.method(#renameSync, [newPath]),
     ),
-  ) as _i7.File);
+  ) as _i31.File);
 
   @override
-  _i11.Future<_i7.File> copy(String? newPath) => (super.noSuchMethod(
+  _i35.Future<_i31.File> copy(String? newPath) => (super.noSuchMethod(
     Invocation.method(#copy, [newPath]),
-    returnValue: _i11.Future<_i7.File>.value(
+    returnValue: _i35.Future<_i31.File>.value(
       _FakeFile_29(this, Invocation.method(#copy, [newPath])),
     ),
-    returnValueForMissingStub: _i11.Future<_i7.File>.value(
+    returnValueForMissingStub: _i35.Future<_i31.File>.value(
       _FakeFile_29(this, Invocation.method(#copy, [newPath])),
     ),
-  ) as _i11.Future<_i7.File>);
+  ) as _i35.Future<_i31.File>);
 
   @override
-  _i7.File copySync(String? newPath) => (super.noSuchMethod(
+  _i31.File copySync(String? newPath) => (super.noSuchMethod(
     Invocation.method(#copySync, [newPath]),
     returnValue: _FakeFile_29(this, Invocation.method(#copySync, [newPath])),
     returnValueForMissingStub: _FakeFile_29(
       this,
       Invocation.method(#copySync, [newPath]),
     ),
-  ) as _i7.File);
+  ) as _i31.File);
 
   @override
-  _i11.Future<_i7.File> writeAsBytes(
+  _i35.Future<_i31.File> writeAsBytes(
     List<int>? bytes, {
-    _i9.FileMode? mode = _i9.FileMode.write,
+    _i33.FileMode? mode = _i33.FileMode.write,
     bool? flush = false,
   }) => (super.noSuchMethod(
     Invocation.method(#writeAsBytes, [bytes], {#mode: mode, #flush: flush}),
-    returnValue: _i11.Future<_i7.File>.value(
+    returnValue: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(#writeAsBytes, [bytes], {#mode: mode, #flush: flush}),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i7.File>.value(
+    returnValueForMissingStub: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(#writeAsBytes, [bytes], {#mode: mode, #flush: flush}),
       ),
     ),
-  ) as _i11.Future<_i7.File>);
+  ) as _i35.Future<_i31.File>);
 
   @override
-  _i11.Future<_i7.File> writeAsString(
+  _i35.Future<_i31.File> writeAsString(
     String? contents, {
-    _i9.FileMode? mode = _i9.FileMode.write,
-    _i20.Encoding? encoding = const _i20.Utf8Codec(),
+    _i33.FileMode? mode = _i33.FileMode.write,
+    _i60.Encoding? encoding = const _i60.Utf8Codec(),
     bool? flush = false,
   }) => (super.noSuchMethod(
     Invocation.method(
@@ -2199,7 +2280,7 @@ class MockFile extends _i1.Mock implements _i7.File {
       [contents],
       {#mode: mode, #encoding: encoding, #flush: flush},
     ),
-    returnValue: _i11.Future<_i7.File>.value(
+    returnValue: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(
@@ -2209,7 +2290,7 @@ class MockFile extends _i1.Mock implements _i7.File {
         ),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i7.File>.value(
+    returnValueForMissingStub: _i35.Future<_i31.File>.value(
       _FakeFile_29(
         this,
         Invocation.method(
@@ -2219,32 +2300,32 @@ class MockFile extends _i1.Mock implements _i7.File {
         ),
       ),
     ),
-  ) as _i11.Future<_i7.File>);
+  ) as _i35.Future<_i31.File>);
 
   @override
-  _i11.Future<_i7.FileSystemEntity> delete({bool? recursive = false}) =>
+  _i35.Future<_i31.FileSystemEntity> delete({bool? recursive = false}) =>
       (super.noSuchMethod(
         Invocation.method(#delete, [], {#recursive: recursive}),
-        returnValue: _i11.Future<_i7.FileSystemEntity>.value(
+        returnValue: _i35.Future<_i31.FileSystemEntity>.value(
           _FakeFileSystemEntity_34(
             this,
             Invocation.method(#delete, [], {#recursive: recursive}),
           ),
         ),
-        returnValueForMissingStub: _i11.Future<_i7.FileSystemEntity>.value(
+        returnValueForMissingStub: _i35.Future<_i31.FileSystemEntity>.value(
           _FakeFileSystemEntity_34(
             this,
             Invocation.method(#delete, [], {#recursive: recursive}),
           ),
         ),
-      ) as _i11.Future<_i7.FileSystemEntity>);
+      ) as _i35.Future<_i31.FileSystemEntity>);
 
   @override
-  _i11.Future<bool> exists() => (super.noSuchMethod(
+  _i35.Future<bool> exists() => (super.noSuchMethod(
     Invocation.method(#exists, []),
-    returnValue: _i11.Future<bool>.value(false),
-    returnValueForMissingStub: _i11.Future<bool>.value(false),
-  ) as _i11.Future<bool>);
+    returnValue: _i35.Future<bool>.value(false),
+    returnValueForMissingStub: _i35.Future<bool>.value(false),
+  ) as _i35.Future<bool>);
 
   @override
   bool existsSync() => (super.noSuchMethod(
@@ -2254,55 +2335,55 @@ class MockFile extends _i1.Mock implements _i7.File {
   ) as bool);
 
   @override
-  _i11.Future<String> resolveSymbolicLinks() => (super.noSuchMethod(
+  _i35.Future<String> resolveSymbolicLinks() => (super.noSuchMethod(
     Invocation.method(#resolveSymbolicLinks, []),
-    returnValue: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValue: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(#resolveSymbolicLinks, []),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValueForMissingStub: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(#resolveSymbolicLinks, []),
       ),
     ),
-  ) as _i11.Future<String>);
+  ) as _i35.Future<String>);
 
   @override
   String resolveSymbolicLinksSync() => (super.noSuchMethod(
     Invocation.method(#resolveSymbolicLinksSync, []),
-    returnValue: _i15.dummyValue<String>(
+    returnValue: _i43.dummyValue<String>(
       this,
       Invocation.method(#resolveSymbolicLinksSync, []),
     ),
-    returnValueForMissingStub: _i15.dummyValue<String>(
+    returnValueForMissingStub: _i43.dummyValue<String>(
       this,
       Invocation.method(#resolveSymbolicLinksSync, []),
     ),
   ) as String);
 
   @override
-  _i11.Future<_i9.FileStat> stat() => (super.noSuchMethod(
+  _i35.Future<_i33.FileStat> stat() => (super.noSuchMethod(
     Invocation.method(#stat, []),
-    returnValue: _i11.Future<_i9.FileStat>.value(
+    returnValue: _i35.Future<_i33.FileStat>.value(
       _FakeFileStat_35(this, Invocation.method(#stat, [])),
     ),
-    returnValueForMissingStub: _i11.Future<_i9.FileStat>.value(
+    returnValueForMissingStub: _i35.Future<_i33.FileStat>.value(
       _FakeFileStat_35(this, Invocation.method(#stat, [])),
     ),
-  ) as _i11.Future<_i9.FileStat>);
+  ) as _i35.Future<_i33.FileStat>);
 
   @override
-  _i9.FileStat statSync() => (super.noSuchMethod(
+  _i33.FileStat statSync() => (super.noSuchMethod(
     Invocation.method(#statSync, []),
     returnValue: _FakeFileStat_35(this, Invocation.method(#statSync, [])),
     returnValueForMissingStub: _FakeFileStat_35(
       this,
       Invocation.method(#statSync, []),
     ),
-  ) as _i9.FileStat);
+  ) as _i33.FileStat);
 
   @override
   void deleteSync({bool? recursive = false}) => super.noSuchMethod(
@@ -2311,14 +2392,14 @@ class MockFile extends _i1.Mock implements _i7.File {
   );
 
   @override
-  _i11.Stream<_i9.FileSystemEvent> watch({
+  _i35.Stream<_i33.FileSystemEvent> watch({
     int? events = 15,
     bool? recursive = false,
   }) => (super.noSuchMethod(
     Invocation.method(#watch, [], {#events: events, #recursive: recursive}),
-    returnValue: _i11.Stream<_i9.FileSystemEvent>.empty(),
-    returnValueForMissingStub: _i11.Stream<_i9.FileSystemEvent>.empty(),
-  ) as _i11.Stream<_i9.FileSystemEvent>);
+    returnValue: _i35.Stream<_i33.FileSystemEvent>.empty(),
+    returnValueForMissingStub: _i35.Stream<_i33.FileSystemEvent>.empty(),
+  ) as _i35.Stream<_i33.FileSystemEvent>);
 
   @override
   void createSync({bool? recursive = false, bool? exclusive = false}) =>
@@ -2331,11 +2412,11 @@ class MockFile extends _i1.Mock implements _i7.File {
       );
 
   @override
-  _i11.Future<int> length() => (super.noSuchMethod(
+  _i35.Future<int> length() => (super.noSuchMethod(
     Invocation.method(#length, []),
-    returnValue: _i11.Future<int>.value(0),
-    returnValueForMissingStub: _i11.Future<int>.value(0),
-  ) as _i11.Future<int>);
+    returnValue: _i35.Future<int>.value(0),
+    returnValueForMissingStub: _i35.Future<int>.value(0),
+  ) as _i35.Future<int>);
 
   @override
   int lengthSync() => (super.noSuchMethod(
@@ -2345,15 +2426,15 @@ class MockFile extends _i1.Mock implements _i7.File {
   ) as int);
 
   @override
-  _i11.Future<DateTime> lastAccessed() => (super.noSuchMethod(
+  _i35.Future<DateTime> lastAccessed() => (super.noSuchMethod(
     Invocation.method(#lastAccessed, []),
-    returnValue: _i11.Future<DateTime>.value(
+    returnValue: _i35.Future<DateTime>.value(
       _FakeDateTime_36(this, Invocation.method(#lastAccessed, [])),
     ),
-    returnValueForMissingStub: _i11.Future<DateTime>.value(
+    returnValueForMissingStub: _i35.Future<DateTime>.value(
       _FakeDateTime_36(this, Invocation.method(#lastAccessed, [])),
     ),
-  ) as _i11.Future<DateTime>);
+  ) as _i35.Future<DateTime>);
 
   @override
   DateTime lastAccessedSync() => (super.noSuchMethod(
@@ -2369,11 +2450,11 @@ class MockFile extends _i1.Mock implements _i7.File {
   ) as DateTime);
 
   @override
-  _i11.Future<dynamic> setLastAccessed(DateTime? time) => (super.noSuchMethod(
+  _i35.Future<dynamic> setLastAccessed(DateTime? time) => (super.noSuchMethod(
     Invocation.method(#setLastAccessed, [time]),
-    returnValue: _i11.Future<dynamic>.value(),
-    returnValueForMissingStub: _i11.Future<dynamic>.value(),
-  ) as _i11.Future<dynamic>);
+    returnValue: _i35.Future<dynamic>.value(),
+    returnValueForMissingStub: _i35.Future<dynamic>.value(),
+  ) as _i35.Future<dynamic>);
 
   @override
   void setLastAccessedSync(DateTime? time) => super.noSuchMethod(
@@ -2382,15 +2463,15 @@ class MockFile extends _i1.Mock implements _i7.File {
   );
 
   @override
-  _i11.Future<DateTime> lastModified() => (super.noSuchMethod(
+  _i35.Future<DateTime> lastModified() => (super.noSuchMethod(
     Invocation.method(#lastModified, []),
-    returnValue: _i11.Future<DateTime>.value(
+    returnValue: _i35.Future<DateTime>.value(
       _FakeDateTime_36(this, Invocation.method(#lastModified, [])),
     ),
-    returnValueForMissingStub: _i11.Future<DateTime>.value(
+    returnValueForMissingStub: _i35.Future<DateTime>.value(
       _FakeDateTime_36(this, Invocation.method(#lastModified, [])),
     ),
-  ) as _i11.Future<DateTime>);
+  ) as _i35.Future<DateTime>);
 
   @override
   DateTime lastModifiedSync() => (super.noSuchMethod(
@@ -2406,11 +2487,11 @@ class MockFile extends _i1.Mock implements _i7.File {
   ) as DateTime);
 
   @override
-  _i11.Future<dynamic> setLastModified(DateTime? time) => (super.noSuchMethod(
+  _i35.Future<dynamic> setLastModified(DateTime? time) => (super.noSuchMethod(
     Invocation.method(#setLastModified, [time]),
-    returnValue: _i11.Future<dynamic>.value(),
-    returnValueForMissingStub: _i11.Future<dynamic>.value(),
-  ) as _i11.Future<dynamic>);
+    returnValue: _i35.Future<dynamic>.value(),
+    returnValueForMissingStub: _i35.Future<dynamic>.value(),
+  ) as _i35.Future<dynamic>);
 
   @override
   void setLastModifiedSync(DateTime? time) => super.noSuchMethod(
@@ -2419,26 +2500,26 @@ class MockFile extends _i1.Mock implements _i7.File {
   );
 
   @override
-  _i11.Future<_i9.RandomAccessFile> open({
-    _i9.FileMode? mode = _i9.FileMode.read,
+  _i35.Future<_i33.RandomAccessFile> open({
+    _i33.FileMode? mode = _i33.FileMode.read,
   }) => (super.noSuchMethod(
     Invocation.method(#open, [], {#mode: mode}),
-    returnValue: _i11.Future<_i9.RandomAccessFile>.value(
+    returnValue: _i35.Future<_i33.RandomAccessFile>.value(
       _FakeRandomAccessFile_37(
         this,
         Invocation.method(#open, [], {#mode: mode}),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i9.RandomAccessFile>.value(
+    returnValueForMissingStub: _i35.Future<_i33.RandomAccessFile>.value(
       _FakeRandomAccessFile_37(
         this,
         Invocation.method(#open, [], {#mode: mode}),
       ),
     ),
-  ) as _i11.Future<_i9.RandomAccessFile>);
+  ) as _i35.Future<_i33.RandomAccessFile>);
 
   @override
-  _i9.RandomAccessFile openSync({_i9.FileMode? mode = _i9.FileMode.read}) =>
+  _i33.RandomAccessFile openSync({_i33.FileMode? mode = _i33.FileMode.read}) =>
       (super.noSuchMethod(
         Invocation.method(#openSync, [], {#mode: mode}),
         returnValue: _FakeRandomAccessFile_37(
@@ -2449,20 +2530,20 @@ class MockFile extends _i1.Mock implements _i7.File {
           this,
           Invocation.method(#openSync, [], {#mode: mode}),
         ),
-      ) as _i9.RandomAccessFile);
+      ) as _i33.RandomAccessFile);
 
   @override
-  _i11.Stream<List<int>> openRead([int? start, int? end]) =>
+  _i35.Stream<List<int>> openRead([int? start, int? end]) =>
       (super.noSuchMethod(
         Invocation.method(#openRead, [start, end]),
-        returnValue: _i11.Stream<List<int>>.empty(),
-        returnValueForMissingStub: _i11.Stream<List<int>>.empty(),
-      ) as _i11.Stream<List<int>>);
+        returnValue: _i35.Stream<List<int>>.empty(),
+        returnValueForMissingStub: _i35.Stream<List<int>>.empty(),
+      ) as _i35.Stream<List<int>>);
 
   @override
-  _i9.IOSink openWrite({
-    _i9.FileMode? mode = _i9.FileMode.write,
-    _i20.Encoding? encoding = const _i20.Utf8Codec(),
+  _i33.IOSink openWrite({
+    _i33.FileMode? mode = _i33.FileMode.write,
+    _i60.Encoding? encoding = const _i60.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#openWrite, [], {#mode: mode, #encoding: encoding}),
     returnValue: _FakeIOSink_38(
@@ -2473,69 +2554,69 @@ class MockFile extends _i1.Mock implements _i7.File {
       this,
       Invocation.method(#openWrite, [], {#mode: mode, #encoding: encoding}),
     ),
-  ) as _i9.IOSink);
+  ) as _i33.IOSink);
 
   @override
-  _i11.Future<_i19.Uint8List> readAsBytes() => (super.noSuchMethod(
+  _i35.Future<_i59.Uint8List> readAsBytes() => (super.noSuchMethod(
     Invocation.method(#readAsBytes, []),
-    returnValue: _i11.Future<_i19.Uint8List>.value(_i19.Uint8List(0)),
-    returnValueForMissingStub: _i11.Future<_i19.Uint8List>.value(
-      _i19.Uint8List(0),
+    returnValue: _i35.Future<_i59.Uint8List>.value(_i59.Uint8List(0)),
+    returnValueForMissingStub: _i35.Future<_i59.Uint8List>.value(
+      _i59.Uint8List(0),
     ),
-  ) as _i11.Future<_i19.Uint8List>);
+  ) as _i35.Future<_i59.Uint8List>);
 
   @override
-  _i19.Uint8List readAsBytesSync() => (super.noSuchMethod(
+  _i59.Uint8List readAsBytesSync() => (super.noSuchMethod(
     Invocation.method(#readAsBytesSync, []),
-    returnValue: _i19.Uint8List(0),
-    returnValueForMissingStub: _i19.Uint8List(0),
-  ) as _i19.Uint8List);
+    returnValue: _i59.Uint8List(0),
+    returnValueForMissingStub: _i59.Uint8List(0),
+  ) as _i59.Uint8List);
 
   @override
-  _i11.Future<String> readAsString({
-    _i20.Encoding? encoding = const _i20.Utf8Codec(),
+  _i35.Future<String> readAsString({
+    _i60.Encoding? encoding = const _i60.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#readAsString, [], {#encoding: encoding}),
-    returnValue: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValue: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(#readAsString, [], {#encoding: encoding}),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<String>.value(
-      _i15.dummyValue<String>(
+    returnValueForMissingStub: _i35.Future<String>.value(
+      _i43.dummyValue<String>(
         this,
         Invocation.method(#readAsString, [], {#encoding: encoding}),
       ),
     ),
-  ) as _i11.Future<String>);
+  ) as _i35.Future<String>);
 
   @override
-  String readAsStringSync({_i20.Encoding? encoding = const _i20.Utf8Codec()}) =>
+  String readAsStringSync({_i60.Encoding? encoding = const _i60.Utf8Codec()}) =>
       (super.noSuchMethod(
         Invocation.method(#readAsStringSync, [], {#encoding: encoding}),
-        returnValue: _i15.dummyValue<String>(
+        returnValue: _i43.dummyValue<String>(
           this,
           Invocation.method(#readAsStringSync, [], {#encoding: encoding}),
         ),
-        returnValueForMissingStub: _i15.dummyValue<String>(
+        returnValueForMissingStub: _i43.dummyValue<String>(
           this,
           Invocation.method(#readAsStringSync, [], {#encoding: encoding}),
         ),
       ) as String);
 
   @override
-  _i11.Future<List<String>> readAsLines({
-    _i20.Encoding? encoding = const _i20.Utf8Codec(),
+  _i35.Future<List<String>> readAsLines({
+    _i60.Encoding? encoding = const _i60.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#readAsLines, [], {#encoding: encoding}),
-    returnValue: _i11.Future<List<String>>.value(<String>[]),
-    returnValueForMissingStub: _i11.Future<List<String>>.value(<String>[]),
-  ) as _i11.Future<List<String>>);
+    returnValue: _i35.Future<List<String>>.value(<String>[]),
+    returnValueForMissingStub: _i35.Future<List<String>>.value(<String>[]),
+  ) as _i35.Future<List<String>>);
 
   @override
   List<String> readAsLinesSync({
-    _i20.Encoding? encoding = const _i20.Utf8Codec(),
+    _i60.Encoding? encoding = const _i60.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#readAsLinesSync, [], {#encoding: encoding}),
     returnValue: <String>[],
@@ -2545,7 +2626,7 @@ class MockFile extends _i1.Mock implements _i7.File {
   @override
   void writeAsBytesSync(
     List<int>? bytes, {
-    _i9.FileMode? mode = _i9.FileMode.write,
+    _i33.FileMode? mode = _i33.FileMode.write,
     bool? flush = false,
   }) => super.noSuchMethod(
     Invocation.method(#writeAsBytesSync, [bytes], {#mode: mode, #flush: flush}),
@@ -2555,8 +2636,8 @@ class MockFile extends _i1.Mock implements _i7.File {
   @override
   void writeAsStringSync(
     String? contents, {
-    _i9.FileMode? mode = _i9.FileMode.write,
-    _i20.Encoding? encoding = const _i20.Utf8Codec(),
+    _i33.FileMode? mode = _i33.FileMode.write,
+    _i60.Encoding? encoding = const _i60.Utf8Codec(),
     bool? flush = false,
   }) => super.noSuchMethod(
     Invocation.method(

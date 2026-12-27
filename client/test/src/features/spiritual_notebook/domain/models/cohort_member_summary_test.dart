@@ -1,6 +1,8 @@
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_tree.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A class list row as the Core sends it, and as an older Core without

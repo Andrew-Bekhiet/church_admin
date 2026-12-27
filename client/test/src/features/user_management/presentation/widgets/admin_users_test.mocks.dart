@@ -8,12 +8,27 @@
 import 'dart:async' as _i2;
 import 'dart:io' as _i6;
 
-import 'package:church_admin/church_admin.dart' as _i4;
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
+    as _i7;
+import 'package:church_admin/src/core/repos/sync_kv_store.dart' as _i4;
+import 'package:church_admin/src/core/services/router/app_route.dart' as _i11;
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart'
+    as _i13;
+import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart'
+    as _i15;
+import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart'
+    as _i10;
+import 'package:church_admin/src/features/data_entry/domain/models/object_image_info.dart'
+    as _i16;
+import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart'
+    as _i12;
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart'
+    as _i8;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart' as _i5;
 import 'package:kaisel/kaisel.dart' as _i3;
-import 'package:material_ui/material_ui.dart' as _i8;
+import 'package:material_ui/material_ui.dart' as _i14;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i7;
+import 'package:mockito/src/dummies.dart' as _i9;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -69,7 +84,7 @@ class _FakeFile_5 extends _i1.SmartFake implements _i6.File {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockPaginatableStreamBase extends _i1.Mock
-    implements _i4.PaginatableStreamBase<_i4.LastRecordedByInfo> {
+    implements _i7.PaginatableStreamBase<_i8.LastRecordedByInfo> {
   @override
   int get pageSize => (super.noSuchMethod(
     Invocation.getter(#pageSize),
@@ -92,11 +107,11 @@ class MockPaginatableStreamBase extends _i1.Mock
   ) as int);
 
   @override
-  List<_i4.LastRecordedByInfo> get currentItems => (super.noSuchMethod(
+  List<_i8.LastRecordedByInfo> get currentItems => (super.noSuchMethod(
     Invocation.getter(#currentItems),
-    returnValue: <_i4.LastRecordedByInfo>[],
-    returnValueForMissingStub: <_i4.LastRecordedByInfo>[],
-  ) as List<_i4.LastRecordedByInfo>);
+    returnValue: <_i8.LastRecordedByInfo>[],
+    returnValueForMissingStub: <_i8.LastRecordedByInfo>[],
+  ) as List<_i8.LastRecordedByInfo>);
 
   @override
   bool get isLoading => (super.noSuchMethod(
@@ -141,37 +156,37 @@ class MockPaginatableStreamBase extends _i1.Mock
   ) as _i2.Future<bool>);
 
   @override
-  _i2.Future<List<_i4.LastRecordedByInfo>> get first => (super.noSuchMethod(
+  _i2.Future<List<_i8.LastRecordedByInfo>> get first => (super.noSuchMethod(
     Invocation.getter(#first),
-    returnValue: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValue: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-    returnValueForMissingStub: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValueForMissingStub: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-  ) as _i2.Future<List<_i4.LastRecordedByInfo>>);
+  ) as _i2.Future<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Future<List<_i4.LastRecordedByInfo>> get last => (super.noSuchMethod(
+  _i2.Future<List<_i8.LastRecordedByInfo>> get last => (super.noSuchMethod(
     Invocation.getter(#last),
-    returnValue: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValue: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-    returnValueForMissingStub: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValueForMissingStub: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-  ) as _i2.Future<List<_i4.LastRecordedByInfo>>);
+  ) as _i2.Future<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Future<List<_i4.LastRecordedByInfo>> get single => (super.noSuchMethod(
+  _i2.Future<List<_i8.LastRecordedByInfo>> get single => (super.noSuchMethod(
     Invocation.getter(#single),
-    returnValue: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValue: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-    returnValueForMissingStub: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValueForMissingStub: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-  ) as _i2.Future<List<_i4.LastRecordedByInfo>>);
+  ) as _i2.Future<List<_i8.LastRecordedByInfo>>);
 
   @override
   _i2.Future<void> listenToPage(int? pageIndex) => (super.noSuchMethod(
@@ -195,23 +210,23 @@ class MockPaginatableStreamBase extends _i1.Mock
   ) as _i2.Future<void>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> asBroadcastStream({
-    void Function(_i2.StreamSubscription<List<_i4.LastRecordedByInfo>>)?
+  _i2.Stream<List<_i8.LastRecordedByInfo>> asBroadcastStream({
+    void Function(_i2.StreamSubscription<List<_i8.LastRecordedByInfo>>)?
     onListen,
-    void Function(_i2.StreamSubscription<List<_i4.LastRecordedByInfo>>)?
+    void Function(_i2.StreamSubscription<List<_i8.LastRecordedByInfo>>)?
     onCancel,
   }) => (super.noSuchMethod(
     Invocation.method(#asBroadcastStream, [], {
       #onListen: onListen,
       #onCancel: onCancel,
     }),
-    returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-    returnValueForMissingStub: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-  ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+    returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+    returnValueForMissingStub: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+  ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.StreamSubscription<List<_i4.LastRecordedByInfo>> listen(
-    void Function(List<_i4.LastRecordedByInfo>)? onData, {
+  _i2.StreamSubscription<List<_i8.LastRecordedByInfo>> listen(
+    void Function(List<_i8.LastRecordedByInfo>)? onData, {
     Function? onError,
     void Function()? onDone,
     bool? cancelOnError,
@@ -221,7 +236,7 @@ class MockPaginatableStreamBase extends _i1.Mock
       [onData],
       {#onError: onError, #onDone: onDone, #cancelOnError: cancelOnError},
     ),
-    returnValue: _FakeStreamSubscription_0<List<_i4.LastRecordedByInfo>>(
+    returnValue: _FakeStreamSubscription_0<List<_i8.LastRecordedByInfo>>(
       this,
       Invocation.method(
         #listen,
@@ -230,7 +245,7 @@ class MockPaginatableStreamBase extends _i1.Mock
       ),
     ),
     returnValueForMissingStub:
-        _FakeStreamSubscription_0<List<_i4.LastRecordedByInfo>>(
+        _FakeStreamSubscription_0<List<_i8.LastRecordedByInfo>>(
           this,
           Invocation.method(
             #listen,
@@ -238,19 +253,19 @@ class MockPaginatableStreamBase extends _i1.Mock
             {#onError: onError, #onDone: onDone, #cancelOnError: cancelOnError},
           ),
         ),
-  ) as _i2.StreamSubscription<List<_i4.LastRecordedByInfo>>);
+  ) as _i2.StreamSubscription<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> where(
-    bool Function(List<_i4.LastRecordedByInfo>)? test,
+  _i2.Stream<List<_i8.LastRecordedByInfo>> where(
+    bool Function(List<_i8.LastRecordedByInfo>)? test,
   ) => (super.noSuchMethod(
     Invocation.method(#where, [test]),
-    returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-    returnValueForMissingStub: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-  ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+    returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+    returnValueForMissingStub: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+  ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Stream<S> map<S>(S Function(List<_i4.LastRecordedByInfo>)? convert) =>
+  _i2.Stream<S> map<S>(S Function(List<_i8.LastRecordedByInfo>)? convert) =>
       (super.noSuchMethod(
         Invocation.method(#map, [convert]),
         returnValue: _i2.Stream<S>.empty(),
@@ -259,7 +274,7 @@ class MockPaginatableStreamBase extends _i1.Mock
 
   @override
   _i2.Stream<E> asyncMap<E>(
-    _i2.FutureOr<E> Function(List<_i4.LastRecordedByInfo>)? convert,
+    _i2.FutureOr<E> Function(List<_i8.LastRecordedByInfo>)? convert,
   ) => (super.noSuchMethod(
     Invocation.method(#asyncMap, [convert]),
     returnValue: _i2.Stream<E>.empty(),
@@ -268,7 +283,7 @@ class MockPaginatableStreamBase extends _i1.Mock
 
   @override
   _i2.Stream<E> asyncExpand<E>(
-    _i2.Stream<E>? Function(List<_i4.LastRecordedByInfo>)? convert,
+    _i2.Stream<E>? Function(List<_i8.LastRecordedByInfo>)? convert,
   ) => (super.noSuchMethod(
     Invocation.method(#asyncExpand, [convert]),
     returnValue: _i2.Stream<E>.empty(),
@@ -276,18 +291,18 @@ class MockPaginatableStreamBase extends _i1.Mock
   ) as _i2.Stream<E>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> handleError(
+  _i2.Stream<List<_i8.LastRecordedByInfo>> handleError(
     Function? onError, {
     bool Function(dynamic)? test,
   }) => (super.noSuchMethod(
     Invocation.method(#handleError, [onError], {#test: test}),
-    returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-    returnValueForMissingStub: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-  ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+    returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+    returnValueForMissingStub: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+  ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 
   @override
   _i2.Stream<S> expand<S>(
-    Iterable<S> Function(List<_i4.LastRecordedByInfo>)? convert,
+    Iterable<S> Function(List<_i8.LastRecordedByInfo>)? convert,
   ) => (super.noSuchMethod(
     Invocation.method(#expand, [convert]),
     returnValue: _i2.Stream<S>.empty(),
@@ -296,7 +311,7 @@ class MockPaginatableStreamBase extends _i1.Mock
 
   @override
   _i2.Future<dynamic> pipe(
-    _i2.StreamConsumer<List<_i4.LastRecordedByInfo>>? streamConsumer,
+    _i2.StreamConsumer<List<_i8.LastRecordedByInfo>>? streamConsumer,
   ) => (super.noSuchMethod(
     Invocation.method(#pipe, [streamConsumer]),
     returnValue: _i2.Future<dynamic>.value(),
@@ -305,7 +320,7 @@ class MockPaginatableStreamBase extends _i1.Mock
 
   @override
   _i2.Stream<S> transform<S>(
-    _i2.StreamTransformer<List<_i4.LastRecordedByInfo>, S>? streamTransformer,
+    _i2.StreamTransformer<List<_i8.LastRecordedByInfo>, S>? streamTransformer,
   ) => (super.noSuchMethod(
     Invocation.method(#transform, [streamTransformer]),
     returnValue: _i2.Stream<S>.empty(),
@@ -313,31 +328,31 @@ class MockPaginatableStreamBase extends _i1.Mock
   ) as _i2.Stream<S>);
 
   @override
-  _i2.Future<List<_i4.LastRecordedByInfo>> reduce(
-    List<_i4.LastRecordedByInfo> Function(
-      List<_i4.LastRecordedByInfo>,
-      List<_i4.LastRecordedByInfo>,
+  _i2.Future<List<_i8.LastRecordedByInfo>> reduce(
+    List<_i8.LastRecordedByInfo> Function(
+      List<_i8.LastRecordedByInfo>,
+      List<_i8.LastRecordedByInfo>,
     )?
     combine,
   ) => (super.noSuchMethod(
     Invocation.method(#reduce, [combine]),
-    returnValue: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValue: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-    returnValueForMissingStub: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValueForMissingStub: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-  ) as _i2.Future<List<_i4.LastRecordedByInfo>>);
+  ) as _i2.Future<List<_i8.LastRecordedByInfo>>);
 
   @override
   _i2.Future<S> fold<S>(
     S? initialValue,
-    S Function(S, List<_i4.LastRecordedByInfo>)? combine,
+    S Function(S, List<_i8.LastRecordedByInfo>)? combine,
   ) => (super.noSuchMethod(
     Invocation.method(#fold, [initialValue, combine]),
     returnValue:
-        _i7.ifNotNull(
-          _i7.dummyValueOrNull<S>(
+        _i9.ifNotNull(
+          _i9.dummyValueOrNull<S>(
             this,
             Invocation.method(#fold, [initialValue, combine]),
           ),
@@ -348,8 +363,8 @@ class MockPaginatableStreamBase extends _i1.Mock
           Invocation.method(#fold, [initialValue, combine]),
         ),
     returnValueForMissingStub:
-        _i7.ifNotNull(
-          _i7.dummyValueOrNull<S>(
+        _i9.ifNotNull(
+          _i9.dummyValueOrNull<S>(
             this,
             Invocation.method(#fold, [initialValue, combine]),
           ),
@@ -365,10 +380,10 @@ class MockPaginatableStreamBase extends _i1.Mock
   _i2.Future<String> join([String? separator = '']) => (super.noSuchMethod(
     Invocation.method(#join, [separator]),
     returnValue: _i2.Future<String>.value(
-      _i7.dummyValue<String>(this, Invocation.method(#join, [separator])),
+      _i9.dummyValue<String>(this, Invocation.method(#join, [separator])),
     ),
     returnValueForMissingStub: _i2.Future<String>.value(
-      _i7.dummyValue<String>(this, Invocation.method(#join, [separator])),
+      _i9.dummyValue<String>(this, Invocation.method(#join, [separator])),
     ),
   ) as _i2.Future<String>);
 
@@ -381,7 +396,7 @@ class MockPaginatableStreamBase extends _i1.Mock
 
   @override
   _i2.Future<void> forEach(
-    void Function(List<_i4.LastRecordedByInfo>)? action,
+    void Function(List<_i8.LastRecordedByInfo>)? action,
   ) => (super.noSuchMethod(
     Invocation.method(#forEach, [action]),
     returnValue: _i2.Future<void>.value(),
@@ -389,7 +404,7 @@ class MockPaginatableStreamBase extends _i1.Mock
   ) as _i2.Future<void>);
 
   @override
-  _i2.Future<bool> every(bool Function(List<_i4.LastRecordedByInfo>)? test) =>
+  _i2.Future<bool> every(bool Function(List<_i8.LastRecordedByInfo>)? test) =>
       (super.noSuchMethod(
         Invocation.method(#every, [test]),
         returnValue: _i2.Future<bool>.value(false),
@@ -397,7 +412,7 @@ class MockPaginatableStreamBase extends _i1.Mock
       ) as _i2.Future<bool>);
 
   @override
-  _i2.Future<bool> any(bool Function(List<_i4.LastRecordedByInfo>)? test) =>
+  _i2.Future<bool> any(bool Function(List<_i8.LastRecordedByInfo>)? test) =>
       (super.noSuchMethod(
         Invocation.method(#any, [test]),
         returnValue: _i2.Future<bool>.value(false),
@@ -412,36 +427,36 @@ class MockPaginatableStreamBase extends _i1.Mock
   ) as _i2.Stream<R>);
 
   @override
-  _i2.Future<List<List<_i4.LastRecordedByInfo>>> toList() =>
+  _i2.Future<List<List<_i8.LastRecordedByInfo>>> toList() =>
       (super.noSuchMethod(
         Invocation.method(#toList, []),
-        returnValue: _i2.Future<List<List<_i4.LastRecordedByInfo>>>.value(
-          <List<_i4.LastRecordedByInfo>>[],
+        returnValue: _i2.Future<List<List<_i8.LastRecordedByInfo>>>.value(
+          <List<_i8.LastRecordedByInfo>>[],
         ),
         returnValueForMissingStub:
-            _i2.Future<List<List<_i4.LastRecordedByInfo>>>.value(
-              <List<_i4.LastRecordedByInfo>>[],
+            _i2.Future<List<List<_i8.LastRecordedByInfo>>>.value(
+              <List<_i8.LastRecordedByInfo>>[],
             ),
-      ) as _i2.Future<List<List<_i4.LastRecordedByInfo>>>);
+      ) as _i2.Future<List<List<_i8.LastRecordedByInfo>>>);
 
   @override
-  _i2.Future<Set<List<_i4.LastRecordedByInfo>>> toSet() => (super.noSuchMethod(
+  _i2.Future<Set<List<_i8.LastRecordedByInfo>>> toSet() => (super.noSuchMethod(
     Invocation.method(#toSet, []),
-    returnValue: _i2.Future<Set<List<_i4.LastRecordedByInfo>>>.value(
-      <List<_i4.LastRecordedByInfo>>{},
+    returnValue: _i2.Future<Set<List<_i8.LastRecordedByInfo>>>.value(
+      <List<_i8.LastRecordedByInfo>>{},
     ),
     returnValueForMissingStub:
-        _i2.Future<Set<List<_i4.LastRecordedByInfo>>>.value(
-          <List<_i4.LastRecordedByInfo>>{},
+        _i2.Future<Set<List<_i8.LastRecordedByInfo>>>.value(
+          <List<_i8.LastRecordedByInfo>>{},
         ),
-  ) as _i2.Future<Set<List<_i4.LastRecordedByInfo>>>);
+  ) as _i2.Future<Set<List<_i8.LastRecordedByInfo>>>);
 
   @override
   _i2.Future<E> drain<E>([E? futureValue]) => (super.noSuchMethod(
     Invocation.method(#drain, [futureValue]),
     returnValue:
-        _i7.ifNotNull(
-          _i7.dummyValueOrNull<E>(
+        _i9.ifNotNull(
+          _i9.dummyValueOrNull<E>(
             this,
             Invocation.method(#drain, [futureValue]),
           ),
@@ -449,8 +464,8 @@ class MockPaginatableStreamBase extends _i1.Mock
         ) ??
         _FakeFuture_1<E>(this, Invocation.method(#drain, [futureValue])),
     returnValueForMissingStub:
-        _i7.ifNotNull(
-          _i7.dummyValueOrNull<E>(
+        _i9.ifNotNull(
+          _i9.dummyValueOrNull<E>(
             this,
             Invocation.method(#drain, [futureValue]),
           ),
@@ -460,170 +475,170 @@ class MockPaginatableStreamBase extends _i1.Mock
   ) as _i2.Future<E>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> take(int? count) =>
+  _i2.Stream<List<_i8.LastRecordedByInfo>> take(int? count) =>
       (super.noSuchMethod(
         Invocation.method(#take, [count]),
-        returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
+        returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
         returnValueForMissingStub:
-            _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-      ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+            _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+      ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> takeWhile(
-    bool Function(List<_i4.LastRecordedByInfo>)? test,
+  _i2.Stream<List<_i8.LastRecordedByInfo>> takeWhile(
+    bool Function(List<_i8.LastRecordedByInfo>)? test,
   ) => (super.noSuchMethod(
     Invocation.method(#takeWhile, [test]),
-    returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-    returnValueForMissingStub: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-  ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+    returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+    returnValueForMissingStub: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+  ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> skip(int? count) =>
+  _i2.Stream<List<_i8.LastRecordedByInfo>> skip(int? count) =>
       (super.noSuchMethod(
         Invocation.method(#skip, [count]),
-        returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
+        returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
         returnValueForMissingStub:
-            _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-      ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+            _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+      ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> skipWhile(
-    bool Function(List<_i4.LastRecordedByInfo>)? test,
+  _i2.Stream<List<_i8.LastRecordedByInfo>> skipWhile(
+    bool Function(List<_i8.LastRecordedByInfo>)? test,
   ) => (super.noSuchMethod(
     Invocation.method(#skipWhile, [test]),
-    returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-    returnValueForMissingStub: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-  ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+    returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+    returnValueForMissingStub: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+  ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> distinct([
-    bool Function(List<_i4.LastRecordedByInfo>, List<_i4.LastRecordedByInfo>)?
+  _i2.Stream<List<_i8.LastRecordedByInfo>> distinct([
+    bool Function(List<_i8.LastRecordedByInfo>, List<_i8.LastRecordedByInfo>)?
     equals,
   ]) => (super.noSuchMethod(
     Invocation.method(#distinct, [equals]),
-    returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-    returnValueForMissingStub: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-  ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+    returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+    returnValueForMissingStub: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+  ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Future<List<_i4.LastRecordedByInfo>> firstWhere(
-    bool Function(List<_i4.LastRecordedByInfo>)? test, {
-    List<_i4.LastRecordedByInfo> Function()? orElse,
+  _i2.Future<List<_i8.LastRecordedByInfo>> firstWhere(
+    bool Function(List<_i8.LastRecordedByInfo>)? test, {
+    List<_i8.LastRecordedByInfo> Function()? orElse,
   }) => (super.noSuchMethod(
     Invocation.method(#firstWhere, [test], {#orElse: orElse}),
-    returnValue: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValue: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-    returnValueForMissingStub: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValueForMissingStub: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-  ) as _i2.Future<List<_i4.LastRecordedByInfo>>);
+  ) as _i2.Future<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Future<List<_i4.LastRecordedByInfo>> lastWhere(
-    bool Function(List<_i4.LastRecordedByInfo>)? test, {
-    List<_i4.LastRecordedByInfo> Function()? orElse,
+  _i2.Future<List<_i8.LastRecordedByInfo>> lastWhere(
+    bool Function(List<_i8.LastRecordedByInfo>)? test, {
+    List<_i8.LastRecordedByInfo> Function()? orElse,
   }) => (super.noSuchMethod(
     Invocation.method(#lastWhere, [test], {#orElse: orElse}),
-    returnValue: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValue: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-    returnValueForMissingStub: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValueForMissingStub: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-  ) as _i2.Future<List<_i4.LastRecordedByInfo>>);
+  ) as _i2.Future<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Future<List<_i4.LastRecordedByInfo>> singleWhere(
-    bool Function(List<_i4.LastRecordedByInfo>)? test, {
-    List<_i4.LastRecordedByInfo> Function()? orElse,
+  _i2.Future<List<_i8.LastRecordedByInfo>> singleWhere(
+    bool Function(List<_i8.LastRecordedByInfo>)? test, {
+    List<_i8.LastRecordedByInfo> Function()? orElse,
   }) => (super.noSuchMethod(
     Invocation.method(#singleWhere, [test], {#orElse: orElse}),
-    returnValue: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValue: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-    returnValueForMissingStub: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-      <_i4.LastRecordedByInfo>[],
+    returnValueForMissingStub: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+      <_i8.LastRecordedByInfo>[],
     ),
-  ) as _i2.Future<List<_i4.LastRecordedByInfo>>);
+  ) as _i2.Future<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Future<List<_i4.LastRecordedByInfo>> elementAt(int? index) =>
+  _i2.Future<List<_i8.LastRecordedByInfo>> elementAt(int? index) =>
       (super.noSuchMethod(
         Invocation.method(#elementAt, [index]),
-        returnValue: _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-          <_i4.LastRecordedByInfo>[],
+        returnValue: _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+          <_i8.LastRecordedByInfo>[],
         ),
         returnValueForMissingStub:
-            _i2.Future<List<_i4.LastRecordedByInfo>>.value(
-              <_i4.LastRecordedByInfo>[],
+            _i2.Future<List<_i8.LastRecordedByInfo>>.value(
+              <_i8.LastRecordedByInfo>[],
             ),
-      ) as _i2.Future<List<_i4.LastRecordedByInfo>>);
+      ) as _i2.Future<List<_i8.LastRecordedByInfo>>);
 
   @override
-  _i2.Stream<List<_i4.LastRecordedByInfo>> timeout(
+  _i2.Stream<List<_i8.LastRecordedByInfo>> timeout(
     Duration? timeLimit, {
-    void Function(_i2.EventSink<List<_i4.LastRecordedByInfo>>)? onTimeout,
+    void Function(_i2.EventSink<List<_i8.LastRecordedByInfo>>)? onTimeout,
   }) => (super.noSuchMethod(
     Invocation.method(#timeout, [timeLimit], {#onTimeout: onTimeout}),
-    returnValue: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-    returnValueForMissingStub: _i2.Stream<List<_i4.LastRecordedByInfo>>.empty(),
-  ) as _i2.Stream<List<_i4.LastRecordedByInfo>>);
+    returnValue: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+    returnValueForMissingStub: _i2.Stream<List<_i8.LastRecordedByInfo>>.empty(),
+  ) as _i2.Stream<List<_i8.LastRecordedByInfo>>);
 }
 
 /// A class which mocks [ViewableObjectService].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockViewableObjectService extends _i1.Mock
-    implements _i4.ViewableObjectService {
+    implements _i10.ViewableObjectService {
   @override
-  _i3.KaiselRouter<_i4.AppRoute> get router => (super.noSuchMethod(
+  _i3.KaiselRouter<_i11.AppRoute> get router => (super.noSuchMethod(
     Invocation.getter(#router),
-    returnValue: _FakeKaiselRouter_2<_i4.AppRoute>(
+    returnValue: _FakeKaiselRouter_2<_i11.AppRoute>(
       this,
       Invocation.getter(#router),
     ),
-    returnValueForMissingStub: _FakeKaiselRouter_2<_i4.AppRoute>(
+    returnValueForMissingStub: _FakeKaiselRouter_2<_i11.AppRoute>(
       this,
       Invocation.getter(#router),
     ),
-  ) as _i3.KaiselRouter<_i4.AppRoute>);
+  ) as _i3.KaiselRouter<_i11.AppRoute>);
 
   @override
-  void onTap(_i4.Viewable? object) => super.noSuchMethod(
+  void onTap(_i12.Viewable? object) => super.noSuchMethod(
     Invocation.method(#onTap, [object]),
     returnValueForMissingStub: null,
   );
 
   @override
   String? getFormattedValue(
-    _i4.Viewable? object,
-    _i4.FieldMetadata<Object>? field,
+    _i12.Viewable? object,
+    _i13.FieldMetadata<Object>? field,
   ) => (super.noSuchMethod(
     Invocation.method(#getFormattedValue, [object, field]),
     returnValueForMissingStub: null,
   ) as String?);
 
   @override
-  _i8.IconData getDefaultIconFor<T extends Object>([T? imageObject]) =>
+  _i14.IconData getDefaultIconFor<T extends Object>([T? imageObject]) =>
       (super.noSuchMethod(
         Invocation.method(#getDefaultIconFor, [imageObject]),
-        returnValue: _i7.dummyValue<_i8.IconData>(
+        returnValue: _i9.dummyValue<_i14.IconData>(
           this,
           Invocation.method(#getDefaultIconFor, [imageObject]),
         ),
-        returnValueForMissingStub: _i7.dummyValue<_i8.IconData>(
+        returnValueForMissingStub: _i9.dummyValue<_i14.IconData>(
           this,
           Invocation.method(#getDefaultIconFor, [imageObject]),
         ),
-      ) as _i8.IconData);
+      ) as _i14.IconData);
 }
 
 /// A class which mocks [ImageUrlCacheService].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockImageUrlCacheService extends _i1.Mock
-    implements _i4.ImageUrlCacheService {
+    implements _i15.ImageUrlCacheService {
   @override
   _i4.SyncKVStore<String> get box => (super.noSuchMethod(
     Invocation.getter(#box),
@@ -648,7 +663,7 @@ class MockImageUrlCacheService extends _i1.Mock
   ) as _i5.BaseCacheManager);
 
   @override
-  _i2.Future<_i6.File> getImageFile(_i4.ObjectImageInfo? imageInfo) =>
+  _i2.Future<_i6.File> getImageFile(_i16.ObjectImageInfo? imageInfo) =>
       (super.noSuchMethod(
         Invocation.method(#getImageFile, [imageInfo]),
         returnValue: _i2.Future<_i6.File>.value(
@@ -660,17 +675,17 @@ class MockImageUrlCacheService extends _i1.Mock
       ) as _i2.Future<_i6.File>);
 
   @override
-  _i2.Future<String> getImageUrl(_i4.ObjectImageInfo? imageObject) =>
+  _i2.Future<String> getImageUrl(_i16.ObjectImageInfo? imageObject) =>
       (super.noSuchMethod(
         Invocation.method(#getImageUrl, [imageObject]),
         returnValue: _i2.Future<String>.value(
-          _i7.dummyValue<String>(
+          _i9.dummyValue<String>(
             this,
             Invocation.method(#getImageUrl, [imageObject]),
           ),
         ),
         returnValueForMissingStub: _i2.Future<String>.value(
-          _i7.dummyValue<String>(
+          _i9.dummyValue<String>(
             this,
             Invocation.method(#getImageUrl, [imageObject]),
           ),
@@ -678,7 +693,7 @@ class MockImageUrlCacheService extends _i1.Mock
       ) as _i2.Future<String>);
 
   @override
-  String? getCachedImageUrl(_i4.ObjectImageInfo? imageInfo) =>
+  String? getCachedImageUrl(_i16.ObjectImageInfo? imageInfo) =>
       (super.noSuchMethod(
         Invocation.method(#getCachedImageUrl, [imageInfo]),
         returnValueForMissingStub: null,

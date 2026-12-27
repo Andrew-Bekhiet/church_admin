@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 
 abstract interface class Geocoder {
   static Geocoder get I => globalProviderContainer.read(geocoderProvider);

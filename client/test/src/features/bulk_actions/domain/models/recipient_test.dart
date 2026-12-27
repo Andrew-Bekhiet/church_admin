@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

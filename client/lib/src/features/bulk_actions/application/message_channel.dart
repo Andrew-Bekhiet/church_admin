@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/core/services/sms_composer_api.g.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/chat_outcome.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
+import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
 
 sealed class MessageChannel {
   const MessageChannel();

@@ -1,8 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/features/home/application/home_cubit.dart';
+import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/recording_analytics_provider.dart';
-
 import 'fake_auth_repository.dart';
 import 'fake_home_daily_data_repository.dart';
 import 'fake_local_auth_service.dart';

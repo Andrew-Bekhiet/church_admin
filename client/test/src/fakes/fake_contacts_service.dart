@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/contacts_service.dart';
 
 class FakeContactsService implements ContactsService {
   final List<Contact> insertedContacts = [];

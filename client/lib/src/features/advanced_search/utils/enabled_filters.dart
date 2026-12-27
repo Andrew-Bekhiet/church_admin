@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
 
 extension EnabledFilters on Iterable<Filter> {
   List<Filter> whereEnabled() {

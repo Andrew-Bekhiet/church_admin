@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/invitation_code_form.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UnapprovedUserScreen extends StatelessWidget {

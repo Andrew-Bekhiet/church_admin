@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service_callbacks.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class FlutterLocalNotificationsInit implements Initializer {

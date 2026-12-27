@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 
 /// What a medal rewards (medal_def's `category`), in the order «أوسمتي»
 /// lists them.

@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_section_card.dart';
 import 'package:material_ui/material_ui.dart';
 

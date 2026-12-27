@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart';
 import 'package:meta/meta.dart';
 
 class NotificationsSettingsStorage {

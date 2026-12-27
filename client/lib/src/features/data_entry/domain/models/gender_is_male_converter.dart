@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 class GenderIsMaleConverter implements JsonConverter<Gender, bool?> {

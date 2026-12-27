@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeMeetingsDAO extends Fake implements MeetingsDAO {

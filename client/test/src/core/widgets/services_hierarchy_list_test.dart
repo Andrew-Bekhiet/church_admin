@@ -1,6 +1,18 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/services_hierarchy_list.dart';
+import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart';
+import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';

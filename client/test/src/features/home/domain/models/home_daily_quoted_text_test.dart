@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/home/domain/models/home_daily_quoted_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

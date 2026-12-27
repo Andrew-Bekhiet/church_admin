@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// How a rule says who set it and from which day.

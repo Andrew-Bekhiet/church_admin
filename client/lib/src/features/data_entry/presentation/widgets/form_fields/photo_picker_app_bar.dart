@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/image_picker_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id_and_image.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/photo_change.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/image_object_widget.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_app_bar.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:universal_io/io.dart';

@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/i_image.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 
 abstract interface class PhotoUploader {

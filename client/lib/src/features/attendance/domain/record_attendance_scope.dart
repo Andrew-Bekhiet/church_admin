@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 
 sealed class RecordAttendanceScope {
   static RecordAttendanceScope? fromAdminOnData(AdminOnData adminOnData) {

@@ -1,6 +1,11 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/screen_capture_attempts_dao.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/screen_capture/domain/models/screen_capture_kind.dart';
 import 'package:rxdart/rxdart.dart';
 
 class ScreenCaptureAttemptsRecorder {

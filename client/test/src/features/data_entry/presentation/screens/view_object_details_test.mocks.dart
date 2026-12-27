@@ -5,16 +5,49 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i6;
+import 'dart:async' as _i8;
 import 'dart:io' as _i4;
 
-import 'package:bloc/bloc.dart' as _i7;
-import 'package:church_admin/church_admin.dart' as _i2;
+import 'package:bloc/bloc.dart' as _i14;
+import 'package:church_admin/src/core/repos/sync_kv_store.dart' as _i2;
+import 'package:church_admin/src/core/services/router/app_route.dart' as _i19;
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart'
+    as _i13;
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart'
+    as _i11;
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart'
+    as _i22;
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart'
+    as _i26;
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
+    as _i25;
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
+    as _i23;
+import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart'
+    as _i15;
+import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart'
+    as _i18;
+import 'package:church_admin/src/features/data_entry/domain/models/object_image_info.dart'
+    as _i16;
+import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart'
+    as _i20;
+import 'package:church_admin/src/features/home/domain/models/home_mode.dart'
+    as _i10;
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart'
+    as _i6;
+import 'package:church_admin/src/features/settings/domain/order_by_preference_key.dart'
+    as _i12;
+import 'package:church_admin/src/features/settings/domain/theme_choice.dart'
+    as _i7;
+import 'package:church_admin/src/features/settings/domain/theme_preferences.dart'
+    as _i9;
+import 'package:church_admin/src/features/user_management/data/models/user.dart'
+    as _i24;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart' as _i3;
 import 'package:kaisel/kaisel.dart' as _i5;
-import 'package:material_ui/material_ui.dart' as _i9;
+import 'package:material_ui/material_ui.dart' as _i21;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i8;
+import 'package:mockito/src/dummies.dart' as _i17;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -59,13 +92,13 @@ class _FakeKaiselRouter_3<R extends _i5.KaiselRoute> extends _i1.SmartFake
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockUserPreferencesService extends _i1.Mock
-    implements _i2.UserPreferencesService {
+    implements _i6.UserPreferencesService {
   @override
-  _i2.ThemeChoice get themeChoice => (super.noSuchMethod(
+  _i7.ThemeChoice get themeChoice => (super.noSuchMethod(
     Invocation.getter(#themeChoice),
-    returnValue: _i2.ThemeChoice.dark,
-    returnValueForMissingStub: _i2.ThemeChoice.dark,
-  ) as _i2.ThemeChoice);
+    returnValue: _i7.ThemeChoice.dark,
+    returnValueForMissingStub: _i7.ThemeChoice.dark,
+  ) as _i7.ThemeChoice);
 
   @override
   bool get greatFeastTheme => (super.noSuchMethod(
@@ -75,82 +108,82 @@ class MockUserPreferencesService extends _i1.Mock
   ) as bool);
 
   @override
-  _i6.Stream<_i2.ThemePreferences> get themePreferencesStream =>
+  _i8.Stream<_i9.ThemePreferences> get themePreferencesStream =>
       (super.noSuchMethod(
         Invocation.getter(#themePreferencesStream),
-        returnValue: _i6.Stream<_i2.ThemePreferences>.empty(),
-        returnValueForMissingStub: _i6.Stream<_i2.ThemePreferences>.empty(),
-      ) as _i6.Stream<_i2.ThemePreferences>);
+        returnValue: _i8.Stream<_i9.ThemePreferences>.empty(),
+        returnValueForMissingStub: _i8.Stream<_i9.ThemePreferences>.empty(),
+      ) as _i8.Stream<_i9.ThemePreferences>);
 
   @override
-  _i6.Future<void> setThemeChoice(_i2.ThemeChoice? value) =>
+  _i8.Future<void> setThemeChoice(_i7.ThemeChoice? value) =>
       (super.noSuchMethod(
         Invocation.method(#setThemeChoice, [value]),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
 
   @override
-  _i6.Future<void> setGreatFeastTheme(bool? value) => (super.noSuchMethod(
+  _i8.Future<void> setGreatFeastTheme(bool? value) => (super.noSuchMethod(
     Invocation.method(#setGreatFeastTheme, [value]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i8.Future<void>.value(),
+    returnValueForMissingStub: _i8.Future<void>.value(),
+  ) as _i8.Future<void>);
 
   @override
-  _i6.Future<void> setLastHomeMode(_i2.HomeMode? value) => (super.noSuchMethod(
+  _i8.Future<void> setLastHomeMode(_i10.HomeMode? value) => (super.noSuchMethod(
     Invocation.method(#setLastHomeMode, [value]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i8.Future<void>.value(),
+    returnValueForMissingStub: _i8.Future<void>.value(),
+  ) as _i8.Future<void>);
 
   @override
-  _i6.Future<void> setLastWhatsappMessageText(String? text) =>
+  _i8.Future<void> setLastWhatsappMessageText(String? text) =>
       (super.noSuchMethod(
         Invocation.method(#setLastWhatsappMessageText, [text]),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
 
   @override
-  List<_i2.OrderBy>? getLastOrderByFor(_i2.OrderByPreferenceKey? key) =>
+  List<_i11.OrderBy>? getLastOrderByFor(_i12.OrderByPreferenceKey? key) =>
       (super.noSuchMethod(
         Invocation.method(#getLastOrderByFor, [key]),
         returnValueForMissingStub: null,
-      ) as List<_i2.OrderBy>?);
+      ) as List<_i11.OrderBy>?);
 
   @override
-  _i6.Future<void> setLastOrderByFor(
-    _i2.OrderByPreferenceKey? key,
-    List<_i2.OrderBy>? orderBy,
+  _i8.Future<void> setLastOrderByFor(
+    _i12.OrderByPreferenceKey? key,
+    List<_i11.OrderBy>? orderBy,
   ) => (super.noSuchMethod(
     Invocation.method(#setLastOrderByFor, [key, orderBy]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i8.Future<void>.value(),
+    returnValueForMissingStub: _i8.Future<void>.value(),
+  ) as _i8.Future<void>);
 
   @override
-  _i2.FieldMetadata<Object>? getLastSecondLineFieldFor(
-    _i2.OrderByPreferenceKey? key,
+  _i13.FieldMetadata<Object>? getLastSecondLineFieldFor(
+    _i12.OrderByPreferenceKey? key,
   ) => (super.noSuchMethod(
     Invocation.method(#getLastSecondLineFieldFor, [key]),
     returnValueForMissingStub: null,
-  ) as _i2.FieldMetadata<Object>?);
+  ) as _i13.FieldMetadata<Object>?);
 
   @override
-  _i6.Future<void> setLastSecondLineFieldFor(
-    _i2.OrderByPreferenceKey? key,
-    _i2.FieldMetadata<Object>? field,
+  _i8.Future<void> setLastSecondLineFieldFor(
+    _i12.OrderByPreferenceKey? key,
+    _i13.FieldMetadata<Object>? field,
   ) => (super.noSuchMethod(
     Invocation.method(#setLastSecondLineFieldFor, [key, field]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i8.Future<void>.value(),
+    returnValueForMissingStub: _i8.Future<void>.value(),
+  ) as _i8.Future<void>);
 
   @override
   void onTransition(
-    _i7.Bloc<Object?, Object?>? bloc,
-    _i7.Transition<Object?, Object?>? transition,
+    _i14.Bloc<Object?, Object?>? bloc,
+    _i14.Transition<Object?, Object?>? transition,
   ) => super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValueForMissingStub: null,
@@ -164,20 +197,20 @@ class MockUserPreferencesService extends _i1.Mock
   ) as Map<String, dynamic>);
 
   @override
-  void onCreate(_i7.BlocBase<dynamic>? bloc) => super.noSuchMethod(
+  void onCreate(_i14.BlocBase<dynamic>? bloc) => super.noSuchMethod(
     Invocation.method(#onCreate, [bloc]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i7.Bloc<dynamic, dynamic>? bloc, Object? event) =>
+  void onEvent(_i14.Bloc<dynamic, dynamic>? bloc, Object? event) =>
       super.noSuchMethod(
         Invocation.method(#onEvent, [bloc, event]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i7.BlocBase<dynamic>? bloc, _i7.Change<dynamic>? change) =>
+  void onChange(_i14.BlocBase<dynamic>? bloc, _i14.Change<dynamic>? change) =>
       super.noSuchMethod(
         Invocation.method(#onChange, [bloc, change]),
         returnValueForMissingStub: null,
@@ -185,7 +218,7 @@ class MockUserPreferencesService extends _i1.Mock
 
   @override
   void onError(
-    _i7.BlocBase<dynamic>? bloc,
+    _i14.BlocBase<dynamic>? bloc,
     Object? error,
     StackTrace? stackTrace,
   ) => super.noSuchMethod(
@@ -195,7 +228,7 @@ class MockUserPreferencesService extends _i1.Mock
 
   @override
   void onDone(
-    _i7.Bloc<dynamic, dynamic>? bloc,
+    _i14.Bloc<dynamic, dynamic>? bloc,
     Object? event, [
     Object? error,
     StackTrace? stackTrace,
@@ -205,7 +238,7 @@ class MockUserPreferencesService extends _i1.Mock
   );
 
   @override
-  void onClose(_i7.BlocBase<dynamic>? bloc) => super.noSuchMethod(
+  void onClose(_i14.BlocBase<dynamic>? bloc) => super.noSuchMethod(
     Invocation.method(#onClose, [bloc]),
     returnValueForMissingStub: null,
   );
@@ -215,7 +248,7 @@ class MockUserPreferencesService extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockImageUrlCacheService extends _i1.Mock
-    implements _i2.ImageUrlCacheService {
+    implements _i15.ImageUrlCacheService {
   @override
   _i2.SyncKVStore<String> get box => (super.noSuchMethod(
     Invocation.getter(#box),
@@ -240,49 +273,49 @@ class MockImageUrlCacheService extends _i1.Mock
   ) as _i3.BaseCacheManager);
 
   @override
-  _i6.Future<_i4.File> getImageFile(_i2.ObjectImageInfo? imageInfo) =>
+  _i8.Future<_i4.File> getImageFile(_i16.ObjectImageInfo? imageInfo) =>
       (super.noSuchMethod(
         Invocation.method(#getImageFile, [imageInfo]),
-        returnValue: _i6.Future<_i4.File>.value(
+        returnValue: _i8.Future<_i4.File>.value(
           _FakeFile_2(this, Invocation.method(#getImageFile, [imageInfo])),
         ),
-        returnValueForMissingStub: _i6.Future<_i4.File>.value(
+        returnValueForMissingStub: _i8.Future<_i4.File>.value(
           _FakeFile_2(this, Invocation.method(#getImageFile, [imageInfo])),
         ),
-      ) as _i6.Future<_i4.File>);
+      ) as _i8.Future<_i4.File>);
 
   @override
-  _i6.Future<String> getImageUrl(_i2.ObjectImageInfo? imageObject) =>
+  _i8.Future<String> getImageUrl(_i16.ObjectImageInfo? imageObject) =>
       (super.noSuchMethod(
         Invocation.method(#getImageUrl, [imageObject]),
-        returnValue: _i6.Future<String>.value(
-          _i8.dummyValue<String>(
+        returnValue: _i8.Future<String>.value(
+          _i17.dummyValue<String>(
             this,
             Invocation.method(#getImageUrl, [imageObject]),
           ),
         ),
-        returnValueForMissingStub: _i6.Future<String>.value(
-          _i8.dummyValue<String>(
+        returnValueForMissingStub: _i8.Future<String>.value(
+          _i17.dummyValue<String>(
             this,
             Invocation.method(#getImageUrl, [imageObject]),
           ),
         ),
-      ) as _i6.Future<String>);
+      ) as _i8.Future<String>);
 
   @override
-  String? getCachedImageUrl(_i2.ObjectImageInfo? imageInfo) =>
+  String? getCachedImageUrl(_i16.ObjectImageInfo? imageInfo) =>
       (super.noSuchMethod(
         Invocation.method(#getCachedImageUrl, [imageInfo]),
         returnValueForMissingStub: null,
       ) as String?);
 
   @override
-  _i6.Future<bool> isUrlFileCachedAndValid(String? cacheKey) =>
+  _i8.Future<bool> isUrlFileCachedAndValid(String? cacheKey) =>
       (super.noSuchMethod(
         Invocation.method(#isUrlFileCachedAndValid, [cacheKey]),
-        returnValue: _i6.Future<bool>.value(false),
-        returnValueForMissingStub: _i6.Future<bool>.value(false),
-      ) as _i6.Future<bool>);
+        returnValue: _i8.Future<bool>.value(false),
+        returnValueForMissingStub: _i8.Future<bool>.value(false),
+      ) as _i8.Future<bool>);
 
   @override
   bool isUrlExpired(String? url) => (super.noSuchMethod(
@@ -296,54 +329,54 @@ class MockImageUrlCacheService extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockViewableObjectService extends _i1.Mock
-    implements _i2.ViewableObjectService {
+    implements _i18.ViewableObjectService {
   @override
-  _i5.KaiselRouter<_i2.AppRoute> get router => (super.noSuchMethod(
+  _i5.KaiselRouter<_i19.AppRoute> get router => (super.noSuchMethod(
     Invocation.getter(#router),
-    returnValue: _FakeKaiselRouter_3<_i2.AppRoute>(
+    returnValue: _FakeKaiselRouter_3<_i19.AppRoute>(
       this,
       Invocation.getter(#router),
     ),
-    returnValueForMissingStub: _FakeKaiselRouter_3<_i2.AppRoute>(
+    returnValueForMissingStub: _FakeKaiselRouter_3<_i19.AppRoute>(
       this,
       Invocation.getter(#router),
     ),
-  ) as _i5.KaiselRouter<_i2.AppRoute>);
+  ) as _i5.KaiselRouter<_i19.AppRoute>);
 
   @override
-  void onTap(_i2.Viewable? object) => super.noSuchMethod(
+  void onTap(_i20.Viewable? object) => super.noSuchMethod(
     Invocation.method(#onTap, [object]),
     returnValueForMissingStub: null,
   );
 
   @override
   String? getFormattedValue(
-    _i2.Viewable? object,
-    _i2.FieldMetadata<Object>? field,
+    _i20.Viewable? object,
+    _i13.FieldMetadata<Object>? field,
   ) => (super.noSuchMethod(
     Invocation.method(#getFormattedValue, [object, field]),
     returnValueForMissingStub: null,
   ) as String?);
 
   @override
-  _i9.IconData getDefaultIconFor<T extends Object>([T? imageObject]) =>
+  _i21.IconData getDefaultIconFor<T extends Object>([T? imageObject]) =>
       (super.noSuchMethod(
         Invocation.method(#getDefaultIconFor, [imageObject]),
-        returnValue: _i8.dummyValue<_i9.IconData>(
+        returnValue: _i17.dummyValue<_i21.IconData>(
           this,
           Invocation.method(#getDefaultIconFor, [imageObject]),
         ),
-        returnValueForMissingStub: _i8.dummyValue<_i9.IconData>(
+        returnValueForMissingStub: _i17.dummyValue<_i21.IconData>(
           this,
           Invocation.method(#getDefaultIconFor, [imageObject]),
         ),
-      ) as _i9.IconData);
+      ) as _i21.IconData);
 }
 
 /// A class which mocks [AuthBloc].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
+class MockAuthBloc extends _i1.Mock implements _i22.AuthBloc {
   @override
   bool get isSignedIn => (super.noSuchMethod(
     Invocation.getter(#isSignedIn),
@@ -359,39 +392,39 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as bool);
 
   @override
-  _i6.Stream<_i2.AuthUser?> get userStream => (super.noSuchMethod(
+  _i8.Stream<_i23.AuthUser?> get userStream => (super.noSuchMethod(
     Invocation.getter(#userStream),
-    returnValue: _i6.Stream<_i2.AuthUser?>.empty(),
-    returnValueForMissingStub: _i6.Stream<_i2.AuthUser?>.empty(),
-  ) as _i6.Stream<_i2.AuthUser?>);
+    returnValue: _i8.Stream<_i23.AuthUser?>.empty(),
+    returnValueForMissingStub: _i8.Stream<_i23.AuthUser?>.empty(),
+  ) as _i8.Stream<_i23.AuthUser?>);
 
   @override
-  _i6.Stream<_i2.User?> get userDataStream => (super.noSuchMethod(
+  _i8.Stream<_i24.User?> get userDataStream => (super.noSuchMethod(
     Invocation.getter(#userDataStream),
-    returnValue: _i6.Stream<_i2.User?>.empty(),
-    returnValueForMissingStub: _i6.Stream<_i2.User?>.empty(),
-  ) as _i6.Stream<_i2.User?>);
+    returnValue: _i8.Stream<_i24.User?>.empty(),
+    returnValueForMissingStub: _i8.Stream<_i24.User?>.empty(),
+  ) as _i8.Stream<_i24.User?>);
 
   @override
-  _i6.Stream<String?> get idTokenStream => (super.noSuchMethod(
+  _i8.Stream<String?> get idTokenStream => (super.noSuchMethod(
     Invocation.getter(#idTokenStream),
-    returnValue: _i6.Stream<String?>.empty(),
-    returnValueForMissingStub: _i6.Stream<String?>.empty(),
-  ) as _i6.Stream<String?>);
+    returnValue: _i8.Stream<String?>.empty(),
+    returnValueForMissingStub: _i8.Stream<String?>.empty(),
+  ) as _i8.Stream<String?>);
 
   @override
-  _i6.Stream<bool> get isSignedInStream => (super.noSuchMethod(
+  _i8.Stream<bool> get isSignedInStream => (super.noSuchMethod(
     Invocation.getter(#isSignedInStream),
-    returnValue: _i6.Stream<bool>.empty(),
-    returnValueForMissingStub: _i6.Stream<bool>.empty(),
-  ) as _i6.Stream<bool>);
+    returnValue: _i8.Stream<bool>.empty(),
+    returnValueForMissingStub: _i8.Stream<bool>.empty(),
+  ) as _i8.Stream<bool>);
 
   @override
-  _i6.Future<void> get loaded => (super.noSuchMethod(
+  _i8.Future<void> get loaded => (super.noSuchMethod(
     Invocation.getter(#loaded),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i8.Future<void>.value(),
+    returnValueForMissingStub: _i8.Future<void>.value(),
+  ) as _i8.Future<void>);
 
   @override
   bool get isClosed => (super.noSuchMethod(
@@ -401,72 +434,76 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as bool);
 
   @override
-  _i2.AuthState get state => (super.noSuchMethod(
+  _i25.AuthState get state => (super.noSuchMethod(
     Invocation.getter(#state),
-    returnValue: _i8.dummyValue<_i2.AuthState>(this, Invocation.getter(#state)),
-    returnValueForMissingStub: _i8.dummyValue<_i2.AuthState>(
+    returnValue: _i17.dummyValue<_i25.AuthState>(
       this,
       Invocation.getter(#state),
     ),
-  ) as _i2.AuthState);
+    returnValueForMissingStub: _i17.dummyValue<_i25.AuthState>(
+      this,
+      Invocation.getter(#state),
+    ),
+  ) as _i25.AuthState);
 
   @override
-  _i6.Stream<_i2.AuthState> get stream => (super.noSuchMethod(
+  _i8.Stream<_i25.AuthState> get stream => (super.noSuchMethod(
     Invocation.getter(#stream),
-    returnValue: _i6.Stream<_i2.AuthState>.empty(),
-    returnValueForMissingStub: _i6.Stream<_i2.AuthState>.empty(),
-  ) as _i6.Stream<_i2.AuthState>);
+    returnValue: _i8.Stream<_i25.AuthState>.empty(),
+    returnValueForMissingStub: _i8.Stream<_i25.AuthState>.empty(),
+  ) as _i8.Stream<_i25.AuthState>);
 
   @override
-  _i6.Future<void> close() => (super.noSuchMethod(
+  _i8.Future<void> close() => (super.noSuchMethod(
     Invocation.method(#close, []),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i8.Future<void>.value(),
+    returnValueForMissingStub: _i8.Future<void>.value(),
+  ) as _i8.Future<void>);
 
   @override
-  void add(_i2.AuthEvent? event) => super.noSuchMethod(
+  void add(_i26.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#add, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i2.AuthEvent? event) => super.noSuchMethod(
+  void onEvent(_i26.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#onEvent, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void emit(_i2.AuthState? state) => super.noSuchMethod(
+  void emit(_i25.AuthState? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void on<E extends _i2.AuthEvent>(
-    _i7.EventHandler<E, _i2.AuthState>? handler, {
-    _i7.EventTransformer<E>? transformer,
+  void on<E extends _i26.AuthEvent>(
+    _i14.EventHandler<E, _i25.AuthState>? handler, {
+    _i14.EventTransformer<E>? transformer,
   }) => super.noSuchMethod(
     Invocation.method(#on, [handler], {#transformer: transformer}),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onTransition(_i7.Transition<_i2.AuthEvent, _i2.AuthState>? transition) =>
-      super.noSuchMethod(
-        Invocation.method(#onTransition, [transition]),
-        returnValueForMissingStub: null,
-      );
+  void onTransition(
+    _i14.Transition<_i26.AuthEvent, _i25.AuthState>? transition,
+  ) => super.noSuchMethod(
+    Invocation.method(#onTransition, [transition]),
+    returnValueForMissingStub: null,
+  );
 
   @override
-  void onDone(_i2.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
+  void onDone(_i26.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
       super.noSuchMethod(
         Invocation.method(#onDone, [event, error, stackTrace]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i7.Change<_i2.AuthState>? change) => super.noSuchMethod(
+  void onChange(_i14.Change<_i25.AuthState>? change) => super.noSuchMethod(
     Invocation.method(#onChange, [change]),
     returnValueForMissingStub: null,
   );

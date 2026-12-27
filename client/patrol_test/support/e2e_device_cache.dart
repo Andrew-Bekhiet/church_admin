@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
 
 /// Reads what the running app keeps in its on-device GraphQL cache.
 abstract final class E2eDeviceCache {

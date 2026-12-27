@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 
 enum PointSpatialOperator implements Operator<Point> {
   intersects;

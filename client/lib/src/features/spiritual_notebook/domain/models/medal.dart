@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_medal.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_condition.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_grade.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_progress.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 

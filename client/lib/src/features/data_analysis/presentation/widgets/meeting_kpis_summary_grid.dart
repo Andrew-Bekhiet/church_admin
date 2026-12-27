@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_grid.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_tile.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

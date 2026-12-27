@@ -1,7 +1,25 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/data_entry/application/object_edit/object_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/application/object_edit/object_save_cubit.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/to_json.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id_and_image.dart';
+import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/data_entry/domain/object_edit/object_save_outcome.dart';
+import 'package:church_admin/src/features/data_entry/domain/object_edit/object_save_progress.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_delete_button.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_save_button.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_save_progress_message.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/discard_changes_dialog.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_photo_field.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

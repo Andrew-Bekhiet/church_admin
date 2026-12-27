@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
 import 'package:flutter/foundation.dart';
 
 class AndroidAlarmManagerInit implements Initializer {

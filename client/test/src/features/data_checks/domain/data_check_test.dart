@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_detail.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_group.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_rule.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

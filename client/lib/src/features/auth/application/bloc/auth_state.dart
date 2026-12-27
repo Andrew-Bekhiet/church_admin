@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class AuthState extends Equatable {

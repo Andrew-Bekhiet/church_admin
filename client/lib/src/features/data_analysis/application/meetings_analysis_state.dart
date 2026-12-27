@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class MeetingsAnalysisState with Equatable {

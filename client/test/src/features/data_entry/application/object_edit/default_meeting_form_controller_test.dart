@@ -1,5 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/object_edit/default_meeting_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

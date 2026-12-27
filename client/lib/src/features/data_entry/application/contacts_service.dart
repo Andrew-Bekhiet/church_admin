@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 
 export 'package:flutter_contacts/flutter_contacts.dart'

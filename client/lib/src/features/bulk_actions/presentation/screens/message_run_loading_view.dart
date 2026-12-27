@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/message_run_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef _SkeletonBlockSize = ({double height, double widthFactor});

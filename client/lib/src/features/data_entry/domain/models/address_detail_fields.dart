@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/district.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 
 mixin AddressDetailFields {
   FieldMetadata<Address> get address;

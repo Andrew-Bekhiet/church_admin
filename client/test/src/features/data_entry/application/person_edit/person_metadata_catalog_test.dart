@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/churches_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/colleges_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/fathers_dao.dart';
@@ -8,6 +9,18 @@ import 'package:church_admin/src/core/services/database/gql_definintions/metadat
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/qualifications_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/schools_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/tags_dao.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_metadata_catalog.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/hobby.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/job.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/picker_object_type.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/qualification.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

@@ -1,6 +1,19 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/i_image.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_person.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/domain/models/person_fingerprint_id.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/person_fingerprint_ids_button.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/person_fingerprint_ids_sheet.dart';
+import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

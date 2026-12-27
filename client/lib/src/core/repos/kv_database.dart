@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/sembast/sembast_stub.dart'
     if (dart.library.io) 'package:church_admin/src/core/repos/sembast/sembast_io.dart'
     if (dart.library.js_interop) 'package:church_admin/src/core/repos/sembast/sembast_web.dart';

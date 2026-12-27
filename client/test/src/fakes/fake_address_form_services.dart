@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/features/data_entry/application/address/address_autofill.dart';
+import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
+import 'package:church_admin/src/features/data_entry/application/address/address_place_catalog.dart';
 
 import 'fake_areas_dao.dart';
 import 'fake_districts_dao.dart';

@@ -7,7 +7,9 @@
 
 import 'dart:async' as _i5;
 
-import 'package:church_admin/church_admin.dart' as _i4;
+import 'package:church_admin/src/core/services/functions_service.dart' as _i4;
+import 'package:church_admin/src/features/user_management/domain/create_user_request.dart'
+    as _i7;
 import 'package:cloud_functions/cloud_functions.dart' as _i2;
 import 'package:dio/dio.dart' as _i3;
 import 'package:mockito/mockito.dart' as _i1;
@@ -227,7 +229,7 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
 
   @override
   _i5.Future<String> createUser(
-    _i4.CreateUserRequest? request,
+    _i7.CreateUserRequest? request,
   ) => (super.noSuchMethod(
     Invocation.method(#createUser, [request]),
     returnValue: _i5.Future<String>.value(

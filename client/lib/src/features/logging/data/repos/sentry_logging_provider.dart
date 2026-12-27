@@ -1,6 +1,12 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_level.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_user.dart';
+import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';

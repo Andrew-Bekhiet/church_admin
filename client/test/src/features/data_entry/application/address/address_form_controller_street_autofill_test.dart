@@ -1,6 +1,9 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'address_form_controller_fixture.dart';

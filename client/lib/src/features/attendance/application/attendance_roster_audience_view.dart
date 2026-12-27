@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 
 enum AttendanceRosterAudienceView {
   persons,

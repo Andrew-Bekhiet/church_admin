@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/reading_form_controller.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/bible_book_picker.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/reading_chapters_form.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «قراية من الكتاب»: a book picked from [books], from one of its chapters

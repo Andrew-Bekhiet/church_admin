@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ObjectSelectionPreview<T extends Viewable> extends StatelessWidget {

@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/login_password_fields.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/signup_agreement_text.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/signup_password_fields.dart';

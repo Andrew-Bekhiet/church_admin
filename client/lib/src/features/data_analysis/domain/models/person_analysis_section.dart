@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
 
 enum PersonAnalysisSection {
   kodas('حضور القداس'),

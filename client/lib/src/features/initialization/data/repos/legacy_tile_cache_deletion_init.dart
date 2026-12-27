@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart' as p;
 

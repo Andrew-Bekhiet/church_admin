@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/data_entry/domain/street_edit/street_edit_intent.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../shown_texts.dart';

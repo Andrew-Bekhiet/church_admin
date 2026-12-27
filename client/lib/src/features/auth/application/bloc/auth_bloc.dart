@@ -1,6 +1,23 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_attempt_outcome.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_exception.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
@@ -28,25 +45,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   bool get isSignedIn => state.unwrapped is AuthAuthenticated;
 
-  bool get isApproved => switch (state.unwrapped) {
-    AuthAuthenticated(:final isApproved) => isApproved,
-    _ => false,
-  };
+  bool get isApproved => state.isApproved;
 
-  AuthUser? get currentUser => switch (state.unwrapped) {
-    AuthAuthenticated(:final authUser) => authUser,
-    _ => null,
-  };
+  AuthUser? get currentUser => state.currentUser;
 
-  User? get currentUserData => switch (state.unwrapped) {
-    AuthAuthenticated(:final userData) => userData,
-    _ => null,
-  };
+  User? get currentUserData => state.currentUserData;
 
-  String? get currentIdToken => switch (state.unwrapped) {
-    AuthAuthenticated(:final authUser) => authUser.idToken,
-    _ => null,
-  };
+  String? get currentIdToken => state.currentUser?.idToken;
 
   Stream<AuthUser?> get userStream =>
       stream.map((_) => currentUser).startWith(currentUser).distinct();
