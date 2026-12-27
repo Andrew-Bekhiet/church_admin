@@ -948,6 +948,7 @@ Future<Override> _setUpMockAuthStorage() async {
     user = null;
     authUser = null;
     passwordHash = null;
+
     return;
   });
   when(

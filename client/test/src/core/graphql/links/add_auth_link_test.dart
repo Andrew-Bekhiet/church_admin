@@ -434,12 +434,14 @@ AuthLinkCredentials _createCredentials({
 MockWebSocketLink _createMockWSLink(Response response) {
   final mock = MockWebSocketLink();
   when(mock.request(any, any)).thenAnswer((_) => Stream.value(response));
+
   return mock;
 }
 
 MockHttpLink _createMockHttpLink(Response response) {
   final mock = MockHttpLink();
   when(mock.request(any, any)).thenAnswer((_) => Stream.value(response));
+
   return mock;
 }
 

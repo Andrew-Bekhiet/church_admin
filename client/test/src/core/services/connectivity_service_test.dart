@@ -157,5 +157,6 @@ MockResponse _createMockResponse([int? responseCode = 200]) {
   final mockResponse = MockResponse();
 
   when(mockResponse.statusCode).thenReturn(responseCode);
+
   return mockResponse;
 }

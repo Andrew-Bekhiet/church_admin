@@ -208,5 +208,6 @@ MockFunctionsService getMockedFunctionsSrvc(
   when(
     () => mockFunctionsService.getDownloadUrl('persons', personId),
   ).thenAnswer((_) async => urlFromNetwork);
+
   return mockFunctionsService;
 }
