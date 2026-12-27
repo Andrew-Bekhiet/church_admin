@@ -1,0 +1,16 @@
+base_locale: ar-EG
+input_directory: lib/src
+input_file_pattern: .i18n.yaml
+output_directory: lib/src/core/l10n
+output_file_name: strings.g.dart
+namespaces: true
+timestamp: false
+statistics: false
+lazy: false
+translate_var: t
+flat_map: false
+format:
+  enabled: true
+  width: 80
+generate_enum: false
+imports: []

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Regenerates build_runner outputs and fails when they differ from what is committed.
+# Regenerates the texts and the build_runner outputs and fails when they differ
+# from what is committed, or when nothing uses a text.
 # usage: check_generated_code.sh [<base-ref>]
 # With a base ref only the outputs of Dart files changed since it are rebuilt, so
 # outputs that merely depend on a changed file are left to the full run on master.
@@ -13,6 +14,17 @@ if [ -n "$(git status --porcelain -- .)" ]; then
   echo 'Commit or stash your changes first: this check rewrites generated files.' >&2
   exit 2
 fi
+
+texts_directory=lib/src/core/l10n
+dart run slang
+stale_texts=$(git status --porcelain -- "$texts_directory")
+if [ -n "$stale_texts" ]; then
+  echo "$stale_texts"
+  git checkout -q -- "$texts_directory"
+  echo 'Generated texts are out of date. Regenerate with: dart run slang' >&2
+  exit 1
+fi
+python3 tool/l10n/unused_keys.py
 
 filters=()
 pathspecs=()

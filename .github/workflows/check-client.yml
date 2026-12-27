@@ -157,7 +157,7 @@ jobs:
       - name: 🔍 Check committed Pigeon outputs match a fresh generation
         run: client/scripts/check_pigeon_code.sh
 
-      - name: 🔍 Check committed build_runner outputs match a fresh build (changed files on PRs, everything on master)
+      - name: 🔍 Check committed texts and build_runner outputs match a fresh build (changed files on PRs, everything on master)
         run: client/scripts/check_generated_code.sh ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
 
   find-tested-packages:

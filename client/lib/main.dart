@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/app/app_provider_scope.dart';
 import 'package:church_admin/src/app/church_admin_app.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/font_licenses.dart';
@@ -29,10 +30,12 @@ Future<void> main() async {
   }
 
   runApp(
-    AppProviderScope(
-      container: container,
-      child: PostHogWidget(
-        child: SentryWidget(child: const ChurchAdminSplashScreen()),
+    TranslationProvider(
+      child: AppProviderScope(
+        container: container,
+        child: PostHogWidget(
+          child: SentryWidget(child: const ChurchAdminSplashScreen()),
+        ),
       ),
     ),
   );
@@ -42,12 +45,14 @@ Future<void> main() async {
   await container.read(AccessChangeCacheWiper.provider).settled;
 
   runApp(
-    AppProviderScope(
-      container: container,
-      child: PostHogWidget(
-        child: SentryWidget(
-          child: ChurchAdminApp(
-            routerConfig: container.read(AppRouter.provider),
+    TranslationProvider(
+      child: AppProviderScope(
+        container: container,
+        child: PostHogWidget(
+          child: SentryWidget(
+            child: ChurchAdminApp(
+              routerConfig: container.read(AppRouter.provider),
+            ),
           ),
         ),
       ),
