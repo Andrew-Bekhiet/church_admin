@@ -21,6 +21,14 @@ class RecordingShareService extends Fake implements ShareService {
 
 class MockConnectivityService extends Mock implements ConnectivityService {}
 
+class _FakeAttendanceAnalysis extends Fake
+    implements MeetingsAttendanceAnalysis {
+  @override
+  final Set<DateTime> heldDays;
+
+  _FakeAttendanceAnalysis(this.heldDays);
+}
+
 class AttendanceExportFixture {
   static const service = Service(id: 'service', name: 'خدمة ابتدائي');
   static final fourthYear = StudyYear(order: 4, name: 'رابعة ابتدائي');
@@ -67,30 +75,6 @@ class AttendanceExportFixture {
         ),
       );
 
-  static MeetingDayDemographicCounts personsOn(
-    DateTime day, {
-    StudyYear? studyYear,
-    Gender gender = Gender.any,
-  }) => MeetingDayDemographicCounts(
-    day: day,
-    studyYearId: studyYear?.order,
-    studyYearName: studyYear?.name,
-    gender: gender,
-    personsCount: 1,
-    servantsCount: 0,
-    totalCount: 1,
-  );
-
-  static MeetingsAttendanceAnalysis attendanceOf(
-    Meeting meeting,
-    List<MeetingDayDemographicCounts> demographics,
-  ) => MeetingsAttendanceAnalysis(
-    title: meeting.name,
-    meetings: [
-      MeetingAttendanceSummary(meeting: meeting, demographics: demographics),
-    ],
-  );
-
   final database = MockDatabaseService();
   final meetingsDao = MockMeetingsDAO();
   final functionsService = MockFunctionsService();
@@ -114,6 +98,7 @@ class AttendanceExportFixture {
   ];
 
   Set<DateTime> heldDays = {};
+  List<AttendingPersons> attendingPersons = [];
   List<MeetingRosterEntry> roster = [];
   bool isConnected = true;
 
@@ -135,12 +120,12 @@ class AttendanceExportFixture {
         groupByStudyYear: any(named: 'groupByStudyYear'),
       ),
     ).thenAnswer((_) async => roster);
-    when(() => meetingsDao.getFullAttendanceAnalysis(any())).thenAnswer(
-      (invocation) async => attendanceOf(
-        invocation.positionalArguments.single as Meeting,
-        [for (final day in heldDays) personsOn(day)],
-      ),
-    );
+    when(
+      () => meetingsDao.getFullAttendanceAnalysis(any()),
+    ).thenAnswer((_) async => _FakeAttendanceAnalysis(heldDays));
+    when(
+      () => meetingsDao.getAttendingPersons(any()),
+    ).thenAnswer((_) async => attendingPersons);
     when(
       connectivityService.isConnected,
     ).thenAnswer((_) async => isConnected);

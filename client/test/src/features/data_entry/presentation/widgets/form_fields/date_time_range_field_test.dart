@@ -1,0 +1,70 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../../support/calendar_dialog_tester.dart';
+
+void main() {
+  final formKey = GlobalKey<FormState>();
+  late DateTimeRange? submittedRange;
+
+  final savedRange = DateTimeRange(
+    start: DateTime(2026, 2, 10),
+    end: DateTime(2026, 2, 12),
+  );
+
+  Future<void> openCalendar(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Form(
+            key: formKey,
+            child: DateTimeRangeField(
+              label: 'الفترة',
+              initialValue: savedRange,
+              onSaved: (range) => submittedRange = range,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(DateTimeRangeField));
+    await tester.pumpAndSettle();
+  }
+
+  DateTimeRange? submit() {
+    formKey.currentState?.save();
+
+    return submittedRange;
+  }
+
+  final rangesByDays = <List<int>, DateTimeRange>{
+    [15, 20]: DateTimeRange(
+      start: DateTime(2026, 2, 15),
+      end: DateTime(2026, 2, 20),
+    ),
+    [15]: DateTimeRange(
+      start: DateTime(2026, 2, 15),
+      end: DateTime(2026, 2, 15),
+    ),
+  };
+  for (final MapEntry(key: days, value: range) in rangesByDays.entries) {
+    testWidgets('confirming the days $days gives the field their range', (
+      tester,
+    ) async {
+      await openCalendar(tester);
+      await tester.chooseDays(days);
+      await tester.confirmCalendar();
+
+      expect(submit(), range);
+    });
+  }
+
+  testWidgets('cancelling keeps the range the field had', (tester) async {
+    await openCalendar(tester);
+    await tester.chooseDays([15, 20]);
+    await tester.cancelCalendar();
+
+    expect(submit(), savedRange);
+  });
+}

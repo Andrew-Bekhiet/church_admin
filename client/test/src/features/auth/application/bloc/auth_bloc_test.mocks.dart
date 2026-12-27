@@ -1404,4 +1404,33 @@ class MockFunctionsService extends _i1.Mock implements _i2.FunctionsService {
       ),
     ),
   ) as _i7.Future<String>);
+
+  @override
+  _i7.Future<String> exportAttendance({
+    required _i2.Meeting? meeting,
+    required _i2.AttendanceExportOptions? options,
+  }) => (super.noSuchMethod(
+    Invocation.method(#exportAttendance, [], {
+      #meeting: meeting,
+      #options: options,
+    }),
+    returnValue: _i7.Future<String>.value(
+      _i11.dummyValue<String>(
+        this,
+        Invocation.method(#exportAttendance, [], {
+          #meeting: meeting,
+          #options: options,
+        }),
+      ),
+    ),
+    returnValueForMissingStub: _i7.Future<String>.value(
+      _i11.dummyValue<String>(
+        this,
+        Invocation.method(#exportAttendance, [], {
+          #meeting: meeting,
+          #options: options,
+        }),
+      ),
+    ),
+  ) as _i7.Future<String>);
 }

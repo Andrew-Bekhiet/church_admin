@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart' show DateUtils;
 /// What a meeting has to export for this servant, whatever he chooses.
 class ExportableAttendance {
   final Meeting meeting;
-  final MeetingsAttendanceAnalysis attendance;
+  final Set<DateTime> heldDays;
+
+  /// Includes whoever attended and has since left the roster.
+  final List<AttendingPersons> attendingPersons;
 
   /// Null for an archived meeting, which has no roster.
   final List<MeetingRosterEntry>? roster;
@@ -22,16 +25,13 @@ class ExportableAttendance {
       )
       .toList();
 
-  /// Includes whoever attended and has since left the roster.
-  late final List<MeetingDayDemographicCounts> _attendingPersonsCounts =
-      attendance.allDemographics
+  late final List<AttendingPersons> _exportableAttendingPersons =
+      attendingPersons
           .where(
-            (counts) =>
-                counts.personsCount > 0 &&
-                rights.includesPersonsOf(
-                  studyYearOrder: counts.studyYearId,
-                  gender: counts.gender,
-                ),
+            (persons) => rights.includesPersonsOf(
+              studyYearOrder: persons.studyYear?.order,
+              gender: persons.gender,
+            ),
           )
           .toList();
 
@@ -39,21 +39,15 @@ class ExportableAttendance {
   late final List<StudyYear> studyYears = EqualitySet.from(
     EqualityBy<StudyYear, int>((studyYear) => studyYear.order),
     [
-      ...?_rosterPersons?.map((person) => person.studyYear).nonNulls,
-      for (final counts in _attendingPersonsCounts)
-        if (counts case MeetingDayDemographicCounts(
-          studyYearId: final order?,
-          studyYearName: final name?,
-        ))
-          StudyYear(order: order, name: name),
-    ],
+      ...?_rosterPersons?.map((person) => person.studyYear),
+      ..._exportableAttendingPersons.map((persons) => persons.studyYear),
+    ].nonNulls,
   ).sortedBy((studyYear) => studyYear.order);
-
-  Set<DateTime> get heldDays => attendance.heldDays;
 
   ExportableAttendance({
     required this.meeting,
-    required this.attendance,
+    required this.heldDays,
+    required this.attendingPersons,
     required this.roster,
     required this.rights,
   });
@@ -101,12 +95,12 @@ class ExportableAttendance {
       .length;
 
   bool _hasAttendingPersonsIn(AttendanceExportOptions options) =>
-      _attendingPersonsCounts.any(
-        (counts) =>
-            options.includesDay(DateUtils.dateOnly(counts.day)) &&
+      _exportableAttendingPersons.any(
+        (persons) =>
+            options.includesDay(DateUtils.dateOnly(persons.day)) &&
             options.includesPersonsOf(
-              studyYearOrder: counts.studyYearId,
-              gender: counts.gender,
+              studyYearOrder: persons.studyYear?.order,
+              gender: persons.gender,
             ),
       );
 }

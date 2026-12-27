@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/attending_persons.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
@@ -525,5 +526,23 @@ class MeetingsDAO extends DAOBase<Meeting>
         );
       },
     );
+  }
+
+  Future<List<AttendingPersons>> getAttendingPersons(Meeting meeting) async {
+    final result = await graphQLClient.queryAndReturnParsed(
+      QueryOptions(
+        document: documentNodeQueryattendingPersons,
+        operationName: 'attendingPersons',
+        variables: Variables_Query_attendingPersons(
+          meetingId: meeting.id.toUuid(),
+        ).toJson(),
+        parserFn: Query_attendingPersons.fromJson,
+      ),
+    );
+
+    return [
+      for (final row in result.historyMeetingDays)
+        if (row.day case final day?) AttendingPersons.fromQueryResult(day, row),
+    ];
   }
 }

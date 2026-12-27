@@ -1,0 +1,12 @@
+query attendingPersons($meetingId: uuid!) {
+  historyMeetingDays(
+    where: { meetingId: { _eq: $meetingId }, personsCount: { _gt: 0 } }
+    orderBy: [{ day: ASC }, { studyYearId: ASC }, { gender: ASC }]
+  ) {
+    day
+    studyYear {
+      ...StudyYear
+    }
+    gender
+  }
+}
