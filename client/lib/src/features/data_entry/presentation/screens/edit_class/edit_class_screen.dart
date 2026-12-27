@@ -36,7 +36,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
     return EditObjectScaffold<Class>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (class$) => ViewClassRoute(id: class$.id, $class: class$),
       nameHint: 'اسم الفصل',
       fields: Column(

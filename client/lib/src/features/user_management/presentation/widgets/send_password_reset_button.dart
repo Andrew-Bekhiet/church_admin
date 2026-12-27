@@ -34,7 +34,7 @@ class SendPasswordResetButton extends StatelessWidget {
   }
 
   void _listenToPasswordResetState(
-    BuildContext context,
+    BuildContext _,
     PasswordResetState state,
   ) {
     final isolatedEmail = '${Unicode.LRI}$email${Unicode.PDI}';
