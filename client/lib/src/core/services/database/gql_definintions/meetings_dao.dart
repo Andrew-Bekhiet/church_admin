@@ -1,5 +1,5 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/attending_persons.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/attendee_demographic_days.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
@@ -137,19 +137,17 @@ class MeetingsDAO extends DAOBase<Meeting>
     );
   }
 
-  Stream<List<Meeting>> streamInListingOrder() {
-    return graphQLClient.subscribeAndReturnParsed(
-      SubscriptionOptions(
-        document: documentNodeSubscriptionwatchAllMeetings,
-        operationName: 'watchAllMeetings',
-        variables: Variables_Subscription_watchAllMeetings(
-          orderBy: MeetingsListingOrder.forMeetings,
-          limit: _listedMeetingsLimit,
-        ).toJson(),
-        parserFn: db.parser.listParser(Meeting.fromJson),
-      ),
-    );
-  }
+  PaginatableStreamBase<Meeting> streamAllInListingOrder() =>
+      streamAllWithConfig(
+        streamAllConfig: baseStreamAllConfig.copyWith(
+          transformRequest: (request) =>
+              Variables_Subscription_watchAllMeetings(
+                orderBy: MeetingsListingOrder.forMeetings,
+                limit: request.pageSize + 1,
+              ).toJson(),
+        ),
+        overrideTotalLimit: _listedMeetingsLimit,
+      );
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchMeeting(id: id).toJson();
@@ -533,12 +531,12 @@ class MeetingsDAO extends DAOBase<Meeting>
   ) async {
     final result = await graphQLClient.queryAndReturnParsed(
       QueryOptions(
-        document: documentNodeQueryattendingPersons,
-        operationName: 'attendingPersons',
-        variables: Variables_Query_attendingPersons(
+        document: documentNodeQueryattendeeDemographicDays,
+        operationName: 'attendeeDemographicDays',
+        variables: Variables_Query_attendeeDemographicDays(
           meetingId: meeting.id.toUuid(),
         ).toJson(),
-        parserFn: Query_attendingPersons.fromJson,
+        parserFn: Query_attendeeDemographicDays.fromJson,
       ),
     );
 

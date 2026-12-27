@@ -22,5 +22,4 @@ export 'widgets/meeting_avatar.dart';
 export 'widgets/meeting_color_stripe.dart';
 export 'widgets/meeting_list_tile.dart';
 export 'widgets/meeting_selector_button.dart';
-export 'widgets/select_meeting_bottom_sheet.dart';
 export 'widgets/select_search_text_on_attendance_marked.dart';
