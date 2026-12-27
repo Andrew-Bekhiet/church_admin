@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:church_admin/src/features/attendance_export/utils/date_time_range_in_words.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -121,7 +122,7 @@ class AttendanceExportPeriodField extends StatelessWidget {
       context,
       initialRange: initialRange,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: clock.now(),
     );
     if (range == null || !context.mounted) return;
 

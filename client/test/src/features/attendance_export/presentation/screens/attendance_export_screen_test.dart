@@ -25,6 +25,7 @@ void main() {
   final fifthYear = AttendanceExportFixture.fifthYear;
   final october = AttendanceExportFixture.daysOfOctober(1, 31);
   final heldDay = AttendanceExportFixture.october(9);
+  final today = AttendanceExportFixture.october(24);
   const downloadUrl = 'https://example.com/attendance.xlsx';
   final savedFile = DataExportFile(
     path: '/exports/attendance.xlsx',
@@ -150,6 +151,12 @@ void main() {
   bool canStart(WidgetTester tester) =>
       tester.widget<ButtonStyleButton>(startButton).enabled;
 
+  void testWidgetsToday(String description, WidgetTesterCallback body) =>
+      testWidgets(
+        description,
+        (tester) => withClock(Clock.fixed(today), () => body(tester)),
+      );
+
   testWidgets('exports the people chosen with the chips', (tester) async {
     stubFailedExport();
     await openScreen(tester);
@@ -239,44 +246,44 @@ void main() {
     }
   });
 
-  testWidgets('cannot start for a day without a meeting until another day is '
-      'chosen', (tester) async {
-    await openScreen(
-      tester,
-      options: allOfOctober.copyWith(
-        period: AttendanceExportFixture.daysOfOctober(10, 10),
-      ),
-    );
-    expect(canStart(tester), isFalse);
+  testWidgetsToday(
+    'cannot start for a day without a meeting until another day is '
+    'chosen',
+    (tester) async {
+      await openScreen(
+        tester,
+        options: allOfOctober.copyWith(
+          period: AttendanceExportFixture.daysOfOctober(10, 10),
+        ),
+      );
+      expect(canStart(tester), isFalse);
 
-    await tapKey(tester, AttendanceExportPeriodFieldKeys.dates);
-    await tester.tap(find.byType(CalendarDayWithIndicatorWidget));
+      await tapKey(tester, AttendanceExportPeriodFieldKeys.dates);
+      await tester.tap(find.byType(CalendarDayWithIndicatorWidget));
+      await tester.pumpAndSettle();
+      await confirmCalendar(tester);
+
+      expect(canStart(tester), isTrue);
+    },
+  );
+
+  testWidgetsToday('exports a preset period, which needs no dates', (
+    tester,
+  ) async {
+    stubFailedExport();
+    await openScreen(tester);
+
+    final pastYear = PastYearDateTimeRangePreset();
+    expect(pastYear.range.end, today);
+    await choosePeriod(tester, pastYear);
+
+    final dates = tester.widget<ListTile>(
+      find.byKey(AttendanceExportPeriodFieldKeys.dates),
+    );
+    expect(dates.onTap, isNull);
+    await tester.tap(startButton);
     await tester.pumpAndSettle();
-    await confirmCalendar(tester);
-
-    expect(canStart(tester), isTrue);
-  });
-
-  testWidgets('exports a preset period, which needs no dates', (tester) async {
-    await withClock(
-      Clock.fixed(AttendanceExportFixture.october(24)),
-      () async {
-        stubFailedExport();
-        await openScreen(tester);
-
-        final pastYear = PastYearDateTimeRangePreset();
-        expect(pastYear.range.end, AttendanceExportFixture.october(24));
-        await choosePeriod(tester, pastYear);
-
-        final dates = tester.widget<ListTile>(
-          find.byKey(AttendanceExportPeriodFieldKeys.dates),
-        );
-        expect(dates.onTap, isNull);
-        await tester.tap(startButton);
-        await tester.pumpAndSettle();
-        expect(exportedOptions().period, pastYear);
-      },
-    );
+    expect(exportedOptions().period, pastYear);
   });
 
   final periodsByDays = <String, (List<int>, DateTimeRangePreset)>{
@@ -288,7 +295,7 @@ void main() {
   };
   for (final MapEntry(key: name, value: (days, period))
       in periodsByDays.entries) {
-    testWidgets('exports $name in the custom period', (tester) async {
+    testWidgetsToday('exports $name in the custom period', (tester) async {
       stubFailedExport();
       await openScreen(tester);
 
