@@ -26,7 +26,7 @@ import 'package:church_admin/src/core/utils/to_coptic_date.dart';
 import 'package:church_admin/src/features/analytics/application/services/analytics_bloc_observer.dart';
 import 'package:church_admin/src/features/analytics/data/repos/post_hog_analytics_provider.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/bulk_actions_registry.dart';
-import 'package:church_admin/src/features/data_entry/application/contacts_service.dart';
+import 'package:church_admin/src/features/contacts/application/contacts_service.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_picker_service.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/home/application/home_cubit.dart';

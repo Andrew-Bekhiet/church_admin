@@ -24,12 +24,12 @@ import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/home/data/home_daily_data_repository.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
 import 'package:church_admin/src/features/settings/presentation/screens/settings_screen.dart';

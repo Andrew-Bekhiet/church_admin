@@ -11,7 +11,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 

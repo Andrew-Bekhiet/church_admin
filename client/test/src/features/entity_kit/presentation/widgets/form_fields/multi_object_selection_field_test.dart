@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/multi_object_selection_field.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

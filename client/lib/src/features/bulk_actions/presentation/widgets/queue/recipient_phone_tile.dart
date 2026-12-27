@@ -7,7 +7,7 @@ import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.d
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/labelled_phone.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/recipient_phone_sheet.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -55,15 +55,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: ChurchFields().id,
   );
 
-  final college = QueryableType<College>(
-    name: 'College',
-    label: 'الكليات',
-    fieldsMetadata: CollegeFields().allFields,
-    fieldsMetadataByName: CollegeFields().allFieldsByName,
-    fromJson: College.fromJson,
-    keyField: CollegeFields().id,
-  );
-
   final family = QueryableType<Family>(
     name: 'Family',
     label: 'العائلات',
@@ -71,6 +62,92 @@ abstract final class _$AdvancedQueriesMetadata {
     fieldsMetadataByName: FamilyFields().allFieldsByName,
     fromJson: Family.fromJson,
     keyField: FamilyFields().id,
+  );
+
+  final martialStatus = QueryableType<MartialStatus>.enum$(
+    name: 'MartialStatus',
+    label: 'الحالات الاجتماعية',
+    byName: MartialStatus.byName,
+    enumValues: MartialStatus.values,
+  );
+
+  final personType = QueryableType<PersonType>(
+    name: 'PersonType',
+    label: 'نوع الفرد في العائلة',
+    fieldsMetadata: PersonTypeFields().allFields,
+    fieldsMetadataByName: PersonTypeFields().allFieldsByName,
+    fromJson: PersonType.fromJson,
+    keyField: PersonTypeFields().id,
+  );
+
+  final familiesFamilies = QueryableType<FamiliesFamilies>(
+    name: 'FamiliesFamilies',
+    label: 'العائلات',
+    fieldsMetadata: FamiliesFamiliesFields().allFields,
+    fieldsMetadataByName: FamiliesFamiliesFields().allFieldsByName,
+    fromJson: FamiliesFamilies.fromJson,
+  );
+
+  final lastRecordedByInfo = QueryableType<LastRecordedByInfo>(
+    name: 'LastRecordedByInfo',
+    label: 'بيانات آخر تسجيل',
+    fieldsMetadata: LastRecordedByInfoFields().allFields,
+    fieldsMetadataByName: LastRecordedByInfoFields().allFieldsByName,
+    fromJson: LastRecordedByInfo.fromJson,
+  );
+
+  final $class = QueryableType<Class>(
+    name: 'Class',
+    label: 'الفصول',
+    fieldsMetadata: ClassFields().allFields,
+    fieldsMetadataByName: ClassFields().allFieldsByName,
+    fromJson: Class.fromJson,
+    keyField: ClassFields().id,
+  );
+
+  final group = QueryableType<Group>(
+    name: 'Group',
+    label: 'المجموعات',
+    fieldsMetadata: GroupFields().allFields,
+    fieldsMetadataByName: GroupFields().allFieldsByName,
+    fromJson: Group.fromJson,
+    keyField: GroupFields().id,
+  );
+
+  final meeting = QueryableType<Meeting>(
+    name: 'Meeting',
+    label: 'اجتماع',
+    fieldsMetadata: MeetingFields().allFields,
+    fieldsMetadataByName: MeetingFields().allFieldsByName,
+    fromJson: Meeting.fromJson,
+    keyField: MeetingFields().id,
+  );
+
+  final service = QueryableType<Service>(
+    name: 'Service',
+    label: 'الخدمات',
+    fieldsMetadata: ServiceFields().allFields,
+    fieldsMetadataByName: ServiceFields().allFieldsByName,
+    fromJson: Service.fromJson,
+    keyField: ServiceFields().id,
+  );
+
+  final studyYear = QueryableType<StudyYear>(
+    name: 'StudyYear',
+    label: 'السنوات الدراسية',
+    fieldsMetadata: StudyYearFields().allFields,
+    fieldsMetadataByName: StudyYearFields().allFieldsByName,
+    fromJson: StudyYear.fromJson,
+    keyField: StudyYearFields().order,
+  );
+
+  final college = QueryableType<College>(
+    name: 'College',
+    label: 'الكليات',
+    fieldsMetadata: CollegeFields().allFields,
+    fieldsMetadataByName: CollegeFields().allFieldsByName,
+    fromJson: College.fromJson,
+    keyField: CollegeFields().id,
   );
 
   final father = QueryableType<Father>(
@@ -100,13 +177,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: JobFields().id,
   );
 
-  final martialStatus = QueryableType<MartialStatus>.enum$(
-    name: 'MartialStatus',
-    label: 'الحالات الاجتماعية',
-    byName: MartialStatus.byName,
-    enumValues: MartialStatus.values,
-  );
-
   final person = QueryableType<Person>(
     name: 'Person',
     label: 'المخدومين',
@@ -125,15 +195,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: PersonStateFields().id,
   );
 
-  final personType = QueryableType<PersonType>(
-    name: 'PersonType',
-    label: 'نوع الفرد في العائلة',
-    fieldsMetadata: PersonTypeFields().allFields,
-    fieldsMetadataByName: PersonTypeFields().allFieldsByName,
-    fromJson: PersonType.fromJson,
-    keyField: PersonTypeFields().id,
-  );
-
   final qualification = QueryableType<Qualification>(
     name: 'Qualification',
     label: 'المؤهلات',
@@ -149,14 +210,6 @@ abstract final class _$AdvancedQueriesMetadata {
     fieldsMetadata: ClassesPersonsFields().allFields,
     fieldsMetadataByName: ClassesPersonsFields().allFieldsByName,
     fromJson: ClassesPersons.fromJson,
-  );
-
-  final familiesFamilies = QueryableType<FamiliesFamilies>(
-    name: 'FamiliesFamilies',
-    label: 'العائلات',
-    fieldsMetadata: FamiliesFamiliesFields().allFields,
-    fieldsMetadataByName: FamiliesFamiliesFields().allFieldsByName,
-    fromJson: FamiliesFamilies.fromJson,
   );
 
   final personsGroups = QueryableType<PersonsGroups>(
@@ -223,59 +276,6 @@ abstract final class _$AdvancedQueriesMetadata {
     label: 'حالات العمل',
     byName: WorkStatus.byName,
     enumValues: WorkStatus.values,
-  );
-
-  final lastRecordedByInfo = QueryableType<LastRecordedByInfo>(
-    name: 'LastRecordedByInfo',
-    label: 'بيانات آخر تسجيل',
-    fieldsMetadata: LastRecordedByInfoFields().allFields,
-    fieldsMetadataByName: LastRecordedByInfoFields().allFieldsByName,
-    fromJson: LastRecordedByInfo.fromJson,
-  );
-
-  final $class = QueryableType<Class>(
-    name: 'Class',
-    label: 'الفصول',
-    fieldsMetadata: ClassFields().allFields,
-    fieldsMetadataByName: ClassFields().allFieldsByName,
-    fromJson: Class.fromJson,
-    keyField: ClassFields().id,
-  );
-
-  final group = QueryableType<Group>(
-    name: 'Group',
-    label: 'المجموعات',
-    fieldsMetadata: GroupFields().allFields,
-    fieldsMetadataByName: GroupFields().allFieldsByName,
-    fromJson: Group.fromJson,
-    keyField: GroupFields().id,
-  );
-
-  final meeting = QueryableType<Meeting>(
-    name: 'Meeting',
-    label: 'اجتماع',
-    fieldsMetadata: MeetingFields().allFields,
-    fieldsMetadataByName: MeetingFields().allFieldsByName,
-    fromJson: Meeting.fromJson,
-    keyField: MeetingFields().id,
-  );
-
-  final service = QueryableType<Service>(
-    name: 'Service',
-    label: 'الخدمات',
-    fieldsMetadata: ServiceFields().allFields,
-    fieldsMetadataByName: ServiceFields().allFieldsByName,
-    fromJson: Service.fromJson,
-    keyField: ServiceFields().id,
-  );
-
-  final studyYear = QueryableType<StudyYear>(
-    name: 'StudyYear',
-    label: 'السنوات الدراسية',
-    fieldsMetadata: StudyYearFields().allFields,
-    fieldsMetadataByName: StudyYearFields().allFieldsByName,
-    fromJson: StudyYear.fromJson,
-    keyField: StudyYearFields().order,
   );
 
   final address = QueryableType<Address>(
@@ -369,18 +369,24 @@ abstract final class _$AdvancedQueriesMetadata {
     historyAggregateData,
     dataCheck,
     church,
-    college,
     family,
+    martialStatus,
+    personType,
+    familiesFamilies,
+    lastRecordedByInfo,
+    $class,
+    group,
+    meeting,
+    service,
+    studyYear,
+    college,
     father,
     hobby,
     job,
-    martialStatus,
     person,
     personState,
-    personType,
     qualification,
     classesPersons,
-    familiesFamilies,
     personsGroups,
     personsHobbies,
     personsServices,
@@ -389,12 +395,6 @@ abstract final class _$AdvancedQueriesMetadata {
     shammasLevel,
     tag,
     workStatus,
-    lastRecordedByInfo,
-    $class,
-    group,
-    meeting,
-    service,
-    studyYear,
     address,
     area,
     district,
@@ -413,18 +413,24 @@ abstract final class _$AdvancedQueriesMetadata {
     HistoryAggregateData: historyAggregateData,
     DataCheck: dataCheck,
     Church: church,
-    College: college,
     Family: family,
+    MartialStatus: martialStatus,
+    PersonType: personType,
+    FamiliesFamilies: familiesFamilies,
+    LastRecordedByInfo: lastRecordedByInfo,
+    Class: $class,
+    Group: group,
+    Meeting: meeting,
+    Service: service,
+    StudyYear: studyYear,
+    College: college,
     Father: father,
     Hobby: hobby,
     Job: job,
-    MartialStatus: martialStatus,
     Person: person,
     PersonState: personState,
-    PersonType: personType,
     Qualification: qualification,
     ClassesPersons: classesPersons,
-    FamiliesFamilies: familiesFamilies,
     PersonsGroups: personsGroups,
     PersonsHobbies: personsHobbies,
     PersonsServices: personsServices,
@@ -433,12 +439,6 @@ abstract final class _$AdvancedQueriesMetadata {
     ShammasLevel: shammasLevel,
     Tag: tag,
     WorkStatus: workStatus,
-    LastRecordedByInfo: lastRecordedByInfo,
-    Class: $class,
-    Group: group,
-    Meeting: meeting,
-    Service: service,
-    StudyYear: studyYear,
     Address: address,
     Area: area,
     District: district,

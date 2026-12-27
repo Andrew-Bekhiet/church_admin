@@ -16,9 +16,9 @@ import 'package:church_admin/src/core/services/database/methods_templates/update
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:graphql/client.dart';
 import 'package:uuid/uuid.dart' show UuidValue;
 

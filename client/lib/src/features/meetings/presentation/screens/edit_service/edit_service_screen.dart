@@ -6,7 +6,6 @@ import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
-import 'package:church_admin/src/features/data_entry/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/edit_object_scaffold.dart';
@@ -19,6 +18,7 @@ import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/domain/service_edit/service_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/default_meeting_fields.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/form_fields/advanced_study_year_range_field.dart';
+import 'package:church_admin/src/features/people/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:material_ui/material_ui.dart';
 

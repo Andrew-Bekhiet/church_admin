@@ -12,8 +12,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
@@ -29,6 +27,8 @@ import 'package:church_admin/src/features/history/domain/models/history_tracking
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata_map.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/places/domain/area_edit/area_edit_intent.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';

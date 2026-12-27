@@ -7,11 +7,11 @@ import 'package:church_admin/src/features/advanced_search/domain/models/order_by
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_persistent_header_delegate.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/loading_floating_action_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_app_bar.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/settings/domain/order_by_preference_key.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';

@@ -1,6 +1,6 @@
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/password_form_field.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/password_form_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginPasswordFields extends StatelessWidget {

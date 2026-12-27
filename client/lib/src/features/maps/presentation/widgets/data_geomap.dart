@@ -5,7 +5,6 @@ import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
     show Point;
@@ -15,6 +14,7 @@ import 'package:church_admin/src/features/maps/presentation/widgets/areas_layer.
 import 'package:church_admin/src/features/maps/presentation/widgets/locations_layer.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/map_stream_response.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/streets_layer.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
