@@ -1,4 +1,5 @@
 export type RefusalCode =
+  | "aborted"
   | "already-exists"
   | "failed-precondition"
   | "internal"

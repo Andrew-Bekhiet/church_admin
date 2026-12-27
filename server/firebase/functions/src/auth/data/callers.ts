@@ -1,11 +1,6 @@
 import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
+import { CallerGrants } from "../domain/caller_grants";
 import { AdminOnEntry } from "../domain/caller_manages_scopes";
-
-export interface CallerGrants {
-  uid: string;
-  permissions: string[];
-  adminOn: AdminOnEntry[];
-}
 
 interface PermissionRow {
   permission: string;

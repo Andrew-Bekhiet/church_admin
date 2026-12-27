@@ -13,10 +13,7 @@ function recentAttempts(value: unknown, now: number): number[] {
     .filter((attempt) => attempt > now - attemptWindowMilliseconds);
 }
 
-export async function recordInvitationAttemptOrThrow(
-  firebaseAuthUID: string,
-  error: Error,
-): Promise<void> {
+export async function tryRecordInvitationAttempt(firebaseAuthUID: string): Promise<boolean> {
   const now = Date.now();
   const reference = getDatabase().ref(
     `AccountClaimAttempts/${firebaseAuthUID}`,
@@ -31,9 +28,7 @@ export async function recordInvitationAttemptOrThrow(
     return [...attempts, now];
   });
 
-  if (result.committed) return;
+  if (!result.committed) console.error("Invitation-code attempt limit exceeded", firebaseAuthUID);
 
-  console.error("Invitation-code attempt limit exceeded", firebaseAuthUID);
-
-  throw error;
+  return result.committed;
 }
