@@ -36,6 +36,7 @@ class MeetingEditRights {
 
   bool maySave(Meeting edited, {required Meeting? saved}) =>
       mayEdit(edited) &&
+      _mayTakeOutWhoeverIsMissingFrom(edited, saved: saved) &&
       _recordingsFromPunchesIn(edited)
           .difference(_recordingsFromPunchesIn(saved))
           .every(
@@ -60,6 +61,21 @@ class MeetingEditRights {
         : studyYears.nonNulls.toSet().sorted(
             (a, b) => a.order.compareTo(b.order),
           );
+  }
+
+  bool _mayTakeOutWhoeverIsMissingFrom(
+    Meeting edited, {
+    required Meeting? saved,
+  }) {
+    if (saved == null) return true;
+
+    final takesOutPersons =
+        saved.audience.includesPersons && !edited.audience.includesPersons;
+    final takesOutServants =
+        saved.audience.includesServants && !edited.audience.includesServants;
+
+    return (!takesOutPersons || mayRecordAllPersonsOf(edited)) &&
+        (!takesOutServants || mayRecordAllServantsOf(edited));
   }
 
   Set<PunchRecording> _recordingsFromPunchesIn(Meeting? meeting) =>
