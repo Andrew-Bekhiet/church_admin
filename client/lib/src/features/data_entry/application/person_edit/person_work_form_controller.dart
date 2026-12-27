@@ -98,7 +98,8 @@ class PersonWorkFormController extends AdvancedFormController
 
   void chooseDisciplineIfOffered(Discipline? chosen) {
     final isOffered =
-        chosen == null || heldLinks.isEmpty || heldLinks.matches(chosen);
+        asksForDiscipline &&
+        (chosen == null || heldLinks.isEmpty || heldLinks.matches(chosen));
 
     if (isOffered) discipline.setValue(chosen);
   }

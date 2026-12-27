@@ -104,6 +104,32 @@ void main() {
     });
   });
 
+  group('a discipline whose creation ends late', () {
+    test('is not chosen once the qualification it was created for is '
+        'removed', () {
+      final form = formOf(graduate.copyWith(discipline: null))
+        ..chooseQualificationAndMaybeClearDiscipline(null)
+        ..chooseDisciplineIfOffered(bachelorDiscipline);
+
+      expect(form.discipline.fieldValue, isNull);
+    });
+
+    test('is not chosen once the person can no longer have one', () {
+      final form = formOf(graduate.copyWith(discipline: null))
+        ..workStatus.setValue(WorkStatus.student)
+        ..chooseDisciplineIfOffered(bachelorDiscipline);
+
+      expect(form.discipline.fieldValue, isNull);
+    });
+
+    test('is chosen while its qualification is still held', () {
+      final form = formOf(graduate.copyWith(discipline: null))
+        ..chooseDisciplineIfOffered(bachelorDiscipline);
+
+      expect(form.discipline.fieldValue, bachelorDiscipline);
+    });
+  });
+
   group('a university student who graduates', () {
     test('is saved without touching the discipline', () {
       final form = formOf(universityStudent)
