@@ -2,6 +2,7 @@ import 'package:church_admin_lints/src/config/lint_options_loader.dart';
 import 'package:church_admin_lints/src/rule_base/house_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_assignment_in_argument/avoid_assignment_in_argument_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_date_time_now_in_tests/avoid_date_time_now_in_tests_rule.dart';
+import 'package:church_admin_lints/src/rules/avoid_finders_by_content/avoid_finders_by_content_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_nested_cascade/avoid_nested_cascade_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_part_directives/avoid_part_directives_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_private_widget_classes/avoid_private_widget_classes_rule.dart';
@@ -37,5 +38,6 @@ abstract final class HouseRules {
     AvoidPartDirectivesRule(optionsLoader: optionsLoader),
     PreferEnumOverStringLiteralsRule(optionsLoader: optionsLoader),
     CopyEveryFormFieldRule(optionsLoader: optionsLoader),
+    AvoidFindersByContentRule(optionsLoader: optionsLoader),
   ];
 }
