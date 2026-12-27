@@ -1,0 +1,20 @@
+name: church_admin_lints_fixtures
+description: Code the church_admin_lints rules must and must not flag.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  bloc: any
+  collection: any
+  flutter:
+    sdk: flutter
+  flutter_bloc: any
+
+dev_dependencies:
+  bloc_test: any
+  flutter_test:
+    sdk: flutter
+  mockito: any
+  mocktail: any

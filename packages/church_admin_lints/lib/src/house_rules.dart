@@ -12,6 +12,8 @@ import 'package:church_admin_lints/src/rules/copy_every_form_field/copy_every_fo
 import 'package:church_admin_lints/src/rules/dispose_last/dispose_last_rule.dart';
 import 'package:church_admin_lints/src/rules/dispose_returns_void/dispose_returns_void_rule.dart';
 import 'package:church_admin_lints/src/rules/doc_comment_on_private_member/doc_comment_on_private_member_rule.dart';
+import 'package:church_admin_lints/src/rules/known_source_folders/known_source_folders_rule.dart';
+import 'package:church_admin_lints/src/rules/layer_imports/layer_imports_rule.dart';
 import 'package:church_admin_lints/src/rules/max_file_lines/max_file_lines_rule.dart';
 import 'package:church_admin_lints/src/rules/prefer_bloc_test/prefer_bloc_test_rule.dart';
 import 'package:church_admin_lints/src/rules/prefer_enum_over_string_literals/prefer_enum_over_string_literals_rule.dart';
@@ -39,5 +41,7 @@ abstract final class HouseRules {
     PreferEnumOverStringLiteralsRule(optionsLoader: optionsLoader),
     CopyEveryFormFieldRule(optionsLoader: optionsLoader),
     AvoidFindersByContentRule(optionsLoader: optionsLoader),
+    LayerImportsRule(optionsLoader: optionsLoader),
+    KnownSourceFoldersRule(optionsLoader: optionsLoader),
   ];
 }
