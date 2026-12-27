@@ -163,6 +163,50 @@ void main() {
     });
   });
 
+  group('changing who a meeting is for', () {
+    final everyone = meetingFor(MeetingAudience.personsAndServants);
+
+    for (final (recorder, rights, allowed) in [
+      (
+        'persons',
+        rightsOf(adminOn: [onPrimary(persons: true)]),
+        [MeetingAudience.personsAndServants],
+      ),
+      (
+        'servants',
+        rightsOf(adminOn: [onPrimary(servants: true)]),
+        [MeetingAudience.personsAndServants],
+      ),
+      (
+        'both',
+        rightsOf(adminOn: [onPrimary(persons: true, servants: true)]),
+        MeetingAudience.values,
+      ),
+    ]) {
+      test('takes the right to record whoever it leaves out, for a recorder of '
+          '$recorder', () {
+        expect(
+          MeetingAudience.values.where(
+            (audience) => rights.maySave(
+              everyone.copyWith(audience: audience),
+              saved: everyone,
+            ),
+          ),
+          allowed,
+        );
+      });
+    }
+
+    test('lets a recorder of persons create a meeting for them alone', () {
+      final rights = rightsOf(adminOn: [onPrimary(persons: true)]);
+
+      expect(
+        rights.maySave(meetingFor(MeetingAudience.onlyPersons), saved: null),
+        isTrue,
+      );
+    });
+  });
+
   group('saving a meeting with an automatic schedule', () {
     Meeting scheduled(
       Meeting meeting, {
