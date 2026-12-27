@@ -1,7 +1,10 @@
+import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../shown_texts.dart';
 
 void main() {
   group('AttendanceDateChip', () {
@@ -45,6 +48,13 @@ void main() {
       );
     }
 
+    final datePicker = find.byType(CalendarDatePicker2WithActionButtons);
+
+    Finder selectableDays() => find.descendant(
+      of: datePicker,
+      matching: find.byType(InkResponse),
+    );
+
     testWidgets('day cell indicators match only recorded days', (tester) async {
       await tester.pumpWidget(
         buildSubject(
@@ -70,7 +80,7 @@ void main() {
         orderedEquals(recordedDates),
       );
 
-      expect(find.text('${testDate.day}'), findsOneWidget);
+      expect(tester.textIn(selectableDays().last), '${testDate.day}');
     });
 
     testWidgets('allows selecting any day without records', (tester) async {
@@ -86,21 +96,21 @@ void main() {
       await tester.tap(find.byType(AttendanceDateChip));
       await tester.pumpAndSettle();
 
-      final targetDayFinder = find.text('15');
-      expect(targetDayFinder, findsOneWidget);
+      final fifteenth = selectableDays().at(14);
+      expect(tester.textIn(fifteenth), '15');
 
-      await tester.tap(targetDayFinder);
+      await tester.tap(fifteenth);
       await tester.pumpAndSettle();
 
-      final okButton = find.descendant(
-        of: find.byType(InkWell),
-        matching: find.text(
-          MaterialLocalizations.of(
-            tester.element(find.byType(Navigator)),
-          ).okButtonLabel.toUpperCase(),
-        ),
+      final okButton = find
+          .descendant(of: datePicker, matching: find.byType(InkWell))
+          .last;
+      expect(
+        tester.textIn(okButton),
+        MaterialLocalizations.of(
+          tester.element(datePicker),
+        ).okButtonLabel.toUpperCase(),
       );
-      expect(okButton, findsOneWidget);
       await tester.tap(okButton);
       await tester.pumpAndSettle();
 

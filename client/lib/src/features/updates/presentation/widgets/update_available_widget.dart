@@ -75,6 +75,7 @@ class UpdateAvailableWidget extends StatelessWidget {
                       ),
                       if (releaseNotesUrl != null)
                         FilledButton.tonal(
+                          key: UpdateAvailableWidgetKeys.whatsNewButton,
                           style: themeData.filledTonalButtonStyleWorkaround,
                           onPressed: () {
                             AnalyticsService.I.track(
@@ -119,4 +120,11 @@ class UpdateAvailableWidget extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class UpdateAvailableWidgetKeys extends WidgetKeys {
+  static const Key whatsNewButton = ValueKey((
+    UpdateAvailableWidgetKeys,
+    #whatsNewButton,
+  ));
 }

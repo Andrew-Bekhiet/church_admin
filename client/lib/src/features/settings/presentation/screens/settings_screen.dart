@@ -91,6 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   const ExpansionTile(
+                    key: SettingsScreenKeys.notificationsTile,
                     title: Text('الاشعارات'),
                     subtitle: Text('اعدادات الاشعارات'),
                     // TODO: Implement notifications settings
@@ -145,7 +146,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _needsSaving = false;
 
     scaffoldMessenger.showSnackBar(
-      const SnackBar(content: Text('تم حفظ التغييرات')),
+      const SnackBar(
+        content: Text(
+          'تم حفظ التغييرات',
+          key: SettingsScreenKeys.savedMessage,
+        ),
+      ),
     );
   }
 
@@ -182,6 +188,14 @@ abstract final class SettingsScreenKeys extends WidgetKeys {
   static const Key appearanceTile = ValueKey((
     SettingsScreenKeys,
     #appearanceTile,
+  ));
+  static const Key notificationsTile = ValueKey((
+    SettingsScreenKeys,
+    #notificationsTile,
+  ));
+  static const Key savedMessage = ValueKey((
+    SettingsScreenKeys,
+    #savedMessage,
   ));
 
   static Key themeChipFor(ThemeChoice themeChoice) =>
