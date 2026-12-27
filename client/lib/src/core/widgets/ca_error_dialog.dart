@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +21,7 @@ class CAErrorDialog extends StatelessWidget {
               key: CAErrorDialogKeys.dismissButton,
               onPressed: Navigator.of(context).pop,
               child: Text(
-                'حسنًا',
+                t.core.error.dismiss,
                 style: TextStyle(
                   color: theme.colorScheme.onErrorContainer,
                 ),
@@ -30,7 +31,7 @@ class CAErrorDialog extends StatelessWidget {
           scrollable: true,
           backgroundColor: theme.colorScheme.errorContainer,
           title: Text(
-            'حدث خطأ',
+            t.core.error.title,
             style: TextStyle(
               color: theme.colorScheme.onErrorContainer,
             ),

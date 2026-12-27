@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GeomapOptionsDataSelectionTile extends StatelessWidget {
@@ -15,14 +16,16 @@ class GeomapOptionsDataSelectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).maps;
+
     return ListTile(
       title: Text(title),
       subtitle: selected.isEmpty
-          ? const Text('الكل')
+          ? Text(texts.dataSelectionTile.all)
           : Text(selected.take(10).map((e) => e.name).join(',')),
       trailing: TextButton(
         onPressed: onSelect,
-        child: const Text('اختيار'),
+        child: Text(texts.dataSelectionTile.select),
       ),
     );
   }

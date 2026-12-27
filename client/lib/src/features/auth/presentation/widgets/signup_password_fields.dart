@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/new_password_field.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/password_form_field.dart';
@@ -19,6 +20,8 @@ class SignupPasswordFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,14 +36,14 @@ class SignupPasswordFields extends StatelessWidget {
         ),
         PasswordFormField(
           key: LoginScreenKeys.passwordConfirmationFieldKey,
-          labelText: 'تأكيد كلمة المرور',
+          labelText: texts.login.confirmPassword,
           autoFillHints: const [AutofillHints.newPassword],
           controller: passwordConfirmationController,
           textInputAction: TextInputAction.done,
           onFieldSubmitted: (_) => onSubmit(),
           validator: (password) {
             if (password != passwordController.text) {
-              return 'كلمتا المرور غير متطابقتين';
+              return texts.login.passwordsDiffer;
             }
 
             return null;

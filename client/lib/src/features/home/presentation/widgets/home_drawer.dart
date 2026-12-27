@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -35,6 +35,7 @@ class HomeDrawer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).home;
     final homeCubit = context.read<HomeCubit>();
 
     return BlocBuilder<HomeCubit, HomeState>(
@@ -49,7 +50,7 @@ class HomeDrawer extends ConsumerWidget {
               icon: Icon(state.mode.other.icon),
               label: Flexible(
                 child: Text(
-                  'تبديل إلى ${state.mode.other.label}',
+                  texts.switchMode(mode: state.mode.other.label),
                   key: HomeDrawerKeys.switchMode,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -63,10 +64,10 @@ class HomeDrawer extends ConsumerWidget {
           ),
           if (state.canManageUsers)
             (
-              destination: const NavigationDrawerDestination(
-                icon: Icon(Symbols.manage_accounts),
+              destination: NavigationDrawerDestination(
+                icon: const Icon(Symbols.manage_accounts),
                 label: Text(
-                  'إدارة الخدام',
+                  texts.drawer.manageUsers,
                   key: HomeDrawerKeys.manageUsers,
                 ),
               ),
@@ -74,10 +75,10 @@ class HomeDrawer extends ConsumerWidget {
               onTap: () => const ManageUsersRoute().push(context),
             ),
           (
-            destination: const NavigationDrawerDestination(
-              icon: Icon(Symbols.search),
+            destination: NavigationDrawerDestination(
+              icon: const Icon(Symbols.search),
               label: Text(
-                'البحث المتقدم',
+                texts.drawer.advancedSearch,
                 key: HomeDrawerKeys.advancedSearch,
               ),
             ),
@@ -85,10 +86,10 @@ class HomeDrawer extends ConsumerWidget {
             onTap: () => const AdvancedSearchRoute().push(context),
           ),
           (
-            destination: const NavigationDrawerDestination(
-              icon: Icon(Symbols.upload_file),
+            destination: NavigationDrawerDestination(
+              icon: const Icon(Symbols.upload_file),
               label: Text(
-                'تصدير البيانات',
+                texts.drawer.exportData,
                 key: HomeDrawerKeys.exportData,
               ),
             ),
@@ -96,17 +97,17 @@ class HomeDrawer extends ConsumerWidget {
             onTap: () => const ExportEntitiesSelectionRoute().push(context),
           ),
           (
-            destination: const NavigationDrawerDestination(
-              icon: Icon(Symbols.map),
-              label: Text('خريطة الافتقاد'),
+            destination: NavigationDrawerDestination(
+              icon: const Icon(Symbols.map),
+              label: Text(texts.drawer.visitsMap),
             ),
             analyticsDestination: HomeDrawerDestination.visitsMap,
             onTap: () => const VisitsMapRoute().push(context),
           ),
           (
-            destination: const NavigationDrawerDestination(
-              icon: Icon(Symbols.settings),
-              label: Text('الإعدادات'),
+            destination: NavigationDrawerDestination(
+              icon: const Icon(Symbols.settings),
+              label: Text(texts.drawer.settings),
             ),
             analyticsDestination: HomeDrawerDestination.settings,
             onTap: () => const SettingsRoute().push(context),
@@ -150,7 +151,9 @@ class HomeDrawer extends ConsumerWidget {
                 if (state.account case final account?)
                   ListTile(
                     leading: ImageObjectWidget(account),
-                    title: const SessionReplayUnmask(child: Text('حسابي')),
+                    title: SessionReplayUnmask(
+                      child: Text(texts.drawer.myAccount),
+                    ),
                     onTap: () {
                       Scaffold.of(context).openEndDrawer();
                       AnalyticsService.I.track(
@@ -200,7 +203,7 @@ class HomeDrawer extends ConsumerWidget {
                     children: [
                       ListTile(
                         leading: const Icon(Symbols.info),
-                        title: const Text('حول'),
+                        title: Text(texts.drawer.about),
                         onTap: () {
                           Scaffold.of(context).openEndDrawer();
                           AnalyticsService.I.track(
@@ -218,7 +221,7 @@ class HomeDrawer extends ConsumerWidget {
                       ListTile(
                         key: HomeDrawerKeys.signOut,
                         leading: const Icon(Symbols.logout),
-                        title: const Text('تسجيل الخروج'),
+                        title: Text(texts.drawer.signOut),
                         onTap: () {
                           Scaffold.of(context).openEndDrawer();
 
@@ -263,9 +266,9 @@ class HomeDrawer extends ConsumerWidget {
     scaffoldMessengerKey.currentState?.showSnackBar(
       SnackBar(
         content: Text(
-          '${lostNotebookMarks.inArabicDigits} علامة في النوتة الروحية '
-          'متبعتتش قبل الخروج '
-          'واتمسحت',
+          t.home.drawer.lostNotebookMarks(
+            count: lostNotebookMarks,
+          ),
           key: HomeDrawerKeys.lostNotebookMarks,
         ),
       ),

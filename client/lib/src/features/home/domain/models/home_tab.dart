@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
@@ -10,9 +11,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum HomeTab {
-  summary(label: 'الرئيسية', icon: Symbols.home),
+  summary(icon: Symbols.home),
   services(
-    label: 'الخدمات',
     icon: Symbols.volunteer_activism,
     createIcon: Symbols.add,
     createLabel: 'إضافة خدمة',
@@ -20,54 +20,49 @@ enum HomeTab {
     defaultListType: ViewableObjectListType.grid,
   ),
   sundaySchoolPersons(
-    label: 'المخدومين',
     icon: Symbols.person,
     createIcon: Symbols.person_add,
     createLabel: 'إضافة مخدوم',
     entity: Person,
   ),
   areas(
-    label: 'المناطق',
     icon: Symbols.pin_drop,
     createIcon: Symbols.add_location,
     createLabel: 'إضافة منطقة',
     entity: Area,
   ),
   streets(
-    label: 'الشوارع',
     icon: Symbols.road,
     createIcon: Symbols.add_road,
     createLabel: 'إضافة شارع',
     entity: Street,
   ),
   families(
-    label: 'العائلات',
     icon: Symbols.diversity_1,
     createIcon: Symbols.group_add,
     createLabel: 'إضافة عائلة',
     entity: Family,
   ),
   stores(
-    label: 'المتاجر',
     icon: Symbols.store,
     createIcon: Symbols.add_business,
     createLabel: 'إضافة متجر',
     entity: Store,
   ),
   churchDataPersons(
-    label: 'الأفراد',
     icon: Symbols.person,
     createIcon: Symbols.person_add,
     createLabel: 'إضافة فرد',
     entity: Person,
   );
 
-  final String label;
   final IconData icon;
   final IconData? createIcon;
   final String? createLabel;
   final Type? entity;
   final ViewableObjectListType? defaultListType;
+
+  String get label => t.home.tab(tab: this);
 
   AppRoute? get createRoute => switch (this) {
     summary => null,
@@ -80,7 +75,6 @@ enum HomeTab {
   };
 
   const HomeTab({
-    required this.label,
     required this.icon,
     this.createIcon,
     this.createLabel,

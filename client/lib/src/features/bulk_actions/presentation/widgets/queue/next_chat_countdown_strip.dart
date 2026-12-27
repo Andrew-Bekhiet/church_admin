@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
@@ -19,6 +20,7 @@ class NextChatCountdownStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
 
@@ -65,7 +67,9 @@ class NextChatCountdownStrip extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'ستُفتح محادثة $nextFirstName',
+                          texts.countdown.willOpenChat(
+                            firstName: nextFirstName,
+                          ),
                           style: textTheme.titleSmall,
                         ),
                         Text(
@@ -83,7 +87,7 @@ class NextChatCountdownStrip extends StatelessWidget {
                       side: BorderSide(color: colorScheme.primary, width: 1.5),
                     ),
                     onPressed: onCancel,
-                    child: const Text('إلغاء'),
+                    child: Text(texts.countdown.cancel),
                   ),
                 ],
               ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ExportInProgressBody extends StatefulWidget {
@@ -33,6 +34,7 @@ class _ExportInProgressBodyState extends State<ExportInProgressBody> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataExport;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -59,14 +61,14 @@ class _ExportInProgressBodyState extends State<ExportInProgressBody> {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
                 isDownloading
-                    ? 'جاري تحميل الملف'
-                    : 'جاري تجهيز ملف التصدير...',
+                    ? texts.inProgress.downloadingTitle
+                    : texts.inProgress.preparingTitle,
                 style: theme.textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
             ),
             Text(
-              'قد يستغرق ذلك بضع دقائق حسب حجم البيانات المحددة',
+              texts.inProgress.durationHint,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),

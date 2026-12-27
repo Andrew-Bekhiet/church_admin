@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_cubit.dart';
@@ -20,6 +21,7 @@ class MessageRunLoadFailureView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -46,13 +48,12 @@ class MessageRunLoadFailureView extends StatelessWidget {
                 ),
               ),
               Text(
-                'تعذّر تحميل أرقام الهواتف',
+                texts.loadFailure.title,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall,
               ),
               Text(
-                'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى. لم تُفتح أي '
-                'محادثة بعد.',
+                texts.loadFailure.description,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -62,7 +63,7 @@ class MessageRunLoadFailureView extends StatelessWidget {
                 key: MessageRunLoadFailureViewKeys.retryButton,
                 style: theme.primaryContainerFilledButtonStyle,
                 icon: const Icon(Symbols.refresh),
-                label: const Text('إعادة المحاولة'),
+                label: Text(texts.loadFailure.retry),
                 onPressed: () =>
                     unawaited(context.read<MessageRunCubit>().load()),
               ),

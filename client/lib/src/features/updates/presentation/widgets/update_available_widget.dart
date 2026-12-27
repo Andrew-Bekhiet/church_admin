@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
@@ -22,6 +23,7 @@ class UpdateAvailableWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).updates;
     final featureFlagRepo = ref.read(featureFlagsRepoProvider);
     final launcherService = ref.read(launcherServiceProvider);
     final packageInfo = ref.read(packageInfoPluginProvider).requireValue;
@@ -54,7 +56,7 @@ class UpdateAvailableWidget extends ConsumerWidget {
                     content: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Text(
-                        'يوجد تحديث جديد متاح!',
+                        texts.updateBanner.title,
                         style: themeData.textTheme.titleLarge,
                       ),
                     ),
@@ -77,7 +79,7 @@ class UpdateAvailableWidget extends ConsumerWidget {
                             ),
                           );
                         },
-                        child: const Text('تحديث الآن!'),
+                        child: Text(texts.updateBanner.updateNow),
                       ),
                       if (releaseNotesUrl != null)
                         FilledButton.tonal(
@@ -96,7 +98,7 @@ class UpdateAvailableWidget extends ConsumerWidget {
                               launcherService.launchUrl(releaseNotesUrl),
                             );
                           },
-                          child: const Text('ما الجديد؟'),
+                          child: Text(texts.updateBanner.whatsNew),
                         ),
                     ],
                   )

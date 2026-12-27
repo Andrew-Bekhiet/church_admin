@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,7 +46,7 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
           key: MessageRunAppBarKeys.cancelButton,
           style: TextButton.styleFrom(foregroundColor: colorScheme.onSurface),
           onPressed: onCancel,
-          child: const Text('إلغاء'),
+          child: Text(Translations.of(context).bulkActions.runAppBar.cancel),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
@@ -164,10 +165,10 @@ class ViewableObjectService {
 
       case final bool? value:
         return value == null
-            ? 'غير محدد'
+            ? t.core.formattedValue.unknown
             : value
-            ? 'نعم'
-            : 'لا';
+            ? t.core.formattedValue.yes
+            : t.core.formattedValue.no;
 
       case final String value when KnownFieldName.birthday.isNameOf(field):
         return DateFormat(

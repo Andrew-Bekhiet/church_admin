@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/message_bubble.dart';
@@ -37,6 +38,7 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final recipient = widget.recipient;
     final person = recipient.person;
 
@@ -55,7 +57,9 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
         initialValue: recipient.message,
         maxLines: null,
         decoration: InputDecoration(
-          labelText: 'رسالة ${recipient.firstName} فقط',
+          labelText: texts.messageEditor.fieldLabel(
+            firstName: recipient.firstName,
+          ),
           filled: true,
           fillColor: ColorScheme.of(context).surfaceContainerLowest,
         ),
@@ -89,8 +93,10 @@ class _RecipientMessageEditorState extends State<RecipientMessageEditor> {
               Expanded(
                 child: Text(
                   recipient.isMessageCustomized
-                      ? 'عُدّلت لـ${recipient.firstName} فقط — المس للتعديل'
-                      : 'المس الرسالة لتعديلها لهذا المخدوم فقط',
+                      ? texts.messageEditor.customizedHint(
+                          firstName: recipient.firstName,
+                        )
+                      : texts.messageEditor.hint,
                   key: RecipientMessageEditorKeys.hint,
                   style: hintStyle,
                 ),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:geolocator/geolocator.dart';
@@ -22,6 +23,7 @@ class EditLocationActionsBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).maps;
     final tonalButtonStyle = Theme.of(
       context,
     ).filledTonalButtonStyleWorkaround;
@@ -45,7 +47,7 @@ class EditLocationActionsBar extends StatelessWidget
                         ? null
                         : () => onUseCurrentLocation(position),
                     icon: const Icon(Symbols.my_location),
-                    label: const Text('موقعي الحالي'),
+                    label: Text(texts.locationActionsBar.fromCurrentLocation),
                   );
                 },
               ),
@@ -56,7 +58,7 @@ class EditLocationActionsBar extends StatelessWidget
               style: tonalButtonStyle,
               onPressed: onPickFromMapsLink,
               icon: const Icon(Symbols.link),
-              label: const Text('من رابط خرائط'),
+              label: Text(texts.locationActionsBar.fromMapsLink),
             ),
           ),
         ],

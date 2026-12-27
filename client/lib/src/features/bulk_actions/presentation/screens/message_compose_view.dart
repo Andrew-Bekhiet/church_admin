@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -28,6 +29,7 @@ class MessageComposeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final theme = Theme.of(context);
     final cubit = context.read<MessageRunCubit>();
     final textTheme = theme.textTheme;
@@ -52,7 +54,7 @@ class MessageComposeView extends StatelessWidget {
         ),
         children: [
           MessageTemplateField(
-            label: 'الرسالة للجميع',
+            label: texts.compose.messageForAll,
             controller: templateController,
           ),
           if (previewRecipient != null)
@@ -63,7 +65,9 @@ class MessageComposeView extends StatelessWidget {
                 spacing: 6,
                 children: [
                   Text(
-                    'معاينة لأول مخدوم: ${previewRecipient.person.name}',
+                    texts.compose.previewForFirst(
+                      name: previewRecipient.person.name,
+                    ),
                     style: textTheme.titleSmall,
                   ),
                   MessageBubble(
@@ -104,9 +108,10 @@ class MessageComposeView extends StatelessWidget {
                       ),
                       Expanded(
                         child: Text(
-                          'ستُفتح محادثة مع '
-                          '${withPhoneCount.inArabicDigits} من '
-                          '${state.recipients.length.inArabicDigits}',
+                          texts.compose.willOpenChats(
+                            withPhone: withPhoneCount.inArabicDigits,
+                            total: state.recipients.length.inArabicDigits,
+                          ),
                           style: textTheme.titleMedium?.copyWith(
                             color: colorScheme.onSurface,
                           ),
@@ -149,7 +154,7 @@ class MessageComposeView extends StatelessWidget {
               top: 8,
             ),
             title: Text(
-              'افتح المحادثة التالية تلقائيًا',
+              texts.compose.autoOpenNext,
               style: textTheme.titleSmall,
             ),
             subtitle: Text(

@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers/message_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/bulk_action_invocation_cubit.dart';
 import 'package:church_admin/src/features/bulk_actions/application/bulk_action_invocation_state.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/bulk_action.dart';
-import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -43,7 +43,7 @@ class ListSelectionBar extends ConsumerWidget implements PreferredSizeWidget {
         loggingService: LoggingService.I,
       ),
       child: BlocBuilder<ListSelectionCubit, ListSelectionState>(
-        builder: (_, state) => switch (state) {
+        builder: (context, state) => switch (state) {
           ListSelectionInactive() => const SizedBox.shrink(),
           final ListSelectionActive state => AppBar(
             key: ListSelectionBarKeys.bar,
@@ -55,12 +55,16 @@ class ListSelectionBar extends ConsumerWidget implements PreferredSizeWidget {
             ),
             leading: IconButton(
               key: ListSelectionBarKeys.closeButton,
-              tooltip: 'الغاء التحديد',
+              tooltip: Translations.of(context)
+                  .bulkActions
+                  .selectionBar
+                  .clearSelectionTooltip,
               icon: const Icon(Symbols.close),
               onPressed: selection.endUnlessAlwaysActive,
             ),
             title: Text(
-              BulkActionsPhrases.selectedInWords(state.selected.length),
+              Translations.of(context).bulkActions
+                  .selectedCount(count: state.selected.length),
               key: ListSelectionBarKeys.selectedCount,
             ),
             actions: [

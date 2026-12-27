@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:clock/clock.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +20,7 @@ extension DateTimeExtensions on DateTime {
   String toArabicElapsedTimeOrNowIfUnderAMinute({DateTime? now}) {
     final currentTime = now ?? clock.now();
     if (currentTime.difference(this) < const Duration(minutes: 1)) {
-      return 'الآن';
+      return t.core.elapsedTime.now;
     }
 
     return toDurationString(now: currentTime);

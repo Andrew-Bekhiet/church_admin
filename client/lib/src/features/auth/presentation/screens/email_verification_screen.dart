@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/snackbar_icons.dart';
@@ -16,6 +17,7 @@ class EmailVerificationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).auth;
     final authBloc = ref.read(authBlocProvider);
     final themeData = Theme.of(context);
 
@@ -26,12 +28,12 @@ class EmailVerificationScreen extends ConsumerWidget {
 
         final email = switch (state.unwrapped) {
           AuthAuthenticated(:final authUser) => authUser.email,
-          _ => 'بريدك الإلكتروني',
+          _ => texts.emailVerification.yourEmail,
         };
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('التحقق من البريد الإلكتروني'),
+            title: Text(texts.emailVerification.title),
             actions: const [SignOutButton()],
           ),
           body: Padding(
@@ -45,13 +47,12 @@ class EmailVerificationScreen extends ConsumerWidget {
                     'assets/images/email-verification.png',
                   ),
                   Text(
-                    'تم إرسال رسالة إلى $email \n'
-                    'افتحها واضغط على الرابط، ثم ارجع للتطبيق واضغط على تأكيد البريد الإلكتروني',
+                    texts.emailVerification.sent(email: email),
                     style: themeData.textTheme.titleLarge,
                     textAlign: TextAlign.center,
                   ),
                   Text(
-                    'لا تنس التحقق من الرسائل غير المرغوب فيها (Spam/Junk)',
+                    texts.emailVerification.checkSpam,
                     style: themeData.textTheme.titleMedium,
                     textAlign: TextAlign.center,
                   ),
@@ -62,7 +63,7 @@ class EmailVerificationScreen extends ConsumerWidget {
                   FilledButton(
                     key: EmailVerificationScreenKeys.confirmEmailButtonKey,
                     onPressed: () => authBloc.add(const ReloadUser()),
-                    child: const Text('تمام! ضغطت على الرابط'),
+                    child: Text(texts.emailVerification.confirm),
                   ),
                   FilledButton.tonal(
                     key: EmailVerificationScreenKeys.resendEmailButtonKey,
@@ -85,14 +86,14 @@ class EmailVerificationScreen extends ConsumerWidget {
                               );
                             } else {
                               scaffoldMessenger.showInfoSnackBar(
-                                'تم إعادة إرسال رسالة التحقق',
+                                texts.emailVerification.resent,
                               );
                             }
                           },
-                    child: const Text('إعادة إرسال رسالة التحقق'),
+                    child: Text(texts.emailVerification.resend),
                   ),
                   Text(
-                    'إذا كان لديك كود دعوة، يمكنك تفعيل الحساب الآن',
+                    texts.emailVerification.haveInvitation,
                     style: themeData.textTheme.titleMedium,
                     textAlign: TextAlign.center,
                   ),

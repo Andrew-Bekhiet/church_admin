@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/router/exit_aware_route.dart';
 import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';

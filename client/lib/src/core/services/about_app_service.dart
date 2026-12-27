@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,35 +24,24 @@ class AboutAppService {
   }) : _launchUrl = urlLauncher;
 
   Future<void> showAboutDialog(BuildContext context) async {
-    final theme = Theme.of(context);
+    final texts = Translations.of(context).core;
+    final textTheme = TextTheme.of(context);
 
     return showDialog<void>(
       context: context,
       builder: (_) => SessionReplayUnmask(
         child: AboutDialog(
           applicationIcon: appIcon,
-          applicationName: 'كنيسة السيدة العذراء مريم',
+          applicationName: texts.about.appName,
           applicationVersion: version,
           children: [
-            const Text('جميع الحقوق محفوظة © 2022-2025'),
+            Text(texts.about.rights),
             RichText(
               text: TextSpan(
+                style: textTheme.bodyMedium,
                 children: [
-                  TextSpan(
-                    style: theme.textTheme.bodyMedium,
-                    text: 'التطبيق مفتوح المصدر ومتاح على ',
-                  ),
-                  TextSpan(
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.blue,
-                    ),
-                    text: 'GitHub',
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => _launchUrl(githubUrl),
-                  ),
-                  TextSpan(
-                    style: theme.textTheme.bodyMedium,
-                    text: ' تحت ترخيص Apache License 2.0',
+                  texts.about.openSource(
+                    sourceLink: (text) => _linkTo(githubUrl, text, textTheme),
                   ),
                 ],
               ),
@@ -59,26 +49,13 @@ class AboutAppService {
             const SizedBox(height: 10),
             RichText(
               text: TextSpan(
+                style: textTheme.bodyMedium,
                 children: [
-                  TextSpan(
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.blue,
-                    ),
-                    text: 'شروط الاستخدام',
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => _launchUrl(termsOfServiceUrl),
-                  ),
-                  TextSpan(
-                    style: theme.textTheme.bodyMedium,
-                    text: ' • ',
-                  ),
-                  TextSpan(
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.blue,
-                    ),
-                    text: 'سياسة الخصوصية',
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => _launchUrl(privacyPolicyUrl),
+                  texts.about.legal(
+                    termsLink: (text) =>
+                        _linkTo(termsOfServiceUrl, text, textTheme),
+                    privacyLink: (text) =>
+                        _linkTo(privacyPolicyUrl, text, textTheme),
                   ),
                 ],
               ),
@@ -88,4 +65,10 @@ class AboutAppService {
       ),
     );
   }
+
+  TextSpan _linkTo(Uri url, String text, TextTheme textTheme) => TextSpan(
+    text: text,
+    style: textTheme.bodyMedium?.copyWith(color: Colors.blue),
+    recognizer: TapGestureRecognizer()..onTap = () => _launchUrl(url),
+  );
 }

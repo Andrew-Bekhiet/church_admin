@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -30,9 +31,11 @@ class _UpdateUserSpiritDataState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).updateUserData;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تحديث البيانات الروحية'),
+        title: Text(texts.spiritData.title),
       ),
       body: Form(
         key: _formKey,
@@ -41,23 +44,20 @@ class _UpdateUserSpiritDataState
           child: Column(
             children: [
               Text(
-                'الخادم مثال حى للنفس التائبة - يمارس التوبة فى حياته الخاصة'
-                ' وفى أصوامه وصلواته ، وحب المسيح المصلوب\n'
-                'أبونا بيشوي كامل\n'
-                'يرجي مراجعة حياتك الروحية والاهتمام بها',
+                texts.spiritData.reminder,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 40),
               SpiritDataDateField(
                 key: UpdateUserSpiritDataScreenKeys.lastCommunionField,
-                label: 'تاريخ أخر تناول',
+                label: texts.spiritData.lastCommunion,
                 initialValue: _lastCommunion,
                 onSaved: (v) => _lastCommunion = v,
               ),
               const SizedBox(height: 20),
               SpiritDataDateField(
                 key: UpdateUserSpiritDataScreenKeys.lastConfessionField,
-                label: 'تاريخ أخر اعتراف',
+                label: texts.spiritData.lastConfession,
                 initialValue: _lastConfession,
                 onSaved: (v) => _lastConfession = v,
               ),
@@ -69,13 +69,15 @@ class _UpdateUserSpiritDataState
       floatingActionButton: FloatingActionButton(
         key: UpdateUserSpiritDataScreenKeys.saveButton,
         onPressed: _save,
-        tooltip: 'حفظ',
+        tooltip: texts.spiritData.save,
         child: const Icon(Symbols.done),
       ),
     );
   }
 
   Future<void> _save() async {
+    final texts = Translations.of(context).updateUserData;
+
     if (_isSaving) return;
 
     final form = _formKey.currentState;
@@ -90,8 +92,8 @@ class _UpdateUserSpiritDataState
       _isSaving = true;
 
       scaffoldMessenger?.showSnackBar(
-        const SnackBar(
-          content: Text('جار الحفظ'),
+        SnackBar(
+          content: Text(texts.spiritData.saving),
         ),
       );
 
@@ -108,8 +110,8 @@ class _UpdateUserSpiritDataState
         scaffoldMessenger
           ?..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
-              content: Text('تم بنجاح'),
+            SnackBar(
+              content: Text(texts.spiritData.saved),
             ),
           );
       }

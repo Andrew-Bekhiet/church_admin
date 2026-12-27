@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,6 +44,8 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
+
     return Container(
       padding: widget.padding ?? const EdgeInsets.symmetric(vertical: 10),
       child: TextFormField(
@@ -50,7 +53,7 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
         decoration:
             (widget.decoration ??
                     InputDecoration(
-                      labelText: widget.labelText ?? 'كلمة السر',
+                      labelText: widget.labelText ?? texts.passwordField.label,
                       errorMaxLines: 5,
                     ))
                 .copyWith(
@@ -77,7 +80,7 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
             widget.validator ??
             (value) {
               if (value?.isEmpty ?? true) {
-                return 'برجاء ادخال كلمة السر';
+                return texts.passwordField.required;
               }
 
               return null;

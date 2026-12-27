@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -40,6 +41,7 @@ class _NotificationDetailsDialogState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notifications;
     final rawQuery = notification.additionalData?['query'];
     final query = rawQuery == null ? null : _queryOf(rawQuery);
 
@@ -71,7 +73,7 @@ class _NotificationDetailsDialogState
               alignment: Alignment.bottomLeft,
               child: Text(
                 DateFormat(
-                  'التاريخ: yyyy/M/d\nالساعة: h:m a',
+                  texts.details.sentTimePattern,
                   'ar-EG',
                 ).format(
                   notification.sentTime,
@@ -86,11 +88,11 @@ class _NotificationDetailsDialogState
         if (query != null)
           FilledButton(
             onPressed: () => _openResultsOf(query, context),
-            child: const Text('فتح نتائج البحث'),
+            child: Text(texts.details.openSearchResults),
           ),
         FilledButton(
           onPressed: Navigator.of(context).pop,
-          child: const Text('حسنًا'),
+          child: Text(texts.details.ok),
         ),
       ],
     );

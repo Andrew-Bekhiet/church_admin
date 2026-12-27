@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/domain/models/person_fingerprint_id.dart';
 import 'package:intl/intl.dart';
@@ -16,6 +17,7 @@ class PersonFingerprintIdTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).fingerprintAttendance;
     final colorScheme = ColorScheme.of(context);
     final addedOn = DateFormat.yMd('ar-EG').format(fingerprintId.addedAt);
 
@@ -32,13 +34,15 @@ class PersonFingerprintIdTile extends StatelessWidget {
         style: TextTheme.of(context).titleMedium,
       ),
       subtitle: Text(
-        'بواسطة ${fingerprintId.addedBy.name} • '
-        '$addedOn',
+        texts.idTile.addedBy(
+          name: fingerprintId.addedBy.name,
+          addedOn: addedOn,
+        ),
         key: PersonFingerprintIdTileKeys.addedByAndDateFor(fingerprintId.id),
       ),
       trailing: IconButton(
         key: PersonFingerprintIdTileKeys.removeButtonFor(fingerprintId.id),
-        tooltip: 'حذف الرقم',
+        tooltip: texts.idTile.removeTooltip,
         color: colorScheme.error,
         onPressed: onRemove,
         icon: const Icon(Symbols.delete),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
@@ -12,6 +13,8 @@ class AuthLoadingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).auth;
+
     return SessionReplayUnmask(
       child: BlocBuilder<AuthBloc, AuthState>(
         bloc: ref.read(authBlocProvider),
@@ -19,7 +22,7 @@ class AuthLoadingScreen extends ConsumerWidget {
           if (state is AuthExceptionState) {
             return Scaffold(
               appBar: AppBar(
-                title: const Text('خطأ في تسجيل الدخول'),
+                title: Text(texts.loading.error),
                 actions: const [SignOutButton()],
               ),
               body: Center(
@@ -39,12 +42,12 @@ class AuthLoadingScreen extends ConsumerWidget {
             appBar: AppBar(
               actions: const [SignOutButton()],
             ),
-            body: const Column(
+            body: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 15,
               children: [
-                Center(child: CircularProgressIndicator()),
-                Text('جاري التحميل...'),
+                const Center(child: CircularProgressIndicator()),
+                Text(texts.loading.loading),
               ],
             ),
           );

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
@@ -70,6 +71,7 @@ class HomeMyClassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).home;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
 
@@ -83,7 +85,7 @@ class HomeMyClassCard extends StatelessWidget {
             spacing: 8,
             children: [
               Text(
-                'فصلي',
+                texts.myClass.title,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -107,21 +109,21 @@ class HomeMyClassCard extends StatelessWidget {
                     key: HomeMyClassCardKeys.members,
                     valueKey: HomeMyClassCardKeys.membersValue,
                     labelKey: HomeMyClassCardKeys.membersLabel,
-                    label: 'مخدومين',
+                    label: texts.myClass.members,
                     value: figures.members,
                   ),
                   (
                     key: HomeMyClassCardKeys.completeToday,
                     valueKey: HomeMyClassCardKeys.completeTodayValue,
                     labelKey: HomeMyClassCardKeys.completeTodayLabel,
-                    label: 'كمّلوا النهارده',
+                    label: texts.myClass.completeToday,
                     value: figures.completeToday,
                   ),
                   (
                     key: HomeMyClassCardKeys.thirsty,
                     valueKey: HomeMyClassCardKeys.thirstyValue,
                     labelKey: HomeMyClassCardKeys.thirstyLabel,
-                    label: 'عطشانين',
+                    label: texts.myClass.thirsty,
                     value: figures.thirsty,
                   ),
                 ])
@@ -158,7 +160,7 @@ class HomeMyClassCard extends StatelessWidget {
             )
           else if (onOpen == null)
             Text(
-              'متابعة المخدومين ونوتتهم من هنا، قريب.',
+              texts.myClass.comingSoon,
               key: HomeMyClassCardKeys.comingSoonLine,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -185,7 +187,7 @@ class HomeMyClassCard extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'فصلي: $className، قريبا',
+      label: texts.myClass.comingSoonSemantics(className: className),
       child: ExcludeSemantics(
         child: Opacity(
           key: HomeMyClassCardKeys.dimmed,

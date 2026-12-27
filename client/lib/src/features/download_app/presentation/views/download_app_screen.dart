@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
@@ -17,10 +18,12 @@ class DownloadAppScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).downloadApp;
+
     return SessionReplayUnmask(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('تنزيل التطبيق'),
+          title: Text(texts.downloadAppScreen.title),
         ),
         body: Center(
           child: Flex(
@@ -34,14 +37,14 @@ class DownloadAppScreen extends ConsumerWidget {
                 onPressed: () =>
                     _downloadApp(context, ref, DownloadPlatform.android),
                 icon: const Icon(Symbols.android),
-                label: const Text('تنزيل التطبيق لنظام Android'),
+                label: Text(texts.downloadAppScreen.downloadAndroid),
               ),
               FilledButton.tonalIcon(
                 style: Theme.of(context).filledTonalButtonStyleWorkaround,
                 onPressed: () =>
                     _downloadApp(context, ref, DownloadPlatform.ios),
                 icon: const Icon(Symbols.ios),
-                label: const Text('تنزيل التطبيق لنظام iOS (.ipa)'),
+                label: Text(texts.downloadAppScreen.downloadIos),
               ),
             ],
           ),
@@ -91,6 +94,7 @@ class DownloadAppScreen extends ConsumerWidget {
   }
 
   Future<T> _showLoadingLinkDialog<T>(BuildContext context, Future<T> future) {
+    final texts = Translations.of(context).downloadApp;
     final completer = Completer<T>();
 
     showDialog<void>(
@@ -113,9 +117,8 @@ class DownloadAppScreen extends ConsumerWidget {
 
               completer.completeError(error);
 
-              return const Text(
-                'لا يمكن تحميل الرابط في الوقت الحالي\n'
-                'يرجى المحاولة لاحقا',
+              return Text(
+                texts.downloadAppScreen.linkFailed,
               );
             }
 
@@ -126,14 +129,14 @@ class DownloadAppScreen extends ConsumerWidget {
 
               completer.complete(snapshot.data);
 
-              return const Text('جار التنزيل');
+              return Text(texts.downloadAppScreen.downloading);
             }
 
-            return const Row(
+            return Row(
               children: [
-                CircularProgressIndicator(),
-                SizedBox(width: 10),
-                Expanded(child: Text('جاري تحميل الرابط')),
+                const CircularProgressIndicator(),
+                const SizedBox(width: 10),
+                Expanded(child: Text(texts.downloadAppScreen.loadingLink)),
               ],
             );
           },

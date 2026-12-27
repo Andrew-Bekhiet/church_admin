@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/main.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -177,7 +178,9 @@ class NotificationsServiceCallbacks {
     return Notification(
       id: DateTime.now().toIso8601String(),
       senderUID: NotificationsService.localNotificationSenderUID,
-      body: persons.map((p) => p.name).join('، '),
+      body: persons
+          .map((p) => p.name)
+          .join(t.notifications.reminders.namesSeparator),
       title: title,
       sentTime: DateTime.now(),
       type: NotificationType.local,
@@ -252,7 +255,7 @@ class NotificationsServiceCallbacks {
     final date = DateTime.now().subtract(const Duration(days: 7));
 
     final query = _createAdvQueryWith(
-      name: 'إشعارات القداس',
+      name: t.notifications.reminders.kodas.channelName,
       field: PersonFields().kodasHistory,
       aggField: PersonFields().kodasHistoryAggregate,
       value: date,
@@ -260,9 +263,9 @@ class NotificationsServiceCallbacks {
 
     return showNotification(
       channelId: 'Kodas',
-      channelName: 'إشعارات القداس',
-      channelDescription: 'إشعارات القداس',
-      title: 'إشعارات القداس',
+      channelName: t.notifications.reminders.kodas.channelName,
+      channelDescription: t.notifications.reminders.kodas.channelName,
+      title: t.notifications.reminders.kodas.channelName,
       type: LocalNotificationType.kodas,
       query: query,
     );
@@ -271,7 +274,7 @@ class NotificationsServiceCallbacks {
   @pragma('vm:entry-point')
   static Future<void> showAttendanceNotification() {
     final query = _createAdvQueryWith(
-      name: 'إنذار حضور الاجتماع',
+      name: t.notifications.reminders.attendance.queryName,
       field: PersonFields().attendanceHistory,
       aggField: PersonFields().attendanceHistoryAggregate,
       value: DateTime.now().subtract(const Duration(days: 7)),
@@ -279,9 +282,9 @@ class NotificationsServiceCallbacks {
 
     return showNotification(
       channelId: 'Attendance',
-      channelName: 'إشعارات حضور الاجتماع',
-      channelDescription: 'إشعارات حضور الاجتماع',
-      title: 'إنذار حضور الاجتماع',
+      channelName: t.notifications.reminders.attendance.channelName,
+      channelDescription: t.notifications.reminders.attendance.channelName,
+      title: t.notifications.reminders.attendance.queryName,
       type: LocalNotificationType.attendance,
       query: query,
     );
@@ -292,7 +295,7 @@ class NotificationsServiceCallbacks {
     final date = DateTime.now().subtract(const Duration(days: 20));
 
     final query = _createAdvQueryWith(
-      name: 'إنذار الافتقاد',
+      name: t.notifications.reminders.visit.queryName,
       field: PersonFields().visitHistory,
       aggField: PersonFields().visitHistoryAggregate,
       value: date,
@@ -300,9 +303,9 @@ class NotificationsServiceCallbacks {
 
     return showNotification(
       channelId: 'Visit',
-      channelName: 'إشعارات الافتقاد',
-      channelDescription: 'إشعارات الافتقاد',
-      title: 'إنذار الافتقاد',
+      channelName: t.notifications.reminders.visit.channelName,
+      channelDescription: t.notifications.reminders.visit.channelName,
+      title: t.notifications.reminders.visit.queryName,
       type: LocalNotificationType.visit,
       query: query,
     );
@@ -311,7 +314,7 @@ class NotificationsServiceCallbacks {
   @pragma('vm:entry-point')
   static Future<void> showConfessionNotification() {
     final query = _createAdvQueryWith(
-      name: 'إنذار الاعتراف',
+      name: t.notifications.reminders.confession.queryName,
       field: PersonFields().confessionHistory,
       aggField: PersonFields().confessionHistoryAggregate,
       value: DateTime.now().subtract(const Duration(days: 7)),
@@ -319,9 +322,9 @@ class NotificationsServiceCallbacks {
 
     return showNotification(
       channelId: 'Confession',
-      channelName: 'إشعارات الاعتراف',
-      channelDescription: 'إشعارات الاعتراف',
-      title: 'إنذار الاعتراف',
+      channelName: t.notifications.reminders.confession.channelName,
+      channelDescription: t.notifications.reminders.confession.channelName,
+      title: t.notifications.reminders.confession.queryName,
       type: LocalNotificationType.confession,
       query: query,
     );
@@ -332,7 +335,7 @@ class NotificationsServiceCallbacks {
     final now = DateTime.now();
 
     final query = AdvancedQuery(
-      name: 'أعياد الميلاد',
+      name: t.notifications.reminders.birthday.queryName,
       queryableType: AdvancedQueriesMetadata().person,
       filters: [
         Filter(
@@ -349,9 +352,9 @@ class NotificationsServiceCallbacks {
 
     return showNotification(
       channelId: 'Birthday',
-      channelName: 'إشعارات أعياد الميلاد',
-      channelDescription: 'إشعارات أعياد الميلاد',
-      title: 'أعياد الميلاد',
+      channelName: t.notifications.reminders.birthday.channelName,
+      channelDescription: t.notifications.reminders.birthday.channelName,
+      title: t.notifications.reminders.birthday.queryName,
       type: LocalNotificationType.birthday,
       query: query,
     );

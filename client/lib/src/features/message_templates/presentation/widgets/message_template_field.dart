@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/message_templates/presentation/message_template_editing_controller.dart';
@@ -53,7 +54,10 @@ class MessageTemplateField extends StatelessWidget {
                   side: BorderSide(color: colorScheme.primary, width: 1.5),
                 ),
                 icon: const Icon(Symbols.add),
-                label: Text('أدرج ${field.label}'),
+                label: Text(
+                  Translations.of(context).messageTemplates.field
+                      .insert(field: field.label),
+                ),
                 onPressed: () => controller.insertPlaceholder(field),
               ),
           ],

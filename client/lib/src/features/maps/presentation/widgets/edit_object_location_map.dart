@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
     show Point;
@@ -65,16 +66,20 @@ class _EditObjectLocationMap<T extends ViewableWithID>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).maps;
+
     return Scaffold(
       appBar: AppBar(
         actions: [
           IconButton(
             onPressed: _save,
             icon: const Icon(Symbols.save),
-            tooltip: 'حفظ',
+            tooltip: texts.editObjectLocation.save,
           ),
         ],
-        title: Text('تعديل ${widget.initialObject.name}'),
+        title: Text(
+          texts.editObjectLocation.title(name: widget.initialObject.name),
+        ),
         bottom: EditLocationActionsBar(
           userLocation: widget.showSetToCurrentLocation
               ? _userLocationSubject
@@ -184,6 +189,7 @@ class _EditObjectLocationMap<T extends ViewableWithID>
   }
 
   Future<Point?> _getLocationFromGMapsLinkWithProgress() async {
+    final texts = Translations.of(context).maps;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
     final locationParsingService = ref.read(locationParsingServiceProvider);
@@ -200,11 +206,11 @@ class _EditObjectLocationMap<T extends ViewableWithID>
     final result = dialogResult.link;
 
     scaffoldMessenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Row(
           children: [
-            Expanded(child: Text('جار تحميل الموقع')),
-            CircularProgressIndicator(color: Colors.white),
+            Expanded(child: Text(texts.editObjectLocation.loadingLocation)),
+            const CircularProgressIndicator(color: Colors.white),
           ],
         ),
       ),
@@ -229,22 +235,22 @@ class _EditObjectLocationMap<T extends ViewableWithID>
 
     if (locationResult == null) {
       scaffoldMessenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Row(
             children: [
-              Expanded(child: Text('لم يتم العثور على الموقع')),
-              Icon(Symbols.error, color: Colors.red),
+              Expanded(child: Text(texts.editObjectLocation.locationNotFound)),
+              const Icon(Symbols.error, color: Colors.red),
             ],
           ),
         ),
       );
     } else {
       scaffoldMessenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Row(
             children: [
-              Expanded(child: Text('تم العثور على الموقع')),
-              Icon(Symbols.check, color: Colors.green),
+              Expanded(child: Text(texts.editObjectLocation.locationFound)),
+              const Icon(Symbols.check, color: Colors.green),
             ],
           ),
         ),

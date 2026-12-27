@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_channel.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/message_channel_labels.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_message_bulk_action.dart';
@@ -8,7 +9,7 @@ class SendSmsMessageBulkAction extends SendMessageBulkAction {
   String get key => 'sms_message';
 
   @override
-  String get label => 'رسالة نصية';
+  String get label => t.bulkActions.actionLabels.sms;
 
   @override
   Widget get icon => const SmsChannelLabels().icon;

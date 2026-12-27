@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/features/home/application/home_cubit.dart';
@@ -74,7 +75,9 @@ class _HomeScreenSummaryState extends State<HomeScreenSummary> {
               ),
               sliver: SliverList.list(
                 children: [
-                  const HomeSectionHeader(title: 'الخدمة'),
+                  HomeSectionHeader(
+                    title: Translations.of(context).home.summary.serviceHeader,
+                  ),
                   SessionReplayUnmask(
                     child: HomeModeCards(
                       selectedMode: homeState.mode,

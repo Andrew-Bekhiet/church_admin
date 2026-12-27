@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
@@ -15,7 +16,7 @@ class SignOutButton extends ConsumerWidget {
           .read(authBlocProvider)
           .add(const SignOut(SignOutSource.signOutButton)),
       icon: const Icon(Symbols.logout),
-      label: const Text('تسجيل الخروج'),
+      label: Text(Translations.of(context).auth.signOut.label),
     );
   }
 }

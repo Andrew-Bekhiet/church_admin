@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,7 +46,8 @@ class OpenFailedNotice extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$reason سنسجّله «تعذّر الفتح» حتى لو تخطيته.',
+                    Translations.of(context).bulkActions.openFailedNotice
+                        .reasonWithConsequence(reason: reason),
                     key: OpenFailedNoticeKeys.reason,
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onErrorContainer,

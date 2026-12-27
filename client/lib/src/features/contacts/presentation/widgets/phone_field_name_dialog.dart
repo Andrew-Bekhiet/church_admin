@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,17 +24,19 @@ class _PhoneFieldNameDialogState extends ConsumerState<PhoneFieldNameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).contacts;
+
     return AlertDialog(
-      title: const Text('اسم الهاتف'),
+      title: Text(texts.nameDialog.title),
       content: Form(
         key: _formKey,
         child: TextFormField(
           controller: _name,
-          decoration: const InputDecoration(hintText: 'مثال: رقم المنزل'),
+          decoration: InputDecoration(hintText: texts.nameDialog.hint),
           validator: (value) => value == null || value.isEmpty
-              ? 'برجاء ادخال اسم رقم الهاتف'
+              ? texts.nameDialog.nameRequired
               : ref.read(phoneNumberServiceProvider).validate(value)
-              ? 'لا يجب ادخال رقم الهاتف هنا'
+              ? texts.nameDialog.mustNotBePhoneNumber
               : null,
         ),
       ),
@@ -41,13 +44,13 @@ class _PhoneFieldNameDialogState extends ConsumerState<PhoneFieldNameDialog> {
         if (widget.canDelete)
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('حذف'),
+            child: Text(texts.nameDialog.delete),
           ),
         OutlinedButton(
           onPressed: () => _formKey.currentState?.validate() ?? false
               ? Navigator.of(context).pop(_name.text)
               : null,
-          child: const Text('حفظ'),
+          child: Text(texts.nameDialog.save),
         ),
       ],
     );
