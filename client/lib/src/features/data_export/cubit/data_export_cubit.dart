@@ -240,6 +240,7 @@ class DataExportCubit extends Cubit<DataExportState> {
       ),
     );
     final startedAt = clock.now();
+    final deletionsCountBeforeRequest = _exportOperationsStorage.deletionsCount;
     emit(const DataExportInProgress());
     try {
       final downloadUrl = await _functionsService.exportData(
@@ -250,6 +251,7 @@ class DataExportCubit extends Cubit<DataExportState> {
       );
       final file = await _exportOperationsStorage.saveFile(
         downloadUrl: downloadUrl,
+        deletionsCountBeforeRequest: deletionsCountBeforeRequest,
         onProgress: (progress) =>
             emit(DataExportInProgress(progress: progress)),
       );
